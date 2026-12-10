@@ -671,6 +671,9 @@ const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('chapter-range'), startChapterId: id, endChapterId: id }),
   z.strictObject({ mode: z.literal('outline-subtree'), outlineNodeId: id }),
 ])
+const motionTargetSettings = { episodeCount: motionEpisode.optional(), targetSecondsPerEpisode: z.number().int().min(15).max(600).optional(),
+  aspectRatio: z.enum(['9:16', '16:9', '1:1']).optional(), narrativeMode: z.enum(['animated-comic', 'illustrated-motion', 'hybrid']).optional(),
+  audience: z.string().max(1_000).optional(), artDirection: z.string().max(8_000).optional() }
 const adaptationTarget = z.discriminatedUnion('medium', [
   z.strictObject({ medium: z.literal('screenplay'), format: z.enum(['film', 'series', 'short-drama']).optional(),
     episodeCount: id.optional(), targetMinutesPerEpisode: z.number().positive().max(300).optional() }),
@@ -679,10 +682,7 @@ const adaptationTarget = z.discriminatedUnion('medium', [
     pageSize: z.strictObject({ width: z.number().positive(), height: z.number().positive(), unit: z.enum(['px', 'mm']), bleed: z.number().min(0) }).optional(),
     colorMode: z.enum(['color', 'grayscale', 'monochrome']).optional(), artStyleBrief: z.string().max(8_000).optional(),
     renderCandidatesPerPanel: z.literal([2, 3, 4]).optional() }),
-  z.strictObject({ medium: z.literal('motion-drama'), episodeCount: z.number().int().min(1).max(200).optional(),
-    targetSecondsPerEpisode: z.number().int().min(15).max(600).optional(), aspectRatio: z.enum(['9:16', '16:9', '1:1']).optional(),
-    narrativeMode: z.enum(['animated-comic', 'illustrated-motion', 'hybrid']).optional(),
-    audience: z.string().max(1_000).optional(), artDirection: z.string().max(8_000).optional() }),
+  z.strictObject({ medium: z.literal('motion-drama'), ...motionTargetSettings }),
 ])
 const adaptationPlanning = { adaptationRevision: id, manifestHash: hash, stage: z.enum([
   'source-analysis', 'causal-graph', 'adaptation-brief', 'decision-pass', 'beat-sheet', 'scene-card',
@@ -1344,6 +1344,14 @@ const registry = Object.freeze({
       targetWordCount: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
       chatMode: z.enum(['classic', 'story-preview']).optional(),
     }),
+  storyforge_workspace_create_motion_drama: tool(creation, 'Create a motion-drama workspace from a premise or original manuscript',
+    'After the author approves the exact source and target settings, create a native short novel to own the source and a separate motion-drama work that freezes it. A premise starts with an outline and needs authored prose before production can begin.',
+    { requestKey, title: z.string().trim().min(1).max(200), target: z.strictObject(motionTargetSettings).optional(),
+      source: z.discriminatedUnion('mode', [z.strictObject({ mode: z.literal('premise'), text: z.string().trim().min(1).max(4_000) }),
+        z.strictObject({ mode: z.literal('manuscript'), text: z.string().trim().min(1).max(500_000) })]) }),
+  storyforge_workspace_create_motion_drama_from_file: tool(creation, 'Create a motion-drama workspace from an author-selected original file',
+    'Select an original TXT, Markdown, DOCX or PDF in StoryForge, review the extracted text, then confirm the short novel and its native motion-drama adaptation.',
+    { requestKey, title: z.string().trim().min(1).max(200), target: z.strictObject(motionTargetSettings).optional() }),
   storyforge_project_import_backup: tool(imports, 'Import a full StoryForge JSON backup',
     'Ask the author to select a local backup inside StoryForge. The app previews it, confirms the import, and returns the workspace actually committed. Poll the returned operation.',
     { requestKey }),

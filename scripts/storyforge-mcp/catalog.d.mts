@@ -233,6 +233,7 @@ type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTarge
   | ({ medium: 'comic' } & Partial<Omit<ComicTargetSpecV1, 'format' | 'imageCapabilityRequirement'>>)
   | ({ medium: 'motion-drama' } & Partial<Pick<MotionDramaTargetSpecV1, 'episodeCount' | 'targetSecondsPerEpisode' |
     'aspectRatio' | 'narrativeMode' | 'audience' | 'artDirection'>>)
+type MotionTargetSettings = Omit<Extract<AdaptationTarget, { medium: 'motion-drama' }>, 'medium'>
 
 export interface McpToolArguments {
   storyforge_device_examples_list: Record<string, never>
@@ -436,6 +437,8 @@ export interface McpToolArguments {
     targetWordCount?: number
     chatMode?: 'classic' | 'story-preview'
   }
+  storyforge_workspace_create_motion_drama: RequestKey & { title: string; target?: MotionTargetSettings; source: { mode: 'premise' | 'manuscript'; text: string } }
+  storyforge_workspace_create_motion_drama_from_file: RequestKey & { title: string; target?: MotionTargetSettings }
   storyforge_project_import_backup: RequestKey
   storyforge_project_import_workspace_package: RequestKey & { recoverOperationId?: string }
   storyforge_project_import_folder: RequestKey

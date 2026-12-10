@@ -7839,6 +7839,96 @@ test('MCP changes native motion-drama prompt history and sends only the approved
   } finally { await client.close() }
 })
 
+test('MCP creates a native motion-drama work and its original novel atomically from all new-source inputs', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  let client = await connect(page, '授权创建新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const title = '最后一班渡船'
+  const premise = '摆渡人收到一张寄给明天乘客的船票。'
+  const target = { episodeCount: 2, targetSecondsPerEpisode: 25, aspectRatio: '16:9' }
+  const inline = (requestKey: string, title: string, source: { mode: string; text: string }) =>
+    invoke(client, 'workspace_create_motion_drama', { requestKey, title, source, target })
+  try {
+    const failing = await inline('motion-new-source-fault', '回滚的渡船', { mode: 'premise', text: premise })
+    expect(failing.state, JSON.stringify(failing)).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = () => {
+        db.motionDramaProductions.hook('creating').unsubscribe(fail)
+        throw Error('Fixture failed after allocating the original novel.')
+      }
+      db.motionDramaProductions.hook('creating').subscribe(fail)
+    })
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification', 12_000)
+    const orphaned = await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { projects: await db.projects.count(), works: await db.works.count(), worlds: await db.worlds.count(),
+        adaptations: await db.adaptationProjects.count(), chapters: await db.chapters.count() }
+    })
+    expect(orphaned).toEqual({ projects: 0, works: 0, worlds: 0, adaptations: 0, chapters: 0 })
+
+    const draft = await inline('motion-new-premise-source', title, { mode: 'premise', text: premise })
+    expect(draft.state, JSON.stringify(draft)).toBe('awaiting_author')
+    await expect(dialog.getByText(new RegExp(premise))).toBeVisible()
+    await approve()
+    const original = await waitForOperation(client, draft.operationId!, 'committed', 12_000)
+    expect(original.result).toMatchObject({ title, sourceTitle: `${title} · 原著`, sourceCoverage: 'outline-only', productionRevision: 1,
+      manifestVersion: 1, targetSpec: target })
+    expect(original.result!.workId).not.toBe(original.result!.sourceWorkId)
+    const draftRows = await page.evaluate(async ({ projectId, sourceWorkId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return { source: await db.works.get(sourceWorkId), project: await db.projects.get(projectId),
+        outlines: await db.outlineNodes.where('projectId').equals(projectId).filter(row => row.workId === sourceWorkId).toArray() }
+    }, { projectId: Number(original.result!.projectId), sourceWorkId: Number(original.result!.sourceWorkId) })
+    expect(draftRows.source).toMatchObject({ kind: 'novel', novelProfile: 'short' })
+    expect(draftRows.project?.activeWorkId).toBe(original.result!.workId)
+    expect(draftRows.outlines).toEqual(expect.arrayContaining([expect.objectContaining({ summary: premise })]))
+    await simulateMcpReplyLoss(page, draft.operationId!)
+    expect((await waitForOperation(client, draft.operationId!, 'committed', 12_000)).result).toEqual(original.result)
+
+    const passage = '在海图上，第三座岛没有码头。她仍把渡船开进了雾里。'
+    const pasted = await inline('motion-new-pasted-source', '雾岛的船', { mode: 'manuscript', text: passage })
+    expect(pasted.state, JSON.stringify(pasted)).toBe('awaiting_author')
+    await approve()
+    const pastedResult = await waitForOperation(client, pasted.operationId!, 'committed', 12_000)
+    expect(pastedResult.result).toMatchObject({ sourceCoverage: 'full-text', sourceTitle: '雾岛的船 · 原著' })
+
+    const file = await invoke(client, 'workspace_create_motion_drama_from_file', { title: '站台来信', requestKey: 'motion-new-original-file', target })
+    expect(file.state, JSON.stringify(file)).toBe('awaiting_author')
+    const importButton = dialog.getByRole('button', { name: '确认导入', exact: true })
+    await expect(importButton).toBeDisabled()
+    const picker = dialog.getByLabel('选择 MCP 漫剧原著文件')
+    await picker.setInputFiles({ name: '无效.csv', mimeType: 'text/csv', buffer: Buffer.from('错误类型') })
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    const content = '雪落在没有时刻表的站台。站长把旧信放在售票窗下。'
+    await picker.setInputFiles({ name: '雪夜来信.txt', mimeType: 'text/plain', buffer: Buffer.from(content) })
+    await dialog.getByText('核对提取的原著正文', { exact: true }).click()
+    await expect(dialog.getByText(content, { exact: true })).toBeVisible()
+    await importButton.click()
+    const uploaded = await waitForOperation(client, file.operationId!, 'committed', 12_000)
+    expect(uploaded.result).toMatchObject({ sourceTitle: '站台来信 · 原著', sourceCoverage: 'full-text', targetSpec: target })
+    await client.close()
+    await page.goto('./home/settings?project=' + uploaded.result!.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    const adaptation = (await invoke(client, 'adaptation_get')).result!
+    expect(adaptation).toMatchObject({ sourceWorkId: uploaded.result!.sourceWorkId, workId: uploaded.result!.workId, manifestHash: uploaded.result!.manifestHash })
+    const unit = (adaptation.sourceUnits as { sourceKind: string; sourceUnitKey: string }[]).find(unit => unit.sourceKind === 'chapter')!
+    const read = await invoke(client, 'adaptation_source_read', { requestKey: 'motion-read-created-file-source', manifestVersion: adaptation.manifestVersion,
+      manifestHash: adaptation.manifestHash, sourceUnitKeys: [unit.sourceUnitKey] })
+    expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed', 12_000)
+    expect((await readAndReleaseMcpJson(client, disclosed.result?.attachment as McpTestAttachment)).units)
+      .toEqual([expect.objectContaining({ content: expect.stringContaining(content) })])
+  } finally { await client.close() }
+})
+
 test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {

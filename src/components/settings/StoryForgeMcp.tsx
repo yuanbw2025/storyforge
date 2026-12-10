@@ -480,6 +480,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_motion_review_decide: '确认处理选中的漫剧审查问题',
   storyforge_motion_prompt_read: '披露漫剧岗位提示词与版本历史',
   storyforge_motion_prompt_edit: '核对并保存漫剧岗位提示词修改',
+  storyforge_workspace_create_motion_drama: '确认原著和漫剧素材项目的创建',
+  storyforge_workspace_create_motion_drama_from_file: '确认导入原著并创建漫剧素材项目',
   storyforge_motion_generate: '启动选定的漫剧制作阶段',
   storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
   storyforge_motion_candidate_read: '披露漫剧制作候选',
@@ -874,6 +876,11 @@ const FILE_CHOOSERS = {
     zh: ['选择漫剧参考图或试听音频原件', '选择 MCP 漫剧参考素材'],
     en: ['Choose the original motion-drama image or audio', 'Choose MCP motion-drama reference media'],
     accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
+  },
+  'motion-novel': {
+    zh: ['选择要导入为漫剧来源的原著', '选择 MCP 漫剧原著文件'],
+    en: ['Choose an original manuscript for motion-drama', 'Choose MCP motion-drama manuscript'],
+    accept: '.txt,.md,.docx,.pdf,text/plain,text/markdown,application/pdf',
   },
   backup: {
     zh: ['选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
@@ -1581,6 +1588,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingReferenceSource = approval.name === 'storyforge_document_reference_analysis_prepare'
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
   const choosingMotionMedia = approval.name === 'storyforge_motion_media_upload'
+  const choosingMotionNovel = approval.name === 'storyforge_workspace_create_motion_drama_from_file'
   const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
   const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
   const choosingChatCard = approval.name === 'storyforge_chat_authoring_card_import'
@@ -1590,7 +1598,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = choosingMotionMedia ? FILE_CHOOSERS['motion-media'] : choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
+  const filePicker = choosingMotionNovel ? FILE_CHOOSERS['motion-novel'] : choosingMotionMedia ? FILE_CHOOSERS['motion-media'] : choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
     : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
       : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
         : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
@@ -3505,6 +3513,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'motion-media' ? <>
         <ApprovalMediaPreview media={approval.file.media} label={zh ? '本次确认所用漫剧参考素材' : 'Motion-drama reference selected for this approval'} />
         <p>{approval.file.preview.width != null && `${approval.file.preview.width} × ${approval.file.preview.height} · `}{approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'motion-novel' ? <>
+        <p>{approval.file.preview.words.toLocaleString()} {zh ? '字词' : 'words and characters'}</p>
+        <details>
+          <summary>{zh ? '核对提取的原著正文' : 'Review the extracted manuscript text'}</summary>
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.preview.extractedText}</pre>
+        </details>
       </> : approval.file.kind === 'avg-author-media' ? <>
         <p>{approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'chat-card' ? <>

@@ -58,6 +58,7 @@ import {
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import type { PreparedMcpComicMedia } from './comic-media'
 import type { PreparedMcpMotionMedia } from './motion-media'
+import type { PreparedMcpMotionNovel } from './motion-create'
 import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
 import type { TownPlayerConsent } from './town-player'
@@ -146,7 +147,7 @@ function isLongformConversationCommand(command: RequestedCommand): command is Mc
 }
 type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
   | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia | PreparedMcpCreatorMedia
-  | PreparedMcpWorkCover | PreparedMcpReferenceSource | PreparedMcpWorkshopPackage | PreparedMcpChatCard | PreparedMcpChatExperience | PreparedMcpMotionMedia
+  | PreparedMcpWorkCover | PreparedMcpReferenceSource | PreparedMcpWorkshopPackage | PreparedMcpChatCard | PreparedMcpChatExperience | PreparedMcpMotionMedia | PreparedMcpMotionNovel
 type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
   | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
@@ -322,6 +323,7 @@ function requiresAuthorFile(name: RequestedCommand['name']) {
     || name === 'storyforge_chat_experience_import'
     || name === 'storyforge_workshop_install_file'
     || name === 'storyforge_document_reference_analysis_prepare'
+    || name === 'storyforge_workspace_create_motion_drama_from_file'
 }
 
 interface PendingRequest {
@@ -694,6 +696,7 @@ export interface McpApproval {
     | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
     | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
     | (Omit<PreparedMcpMotionMedia, 'data'> & { media: Blob })
+    | Omit<PreparedMcpMotionNovel, 'source'>
     | PreparedMcpWorkCover | Omit<PreparedMcpReferenceSource, 'plan'> | Omit<PreparedMcpWorkshopPackage, 'bytes'> | PreparedMcpChatCard | PreparedMcpChatExperience
 }
 
@@ -742,6 +745,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   if (file.kind === 'motion-media') {
     const { data, ...preview } = file
     return { ...preview, media: new Blob([data], { type: preview.preview.mimeType }) }
+  }
+  if (file.kind === 'motion-novel') {
+    const { source: _source, ...preview } = file
+    return preview
   }
   if (file.kind === 'adventure-package') {
     const { candidate: _candidate, ...preview } = file
@@ -4314,6 +4321,12 @@ export class McpApplication {
       if (workspace) return { state: 'committed', operationId: row.id, result: {
         workspace, snapshotId: row.nativeSnapshotId, sourceSha256: row.nativeSourceSha256, path: '/home/data?project=' + workspace.projectId,
       } }
+    } else if (row.name === 'storyforge_workspace_create_motion_drama' || row.name === 'storyforge_workspace_create_motion_drama_from_file') {
+      if (row.nativeWorkspaceUid && row.nativeAdaptationWorkCode) {
+        const { recoverMcpMotionCreation } = await import('./motion-create')
+        const actual = await recoverMcpMotionCreation(row.nativeWorkspaceUid, row.nativeAdaptationWorkCode).catch(() => undefined)
+        if (actual) return { state: 'committed', operationId: row.id, result: actual }
+      }
     } else if (row.nativeWorkspaceUid && row.name === 'storyforge_workspace_create') {
       const generic = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
       if (generic) {
@@ -4743,6 +4756,14 @@ export class McpApplication {
       if (command.args.product === 'character-interaction') (await import('./chat-authoring')).checkMcpChatCreation(command.args)
       if (command.args.product === 'ai-town') (await import('./town-authoring')).checkMcpTownCreation(command.args)
       if (command.args.product === 'avg') (await import('./avg-authoring')).checkMcpAvgCreation(command.args)
+    }
+    if (command.name === 'storyforge_workspace_create_motion_drama' || command.name === 'storyforge_workspace_create_motion_drama_from_file') {
+      const { checkMotionCreationTarget, checkMotionCreationSource } = await import('./motion-create')
+      const targetSpec = checkMotionCreationTarget(command.args)
+      const source = command.name === 'storyforge_workspace_create_motion_drama' ? checkMotionCreationSource(command.args.source) : undefined
+      pending.target = command.args.title
+      pending.motion = { stage: 'create', targets: [`${command.args.title} · 原著`, command.args.title],
+        draft: JSON.stringify({ targetSpec, source }, null, 2) }
     }
     if (command.name === 'storyforge_work_append_original') {
       const { assertMcpOriginalAppendOwner } = await import('./original-import')
@@ -7182,6 +7203,12 @@ export class McpApplication {
         prepared = await prepareMcpMotionMediaFile(await readAuthorizedWorkspace(this.auth), pending.command.args, file)
         break
       }
+      case 'storyforge_workspace_create_motion_drama_from_file': {
+        if (pending.command.name !== 'storyforge_workspace_create_motion_drama_from_file') throw mcpUnavailable()
+        const { prepareMcpMotionCreationFile } = await import('./motion-create')
+        prepared = await prepareMcpMotionCreationFile(this.auth, file)
+        break
+      }
       case 'storyforge_avg_authoring_media_import': {
         if (pending.command.name !== 'storyforge_avg_authoring_media_import') throw mcpUnavailable()
         const { prepareMcpAvgAuthorMedia } = await import('./avg-authoring-media')
@@ -7331,6 +7358,7 @@ export class McpApplication {
       } : {}),
       ...(command.name === 'storyforge_project_import_backup' || command.name === 'storyforge_project_import_original' || command.name === 'storyforge_project_import_world_package'
         || command.name === 'storyforge_workspace_create' || command.name === 'storyforge_work_world_derive'
+        || command.name === 'storyforge_workspace_create_motion_drama' || command.name === 'storyforge_workspace_create_motion_drama_from_file'
         || command.name === 'storyforge_project_snapshot_restore' || command.name === 'storyforge_project_cloud_backup_restore'
         || command.name === 'storyforge_device_cloud_backup_restore'
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
@@ -7370,7 +7398,8 @@ export class McpApplication {
       ...(file?.kind === 'original' ? { nativeOriginalChapterCount: file.preview.chapterCount } : {}),
       ...(command.name === 'storyforge_work_append_original' ? { nativeVolumeUid: createPortableResourceUidV1('outline-node') } : {}),
       ...(command.name === 'storyforge_work_world_derive' ? { nativeDerivedRelease: command.args.publish === true } : {}),
-      ...(command.name === 'storyforge_adaptation_create' ? { nativeAdaptationWorkCode: generateWorkCode() } : {}),
+      ...(command.name === 'storyforge_adaptation_create' || command.name === 'storyforge_workspace_create_motion_drama'
+        || command.name === 'storyforge_workspace_create_motion_drama_from_file' ? { nativeAdaptationWorkCode: generateWorkCode() } : {}),
       ...(command.name === 'storyforge_document_import_parse_next' || command.name === 'storyforge_document_import_candidate_adopt'
         ? { nativeDocumentSessionId: command.args.sessionId, nativeDocumentChunkIndex: command.args.chunkIndex } : {}),
       ...(command.name === 'storyforge_document_import_cancel' ? { nativeDocumentSessionId: command.args.sessionId } : {}),
@@ -7891,6 +7920,12 @@ export class McpApplication {
       if (file?.kind !== 'world-package' || !row.nativeWorkspaceUid) throw mcpUnavailable()
       const { importMcpWorldPackage } = await import('./world-sharing')
       return { state: 'committed', result: await importMcpWorldPackage(this.auth, file, row.nativeWorkspaceUid) }
+    }
+    if (command.name === 'storyforge_workspace_create_motion_drama' || command.name === 'storyforge_workspace_create_motion_drama_from_file') {
+      const { createMcpMotionWorkspace } = await import('./motion-create')
+      const source = command.name === 'storyforge_workspace_create_motion_drama' ? command.args.source : file?.kind === 'motion-novel' ? file.source : undefined
+      if (!row.nativeWorkspaceUid || !row.nativeAdaptationWorkCode || !source) throw mcpUnavailable()
+      return { state: 'committed', result: await createMcpMotionWorkspace(this.auth, command.args, source, row.nativeWorkspaceUid, row.nativeAdaptationWorkCode) }
     }
     if (command.name === 'storyforge_workspace_create') {
       if (command.args.product === 'character-interaction') {

@@ -427,6 +427,10 @@ function selectionRootFields(selection: AdaptationSourceSelectionV1): Pick<Adapt
   }
 }
 
+export function adaptationCreationTransactionTablesV1() {
+  return scopeTransactionTables(db.outlineNodes, db.chapters, db.storyCores, db.adaptationProjects, db.adaptationSourceUnits, db.motionDramaProductions)
+}
+
 export async function createAdaptation(input: CreateAdaptationInput, options: {
   expectedSourceHash?: string
   targetWorkCode?: string
@@ -447,14 +451,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
   const sourceScope = await resolveScope({ scope: input.sourceScope })
   if (sourceScope.workId !== input.sourceWorkId) throw new Error('[adaptation] sourceWorkId 必须等于授权 scope.workId')
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(
-    db.outlineNodes,
-    db.chapters,
-    db.storyCores,
-    db.adaptationProjects,
-    db.adaptationSourceUnits,
-    db.motionDramaProductions,
-  ), async () => {
+  return db.transaction('rw', adaptationCreationTransactionTablesV1(), async () => {
     const [project, world, sourceWork] = await Promise.all([
       db.projects.get(sourceScope.projectId),
       db.worlds.get(sourceScope.worldId),
