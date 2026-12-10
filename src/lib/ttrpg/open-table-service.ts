@@ -14,7 +14,7 @@ import { finishTtrpgOpenSituationDraftV1, readTtrpgOpenSituationStopRepairsV1 } 
 import { isTtrpgOpenPassiveEpochV1 } from './open-coordination'
 import { createTtrpgOpenHumanNarrationReceiptV1 } from './open-kp-reducer'
 import { listTtrpgOpenHistoricalResponsesV1, readTtrpgOpenHistoricalResponseV1 } from './open-imported-response'
-import { readTtrpgOpenModelCallRunsV1 } from './open-model-call-evidence'
+import { readTtrpgOpenModelCallRunsV1, readTtrpgOpenOriginalLocalCallRunV1 } from './open-model-call-evidence'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { TTRPG_OPEN_MODEL_PURPOSES_V1 } from './open-model-purpose-contract'
 import { projectTtrpgOpenContextInspectionV1 } from './open-context-inspection'
@@ -1206,6 +1206,32 @@ export async function cancelTtrpgOpenTablePreparedRequestV1(input: TtrpgOpenTabl
   const runId = owner?.id ?? historical?.runId
   if (!call || runId == null) throw new Error('原请求尚未保存完整，无法安全取消')
   return cancelTtrpgOpenPreparedRequestV1({ ...input, runId })
+}
+
+export async function readTtrpgOpenTablePreparedCancellationV1(input: TtrpgOpenTableInputV1 & { requestKey: string }) {
+  const f = await humanTable(input), run = f.runtime.openRun
+  const call = run?.coordination.calls.find(row => row.requestKey === input.requestKey)
+  const epoch = run?.coordination.epochs.find(row => row.epochKey === call?.authorizationEpochKey)
+  if (!call || call.commonOracle || (call.narrationBinding?.viewerKey ?? epoch?.viewerKey) !== input.viewerKey) throw new Error('请求不属于本人的行动')
+  const snapshot = await readTtrpgOpenOriginalLocalCallRunV1({ ...input, call })
+  const historical = snapshot ? null : await (await import('./open-run-portability')).readTtrpgOpenImportedCallOwnerV1(input)
+  const runId = snapshot?.run.id ?? historical?.runId
+  if (!runId) throw new Error('原请求尚未保存完整，无法安全取消')
+  const cancelled = call.status === 'failed' && call.terminalReason === 'cancelled-before-dispatch' && !call.dispatchRef
+  const event = cancelled && call.terminalRef?.sessionKey === f.runtime.sessionKey
+    ? await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, call.terminalRef.sequence]).first() : undefined
+  let receipt: { eventSequence: number; baseSequence: number; baseStateHash: string; usage: typeof call.usage; reconciled: boolean } | null = null
+  if (event?.type === 'ttrpg.open.call.finished' && event.baseSequence != null && event.baseStateHash != null) {
+    const payload = JSON.parse(event.payloadJson)
+    if (payload.viewerKey !== input.viewerKey || stableProductRuntimeJsonV1(payload.call) !== stableProductRuntimeJsonV1(call))
+      throw new Error('取消回执不属于原请求')
+    const runStatus = snapshot?.projection.state ?? (await db.agentRuns.get(runId))?.status
+    receipt = { eventSequence: event.sequence, baseSequence: event.baseSequence, baseStateHash: event.baseStateHash,
+      usage: call.usage, reconciled: runStatus === 'cancelled' || runStatus === 'failed' }
+  }
+  return { sessionId: input.sessionId, runId, requestKey: call.requestKey, requestHash: call.requestHash, purpose: call.skillId, status: call.status,
+    canCancel: call.status === 'prepared' && !call.dispatchRef, reservedCostUsd: call.reservedCostUsd,
+    reservedInputTokens: call.reservedInputTokens, reservedOutputTokens: call.reservedOutputTokens, receipt }
 }
 
 export async function repairTtrpgOpenTableModelNarrationV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string }) {

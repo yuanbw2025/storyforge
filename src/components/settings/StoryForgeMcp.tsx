@@ -718,6 +718,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
   storyforge_ttrpg_open_private_choice_preview: '核对保密裁定中可告知的代价',
   storyforge_ttrpg_open_intent_reject: '确认放弃跑团行动建议或补齐回执',
+  storyforge_ttrpg_open_model_cancel: '核对并取消尚未发送的跑团模型请求',
   storyforge_ttrpg_open_private_choice_disclose: '向有权选择的角色告知必要代价',
   storyforge_ttrpg_open_consequence_choose: '以获准真人席位确认本次行动后果',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
@@ -3213,6 +3214,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.ttrpgOpen.part === 'intent-adopt' ? (zh ? '将此行动建议提交风险审查' : 'Send this action suggestion to risk review')
             : approval.ttrpgOpen.part === 'intent-reject' ? (zh ? '放弃此行动建议' : 'Reject this action suggestion')
             : approval.ttrpgOpen.part === 'intent-reject-receipt' ? (zh ? '补齐原放弃记录' : 'Reconcile the original rejection receipt')
+            : approval.ttrpgOpen.part === 'model-cancel' ? (approval.ttrpgOpen.modelCancellation?.receipt
+              ? (zh ? '补齐原取消回执' : 'Reconcile the original cancellation receipt')
+              : (zh ? '取消这次尚未发送的请求' : 'Cancel this unsent request'))
           : approval.ttrpgOpen.audience === 'host-private' ? (zh ? '仅提问者与主持可见' : 'Visible to the questioner and host')
             : (zh ? '本桌真人席位可见' : 'Visible to the human seats at this table')}
         {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
@@ -3311,6 +3315,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               && (zh ? '（本次选择）' : ' (selected)')}</p>
           <ul>{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </div>)}
+      </div>}
+      {approval.ttrpgOpen.modelCancellation && <div className="space-y-1 break-all">
+        <p>{approval.ttrpgOpen.modelCancellation.purpose} · Run #{approval.ttrpgOpen.modelCancellation.runId}</p>
+        <p>{zh ? '原请求' : 'Original request'} · <code>{approval.ttrpgOpen.modelCancellation.requestHash}</code></p>
+        {approval.ttrpgOpen.modelCancellation.receipt
+          ? <p>{zh ? '原取消事件' : 'Original cancellation event'} · #{approval.ttrpgOpen.modelCancellation.receipt.eventSequence}</p>
+          : <p>{zh ? '冻结预留上限' : 'Frozen reservation limit'} · USD {approval.ttrpgOpen.modelCancellation.reservedCostUsd}</p>}
       </div>}
       {approval.ttrpgOpen.part === 'settle' && approval.ttrpgOpen.nextStep &&
         <p>{zh ? '待结算步骤' : 'Pending step'} · {approval.ttrpgOpen.nextStep}</p>}

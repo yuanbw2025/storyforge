@@ -1520,6 +1520,8 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_intent_adopt: McpToolArguments['storyforge_ttrpg_open_intent_review'] & { clarificationHash?: string }
   storyforge_ttrpg_open_intent_reject: McpToolArguments['storyforge_ttrpg_open_intent_review'] & {
     change: { kind: 'reject' } | { kind: 'finish-receipt'; rejectionSequence: number } }
+  storyforge_ttrpg_open_model_cancel: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & {
+    nativeRequestKey: string; change: 'cancel' | 'finish-receipt' }
   storyforge_ttrpg_open_risk_decide: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
     operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   storyforge_ttrpg_open_private_choice_preview: McpToolArguments['storyforge_ttrpg_open_table_read'] & {

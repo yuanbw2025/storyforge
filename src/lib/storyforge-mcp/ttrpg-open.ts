@@ -26,7 +26,9 @@ import {
   chooseTtrpgOpenTableConsequenceV1, discloseTtrpgOpenTablePrivateChoiceV1, prepareTtrpgOpenTablePrivateChoiceV1,
   readTtrpgOpenTableConsequenceReceiptV1, readTtrpgOpenTablePrivateChoiceReceiptV1,
   readTtrpgOpenTableIntentDispositionV1, rejectTtrpgOpenTableIntentV1,
+  readTtrpgOpenTablePreparedCancellationV1,
 } from '../ttrpg/open-table-service'
+import { cancelTtrpgOpenPreparedRequestV1 } from '../ttrpg/open-request-cancellation'
 import { readTtrpgOpenIntentCandidateV1 } from '../ttrpg/open-intent-candidate'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -59,6 +61,7 @@ type IntentReview = McpToolArguments['storyforge_ttrpg_open_intent_review']
 type IntentAdopt = McpToolArguments['storyforge_ttrpg_open_intent_adopt']
 type IntentClarify = McpToolArguments['storyforge_ttrpg_open_intent_clarify']
 type IntentReject = McpToolArguments['storyforge_ttrpg_open_intent_reject']
+type ModelCancel = McpToolArguments['storyforge_ttrpg_open_model_cancel']
 type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
 type PrivateChoicePreview = McpToolArguments['storyforge_ttrpg_open_private_choice_preview']
 type PrivateChoiceDisclose = McpToolArguments['storyforge_ttrpg_open_private_choice_disclose']
@@ -84,7 +87,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'intent-reject' | 'intent-reject-receipt' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'intent-reject' | 'intent-reject-receipt' | 'model-cancel' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -95,6 +98,7 @@ export type TtrpgOpenReview = {
     actorName: string; templateKey: string; alternatives: Array<{ alternativeKey: string; title: string; lines: string[] }>
     selectedAlternativeKey?: string; reviewHash?: string; riskHash?: string
   }
+  modelCancellation?: Awaited<ReturnType<typeof readTtrpgOpenTablePreparedCancellationV1>>
   nextStep?: string | null
   listeners?: string[]
   unknownCalls?: number
@@ -123,6 +127,9 @@ export type McpTtrpgContinuation = Pick<Parameters<typeof readTtrpgOpenTableCont
   'planHash' | 'transitionKey' | 'childSessionKey' | 'targetProductReleaseId'>
 export type McpTtrpgIntentAdoption = Pick<IntentAdopt, 'runId' | 'nativeRequestKey' | 'candidateHash' | 'clarificationHash' | 'baseSequence' | 'baseStateHash'>
 export type McpTtrpgIntentRejection = Pick<IntentReject, 'runId' | 'nativeRequestKey' | 'candidateHash' | 'baseSequence' | 'baseStateHash'>
+export type McpTtrpgModelCancellation = Pick<ModelCancel, 'nativeRequestKey' | 'baseSequence' | 'baseStateHash'> & {
+  runId: number; requestHash: string
+}
 
 async function nativeRead<T>(read: () => Promise<T>) {
   try {
@@ -156,7 +163,7 @@ async function readSeat(owner: Owner, input: TableRead) {
   return { lobby, seat, nativeInput: { scope: owner.scope, sessionId: input.sessionId, viewerKey: seat.viewerKey } }
 }
 
-async function assertOpenViewCurrent(input: TableRead, sequence: number) {
+async function assertOpenViewCurrent(input: Pick<TableRead, 'sessionId' | 'baseSequence' | 'baseStateHash'>, sequence: number) {
   const head = await readProductRuntimeStateVersion(input.sessionId)
   if (sequence !== input.baseSequence || head.sequence !== input.baseSequence || head.stateHash !== input.baseStateHash) throw changed()
 }
@@ -166,6 +173,19 @@ function tabletopCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId
     await assertWorkspaceCommitAuthority(auth, transaction)
     if (!readTtrpgOpenPreviewEnabledV1() || session.id !== sessionId || session.projectId !== owner.scope.projectId ||
       session.worldId !== owner.scope.worldId || session.workId !== owner.scope.workId || session.kind !== 'ttrpg') throw mcpUnavailable()
+  }
+}
+
+function tabletopRunCommitAuthority(owner: Owner, auth: McpAuthorization, sessionId: number) {
+  const assertCurrent = tabletopCommitAuthority(owner, auth, sessionId)
+  return {
+    assertCurrent,
+    assertRunCommit: async (transaction?: Transaction) => {
+      const sessions = transaction ? transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name) : db.productRuntimeSessions
+      const session = await sessions.get(sessionId)
+      if (!session) throw mcpUnavailable()
+      await assertCurrent(session, transaction)
+    },
   }
 }
 
@@ -206,18 +226,61 @@ export async function rejectMcpTtrpgIntent(owner: Owner, auth: McpAuthorization,
   if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
   await bind(binding)
   const { sessionId, viewerKey, baseSequence, baseStateHash } = input
-  const assertCurrent = tabletopCommitAuthority(owner, auth, sessionId)
   const readReceipt = async () => recoverMcpTtrpgIntentRejection(await readAuthorizedWorkspace(auth), sessionId, viewerKey, binding)
   try {
     await rejectTtrpgOpenTableIntentV1(native, {
-      expectedHead: { sequence: baseSequence, stateHash: baseStateHash }, assertCurrent,
-      assertRunCommit: async transaction => {
-        const sessions = transaction ? transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name) : db.productRuntimeSessions
-        const session = await sessions.get(sessionId)
-        if (!session) throw mcpUnavailable()
-        await assertCurrent(session, transaction)
-      },
+      expectedHead: { sequence: baseSequence, stateHash: baseStateHash }, ...tabletopRunCommitAuthority(owner, auth, sessionId),
     })
+  } catch (cause) {
+    const saved = await readReceipt()
+    if (saved) return { state: saved.reconciled ? 'committed' : 'needs_verification', result: saved }
+    if (cause instanceof TtrpgOpenReadConflictV1) throw changed()
+    throw cause
+  }
+  const saved = await readReceipt()
+  if (!saved) throw changed()
+  return { state: saved.reconciled ? 'committed' : 'needs_verification', result: saved }
+}
+
+export async function previewMcpTtrpgModelCancellation(owner: Owner, input: ModelCancel) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  const native = { ...nativeInput, requestKey: input.nativeRequestKey }
+  const cancellation = await nativeRead(() => readTtrpgOpenTablePreparedCancellationV1(native))
+  if (input.change === 'cancel' ? !cancellation.canCancel : !cancellation.receipt || cancellation.receipt.reconciled) {
+    throw new McpActionError('conflict', 'Select an original unsent request or its incomplete native cancellation receipt.')
+  }
+  await assertOpenViewCurrent(input, input.baseSequence)
+  const { runId, requestHash, receipt } = cancellation
+  const binding = { runId, requestHash, nativeRequestKey: input.nativeRequestKey,
+    baseSequence: receipt?.baseSequence ?? input.baseSequence, baseStateHash: receipt?.baseStateHash ?? input.baseStateHash }
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'model-cancel', modelCancellation: cancellation }
+  return { review, native, binding }
+}
+
+export async function recoverMcpTtrpgModelCancellation(owner: Owner, sessionId: number, viewerKey: string, binding: McpTtrpgModelCancellation) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.human && seat.claimed && seat.viewerKey === viewerKey)) throw mcpUnavailable()
+  const saved = await nativeRead(() => readTtrpgOpenTablePreparedCancellationV1({
+    scope: owner.scope, sessionId, viewerKey, requestKey: binding.nativeRequestKey,
+  }))
+  if (!saved.receipt || saved.runId !== binding.runId || saved.requestHash !== binding.requestHash
+    || saved.receipt.baseSequence !== binding.baseSequence || saved.receipt.baseStateHash !== binding.baseStateHash) return undefined
+  return { sessionId, runId: saved.runId, nativeRequestKey: saved.requestKey, requestHash: saved.requestHash,
+    eventSequence: saved.receipt.eventSequence, usage: saved.receipt.usage, reconciled: saved.receipt.reconciled }
+}
+
+export async function cancelMcpTtrpgModelRequest(owner: Owner, auth: McpAuthorization, input: ModelCancel, approved: TtrpgOpenReview,
+  bind: (binding: McpTtrpgModelCancellation) => Promise<void>): Promise<McpResult> {
+  const { review, native, binding } = await previewMcpTtrpgModelCancellation(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  await bind(binding)
+  const { sessionId, viewerKey, baseSequence, baseStateHash } = input
+  const { assertCurrent, assertRunCommit } = tabletopRunCommitAuthority(owner, auth, sessionId)
+  const readReceipt = async () => recoverMcpTtrpgModelCancellation(await readAuthorizedWorkspace(auth), sessionId, viewerKey, binding)
+  try {
+    await cancelTtrpgOpenPreparedRequestV1({ ...native, runId: binding.runId, expectedHead: { sequence: baseSequence, stateHash: baseStateHash },
+      assertCurrentCommit: assertCurrent, assertRunCommit })
   } catch (cause) {
     const saved = await readReceipt()
     if (saved) return { state: saved.reconciled ? 'committed' : 'needs_verification', result: saved }
