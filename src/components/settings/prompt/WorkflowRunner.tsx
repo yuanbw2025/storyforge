@@ -177,6 +177,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
       const wg = project.enableMultiWorld ? activeGroupId : null
       try {
         assembledText = (await assembleContext({
+          locale,
           projectId: project.id,
           worldGroupId: wg,
           sourceKeys: ['canonAssertions', 'storyCore', 'worldview', 'powerSystem', 'cultivationProgress', 'characters', 'codex'],
@@ -184,6 +185,7 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
       } catch { /* 上下文装配失败不应阻断生成 */ }
       try {
         worldRulesText = (await assembleContext({
+          locale,
           projectId: project.id,
           worldGroupId: wg,
           sourceKeys: ['worldRules'],

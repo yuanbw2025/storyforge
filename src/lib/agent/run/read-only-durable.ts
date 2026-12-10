@@ -507,10 +507,13 @@ export async function runDurableReadOnlyAgentV1(
     sourceKeys: tool.sourceKeys,
     inputBudgetTokens: tool.inputBudgetTokens,
   })))
+  const { prepareAgentToolPresentationV1, agentToolPresentationVersionV1 } = await import('../../../i18n/agent-tool-presentation')
+  await prepareAgentToolPresentationV1(locale)
   const runtimeBindingHash = await hashCanonicalValue({
     executionBinding,
     allowedToolNames,
     toolSchemaSetHash,
+    ...(locale === 'zh-CN' ? {} : { instructionLanguage: { locale, resourceVersion: agentToolPresentationVersionV1(locale, allowedToolNames) } }),
   })
   if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
   const existingSnapshot = input.runId == null

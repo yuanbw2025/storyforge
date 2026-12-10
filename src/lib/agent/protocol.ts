@@ -2,6 +2,8 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import { MessageContractError } from '../../i18n/message-contract.mjs'
 import { translateRegisteredContextSource, type RegisteredContextTranslator, type RegisteredContextKey } from '../../i18n/registered-context-source'
 import { AGENT_TOOL_BY_NAME } from './tool-registry'
+import type { LangCode } from '../../i18n/catalog'
+import { agentToolPresentationV1 } from '../../i18n/agent-tool-presentation'
 
 export interface AgentProtocolToolCall {
   name: string
@@ -132,15 +134,15 @@ const GATEWAY_TOOL_DESCRIPTION_KEYS: Readonly<Record<string, RegisteredContextKe
   search_context: 'gatewayToolSearch', read_context_resource: 'gatewayToolRead', read_original_evidence: 'gatewayToolOriginal',
 }
 
-export function formatAgentToolCatalog(allowedToolNames: readonly string[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
+export function formatAgentToolCatalog(allowedToolNames: readonly string[], t: RegisteredContextTranslator = translateRegisteredContextSource, locale?: LangCode): string {
   return resolvedTools(allowedToolNames).map(tool => {
     const key = Object.prototype.hasOwnProperty.call(GATEWAY_TOOL_DESCRIPTION_KEYS, tool.name) ? GATEWAY_TOOL_DESCRIPTION_KEYS[tool.name] : undefined
     if (key && tool.description !== translateRegisteredContextSource(key)) throw new MessageContractError('I18N_TOOL_METADATA_SOURCE_STALE', 'zh-CN', tool.name)
-    return `- ${tool.name}(${parameterSummary(tool.parameters.properties, tool.parameters.required)}): ${key ? t(key) : tool.description}`
+    return `- ${tool.name}(${parameterSummary(tool.parameters.properties, tool.parameters.required)}): ${locale ? agentToolPresentationV1(locale, tool.name).description : key ? t(key) : tool.description}`
   }).join('\n')
 }
 
-export function buildAgentProtocolSystemPrompt(allowedToolNames: readonly string[], t: RegisteredContextTranslator = translateRegisteredContextSource): string {
+export function buildAgentProtocolSystemPrompt(allowedToolNames: readonly string[], t: RegisteredContextTranslator = translateRegisteredContextSource, locale?: LangCode): string {
   return [
     t('agentPersona'),
     t('agentTextDataBoundary'),
@@ -151,7 +153,7 @@ export function buildAgentProtocolSystemPrompt(allowedToolNames: readonly string
     t('agentArgumentScope'),
     t('agentUnknownEvidence'),
     t('agentAvailableTools'),
-    formatAgentToolCatalog(allowedToolNames, t),
+    formatAgentToolCatalog(allowedToolNames, t, locale),
   ].join('\n')
 }
 

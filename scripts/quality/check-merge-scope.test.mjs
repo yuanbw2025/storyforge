@@ -1560,3 +1560,12 @@ test('native caption consumers select graph and knowledge checks without repeati
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-native-ui-captions.test.tsx'))
 })
+
+test('read-only instruction consumers select the shared language path and keep translation-only edits on resource checks', () => {
+  for (const file of ['src/lib/agent/runner.ts', 'src/lib/agent/protocol.ts', 'src/lib/agent/tool-registry.ts', 'src/lib/agent/client-adapter.ts', 'src/lib/agent/run/read-only-durable.ts', 'src/i18n/agent-tool-presentation.ts', 'src/i18n/agent-tool-descriptions.generated.ts', 'scripts/i18n/agent-tool-descriptions.mjs']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-readonly-instructions.test.ts'))
+    assert.ok(plan([file], present).scripts.includes('check:i18n:agent-tools'))
+  }
+  assert.ok(plan(['i18n/translations.json'], present).scripts.includes('check:i18n:agent-tools'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-readonly-instructions.test.ts'))
+})

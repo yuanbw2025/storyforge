@@ -22,6 +22,7 @@ import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
 import * as builtinPrompts from '../../src/i18n/builtin-prompts'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
+import * as contextAssembly from '../../src/lib/registry/assemble-context'
 
 const transport = vi.hoisted(() => ({ start: vi.fn(async (_messages: ChatMessage[]) => 'SYNTHETIC_DRAFT') }))
 vi.mock('../../src/hooks/useAIStream', () => ({ useAIStream: () => ({ start: transport.start, output: '', isStreaming: false, error: null, tokenUsage: null }) }))
@@ -240,4 +241,34 @@ it('retranslates a retained required-material failure using its captured origina
   }
   expect(await db.promptTemplates.get(original.id!)).toEqual(snapshot)
   expect(transport.start).not.toHaveBeenCalled()
+})
+
+
+it('keeps both unbound-template context reads in the captured workflow language after an intervening UI switch', async () => {
+  const f = await seedCurrentWorkspace('Workflow context language')
+  await changeLanguage('en')
+  const author = 'Author 原文 {keep} 😀'
+  const template: PromptTemplate = { ...structuredClone(find()), id: 99001, assetId: undefined, scope: 'user', isActive: false,
+    name: author, systemPrompt: 'AUTHOR SYSTEM ' + author, userPromptTemplate: '{{worldContext}}\n{{userHint}}',
+    variables: ['worldContext', 'userHint'], variableBindings: [] }
+  usePromptStore.setState(state => ({ templates: [...state.templates, template] }))
+  const work = await db.works.get(f.work.id!), project = await db.projects.get(f.project.id!)
+  const read = vi.spyOn(contextAssembly, 'assembleContext').mockImplementation(async input => {
+    if (read.mock.calls.length === 1) await changeLanguage('fr')
+    return { text: author + ':' + input.sourceKeys!.join(',') } as Awaited<ReturnType<typeof contextAssembly.assembleContext>>
+  })
+  const flow = workflow(template)
+  await mount(<WorkflowRunner workflow={flow} project={f.project} onClose={() => {}} />)
+  await act(async () => {
+    await start()
+    await vi.waitFor(() => expect(transport.start).toHaveBeenCalledTimes(1))
+    await db.works.get(f.work.id!)
+  })
+  expect(read).toHaveBeenCalledTimes(2)
+  expect(read.mock.calls.map(([input]) => input.locale)).toEqual(['en', 'en'])
+  expect(read.mock.calls[0][0].sourceKeys).toEqual(['canonAssertions', 'storyCore', 'worldview', 'powerSystem', 'cultivationProgress', 'characters', 'codex'])
+  expect(read.mock.calls[1][0].sourceKeys).toEqual(['worldRules'])
+  expect(transport.start.mock.calls[0][0][0].content).toBe('AUTHOR SYSTEM ' + author)
+  expect(transport.start.mock.calls[0][0].map(message => message.content).join('\n')).toContain(author)
+  expect(await db.works.get(f.work.id!)).toEqual(work); expect(await db.projects.get(f.project.id!)).toEqual(project)
 })

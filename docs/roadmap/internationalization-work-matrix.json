@@ -11568,6 +11568,34 @@
         "Other raw fixed metadata/full instruction consumers,clients/player,42media items and875language-rule markers remain;raw definitions can already have native resources.",
         "Existing stored generic feedback and other canonical label consumers require native closure;this batch changes only approved project caption dictionaries/pure formatters/live scalar reads."
       ]
+    },
+    {
+      "id": "readonly-instructions-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "4b51967eb3d206961f8388ed830bcb6ec471333c",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "54 direct readers/54 keys for shared read-only system, repair, result boundaries, tool descriptions and known native errors.",
+        "20 tools;41 unique descriptions/45 source positions generated from one master;canonical schemas,grants,budgets and author content retained.",
+        "Two WorkflowRunner Context Gateway calls forward captured locale;foreign durable bindings verify locale/selected metadata without rewriting historical runs."
+      ],
+      "evidence": [
+        {
+          "command": "Focused shared English execution, six-locale metadata, prior protocol/permission regressions and source checks",
+          "result": "29 distinct Vitest cases and1route pass;324locale reads/270controls,120tool presentations. Sync config preflight restored and affected case rerun;other passed cases reused. StrictApp/test,lint and resources/source checks pass. No real network/model,foreground window or build."
+        }
+      ],
+      "masterRows": 77684,
+      "changedMasterCells": 1,
+      "retainedMasterCells": 466103,
+      "changedHostCells": 2,
+      "retainedHostCells": 508090,
+      "proof": "tests/fixtures/i18n/readonly-instructions-integration-20261211.json",
+      "remaining": [
+        "Full source index remains c777a79d8 snapshot;195UI+54shared readers are separate precise deltas.",
+        "Full table generation still rejects62553source rows awaiting consumer reconciliation;targeted registered projection does not relax final gate.",
+        "Other actual consumers,clients/players,42media items,language-rule review and final whole-project acceptance remain incomplete."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11603,7 +11631,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,6columns complete,missing0;onlyone combat Items row added;all77683old rows unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54485/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete. Later195newdirect readers/187keys separately proved;not counted into older full snapshot.17fixedUI tables and pure formatter consumers integrated;other native consumer closure remains.",
+    "translationStatus": "Master77684rows,6columns complete,missing0;onlyone combat Items row added;all77683old rows unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54485/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete. Later195newdirect readers/187keys separately proved;not counted into older full snapshot.17fixedUI tables and pure formatter consumers integrated;other native consumer closure remains. Latest shared read-only batch adds54direct readers separately;1English tool prose cell corrected,other466103master cells retained;29distinct Vitest pass. Full table generation still rejects62553unreconciled source rows.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12096,6 +12124,34 @@
       "locales": 6,
       "canonicalSourceUnchanged": true,
       "status": "integrated-and-focused-checks-passed;global-index-proof-reconciliation-pending"
+    },
+    "latestReadOnlyInstructionsBatch": {
+      "id": "readonly-instructions-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "4b51967eb3d206961f8388ed830bcb6ec471333c",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "54 direct readers/54 keys for shared read-only system, repair, result boundaries, tool descriptions and known native errors.",
+        "20 tools;41 unique descriptions/45 source positions generated from one master;canonical schemas,grants,budgets and author content retained.",
+        "Two WorkflowRunner Context Gateway calls forward captured locale;foreign durable bindings verify locale/selected metadata without rewriting historical runs."
+      ],
+      "evidence": [
+        {
+          "command": "Focused shared English execution, six-locale metadata, prior protocol/permission regressions and source checks",
+          "result": "29 distinct Vitest cases and1route pass;324locale reads/270controls,120tool presentations. Sync config preflight restored and affected case rerun;other passed cases reused. StrictApp/test,lint and resources/source checks pass. No real network/model,foreground window or build."
+        }
+      ],
+      "masterRows": 77684,
+      "changedMasterCells": 1,
+      "retainedMasterCells": 466103,
+      "changedHostCells": 2,
+      "retainedHostCells": 508090,
+      "proof": "tests/fixtures/i18n/readonly-instructions-integration-20261211.json",
+      "remaining": [
+        "Full source index remains c777a79d8 snapshot;195UI+54shared readers are separate precise deltas.",
+        "Full table generation still rejects62553source rows awaiting consumer reconciliation;targeted registered projection does not relax final gate.",
+        "Other actual consumers,clients/players,42media items,language-rule review and final whole-project acceptance remain incomplete."
+      ]
     }
   }
 }

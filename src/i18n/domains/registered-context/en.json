@@ -360,7 +360,7 @@
   "agentUserGoal": "【User goal】\n{goal}",
   "gatewayToolQuery": "Query the catalog by entity, story arc, explicit timeline and bounded relationships within the host-authorized frozen world and viewpoint. Returns a match receipt; atoms and original text must still be read using read_context_resource/read_original_evidence.",
   "gatewayToolList": "List authorized Canon resource short metadata and category counts for this page within the frozen scope. Paginated; returns no body text.",
-  "gatewayToolSearch": "Search the current Canon catalog with stable pagination by keywords, resource kinds, entity/story-arc relationships and time boundaries.",
+  "gatewayToolSearch": "Search the current Canon catalog with stable pagination by keywords, resource kinds, entity and story arc relationships and time boundaries.",
   "gatewayToolRead": "Read one explicit resource key at an authorized depth and issue an opaque SourceRef capability for retrieving the original text.",
   "gatewayToolOriginal": "Retrieve current-version Canon original text using an opaque SourceRef capability previously issued by this Gateway session.",
   "agentPersona": "You are StoryForge’s read-only project copilot.",

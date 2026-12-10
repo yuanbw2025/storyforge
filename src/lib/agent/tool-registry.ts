@@ -1,4 +1,7 @@
+import { formatProjectCopyText as formatSfReadOnlyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { agentProtocolFailureTextV1 } from '../../i18n/agent-protocol-failure'
 import { db } from '../db/schema'
 import { parseInspirationFragments } from '../inspiration/workspace'
 import { assembleContext } from '../registry/assemble-context'
@@ -436,12 +439,15 @@ async function executeReadTool(
   context: AgentToolExecutionContext,
   rawArgs: Record<string, unknown>,
 ): Promise<AgentToolResult> {
+  const locale = context.locale
+  context = { ...context }
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   try {
     const args = validateArgs(spec, rawArgs)
     const assembled = await assembleContext(await resolveScope(spec, context, args))
     return {
       ok: true,
-      content: assembled.text || '当前作用域内没有可用数据。',
+      content: assembled.text || formatSfReadOnlyText(locale, "/source_2135b821b6ae69723ba974ef", '当前作用域内没有可用数据。'),
       meta: {
         toolName: spec.name,
         sourceKeys: spec.sourceKeys,
@@ -456,7 +462,7 @@ async function executeReadTool(
       },
     }
   } catch (error) {
-    return failure(spec, error instanceof Error ? error.message : '工具执行失败')
+    return failure(spec, agentProtocolFailureTextV1(locale, error, error instanceof Error ? error.message : formatSfReadOnlyText(locale, "/source_bd8394d9a293ccb2b7900d09", '工具执行失败')))
   }
 }
 
@@ -519,12 +525,14 @@ export async function executeAgentTool(
   context: AgentToolExecutionContext,
   args: Record<string, unknown> = {},
 ): Promise<AgentToolResult> {
+  const locale = context.locale
   const tool = AGENT_TOOL_BY_NAME.get(name)
   if (!tool) {
+    if (locale !== undefined) await prepareProjectCopyLocale(locale)
     return {
       ok: false,
       content: '',
-      error: `未知工具：${name}`,
+      error: ((sfReadOnlyP0: string) => formatSfReadOnlyText(locale, "/source_9a08ad8f5911e2988b47a010", `未知工具：${sfReadOnlyP0}`, {p0: sfReadOnlyP0}))(`${(name)}`),
       meta: emptyMeta(name, [], 0),
     }
   }
