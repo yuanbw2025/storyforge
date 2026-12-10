@@ -10,6 +10,7 @@ import { adoptComicProfessionalCandidateV1, generateComicProfessionalCandidateV1
   rejectComicProfessionalCandidateV1, stopWaitingComicProfessionalTaskV1,
 } from '../comic/durable-production'
 import { listComicProductionV1, requireComicProductionStartV1, startComicProductionV1 } from '../comic/production'
+import { inspectComicQualityV1 } from '../comic/qa'
 import { listComicReleasesV1, previewComicReleaseV1, publishComicReleaseV1, readComicReleaseManifestV1 } from '../comic/release'
 import { listComicPages, listComicVisualSubjects } from '../comic/service'
 import { db } from '../db/schema'
@@ -64,6 +65,17 @@ export async function readMcpComicStatus(owner: Owner) {
     issues: production.reviewIssues.map(row => ({ issueId: row.id, issueHash: hashCanonicalValueInTransactionV1(row),
       key: row.stableKey, category: row.category, pageKey: row.pageKey, panelKey: row.panelKey, status: row.status })),
   }
+}
+
+export async function prepareMcpComicQualityRead(owner: Owner, args: McpToolArguments['storyforge_comic_quality_read']) {
+  const root = await comicRoot(owner)
+  if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash) {
+    throw new McpActionError('conflict', 'Read the current comic revision before requesting the native quality report.')
+  }
+  const report = await inspectComicQualityV1(owner.scope)
+  const { checkedAt: _checkedAt, ...findings } = report
+  if ((await comicRoot(owner)).revision !== root.revision) throw new McpActionError('conflict', 'The comic changed during the native quality inspection.')
+  return { root, report, reviewHash: hashCanonicalValueInTransactionV1({ revision: root.revision, manifestHash: root.activeSourceManifestHash, findings }) }
 }
 
 export async function prepareMcpComicStart(owner: Owner, args: Start) {

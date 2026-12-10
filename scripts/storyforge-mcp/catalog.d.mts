@@ -1006,7 +1006,9 @@ export interface McpToolArguments {
   storyforge_comic_media_upload: RequestKey & { target: ComicMediaTarget; rights: ComicMediaRights }
   storyforge_comic_media_select: RequestKey & ComicMediaAsset & { target: ComicMediaTarget }
   storyforge_comic_media_read: RequestKey & ComicMediaAsset
+  storyforge_comic_media_remove: RequestKey & ComicMediaAsset & { adaptationRevision: number; manifestHash: string; clearReferences?: boolean }
   storyforge_comic_status: Record<string, never>
+  storyforge_comic_quality_read: RequestKey & { adaptationRevision: number; manifestHash: string }
   storyforge_comic_page_read: RequestKey & { adaptationRevision: number; manifestHash: string } & ComicPageEditorReferenceV1
   storyforge_comic_editor_apply: RequestKey & { adaptationRevision: number; manifestHash: string; change: ComicEditorChangeV1 }
   storyforge_comic_start: RequestKey & { adaptationRevision: number; manifestHash: string }

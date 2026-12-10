@@ -26,6 +26,7 @@ import {
 } from '../media/blob-store'
 import { requestOpenAICompatibleImagesV1 } from '../media/transport'
 import { comicMediaRemovalTransactionTablesV1, removeComicMediaRowsInTransactionV1 } from './media-lifecycle'
+import type { ComicEditorCommitV1 } from './service'
 import { assertMediaRightsV1 } from '../media/rights'
 
 async function requireComicRoot(scope: WorkspaceScope, requireEditable = false) {
@@ -443,16 +444,19 @@ export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; as
   })
 }
 
-export async function removeComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; clearReferences?: boolean }): Promise<{ blobObjectId: number; blobDeleted: boolean }> {
+export async function removeComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; clearReferences?: boolean }, commit?: ComicEditorCommitV1): Promise<{ blobObjectId: number; blobDeleted: boolean }> {
   const command = { scope: { ...input.scope }, assetKey: input.assetKey, clearReferences: input.clearReferences === true }
   const scope = await resolveScope({ scope: command.scope })
   const root = await requireComicRoot(scope, true)
-  const blobObjectId = await db.transaction('rw', comicMediaRemovalTransactionTablesV1(), async () => {
+  const tables = scopeTransactionTables(...comicMediaRemovalTransactionTablesV1(), ...commit?.commitTables ?? [])
+  const blobObjectId = await db.transaction('rw', tables, async transaction => {
     const current = await requireComicRoot(scope, true)
     if (current.id !== root.id) throw new Error('[media] 改编根已变化，请刷新')
+    await commit?.assertBeforeChange?.(transaction)
     const [blob] = await removeComicMediaRowsInTransactionV1({ scope, adaptationProjectId: root.id!,
       assetKeys: [command.assetKey], clearReferences: command.clearReferences })
     if (blob == null) throw new Error('[media] 图片缺少可清理的 Blob 身份')
+    await commit?.assertCommitAuthority?.(transaction)
     return blob
   })
   const remaining = await db.comicMediaAssets.where('blobObjectId').equals(blobObjectId).count()

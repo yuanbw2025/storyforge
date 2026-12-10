@@ -6781,16 +6781,30 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     expect(calls).toBe(modelCountBeforeReview)
     const withoutArt = await status()
     expect((await invoke(client, 'comic_release_preview', { adaptationRevision: withoutArt.revision, tier: 'visual' })).state).toBe('conflict')
-    const png = Buffer.from(await page.evaluate(async () => {
+    const readQuality = async (requestKey: string, current: Record<string, unknown>) => {
+      const pending = await invoke(client, 'comic_quality_read', { requestKey, adaptationRevision: current.revision, manifestHash: current.manifestHash })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approveButton.click()
+      const report = await waitForOperation(client, pending.operationId!, 'completed', 12_000)
+      return readAndReleaseMcpJson(client, report.result?.attachment as McpTestAttachment)
+    }
+    expect(await readQuality('comic-native-quality-before-art', withoutArt)).toMatchObject({ pageCount: 1, selectedPanelCount: 0, canVisualRelease: false })
+    const [png, generatedPng] = (await page.evaluate(async () => {
       const canvas = document.createElement('canvas')
       canvas.width = 1024
       canvas.height = 1536
       const context = canvas.getContext('2d')!
       context.fillStyle = '#2d4f6e'
       context.fillRect(0, 0, canvas.width, canvas.height)
-      const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), 'image/png'))
-      return Array.from(new Uint8Array(await blob.arrayBuffer()))
-    }))
+      const readPng = async () => {
+        const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!), 'image/png'))
+        return Array.from(new Uint8Array(await blob.arrayBuffer()))
+      }
+      const authorImage = await readPng()
+      context.fillStyle = '#453450'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      return [authorImage, await readPng()]
+    })).map(bytes => Buffer.from(bytes))
     const [{ panels: [panel] }] = withoutArt.pages as { panels: { panelId: number; revision: number }[] }[]
     const target = { kind: 'panel', id: panel.panelId, revision: panel.revision }
     const rights = { commercialUse: 'allowed', redistribution: 'allowed', attribution: '验收作者', declaration: '仅用于后台验收的画布。' }
@@ -6802,7 +6816,7 @@ test('MCP confirms native comic stage candidates and preserves the original mode
       expect(request.prompt).toContain(imageCalls === 1 ? '转动手腕' : '林岚')
       expect(Object.keys(request).sort()).toEqual(['model', 'n', 'prompt', 'response_format', 'size'])
       await route.fulfill({ json: { id: 'comic-fixture-' + imageCalls,
-        data: Array.from({ length: request.n }, () => ({ b64_json: png.toString('base64') })) } })
+        data: Array.from({ length: request.n }, () => ({ b64_json: generatedPng.toString('base64') })) } })
     })
     const imageRequest = { target, rights, imageModel: 'comic-image-test' }
     expect((await invoke(client, 'comic_media_generate', { ...imageRequest, requestKey: 'comic-image-without-capability' })).state).toBe('conflict')
@@ -6821,7 +6835,7 @@ test('MCP confirms native comic stage candidates and preserves the original mode
       expect(ready.result?.assets).toHaveLength(3)
       expect(ready.result?.assets).toEqual(expect.arrayContaining([expect.objectContaining({
         provider: 'openai-compatible', model: 'comic-image-test', referenceAssetKeys: [],
-        contentHash: createHash('sha256').update(png).digest('hex'),
+        contentHash: createHash('sha256').update(generatedPng).digest('hex'),
       })]))
       return ready
     }
@@ -6878,6 +6892,7 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     const final = await status()
     expect(final).toMatchObject({ counts: { facts: 2, causalEdges: 1, decisions: 1, beats: 1, pages: 1, visualSubjects: 1 },
       pages: [{ key: 'page_1', panels: [{ key: 'panel_1', hasImagePrompt: true, selectedMediaAssetKey: expect.any(String), visualReviewRevision: expect.any(Number) }] }] })
+    expect(await readQuality('comic-native-quality-ready', final)).toMatchObject({ pageCount: 1, selectedPanelCount: 1, canVisualRelease: true })
     const releaseInput = { adaptationRevision: final.revision, tier: 'visual', label: '旧车站视觉验收稿' }
     const preview = await invoke(client, 'comic_release_preview', releaseInput)
     expect(preview).toMatchObject({ state: 'available', result: { tier: 'visual', pageCount: 1, sourceManifestHash: initial.manifestHash, version: 1 } })
@@ -6891,13 +6906,16 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     await simulateMcpReplyLoss(page, publish.operationId!)
     expect((await waitForOperation(client, publish.operationId!, 'committed')).result).toEqual(release.result)
     const { default: JSZip } = await import('jszip')
+    let releasedPagePng: Buffer | undefined
     for (const format of ['json', 'markdown', 'png-zip', 'webp-zip', 'cbz', 'print-html', 'pdf']) {
       const file = await invoke(client, 'work_release_export', { requestKey: 'comic-export-' + format, format,
         releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash })
       expect(file.state, JSON.stringify(file)).toBe('awaiting_author')
       await approveButton.click()
       const done = await waitForOperation(client, file.operationId!, 'completed')
-      const bytes = await readMcpAttachment(client, done.result?.attachment as McpTestAttachment)
+      const attachment = done.result?.attachment as McpTestAttachment
+      const bytes = await readMcpAttachment(client, attachment)
+      expect((await invoke(client, 'attachment_release', { attachmentId: attachment.id })).state).toBe('completed')
       if (format === 'json') {
         const manifest = JSON.parse(bytes.toString('utf8'))
         expect(manifest).toMatchObject({ schema: 'storyforge.comic-release', tier: 'visual',
@@ -6931,6 +6949,7 @@ test('MCP confirms native comic stage candidates and preserves the original mode
         const pages = zip.file(format === 'webp-zip' ? /\.webp$/ : /\.png$/)
         expect(pages).toHaveLength(1)
         const image = await pages[0].async('nodebuffer')
+        if (format === 'png-zip') releasedPagePng = image
         expect(format === 'webp-zip' ? image.subarray(8, 12).toString('ascii') : image.subarray(1, 4).toString('ascii'))
           .toBe(format === 'webp-zip' ? 'WEBP' : 'PNG')
       }
@@ -6956,6 +6975,46 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     ] })
     expect((await invoke(client, 'comic_status')).result).toMatchObject({ state: 'review', revision: opened.result?.adaptationRevision })
     expect((await invoke(client, 'work_release_list')).result?.releases).toEqual([expect.objectContaining({ releaseHash: release.result?.releaseHash })])
+    const reopenedStatus = await status()
+    const removalArgs = { ...art, adaptationRevision: reopenedStatus.revision, manifestHash: reopenedStatus.manifestHash }
+    const withoutClearance = await invoke(client, 'comic_media_remove', { ...removalArgs, requestKey: 'comic-cannot-silently-remove-selection' })
+    expect(withoutClearance.state).toBe('conflict')
+    const requestRemoval = (requestKey: string) => invoke(client, 'comic_media_remove', { ...removalArgs, requestKey, clearReferences: true })
+    const rejectReceipt = await requestRemoval('comic-remove-media-with-receipt-fault')
+    expect(rejectReceipt.state, JSON.stringify(rejectReceipt)).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (!(changes.authorEditReceipt as { comicMediaRemoval?: unknown } | undefined)?.comicMediaRemoval) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw Error('Fixture could not write the comic media removal receipt.')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+    })
+    await approveButton.click()
+    await waitForOperation(client, rejectReceipt.operationId!, 'needs_verification', 12_000)
+    expect((await invoke(client, 'comic_media_list')).result?.assets).toEqual(expect.arrayContaining([expect.objectContaining({ ...art, selected: true })]))
+    const remove = await requestRemoval('comic-remove-media-confirmed')
+    expect(remove.state, JSON.stringify(remove)).toBe('awaiting_author')
+    await expect(dialog.getByText(/selectedPanels[\s\S]*panel_1/)).toBeVisible()
+    await approveButton.click()
+    const removed = await waitForOperation(client, remove.operationId!, 'committed', 12_000)
+    expect(removed.result).toMatchObject({ ...art, clearedPanelIds: [target.id], clearedSubjectIds: [], clearedReferenceKeys: [] })
+    await simulateMcpReplyLoss(page, remove.operationId!)
+    expect((await waitForOperation(client, remove.operationId!, 'committed')).result).toEqual(removed.result)
+    expect((await invoke(client, 'comic_media_list')).result?.assets).not.toEqual(expect.arrayContaining([expect.objectContaining({ contentHash: art.contentHash })]))
+    expect((await invoke(client, 'comic_media_read', { ...art, requestKey: 'comic-read-removed-draft-media' })).state).toBe('not_available')
+    expect((await status()).pages).toMatchObject([{ panels: [{ selectedMediaAssetKey: null, visualReviewRevision: null }] }])
+    const retained = await invoke(client, 'work_release_export', { requestKey: 'comic-original-archive-after-draft-removal', format: 'png-zip',
+      releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash })
+    expect(retained.state).toBe('awaiting_author')
+    await approveButton.click()
+    const retainedResult = await waitForOperation(client, retained.operationId!, 'completed')
+    const retainedBytes = await readMcpAttachment(client, retainedResult.result?.attachment as McpTestAttachment)
+    const archive = await JSZip.loadAsync(retainedBytes, { checkCRC32: true })
+    expect(releasedPagePng).toBeDefined()
+    expect(await archive.file(/\.png$/)[0].async('nodebuffer')).toEqual(releasedPagePng)
   } finally { await client.close() }
 })
 

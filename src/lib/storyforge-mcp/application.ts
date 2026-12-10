@@ -443,6 +443,8 @@ interface PendingRequest {
   adaptationIssueReviewHash?: string
   adaptationAuthorReviewHash?: string
   comicEditorReviewHash?: string
+  comicQualityReviewHash?: string
+  comicMediaRemovalReviewHash?: string
   proseApprovalHash?: string
   selectionEditApprovalHash?: string
   factApprovalHash?: string
@@ -3632,6 +3634,11 @@ export class McpApplication {
       const result = await recoverMcpComicMedia(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_comic_media_remove') {
+      const { recoverMcpComicMediaRemoval } = await import('./comic-media')
+      const result = await recoverMcpComicMediaRemoval(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_comic_start' || row.name === 'storyforge_comic_release_publish') {
       const api = await import('./comic')
       const recover = row.name === 'storyforge_comic_start' ? api.recoverMcpComicStart : api.recoverMcpComicRelease
@@ -5938,6 +5945,21 @@ export class McpApplication {
       const { metadata } = await readMcpComicMedia(await readAuthorizedWorkspace(this.auth), command.args)
       pending.comic = { stage: 'comic-media-read', targets: [metadata.assetKey + ' / ' + metadata.contentHash] }
     }
+    if (command.name === 'storyforge_comic_media_remove') {
+      const { prepareMcpComicMediaRemoval } = await import('./comic-media')
+      const { review, reviewHash } = await prepareMcpComicMediaRemoval(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: 'remove-media', manifestHash: command.args.manifestHash, targets: [review.asset.stableKey],
+        draft: JSON.stringify({ original: review.original, selectedPanels: review.selectedPanels.map(panel => panel.stableKey),
+          selectedSubjects: review.selectedSubjects.map(subject => subject.stableKey),
+          referenceImages: review.references.map(asset => asset.stableKey) }, null, 2) }
+      pending.comicMediaRemovalReviewHash = reviewHash
+    }
+    if (command.name === 'storyforge_comic_quality_read') {
+      const { prepareMcpComicQualityRead } = await import('./comic')
+      const { report, reviewHash } = await prepareMcpComicQualityRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: 'read-quality', manifestHash: command.args.manifestHash, draft: JSON.stringify(report, null, 2) }
+      pending.comicQualityReviewHash = reviewHash
+    }
     if (command.name === 'storyforge_comic_start') {
       const { prepareMcpComicStart } = await import('./comic')
       const ready = await prepareMcpComicStart(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7592,7 +7614,7 @@ export class McpApplication {
         || command.name === 'storyforge_world_rules_change' || command.name === 'storyforge_world_rules_remove'
         || command.name === 'storyforge_world_rules_draft_retry' || command.name === 'storyforge_world_rules_draft_discard'
         || command.name === 'storyforge_story_arc_generate' || command.name === 'storyforge_story_arc_candidate_decide' || command.name === 'storyforge_story_arc_candidate_revise'
-        || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select'
+        || command.name === 'storyforge_comic_media_upload' || command.name === 'storyforge_comic_media_select' || command.name === 'storyforge_comic_media_remove'
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
         || command.name === 'storyforge_adaptation_reopen'
@@ -9610,6 +9632,22 @@ export class McpApplication {
     if (command.name === 'storyforge_comic_media_select') {
       const { selectMcpComicMedia } = await import('./comic-media')
       return { state: 'committed', result: await selectMcpComicMedia(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_comic_media_remove') {
+      const { removeMcpComicMedia } = await import('./comic-media')
+      if (!pending.comicMediaRemovalReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await removeMcpComicMedia(owner, this.auth, row.id, command.args, pending.comicMediaRemovalReviewHash) }
+    }
+    if (command.name === 'storyforge_comic_quality_read') {
+      const { prepareMcpComicQualityRead } = await import('./comic')
+      const { root, report, reviewHash } = await prepareMcpComicQualityRead(owner, command.args)
+      if (reviewHash !== pending.comicQualityReviewHash) throw new McpActionError('conflict', 'The native quality report changed during author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { adaptationRevision: root.revision, pageCount: report.pageCount, issueCount: report.issues.length,
+        canStoryboardRelease: report.canStoryboardRelease, canVisualRelease: report.canVisualRelease,
+        attachment: await this.attachments.add(blob, `comic-quality-r${root.revision}.json`, this.auth.signal),
+      } }
     }
     if (command.name === 'storyforge_comic_start') {
       const { startMcpComic } = await import('./comic')

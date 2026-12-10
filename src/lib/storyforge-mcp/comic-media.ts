@@ -1,29 +1,35 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import Dexie, { type Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
 import { commitUploadedComicAssetV1, generateComicPanelCandidatesV1, generateComicSubjectCandidatesV1,
-  listComicMediaAssets, previewComicImageGenerationV1, selectComicMediaAssetV1 } from '../comic/media-service'
+  listComicMediaAssets, previewComicImageGenerationV1, removeComicMediaAssetV1, selectComicMediaAssetV1 } from '../comic/media-service'
+import { comicPanelDraftKeyV1, readComicAuthorDraft } from '../comic/authoring'
+import { comicMediaRemovalTransactionTablesV1, inspectComicMediaRemovalV1 } from '../comic/media-lifecycle'
 import { listComicPages, listComicVisualSubjects } from '../comic/service'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
+import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { db } from '../db/schema'
 import { prepareMediaBlobV1, readVerifiedMediaBlobV1 } from '../media/blob-store'
 import { imageBindingFromAIConfigV1 } from '../media/capability'
 import { MAX_RASTER_IMAGE_BYTES_V1 } from '../media/raster-image'
-import type { ComicMediaAsset, ComicTargetSpecV1, MediaRightsV1 } from '../types'
+import type { ComicMediaAsset, ComicPanel, ComicTargetSpecV1, ComicVisualSubject, MediaRightsV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { scopeTransactionTables } from '../workspace/scope'
 import { readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_comic_media_generate']
 type Upload = McpToolArguments['storyforge_comic_media_upload']
 type Select = McpToolArguments['storyforge_comic_media_select']
+type Remove = McpToolArguments['storyforge_comic_media_remove']
 type AssetRef = Pick<McpToolArguments['storyforge_comic_media_read'], 'assetKey' | 'contentHash'>
 type Target = Upload['target']
 
-async function mediaRoot(owner: Owner, editing = false) {
-  const root = await readMcpAdaptationRoot(owner)
+async function mediaRoot(owner: Owner, editing = false, transaction?: Transaction) {
+  const root = await readMcpAdaptationRoot(owner, transaction)
   if (root.medium !== 'comic') throw mcpUnavailable()
   if (editing && root.status === 'complete') throw new McpActionError('conflict', 'Reopen the native comic review before changing its media.')
   return root
@@ -216,4 +222,98 @@ export async function selectMcpComicMedia(owner: Owner, auth: McpAuthorization, 
   const proof = await recoverMcpComicMedia(owner, operationId)
   if (!proof || proof.snapshotId !== snapshotId) throw Error('The comic image selection was not verifiable.')
   return proof
+}
+
+function mediaRemovalTables() {
+  return scopeTransactionTables(...comicMediaRemovalTransactionTablesV1(), db.agentConversations, db.agentEvents, db.snapshots)
+}
+
+function matchesComicDraft(saved: string | null, official: unknown) {
+  if (saved == null) return true
+  try { return canonicalStringify(JSON.parse(saved)) === canonicalStringify(official) }
+  catch { return false }
+}
+
+async function readMcpComicMediaRemoval(owner: Owner, args: Remove, transaction: Transaction) {
+  const root = await mediaRoot(owner, true, transaction)
+  if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash) {
+    throw new McpActionError('conflict', 'Read the current comic production revision and frozen source before removing media.')
+  }
+  const { scope } = owner
+  const current = await transaction.table<ComicMediaAsset, number>(db.comicMediaAssets.name).where('[workId+stableKey]')
+    .equals([scope.workId, args.assetKey]).first()
+  if (current?.adaptationProjectId !== root.id || current.projectId !== scope.projectId || current.workId !== scope.workId
+    || current.disposition !== 'available') throw mcpUnavailable()
+  const impact = await inspectComicMediaRemovalV1({ scope, adaptationProjectId: root.id, assetKeys: [args.assetKey] }, transaction)
+  const [original] = impact.originals
+  if (!original || original.contentHash !== args.contentHash) throw new McpActionError('conflict', 'Read the current native media content hash.')
+  if (impact.locked) throw new McpActionError('conflict', 'Unlock the affected panel, page or visual subject before removing its image.')
+  if (impact.panels.length + impact.subjects.length + impact.references.length > 0 && !args.clearReferences) {
+    throw new McpActionError('conflict', 'Explicitly approve clearing existing uses of this native image before asking the author to remove it.')
+  }
+  for (const panel of impact.panels) {
+    if (!matchesComicDraft(await readComicAuthorDraft(scope, comicPanelDraftKeyV1(panel), transaction), panel)) {
+      throw new McpActionError('conflict', 'Save the current panel draft before removing its selected image.')
+    }
+  }
+  for (const subject of impact.subjects) {
+    const { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status } = subject
+    const saved = await readComicAuthorDraft(scope, `subject:${subject.id}:r${subject.revision}`, transaction)
+    if (!matchesComicDraft(saved, { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status })) {
+      throw new McpActionError('conflict', 'Save the current visual subject draft before removing its selected image.')
+    }
+  }
+  const review = { asset: current, original, selectedPanels: impact.panels, selectedSubjects: impact.subjects, references: impact.references }
+  return { root, review, reviewHash: hashCanonicalValueInTransactionV1({ revision: root.revision, clearReferences: args.clearReferences === true, review }) }
+}
+
+export async function prepareMcpComicMediaRemoval(owner: Owner, args: Remove) {
+  await flushPendingEditsV1()
+  return db.transaction('r', mediaRemovalTables(), transaction => Dexie.waitFor(readMcpComicMediaRemoval(owner, args, transaction)))
+}
+
+export async function recoverMcpComicMediaRemoval(owner: Owner, operationId: string) {
+  const root = await mediaRoot(owner)
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  const saved = proof?.receipt.comicMediaRemoval
+  if (!proof || saved?.adaptationId !== root.id) return undefined
+  return { ...saved, snapshotId: proof.snapshotId, postStateHash: proof.receipt.postStateHash }
+}
+
+export async function removeMcpComicMedia(owner: Owner, auth: McpAuthorization, operationId: string, args: Remove, reviewHash: string) {
+  const stale = () => new McpActionError('conflict', 'The selected comic image or its current references changed during approval.')
+  const before = await prepareMcpComicMediaRemoval(owner, args)
+  if (before.reviewHash !== reviewHash) throw stale()
+  const snapshotId = await snapshotMediaAction(owner, auth, '删除漫画图片候选前')
+  const assertBeforeChange = async (transaction: Transaction) => {
+    guardMcpTransaction(auth, transaction)
+    await assertWorkspaceCommitAuthority(auth, transaction)
+    if ((await readMcpComicMediaRemoval(owner, args, transaction)).reviewHash !== reviewHash) throw stale()
+  }
+  const saveReceipt = async (transaction: Transaction) => {
+    const root = await mediaRoot(owner, true, transaction)
+    const { asset, original, selectedPanels, selectedSubjects, references } = before.review
+    if (root.id !== before.root.id || root.revision !== before.root.revision) throw stale()
+    const media = transaction.table<ComicMediaAsset, number>(db.comicMediaAssets.name)
+    if (await media.get(asset.id!)) throw Error('The original native asset still exists in this comic draft.')
+    const panels = await transaction.table<ComicPanel, number>(db.comicPanels.name).bulkGet(selectedPanels.map(row => row.id!))
+    const subjects = await transaction.table<ComicVisualSubject, number>(db.comicVisualSubjects.name).bulkGet(selectedSubjects.map(row => row.id!))
+    const remaining = await media.bulkGet(references.map(row => row.id!))
+    if (panels.some((row, index) => !row || row.selectedMediaAssetKey !== null || row.revision !== selectedPanels[index].revision + 1)
+      || subjects.some((row, index) => !row || row.selectedMediaAssetKey !== null || row.revision !== selectedSubjects[index].revision + 1)
+      || remaining.some(row => !row || row.referenceAssetKeys.includes(args.assetKey))) throw Error('The native comic image references could not be verified.')
+    await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId,
+      changedRecords: 1 + panels.length + subjects.length + remaining.length, changeCount: 1,
+      postStateHash: hashCanonicalValueInTransactionV1({ root, removed: original, panels, subjects, remaining }),
+      comicMediaRemoval: { adaptationId: root.id, assetKey: args.assetKey, contentHash: original.contentHash, blobObjectId: original.blobObjectId,
+        clearedPanelIds: panels.map(row => row!.id!), clearedSubjectIds: subjects.map(row => row!.id!), clearedReferenceKeys: remaining.map(row => row!.stableKey) },
+    }, transaction)
+  }
+  await removeComicMediaAssetV1({ scope: owner.scope, assetKey: args.assetKey, clearReferences: args.clearReferences }, {
+    commitTables: mediaRemovalTables(), assertBeforeChange: transaction => Dexie.waitFor(assertBeforeChange(transaction)),
+    assertCommitAuthority: (transaction: Transaction) => Dexie.waitFor(saveReceipt(transaction)),
+  })
+  const result = await recoverMcpComicMediaRemoval(owner, operationId)
+  if (!result || result.snapshotId !== snapshotId) throw Error('The native image removal receipt could not be verified.')
+  return result
 }
