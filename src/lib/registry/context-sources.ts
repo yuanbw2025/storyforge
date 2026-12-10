@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText as formatTownText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { motionModelTargetV1, prepareMotionGenerationLocaleV1, motionGenerationTextV1 } from '../../i18n/motion-generation'
 import { prepareComicGenerationLocaleV1, comicGenerationTextV1 } from '../../i18n/comic-generation'
@@ -1125,6 +1127,8 @@ async function readAiTownRuntimeContext(input: AssembleContextInput): Promise<st
 }
 
 async function readAiTownDirectorRuntimeContext(input: AssembleContextInput): Promise<string> {
+  const locale = input.locale
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   const bound = await readBoundRuntimeContextSession(input, ['ai-town'])
   if (!bound) return ''
   const { session, scope } = bound
@@ -1146,32 +1150,32 @@ async function readAiTownDirectorRuntimeContext(input: AssembleContextInput): Pr
   const residents = town.content.residents.map(definition => {
     const current = town.residents[definition.residentKey]
     const location = town.content.map.locations.find(item => item.key === current.locationKey)
-    return `- ${definition.residentKey}｜${definition.name}｜${current.residencyStatus}｜地点=${location?.title ?? current.locationKey}｜行动=${current.activity}｜情绪=${current.mood}`
+    return ((sfTownP0: string, sfTownP1: string, sfTownP2: string, sfTownP3: string, sfTownP4: string, sfTownP5: string) => formatTownText(locale, "/source_af787e404bae3b593560cc2e", `- ${sfTownP0}｜${sfTownP1}｜${sfTownP2}｜地点=${sfTownP3}｜行动=${sfTownP4}｜情绪=${sfTownP5}`, {p0: sfTownP0, p1: sfTownP1, p2: sfTownP2, p3: sfTownP3, p4: sfTownP4, p5: sfTownP5}))(`${(definition.residentKey)}`, `${(definition.name)}`, `${(current.residencyStatus)}`, `${(location?.title ?? current.locationKey)}`, `${(current.activity)}`, `${(current.mood)}`)
   })
   const lifeThreads = town.content.lifeThreads.map(definition => {
     const current = town.lifeThreads[definition.key]
-    return `- ${definition.key}｜${definition.title}｜${current.stage}｜进度=${current.progress}`
+    return ((sfTownP0: string, sfTownP1: string, sfTownP2: string, sfTownP3: string) => formatTownText(locale, "/source_5d58cab9871235a95b4da67a", `- ${sfTownP0}｜${sfTownP1}｜${sfTownP2}｜进度=${sfTownP3}`, {p0: sfTownP0, p1: sfTownP1, p2: sfTownP2, p3: sfTownP3}))(`${(definition.key)}`, `${(definition.title)}`, `${(current.stage)}`, `${(current.progress)}`)
   })
-  const events = runtimeModule.availableAiTownEventSeedsV1(town.content, town).map(item => (
-    `- ${item.seed.key}｜${item.seed.title}｜强度=${item.seed.intensity}｜${item.available ? '可触发' : `不可触发:${item.reason}`}｜当前可观察参与者=${item.participantKeys.join('、') || '无'}｜${item.seed.summary}`
+  const events = runtimeModule.availableAiTownEventSeedsV1(town.content, town, locale).map(item => (
+    ((sfTownP0: string, sfTownP1: string, sfTownP2: string, sfTownP3: string, sfTownP4: string, sfTownP5: string) => formatTownText(locale, "/source_1fc981abb9fa5e9095ffa3fe", `- ${sfTownP0}｜${sfTownP1}｜强度=${sfTownP2}｜${sfTownP3}｜当前可观察参与者=${sfTownP4}｜${sfTownP5}`, {p0: sfTownP0, p1: sfTownP1, p2: sfTownP2, p3: sfTownP3, p4: sfTownP4, p5: sfTownP5}))(`${(item.seed.key)}`, `${(item.seed.title)}`, `${(item.seed.intensity)}`, `${(item.available ? formatTownText(locale, "/source_4bbc003cc5d7ffe4fd51468a", '可触发') : ((sfTownP0: string) => formatTownText(locale, "/source_5c62030a76e7f59e6550833c", `不可触发:${sfTownP0}`, {p0: sfTownP0}))(`${(item.reason)}`))}`, `${(item.participantKeys.join('、') || formatTownText(locale, "/source_efa86a355b4287393093029c", '无'))}`, `${(item.seed.summary)}`)
   ))
   const relationships = Object.values(town.relationships)
     .filter(edge => edge.toResidentKey === 'player')
     .map(edge => `- ${edge.fromResidentKey}->player｜trust=${edge.trust}｜intimacy=${edge.intimacy}｜wariness=${edge.wariness}`)
-  const majorChangeEligibility = runtimeModule.aiTownMajorChangeEligibilityV1(town)
+  const majorChangeEligibility = runtimeModule.aiTownMajorChangeEligibilityV1(town, locale)
   return [
-    `【后日谈 AI 小镇导演运行上下文】${session.title}｜第${town.day}日｜${town.slot}｜天气=${town.weatherKey}｜事件序号=${state.lastSequence}`,
-    `【冻结运行源】${playable.packageHash.slice(0, 16)}｜玩家地点=${town.player.locationKey}｜今日事件强度余额=${town.cadence.remainingIntensity}`,
-    `【共同建设】${town.sharedProject.key}:${town.sharedProject.title}｜${town.sharedProject.progress}/${town.sharedProject.targetProgress}｜里程碑=${town.sharedProject.completed ? '已解锁' : '未解锁'}`,
-    '【居民公开运行状态】', ...residents,
-    '【生活线进度】', ...lifeThreads,
-    '【玩家可观察关系】', ...relationships,
-    '【事件闭集】', ...events,
-    '【最近公开事件】', ...(town.latestPublicEvents.slice(-12).map(item => `- ${item}`)),
-    `【重大变化提案门槛】${majorChangeEligibility.eligible ? '已满足' : `未满足：${majorChangeEligibility.reason}`}`,
-    `【允许的重大变化类型】${town.content.safety.majorChangeKinds.join('、') || '无'}`,
-    `【边界】${town.content.safety.boundaries.join('；')}`,
-    '只能选择标记为“可触发”的事件 seed，或提出一个尚未生效的重大变化候选。不得直接改变世界、资源、关系、知识或居民去留，不得读取或泄露居民私密事实。',
+    ((sfTownP0: string, sfTownP1: string, sfTownP2: string, sfTownP3: string, sfTownP4: string) => formatTownText(locale, "/source_46e39287630b4758a0632084", `【后日谈 AI 小镇导演运行上下文】${sfTownP0}｜第${sfTownP1}日｜${sfTownP2}｜天气=${sfTownP3}｜事件序号=${sfTownP4}`, {p0: sfTownP0, p1: sfTownP1, p2: sfTownP2, p3: sfTownP3, p4: sfTownP4}))(`${(session.title)}`, `${(town.day)}`, `${(town.slot)}`, `${(town.weatherKey)}`, `${(state.lastSequence)}`),
+    ((sfTownP0: string, sfTownP1: string, sfTownP2: string) => formatTownText(locale, "/source_d630771c3c1c97ba4934fff4", `【冻结运行源】${sfTownP0}｜玩家地点=${sfTownP1}｜今日事件强度余额=${sfTownP2}`, {p0: sfTownP0, p1: sfTownP1, p2: sfTownP2}))(`${(playable.packageHash.slice(0, 16))}`, `${(town.player.locationKey)}`, `${(town.cadence.remainingIntensity)}`),
+    ((sfTownP0: string, sfTownP1: string, sfTownP2: string, sfTownP3: string, sfTownP4: string) => formatTownText(locale, "/source_28521691aca77355cdaf5290", `【共同建设】${sfTownP0}:${sfTownP1}｜${sfTownP2}/${sfTownP3}｜里程碑=${sfTownP4}`, {p0: sfTownP0, p1: sfTownP1, p2: sfTownP2, p3: sfTownP3, p4: sfTownP4}))(`${(town.sharedProject.key)}`, `${(town.sharedProject.title)}`, `${(town.sharedProject.progress)}`, `${(town.sharedProject.targetProgress)}`, `${(town.sharedProject.completed ? formatTownText(locale, "/source_e4cf2de9b47ffd6e8dac15c5", '已解锁') : formatTownText(locale, "/source_308d62ba2360e3484962e916", '未解锁'))}`),
+    formatTownText(locale, "/source_709f588399d9d3bb0d652e21", '【居民公开运行状态】'), ...residents,
+    formatTownText(locale, "/source_38ee74e0aa034c80cbc4617c", '【生活线进度】'), ...lifeThreads,
+    formatTownText(locale, "/source_bee3ef8a6743defb4bc3863b", '【玩家可观察关系】'), ...relationships,
+    formatTownText(locale, "/source_04d6db85744374b09f2c23de", '【事件闭集】'), ...events,
+    formatTownText(locale, "/source_a0eb1e039fd79ca9d24a5f48", '【最近公开事件】'), ...(town.latestPublicEvents.slice(-12).map(item => `- ${item}`)),
+    ((sfTownP0: string) => formatTownText(locale, "/source_dd80aabd995189df5edf4d31", `【重大变化提案门槛】${sfTownP0}`, {p0: sfTownP0}))(`${(majorChangeEligibility.eligible ? formatTownText(locale, "/source_a42029434c657221de200d74", '已满足') : ((sfTownP0: string) => formatTownText(locale, "/source_91bcdb7cbb0095ca9c7c280d", `未满足：${sfTownP0}`, {p0: sfTownP0}))(`${(majorChangeEligibility.reason)}`))}`),
+    ((sfTownP0: string) => formatTownText(locale, "/source_6e6cf56d22f44009c76a738b", `【允许的重大变化类型】${sfTownP0}`, {p0: sfTownP0}))(`${(town.content.safety.majorChangeKinds.join('、') || formatTownText(locale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ((sfTownP0: string) => formatTownText(locale, "/source_8f126a3546d340a42cde42e7", `【边界】${sfTownP0}`, {p0: sfTownP0}))(`${(town.content.safety.boundaries.join('；'))}`),
+    formatTownText(locale, "/source_76a96ea686207dc2e3b60126", '只能选择标记为“可触发”的事件 seed，或提出一个尚未生效的重大变化候选。不得直接改变世界、资源、关系、知识或居民去留，不得读取或泄露居民私密事实。'),
   ].join('\n')
 }
 

@@ -1,3 +1,6 @@
+import { getLang } from '../i18n'
+import { prepareProjectCopyLocale } from '../i18n/project-copy'
+import { formatProjectCopyText as formatTownText } from '../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
@@ -213,13 +216,16 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       await refresh()
     }),
     direct: async aiConfig => withBusy(async () => {
+      const locale = getLang()
+      await prepareProjectCopyLocale(locale)
       const scope = get().scope
       const base = await version()
       if (!scope) throw new SfProjectCopyError("/source_dea11e43c0ddaf3189c2e992", '[ai-town] 工作区未就绪')
       const generated = await generateAiTownDirectorCandidateV1({
+        locale,
         scope,
         productRuntimeSessionId: base.sessionId,
-        objective: '在当前地点、时段、事件冷却和居民生活线约束下，让小镇自然向前发展一步。',
+        objective: formatTownText(locale, "/source_ac0d5cdea0da3b5ed87d3267", '在当前地点、时段、事件冷却和居民生活线约束下，让小镇自然向前发展一步。'),
         aiConfig,
         onRunCreated: runId => { set({ directorRunId: runId }) },
       })

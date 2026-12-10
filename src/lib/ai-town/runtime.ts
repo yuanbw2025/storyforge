@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText as formatTownText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -934,34 +936,35 @@ export interface AiTownMajorChangeEligibilityV1 {
   reason: string | null
 }
 
-export function aiTownMajorChangeEligibilityV1(state: AiTownRuntimeStateV1): AiTownMajorChangeEligibilityV1 {
-  if (state.day < 7) return { eligible: false, reason: '重大变化最早只能在第 7 个游戏日提出' }
+export function aiTownMajorChangeEligibilityV1(state: AiTownRuntimeStateV1, locale?: LangCode): AiTownMajorChangeEligibilityV1 {
+  if (state.day < 7) return { eligible: false, reason: formatTownText(locale, "/source_e65cb28198191e47f6809013", '重大变化最早只能在第 7 个游戏日提出') }
   if (state.pendingMajorChanges.some(candidate => candidate.status === 'pending')) {
-    return { eligible: false, reason: '已有重大变化等待确认' }
+    return { eligible: false, reason: formatTownText(locale, "/source_68ea18b038a5f85743a274d7", '已有重大变化等待确认') }
   }
   const hasAccumulatedPressure = state.sharedProject.progress > 0
     || Object.values(state.lifeThreads).some(thread => thread.progress > 0)
-  if (!hasAccumulatedPressure) return { eligible: false, reason: '尚无可审计的长期生活线或共同建设积累' }
+  if (!hasAccumulatedPressure) return { eligible: false, reason: formatTownText(locale, "/source_10922a08ae0cd61bd3292771", '尚无可审计的长期生活线或共同建设积累') }
   return { eligible: true, reason: null }
 }
 
 export function availableAiTownEventSeedsV1(
   content: AiTownRuntimeContentV1,
   state: AiTownRuntimeStateV1,
+  locale?: LangCode,
 ): AiTownEventAvailabilityV1[] {
   return content.eventSeeds.map(seed => {
     const participantKeys = seed.participantKeys.filter(key => state.residents[key]?.residencyStatus === 'resident'
       && state.residents[key]?.locationKey === state.player.locationKey)
     const lastDay = state.cadence.seedLastTriggeredDay[seed.key]
     let reason: string | null = null
-    if (state.day < seed.minimumDay) reason = `第 ${seed.minimumDay} 日后才可能发生`
-    else if (!seed.eligibleSlots.includes(state.slot)) reason = '当前时段不符合事件条件'
-    else if (lastDay != null && state.day - lastDay < seed.cooldownDays) reason = '事件仍在冷却'
-    else if (seed.intensity > state.cadence.remainingIntensity) reason = '今日事件强度预算不足'
-    else if (seed.intensity >= 4 && state.cadence.highIntensityStreak >= content.cadence.highIntensityStreakLimit) reason = '高强度事件需要留出喘息期'
+    if (state.day < seed.minimumDay) reason = ((sfTownP0: string) => formatTownText(locale, "/source_3aa32b04c6b0d20ff590b446", `第 ${sfTownP0} 日后才可能发生`, {p0: sfTownP0}))(`${(seed.minimumDay)}`)
+    else if (!seed.eligibleSlots.includes(state.slot)) reason = formatTownText(locale, "/source_d671892b2c51f2805d502237", '当前时段不符合事件条件')
+    else if (lastDay != null && state.day - lastDay < seed.cooldownDays) reason = formatTownText(locale, "/source_b1c679b29165eb0979f8fb8e", '事件仍在冷却')
+    else if (seed.intensity > state.cadence.remainingIntensity) reason = formatTownText(locale, "/source_745012fa7bea620f9ec74c59", '今日事件强度预算不足')
+    else if (seed.intensity >= 4 && state.cadence.highIntensityStreak >= content.cadence.highIntensityStreakLimit) reason = formatTownText(locale, "/source_3871b2af638001f88c78783b", '高强度事件需要留出喘息期')
     else if (seed.category === 'rare-crisis' && state.cadence.lastRareCrisisDay != null
-      && state.day - state.cadence.lastRareCrisisDay < content.cadence.rareCrisisCooldownDays) reason = '罕见危机仍在全局冷却'
-    else if (!participantKeys.length && !seed.locationKeys.includes(state.player.locationKey)) reason = '当前地点无法观察此事件'
+      && state.day - state.cadence.lastRareCrisisDay < content.cadence.rareCrisisCooldownDays) reason = formatTownText(locale, "/source_e8bb48d7c5cb388b20fd0b7b", '罕见危机仍在全局冷却')
+    else if (!participantKeys.length && !seed.locationKeys.includes(state.player.locationKey)) reason = formatTownText(locale, "/source_f3454db51bdddadc469079ba", '当前地点无法观察此事件')
     return { seed, available: reason == null, reason, participantKeys }
   })
 }

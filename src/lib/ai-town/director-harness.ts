@@ -1,3 +1,6 @@
+import { getLang, type LangCode } from '../../i18n'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { formatProjectCopyText as formatTownText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -136,19 +139,19 @@ function parseDraft(output: string): DirectorDraft {
   }
 }
 
-function modelMessages(objective: string, context: string): ChatMessage[] {
+function modelMessages(objective: string, context: string, locale?: LangCode): ChatMessage[] {
   return [{
     role: 'system',
     content: [
-      '你是 StoryForge 受治理的后日谈 AI 小镇导演。',
-      '优先从上下文中标记为“可触发”的事件 seed 选择一个，让居民的日常、关系和生活线自然生长。',
-      '只有当前事件闭集无法表达且确有长期结构性必要时，才能提出重大变化候选；候选不会自动生效。',
-      '不得创造新地点、新角色、新世界事实或未授权的剧烈转折，不得泄露任何私密信息。',
-      '只输出严格 JSON，不要 Markdown、解释或额外字段。',
-      '事件格式：{"kind":"ai-town-director","decision":"event","seedKey":"...","majorChange":null,"summary":"...","rationale":"..."}',
-      '重大变化格式：{"kind":"ai-town-director","decision":"major-change","seedKey":null,"majorChange":{"kind":"...","title":"...","residentKeys":["..."]},"summary":"...","rationale":"..."}',
+      formatTownText(locale, "/source_b219a57aa0be7c813b041e6a", '你是 StoryForge 受治理的后日谈 AI 小镇导演。'),
+      formatTownText(locale, "/source_81e60535787f35f51c3c1ef8", '优先从上下文中标记为“可触发”的事件 seed 选择一个，让居民的日常、关系和生活线自然生长。'),
+      formatTownText(locale, "/source_8f36293097df227dfb7fee1b", '只有当前事件闭集无法表达且确有长期结构性必要时，才能提出重大变化候选；候选不会自动生效。'),
+      formatTownText(locale, "/source_d60eeee7c8c4063a10ccaa13", '不得创造新地点、新角色、新世界事实或未授权的剧烈转折，不得泄露任何私密信息。'),
+      formatTownText(locale, "/source_ef0cb29493ceb62db013bff5", '只输出严格 JSON，不要 Markdown、解释或额外字段。'),
+      formatTownText(locale, "/source_9e3bd02ef466b5a1a8cb7c8a", '事件格式：{"kind":"ai-town-director","decision":"event","seedKey":"...","majorChange":null,"summary":"...","rationale":"..."}'),
+      formatTownText(locale, "/source_cddf35401024475a23327d19", '重大变化格式：{"kind":"ai-town-director","decision":"major-change","seedKey":null,"majorChange":{"kind":"...","title":"...","residentKeys":["..."]},"summary":"...","rationale":"..."}'),
     ].join('\n'),
-  }, { role: 'user', content: `【目标】${objective}\n\n${context}` }]
+  }, { role: 'user', content: ((sfTownP0: string, sfTownP1: string) => formatTownText(locale, "/source_d536125c21b5c827c0473e16", `【目标】${sfTownP0}\n\n${sfTownP1}`, {p0: sfTownP0, p1: sfTownP1}))(`${(objective)}`, `${(context)}`) }]
 }
 
 /** B37：AI 小镇导演输入预算跟随已绑定连接的已证实容量（预留本 Skill 输出），
@@ -175,6 +178,7 @@ export async function aiTownDirectorInputBudgetV1(input: {
 }
 
 function contract(input: {
+  locale: LangCode
   objective: string
   boundary: Awaited<ReturnType<typeof captureAiTownDirectorRuntimeHarnessBoundaryV1>>
   runtimeBindingHash: string
@@ -188,7 +192,7 @@ function contract(input: {
     scope: input.boundary.scope,
     permissions: { contextSourceKeys: ['aiTownDirectorRuntime'], writeTargets: [] },
     runtimeBindingHash: input.runtimeBindingHash,
-    executionBindings: [{ stepId: AI_TOWN_DIRECTOR_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill) }],
+    executionBindings: [{ stepId: AI_TOWN_DIRECTOR_STEP_ID_V1, ...createAgentSkillExecutionBindingV1(skill), ...(input.locale === 'zh-CN' ? {} : { instructionLocale: input.locale }) }],
     budget: { maxModelCalls: 1, maxToolCalls: 0, maxInputTokens: input.inputBudgetTokens, maxOutputTokens: skill.maxOutputTokens, maxAttemptsPerStep: 1 },
     acceptance: [
       { id: 'runtime.candidate', kind: 'output-present' as const, required: true },
@@ -227,6 +231,7 @@ async function verifiedTown(input: { scope: WorkspaceScope; productRuntimeSessio
 }
 
 export async function generateAiTownDirectorCandidateV1(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   productRuntimeSessionId: number
   objective?: string
@@ -235,7 +240,10 @@ export async function generateAiTownDirectorCandidateV1(input: {
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: AiTownDirectorCandidateV1 }> {
-  const objective = text(input.objective?.trim() || '在不破坏日常节奏的前提下，让当前小镇自然向前发展一步。', 'objective', 4_000)
+  const locale = input.locale ?? getLang()
+  const suppliedObjective = input.objective?.trim()
+  await prepareProjectCopyLocale(locale)
+  const objective = text(suppliedObjective || formatTownText(locale, "/source_1155aebfe568706dcbbeba51", '在不破坏日常节奏的前提下，让当前小镇自然向前发展一步。'), 'objective', 4_000)
   const skill = getAgentSkillV1('prose.ai-town-director')
   const boundary = await captureAiTownDirectorRuntimeHarnessBoundaryV1(input)
   const initial = await verifiedTown(input)
@@ -247,6 +255,7 @@ export async function generateAiTownDirectorCandidateV1(input: {
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const runtimeBindingHash = await hashCanonicalValue({
     executionBinding: createAgentSkillExecutionBindingV1(skill),
+    ...(locale === 'zh-CN' ? {} : { instructionLocale: locale, instructionTemplate: modelMessages('', '', locale) }),
     modelIdentity: input.runAI
       ? { provider: 'test-adapter', model: 'injected', transport: 'chat-v1' }
       : { provider: input.aiConfig?.provider, model: input.aiConfig?.model, transport: 'chat-v1' },
@@ -260,13 +269,14 @@ export async function generateAiTownDirectorCandidateV1(input: {
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
     worldGroupId: boundary.scope.worldGroupId,
-    contract: contract({ objective, boundary, runtimeBindingHash, inputBudgetTokens: directorInputBudget }),
+    contract: contract({ locale, objective, boundary, runtimeBindingHash, inputBudgetTokens: directorInputBudget }),
   })
   await input.onRunCreated?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: AI_TOWN_DIRECTOR_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: AI_TOWN_DIRECTOR_STEP_ID_V1, attempt: 1 })
   try {
     const assembled = await assembleContext({
+      locale,
       projectId: input.scope.projectId,
       scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId,
@@ -293,7 +303,7 @@ export async function generateAiTownDirectorCandidateV1(input: {
       attempt: 1,
       manifestHash: manifest.manifestHash,
     })
-    const prompt = modelMessages(objective, assembled.text)
+    const prompt = modelMessages(objective, assembled.text, locale)
     snapshot = await append(input.scope, snapshot, 'model.requested', {
       stepId: AI_TOWN_DIRECTOR_STEP_ID_V1,
       attempt: 1,
@@ -318,8 +328,8 @@ export async function generateAiTownDirectorCandidateV1(input: {
         .some(item => item.seed.key === draft.seedKey && item.available)
       if (!available) fail(new SfProjectCopyText("/source_b2cb01a15da40a8d1fcfa5ac",'模型选择了不存在或当前不可触发的事件'))
     } else {
-      const eligibility = aiTownMajorChangeEligibilityV1(verified.town)
-      if (!eligibility.eligible) fail(eligibility.reason ?? '重大变化尚未达到提案门槛')
+      const eligibility = aiTownMajorChangeEligibilityV1(verified.town, locale)
+      if (!eligibility.eligible) fail(eligibility.reason ?? formatTownText(locale, "/source_409a5bc2cfc24dfa22bd7648", '重大变化尚未达到提案门槛'))
       if (!verified.town.content.safety.majorChangeKinds.includes(draft.majorChange.kind)) fail(new SfProjectCopyText("/source_96fc81db344ae777af9b9374",'重大变化类型未获 Brief 授权'))
       if (draft.majorChange.residentKeys.some(key => !verified.town.residents[key]
         || verified.town.residents[key].residencyStatus !== 'resident')) fail(new SfProjectCopyText("/source_eb59f8a0b7a23fb9506d8b03",'重大变化居民范围无效'))

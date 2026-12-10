@@ -1575,3 +1575,11 @@ test('shared compression instruction changes select the captured-language path w
   assert.ok(plan(['src/lib/agent/context-compression.ts'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))
 })
+
+
+test('AI Town instruction and native reason changes select actual shared consumers without repeating them for translation-only edits', () => {
+  for (const file of ['src/lib/ai-town/consultation.ts', 'src/lib/ai-town/director-harness.ts', 'src/lib/ai-town/runtime.ts', 'src/lib/registry/context-sources.ts', 'src/stores/ai-town-player.ts', 'src/components/ai-town/AiTownPanel.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-ai-town-instructions.test.tsx'))
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-ai-town-instructions.test.tsx'))
+})

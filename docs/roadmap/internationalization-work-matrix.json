@@ -11617,6 +11617,29 @@
         "Existing Chinese-only anchor keyword matching remains under multilingual applicability review;localized prompts do not establish rule coverage.",
         "Other full instructions,actual consumers,clients/player,media and final acceptance remain."
       ]
+    },
+    {
+      "id": "ai-town-instructions-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "b06d44576",
+      "status": "shared-authoring-director-and-public-context-integrated;full-project-incomplete",
+      "scope": [
+        "46actual readers/45existing keys for S2consultation,S3director,public context,default system objectives and eligibility reasons.",
+        "Request locale captured before async reads and forwarded to registered source/model;foreign binding records locale and director native template.",
+        "Live reason display subscribes without reloading or altering author input;original owners,private boundaries,eligibility rules and candidate authority retained."
+      ],
+      "evidence": [
+        {
+          "command": "Focused English authoring/director,actual UI switch,six-locale resources and existing town contracts",
+          "result": "19distinct Vitest cases pass;270locale reads/225controls,72pure reason/branch comparisons,1routing case and strict types/lint/source gate. Master/host bytes unchanged;no real network/model,foreground window or build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/ai-town-instructions-integration-20261211.json",
+      "remaining": [
+        "Other actual instruction/UI consumers,including ordinary resident conversation,remain.",
+        "Existing native canonical definitions need exact source-projection reconciliation rather than duplicate translation.",
+        "Clients/player,42media resources,language-sensitive rules and final whole-project acceptance remain incomplete."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11652,7 +11675,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,6columns complete,missing0;onlyone combat Items row added;all77683old rows unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54485/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete. Later195newdirect readers/187keys separately proved;not counted into older full snapshot.17fixedUI tables and pure formatter consumers integrated;other native consumer closure remains. Latest shared read-only batch adds54direct readers separately;1English tool prose cell corrected,other466103master cells retained;29distinct Vitest pass. Full table generation still rejects62553unreconciled source rows. Shared compression:9readers/8captured-locale callers integrated;master/host bytes unchanged;anchor matching remains pending.",
+    "translationStatus": "Master77684rows,6columns complete,missing0;onlyone combat Items row added;all77683old rows unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54485/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete. Later195newdirect readers/187keys separately proved;not counted into older full snapshot.17fixedUI tables and pure formatter consumers integrated;other native consumer closure remains. Latest shared read-only batch adds54direct readers separately;1English tool prose cell corrected,other466103master cells retained;29distinct Vitest pass. Full table generation still rejects62553unreconciled source rows. Shared compression:9readers/8captured-locale callers integrated;master/host bytes unchanged;anchor matching remains pending. AI Town consultation/director adds46actual readers/45existing keys and live native reasons;master/host bytes unchanged;full-project acceptance still pending.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12193,6 +12216,29 @@
       "remaining": [
         "Existing Chinese-only anchor keyword matching remains under multilingual applicability review;localized prompts do not establish rule coverage.",
         "Other full instructions,actual consumers,clients/player,media and final acceptance remain."
+      ]
+    },
+    "latestAiTownInstructionsBatch": {
+      "id": "ai-town-instructions-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "b06d44576",
+      "status": "shared-authoring-director-and-public-context-integrated;full-project-incomplete",
+      "scope": [
+        "46actual readers/45existing keys for S2consultation,S3director,public context,default system objectives and eligibility reasons.",
+        "Request locale captured before async reads and forwarded to registered source/model;foreign binding records locale and director native template.",
+        "Live reason display subscribes without reloading or altering author input;original owners,private boundaries,eligibility rules and candidate authority retained."
+      ],
+      "evidence": [
+        {
+          "command": "Focused English authoring/director,actual UI switch,six-locale resources and existing town contracts",
+          "result": "19distinct Vitest cases pass;270locale reads/225controls,72pure reason/branch comparisons,1routing case and strict types/lint/source gate. Master/host bytes unchanged;no real network/model,foreground window or build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/ai-town-instructions-integration-20261211.json",
+      "remaining": [
+        "Other actual instruction/UI consumers,including ordinary resident conversation,remain.",
+        "Existing native canonical definitions need exact source-projection reconciliation rather than duplicate translation.",
+        "Clients/player,42media resources,language-sensitive rules and final whole-project acceptance remain incomplete."
       ]
     }
   }

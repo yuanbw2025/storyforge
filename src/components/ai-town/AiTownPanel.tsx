@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -81,6 +82,7 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
 
   const sfProjectCopy2 = useSfProjectCopy2()
 
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const dialog = useDialog()
@@ -114,8 +116,8 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
   )) ?? null : null
   const messages = interaction?.messages.filter(item => item.supersededBySequence == null
     && (!selectedParticipant || item.audienceKeys == null || item.audienceKeys.includes(selectedParticipant.participantKey))) ?? []
-  const eventAvailability = useMemo(() => town ? availableAiTownEventSeedsV1(town.content, town) : [], [town])
-  const majorChangeEligibility = useMemo(() => town ? aiTownMajorChangeEligibilityV1(town) : null, [town])
+  const eventAvailability = useMemo(() => town ? availableAiTownEventSeedsV1(town.content, town, lang) : [], [town, lang])
+  const majorChangeEligibility = useMemo(() => town ? aiTownMajorChangeEligibilityV1(town, lang) : null, [town, lang])
   const resolvedAi = resolveRequestConfig(config, { category: 'runtime.character.interaction-reply' })
   const resolvedDirectorAi = resolveRequestConfig(config, { category: 'runtime.prose.ai-town-director' })
   const aiReady = isAIConfigReady(resolvedAi.config)
