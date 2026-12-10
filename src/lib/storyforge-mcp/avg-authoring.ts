@@ -3,16 +3,17 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
-import { parseAvgAuthorWorkspaceV1 } from '../avg/author-workspace-contract'
+import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from '../avg/author-workspace-contract'
+import { addAvgAuthorWorkspaceMediaV1, removeAvgAuthorWorkspaceMediaV1 } from '../avg/author-workspace-media'
 import { parseAvgAuthoringSettingsV1, type AvgAuthoringDraftV1, type AvgAuthoringSettingsV1 } from '../avg/authoring-contract'
 import { createAvgAuthoringPresetV1 } from '../avg/authoring-presets'
 import { createAvgDraftV1, readAvgDraftV1, saveAvgDraftV1, selectAvgWorldV1, type AvgDraftCommitAuthorityV1 } from '../avg/draft-service'
-import { saveAvgAuthorWorkspaceV1 } from '../avg/editor-service'
+import { readAvgDraftMediaAssetByKeyV1, saveAvgAuthorWorkspaceV1 } from '../avg/editor-service'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
-import type { ProductBuildRecordV1, ProductProductionRecordV1, SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
+import type { FrozenRuntimeMediaAssetV2, ProductBuildRecordV1, ProductProductionRecordV1, SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { listLocalWorldReferenceChoicesV1 } from '../world-engine/reference-cache'
 import { freezeWorldSourcePurposeV1, readWorldSourcePurposeDeclarationV1 } from '../world-engine/source-purpose'
@@ -26,6 +27,7 @@ type Save = McpToolArguments['storyforge_avg_authoring_save']
 type Choices = McpToolArguments['storyforge_avg_authoring_world_choices']
 type Select = McpToolArguments['storyforge_avg_authoring_world_select']
 type EditorSave = McpToolArguments['storyforge_avg_authoring_editor_save']
+type MediaChange = Extract<EditorSave['source'], { kind: 'media' }>['change']
 type Summary = NonNullable<SnapshotAuthorEditReceiptV1['avgDraftChange']>
 
 export interface AvgAuthoringConsent {
@@ -37,7 +39,8 @@ export interface AvgAuthoringConsent {
     briefHash?: string; sourcePlanHash?: string }
   artifact?: { artifactKey: string; buildId: number; hash: string; declaration: string; json?: string; version?: number }
   assemblyBuild?: { buildNumber: number; hash: string; acceptedInputs?: number }
-  media?: { name: string; kind: string; license: string; altText?: string; characterTag?: string }
+  media?: { name: string; kind: string; license: string; altText?: string; characterTag?: string;
+    change?: 'include' | 'remove'; hash?: string }
   prototype?: { buildNumber: number; previewHash: string; route?: { sessionId: number; endingKey: string; choiceCount: number }; assetCount?: number }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
@@ -111,7 +114,7 @@ export async function readMcpAvgEditor(owner: Owner, input: Read) {
   return { json, review: { ...review, editor }, editor }
 }
 
-async function readAvgPresetBase(draft: AvgAuthoringDraftV1, transaction?: Transaction) {
+async function readAvgEditableWorkbenchBase(draft: AvgAuthoringDraftV1, transaction?: Transaction) {
   if (draft.productionId == null) return null
   const productions = transaction ? transaction.table<ProductProductionRecordV1, number>(db.productProductions.name) : db.productProductions
   const builds = transaction ? transaction.table<ProductBuildRecordV1, number>(db.productBuilds.name) : db.productBuilds
@@ -123,9 +126,55 @@ async function readAvgPresetBase(draft: AvgAuthoringDraftV1, transaction?: Trans
   const build = await builds.where('[productionId+buildNumber]').equals([draft.productionId, production.currentBuildNumber]).first()
   if (!build || !inDraft(build)) throw mcpUnavailable()
   if (!build.previewHash && production.status !== 'brief-ready') {
-    throw new McpActionError('conflict', 'The active AVG production prevents replacing the configuration with a calibration preset.')
+    throw new McpActionError('conflict', 'Finish or stop the active AVG Build before changing its preset or selected media.')
   }
   return build.previewHash || null
+}
+
+async function readExactAvgAuthorUpload(owner: Owner, input: MediaChange, transaction?: Transaction) {
+  const asset = await readAvgDraftMediaAssetByKeyV1(owner.scope, input.assetKey, transaction).catch(() => { throw mcpUnavailable() })
+  if (asset.source !== 'author-upload' || asset.blobContentHash !== input.assetHash) throw changed()
+  return asset
+}
+
+async function applyAvgMediaChange(owner: Owner, workspace: AvgAuthorWorkspaceV1, input: MediaChange, revision: string) {
+  const assets = workspace.presentation.stage.assets
+  const selected = assets.find(asset => asset.assetKey === input.assetKey)
+  if (input.action === 'remove') {
+    if (!selected || selected.blobContentHash !== input.assetHash) throw changed()
+    removeAvgAuthorWorkspaceMediaV1(workspace, selected)
+    return selected
+  }
+  if (selected) throw changed()
+  const asset = await readExactAvgAuthorUpload(owner, input)
+  let placement: Parameters<typeof addAvgAuthorWorkspaceMediaV1>[2] = input.placement?.kind === 'stage' ? undefined : input.placement
+  switch (input.placement?.kind) {
+    case 'replace': {
+      const key = input.placement.assetKey
+      if (!assets.some(prior => prior.assetKey === key && prior.kind === asset.kind)) throw changed()
+      break
+    }
+    case 'item': {
+      const key = input.placement.itemKey
+      if (!['ui', 'cg'].includes(asset.kind) || workspace.systemPlan.version !== 2 || !workspace.systemPlan.inventory.items.some(item => item.key === key)) {
+        throw new McpActionError('invalid_input', 'Select a native inventory item and an imported icon or detail image.')
+      }
+      break
+    }
+    case 'stage': {
+      const key = input.placement.sceneKey
+      const beatKey = workspace.scripts.find(script => script.sceneKey === key)?.lines[0]?.lineKey
+      const characterKey = asset.characterTag ?? ''
+      if (!beatKey || !workspace.systemPlan.scenes.some(scene => scene.key === key) || ['ui', 'voice'].includes(asset.kind) ||
+          (asset.kind.startsWith('character-') && !workspace.systemPlan.characters.some(character => character.key === characterKey))) {
+        throw new McpActionError('invalid_input', 'Select an authored scene and an imported asset supported by its native stage placement.')
+      }
+      placement = { kind: 'stage', cueKey: `cue.${await sha256Text(`${revision}:${asset.assetKey}`)}`, beatKey, characterKey }
+      break
+    }
+  }
+  addAvgAuthorWorkspaceMediaV1(workspace, asset, placement)
+  return asset
 }
 
 export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
@@ -134,15 +183,27 @@ export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
   if (stored && stored.schema !== 'storyforge.avg.author-workspace') {
     throw new McpActionError('conflict', 'The saved AVG draft uses the legacy editor. Disclose and retain its original configuration before conversion.')
   }
-  const presetBase = input.source.kind === 'preset' ? await readAvgPresetBase(current.draft) : null
-  let next
+  const editBase = input.source.kind === 'configuration' ? null : await readAvgEditableWorkbenchBase(current.draft)
+  let next: AvgAuthorWorkspaceV1
+  let asset: FrozenRuntimeMediaAssetV2 | undefined
   try {
     next = input.source.kind === 'configuration' ? parseAvgAuthorWorkspaceV1(input.source.configuration)
-      : { ...createAvgAuthoringPresetV1(input.source.preset), basePreviewHash: presetBase ?? stored?.basePreviewHash ?? null }
-  } catch { throw new McpActionError('invalid_input', 'The editor input did not pass the native AVG workbench configuration contract.') }
+      : input.source.kind === 'preset' ? { ...createAvgAuthoringPresetV1(input.source.preset), basePreviewHash: editBase ?? stored?.basePreviewHash ?? null }
+      : stored ? parseAvgAuthorWorkspaceV1(stored) : createAvgAuthoringPresetV1()
+    if (input.source.kind === 'media') {
+      asset = await applyAvgMediaChange(owner, next, input.source.change, input.expectedRevision)
+      next = parseAvgAuthorWorkspaceV1(next)
+    }
+  } catch (error) {
+    if (error instanceof McpActionError) throw error
+    throw new McpActionError('invalid_input', 'The editor input did not pass the native AVG workbench configuration contract.')
+  }
   const json = canonicalProductProductionJsonV2(next)
   const editor = { json: JSON.stringify(next, null, 2), hash: await sha256Text(json), persisted: Boolean(stored) }
-  return { ...current, presetBase, next, review: { ...current.review, editor } }
+  const change = input.source.kind === 'media' ? input.source.change.action : undefined
+  const media = asset && { name: asset.name, kind: asset.kind, license: asset.license, altText: asset.altText,
+    characterTag: asset.characterTag, change, hash: asset.blobContentHash }
+  return { ...current, editBase, upload: change === 'include' ? asset : undefined, next, review: { ...current.review, editor, media } }
 }
 
 export async function readMcpAvgWorldChoices(owner: Owner, input: Choices) {
@@ -212,10 +273,14 @@ export async function saveMcpAvgEditor(owner: Owner, auth: McpAuthorization, inp
   const original = await prepareDraftCommit(owner, auth, current.summary, operationId, 1)
   const authority: AvgDraftCommitAuthorityV1 = input.source.kind === 'configuration' ? original.authority : {
     ...original.authority,
-    tables: [...original.authority.tables, db.productProductions, db.productBuilds],
+    tables: [...original.authority.tables, db.productProductions, db.productBuilds, ...(current.upload ? [db.avgDraftMedia] : [])],
     verify: async transaction => {
       await original.authority.verify(transaction)
-      if (await readAvgPresetBase(current.draft, transaction) !== current.presetBase) throw changed()
+      if (await readAvgEditableWorkbenchBase(current.draft, transaction) !== current.editBase) throw changed()
+      if (input.source.kind === 'media' && current.upload) {
+        const actual = await readExactAvgAuthorUpload(owner, input.source.change, transaction)
+        if (canonicalProductProductionJsonV2(actual) !== canonicalProductProductionJsonV2(current.upload)) throw changed()
+      }
     },
   }
   await saveAvgAuthorWorkspaceV1(owner.scope, current.draft.revision, current.next, authority)

@@ -1143,7 +1143,10 @@ export interface McpToolArguments {
   storyforge_avg_authoring_world_select: RequestKey & { expectedRevision: string; releaseId: number; releaseHash: string; sourceDeclarationHash?: string }
   storyforge_avg_authoring_editor_read: RequestKey & { expectedRevision: string }
   storyforge_avg_authoring_editor_save: RequestKey & { expectedRevision: string; source:
-    { kind: 'preset'; preset: 'evidence' | 'linear' } | { kind: 'configuration'; configuration: Record<string, unknown> } }
+    { kind: 'preset'; preset: 'evidence' | 'linear' } | { kind: 'configuration'; configuration: Record<string, unknown> }
+    | { kind: 'media'; change: { action: 'remove'; assetKey: string; assetHash: string }
+      | { action: 'include'; assetKey: string; assetHash: string; placement?: { kind: 'replace'; assetKey: string }
+        | { kind: 'item'; itemKey: string } | { kind: 'stage'; sceneKey: string } } } }
   storyforge_avg_authoring_media_list: { beforeId?: number }
   storyforge_avg_authoring_media_import: RequestKey & { expectedRevision: string; expectedSha256?: string; name: string;
     kind: 'background' | 'character-pose' | 'character-expression' | 'cg' | 'bgm' | 'ambience' | 'sfx' | 'voice' | 'ui';

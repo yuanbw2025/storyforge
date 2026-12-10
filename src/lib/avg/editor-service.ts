@@ -1,5 +1,5 @@
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
-import Dexie, { type Table } from 'dexie';
+import Dexie, { type Table, type Transaction } from 'dexie';
 import { db } from "../db/schema";
 import {
   assertRecordInScope,
@@ -202,9 +202,10 @@ export function validateAvgEditorV1(pkg: ProductRuntimePackageV1) {
   return parseProductRuntimePackageV1(pkg);
 }
 
-export async function readAvgDraftMediaAssetByKeyV1(scopeInput: WorkspaceScope, assetKey: string) {
-  const scope = await resolveScope({ scope: scopeInput });
-  const rows = await db.avgDraftMedia.where('workId').equals(scope.workId)
+export async function readAvgDraftMediaAssetByKeyV1(scopeInput: WorkspaceScope, assetKey: string, transaction?: Transaction) {
+  const scope = await resolveScope({ scope: scopeInput }, transaction);
+  const media = transaction ? transaction.table<AvgDraftMediaV1, number>(db.avgDraftMedia.name) : db.avgDraftMedia;
+  const rows = await media.where('workId').equals(scope.workId)
     .filter(row => JSON.parse(row.assetJson).assetKey === assetKey).limit(2).toArray();
   const [row] = rows;
   if (rows.length !== 1 || !await assertRecordInScope(scope, 'avgDraftMedia', row, { owner: 'work' })) throw new Error('素材引用不属于当前 AVG');

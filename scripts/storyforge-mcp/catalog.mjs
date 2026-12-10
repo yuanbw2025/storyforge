@@ -3165,10 +3165,19 @@ const registry = Object.freeze({
     'Ask the author to disclose the exact saved configuration or the workbench’s initial calibration configuration if the draft is empty.',
     { requestKey, expectedRevision: hash }, { readOnlyHint: true }),
   storyforge_avg_authoring_editor_save: tool(author, 'Save native AVG system, dialogue and stage inputs',
-    'Review and save a complete authored configuration or select one of StoryForge’s calibration presets. The native draft remains subject to later production and per-artifact confirmation.',
+    'Review and save a complete authored configuration, select a calibration preset, or change the selected media using the original AVG workbench rules. Media remains in its original source history. Production and per-artifact confirmation are separate actions.',
     { requestKey, expectedRevision: hash, source: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('preset'), preset: z.enum(['evidence', 'linear']) }),
       z.strictObject({ kind: z.literal('configuration'), configuration: z.record(z.string(), z.json()) }),
+      z.strictObject({ kind: z.literal('media'), change: z.discriminatedUnion('action', [
+        z.strictObject({ action: z.literal('remove'), assetKey: z.string().min(1).max(240), assetHash: hash }),
+        z.strictObject({ action: z.literal('include'), assetKey: z.string().min(1).max(240), assetHash: hash,
+          placement: z.discriminatedUnion('kind', [
+            z.strictObject({ kind: z.literal('replace'), assetKey: z.string().min(1).max(240) }),
+            z.strictObject({ kind: z.literal('item'), itemKey: z.string().min(1).max(180) }),
+            z.strictObject({ kind: z.literal('stage'), sceneKey: z.string().min(1).max(180) }),
+          ]).optional() }),
+      ]) }),
     ]) }),
   storyforge_avg_authoring_media_list: tool(workspace, 'List original media imported by this AVG author',
     'Read the Work-owned native import history and actual media identifiers, provenance and technical metadata.',

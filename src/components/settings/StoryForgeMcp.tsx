@@ -2682,6 +2682,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </div>}
       {approval.avgAuthoring.media && <div>
         <p>{approval.avgAuthoring.media.name} · {approval.avgAuthoring.media.kind}</p>
+        {approval.avgAuthoring.media.change && <p>{approval.avgAuthoring.media.change === 'remove'
+          ? (zh ? '从当前组装移出。原件仍归此作品。' : 'Remove from this assembly. The original stays with this Work.')
+          : (zh ? '把这份原件用于当前组装草稿。' : 'Use this original in the current assembly draft.')}</p>}
+        {approval.avgAuthoring.media.hash && <code className="text-xs">{approval.avgAuthoring.media.hash}</code>}
         <p>{approval.avgAuthoring.media.license}</p>
         {approval.avgAuthoring.media.altText && <p>{approval.avgAuthoring.media.altText}</p>}
         {approval.avgAuthoring.media.characterTag && <p>{approval.avgAuthoring.media.characterTag}</p>}
