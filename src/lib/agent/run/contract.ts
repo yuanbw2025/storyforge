@@ -166,12 +166,23 @@ function readExecutionBinding(value: unknown, path: string): AgentRunStepExecuti
     'toolSchemaVersion',
     'toolSchemaHash',
     'instructionLocale',
+    'styleLearningHeadings',
     'promptExecution',
     'formalEntry',
   ] as const
-  assertExactKeys(record, keys, keys.filter(key => !['instructionLocale', 'promptExecution', 'formalEntry'].includes(key)), path)
+  assertExactKeys(record, keys, keys.filter(key => !['instructionLocale', 'styleLearningHeadings', 'promptExecution', 'formalEntry'].includes(key)), path)
   if (record.version !== 1 || record.skillVersion !== 1) {
     failSchema('unsupported_version', path, '仅支持 execution binding v1 / Skill v1')
+  }
+  let styleLearningHeadings: string[] | undefined
+  if (record.styleLearningHeadings !== undefined) {
+    const values = readArray(record.styleLearningHeadings, `${path}.styleLearningHeadings`)
+    styleLearningHeadings = values.map((value, index) => readString(value, `${path}.styleLearningHeadings[${index}]`, { max: 160 }))
+    if (record.skillId !== 'prose.style-learn' || record.instructionLocale === undefined
+      || styleLearningHeadings.length !== 6 || new Set(styleLearningHeadings).size !== 6
+      || styleLearningHeadings.some((heading, index) => heading !== values[index] || /[\r\n\u0000]/.test(heading))) {
+      failSchema('invalid_execution_binding', `${path}.styleLearningHeadings`, 'STYLE_LEARNING_HEADINGS_INVALID')
+    }
   }
   let promptExecution: AgentRunStepExecutionBindingV1['promptExecution']
   if (record.promptExecution !== undefined) {
@@ -223,6 +234,7 @@ function readExecutionBinding(value: unknown, path: string): AgentRunStepExecuti
     ...(record.instructionLocale === undefined ? {} : {
       instructionLocale: readEnum(record.instructionLocale, SUPPORTED_LOCALES, `${path}.instructionLocale`),
     }),
+    ...(styleLearningHeadings ? { styleLearningHeadings } : {}),
     ...(promptExecution ? { promptExecution } : {}),
     ...(formalEntry ? { formalEntry } : {}),
   }

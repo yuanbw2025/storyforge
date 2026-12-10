@@ -60,6 +60,28 @@ function validContract() {
   }
 }
 
+it('freezes six style-learning titles without changing legacy bindings or permitting malformed or unrelated output contracts', () => {
+  const binding = { stepId: 'prose:style-learn', version: 1, skillId: 'prose.style-learn', skillVersion: 1,
+    promptVersion: 'style-learn-v1', toolSchemaVersion: '1', toolSchemaHash: 'a'.repeat(64), instructionLocale: 'en' }
+  const original = { ...validContract(), executionBindings: [binding] }
+  const old = parseAgentRunContractV1(original)
+  expect(old.executionBindings?.[0]).not.toHaveProperty('styleLearningHeadings')
+  const headings = ['Word Choice', 'Sentences', 'Dialogue', 'Description', 'Expressions', 'Preferences']
+  const captured = parseAgentRunContractV1({ ...original, executionBindings: [{ ...binding, styleLearningHeadings: headings }] })
+  expect(captured.executionBindings?.[0].styleLearningHeadings).toEqual(headings)
+  expect(captured.permissions).toEqual(old.permissions); expect(captured.budget).toEqual(old.budget)
+  expect(captured.acceptance).toEqual(old.acceptance); expect(captured.verificationPlan).toEqual(old.verificationPlan)
+  for (const changed of [
+    { ...binding, styleLearningHeadings: headings.slice(1) },
+    { ...binding, styleLearningHeadings: [...headings.slice(0, 5), headings[0]] },
+    { ...binding, styleLearningHeadings: [...headings.slice(0, 5), 'Title\ncontinuation'] },
+    { ...binding, styleLearningHeadings: [...headings.slice(0, 5), '  Trimmed  '] },
+    { ...binding, styleLearningHeadings: [...headings.slice(0, 5), 7] },
+    { ...binding, instructionLocale: undefined, styleLearningHeadings: headings },
+    { ...binding, skillId: 'prose.other', styleLearningHeadings: headings },
+  ]) expect(() => parseAgentRunContractV1({ ...original, executionBindings: [changed] })).toThrow(AgentRunSchemaError)
+})
+
 it('a valid large contract remains readable in accepted and revised ledger events', async () => {
   const source = validContract()
   source.acceptance = Array.from({ length: 1500 }, (_, index) => ({

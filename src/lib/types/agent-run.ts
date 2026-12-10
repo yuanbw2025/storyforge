@@ -81,6 +81,8 @@ export interface AgentRunStepExecutionBindingV1 extends AgentSkillExecutionBindi
   /** Captured instruction language for runners that implement language-aware
    * generation/recovery. Absence preserves the runner's legacy contract. */
   instructionLocale?: LangCode
+  /** Exact section titles frozen by prose.style-learn before dispatch. */
+  styleLearningHeadings?: readonly string[]
   promptExecution?: AgentRunPromptExecutionBindingV1
   formalEntry?: AgentRunFormalAIEntryBindingV1
 }
