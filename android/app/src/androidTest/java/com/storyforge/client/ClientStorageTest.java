@@ -75,6 +75,11 @@ public class ClientStorageTest {
             ready(scenario);
             awaitTrue(scenario, "!!" + region + "?.querySelector('input[type=url]')");
             assertEquals("true", evaluate(scenario, "isSecureContext && !!document.querySelector('input[type=email]')"));
+            evaluate(scenario, "window.__androidMcpProbe='pending';fetch(" + JSONObject.quote(fixture.getString("statusUrl"))
+                + ",{mode:'cors',credentials:'omit',cache:'no-store'})"
+                + ".then(response=>{window.__androidMcpProbe=String(response.status)},error=>{window.__androidMcpProbe=error.name});true");
+            awaitTrue(scenario, "window.__androidMcpProbe !== 'pending'");
+            assertEquals("Native HTTPS must supply the WebView origin to the relay fixture", "\"200\"", evaluate(scenario, "window.__androidMcpProbe"));
             assertEquals("true", evaluate(scenario, "(function(){const region=" + region + ";"
                 + "const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;"
                 + "for (const [type,value] of [['url'," + JSONObject.quote(fixture.getString("url")) + "],['password',"
@@ -82,12 +87,14 @@ public class ClientStorageTest {
                 + "set.call(field,value);field.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()"));
             awaitTrue(scenario, "Boolean(" + authorize + " && !(" + authorize + ").disabled)");
             assertEquals("true", evaluate(scenario, "(" + authorize + ").click();true"));
-            awaitTrue(scenario, "Boolean(" + revoke + ")");
+            final String status = region + ".querySelector('[role=status]')?.textContent?.trim() || ''";
+            awaitTrue(scenario, "Boolean(" + revoke + ") || /远程配对失败|Remote pairing failed|连接已断开|connection ended/.test(" + status + ")");
+            assertEquals("Pairing state: " + evaluate(scenario, status), "true", evaluate(scenario, "Boolean(" + revoke + ")"));
             awaitTrue(scenario, "!!" + approval);
             assertEquals("true", evaluate(scenario, "Array.from(" + approval + ".querySelectorAll('button'))"
                 + ".find(button=>['确认执行','Confirm action'].includes(button.textContent.trim())).click();true"));
             evaluate(scenario, "window.__androidMcpSettled=false;(async()=>{for(let retry=0;retry<90;retry++){"
-                + "try{const response=await fetch(" + JSONObject.quote(fixture.getString("statusUrl")) + ",{cache:'no-store'});"
+                + "try{const response=await fetch(" + JSONObject.quote(fixture.getString("statusUrl")) + ",{mode:'cors',credentials:'omit',cache:'no-store'});"
                 + "if(response.ok&&(await response.json()).settled){window.__androidMcpSettled=true;return;}}catch{}"
                 + "await new Promise(resolve=>setTimeout(resolve,500));}})();true");
             awaitTrue(scenario, "window.__androidMcpSettled === true");

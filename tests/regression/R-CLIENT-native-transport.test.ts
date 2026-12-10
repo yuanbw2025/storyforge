@@ -3,7 +3,8 @@ import { createAndroidFetch } from '../../src/lib/platform/android-fetch'
 
 function fixture() {
   const native = {
-    open: vi.fn(async () => ({ status: 200, headers: { 'content-type': 'text/event-stream' } })),
+    open: vi.fn<import('../../src/lib/platform/android-fetch').NativeHttp['open']>()
+      .mockResolvedValue({ status: 200, headers: { 'content-type': 'text/event-stream' } }),
     read: vi.fn<() => Promise<{ done: boolean; data?: string }>>(),
     cancel: vi.fn(async () => {}),
   }
@@ -31,6 +32,17 @@ describe('Android native streaming boundary', () => {
     const reading = response.text(); controller.abort()
     await expect(reading).rejects.toThrow()
     expect(f.native.cancel).toHaveBeenCalled(); expect(f.native.open).toHaveBeenCalledTimes(1)
+  })
+  it('binds an explicit cross-origin MCP request to the native window origin', async () => {
+    const f = fixture()
+    f.native.read.mockResolvedValue({ done: true })
+    const response = await f.fetch('https://relay.example.com/mcp/device/open', {
+      method: 'POST', mode: 'cors', credentials: 'omit', headers: { Origin: 'https://unrelated.example.com' }, body: '{}',
+    })
+    await response.text()
+    expect(f.native.open).toHaveBeenCalledOnce()
+    expect(f.native.open.mock.calls[0][0].headers.origin).toBe('https://localhost')
+    expect(f.browser).not.toHaveBeenCalled()
   })
   it('never submits an already aborted request or falls back after an unknown native error', async () => {
     const f = fixture(); const controller = new AbortController(); controller.abort()
