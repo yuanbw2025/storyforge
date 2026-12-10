@@ -1562,12 +1562,16 @@ export interface McpToolArguments {
     productionId: number; expectedStateRevision: number; action: 'pause' | 'stop' | 'archive' | 'restore'
   }
   storyforge_product_production_paused_get: { productionId: number; buildId: number }
+  storyforge_product_production_task_evidence: { productionId: number; buildId: number; taskKey: string; offset?: number }
+  storyforge_product_production_task_evidence_read: RequestKey & Omit<McpToolArguments['storyforge_product_production_task_evidence'], 'offset'> & {
+    runId: number; runAttempt: number; index: number; evidenceHash: string }
   storyforge_product_production_resume: RequestKey & McpToolArguments['storyforge_product_production_paused_get'] & {
     pauseHash: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound' }
   storyforge_product_production_blocker_options: { productionId: number; buildId: number }
   storyforge_product_production_repair_candidates: McpToolArguments['storyforge_product_production_blocker_options'] & {
     blockerHash: string; section: string; page?: number }
   storyforge_ttrpg_production_original_options: { productionId: number; buildId: number }
+  storyforge_ttrpg_production_original_query: RequestKey & McpToolArguments['storyforge_ttrpg_production_original_options'] & { taskKey: string; runId: number; attempt: number }
   storyforge_ttrpg_production_original_retain: RequestKey & McpToolArguments['storyforge_ttrpg_production_original_options'] & { recoveryHash: string }
   storyforge_ttrpg_production_original_book: McpToolArguments['storyforge_ttrpg_production_original_retain'] & {
     captureRunId: number; captureReceiptHash: string; disposition: 'use-native-token-usage' | 'charge-reservation-upper-bound' }

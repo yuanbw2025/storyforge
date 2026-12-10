@@ -15,7 +15,7 @@ import { CODEX_DURABLE_RECEIPT_RETENTION_V1 } from "../../src/lib/ai/codex-trans
 import { captureProductProductionOriginalResponseV1 } from "../../src/lib/product-production/local-request"
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { previewMcpProductionBlocker, readMcpProductionBlocker, resolveMcpProductionBlocker } from '../../src/lib/storyforge-mcp/production-blocker'
-import { bookMcpTtrpgOriginal, prepareMcpTtrpgOriginalBook, readMcpTtrpgOriginal, readMcpTtrpgOriginalOptions,
+import { bookMcpTtrpgOriginal, prepareMcpTtrpgOriginalBook, prepareMcpTtrpgOriginalQuery, queryMcpTtrpgOriginal, readMcpTtrpgOriginal, readMcpTtrpgOriginalOptions,
   recoverMcpTtrpgOriginalBook, recoverMcpTtrpgOriginalCapture, retainMcpTtrpgOriginal } from '../../src/lib/storyforge-mcp/ttrpg-production-original'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
@@ -335,6 +335,15 @@ it('retains and books the exact tabletop original through MCP, discloses the nat
   const source = { captureRunId: retained.result.captureRunId, captureReceiptHash: retained.result.captureReceiptHash }
   const raw = await readMcpTtrpgOriginal(owner, { ...request, ...source, view: 'raw-response' })
   expect(raw.text).toBe(fixture.fake.output)
+  const query = { ...exact, taskKey: target.taskKey, runId: target.runId, attempt: target.attempt, requestKey: 'mcp-query-original' }
+  const beforeQuery = fixture.calls.length
+  const queryReview = await prepareMcpTtrpgOriginalQuery(owner, query)
+  expect(queryReview.review.requestHash).toMatch(/^[a-f0-9]{64}$/)
+  expect(fixture.calls).toHaveLength(beforeQuery)
+  await expect(queryMcpTtrpgOriginal(owner, auth, { ...query, attempt: query.attempt + 1 }, queryReview.review)).rejects.toThrow()
+  const original = await queryMcpTtrpgOriginal(owner, auth, query, queryReview.review)
+  expect(original).toMatchObject({ status: 'completed', text: fixture.fake.output, usage: fixture.fake.usage })
+  expect(fixture.calls.slice(beforeQuery)).toEqual([expect.objectContaining({ method: 'GET' })])
   await expect(readMcpTtrpgOriginal(owner, { ...request, ...source, view: 'author-draft' })).rejects.toThrow()
 
   const book = { ...request, ...source, requestKey: 'mcp-book-original', disposition: 'use-native-token-usage' as const }

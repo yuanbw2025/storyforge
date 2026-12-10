@@ -503,16 +503,27 @@ export function confirmTextOpenWorldCreatorArtifactEditIntentV1(input: TextOpenW
   })
 }
 
-/** Author-only inspection of evidence already bound to the current Build task. */
-export async function readProductProductionTaskEvidenceV1(input: {
+type ProductProductionTaskEvidenceInput = {
   scope: WorkspaceScope
   productionId: number
   taskKey: string
-}): Promise<Array<{ attempt: number; kind: string; content: string }>> {
+}
+
+/** Author-only inspection of evidence already bound to the current Build task. */
+export async function inspectProductProductionTaskEvidenceV1(input: ProductProductionTaskEvidenceInput & {
+  expectedBuildId?: number; expectedRunId?: number; expectedAttempt?: number
+}) {
   const scope = await resolveScope({ scope: input.scope })
   const progress = await projectProductProductionSchedulerV1({ scope, productionId: input.productionId })
   const task = progress.tasks.find(item => item.taskKey === input.taskKey)
-  if (!task?.runId) return []
+  if ((input.expectedBuildId !== undefined && (progress.buildId !== input.expectedBuildId || !task))
+    || (input.expectedRunId !== undefined && task?.runId !== input.expectedRunId)
+    || (input.expectedAttempt !== undefined && task?.attempt !== input.expectedAttempt)) {
+    throw new Error('任务证据不再属于已核对的 Build、Run 或尝试')
+  }
+  const entries: Array<{ attempt: number; kind: string; content: string }> = []
+  const result = { buildId: progress.buildId, buildNumber: progress.buildNumber, runId: task?.runId ?? null, runAttempt: task?.attempt ?? 0, entries }
+  if (!task?.runId) return result
   const snapshot = await readAgentRunV1(scope, task.runId)
   const boundary = snapshot.contract.scope.productProduction
   if (snapshot.run.productBuildId !== progress.buildId
@@ -524,6 +535,8 @@ export async function readProductProductionTaskEvidenceV1(input: {
     || boundary.taskKey !== input.taskKey) {
     throw new Error('任务证据不属于当前 Build/task Run')
   }
+  const currentStep = snapshot.projection.steps[input.taskKey]
+  if (input.expectedBuildId !== undefined && currentStep && currentStep.attempt !== task.attempt) throw new Error('任务证据尝试已变化')
   if (boundary.controlEpoch !== progress.controlEpoch) {
     const build = await db.productBuilds.get(progress.buildId)
     if (build?.status !== 'recovery-required') throw new Error('任务证据不属于当前 Build/task Run')
@@ -545,7 +558,6 @@ export async function readProductProductionTaskEvidenceV1(input: {
       && stepId.startsWith(`${input.taskKey}.world.source-curation.batch.`)
       && ['succeeded', 'failed'].includes(step.status)
   }
-  const result: Array<{ attempt: number; kind: string; content: string }> = []
   for (const event of snapshot.events) {
     if (event.type === 'evidence.artifact.recorded'
       && isCurrentGovernedAttempt(event.payload.stepId, event.payload.attempt)
@@ -554,14 +566,18 @@ export async function readProductProductionTaskEvidenceV1(input: {
         projectId: scope.projectId, artifactKind: event.payload.artifactKind,
         contentHash: event.payload.contentHash,
       })
-      result.push({ attempt: event.payload.attempt ?? 0, kind: event.payload.artifactKind, content })
+      entries.push({ attempt: event.payload.attempt ?? 0, kind: event.payload.artifactKind, content })
     }
     if (event.type === 'step.failed'
       && isCurrentGovernedAttempt(event.payload.stepId, event.payload.attempt)) {
-      result.push({ attempt: event.payload.attempt, kind: 'failure', content: event.payload.code })
+      entries.push({ attempt: event.payload.attempt, kind: 'failure', content: event.payload.code })
     }
   }
   return result
+}
+
+export async function readProductProductionTaskEvidenceV1(input: ProductProductionTaskEvidenceInput) {
+  return (await inspectProductProductionTaskEvidenceV1(input)).entries
 }
 
 export interface ProductProductionCapabilityReadinessV1 {

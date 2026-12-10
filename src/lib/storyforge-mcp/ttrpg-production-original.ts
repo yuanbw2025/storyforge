@@ -2,11 +2,12 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { executeProductProductionCommand } from '../product-production/commands'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { captureProductProductionOriginalResponseV1, inspectProductProductionOriginalCaptureSourceV1,
+  inspectProductProductionOriginalLocalRequestV1, readProductProductionOriginalLocalReceiptV1,
   supportsProductProductionLocalRequestV1 } from '../product-production/local-request'
 import { readProductProductionCapturedResponseForAuthorV1, readProductProductionOriginalCaptureResultV1 } from '../product-production/local-response-capture'
 import { prepareProductProductionOriginalResponseBookingV1 } from '../product-production/original-response-booking'
 import { readProductProductionRecoveryTaskKeyV1 } from '../product-production/recovery-policy'
-import { readProductProductionDetailsV1 } from '../product-production/service'
+import { readProductProductionDetailsV1, readProductProductionProgressV1 } from '../product-production/service'
 import { readTtrpgOpenOriginalResponseDraftV1, ttrpgOpenOriginalBookingSummaryV1,
   type TtrpgOpenOriginalResponseOwnerV1 } from '../ttrpg/open-original-response-review-service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -20,15 +21,39 @@ type Target = McpToolArguments['storyforge_ttrpg_production_original_options']
 type Retain = McpToolArguments['storyforge_ttrpg_production_original_retain']
 type Book = McpToolArguments['storyforge_ttrpg_production_original_book']
 type Read = McpToolArguments['storyforge_ttrpg_production_original_read']
+type Query = McpToolArguments['storyforge_ttrpg_production_original_query']
 type CaptureResult = Awaited<ReturnType<typeof captureProductProductionOriginalResponseV1>>
 export type McpTtrpgOriginalCapture = Pick<TtrpgOpenOriginalResponseOwnerV1, 'taskKey' | 'runId' | 'attempt'>
 export type McpTtrpgOriginalReview = McpTtrpgOriginalCapture & {
-  kind: 'retain' | 'book' | Read['view']; buildNumber: number; title: string; model: string;
+  kind: 'retain' | 'book' | 'query' | Read['view']; buildNumber: number; title: string; model: string; requestHash?: string;
   proof?: { runId: number; hash: string }; disposition?: Book['disposition']; usage?: unknown;
   authorizationBlocked?: boolean
 }
 
 const changed = () => new McpActionError('conflict', 'Read the current failed tabletop request and its exact retained evidence again.')
+
+export async function prepareMcpTtrpgOriginalQuery(owner: Owner, input: Query) {
+  const production = await requireMcpProduction(owner, input.productionId)
+  if (production.productType !== 'ttrpg' || !supportsProductProductionLocalRequestV1(input.taskKey)) throw mcpUnavailable()
+  const progress = await readProductProductionProgressV1({ scope: owner.scope, productionId: input.productionId })
+  const task = progress.tasks.find(task => task.taskKey === input.taskKey)
+  if (progress.buildId !== input.buildId || task?.runId !== input.runId || task.attempt !== input.attempt) throw changed()
+  const { taskKey, runId, attempt, productionId, buildId } = input
+  const query = { scope: owner.scope, taskKey, runId, attempt, productionId, buildId }
+  const binding = await inspectProductProductionOriginalLocalRequestV1(query)
+  const review: McpTtrpgOriginalReview = { kind: 'query', taskKey, runId, attempt, title: production.title, buildNumber: progress.buildNumber,
+    model: binding?.model ?? '', ...(binding ? { requestHash: binding.requestHash } : {}) }
+  return { query, review }
+}
+
+export async function queryMcpTtrpgOriginal(owner: Owner, auth: McpAuthorization, input: Query, approved: McpTtrpgOriginalReview) {
+  const { query, review } = await prepareMcpTtrpgOriginalQuery(owner, input)
+  if (canonicalProductProductionJsonV2(approved) !== canonicalProductProductionJsonV2(review)) throw changed()
+  await readAuthorizedWorkspace(auth)
+  const result = await readProductProductionOriginalLocalReceiptV1({ ...query, expectedRequestHash: review.requestHash ?? null })
+  await readAuthorizedWorkspace(auth)
+  return result
+}
 
 async function readOriginalTarget(owner: Owner, input: Target) {
   const production = await requireMcpProduction(owner, input.productionId)

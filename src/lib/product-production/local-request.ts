@@ -170,18 +170,38 @@ export type ProductProductionOriginalLocalReceiptV1 = { status: 'unbound' } | {
   usage: CodexReceipt['usage'] | null; source: 'owner' | 'native'; candidateReady: false
 }
 
-/** Explicit GET of the one original ID. Never creates events, inference,
- * charges, candidates or ACK; legacy and imported references are not inferred. */
-export async function readProductProductionOriginalLocalReceiptV1(input: {
+export type ProductProductionOriginalCaptureQueryV1 = {
   scope: WorkspaceScope; productionId: number; buildId: number; runId: number; taskKey: string; attempt: number
-}): Promise<ProductProductionOriginalLocalReceiptV1> {
+}
+
+async function originalRequest(input: ProductProductionOriginalCaptureQueryV1) {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   const original = await evidence<RequestEvidence>(input.scope, snapshot, input.taskKey, input.attempt, REQUEST)
-  if (!original) return { status: 'unbound' }
+  if (!original) return null
   if (original.owner.productionId !== input.productionId || original.owner.buildId !== input.buildId
     || original.owner.taskKey !== input.taskKey || original.owner.attempt !== input.attempt) fail('查询参数不属于原请求')
   await verify(original, input.scope, snapshot)
   await owned(original.owner, false)
+  return { snapshot, original }
+}
+
+/** Review the exact native binding without contacting or returning the request's prompt. */
+export async function inspectProductProductionOriginalLocalRequestV1(input: ProductProductionOriginalCaptureQueryV1) {
+  const proof = await originalRequest(input)
+  if (!proof) return null
+  const { model, requestHash } = proof.original.request
+  return { model, requestHash }
+}
+
+/** Explicit GET of the one original ID. Never creates events, inference,
+ * charges, candidates or ACK; legacy and imported references are not inferred. */
+export async function readProductProductionOriginalLocalReceiptV1(input: ProductProductionOriginalCaptureQueryV1 & {
+  expectedRequestHash?: string | null
+}): Promise<ProductProductionOriginalLocalReceiptV1> {
+  const proof = await originalRequest(input)
+  if (input.expectedRequestHash !== undefined && (proof?.original.request.requestHash ?? null) !== input.expectedRequestHash) fail('原请求绑定已变化，请重新核对')
+  if (!proof) return { status: 'unbound' }
+  const { snapshot, original } = proof
   const saved = await evidence<ResponseEvidence>(input.scope, snapshot, input.taskKey, input.attempt, RESPONSE)
   if (saved) {
     if (saved.version !== 1 || saved.status !== 'completed' || saved.requestHash !== original.request.requestHash
@@ -201,15 +221,10 @@ export async function readProductProductionOriginalLocalReceiptV1(input: {
 }
 
 /** Read-only pre-dispatch ownership proof for an explicitly requested evidence copy. */
-export type ProductProductionOriginalCaptureQueryV1 = Parameters<typeof readProductProductionOriginalLocalReceiptV1>[0]
 export async function inspectProductProductionOriginalCaptureSourceV1(input: ProductProductionOriginalCaptureQueryV1, mode: 'current' | 'historical' = 'current') {
-  const snapshot = await readAgentRunV1(input.scope, input.runId)
-  const original = await evidence<RequestEvidence>(input.scope, snapshot, input.taskKey, input.attempt, REQUEST)
-  if (!original) fail('原任务没有发送前绑定；不能补造原回答交接')
-  if (original.owner.productionId !== input.productionId || original.owner.buildId !== input.buildId
-    || original.owner.taskKey !== input.taskKey || original.owner.attempt !== input.attempt) fail('交接参数不属于原请求')
-  await verify(original, input.scope, snapshot)
-  await owned(original.owner, false)
+  const proof = await originalRequest(input)
+  if (!proof) fail('原任务没有发送前绑定；不能补造原回答交接')
+  const { snapshot, original } = proof
   if (!['failed', 'cancelled'].includes(snapshot.run.status)) fail('原任务尚未结束；请由原执行者保存响应')
   const build = await db.productBuilds.get(input.buildId)
   if (!build) fail('原 Build 已不可读')

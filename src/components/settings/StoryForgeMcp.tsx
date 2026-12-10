@@ -514,8 +514,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_release_export: '导出产品发布游戏包',
   storyforge_product_production_control: '更改产品制作状态',
   storyforge_product_production_resume: '恢复暂停的制作并核对原请求',
+  storyforge_product_production_task_evidence_read: '披露所选制作任务的原始证据',
   storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
+  storyforge_ttrpg_production_original_query: '查询所选跑团制作尝试的原本机回执',
   storyforge_ttrpg_production_original_book: '核对并记入跑团原请求的用量',
   storyforge_ttrpg_production_original_read: '披露原回答或从原回答载入的修订草稿',
   storyforge_ttrpg_production_revision_source: '披露暂停轮次中的已采用原稿',
@@ -1613,6 +1615,15 @@ function ProductResumeReview({ review, zh, restored }: { review: McpApproval['pr
   </div>
 }
 
+function ProductTaskEvidenceReview({ evidence, zh }: { evidence: McpApproval['productTaskEvidence']; zh: boolean }) {
+  if (!evidence) return null
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>Build #{evidence.buildNumber} · {evidence.taskKey} · Run #{evidence.runId}</p>
+    <p>{zh ? '证据类型' : 'Evidence type'} · {evidence.kind} · {zh ? '尝试' : 'Attempt'} {evidence.attempt}</p>
+    <p><code>{evidence.contentHash}</code></p>
+  </div>
+}
+
 function ProductBlockerReview({ review, zh }: { review: McpApproval['productBlocker']; zh: boolean }) {
   if (!review) return null
   const { accounting, action, buildNumber, disposition, draft, failureCode, note, originalResponse, taskKey } = review
@@ -1643,15 +1654,17 @@ function TtrpgProductionOriginalReview({ review, zh }: { review: McpApproval['tt
   if (!review) return null
   const confirmation = {
     retain: zh ? '读取并保留本机已有的完整原回复，新增模型请求为零。' : 'Read and retain the existing complete local response with zero new model calls.',
+    query: zh ? '查询原本机回执并披露其中已有的原文。' : 'Read the original local receipt and disclose any response it already contains.',
     book: review.disposition === 'use-native-token-usage' ? (zh ? '按经核验的原请求用量记账。' : 'Book the verified native usage.')
       : (zh ? '按原请求的冻结预留上限记账。' : 'Book the original request at its frozen reservation limit.'),
     'raw-response': zh ? '向申请的客户端披露原回复的完整字节。' : 'Disclose the complete original response to the requesting client.',
     'author-draft': zh ? '向申请的客户端披露从已核费用的原回答载入的修订草稿。' : 'Disclose the editable draft loaded from the booked original response.',
   }
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {review.taskKey} · {review.model}</p>
+    <p>Build #{review.buildNumber} · {review.taskKey}{review.model && <> · {review.model}</>}</p>
     <p>Run #{review.runId} · {zh ? '尝试' : 'Attempt'} {review.attempt}</p>
     <p>{confirmation[review.kind]}</p>
+    {review.requestHash && <p>{zh ? '原请求摘要' : 'Original request hash'} · <code>{review.requestHash}</code></p>}
     {review.proof && <p>{zh ? '原回答回执' : 'Capture receipt'} #{review.proof.runId} · <code>{review.proof.hash}</code></p>}
     {review.usage != null && <p>{zh ? '本次核对的原用量' : 'Original usage for this review'} · <code>{JSON.stringify(review.usage)}</code></p>}
     {review.authorizationBlocked && <p>{zh ? '原授权额度已不足，后续修订需单独保存新方案。' : 'The original budget is insufficient. Continuing requires a new Brief.'}</p>}
@@ -3944,6 +3957,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </p>}
     <ProductBlockerReview review={approval.productBlocker} zh={zh} />
     <ProductResumeReview review={approval.productResume} zh={zh} />
+    <ProductTaskEvidenceReview evidence={approval.productTaskEvidence} zh={zh} />
     <TtrpgProductionOriginalReview review={approval.ttrpgProductionOriginal} zh={zh} />
     <TtrpgProductionRevisionReview review={approval.ttrpgProductionRevision} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">

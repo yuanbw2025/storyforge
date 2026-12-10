@@ -3,12 +3,12 @@ import { db } from '../db/schema'
 import { pageTextOpenWorldArtifactGovernanceV1, readTextOpenWorldArtifactGovernanceV1 } from '../open-world/creator-artifact-governance'
 import { assertProductBuildArtifactContentHashV1 } from '../product-production/artifact-store'
 import { readVerifiedMediaBlobObjectData } from '../product-production/media-blob-store'
-import { readProductProductionTaskEvidenceV1 } from '../product-production/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { McpActionError, mcpUnavailable } from './authorization'
-import { hashMcpFile, productMediaFilename } from './attachments'
+import { productMediaFilename } from './attachments'
 import { readOwnedCreatorBuild } from './open-world-creator-build'
+import { listMcpProductionTaskEvidence, readMcpProductionTaskEvidence } from './production-evidence'
 
 type Owner = WorkspaceOwnershipResolution
 type Browse = McpToolArguments['storyforge_open_world_creator_artifacts']
@@ -61,33 +61,18 @@ export async function readMcpOpenWorldCreatorArtifact(owner: Owner, input: Artif
   return { artifact, buildNumber, blob: new Blob([row.payloadJson], { type: 'application/json' }), filename: `${row.artifactKey}.json`, blobHash: undefined }
 }
 
-async function readTaskEvidence(owner: Owner, input: Task) {
+async function requireCreatorTask(owner: Owner, input: Task) {
   const native = await readOwnedCreatorBuild(owner, input)
   if (native.production.currentBuildNumber !== native.build.buildNumber || !native.productionPlan.tasks.some(task => task.taskKey === input.taskKey)) throw mcpUnavailable()
-  const entries = await readProductProductionTaskEvidenceV1({ scope: owner.scope, productionId: input.productionId, taskKey: input.taskKey })
-  const production = await db.productProductions.get(input.productionId)
-  if (production?.currentBuildNumber !== native.build.buildNumber) throw mcpUnavailable()
-  return { title: native.production.title, buildNumber: native.build.buildNumber, entries }
 }
 
 export async function listMcpOpenWorldCreatorTaskEvidence(owner: Owner, input: Task, signal: AbortSignal) {
-  const { entries } = await readTaskEvidence(owner, input)
-  const offset = input.offset ?? 0
-  const page = entries.slice(offset, offset + 25)
-  const evidence = await Promise.all(page.map(async ({ content, attempt, kind }, index) => {
-    const blob = new Blob([content], { type: 'text/plain' })
-    return { index: offset + index, attempt, kind, contentHash: await hashMcpFile(blob, signal), bytes: blob.size }
-  }))
-  return { buildId: input.buildId, taskKey: input.taskKey, evidence, nextOffset: offset + evidence.length < entries.length ? offset + evidence.length : null }
+  await requireCreatorTask(owner, input)
+  return listMcpProductionTaskEvidence(owner, input, signal)
 }
 
 export async function readMcpOpenWorldCreatorTaskEvidence(owner: Owner, input: TaskRead, signal: AbortSignal) {
-  const { entries, title, buildNumber } = await readTaskEvidence(owner, input)
-  const selected = entries[input.index]
-  const blob = selected && new Blob([selected.content], { type: 'text/plain' })
-  if (!selected || !blob || await hashMcpFile(blob, signal) !== input.evidenceHash) {
-    throw new McpActionError('conflict', 'Choose the exact native task evidence from the current Build.')
-  }
-  return { title, buildNumber, attempt: selected.attempt, kind: selected.kind, blob, index: input.index,
-    contentHash: input.evidenceHash, filename: `storyforge-${input.taskKey}-${input.index}.txt` }
+  await requireCreatorTask(owner, input)
+  const { review, blob, filename } = await readMcpProductionTaskEvidence(owner, input, signal)
+  return { ...review, blob, filename }
 }

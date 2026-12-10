@@ -16,6 +16,7 @@ import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
 import { executeProductProductionCommand } from '../../src/lib/product-production/commands'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { checkMcpProductionResume, readMcpProductionPausedOptions, recoverMcpProductionResume, resumeMcpProduction } from '../../src/lib/storyforge-mcp/production-pause'
+import { listMcpProductionTaskEvidence, readMcpProductionTaskEvidence } from '../../src/lib/storyforge-mcp/production-evidence'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 import { draftProductProductionBriefV3, suggestProductStartingPoints } from '../../src/lib/product-production/consultation'
 import { readTextAdventureRepairFeedbackV1, validateProductProductionRecoveryDirectiveV1 } from '../../src/lib/product-production/context'
@@ -2284,12 +2285,26 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
     })
     expect(evidence.some(item => item.kind === 'raw-response' && item.content === raw)).toBe(true)
     expect(evidence.some(item => item.kind === 'tool-result' && item.content.includes('JSON 不完整'))).toBe(true)
+    const owner = await resolveWorkspaceOwnership(owned.scope.projectId)
+    const exact = { productionId: owned.productionId, buildId: result.buildId, taskKey: 'content.design' }
+    const signal = new AbortController().signal
+    const listing = await listMcpProductionTaskEvidence(owner, exact, signal)
+    expect(listing.evidence.map(item => item.kind)).toEqual(evidence.map(item => item.kind))
+    const selected = listing.evidence.find(item => item.kind === 'raw-response')!
+    const request = { ...exact, runId: listing.runId!, runAttempt: listing.runAttempt,
+      index: selected.index, evidenceHash: selected.contentHash }
+    const original = await readMcpProductionTaskEvidence(owner, request, signal)
+    expect(await original.blob.text()).toBe(raw)
+    expect(original.review).toMatchObject({ kind: 'raw-response', runId: listing.runId, contentHash: selected.contentHash })
+    await expect(readMcpProductionTaskEvidence(owner, { ...request, runAttempt: listing.runAttempt + 1 }, signal)).rejects.toThrow()
+    await expect(readMcpProductionTaskEvidence(owner, { ...request, evidenceHash: 'f'.repeat(64) }, signal)).rejects.toThrow()
     const repair = JSON.parse(await readProductProductionRepairFeedback({
       projectId: owned.scope.projectId, scope: owned.scope, productProductionId: owned.productionId,
       productBuildId: result.buildId, productProductionTaskKey: 'content.design',
     }))
     expect(repair.previous.evidence.some((item: { content: string }) => item.content === raw)).toBe(true)
     const other = await fixture('scheduler-other-owner')
+    await expect(listMcpProductionTaskEvidence(await resolveWorkspaceOwnership(other.scope.projectId), exact, signal)).rejects.toThrow()
     await expect(readProductProductionTaskEvidenceV1({
       scope: other.scope, productionId: owned.productionId, taskKey: 'content.design',
     })).rejects.toThrow()
