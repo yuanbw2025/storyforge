@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ttrpgOpenMechanicalStateHashV1 } from './open-rule-plan'
 /** Common-only source foundation. Catalog/read/hash is never permission to send or adopt a fact. */
@@ -24,7 +25,7 @@ export async function loadTtrpgOpenCommonOracleContextV1(input: Input) {
   try { return (await readModel(input)).context } catch (error) { return readError(error) }
 }
 function readError(error: unknown): never {
-  if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('共同事实读取期间身份、来源或进度已变化')
+  if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_c142ddf780543d5612fc917d",'共同事实读取期间身份、来源或进度已变化'))
   throw new SfProjectCopyError("/source_b9a02857bf252ed8d3cd5693", '[ttrpg-common-oracle] 当前共同事实资料不可读取，请检查本桌授权与来源')
 }
 async function readModel(input: Input) {
@@ -38,7 +39,7 @@ async function readModel(input: Input) {
   if (common.readEvidence.sequence !== state.lastSequence || common.readEvidence.stateHash !== stateHash
     || common.readEvidence.runtimeSourceHash !== source.runtimeSourceHash
     || stable(common.recipientActorKeys) !== stable([...authorization.selectedActorKeys].sort())) {
-    throw new TtrpgOpenReadConflictV1('共同事实读取期间来源、进度或接收者已变化')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_8373d808e70f379faef1afef",'共同事实读取期间来源、进度或接收者已变化'))
   }
   const recipients = common.recipientActorKeys, catalog = ttrpgOpenEntityIdentityCatalogV1(content, run.entityOperations ?? [])
   const resources: Array<{ suffix: string; title: string; mandatory: boolean; value: unknown }> = [{
@@ -93,7 +94,7 @@ export function createTtrpgOpenCommonOracleContextProviderV1() {
   return createTtrpgOpenRuntimeResourceProviderV1({ sourceKey: TTRPG_OPEN_COMMON_ORACLE_SOURCE_V1,
     providerVersion: 'ttrpg-open-common-oracle-provider-v1', normalizationVersion: 'ttrpg-open-common-oracle-json-v1',
     kinds: ['fact', 'reference'], catalog: commonCatalog, assertAccess: async (scope, fingerprint) => {
-      if ((await commonCatalog(scope)).fingerprint !== fingerprint) throw new TtrpgOpenReadConflictV1('共同事实的接收者、来源、权限或进度已变化')
+      if ((await commonCatalog(scope)).fingerprint !== fingerprint) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_4088bdb5eadadd0c37d55be5",'共同事实的接收者、来源、权限或进度已变化'))
     } })
 }
 async function commonCatalog(scope: FrozenResourceScopeV1) {

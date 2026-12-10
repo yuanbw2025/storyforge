@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { chat, type ChatResult } from '../../ai/client'
 import { computeKnownCostUsd } from '../../ai/usage-log'
@@ -49,10 +50,10 @@ interface ModelCallResultV1 {
   call: CreativeReliabilityEvalCallV1
 }
 
-class CreativeReliabilityCallFailure extends Error {
+class CreativeReliabilityCallFailure extends SfNativeDiagnosticError {
   constructor(
     readonly call: CreativeReliabilityEvalCallV1,
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
   ) {
     super(message)
     this.name = 'CreativeReliabilityCallFailure'

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionTaskExecutionInputV1, ProductProductionTaskExecutionResultV1 } from '../product-production/scheduler'
 import { ProductProductionDraftRejectedErrorV1 } from '../product-production/scheduler'
@@ -32,6 +33,6 @@ export async function executeAvgVoiceRecoveryTaskV1(input: ProductProductionTask
       passedGateIds: [...input.task.acceptanceGateIds],
       usage: usage(new TextEncoder().encode(canonicalProductProductionJsonV2(quality) + row.payloadJson + row.metadataJson + row.rightsJson).byteLength) }
   } catch (error) {
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : '[avg-voice] 配音复验失败', usage())
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : new SfForwardedCopy("/source_fb45bb792e74df12721c82bb",'[avg-voice] 配音复验失败'), usage())
   }
 }

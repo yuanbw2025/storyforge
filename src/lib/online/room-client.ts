@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   OnlineRoomCommandKindV1,
@@ -48,11 +50,11 @@ interface PendingCommandV1 {
 }
 
 /** A definitive rejection is visible to the caller and is no longer retryable in the outbox. */
-export class OnlineRoomCommandRejectedErrorV1 extends Error {
+export class OnlineRoomCommandRejectedErrorV1 extends SfNativeDiagnosticError {
   constructor(
     public readonly requestId: string,
     public readonly code: "domain_rejected" | "forbidden",
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     public readonly cause: unknown,
   ) {
     super(message);
@@ -238,7 +240,7 @@ export class OnlineRoomClientV1 {
           throw new OnlineRoomCommandRejectedErrorV1(
             pending.command.requestId,
             code,
-            error instanceof Error ? error.message : `房间拒绝了此命令：${code}`,
+            error instanceof Error ? error.message : ((sfForwardedP0) => new SfForwardedCopy("/source_d67cf18d9e58baa517e06565",`房间拒绝了此命令：${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(code)),
             error,
           );
         }

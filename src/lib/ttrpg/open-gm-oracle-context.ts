@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { projectTtrpgOpenOracleRuntimeIdentityScopeV1, projectTtrpgOpenNormalizationRuntimeIdentityScopeV1,
   projectTtrpgOpenNormalizationRuntimeReviewInputV1 } from './open-oracle-runtime-delivery'
@@ -101,7 +102,7 @@ export async function loadTtrpgOpenGmOracleContextV1(input: { scope: WorkspaceSc
   const visibilityHash = await hashProductProductionValueV2(resources)
   const admissionStateHash = await ttrpgOpenMechanicalStateHashV1(state), stateHash = await hashProductRuntimeStateV1(state)
   const after = await readProductRuntimeStateVersion(input.sessionId)
-  if (after.sequence !== state.lastSequence || after.stateHash !== stateHash) throw new TtrpgOpenReadConflictV1('[ttrpg-open-gm] 读取期间状态已变化')
+  if (after.sequence !== state.lastSequence || after.stateHash !== stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_c94b2859eb33152ff1029927",'[ttrpg-open-gm] 读取期间状态已变化'))
   assertTtrpgOpenAuthorizationRowsCurrentV1({ authorization, participants: await readTtrpgSessionParticipantsV2(input.sessionId) })
   return { ...(normalizationRuntimeReferencePolicy ? { normalizationRuntimeReferencePolicy } : {}), ...(oracleRuntimeReferencePolicy ? { oracleRuntimeReferencePolicy } : {}), resources, visibilityHash, admissionStateHash, readEvidence: { sequence: state.lastSequence, stateHash,
     runtimeSourceHash: session.runtimeSourceHash, sessionKey: runtime.sessionKey } }

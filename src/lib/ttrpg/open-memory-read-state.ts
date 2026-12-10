@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyTtrpgOpenCommonOracleEpochsV1 } from './open-common-oracle-request'
 import { verifyTtrpgOpenEntityStateV1 } from './open-entity-proof'
@@ -84,7 +85,7 @@ export async function loadTtrpgOpenMemoryReadStateV1(input: { scope: WorkspaceSc
     if (current.sequence !== state.lastSequence || current.stateHash !== stateHash || latestSession.runtimeSourceHash !== session.runtimeSourceHash
       || latestSession.productReleaseId !== session.productReleaseId || latestSession.productBuildId !== session.productBuildId
       || latestSession.initialStateJson !== session.initialStateJson || stable(latestParticipants) !== stable(participants)
-      || stable(latestRows) !== stable(rows) || stable(latestEvents) !== stable(events) || latestRaw !== immutable.raw) throw new TtrpgOpenReadConflictV1('读取记忆期间进度、来源、原记录或身份已变化')
+      || stable(latestRows) !== stable(rows) || stable(latestEvents) !== stable(events) || latestRaw !== immutable.raw) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_742110a98bd2253c86ac3722",'读取记忆期间进度、来源、原记录或身份已变化'))
   }
   await assertCurrent()
   return { session, source, content, state, stateHash, runtime, authorization, seat, humanHost, entries, immutable, assertCurrent }

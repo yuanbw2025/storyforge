@@ -138,6 +138,12 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
+    'src/lib/context-gateway/resource-uid.ts', 'src/lib/context-gateway/world-query-contract.ts',
+    'src/lib/commercial/webhook.ts', 'src/lib/commercial/http-client.ts',
+    'src/lib/open-world/creator-brief-persistence.ts', 'src/lib/memory/evidence-policy.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-typed-diagnostics.test.ts')
+  }
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-copy-transfer.ts', 'src/i18n/project-copy-abort.ts',
     'src/i18n/project-message-state.ts', 'src/lib/world-engine/narrative-release.worker.ts', 'src/lib/world-engine/narrative-release-worker.ts',
     'src/lib/world-engine/narrative-domain-projection.ts', 'src/lib/world-engine/narrative-domain-candidate.ts',

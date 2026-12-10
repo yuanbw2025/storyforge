@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { addTextOpenWorldTaskUsageV1, readTextOpenWorldObservedTokenPairV1 } from './production-usage'
@@ -166,9 +168,9 @@ function fail(message: string | SfProjectCopyFragment): never {
   throw ((sfErrorP0) => new SfProjectCopyError("/source_bbed7f5f332fe9110801a7d2", `[text-open-world-source-curation] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-class SourceCurationEvidenceError extends Error {
-  constructor(message: string, readonly rejectedEvidence: { path: string; unitKey: string; quote: string }) {
-    super(`[text-open-world-source-curation] ${message}`)
+class SourceCurationEvidenceError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment, readonly rejectedEvidence: { path: string; unitKey: string; quote: string }) {
+    super(message, `[text-open-world-source-curation] `)
   }
 }
 
@@ -663,12 +665,12 @@ function parseDraft(value: unknown, batch: CurationBatchV1): CurationDraftV1 {
       const end = row.version === 2 ? start + quote.length
         : integer(anchor.end, `claims[${index}].evidence[${evidenceIndex}].end`, start + 1, Number.MAX_SAFE_INTEGER)
       if (!allowedUnits.has(unitKey) || !read || start < 0 || read.content.slice(start, end) !== quote) {
-        throw new SourceCurationEvidenceError(`claims[${index}] 引用了未读单元或非逐字证据:${unitKey}`, {
+        throw new SourceCurationEvidenceError(((sfForwardedP0,sfForwardedP1) => new SfForwardedCopy("/source_bfeb7bbfb030bbe87e25ca4f",`claims[${sfForwardedP0}] 引用了未读单元或非逐字证据:${sfForwardedP1}`,{p0:sfForwardedP0,p1:sfForwardedP1}))(sfForwardedParameter(index),sfForwardedParameter(unitKey)), {
           path: `claims[${index}].evidence[${evidenceIndex}]`, unitKey, quote,
         })
       }
       if (row.version === 2 && read.content.indexOf(quote, start + 1) !== -1) {
-        throw new SourceCurationEvidenceError(`claims[${index}] 引文在来源单元中不唯一，请扩大逐字引文:${unitKey}`, {
+        throw new SourceCurationEvidenceError(((sfForwardedP02,sfForwardedP12) => new SfForwardedCopy("/source_224e059e564031b3c7a77d4f",`claims[${sfForwardedP02}] 引文在来源单元中不唯一，请扩大逐字引文:${sfForwardedP12}`,{p0:sfForwardedP02,p1:sfForwardedP12}))(sfForwardedParameter(index),sfForwardedParameter(unitKey)), {
           path: `claims[${index}].evidence[${evidenceIndex}]`, unitKey, quote,
         })
       }
@@ -1077,7 +1079,7 @@ async function runDurableBatchModel(input: {
       || liveBatchStep?.status !== 'running'
       || liveBatchStep.attempt !== batchAttempt) {
       throw new ProductProductionRetryableExecutionErrorV1(
-        'P1批次 provider 响应到达时外层 Run 已终态',
+        new SfForwardedCopy("/source_9988f91893571a196bdddeed",'P1批次 provider 响应到达时外层 Run 已终态'),
         paidUsage,
       )
     }
@@ -1589,7 +1591,7 @@ async function executeCuration(input: {
   }
   if (activeReservation.modelCalls < freshBatchKeys.size) {
     throw new ProductProductionDraftRejectedErrorV1(
-      `P1本次attempt剩余模型预算不足:${freshBatchKeys.size}/${activeReservation.modelCalls}/${activeReservation.outputTokens}`,
+      ((sfForwardedP03,sfForwardedP13,sfForwardedP2) => new SfForwardedCopy("/source_ddb43188bdf5018f2e64d562",`P1本次attempt剩余模型预算不足:${sfForwardedP03}/${sfForwardedP13}/${sfForwardedP2}`,{p0:sfForwardedP03,p1:sfForwardedP13,p2:sfForwardedP2}))(sfForwardedParameter(freshBatchKeys.size),sfForwardedParameter(activeReservation.modelCalls),sfForwardedParameter(activeReservation.outputTokens)),
       zeroUsage(),
     )
   }
@@ -1603,7 +1605,7 @@ async function executeCuration(input: {
         // exact zero incremental usage; the catch below adds already observed
         // calls once. A generic error would reserve unknown provider usage.
         throw new ProductProductionDraftRejectedErrorV1(
-          `P1本次attempt剩余预算不能覆盖未执行批次:${batch.batchKey}`,
+          ((sfForwardedP04) => new SfForwardedCopy("/source_3480a6a2e0a639fdfe3c42c2",`P1本次attempt剩余预算不能覆盖未执行批次:${sfForwardedP04}`,{p0:sfForwardedP04}))(sfForwardedParameter(batch.batchKey)),
           zeroUsage(),
         )
       }

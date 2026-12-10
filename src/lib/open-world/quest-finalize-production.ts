@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -3415,7 +3416,7 @@ export function createTextOpenWorldQuestFinalizeExecutorV1(options: {
       ? assertModelInputBudget(context, execution.contextText, (execution.attemptBudgetReservation ?? execution.task.budgetReservation).inputTokens)
       : estimateTokens(prompt.system + prompt.user + execution.contextText)
     if (execution.authorDraftJson == null && (execution.attemptBudgetReservation ?? execution.task.budgetReservation).modelCalls < 1) {
-      throw new ProductProductionDraftRejectedErrorV1('P8F没有剩余模型调用授权，未调用模型', {modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: 0, storageBytes: 0})
+      throw new ProductProductionDraftRejectedErrorV1(new SfForwardedCopy("/source_6ff26d78a05ec403e8897d36",'P8F没有剩余模型调用授权，未调用模型'), {modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: 0, storageBytes: 0})
     }
     const model = await runModel({
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,

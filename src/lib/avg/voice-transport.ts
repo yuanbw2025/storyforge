@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIConfig, ProviderCapabilityRequirementV1 } from '../types'
 import type { ProductProductionCapabilityBindingV1 } from '../product-production/scheduler'
@@ -26,10 +28,10 @@ export interface AvgVoiceHttpResponseV1 {
 
 /** The executor maps this disposition into the existing durable reservation
  * ledger. No retry, fallback, polling or candidate write occurs here. */
-export class AvgVoiceTransportErrorV1 extends Error {
+export class AvgVoiceTransportErrorV1 extends SfNativeDiagnosticError {
   constructor(readonly disposition: 'not-dispatched' | 'response-recorded' | 'result-unknown',
-    message: string, readonly response: AvgVoiceHttpResponseV1 | null = null) {
-    super(`[avg-voice] ${message}`)
+    message: string | SfNativeDiagnosticFragment, readonly response: AvgVoiceHttpResponseV1 | null = null) {
+    super(message, `[avg-voice] `)
     this.name = 'AvgVoiceTransportErrorV1'
   }
 }
@@ -193,14 +195,14 @@ function createAvgVoiceWireTransportV1(input: {
       avgKey(idempotencyKey, 'voice idempotency key')
       if (!request || request.identityHash !== requestInput.requestIdentityHash || signal.aborted
         || typeof onResponse !== 'function') throw new SfProjectCopyError("/source_6f851dc660025ec06e880e89", 'preflight')
-    } catch { throw new AvgVoiceTransportErrorV1('not-dispatched', '请求身份、取消状态或回执通道无效，未发送') }
+    } catch { throw new AvgVoiceTransportErrorV1('not-dispatched', new SfForwardedCopy("/source_664ff5885c13e05e3832694a",'请求身份、取消状态或回执通道无效，未发送')) }
     const frozen = request!, controller = new AbortController()
     const abort = () => controller.abort()
     signal.addEventListener('abort', abort, { once: true })
     const timeout = setTimeout(abort, AVG_VOICE_NETWORK_TIMEOUT_MS_V1)
     let dispatched = false, recorded: AvgVoiceHttpResponseV1 | null = null
     try {
-      if (signal.aborted) throw new AvgVoiceTransportErrorV1('not-dispatched', '调用前已取消，未发送')
+      if (signal.aborted) throw new AvgVoiceTransportErrorV1('not-dispatched', new SfForwardedCopy("/source_7405b35671bd5dde9d69b32b",'调用前已取消，未发送'))
       if (input.local) {
         const identityTimeout = setTimeout(abort, 5000)
         try {
@@ -225,7 +227,7 @@ function createAvgVoiceWireTransportV1(input: {
           assertAvgLocalVoiceServiceV1(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
         } finally { clearTimeout(identityTimeout) }
       }
-      if (signal.aborted || controller.signal.aborted) throw new AvgVoiceTransportErrorV1('not-dispatched', '本地服务核验期间已取消，未生成')
+      if (signal.aborted || controller.signal.aborted) throw new AvgVoiceTransportErrorV1('not-dispatched', new SfForwardedCopy("/source_50c517f989afbf1289a1d71a",'本地服务核验期间已取消，未生成'))
       dispatched = true
       const response = await untilAborted(fetcher(endpoint.href, { method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
         referrerPolicy: 'no-referrer', signal: controller.signal,
@@ -264,19 +266,19 @@ function createAvgVoiceWireTransportV1(input: {
       recorded = { status: receipt.status, contentType: receipt.contentType, providerRequestId: receipt.providerRequestId,
         usage: receipt.usage, costUsd: receipt.costUsd, body: allowed ? bytes.buffer : new ArrayBuffer(0),
         evidenceHash: await hashBytes(new TextEncoder().encode(evidence)) }
-      if (!complete || controller.signal.aborted) throw new AvgVoiceTransportErrorV1('result-unknown', '发送后结果不完整或已取消；保留预留，禁止自动重发', recorded)
+      if (!complete || controller.signal.aborted) throw new AvgVoiceTransportErrorV1('result-unknown', new SfForwardedCopy("/source_68ed2764f521a829eb3adfb3",'发送后结果不完整或已取消；保留预留，禁止自动重发'), recorded)
       if (!allowed || receipt.omissions.length || !response.ok || receipt.contentType === 'other') {
-        throw new AvgVoiceTransportErrorV1('response-recorded', `已保存配音响应（HTTP ${receipt.status}），尚未成为可用音频`, recorded)
+        throw new AvgVoiceTransportErrorV1('response-recorded', ((sfForwardedP0) => new SfForwardedCopy("/source_184d2a1f6637508795480d12",`已保存配音响应（HTTP ${sfForwardedP0}），尚未成为可用音频`,{p0:sfForwardedP0}))(sfForwardedParameter(receipt.status)), recorded)
       }
       // A complete successful HTTP body must still be this profile's actual
       // PCM16 container. Browser decode and audition remain executor/UI gates.
       try { inspectAvgVoiceWaveV1(recorded.body, frozen.maximumDurationMs) }
-      catch { throw new AvgVoiceTransportErrorV1('response-recorded', '配音字节不符合冻结的 WAV/时长合同，原始回执已保存', recorded) }
+      catch { throw new AvgVoiceTransportErrorV1('response-recorded', new SfForwardedCopy("/source_2ed8e343d3cab377dd46ca5f",'配音字节不符合冻结的 WAV/时长合同，原始回执已保存'), recorded) }
       return recorded
     } catch (error) {
       if (error instanceof AvgVoiceTransportErrorV1) throw error
       throw new AvgVoiceTransportErrorV1(dispatched ? 'result-unknown' : 'not-dispatched',
-        dispatched ? '发送后未能确认并保存完整结果；保留预留，禁止自动重发' : '调用前失败，未发送', recorded)
+        dispatched ? new SfForwardedCopy("/source_5434080eb2ce704af6859775",'发送后未能确认并保存完整结果；保留预留，禁止自动重发') : new SfForwardedCopy("/source_975c7c742b7935a0251d5626",'调用前失败，未发送'), recorded)
     } finally {
       clearTimeout(timeout)
       signal.removeEventListener('abort', abort)

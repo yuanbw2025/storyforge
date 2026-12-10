@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { verifyProductReleaseManifestV1 } from '../product-production/runtime-package'
 import type { TtrpgRuntimeContentV1 } from '../types'
@@ -65,7 +66,7 @@ export interface HostedOnlineRoomPersistenceFactoryV1 {
   forRoom(roomId: string): OnlineRoomPersistenceV1
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new OnlineRoomAuthorityError(code, message)
 }
 
@@ -75,14 +76,14 @@ async function loadContent(input: {
 }): Promise<TtrpgRuntimeContentV1> {
   const record = await input.releases.loadByContentHash(input.releaseHash)
   if (!record || record.contentHash !== input.releaseHash || record.status !== 'published') {
-    fail('release_mismatch', '正式 TTRPG ProductRelease 不存在或不可主持')
+    fail('release_mismatch', new SfProjectCopyText("/source_86ea4492cf6e0c1349543428",'正式 TTRPG ProductRelease 不存在或不可主持'))
   }
   let raw: unknown
-  try { raw = JSON.parse(record.manifestJson) } catch { fail('release_mismatch', 'ProductRelease manifest 不是合法 JSON') }
-  if (await hashProductProductionValueV2(raw) !== record.contentHash) fail('release_mismatch', 'ProductRelease 内容 hash 不一致')
+  try { raw = JSON.parse(record.manifestJson) } catch { fail('release_mismatch', new SfProjectCopyText("/source_a0f7c00b1ad2ea45ec7a20f8",'ProductRelease manifest 不是合法 JSON')) }
+  if (await hashProductProductionValueV2(raw) !== record.contentHash) fail('release_mismatch', new SfProjectCopyText("/source_94970b716b4c1fd0754ec04d",'ProductRelease 内容 hash 不一致'))
   const manifest = await verifyProductReleaseManifestV1(raw)
   if (manifest.productType !== 'ttrpg' || !manifest.runtimePackage.ttrpg) {
-    fail('release_mismatch', 'ProductRelease 不是正式 TTRPG 产品')
+    fail('release_mismatch', new SfProjectCopyText("/source_4594efd195e2738bbe0f68bf",'ProductRelease 不是正式 TTRPG 产品'))
   }
   return structuredClone(manifest.runtimePackage.ttrpg)
 }
@@ -108,12 +109,12 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
   }) {
     const maximum = input.maximumCachedRooms ?? 1_000
     if (!Number.isInteger(maximum) || maximum < 1 || maximum > 100_000) {
-      fail('domain_configuration', 'maximumCachedRooms 无效')
+      fail('domain_configuration', new SfProjectCopyText("/source_0000048ef7d612c17c6b838c",'maximumCachedRooms 无效'))
     }
     if (input.maximumCommittedRolls != null
       && (!Number.isInteger(input.maximumCommittedRolls) || input.maximumCommittedRolls < 1
         || input.maximumCommittedRolls > 100_000)) {
-      fail('domain_configuration', 'maximumCommittedRolls 无效')
+      fail('domain_configuration', new SfProjectCopyText("/source_108c715b2f03ade0c43a4cbc",'maximumCommittedRolls 无效'))
     }
   }
 
@@ -161,8 +162,8 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       creatorAccessToken: input.creatorAccessToken,
       releaseHash: input.releaseHash,
     })
-    if (!identity) fail('unauthorized', '房间创建凭据无效或过期')
-    if (!identity.entitled || !identity.allowedToHost) fail('forbidden', '账号没有该 Release 的主持权限')
+    if (!identity) fail('unauthorized', new SfProjectCopyText("/source_78f2aa9997f35b3c697d46ce",'房间创建凭据无效或过期'))
+    if (!identity.entitled || !identity.allowedToHost) fail('forbidden', new SfProjectCopyText("/source_c79a02be6c991e1375c5f1b7",'账号没有该 Release 的主持权限'))
     const provisioningFingerprint = await hashProductProductionValueV2({
       protocolVersion: 1,
       requestId: input.requestId,
@@ -179,7 +180,7 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       provisioningFingerprint,
     })
     if (typeof gmAuthToken !== 'string' || !gmAuthToken.trim() || gmAuthToken.length > 500) {
-      fail('domain_configuration', '主持凭据签发器返回无效凭据')
+      fail('domain_configuration', new SfProjectCopyText("/source_f99a667634b9fd56def60768",'主持凭据签发器返回无效凭据'))
     }
     const persistence = this.input.persistence.forRoom(input.roomId)
     if (await persistence.load(input.roomId)) {
@@ -230,16 +231,16 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       memberAccessToken: input.memberAccessToken,
       roomId: input.roomId,
     })
-    if (!identity) fail('unauthorized', '账号访问凭据无效或过期')
+    if (!identity) fail('unauthorized', new SfProjectCopyText("/source_a65a18f29cd81ed6690093da",'账号访问凭据无效或过期'))
     const room = await this.load(input.roomId)
-    if (!room) fail('room_not_found', '在线房间不存在')
+    if (!room) fail('room_not_found', new SfProjectCopyText("/source_102c568095aed73b0ba1b83e",'在线房间不存在'))
     const memberAuthToken = await this.input.credentials.issueStableRoomSessionCredential({
       userId: identity.userId,
       roomId: input.roomId,
       releaseHash: room.releaseHash,
     })
     if (typeof memberAuthToken !== 'string' || !memberAuthToken.trim() || memberAuthToken.length > 500) {
-      fail('domain_configuration', '成员凭据签发器返回无效凭据')
+      fail('domain_configuration', new SfProjectCopyText("/source_915710a926136259b3382bde",'成员凭据签发器返回无效凭据'))
     }
     const member = await room.join({
       inviteId: input.inviteId,
@@ -262,16 +263,16 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       memberAccessToken: input.memberAccessToken,
       roomId: input.roomId,
     })
-    if (!identity) fail('unauthorized', '账号访问凭据无效或过期')
+    if (!identity) fail('unauthorized', new SfProjectCopyText("/source_a65a18f29cd81ed6690093da",'账号访问凭据无效或过期'))
     const room = await this.load(input.roomId)
-    if (!room) fail('room_not_found', '在线房间不存在')
+    if (!room) fail('room_not_found', new SfProjectCopyText("/source_102c568095aed73b0ba1b83e",'在线房间不存在'))
     const memberAuthToken = await this.input.credentials.issueStableRoomSessionCredential({
       userId: identity.userId,
       roomId: input.roomId,
       releaseHash: room.releaseHash,
     })
     if (typeof memberAuthToken !== 'string' || !memberAuthToken.trim() || memberAuthToken.length > 500) {
-      fail('domain_configuration', '成员凭据签发器返回无效凭据')
+      fail('domain_configuration', new SfProjectCopyText("/source_915710a926136259b3382bde",'成员凭据签发器返回无效凭据'))
     }
     const member = await room.resumeMemberByPrincipal({
       principalBinding: identity.userId,
@@ -292,19 +293,19 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     const identity = await this.input.identity.authenticateRoomMembership({
       memberAccessToken: input.hostAccessToken, roomId: input.roomId,
     })
-    if (!identity) fail('unauthorized', '主持账号凭据无效或过期')
+    if (!identity) fail('unauthorized', new SfProjectCopyText("/source_2602bd2ae27b9d51efc07055",'主持账号凭据无效或过期'))
     if (identity.userId !== input.expectedHostUserId) {
-      fail('forbidden', '社区主持人与在线房间账号不一致')
+      fail('forbidden', new SfProjectCopyText("/source_08e35600642b65c486abc539",'社区主持人与在线房间账号不一致'))
     }
     const room = await this.load(input.roomId)
-    if (!room) fail('room_not_found', '在线房间不存在')
+    if (!room) fail('room_not_found', new SfProjectCopyText("/source_102c568095aed73b0ba1b83e",'在线房间不存在'))
     const gmSessionCredential = await this.input.credentials.issueStableRoomSessionCredential({
       userId: identity.userId, roomId: input.roomId, releaseHash: room.releaseHash,
     })
     const gm = await room.resumeMemberByPrincipal({
       principalBinding: identity.userId, memberAuthToken: gmSessionCredential,
     })
-    if (gm.member.role !== 'gm') fail('forbidden', '只有房间 GM 可以绑定组团席位')
+    if (gm.member.role !== 'gm') fail('forbidden', new SfProjectCopyText("/source_278767da38908131de48190f",'只有房间 GM 可以绑定组团席位'))
     const stable = await this.input.credentials.issueStableInviteCredential({
       requestId: input.requestId, userId: identity.userId, roomId: input.roomId,
       releaseHash: room.releaseHash, actorKey: input.actorKey, expiresAt: input.expiresAt,
@@ -313,7 +314,7 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       || !/^invite\.[A-Za-z0-9._:-]+$/.test(stable.inviteId)
       || typeof stable.inviteToken !== 'string' || !stable.inviteToken.trim()
       || stable.inviteToken.length > 500) {
-      fail('domain_configuration', '稳定邀请签发器返回无效凭据')
+      fail('domain_configuration', new SfProjectCopyText("/source_11d767e79b485c4b05f02989",'稳定邀请签发器返回无效凭据'))
     }
     const invite = await room.issueInvite({
       gmMemberId: gm.member.memberId, gmAuthToken: gm.authToken,
@@ -349,14 +350,14 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
   }> {
     const room = await this.load(roomId)
     if (!room || room.releaseHash !== releaseHash) {
-      fail('request_conflict', 'roomId 已由其他发布或创建请求占用')
+      fail('request_conflict', new SfProjectCopyText("/source_55680b0ce5ae71af2e1c9fae",'roomId 已由其他发布或创建请求占用'))
     }
     try {
       const resumed = await room.resumeGmWithCredential(gmAuthToken)
       return { room, gm: { member: resumed.member, authToken: resumed.authToken } }
     } catch (error) {
       if (error instanceof OnlineRoomAuthorityError && error.code === 'unauthorized') {
-        fail('request_conflict', 'roomId 已由其他创建请求占用；请重连或使用新房间号')
+        fail('request_conflict', new SfProjectCopyText("/source_a63a4aad9db659269388a148",'roomId 已由其他创建请求占用；请重连或使用新房间号'))
       }
       throw error
     }

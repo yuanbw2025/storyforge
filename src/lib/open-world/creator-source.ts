@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { type WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract'
 import { freezeWorldSourcePurposeV1, revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { listLocalWorldReferenceChoicesV1 } from '../world-engine/reference-cache'
@@ -35,14 +37,14 @@ import { prepareTextOpenWorldNovelSourceSnapshotV1 } from './source-pin'
 
 const HASH = /^[a-f0-9]{64}$/
 
-export class TextOpenWorldCreatorSourceErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[text-open-world-creator-source:${code}] ${message}`)
+export class TextOpenWorldCreatorSourceErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[text-open-world-creator-source:${code}] `)
     this.name = 'TextOpenWorldCreatorSourceErrorV1'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new TextOpenWorldCreatorSourceErrorV1(code, message)
 }
 
@@ -164,7 +166,7 @@ async function inspectWorldCatalogEntryV1(input: {
   if (!sameWorldReference(input.entry.reference, openedReference)
     || catalog.description.identity.releaseHash !== input.entry.reference.releaseHash
     || catalog.description.identity.releaseVersion !== input.entry.reference.releaseVersion) {
-    fail('world-release-drift', 'WorldRelease 目录与打开结果的 ID、Hash 或版本不一致')
+    fail('world-release-drift', new SfProjectCopyText("/source_fb07a18944f26f690014657b",'WorldRelease 目录与打开结果的 ID、Hash 或版本不一致'))
   }
   const requirementPreview = await previewWorldRequirementsV1({
     adapter: TEXT_OPEN_WORLD_REQUIREMENT_ADAPTER_V1,
@@ -230,14 +232,14 @@ export async function inspectTextOpenWorldCreatorWorldSourceV1(input: {
   verifySourcePurpose?: boolean
 }): Promise<TextOpenWorldCreatorWorldSourceCandidateV1> {
   if (!Number.isSafeInteger(input.localReleaseRecordId) || input.localReleaseRecordId < 1) {
-    fail('world-release-id', 'localReleaseRecordId 必须是正整数')
+    fail('world-release-id', new SfProjectCopyText("/source_8c0789b982d1f9ab11a9dbfc",'localReleaseRecordId 必须是正整数'))
   }
-  if (!HASH.test(input.expectedReleaseHash)) fail('world-release-hash', 'expectedReleaseHash 必须是完整 SHA-256')
+  if (!HASH.test(input.expectedReleaseHash)) fail('world-release-hash', new SfProjectCopyText("/source_1cc8e16ba143c1a6573896c7",'expectedReleaseHash 必须是完整 SHA-256'))
   const entries = await listWorldReferenceCatalogV1(input.scope)
   const entry = entries.find(candidate => candidate.reference.localReleaseRecordId === input.localReleaseRecordId)
-  if (!entry) fail('world-release-owner', 'WorldRelease 不属于给定 worldScope')
+  if (!entry) fail('world-release-owner', new SfProjectCopyText("/source_8728b38cc9ea7d3ce4987f12",'WorldRelease 不属于给定 worldScope'))
   if (entry.reference.releaseHash !== input.expectedReleaseHash) {
-    fail('world-release-stale', 'WorldRelease Hash 已变化或候选身份不匹配')
+    fail('world-release-stale', new SfProjectCopyText("/source_b732882ff43f65e1ece0c6c5",'WorldRelease Hash 已变化或候选身份不匹配'))
   }
   const candidate = await inspectWorldCatalogEntryV1({ scope: input.scope, entry })
   if (!input.sourcePurpose) return candidate
@@ -262,7 +264,7 @@ export async function listTextOpenWorldCreatorProtagonistChoicesV1(
   })
   if (catalog.description.identity.releaseHash !== selection.expectedReleaseHash ||
     !sameWorldReference(catalog.description.worldReference, selection.preview.worldReference)) {
-    fail('world-release-drift', '角色目录与已选封存来源不一致')
+    fail('world-release-drift', new SfProjectCopyText("/source_3c9fcab974ec29f5dd4685df",'角色目录与已选封存来源不一致'))
   }
   return catalog.resources
     .filter(item => item.worldSemantic?.area === 'characters' && item.worldSemantic.resourceKind === 'character')
@@ -276,13 +278,13 @@ export async function assertTextOpenWorldCreatorProtagonistSelectionV1(input: {
   resourceKey?: string
 }): Promise<void> {
   if (input.mode === 'author-defined') {
-    if (input.resourceKey !== undefined) fail('protagonist', '原创主角不能携带来源角色')
+    if (input.resourceKey !== undefined) fail('protagonist', new SfProjectCopyText("/source_d20342a8ec034d4e6f1f8b1e",'原创主角不能携带来源角色'))
     return
   }
   if (!input.resourceKey || input.selection.sourceKind !== 'world-release')
-    fail('protagonist', '请明确选择当前封存世界中的主角')
+    fail('protagonist', new SfProjectCopyText("/source_f51492c45bf402a4bd8e9316",'请明确选择当前封存世界中的主角'))
   if (!(await listTextOpenWorldCreatorProtagonistChoicesV1(input.selection)).some(item => item.resourceKey === input.resourceKey))
-    fail('protagonist', '主角不属于当前封存来源的已确认角色')
+    fail('protagonist', new SfProjectCopyText("/source_611d8cb7845f6d694b2ee428",'主角不属于当前封存来源的已确认角色'))
 }
 
 function novelGaps(
@@ -331,7 +333,7 @@ function assertCatalogMatchesSnapshot(input: {
     || input.outlineIds.join(',') !== input.snapshot.outlines.map(outline => outline.id).join(',')
     || input.chapterWords.map(chapter => `${chapter.id}:${chapter.wordCount}`).join(',')
       !== input.snapshot.chapters.map(chapter => `${chapter.id}:${chapter.wordCount}`).join(',')) {
-    fail('novel-source-drift', '小说目录与快照准备期间发生变化，请重新预检')
+    fail('novel-source-drift', new SfProjectCopyText("/source_cddafd8f62ffc03cb241ee34",'小说目录与快照准备期间发生变化，请重新预检'))
   }
 }
 
@@ -384,7 +386,7 @@ export async function inspectTextOpenWorldCreatorNovelSourceV1(input: {
     || adaptationPreview.coverage !== snapshot.coverage
     || adaptationPreview.writtenChapterCount !== snapshot.writtenChapterCount
     || adaptationPreview.totalWordCount !== snapshot.totalWordCount) {
-    fail('novel-source-drift', '小说选择目录与快照准备结果不一致，请重新预检')
+    fail('novel-source-drift', new SfProjectCopyText("/source_13ef693a33a6301f20bb5b23",'小说选择目录与快照准备结果不一致，请重新预检'))
   }
   const gaps = novelGaps(snapshot, adaptationPreview.outlineOnlyUnitCount)
   return {

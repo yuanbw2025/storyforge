@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
 import { ProductProductionDraftRejectedErrorV1, type ProductProductionTaskExecutionInputV1,
@@ -43,6 +44,6 @@ export async function executeAvgSoundReuseTaskV1(input: ProductProductionTaskExe
     return { artifacts: [artifact], passedGateIds: [...input.task.acceptanceGateIds],
       usage: { ...usage(), storageBytes: new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength } }
   } catch (error) {
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : '[avg-sound-repair] 原件复验失败', usage())
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : new SfForwardedCopy("/source_08b3bc83f291928187644524",'[avg-sound-repair] 原件复验失败'), usage())
   }
 }

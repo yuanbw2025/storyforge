@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type {
@@ -16,14 +18,14 @@ const KINDS = new Set<ExactRunArtifactKindV1>([
   'context-manifest', 'selector-result', 'context-packet', 'source-snapshot', 'tool-result', 'rendered-request', 'raw-response',
 ])
 
-export class AgentRunArtifactRetentionError extends Error {
-  constructor(public readonly code: string, message: string) {
-    super(`[agent-run-artifact:${code}] ${message}`)
+export class AgentRunArtifactRetentionError extends SfNativeDiagnosticError {
+  constructor(public readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[agent-run-artifact:${code}] `)
     this.name = 'AgentRunArtifactRetentionError'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new AgentRunArtifactRetentionError(code, message)
 }
 
@@ -45,13 +47,13 @@ async function liveArtifactRefsForProjectInTransactionV1(projectId: number): Pro
     try {
       payload = JSON.parse(event.payloadJson) as Record<string, unknown>
     } catch {
-      fail('ledger-corrupt', `Run ${event.runId} 的 exact artifact 引用 JSON 已损坏`)
+      fail('ledger-corrupt', ((sfDetailP0)=>new SfProjectCopyText("/source_e061bc8e1870dc516f1f8bee",`Run ${sfDetailP0} 的 exact artifact 引用 JSON 已损坏`,{p0:sfDetailP0}))(sfCopyParameter(event.runId)))
     }
     const artifactKind = payload.artifactKind
     const contentHash = payload.contentHash
     if (typeof artifactKind !== 'string' || !KINDS.has(artifactKind as ExactRunArtifactKindV1)
       || typeof contentHash !== 'string' || !HASH.test(contentHash)) {
-      fail('ledger-corrupt', `Run ${event.runId} 的 exact artifact 引用非法`)
+      fail('ledger-corrupt', ((sfDetailP02)=>new SfProjectCopyText("/source_6fef765f075f2bbf868443f5",`Run ${sfDetailP02} 的 exact artifact 引用非法`,{p0:sfDetailP02}))(sfCopyParameter(event.runId)))
     }
     const identity = { artifactKind: artifactKind as ExactRunArtifactKindV1, contentHash }
     const key = identityKey(identity)
@@ -127,14 +129,14 @@ export async function pruneAgentRunArtifactsExplicitlyV1(input: {
 }): Promise<ExactRunArtifactPruneReceiptV1[]> {
   return db.transaction('rw', [db.agentRunArtifacts, db.agentRunEvents, db.agentRuns, ...exactArtifactOwnerTablesV1()], async () => {
     const { refs, runIdsByIdentity, ownerPinned } = await liveArtifactRefsForProjectInTransactionV1(input.projectId)
-    if (input.targets.some(target => ownerPinned.has(identityKey(target)))) fail('confirmed-owner', '工件仍被已确认产物引用；请先通过拥有者的生命周期释放依赖。')
+    if (input.targets.some(target => ownerPinned.has(identityKey(target)))) fail('confirmed-owner', new SfProjectCopyText("/source_9e72c784ffbb11d606799e75",'工件仍被已确认产物引用；请先通过拥有者的生命周期释放依赖。'))
     const referencedRunIds = [...new Set(input.targets.flatMap(target => (
       [...(runIdsByIdentity.get(identityKey(target)) ?? [])]
     )))]
     const runs = referencedRunIds.length ? await db.agentRuns.bulkGet(referencedRunIds) : []
     const terminal = new Set(['completed', 'failed', 'cancelled'])
     if (runs.some(run => run != null && !terminal.has(run.status))) {
-      fail('live-run', '仍被未终结 Run 引用的 exact artifact 不得显式裁剪')
+      fail('live-run', new SfProjectCopyText("/source_ace7a086d286ca0ae119b2be",'仍被未终结 Run 引用的 exact artifact 不得显式裁剪'))
     }
     const rows = await db.agentRunArtifacts.where('projectId').equals(input.projectId).toArray()
     const available = rows.filter((row): row is AgentRunArtifactRecordV1 & { content: string } => (

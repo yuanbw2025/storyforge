@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
@@ -5849,7 +5850,7 @@ async function defaultTextRunner(input: Parameters<ProductionTextRunnerV1>[0]): 
       throw new ProductProductionResultUnknownErrorV1()
     }
     if (input.localRequestOwner && result.requestLifecycle?.phase === 'pre-dispatch') {
-      throw new ProductProductionDraftRejectedErrorV1('本机原请求归属存储或预检失败；尚未发送，请保留原记录核对。', zeroUsage(0))
+      throw new ProductProductionDraftRejectedErrorV1(new SfForwardedCopy("/source_92df6ac488388852ee01e74e",'本机原请求归属存储或预检失败；尚未发送，请保留原记录核对。'), zeroUsage(0))
     }
     throw error
   })
@@ -6977,7 +6978,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
     const context = openMediaContext(input, options.brief)
     if (!context || options.brief.media.voiceLineCount > 0
       || context.mediaManifest.slots.filter(slot => slot.productionRequired).length !== options.brief.media.imageCount) {
-      throw new ProductProductionDraftRejectedErrorV1('媒资槽位/数量或配音能力与原授权不一致；未调用模型。', zeroUsage(elapsed(startedAt)))
+      throw new ProductProductionDraftRejectedErrorV1(new SfForwardedCopy("/source_0fab9f4baff24f2c48c4199c",'媒资槽位/数量或配音能力与原授权不一致；未调用模型。'), zeroUsage(elapsed(startedAt)))
     }
   }
   const chatOpeningVersion = options.brief.characterChat?.version === 3 && ['content.product-module', 'content.chat-opening-review'].includes(input.task.taskKey)
@@ -7037,7 +7038,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
   if (chatOpeningVersion?.scopedReview && !input.authorDraftJson) {
     const remaining = input.attemptBudgetReservation ?? input.task.budgetReservation
     if (remaining.modelCalls < 1 || remaining.durationMs <= elapsed(startedAt)) {
-      throw new ProductProductionDraftRejectedErrorV1('[chat-opening-review] 剩余调用或时间预算不足，未请求模型', zeroUsage(elapsed(startedAt)))
+      throw new ProductProductionDraftRejectedErrorV1(new SfForwardedCopy("/source_a3c9ed97506807853fe7e9b7",'[chat-opening-review] 剩余调用或时间预算不足，未请求模型'), zeroUsage(elapsed(startedAt)))
     }
   }
   if (chatOpeningVersion?.targetedRepair && !input.authorDraftJson) {
@@ -7104,7 +7105,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
   let completeOpenModelDraft = false
   if (chatOpeningVersion?.independentReview && response?.finishReason === 'length') {
     throw new ProductProductionDraftRejectedErrorV1(
-      '[chat-opening-review] 提供商报告输出达到上限，审查未完成；原响应及用量已保留，不自动重发。', paidUsage)
+      new SfForwardedCopy("/source_d1831dab1e511e0c7d19c878",'[chat-opening-review] 提供商报告输出达到上限，审查未完成；原响应及用量已保留，不自动重发。'), paidUsage)
   }
   try {
   let parsedRaw = parseProductionModelJsonObjectV1(output, input.task.taskKey)
@@ -7770,7 +7771,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
   if (options.brief.ttrpgOpen && quality && typeof quality === 'object'
     && (quality as JsonRecord).requiresAuthorConfirmation === true) {
     throw new ProductProductionDraftRejectedErrorV1(
-      '开放跑团来源事实或角色数值仍需作者逐项确认；请检查保留的原文并提交当前任务的人工修订，不能自动重试或继续下游。', paidUsage)
+      new SfForwardedCopy("/source_e9bf8d494c239ccdb5937cb8",'开放跑团来源事实或角色数值仍需作者逐项确认；请检查保留的原文并提交当前任务的人工修订，不能自动重试或继续下游。'), paidUsage)
   }
   return {
     artifacts: [{
@@ -11027,7 +11028,7 @@ export function createConfiguredProductProductionExecutorV1(input: {
         if (!brief.ttrpgOpen || !context || brief.media.imageCount !== 0 || brief.media.musicTrackCount !== 0
           || brief.media.sfxCount !== 0 || brief.media.voiceLineCount !== 0 || brief.media.requiredMediaKinds.length > 0
           || context.mediaManifest.slots.some(slot => slot.productionRequired)) {
-          throw new ProductProductionDraftRejectedErrorV1('零媒资规划与作者授权或已采纳槽位不一致；未调用模型。', zeroUsage(elapsed(started)))
+          throw new ProductProductionDraftRejectedErrorV1(new SfForwardedCopy("/source_aa4fcf27b4bc8d73662ff0bb",'零媒资规划与作者授权或已采纳槽位不一致；未调用模型。'), zeroUsage(elapsed(started)))
         }
         const payload = parseProductMediaRequirementsArtifactV2({ schema: 'storyforge.product-media-requirements-artifact',
           version: 2, visual: [], audio: [] }, brief, context.characterAnchors, null)

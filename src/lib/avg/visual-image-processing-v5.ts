@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import type { ProductBuildArtifactRecordV1,ProductProductionBriefV3,WorkspaceScope } from '../types'
@@ -63,7 +64,7 @@ export async function executeAvgVisualImageProcessingTaskV5(input:ProductProduct
     return await executeAvgBoundedImageProcessingV1({request:input,started,raw,entry,task,requirement:raw.requirement,
       recheck:async()=>{await readRaw();await readAvgVisualPlanningExecutionSourcesV5(input,brief)},
       quality:receiptHash=>avgVisualProcessingQuality(2,binding(compiled),raw.row,receiptHash,sourceContextHash)})
-  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:'[avg-process] 本地加工失败',usage())}
+  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:new SfForwardedCopy("/source_1663aa7fc79350e9195bf646",'[avg-process] 本地加工失败'),usage())}
 }
 
 /** Original completed V5/raw2 producer plus local processor1 physical proof.

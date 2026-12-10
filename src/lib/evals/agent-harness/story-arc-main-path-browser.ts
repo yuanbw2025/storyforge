@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../../agent/finite-budget'
 import { chat, type ChatResult } from '../../ai/client'
@@ -120,7 +122,7 @@ async function callModel(input: {
         failureCode: 'usage_missing',
         failureMessage: 'provider 响应缺少 token usage',
       })
-      throw new H86CallFailure('usage_missing', 'provider 响应缺少 token usage', call)
+      throw new H86CallFailure('usage_missing', new SfForwardedCopy("/source_c68bf58d5186c9134b3c1861",'provider 响应缺少 token usage'), call)
     }
     return {
       output,
@@ -163,10 +165,10 @@ async function callModel(input: {
   }
 }
 
-class H86CallFailure extends Error {
+class H86CallFailure extends SfNativeDiagnosticError {
   constructor(
     readonly code: string,
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     readonly call: H86CallEvidenceV1,
   ) {
     super(message)

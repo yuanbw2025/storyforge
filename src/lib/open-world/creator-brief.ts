@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { estimateTokens } from '../ai/context-budget'
@@ -140,68 +143,68 @@ export interface TextOpenWorldCreatorBriefResumeTargetV1 {
   sourceBinding: TextOpenWorldCreatorSourceBindingV1
 }
 
-export class TextOpenWorldCreatorBriefErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[text-open-world-creator-brief:${code}] ${message}`)
+export class TextOpenWorldCreatorBriefErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[text-open-world-creator-brief:${code}] `)
     this.name = 'TextOpenWorldCreatorBriefErrorV1'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new TextOpenWorldCreatorBriefErrorV1(code, message)
 }
 
 function requiredRunBindingHash(snapshot: AgentRunSnapshotV1): string {
   const value = snapshot.contract.runtimeBindingHash
-  if (!value || !HASH.test(value)) fail('run-binding', 'Creator Brief Run 缺少可移植的运行绑定 Hash')
+  if (!value || !HASH.test(value)) fail('run-binding', new SfProjectCopyText("/source_d6754e240b0f5027b5dbe8ba",'Creator Brief Run 缺少可移植的运行绑定 Hash'))
   return value
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('protocol', `${label} 必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('protocol', ((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail('protocol', `${label} 字段不精确：${actual.join(',')}`)
+    fail('protocol', ((sfDetailP02,sfDetailP1)=>new SfProjectCopyText("/source_b448d08f608b7da9391c8a35",`${sfDetailP02} 字段不精确：${sfDetailP1}`,{p0:sfDetailP02,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(actual.join(','))))
   }
 }
 
-function textValue(value: unknown, label: string, maximum = MAX_TEXT, allowEmpty = false): string {
-  if (typeof value !== 'string') fail('protocol', `${label} 必须是字符串`)
+function textValue(value: unknown, label: string | SfProjectCopyFragment, maximum = MAX_TEXT, allowEmpty = false): string {
+  if (typeof value !== 'string') fail('protocol', ((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.trim()
   if ((!allowEmpty && !normalized) || normalized.length > maximum) {
-    fail('protocol', `${label} 为空或超过 ${maximum} 字符`)
+    fail('protocol', ((sfDetailP04,sfDetailP12)=>new SfProjectCopyText("/source_43199061b5166fe1b354bb97",`${sfDetailP04} 为空或超过 ${sfDetailP12} 字符`,{p0:sfDetailP04,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(maximum)))
   }
   return normalized
 }
 
-function listValue(value: unknown, label: string, options: { minimum?: number; maximum?: number } = {}): string[] {
-  if (!Array.isArray(value)) fail('protocol', `${label} 必须是数组`)
-  const items = value.map((item, index) => textValue(item, `${label}[${index}]`, 1_000))
+function listValue(value: unknown, label: string | SfProjectCopyFragment, options: { minimum?: number; maximum?: number } = {}): string[] {
+  if (!Array.isArray(value)) fail('protocol', ((sfDetailP05)=>new SfProjectCopyText("/source_7ddd06a0498c2c116eab5d92",`${sfDetailP05} 必须是数组`,{p0:sfDetailP05}))(sfCopyParameter(label)))
+  const items = value.map((item, index) => textValue(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 1_000))
   if (items.length < (options.minimum ?? 0) || items.length > (options.maximum ?? MAX_LIST_ITEMS)) {
-    fail('protocol', `${label} 数量必须在 ${options.minimum ?? 0} 到 ${options.maximum ?? MAX_LIST_ITEMS} 之间`)
+    fail('protocol', ((sfDetailP06,sfDetailP13,sfDetailP2)=>new SfProjectCopyText("/source_0079347c88a1b7f0197d2f4a",`${sfDetailP06} 数量必须在 ${sfDetailP13} 到 ${sfDetailP2} 之间`,{p0:sfDetailP06,p1:sfDetailP13,p2:sfDetailP2}))(sfCopyParameter(label),sfCopyParameter(options.minimum ?? 0),sfCopyParameter(options.maximum ?? MAX_LIST_ITEMS)))
   }
-  if (new Set(items).size !== items.length) fail('protocol', `${label} 不得重复`)
+  if (new Set(items).size !== items.length) fail('protocol', ((sfDetailP07)=>new SfProjectCopyText("/source_af2e07fcd1ac22b98f055c1c",`${sfDetailP07} 不得重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return items
 }
 
-function integer(value: unknown, label: string, minimum: number, maximum: number): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (!Number.isSafeInteger(value) || (value as number) < minimum || (value as number) > maximum) {
-    fail('protocol', `${label} 必须是 ${minimum} 到 ${maximum} 的整数`)
+    fail('protocol', ((sfDetailP08,sfDetailP14,sfDetailP22)=>new SfProjectCopyText("/source_e7cf6fbc42577a41181abd88",`${sfDetailP08} 必须是 ${sfDetailP14} 到 ${sfDetailP22} 的整数`,{p0:sfDetailP08,p1:sfDetailP14,p2:sfDetailP22}))(sfCopyParameter(label),sfCopyParameter(minimum),sfCopyParameter(maximum)))
   }
   return value as number
 }
 
-function rangeValue(value: unknown, label: string, minimum: number, maximum: number) {
+function rangeValue(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number) {
   const parsed = record(value, label)
   exact(parsed, ['minimum', 'maximum'], label)
-  const lower = integer(parsed.minimum, `${label}.minimum`, minimum, maximum)
-  const upper = integer(parsed.maximum, `${label}.maximum`, minimum, maximum)
-  if (lower > upper) fail('protocol', `${label} 下限不能大于上限`)
+  const lower = integer(parsed.minimum, sfCopyPath(["",".minimum"],[sfCopyParameter(label)]), minimum, maximum)
+  const upper = integer(parsed.maximum, sfCopyPath(["",".maximum"],[sfCopyParameter(label)]), minimum, maximum)
+  if (lower > upper) fail('protocol', ((sfDetailP09)=>new SfProjectCopyText("/source_54bc8a51b4fed204d352ed4c",`${sfDetailP09} 下限不能大于上限`,{p0:sfDetailP09}))(sfCopyParameter(label)))
   return { minimum: lower, maximum: upper }
 }
 
@@ -217,11 +220,11 @@ export function parseTextOpenWorldCreatorBriefDraftV1(value: unknown): TextOpenW
     'acceptedAssumptions', 'scale', 'media', 'completion',
   ], 'creatorBriefDraft')
   if (root.schema !== 'storyforge.text-open-world-creator-brief-draft' || root.version !== 1) {
-    fail('protocol', 'creatorBriefDraft schema/version 无效')
+    fail('protocol', new SfProjectCopyText("/source_c16a19305e6b5791684050c6",'creatorBriefDraft schema/version 无效'))
   }
   const protagonistMode = root.protagonistMode
   if (protagonistMode !== 'source-character' && protagonistMode !== 'author-defined') {
-    fail('protocol', 'protagonistMode 无效')
+    fail('protocol', new SfProjectCopyText("/source_29c4e69177d56ae96b55cd95",'protagonistMode 无效'))
   }
   const scale = record(root.scale, 'scale')
   exact(scale, [
@@ -233,7 +236,7 @@ export function parseTextOpenWorldCreatorBriefDraftV1(value: unknown): TextOpenW
   exact(media, ['proceduralMap', 'characterPortraits', 'sceneBackgrounds', 'audio', 'artDirection'], 'media')
   if (media.proceduralMap !== 'required' || media.characterPortraits !== 'required'
     || media.sceneBackgrounds !== 'required' || !['none', 'optional'].includes(String(media.audio))) {
-    fail('protocol', '媒资意图超出当前产品能力')
+    fail('protocol', new SfProjectCopyText("/source_995e75d5ee8411f9023d2bef",'媒资意图超出当前产品能力'))
   }
   const completion = record(root.completion, 'completion')
   exact(completion, [
@@ -243,7 +246,7 @@ export function parseTextOpenWorldCreatorBriefDraftV1(value: unknown): TextOpenW
   if (completion.playablePreviewRequired !== true || completion.deterministicGatesRequired !== true
     || completion.semanticReviewRequired !== true || completion.publishAfterGates !== true
     || completion.humanPlaytest !== 'post-release' || completion.repairPolicy !== 'new-release') {
-    fail('protocol', '完成条件不能绕过试玩、质量门、发布或新版本修复策略')
+    fail('protocol', new SfProjectCopyText("/source_952cf244b21eaeb74c6b23e2",'完成条件不能绕过试玩、质量门、发布或新版本修复策略'))
   }
   return {
     schema: 'storyforge.text-open-world-creator-brief-draft',
@@ -363,14 +366,14 @@ async function recheckSelection(selection: TextOpenWorldCreatorSourceSelectionV1
     requirePurpose: true,
   })
   if (inspected.bindingHash !== await hashCanonicalValue(selectionBinding(selection))) {
-    fail('source-stale', '来源版本、边界或能力身份已变化，请重新选择来源')
+    fail('source-stale', new SfProjectCopyText("/source_5ced6024becba16a2e2e54f4",'来源版本、边界或能力身份已变化，请重新选择来源'))
   }
   return inspected.selection
 }
 
 function parseEventPayload(event: AgentEvent): unknown {
   try { return JSON.parse(event.payload) as unknown }
-  catch { fail('event-corrupt', `会谈事件 #${event.sequence} 的 payload 已损坏`) }
+  catch { fail('event-corrupt', ((sfDetailP010)=>new SfProjectCopyText("/source_eef9bf97ba3361873284ccfb",`会谈事件 #${sfDetailP010} 的 payload 已损坏`,{p0:sfDetailP010}))(sfCopyParameter(event.sequence))) }
 }
 
 function isSessionStart(value: unknown): value is CreatorBriefSessionStartEventV1 {
@@ -405,17 +408,17 @@ async function hydrateSession(
   const events = await readAgentEvents(conversation.id, scope)
   const payloads = events.map(event => ({ event, payload: parseEventPayload(event) }))
   const starts = payloads.filter(item => isSessionStart(item.payload))
-  if (starts.length !== 1) fail('event-corrupt', '会谈必须且只能有一个来源起点事件')
+  if (starts.length !== 1) fail('event-corrupt', new SfProjectCopyText("/source_0609da0b550900af56bdbd44",'会谈必须且只能有一个来源起点事件'))
   const start = starts[0]!.payload as CreatorBriefSessionStartEventV1
-  if (!HASH.test(start.sourceBindingHash)) fail('event-corrupt', '会谈来源 Hash 无效')
+  if (!HASH.test(start.sourceBindingHash)) fail('event-corrupt', new SfProjectCopyText("/source_eaa39c123d4e8bc54bb3e621",'会谈来源 Hash 无效'))
   const expectedBindingHash = await hashCanonicalValue(start.sourceBinding)
-  if (expectedBindingHash !== start.sourceBindingHash) fail('event-corrupt', '会谈来源绑定 Hash 不匹配')
+  if (expectedBindingHash !== start.sourceBindingHash) fail('event-corrupt', new SfProjectCopyText("/source_76e1283fb0dcd42095d1f009",'会谈来源绑定 Hash 不匹配'))
   const production = await db.productProductions
     .where('[workId+productionKey]').equals([scope.workId, start.productInstanceKey]).first()
   if (!production?.id || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })
     || production.productType !== 'text-open-world'
     || production.creatorSourceBindingHash !== start.sourceBindingHash) {
-    fail('production-missing', '会谈对应的 ProductProduction 或来源绑定不存在')
+    fail('production-missing', new SfProjectCopyText("/source_038f370d816200cb25cbd871",'会谈对应的 ProductProduction 或来源绑定不存在'))
   }
   let draft = parseTextOpenWorldCreatorBriefDraftV1(start.initialDraft)
   let candidate: TextOpenWorldCreatorBriefCandidateV1 | null = null
@@ -428,13 +431,13 @@ async function hydrateSession(
     if (isDraftEvent(item.payload)) {
       if (item.payload.sourceBindingHash !== start.sourceBindingHash
         || await hashCanonicalValue(item.payload.draft) !== item.payload.draftHash) {
-        fail('event-corrupt', `会谈草稿事件 #${item.event.sequence} Hash 不匹配`)
+        fail('event-corrupt', ((sfDetailP011)=>new SfProjectCopyText("/source_b6e8b9f7da4d81929a67365f",`会谈草稿事件 #${sfDetailP011} Hash 不匹配`,{p0:sfDetailP011}))(sfCopyParameter(item.event.sequence)))
       }
       draft = parseTextOpenWorldCreatorBriefDraftV1(item.payload.draft)
     } else if (isCandidateEvent(item.payload)) {
       if (item.payload.sourceBindingHash !== start.sourceBindingHash
         || item.payload.candidate.sourceBindingHash !== start.sourceBindingHash) {
-        fail('event-corrupt', `会谈候选事件 #${item.event.sequence} 来源不匹配`)
+        fail('event-corrupt', ((sfDetailP012)=>new SfProjectCopyText("/source_014d1357463580047c397322",`会谈候选事件 #${sfDetailP012} 来源不匹配`,{p0:sfDetailP012}))(sfCopyParameter(item.event.sequence)))
       }
       draft = parseTextOpenWorldCreatorBriefDraftV1(item.payload.draft)
       candidate = structuredClone(item.payload.candidate)
@@ -443,7 +446,7 @@ async function hydrateSession(
     } else if (isConfirmationEvent(item.payload)) {
       if (item.payload.sourceBindingHash !== start.sourceBindingHash
         || item.payload.brief.sourceBindingHash !== start.sourceBindingHash) {
-        fail('event-corrupt', `会谈确认事件 #${item.event.sequence} 来源不匹配`)
+        fail('event-corrupt', ((sfDetailP013)=>new SfProjectCopyText("/source_38f481d0593beacdc8113a91",`会谈确认事件 #${sfDetailP013} 来源不匹配`,{p0:sfDetailP013}))(sfCopyParameter(item.event.sequence)))
       }
       await verifyTextOpenWorldCreatorBriefV1(item.payload.brief)
       confirmedEventHash = item.payload.brief.briefHash
@@ -459,7 +462,7 @@ async function hydrateSession(
       if (confirmedBrief.productInstanceKey !== production.productionKey
         || confirmedBrief.sourceBindingHash !== start.sourceBindingHash
         || row.candidateRunId == null) {
-        fail('brief-corrupt', '正式 Creator Brief 与 Production/来源/Run 不一致')
+        fail('brief-corrupt', new SfProjectCopyText("/source_d8e348433672b12d95873ecc",'正式 Creator Brief 与 Production/来源/Run 不一致'))
       }
       // A newer saved revision is a recoverable draft, not a rewrite of the confirmed Brief.
       // If the confirmation event was interrupted, the immutable Brief row remains authoritative.
@@ -480,7 +483,7 @@ async function hydrateSession(
     })
     if (inspected.bindingHash !== start.sourceBindingHash
       || (options.recheck && canonicalStringify(inspected.summary) !== canonicalStringify(start.sourceSummary))) {
-      fail('source-stale', '当前来源身份或摘要与会谈起点不一致')
+      fail('source-stale', new SfProjectCopyText("/source_b610092dff5fb0efccd55b0e",'当前来源身份或摘要与会谈起点不一致'))
     }
     selection = inspected.selection
   } catch (cause) {
@@ -507,7 +510,7 @@ async function hydrateSession(
 
 function normalizeSessionKey(value: string): string {
   const key = value.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '')
-  if (!key || key.length > 100) fail('session-key', '会谈 sessionKey 无效')
+  if (!key || key.length > 100) fail('session-key', new SfProjectCopyText("/source_2cb993156c8662980520a0eb",'会谈 sessionKey 无效'))
   return key
 }
 
@@ -515,7 +518,7 @@ function requireSessionSelection(
   session: TextOpenWorldCreatorBriefSessionV1,
 ): TextOpenWorldCreatorSourceSelectionV1 {
   if (!session.selection || session.sourceIssue) {
-    fail('source-stale', session.sourceIssue ?? '来源无法重新定位，请返回来源选择')
+    fail('source-stale', session.sourceIssue ?? new SfForwardedCopy("/source_ef6aed769d4506cf2a21a690",'来源无法重新定位，请返回来源选择'))
   }
   return session.selection
 }
@@ -529,7 +532,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
   assertTextOpenWorldNewSourceV1(input.selection.sourceKind, '创建来源会谈')
   input = { ...input, selection: structuredClone(input.selection) }
   const selection = await recheckSelection(input.selection)
-  if (selection.preview.readiness === 'blocked') fail('source-blocked', '来源仍有阻断缺口，不能进入会谈')
+  if (selection.preview.readiness === 'blocked') fail('source-blocked', new SfProjectCopyText("/source_87216fccd5fb1470c03d5309",'来源仍有阻断缺口，不能进入会谈'))
   const scope = selection.sourceScope
   const binding = selectionBinding(selection)
   const bindingHash = await hashCanonicalValue(binding)
@@ -567,11 +570,11 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
       const starts = existing
         .map(event => parseEventPayload(event))
         .filter(isSessionStart)
-      if (starts.length > 1) fail('event-corrupt', '会谈存在多个来源起点事件')
+      if (starts.length > 1) fail('event-corrupt', new SfProjectCopyText("/source_22c014ab97e25554b25570d2",'会谈存在多个来源起点事件'))
       if (starts.length === 1) {
         if (starts[0]!.sourceBindingHash !== bindingHash
           || starts[0]!.productInstanceKey !== productInstanceKey) {
-          fail('event-corrupt', '会谈来源起点与当前生产身份不一致')
+          fail('event-corrupt', new SfProjectCopyText("/source_531cdf58694310e86fa6ca2c",'会谈来源起点与当前生产身份不一致'))
         }
         return
       }
@@ -691,9 +694,9 @@ function parseModelJson(output: string): Record<string, unknown> {
   let source = output.trim()
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]!
-  try { return record(JSON.parse(source), '模型输出') }
+  try { return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')) }
   catch (cause) {
-    if (cause instanceof SyntaxError) fail('model-protocol', '模型输出不是有效 JSON')
+    if (cause instanceof SyntaxError) fail('model-protocol', new SfProjectCopyText("/source_0da4757c3fa05b53ee75a53d",'模型输出不是有效 JSON'))
     throw cause
   }
 }
@@ -876,7 +879,7 @@ async function createConsultationRun(input: {
     })
     if (assembled.included.length !== 1 || assembled.included[0] !== 'manualText'
       || assembled.text !== input.manualContext) {
-      fail('context-boundary', '主 Agent 会谈必须且只能读取作者输入与受控来源摘要')
+      fail('context-boundary', new SfProjectCopyText("/source_71155114c6258f22469f156e",'主 Agent 会谈必须且只能读取作者输入与受控来源摘要'))
     }
     const manifest = await createContextManifestFromAssemblyV1({
       runId: snapshot.run.id,
@@ -932,10 +935,10 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
   }
   assertCurrentProductEntryV1('upper.text-open-world')
   assertTextOpenWorldNewSourceV1(input.session.sourceBinding.kind, '制作简报模型会谈')
-  if (!input.aiConfig && !input.runAI) fail('ai-config', '缺少 AI 配置；仍可人工编辑并确认 Brief')
+  if (!input.aiConfig && !input.runAI) fail('ai-config', new SfProjectCopyText("/source_19c7aae80f803553ac3c8c11",'缺少 AI 配置；仍可人工编辑并确认 Brief'))
   const freshSelection = await recheckSelection(requireSessionSelection(input.session))
   const bindingHash = await hashCanonicalValue(selectionBinding(freshSelection))
-  if (bindingHash !== input.session.sourceBindingHash) fail('source-stale', '来源绑定已变化，请重新选择')
+  if (bindingHash !== input.session.sourceBindingHash) fail('source-stale', new SfProjectCopyText("/source_51ea383af9e9ae8ee05d64ae",'来源绑定已变化，请重新选择'))
   const saved = await saveTextOpenWorldCreatorBriefDraftV1({ session: input.session, draft: input.draft })
   const draft = saved.draft
   const followUp = (input.followUp ?? '').trim().slice(0, 4_000)
@@ -968,8 +971,8 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
   const modelIdentity = input.runAI
     ? { provider: 'test-adapter', model: 'injected' }
     : {
-        provider: resolved?.config.provider ?? fail('ai-config', '缺少 provider'),
-        model: resolved?.config.model ?? fail('ai-config', '缺少 model'),
+        provider: resolved?.config.provider ?? fail('ai-config', new SfProjectCopyText("/source_10899471631c17f98b543842",'缺少 provider')),
+        model: resolved?.config.model ?? fail('ai-config', new SfProjectCopyText("/source_fa3e621cac2c15dbd9506170",'缺少 model')),
       }
   const run = await createConsultationRun({
     session: saved,
@@ -1222,23 +1225,23 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   assertTextOpenWorldNewSourceV1(input.session.sourceBinding.kind, '确认制作简报')
   const production = await db.productProductions.get(input.session.production.id)
   if (!production || production.stateRevision !== input.session.production.stateRevision) {
-    fail('production-state-conflict', '制作状态已变化，请恢复当前会谈后再确认')
+    fail('production-state-conflict', new SfProjectCopyText("/source_0d8c84cd0ee303c70a0c1969",'制作状态已变化，请恢复当前会谈后再确认'))
   }
   await assertTextOpenWorldCreatorBriefLifecycleV1({ scope: input.session.scope, production, phase: 'revise' })
   const draft = parseTextOpenWorldCreatorBriefDraftV1(input.draft)
   if (!isTextOpenWorldCreatorEndingCountV1(draft.scale.endings)) {
     fail('ending-count', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
   }
-  if (draft.unresolvedQuestions.length) fail('unresolved', '仍有未决问题；请回答、删除或转为明确接受的假设')
+  if (draft.unresolvedQuestions.length) fail('unresolved', new SfProjectCopyText("/source_b2641dc7e8b53d014db03ed8",'仍有未决问题；请回答、删除或转为明确接受的假设'))
   if (!input.acknowledgements.sourceIdentityReviewed
     || !input.acknowledgements.productBoundaryReviewed
     || !input.acknowledgements.unresolvedItemsClosed
     || !input.acknowledgements.directPublishWorkflowReviewed) {
-    fail('confirmation', '必须逐项确认来源、产品边界、未决项和发布修复流程')
+    fail('confirmation', new SfProjectCopyText("/source_d6cf042ac2e77c42993d0286",'必须逐项确认来源、产品边界、未决项和发布修复流程'))
   }
   const selection = await recheckSelection(requireSessionSelection(input.session))
   if (await hashCanonicalValue(selectionBinding(selection)) !== input.session.sourceBindingHash) {
-    fail('source-stale', '来源已变化，请重新选择并重新会谈')
+    fail('source-stale', new SfProjectCopyText("/source_dffa014d79a47ff15382f70c",'来源已变化，请重新选择并重新会谈'))
   }
   await assertTextOpenWorldCreatorProtagonistSelectionV1({ selection, mode: draft.protagonistMode,
     resourceKey: draft.protagonistSourceResourceKey })
@@ -1248,7 +1251,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   let contextManifestHashes: string[]
   let origin: 'ai' | 'author'
   if (input.session.candidate) {
-    if (input.session.candidateRunId == null) fail('event-corrupt', '候选缺少 durable Run 引用')
+    if (input.session.candidateRunId == null) fail('event-corrupt', new SfProjectCopyText("/source_ff5a293d9fda9a93932d700c",'候选缺少 durable Run 引用'))
     snapshot = await readAgentRunV1(input.session.scope, input.session.candidateRunId)
     if (snapshot.projection.state !== 'awaiting_confirmation'
       || snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1]?.candidateHash
@@ -1407,7 +1410,7 @@ export async function recoverTextOpenWorldCreatorBriefCandidateV1(input: {
     || candidate.version !== 1 || candidate.runBindingHash !== requiredRunBindingHash(snapshot)
     || !HASH.test(candidate.candidateHash ?? '')) return null
   const { candidateHash, ...body } = candidate as TextOpenWorldCreatorBriefCandidateV1
-  if (await hashCanonicalValue(body) !== candidateHash) fail('event-corrupt', '恢复候选 Hash 不匹配')
+  if (await hashCanonicalValue(body) !== candidateHash) fail('event-corrupt', new SfProjectCopyText("/source_f9b8abd906c1936414453985",'恢复候选 Hash 不匹配'))
   return structuredClone(candidate as TextOpenWorldCreatorBriefCandidateV1)
 }
 
@@ -1463,12 +1466,12 @@ async function creatorUsageObservation(snapshot: AgentRunSnapshotV1, request: Cr
     try {
       const body = record(JSON.parse(await readAgentRunArtifactExactV1({
         projectId: snapshot.run.projectId, artifactKind: artifact.payload.artifactKind, contentHash: artifact.payload.contentHash,
-      })), '会谈原始响应证据')
+      })), new SfProjectCopyText("/source_10fb031cb5767296e56475d5",'会谈原始响应证据'))
       if (body.version !== (artifact.payload.artifactKind === 'raw-response'
         ? 'creation-model-response-v1' : 'creation-model-observation-v1')
         || body.requestArtifactHash !== requestArtifacts[0]!.payload.contentHash
         || body.contextManifestHash !== contexts[0]!.payload.manifestHash) continue
-      const observation = record(body.observation, '会谈响应观测')
+      const observation = record(body.observation, new SfProjectCopyText("/source_9434b9d8b9a24ff7f977b2fa",'会谈响应观测'))
       observations.set(canonicalStringify(observation), observation)
     } catch { /* Unavailable exact bodies do not prove dispatch or tokens. */ }
   }
@@ -1504,7 +1507,7 @@ export async function readTextOpenWorldCreatorConsultationUsageV1(
     || production.productionKey !== productInstanceKey
     || production.creatorSourceBindingHash !== sourceBindingHash
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-    fail('production-missing', '会谈用量不属于当前制作')
+    fail('production-missing', new SfProjectCopyText("/source_3cb9d4b746493819fcb83719",'会谈用量不属于当前制作'))
   }
   const conversation = (await readAgentEvents(conversationId, scope))
     .map(event => ({ event, payload: parseEventPayload(event) }))
@@ -1512,7 +1515,7 @@ export async function readTextOpenWorldCreatorConsultationUsageV1(
   if (starts.length !== 1 || starts[0]!.productInstanceKey !== production.productionKey
     || starts[0]!.sourceBindingHash !== sourceBindingHash
     || await hashCanonicalValue(starts[0]!.sourceBinding) !== sourceBindingHash) {
-    fail('event-corrupt', '会谈用量与当前制作的来源绑定不一致')
+    fail('event-corrupt', new SfProjectCopyText("/source_8a784c5bf0ce45e394c9ff47",'会谈用量与当前制作的来源绑定不一致'))
   }
   const confirmedRow = sessionBrief && await db.productProductionBriefs
     .where('[productionId+revision]').equals([production.id, sessionBrief.revision]).first()
@@ -1522,7 +1525,7 @@ export async function readTextOpenWorldCreatorConsultationUsageV1(
     ? await verifyTextOpenWorldCreatorBriefV1(confirmedRow.briefJson) : null
   if (brief && (brief.briefHash !== confirmedRow?.briefHash || brief.productInstanceKey !== production.productionKey
     || brief.sourceBindingHash !== sourceBindingHash)) {
-    fail('brief-corrupt', '会谈用量不能关联到不一致的正式确认')
+    fail('brief-corrupt', new SfProjectCopyText("/source_28073ab94cab6fda33f9a6b5",'会谈用量不能关联到不一致的正式确认'))
   }
   const confirmedRunId = brief ? confirmedRow?.candidateRunId : null
   const usage: TextOpenWorldCreatorConsultationUsageV1 = {
@@ -1545,7 +1548,7 @@ export async function readTextOpenWorldCreatorConsultationUsageV1(
       const key = creatorUsageAttemptKey(event)
       const existing = responseByAttempt.get(key)
       if (existing && existing.payload.outputHash !== event.payload.outputHash) {
-        fail('event-corrupt', '同一会谈 attempt 的响应证据不一致')
+        fail('event-corrupt', new SfProjectCopyText("/source_2f65ab380e2de5a2c6cacc45",'同一会谈 attempt 的响应证据不一致'))
       }
       if (!existing) responseByAttempt.set(key, event)
     }
@@ -1558,18 +1561,18 @@ export async function readTextOpenWorldCreatorConsultationUsageV1(
         && event.payload.stepId === TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1 && event.payload.candidateHash === candidateHash)
       if (!persisted || eventSourceHash !== sourceBindingHash || candidate.sourceBindingHash !== eventSourceHash
         || candidate.runBindingHash !== requiredRunBindingHash(snapshot) || await hashCanonicalValue(body) !== candidateHash) {
-        fail('event-corrupt', '会谈用量的原始候选证据不一致')
+        fail('event-corrupt', new SfProjectCopyText("/source_1898f8e67169149531985e43",'会谈用量的原始候选证据不一致'))
       }
       const answers = responded.filter(event => event.generation === persisted.generation && event.sequence < persisted.sequence)
       if (answers.length !== candidate.modelCalls.length || candidate.contextManifestHashes.length !== answers.length) {
-        fail('event-corrupt', '会谈候选用量与已响应次数不一致')
+        fail('event-corrupt', new SfProjectCopyText("/source_e27a313f409fc377158c0bfd",'会谈候选用量与已响应次数不一致'))
       }
       for (const [index, answer] of answers.entries()) {
         const manifest = snapshot.events.find((event): event is CreatorUsageEvent<'context.assembled'> => event.type === 'context.assembled'
           && event.generation === answer.generation && event.payload.stepId === answer.payload.stepId
           && event.payload.attempt === answer.payload.attempt && event.sequence < answer.sequence)
         if (manifest?.payload.manifestHash !== candidate.contextManifestHashes[index]) {
-          fail('event-corrupt', '会谈候选用量与 attempt 上下文不一致')
+          fail('event-corrupt', new SfProjectCopyText("/source_dae96004f0ad09135a8f119a",'会谈候选用量与 attempt 上下文不一致'))
         }
         known.set(creatorUsageAttemptKey(answer), candidate.modelCalls[index]!)
       }

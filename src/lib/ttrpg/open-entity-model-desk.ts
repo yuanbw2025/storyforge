@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { attachTtrpgFactDeskPresentation } from '../../i18n/ttrpg-fact-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -72,7 +73,7 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
     if (!modelAllowed) throw new SfProjectCopyError("/source_b6ef8d88580bd9c1682532cc", '当前没有新模型起草授权。')
     if (!epoch || epoch.viewerKey !== input.viewerKey) throw new SfProjectCopyError("/source_87093b3d73a0658d0a5f681e", '请先开始本次实体咨询并保存原结果。')
     context = await loadTtrpgOpenEntityContextV1({ ...input, actorKey: 'gm' })
-    if (context.readEvidence.sequence !== loaded.state.lastSequence || context.readEvidence.stateHash !== loaded.stateHash) throw new TtrpgOpenReadConflictV1('读取实体起草资料期间进度已变化。')
+    if (context.readEvidence.sequence !== loaded.state.lastSequence || context.readEvidence.stateHash !== loaded.stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_c7e18e681a5e5444d51d1993",'读取实体起草资料期间进度已变化。'))
     if (budget?.pending || budget?.blockedByUnknown) setUnavailable(new ProjectCopyText("/source_3b8d08732caf0afa669cbed6",'请先处理原模型请求及尚未确认的结果。'))
     else if (budget?.blockedByDenial) setUnavailable(new ProjectCopyText("/source_96c9acf815a1fdc738311e4b",'原模型请求被拒绝，本次窗口不再发送；请保留原记录并结束咨询。'))
     else if ((budget) && ((budget.countedRequests >= epoch.budget.maximumCalls))) setUnavailable(new ProjectCopyText("/source_afe0907d4308e9d9a79e7e94",'本次原咨询的模型预算已用完，请处理已有候选并结束咨询。'))
@@ -162,7 +163,7 @@ export async function requestTtrpgOpenEntityModelDeskV1(input: Input & Transport
     || !page.catalog.some(d => d.scope.scopeKey === selection.scope.scopeKey && d.oracleSourceRef.sessionKey === selection.oracleSourceRef.sessionKey
       && d.oracleSourceRef.sequence === selection.oracleSourceRef.sequence && d.epochInputRevision === selection.epochInputRevision)) throw new SfProjectCopyError("/source_04e07ee603407d84ef2ee77f", '实体起草的原咨询或资料已变化，请重新读取并确认。')
   const loaded = await loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
-  if (loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1('准备实体起草期间进度已变化。')
+  if (loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_f146762a9fc9e3b52f6568a5",'准备实体起草期间进度已变化。'))
   const maximumOutputTokens = Math.min(requireFixedBudgetValueV1(getAgentSkillV1('prose.ttrpg-open-entity-propose').maxOutputTokens), loaded.content.campaign.runtimePolicy.maximumOutputTokens)
   await loaded.assertCurrent()
   const result = await generateTtrpgOpenEntityCandidateV1({ ...input, selection, maximumCostUsd, maximumOutputTokens,

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { createOnlineTtrpgNpcDecisionViewV1, createOnlineTtrpgPublicNarrationViewV1, createOnlineTtrpgNarratedActionV1 } from './ttrpg-ai-views';
 import { assertTtrpgNoRestrictedTextV1 } from '../ttrpg/information-boundary';
 import { hashCanonicalValue } from "../agent/run/hash";
@@ -121,54 +123,54 @@ export interface DurableFormalTtrpgCheckpointV1 {
   integrityHash: string;
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new OnlineRoomAuthorityError(code, message);
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    fail("domain_protocol", `${label} 必须是对象`);
+    fail("domain_protocol", ((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   return value as Record<string, unknown>;
 }
 
 function exact(
   value: Record<string, unknown>,
   expected: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(value);
   if (
     actual.length !== expected.length ||
     actual.some((field) => !expected.includes(field))
   ) {
-    fail("domain_protocol", `${label} 字段不符合闭集协议`);
+    fail("domain_protocol", ((sfDetailP02)=>new SfProjectCopyText("/source_facb6b2f1c12a4570b2d1344",`${sfDetailP02} 字段不符合闭集协议`,{p0:sfDetailP02}))(sfCopyParameter(label)));
   }
 }
 
-function text(value: unknown, label: string, maximum: number): string {
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
   if (typeof value !== "string")
-    fail("domain_protocol", `${label} 必须是字符串`);
+    fail("domain_protocol", ((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)));
   const normalized = value.trim().normalize("NFC");
   if (!normalized || normalized.length > maximum)
-    fail("domain_protocol", `${label} 无效`);
+    fail("domain_protocol", ((sfDetailP04)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP04} 无效`,{p0:sfDetailP04}))(sfCopyParameter(label)));
   return normalized;
 }
 
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | SfProjectCopyFragment): string {
   const normalized = text(value, label, 200);
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(normalized))
-    fail("domain_protocol", `${label} 无效`);
+    fail("domain_protocol", ((sfDetailP05)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP05} 无效`,{p0:sfDetailP05}))(sfCopyParameter(label)));
   return normalized;
 }
 
-function optionalNumber(value: unknown, label: string): number | undefined {
+function optionalNumber(value: unknown, label: string | SfProjectCopyFragment): number | undefined {
   if (value == null) return undefined;
   if (
     typeof value !== "number" ||
     !Number.isFinite(value) ||
     Math.abs(value) > 1_000_000
   ) {
-    fail("domain_protocol", `${label} 无效`);
+    fail("domain_protocol", ((sfDetailP06)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP06} 无效`,{p0:sfDetailP06}))(sfCopyParameter(label)));
   }
   return value;
 }
@@ -270,11 +272,11 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
   }): Promise<DurableFormalTtrpgRoomAdapterV1> {
     const roomId = key(input.roomId, "roomId");
     if (!/^[a-f0-9]{64}$/.test(input.releaseHash))
-      fail("release_mismatch", "releaseHash 无效");
+      fail("release_mismatch", new SfProjectCopyText("/source_8f809e83f5d19df64940edb1","releaseHash 无效"));
     const rulePack = parseRulePackV1(input.content.rulePack.content);
     const calculatedRulePackHash = await hashProductProductionValueV2(rulePack);
     if (calculatedRulePackHash !== input.content.rulePack.contentHash) {
-      fail("release_mismatch", "冻结 RulePack hash 不一致");
+      fail("release_mismatch", new SfProjectCopyText("/source_8a5a15735e570f9b0b1d6bde","冻结 RulePack hash 不一致"));
     }
     const campaign = parseTtrpgCampaignContentV1(
       input.content.campaign,
@@ -300,7 +302,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
     ) {
       fail(
         "domain_configuration",
-        `房间角色编组必须为 ${campaign.playerCount.minimum}–${campaign.playerCount.maximum} 名冻结玩家角色`,
+        ((sfDetailP07,sfDetailP1)=>new SfProjectCopyText("/source_1529bbd36c3df7d029907839",`房间角色编组必须为 ${sfDetailP07}–${sfDetailP1} 名冻结玩家角色`,{p0:sfDetailP07,p1:sfDetailP1}))(sfCopyParameter(campaign.playerCount.minimum),sfCopyParameter(campaign.playerCount.maximum)),
       );
     }
     let state = initialRuntimeState({
@@ -355,10 +357,10 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
     input: Parameters<OnlineRoomDomainAdapterV1["apply"]>[0],
   ): Promise<OnlineRoomDomainEventV1> {
     if (input.roomId !== this.roomId || input.releaseHash !== this.releaseHash)
-      fail("release_mismatch", "房间或 Release 不匹配");
+      fail("release_mismatch", new SfProjectCopyText("/source_a98088d2b74cc00a668adb39","房间或 Release 不匹配"));
     const payload = record(
       input.command.payload,
-      `${input.command.kind}.payload`,
+      sfCopyPath(["",".payload"],[sfCopyParameter(input.command.kind)]),
     );
     const commandId = `online:${input.member.memberId}:${input.command.requestId}`;
     let visible = publicEvent(input.command.kind, { accepted: true });
@@ -371,7 +373,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         input.command.kind !== "chat.message" &&
         this.state.ttrpg?.product?.safety.status === "paused"
       ) {
-        fail("domain_rejected", "战役处于安全暂停状态");
+        fail("domain_rejected", new SfProjectCopyText("/source_b651bbd584d6d6dc1706f526","战役处于安全暂停状态"));
       }
       if (
         input.command.kind === "safety.pause" ||
@@ -381,7 +383,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         exact(
           payload,
           paused ? ["reason"] : [],
-          `${input.command.kind}.payload`,
+          sfCopyPath(["",".payload"],[sfCopyParameter(input.command.kind)]),
         );
         const reason = paused ? text(payload.reason, "reason", 2_000) : null;
         this.state = this.commitRuntimeTransition(
@@ -411,14 +413,14 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           !product ||
           (!this.state.ttrpg?.scene && sceneKey !== product.openingSceneKey)
         ) {
-          fail("domain_rejected", "场景不是冻结开场");
+          fail("domain_rejected", new SfProjectCopyText("/source_97e55498cdb91e63635c76cc","场景不是冻结开场"));
         }
         if (this.state.ttrpg?.scene?.sceneKey) {
           const current = this.campaign.scenes.find(
             (item) => item.sceneKey === this.state.ttrpg?.scene?.sceneKey,
           );
           if (!current?.nextSceneKeys.includes(sceneKey))
-            fail("domain_rejected", "只能打开冻结后继场景");
+            fail("domain_rejected", new SfProjectCopyText("/source_fe18c5debdf135b4ffe2cdb7","只能打开冻结后继场景"));
         }
         const allPlayers = new Set(
           this.campaign.characterTemplates
@@ -434,7 +436,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
             !allPlayers.has(actorKey) ||
             product.sessionZero.selectedCharacterKeys.includes(actorKey),
         );
-        if (!participants.length) fail("domain_rejected", "场景没有可用行动者");
+        if (!participants.length) fail("domain_rejected", new SfProjectCopyText("/source_a7daaa8542523970146d5dde","场景没有可用行动者"));
         const nextSequence = this.state.lastSequence + 1;
         const initiativeEntries = await Promise.all(
           participants.map(async (actorKey) => {
@@ -444,7 +446,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
               ],
             );
             if (!Number.isFinite(modifier))
-              fail("domain_rejected", `角色缺少先攻属性:${actorKey}`);
+              fail("domain_rejected", ((sfDetailP08)=>new SfProjectCopyText("/source_3845cc60fc9da25af56f7a44",`角色缺少先攻属性:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(actorKey)));
             const rolled = await resolveRulePackDiceModelV1({
               rulePack: this.rulePack,
               diceModelKey: this.rulePack.turnStructure.initiativeDiceModelKey,
@@ -535,7 +537,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           input.command.actorKey == null
             ? ""
             : key(input.command.actorKey, "actorKey");
-        if (!actorKey) fail("domain_protocol", "rule.action 必须绑定 actorKey");
+        if (!actorKey) fail("domain_protocol", new SfProjectCopyText("/source_0726e72bb4883dbfc965cadb","rule.action 必须绑定 actorKey"));
         const actorTemplate = this.campaign.characterTemplates.find(
           character => character.characterKey === actorKey,
         );
@@ -544,7 +546,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           actorTemplate?.role === "npc" &&
           (this.campaign.gmMode ?? "human") === "ai"
         ) {
-          fail("domain_rejected", "AI KP 控制的 NPC 不能通过真人直提入口行动");
+          fail("domain_rejected", new SfProjectCopyText("/source_0efb995e4bcd3d4cc5fa51d1","AI KP 控制的 NPC 不能通过真人直提入口行动"));
         }
         const result = await this.resolveAction({
           commandId,
@@ -601,7 +603,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           input.command.actorKey == null
             ? ""
             : key(input.command.actorKey, "actorKey");
-        if (!actorKey) fail("domain_protocol", "intent.submit 必须绑定 actorKey");
+        if (!actorKey) fail("domain_protocol", new SfProjectCopyText("/source_3dc3143c7d8e5a332f6a6fc7","intent.submit 必须绑定 actorKey"));
         const actorTemplate = this.campaign.characterTemplates.find(
           character => character.characterKey === actorKey,
         );
@@ -610,7 +612,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           actorTemplate?.role === "npc" &&
           (this.campaign.gmMode ?? "human") === "ai"
         ) {
-          fail("domain_rejected", "AI KP 控制的 NPC 不能通过真人意图入口行动");
+          fail("domain_rejected", new SfProjectCopyText("/source_6e19a253fd926089767a75b8","AI KP 控制的 NPC 不能通过真人意图入口行动"));
         }
         const intentKey = key(payload.intentKey, "intentKey");
         const rawInput = text(payload.rawInput, "rawInput", 10_000);
@@ -624,7 +626,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         const rollVisibility =
           payload.rollVisibility == null ? "public" : payload.rollVisibility;
         if (rollVisibility !== "public" && rollVisibility !== "gm-only")
-          fail("domain_protocol", "rollVisibility 无效");
+          fail("domain_protocol", new SfProjectCopyText("/source_2e58e38a12d1404b5ad3b40d","rollVisibility 无效"));
         const classification = classifyTtrpgSubmittedIntentV2({
           state: this.state,
           campaign: this.campaign,
@@ -713,7 +715,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           input.member.role !== "player" ||
           input.member.actorKey !== actorKey
         ) {
-          fail("forbidden", "真人回应必须来自角色本人的已认证玩家席位");
+          fail("forbidden", new SfProjectCopyText("/source_7c9d7cecc9812ca251c79a74","真人回应必须来自角色本人的已认证玩家席位"));
         }
         const product = this.state.ttrpg?.product;
         const sourceAction = product?.actionHistory.find(
@@ -735,16 +737,16 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           product.safety.status !== "active" ||
           !product.sessionZero.selectedCharacterKeys.includes(actorKey)
         ) {
-          fail("domain_rejected", "当前战役或席位不能提交真人角色回应");
+          fail("domain_rejected", new SfProjectCopyText("/source_7b77224ceae441798f6df56a","当前战役或席位不能提交真人角色回应"));
         }
         if (
           !sourceReceipt ||
           sourceReceipt.receiptKey !== responseCommand.actionReceiptKey
         ) {
-          fail("domain_rejected", "真人回应绑定的 ActionReceipt 不存在或已变化");
+          fail("domain_rejected", new SfProjectCopyText("/source_4c9a8d624c091907ae06e0be","真人回应绑定的 ActionReceipt 不存在或已变化"));
         }
         if (observer?.responsePolicy !== "prompt-human" || !promptWindow) {
-          fail("domain_rejected", "该角色没有属于本人的开放回应窗口");
+          fail("domain_rejected", new SfProjectCopyText("/source_22fef4bd555844abc868fbc2","该角色没有属于本人的开放回应窗口"));
         }
         if (
           (product.humanResponses ?? []).some(
@@ -753,7 +755,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
               response.actorKey === actorKey,
           )
         ) {
-          fail("domain_rejected", "该真人角色已经回应本次行动");
+          fail("domain_rejected", new SfProjectCopyText("/source_e438aebba8dc525130052787","该真人角色已经回应本次行动"));
         }
         const response: TtrpgRuntimeHumanResponseV2 = {
           schema: "storyforge.ttrpg-human-response",
@@ -792,10 +794,10 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
             : input.command.actorKey == null
               ? ""
               : key(input.command.actorKey, "actorKey");
-        if (!actorKey) fail("domain_protocol", "item.command 必须绑定操作者");
+        if (!actorKey) fail("domain_protocol", new SfProjectCopyText("/source_7e30921aacb0bd4703e84f86","item.command 必须绑定操作者"));
         const product = this.state.ttrpg?.product;
         if (!product?.sessionZero.completed || product.ending || !product.inventory) {
-          fail("domain_rejected", "当前正式战役没有可操作库存");
+          fail("domain_rejected", new SfProjectCopyText("/source_9716fcae5c505255eaa12167","当前正式战役没有可操作库存"));
         }
         const command = buildOnlineTtrpgItemCommandV1({
           payload,
@@ -811,7 +813,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
             command.kind === "grant" ||
             command.kind === "remove")
         ) {
-          fail("forbidden", "玩家只能操作自己持有的物品，授予与移除由 GM 负责");
+          fail("forbidden", new SfProjectCopyText("/source_62a6d072de5ee6ddbd129aeb","玩家只能操作自己持有的物品，授予与移除由 GM 负责"));
         }
         const entityRefs =
           command.kind === "grant"
@@ -822,7 +824,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
                 ? [command.expectedOwnerRef]
                 : [];
         if (entityRefs.some(ref => ref != null && !this.state.entities[ref])) {
-          fail("domain_rejected", "物品所有者或地点不属于当前冻结运行时");
+          fail("domain_rejected", new SfProjectCopyText("/source_681e7e7c039294c81e35ef2b","物品所有者或地点不属于当前冻结运行时"));
         }
         const definitions = Object.fromEntries(
           this.rulePack.items.map(item => [item.key, ttrpgItemDefinitionFromRuleV1(item)]),
@@ -832,7 +834,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           definitions,
           command,
         });
-        if (applied.replayed) fail("domain_rejected", "物品命令已经执行");
+        if (applied.replayed) fail("domain_rejected", new SfProjectCopyText("/source_cfba3633eec7ae6c24ea76cb","物品命令已经执行"));
         this.state = this.commitRuntimeTransition(
           "ttrpg.item.changed",
           actorKey,
@@ -854,7 +856,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         const receipt = this.state.ttrpg?.product?.itemHistory?.find(
           item => item.eventSequence === this.state.lastSequence,
         );
-        if (!receipt) fail("domain_state", "物品命令没有生成正式回执");
+        if (!receipt) fail("domain_state", new SfProjectCopyText("/source_3582d53977992de98575ac75","物品命令没有生成正式回执"));
         const routed = createOnlineTtrpgItemVisiblePayloadsV1({
           receipt,
           members: input.members,
@@ -875,7 +877,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           (product.restHistory ?? []).some(item => item.restKey === rest.restKey) ||
           rest.actorKeys.some(actorKey => !product.sessionZero.selectedCharacterKeys.includes(actorKey))
         ) {
-          fail("domain_rejected", "当前战役不能完成这次休息");
+          fail("domain_rejected", new SfProjectCopyText("/source_c577d4469c70314b4407da38","当前战役不能完成这次休息"));
         }
         const nextSequence = this.state.lastSequence + 1;
         const abilityChanges: TtrpgRuntimeRestReceiptV2["abilityChanges"] =
@@ -934,7 +936,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           product.ending ||
           !product.effectLedger
         ) {
-          fail("domain_rejected", "当前正式战役没有可提交的效果账本");
+          fail("domain_rejected", new SfProjectCopyText("/source_bafd93c9dc998388844f5f9f","当前正式战役没有可提交的效果账本"));
         }
         const sourceAction = product.actionHistory.find(
           action => action.eventSequence === effectCommand.actionSequence,
@@ -944,20 +946,20 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           effectCommand.plan.sourceEventId !== `event.${effectCommand.actionSequence}` ||
           effectCommand.plan.ruleRef !== sourceAction.actionKey
         ) {
-          fail("domain_rejected", "行动后果必须精确引用已经提交的规则行动");
+          fail("domain_rejected", new SfProjectCopyText("/source_e3011a1f72ef79f10e6c762d","行动后果必须精确引用已经提交的规则行动"));
         }
         const expectedDegree = sourceAction.outcome === "automatic"
           ? "success"
           : sourceAction.outcome;
         if (effectCommand.plan.degree !== expectedDegree) {
-          fail("domain_rejected", "行动后果等级与冻结判定结果不一致");
+          fail("domain_rejected", new SfProjectCopyText("/source_18ac7d9593e11bfc66db700f","行动后果等级与冻结判定结果不一致"));
         }
         if (product.effectLedger.entries.some(
           entry => entry.sourceEventId === effectCommand.plan.sourceEventId,
         ) || product.effectLedger.pendingChoices.some(
           choice => choice.plan.sourceEventId === effectCommand.plan.sourceEventId,
         )) {
-          fail("domain_rejected", "该规则行动已经提交过唯一后果计划");
+          fail("domain_rejected", new SfProjectCopyText("/source_bf8c44f63563219c8e437738","该规则行动已经提交过唯一后果计划"));
         }
         applyTtrpgEffectPlanToRuntimeV2({
           state: this.state,
@@ -977,7 +979,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         const entry = this.state.ttrpg?.product?.effectLedger?.entries.find(
           item => item.eventSequence === this.state.lastSequence,
         );
-        if (!entry) fail("domain_state", "后果计划没有生成正式效果账本回执");
+        if (!entry) fail("domain_state", new SfProjectCopyText("/source_c3fc925382c04af3d920066e","后果计划没有生成正式效果账本回执"));
         const routed = createOnlineTtrpgEffectVisiblePayloadsV1({
           entry,
           members: input.members,
@@ -1008,7 +1010,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         const choice = this.state.ttrpg?.product?.effectLedger?.pendingChoices.find(
           item => item.choiceKey === proposed.choice.choiceKey,
         );
-        if (!choice) fail("domain_state", "后果选择提议没有进入正式账本");
+        if (!choice) fail("domain_state", new SfProjectCopyText("/source_931a0f04a5e9b262e8a941c6","后果选择提议没有进入正式账本"));
         const routed = createOnlineTtrpgEffectChoiceVisiblePayloadsV1({ choice, members: input.members });
         visible = publicEvent(input.command.kind, routed.publicPayload);
         gmPrivatePayload = routed.gmPrivatePayload;
@@ -1019,16 +1021,16 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           item => item.choiceKey === resolution.choiceKey,
         );
         if (!choice || input.command.actorKey !== choice.ownerActorKey) {
-          fail("domain_rejected", "待选择后果不存在或不属于该角色");
+          fail("domain_rejected", new SfProjectCopyText("/source_5befbae16f6bb32dd7de4e7d","待选择后果不存在或不属于该角色"));
         }
         const playerTemplate = this.campaign.characterTemplates.find(
           item => item.role === "player" && item.characterKey === choice.ownerActorKey,
         );
         if (input.member.role === "gm" && playerTemplate?.controller !== "ai") {
-          fail("domain_rejected", "GM 只能代纯 AI 玩家席位确认后果选择");
+          fail("domain_rejected", new SfProjectCopyText("/source_ec4513e0ddb0a091d78de7da","GM 只能代纯 AI 玩家席位确认后果选择"));
         }
         if (input.member.role === "player" && input.member.actorKey !== choice.ownerActorKey) {
-          fail("domain_rejected", "玩家只能确认自己角色的后果选择");
+          fail("domain_rejected", new SfProjectCopyText("/source_1a735afd1f44fe17853e45d8","玩家只能确认自己角色的后果选择"));
         }
         const resolved = resolveTtrpgEffectChoiceToRuntimeV2({
           state: this.state,
@@ -1054,7 +1056,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         const entry = this.state.ttrpg?.product?.effectLedger?.entries.find(
           item => item.eventSequence === this.state.lastSequence,
         );
-        if (!entry) fail("domain_state", "玩家后果选择没有生成正式效果账本回执");
+        if (!entry) fail("domain_state", new SfProjectCopyText("/source_1eaaf3396b9e8b2da7f3188f","玩家后果选择没有生成正式效果账本回执"));
         const routed = createOnlineTtrpgEffectVisiblePayloadsV1({ entry, members: input.members });
         visible = publicEvent(input.command.kind, routed.publicPayload);
         gmPrivatePayload = routed.gmPrivatePayload;
@@ -1069,11 +1071,11 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           product.ending ||
           !campaignState ||
           campaignState.activeSessionKey != null
-        ) fail("domain_rejected", "当前正式战役不能开始新的长期分场");
+        ) fail("domain_rejected", new SfProjectCopyText("/source_3cb16eaf7429e23e610a4174","当前正式战役不能开始新的长期分场"));
         const participantKeys = campaignState.roster
           .filter(entry => entry.status === "active")
           .map(entry => entry.characterKey);
-        if (!participantKeys.length) fail("domain_rejected", "长期分场没有活动角色编组");
+        if (!participantKeys.length) fail("domain_rejected", new SfProjectCopyText("/source_2af12ddf3010271c6e9c31d9","长期分场没有活动角色编组"));
         const ordinal = campaignState.playSessions.length + 1;
         const sessionKey = `session.${ordinal}`;
         this.state = this.commitRuntimeTransition(
@@ -1108,12 +1110,12 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         const sessionKey = campaignState?.activeSessionKey;
         const playSession = campaignState?.playSessions.find(item => item.sessionKey === sessionKey);
         if (!product?.sessionZero.completed || !campaignState || !sessionKey || !playSession) {
-          fail("domain_rejected", "当前没有可完成的长期战役分场");
+          fail("domain_rejected", new SfProjectCopyText("/source_9c0173cd130eda3ef7570410","当前没有可完成的长期战役分场"));
         }
         if (
           completion.memoryAudience.startsWith("actor:") &&
           !playSession.participantKeys.includes(completion.memoryAudience.slice("actor:".length))
-        ) fail("domain_protocol", "跨场私人记忆必须属于本场参与角色");
+        ) fail("domain_protocol", new SfProjectCopyText("/source_9641d0ac44f8dd5a302e5538","跨场私人记忆必须属于本场参与角色"));
         const automatic = createTtrpgAutomaticSessionRecapsV2({
           state: this.state,
           campaign: this.campaign,
@@ -1173,7 +1175,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
       } else if (input.command.kind === "ai.player.run") {
         const objective = parseOnlineTtrpgAiPlayerObjectiveV1(payload);
         if (!this.aiPlayerService) {
-          fail("domain_configuration", "权威房间没有配置 AI 玩家模型服务");
+          fail("domain_configuration", new SfProjectCopyText("/source_43fc8ca39122108d53b45e96","权威房间没有配置 AI 玩家模型服务"));
         }
         const actorKey = this.state.ttrpg?.activeActorKey;
         const template = this.campaign.characterTemplates.find(
@@ -1186,7 +1188,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           template.controller !== "ai" ||
           input.members.some(member => member.role === "player" && member.actorKey === actorKey)
         ) {
-          fail("domain_rejected", "当前行动者不是无人类占用的冻结 AI 玩家席位");
+          fail("domain_rejected", new SfProjectCopyText("/source_f48dbeecb3739c9f30ce825a","当前行动者不是无人类占用的冻结 AI 玩家席位"));
         }
         const participantControllers = Object.fromEntries(
           this.campaign.characterTemplates.flatMap(character =>
@@ -1269,7 +1271,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
       } else if (input.command.kind === "ai.gm.act") {
         const objective = parseOnlineTtrpgAiGmActorObjectiveV1(payload);
         if (!this.aiGmService) {
-          fail("domain_configuration", "权威房间没有配置 AI GM 模型服务");
+          fail("domain_configuration", new SfProjectCopyText("/source_156b937f3214e7601d2103a9","权威房间没有配置 AI GM 模型服务"));
         }
         const actorKey = this.state.ttrpg?.activeActorKey;
         const template = this.campaign.characterTemplates.find(
@@ -1277,7 +1279,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         );
         const gmMode = this.campaign.gmMode ?? "human";
         if (!actorKey || template?.role !== "npc" || !["ai", "hybrid"].includes(gmMode)) {
-          fail("domain_rejected", "当前行动者不是 AI / 混合 KP 控制的冻结 NPC");
+          fail("domain_rejected", new SfProjectCopyText("/source_e59022786e3713b6e153f6bc","当前行动者不是 AI / 混合 KP 控制的冻结 NPC"));
         }
         const participantControllers = Object.fromEntries(
           this.campaign.characterTemplates.flatMap(character =>
@@ -1362,7 +1364,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         gmPrivatePayload = result;
       } else if (input.command.kind === "ai.gm.narrate") {
         const objective = parseOnlineTtrpgAiGmObjectiveV1(payload);
-        if (!this.aiGmService) fail("domain_configuration", "权威房间没有配置 AI GM 模型服务");
+        if (!this.aiGmService) fail("domain_configuration", new SfProjectCopyText("/source_156b937f3214e7601d2103a9","权威房间没有配置 AI GM 模型服务"));
         const product = this.state.ttrpg?.product;
         const action = product?.actionHistory[product.actionHistory.length - 1];
         const receipt = action?.receipt;
@@ -1372,7 +1374,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           !action ||
           !receipt ||
           product.gmNarrations.some(item => item.actionSequence === action.eventSequence)
-        ) fail("domain_rejected", "当前没有等待 AI GM 反馈的最近规则行动");
+        ) fail("domain_rejected", new SfProjectCopyText("/source_03a93d22f945e1883946b667","当前没有等待 AI GM 反馈的最近规则行动"));
         const projection = createTtrpgViewerProjectionV1({
           state: this.state,
           campaign: this.campaign,
@@ -1448,7 +1450,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         const actorKey = key(payload.actorKey, "actorKey");
         const visibility = payload.visibility;
         if (visibility !== "private" && visibility !== "party")
-          fail("domain_protocol", "visibility 无效");
+          fail("domain_protocol", new SfProjectCopyText("/source_803f73685832bcf0755d627f","visibility 无效"));
         const scene = this.campaign.scenes.find(
           (item) => item.sceneKey === this.state.ttrpg?.scene?.sceneKey,
         );
@@ -1461,7 +1463,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           clue.visibility === "gm-only" ||
           (clue.visibility === "public" && visibility !== "party")
         )
-          fail("domain_rejected", "当前场景不能公开该线索");
+          fail("domain_rejected", new SfProjectCopyText("/source_74ce82d6bc1819846bc2c4ba","当前场景不能公开该线索"));
         this.state = this.commitRuntimeTransition(
           "ttrpg.clue.discovered",
           actorKey,
@@ -1501,14 +1503,14 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           !Number.isInteger(payload.actionSequence) ||
           Number(payload.actionSequence) < 1
         )
-          fail("domain_protocol", "actionSequence 无效");
+          fail("domain_protocol", new SfProjectCopyText("/source_a2978ff8f86eb76e58162940","actionSequence 无效"));
         const narration = text(payload.text, "text", 20_000);
         const latest =
           this.state.ttrpg?.product?.actionHistory[
             this.state.ttrpg.product.actionHistory.length - 1
           ];
         if (!latest || latest.eventSequence !== Number(payload.actionSequence))
-          fail("domain_rejected", "叙事必须绑定最近规则行动");
+          fail("domain_rejected", new SfProjectCopyText("/source_20a3308271defcdfd042ef59","叙事必须绑定最近规则行动"));
         this.state = this.commitRuntimeTransition(
           "ttrpg.gm.response.recorded",
           input.member.memberId,
@@ -1547,7 +1549,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           scene?.nextSceneKeys.length !== 0 ||
           product.questProgress.some((item) => item.status !== "completed")
         )
-          fail("domain_rejected", "结局条件未满足");
+          fail("domain_rejected", new SfProjectCopyText("/source_6725b447fba0b05f1716ea51","结局条件未满足"));
         const awardedMilestones = product.advancement.milestones
           .filter(
             (item) =>
@@ -1636,7 +1638,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           (input.command.kind === "tabletop.layer" &&
             typeof payload.visible !== "boolean")
         ) {
-          fail("domain_protocol", "桌面布尔字段无效");
+          fail("domain_protocol", new SfProjectCopyText("/source_61532f54575c717fb3ae9709","桌面布尔字段无效"));
         }
         const actorKey =
           input.member.role === "gm"
@@ -1665,7 +1667,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
       if (error instanceof OnlineRoomAuthorityError) throw error;
       fail(
         "domain_rejected",
-        error instanceof Error ? error.message : "正式 TTRPG 命令被拒绝",
+        error instanceof Error ? error.message : new SfForwardedCopy("/source_5bef3f380963d4eb284fe996","正式 TTRPG 命令被拒绝"),
       );
     }
     const resultingStateHash = await hashCanonicalValue({
@@ -1687,7 +1689,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
     input: Parameters<OnlineRoomDomainAdapterV1["project"]>[0],
   ): Promise<unknown> {
     if (input.roomId !== this.roomId || input.releaseHash !== this.releaseHash)
-      fail("release_mismatch", "投影房间或 Release 不匹配");
+      fail("release_mismatch", new SfProjectCopyText("/source_1f32402d5355a98415f9b197","投影房间或 Release 不匹配"));
     return {
       schema: "storyforge.online-ttrpg-projection",
       version: 1,
@@ -1739,7 +1741,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
       !Array.isArray(checkpoint.chat) ||
       checkpoint.chat.length > 500
     )
-      fail("snapshot_corrupt", "TTRPG domain checkpoint 无效或损坏");
+      fail("snapshot_corrupt", new SfProjectCopyText("/source_be98321b1df98b6760909557","TTRPG domain checkpoint 无效或损坏"));
     this.state = parseProductRuntimeState(checkpoint.state);
     this.chat = structuredClone(checkpoint.chat);
     this.dice = await VerifiableOnlineDiceV1.restore(checkpoint.dice);
@@ -1801,12 +1803,12 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
       !template ||
       !scene.actionKeys.includes(action.key)
     )
-      fail("domain_rejected", "当前角色/场景/回合没有该冻结行动");
+      fail("domain_rejected", new SfProjectCopyText("/source_7c365964110c5112a49865ed","当前角色/场景/回合没有该冻结行动"));
     if (
       input.rollVisibility === "gm-only" &&
       product.hiddenDicePolicy === "never"
     ) {
-      fail("domain_rejected", "冻结 CampaignPack 不允许暗骰");
+      fail("domain_rejected", new SfProjectCopyText("/source_ee2d420cf89702e0784e4774","冻结 CampaignPack 不允许暗骰"));
     }
     let economyTransition: ReturnType<typeof spendTtrpgActionEconomyV2> | null =
       null;
@@ -1822,11 +1824,11 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
     } catch (cause) {
       fail(
         "domain_rejected",
-        cause instanceof Error ? cause.message : "行动经济拒绝该行动",
+        cause instanceof Error ? cause.message : new SfForwardedCopy("/source_75624d35c9ce84c0477fcd48","行动经济拒绝该行动"),
       );
     }
     if (!economyTransition && ttrpg.activeActorKey !== input.actorKey) {
-      fail("domain_rejected", "当前还没轮到该行动者");
+      fail("domain_rejected", new SfProjectCopyText("/source_796411491a9a517a4fc664c4","当前还没轮到该行动者"));
     }
     const inventoryItemKeys =
       product.inventory == null
@@ -1845,7 +1847,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           .find((item) => item.key === itemKey)
           ?.grantedActionKeys.includes(action.key),
       );
-    if (!granted) fail("domain_rejected", "角色卡没有该行动");
+    if (!granted) fail("domain_rejected", new SfProjectCopyText("/source_a76c0c3ca47fd797c933de9c","角色卡没有该行动"));
     let targetKey = input.targetKey;
     if (action.target === "self") targetKey = input.actorKey;
     else if (action.target === "scene") targetKey = null;
@@ -1854,7 +1856,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
       targetKey === input.actorKey ||
       !ttrpg.turnOrder.includes(targetKey)
     ) {
-      fail("domain_rejected", "单体行动必须选择当前场景中的另一名目标");
+      fail("domain_rejected", new SfProjectCopyText("/source_43605a6b9dd87b51d157c313","单体行动必须选择当前场景中的另一名目标"));
     }
     const resourceChanges: TtrpgRuntimeRuleActionResultV1["resourceChanges"] =
       [];
@@ -1874,7 +1876,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         !Number.isInteger(maximum) ||
         Number(maximum) <= 0
       ) {
-        fail("domain_rejected", `角色缺少规则资源:${entityKey}.${resourceKey}`);
+        fail("domain_rejected", ((sfDetailP09,sfDetailP12)=>new SfProjectCopyText("/source_0a10f7f5ae43ba79b327ca94",`角色缺少规则资源:${sfDetailP09}.${sfDetailP12}`,{p0:sfDetailP09,p1:sfDetailP12}))(sfCopyParameter(entityKey),sfCopyParameter(resourceKey)));
       }
       return { current: Number(current), maximum: Number(maximum) };
     };
@@ -1903,7 +1905,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
     );
     const beforeAbility = product.abilityStates?.[abilityStateKey];
     if (!beforeAbility)
-      fail("domain_rejected", `角色缺少冻结能力次数账本:${abilityStateKey}`);
+      fail("domain_rejected", ((sfDetailP010)=>new SfProjectCopyText("/source_8701c773a2f91290a5eaee5a",`角色缺少冻结能力次数账本:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(abilityStateKey)));
     const sharedPoolKey = action.usage.sharedPoolKey;
     const beforeSharedPool =
       sharedPoolKey == null
@@ -1946,7 +1948,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         resourceCurrent(input.actorKey, action.costResourceKey).current <
         action.costAmount
       ) {
-        fail("domain_rejected", `${action.name}所需资源不足`);
+        fail("domain_rejected", ((sfDetailP011)=>new SfProjectCopyText("/source_a3ee99dee57d6b8395ad425d",`${sfDetailP011}所需资源不足`,{p0:sfDetailP011}))(sfCopyParameter(action.name)));
       }
       addResource(
         input.actorKey,
@@ -1960,7 +1962,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
         effect.kind === "check",
     );
     if (checkEffect.length > 1)
-      fail("domain_rejected", "v1 规则行动最多包含一个检定");
+      fail("domain_rejected", new SfProjectCopyText("/source_a5d7959c9f612e7d4990a17d","v1 规则行动最多包含一个检定"));
     const activeConditions = product.conditions[input.actorKey] ?? [];
     const conditionModifier = activeConditions.reduce(
       (sum, condition) =>
@@ -1983,7 +1985,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           0,
       );
       if (!Number.isFinite(actorSkillValue))
-        fail("domain_rejected", `角色技能值无效:${input.actorKey}.${input.actionKey}`);
+        fail("domain_rejected", ((sfDetailP012,sfDetailP13)=>new SfProjectCopyText("/source_3e7346626dff129d212b8f4a",`角色技能值无效:${sfDetailP012}.${sfDetailP13}`,{p0:sfDetailP012,p1:sfDetailP13}))(sfCopyParameter(input.actorKey),sfCopyParameter(input.actionKey)));
       const targetTemplate =
         targetKey == null
           ? null
@@ -2002,7 +2004,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
                 0,
             );
       if (!Number.isFinite(opponentSkillValue))
-        fail("domain_rejected", `目标技能值无效:${targetKey}.${input.actionKey}`);
+        fail("domain_rejected", ((sfDetailP013,sfDetailP14)=>new SfProjectCopyText("/source_317801787eb6c97a11f499f2",`目标技能值无效:${sfDetailP013}.${sfDetailP14}`,{p0:sfDetailP013,p1:sfDetailP14}))(sfCopyParameter(targetKey),sfCopyParameter(input.actionKey)));
       const resolution = await resolveRulePackCheckV1({
         rulePack: this.rulePack,
         checkKey: checkEffect[0].checkKey,
@@ -2123,7 +2125,7 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
           if (!Number.isFinite(modifier))
             fail(
               "domain_rejected",
-              `伤害修正属性无效:${effect.modifierAttributeKey}`,
+              ((sfDetailP014)=>new SfProjectCopyText("/source_48a2c1cf26a2cbfc64619939",`伤害修正属性无效:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(effect.modifierAttributeKey)),
             );
           const damage = await resolveRulePackDiceModelV1({
             rulePack: this.rulePack,

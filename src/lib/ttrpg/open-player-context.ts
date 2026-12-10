@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTtrpgOpenKnowledgeSourceCompatibleV1 } from './open-release-compatibility'
 import { verifyTtrpgOpenReleaseContinuationRuntimeV1 } from './open-release-continuation-proof'
@@ -77,7 +78,7 @@ async function loadCommonProjection(input: { scope: WorkspaceScope; sessionId: n
   const stateHash = await hashProductRuntimeStateV1(state), readEvidence = views[0].readEvidence
   if (views.some(view => view.readEvidence.sequence !== state.lastSequence || view.readEvidence.stateHash !== stateHash
     || view.readEvidence.runtimeSourceHash !== session.runtimeSourceHash || view.readEvidence.sessionKey !== runtime.sessionKey)) {
-    throw new TtrpgOpenReadConflictV1('读取共同资料期间团局或接收者已经变化')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_7b72b59cf2893d093ed27f41",'读取共同资料期间团局或接收者已经变化'))
   }
   const first = views[0].view
   const common = <T>(values: readonly T[], pick: (view: typeof first) => readonly T[]) => {
@@ -95,7 +96,7 @@ async function loadCommonProjection(input: { scope: WorkspaceScope; sessionId: n
       actions: common(first.rules.actions, v => v.rules.actions), genericChecks: common(first.rules.genericChecks, v => v.rules.genericChecks) },
   }
   const after = await readProductRuntimeStateVersion(input.sessionId)
-  if (after.sequence !== readEvidence.sequence || after.stateHash !== readEvidence.stateHash) throw new TtrpgOpenReadConflictV1('读取共同资料期间运行状态已变化')
+  if (after.sequence !== readEvidence.sequence || after.stateHash !== readEvidence.stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_79b440d5065c784b486a049d",'读取共同资料期间运行状态已变化'))
   assertTtrpgOpenAuthorizationRowsCurrentV1({ authorization, participants: await readTtrpgSessionParticipantsV2(input.sessionId) })
   return { view, oracleHistory: common(first.oracleHistory, v => v.oracleHistory), recipientActorKeys, authorizationRevision: authorization.revision, readEvidence }
 }
@@ -239,7 +240,7 @@ async function projectOpenPlayerProjectionV1(input: OpenPlayerReadV1, basis: Awa
   }
   const visibilityHash = await hashProductProductionValueV2(view)
   const after = await readProductRuntimeStateVersion(input.sessionId)
-  if (after.sequence !== state.lastSequence || after.stateHash !== stateHash) throw new TtrpgOpenReadConflictV1('[ttrpg-open-context] 读取期间运行状态已变化')
+  if (after.sequence !== state.lastSequence || after.stateHash !== stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_e217784366fef4bfd5ff25d1",'[ttrpg-open-context] 读取期间运行状态已变化'))
   assertTtrpgOpenAuthorizationRowsCurrentV1({ authorization, participants: await readTtrpgSessionParticipantsV2(input.sessionId) })
   return { view, visibilityHash, admissionStateHash, readEvidence: { sequence: state.lastSequence, stateHash,
     runtimeSourceHash: session.runtimeSourceHash, sessionKey: runtime.sessionKey } }

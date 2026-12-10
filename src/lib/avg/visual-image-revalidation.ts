@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildArtifactRecordV1,ProductProductionBriefV3,WorkspaceScope } from '../types'
 import { ProductProductionDraftRejectedErrorV1,type ProductProductionTaskExecutionInputV1,type ProductProductionTaskExecutionResultV1 } from '../product-production/scheduler'
@@ -84,5 +85,5 @@ export async function executeAvgVisualRawReuseTaskV4(input:ProductProductionTask
     await readAvgVisualPlanningExecutionSourcesV4(input,brief)
     if(input.signal.aborted)throw new SfProjectCopyError("/source_0970c368cc1264ad6a61e0f6", '[avg-visual-raw-reuse] 原图复验已停止')
     return {artifacts:[artifact],passedGateIds:[...input.task.acceptanceGateIds],usage:usage(new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength)}
-  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:'原图复验失败',usage())}
+  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:new SfForwardedCopy("/source_c8d41735a53012bf68bb61e8",'原图复验失败'),usage())}
 }

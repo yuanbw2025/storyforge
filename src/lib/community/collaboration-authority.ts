@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 
 export type CreatorTeamRoleV1 = 'owner' | 'editor' | 'reviewer'
@@ -79,30 +81,30 @@ export interface CreatorTeamReleasePolicyV1 {
   canPropose(input: { userId: string; teamId: string; baseReleaseHash: string; candidateReleaseHash: string }): Promise<boolean>
 }
 
-export class CreatorCollaborationErrorV1 extends Error {
-  constructor(public readonly code: string, message: string) {
-    super(`[creator-collaboration:${code}] ${message}`)
+export class CreatorCollaborationErrorV1 extends SfNativeDiagnosticError {
+  constructor(public readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[creator-collaboration:${code}] `)
     this.name = 'CreatorCollaborationErrorV1'
   }
 }
 
-function fail(code: string, message: string): never { throw new CreatorCollaborationErrorV1(code, message) }
+function fail(code: string, message: string | SfProjectCopyFragment): never { throw new CreatorCollaborationErrorV1(code, message) }
 function clone<T>(value: T): T { return structuredClone(value) }
-function key(value: unknown, label: string, maximum = 200): string {
+function key(value: unknown, label: string | SfProjectCopyFragment, maximum = 200): string {
   if (typeof value !== 'string' || value.length > maximum || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)) {
-    fail('protocol', `${label} 无效`)
+    fail('protocol', ((sfDetailP0)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP0} 无效`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   }
   return value
 }
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string') fail('protocol', `${label} 无效`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string') fail('protocol', ((sfDetailP02)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP02} 无效`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   const result = value.trim().normalize('NFC')
-  if (!result || result.length > maximum) fail('protocol', `${label} 无效`)
+  if (!result || result.length > maximum) fail('protocol', ((sfDetailP03)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return result
 }
-function sha(value: unknown, label: string): string {
+function sha(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 64)
-  if (!/^[0-9a-f]{64}$/.test(result)) fail('protocol', `${label} 必须是 sha256`)
+  if (!/^[0-9a-f]{64}$/.test(result)) fail('protocol', ((sfDetailP04)=>new SfProjectCopyText("/source_9bba2feb61571f15b5adbcdf",`${sfDetailP04} 必须是 sha256`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return result
 }
 function memberKey(teamId: string, userId: string): string { return `${teamId}\u0000${userId}` }
@@ -113,10 +115,10 @@ export async function verifyCreatorCollaborationSnapshotV1(snapshot: CreatorColl
     || !Number.isInteger(snapshot.revision) || snapshot.revision < 1 || !Array.isArray(snapshot.teams)
     || !Array.isArray(snapshot.members) || !Array.isArray(snapshot.invites) || !Array.isArray(snapshot.proposals)
     || !Array.isArray(snapshot.receipts) || !Array.isArray(snapshot.audits)) {
-    fail('snapshot_invalid', '创作者协作快照结构无效')
+    fail('snapshot_invalid', new SfProjectCopyText("/source_3556ac7177e6dd8e9099a577",'创作者协作快照结构无效'))
   }
   const { integrityHash, ...body } = snapshot
-  if (await hashCanonicalValue(body) !== integrityHash) fail('snapshot_corrupt', '创作者协作快照完整性校验失败')
+  if (await hashCanonicalValue(body) !== integrityHash) fail('snapshot_corrupt', new SfProjectCopyText("/source_8595084f700dbbb115c6f32f",'创作者协作快照完整性校验失败'))
 }
 
 export class CreatorCollaborationAuthorityV1 {
@@ -151,7 +153,7 @@ export class CreatorCollaborationAuthorityV1 {
     now?: () => number
   }): Promise<CreatorCollaborationAuthorityV1> {
     const snapshot = await input.persistence.load()
-    if (!snapshot) fail('snapshot_missing', '创作者协作快照不存在')
+    if (!snapshot) fail('snapshot_missing', new SfProjectCopyText("/source_c04fe5ac543616d435300437",'创作者协作快照不存在'))
     await verifyCreatorCollaborationSnapshotV1(snapshot)
     const authority = new CreatorCollaborationAuthorityV1(input.persistence, input.releasePolicy, input.now ?? (() => Date.now()))
     authority.restoreLocal(snapshot)
@@ -190,9 +192,9 @@ export class CreatorCollaborationAuthorityV1 {
       this.requireRole(teamId, userId, ['owner'])
       const invitedUserId = key(input.invitedUserId, 'invitedUserId')
       if (invitedUserId === userId || !['editor', 'reviewer'].includes(input.role)
-        || !Number.isInteger(input.expiresAt) || input.expiresAt <= this.now()) fail('protocol', '邀请字段无效')
+        || !Number.isInteger(input.expiresAt) || input.expiresAt <= this.now()) fail('protocol', new SfProjectCopyText("/source_65463162016487c8f0917b00",'邀请字段无效'))
       const existing = this.members.get(memberKey(teamId, invitedUserId))
-      if (existing?.status === 'active') fail('member_exists', '用户已经是团队成员')
+      if (existing?.status === 'active') fail('member_exists', new SfProjectCopyText("/source_ae68bcac4d5f5fc2cb3cb4a3",'用户已经是团队成员'))
       const token = inviteToken()
       const invite: CreatorTeamInviteV1 = {
         inviteId: `team-invite.${crypto.randomUUID()}`, teamId, invitedUserId, role: input.role,
@@ -215,10 +217,10 @@ export class CreatorCollaborationAuthorityV1 {
       const invite = this.invites.get(key(input.inviteId, 'inviteId'))
       if (!invite || invite.invitedUserId !== userId || invite.acceptedAt != null || invite.expiresAt <= this.now()
         || invite.tokenHash !== await hashCanonicalValue(text(input.inviteToken, 'inviteToken', 500))) {
-        fail('invite_invalid', '团队邀请不存在、过期或凭据无效')
+        fail('invite_invalid', new SfProjectCopyText("/source_2d9bb6aeb31171fa408783d5",'团队邀请不存在、过期或凭据无效'))
       }
       const member = this.members.get(memberKey(invite.teamId, userId))
-      if (!member || member.status !== 'invited' || member.role !== invite.role) fail('invite_invalid', '团队邀请状态不一致')
+      if (!member || member.status !== 'invited' || member.role !== invite.role) fail('invite_invalid', new SfProjectCopyText("/source_c99935a6e667062835eafd33",'团队邀请状态不一致'))
       invite.acceptedAt = this.now()
       member.status = 'active'
       member.updatedAt = this.now()
@@ -241,7 +243,7 @@ export class CreatorCollaborationAuthorityV1 {
       this.requireRole(teamId, userId, ['owner'])
       const target = this.members.get(memberKey(teamId, key(input.memberUserId, 'memberUserId')))
       if (!target || target.role === 'owner' || !['editor', 'reviewer'].includes(input.role)
-        || !['active', 'removed'].includes(input.status)) fail('member_invalid', '成员变更无效')
+        || !['active', 'removed'].includes(input.status)) fail('member_invalid', new SfProjectCopyText("/source_cf52754c7d303d4565f31d8f",'成员变更无效'))
       target.role = input.role
       target.status = input.status
       target.updatedAt = this.now()
@@ -266,15 +268,15 @@ export class CreatorCollaborationAuthorityV1 {
       this.requireRole(teamId, userId, ['owner', 'editor'])
       const baseReleaseHash = sha(input.baseReleaseHash, 'baseReleaseHash')
       const candidateReleaseHash = sha(input.candidateReleaseHash, 'candidateReleaseHash')
-      if (baseReleaseHash === candidateReleaseHash) fail('proposal_invalid', '候选 Release 必须不同于基线')
+      if (baseReleaseHash === candidateReleaseHash) fail('proposal_invalid', new SfProjectCopyText("/source_4701f1f26dd3bdc259244028",'候选 Release 必须不同于基线'))
       if (!await this.releasePolicy.canPropose({ userId, teamId, baseReleaseHash, candidateReleaseHash })) {
-        fail('release_forbidden', '团队无权提交该 Release 变更')
+        fail('release_forbidden', new SfProjectCopyText("/source_dbf7166798b1a0c5327ab5a7",'团队无权提交该 Release 变更'))
       }
       if (!Array.isArray(input.evidenceHashes) || input.evidenceHashes.length < 1 || input.evidenceHashes.length > 100) {
-        fail('protocol', 'evidenceHashes 无效')
+        fail('protocol', new SfProjectCopyText("/source_57dde659e422c59bfff70da3",'evidenceHashes 无效'))
       }
       const evidenceHashes = input.evidenceHashes.map((value, index) => sha(value, `evidenceHashes[${index}]`))
-      if (new Set(evidenceHashes).size !== evidenceHashes.length) fail('protocol', 'evidenceHashes 不能重复')
+      if (new Set(evidenceHashes).size !== evidenceHashes.length) fail('protocol', new SfProjectCopyText("/source_5d3d74033ce7b8588881b8f5",'evidenceHashes 不能重复'))
       const createdAt = this.now()
       const proposal: CreatorChangeProposalV1 = {
         proposalId: `proposal.${crypto.randomUUID()}`, teamId, authorId: userId,
@@ -299,9 +301,9 @@ export class CreatorCollaborationAuthorityV1 {
     return this.command(userId, input.requestId, input, async () => {
       const proposal = this.requireProposal(input.proposalId)
       this.requireRole(proposal.teamId, userId, ['owner', 'reviewer'])
-      if (proposal.status !== 'open') fail('invalid_transition', '提案已经结束')
-      if (proposal.authorId === userId) fail('independent_review_required', '提案作者不能审阅自己的变更')
-      if (!['accept', 'reject'].includes(input.decision)) fail('protocol', 'review decision 无效')
+      if (proposal.status !== 'open') fail('invalid_transition', new SfProjectCopyText("/source_358b14e06d2a4bd6239dda49",'提案已经结束'))
+      if (proposal.authorId === userId) fail('independent_review_required', new SfProjectCopyText("/source_b9e4c491348585fa809cadae",'提案作者不能审阅自己的变更'))
+      if (!['accept', 'reject'].includes(input.decision)) fail('protocol', new SfProjectCopyText("/source_6f7fd1f331c965497443a840",'review decision 无效'))
       proposal.status = input.decision === 'accept' ? 'accepted' : 'rejected'
       proposal.reviewedBy = userId
       proposal.reviewReason = text(input.reason, 'reason', 2_000)
@@ -315,7 +317,7 @@ export class CreatorCollaborationAuthorityV1 {
     const userId = key(input.userId, 'userId')
     return this.command(userId, input.requestId, input, async () => {
       const proposal = this.requireProposal(input.proposalId)
-      if (proposal.authorId !== userId || proposal.status !== 'open') fail('invalid_transition', '只有作者可撤回开放提案')
+      if (proposal.authorId !== userId || proposal.status !== 'open') fail('invalid_transition', new SfProjectCopyText("/source_c1eedd5ae9018ce2524999af",'只有作者可撤回开放提案'))
       proposal.status = 'withdrawn'
       proposal.updatedAt = this.now()
       this.audit('proposal.withdrawn', userId, proposal.proposalId)
@@ -335,14 +337,14 @@ export class CreatorCollaborationAuthorityV1 {
   auditLog(): CreatorCollaborationAuditV1[] { return this.audits.map(clone) }
 
   private requireRole(teamId: string, userId: string, allowed: CreatorTeamRoleV1[]): CreatorTeamMemberV1 {
-    if (!this.teams.has(teamId)) fail('team_not_found', '创作者团队不存在')
+    if (!this.teams.has(teamId)) fail('team_not_found', new SfProjectCopyText("/source_55561ea16cb13fc41ef4c400",'创作者团队不存在'))
     const member = this.members.get(memberKey(teamId, userId))
-    if (!member || member.status !== 'active' || !allowed.includes(member.role)) fail('forbidden', '团队角色无权执行此操作')
+    if (!member || member.status !== 'active' || !allowed.includes(member.role)) fail('forbidden', new SfProjectCopyText("/source_8e8bcc7406019de1d2b2a2ad",'团队角色无权执行此操作'))
     return member
   }
   private requireProposal(proposalId: string): CreatorChangeProposalV1 {
     const proposal = this.proposals.get(key(proposalId, 'proposalId'))
-    if (!proposal) fail('proposal_not_found', '变更提案不存在')
+    if (!proposal) fail('proposal_not_found', new SfProjectCopyText("/source_42f17148371f4d605ac7c2d2",'变更提案不存在'))
     return proposal
   }
   private audit(kind: string, actorId: string, subjectId: string): void {
@@ -355,7 +357,7 @@ export class CreatorCollaborationAuthorityV1 {
       const fingerprint = await hashCanonicalValue({ actorId, requestId, body })
       const prior = this.receipts.get(receiptKey)
       if (prior) {
-        if (prior.fingerprint !== fingerprint) fail('request_conflict', 'requestId 已被不同命令使用')
+        if (prior.fingerprint !== fingerprint) fail('request_conflict', new SfProjectCopyText("/source_d53c9e55f17c3fb58fd138ed",'requestId 已被不同命令使用'))
         return clone(prior.result) as T
       }
       const result = await operation()
@@ -381,7 +383,7 @@ export class CreatorCollaborationAuthorityV1 {
   private async persist(expectedRevision: number | null): Promise<void> {
     const revision = expectedRevision == null ? 1 : expectedRevision + 1
     const snapshot = await this.snapshot(revision)
-    if (!await this.persistence.compareAndSwap({ expectedRevision, snapshot })) fail('persistence_conflict', '创作者协作持久化版本冲突')
+    if (!await this.persistence.compareAndSwap({ expectedRevision, snapshot })) fail('persistence_conflict', new SfProjectCopyText("/source_a2162dba9ac9a8b97f8d71af",'创作者协作持久化版本冲突'))
     this.revision = revision
   }
   private async snapshot(revision: number): Promise<CreatorCollaborationSnapshotV1> {

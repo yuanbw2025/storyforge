@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { verifyProductRuntimeSource } from '../product-production/preview-source'
@@ -148,7 +149,7 @@ export type TtrpgOpenTableHostConsequenceV1 = Awaited<ReturnType<typeof readTtrp
 export async function prepareTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableConsequenceInputV1 & { request: TtrpgOpenPressureEffectRequestV1 }) {
   const { f, cycle, work, operation } = await tableConsequence(input, true)
   const review = await prepareTtrpgOpenPressureEffectV1({ ...input, frozenPlanHash: operation.planHash }, input.owner)
-  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence || !ttrpgOpenPressureEffectReviewCurrentV1(f.state, f.runtime, f.runtime.openRun!.coordination.activeEpochKey!, review)) throw new TtrpgOpenReadConflictV1('检查后果期间状态已变化，请重新检查')
+  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence || !ttrpgOpenPressureEffectReviewCurrentV1(f.state, f.runtime, f.runtime.openRun!.coordination.activeEpochKey!, review)) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_3240eef927bb932e8aab2e28",'检查后果期间状态已变化，请重新检查'))
   const { effects, requiredApprovals } = ttrpgOpenPressureEffectDefinitionV1({ state: f.state, runtime: f.runtime, cycle, work, request: review.request })
   return { reviewKey: review.reviewKey, riskHash: review.riskHash, revision: review.revision, request: structuredClone(review.request), ...tableConsequenceLinesV1(f, effects, true),
     affectedNames: requiredApprovals.filter(a => a.actorKey !== 'gm').map(a => f.state.entities[a.actorKey]?.name ?? '受影响角色') }
@@ -355,7 +356,7 @@ export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 's
     inventory: own.view.self.inventory.filter(i => i.quantity > 0).map(i => ({ key: i.itemInstanceId, name: i.identification === 'identified' ? f.content.rulePack.content.items.find(d => d.key === i.definitionRef)?.name ?? '已辨识物品' : i.identification === 'partly-known' ? '部分辨识物品' : '尚未辨识的物品', quantity: i.quantity, charges: i.charges, durability: i.durability })),
   }
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence || head.sequence !== own.readEvidence.sequence || head.stateHash !== own.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1('读取期间进度已改变，请重新读取冒险')
+  if (head.sequence !== f.state.lastSequence || head.sequence !== own.readEvidence.sequence || head.stateHash !== own.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_fd33024fa21b92b989f4f2e0",'读取期间进度已改变，请重新读取冒险'))
   return { ...bootstrap, player: { actorKey: current.seat.actorKey!, viewerKey: input.viewerKey, view: own.view,
     aiAllowed: current.seat.consent.aiAdviceAllowed && f.content.campaign.runtimePolicy.enabled && gateRecovery?.status !== 'stopped',
     passivePurpose: epoch && ['request-situation', 'request-public-situation'].includes(epoch.triggerKind) ? 'situation-generation' : epoch?.triggerKind === 'request-brief' ? 'stage-brief' : null,
@@ -390,7 +391,7 @@ export async function readTtrpgOpenTableContextTraceV1(input: TtrpgOpenTableInpu
   const rendered = JSON.parse(bytes) as { contextSelection?: import('./open-context-selection').TtrpgOpenContextSelectionReceiptV1 }
   const receipt = rendered.contextSelection
   const actual = await humanTable(input), head = await readProductRuntimeStateVersion(input.sessionId)
-  if (actual.seat.seatKey !== f.seat.seatKey || actual.state.lastSequence !== f.state.lastSequence || head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('查看上下文期间身份或进度已变化')
+  if (actual.seat.seatKey !== f.seat.seatKey || actual.state.lastSequence !== f.state.lastSequence || head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_9530a1a12678e67036c8d3ec",'查看上下文期间身份或进度已变化'))
   if (!receipt) return { generation: 'legacy' as const, historical: Boolean(historical), requestKey: call.requestKey, worldTurn: null, contextTokens: null, budgetTokens: null, resourceCount: null, triggerCount: null, tiers: [] }
   const tiers = receipt.tokenBudget.tiers.map(tier => ({ tierKey: tier.tierKey,
     tokens: receipt.selected.filter(row => row.tierKey === tier.tierKey).reduce((sum, row) => sum + row.tokens, 0),
@@ -408,7 +409,7 @@ export async function readTtrpgOpenManualActionCatalogV1(input: TtrpgOpenTableIn
   const own = await loadTtrpgOpenHumanViewV1({ ...input,actorKey: f.seat.actorKey! })
   const catalog = buildTtrpgOpenManualCatalogV1({ state: f.state,content: f.content,runtime: f.runtime,view: own.view,actorKey: f.seat.actorKey! })
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence || head.stateHash !== own.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1('读取规则期间状态已变化，请重新读取')
+  if (head.sequence !== f.state.lastSequence || head.stateHash !== own.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_e7d9adcba14ff5e5231880cb",'读取规则期间状态已变化，请重新读取'))
   return { ...catalog,sequence: head.sequence,stateHash: head.stateHash,canPropose: f.runtime.product.safety.status === 'active' && run.stage.status === 'open'
     && !f.runtime.branchLineage?.recoveryTasks.some(t => !['completed','withdrawn'].includes(t.status))
     && run.coordination.activeEpochKey === null && !run.operations.some(o => ['executing','awaiting-approval'].includes(o.status)),
@@ -461,14 +462,14 @@ export async function readTtrpgOpenHostTableV1(input: TtrpgOpenTableInputV1) {
   const f = await humanGmTable(input), run = f.runtime.openRun
   // Bootstrap is deliberately read without a viewer; a GM has no player actor.
   const publicView = await readTtrpgOpenTableV1({ scope: input.scope,sessionId: input.sessionId })
-  if (publicView.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取主持进度期间状态已变化，请重新读取')
+  if (publicView.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_084284acdef20b0fd4b8c520",'读取主持进度期间状态已变化，请重新读取'))
   if (!run || !f.runtime.authorization) return { ...publicView,host: null }
   const operation = run.operations.find(o => ['awaiting-approval','executing'].includes(o.status))
   const epoch = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)
   const consequence = locateTableConsequenceV1(f)
   const ruleResult = run.ruleReceipts.find(r => r.operationKey === operation?.operationKey)?.result
   const humanNarrationRepairs = await readTtrpgOpenHumanNarrationRepairKeysV1(input)
-  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取主持进度期间状态已变化，请重新读取')
+  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_084284acdef20b0fd4b8c520",'读取主持进度期间状态已变化，请重新读取'))
   assertTtrpgOpenAuthorizationCurrentV1({ authorization: f.runtime.authorization,participants: await readTtrpgSessionParticipantsV2(input.sessionId),viewerKey: input.viewerKey })
   return { ...publicView,host: {
     historicalResponses: await listTtrpgOpenHistoricalResponsesV1(input),
@@ -594,7 +595,7 @@ async function readIntentReview(input: IntentReviewInput,version: 1 | 2) {
   const { inspectTtrpgOpenIntentRoutingV1,inspectTtrpgOpenIntentRoutingV2 } = await import('./open-intent-clarification')
   const { review } = await (version === 2 ? inspectTtrpgOpenIntentRoutingV2 : inspectTtrpgOpenIntentRoutingV1)({
     scope: input.scope,session: f.session,state: f.state,content: f.content,viewerKey: input.viewerKey,candidate })
-  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('核对意图期间进度已改变，请重新读取')
+  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_7dd8f48829a1d134087fd764",'核对意图期间进度已改变，请重新读取'))
   return review
 }
 export async function clarifyTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & {
@@ -715,7 +716,7 @@ export async function readTtrpgOpenTableConversationV1(input: TtrpgOpenTableInpu
   if (end < 0) throw new SfProjectCopyError("/source_0df897f090bc058be177147f", '讨论页已经变化，请重新读取最新消息');
   const start = Math.max(0,end - 20),page = visible.slice(start,end);
   let host = false;try { assertTtrpgOpenHumanHostV1(f.runtime.authorization,input.viewerKey);host = true } catch { /* A player reads only their intended messages. */ }
-  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('讨论读取期间状态已变化，请重新读取');
+  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_273dcc6332ae86433f8e0bd0",'讨论读取期间状态已变化，请重新读取'));
   return { sequence: f.state.lastSequence,canAnswer: host,messages: page.map(m => ({
     key: m.messageKey,kind: m.kind,text: m.text,audience: m.audience,questionKey: m.questionKey,
     authorName: m.authorActorKey ? f.state.entities[m.authorActorKey]?.name ?? '原玩家' : '主持',canReply: host && m.kind === 'rules-question',
@@ -725,7 +726,7 @@ export async function sendTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 &
   const f = await humanDesk(input),request = parseTtrpgOpenTableMessageRequestV1(input.request);
   if (!f.runtime.openRun || !f.runtime.authorization) throw new SfProjectCopyError("/source_929e81931f7cc74fba760fa5", '讨论需要已经开始的冒险');
   const version = await readProductRuntimeStateVersion(input.sessionId);
-  if (version.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('发送前进度已变化，请重新读取');
+  if (version.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_6eb81eb8812404766e301ac3",'发送前进度已变化，请重新读取'));
   const event = await postTtrpgOpenTableMessageV1({ ...input,request,commandId: 'table-message',baseSequence: version.sequence,baseStateHash: version.stateHash });
   const after = await humanDesk(input),message = after.runtime.openRun?.tableMessages?.find(m => m.sourceRef.sessionKey === after.runtime.sessionKey && m.sourceRef.sequence === event.sequence);
   if (!message?.recipientViewerKeys.includes(input.viewerKey)) throw new SfProjectCopyError("/source_f237d6d6b1b5360cf1ae5d77", '讨论回执尚未读取，请读取进度后重试原提交');

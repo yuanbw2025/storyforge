@@ -68,6 +68,14 @@ test('shared diagnostic values and their transformer retain the pure Node and no
   }
 })
 
+test('typed diagnostic consumers retain native rendering checks without adding business runs for translation-only edits', () => {
+  for (const file of ['src/i18n/project-copy-value.ts', 'src/lib/context-gateway/resource-uid.ts',
+    'src/lib/commercial/webhook.ts', 'src/lib/open-world/creator-brief-persistence.ts', 'src/lib/memory/evidence-policy.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-typed-diagnostics.test.ts'), file)
+  }
+  assert.ok(!plan(['src/i18n/project-copy/fr/a.json'], present).units.includes('tests/regression/R-I18N-typed-diagnostics.test.ts'))
+})
+
 test('AVG Start captures the chosen locale only when its actual authorization path changes', () => {
   for (const path of ['src/lib/avg/assembly-service.ts', 'src/components/avg/AssemblyWorkbench.tsx', 'src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts']) {
     assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-avg-start.test.ts'), path)

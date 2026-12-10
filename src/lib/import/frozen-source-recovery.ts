@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { chunkDocument, quickHash, type ChunkPlan } from './chunker'
 import type { ImportSession } from '../types/import-session'
 import { hashImportChunkTextV1, ImportSessionAuthorityError } from '../../stores/import-session'
@@ -8,12 +9,12 @@ import { registerChunkTextReaderV1 } from './chunk-text-registry'
  * Legacy trimmed-range sessions continue through the original small-file path. */
 export async function verifyBlobImportSourceV1(source: ImportBlobTextSourceV1, session: ImportSession, signal?: AbortSignal) {
   if (source.totalChars !== session.totalChars || source.fileHash !== session.fileHash || session.chunks.length !== session.totalChunks)
-    throw new ImportSessionAuthorityError('上传文件与原导入文件不同；请上传原文件或另开导入。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_d20a18138c9e3cc77c87dbfd",'上传文件与原导入文件不同；请上传原文件或另开导入。'))
   for (const [index, chunk] of session.chunks.entries()) {
     signal?.throwIfAborted()
     if (chunk.index !== index || chunk.charCount !== chunk.endChar - chunk.startChar || chunk.charCount <= 0
       || await hashImportChunkTextV1(await source.read(chunk.startChar, chunk.endChar, signal)) !== chunk.sourceTextHash)
-      throw new ImportSessionAuthorityError('原文件或已确认分块摘要不一致；未重排、重发或覆盖原任务。')
+      throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_de2290bdb05beb19c70176c2",'原文件或已确认分块摘要不一致；未重排、重发或覆盖原任务。'))
   }
 }
 export function registerBlobImportSourceV1(sessionId: number, source: ImportBlobTextSourceV1, chunks: ImportSession['chunks']) {
@@ -22,7 +23,7 @@ export function registerBlobImportSourceV1(sessionId: number, source: ImportBlob
     const chunk = ranges[index]
     if (!chunk || chunk.index !== index) return undefined
     const text = await source.read(chunk.startChar, chunk.endChar)
-    if (await hashImportChunkTextV1(text) !== chunk.sourceTextHash) throw new ImportSessionAuthorityError('原分块摘要不一致。')
+    if (await hashImportChunkTextV1(text) !== chunk.sourceTextHash) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_9e14510c01cc1b2bd01f8975",'原分块摘要不一致。'))
     return text
   })
 }
@@ -30,7 +31,7 @@ export function registerBlobImportSourceV1(sessionId: number, source: ImportBlob
 /** Recover original ranges only; model/settings changes never repartition a paid session. */
 export async function recoverFrozenImportSourceV1(text: string, session: ImportSession): Promise<ChunkPlan[]> {
   if (text.length !== session.totalChars || quickHash(text) !== session.fileHash || session.chunks.length !== session.totalChunks)
-    throw new ImportSessionAuthorityError('上传文件与原导入文件不同；请上传原文件或另开导入。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_d20a18138c9e3cc77c87dbfd",'上传文件与原导入文件不同；请上传原文件或另开导入。'))
   const matches = async (plans: ChunkPlan[]) => {
     if (plans.length !== session.totalChunks) return false
     for (const [index, plan] of plans.entries()) {
@@ -53,5 +54,5 @@ export async function recoverFrozenImportSourceV1(text: string, session: ImportS
   // declared overlap. Preserve that exact algorithm, identity and hash.
   const legacy = chunkDocument(text, { targetChars: session.chunkSize })
   if (await matches(legacy)) return legacy.map((plan, index) => ({ ...plan, label: session.chunks[index].label }))
-  throw new ImportSessionAuthorityError('原文件或已确认分块摘要不一致；未重排、重发或覆盖原任务。')
+  throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_de2290bdb05beb19c70176c2",'原文件或已确认分块摘要不一致；未重排、重发或覆盖原任务。'))
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { CONTEXT_SOURCE_BY_KEY } from '../registry/context-sources'
 import { estimateTokens } from '../ai/context-budget'
 import * as p from './open-contract-parse'
@@ -77,9 +78,9 @@ export interface TtrpgContextBudgetAssemblyResultV1 {
   failed: false
 }
 
-export class TtrpgContextBudgetErrorV1 extends Error {
+export class TtrpgContextBudgetErrorV1 extends SfNativeDiagnosticError {
   constructor(
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     readonly receipt: TtrpgContextBudgetReceiptV1,
   ) {
     super(message)

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Model name-only knowledge. It does not amend target, inventory, location or evidence-gate authority. */
 import type { WorkspaceScope } from '../types'
@@ -58,6 +59,6 @@ async function catalog(scope: FrozenResourceScopeV1) {
   }))
   await loaded.assertCurrent()
   return { fingerprint, resources, assertCurrent: async () => {
-    try { await loaded.assertCurrent() } catch { throw new TtrpgOpenReadConflictV1('身份知识读取期间角色、原记录或进度已经变化') }
+    try { await loaded.assertCurrent() } catch { throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_d8f81d6106d6258ffd2c42d1",'身份知识读取期间角色、原记录或进度已经变化')) }
   } }
 }

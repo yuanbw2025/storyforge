@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatResult } from '../ai/client'
@@ -327,7 +328,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
   }
   const transport = input.modelTransport ?? runTextOpenWorldConfiguredProductionModelV1
   const staleExecutionError = () => new ProductProductionRetryableExecutionErrorV1(
-    `${execution.task.taskKey} 模型响应到达时执行权已过期`,
+    ((sfForwardedP0) => new SfForwardedCopy("/source_dec11c21b0cccc173c5a9ba7",`${sfForwardedP0} 模型响应到达时执行权已过期`,{p0:sfForwardedP0}))(sfForwardedParameter(execution.task.taskKey)),
     captured ? usageForDraft(captured, startedAt) : zeroUsage(),
   )
   const persistModelOutput = async (output: string) => {
@@ -381,7 +382,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
       // This guard runs before transport. Preserve the rejection without
       // reserving unknown provider usage for a request that was never sent.
       throw new ProductProductionDraftRejectedErrorV1(
-        `[text-open-world-production-model] ${execution.task.taskKey} 领域请求越过冻结执行边界`,
+        ((sfForwardedP02) => new SfForwardedCopy("/source_dd8301d5aa1774dee23e82b2",`[text-open-world-production-model] ${sfForwardedP02} 领域请求越过冻结执行边界`,{p0:sfForwardedP02}))(sfForwardedParameter(execution.task.taskKey)),
         zeroUsage(),
       )
     }

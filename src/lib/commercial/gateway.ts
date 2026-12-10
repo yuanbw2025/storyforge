@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   CommercialAuthorityErrorV1,
@@ -99,21 +100,21 @@ function checkoutSession(value: CommercialCheckoutSessionV1, orderId: string, no
     || value.orderId !== orderId
     || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(value.checkoutSessionId)
     || !Number.isInteger(value.expiresAt) || value.expiresAt <= now || value.expiresAt > now + 24 * 60 * 60 * 1_000) {
-    throw new CommercialAuthorityErrorV1('checkout_invalid', '支付提供方返回了无效会话')
+    throw new CommercialAuthorityErrorV1('checkout_invalid', new SfForwardedCopy("/source_3828653ea0e70fc45fb2a4dc",'支付提供方返回了无效会话'))
   }
   let url: URL
   try { url = new URL(value.checkoutUrl) } catch {
-    throw new CommercialAuthorityErrorV1('checkout_invalid', '支付跳转 URL 无效')
+    throw new CommercialAuthorityErrorV1('checkout_invalid', new SfForwardedCopy("/source_a7ff870765a02bfe4d768034",'支付跳转 URL 无效'))
   }
   if (url.protocol !== 'https:' || url.username || url.password || value.checkoutUrl.length > 2_000) {
-    throw new CommercialAuthorityErrorV1('checkout_invalid', '支付跳转必须使用无凭据 HTTPS URL')
+    throw new CommercialAuthorityErrorV1('checkout_invalid', new SfForwardedCopy("/source_8c134b87a099578b417d981d",'支付跳转必须使用无凭据 HTTPS URL'))
   }
   return structuredClone(value)
 }
 
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new CommercialAuthorityErrorV1('protocol', '请求体必须是对象')
+    throw new CommercialAuthorityErrorV1('protocol', new SfForwardedCopy("/source_7e50a9c4f7dcfd7172779c08",'请求体必须是对象'))
   }
   return value as Record<string, unknown>
 }
@@ -121,7 +122,7 @@ function record(value: unknown): Record<string, unknown> {
 function fields(value: Record<string, unknown>, required: string[], optional: string[] = []): void {
   const allowed = new Set([...required, ...optional])
   if (required.some(key => !(key in value)) || Object.keys(value).some(key => !allowed.has(key))) {
-    throw new CommercialAuthorityErrorV1('protocol', '请求字段不符合协议')
+    throw new CommercialAuthorityErrorV1('protocol', new SfForwardedCopy("/source_2a6b3f72fe133c734877d49d",'请求字段不符合协议'))
   }
 }
 
@@ -131,9 +132,9 @@ function header(headers: Record<string, string | undefined>, name: string): stri
 
 async function authenticate(identity: CommercialIdentityV1, request: CommercialGatewayRequestV1): Promise<CommercialPrincipalV1> {
   const match = header(request.headers, 'authorization')?.match(/^Bearer ([^\s]{16,2000})$/)
-  if (!match) throw new CommercialAuthorityErrorV1('unauthorized', '缺少有效 Bearer 凭据')
+  if (!match) throw new CommercialAuthorityErrorV1('unauthorized', new SfForwardedCopy("/source_cfa8741f12a4d03dba9ff6e2",'缺少有效 Bearer 凭据'))
   const principal = await identity.authenticate(match[1])
-  if (!principal) throw new CommercialAuthorityErrorV1('unauthorized', '身份凭据无效或已过期')
+  if (!principal) throw new CommercialAuthorityErrorV1('unauthorized', new SfForwardedCopy("/source_1803c5788372551c25a64994",'身份凭据无效或已过期'))
   return principal
 }
 
@@ -171,10 +172,10 @@ async function webhookSecrets(input: {
     keys = await input.provider.resolveVerificationKeys({ now: input.now })
   } catch (error) {
     if (error instanceof CommercialWebhookErrorV1) throw error
-    throw new CommercialWebhookErrorV1('configuration', 'webhook secret manager 暂不可用')
+    throw new CommercialWebhookErrorV1('configuration', new SfForwardedCopy("/source_a0cf85b13e5687c8e68e3c7e",'webhook secret manager 暂不可用'))
   }
   if (!Array.isArray(keys) || keys.length < 1 || keys.length > 2) {
-    throw new CommercialWebhookErrorV1('configuration', 'webhook secret manager 必须返回当前密钥及最多一个轮换密钥')
+    throw new CommercialWebhookErrorV1('configuration', new SfForwardedCopy("/source_8b12024bdca232951e4495ff",'webhook secret manager 必须返回当前密钥及最多一个轮换密钥'))
   }
   const allowed = ['keyId', 'role', 'secret', 'activeFrom', 'expiresAt']
   if (keys.some(key => !key || typeof key !== 'object' || Array.isArray(key)
@@ -184,14 +185,14 @@ async function webhookSecrets(input: {
     || typeof key.secret !== 'string' || key.secret.length < 16
     || !Number.isInteger(key.activeFrom) || key.activeFrom < 0 || key.activeFrom > input.now
     || (key.expiresAt != null && (!Number.isInteger(key.expiresAt) || key.expiresAt <= input.now)))) {
-    throw new CommercialWebhookErrorV1('configuration', 'webhook secret manager 返回了无效密钥记录')
+    throw new CommercialWebhookErrorV1('configuration', new SfForwardedCopy("/source_6a70e694d8db395ce655ee8c",'webhook secret manager 返回了无效密钥记录'))
   }
   if (keys.filter(key => key.role === 'current').length !== 1
     || keys.filter(key => key.role === 'previous').length > 1
     || keys.some(key => key.role === 'previous' && key.expiresAt == null)
     || new Set(keys.map(key => key.keyId)).size !== keys.length
     || new Set(keys.map(key => key.secret)).size !== keys.length) {
-    throw new CommercialWebhookErrorV1('configuration', 'webhook 密钥轮换集合无效')
+    throw new CommercialWebhookErrorV1('configuration', new SfForwardedCopy("/source_4cc681097a71e60b98cdac60",'webhook 密钥轮换集合无效'))
   }
   return [...keys].sort((left, right) => left.role === 'current' ? -1 : right.role === 'current' ? 1 : 0)
     .map(key => key.secret)
@@ -334,9 +335,9 @@ export function createCommercialGatewayV1(input: {
         code = 'unsupported_media_type'
         result = response(415, { code, message: '请求必须使用 application/json' })
       } else if (request.path === '/v1/commercial/payment-webhook') {
-        if (typeof request.rawBody !== 'string') throw new CommercialWebhookErrorV1('protocol', '支付回调缺少原始请求体')
+        if (typeof request.rawBody !== 'string') throw new CommercialWebhookErrorV1('protocol', new SfForwardedCopy("/source_15de694d476f13486be92eb6",'支付回调缺少原始请求体'))
         const signatureHeader = header(request.headers, 'x-storyforge-signature')
-        if (!signatureHeader) throw new CommercialWebhookErrorV1('signature', '支付回调缺少签名')
+        if (!signatureHeader) throw new CommercialWebhookErrorV1('signature', new SfForwardedCopy("/source_dfcc000f00d06e153ab8cb20",'支付回调缺少签名'))
         const secrets = input.webhookSecrets
           ? await webhookSecrets({ provider: input.webhookSecrets, now: now() })
           : [input.webhookSecret as string]
@@ -353,7 +354,7 @@ export function createCommercialGatewayV1(input: {
       } else {
         const encoded = JSON.stringify(request.body)
         if (encoded === undefined || encoded.length > 96_000) {
-          throw new CommercialAuthorityErrorV1('payload_too_large', '请求体超过 96KB')
+          throw new CommercialAuthorityErrorV1('payload_too_large', new SfForwardedCopy("/source_dcd8e111d813d3e06ef2382d",'请求体超过 96KB'))
         }
         const body = record(request.body)
         requestId = typeof body.requestId === 'string' ? body.requestId : null
@@ -365,7 +366,7 @@ export function createCommercialGatewayV1(input: {
             || (body.cursor != null && typeof body.cursor !== 'string')
             || (body.limit != null && (!Number.isInteger(body.limit) || Number(body.limit) < 1
               || Number(body.limit) > maximumDiscoveryPageSize))) {
-            throw new CommercialAuthorityErrorV1('protocol', '发现筛选字段无效')
+            throw new CommercialAuthorityErrorV1('protocol', new SfForwardedCopy("/source_eab02d21d1121cfd59c62691",'发现筛选字段无效'))
           }
           const productType = body.productType as ProductionProductKindV1 | undefined
           const query = body.query as string | undefined
@@ -373,7 +374,7 @@ export function createCommercialGatewayV1(input: {
             value: body.cursor, productType, query,
           })
           if (body.cursor != null && !cursor) {
-            throw new CommercialAuthorityErrorV1('protocol', '发现分页游标无效或不属于当前筛选')
+            throw new CommercialAuthorityErrorV1('protocol', new SfForwardedCopy("/source_ad724a9883a1487995c56340",'发现分页游标无效或不属于当前筛选'))
           }
           const discovered = input.authority.discover({ productType, query })
             .filter(listing => !cursor || isCommercialListingAfterCursorV1(listing, cursor))
@@ -432,7 +433,7 @@ export function createCommercialGatewayV1(input: {
               listingId: listing.listingId, productType: listing.productType,
               verification: 'attestation',
             })) {
-              throw new CommercialAuthorityErrorV1('release_delivery_missing', '提交审核前必须上传并验证完整发行物')
+              throw new CommercialAuthorityErrorV1('release_delivery_missing', new SfForwardedCopy("/source_a738db821a1591be904fbce7",'提交审核前必须上传并验证完整发行物'))
             }
             result = response(200, await input.authority.submitListing({
               principal, requestId: body.requestId as string, listingId: body.listingId as string,
@@ -448,7 +449,7 @@ export function createCommercialGatewayV1(input: {
               listingId: listing.listingId, productType: listing.productType,
               verification: 'full',
             })) {
-              throw new CommercialAuthorityErrorV1('release_delivery_missing', '发布前必须上传并验证完整发行物')
+              throw new CommercialAuthorityErrorV1('release_delivery_missing', new SfForwardedCopy("/source_b84568adee8ff0566743948c",'发布前必须上传并验证完整发行物'))
             }
             result = response(200, await input.authority.publishListing({
               principal, requestId: body.requestId as string, listingId: body.listingId as string,
@@ -491,7 +492,7 @@ export function createCommercialGatewayV1(input: {
               listingId: listing.listingId, productType: listing.productType,
               verification: 'attestation',
             })) {
-              throw new CommercialAuthorityErrorV1('release_delivery_missing', '目录项缺少服务端验证的发行物或候选记录')
+              throw new CommercialAuthorityErrorV1('release_delivery_missing', new SfForwardedCopy("/source_a528a7569c2eb02c33fa8716",'目录项缺少服务端验证的发行物或候选记录'))
             }
             const acquisition = await input.authority.beginAcquisition({
               principal, requestId: body.requestId as string, listingId: body.listingId as string,

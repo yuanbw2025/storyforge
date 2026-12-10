@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { OutlineReviewTarget } from './review-adoption'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
@@ -52,8 +54,8 @@ export interface RewriteResult {
   summary: string
 }
 
-export class ChapterReviewError extends Error {
-  constructor(message: string, readonly rawOutput: string | undefined, readonly cause: unknown) {
+export class ChapterReviewError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment, readonly rawOutput: string | undefined, readonly cause: unknown) {
     super(message)
     this.name = 'ChapterReviewError'
   }
@@ -139,7 +141,7 @@ export async function reviewChapterOutlines(
 
     return parseDiagnoseResult(rawOutput, chapters)
   } catch (error) {
-    throw new ChapterReviewError(`诊断失败：${error instanceof Error ? error.message : '未知错误'}`, rawOutput, error)
+    throw new ChapterReviewError(((sfForwardedP0) => new SfForwardedCopy("/source_2f69173946a4efdc8f1b86ed",`诊断失败：${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(error instanceof Error ? error.message : '未知错误')), rawOutput, error)
   }
 }
 
@@ -244,7 +246,7 @@ export async function rewriteChapterOutline(
 
     return parseRewriteResult(rawOutput, targetChapter)
   } catch (error) {
-    throw new ChapterReviewError(`改写失败：${error instanceof Error ? error.message : '未知错误'}`, rawOutput, error)
+    throw new ChapterReviewError(((sfForwardedP02) => new SfForwardedCopy("/source_af8d68ea4c35916f49ba65ac",`改写失败：${sfForwardedP02}`,{p0:sfForwardedP02}))(sfForwardedParameter(error instanceof Error ? error.message : '未知错误')), rawOutput, error)
   }
 }
 

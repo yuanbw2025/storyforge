@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductBuildQualityReportV1, ProductProductionBriefV3, ProductProductionRecordV1 } from '../types'
@@ -49,7 +50,7 @@ export function createAvgAssemblyExecutorV1(options: { production: ProductProduc
       return executeAvgVoiceRecoveryTaskV1(request, { ...brief, avgAssembly: brief.avgAssembly })
     }
     if (brief.avgAssembly?.version === 3 && request.task.kind === 'avg-media-voice-generate') {
-      if (!options.voiceTransport) throw new ProductProductionDraftRejectedErrorV1('[avg-voice] 当前执行缺少明确配置的配音路由，未发送请求',
+      if (!options.voiceTransport) throw new ProductProductionDraftRejectedErrorV1(new SfForwardedCopy("/source_6a6d013aec5636693963cf9e",'[avg-voice] 当前执行缺少明确配置的配音路由，未发送请求'),
         { modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: Date.now() - startedAt, storageBytes: 0 })
       return executeAvgVoiceTaskV3(request, { brief: { ...brief, avgAssembly: brief.avgAssembly }, transport: options.voiceTransport })
     }

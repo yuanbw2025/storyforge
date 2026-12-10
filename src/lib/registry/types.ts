@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 /** 三注册表的当前共享类型；实际表数据只在 project-tables.ts 登记。 */
 import type { Table } from 'dexie'
 import type { AIProvider } from '../types/ai'
@@ -1247,9 +1248,9 @@ export type AssembleContextSourceStatus = 'included' | 'omitted' | 'trimmed'
 export type AssembleContextSourceDelivery = 'full' | 'compressed' | 'truncated' | 'none'
 
 /** A registered source could not honor the caller's explicit input budget. */
-export class ContextSourceBudgetErrorV1 extends Error {
+export class ContextSourceBudgetErrorV1 extends SfNativeDiagnosticError {
   constructor(
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     readonly sourceKey: string,
     readonly requiredTokens: number,
     readonly budgetTokens: number,

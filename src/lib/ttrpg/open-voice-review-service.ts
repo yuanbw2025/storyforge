@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Finish the original read-only generator after an explicit quality review.
  * No model, media import, text adopt(), E16 or runtime write is performed. */
 import { canonicalStringify as stable } from '../agent/run/hash'
@@ -182,7 +183,7 @@ const rejectionFailure=(artifactHash:string)=>'ttrpg-voice-quality-rejected:'+ar
 const rejectionConfirmation=(candidateHash:string)=>({stepId,candidateHash,decision:'reject' as const})
 async function rejectionControls(b:Basis){
   const controlled=await readTtrpgOpenVoiceExecutionControlsForKernelV1({scope:b.input.scope,sessionId:b.input.sessionId,runId:b.snapshot.run.id,inputArtifactHash:b.inputArtifactHash})
-  if(stable(controlled.snapshot)!==stable(b.snapshot))throw new AgentRunStoreError('sequence_conflict','原配音审阅期间账本已变化')
+  if(stable(controlled.snapshot)!==stable(b.snapshot))throw new AgentRunStoreError('sequence_conflict',new SfForwardedCopy("/source_0df7e72d3f39ef8f51bf85a1",'原配音审阅期间账本已变化'))
   const responses=b.snapshot.events.filter(e=>e.type==='model.responded')
   if(responses.length!==1||controlled.controls.some(c=>c.payload.action==='recover-original-raw-only'&&c.payload.expectedRawResponseHash!==responses[0].payload.outputHash))p.fail('拒绝决定缺少准确原返回或与现有取回屏障冲突')
   return controlled.controls

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { prepareModelCapacityV1 } from '../ai/model-capacity'
@@ -62,7 +63,7 @@ function projectCommonPacket(packet: Record<string, unknown>) {
 }
 async function humanOperation<T>(operation: () => Promise<T>): Promise<T> {
   try { return await operation() } catch (error) {
-    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('共同事实进度已变化，请重新读取。')
+    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_eef4f4be97cae0ef51dc6ea5",'共同事实进度已变化，请重新读取。'))
     if (error instanceof TtrpgOpenOracleReceiptPendingError) throw new SfProjectCopyError("/source_2b6990bd30ee998ca3eaf14e", '原共同审阅决定已保存，终验回执尚待补齐；请读取原进度。')
     throw new SfProjectCopyError("/source_513850bca073db20b6b7dacb", '原共同操作尚未完成，请读取进度并核对身份、原记录、资料或模型配置。')
   }
@@ -85,7 +86,7 @@ async function owner(input: Input) {
 }
 export async function readTtrpgOpenCommonOracleDeskV1(input: Input & { requestKey?: string }) {
   try { return await readDesk(input) } catch (error) {
-    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('共同事实进度在读取期间变化，请重新读取。')
+    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_01ac884a95e75e56dbd86b33",'共同事实进度在读取期间变化，请重新读取。'))
     throw new SfProjectCopyError("/source_a4fa3a970cb05d750cc71a21", '当前不能读取本人的共同事实进度，请核对身份与原记录。')
   }
 }
@@ -225,7 +226,7 @@ async function requestDesk(input: Input & Transport & { expectedSequence: number
     || page.sequence !== input.expectedSequence || selected?.contentHash !== input.contentHash || selected.snapshotHash !== input.snapshotHash) throw new SfProjectCopyError("/source_043acf3e4ac9199b44041e09", '请重新核对原共同咨询、资料、进度和一次明确授权。')
   if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_bfbc80bee9c22816c8712416", '请先配置本次模型。')
   const loaded = await owner(input)
-  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1('共同事实准备期间进度已变化。')
+  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_8a5e2fb5c1049cabeb813a23",'共同事实准备期间进度已变化。'))
   const maximumOutputTokens = Math.min(requireFixedBudgetValueV1(getAgentSkillV1('prose.ttrpg-open-common-oracle-interpret').maxOutputTokens), loaded.content.campaign.runtimePolicy.maximumOutputTokens)
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, { category: 'runtime.ttrpg-open.common-oracle-interpret', projectId: input.scope.projectId,
     configOverrides: { maxTokens: maximumOutputTokens }, contextOverflowPolicy: 'reject' }) : null

@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import type {
   OnlineRoomCommandReceiptV1,
   OnlineRoomCommandV1,
@@ -9,14 +12,14 @@ import type {
   OnlineRoomTransportV1,
 } from "./room-client";
 
-export class OnlineRoomTransportErrorV1 extends Error {
+export class OnlineRoomTransportErrorV1 extends SfNativeDiagnosticError {
   constructor(
     public readonly code: string,
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
     public readonly retryable: boolean,
     public readonly status: number | null = null,
   ) {
-    super(`[online-room-transport:${code}] ${message}`);
+    super(message, `[online-room-transport:${code}] `);
     this.name = "OnlineRoomTransportErrorV1";
   }
 }
@@ -143,42 +146,42 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
 
 function fail(
   code: string,
-  message: string,
+  message: string | SfProjectCopyFragment,
   retryable = false,
   status: number | null = null,
 ): never {
   throw new OnlineRoomTransportErrorV1(code, message, retryable, status);
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    fail("protocol", `${label} 必须是对象`);
+    fail("protocol", ((sfDetailP0)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP0} 必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   return value as Record<string, unknown>;
 }
 
 function exactKeys(
   value: Record<string, unknown>,
   expected: string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(value);
   if (
     actual.length !== expected.length ||
     actual.some((key) => !expected.includes(key))
   ) {
-    fail("protocol", `${label} 字段不符合协议`);
+    fail("protocol", ((sfDetailP02)=>new SfProjectCopyText("/source_cd969de5c20c1f5600d04789",`${sfDetailP02} 字段不符合协议`,{p0:sfDetailP02}))(sfCopyParameter(label)));
   }
 }
 
-function integer(value: unknown, label: string, minimum = 0): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): number {
   if (!Number.isInteger(value) || Number(value) < minimum)
-    fail("protocol", `${label} 无效`);
+    fail("protocol", ((sfDetailP03)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP03} 无效`,{p0:sfDetailP03}))(sfCopyParameter(label)));
   return Number(value);
 }
 
-function string(value: unknown, label: string, maximum = 500): string {
+function string(value: unknown, label: string | SfProjectCopyFragment, maximum = 500): string {
   if (typeof value !== "string" || !value.trim() || value.length > maximum)
-    fail("protocol", `${label} 无效`);
+    fail("protocol", ((sfDetailP04)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP04} 无效`,{p0:sfDetailP04}))(sfCopyParameter(label)));
   return value;
 }
 
@@ -198,9 +201,9 @@ function parseMember(value: unknown): OnlineRoomMemberV1 {
     "member",
   );
   if (!["gm", "player", "spectator"].includes(String(member.role)))
-    fail("protocol", "member.role 无效");
+    fail("protocol", new SfProjectCopyText("/source_90d629c0b44dfcaef3d48933","member.role 无效"));
   if (typeof member.connected !== "boolean")
-    fail("protocol", "member.connected 无效");
+    fail("protocol", new SfProjectCopyText("/source_915d80bbdd6afee330ed0f41","member.connected 无效"));
   return {
     memberId: string(member.memberId, "member.memberId", 200),
     displayName: string(member.displayName, "member.displayName", 100),
@@ -235,7 +238,7 @@ function parseVisibleEvent(value: unknown): OnlineRoomVisibleEventV1 {
     64,
   );
   if (!/^[0-9a-f]{64}$/.test(resultingStateHash))
-    fail("protocol", "event.resultingStateHash 不是 sha256");
+    fail("protocol", new SfProjectCopyText("/source_23f30393cdcb9e76995e7378","event.resultingStateHash 不是 sha256"));
   return {
     sequence: integer(event.sequence, "event.sequence", 1),
     eventType: string(event.eventType, "event.eventType", 200),
@@ -254,7 +257,7 @@ function parseReceipt(value: unknown): OnlineRoomCommandReceiptV1 {
     "receipt",
   );
   if (typeof receipt.duplicate !== "boolean")
-    fail("protocol", "receipt.duplicate 无效");
+    fail("protocol", new SfProjectCopyText("/source_3c8fdd9c19e9052c46c80cf2","receipt.duplicate 无效"));
   const event = parseVisibleEvent(receipt.event);
   const acceptedSequence = integer(
     receipt.acceptedSequence,
@@ -262,7 +265,7 @@ function parseReceipt(value: unknown): OnlineRoomCommandReceiptV1 {
     1,
   );
   if (acceptedSequence !== event.sequence)
-    fail("protocol", "receipt sequence 不一致");
+    fail("protocol", new SfProjectCopyText("/source_e37b7f068255cebe2323ffe8","receipt sequence 不一致"));
   return {
     requestId: string(receipt.requestId, "receipt.requestId", 200),
     acceptedSequence,
@@ -280,7 +283,7 @@ function parseReconnect(value: unknown): OnlineRoomReconnectResultV1 {
   );
   const cursor = integer(reconnect.cursor, "reconnect.cursor");
   if (!Array.isArray(reconnect.events))
-    fail("protocol", "reconnect.events 必须是数组");
+    fail("protocol", new SfProjectCopyText("/source_2082f302babeba7e50106ead","reconnect.events 必须是数组"));
   const events = reconnect.events.map(parseVisibleEvent);
   if (
     events.some(
@@ -289,7 +292,7 @@ function parseReconnect(value: unknown): OnlineRoomReconnectResultV1 {
         (index > 0 && event.sequence <= events[index - 1].sequence),
     )
   ) {
-    fail("protocol", "reconnect.events 游标顺序无效");
+    fail("protocol", new SfProjectCopyText("/source_1c6753c08d5810f8edc4c96b","reconnect.events 游标顺序无效"));
   }
   return {
     cursor,
@@ -301,7 +304,7 @@ function parseReconnect(value: unknown): OnlineRoomReconnectResultV1 {
 
 function normalizedBaseUrl(baseUrl: string): string {
   const value = baseUrl.trim().replace(/\/+$/, "");
-  if (!value || /[?#]/.test(value)) fail("configuration", "在线服务地址无效");
+  if (!value || /[?#]/.test(value)) fail("configuration", new SfProjectCopyText("/source_d1e9f8d460a96be1c4cc6340","在线服务地址无效"));
   return value;
 }
 
@@ -323,13 +326,13 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       input.fetch ?? (globalThis.fetch as unknown as FetchLikeV1);
     this.timeoutMs = input.timeoutMs ?? 15_000;
     if (typeof this.fetchImpl !== "function")
-      fail("configuration", "运行环境没有 fetch");
+      fail("configuration", new SfProjectCopyText("/source_dd9383fe613ffb15c5b5acd1","运行环境没有 fetch"));
     if (
       !Number.isInteger(this.timeoutMs) ||
       this.timeoutMs < 100 ||
       this.timeoutMs > 120_000
     ) {
-      fail("configuration", "timeoutMs 必须为 100～120000");
+      fail("configuration", new SfProjectCopyText("/source_86d78574d901b8edb89c7ab0","timeoutMs 必须为 100～120000"));
     }
   }
 
@@ -346,26 +349,26 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   }): Promise<OnlineRoomCredentialBundleV1> {
     const value = record(
       await this.post("/v1/rooms", { protocolVersion: 1, ...input }),
-      "create room",
+      new SfProjectCopyText("/source_9b63534902ac12a6a8e6fb08","create room"),
     );
     exactKeys(
       value,
       ["roomId", "releaseHash", "member", "authToken", "cursor"],
-      "create room",
+      new SfProjectCopyText("/source_9b63534902ac12a6a8e6fb08","create room"),
     );
     const releaseHash = string(
       value.releaseHash,
-      "create room.releaseHash",
+      new SfProjectCopyText("/source_fa23887ad2fa4a5db0cfc8cc","create room.releaseHash"),
       64,
     );
     if (!/^[0-9a-f]{64}$/.test(releaseHash))
-      fail("protocol", "create room.releaseHash 不是 sha256");
+      fail("protocol", new SfProjectCopyText("/source_fbe78f72f9d9bed5202e2a31","create room.releaseHash 不是 sha256"));
     return {
-      roomId: string(value.roomId, "create room.roomId", 200),
+      roomId: string(value.roomId, new SfProjectCopyText("/source_d681f2e9c4f3cde735cb380e","create room.roomId"), 200),
       releaseHash,
       member: parseMember(value.member),
-      authToken: string(value.authToken, "create room.authToken", 500),
-      cursor: integer(value.cursor, "create room.cursor"),
+      authToken: string(value.authToken, new SfProjectCopyText("/source_e3505e3f3bf8e92d18406942","create room.authToken"), 500),
+      cursor: integer(value.cursor, new SfProjectCopyText("/source_868f6c10f82ca422a77f74d8","create room.cursor")),
     };
   }
 
@@ -380,12 +383,12 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   }): Promise<{ inviteId: string; inviteToken: string }> {
     const value = record(
       await this.post("/v1/rooms/invites", { protocolVersion: 1, ...input }),
-      "room invite",
+      new SfProjectCopyText("/source_b06d6e771d69ba8f69d69812","room invite"),
     );
-    exactKeys(value, ["inviteId", "inviteToken"], "room invite");
+    exactKeys(value, ["inviteId", "inviteToken"], new SfProjectCopyText("/source_b06d6e771d69ba8f69d69812","room invite"));
     return {
-      inviteId: string(value.inviteId, "room invite.inviteId", 200),
-      inviteToken: string(value.inviteToken, "room invite.inviteToken", 500),
+      inviteId: string(value.inviteId, new SfProjectCopyText("/source_82dda77da11c7c103d4b014d","room invite.inviteId"), 200),
+      inviteToken: string(value.inviteToken, new SfProjectCopyText("/source_f29d2c0cb497435711eb2eb1","room invite.inviteToken"), 500),
     };
   }
 
@@ -397,22 +400,22 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   }): Promise<OnlineRoomCredentialBundleV1> {
     const value = record(
       await this.post("/v1/rooms/join", { protocolVersion: 1, ...input }),
-      "join room",
+      new SfProjectCopyText("/source_3dae84e3ca54867a4341dd4b","join room"),
     );
     exactKeys(
       value,
       ["roomId", "releaseHash", "member", "authToken", "cursor"],
-      "join room",
+      new SfProjectCopyText("/source_3dae84e3ca54867a4341dd4b","join room"),
     );
-    const releaseHash = string(value.releaseHash, "join room.releaseHash", 64);
+    const releaseHash = string(value.releaseHash, new SfProjectCopyText("/source_fac2278a805914e56ed6dcb3","join room.releaseHash"), 64);
     if (!/^[0-9a-f]{64}$/.test(releaseHash))
-      fail("protocol", "join room.releaseHash 不是 sha256");
+      fail("protocol", new SfProjectCopyText("/source_ed7fb1b2fceae225134106ec","join room.releaseHash 不是 sha256"));
     return {
-      roomId: string(value.roomId, "join room.roomId", 200),
+      roomId: string(value.roomId, new SfProjectCopyText("/source_f083510c29128598a9503a7d","join room.roomId"), 200),
       releaseHash,
       member: parseMember(value.member),
-      authToken: string(value.authToken, "join room.authToken", 500),
-      cursor: integer(value.cursor, "join room.cursor"),
+      authToken: string(value.authToken, new SfProjectCopyText("/source_fec2281e41b4645e10ae4e38","join room.authToken"), 500),
+      cursor: integer(value.cursor, new SfProjectCopyText("/source_b6d7c95d0595b0f7fe8bd580","join room.cursor")),
     };
   }
 
@@ -464,17 +467,17 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         },
         signal,
       ),
-      "room realtime wait",
+      new SfProjectCopyText("/source_3be343ac09baa83ad13325a9","room realtime wait"),
     );
-    exactKeys(value, ["cursor", "timedOut"], "room realtime wait");
+    exactKeys(value, ["cursor", "timedOut"], new SfProjectCopyText("/source_3be343ac09baa83ad13325a9","room realtime wait"));
     if (typeof value.timedOut !== "boolean")
-      fail("protocol", "room realtime wait.timedOut 无效");
-    const cursor = integer(value.cursor, "room realtime wait.cursor");
+      fail("protocol", new SfProjectCopyText("/source_700a87a91b3f8fec3c70b551","room realtime wait.timedOut 无效"));
+    const cursor = integer(value.cursor, new SfProjectCopyText("/source_d9b37fa92cda3a0b9acc7add","room realtime wait.cursor"));
     if (
       cursor < input.afterSequence ||
       (value.timedOut && cursor !== input.afterSequence)
     ) {
-      fail("protocol", "room realtime wait.cursor 与请求不一致");
+      fail("protocol", new SfProjectCopyText("/source_4dcdb38cfb453f04dcac887e","room realtime wait.cursor 与请求不一致"));
     }
     return { cursor, timedOut: value.timedOut };
   }
@@ -489,11 +492,11 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         protocolVersion: 1,
         ...input,
       }),
-      "room members",
+      new SfProjectCopyText("/source_73684a03c9e8fa0b88149a3a","room members"),
     );
-    exactKeys(value, ["members"], "room members");
+    exactKeys(value, ["members"], new SfProjectCopyText("/source_73684a03c9e8fa0b88149a3a","room members"));
     if (!Array.isArray(value.members) || value.members.length > 100)
-      fail("protocol", "room members.members 无效");
+      fail("protocol", new SfProjectCopyText("/source_1b508e8224bd5cc8bf90b606","room members.members 无效"));
     const members = value.members.map(parseMember);
     const memberIds = members.map((member) => member.memberId);
     const actorKeys = members.flatMap((member) =>
@@ -509,7 +512,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       new Set(memberIds).size !== memberIds.length ||
       new Set(actorKeys).size !== actorKeys.length
     ) {
-      fail("protocol", "room members 成员权限或角色席位不一致");
+      fail("protocol", new SfProjectCopyText("/source_d8e64b4886bf31b71bc29c9b","room members 成员权限或角色席位不一致"));
     }
     return members;
   }
@@ -531,14 +534,14 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         protocolVersion: 1,
         ...input,
       }),
-      "gm transfer",
+      new SfProjectCopyText("/source_8b416caab6cf929bbf481ccf","gm transfer"),
     );
     exactKeys(
       value,
       ["transferId", "target", "expiresAt", "acceptedSequence"],
-      "gm transfer",
+      new SfProjectCopyText("/source_8b416caab6cf929bbf481ccf","gm transfer"),
     );
-    const transferId = string(value.transferId, "gm transfer.transferId", 200);
+    const transferId = string(value.transferId, new SfProjectCopyText("/source_3845d0bf571e75126fb6dbfc","gm transfer.transferId"), 200);
     const target = parseMember(value.target);
     if (
       !/^transfer\.[A-Za-z0-9-]+$/.test(transferId) ||
@@ -548,15 +551,15 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       target.memberId !== input.targetMemberId ||
       value.expiresAt !== input.expiresAt
     ) {
-      fail("protocol", "gm transfer 目标或编号无效");
+      fail("protocol", new SfProjectCopyText("/source_c32f699df326216304902906","gm transfer 目标或编号无效"));
     }
     return {
       transferId,
       target,
-      expiresAt: integer(value.expiresAt, "gm transfer.expiresAt", 1),
+      expiresAt: integer(value.expiresAt, new SfProjectCopyText("/source_2c9e46c2d7b77b5680af7e98","gm transfer.expiresAt"), 1),
       acceptedSequence: integer(
         value.acceptedSequence,
-        "gm transfer.acceptedSequence",
+        new SfProjectCopyText("/source_3049ab97371623dbabab2ff8","gm transfer.acceptedSequence"),
         1,
       ),
     };
@@ -577,12 +580,12 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         protocolVersion: 1,
         ...input,
       }),
-      "accept gm transfer",
+      new SfProjectCopyText("/source_08ffe966fa010ff1db53a177","accept gm transfer"),
     );
     exactKeys(
       value,
       ["formerGm", "gm", "acceptedSequence"],
-      "accept gm transfer",
+      new SfProjectCopyText("/source_08ffe966fa010ff1db53a177","accept gm transfer"),
     );
     const formerGm = parseMember(value.formerGm);
     const gm = parseMember(value.gm);
@@ -593,14 +596,14 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       gm.actorKey != null ||
       formerGm.memberId === gm.memberId
     ) {
-      fail("protocol", "accept gm transfer 成员权限交换无效");
+      fail("protocol", new SfProjectCopyText("/source_686ba2e0044bd296dc5a2dfc","accept gm transfer 成员权限交换无效"));
     }
     return {
       formerGm,
       gm,
       acceptedSequence: integer(
         value.acceptedSequence,
-        "accept gm transfer.acceptedSequence",
+        new SfProjectCopyText("/source_4da9672ab9eef3d2041f1bca","accept gm transfer.acceptedSequence"),
         1,
       ),
     };
@@ -617,16 +620,16 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         protocolVersion: 1,
         ...input,
       }),
-      "cancel gm transfer",
+      new SfProjectCopyText("/source_b3c4e15e93b4b25bc7add8dc","cancel gm transfer"),
     );
-    exactKeys(value, ["cancelled", "acceptedSequence"], "cancel gm transfer");
+    exactKeys(value, ["cancelled", "acceptedSequence"], new SfProjectCopyText("/source_b3c4e15e93b4b25bc7add8dc","cancel gm transfer"));
     if (value.cancelled !== true)
-      fail("protocol", "cancel gm transfer.cancelled 无效");
+      fail("protocol", new SfProjectCopyText("/source_78b478cfea75e0fb34ffee2d","cancel gm transfer.cancelled 无效"));
     return {
       cancelled: true,
       acceptedSequence: integer(
         value.acceptedSequence,
-        "cancel gm transfer.acceptedSequence",
+        new SfProjectCopyText("/source_d87ecb87352eedfd87712098","cancel gm transfer.acceptedSequence"),
         1,
       ),
     };
@@ -658,7 +661,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       "disconnect",
     );
     exactKeys(result, ["disconnected"], "disconnect");
-    if (result.disconnected !== true) fail("protocol", "disconnect 回执无效");
+    if (result.disconnected !== true) fail("protocol", new SfProjectCopyText("/source_d3992ffc500adc4af3fc34e4","disconnect 回执无效"));
   }
 
   private parseCredentialBundle(
@@ -671,15 +674,15 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       ["roomId", "releaseHash", "member", "authToken", "cursor"],
       label,
     );
-    const releaseHash = string(bundle.releaseHash, `${label}.releaseHash`, 64);
+    const releaseHash = string(bundle.releaseHash, sfCopyPath(["",".releaseHash"],[sfCopyParameter(label)]), 64);
     if (!/^[0-9a-f]{64}$/.test(releaseHash))
-      fail("protocol", `${label}.releaseHash 不是 sha256`);
+      fail("protocol", ((sfDetailP05)=>new SfProjectCopyText("/source_c969cac40b87b0fca5087d66",`${sfDetailP05}.releaseHash 不是 sha256`,{p0:sfDetailP05}))(sfCopyParameter(label)));
     return {
-      roomId: string(bundle.roomId, `${label}.roomId`, 200),
+      roomId: string(bundle.roomId, sfCopyPath(["",".roomId"],[sfCopyParameter(label)]), 200),
       releaseHash,
       member: parseMember(bundle.member),
-      authToken: string(bundle.authToken, `${label}.authToken`, 500),
-      cursor: integer(bundle.cursor, `${label}.cursor`),
+      authToken: string(bundle.authToken, sfCopyPath(["",".authToken"],[sfCopyParameter(label)]), 500),
+      cursor: integer(bundle.cursor, sfCopyPath(["",".cursor"],[sfCopyParameter(label)])),
     };
   }
 
@@ -715,13 +718,13 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         if (controller.signal.aborted) throw error;
         fail(
           "invalid_response",
-          "在线房间服务返回了非 JSON 响应",
+          new SfProjectCopyText("/source_2b30b0ca029d535795583f22","在线房间服务返回了非 JSON 响应"),
           response.status >= 500,
           response.status,
         );
       }
       if (!response.ok) {
-        const error = record(payload, "error response");
+        const error = record(payload, new SfProjectCopyText("/source_b29ea827089649e3d948d9da","error response"));
         const code =
           typeof error.code === "string" && error.code
             ? error.code
@@ -742,12 +745,12 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       return payload;
     } catch (error) {
       if (externalSignal?.aborted)
-        fail("request_aborted", "在线房间请求已取消", true);
-      if (controller.signal.aborted) fail("timeout", "在线房间请求超时", true);
+        fail("request_aborted", new SfProjectCopyText("/source_ebc5991e7a97f0ecb98d74cf","在线房间请求已取消"), true);
+      if (controller.signal.aborted) fail("timeout", new SfProjectCopyText("/source_3c332e11794d3572ac775b97","在线房间请求超时"), true);
       if (error instanceof OnlineRoomTransportErrorV1) throw error;
       fail(
         "transport_unavailable",
-        error instanceof Error ? error.message : "在线房间服务不可达",
+        error instanceof Error ? error.message : new SfForwardedCopy("/source_8b92232a280eedf67ef684bc","在线房间服务不可达"),
         true,
       );
     } finally {

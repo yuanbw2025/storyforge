@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { outlineRequestTranslatorV1 } from '../../i18n/outline-request-source'
 import { assertOutlineRequestInstructionsCurrentV1 } from './prompt-instructions'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
@@ -18,8 +19,8 @@ import {
 
 type OutlineGenerationAI = Pick<UseAIStreamReturn, 'start'>
 
-export class OutlineGenerationSkipError extends Error {
-  constructor(message: string, readonly informational = false) {
+export class OutlineGenerationSkipError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment, readonly informational = false) {
     super(message)
     this.name = 'OutlineGenerationSkipError'
   }

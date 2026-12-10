@@ -1,6 +1,7 @@
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 /** A changed read head is not permission to resend a model request. */
-export class TtrpgOpenReadConflictV1 extends Error {
-  constructor(message: string) { super(message) }
+export class TtrpgOpenReadConflictV1 extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment) { super(message) }
 }
 
 /** A concurrent commit can invalidate a display read. Retry only that read, never its preceding action. */

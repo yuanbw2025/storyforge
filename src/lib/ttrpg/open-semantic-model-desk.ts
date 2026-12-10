@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { attachTtrpgFactDeskPresentation, ttrpgFactPredicateCopy, ttrpgFactScalarCopy, ttrpgFactReferenceCopy } from '../../i18n/ttrpg-fact-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -226,7 +227,7 @@ async function requestModelDesk(input: OracleRequest & { purpose: 'oracle' } | N
   const cost = p.number(input.maximumCostUsd, '本次实例事实预留上限', 0, 1000)
   if (!page?.canRequest || page.sequence !== input.expectedSequence || !selection || cost > page.maximumCostUsd) throw new SfProjectCopyError("/source_7e769b3af7a4e4546ed44634", '原咨询、对象范围或进度已变化，请重新读取并确认。')
   const loaded = await loadTtrpgOpenFactDeskOwnerV1(input)
-  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1('准备实例事实咨询期间进度已变化。')
+  if (!loaded || loaded.state.lastSequence !== page.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_77221627cbf180a917878510",'准备实例事实咨询期间进度已变化。'))
   const consumerRef = { sessionKey: loaded.runtime.sessionKey, sequence: loaded.state.lastSequence + 1 }
   const window = { sessionId: input.sessionId, commandId: input.purpose + '.model.desk.start.' + input.submissionKey, baseSequence: loaded.state.lastSequence,
     baseStateHash: loaded.stateHash, viewerKey: input.viewerKey, triggerKind: 'continue-host' as const }

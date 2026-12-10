@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
 import { isProductionProductKindV1, type ProductionProductKindV1 } from '../types'
 import {
@@ -147,31 +149,31 @@ export interface CommercialPlatformPersistenceV1 {
   }): Promise<boolean>
 }
 
-export class CommercialAuthorityErrorV1 extends Error {
-  constructor(public readonly code: string, message: string) {
-    super(`[commercial-authority:${code}] ${message}`)
+export class CommercialAuthorityErrorV1 extends SfNativeDiagnosticError {
+  constructor(public readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[commercial-authority:${code}] `)
     this.name = 'CommercialAuthorityErrorV1'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new CommercialAuthorityErrorV1(code, message)
 }
 
-function stableKey(value: unknown, label: string, maximum = 200): string {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment, maximum = 200): string {
   if (typeof value !== 'string' || !value || value.length > maximum
-    || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)) fail('protocol', `${label} 无效`)
+    || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)) fail('protocol', ((sfDetailP0)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP0} 无效`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value
 }
 
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail('protocol', `${label} 无效`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string' || !value.trim() || value.length > maximum) fail('protocol', ((sfDetailP02)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP02} 无效`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   return value.trim().normalize('NFC')
 }
 
-function sha(value: unknown, label: string): string {
+function sha(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 64)
-  if (!/^[0-9a-f]{64}$/.test(result)) fail('protocol', `${label} 必须是 sha256`)
+  if (!/^[0-9a-f]{64}$/.test(result)) fail('protocol', ((sfDetailP03)=>new SfProjectCopyText("/source_9bba2feb61571f15b5adbcdf",`${sfDetailP03} 必须是 sha256`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return result
 }
 
@@ -188,23 +190,23 @@ function publicListing(listing: CommercialListingV1): CommercialListingV1 {
 }
 
 function requirePermission(principal: CommercialPrincipalV1, permission: CommercialPermissionV1): void {
-  if (!principal.permissions.includes(permission)) fail('forbidden', `缺少权限:${permission}`)
+  if (!principal.permissions.includes(permission)) fail('forbidden', ((sfDetailP04)=>new SfProjectCopyText("/source_6f1d10a1215efd662a1ed039",`缺少权限:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(permission)))
 }
 
 function validateLicense(value: CommercialLicenseV1): CommercialLicenseV1 {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('protocol', 'license 无效')
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('protocol', new SfProjectCopyText("/source_fb217cff9453a72e5eb430b4",'license 无效'))
   const expected = [
     'licenseId', 'licenseVersion', 'allowOfflineExport', 'allowRemix', 'commercialReuse',
     'requiresAttribution', 'termsUrl',
   ]
   const actual = Object.keys(value)
-  if (actual.length !== expected.length || actual.some(key => !expected.includes(key))) fail('protocol', 'license 字段不符合合同')
+  if (actual.length !== expected.length || actual.some(key => !expected.includes(key))) fail('protocol', new SfProjectCopyText("/source_2be2cab99d3d8f612353a174",'license 字段不符合合同'))
   if (['allowOfflineExport', 'allowRemix', 'commercialReuse', 'requiresAttribution']
-    .some(field => typeof value[field as keyof CommercialLicenseV1] !== 'boolean')) fail('protocol', 'license 权限无效')
+    .some(field => typeof value[field as keyof CommercialLicenseV1] !== 'boolean')) fail('protocol', new SfProjectCopyText("/source_e5c3e0e889eff2e2be73c3a8",'license 权限无效'))
   const termsUrl = text(value.termsUrl, 'license.termsUrl', 2_000)
   let parsed: URL
-  try { parsed = new URL(termsUrl) } catch { fail('protocol', 'license.termsUrl 无效') }
-  if (parsed.protocol !== 'https:') fail('protocol', 'license.termsUrl 必须使用 HTTPS')
+  try { parsed = new URL(termsUrl) } catch { fail('protocol', new SfProjectCopyText("/source_049945761de763103f93c979",'license.termsUrl 无效')) }
+  if (parsed.protocol !== 'https:') fail('protocol', new SfProjectCopyText("/source_982228951aa491c6aa88c51a",'license.termsUrl 必须使用 HTTPS'))
   return {
     licenseId: stableKey(value.licenseId, 'license.licenseId'),
     licenseVersion: stableKey(value.licenseVersion, 'license.licenseVersion'),
@@ -218,7 +220,7 @@ function validateLicense(value: CommercialLicenseV1): CommercialLicenseV1 {
 
 function validProduct(value: ProductionProductKindV1): ProductionProductKindV1 {
   if (!isProductionProductKindV1(value)) {
-    fail('protocol', 'productType 无效')
+    fail('protocol', new SfProjectCopyText("/source_16479b0a424d85bf539d915c",'productType 无效'))
   }
   return value
 }
@@ -233,10 +235,10 @@ export async function verifyCommercialPlatformSnapshotV1(snapshot: CommercialPla
     || !Array.isArray(snapshot.listings) || !Array.isArray(snapshot.orders)
     || !Array.isArray(snapshot.entitlements) || !Array.isArray(snapshot.ledger)
     || !Array.isArray(snapshot.receipts) || !Array.isArray(snapshot.paymentEvents)
-    || !Array.isArray(snapshot.audits)) fail('snapshot_invalid', '商业平台快照结构无效')
+    || !Array.isArray(snapshot.audits)) fail('snapshot_invalid', new SfProjectCopyText("/source_143e3fce96e75d160a5c3c51",'商业平台快照结构无效'))
   const { integrityHash: _integrityHash, ...body } = snapshot
   if (await hashCanonicalValue(snapshotBody(body)) !== snapshot.integrityHash) {
-    fail('snapshot_corrupt', '商业平台快照完整性校验失败')
+    fail('snapshot_corrupt', new SfProjectCopyText("/source_f0c781bf65501317194ba9dc",'商业平台快照完整性校验失败'))
   }
 }
 
@@ -270,7 +272,7 @@ export class CommercialPlatformAuthorityV1 {
     now?: () => number
   }): Promise<CommercialPlatformAuthorityV1> {
     const snapshot = await input.persistence.load()
-    if (!snapshot) fail('snapshot_missing', '商业平台持久化快照不存在')
+    if (!snapshot) fail('snapshot_missing', new SfProjectCopyText("/source_31fcf3f71ba61334f1e2004d",'商业平台持久化快照不存在'))
     await verifyCommercialPlatformSnapshotV1(snapshot)
     const authority = new CommercialPlatformAuthorityV1(input.persistence, input.now ?? (() => Date.now()))
     authority.restoreLocal(snapshot)
@@ -292,16 +294,16 @@ export class CommercialPlatformAuthorityV1 {
   }): Promise<CommercialListingV1> {
     const principalId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(principalId, requestId(input.requestId), input, async () => {
-      if (!/^[A-Z]{3}$/.test(input.currency)) fail('protocol', 'currency 无效')
+      if (!/^[A-Z]{3}$/.test(input.currency)) fail('protocol', new SfProjectCopyText("/source_43e094fd71ae5320fdfcc6c6",'currency 无效'))
       if (!Number.isInteger(input.amountMinor) || input.amountMinor < 0 || input.amountMinor > 1_000_000_000) {
-        fail('protocol', 'amountMinor 无效')
+        fail('protocol', new SfProjectCopyText("/source_3568a9d08be4bceaa67825c7",'amountMinor 无效'))
       }
       if (!Number.isInteger(input.creatorShareBps) || input.creatorShareBps < 0 || input.creatorShareBps > 10_000) {
-        fail('protocol', 'creatorShareBps 无效')
+        fail('protocol', new SfProjectCopyText("/source_da66c44a3e1f4f9ab367ea09",'creatorShareBps 无效'))
       }
-      if (!Array.isArray(input.contentWarnings) || input.contentWarnings.length > 50) fail('protocol', 'contentWarnings 无效')
+      if (!Array.isArray(input.contentWarnings) || input.contentWarnings.length > 50) fail('protocol', new SfProjectCopyText("/source_88a275b5493593f4ea49e921",'contentWarnings 无效'))
       const contentWarnings = input.contentWarnings.map((item, index) => text(item, `contentWarnings[${index}]`, 500))
-      if (new Set(contentWarnings).size !== contentWarnings.length) fail('protocol', 'contentWarnings 不能重复')
+      if (new Set(contentWarnings).size !== contentWarnings.length) fail('protocol', new SfProjectCopyText("/source_5c0d41dacf7f91d46337d94d",'contentWarnings 不能重复'))
       const createdAt = this.now()
       const listing: CommercialListingV1 = {
         listingId: `listing.${crypto.randomUUID()}`,
@@ -334,8 +336,8 @@ export class CommercialPlatformAuthorityV1 {
     return this.command(principalId, requestId(input.requestId), input, async () => {
       requirePermission(input.principal, 'catalog:publish')
       const listing = this.requireListing(input.listingId)
-      if (listing.status !== 'submitted') fail('invalid_transition', '只有已提交审核的目录项可以发布')
-      if (input.rightsConfirmed !== true) fail('rights_required', '发布前必须确认权利与许可')
+      if (listing.status !== 'submitted') fail('invalid_transition', new SfProjectCopyText("/source_b9a55450ff76603ed9294b33",'只有已提交审核的目录项可以发布'))
+      if (input.rightsConfirmed !== true) fail('rights_required', new SfProjectCopyText("/source_343ab9450a43b0095ac617fd",'发布前必须确认权利与许可'))
       listing.status = 'published'
       listing.rightsConfirmed = true
       listing.reviewedBy = principalId
@@ -355,9 +357,9 @@ export class CommercialPlatformAuthorityV1 {
     const principalId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(principalId, requestId(input.requestId), input, async () => {
       const listing = this.requireListing(input.listingId)
-      if (listing.creatorId !== principalId) fail('forbidden', '只有创作者可以提交目录审核')
-      if (listing.status !== 'draft') fail('invalid_transition', '只有草稿目录项可以提交审核')
-      if (input.rightsConfirmed !== true) fail('rights_required', '提交审核前必须确认权利与许可')
+      if (listing.creatorId !== principalId) fail('forbidden', new SfProjectCopyText("/source_0f0eb8b5fdaba6bebcccbda0",'只有创作者可以提交目录审核'))
+      if (listing.status !== 'draft') fail('invalid_transition', new SfProjectCopyText("/source_7f46ffbaf72b6a60fa96eb2f",'只有草稿目录项可以提交审核'))
+      if (input.rightsConfirmed !== true) fail('rights_required', new SfProjectCopyText("/source_86298255a340524c52d9a1d9",'提交审核前必须确认权利与许可'))
       listing.status = 'submitted'
       listing.rightsConfirmed = true
       listing.reviewedBy = null
@@ -378,7 +380,7 @@ export class CommercialPlatformAuthorityV1 {
     return this.command(principalId, requestId(input.requestId), input, async () => {
       requirePermission(input.principal, 'catalog:publish')
       const listing = this.requireListing(input.listingId)
-      if (listing.status !== 'submitted') fail('invalid_transition', '只有审核中的目录项可以要求修改')
+      if (listing.status !== 'submitted') fail('invalid_transition', new SfProjectCopyText("/source_44ed5996b3b8cb0805fc5747",'只有审核中的目录项可以要求修改'))
       listing.status = 'changes-requested'
       listing.rightsConfirmed = false
       listing.reviewedBy = principalId
@@ -405,14 +407,14 @@ export class CommercialPlatformAuthorityV1 {
     const principalId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(principalId, requestId(input.requestId), input, async () => {
       const listing = this.requireListing(input.listingId)
-      if (listing.creatorId !== principalId) fail('forbidden', '只有创作者可以修订目录项')
-      if (listing.status !== 'changes-requested') fail('invalid_transition', '只有被要求修改的目录项可以修订')
-      if (!/^[A-Z]{3}$/.test(input.currency)) fail('protocol', 'currency 无效')
-      if (!Number.isInteger(input.amountMinor) || input.amountMinor < 0 || input.amountMinor > 1_000_000_000) fail('protocol', 'amountMinor 无效')
-      if (!Number.isInteger(input.creatorShareBps) || input.creatorShareBps < 0 || input.creatorShareBps > 10_000) fail('protocol', 'creatorShareBps 无效')
-      if (!Array.isArray(input.contentWarnings) || input.contentWarnings.length > 50) fail('protocol', 'contentWarnings 无效')
+      if (listing.creatorId !== principalId) fail('forbidden', new SfProjectCopyText("/source_28871cda020859cd336a9ada",'只有创作者可以修订目录项'))
+      if (listing.status !== 'changes-requested') fail('invalid_transition', new SfProjectCopyText("/source_f2729a5315582dc2ed934ce1",'只有被要求修改的目录项可以修订'))
+      if (!/^[A-Z]{3}$/.test(input.currency)) fail('protocol', new SfProjectCopyText("/source_43e094fd71ae5320fdfcc6c6",'currency 无效'))
+      if (!Number.isInteger(input.amountMinor) || input.amountMinor < 0 || input.amountMinor > 1_000_000_000) fail('protocol', new SfProjectCopyText("/source_3568a9d08be4bceaa67825c7",'amountMinor 无效'))
+      if (!Number.isInteger(input.creatorShareBps) || input.creatorShareBps < 0 || input.creatorShareBps > 10_000) fail('protocol', new SfProjectCopyText("/source_da66c44a3e1f4f9ab367ea09",'creatorShareBps 无效'))
+      if (!Array.isArray(input.contentWarnings) || input.contentWarnings.length > 50) fail('protocol', new SfProjectCopyText("/source_88a275b5493593f4ea49e921",'contentWarnings 无效'))
       const contentWarnings = input.contentWarnings.map((item, index) => text(item, `contentWarnings[${index}]`, 500))
-      if (new Set(contentWarnings).size !== contentWarnings.length) fail('protocol', 'contentWarnings 不能重复')
+      if (new Set(contentWarnings).size !== contentWarnings.length) fail('protocol', new SfProjectCopyText("/source_5c0d41dacf7f91d46337d94d",'contentWarnings 不能重复'))
       listing.releaseHash = sha(input.releaseHash, 'releaseHash')
       listing.title = text(input.title, 'title', 300)
       listing.summary = text(input.summary, 'summary', 4_000)
@@ -464,8 +466,8 @@ export class CommercialPlatformAuthorityV1 {
     const principalId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(principalId, requestId(input.requestId), input, async () => {
       const listing = this.requireListing(input.listingId)
-      if (listing.creatorId !== principalId) fail('forbidden', '只有创作者可以撤回目录项')
-      if (!['draft', 'submitted', 'changes-requested', 'published'].includes(listing.status)) fail('invalid_transition', '当前目录状态不能撤回')
+      if (listing.creatorId !== principalId) fail('forbidden', new SfProjectCopyText("/source_16c77a13478bda5cfaf228b7",'只有创作者可以撤回目录项'))
+      if (!['draft', 'submitted', 'changes-requested', 'published'].includes(listing.status)) fail('invalid_transition', new SfProjectCopyText("/source_206dfaa0ecc76feb15239af8",'当前目录状态不能撤回'))
       listing.status = 'withdrawn'
       listing.updatedAt = this.now()
       this.audit('listing.withdrawn', principalId, listing.listingId)
@@ -481,15 +483,15 @@ export class CommercialPlatformAuthorityV1 {
     const buyerId = stableKey(input.principal.userId, 'principal.userId')
     return this.command(buyerId, requestId(input.requestId), input, async () => {
       const listing = this.requireListing(input.listingId)
-      if (listing.status !== 'published' || !listing.rightsConfirmed) fail('listing_unavailable', '目录项当前不可领取或购买')
-      if (listing.creatorId === buyerId) fail('self_purchase', '创作者不需要购买自己的 Release')
+      if (listing.status !== 'published' || !listing.rightsConfirmed) fail('listing_unavailable', new SfProjectCopyText("/source_2449d496c9a978ea20946186",'目录项当前不可领取或购买'))
+      if (listing.creatorId === buyerId) fail('self_purchase', new SfProjectCopyText("/source_5b492d7d372e1f09e34af25e",'创作者不需要购买自己的 Release'))
       if ([...this.entitlements.values()].some(row => row.buyerId === buyerId
         && row.releaseHash === listing.releaseHash && row.status === 'active')) {
-        fail('already_owned', '当前账号已经拥有这个 Release')
+        fail('already_owned', new SfProjectCopyText("/source_bd6d1564fb782ef3ed02d158",'当前账号已经拥有这个 Release'))
       }
       if ([...this.orders.values()].some(row => row.buyerId === buyerId
         && row.releaseHash === listing.releaseHash && row.status === 'pending')) {
-        fail('payment_pending', '当前账号已有待支付订单')
+        fail('payment_pending', new SfProjectCopyText("/source_b56d64dba2117c52060e2933",'当前账号已有待支付订单'))
       }
       const createdAt = this.now()
       const creatorShareMinor = Math.floor(listing.amountMinor * listing.creatorShareBps / 10_000)
@@ -522,31 +524,31 @@ export class CommercialPlatformAuthorityV1 {
       const fingerprint = await hashCanonicalValue(event)
       const prior = this.paymentEvents.get(stableKey(event.eventId, 'eventId'))
       if (prior) {
-        if (prior.fingerprint !== fingerprint) fail('event_conflict', '支付 eventId 已被不同事件使用')
+        if (prior.fingerprint !== fingerprint) fail('event_conflict', new SfProjectCopyText("/source_67ef841547719d640be28365",'支付 eventId 已被不同事件使用'))
         const order = this.requireOrder(prior.orderId)
         return { order: clone(order), entitlement: this.entitlementForOrder(order.orderId), duplicate: true }
       }
       const order = this.requireOrder(event.orderId)
       if (event.currency !== order.currency || event.amountMinor !== order.amountMinor) {
-        fail('payment_mismatch', '支付事件金额或币种与订单不一致')
+        fail('payment_mismatch', new SfProjectCopyText("/source_822f8952594a058c3122153e",'支付事件金额或币种与订单不一致'))
       }
-      if (event.providerReference === 'free') fail('payment_mismatch', '付费回执不能使用 free providerReference')
+      if (event.providerReference === 'free') fail('payment_mismatch', new SfProjectCopyText("/source_6c86d5bc5468973474f2495a",'付费回执不能使用 free providerReference'))
       const listing = this.requireListing(order.listingId)
       let entitlement: CommercialEntitlementV1 | null = null
       if (event.type === 'payment.succeeded') {
-        if (order.status !== 'pending') fail('invalid_transition', '当前订单不能确认支付')
+        if (order.status !== 'pending') fail('invalid_transition', new SfProjectCopyText("/source_abbe11a4f7e378bc451aaa69",'当前订单不能确认支付'))
         order.status = 'paid'
         order.providerReference = event.providerReference
         order.updatedAt = this.now()
         entitlement = this.grantEntitlement(order, listing)
         this.appendSaleLedger(order)
       } else if (event.type === 'payment.failed') {
-        if (order.status !== 'pending') fail('invalid_transition', '当前订单不能标记失败')
+        if (order.status !== 'pending') fail('invalid_transition', new SfProjectCopyText("/source_a0a5ca3e043ad91117a7f8a6",'当前订单不能标记失败'))
         order.status = 'failed'
         order.providerReference = event.providerReference
         order.updatedAt = this.now()
       } else if (event.type === 'refund.succeeded') {
-        if (!['paid', 'disputed'].includes(order.status)) fail('invalid_transition', '当前订单不能退款')
+        if (!['paid', 'disputed'].includes(order.status)) fail('invalid_transition', new SfProjectCopyText("/source_86eaf091c2eb4400024a26c5",'当前订单不能退款'))
         order.status = 'refunded'
         order.updatedAt = this.now()
         entitlement = this.requireEntitlementForOrder(order.orderId)
@@ -556,7 +558,7 @@ export class CommercialPlatformAuthorityV1 {
         entitlement.updatedAt = this.now()
         this.appendRefundLedger(order)
       } else {
-        if (order.status !== 'paid') fail('invalid_transition', '当前订单不能进入争议')
+        if (order.status !== 'paid') fail('invalid_transition', new SfProjectCopyText("/source_f1b2247c56c9bc3b7413b0d7",'当前订单不能进入争议'))
         order.status = 'disputed'
         order.updatedAt = this.now()
         entitlement = this.requireEntitlementForOrder(order.orderId)
@@ -594,14 +596,14 @@ export class CommercialPlatformAuthorityV1 {
   }): CommercialListingV1 {
     const userId = stableKey(input.principal.userId, 'principal.userId')
     const listing = this.requireListing(input.listingId)
-    if (listing.creatorId !== userId) fail('forbidden', '目录项不属于当前创作者')
+    if (listing.creatorId !== userId) fail('forbidden', new SfProjectCopyText("/source_693d4ca6d7390af838733158",'目录项不属于当前创作者'))
     return publicListing(listing)
   }
 
   listingForAcquisition(input: { listingId: string }): CommercialListingV1 {
     const listing = this.requireListing(input.listingId)
     if (listing.status !== 'published' || !listing.rightsConfirmed) {
-      fail('listing_unavailable', '目录项当前不可领取或购买')
+      fail('listing_unavailable', new SfProjectCopyText("/source_2449d496c9a978ea20946186",'目录项当前不可领取或购买'))
     }
     return publicListing(listing)
   }
@@ -654,11 +656,11 @@ export class CommercialPlatformAuthorityV1 {
   } {
     const entitlement = this.entitlementFor(input)
     if (!entitlement || entitlement.status !== 'active' || !entitlement.hostedAccess) {
-      fail('entitlement_required', '没有可用于派生的有效权益')
+      fail('entitlement_required', new SfProjectCopyText("/source_62ee707b8f9c9305dc8b3a38",'没有可用于派生的有效权益'))
     }
     const listing = this.requireListing(entitlement.listingId)
-    if (listing.status === 'suspended') fail('moderation_hold', '来源 Release 正在治理冻结')
-    if (!entitlement.license.allowRemix) fail('license_forbidden', '当前许可不允许 remix')
+    if (listing.status === 'suspended') fail('moderation_hold', new SfProjectCopyText("/source_4e37967f28fed9f41f22a117",'来源 Release 正在治理冻结'))
+    if (!entitlement.license.allowRemix) fail('license_forbidden', new SfProjectCopyText("/source_1f76f55dce89ed4ee1fbc82a",'当前许可不允许 remix'))
     return {
       sourceReleaseHash: entitlement.releaseHash,
       license: clone(entitlement.license),
@@ -680,7 +682,7 @@ export class CommercialPlatformAuthorityV1 {
     const ownedListing = [...this.listings.values()].find(row => row.creatorId === userId
       && row.releaseHash === releaseHash && row.status !== 'suspended' && row.status !== 'withdrawn')
     if (ownedListing) {
-      if (!ownedListing.license.allowOfflineExport) fail('license_forbidden', '当前许可不允许离线交付')
+      if (!ownedListing.license.allowOfflineExport) fail('license_forbidden', new SfProjectCopyText("/source_0a506d19406218808193f4dc",'当前许可不允许离线交付'))
       return {
         releaseHash, listingId: ownedListing.listingId, orderId: null, entitlementId: null,
         license: clone(ownedListing.license),
@@ -690,11 +692,11 @@ export class CommercialPlatformAuthorityV1 {
     }
     const entitlement = this.entitlementFor(input)
     if (!entitlement || entitlement.status !== 'active' || !entitlement.hostedAccess) {
-      fail('entitlement_required', '没有可下载此 Release 的有效权益')
+      fail('entitlement_required', new SfProjectCopyText("/source_48ba48466daab4706e547d4b",'没有可下载此 Release 的有效权益'))
     }
     const listing = this.requireListing(entitlement.listingId)
-    if (listing.status === 'suspended') fail('moderation_hold', '来源 Release 正在治理冻结')
-    if (!entitlement.license.allowOfflineExport) fail('license_forbidden', '当前许可不允许离线交付')
+    if (listing.status === 'suspended') fail('moderation_hold', new SfProjectCopyText("/source_4e37967f28fed9f41f22a117",'来源 Release 正在治理冻结'))
+    if (!entitlement.license.allowOfflineExport) fail('license_forbidden', new SfProjectCopyText("/source_0a506d19406218808193f4dc",'当前许可不允许离线交付'))
     return {
       releaseHash, listingId: listing.listingId, orderId: entitlement.orderId,
       entitlementId: entitlement.entitlementId, license: clone(entitlement.license),
@@ -736,13 +738,13 @@ export class CommercialPlatformAuthorityV1 {
 
   private requireListing(listingId: string): CommercialListingV1 {
     const listing = this.listings.get(stableKey(listingId, 'listingId'))
-    if (!listing) fail('listing_not_found', '目录项不存在')
+    if (!listing) fail('listing_not_found', new SfProjectCopyText("/source_1df8993ed7c9c2f15dd9933a",'目录项不存在'))
     return listing
   }
 
   private requireOrder(orderId: string): CommercialOrderV1 {
     const order = this.orders.get(stableKey(orderId, 'orderId'))
-    if (!order) fail('order_not_found', '订单不存在')
+    if (!order) fail('order_not_found', new SfProjectCopyText("/source_6898ca86445689d2b235bdb6",'订单不存在'))
     return order
   }
 
@@ -753,7 +755,7 @@ export class CommercialPlatformAuthorityV1 {
 
   private requireEntitlementForOrder(orderId: string): CommercialEntitlementV1 {
     const entitlement = [...this.entitlements.values()].find(row => row.orderId === orderId)
-    if (!entitlement) fail('entitlement_missing', '订单缺少权益')
+    if (!entitlement) fail('entitlement_missing', new SfProjectCopyText("/source_423e5ae3c0d0e898d1c5fbbb",'订单缺少权益'))
     return entitlement
   }
 
@@ -818,7 +820,7 @@ export class CommercialPlatformAuthorityV1 {
       const fingerprint = await hashCanonicalValue({ actorId, requestId: requestIdValue, body: fingerprintBody })
       const prior = this.receipts.get(receiptKey)
       if (prior) {
-        if (prior.fingerprint !== fingerprint) fail('request_conflict', 'requestId 已被不同命令使用')
+        if (prior.fingerprint !== fingerprint) fail('request_conflict', new SfProjectCopyText("/source_d53c9e55f17c3fb58fd138ed",'requestId 已被不同命令使用'))
         return clone(prior.result) as T
       }
       const result = await operation()
@@ -849,7 +851,7 @@ export class CommercialPlatformAuthorityV1 {
     const nextRevision = expectedRevision == null ? 1 : expectedRevision + 1
     const snapshot = await this.snapshot(nextRevision)
     if (!await this.persistence.compareAndSwap({ expectedRevision, snapshot })) {
-      fail('persistence_conflict', '商业平台持久化版本冲突')
+      fail('persistence_conflict', new SfProjectCopyText("/source_b41514144d2fcbd3d85d4997",'商业平台持久化版本冲突'))
     }
     this.revision = nextRevision
   }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildArtifactRecordV1 } from '../types'
@@ -128,6 +129,6 @@ export async function executeAvgBoundedAudioProcessingV1(input: {
     candidateBytes = new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength
     return { artifacts: [artifact], passedGateIds: [...task.acceptanceGateIds], usage: usage() }
   } catch (error) {
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : '[avg-audio-process] 本地加工失败，原音频保留', usage())
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : new SfForwardedCopy("/source_9ee1769386785163ba22840f",'[avg-audio-process] 本地加工失败，原音频保留'), usage())
   }
 }

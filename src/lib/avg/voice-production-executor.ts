@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -122,7 +123,7 @@ export async function executeAvgVoiceTaskV3(input: ProductProductionTaskExecutio
     } else if (attemptedRequest && !response) throw new ProductProductionResultUnknownErrorV1()
     const observed = response as AvgVoiceHttpResponseV1 | null
     throw new ProductProductionDraftRejectedErrorV1(observed
-      ? `[avg-voice] 配音响应已保存，但未通过当前来源、音频或存储校验（HTTP ${observed.status}），请检查回执并明确修订`
-      : error instanceof Error ? error.message : '[avg-voice] 调用前校验失败', usage(observed ? 1 : 0))
+      ? ((sfForwardedP0) => new SfForwardedCopy("/source_a2f3a41f782d1aa9b8c33866",`[avg-voice] 配音响应已保存，但未通过当前来源、音频或存储校验（HTTP ${sfForwardedP0}），请检查回执并明确修订`,{p0:sfForwardedP0}))(sfForwardedParameter(observed.status))
+      : error instanceof Error ? error.message : new SfForwardedCopy("/source_af9ef9088fb9d94bc993ad98",'[avg-voice] 调用前校验失败'), usage(observed ? 1 : 0))
   }
 }

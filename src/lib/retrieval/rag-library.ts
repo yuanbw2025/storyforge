@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * RAG-1 · 可见资料库投影与精确选择。
@@ -60,12 +61,12 @@ const MAX_TOKEN_CAP = 50_000
 function stableDocumentId(tableName: string, row: RagRow): string {
   const identity = REGISTRY_BY_NAME.get(tableName)?.resourceIdentity
   if (!identity) {
-    throw new ContextResourceIdentityError('unregistered', `${tableName} 未登记 resource identity`)
+    throw new ContextResourceIdentityError('unregistered', ((sfForwardedP0) => new SfForwardedCopy("/source_6f306a2c68d1f31fd5de27ff",`${sfForwardedP0} 未登记 resource identity`,{p0:sfForwardedP0}))(sfForwardedParameter(tableName)))
   }
   if (!isPortableResourceUidV1(row.ragDocumentId, identity.resourceKind)) {
     throw new ContextResourceIdentityError(
       'identity-missing',
-      `${tableName}#${row.id ?? '?'} 缺少 portable resource UID；请先执行显式 backfill`,
+      ((sfForwardedP02,sfForwardedP1) => new SfForwardedCopy("/source_9d1c3e81b5e53fccf4c5c837",`${sfForwardedP02}#${sfForwardedP1} 缺少 portable resource UID；请先执行显式 backfill`,{p0:sfForwardedP02,p1:sfForwardedP1}))(sfForwardedParameter(tableName),sfForwardedParameter(row.id ?? '?')),
     )
   }
   return row.ragDocumentId

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgOpenNarrationBindingV1 } from './open-kp-binding'
 export { parseTtrpgOpenNarrationBindingV1, type TtrpgOpenNarrationBindingV1 } from './open-kp-binding'
@@ -84,7 +85,7 @@ export async function loadTtrpgOpenKpContextV1(input: { scope: WorkspaceScope; s
   const visibilityHash = await hashProductProductionValueV2({ contract, packet }), admissionStateHash = await hashProductProductionValueV2({ binding, visibilityHash })
   const stateHash = await hashProductRuntimeStateV1(state), head = await readProductRuntimeStateVersion(input.sessionId)
   if (head.sequence !== state.lastSequence || head.stateHash !== stateHash || common.readEvidence.sequence !== state.lastSequence || common.readEvidence.stateHash !== stateHash
-    || common.readEvidence.runtimeSourceHash !== session.runtimeSourceHash || stable(common.recipientActorKeys) !== stable(recipients)) throw new TtrpgOpenReadConflictV1('[ttrpg-kp] 读取期间结算或接收者视图发生变化')
+    || common.readEvidence.runtimeSourceHash !== session.runtimeSourceHash || stable(common.recipientActorKeys) !== stable(recipients)) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_cb9aff559981544cf17222ef",'[ttrpg-kp] 读取期间结算或接收者视图发生变化'))
   assertTtrpgOpenAuthorizationRowsCurrentV1({ authorization: auth, participants: await readTtrpgSessionParticipantsV2(input.sessionId) })
   return { resources, modernResources, legacyModernResources, predicateFacts: { worldFacts: initial, sessionFacts }, binding, visibilityHash, admissionStateHash, readEvidence: { sequence: state.lastSequence, stateHash, runtimeSourceHash: session.runtimeSourceHash, sessionKey: runtime.sessionKey } }
 }

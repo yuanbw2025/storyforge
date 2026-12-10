@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
@@ -91,6 +92,6 @@ export async function executeAvgSoundProductionTaskV1(input: ProductProductionTa
       knownResponse = true
     }
     if (dispatched && !knownResponse) throw new ProductProductionResultUnknownErrorV1()
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : '[avg-sound] 原音频生产未通过', usage(generated && knownResponse ? 1 : 0))
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : new SfForwardedCopy("/source_60fa4d0d42b93c039b64ee38",'[avg-sound] 原音频生产未通过'), usage(generated && knownResponse ? 1 : 0))
   }
 }

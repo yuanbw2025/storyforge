@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { WORLDVIEW_GENERATABLE_FIELD_SPECS } from '../registry/field-registry'
 import { estimateTokens } from '../ai/context-budget'
@@ -107,9 +109,9 @@ export interface OpenWorldReleaseV1 {
   }
 }
 
-export class WorldReleaseResourceProviderErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[world-release-provider:${code}] ${message}`)
+export class WorldReleaseResourceProviderErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[world-release-provider:${code}] `)
     this.name = 'WorldReleaseResourceProviderErrorV1'
   }
 }
@@ -125,13 +127,13 @@ export async function assertWorldReleaseIdentityCurrentV1(input: {
 }): Promise<void> {
   if (!Number.isSafeInteger(input.localReleaseRecordId) || input.localReleaseRecordId < 1
     || !HASH.test(input.expectedReleaseHash)) {
-    fail('reference', 'WorldRelease 身份 CAS 参数无效')
+    fail('reference', new SfProjectCopyText("/source_39c4b9c98e254658217f1fb3",'WorldRelease 身份 CAS 参数无效'))
   }
   const release = await db.worldReleases.get(input.localReleaseRecordId)
   if (!release?.id || release.projectId !== input.expectedProjectId
     || (input.expectedWorldId != null && release.worldId !== input.expectedWorldId)
     || release.contentHash !== input.expectedReleaseHash) {
-    fail('reference', 'WorldRelease 本地 ID、scope 与冻结 hash 不同时匹配')
+    fail('reference', new SfProjectCopyText("/source_fd1053889e0099b23bfb9bb5",'WorldRelease 本地 ID、scope 与冻结 hash 不同时匹配'))
   }
 }
 
@@ -141,17 +143,17 @@ export function worldReleaseIdentityTransactionTablesV1() {
   return [db.worldReleases]
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new WorldReleaseResourceProviderErrorV1(code, message)
 }
 
 function assertScope(scope: FrozenResourceScopeV1): { releaseId: number; releaseHash: string } {
-  if (scope.characterId !== undefined) fail('unsupported', '旧版世界不支持角色视角；请使用带授权的叙事查询')
+  if (scope.characterId !== undefined) fail('unsupported', new SfProjectCopyText("/source_e9881ec25628fe51f19898be",'旧版世界不支持角色视角；请使用带授权的叙事查询'))
   if (!Number.isSafeInteger(scope.worldReleaseId) || Number(scope.worldReleaseId) < 1) {
-    fail('scope', '冻结 scope 缺少 worldReleaseId')
+    fail('scope', new SfProjectCopyText("/source_7a25f05f85ea8b3213f197ca",'冻结 scope 缺少 worldReleaseId'))
   }
   if (typeof scope.worldReleaseHash !== 'string' || !HASH.test(scope.worldReleaseHash)) {
-    fail('scope', '冻结 scope 缺少合法 worldReleaseHash')
+    fail('scope', new SfProjectCopyText("/source_9fadda5a970d44b6770ccc30",'冻结 scope 缺少合法 worldReleaseHash'))
   }
   return { releaseId: Number(scope.worldReleaseId), releaseHash: scope.worldReleaseHash }
 }
@@ -160,10 +162,10 @@ async function load(scope: FrozenResourceScopeV1): Promise<LoadedReleaseV1> {
   const frozen = assertScope(scope)
   const release = await db.worldReleases.get(frozen.releaseId)
   if (!release?.id || release.contentHash !== frozen.releaseHash) {
-    fail('reference', 'WorldRelease 本地 ID 与冻结 hash 不同时匹配')
+    fail('reference', new SfProjectCopyText("/source_f33320fae1c24d40aa7740e7",'WorldRelease 本地 ID 与冻结 hash 不同时匹配'))
   }
   if (scope.projectId !== release.projectId || (scope.worldId != null && scope.worldId !== release.worldId)) {
-    fail('scope', 'WorldRelease 不属于冻结来源 scope')
+    fail('scope', new SfProjectCopyText("/source_628db8ac6628f8a63f5098e2",'WorldRelease 不属于冻结来源 scope'))
   }
   const cached = validatedReleaseCache.get(frozen.releaseId)
   if (cached
@@ -291,7 +293,7 @@ async function buildProjections(loaded: LoadedReleaseV1): Promise<ProjectedRelea
     const rows = loaded.manifest.records[catalog.table] ?? []
     const coordinates = rows.map((row, index) => coordinate(row, index))
     if (new Set(coordinates).size !== coordinates.length) {
-      fail('resource-coordinate', `WorldRelease 资源坐标重复:${catalog.resourceId}`)
+      fail('resource-coordinate', ((sfDetailP0)=>new SfProjectCopyText("/source_8b213bc0794fdab9d61d4bca",`WorldRelease 资源坐标重复:${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(catalog.resourceId)))
     }
     const policyHash = await hashCanonicalValue({
       provider: PROVIDER_VERSION,
@@ -358,7 +360,7 @@ async function buildProjections(loaded: LoadedReleaseV1): Promise<ProjectedRelea
   }))
   const result = grouped.flat()
   if (new Set(result.map(item => item.descriptor.resourceKey)).size !== result.length) {
-    fail('resource-key', 'WorldRelease 资源键发生碰撞')
+    fail('resource-key', new SfProjectCopyText("/source_c2220e96fa1a433395f546ba",'WorldRelease 资源键发生碰撞'))
   }
   const byTableCoordinate = new Map(result.map(item => [`${item.table}:${item.coordinate}`, item] as const))
   for (const entry of result.filter(item => item.table === 'codexEntries')) {
@@ -444,28 +446,28 @@ function decodeCursor(value: string | undefined): CursorV1 | null {
     if (parsed.version !== 1 || !Number.isSafeInteger(parsed.offset) || parsed.offset < 0
       || !HASH.test(parsed.requestHash) || !HASH.test(parsed.fingerprint)) throw new SfProjectCopyError("/source_f1234d75178d892a133a4103", 'invalid')
     return parsed
-  } catch { return fail('cursor', '世界资源 cursor 非法') }
+  } catch { return fail('cursor', new SfProjectCopyText("/source_1a77be44b3f93eeef54a950a",'世界资源 cursor 非法')) }
 }
 
 async function page(input: ResourceListInputV1 | ResourceSearchInputV1): Promise<ResourcePageV1> {
-  if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > MAX_PAGE) fail('page', `limit 必须在 1..${MAX_PAGE}`)
+  if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > MAX_PAGE) fail('page', ((sfDetailP02)=>new SfProjectCopyText("/source_4dfeccb3ca53bb82d883ebaf",`limit 必须在 1..${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(MAX_PAGE)))
   const loaded = await load(input.scope)
   const expectedRequestHash = await requestHash(input, loaded.fingerprint)
   const cursor = decodeCursor(input.cursor)
   if (cursor && (cursor.requestHash !== expectedRequestHash || cursor.fingerprint !== loaded.fingerprint)) {
-    fail('cursor', '世界资源 cursor 不属于当前 release/filter')
+    fail('cursor', new SfProjectCopyText("/source_11a5c0d1eb0b4e2f33e70029",'世界资源 cursor 不属于当前 release/filter'))
   }
   const kinds = new Set(input.kinds ?? WORLD_RELEASE_RESOURCE_PROVIDER_V1.kinds)
-  if ([...kinds].some(kind => !WORLD_RELEASE_RESOURCE_PROVIDER_V1.kinds.includes(kind))) fail('unsupported', '世界目录不支持请求的资源类型')
-  if ('timeRange' in input && input.timeRange) fail('unsupported', '旧版世界没有独立时间轴索引；不能忽略时间条件')
+  if ([...kinds].some(kind => !WORLD_RELEASE_RESOURCE_PROVIDER_V1.kinds.includes(kind))) fail('unsupported', new SfProjectCopyText("/source_a4c95ebf53e36b44d6a730be",'世界目录不支持请求的资源类型'))
+  if ('timeRange' in input && input.timeRange) fail('unsupported', new SfProjectCopyText("/source_bd29d7056ea01e4ab58a4a5c",'旧版世界没有独立时间轴索引；不能忽略时间条件'))
   const query = 'query' in input ? input.query.trim().toLocaleLowerCase('zh-CN') : ''
-  if ('query' in input && !query) fail('query', '搜索 query 不能为空')
+  if ('query' in input && !query) fail('query', new SfProjectCopyText("/source_90c5d8413f6cd204c2bf450e",'搜索 query 不能为空'))
   const projected = await projections(loaded)
   const available = new Map(projected.map(item => [item.descriptor.resourceKey, item.descriptor]))
   const entityKeys = 'entityKeys' in input ? input.entityKeys ?? [] : []
   const storyArcKeys = 'storyArcKeys' in input ? input.storyArcKeys ?? [] : []
   if ([...entityKeys, ...storyArcKeys].some(key => !available.has(key))
-    || storyArcKeys.some(key => available.get(key)!.kind !== 'story-arc')) fail('access-unavailable', '请求的资源身份不可用')
+    || storyArcKeys.some(key => available.get(key)!.kind !== 'story-arc')) fail('access-unavailable', new SfProjectCopyText("/source_6520089d545c6394904aa0e3",'请求的资源身份不可用'))
   const matches = (descriptor: ContextResourceDescriptorV1, keys: string[]) => !keys.length
     || keys.some(key => descriptor.resourceKey === key || descriptor.relations.some(relation => relation.targetResourceKey === key))
   const all = projected.filter(item => {
@@ -497,20 +499,20 @@ async function page(input: ResourceListInputV1 | ResourceSearchInputV1): Promise
 function rowFor(loaded: LoadedReleaseV1, projected: ProjectedReleaseResourceV1): unknown {
   const row = loaded.manifest.records[projected.table]?.[projected.rowIndex]
   if (row == null || coordinate(row, projected.rowIndex) !== projected.coordinate) {
-    fail('resource-drift', `冻结世界资源坐标已漂移:${projected.descriptor.resourceKey}`)
+    fail('resource-drift', ((sfDetailP03)=>new SfProjectCopyText("/source_18162cb5fa30006458d03c28",`冻结世界资源坐标已漂移:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(projected.descriptor.resourceKey)))
   }
   return row
 }
 
 function capped(content: string, maxTokens: number): string {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) fail('budget', 'maxTokens 非法')
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) fail('budget', new SfProjectCopyText("/source_a3d49f977391e4aa9abe0bee",'maxTokens 非法'))
   return content
 }
 
 async function read(input: ResourceReadInputV1): Promise<ContextResourceReadV1> {
   const loaded = await load(input.scope)
   const projected = (await projections(loaded)).find(item => item.descriptor.resourceKey === input.resourceKey)
-    ?? fail('not-found', `世界资源不存在:${input.resourceKey}`)
+    ?? fail('not-found', ((sfDetailP04)=>new SfProjectCopyText("/source_5af5402e6fb7f706f1c87c7b",`世界资源不存在:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.resourceKey)))
   const row = rowFor(loaded, projected)
   const source = input.depth === 'index'
     ? `${projected.descriptor.title}\n${projected.descriptor.shortSummary}`
@@ -538,11 +540,11 @@ function sameRef(left: ContextSourceRefV1, right: ContextSourceRefV1): boolean {
 async function readOriginal(input: OriginalEvidenceReadInputV1): Promise<OriginalEvidenceReadV1> {
   const loaded = await load(input.scope)
   const projected = (await projections(loaded)).find(item => item.descriptor.resourceKey === input.resourceKey)
-    ?? fail('not-found', `世界资源不存在:${input.resourceKey}`)
+    ?? fail('not-found', ((sfDetailP05)=>new SfProjectCopyText("/source_5af5402e6fb7f706f1c87c7b",`世界资源不存在:${sfDetailP05}`,{p0:sfDetailP05}))(sfCopyParameter(input.resourceKey)))
   const original = canonicalStringify(rowFor(loaded, projected))
   const sourceRef = projected.descriptor.sourceRefs.find(ref => sameRef(ref, input.sourceRef))
-    ?? fail('source-ref', 'source ref 不属于冻结世界资源')
-  if (sourceRef.contentHash !== await sha256Text(original)) fail('source-ref', '世界原文证据 hash 损坏')
+    ?? fail('source-ref', new SfProjectCopyText("/source_234ed79c03115c3b22f5bfd0",'source ref 不属于冻结世界资源'))
+  if (sourceRef.contentHash !== await sha256Text(original)) fail('source-ref', new SfProjectCopyText("/source_a28ce1d6200b7c86c2b1ca8c",'世界原文证据 hash 损坏'))
 
   return {
     version: 1,
@@ -645,12 +647,12 @@ export async function openWorldReleaseV1(input: {
     || !Number.isSafeInteger(input.expectedProjectId) || input.expectedProjectId < 1
     || (input.expectedWorldId != null
       && (!Number.isSafeInteger(input.expectedWorldId) || input.expectedWorldId < 1))) {
-    fail('open-input', '打开 WorldRelease 的 ID/scope 非法')
+    fail('open-input', new SfProjectCopyText("/source_7723edc27983809ba40d4b50",'打开 WorldRelease 的 ID/scope 非法'))
   }
   const release = await db.worldReleases.get(input.localReleaseRecordId)
   if (!release?.id || release.projectId !== input.expectedProjectId
     || (input.expectedWorldId != null && release.worldId !== input.expectedWorldId)) {
-    fail('open-scope', 'WorldRelease 不存在或不属于请求的世界作用域')
+    fail('open-scope', new SfProjectCopyText("/source_03f67e691b2fdc18c63f0709",'WorldRelease 不存在或不属于请求的世界作用域'))
   }
   const scope = {
     projectId: release.projectId,
@@ -670,12 +672,12 @@ export async function openWorldReleaseAuthorBrowserV1(input: {
   localReleaseRecordId: number; expectedProjectId: number; expectedWorldId: number
 }): Promise<{ version: 3; opened: OpenWorldReleaseV1 } | { version: 4; access: import('../types/world-query').WorldQueryAccessV1 }> {
   const release = await db.worldReleases.get(input.localReleaseRecordId)
-  if (!release?.id || release.projectId !== input.expectedProjectId || release.worldId !== input.expectedWorldId) fail('open-scope', '世界版本不属于请求的作者工作区')
+  if (!release?.id || release.projectId !== input.expectedProjectId || release.worldId !== input.expectedWorldId) fail('open-scope', new SfProjectCopyText("/source_358025f4572bd2f32c0c377d",'世界版本不属于请求的作者工作区'))
   let version: unknown
-  try { version = (JSON.parse(release.manifestJson) as { version?: unknown }).version } catch { fail('release-codec', '世界版本编码损坏') }
+  try { version = (JSON.parse(release.manifestJson) as { version?: unknown }).version } catch { fail('release-codec', new SfProjectCopyText("/source_3e54910dc8fa1963de244fab",'世界版本编码损坏')) }
   if (version === 4) return { version: 4, access: await WORLD_RELEASE_RESOURCE_PROVIDER_V1.worldQuery!.openAuthor({
     scope: { projectId: input.expectedProjectId, worldId: input.expectedWorldId }, localReleaseRecordId: release.id,
     view: 'canon', perspective: { kind: 'author' }, knowledgeThrough: null, disclosedThrough: null }) }
-  if (version !== 3) fail('unsupported', '此世界版本不支持当前浏览器')
+  if (version !== 3) fail('unsupported', new SfProjectCopyText("/source_96a113c2c8c12f1a269a4931",'此世界版本不支持当前浏览器'))
   return { version: 3, opened: await openWorldReleaseV1(input) }
 }

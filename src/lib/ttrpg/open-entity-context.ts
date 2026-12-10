@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Read-only F13 proposal resources. A resource or scope never grants a model call or entity creation. */
 import type { WorkspaceScope } from '../types'
@@ -61,7 +62,7 @@ async function entityRead(input: { scope: WorkspaceScope; sessionId: number; act
     || runtime.branchLineage?.recoveryTasks.some(t => !['completed', 'withdrawn'].includes(t.status))) throw new SfProjectCopyError("/source_af362fae0b503c9d49237c89", '当前没有可用于实体提案的原真人咨询窗口。')
   // Human-host identity is checked independently; GM model POV is not a human permission.
   if (epoch.authorizationHash !== await hash(auth)
-    || epoch.sessionZeroRevision !== auth.revision) throw new TtrpgOpenReadConflictV1('实体提案的原主持或资料已变化。')
+    || epoch.sessionZeroRevision !== auth.revision) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_c48c749369eda6b8ec038f13",'实体提案的原主持或资料已变化。'))
   await verifyTtrpgOpenOracleJournalV1({ receipts: run.oracleReceipts ?? [], rulePack: content.rulePack.content,
     sessionKey: runtime.sessionKey, seed: loaded.session.seed, ancestors: runtime.branchLineage?.ancestors ?? [] })
   const gm = host.role === 'gm', selected = [...auth.selectedActorKeys].sort(), scopes: TtrpgOpenEntityProposalScopeV1[] = []
@@ -153,7 +154,7 @@ export function createTtrpgOpenEntityContextProviderV1() {
   return createTtrpgOpenRuntimeResourceProviderV1({ sourceKey: TTRPG_OPEN_ENTITY_SOURCE_V1,
     providerVersion: 'ttrpg-open-entity-provider-v1', normalizationVersion: 'ttrpg-open-entity-json-v1', kinds: ['fact', 'reference'],
     catalog: entityCatalog, assertAccess: async (scope, fingerprint) => {
-      if ((await entityCatalog(scope)).fingerprint !== fingerprint) throw new TtrpgOpenReadConflictV1('实体提案资料的权限、来源或进度已变化。')
+      if ((await entityCatalog(scope)).fingerprint !== fingerprint) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_8dedb98c484ced25a676af10",'实体提案资料的权限、来源或进度已变化。'))
     } })
 }
 async function entityCatalog(scope: FrozenResourceScopeV1) {
@@ -178,7 +179,7 @@ async function entityCatalog(scope: FrozenResourceScopeV1) {
     await loaded.assertCurrent()
     return { fingerprint: await hash({ scope, evidence: context.readEvidence, visibilityHash: context.visibilityHash }), resources }
   } catch (cause) {
-    if (cause instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('实体提案资料的权限、来源或进度已变化。')
+    if (cause instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_8dedb98c484ced25a676af10",'实体提案资料的权限、来源或进度已变化。'))
     throw new SfProjectCopyError("/source_813ad05ab0e93a3da0a719f1", '当前实体提案资料不可读取，请核对本桌授权与原咨询。')
   }
 }

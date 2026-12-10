@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Read-only common source basis. Not a model-call or an adoption authorization. */
 import type { WorkspaceScope } from '../types'
@@ -35,7 +36,7 @@ async function loadPublicSituationReadModel(input: { scope: WorkspaceScope; sess
   if (common.readEvidence.sequence !== state.lastSequence || common.readEvidence.stateHash !== stateHash
     || common.readEvidence.runtimeSourceHash !== source.runtimeSourceHash
     || canonicalStringify(common.recipientActorKeys) !== canonicalStringify([...authorization.selectedActorKeys].sort())) {
-    throw new TtrpgOpenReadConflictV1('共同局势资料读取期间来源或接收者已变化')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_67c64e152aabd44a57b4bb79",'共同局势资料读取期间来源或接收者已变化'))
   }
   const recipients = common.recipientActorKeys, view = common.view
   const epoch = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)
@@ -168,7 +169,7 @@ export function createTtrpgOpenPublicSituationContextProviderV1() {
     providerVersion: 'ttrpg-open-public-situation-provider-v1', normalizationVersion: 'ttrpg-open-public-situation-json-v1',
     kinds: ['fact', 'reference'], catalog: publicCatalog,
     assertAccess: async (scope, pinnedFingerprint) => {
-      if ((await publicCatalog(scope)).fingerprint !== pinnedFingerprint) throw new TtrpgOpenReadConflictV1('共同资料的接收者、权限、来源或进度已变化')
+      if ((await publicCatalog(scope)).fingerprint !== pinnedFingerprint) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_7f71b3326f019529a10aff85",'共同资料的接收者、权限、来源或进度已变化'))
     } })
 }
 async function publicCatalog(scope: FrozenResourceScopeV1) {
@@ -202,7 +203,7 @@ async function publicCatalog(scope: FrozenResourceScopeV1) {
     return { fingerprint, resources }
   } catch (error) {
     // Original proof failures can mention private definitions. None enter public provider errors.
-    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1('共同资料读取期间身份、来源或进度已变化')
+    if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_9277207c82180fc30051aa6c",'共同资料读取期间身份、来源或进度已变化'))
     throw new SfProjectCopyError("/source_e6ff745fd734e5d889c9bc66", '[ttrpg-public-situation] 当前共同资料不可读取，请检查本桌授权与来源')
   }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** A stage recap reads the current whole-party intersection, independent of any narration operation. */
 import type { WorkspaceScope } from '../types'
@@ -32,7 +33,7 @@ async function loadBriefReadModel(input: BriefReadInput) {
   const common = await loadTtrpgOpenCommonProjectionV1(input)
   if (common.readEvidence.sequence !== state.lastSequence || common.readEvidence.stateHash !== stateHash
     || common.readEvidence.runtimeSourceHash !== source.runtimeSourceHash || canonicalStringify(common.recipientActorKeys) !== canonicalStringify(recipients)) {
-    throw new TtrpgOpenReadConflictV1('读取复盘资料期间团局或接收者已经变化')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_714c63f597812362202313bb",'读取复盘资料期间团局或接收者已经变化'))
   }
   const { initialObservations: initial, knowledge, sessionFacts: facts, pressureSignals: signals, actorsHere: actors } = common.view
   const values: Array<Omit<TtrpgOpenBriefInputEntryV1, 'sourceKey'> & { prefix: string }> = [

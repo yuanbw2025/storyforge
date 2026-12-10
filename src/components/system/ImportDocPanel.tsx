@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { projectUiMessageParameter as sfTaggedFailureParameter } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfNestedFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfNestedFeedback, projectUiMessageParameter as sfNestedErrorParameter } from "../../i18n/project-message-state"
@@ -296,7 +297,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     try {
       const targetScope = previewTargetScope.current
       if (!targetScope || targetScope.projectId !== project.id)
-        throw new ImportSessionAuthorityError('请在当前世界和作品重新预览并确认导入。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_3a3b54ab20262f7dfbf4ddcc",'请在当前世界和作品重新预览并确认导入。'))
       const originalSource = sourceBlob()
       const target = { scope: targetScope, importTarget,
         targetWorldGroupId: importTarget === 'project' ? selectedWorldGroupId ?? null : null }
@@ -314,8 +315,8 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       controller.signal.throwIfAborted()
       useImportStatusStore.getState().setFatalError(null)
       if (currentPreviewIdentity.current !== identity || previewTargetScope.current !== targetScope)
-        throw new ImportSessionAuthorityError('原文、分块设置或目标已经变化；请重新预览并确认导入。')
-      if (!admittedPlans.length) throw new ImportSessionAuthorityError('没有可供解析的原文。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_32da7162b0d328645aa4fb8f",'原文、分块设置或目标已经变化；请重新预览并确认导入。'))
+      if (!admittedPlans.length) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_2ef406357124379c74870439",'没有可供解析的原文。'))
       useImportStatusStore.getState().pushActivity('info', `本次${automaticChunking ? '自动' : '手动'}分为 ${admittedPlans.length} 块${automaticChunking ? '，原文已完整保留' : ''}。`)
       const chunks: ChunkState[] = []
       for (const plan of admittedPlans) {
@@ -325,7 +326,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       }
       const fileHash = blobTextSource?.fileHash ?? quickHash(rawText)
       if (currentPreviewIdentity.current !== identity || previewTargetScope.current !== targetScope)
-        throw new ImportSessionAuthorityError('原文、分块设置或目标已经变化；请重新预览并确认导入。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_32da7162b0d328645aa4fb8f",'原文、分块设置或目标已经变化；请重新预览并确认导入。'))
       const sessionData: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'> = {
         projectId: project.id!,
         targetScope,

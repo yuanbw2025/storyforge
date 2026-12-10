@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { ImportSessionAuthorityError, ImportSessionUnavailableError } from '../../stores/import-session'
 import { useImportStatusStore } from '../../stores/import-status'
@@ -16,7 +17,7 @@ export async function runCharacterMerge(args: RunCharacterMergeArgs): Promise<vo
   if (args.signal?.aborted || args.isPaused?.()) return
   const session = await db.importSessions.get(args.sessionId)
   if (!session) throw new ImportSessionUnavailableError()
-  if (session.projectId !== args.projectId) throw new ImportSessionAuthorityError('不能操作其他工作区的导入会话。')
+  if (session.projectId !== args.projectId) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_b4f400f87432058f86be6f33",'不能操作其他工作区的导入会话。'))
   if (session.importTarget !== 'project' || !args.isFinal) return
   useImportStatusStore.getState().pushActivity('info', '未执行跨块角色自动合并；原有角色保留，请由作者核对异名角色。')
 }

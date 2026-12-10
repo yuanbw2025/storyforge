@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -89,14 +91,14 @@ export interface TextOpenWorldRuntimeContextCatalogV1 {
 const CATALOG_CACHE_LIMIT = 16
 const catalogCache = new Map<string, TextOpenWorldRuntimeContextCatalogV1>()
 
-class TextOpenWorldRuntimeContextProviderErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[text-open-world-runtime-context:${code}] ${message}`)
+class TextOpenWorldRuntimeContextProviderErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[text-open-world-runtime-context:${code}] `)
     this.name = 'TextOpenWorldRuntimeContextProviderErrorV1'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new TextOpenWorldRuntimeContextProviderErrorV1(code, message)
 }
 
@@ -123,7 +125,7 @@ function concise(value: string, maximum = 780): string {
 
 function parseEventPayload(event: ProductRuntimeEvent): unknown {
   try { return JSON.parse(event.payloadJson) }
-  catch { fail('event-json', `事件 ${event.sequence} payload 不是合法JSON`) }
+  catch { fail('event-json', ((sfDetailP0)=>new SfProjectCopyText("/source_a9ff1c51bc9dea677dcdd9dd",`事件 ${sfDetailP0} payload 不是合法JSON`,{p0:sfDetailP0}))(sfCopyParameter(event.sequence))) }
 }
 
 async function exactSourceRefs(input: {
@@ -141,7 +143,7 @@ async function exactSourceRefs(input: {
     && input.session.runtimeHeadStateJson === input.stateJson
     && input.session.runtimeHeadStateHash === input.stateHash
   if (stateHash !== input.stateHash || (input.fromCache && !exactCachedHead)) {
-    fail('runtime-head', '正式AI读取的Session运行状态头无法验签')
+    fail('runtime-head', new SfProjectCopyText("/source_069471350bce53bf44726fb3",'正式AI读取的Session运行状态头无法验签'))
   }
   const stateRefs: ContextSourceRefV1[] = exactCachedHead
     ? [{
@@ -179,9 +181,9 @@ async function exactSourceRefs(input: {
 }
 
 async function eventSourceRefs(events: readonly ProductRuntimeEvent[]): Promise<ContextSourceRefV1[]> {
-  if (events.length > 64) fail('event-evidence', '单项终态结果超过64条事件证据，拒绝静默截断')
+  if (events.length > 64) fail('event-evidence', new SfProjectCopyText("/source_5c70477b3d66279da5774448",'单项终态结果超过64条事件证据，拒绝静默截断'))
   return Promise.all(events.map(async event => {
-    if (event.id == null) fail('event-evidence', `事件 ${event.sequence} 缺少持久化ID`)
+    if (event.id == null) fail('event-evidence', ((sfDetailP02)=>new SfProjectCopyText("/source_803f054715cb3e6d902aec54",`事件 ${sfDetailP02} 缺少持久化ID`,{p0:sfDetailP02}))(sfCopyParameter(event.sequence)))
     return {
       table: 'productRuntimeEvents',
       recordId: event.id!,
@@ -240,10 +242,10 @@ function eventGroups(events: readonly ProductRuntimeEvent[]): Array<{
 async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldRuntimeContextCatalogV1> {
   const { projectId, worldId, workId, worldGroupId, productRuntimeSessionId: sessionId } = scope
   if (sessionId == null || !Number.isSafeInteger(sessionId) || sessionId < 1) {
-    fail('scope', '冻结资源scope缺少productRuntimeSessionId')
+    fail('scope', new SfProjectCopyText("/source_74203cf85d3113393a4ca508",'冻结资源scope缺少productRuntimeSessionId'))
   }
   if (worldId == null || workId == null) {
-    fail('scope', '冻结资源scope必须包含World和Work')
+    fail('scope', new SfProjectCopyText("/source_77edca226acb544da993fcb1",'冻结资源scope必须包含World和Work'))
   }
   const callerScope = { projectId, worldId, workId }
   const matchesScope = (value: ProductRuntimeSession | undefined): value is ProductRuntimeSession & { id: number } =>
@@ -251,11 +253,11 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     && value.projectId === projectId && value.worldId === worldId && value.workId === workId
     && (worldGroupId === undefined || (worldGroupId ?? null) === (value.worldGroupId ?? null))
   if (!matchesScope(await db.productRuntimeSessions.get(sessionId))) {
-    fail('scope', 'ProductRuntimeSession不存在、产品类型不符或越过WorkspaceScope')
+    fail('scope', new SfProjectCopyText("/source_abe0fdadc356cc19faf22079",'ProductRuntimeSession不存在、产品类型不符或越过WorkspaceScope'))
   }
   const { assertInstanceBinding } = await import('../product/runtime-instances')
   const session = await assertInstanceBinding(sessionId, callerScope)
-  if (!matchesScope(session)) fail('scope', '运行实例绑定在读取期间发生变化')
+  if (!matchesScope(session)) fail('scope', new SfProjectCopyText("/source_aeab096357e4d6e99dd09b5d",'运行实例绑定在读取期间发生变化'))
   const beforeVersion = await readVerifiedProductRuntimeHeadV1(session)
   const cacheKey = canonicalStringify({
     projectId: session.projectId,
@@ -278,14 +280,14 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     db.productRuntimeEvents.where('sessionId').equals(session.id).sortBy('sequence'),
   ])
   if (head.sequence !== beforeVersion.sequence || head.stateHash !== beforeVersion.stateHash) {
-    fail('runtime-head', 'Session运行状态在读取期间发生变化')
+    fail('runtime-head', new SfProjectCopyText("/source_97413bcce5114d16a3f998a6",'Session运行状态在读取期间发生变化'))
   }
   const projection = parseTextOpenWorldSessionProjectionV1(head.state.textOpenWorld)
   assertTextOpenWorldVNextProjectionBindingV1(projection, binding)
   // ProductRuntimeState also contains the instance-created lifecycle events.
   // The vNext projection records only the latest event that changed its own
   // sub-state, so it may legitimately trail the global product sequence.
-  if (projection.lastEventSequence > head.sequence) fail('sequence', 'vNext投影序号不能超过产品事件序号')
+  if (projection.lastEventSequence > head.sequence) fail('sequence', new SfProjectCopyText("/source_4b2bd9ce02d53ee5a33e1a91",'vNext投影序号不能超过产品事件序号'))
   const runtimePackage = binding.runtimePackage
   const modules = parseTextOpenWorldModulesV1(runtimePackage)
   const state = projection.state
@@ -300,9 +302,9 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     binding,
   })
   const location = modules.world.locations.find(item => item.key === state.map.currentLocationKey)
-    ?? fail('location', '当前位置不在冻结运行包')
+    ?? fail('location', new SfProjectCopyText("/source_8cae91eebe07c1b525a33d15",'当前位置不在冻结运行包'))
   const region = modules.world.regions.find(item => item.key === location.regionKey)
-    ?? fail('region', '当前地区不在冻结运行包')
+    ?? fail('region', new SfProjectCopyText("/source_a4c953723372527d063c8b8a",'当前地区不在冻结运行包'))
   const projectedActions = createTextOpenWorldActionRegistryV1(runtimePackage).project(derived.action)
   const availableActions = projectedActions.filter(item => item.available)
   const sceneProjection = projectTextOpenWorldScenesV1(projection)
@@ -750,7 +752,7 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
 
   for (const template of modules.director.templates) {
     const quest = modules.quests.quests.find(item => item.key === template.questKey)
-      ?? fail('director-template', `模板${template.key}缺少任务定义`)
+      ?? fail('director-template', ((sfDetailP03)=>new SfProjectCopyText("/source_31978d1755bd3c9536e1581f",`模板${sfDetailP03}缺少任务定义`,{p0:sfDetailP03}))(sfCopyParameter(template.key)))
     const variants = modules.presentation.taskTextVariants.filter(item => template.variantTextKeys.includes(item.key))
     add({
       kind: 'narrative-blueprint', key: typedResourceKey('narrative-blueprint', session.id, `template:${safeKey(template.key)}`), title: `已选任务模板槽 ${template.key}`,
@@ -907,11 +909,11 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
     || current.runtimeSourceHash !== session.runtimeSourceHash
     || current.productBuildId !== session.productBuildId
     || current.productReleaseId !== session.productReleaseId) {
-    fail('scope', '运行实例绑定在目录构建期间发生变化')
+    fail('scope', new SfProjectCopyText("/source_ecf925de5b8d0d98cae91a08",'运行实例绑定在目录构建期间发生变化'))
   }
   const afterVersion = await readVerifiedProductRuntimeHeadV1(current)
   if (afterVersion.sequence !== beforeVersion.sequence || afterVersion.stateHash !== beforeVersion.stateHash) {
-    fail('stale', '资源目录构建期间Session已经推进')
+    fail('stale', new SfProjectCopyText("/source_00609f868096f5de0df3edbd",'资源目录构建期间Session已经推进'))
   }
   const catalog = {
     session,
@@ -933,9 +935,9 @@ async function loadCatalog(scope: FrozenResourceScopeV1): Promise<TextOpenWorldR
 function cursorOffset(cursor: string | undefined, fingerprint: string): number {
   if (!cursor) return 0
   const match = cursor.match(/^([a-f0-9]{64}):(\d+)$/)
-  if (!match || match[1] !== fingerprint) fail('cursor', '目录cursor不属于当前冻结scope')
+  if (!match || match[1] !== fingerprint) fail('cursor', new SfProjectCopyText("/source_26aca873d0a1e7a4dd81aad1",'目录cursor不属于当前冻结scope'))
   const offset = Number(match[2])
-  if (!Number.isSafeInteger(offset) || offset < 0) fail('cursor', '目录cursor偏移无效')
+  if (!Number.isSafeInteger(offset) || offset < 0) fail('cursor', new SfProjectCopyText("/source_3fc8349613d2248569020d0f",'目录cursor偏移无效'))
   return offset
 }
 
@@ -945,7 +947,7 @@ function page(input: {
   cursor?: string
   limit: number
 }): ResourcePageV1 {
-  if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 1_000) fail('limit', '目录limit必须为1..1000')
+  if (!Number.isSafeInteger(input.limit) || input.limit < 1 || input.limit > 1_000) fail('limit', new SfProjectCopyText("/source_2a93c05098c8a27256f0d404",'目录limit必须为1..1000'))
   const offset = cursorOffset(input.cursor, input.catalog.scopeFingerprint)
   const items = input.resources.slice(offset, offset + input.limit).map(item => item.descriptor)
   const nextOffset = offset + items.length
@@ -978,7 +980,7 @@ function matchesQuery(resource: TextOpenWorldRuntimeContextResourceV1, input: Re
 }
 
 function capped(content: string, maxTokens: number, _depth: ResourceReadInputV1['depth']): string {
-  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) fail('read-budget', 'maxTokens必须为正安全整数')
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 1) fail('read-budget', new SfProjectCopyText("/source_7b3938329084d8f87ac5df30",'maxTokens必须为正安全整数'))
   return content
 }
 
@@ -1001,7 +1003,7 @@ async function searchMetadata(input: ResourceSearchInputV1): Promise<ResourcePag
 async function read(input: ResourceReadInputV1): Promise<ContextResourceReadV1> {
   const catalog = await loadCatalog(input.scope)
   const resource = catalog.resources.find(item => item.descriptor.resourceKey === input.resourceKey)
-    ?? fail('not-found', `资源不存在或已不再可见:${input.resourceKey}`)
+    ?? fail('not-found', ((sfDetailP04)=>new SfProjectCopyText("/source_59bd7fabcd141559f13ab413",`资源不存在或已不再可见:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(input.resourceKey)))
   const source = input.depth === 'index'
     ? `${resource.descriptor.title}\n${resource.descriptor.shortSummary}`
     : input.depth === 'summary'
@@ -1022,7 +1024,7 @@ async function read(input: ResourceReadInputV1): Promise<ContextResourceReadV1> 
 }
 
 async function readOriginal(_input: OriginalEvidenceReadInputV1): Promise<OriginalEvidenceReadV1> {
-  return fail('original-forbidden', '运行时派生投影不提供original读取；精确状态与事件字段由SourceRef和source-snapshot留证')
+  return fail('original-forbidden', new SfProjectCopyText("/source_54128d6a946a7431090142ec",'运行时派生投影不提供original读取；精确状态与事件字段由SourceRef和source-snapshot留证'))
 }
 
 export async function loadTextOpenWorldRuntimeContextCatalogV1(

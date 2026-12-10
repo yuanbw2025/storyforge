@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildArtifactRecordV1,ProductProductionBriefV3,WorkspaceScope } from '../types'
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
@@ -68,5 +69,5 @@ export async function executeAvgVisualImageProcessingTaskV4(input:ProductProduct
     return await executeAvgBoundedImageProcessingV1({request:input,started,raw,entry,task,requirement:raw.requirement,
       recheck:async()=>{await readRaw();await readAvgVisualPlanningExecutionSourcesV4(input,brief)},
       quality:receiptHash=>quality(compiled,raw.row,receiptHash,sourceContextHash)})
-  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:'[avg-process] 本地加工失败',usage())}
+  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:new SfForwardedCopy("/source_1663aa7fc79350e9195bf646",'[avg-process] 本地加工失败'),usage())}
 }

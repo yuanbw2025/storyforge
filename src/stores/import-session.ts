@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy } from "../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../i18n/project-copy-value"
 /**
  * 导入会话 CRUD store。
  *
@@ -70,8 +72,8 @@ async function requireImportSession(sessionId: number): Promise<ImportSession> {
   return session
 }
 
-export class ImportSessionAuthorityError extends Error {
-  constructor(message: string) {
+export class ImportSessionAuthorityError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment) {
     super(message)
     this.name = 'ImportSessionAuthorityError'
   }
@@ -91,20 +93,20 @@ async function assertImportTarget(
   row: Pick<ImportSession, 'projectId' | 'importTarget' | 'targetWorldGroupId'>,
   scope: WorkspaceScope,
 ): Promise<void> {
-  if (row.projectId !== scope.projectId) throw new ImportSessionAuthorityError('导入目标不属于原工作区。')
+  if (row.projectId !== scope.projectId) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_eea4e7bbc4828af9391ea158",'导入目标不属于原工作区。'))
   const project = await db.projects.get(scope.projectId)
   if (!project) throw new ImportSessionUnavailableError()
   const groupId = row.targetWorldGroupId ?? null
   if (row.importTarget === 'reference') {
-    if (groupId !== null) throw new ImportSessionAuthorityError('项目参考不能绑定写入世界组。')
+    if (groupId !== null) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_62ca6f61401bf5d9f70c3265",'项目参考不能绑定写入世界组。'))
     return
   }
   if (row.importTarget !== 'project' || (project.enableMultiWorld && groupId === null))
-    throw new ImportSessionAuthorityError('请确认本次导入的原目标世界组。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_c8e09f64f6eea3c09a1449cb",'请确认本次导入的原目标世界组。'))
   if (groupId !== null) {
     const group = await db.worldGroups.get(groupId)
     if (!group || group.projectId !== scope.projectId || group.worldId !== scope.worldId)
-      throw new ImportSessionAuthorityError('导入目标世界组已删除或不属于原世界。')
+      throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_b6360955a9164a6fe24db1d5",'导入目标世界组已删除或不属于原世界。'))
   }
 }
 
@@ -138,13 +140,13 @@ export async function readImportSessionAuthorityInTransactionV1(
 ): Promise<ImportSession & { targetScope: WorkspaceScope }> {
   const row = await requireImportSession(sessionId)
   if (row.projectId !== projectId || (expected && !sameImportIdentity(row, expected)))
-    throw new ImportSessionAuthorityError('导入会话、原文或目标已经变化；请返回原会话重新确认。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_a3b6555a25a5cd511389883f",'导入会话、原文或目标已经变化；请返回原会话重新确认。'))
   if (!row.targetScope || !hasFrozenImportIdentityV1(row))
-    throw new ImportSessionAuthorityError('这份旧导入没有保存准确的原文和落点；可查看原报告，请重新选择原文件和目标开始新任务。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_a344ba306618dc42981dcc6b",'这份旧导入没有保存准确的原文和落点；可查看原报告，请重新选择原文件和目标开始新任务。'))
   const scope = await resolveScope({ scope: row.targetScope, projectId })
   const project = await db.projects.get(projectId)
   if (project?.activeWorldId !== scope.worldId || project?.activeWorkId !== scope.workId)
-    throw new ImportSessionAuthorityError('当前世界或作品已切换。请回到原导入目标后继续。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_f4e9db9d59ee0839b73b7e94",'当前世界或作品已切换。请回到原导入目标后继续。'))
   await assertImportTarget(row, scope)
   return { ...row, targetScope: scope }
 }
@@ -164,12 +166,12 @@ export async function reserveImportChunkParseV1(session: ImportSession & { id: n
   const claimKey = crypto.randomUUID()
   return db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
     const row = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(session.id, session.projectId, session))
-    if (row.status === 'cancelled' || row.status === 'done') throw new ImportSessionAuthorityError('已结束的导入不能创建新候选。')
+    if (row.status === 'cancelled' || row.status === 'done') throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_f7715cf53696047c7d268e7d",'已结束的导入不能创建新候选。'))
     const chunk = row.chunks[index]
     if (!chunk || chunk.index !== index || row.chunks.find(item => item.status !== 'done')?.index !== index)
-      throw new ImportSessionAuthorityError('请先完成前面的分块确认。')
+      throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_00d5b4597a921efa822b6ced",'请先完成前面的分块确认。'))
     if (chunk.durableParse)
-      throw new ImportSessionAuthorityError('原分块已有候选或尝试记录；请核对原记录，不能再次发送。')
+      throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_efe59495340c6e59b3416f0a",'原分块已有候选或尝试记录；请核对原记录，不能再次发送。'))
     const chunks = row.chunks.map(item => item.index === index ? { ...item, durableParse: { claimKey, runId: null } } : item)
     await db.importSessions.update(session.id, { chunks, updatedAt: Date.now() })
     return claimKey
@@ -181,12 +183,12 @@ export async function bindImportChunkParseRunV1(
 ): Promise<void> {
   await db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups, db.agentRuns), async () => {
     const row = await requireImportSession(session.id)
-    if (!row.targetScope || !sameImportIdentity(row, session)) throw new ImportSessionAuthorityError('原导入会话已变化。')
+    if (!row.targetScope || !sameImportIdentity(row, session)) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_255710d8ff8e5f5e9c70b11b",'原导入会话已变化。'))
     const scope = await resolveScope({ scope: row.targetScope })
     const chunk = row.chunks[index], run = await db.agentRuns.get(runId)
     if (!chunk?.durableParse || chunk.durableParse.claimKey !== claimKey || chunk.durableParse.runId !== null ||
       !run || run.projectId !== scope.projectId || run.workId !== scope.workId)
-      throw new ImportSessionAuthorityError('不能替换或跨作品绑定原分块候选运行。')
+      throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_5f656d4b5e9f60b27c2d39bf",'不能替换或跨作品绑定原分块候选运行。'))
     const chunks = row.chunks.map(item => item.index === index ? { ...item, durableParse: { claimKey, runId } } : item)
     await db.importSessions.update(session.id, { chunks, updatedAt: Date.now() })
   })
@@ -210,17 +212,17 @@ export async function claimImportedReferenceAnalysisInTransactionV1(session: Imp
   const transaction = Dexie.currentTransaction
   if (!transaction || transaction.db !== db || transaction.mode !== 'readwrite' || !transaction.active ||
     importedReferenceAnalysisStartTablesV1().some(table => !transaction.storeNames.includes(table.name)))
-    throw new ImportSessionAuthorityError('缺少原项目参考分析写入事务。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_b2046b954f3b15289c2e3543",'缺少原项目参考分析写入事务。'))
   const original = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(session.id, session.projectId, session))
   const refId = original.publishedReferenceId
   if (original.importTarget !== 'reference' || original.status !== 'done' || refId == null ||
     refId !== session.publishedReferenceId || !original.chunks.every(chunk => chunk.durableParse?.confirmation))
-    throw new ImportSessionAuthorityError('未找到已确认的原项目参考。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_9390b8b06daad0da1531d058",'未找到已确认的原项目参考。'))
   const ref = await transaction.table(db.references.name).get(refId)
   if (!ref || ref.projectId !== original.projectId || ref.workId !== original.targetScope.workId || ref.importSessionId !== original.id)
-    throw new ImportSessionAuthorityError('原项目参考已删除或不属于当前作品。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_48d9a0435f41719c73574ae9",'原项目参考已删除或不属于当前作品。'))
   if (original.referenceAnalysisStartedAt != null)
-    throw new ImportSessionAuthorityError('原分析已开始过。请在项目参考中查看或恢复。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_b1357a08e4f626939820878b",'原分析已开始过。请在项目参考中查看或恢复。'))
   const sessions = transaction.table<ImportSession, number>(db.importSessions.name)
   if (!await sessions.update(session.id, { referenceAnalysisStartedAt: Date.now() }))
     throw new ImportSessionUnavailableError()
@@ -268,10 +270,10 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       await requireImportProject(data.projectId)
       const current = await resolveScope({ projectId: data.projectId })
       if (data.targetScope && !sameScope(current, data.targetScope))
-        throw new ImportSessionAuthorityError('当前世界或作品已切换；请重新确认导入目标。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_547739d609adca7f46104c6b",'当前世界或作品已切换；请重新确认导入目标。'))
       const candidate: ImportSession = { ...data, targetScope: current, createdAt: now(), updatedAt: now() }
       if (candidate.publishedReferenceId != null || candidate.referenceAnalysisStartedAt != null || !hasFrozenImportIdentityV1(candidate) || candidate.chunks.some((chunk, i) => chunk.index !== i || chunk.durableParse !== undefined))
-        throw new ImportSessionAuthorityError('导入缺少冻结的分块原文证据。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_e7e62ea60cfe6ca85c15b2d8",'导入缺少冻结的分块原文证据。'))
       await assertImportTarget(candidate, current)
       const id = await db.importSessions.add(candidate) as number
       return { ...candidate, id }
@@ -288,7 +290,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
         (Object.prototype.hasOwnProperty.call(next, 'publishedReferenceId') && next.publishedReferenceId !== session.publishedReferenceId) ||
         (Object.prototype.hasOwnProperty.call(next, 'referenceAnalysisStartedAt') && next.referenceAnalysisStartedAt !== session.referenceAnalysisStartedAt) ||
         (next.chunks && next.chunks.some((chunk, i) => !sameDurableParse(chunk.durableParse, session.chunks[i].durableParse))))
-        throw new ImportSessionAuthorityError('导入会话身份、原文和目标不能更改。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_e42d3df3f4626bb5dcbc0b3f",'导入会话身份、原文和目标不能更改。'))
       if (!await db.importSessions.update(sessionId, next)) throw new ImportSessionUnavailableError()
       return { ...session, ...next }
     })
@@ -301,7 +303,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       const chunks = session.chunks.map(c => {
         if (c.index !== chunkIndex) return c
         const next = { ...c, ...partial }
-        if (!sameChunkIdentity(c, next) || !sameDurableParse(c.durableParse, next.durableParse)) throw new ImportSessionAuthorityError('导入分块原文身份不能更改。')
+        if (!sameChunkIdentity(c, next) || !sameDurableParse(c.durableParse, next.durableParse)) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_c8ea8eeaaec1ded034990a02",'导入分块原文身份不能更改。'))
         return next
       })
       const next = { chunks, updatedAt: now() }
@@ -348,7 +350,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
     }
     await db.transaction('rw', db.projects, db.importSessions, db.importFiles, async () => {
       const session = await requireImportSession(sessionId)
-      if (row.fileHash !== session.fileHash) throw new ImportSessionAuthorityError('原文档案与原导入文件不一致。')
+      if (row.fileHash !== session.fileHash) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_331a057d727f4668f9b3b4b6",'原文档案与原导入文件不一致。'))
       await db.importFiles.put(row)
     })
   },

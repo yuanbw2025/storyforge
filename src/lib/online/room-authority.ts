@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from "../agent/run/hash";
 
 export type OnlineRoomRoleV1 = "gm" | "player" | "spectator";
@@ -174,17 +177,17 @@ interface LocalRoomStateV1 {
   pendingGmTransfer: StoredGmTransferV1 | null;
 }
 
-export class OnlineRoomAuthorityError extends Error {
+export class OnlineRoomAuthorityError extends SfNativeDiagnosticError {
   constructor(
     public readonly code: string,
-    message: string,
+    message: string | SfNativeDiagnosticFragment,
   ) {
-    super(`[online-room:${code}] ${message}`);
+    super(message, `[online-room:${code}] `);
     this.name = "OnlineRoomAuthorityError";
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new OnlineRoomAuthorityError(code, message);
 }
 
@@ -192,36 +195,36 @@ function token(): string {
   return `${crypto.randomUUID()}.${crypto.randomUUID()}`;
 }
 
-function key(value: unknown, label: string, maximum = 200): string {
-  if (typeof value !== "string") fail("protocol", `${label} 必须是字符串`);
+function key(value: unknown, label: string | SfProjectCopyFragment, maximum = 200): string {
+  if (typeof value !== "string") fail("protocol", ((sfDetailP0)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP0} 必须是字符串`,{p0:sfDetailP0}))(sfCopyParameter(label)));
   const result = value.trim();
   if (
     !result ||
     result.length > maximum ||
     !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(result)
   ) {
-    fail("protocol", `${label} 无效`);
+    fail("protocol", ((sfDetailP02)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP02} 无效`,{p0:sfDetailP02}))(sfCopyParameter(label)));
   }
   return result;
 }
 
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== "string") fail("protocol", `${label} 必须是字符串`);
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== "string") fail("protocol", ((sfDetailP03)=>new SfProjectCopyText("/source_105f4c9e14088064ffa0f788",`${sfDetailP03} 必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)));
   const result = value.trim().normalize("NFC");
-  if (!result || result.length > maximum) fail("protocol", `${label} 无效`);
+  if (!result || result.length > maximum) fail("protocol", ((sfDetailP04)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP04} 无效`,{p0:sfDetailP04}))(sfCopyParameter(label)));
   return result;
 }
 
-function sha(value: unknown, label: string): string {
+function sha(value: unknown, label: string | SfProjectCopyFragment): string {
   const result = text(value, label, 64);
   if (!/^[0-9a-f]{64}$/.test(result))
-    fail("protocol", `${label} 必须是 sha256`);
+    fail("protocol", ((sfDetailP05)=>new SfProjectCopyText("/source_9bba2feb61571f15b5adbcdf",`${sfDetailP05} 必须是 sha256`,{p0:sfDetailP05}))(sfCopyParameter(label)));
   return result;
 }
 
 function parseCommand(value: OnlineRoomCommandV1): OnlineRoomCommandV1 {
   if (!value || typeof value !== "object" || Array.isArray(value))
-    fail("protocol", "命令必须是对象");
+    fail("protocol", new SfProjectCopyText("/source_4102f2b831cdaa7c42dbd9c0","命令必须是对象"));
   const expected = [
     "protocolVersion",
     "roomId",
@@ -239,8 +242,8 @@ function parseCommand(value: OnlineRoomCommandV1): OnlineRoomCommandV1 {
     actual.length !== expected.length ||
     actual.some((field) => !expected.includes(field))
   )
-    fail("protocol", "命令字段不在闭集");
-  if (value.protocolVersion !== 1) fail("protocol_version", "协议版本不受支持");
+    fail("protocol", new SfProjectCopyText("/source_4a67d80653dd6934aff9b4c5","命令字段不在闭集"));
+  if (value.protocolVersion !== 1) fail("protocol_version", new SfProjectCopyText("/source_e493a7f07dee5539b66f0dba","协议版本不受支持"));
   const kinds: OnlineRoomCommandKindV1[] = [
     "safety.pause",
     "safety.resume",
@@ -267,12 +270,12 @@ function parseCommand(value: OnlineRoomCommandV1): OnlineRoomCommandV1 {
     "tabletop.fog",
     "tabletop.layer",
   ];
-  if (!kinds.includes(value.kind)) fail("protocol", "命令 kind 无效");
+  if (!kinds.includes(value.kind)) fail("protocol", new SfProjectCopyText("/source_f66fe89873604e14747ac859","命令 kind 无效"));
   if (!Number.isInteger(value.expectedSequence) || value.expectedSequence < 0)
-    fail("protocol", "expectedSequence 无效");
+    fail("protocol", new SfProjectCopyText("/source_95b1a7d17a85d3b19ff39be1","expectedSequence 无效"));
   const encoded = JSON.stringify(value.payload);
   if (encoded === undefined || encoded.length > 64_000)
-    fail("payload_too_large", "命令 payload 超过 64KB");
+    fail("payload_too_large", new SfProjectCopyText("/source_1c18bfaec3c0f3bb94b9526f","命令 payload 超过 64KB"));
   return {
     protocolVersion: 1,
     roomId: key(value.roomId, "roomId"),
@@ -292,7 +295,7 @@ function authorize(
   command: OnlineRoomCommandV1,
 ): void {
   if (member.role === "spectator" && command.kind !== "chat.message") {
-    fail("forbidden", "观战者不能提交游戏命令");
+    fail("forbidden", new SfProjectCopyText("/source_0ec9d1649905dbb325b3cbd9","观战者不能提交游戏命令"));
   }
   if (
     [
@@ -306,90 +309,90 @@ function authorize(
     ) &&
     member.role !== "gm"
   ) {
-    fail("forbidden", "该命令只允许 GM 提交");
+    fail("forbidden", new SfProjectCopyText("/source_4df1ec0589ef7807ba805fb9","该命令只允许 GM 提交"));
   }
   if (
     ["tabletop.fog", "tabletop.layer"].includes(command.kind) &&
     member.role !== "gm"
   ) {
-    fail("forbidden", "迷雾和图层命令只允许 GM 提交");
+    fail("forbidden", new SfProjectCopyText("/source_f9abb2db70aa513ccaea01ea","迷雾和图层命令只允许 GM 提交"));
   }
   if (command.kind === "tabletop.move") {
     if (
       member.role === "player" &&
       (!member.actorKey || command.actorKey !== member.actorKey)
     ) {
-      fail("actor_spoof", "玩家只能移动自己角色的桌面 token");
+      fail("actor_spoof", new SfProjectCopyText("/source_616df706af0d2ff6bff59524","玩家只能移动自己角色的桌面 token"));
     }
     if (member.role !== "gm" && member.role !== "player")
-      fail("forbidden", "桌面移动需要游戏席位");
+      fail("forbidden", new SfProjectCopyText("/source_ff55bb3dea23b5fce57f7945","桌面移动需要游戏席位"));
   }
   if (["intent.submit", "rule.action", "dice.request"].includes(command.kind)) {
     if (
       member.role === "player" &&
       (!member.actorKey || command.actorKey !== member.actorKey)
     ) {
-      fail("actor_spoof", "玩家只能为自己的已分配角色提交命令");
+      fail("actor_spoof", new SfProjectCopyText("/source_3de6acf473128cb90180695b","玩家只能为自己的已分配角色提交命令"));
     }
     if (member.role !== "gm" && member.role !== "player")
-      fail("forbidden", "该命令需要游戏席位");
+      fail("forbidden", new SfProjectCopyText("/source_6df4b2b22028b232e9abe0dc","该命令需要游戏席位"));
   }
   if (command.kind === "human.response") {
     if (member.role !== "player") {
-      fail("forbidden", "真人角色回应只能由已认证的玩家席位提交");
+      fail("forbidden", new SfProjectCopyText("/source_5abaa3057679e7b9b5506270","真人角色回应只能由已认证的玩家席位提交"));
     }
     if (!member.actorKey || command.actorKey !== member.actorKey) {
-      fail("actor_spoof", "玩家只能回应自己已分配的角色窗口");
+      fail("actor_spoof", new SfProjectCopyText("/source_2915c62b3779530726ab5b93","玩家只能回应自己已分配的角色窗口"));
     }
   }
   if (command.kind === "item.command") {
     if (member.role === "player" && (!member.actorKey || command.actorKey !== member.actorKey)) {
-      fail("actor_spoof", "玩家只能操作自己角色持有的物品");
+      fail("actor_spoof", new SfProjectCopyText("/source_0e862e3516d2a805392bb77c","玩家只能操作自己角色持有的物品"));
     }
     if (member.role !== "gm" && member.role !== "player") {
-      fail("forbidden", "物品命令需要游戏席位");
+      fail("forbidden", new SfProjectCopyText("/source_eae63cb8920728eb8d3cda9d","物品命令需要游戏席位"));
     }
   }
   if (command.kind === "rest.complete") {
     if (member.role !== "gm" || command.actorKey != null) {
-      fail("forbidden", "休息结算只能由 GM 提交");
+      fail("forbidden", new SfProjectCopyText("/source_dd225905d450933fc7b45531","休息结算只能由 GM 提交"));
     }
   }
   if (command.kind === "effects.apply" && command.actorKey != null) {
-    fail("protocol", "GM 提交后果计划不得伪装成玩家角色命令");
+    fail("protocol", new SfProjectCopyText("/source_306237b3bd6ba47daa50a5ae","GM 提交后果计划不得伪装成玩家角色命令"));
   }
   if (command.kind === "effects.choice.propose" && command.actorKey != null) {
-    fail("protocol", "GM 提交玩家后果选择不得伪装成玩家角色命令");
+    fail("protocol", new SfProjectCopyText("/source_3b40c6bdcb8512eda21b92a6","GM 提交玩家后果选择不得伪装成玩家角色命令"));
   }
   if (command.kind === "effects.choice.resolve") {
     if (member.role === "player" && (!member.actorKey || command.actorKey !== member.actorKey)) {
-      fail("actor_spoof", "玩家只能确认自己角色的后果选择");
+      fail("actor_spoof", new SfProjectCopyText("/source_1a735afd1f44fe17853e45d8","玩家只能确认自己角色的后果选择"));
     }
     if (member.role === "gm" && command.actorKey == null) {
-      fail("protocol", "GM 代管纯 AI 席位选择时必须明确角色");
+      fail("protocol", new SfProjectCopyText("/source_e3391e6c6caf90a0eb336c83","GM 代管纯 AI 席位选择时必须明确角色"));
     }
     if (member.role !== "gm" && member.role !== "player") {
-      fail("forbidden", "后果选择需要已认证的游戏席位");
+      fail("forbidden", new SfProjectCopyText("/source_46e772ab1174189db71ca57f","后果选择需要已认证的游戏席位"));
     }
   }
   if (
     ["campaign.session.start", "campaign.session.complete", "ai.player.run", "ai.gm.act", "ai.gm.narrate"].includes(command.kind) &&
     command.actorKey != null
   ) {
-    fail("protocol", "GM 服务命令不得由客户端绑定或伪装成玩家角色");
+    fail("protocol", new SfProjectCopyText("/source_b0e6c608ea73b17de73121f1","GM 服务命令不得由客户端绑定或伪装成玩家角色"));
   }
   if (command.kind === "clue.reveal") {
     if (
       member.role === "player" &&
       (!member.actorKey || command.actorKey !== member.actorKey)
     ) {
-      fail("actor_spoof", "玩家只能为自己的已分配角色发现线索");
+      fail("actor_spoof", new SfProjectCopyText("/source_7e03f997815555a85a430e00","玩家只能为自己的已分配角色发现线索"));
     }
     if (member.role !== "gm" && member.role !== "player")
-      fail("forbidden", "线索命令需要游戏席位");
+      fail("forbidden", new SfProjectCopyText("/source_fde630a8df0453eeb76e1087","线索命令需要游戏席位"));
   }
   if (command.kind === "gm.narrate" && command.actorKey != null)
-    fail("protocol", "GM 叙事不得伪装成玩家角色命令");
+    fail("protocol", new SfProjectCopyText("/source_ff048046797e997dbbe31deb","GM 叙事不得伪装成玩家角色命令"));
 }
 
 function visibleEvent(
@@ -514,7 +517,7 @@ export class AuthoritativeOnlineRoomV1 {
         (member) => member.role === "gm",
       );
       if (!gm || gm.tokenHash !== presented)
-        fail("unauthorized", "主持凭据不属于该房间");
+        fail("unauthorized", new SfProjectCopyText("/source_fd46a5539b0485ff5084cc41","主持凭据不属于该房间"));
       gm.connected = true;
       gm.lastSeenAt = this.now();
       return {
@@ -535,7 +538,7 @@ export class AuthoritativeOnlineRoomV1 {
     assertDurableAdapter(input.adapter, input.persistence);
     const roomId = key(input.roomId, "roomId");
     const snapshot = await input.persistence.load(roomId);
-    if (!snapshot) fail("room_not_found", "持久化房间不存在");
+    if (!snapshot) fail("room_not_found", new SfProjectCopyText("/source_c6e0cfeb9f77e7680015b644","持久化房间不存在"));
     await verifyOnlineRoomSnapshotV1(snapshot, roomId);
     const room = new AuthoritativeOnlineRoomV1(
       snapshot.roomId,
@@ -583,18 +586,18 @@ export class AuthoritativeOnlineRoomV1 {
   }): Promise<{ inviteId: string; inviteToken: string }> {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
-      if (gm.role !== "gm") fail("forbidden", "只有 GM 可以签发邀请");
+      if (gm.role !== "gm") fail("forbidden", new SfProjectCopyText("/source_1a9acd6b65b21412ee17f142","只有 GM 可以签发邀请"));
       if (!Number.isFinite(input.expiresAt) || input.expiresAt <= this.now())
-        fail("invite", "邀请过期时间无效");
+        fail("invite", new SfProjectCopyText("/source_05c14ef40ea705f6f91bf4bd","邀请过期时间无效"));
       const maximumUses = input.maximumUses ?? 1;
       if (!Number.isInteger(maximumUses) || maximumUses < 1 || maximumUses > 20)
-        fail("invite", "邀请使用次数无效");
+        fail("invite", new SfProjectCopyText("/source_7de534008c3ab739fa29d077","邀请使用次数无效"));
       const actorKey =
         input.actorKey == null ? null : key(input.actorKey, "actorKey");
       if (input.role === "player" && !actorKey)
-        fail("invite", "玩家邀请必须绑定角色席位");
+        fail("invite", new SfProjectCopyText("/source_5b2fec8e7ddd86ea95968602","玩家邀请必须绑定角色席位"));
       if (input.role === "spectator" && actorKey)
-        fail("invite", "观战邀请不能绑定角色");
+        fail("invite", new SfProjectCopyText("/source_2529737295d9afbf78194014","观战邀请不能绑定角色"));
       const stableInvite =
         input.stableInvite == null
           ? null
@@ -619,7 +622,7 @@ export class AuthoritativeOnlineRoomV1 {
             existing.actorKey !== actorKey ||
             existing.expiresAt !== input.expiresAt
           ) {
-            fail("request_conflict", "稳定邀请 ID 已被不同邀请占用");
+            fail("request_conflict", new SfProjectCopyText("/source_101cc5b5843e3cdb5b853c3c","稳定邀请 ID 已被不同邀请占用"));
           }
           return stableInvite;
         }
@@ -630,7 +633,7 @@ export class AuthoritativeOnlineRoomV1 {
           (member) => member.actorKey === actorKey,
         )
       )
-        fail("seat_taken", "角色席位已经占用");
+        fail("seat_taken", new SfProjectCopyText("/source_8255d187588e3a5663e3e467","角色席位已经占用"));
       const inviteToken = stableInvite?.inviteToken ?? token();
       const invite: StoredInviteV1 = {
         inviteId: stableInvite?.inviteId ?? `invite.${crypto.randomUUID()}`,
@@ -662,7 +665,7 @@ export class AuthoritativeOnlineRoomV1 {
         (input.principalBinding == null) !==
         (input.memberAuthToken == null)
       ) {
-        fail("protocol", "账号身份绑定和成员凭据必须同时提供");
+        fail("protocol", new SfProjectCopyText("/source_821a5f2adb39aa2522fa420e","账号身份绑定和成员凭据必须同时提供"));
       }
       const principalHash =
         input.principalBinding == null
@@ -681,7 +684,7 @@ export class AuthoritativeOnlineRoomV1 {
         if (existing) {
           const presented = await hashCanonicalValue(suppliedAuthToken);
           if (!this.memberAcceptsTokenHash(existing, presented)) {
-            fail("unauthorized", "账号已绑定房间席位，但恢复凭据无效");
+            fail("unauthorized", new SfProjectCopyText("/source_4a766b4e2fb9e18da9a861d1","账号已绑定房间席位，但恢复凭据无效"));
           }
           existing.connected = true;
           existing.lastSeenAt = this.now();
@@ -702,7 +705,7 @@ export class AuthoritativeOnlineRoomV1 {
             text(input.inviteToken, "inviteToken", 500),
           ))
       ) {
-        fail("invite_invalid", "邀请不存在、已过期或凭据无效");
+        fail("invite_invalid", new SfProjectCopyText("/source_d01e652ef5384f4599bb7dbc","邀请不存在、已过期或凭据无效"));
       }
       if (
         invite.actorKey &&
@@ -710,7 +713,7 @@ export class AuthoritativeOnlineRoomV1 {
           (member) => member.actorKey === invite.actorKey,
         )
       ) {
-        fail("seat_taken", "角色席位已经占用");
+        fail("seat_taken", new SfProjectCopyText("/source_8255d187588e3a5663e3e467","角色席位已经占用"));
       }
       const authToken = suppliedAuthToken ?? token();
       const member: StoredMemberV1 = {
@@ -751,7 +754,7 @@ export class AuthoritativeOnlineRoomV1 {
       const member = [...this.members.values()].find(
         (row) => row.principalHash === principalHash,
       );
-      if (!member) fail("room_not_found", "账号尚未绑定该房间席位");
+      if (!member) fail("room_not_found", new SfProjectCopyText("/source_c158edbdfb67956908772440","账号尚未绑定该房间席位"));
       const authToken = text(input.memberAuthToken, "memberAuthToken", 500);
       const tokenHash = await hashCanonicalValue(authToken);
       if (!this.memberAcceptsTokenHash(member, tokenHash)) {
@@ -774,9 +777,9 @@ export class AuthoritativeOnlineRoomV1 {
     return this.runMutation(async () => {
       const command = parseCommand(value);
       if (command.roomId !== this.roomId)
-        fail("room_mismatch", "命令 roomId 不属于当前房间");
+        fail("room_mismatch", new SfProjectCopyText("/source_7342904eefa17f2ddefcdaba","命令 roomId 不属于当前房间"));
       if (command.releaseHash !== this.releaseHash)
-        fail("release_spoof", "命令伪造或使用了过期 ProductRelease");
+        fail("release_spoof", new SfProjectCopyText("/source_7a9f79fb5526869bd6cf2e35","命令伪造或使用了过期 ProductRelease"));
       const member = await this.authenticate(
         command.memberId,
         command.authToken,
@@ -790,11 +793,11 @@ export class AuthoritativeOnlineRoomV1 {
       const prior = this.receipts.get(receiptKey);
       if (prior) {
         if (prior.fingerprint !== fingerprint)
-          fail("request_conflict", "requestId 已被不同命令使用");
+          fail("request_conflict", new SfProjectCopyText("/source_d53c9e55f17c3fb58fd138ed","requestId 已被不同命令使用"));
         return { ...structuredClone(prior.receipt), duplicate: true };
       }
       if (command.expectedSequence !== this.sequence)
-        fail("stale_cursor", `房间已推进到 #${this.sequence}`);
+        fail("stale_cursor", ((sfDetailP06)=>new SfProjectCopyText("/source_aa0877ffa2946ad7ea36e2aa",`房间已推进到 #${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(this.sequence)));
       this.enforceRateLimit(member.memberId);
       const { authToken: _authToken, ...safeCommand } = command;
       const applied = await this.adapter.apply({
@@ -811,7 +814,7 @@ export class AuthoritativeOnlineRoomV1 {
         !applied.eventType.trim() ||
         !/^[0-9a-f]{64}$/.test(applied.resultingStateHash)
       ) {
-        fail("adapter_invalid", "领域适配器返回了无效事件或状态哈希");
+        fail("adapter_invalid", new SfProjectCopyText("/source_14d134a4dc116efe1f2e94a8","领域适配器返回了无效事件或状态哈希"));
       }
       const event: StoredRoomEventV1 = {
         ...structuredClone(applied),
@@ -852,7 +855,7 @@ export class AuthoritativeOnlineRoomV1 {
         input.afterSequence < 0 ||
         input.afterSequence > this.sequence
       ) {
-        fail("cursor_invalid", "重连 cursor 无效");
+        fail("cursor_invalid", new SfProjectCopyText("/source_fe4ed057244957a70a56e605","重连 cursor 无效"));
       }
       member.connected = true;
       member.lastSeenAt = this.now();
@@ -892,7 +895,7 @@ export class AuthoritativeOnlineRoomV1 {
   ): Promise<OnlineRoomMemberV1[]> {
     return this.authenticate(memberId, authToken).then((member) => {
       if (member.role !== "gm")
-        fail("forbidden", "只有 GM 可以读取完整房间成员");
+        fail("forbidden", new SfProjectCopyText("/source_167a235e0efbfad3bc0647ec","只有 GM 可以读取完整房间成员"));
       return [...this.members.values()].map((row) => this.publicMember(row));
     });
   }
@@ -915,7 +918,7 @@ export class AuthoritativeOnlineRoomV1 {
   }> {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
-      if (gm.role !== "gm") fail("forbidden", "只有当前 GM 可以发起主持移交");
+      if (gm.role !== "gm") fail("forbidden", new SfProjectCopyText("/source_f76f46a4c833957b72b57c6a","只有当前 GM 可以发起主持移交"));
       const target = this.members.get(
         key(input.targetMemberId, "targetMemberId"),
       );
@@ -925,14 +928,14 @@ export class AuthoritativeOnlineRoomV1 {
         !target.actorKey ||
         !target.connected
       ) {
-        fail("transfer_invalid", "主持只能移交给当前在线且已绑定角色的玩家");
+        fail("transfer_invalid", new SfProjectCopyText("/source_7fadb183c75ac2c9d2af8115","主持只能移交给当前在线且已绑定角色的玩家"));
       }
       if (
         !Number.isInteger(input.expiresAt) ||
         input.expiresAt <= this.now() ||
         input.expiresAt > this.now() + 10 * 60_000
       ) {
-        fail("transfer_invalid", "主持移交有效期必须在未来 10 分钟内");
+        fail("transfer_invalid", new SfProjectCopyText("/source_d352e5af7da7397f6e8c0481","主持移交有效期必须在未来 10 分钟内"));
       }
       const transfer: StoredGmTransferV1 = {
         transferId: `transfer.${crypto.randomUUID()}`,
@@ -980,7 +983,7 @@ export class AuthoritativeOnlineRoomV1 {
         transfer.targetMemberId !== target.memberId ||
         transfer.expiresAt <= this.now()
       ) {
-        fail("transfer_invalid", "主持移交不存在、已过期或不属于当前成员");
+        fail("transfer_invalid", new SfProjectCopyText("/source_68fd3488159c37eb799cc088","主持移交不存在、已过期或不属于当前成员"));
       }
       const formerGm = this.members.get(transfer.fromGmMemberId);
       if (
@@ -989,7 +992,7 @@ export class AuthoritativeOnlineRoomV1 {
         target.role !== "player" ||
         target.actorKey !== transfer.targetActorKey
       ) {
-        fail("transfer_conflict", "主持或目标席位在确认前已经变化");
+        fail("transfer_conflict", new SfProjectCopyText("/source_7c0bd190e9b2f93eb1e24251","主持或目标席位在确认前已经变化"));
       }
       formerGm.role = "player";
       formerGm.actorKey = transfer.targetActorKey;
@@ -1029,7 +1032,7 @@ export class AuthoritativeOnlineRoomV1 {
         transfer.fromGmMemberId !== gm.memberId ||
         transfer.transferId !== key(input.transferId, "transferId")
       ) {
-        fail("transfer_invalid", "当前成员不能取消该主持移交");
+        fail("transfer_invalid", new SfProjectCopyText("/source_6eba2ac9ee27b0dab408382e","当前成员不能取消该主持移交"));
       }
       this.pendingGmTransfer = null;
       const event = await this.appendAuthorityEvent(
@@ -1051,7 +1054,7 @@ export class AuthoritativeOnlineRoomV1 {
       text(authToken, "authToken", 500),
     );
     if (!member || !this.memberAcceptsTokenHash(member, presented))
-      fail("unauthorized", "成员凭据无效");
+      fail("unauthorized", new SfProjectCopyText("/source_691594835c1b77dc0f22244c","成员凭据无效"));
     return member;
   }
 
@@ -1081,7 +1084,7 @@ export class AuthoritativeOnlineRoomV1 {
       (timestamp) => timestamp > cutoff,
     );
     if (recent.length >= this.rateLimit.commands)
-      fail("rate_limited", "命令速率超过房间上限");
+      fail("rate_limited", new SfProjectCopyText("/source_6467c72f39dd2715b0a1e47e","命令速率超过房间上限"));
     recent.push(this.now());
     this.rateWindows.set(memberId, recent);
   }
@@ -1129,7 +1132,7 @@ export class AuthoritativeOnlineRoomV1 {
       const message = (error: unknown) => error instanceof Error ? error.message : String(error);
       throw Object.assign(new OnlineRoomAuthorityError(
         "rollback_failed",
-        `${message(rollback.originalError)}；恢复失败：${errors.map(message).join("；")}`,
+        ((sfForwardedP0,sfForwardedP1) => new SfForwardedCopy("/source_2b47c2570c8468003412c4d9",`${sfForwardedP0}；恢复失败：${sfForwardedP1}`,{p0:sfForwardedP0,p1:sfForwardedP1}))(sfForwardedParameter(message(rollback.originalError)),sfForwardedParameter(errors.map(message).join("；"))),
       ), { cause: rollback.originalError, rollbackErrors: errors });
     }
     this.pendingRollback = null;
@@ -1171,7 +1174,7 @@ export class AuthoritativeOnlineRoomV1 {
       expectedRevision: null,
       snapshot,
     });
-    if (!stored) fail("room_conflict", "房间 ID 已存在");
+    if (!stored) fail("room_conflict", new SfProjectCopyText("/source_b4d1ccce23db0ce46e505f97","房间 ID 已存在"));
     this.revision = 1;
   }
 
@@ -1183,7 +1186,7 @@ export class AuthoritativeOnlineRoomV1 {
       expectedRevision: this.revision,
       snapshot,
     });
-    if (!stored) fail("persistence_conflict", "房间持久化版本冲突，请重新加载");
+    if (!stored) fail("persistence_conflict", new SfProjectCopyText("/source_8aaf40e278023939bbbc99de","房间持久化版本冲突，请重新加载"));
     this.revision = snapshot.revision;
   }
 
@@ -1250,7 +1253,7 @@ function assertDurableAdapter(
   ) {
     fail(
       "adapter_not_durable",
-      "持久化房间要求领域适配器实现 checkpoint 导出与恢复",
+      new SfProjectCopyText("/source_c5c4bbcf52f38557ab929c4f","持久化房间要求领域适配器实现 checkpoint 导出与恢复"),
     );
   }
 }
@@ -1279,17 +1282,17 @@ export async function verifyOnlineRoomSnapshotV1(
     !Array.isArray(snapshot.rateWindows) ||
     !/^[0-9a-f]{64}$/.test(snapshot.integrityHash)
   ) {
-    fail("snapshot_invalid", "房间快照结构无效");
+    fail("snapshot_invalid", new SfProjectCopyText("/source_4f20e074db0ce5b4f5c519e8","房间快照结构无效"));
   }
   const { integrityHash, ...payload } = snapshot;
   if ((await hashCanonicalValue(payload)) !== integrityHash)
-    fail("snapshot_corrupt", "房间快照完整性校验失败");
+    fail("snapshot_corrupt", new SfProjectCopyText("/source_69a60288c6481fe13d44cac2","房间快照完整性校验失败"));
   sha(snapshot.releaseHash, "releaseHash");
   if (
     snapshot.events.length !== snapshot.sequence ||
     snapshot.events.some((event, index) => event.sequence !== index + 1)
   ) {
-    fail("snapshot_corrupt", "房间事件序列不连续");
+    fail("snapshot_corrupt", new SfProjectCopyText("/source_a444be37d40232d6a3051fc3","房间事件序列不连续"));
   }
   const gmMembers = snapshot.members.filter((member) => member.role === "gm");
   const actorKeys = snapshot.members.flatMap((member) =>
@@ -1302,7 +1305,7 @@ export async function verifyOnlineRoomSnapshotV1(
   ) {
     fail(
       "snapshot_corrupt",
-      "房间必须且只能有一个无角色绑定 GM，玩家角色绑定不得重复",
+      new SfProjectCopyText("/source_5ebc609f5063a9f9923d0beb","房间必须且只能有一个无角色绑定 GM，玩家角色绑定不得重复"),
     );
   }
   const transfer = snapshot.pendingGmTransfer;
@@ -1323,7 +1326,7 @@ export async function verifyOnlineRoomSnapshotV1(
       target.role !== "player" ||
       target.actorKey !== transfer.targetActorKey
     ) {
-      fail("snapshot_corrupt", "待确认主持移交引用无效");
+      fail("snapshot_corrupt", new SfProjectCopyText("/source_b6d542152a8a2e87055f1a3b","待确认主持移交引用无效"));
     }
   }
 }

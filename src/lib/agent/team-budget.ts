@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
 import type { ChatMessage } from '../types'
 
@@ -32,8 +34,8 @@ const POLICIES: Record<AgentTeamBudgetProfile, AgentTeamBudgetPolicy> = {
   expanded: { profile: 'expanded', maxTokens: 240_000, maxCalls: 7, maxCanonRetries: 1 },
 }
 
-export class AgentTeamBudgetExceededError extends Error {
-  constructor(message: string) {
+export class AgentTeamBudgetExceededError extends SfNativeDiagnosticError {
+  constructor(message: string | SfNativeDiagnosticFragment) {
     super(message)
     this.name = 'AgentTeamBudgetExceededError'
   }
@@ -83,7 +85,7 @@ export class AgentTeamBudgetTracker {
         && restored.canonRetries >= 0
         && restored.canonRetries <= this.policy.maxCanonRetries
       if (!matchesPolicy || !validUsage) {
-        throw new AgentTeamBudgetExceededError('持久化的 Agent 团队预算证据无效或与当前策略不一致。')
+        throw new AgentTeamBudgetExceededError(new SfForwardedCopy("/source_497d2b4e20e1de4a2d3d0c96",'持久化的 Agent 团队预算证据无效或与当前策略不一致。'))
       }
       this.usedTokens = restored.usedTokens
       this.calls = restored.calls
@@ -128,7 +130,7 @@ export class AgentTeamBudgetTracker {
 
   private consumeReservation(reservation: AgentTeamCallReservation): void {
     if (this.outstandingReservations.get(reservation.reservationId) !== reservation) {
-      throw new AgentTeamBudgetExceededError(`模型调用“${reservation.label}”的预算预留不存在或已经结算。`)
+      throw new AgentTeamBudgetExceededError(((sfForwardedP0) => new SfForwardedCopy("/source_3198e29930e838d0c3ab0a5e",`模型调用“${sfForwardedP0}”的预算预留不存在或已经结算。`,{p0:sfForwardedP0}))(sfForwardedParameter(reservation.label)))
     }
     this.outstandingReservations.delete(reservation.reservationId)
   }

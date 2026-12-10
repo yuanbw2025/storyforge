@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { verifiedResourcePresentationMetadataV1, verifiedResourceReadPresentationV1, verifyResourcePresentationEvidenceV1, type ResourcePresentationEvidenceV1 } from './resource-presentation'
 import { formatGatewayResourceBlock, formatGatewayAdditionalBlock, formatGatewayOriginalBlock, formatGatewayPlanningGoal } from './context-text'
@@ -139,14 +141,14 @@ export interface ContextGatewayExecutionV1 {
   }
 }
 
-export class ContextGatewayExecutionErrorV1 extends Error {
-  constructor(readonly code: string, message: string) {
-    super(`[context-gateway-execution:${code}] ${message}`)
+export class ContextGatewayExecutionErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly code: string, message: string | SfNativeDiagnosticFragment) {
+    super(message, `[context-gateway-execution:${code}] `)
     this.name = 'ContextGatewayExecutionErrorV1'
   }
 }
 
-function fail(code: string, message: string): never {
+function fail(code: string, message: string | SfProjectCopyFragment): never {
   throw new ContextGatewayExecutionErrorV1(code, message)
 }
 
@@ -154,7 +156,7 @@ function frozenScope(input: ExecuteContextGatewayInputV1): FrozenResourceScopeV1
   if (input.resourceScope) {
     if (input.resourceScope.runtimeActorKey !== undefined && (input.resourceScope.productRuntimeSessionId == null
       || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(input.resourceScope.runtimeActorKey))) {
-      fail('resource-scope', 'runtimeActorKey 必须绑定明确 instance')
+      fail('resource-scope', new SfProjectCopyText("/source_cb5e195dc7d80c6b8344088d",'runtimeActorKey 必须绑定明确 instance'))
     }
     if (input.resourceScope.projectId !== input.scope.projectId
       || (input.resourceScope.worldId != null && input.resourceScope.worldId !== input.scope.worldId)
@@ -162,7 +164,7 @@ function frozenScope(input: ExecuteContextGatewayInputV1): FrozenResourceScopeV1
       || (input.resourceScope.productRuntimeSessionId != null
         && (!Number.isSafeInteger(input.resourceScope.productRuntimeSessionId)
           || input.resourceScope.productRuntimeSessionId < 1))) {
-      fail('resource-scope', '冻结资源 scope 不属于当前 AgentRunOwnerScopeV1')
+      fail('resource-scope', new SfProjectCopyText("/source_78fa7896d18e903024248958",'冻结资源 scope 不属于当前 AgentRunOwnerScopeV1'))
     }
     return { ...input.resourceScope }
   }
@@ -189,7 +191,7 @@ function narrowedAccessPolicy(input: ExecuteContextGatewayInputV1, materialPolic
     || override.maxReadCalls > declared.maxReadCalls
     || (override.allowOriginalRead && !declared.allowOriginalRead)
     || override.candidateAccess !== 'forbidden') {
-    fail('policy-override', 'SourcePlan policy 超出 Agent Skill 的静态权限')
+    fail('policy-override', new SfProjectCopyText("/source_2023478173421929d3bfcfdf",'SourcePlan policy 超出 Agent Skill 的静态权限'))
   }
   return structuredClone(override)
 }
@@ -212,7 +214,7 @@ async function collectCatalog(session: ContextGatewayToolSessionV1): Promise<{
     if (!kinds.length) continue
     let cursor: string | undefined
     do {
-      if (++pages > MAX_CATALOG_PAGES) fail('catalog-page-budget', `目录超过 ${MAX_CATALOG_PAGES} 页，拒绝静默截断`)
+      if (++pages > MAX_CATALOG_PAGES) fail('catalog-page-budget', ((sfDetailP0)=>new SfProjectCopyText("/source_d508a1878da5713eb0d36379",`目录超过 ${sfDetailP0} 页，拒绝静默截断`,{p0:sfDetailP0}))(sfCopyParameter(MAX_CATALOG_PAGES)))
       const raw = await binding.provider.listMetadata({
         scope: session.scope,
         locale: session.locale,
@@ -241,7 +243,7 @@ async function collectCatalog(session: ContextGatewayToolSessionV1): Promise<{
           omitted.push({ resourceKey: descriptor.resourceKey, sourceKey: descriptor.sourceKey, reasonCode: 'adapter-resource-boundary', tokenEstimate: descriptor.tokenEstimate.index ?? 0 })
           continue
         }
-        if (keys.has(descriptor.resourceKey)) fail('duplicate-resource', `目录重复 ${descriptor.resourceKey}`)
+        if (keys.has(descriptor.resourceKey)) fail('duplicate-resource', ((sfDetailP02)=>new SfProjectCopyText("/source_e042c376693fc4bf940b070a",`目录重复 ${sfDetailP02}`,{p0:sfDetailP02}))(sfCopyParameter(descriptor.resourceKey)))
         keys.add(descriptor.resourceKey)
         descriptors.push(descriptor)
       }
@@ -260,7 +262,7 @@ function bindingFor(
   sourceKey: string,
 ): ContextGatewayProviderBindingV1 {
   return session.providers.find(item => item.source.key === sourceKey)
-    ?? fail('provider-missing', `资源来源 ${sourceKey} 不在冻结 Gateway session`)
+    ?? fail('provider-missing', ((sfDetailP03)=>new SfProjectCopyText("/source_dd9e0418bdab260234402284",`资源来源 ${sfDetailP03} 不在冻结 Gateway session`,{p0:sfDetailP03}))(sfCopyParameter(sourceKey)))
 }
 
 function retrievalDecision(input: {
@@ -369,7 +371,7 @@ function parseAgentRead(
   try {
     parsed = JSON.parse(result.content) as Record<string, unknown>
   } catch {
-    fail('tool-result-json', `${result.meta.toolName} 返回非法 JSON`)
+    fail('tool-result-json', ((sfDetailP04)=>new SfProjectCopyText("/source_fe3027d7c5839e535949c464",`${sfDetailP04} 返回非法 JSON`,{p0:sfDetailP04}))(sfCopyParameter(result.meta.toolName)))
   }
   if (result.meta.gateway.operation === 'original') {
     return { content: typeof parsed.content === 'string' ? parsed.content : undefined }
@@ -377,12 +379,12 @@ function parseAgentRead(
   if (result.meta.gateway.operation !== 'read') return {}
   const descriptor = descriptors.get(resourceKey)
   if (!descriptor || !parsed.descriptor || typeof parsed.content !== 'string') {
-    fail('tool-result-resource', `工具结果 ${resourceKey} 与冻结目录不一致`)
+    fail('tool-result-resource', ((sfDetailP05)=>new SfProjectCopyText("/source_7841961a35e3f4eae3386708",`工具结果 ${sfDetailP05} 与冻结目录不一致`,{p0:sfDetailP05}))(sfCopyParameter(resourceKey)))
   }
   const publicDescriptor = parsed.descriptor as Record<string, unknown>
   if (publicDescriptor.contentHash !== descriptor.contentHash
     || publicDescriptor.policyHash !== descriptor.policyHash) {
-    fail('tool-result-descriptor', `工具结果 ${resourceKey} 的 descriptor 已漂移`)
+    fail('tool-result-descriptor', ((sfDetailP06)=>new SfProjectCopyText("/source_408d5d0a266a142809471dfb",`工具结果 ${sfDetailP06} 的 descriptor 已漂移`,{p0:sfDetailP06}))(sfCopyParameter(resourceKey)))
   }
   return {
     decision: {
@@ -415,7 +417,7 @@ async function validatedAgentRead(
     if (evidence.metadata.metadataHash !== descriptor?.presentation?.metadataHash) fail('tool-result-presentation', 'I18N_RESOURCE_PRESENTATION_INTEGRITY')
     await verifyResourcePresentationEvidenceV1(evidence, parsed.content)
   }
-  if (wire.contentHash !== await sha256Text(parsed.content)) fail('tool-result-hash', '追加读取正文 hash 不匹配')
+  if (wire.contentHash !== await sha256Text(parsed.content)) fail('tool-result-hash', new SfProjectCopyText("/source_f974c9a09926b0cf5f881175",'追加读取正文 hash 不匹配'))
   return parsed
 }
 
@@ -469,7 +471,7 @@ export async function executeContextGatewayV1(
     const collectionTokens = catalog.descriptors.reduce((sum, descriptor) => sum
       + Math.max(0, ...Object.values(descriptor.tokenEstimate).filter((value): value is number => typeof value === 'number'))
       + estimateTokens(canonicalStringify(descriptor)), 0)
-    if (!Number.isSafeInteger(collectionTokens)) fail('material-size', '当前资料量无法可靠计数，请保留来源。')
+    if (!Number.isSafeInteger(collectionTokens)) fail('material-size', new SfProjectCopyText("/source_6600fe13c284d999744a34f8",'当前资料量无法可靠计数，请保留来源。'))
     // Reading quantity is not part of permission identity. Keep the exact
     // frozen SourcePlan policy/hash; token hints no longer constrain delivery.
     input = { ...input, budgetTokens: Math.max(1, collectionTokens) }
@@ -510,10 +512,10 @@ export async function executeContextGatewayV1(
   const mandatoryOriginalKeys = new Set(input.mandatoryOriginalResourceKeys ?? [])
   for (const key of mandatoryOriginalKeys) {
     if (!mandatoryInputKeys.has(key)) {
-      fail('original-not-mandatory', `原文定点读取必须同时声明 mandatory resource: ${key}`)
+      fail('original-not-mandatory', ((sfDetailP07)=>new SfProjectCopyText("/source_d37d28130103f68cd6d288e7",`原文定点读取必须同时声明 mandatory resource: ${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(key)))
     }
     if (!session.policy.allowOriginalRead || !session.policy.allowedDepths.includes('original')) {
-      fail('original-forbidden', `Skill 不允许原文定点读取: ${key}`)
+      fail('original-forbidden', ((sfDetailP08)=>new SfProjectCopyText("/source_8bb79789535be382e805398d",`Skill 不允许原文定点读取: ${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(key)))
     }
   }
 
@@ -530,14 +532,14 @@ export async function executeContextGatewayV1(
   ))
   for (const decision of deterministicDecisions) {
     const descriptor = descriptorByKey.get(decision.resourceKey)
-      ?? fail('selector-resource', `选择结果缺少目录资源 ${decision.resourceKey}`)
+      ?? fail('selector-resource', ((sfDetailP09)=>new SfProjectCopyText("/source_b4e59b39ef16c27f933a0239",`选择结果缺少目录资源 ${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(decision.resourceKey)))
     const remaining = Math.max(1, session.policy.maxRetrievedTokens)
     const binding = bindingFor(session, decision.sourceKey)
     if (mandatoryOriginalKeys.has(decision.resourceKey)) {
       const refs = descriptor.sourceRefs
       if (!refs.length || !proseTask && refs.length > MAX_SOURCE_CAPABILITIES_PER_RESOURCE
         || new Set(refs.map(ref => canonicalStringify(ref))).size !== refs.length) {
-        fail('mandatory-original-ambiguous', `原文证据为空、重复或超过单资源引用上限: ${decision.resourceKey}`)
+        fail('mandatory-original-ambiguous', ((sfDetailP010)=>new SfProjectCopyText("/source_1aefc2a8b97761d1cd4fde89",`原文证据为空、重复或超过单资源引用上限: ${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(decision.resourceKey)))
       }
       const spans: Array<{ field: string; contentHash: string; text: string }> = []
       let settledTokens = 0
@@ -555,7 +557,7 @@ export async function executeContextGatewayV1(
           || canonicalStringify(read.sourceRef) !== canonicalStringify(sourceRef)
           || read.contentHash !== exactHash || read.contentHash !== await sha256Text(read.content)
           || read.tokenCount !== estimateTokens(read.content)) {
-          fail('mandatory-original-incomplete', `${decision.resourceKey} 原文超出本轮预算或验签失败，拒绝静默截断`)
+          fail('mandatory-original-incomplete', ((sfDetailP011)=>new SfProjectCopyText("/source_b2892f0778eff4ef74241472",`${sfDetailP011} 原文超出本轮预算或验签失败，拒绝静默截断`,{p0:sfDetailP011}))(sfCopyParameter(decision.resourceKey)))
         }
         settleContextGatewayTokensV1(session, read.tokenCount)
         settledTokens += read.tokenCount
@@ -577,7 +579,7 @@ export async function executeContextGatewayV1(
       continue
     }
     if (decision.depth === 'original') {
-      fail('original-not-declared', `selector 返回了未声明的原文读取: ${decision.resourceKey}`)
+      fail('original-not-declared', ((sfDetailP012)=>new SfProjectCopyText("/source_7ae81913b06b5ffc32ed4ead",`selector 返回了未声明的原文读取: ${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(decision.resourceKey)))
     }
     const read = await binding.provider.read({
       scope: session.scope,
@@ -593,11 +595,11 @@ export async function executeContextGatewayV1(
       || read.descriptor.policyHash !== decision.policyHash
       || read.contentHash !== await sha256Text(read.content)
       || read.tokenCount !== estimateTokens(read.content)) {
-      fail('deterministic-read-integrity', `${decision.resourceKey} 在选择后发生漂移或正文验签失败`)
+      fail('deterministic-read-integrity', ((sfDetailP013)=>new SfProjectCopyText("/source_2ff47c27128172965dfc53f7",`${sfDetailP013} 在选择后发生漂移或正文验签失败`,{p0:sfDetailP013}))(sfCopyParameter(decision.resourceKey)))
     }
     const display = await verifiedResourceReadPresentationV1(read, locale, descriptor)
     if ((input.mandatoryFullResourceKeys?.includes(decision.resourceKey) || proseTask && decision.depth === 'full') && (read.depth !== 'full' || !display.complete)) {
-      fail('mandatory-full-incomplete', `${decision.resourceKey} 完整资料超出检索或模型预算，拒绝静默截断`)
+      fail('mandatory-full-incomplete', ((sfDetailP014)=>new SfProjectCopyText("/source_478d645b162c7db9c046bc30",`${sfDetailP014} 完整资料超出检索或模型预算，拒绝静默截断`,{p0:sfDetailP014}))(sfCopyParameter(decision.resourceKey)))
     }
     settleContextGatewayTokensV1(session, display.tokenCount)
     deterministicReads.push(retrievalDecision({ decision, descriptor: read.descriptor, tokenCount: display.tokenCount }))
@@ -683,7 +685,7 @@ export async function executeContextGatewayV1(
           } else if (item.result.meta.gateway?.operation === 'original' && item.result.ok) {
             packetBlocks.push(formatGatewayOriginalBlock({ key: resourceKey ?? 'unknown', content: (await validatedAgentRead(item.result, descriptorByKey)).content ?? '' }, t))
             const sourceKey = descriptorByKey.get(resourceKey ?? '')?.sourceKey
-            if (!sourceKey) fail('packet-source', '原文回查缺少已登记 Provider 身份')
+            if (!sourceKey) fail('packet-source', new SfProjectCopyText("/source_99d5cad418cc5597d4697dcc",'原文回查缺少已登记 Provider 身份'))
             packetBlockSources.push(sourceKey)
           }
         }
@@ -719,7 +721,7 @@ export async function executeContextGatewayV1(
       assumptions: ['additional-reads-disabled'],
     })
   }
-  if (hardFailure(liveSufficiency)) fail('hard-sufficiency-after-read', '追加读取后仍有硬缺失或冲突')
+  if (hardFailure(liveSufficiency)) fail('hard-sufficiency-after-read', new SfProjectCopyText("/source_9fffbf5af4e7b4d394eee273",'追加读取后仍有硬缺失或冲突'))
   selector = await selectorWithSufficiency(selector, liveSufficiency)
 
   const mandatoryKeys = new Set(selector.selected.filter(item => item.hardRequirement).map(item => item.resourceKey))
@@ -762,7 +764,7 @@ export async function executeContextGatewayV1(
   const groupedBlocks = new Map<string, string[]>()
   for (const [index, block] of packetBlocks.entries()) {
     const sourceKey = packetBlockSources[index]
-    if (!sourceKey) fail('packet-source', '实际 packet block 缺少已登记 Provider 身份')
+    if (!sourceKey) fail('packet-source', new SfProjectCopyText("/source_3681291b16281ff4d982494c",'实际 packet block 缺少已登记 Provider 身份'))
     groupedBlocks.set(sourceKey, [...groupedBlocks.get(sourceKey) ?? [], block])
   }
   const sourceBlocks = await Promise.all([...groupedBlocks].map(async ([sourceKey, blocks]) => {
@@ -774,7 +776,7 @@ export async function executeContextGatewayV1(
   const estimatedTotal = sourceBlocks.reduce((sum, block) => sum + block.tokenCount, 0)
   const largest = sourceBlocks.reduce((best, block) => !best || block.tokenCount > best.tokenCount ? block : best, undefined as typeof sourceBlocks[number] | undefined)
   if (largest) largest.tokenCount += contextPacket.tokenCount - estimatedTotal
-  if (sourceBlocks.some(block => block.tokenCount < 0)) fail('packet-source-tokens', 'Provider token accounting 超出实际 packet')
+  if (sourceBlocks.some(block => block.tokenCount < 0)) fail('packet-source-tokens', new SfProjectCopyText("/source_37f63c5a8048755a4f0d51fa",'Provider token accounting 超出实际 packet'))
   return {
     version: 'context-gateway-execution-v1',
     path,
@@ -818,7 +820,7 @@ export async function assertContextGatewayCandidateAdoptableV1(input: {
   if (!isContextGatewayRequiredForWriteTargetV1(input.skill, input.writeTarget)) {
     return { mode: 'registry-context' }
   }
-  if (!input.contextManifestHash) fail('candidate-manifest-required', `Skill ${input.skill.id} 的候选缺少 ContextManifestV3`)
+  if (!input.contextManifestHash) fail('candidate-manifest-required', ((sfDetailP015)=>new SfProjectCopyText("/source_bbc53e156e7e280cae15740b",`Skill ${sfDetailP015} 的候选缺少 ContextManifestV3`,{p0:sfDetailP015}))(sfCopyParameter(input.skill.id)))
   const verified = await verifyContextGatewayCandidateEvidenceV1({
     scope: input.scope,
     runId: input.runId,
@@ -828,7 +830,7 @@ export async function assertContextGatewayCandidateAdoptableV1(input: {
     ...(input.sourceGeneration === undefined ? {} : { sourceGeneration: input.sourceGeneration }),
   })
   if (verified.manifest.manifestHash !== input.contextManifestHash) {
-    fail('candidate-manifest-mismatch', '候选声明的 Context Manifest 与 exact evidence 不一致')
+    fail('candidate-manifest-mismatch', new SfProjectCopyText("/source_024fc6b5f985e74dadee5a3f",'候选声明的 Context Manifest 与 exact evidence 不一致'))
   }
   const session = await createContextGatewayToolSessionV1({
     scope: {

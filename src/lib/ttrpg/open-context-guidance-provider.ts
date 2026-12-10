@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -44,7 +45,7 @@ async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenContextC
   const frozenSourceRef = { table: immutableSource.table, recordId: immutableSource.recordId, field: immutableSource.field,
     revision: source.packageHash, contentHash: await sha256Text(immutableSource.raw) }
   const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.authorization || !runtime.openRun || state.lastSequence !== context.readEvidence.sequence) throw new TtrpgOpenReadConflictV1('读取情境来源期间进度已变化')
+  if (!runtime?.authorization || !runtime.openRun || state.lastSequence !== context.readEvidence.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_1e22e9caa2ff1919b179d913",'读取情境来源期间进度已变化'))
   const recipients = consumer === 'actor' ? [input.actorKey] : [...runtime.authorization.selectedActorKeys]
   const oracleScope = consumer === 'gm-assistant' && 'oracleRuntimeReferencePolicy' in context ? context.oracleRuntimeReferencePolicy : undefined
   const normalizationScope = consumer === 'gm-assistant' && 'normalizationRuntimeReferencePolicy' in context ? context.normalizationRuntimeReferencePolicy : undefined
@@ -93,7 +94,7 @@ async function catalog(scope: FrozenResourceScopeV1, consumer: TtrpgOpenContextC
     return { descriptor, content: text, tokenCount }
   }))
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== context.readEvidence.sequence || head.stateHash !== context.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1('读取情境来源期间状态已变化')
+  if (head.sequence !== context.readEvidence.sequence || head.stateHash !== context.readEvidence.stateHash) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_da479ce75acdafb54264b26d",'读取情境来源期间状态已变化'))
   return { fingerprint: await hashCanonicalValue({ scope, runtimeSourceHash: context.readEvidence.runtimeSourceHash, stateHash: context.readEvidence.stateHash, visibilityHash: context.visibilityHash }), resources }
 }
 export const TTRPG_OPEN_ACTOR_CONTEXT_PROVIDER_V1 = createTtrpgOpenGuidanceProviderV1('actor')

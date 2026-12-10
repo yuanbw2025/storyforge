@@ -21677,7 +21677,7 @@
     },
     {
       "file": "src/lib/commercial/gateway.ts",
-      "contentHash": "c52746cd259e066f7bf2ad2758afa62b4abd3d4471cc83b66d7209575c98d1ba",
+      "contentHash": "a41fa9888821c0515936f1c02a52a3e44bd5c9b1ef1d691801260ed5e425a546",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -21713,7 +21713,7 @@
     },
     {
       "file": "src/lib/commercial/operations-gateway.ts",
-      "contentHash": "a00f0bcb795982f30f605ef5442c6ce6015d210f662421502694a8d6ed5cca00",
+      "contentHash": "16a929f556c20caf18f04088a286fcc0804e8e783bbf63a304c17e647f04870b",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -21727,7 +21727,7 @@
     },
     {
       "file": "src/lib/commercial/release-delivery-gateway.ts",
-      "contentHash": "8c25053e8cfe03fb1f72df1efbba1251f59a351bd18b14ed61ec4cec52653c6a",
+      "contentHash": "1624feb044e6e972553729a7e4dff4b0502365377c324227462dd87ddd397f8e",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -21759,7 +21759,7 @@
     },
     {
       "file": "src/lib/community/gateway.ts",
-      "contentHash": "352290004cba97eac33a3a2d8e5844a7234e1ef2112f601ad2876ec1100016f0",
+      "contentHash": "049bd0a13ecf2868227b279101114bf0dcdef42b7eec6b447138472c312c74b8",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -21837,7 +21837,7 @@
     },
     {
       "file": "src/lib/online/room-gateway.ts",
-      "contentHash": "abdf66ba5e8115d25383443351af79ccc49a5bb207debd30c5d39110dc2abacf",
+      "contentHash": "ffe2e00d7eaa41a59daba1c0791f0fded58a189c28b80808bfa7e47d535a9a08",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -22943,7 +22943,7 @@
     },
     {
       "file": "src/lib/context-gateway/resource-uid.ts",
-      "contentHash": "4bb6a2163d771fce734f4c478544261e0acf5e911a5ef383d9427e462ed25925",
+      "contentHash": "dbdf64d9cfa9fc4f8e91d2a5cbef0723082ad8578d58d90d819fa1248518200d",
       "literalHash": "0b27c158feb36ab18a10ff687909ec730ece6280581dd407e2672359be7725dd",
       "count": 1,
       "category": "machine-contract",
@@ -23011,7 +23011,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "ff94cc65ff1ddad905a64aff08c58eb75b19323472efe4d5cc6795035a00cf57",
+      "contentHash": "689725a66c66186c6fa4ec4079d323b30405388847f7c80ecbd454a8ca47e7d6",
       "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
       "count": 1,
       "category": "machine-contract",
@@ -24199,7 +24199,7 @@
     },
     {
       "file": "src/components/system/ImportDocPanel.tsx",
-      "contentHash": "f1f4399f080288a6ce575fb019fe8d747676771ff5208f3da9e859232a67a9aa",
+      "contentHash": "ce49e5b59bf2cedc8a23982660209891f25069bd42d934ca5cf499e1ed2bd5dc",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 9,
       "category": "machine-contract",
@@ -24577,7 +24577,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "contentHash": "5d3c1e59fdca0af0686efc87f1aad7c882212a6fbd1b3479fa4d61e3e4a1493b",
       "literalHash": "3423fd54aebe768c61583c8e0561ab6e6247ac3411ee5c85cd19a21fe9fd8df6",
       "count": 1,
       "category": "canonical-source",
@@ -24591,7 +24591,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "contentHash": "5d3c1e59fdca0af0686efc87f1aad7c882212a6fbd1b3479fa4d61e3e4a1493b",
       "literalHash": "451755e3831fa39eeec844bf3c3a3b3cf5fa48c0b64d5ed8217d71d5b0e8461d",
       "count": 1,
       "category": "canonical-source",
@@ -24605,7 +24605,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "contentHash": "5d3c1e59fdca0af0686efc87f1aad7c882212a6fbd1b3479fa4d61e3e4a1493b",
       "literalHash": "d821b243bda7264e8ad0e6a9fc1ce1df99ed4e113a0ed32731c2d42861ddac03",
       "count": 1,
       "category": "canonical-source",
@@ -24619,7 +24619,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "contentHash": "5d3c1e59fdca0af0686efc87f1aad7c882212a6fbd1b3479fa4d61e3e4a1493b",
       "literalHash": "a850d56fa243424c07eb4727705f501e49f982b73dd421afe97e967db8823b20",
       "count": 1,
       "category": "canonical-source",
@@ -24633,7 +24633,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "54dfa35f1468d1f716975dc7395593c5d384a361d70d2d669b258a62f22adecb",
+      "contentHash": "5d3c1e59fdca0af0686efc87f1aad7c882212a6fbd1b3479fa4d61e3e4a1493b",
       "literalHash": "9984b1f37c7c44bd730aca4ded9d5f3eb1d9b43f80b38941d8c5570671bd70c0",
       "count": 1,
       "category": "canonical-source",
@@ -24647,7 +24647,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "contentHash": "81464f9376ceaecb99c7abdd6396581ef1004e41c450a575be72ddc239617cd9",
       "literalHash": "2993c39f67dd3b5ef2a4eb8f86692b5fcfd94b8af9f6852c588f9a3b5f235040",
       "count": 1,
       "category": "canonical-source",
@@ -24661,7 +24661,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "contentHash": "81464f9376ceaecb99c7abdd6396581ef1004e41c450a575be72ddc239617cd9",
       "literalHash": "1561e3b8c8fd136785b0c1a3d421ce57ce9c9c2c7646eab8dc08f6a08fa58d78",
       "count": 1,
       "category": "canonical-source",
@@ -24675,7 +24675,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "contentHash": "81464f9376ceaecb99c7abdd6396581ef1004e41c450a575be72ddc239617cd9",
       "literalHash": "3423fd54aebe768c61583c8e0561ab6e6247ac3411ee5c85cd19a21fe9fd8df6",
       "count": 1,
       "category": "canonical-source",
@@ -24689,7 +24689,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "contentHash": "81464f9376ceaecb99c7abdd6396581ef1004e41c450a575be72ddc239617cd9",
       "literalHash": "c160eef18c565bca6adab15330f2a4e229d75fa29efded742c1114a6ca3de590",
       "count": 1,
       "category": "canonical-source",
@@ -24703,7 +24703,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "73631d44210e1471ecdbb3da6f46ba332f1a998196d061bfca95fe02b9e166b0",
+      "contentHash": "81464f9376ceaecb99c7abdd6396581ef1004e41c450a575be72ddc239617cd9",
       "literalHash": "0b45b2ef8c7cf7a0a7470f2c506274325d1e34e810fd7dce0b2ea832698bf542",
       "count": 1,
       "category": "canonical-source",

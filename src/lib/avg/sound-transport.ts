@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionCapabilityBindingV1 } from '../product-production/scheduler'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -14,8 +16,8 @@ export interface AvgSoundHttpResponseV1 {
   status: number; contentType: 'audio/wav' | 'audio/ogg'; providerRequestId: string | null; result: unknown
   body: ArrayBuffer; evidenceHash: string; costUsd: 0
 }
-export class AvgSoundTransportErrorV1 extends Error {
-  constructor(readonly disposition: 'not-dispatched' | 'response-recorded' | 'result-unknown', message: string) { super(`[avg-sound] ${message}`) }
+export class AvgSoundTransportErrorV1 extends SfNativeDiagnosticError {
+  constructor(readonly disposition: 'not-dispatched' | 'response-recorded' | 'result-unknown', message: string | SfNativeDiagnosticFragment) { super(message, `[avg-sound] `) }
 }
 export function avgSoundBase64V1(data: ArrayBuffer) {
   const bytes = new Uint8Array(data); let text = ''
@@ -135,8 +137,8 @@ export function createConfiguredAvgSoundTransportV1(input: { declaration: unknow
         assertExactRunArtifactBodySafeV1({ artifactKind: 'raw-response', body: JSON.parse(evidence) })
         if (await request.onResponse(evidence) === 'discarded-stale') throw new SfProjectCopyError("/source_b398a038e9f9f4ed8cc250b0", 'stale response')
         recorded = true
-        if (!body.complete || controller.signal.aborted || request.signal.aborted) throw new AvgSoundTransportErrorV1('result-unknown', '已发送但结果不完整/已取消，原记录保留且禁止重发')
-        if (!response.ok || !bodyAllowed) throw new AvgSoundTransportErrorV1('response-recorded', `原声音响应HTTP ${response.status}已保存，未产生可用候选`)
+        if (!body.complete || controller.signal.aborted || request.signal.aborted) throw new AvgSoundTransportErrorV1('result-unknown', new SfForwardedCopy("/source_94433e608a80ed8e8d1d2bb3",'已发送但结果不完整/已取消，原记录保留且禁止重发'))
+        if (!response.ok || !bodyAllowed) throw new AvgSoundTransportErrorV1('response-recorded', ((sfForwardedP0) => new SfForwardedCopy("/source_8195572e7625defb26d38b6a",`原声音响应HTTP ${sfForwardedP0}已保存，未产生可用候选`,{p0:sfForwardedP0}))(sfForwardedParameter(response.status)))
         const valid = await validateAvgSoundProviderResultV1({ requirement: req, data: body.data, result: providerResult, jobId, bridgeHash,
           providerJournalId: capability?.journalId ?? null })
         if (valid.mimeType !== contentType || generated && response.headers.get('x-request-id') !== jobId) throw new SfProjectCopyError("/source_7dc0efbbb4f29b5add61efeb", 'original MIME/request id differs')
@@ -145,7 +147,7 @@ export function createConfiguredAvgSoundTransportV1(input: { declaration: unknow
       } catch (error) {
         if (error instanceof AvgSoundTransportErrorV1) throw error
         throw new AvgSoundTransportErrorV1(recorded ? 'response-recorded' : dispatched ? 'result-unknown' : 'not-dispatched',
-          recorded ? '原始响应已保存，但声音字节或冻结身份未通过' : dispatched ? '发送后结果未知，保留预留且禁止重发' : '调用前核验失败，未发送声音生产请求')
+          recorded ? new SfForwardedCopy("/source_3f0191f07c00df5ab90fd9aa",'原始响应已保存，但声音字节或冻结身份未通过') : dispatched ? new SfForwardedCopy("/source_5bf10f349d072c114f78f53a",'发送后结果未知，保留预留且禁止重发') : new SfForwardedCopy("/source_30e4860f1d07e4f6012c0d98",'调用前核验失败，未发送声音生产请求'))
       } finally { clearTimeout(timer); request.signal.removeEventListener('abort', abort) }
     } })
 }

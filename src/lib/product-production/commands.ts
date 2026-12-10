@@ -1,3 +1,6 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertWorldSourcePurposeCasV1, prepareWorldSourcePurposeCasV1, worldSourcePurposeTransactionTablesV1, type WorldSourcePurposeCasWitnessV1 } from '../world-engine/source-purpose-cas'
 import { admitsSaltRidgeInstall, type SaltRidgeInstallPermit } from '../salt-ridge/install-admission'
@@ -186,13 +189,13 @@ export interface TtrpgOpenBriefCommandPreparationV3 {
   contentHash: string
 }
 
-class ExpectedCommandFailure extends Error {
-  constructor(readonly code: ProductProductionErrorCodeV1, message: string) {
+class ExpectedCommandFailure extends SfNativeDiagnosticError {
+  constructor(readonly code: ProductProductionErrorCodeV1, message: string | SfNativeDiagnosticFragment) {
     super(message)
   }
 }
 
-function reject(code: ProductProductionErrorCodeV1, message: string): never {
+function reject(code: ProductProductionErrorCodeV1, message: string | SfProjectCopyFragment): never {
   throw new ExpectedCommandFailure(code, message)
 }
 
@@ -202,7 +205,7 @@ async function assertVoicePacketForCommand(brief: ProductProductionBriefV3, scop
   try {
     const check = () => assertAvgStoredAssemblyBriefV3(brief.avgAssembly)
     resolved = Dexie.currentTransaction ? await Dexie.waitFor(Dexie.ignoreTransaction(check), 20_000) : await check()
-  } catch { reject('brief-not-authorized', '配音合同的精确字符、请求或能力绑定无效，请重新准备') }
+  } catch { reject('brief-not-authorized', new SfProjectCopyText("/source_65edf52c3349a576d33abdd2",'配音合同的精确字符、请求或能力绑定无效，请重新准备')) }
   try {
     if (resolved.assembly.voice.recovery) {
       if (avgVoiceRecoveryParentNumber(resolved.assembly.voice.recovery) !== expectedParentBuildNumber) throw new SfProjectCopyError("/source_913cc7d6f19c015f18921040", '[avg-voice] 配音恢复必须绑定当前准确父版本')
@@ -211,7 +214,7 @@ async function assertVoicePacketForCommand(brief: ProductProductionBriefV3, scop
     const pending = avgPendingVoiceRequestsV1(resolved.assembly, resolved.requests)
     if (pending.length) await assertAvgNoUnresolvedVoiceRequestsV1({ scope, requests: pending })
   }
-  catch (error) { reject('brief-not-authorized', error instanceof Error ? error.message : '历史配音调用状态不可验证，不能重发') }
+  catch (error) { reject('brief-not-authorized', error instanceof Error ? error.message : new SfForwardedCopy("/source_4071fa52e311c51e01552274",'历史配音调用状态不可验证，不能重发')) }
 }
 
 function safeJson(value: unknown): string {
@@ -393,7 +396,7 @@ function requirePausedLedgerAttemptState(
   try {
     return pausedLedgerAttemptState(value, identity)
   } catch {
-    reject('invalid-state-transition', '暂停恢复预算账本损坏')
+    reject('invalid-state-transition', new SfProjectCopyText("/source_55aab44ae57a391b82f44880",'暂停恢复预算账本损坏'))
   }
 }
 
@@ -750,7 +753,7 @@ export function canReviseTextAdventureRuntimeCopyFromRecoveryV1(
 async function productionInScope(scope: WorkspaceScope, productionId: number): Promise<ProductProductionRecordV1 & { id: number }> {
   const production = await db.productProductions.get(productionId)
   if (!production || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })) {
-    reject('production-not-found', 'Production 不存在或不属于当前 Work')
+    reject('production-not-found', new SfProjectCopyText("/source_9447a12346c10a367bdab741",'Production 不存在或不属于当前 Work'))
   }
   return production as ProductProductionRecordV1 & { id: number }
 }
@@ -766,10 +769,10 @@ async function assertTextOpenWorldCommandSourceV1(
 }
 
 async function currentBuild(production: ProductProductionRecordV1 & { id: number }): Promise<ProductBuildRecordV1 & { id: number }> {
-  if (production.currentBuildNumber == null) reject('invalid-state-transition', 'Production 尚无当前 Build')
+  if (production.currentBuildNumber == null) reject('invalid-state-transition', new SfProjectCopyText("/source_ef45f580b8bfe4bbac27259b",'Production 尚无当前 Build'))
   const build = await db.productBuilds
     .where('[productionId+buildNumber]').equals([production.id, production.currentBuildNumber]).first()
-  if (!build) reject('invalid-state-transition', 'Production 当前 Build 指针损坏')
+  if (!build) reject('invalid-state-transition', new SfProjectCopyText("/source_0fb62a289a959b262f5cfa90",'Production 当前 Build 指针损坏'))
   return build as ProductBuildRecordV1 & { id: number }
 }
 
@@ -794,17 +797,17 @@ type MediaRevisionPlanCommandV1 = {
 
 const MEDIA_REPAIR_FEEDBACK_TASK_KEY = 'media.repair-feedback'
 
-function objectJson(value: string, label: string): Record<string, unknown> {
+function objectJson(value: string, label: string | SfProjectCopyFragment): Record<string, unknown> {
   let parsed: unknown
-  try { parsed = JSON.parse(value) } catch { reject('media-revision-invalid', `${label} 不是合法 JSON`) }
+  try { parsed = JSON.parse(value) } catch { reject('media-revision-invalid', ((sfDetailP0)=>new SfProjectCopyText("/source_6b829d9a47e0af065d8b8000",`${sfDetailP0} 不是合法 JSON`,{p0:sfDetailP0}))(sfCopyParameter(label))) }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    reject('media-revision-invalid', `${label} 必须是对象`)
+    reject('media-revision-invalid', ((sfDetailP02)=>new SfProjectCopyText("/source_7cf1621755353d73468f17f0",`${sfDetailP02} 必须是对象`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
   return parsed as Record<string, unknown>
 }
 
 function mediaArtifactLocked(row: ProductBuildArtifactRecordV1): boolean {
-  const metadata = objectJson(row.metadataJson, `${row.artifactKey}.metadata`)
+  const metadata = objectJson(row.metadataJson, sfCopyPath(["",".metadata"],[sfCopyParameter(row.artifactKey)]))
   const revision = metadata.authorRevision
   return !!revision && typeof revision === 'object' && !Array.isArray(revision)
     && (revision as Record<string, unknown>).locked === true
@@ -845,10 +848,10 @@ async function createMediaRevisionPlan(input: {
     task.executionMode !== 'media-provider' || task.kind !== 'image-asset'
     || task.outputArtifactKeys.length !== 1 || task.outputArtifactKeys[0] !== task.taskKey
   ))) {
-    reject('media-revision-invalid', '批量目标包含非单项图片任务')
+    reject('media-revision-invalid', new SfProjectCopyText("/source_de681a0d6714321a5af47d90",'批量目标包含非单项图片任务'))
   }
   const artifacts = new Map(input.artifacts.map(row => [row.artifactKey, row]))
-  if (artifacts.size !== input.artifacts.length) reject('media-revision-invalid', '当前 Build 存在重复有效 Artifact')
+  if (artifacts.size !== input.artifacts.length) reject('media-revision-invalid', new SfProjectCopyText("/source_b9d64d47df71545470b9f976",'当前 Build 存在重复有效 Artifact'))
   const invalidated = new Set<string>()
   for (const target of targetTasks) {
     for (const taskKey of invalidatedMediaTaskKeys(base, target.taskKey)) invalidated.add(taskKey)
@@ -930,7 +933,7 @@ async function createMediaRevisionPlan(input: {
     }
     const outputs = task.outputArtifactKeys.map(key => artifacts.get(key))
     if (outputs.some(row => !row)) {
-      reject('media-revision-invalid', `父 Build 缺少可复用输出:${task.taskKey}`)
+      reject('media-revision-invalid', ((sfDetailP03)=>new SfProjectCopyText("/source_8be466c8dfa9e7d6772445bf",`父 Build 缺少可复用输出:${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(task.taskKey)))
     }
     const proven = outputs as ProductBuildArtifactRecordV1[]
     const reuseKey = await hashProductProductionValueV2({
@@ -961,29 +964,29 @@ async function createMediaRevisionPlan(input: {
 async function prepareTextContentRevisionV1(scope: WorkspaceScope, productionId: number,
   command: Extract<ProductProductionCommandV1, { type: 'revise-text-content' }>) {
   const production = await productionInScope(scope, productionId)
-  if (production.stateRevision !== command.expectedStateRevision) reject('production-state-conflict', '当前版本已变化，请重新载入')
+  if (production.stateRevision !== command.expectedStateRevision) reject('production-state-conflict', new SfProjectCopyText("/source_cca01d1ac211f1ad07b3819b",'当前版本已变化，请重新载入'))
   const parentBuild = await currentBuild(production)
   if (!canReviseTextContentBuildV1(production, parentBuild)
     || parentBuild.buildNumber !== command.buildNumber
     || parentBuild.briefRevision !== production.currentBriefRevision) {
-    reject('invalid-state-transition', '内容修订需要当前未发布 Build 与已授权 Brief')
+    reject('invalid-state-transition', new SfProjectCopyText("/source_26369134a5b838f5f3b11e6b",'内容修订需要当前未发布 Build 与已授权 Brief'))
   }
   const briefRow = await db.productProductionBriefs.where('[productionId+revision]')
     .equals([production.id, parentBuild.briefRevision]).first()
   if (!briefRow || briefRow.status !== 'authorized' || briefRow.briefHash !== parentBuild.briefHash) {
-    reject('brief-not-authorized', '内容修订缺少已授权 Brief')
+    reject('brief-not-authorized', new SfProjectCopyText("/source_904b2ae4c7ea5d7d10127ffe",'内容修订缺少已授权 Brief'))
   }
   const brief = parseProductProductionBriefV3(briefRow.briefJson)
   const parentPlan = parseProductProductionPlanV3(parentBuild.planJson, brief, briefRow.briefHash)
-  if (await hashProductProductionValueV2(parentPlan) !== parentBuild.planHash) reject('source-stale', '父 Build Plan 已变化')
+  if (await hashProductProductionValueV2(parentPlan) !== parentBuild.planHash) reject('source-stale', new SfProjectCopyText("/source_3700c19ae1a0ddb927ddbe8e",'父 Build Plan 已变化'))
   const artifacts = (await db.productBuildArtifacts.where('buildId').equals(parentBuild.id).toArray())
     .filter(row => row.controlEpoch === parentBuild.controlEpoch && ['accepted', 'carried-forward'].includes(row.status))
   const sourceByKey = new Map(artifacts.map(row => [row.artifactKey, row]))
-  if (sourceByKey.size !== artifacts.length) reject('source-stale', '父 Build 存在重复有效工件')
+  if (sourceByKey.size !== artifacts.length) reject('source-stale', new SfProjectCopyText("/source_d55b8fcd49fc0e313082234c",'父 Build 存在重复有效工件'))
   for (const artifact of artifacts) {
     if (!await assertRecordInScope(scope, 'productBuildArtifacts', artifact, { owner: 'work' })
       || (artifact.blobObjectId == null && await hashProductProductionValueV2(JSON.parse(artifact.payloadJson)) !== artifact.contentHash)) {
-      reject('source-stale', '父 Build 工件作用域或 hash 无效')
+      reject('source-stale', new SfProjectCopyText("/source_a490e9eb96d5c9b852447aae",'父 Build 工件作用域或 hash 无效'))
     }
   }
   if (parentBuild.status === 'recovery-required') {
@@ -995,24 +998,24 @@ async function prepareTextContentRevisionV1(scope: WorkspaceScope, productionId:
       || !result.issues.some(issue => issue && typeof issue === 'object' && issue.severity === 'blocking')
       || !Array.isArray(ledger.attempts) || ledger.attempts.some(attempt => !attempt || typeof attempt !== 'object'
         || (!attempt.usageKnown && attempt.resolution == null))) {
-      reject('invalid-state-transition', '返修子 Build 需要已签收的叙事退回报告且所有供应商调用均已结算')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_9c3166adb0bfdc4ad5554cd1",'返修子 Build 需要已签收的叙事退回报告且所有供应商调用均已结算'))
     }
   }
   const images = artifacts.filter(row => row.kind === 'image')
   if (images.length !== command.retainedImages.length || command.retainedImages.some(item =>
     !images.some(row => row.artifactKey === item.artifactKey && row.contentHash === item.expectedArtifactHash))) {
-    reject('source-stale', '保留图片必须逐一匹配父 Build 的全部图片与 hash')
+    reject('source-stale', new SfProjectCopyText("/source_3bdcd8d22b90736e42fd6e06",'保留图片必须逐一匹配父 Build 的全部图片与 hash'))
   }
   // Verify physical bytes before the write transaction, which rechecks every
   // mutable row identity before sharing Blob references with the child.
   const blobs: MediaBlobObjectRecordV1[] = []
   for (const artifact of artifacts.filter(row => row.blobObjectId != null)) {
     const blob = await db.mediaBlobObjects.get(artifact.blobObjectId!)
-    const rights = objectJson(artifact.rightsJson, `${artifact.artifactKey}.rights`)
+    const rights = objectJson(artifact.rightsJson, sfCopyPath(["",".rights"],[sfCopyParameter(artifact.artifactKey)]))
     if (!blob || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })
       || blob.storageState !== 'ready' || blob.contentHash !== artifact.contentHash
       || blob.byteSize !== artifact.byteSize || blob.mimeType !== artifact.mimeType) {
-      reject('media-revision-invalid', '保留媒资的 Blob 元数据已变化')
+      reject('media-revision-invalid', new SfProjectCopyText("/source_460ee046a64aa67b9e5ef3d0",'保留媒资的 Blob 元数据已变化'))
     }
     await readVerifiedMediaBlobObjectData(blob)
     blobs.push(blob)
@@ -1020,12 +1023,12 @@ async function prepareTextContentRevisionV1(scope: WorkspaceScope, productionId:
     const metadata = objectJson(artifact.metadataJson, artifact.artifactKey)
     if (payload.schema !== 'storyforge.generated-media-artifact' || payload.version !== 1
       || typeof payload.assetKey !== 'string' || !payload.assetKey.trim()
-      || typeof metadata.assetKey !== 'string' || !metadata.assetKey.trim()) reject('media-revision-invalid', '媒资缺少稳定绑定')
+      || typeof metadata.assetKey !== 'string' || !metadata.assetKey.trim()) reject('media-revision-invalid', new SfProjectCopyText("/source_8df3df4fd0fe5499cf1a9603",'媒资缺少稳定绑定'))
     if ((brief.qualityProfile === 'commercial-candidate' && rights.commercialUse !== true)
       || (rights.origin === 'author-upload' && (rights.redistribution !== true
         || typeof rights.declaration !== 'string' || !rights.declaration.trim()))
       || typeof rights.origin !== 'string' || !rights.origin.trim()
-      || typeof rights.license !== 'string' || !rights.license.trim()) reject('rights-incomplete', '保留媒资缺少来源与商用再分发权利')
+      || typeof rights.license !== 'string' || !rights.license.trim()) reject('rights-incomplete', new SfProjectCopyText("/source_99075fac598d56d7615f7500",'保留媒资缺少来源与商用再分发权利'))
   }
   const buildNumber = await nextBuildNumber(production.id)
   const controlEpoch = production.controlEpoch + 1
@@ -1076,12 +1079,12 @@ async function createRevisionBuildWithCarriesV1(input: {
     let metadataJson = source.metadataJson
     let inputHash = source.inputHash
     if (source.kind === 'image' || source.kind === 'audio') {
-      const payload = objectJson(source.payloadJson, `${artifactKey}.payload`)
-      const metadata = objectJson(source.metadataJson, `${artifactKey}.metadata`)
+      const payload = objectJson(source.payloadJson, sfCopyPath(["",".payload"],[sfCopyParameter(artifactKey)]))
+      const metadata = objectJson(source.metadataJson, sfCopyPath(["",".metadata"],[sfCopyParameter(artifactKey)]))
       if (payload.schema !== 'storyforge.generated-media-artifact' || payload.version !== 1
         || typeof payload.assetKey !== 'string' || !payload.assetKey.trim()
         || typeof metadata.assetKey !== 'string' || !metadata.assetKey.trim()) {
-        reject('media-revision-invalid', `父 Build 媒资缺少可重绑定的生成合同:${artifactKey}`)
+        reject('media-revision-invalid', ((sfDetailP04)=>new SfProjectCopyText("/source_495abb1a2488cfc75fc180ec",`父 Build 媒资缺少可重绑定的生成合同:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(artifactKey)))
       }
       const assetKey = `${production.productionKey}.build-${buildNumber}.${artifactKey}`
       payloadJson = canonicalProductProductionJsonV2({ ...payload, assetKey })
@@ -1158,7 +1161,7 @@ async function applyCommand(input: {
 
   if (command.type !== 'create-intent' && command.type !== 'create-text-open-world-intent'
     && command.expectedStateRevision !== production.stateRevision) {
-    reject('production-state-conflict', `Production revision 已从 ${command.expectedStateRevision} 变为 ${production.stateRevision}`)
+    reject('production-state-conflict', ((sfDetailP05,sfDetailP1)=>new SfProjectCopyText("/source_06baeb7674a1d0cf6d29f24f",`Production revision 已从 ${sfDetailP05} 变为 ${sfDetailP1}`,{p0:sfDetailP05,p1:sfDetailP1}))(sfCopyParameter(command.expectedStateRevision),sfCopyParameter(production.stateRevision)))
   }
 
   if (command.type === 'adopt-avg-artifact') {
@@ -1171,9 +1174,9 @@ async function applyCommand(input: {
 
   if (command.type === 'book-local-no-dispatch') {
     const prepared = input.preparedLocalNoDispatchBooking
-    if (!prepared || production.productType !== 'ttrpg') reject('invalid-state-transition', '缺少已核对的未发送证明')
+    if (!prepared || production.productType !== 'ttrpg') reject('invalid-state-transition', new SfProjectCopyText("/source_08a1634693e8bf114c80b657",'缺少已核对的未发送证明'))
     try { await prepared!.assertCurrent() } catch {
-      reject('production-state-conflict', '原账本、来源或失败记录已变化，请重新核对')
+      reject('production-state-conflict', new SfProjectCopyText("/source_00fa7709b1baf464abe61262",'原账本、来源或失败记录已变化，请重新核对'))
     }
     await db.productBuilds.update(prepared!.build.id!, { budgetLedgerJson: prepared!.budgetLedgerJson,
       stateRevision: prepared!.build.stateRevision + 1, updatedAt: now })
@@ -1185,10 +1188,10 @@ async function applyCommand(input: {
 
   if (command.type === 'book-original-response') {
     const prepared = input.preparedOriginalResponseBooking
-    if (!prepared || production.productType !== 'ttrpg') reject('invalid-state-transition', '缺少准确原回答的受核对记账准备')
+    if (!prepared || production.productType !== 'ttrpg') reject('invalid-state-transition', new SfProjectCopyText("/source_3e3758e917f86538c7df5965",'缺少准确原回答的受核对记账准备'))
     const build = await currentBuild(production)
     try { await assertProductProductionOriginalBookingCurrentV1(prepared, production, build) }
-    catch { reject('production-state-conflict', '原回答、费用或作品状态已经变化，请重新核对') }
+    catch { reject('production-state-conflict', new SfProjectCopyText("/source_0e58cad817a3d05fbef2f72a",'原回答、费用或作品状态已经变化，请重新核对')) }
     if (!prepared.alreadyBooked) {
       await db.productBuilds.update(build.id, { budgetLedgerJson: prepared.budgetLedgerJson,
         failureJson: safeJson({ ...readResult(build.failureJson), originalResponseBooking: prepared.booking }),
@@ -1202,22 +1205,22 @@ async function applyCommand(input: {
 
   if (command.type === 'create-intent') {
     if (command.productType !== production.productType) {
-      reject('production-state-conflict', 'productionKey 已绑定其他产品，不能跨产品复用')
+      reject('production-state-conflict', new SfProjectCopyText("/source_f89093e65a6bfa97d2b427c3",'productionKey 已绑定其他产品，不能跨产品复用'))
     }
     return { production, result: { status: production.status, productType: production.productType, created: production.createdAt === now } }
   }
 
   if (command.type === 'create-text-open-world-intent') {
     if (production.productType !== 'text-open-world' || command.productType !== production.productType) {
-      reject('production-state-conflict', 'productionKey 已绑定其他产品，不能跨产品复用')
+      reject('production-state-conflict', new SfProjectCopyText("/source_f89093e65a6bfa97d2b427c3",'productionKey 已绑定其他产品，不能跨产品复用'))
     }
     if (!input.preparedCreatorSource
       || input.preparedCreatorSource.bindingHash !== command.expectedSourceBindingHash) {
-      reject('source-stale', '文字开放世界 intent 缺少当前来源的有效复验')
+      reject('source-stale', new SfProjectCopyText("/source_8c26ac2bc1c0306abef62f39",'文字开放世界 intent 缺少当前来源的有效复验'))
     }
     if (production.creatorSourceBindingHash !== input.preparedCreatorSource.bindingHash
       || production.creatorSourceKind !== input.preparedCreatorSource.binding.kind) {
-      reject('source-stale', 'productionKey 已绑定另一来源，不能静默换源')
+      reject('source-stale', new SfProjectCopyText("/source_6bf8962f31f15b70c732167a",'productionKey 已绑定另一来源，不能静默换源'))
     }
     return {
       production,
@@ -1234,43 +1237,43 @@ async function applyCommand(input: {
   if (command.type === 'save-brief-revision') {
     const brief = command.brief
     const expectedParent = production.currentBriefRevision
-    if (command.parentRevision !== expectedParent) reject('production-state-conflict', 'Brief parent revision 已过期')
+    if (command.parentRevision !== expectedParent) reject('production-state-conflict', new SfProjectCopyText("/source_f27982d897e0287be2a512aa",'Brief parent revision 已过期'))
     const revision = await nextBriefRevision(production.id)
     const openBrief = input.preparedTtrpgOpenBrief
     const briefHash = openBrief?.contentHash ?? input.preparedBriefHash
     const sourcePlan = openBrief?.content.sourcePlan ?? input.preparedSourcePlan
     if (!briefHash || !sourcePlan) {
-      reject('source-stale', '保存 Brief 缺少经验证的内容 hash 或 SourcePlan')
+      reject('source-stale', new SfProjectCopyText("/source_3065b70f004e7abe05c9077b",'保存 Brief 缺少经验证的内容 hash 或 SourcePlan'))
     }
     if (openBrief) {
       if (production.productType !== 'ttrpg'
         || openBrief.content.sourcePlan.productType !== 'ttrpg'
         || openBrief.content.sourcePlan.productInstanceKey !== production.productionKey) {
-        reject('production-state-conflict', 'open Brief 产品身份与 Production 根记录不一致')
+        reject('production-state-conflict', new SfProjectCopyText("/source_672f1f112053123bacbef7fb",'open Brief 产品身份与 Production 根记录不一致'))
       }
       if (openBrief.content.sourcePlan.worldReference.localReleaseRecordId
         !== openBrief.content.worldReference.localReleaseRecordId
         || openBrief.content.sourcePlan.worldReference.releaseHash
         !== openBrief.content.worldReference.releaseHash) {
-        reject('source-stale', 'open Brief 的 WorldReference 与 SourcePlan 不一致')
+        reject('source-stale', new SfProjectCopyText("/source_bc01ef968e39194c2acbb69d",'open Brief 的 WorldReference 与 SourcePlan 不一致'))
       }
     } else {
       if (brief.intent.productType !== production.productType) {
-        reject('production-state-conflict', 'Brief 产品身份与 Production 根记录不一致')
+        reject('production-state-conflict', new SfProjectCopyText("/source_db1975873d54671fe0cc597a",'Brief 产品身份与 Production 根记录不一致'))
       }
       // AVG extensions belong to this legacy Brief. Open TTRPG V3 carries
       // its own prepared content and deliberately has no legacy Brief.
-      if (brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) reject('brief-not-authorized', 'AVG 本地声音加工链尚未就绪，请保留原件，稍后再开始')
-      if (brief.avgSoundPlanning && !avgSoundProductionExecutionReadyV1()) reject('brief-not-authorized', 'AVG 声音实际生产、审听和采用闭环尚未接通，不能准备新任务')
-      if (brief.avgVisualPlanning && !(brief.avgVisualPlanning.version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())) reject('brief-not-authorized', 'AVG 专业视觉候选采用和需求消费尚未接通，不能准备新任务')
-      if (brief.avgAssembly?.version === 3 && !avgVoiceProductionEnabledV3()) reject('brief-not-authorized', 'AVG 配音生产的采用、编译与恢复闭环尚未开放，不能准备新任务')
+      if (brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) reject('brief-not-authorized', new SfProjectCopyText("/source_dcd4380875a42743b638c4b0",'AVG 本地声音加工链尚未就绪，请保留原件，稍后再开始'))
+      if (brief.avgSoundPlanning && !avgSoundProductionExecutionReadyV1()) reject('brief-not-authorized', new SfProjectCopyText("/source_2b9d3364a081df03abff8b56",'AVG 声音实际生产、审听和采用闭环尚未接通，不能准备新任务'))
+      if (brief.avgVisualPlanning && !(brief.avgVisualPlanning.version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())) reject('brief-not-authorized', new SfProjectCopyText("/source_1023c21272c3b43856f6b030",'AVG 专业视觉候选采用和需求消费尚未接通，不能准备新任务'))
+      if (brief.avgAssembly?.version === 3 && !avgVoiceProductionEnabledV3()) reject('brief-not-authorized', new SfProjectCopyText("/source_8eeaf43f8bc683fc83c81f82",'AVG 配音生产的采用、编译与恢复闭环尚未开放，不能准备新任务'))
       if (brief.avgAssembly?.version === 3) await assertVoicePacketForCommand(brief, scope, production.id, production.currentBuildNumber)
-      if (brief.avgAssembly?.version === 2 && !avgMediaProductionEnabledV2()) reject('brief-not-authorized', 'AVG 实验性媒资生产尚未启用，不能准备新任务')
+      if (brief.avgAssembly?.version === 2 && !avgMediaProductionEnabledV2()) reject('brief-not-authorized', new SfProjectCopyText("/source_ed6a5829ab3abf773dd9c399",'AVG 实验性媒资生产尚未启用，不能准备新任务'))
       if (sourcePlan.productInstanceKey !== production.productionKey
         || sourcePlan.productType !== brief.intent.productType
         || sourcePlan.worldReference.localReleaseRecordId !== brief.source.worldReleaseId
         || sourcePlan.worldReference.releaseHash !== brief.source.worldContentHash) {
-        reject('source-stale', '保存 Brief 缺少与当前 Production/WorldRelease 一致的 SourcePlan')
+        reject('source-stale', new SfProjectCopyText("/source_188b84af5771def5be52fe48",'保存 Brief 缺少与当前 Production/WorldRelease 一致的 SourcePlan'))
       }
     }
     const rawBrief = openBrief?.content ?? brief
@@ -1318,19 +1321,19 @@ async function applyCommand(input: {
     const brief = input.preparedCreatorBrief
     const source = input.preparedCreatorSource
     if (production.productType !== 'text-open-world' || !brief || !source) {
-      reject('production-state-conflict', '文字开放世界 Brief 缺少已验证的产品或来源合同')
+      reject('production-state-conflict', new SfProjectCopyText("/source_6d21f3d86cfb6d8468a2acf8",'文字开放世界 Brief 缺少已验证的产品或来源合同'))
     }
     if (brief.productInstanceKey !== production.productionKey
       || brief.sourceBindingHash !== source.bindingHash
       || production.creatorSourceBindingHash !== source.bindingHash
       || production.creatorSourceKind !== source.binding.kind
     ) {
-      reject('source-stale', 'Creator Brief、Production 与来源绑定不一致')
+      reject('source-stale', new SfProjectCopyText("/source_51cad9e9196dc36a212f6f4d",'Creator Brief、Production 与来源绑定不一致'))
     }
     const expectedParent = production.currentBriefRevision
-    if (command.parentRevision !== expectedParent) reject('production-state-conflict', 'Brief parent revision 已过期')
+    if (command.parentRevision !== expectedParent) reject('production-state-conflict', new SfProjectCopyText("/source_f27982d897e0287be2a512aa",'Brief parent revision 已过期'))
     const revision = await nextBriefRevision(production.id)
-    if (brief.revision !== revision) reject('production-state-conflict', 'Creator Brief revision 与不可变历史不一致')
+    if (brief.revision !== revision) reject('production-state-conflict', new SfProjectCopyText("/source_0b20d93bb1aef55a3f2ea4c2",'Creator Brief revision 与不可变历史不一致'))
     const evidence = input.preparedCreatorEvidence
     const evidenceRun = await db.agentRuns.get(command.candidateRunId)
     if (!evidence || evidence.runId !== command.candidateRunId
@@ -1340,7 +1343,7 @@ async function applyCommand(input: {
       || evidenceRun.contractHash !== evidence.localContractHash
       || evidenceRun.terminalReceiptHash !== evidence.terminalReceiptHash
       || !await assertRecordInScope(scope, 'agentRuns', evidenceRun, { owner: 'work' })) {
-      reject('brief-not-authorized', 'Creator Brief 缺少当前 Work 内的 durable Run 证据')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_184562746356c999720ffff3",'Creator Brief 缺少当前 Work 内的 durable Run 证据'))
     }
     const locatorColumns = textOpenWorldCreatorLocatorColumnsV1(source.locator)
     const row = stampNewRecord(scope, 'productProductionBriefs', {
@@ -1405,32 +1408,32 @@ async function applyCommand(input: {
 
   if (command.type === 'authorize-start') {
     if (production.currentBriefRevision !== command.briefRevision || production.status !== 'brief-ready') {
-      reject('brief-not-authorized', '当前 Production 没有待授权的 Brief')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_8432b5687b8dc7e242199ae2",'当前 Production 没有待授权的 Brief'))
     }
     const briefRow = await db.productProductionBriefs
       .where('[productionId+revision]').equals([production.id, command.briefRevision]).first()
     if (!briefRow || briefRow.status !== 'draft' || briefRow.briefHash !== command.briefHash) {
-      reject('brief-not-authorized', 'Brief revision/hash/status 不一致')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_65e368c4532d2913aa634e31",'Brief revision/hash/status 不一致'))
     }
     if (briefRow.briefKind === 'text-open-world-creator-v1') {
-      reject('brief-not-authorized', 'Creator Brief 尚未完成 G5-04 正式来源计划，不能创建 Build')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_0fb81f7eb4eeb24e05ccae49",'Creator Brief 尚未完成 G5-04 正式来源计划，不能创建 Build'))
     }
     const openBrief = input.preparedTtrpgOpenBrief
     if (openBrief && (production.productType !== 'ttrpg'
       || openBrief.contentHash !== briefRow.briefHash
       || openBrief.content.sourcePlan.planHash !== briefRow.sourcePlanHash)) {
-      reject('brief-not-authorized', 'open Brief 当前保存内容或 SourcePlan 已变化')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_288f54ce75a35ac29620ad72",'open Brief 当前保存内容或 SourcePlan 已变化'))
     }
     const brief = openBrief ? null : parseProductProductionBriefV3(briefRow.briefJson)
     if (brief) {
-      if (brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) reject('brief-not-authorized', 'AVG 本地声音加工链尚未就绪，请保留原件，稍后再开始')
-      if (brief.avgSoundPlanning && !avgSoundProductionExecutionReadyV1()) reject('brief-not-authorized', 'AVG 声音实际生产、审听和采用闭环尚未接通，不能开始新调用')
-      if (brief.avgVisualPlanning && !(brief.avgVisualPlanning.version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())) reject('brief-not-authorized', 'AVG 专业视觉候选采用和需求消费尚未接通，不能开始新调用')
-      if (brief.avgAssembly?.version === 3 && !avgVoiceProductionEnabledV3()) reject('brief-not-authorized', 'AVG 配音生产的采用、编译与恢复闭环尚未开放，不能开始新任务')
+      if (brief.avgAudioProcessing && !avgAudioProcessingExecutionReadyV1()) reject('brief-not-authorized', new SfProjectCopyText("/source_dcd4380875a42743b638c4b0",'AVG 本地声音加工链尚未就绪，请保留原件，稍后再开始'))
+      if (brief.avgSoundPlanning && !avgSoundProductionExecutionReadyV1()) reject('brief-not-authorized', new SfProjectCopyText("/source_a438dfdad564babf03ac39b0",'AVG 声音实际生产、审听和采用闭环尚未接通，不能开始新调用'))
+      if (brief.avgVisualPlanning && !(brief.avgVisualPlanning.version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())) reject('brief-not-authorized', new SfProjectCopyText("/source_6d1e75fdda891e7d4d18f5d1",'AVG 专业视觉候选采用和需求消费尚未接通，不能开始新调用'))
+      if (brief.avgAssembly?.version === 3 && !avgVoiceProductionEnabledV3()) reject('brief-not-authorized', new SfProjectCopyText("/source_a3b4e038058b250845f6277b",'AVG 配音生产的采用、编译与恢复闭环尚未开放，不能开始新任务'))
       if (brief.avgAssembly?.version === 3) await assertVoicePacketForCommand(brief, scope, production.id, production.currentBuildNumber)
-      if (brief.avgAssembly?.version === 2 && !avgMediaProductionEnabledV2()) reject('brief-not-authorized', 'AVG 实验性媒资生产尚未启用，不能开始新任务')
+      if (brief.avgAssembly?.version === 2 && !avgMediaProductionEnabledV2()) reject('brief-not-authorized', new SfProjectCopyText("/source_632e8171d44a30b87507240b",'AVG 实验性媒资生产尚未启用，不能开始新任务'))
     }
-    if (brief && brief.unresolvedDecisionKeys.length > 0) reject('brief-unresolved', 'Brief 仍有未解决决策')
+    if (brief && brief.unresolvedDecisionKeys.length > 0) reject('brief-unresolved', new SfProjectCopyText("/source_c7ca1727c12bfff2a4ad5289",'Brief 仍有未解决决策'))
     const confirmedBrief = input.preparedConfirmedBrief
     if (!confirmedBrief || confirmedBrief.productInstanceKey !== production.productionKey
       || confirmedBrief.productType !== (openBrief ? 'ttrpg' : brief?.intent.productType)
@@ -1438,7 +1441,7 @@ async function applyCommand(input: {
       || confirmedBrief.briefRevision !== briefRow.revision
       || confirmedBrief.briefContentHash !== briefRow.briefHash
       || confirmedBrief.authorStartRevision !== command.expectedStateRevision) {
-      reject('brief-not-authorized', 'authorize-start 缺少与当前 SourcePlan/Brief/revision 一致的确认合同')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_26cb9d51454410320090d6c6",'authorize-start 缺少与当前 SourcePlan/Brief/revision 一致的确认合同'))
     }
     const buildNumber = await nextBuildNumber(production.id)
     const build = stampNewRecord(scope, 'productBuilds', {
@@ -1472,7 +1475,7 @@ async function applyCommand(input: {
 
   if (command.type === 'authorize-text-open-world-creator-start') {
     if (production.currentBriefRevision !== command.briefRevision || production.status !== 'brief-ready') {
-      reject('brief-not-authorized', '当前文字开放世界 Production 没有待授权 Creator Brief')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_f9516c447d7e4cd79b6fc21d",'当前文字开放世界 Production 没有待授权 Creator Brief'))
     }
     await assertTextOpenWorldCreatorBriefLifecycleV1({ scope, production, phase: 'start' })
     const restartParent = production.currentBuildNumber == null ? null : await db.productBuilds
@@ -1489,11 +1492,11 @@ async function applyCommand(input: {
       || prepared.plan.briefHash !== briefRow.briefHash
       || prepared.start.productionPlanHash !== command.expectedPlanHash
       || await hashProductProductionValueV2(prepared.plan) !== command.expectedPlanHash) {
-      reject('brief-not-authorized', 'Creator Brief、来源、预检确认或生产计划已经变化')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_2d8146979098ed1126cafb0b",'Creator Brief、来源、预检确认或生产计划已经变化'))
     }
     const buildNumber = await nextBuildNumber(production.id)
     if (buildNumber !== prepared.buildNumber) {
-      reject('production-state-conflict', 'Build 序号已被其他启动命令占用')
+      reject('production-state-conflict', new SfProjectCopyText("/source_3f9265764d068cb2b7b82549",'Build 序号已被其他启动命令占用'))
     }
     const build = stampNewRecord(scope, 'productBuilds', {
       projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId,
@@ -1551,9 +1554,9 @@ async function applyCommand(input: {
   }
 
   if (command.type === 'pause') {
-    if (!['producing', 'preview-ready'].includes(production.status)) reject('invalid-state-transition', '当前 Production 不能暂停')
+    if (!['producing', 'preview-ready'].includes(production.status)) reject('invalid-state-transition', new SfProjectCopyText("/source_5488725abf9ad4545dff5e9f",'当前 Production 不能暂停'))
     const build = await currentBuild(production)
-    if (['released', 'cancelled', 'failed', 'archived', 'paused'].includes(build.status)) reject('invalid-state-transition', '当前 Build 不能暂停')
+    if (['released', 'cancelled', 'failed', 'archived', 'paused'].includes(build.status)) reject('invalid-state-transition', new SfProjectCopyText("/source_baf9124f00788b7a87d161bf",'当前 Build 不能暂停'))
     const reservations = pausedLedgerReservations(build.budgetLedgerJson)
     let budgetLedgerJson = build.budgetLedgerJson
     const automaticallySettledReservations: PausedReservationAccountingV1[] = []
@@ -1632,10 +1635,10 @@ async function applyCommand(input: {
       || authorization.prefixHash !== command.expectedPrefixHash
       || authorization.basePlanHash !== command.expectedBasePlanHash
       || authorization.targetPlanHash !== command.expectedTargetPlanHash) {
-      reject('repair-impact-stale', '预算续建已过期')
+      reject('repair-impact-stale', new SfProjectCopyText("/source_0a3a828b57d16ffc448e8aa0",'预算续建已过期'))
     }
     const buildNumber = await nextBuildNumber(production.id)
-    if (buildNumber !== prepared.targetPlan.buildNumber) reject('production-state-conflict', '续建序号已变化')
+    if (buildNumber !== prepared.targetPlan.buildNumber) reject('production-state-conflict', new SfProjectCopyText("/source_8e01fa513dd08042ad54cb49",'续建序号已变化'))
     await db.productBuilds.add(stampNewRecord(scope, 'productBuilds', {
       projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId,
       productionId: production.id, buildNumber,
@@ -1681,11 +1684,11 @@ async function applyCommand(input: {
       || authorization.expectedStateRevision !== command.expectedStateRevision
       || authorization.impactPlanHash !== command.expectedImpactPlanHash
       || authorization.targetPlanHash !== command.expectedTargetPlanHash) {
-      reject('repair-impact-stale', 'Creator 修复预览、生产状态或作者授权已经变化')
+      reject('repair-impact-stale', new SfProjectCopyText("/source_0bb21179977ea84408ae4a00",'Creator 修复预览、生产状态或作者授权已经变化'))
     }
     const buildNumber = await nextBuildNumber(production.id)
     if (buildNumber !== prepared.impactPlan.targetBuildNumber) {
-      reject('production-state-conflict', '修复 Build 序号已被其他命令占用')
+      reject('production-state-conflict', new SfProjectCopyText("/source_7ff6f8f1b5b430c08e0935ff",'修复 Build 序号已被其他命令占用'))
     }
     const build = stampNewRecord(scope, 'productBuilds', {
       projectId: scope.projectId,
@@ -1795,11 +1798,11 @@ async function applyCommand(input: {
       || authorization.expectedStateRevision !== command.expectedStateRevision
       || authorization.mediaPlanHash !== command.expectedMediaPlanHash
       || authorization.targetProductionPlanHash !== command.expectedTargetPlanHash) {
-      reject('creator-media-stale', 'Creator 媒资预览、生产状态或作者授权已经变化')
+      reject('creator-media-stale', new SfProjectCopyText("/source_801e313bedec9f14339680bf",'Creator 媒资预览、生产状态或作者授权已经变化'))
     }
     const buildNumber = await nextBuildNumber(production.id)
     if (buildNumber !== prepared.mediaPlan.targetBuildNumber) {
-      reject('production-state-conflict', '媒资 Build 序号已被其他命令占用')
+      reject('production-state-conflict', new SfProjectCopyText("/source_421240549e1f6dc355ffcf54",'媒资 Build 序号已被其他命令占用'))
     }
     const build = stampNewRecord(scope, 'productBuilds', {
       projectId: scope.projectId,
@@ -1852,7 +1855,7 @@ async function applyCommand(input: {
         const parent = activeByKey.get(slot.artifactKey)
         if (!imported || imported.artifactKey !== slot.artifactKey
           || local?.descriptor.contentHash !== imported.contentHash || !parent) {
-          reject('creator-media-stale', `Creator 导入媒资暂存集合已变化:${slot.artifactKey}`)
+          reject('creator-media-stale', ((sfDetailP06)=>new SfProjectCopyText("/source_e1a4357a3c11c10924de0926",`Creator 导入媒资暂存集合已变化:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(slot.artifactKey)))
         }
         await db.productBuildArtifacts.add(stampNewRecord(scope, 'productBuildArtifacts', {
           projectId: scope.projectId,
@@ -1935,34 +1938,34 @@ async function applyCommand(input: {
   }
 
   if (command.type === 'resume') {
-    if (production.status !== 'paused') reject('invalid-state-transition', 'Production 不在暂停态')
+    if (production.status !== 'paused') reject('invalid-state-transition', new SfProjectCopyText("/source_865ff7eaecb6bd6c350e65c7",'Production 不在暂停态'))
     const persistedBuild = await currentBuild(production)
     const prepared = input.preparedPausedBuild
     if (!prepared || canonicalProductProductionJsonV2(persistedBuild)
       !== canonicalProductProductionJsonV2(prepared.before)) {
-      reject('production-state-conflict', '暂停状态已变化，请重新核对恢复证据')
+      reject('production-state-conflict', new SfProjectCopyText("/source_d5e49e325c783660779f491b",'暂停状态已变化，请重新核对恢复证据'))
     }
     for (const guard of prepared.runs) {
       const run = await db.agentRuns.get(guard.id)
       if (!run || run.lastSequence !== guard.lastSequence || run.contractHash !== guard.contractHash
         || run.projectionHash !== guard.projectionHash) {
-        reject('production-state-conflict', '暂停请求返回了新证据，请重新核对费用')
+        reject('production-state-conflict', new SfProjectCopyText("/source_7f83c0b665d4c606b36236b2",'暂停请求返回了新证据，请重新核对费用'))
       }
     }
     const build = prepared.after
     if (build.status !== 'paused' || !build.resumeState) {
-      reject('invalid-state-transition', 'Build 没有可恢复状态')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_e1c8443b7d81f99890d93d21",'Build 没有可恢复状态'))
     }
     const contentRevision = command.contentRevision
     const openWorldContentRevision = command.openWorldContentRevision
     if (production.productType === 'text-open-world' && readResult(build.failureJson).pendingOpenWorldRevision && !openWorldContentRevision) {
-      reject('invalid-state-transition', '尚未签收的内容修订必须随恢复命令继续，不能静默丢弃')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_fcddf63cc4ae7859bbb8dbde",'尚未签收的内容修订必须随恢复命令继续，不能静默丢弃'))
     }
     if (openWorldContentRevision) {
       try {
         const revisionPreparation = input.preparedOpenWorldRevision
         if (!revisionPreparation?.prepared || revisionPreparation.error) {
-          reject('source-stale', revisionPreparation?.error ?? '内容修订缺少事务外校验结果')
+          reject('source-stale', revisionPreparation?.error ?? new SfForwardedCopy("/source_0b30bbb6d0b8e2308cc4f263",'内容修订缺少事务外校验结果'))
         }
         await assertTextOpenWorldPausedRevisionPreparationCurrentV1({
           productionId: production.id, buildId: build.id!, revision: openWorldContentRevision,
@@ -1977,7 +1980,7 @@ async function applyCommand(input: {
           && !(build.resumeState === 'recovery-required' && (contentRevision.artifactKey === 'content.product-module'
             || /^content\.dialogue-pass\.act-[123]$/.test(contentRevision.artifactKey))))
         || build.releasedProductReleaseId != null) {
-        reject('invalid-state-transition', '内容修订只允许尚在构建的未发布文字冒险暂停态')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_e43916f416deac8ad367ea95",'内容修订只允许尚在构建的未发布文字冒险暂停态'))
       }
       const plan = parseProductProductionPlanV3(build.planJson)
       const task = plan.tasks.find(task => task.taskKey === contentRevision.artifactKey)
@@ -2011,7 +2014,7 @@ async function applyCommand(input: {
       }[contentRevision.artifactKey])
         || task.executionMode !== 'model' || task.failurePolicy !== 'pause'
         || task.outputArtifactKeys.length !== 1 || task.outputArtifactKeys[0] !== contentRevision.artifactKey) {
-        reject('invalid-state-transition', '内容修订未命中登记的故事、角色、空间架构、叙事、任务计划、任务脚本、分段正文或对白审校岗位')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_a27f889c080dd48b41c6649a",'内容修订未命中登记的故事、角色、空间架构、叙事、任务计划、任务脚本、分段正文或对白审校岗位'))
       }
       const baseline = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
         .filter(row => row.artifactKey === contentRevision.artifactKey && row.controlEpoch === plan.controlEpoch
@@ -2021,11 +2024,11 @@ async function applyCommand(input: {
         || baseline.workId !== scope.workId || baseline.version !== contentRevision.expectedArtifactVersion
         || baseline.contentHash !== contentRevision.expectedArtifactHash || !baseline.producerReceiptHash
         || !/^[a-f0-9]{64}$/.test(baseline.producerReceiptHash)) {
-        reject('source-stale', '内容原稿已变化或缺少已验收证据，请重新读取')
+        reject('source-stale', new SfProjectCopyText("/source_993997a1c89be9080351eb92",'内容原稿已变化或缺少已验收证据，请重新读取'))
       }
       if (contentRevision.artifactKey === 'content.product-module'
         && !isTextAdventureClockCapacityRevisionV1(JSON.parse(baseline.payloadJson), JSON.parse(contentRevision.authorDraftJson))) {
-        reject('invalid-state-transition', '时间上限修订只允许提高 clock.maximum，其他系统语义必须保持不变')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_011ae134af0ea39758db3521",'时间上限修订只允许提高 clock.maximum，其他系统语义必须保持不变'))
       }
     }
     let budgetLedgerJson = build.budgetLedgerJson
@@ -2036,23 +2039,23 @@ async function applyCommand(input: {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError("/source_f1234d75178d892a133a4103", 'invalid')
       failure = parsed as Record<string, unknown>
     } catch {
-      reject('invalid-state-transition', '暂停恢复证据损坏')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_62ad73a7b1da1c8f3213c03f",'暂停恢复证据损坏'))
     }
     if (failure!.code === 'pause-provider-result-unknown') {
       if (!Array.isArray(failure!.pausedProviderReservations)
         || failure!.pausedProviderReservations.length < 1) {
-        reject('invalid-state-transition', '暂停恢复 reservation 证据损坏')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_dc12931f0bc86f3c6570e480",'暂停恢复 reservation 证据损坏'))
       }
       const frozen = (failure!.pausedProviderReservations as unknown[]).map(value => {
         if (!value || typeof value !== 'object' || Array.isArray(value)) {
-          reject('invalid-state-transition', '暂停恢复 reservation 证据损坏')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_dc12931f0bc86f3c6570e480",'暂停恢复 reservation 证据损坏'))
         }
         const row = value as Record<string, unknown>
         if (typeof row.taskKey !== 'string'
           || !Number.isSafeInteger(row.runId) || Number(row.runId) < 1
           || !Number.isSafeInteger(row.attempt) || Number(row.attempt) < 1
           || !Number.isSafeInteger(row.controlEpoch) || Number(row.controlEpoch) < 0) {
-          reject('invalid-state-transition', '暂停恢复 reservation 身份损坏')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_b8a5be89729bc798820b7a36",'暂停恢复 reservation 身份损坏'))
         }
         return {
           taskKey: row.taskKey,
@@ -2065,26 +2068,26 @@ async function applyCommand(input: {
         .sort((left, right) => pauseReservationIdentity(left).localeCompare(pauseReservationIdentity(right)))
       const frozenByIdentity = new Map(frozen.map(reservation => [pauseReservationIdentity(reservation), reservation]))
       if (frozenByIdentity.size !== frozen.length) {
-        reject('invalid-state-transition', '暂停恢复 reservation 证据包含重复身份')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_8267c4b79e20ca12a7204953",'暂停恢复 reservation 证据包含重复身份'))
       }
       if (requested.some(reservation => !frozenByIdentity.has(pauseReservationIdentity(reservation)))) {
-        reject('invalid-state-transition', '恢复处置包含不属于本次暂停的 Run/attempt/epoch reservation')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_6bc07660015a4ce830273941",'恢复处置包含不属于本次暂停的 Run/attempt/epoch reservation'))
       }
       const requestedByIdentity = new Map(requested.map(reservation => [pauseReservationIdentity(reservation), reservation]))
       for (const reservation of frozen) {
         const attempt = requirePausedLedgerAttemptState(budgetLedgerJson, reservation)
         if (attempt.kind === 'absent') {
-          reject('invalid-state-transition', '暂停 reservation 缺少可验证的 charge 或 release tombstone')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_dce7534530615203012b23ef",'暂停 reservation 缺少可验证的 charge 或 release tombstone'))
         }
         if (attempt.taskKey !== reservation.taskKey
           || attempt.runId !== reservation.runId
           || attempt.attempt !== reservation.attempt
           || attempt.controlEpoch !== reservation.controlEpoch) {
-          reject('invalid-state-transition', '暂停 reservation 已变化或不再属于冻结的 epoch')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_8bb1e877297822d77fe7cde1",'暂停 reservation 已变化或不再属于冻结的 epoch'))
         }
         if (attempt.kind === 'reservation'
           && !requestedByIdentity.has(pauseReservationIdentity(reservation))) {
-          reject('invalid-state-transition', '恢复前必须精确处置仍未封账的 Run/attempt/epoch reservation')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_23826a77db9c104bdf8d5525",'恢复前必须精确处置仍未封账的 Run/attempt/epoch reservation'))
         }
       }
       pausedReservationAccountings = frozen.map(reservation => {
@@ -2093,7 +2096,7 @@ async function applyCommand(input: {
         const attempt = requirePausedLedgerAttemptState(budgetLedgerJson, reservation)
         if (attempt.kind === 'reservation' || (attempt.kind === 'charge' && disposition)) {
           if (!disposition) {
-            reject('invalid-state-transition', '恢复前必须处置仍未封账的 reservation')
+            reject('invalid-state-transition', new SfProjectCopyText("/source_3ee18bbc7384886a2d2f05ad",'恢复前必须处置仍未封账的 reservation'))
           }
           let settled: ReturnType<typeof resolveProductProductionUnknownResultReservationLedgerV2>
           try {
@@ -2106,7 +2109,7 @@ async function applyCommand(input: {
               disposition,
             })
           } catch {
-            reject('invalid-state-transition', '暂停 reservation 已由不同处置封账或身份发生变化')
+            reject('invalid-state-transition', new SfProjectCopyText("/source_04fc441298236ea9c7bf2644",'暂停 reservation 已由不同处置封账或身份发生变化'))
           }
           budgetLedgerJson = settled.budgetLedgerJson
           return {
@@ -2129,23 +2132,23 @@ async function applyCommand(input: {
           }
         }
         if (attempt.kind === 'absent') {
-          reject('invalid-state-transition', '暂停 reservation 缺少封账证据')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_13346411c8f5bb1deb208b60",'暂停 reservation 缺少封账证据'))
         }
-        reject('invalid-state-transition', '暂停 reservation 未能完成封账')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_9e27227c86f69fa882f9125a",'暂停 reservation 未能完成封账'))
       })
       if (pausedLedgerReservations(budgetLedgerJson).length > 0) {
-        reject('invalid-state-transition', '恢复前仍存在未封账 reservation')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_cd60d6a5e682af9d2e56c938",'恢复前仍存在未封账 reservation'))
       }
     } else if (failure!.code !== 'user-paused') {
-      reject('invalid-state-transition', '当前暂停证据不能恢复')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_613fd2e79fba55b9d3af1194",'当前暂停证据不能恢复'))
     } else if (command.pausedReservationDispositions) {
-      reject('invalid-state-transition', '普通暂停没有待处置 provider reservation')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_66be1a488fac8c51e3cebd2e",'普通暂停没有待处置 provider reservation'))
     }
     const ttrpgContentRevision = command.ttrpgContentRevision
     if (ttrpgContentRevision) {
-      if (!input.preparedTtrpgContentRevision) reject('source-stale', '跑团修订缺少完整原稿证明')
+      if (!input.preparedTtrpgContentRevision) reject('source-stale', new SfProjectCopyText("/source_813fbe9410a6123321570621",'跑团修订缺少完整原稿证明'))
       try { await input.preparedTtrpgContentRevision!.assertCurrent() } catch {
-        reject('source-stale', '跑团原稿或生产证据已变化，请重新读取')
+        reject('source-stale', new SfProjectCopyText("/source_6f3c55a7a339ecff89d06651",'跑团原稿或生产证据已变化，请重新读取'))
       }
     }
     const revision = ttrpgContentRevision ?? contentRevision
@@ -2188,7 +2191,7 @@ async function applyCommand(input: {
 
   if (command.type === 'stop') {
     const build = await currentBuild(production)
-    if (build.status === 'released' || production.status === 'released') reject('invalid-state-transition', '已发布 Build 不允许 stop 回滚')
+    if (build.status === 'released' || production.status === 'released') reject('invalid-state-transition', new SfProjectCopyText("/source_f0a21d035de6500aa57a6b64",'已发布 Build 不允许 stop 回滚'))
     const controlEpoch = production.controlEpoch + 1
     const stateRevision = production.stateRevision + 1
     const stoppedBrief = production.productType === 'avg' ? await db.productProductionBriefs.where('[productionId+revision]').equals([production.id,build.briefRevision]).first() : null
@@ -2208,9 +2211,9 @@ async function applyCommand(input: {
   }
 
   if (command.type === 'archive') {
-    if (production.status === 'archived') reject('invalid-state-transition', 'Production 已归档')
+    if (production.status === 'archived') reject('invalid-state-transition', new SfProjectCopyText("/source_309253db0eb9094ac2a9ca05",'Production 已归档'))
     if (production.status === 'producing' || production.status === 'paused') {
-      reject('invalid-state-transition', '制作中或暂停中的 Production 必须先停止，不能用归档代替 stop')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_4a19c31eaaf55d7e300f3903",'制作中或暂停中的 Production 必须先停止，不能用归档代替 stop'))
     }
     const previousStatus = production.status
     const controlEpoch = production.controlEpoch + 1
@@ -2227,7 +2230,7 @@ async function applyCommand(input: {
     }
     const stateRevision = production.stateRevision + 1
     try { JSON.parse(production.lastErrorJson) } catch {
-      reject('invalid-state-transition', 'Production 原错误证据不是合法 JSON，不能安全归档')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_ac1eda5fa029dd7287bdb4d5",'Production 原错误证据不是合法 JSON，不能安全归档'))
     }
     const archiveState = safeJson({
       code: 'user-archived', previousStatus,
@@ -2245,7 +2248,7 @@ async function applyCommand(input: {
   }
 
   if (command.type === 'restore') {
-    if (production.status !== 'archived') reject('invalid-state-transition', 'Production 不在归档态')
+    if (production.status !== 'archived') reject('invalid-state-transition', new SfProjectCopyText("/source_cde830b8f54f1036c2b1ac26",'Production 不在归档态'))
     let archiveState: { code?: unknown; previousStatus?: unknown; previousLastErrorJson?: unknown } = {}
     try { archiveState = JSON.parse(production.lastErrorJson) as typeof archiveState } catch { /* rejected below */ }
     const allowedStatuses: ProductProductionRecordV1['status'][] = [
@@ -2255,10 +2258,10 @@ async function applyCommand(input: {
       || typeof archiveState.previousStatus !== 'string'
       || !allowedStatuses.includes(archiveState.previousStatus as ProductProductionRecordV1['status'])
       || typeof archiveState.previousLastErrorJson !== 'string') {
-      reject('invalid-state-transition', '归档恢复元数据缺失或损坏')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_c60e9da9b004618618d0cfeb",'归档恢复元数据缺失或损坏'))
     }
     try { JSON.parse(archiveState.previousLastErrorJson) } catch {
-      reject('invalid-state-transition', '归档中的原错误证据损坏')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_f7e458bd02c5a1a96755e7a2",'归档中的原错误证据损坏'))
     }
     const restoredStatus = archiveState.previousStatus as ProductProductionRecordV1['status']
     const controlEpoch = production.controlEpoch + 1
@@ -2267,7 +2270,7 @@ async function applyCommand(input: {
       const build = await currentBuild(production)
       if (build.status === 'archived') {
         if (!build.resumeState || ['archived', 'paused'].includes(build.resumeState)) {
-          reject('invalid-state-transition', '归档 Build 缺少可恢复状态')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_79d86ddedb39b75f84333a42",'归档 Build 缺少可恢复状态'))
         }
         restoredBuildStatus = build.resumeState
         await db.productBuilds.update(build.id, {
@@ -2291,31 +2294,31 @@ async function applyCommand(input: {
   if (command.type === 'resolve-blocker') {
     const build = await currentBuild(production)
     const originalAuthorSource = input.preparedOriginalAuthorSource
-    if (command.resolution.originalResponseSource && !originalAuthorSource) reject('invalid-state-transition', '原回答来源缺少准确作者核对准备')
+    if (command.resolution.originalResponseSource && !originalAuthorSource) reject('invalid-state-transition', new SfProjectCopyText("/source_b17bd4601ede24209dc6cbb1",'原回答来源缺少准确作者核对准备'))
     if (originalAuthorSource) {
       try { await assertProductProductionOriginalAuthorSourceCurrentV1(originalAuthorSource, production, build) }
-      catch { reject('production-state-conflict', '原回答来源、账本或作者修订已变化') }
+      catch { reject('production-state-conflict', new SfProjectCopyText("/source_31b38cb8208166999b58f77c",'原回答来源、账本或作者修订已变化')) }
     }
     const previousFailure = readResult(build.failureJson)
     const originalBooking = previousFailure.originalResponseBooking
     if (command.resolution.action !== 'cancel' && originalBooking && typeof originalBooking === 'object'
       && !Array.isArray(originalBooking) && (originalBooking as Record<string, unknown>).blocked === true) {
-      reject('invalid-state-transition', '原回答用量已经如实记账，但旧任务或 Build 授权不足；请明确修订 Brief，不能沿旧授权继续')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_95fd18937db2e6c108d322e5",'原回答用量已经如实记账，但旧任务或 Build 授权不足；请明确修订 Brief，不能沿旧授权继续'))
     }
     let compactPreviousFailure = compactRecoveryFailure(previousFailure)
     let recoveredFailureProvenance = false
     const repairingLegacyFailure = isRepairRetryableFailedProductBuildV1(build)
     if (!['recovery-required', 'paused'].includes(build.status) && !repairingLegacyFailure) {
-      reject('invalid-state-transition', '当前 Build 没有待处理 blocker')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_2b15a560c608a347d32253f2",'当前 Build 没有待处理 blocker'))
     }
     if (repairingLegacyFailure && command.resolution.action === 'change-capability') {
-      reject('invalid-state-transition', '确定性装配失败不能用更换模型能力修复')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_6bdcb49b306793e877649392",'确定性装配失败不能用更换模型能力修复'))
     }
     const sourceExpansionDecision = command.resolution.action === 'accept-product-private-expansion'
     if (sourceExpansionDecision && (production.productType !== 'text-adventure'
       || command.blockerKey !== 'source.author-gate'
       || previousFailure.taskKey !== 'source.author-gate')) {
-      reject('invalid-state-transition', '产品私域补充只能用于文字冒险来源作者闸门')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_b8a1378cab97560e9b0ad45b",'产品私域补充只能用于文字冒险来源作者闸门'))
     }
     const sourceReviewRetry = production.productType === 'text-adventure'
       && command.resolution.action === 'retry'
@@ -2325,24 +2328,24 @@ async function applyCommand(input: {
     if (mediaAnchorDecision && (production.productType !== 'text-adventure'
       || command.blockerKey !== 'media.anchor-author-gate'
       || previousFailure.taskKey !== 'media.anchor-author-gate')) {
-      reject('invalid-state-transition', '角色视觉锚点确认只能用于文字冒险商业美术作者闸门')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_d50a7d8ca25139448001daf6",'角色视觉锚点确认只能用于文字冒险商业美术作者闸门'))
     }
     if (command.resolution.action === 'confirm-chat-situation') {
       if (production.productType !== 'character-interaction' || command.blockerKey !== 'content.chat-author-gate'
         || previousFailure.taskKey !== command.blockerKey || !command.resolution.chatSituation) {
-        reject('invalid-state-transition', '初始情境选择只能用于角色聊天作者确认步骤')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_ecd3c621d830bdbad09e50b5",'初始情境选择只能用于角色聊天作者确认步骤'))
       }
       const rows = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
         .filter(row => row.controlEpoch === build.controlEpoch && ['accepted', 'carried-forward'].includes(row.status))
       const source = rows.filter(row => row.artifactKey === 'design.game')
       const candidates = rows.filter(row => row.artifactKey === 'content.chat-candidates')
-      if (source.length !== 1 || candidates.length !== 1) reject('invalid-state-transition', '初始情境来源或候选版本不唯一')
+      if (source.length !== 1 || candidates.length !== 1) reject('invalid-state-transition', new SfProjectCopyText("/source_d9cc77ec173ba68e35dbb6ac",'初始情境来源或候选版本不唯一'))
       try {
         const authorTask = parseProductProductionPlanV3(build.planJson).tasks.find(task => task.taskKey === command.blockerKey)
-        if (authorTask && minimumChatOpeningReviewVersionV1(authorTask.acceptanceGateIds) > 1 && !authorTask.inputArtifactKeys.includes(CHAT_OPENING_REVIEW_KEY)) reject('invalid-state-transition', '开场审查依赖不完整')
+        if (authorTask && minimumChatOpeningReviewVersionV1(authorTask.acceptanceGateIds) > 1 && !authorTask.inputArtifactKeys.includes(CHAT_OPENING_REVIEW_KEY)) reject('invalid-state-transition', new SfProjectCopyText("/source_c3109e77cf07b1f6bc6c4eb7",'开场审查依赖不完整'))
         if (authorTask?.inputArtifactKeys.includes(CHAT_OPENING_REVIEW_KEY)) {
           const reports = rows.filter(row => row.artifactKey === CHAT_OPENING_REVIEW_KEY)
-          if (reports.length !== 1) reject('invalid-state-transition', '缺少唯一开场叙事审查')
+          if (reports.length !== 1) reject('invalid-state-transition', new SfProjectCopyText("/source_7e807adf7d5dc06258a52d61",'缺少唯一开场叙事审查'))
           const input = JSON.parse(source[0].payloadJson) as ChatNarrativeProductionSourceV1
           await assertChatOpeningReviewedV1(JSON.parse(reports[0].payloadJson), input, parseChatSituationCandidatesV1(JSON.parse(candidates[0].payloadJson), input), command.resolution.chatSituation.selectedOptionKey, minimumChatOpeningReviewVersionV1(authorTask.acceptanceGateIds))
         }
@@ -2350,28 +2353,28 @@ async function applyCommand(input: {
           candidates: JSON.parse(candidates[0].payloadJson), selection: {
             schema: 'storyforge.chat-situation-selection', version: 1, ...command.resolution.chatSituation!, authorCommandId: command.commandId,
           }})
-      } catch { reject('invalid-state-transition', '初始情境选择无效或版本已变化，请重新比较并选择') }
+      } catch { reject('invalid-state-transition', new SfProjectCopyText("/source_8bbca700eaf0eb50b9664ac6",'初始情境选择无效或版本已变化，请重新比较并选择')) }
     }
     if (command.resolution.action === 'confirm-chat-media') {
       const decision = command.resolution.chatMedia
       if (production.productType !== 'character-interaction' || command.blockerKey !== CHAT_MEDIA_AUTHOR_GATE
         || previousFailure.taskKey !== CHAT_MEDIA_AUTHOR_GATE || !decision
         || decision.buildNumber !== build.buildNumber || decision.controlEpoch !== build.controlEpoch) {
-        reject('invalid-state-transition', '图片确认只能用于当前角色聊天制作的待确认步骤')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_df00768f789ff45ce8a3cf40",'图片确认只能用于当前角色聊天制作的待确认步骤'))
       }
       try {
         const review = await readCurrentChatMediaReviewV1({scope, build})
         await confirmChatMediaSelectionV1({source: review.source,
           submitted: {sourceHash: decision.sourceHash, bindings: decision.bindings}, authorCommandId: command.commandId})
       } catch (cause) {
-        reject('invalid-state-transition', cause instanceof Error ? cause.message : '当前图片不能确认，请重新查看')
+        reject('invalid-state-transition', cause instanceof Error ? cause.message : new SfForwardedCopy("/source_73f5c428089ff41feeb9b041",'当前图片不能确认，请重新查看'))
       }
     }
     if (![
       'retry', 'author-edit', 'change-capability', 'accept-product-private-expansion',
       'confirm-character-anchors', 'confirm-chat-situation', 'confirm-chat-media', 'cancel',
     ].includes(command.resolution.action)) {
-      reject('invalid-state-transition', '当前 blocker 只允许重试、更换能力、处理已登记作者闸门或取消；降级/豁免必须先生成新 Brief')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_3e086261ae31a4356a145f6e",'当前 blocker 只允许重试、更换能力、处理已登记作者闸门或取消；降级/豁免必须先生成新 Brief'))
     }
     let failure: Record<string, unknown> = {}
     try {
@@ -2380,13 +2383,13 @@ async function applyCommand(input: {
         failure = parsed as Record<string, unknown>
       }
     } catch {
-      reject('invalid-state-transition', '当前 blocker 失败证据损坏')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_3b29c3f5ec6d2e4feae1efba",'当前 blocker 失败证据损坏'))
     }
     if (command.resolution.action !== 'cancel'
       && !repairingLegacyFailure
       && (build.status !== 'recovery-required'
         || (failure.taskKey !== command.blockerKey && !sourceReviewRetry))) {
-      reject('invalid-state-transition', '重试必须精确对应当前失败任务；暂停态请使用恢复命令')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_d7ded8ebf1814b4cc64c5fc9",'重试必须精确对应当前失败任务；暂停态请使用恢复命令'))
     }
     if (['retry', 'author-edit', 'change-capability'].includes(command.resolution.action)
       && !sourceReviewRetry) {
@@ -2407,7 +2410,7 @@ async function applyCommand(input: {
           recoveredFailureProvenance = true
         }
       } catch {
-        reject('invalid-state-transition', '当前 blocker 缺少与失败 Run/epoch/attempt 一致的恢复证据')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_725662b55d225696cc83e181",'当前 blocker 缺少与失败 Run/epoch/attempt 一致的恢复证据'))
       }
     }
     if (command.resolution.action === 'author-edit') {
@@ -2420,7 +2423,7 @@ async function applyCommand(input: {
         }).authorDraftAllowed
       } catch { /* a corrupt or unrelated Plan can never authorize an author draft */ }
       if (!authorDraftAllowed) {
-        reject('invalid-state-transition', '作者修订必须对应当前失败且支持作者修订的模型任务')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_3535ea9bde455506aa91b0ca",'作者修订必须对应当前失败且支持作者修订的模型任务'))
       }
     }
     const unknownResultReservation = command.resolution.unknownResultReservation
@@ -2438,13 +2441,13 @@ async function applyCommand(input: {
     } else if (providerReservationFailure) {
       if (command.resolution.action !== 'cancel' && !unknownResultReservation) {
         reject('invalid-state-transition', failure.code === 'provider-response-uncheckpointed'
-          ? '已观察到供应商响应但用量未结算；必须按冻结预留上限封账后才能重试'
-          : '结果未知的任务必须先明确确认未计费，或按预留上限记账')
+          ? new SfForwardedCopy("/source_d17b132511a58827de62a904",'已观察到供应商响应但用量未结算；必须按冻结预留上限封账后才能重试')
+          : new SfForwardedCopy("/source_c0cdae55d36fb7616cf22308",'结果未知的任务必须先明确确认未计费，或按预留上限记账'))
       }
       if (unknownResultReservation) {
         if (failure.code === 'provider-response-uncheckpointed'
           && unknownResultReservation.disposition !== 'charge-reservation-upper-bound') {
-          reject('invalid-state-transition', '已观察到供应商响应，不能声明为未计费')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_a118a9f2b0724ddcdc09dc22",'已观察到供应商响应，不能声明为未计费'))
         }
         const provenance = failure.failureProvenance != null
           && typeof failure.failureProvenance === 'object'
@@ -2456,7 +2459,7 @@ async function applyCommand(input: {
           || provenance.attempt !== unknownResultReservation.attempt
           || provenance.controlEpoch !== unknownResultReservation.controlEpoch
           || failure.taskKey !== command.blockerKey) {
-          reject('invalid-state-transition', 'unknown-result 处置没有精确命中当前失败 Run/attempt/epoch')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_2923a981d2968c49bee885f8",'unknown-result 处置没有精确命中当前失败 Run/attempt/epoch'))
         }
         try {
           resolvedUnknownReservation = resolveProductProductionUnknownResultReservationLedgerV2({
@@ -2465,11 +2468,11 @@ async function applyCommand(input: {
             ...unknownResultReservation,
           })
         } catch {
-          reject('invalid-state-transition', 'unknown-result reservation 已变化或不再可处置')
+          reject('invalid-state-transition', new SfProjectCopyText("/source_00f53e1d3da5cc325e1545b7",'unknown-result reservation 已变化或不再可处置'))
         }
       }
     } else if (unknownResultReservation) {
-      reject('invalid-state-transition', '只有 provider 结果未结算 blocker 可以处置 reservation')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_1516af16b3bdeaa7cf2f9000",'只有 provider 结果未结算 blocker 可以处置 reservation'))
     }
     const unknownResultAccounting = resolvedUnknownReservation && unknownResultReservation
       ? {
@@ -2545,7 +2548,7 @@ async function applyCommand(input: {
   if (command.type === 'request-preview') {
     const build = await db.productBuilds.where('[productionId+buildNumber]').equals([production.id, command.buildNumber]).first()
     if (!build || !['preview-ready', 'release-ready', 'released'].includes(build.status) || !build.previewHash) {
-      reject('preview-stale', 'Build 尚无可验证 Preview')
+      reject('preview-stale', new SfProjectCopyText("/source_54bbdeb70dc179479d93845b",'Build 尚无可验证 Preview'))
     }
     return { production, result: { buildNumber: build.buildNumber, previewHash: build.previewHash, packageHash: build.packageHash } }
   }
@@ -2553,7 +2556,7 @@ async function applyCommand(input: {
   if (command.type === 'revise-text-content') {
     const prepared = input.preparedTextRevision
     if (!prepared || canonicalProductProductionJsonV2(production) !== canonicalProductProductionJsonV2(prepared.production)) {
-      reject('production-state-conflict', '修订预检后 Production 已变化')
+      reject('production-state-conflict', new SfProjectCopyText("/source_e87202a4cb231287911b84e9",'修订预检后 Production 已变化'))
     }
     const { parentBuild, briefRow, buildNumber, controlEpoch, planHash, revisionPlan, authorRevisionHashes } = prepared
     const persistedParent = await db.productBuilds.get(parentBuild.id)
@@ -2563,10 +2566,10 @@ async function applyCommand(input: {
     if (canonicalProductProductionJsonV2(persistedParent ?? null) !== canonicalProductProductionJsonV2(parentBuild)
       || canonicalProductProductionJsonV2(persistedBrief ?? null) !== canonicalProductProductionJsonV2(briefRow)
       || canonicalProductProductionJsonV2(artifacts) !== canonicalProductProductionJsonV2(prepared.artifacts)
-      || await nextBuildNumber(production.id) !== buildNumber) reject('source-stale', '修订预检后原稿或 Brief 已变化')
+      || await nextBuildNumber(production.id) !== buildNumber) reject('source-stale', new SfProjectCopyText("/source_604ce3c56118a49823ba5f4c",'修订预检后原稿或 Brief 已变化'))
     for (const before of prepared.blobs) {
       const current = await db.mediaBlobObjects.get(before.id!)
-      if (!current) reject('media-revision-invalid', '媒资 Blob 已删除')
+      if (!current) reject('media-revision-invalid', new SfProjectCopyText("/source_e67ba8887c0035200021b91b",'媒资 Blob 已删除'))
       const { data: oldBytes, ...oldMetadata } = before
       const { data: newBytes, ...newMetadata } = current
       const newView = newBytes ? new Uint8Array(newBytes) : null
@@ -2574,7 +2577,7 @@ async function applyCommand(input: {
         || (oldBytes == null) !== (newBytes == null)
         || (oldBytes != null && newBytes != null && (oldBytes.byteLength !== newBytes.byteLength
           || new Uint8Array(oldBytes).some((byte, index) => byte !== newView![index])))) {
-        reject('media-revision-invalid', '修订预检后媒资 Blob 已变化')
+        reject('media-revision-invalid', new SfProjectCopyText("/source_ba5d8038d7452346c0030539",'修订预检后媒资 Blob 已变化'))
       }
     }
     const sourceByKey = new Map(artifacts.map(row => [row.artifactKey, row]))
@@ -2607,12 +2610,12 @@ async function applyCommand(input: {
     if (production.productType !== 'text-adventure'
       || (automaticBatchRepair || uploadRecovery ? production.status !== 'producing' : production.status !== 'preview-ready')) {
       reject('invalid-state-transition', automaticBatchRepair
-        ? '仅审图阻塞中的文字冒险 Production 可发起批量媒资修复'
-        : '仅已完成预览的文字冒险 Production 可发起单项媒资修订')
+        ? new SfForwardedCopy("/source_f846c08b2d27554944e28699",'仅审图阻塞中的文字冒险 Production 可发起批量媒资修复')
+        : new SfForwardedCopy("/source_8d0710243e6b4c854ae42ee4",'仅已完成预览的文字冒险 Production 可发起单项媒资修订'))
     }
     const parentBuild = await currentBuild(production)
     if (parentBuild.buildNumber !== command.buildNumber || parentBuild.releasedProductReleaseId != null) {
-      reject('invalid-state-transition', '只能从当前未发布 Build 派生媒资修订')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_bc745c72a56726624dcb03af",'只能从当前未发布 Build 派生媒资修订'))
     }
     if (automaticBatchRepair || uploadRecovery) {
       const failure = readResult(parentBuild.failureJson)
@@ -2620,49 +2623,49 @@ async function applyCommand(input: {
         || failure.taskKey !== 'integration.package'
         || typeof failure.detail !== 'string'
         || !failure.detail.includes('独立图片审查未通过')) {
-        reject('invalid-state-transition', '审图恢复修订仅用于独立 Visual QA 阻塞的 Build')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_30b8409364906b53236e90b7",'审图恢复修订仅用于独立 Visual QA 阻塞的 Build'))
       }
     } else if (!['preview-ready', 'release-ready'].includes(parentBuild.status)) {
-      reject('invalid-state-transition', '单项媒资修订只能从已完成预览的 Build 派生')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_433e9545412b67fa50e641ad",'单项媒资修订只能从已完成预览的 Build 派生'))
     }
     if (parentBuild.briefRevision !== production.currentBriefRevision) {
-      reject('brief-not-authorized', '当前 Build 与已授权 Brief 指针不一致')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_5d22214f6851214e5bfdefb0",'当前 Build 与已授权 Brief 指针不一致'))
     }
     const briefRow = await db.productProductionBriefs
       .where('[productionId+revision]').equals([production.id, parentBuild.briefRevision]).first()
     if (!briefRow || briefRow.status !== 'authorized' || briefRow.briefHash !== parentBuild.briefHash) {
-      reject('brief-not-authorized', '媒资修订缺少父 Build 的已授权 Brief')
+      reject('brief-not-authorized', new SfProjectCopyText("/source_5c9fe027b8a0b66ab1e99faa",'媒资修订缺少父 Build 的已授权 Brief'))
     }
     const brief = parseProductProductionBriefV3(briefRow.briefJson)
     const parentPlan = parseProductProductionPlanV3(parentBuild.planJson, brief, briefRow.briefHash)
     if (parentBuild.planHash !== await hashProductProductionValueV2(parentPlan)) {
-      reject('source-stale', '父 Build 的生产 Plan hash 已失效')
+      reject('source-stale', new SfProjectCopyText("/source_1e45ff1e2b37e71f054a0c8d",'父 Build 的生产 Plan hash 已失效'))
     }
     const parentArtifacts = (await db.productBuildArtifacts.where('buildId').equals(parentBuild.id).toArray())
       .filter(row => row.controlEpoch === parentBuild.controlEpoch
         && (row.status === 'accepted' || row.status === 'carried-forward'))
     const expectedHashByKey = new Map(revisionTargets.map(target => [target.artifactKey, target.expectedArtifactHash]))
     if (!revisionTargets.length || expectedHashByKey.size !== revisionTargets.length) {
-      reject('media-revision-invalid', '媒资修订目标为空或重复')
+      reject('media-revision-invalid', new SfProjectCopyText("/source_bd2d40df67d6ab8dc7cde452",'媒资修订目标为空或重复'))
     }
     const targetArtifacts = parentArtifacts.filter(row => expectedHashByKey.has(row.artifactKey))
     if (targetArtifacts.length !== revisionTargets.length) {
-      reject('media-revision-invalid', '目标图片 Artifact 缺失或重复')
+      reject('media-revision-invalid', new SfProjectCopyText("/source_1b24def8b4c1a449c0463f66",'目标图片 Artifact 缺失或重复'))
     }
     for (const target of targetArtifacts) {
       if (target.contentHash !== expectedHashByKey.get(target.artifactKey)
         || target.kind !== 'image' || target.blobObjectId == null
         || target.mimeType == null || target.mediaKind == null) {
-        reject('source-stale', `目标图片已变化或不是可修订的冻结图片:${target.artifactKey}`)
+        reject('source-stale', ((sfDetailP07)=>new SfProjectCopyText("/source_011762ed279157b320b7e50d",`目标图片已变化或不是可修订的冻结图片:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(target.artifactKey)))
       }
       const targetBlob = await db.mediaBlobObjects.get(target.blobObjectId)
       if (!targetBlob || !await assertRecordInScope(scope, 'mediaBlobObjects', targetBlob, { owner: 'work' })
         || targetBlob.storageState !== 'ready' || targetBlob.contentHash !== target.contentHash
         || targetBlob.mimeType !== target.mimeType || targetBlob.byteSize !== target.byteSize) {
-        reject('media-revision-invalid', `目标图片的物理 Blob 不完整或已损坏:${target.artifactKey}`)
+        reject('media-revision-invalid', ((sfDetailP08)=>new SfProjectCopyText("/source_aca0fa200d5b437aca1958a0",`目标图片的物理 Blob 不完整或已损坏:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(target.artifactKey)))
       }
       if (revisionAction === 'regenerate' && mediaArtifactLocked(target)) {
-        reject('media-revision-invalid', `图片已锁定，必须先解锁:${target.artifactKey}`)
+        reject('media-revision-invalid', ((sfDetailP09)=>new SfProjectCopyText("/source_3ed882c3d8ba81c04c05f207",`图片已锁定，必须先解锁:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(target.artifactKey)))
       }
     }
     let visualRepairFeedback: {
@@ -2674,42 +2677,42 @@ async function applyCommand(input: {
     } | null = null
     if (automaticBatchRepair || uploadRecovery) {
       const sourceArtifact = parentArtifacts.find(row => row.artifactKey === 'quality.visual-review')
-      if (!sourceArtifact) reject('media-revision-invalid', 'Visual QA 阻塞 Build 缺少审查报告')
+      if (!sourceArtifact) reject('media-revision-invalid', new SfProjectCopyText("/source_95dc4abdbc0b05276c101ad8",'Visual QA 阻塞 Build 缺少审查报告'))
       const report = objectJson(sourceArtifact.payloadJson, 'quality.visual-review.payload')
       if (report.schema !== 'storyforge.text-adventure-visual-quality-review-artifact'
         || report.version !== 1 || report.buildNumber !== parentBuild.buildNumber
         || !Array.isArray(report.reviews)) {
-        reject('media-revision-invalid', 'Visual QA 报告与父 Build 不一致')
+        reject('media-revision-invalid', new SfProjectCopyText("/source_32ff18bdc563d2a8161b96b7",'Visual QA 报告与父 Build 不一致'))
       }
       if (await hashProductProductionValueV2(report) !== sourceArtifact.contentHash) {
-        reject('source-stale', 'Visual QA 报告内容与冻结 hash 不一致')
+        reject('source-stale', new SfProjectCopyText("/source_657f94886d9630d14d1fc732",'Visual QA 报告内容与冻结 hash 不一致'))
       }
       const reviewByKey = new Map<string, Record<string, unknown>>()
       for (const value of report.reviews) {
         if (!value || typeof value !== 'object' || Array.isArray(value)) {
-          reject('media-revision-invalid', 'Visual QA 逐图证据格式无效')
+          reject('media-revision-invalid', new SfProjectCopyText("/source_e4b4ce330686fcd5c6ec4da4",'Visual QA 逐图证据格式无效'))
         }
         const review = value as Record<string, unknown>
         if (typeof review.artifactKey !== 'string' || typeof review.contentHash !== 'string'
           || !Array.isArray(review.issues) || reviewByKey.has(review.artifactKey)) {
-          reject('media-revision-invalid', 'Visual QA 逐图证据缺失或重复')
+          reject('media-revision-invalid', new SfProjectCopyText("/source_fddf43d866d50c7fc8988cb9",'Visual QA 逐图证据缺失或重复'))
         }
         reviewByKey.set(review.artifactKey, review)
       }
       const feedbackTargets = revisionTargets.map(target => {
         const review = reviewByKey.get(target.artifactKey)
         if (!review || review.contentHash !== target.expectedArtifactHash) {
-          reject('source-stale', `Visual QA 证据与目标图片不一致:${target.artifactKey}`)
+          reject('source-stale', ((sfDetailP010)=>new SfProjectCopyText("/source_7df95df1cd2fde7e8e59f46a",`Visual QA 证据与目标图片不一致:${sfDetailP010}`,{p0:sfDetailP010}))(sfCopyParameter(target.artifactKey)))
         }
         const issues = (review.issues as unknown[]).map((value, index) => {
           if (!value || typeof value !== 'object' || Array.isArray(value)) {
-            reject('media-revision-invalid', `${target.artifactKey} 审查问题 ${index + 1} 无效`)
+            reject('media-revision-invalid', ((sfDetailP011,sfDetailP12)=>new SfProjectCopyText("/source_d22fccbd549eceb052a4f201",`${sfDetailP011} 审查问题 ${sfDetailP12} 无效`,{p0:sfDetailP011,p1:sfDetailP12}))(sfCopyParameter(target.artifactKey),sfCopyParameter(index + 1)))
           }
           const issue = value as Record<string, unknown>
           if ((issue.severity !== 'warning' && issue.severity !== 'blocking')
             || typeof issue.category !== 'string' || typeof issue.detail !== 'string'
             || typeof issue.recommendation !== 'string') {
-            reject('media-revision-invalid', `${target.artifactKey} 审查问题 ${index + 1} 缺少修复证据`)
+            reject('media-revision-invalid', ((sfDetailP012,sfDetailP13)=>new SfProjectCopyText("/source_01b20fa0a9bf182c0fff9dd8",`${sfDetailP012} 审查问题 ${sfDetailP13} 缺少修复证据`,{p0:sfDetailP012,p1:sfDetailP13}))(sfCopyParameter(target.artifactKey),sfCopyParameter(index + 1)))
           }
           const severity = isTextAdventureReadableGlyphViolationV1(issue)
             ? 'blocking' as const
@@ -2723,7 +2726,7 @@ async function applyCommand(input: {
         })
         const rejected = review.verdict === 'revise' || review.verdict === 'replace'
           || review.verdict === 'human-review' || issues.some(issue => issue.severity === 'blocking')
-        if (!rejected && !uploadRecovery) reject('media-revision-invalid', `图片未被 Visual QA 退回:${target.artifactKey}`)
+        if (!rejected && !uploadRecovery) reject('media-revision-invalid', ((sfDetailP013)=>new SfProjectCopyText("/source_b70af6b4c7ce7afd09cc8b08",`图片未被 Visual QA 退回:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(target.artifactKey)))
         const verdict = rejected && review.verdict === 'accept' ? 'revise' : review.verdict
         return {
           artifactKey: target.artifactKey,
@@ -2760,26 +2763,26 @@ async function applyCommand(input: {
           receiptHash: authorRepairFeedback.sourceGateReceiptHash,
         })
       } catch (error) {
-        reject('media-revision-invalid', `作者退回回执未通过完整复验:${
-          error instanceof Error ? error.message : String(error)
-        }`)
+        reject('media-revision-invalid', ((sfDetailP014)=>new SfProjectCopyText("/source_1b3e6ab78ba2c8d5ffae27a6",`作者退回回执未通过完整复验:${
+          sfDetailP014
+        }`,{p0:sfDetailP014}))(sfCopyParameter(error instanceof Error ? error.message : String(error))))
       }
       const { gateReceipt, evidence } = verifiedHumanReview
       if (gateReceipt.status !== 'failed' || evidence.passed) {
-        reject('media-revision-invalid', '作者退回回执不是冻结失败决定')
+        reject('media-revision-invalid', new SfProjectCopyText("/source_8f9a555faf1e241080c7ebda",'作者退回回执不是冻结失败决定'))
       }
       const evidenceHash = await hashProductProductionValueV2(evidence)
       if (evidenceHash !== authorRepairFeedback.sourceEvidenceHash
         || evidence.buildNumber !== parentBuild.buildNumber
         || singleCommand && singleCommand.repairFeedback?.priorContentHash !== singleCommand.expectedArtifactHash) {
-        reject('source-stale', '作者退回证据与父 Build 或当前图片 hash 不一致')
+        reject('source-stale', new SfProjectCopyText("/source_fa47e1610e9eea35a4b9e529",'作者退回证据与父 Build 或当前图片 hash 不一致'))
       }
       const authorTargets = revisionTargets.map(target => {
         const rejected = evidence.assets.find(asset => asset.artifactKey === target.artifactKey)
         if (!rejected || rejected.decision !== 'rejected'
           || rejected.contentHash !== target.expectedArtifactHash || !rejected.note.trim()
           || singleCommand && rejected.note !== singleCommand.repairFeedback?.note.trim().normalize('NFC')) {
-          reject('media-revision-invalid', '作者退回证据未绑定目标图片与当前修订意见')
+          reject('media-revision-invalid', new SfProjectCopyText("/source_0d387d353fc0ee8aecc0da78",'作者退回证据未绑定目标图片与当前修订意见'))
         }
         return {
           artifactKey: target.artifactKey, priorContentHash: target.expectedArtifactHash,
@@ -2811,8 +2814,8 @@ async function applyCommand(input: {
     }
     const targetArtifact = targetArtifacts[0]
     const locked = mediaArtifactLocked(targetArtifact)
-    if (revisionAction === 'lock' && locked) reject('media-revision-invalid', '图片已经处于锁定状态')
-    if (revisionAction === 'unlock' && !locked) reject('media-revision-invalid', '图片尚未锁定')
+    if (revisionAction === 'lock' && locked) reject('media-revision-invalid', new SfProjectCopyText("/source_4b988c6282fd964aa0fb2e13",'图片已经处于锁定状态'))
+    if (revisionAction === 'unlock' && !locked) reject('media-revision-invalid', new SfProjectCopyText("/source_dec56cb4e0f6adacb1a32875",'图片尚未锁定'))
 
     let replacementBlob: MediaBlobObjectRecordV1 | undefined
     if (replacement) {
@@ -2823,11 +2826,11 @@ async function applyCommand(input: {
         || replacementBlob.contentHash !== replacement.contentHash
         || replacementBlob.mimeType !== replacement.mimeType
         || replacementBlob.byteSize !== replacement.byteSize) {
-        reject('media-revision-invalid', '作者上传 Blob 不存在、跨 Work、损坏或与命令不一致')
+        reject('media-revision-invalid', new SfProjectCopyText("/source_22b40421c7b206fd32189daa",'作者上传 Blob 不存在、跨 Work、损坏或与命令不一致'))
       }
       if (brief.qualityProfile === 'commercial-candidate'
         && (!replacement.commercialUse || !replacement.redistribution)) {
-        reject('rights-incomplete', '商业候选的作者图片必须确认商用与再分发权利')
+        reject('rights-incomplete', new SfProjectCopyText("/source_0399d49186ad9b26182002ba",'商业候选的作者图片必须确认商用与再分发权利'))
       }
     }
 
@@ -2851,7 +2854,7 @@ async function applyCommand(input: {
       if (!blob || !await assertRecordInScope(scope, 'mediaBlobObjects', blob, { owner: 'work' })
         || blob.storageState !== 'ready' || blob.contentHash !== source.contentHash
         || blob.mimeType !== source.mimeType || blob.byteSize !== source.byteSize) {
-        reject('media-revision-invalid', `父 Build 媒资对象不可复用:${artifactKey}`)
+        reject('media-revision-invalid', ((sfDetailP015)=>new SfProjectCopyText("/source_0bbb9b5462dee209ab826a97",`父 Build 媒资对象不可复用:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(artifactKey)))
       }
     }
     let humanArtifact: {
@@ -2866,17 +2869,17 @@ async function applyCommand(input: {
       rightsJson: string
     } | null = null
     if (revisionAction !== 'regenerate') {
-      const oldPayload = objectJson(targetArtifact.payloadJson, `${targetArtifact.artifactKey}.payload`)
-      const oldMetadata = objectJson(targetArtifact.metadataJson, `${targetArtifact.artifactKey}.metadata`)
-      const oldRights = objectJson(targetArtifact.rightsJson, `${targetArtifact.artifactKey}.rights`)
+      const oldPayload = objectJson(targetArtifact.payloadJson, sfCopyPath(["",".payload"],[sfCopyParameter(targetArtifact.artifactKey)]))
+      const oldMetadata = objectJson(targetArtifact.metadataJson, sfCopyPath(["",".metadata"],[sfCopyParameter(targetArtifact.artifactKey)]))
+      const oldRights = objectJson(targetArtifact.rightsJson, sfCopyPath(["",".rights"],[sfCopyParameter(targetArtifact.artifactKey)]))
       const frozenRequirement = oldPayload.request && typeof oldPayload.request === 'object'
         && !Array.isArray(oldPayload.request) ? oldPayload.request as Record<string, unknown> : null
-      if (!frozenRequirement) reject('media-revision-invalid', '目标图片缺少冻结需求合同')
+      if (!frozenRequirement) reject('media-revision-invalid', new SfProjectCopyText("/source_368fe4b8eb7fa1d3f9f1f19c",'目标图片缺少冻结需求合同'))
       if (replacement && !isProductImageDeliveryDimensionCompatibleV1({
         requestedWidth: Number(frozenRequirement.width), requestedHeight: Number(frozenRequirement.height),
         actualWidth: replacement.width, actualHeight: replacement.height,
       })) {
-        reject('media-revision-invalid', '替换图片必须满足冻结媒资的画幅比例与最低分辨率')
+        reject('media-revision-invalid', new SfProjectCopyText("/source_f683756c8d4dd653ebc63cc2",'替换图片必须满足冻结媒资的画幅比例与最低分辨率'))
       }
       const nextLocked = revisionAction === 'lock'
         ? true
@@ -2999,7 +3002,7 @@ async function applyCommand(input: {
   }
 
   if (command.type === 'publish') {
-    reject('publication-transaction-failed', '发布必须由 product-production/adoption.ts 原子事务入口执行')
+    reject('publication-transaction-failed', new SfProjectCopyText("/source_42d7d03dff2f1d200a98f9e4",'发布必须由 product-production/adoption.ts 原子事务入口执行'))
   }
 
   const affectedLanes = [...new Set(command.affectedLanes)]
@@ -3022,21 +3025,21 @@ async function applyCommand(input: {
     const briefRow = base ? await db.productProductionBriefs.where('[productionId+revision]').equals([production.id,base.briefRevision]).first() : null
     if (!base || !briefRow || production.currentBuildNumber !== base.buildNumber || production.currentBriefRevision !== base.briefRevision
       || briefRow.status !== 'authorized' || briefRow.authorizedAt !== base.authorizedAt
-      || !await assertRecordInScope(scope,'productBuilds',base,{owner:'work'}) || !await assertRecordInScope(scope,'productProductionBriefs',briefRow,{owner:'work'})) reject('source-stale','AVG 恢复基线已变化')
+      || !await assertRecordInScope(scope,'productBuilds',base,{owner:'work'}) || !await assertRecordInScope(scope,'productProductionBriefs',briefRow,{owner:'work'})) reject('source-stale',new SfProjectCopyText("/source_03368bcf434f7af5e16a0492",'AVG 恢复基线已变化'))
     try {
       nativeRecovery = canonicalProductProductionJsonV2(await deriveAvgAssemblyRecoveryBaseV1(base,parseProductProductionBriefV3(briefRow.briefJson),scope)) === canonicalProductProductionJsonV2(recoveryBase)
-    } catch { reject('source-stale','AVG 恢复基线缺少准确的冻结来源证据') }
-    if (!nativeRecovery) reject('source-stale','AVG 恢复请求与当前冻结基线不一致')
+    } catch { reject('source-stale',new SfProjectCopyText("/source_f5cb02d0f48a2547f6d1352b",'AVG 恢复基线缺少准确的冻结来源证据')) }
+    if (!nativeRecovery) reject('source-stale',new SfProjectCopyText("/source_45567761e349a784b7230ea2",'AVG 恢复请求与当前冻结基线不一致'))
   }
   const recoveryEvolution = nativeRecovery || budgetRecovery || planUpgradeRecovery || visualContractRecovery
     || preMediaContentRecovery || runtimeCopyRecovery
   if (nativeRecovery) {
     // Native recovery keeps every old byte/receipt and requires a new start.
   } else if (recoveryEvolution) {
-    if (!recoveryBase) reject('source-stale', '恢复版本缺少冻结基线')
+    if (!recoveryBase) reject('source-stale', new SfProjectCopyText("/source_7e1093a2d4a2f12ed89bb0d3",'恢复版本缺少冻结基线'))
     if (production.productType !== 'text-adventure'
       || production.currentBuildNumber !== recoveryBase.buildNumber) {
-      reject('invalid-state-transition', '只有当前文字冒险恢复 Build 可以升级生产预算、执行计划或视觉合同')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_69592d019a1bbd064f76a48c",'只有当前文字冒险恢复 Build 可以升级生产预算、执行计划或视觉合同'))
     }
     const base = await db.productBuilds
       .where('[productionId+buildNumber]').equals([production.id, recoveryBase.buildNumber]).first()
@@ -3051,64 +3054,64 @@ async function applyCommand(input: {
       || base.briefHash !== recoveryBase.briefHash
       || base.planHash !== recoveryBase.planHash
       || sourceControlEpoch !== recoveryBase.controlEpoch) {
-      reject('source-stale', '恢复 Build 基线不可验证')
+      reject('source-stale', new SfProjectCopyText("/source_be23c59ce545e38e4ac21e76",'恢复 Build 基线不可验证'))
     }
     if (planUpgradeRecovery && (!canUpgradeTextAdventureExecutionPlanV1(base)
       || (isLegacyOversizedTextAdventureQualityReviewPlanV1(base)
         && await hasPassedTextAdventureQualityReviewForExecutionPlanUpgradeV1(base)))) {
-      reject('invalid-state-transition', '当前 Build 没有可验证的执行计划升级证据，或叙事质量审查已经通过')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_b9f4f32d55a94317ba9faf5e",'当前 Build 没有可验证的执行计划升级证据，或叙事质量审查已经通过'))
     }
     if (visualContractRecovery && !canReviseTextAdventureVisualContractFromRecoveryV1(base)) {
-      reject('invalid-state-transition', '当前 Build 没有可验证的视觉合同或媒资质量阻断')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_71d1a09b414ac8f6ec75d2f8",'当前 Build 没有可验证的视觉合同或媒资质量阻断'))
     }
     if (runtimeCopyRecovery && !canReviseTextAdventureRuntimeCopyFromRecoveryV1(base)) {
-      reject('invalid-state-transition', '当前 Build 没有可验证的文字冒险公开文案质量阻断')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_f2c5f42cae1529cb104e17a6",'当前 Build 没有可验证的文字冒险公开文案质量阻断'))
     }
     if (preMediaContentRecovery) {
       if (!canReviseTextAdventureContentBeforeMediaV1(base)) {
-        reject('invalid-state-transition', '当前 Build 不在可返修正文的生成图片前作者闸门')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_3dfebb76c83cf426ee1add2e",'当前 Build 不在可返修正文的生成图片前作者闸门'))
       }
       const generatedImages = await db.productBuildArtifacts.where('buildId').equals(base.id!).and(row => (
         /^media\.visual\.\d{3}$/.test(row.artifactKey)
         && (row.status === 'accepted' || row.status === 'carried-forward')
       )).count()
       if (generatedImages > 0) {
-        reject('invalid-state-transition', '当前 Build 已生成正式图片，不能冒用生成图片前正文返修通道')
+        reject('invalid-state-transition', new SfProjectCopyText("/source_c15cfedd63d06586b1948db4",'当前 Build 已生成正式图片，不能冒用生成图片前正文返修通道'))
       }
     }
   } else {
     if (affectedLanes.includes('production-budget') || affectedLanes.includes('execution-plan')
       || command.base.kind === 'recovery-build') {
-      reject('invalid-state-transition', '生产预算或执行计划只能从当前恢复 Build 单独升级')
+      reject('invalid-state-transition', new SfProjectCopyText("/source_073c37b020e9301ba04853ee",'生产预算或执行计划只能从当前恢复 Build 单独升级'))
     }
-    if (!['preview-ready', 'released'].includes(production.status)) reject('invalid-state-transition', '当前 Production 不能开始演化会谈')
+    if (!['preview-ready', 'released'].includes(production.status)) reject('invalid-state-transition', new SfProjectCopyText("/source_6b71d06f4299b40924c65984",'当前 Production 不能开始演化会谈'))
   }
   if (command.base.kind === 'build') {
     const base = await db.productBuilds.where('[productionId+buildNumber]').equals([production.id, command.base.buildNumber]).first()
     if (!base || base.manifestHash !== command.base.manifestHash || !['preview-ready', 'release-ready', 'released'].includes(base.status)) {
-      reject('source-stale', '演化 Build 基线不可验证')
+      reject('source-stale', new SfProjectCopyText("/source_2aae6fc91d15a17b6337e04b",'演化 Build 基线不可验证'))
     }
   } else if (command.base.kind === 'release') {
     const release = await db.productReleases.get(command.base.productReleaseId)
-    if (!release || release.workId !== scope.workId || release.contentHash !== command.base.contentHash) reject('source-stale', '演化 Release 基线不可验证')
+    if (!release || release.workId !== scope.workId || release.contentHash !== command.base.contentHash) reject('source-stale', new SfProjectCopyText("/source_c66a2334a19fca1e52105c99",'演化 Release 基线不可验证'))
   }
-  if (production.currentBriefRevision == null) reject('brief-not-authorized', '演化缺少上一版 Brief')
+  if (production.currentBriefRevision == null) reject('brief-not-authorized', new SfProjectCopyText("/source_d1de49c15c8a9ba34a830194",'演化缺少上一版 Brief'))
   const previous = await db.productProductionBriefs
     .where('[productionId+revision]').equals([production.id, production.currentBriefRevision]).first()
-  if (!previous) reject('brief-not-authorized', '上一版 Brief 缺失')
+  if (!previous) reject('brief-not-authorized', new SfProjectCopyText("/source_a098def5a76bc036eea6bf44",'上一版 Brief 缺失'))
   if (previous.briefKind === 'text-open-world-creator-v1') {
-    reject('brief-not-authorized', 'Creator Brief 尚未进入可演化的正式生产版本')
+    reject('brief-not-authorized', new SfProjectCopyText("/source_12d9c988c86b8d102b9cabf0",'Creator Brief 尚未进入可演化的正式生产版本'))
   }
   const priorBrief = parseProductProductionBriefV3(previous.briefJson)
   let evolvedOpen = priorBrief.ttrpgOpen
   if (production.productType === 'ttrpg') {
-    if (previous.sourceWorldReleaseId == null || priorBrief.source.worldContentHash !== previous.sourceWorldContentHash) reject('source-stale','演化缺少实际冻结世界定位或内容 hash')
+    if (previous.sourceWorldReleaseId == null || priorBrief.source.worldContentHash !== previous.sourceWorldContentHash) reject('source-stale',new SfProjectCopyText("/source_291d35b2c68d459e9a5e3077",'演化缺少实际冻结世界定位或内容 hash'))
     if (evolvedOpen) {
       const sourcePlan = await Dexie.waitFor(readTtrpgProductSourcePlanV1(previous))
       if (sourcePlan.worldReference.localReleaseRecordId !== previous.sourceWorldReleaseId
         || sourcePlan.worldReference.releaseHash !== previous.sourceWorldContentHash
         || sourcePlan.worldReference.referenceHash !== evolvedOpen.worldReference.referenceHash
-        || sourcePlan.planHash !== evolvedOpen.sourcePlan.planHash) reject('source-stale','新跑团修订不能改变原世界版本或 SourcePlan')
+        || sourcePlan.planHash !== evolvedOpen.sourcePlan.planHash) reject('source-stale',new SfProjectCopyText("/source_6356639c785de62b6682b593",'新跑团修订不能改变原世界版本或 SourcePlan'))
       evolvedOpen = { ...evolvedOpen,worldReference: sourcePlan.worldReference,sourcePlan }
     }
   }
@@ -3141,7 +3144,7 @@ async function applyCommand(input: {
 
 
     && priorBrief.productionBudget.maximumDurationMs >= budgetFloor.minimumDurationMs) {
-    reject('invalid-state-transition', '当前 Brief 已满足专业生产预算底线，不能创建无变化的预算恢复版本')
+    reject('invalid-state-transition', new SfProjectCopyText("/source_a320da09aa100ce16697eae5",'当前 Brief 已满足专业生产预算底线，不能创建无变化的预算恢复版本'))
   }
   const nextBrief = parseProductProductionBriefV3({
     ...Object.fromEntries(Object.entries(priorBrief).filter(([key]) => key !== 'avgRevision')),
@@ -3309,16 +3312,16 @@ async function executeTransaction(input: {
     if (command.type === 'create-intent' || command.type === 'create-text-open-world-intent') {
       const existing = await db.productProductions.where('[workId+productionKey]').equals([scope.workId, command.productionKey]).first()
       if (existing) {
-        if (!await assertRecordInScope(scope, 'productProductions', existing, { owner: 'work' })) reject('production-state-conflict', 'productionKey 跨 Work 冲突')
+        if (!await assertRecordInScope(scope, 'productProductions', existing, { owner: 'work' })) reject('production-state-conflict', new SfProjectCopyText("/source_52594e01656c7df0c3100e70",'productionKey 跨 Work 冲突'))
         production = existing as ProductProductionRecordV1 & { id: number }
       } else {
         await assertProductProductionCommandEntryV1(command.productType, command, scope, input.saltRidgeInstall, undefined, input.preparedWorldReferenceHash ?? undefined)
         if (command.type === 'create-intent' && !input.preparedWorldReferenceHash) {
-          reject('source-stale', 'create-intent 缺少经中立边界验证的 WorldReference')
+          reject('source-stale', new SfProjectCopyText("/source_8b9bf1370bcc2e4ce4eb7c20",'create-intent 缺少经中立边界验证的 WorldReference'))
         }
         if (command.type === 'create-text-open-world-intent'
           && input.preparedCreatorSource?.bindingHash !== command.expectedSourceBindingHash) {
-          reject('source-stale', '文字开放世界 intent 缺少当前来源复验')
+          reject('source-stale', new SfProjectCopyText("/source_125b579dbd6b163dca8d87b1",'文字开放世界 intent 缺少当前来源复验'))
         }
         if (command.type === 'create-text-open-world-intent') {
           assertTextOpenWorldNewSourceV1(command.sourceLocator.kind, command.type)
@@ -3342,15 +3345,15 @@ async function executeTransaction(input: {
         production = { ...row, id }
       }
     } else {
-      if (!Number.isInteger(input.productionId)) reject('production-not-found', '命令缺少 productionId')
+      if (!Number.isInteger(input.productionId)) reject('production-not-found', new SfProjectCopyText("/source_8e52c77d7813d24020f5de05",'命令缺少 productionId'))
       production = await productionInScope(scope, input.productionId!)
     }
 
     const existingCommand = await db.productProductionCommands
       .where('[productionId+commandId]').equals([production.id, command.commandId]).first()
     if (existingCommand) {
-      if (existingCommand.payloadHash !== input.payloadHash) reject('command-id-payload-conflict', '相同 commandId 的 payload 不同')
-      if (existingCommand.status === 'claimed') reject('command-in-progress', '命令已被其他执行者 claim')
+      if (existingCommand.payloadHash !== input.payloadHash) reject('command-id-payload-conflict', new SfProjectCopyText("/source_c1047debce50da00938dbe17",'相同 commandId 的 payload 不同'))
+      if (existingCommand.status === 'claimed') reject('command-in-progress', new SfProjectCopyText("/source_400b71c76d6c0274e31e2d2a",'命令已被其他执行者 claim'))
       return {
         ok: existingCommand.status === 'succeeded', commandId: command.commandId, commandType: command.type,
         productionId: production.id, stateRevision: production.stateRevision,
@@ -3396,7 +3399,7 @@ async function executeTransaction(input: {
             novelSourceCasWitness: transactionCreatorStart.novelSourceCasWitness,
           })
         } catch {
-          reject('source-stale', 'source-stale：Creator 来源在原子授权边界已经变化')
+          reject('source-stale', new SfProjectCopyText("/source_4adf6d20798d3958d7893347",'source-stale：Creator 来源在原子授权边界已经变化'))
         }
         const aiState = useAIConfigStore.getState()
         const confirmation = await Dexie.waitFor(
@@ -3411,17 +3414,17 @@ async function executeTransaction(input: {
         )
         if (confirmation.confirmationHash !== transactionCreatorStart.start.confirmation.confirmationHash
           || transactionCreatorStart.start.productionPlanHash !== command.expectedPlanHash) {
-          reject('source-stale', 'source-stale：Creator 来源、模型或冻结计划在原子授权边界发生变化')
+          reject('source-stale', new SfProjectCopyText("/source_241790e41ee5bf224b98ac94",'source-stale：Creator 来源、模型或冻结计划在原子授权边界发生变化'))
         }
       }
       if (command.type === 'authorize-text-open-world-creator-budget-recovery') {
         if (!input.preparedCreatorBudgetRecovery || !input.preparedCreatorBudgetRecoveryAuthorization) {
-          reject('repair-impact-stale', '预算续建缺少已验证前缀和作者授权')
+          reject('repair-impact-stale', new SfProjectCopyText("/source_afed53eab8e2343ab11edd9a",'预算续建缺少已验证前缀和作者授权'))
         }
         try {
           await assertTextOpenWorldBudgetRecoveryPreparationCurrentV1(input.preparedCreatorBudgetRecovery)
         } catch {
-          reject('repair-impact-stale', '预算续建的父 Build、成果、用量或命令链已变化')
+          reject('repair-impact-stale', new SfProjectCopyText("/source_256cd0365a224f4a7a1bdf2d",'预算续建的父 Build、成果、用量或命令链已变化'))
         }
       }
       if (command.type === 'authorize-text-open-world-creator-repair') {
@@ -3433,7 +3436,7 @@ async function executeTransaction(input: {
             input.preparedCreatorRepair,
           ))
         } catch {
-          reject('repair-impact-stale', 'Creator repair 的 Production、Build、Handoff 或 Artifact 已变化')
+          reject('repair-impact-stale', new SfProjectCopyText("/source_3cb2dc2a2aafcd1c7b4bcaaa",'Creator repair 的 Production、Build、Handoff 或 Artifact 已变化'))
         }
       }
       if (command.type === 'authorize-text-open-world-creator-media') {
@@ -3445,11 +3448,11 @@ async function executeTransaction(input: {
             input.preparedCreatorMedia,
           ))
         } catch {
-          reject('creator-media-stale', 'Creator media 的 Production、Build、Artifact、Blob 或命令链已变化')
+          reject('creator-media-stale', new SfProjectCopyText("/source_d5b701cf8b48c4b83719e6ef",'Creator media 的 Production、Build、Artifact、Blob 或命令链已变化'))
         }
       }
       if (input.preparedChatConsultationWitness !== undefined
-        && await readChatConsultationLineageWitnessV1(scope) !== input.preparedChatConsultationWitness) reject('source-stale', '会谈采纳证据在保存前发生变化，请重新保存方案')
+        && await readChatConsultationLineageWitnessV1(scope) !== input.preparedChatConsultationWitness) reject('source-stale', new SfProjectCopyText("/source_857e11506ddc6a684ce18d7a",'会谈采纳证据在保存前发生变化，请重新保存方案'))
       const applied = await applyCommand({
         preparedLocalNoDispatchBooking: input.preparedLocalNoDispatchBooking,
         preparedTtrpgContentRevision: input.preparedTtrpgContentRevision,

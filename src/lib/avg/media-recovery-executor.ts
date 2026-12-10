@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { ProductProductionBriefV3 } from '../types'
@@ -28,5 +29,5 @@ export async function executeAvgImageRecoveryTaskV1(input:ProductProductionTaskE
       payload:prior.payload,metadata:prior.asset,quality,rights:JSON.parse(prior.artifact.rightsJson),contentHash:prior.artifact.contentHash,
       blobObjectId:prior.artifact.blobObjectId,mimeType:prior.artifact.mimeType,byteSize:prior.artifact.byteSize}
     return {artifacts:[artifact],passedGateIds:[...input.task.acceptanceGateIds],usage:usage(new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength)}
-  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:'[avg-media] 原图复验失败',usage())}
+  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:new SfForwardedCopy("/source_8b92a499eef1d5cc49897d64",'[avg-media] 原图复验失败'),usage())}
 }

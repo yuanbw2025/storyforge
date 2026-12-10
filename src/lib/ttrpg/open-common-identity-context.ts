@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** All-current-player intersection, independent of GM secrecy and individual advice consent. */
 import type { WorkspaceScope } from '../types'
@@ -63,6 +64,6 @@ async function catalog(scope: FrozenResourceScopeV1) {
   }))
   await loaded.assertCurrent()
   return { fingerprint, resources, assertCurrent: async () => {
-    try { await loaded.assertCurrent() } catch { throw new TtrpgOpenReadConflictV1('共同身份读取期间队员、来源或原记录已经变化') }
+    try { await loaded.assertCurrent() } catch { throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_d3f5f210fd32447eac61446d",'共同身份读取期间队员、来源或原记录已经变化')) }
   } }
 }
