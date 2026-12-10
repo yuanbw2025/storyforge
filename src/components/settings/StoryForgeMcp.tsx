@@ -517,6 +517,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
   storyforge_ttrpg_production_original_book: '核对并记入跑团原请求的用量',
   storyforge_ttrpg_production_original_read: '披露原回答或从原回答载入的修订草稿',
+  storyforge_ttrpg_production_revision_source: '披露暂停轮次中的已采用原稿',
+  storyforge_ttrpg_production_revision_apply: '核对并提交跑团制作修订',
   storyforge_product_production_consult: '披露冻结世界的产品起点与来源',
   storyforge_product_production_brief_preview: '披露当前产品的原生 Brief',
   storyforge_product_production_brief_save: '保存所核对的产品 Brief 和来源计划',
@@ -1636,6 +1638,33 @@ function TtrpgProductionOriginalReview({ review, zh }: { review: McpApproval['tt
     {review.proof && <p>{zh ? '原回答回执' : 'Capture receipt'} #{review.proof.runId} · <code>{review.proof.hash}</code></p>}
     {review.usage != null && <p>{zh ? '本次核对的原用量' : 'Original usage for this review'} · <code>{JSON.stringify(review.usage)}</code></p>}
     {review.authorizationBlocked && <p>{zh ? '原授权额度已不足，后续修订需单独保存新方案。' : 'The original budget is insufficient. Continuing requires a new Brief.'}</p>}
+  </div>
+}
+
+function TtrpgProductionRevisionReview({ review, zh }: { review: McpApproval['ttrpgProductionRevision']; zh: boolean }) {
+  if (!review) return null
+  if (review.kind === 'budget') return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{zh ? '为下一轮保存新的制作方案' : 'Save a new Brief for the next Build'} · Build #{review.nextBuildNumber}</p>
+    <p>{zh ? '模型调用上限' : 'Model call limit'} {review.priorBudget.maximumModelCalls} → {review.values.maximumModelCalls}</p>
+    <p>{zh ? '输入 Token 上限' : 'Input token limit'} {review.priorBudget.maximumInputTokens} → {review.values.maximumInputTokens}</p>
+    <p>{zh ? '输出 Token 上限' : 'Output token limit'} {review.priorBudget.maximumOutputTokens} → {review.values.maximumOutputTokens}</p>
+    <p>{zh ? '保存后需另行授权开始新一轮制作。' : 'Starting the next Build requires separate author approval.'}</p>
+  </div>
+  return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
+    <p>Build #{review.buildNumber} · {review.artifactKey} · v{review.version}</p>
+    <p>{zh ? '原稿摘要' : 'Source hash'} · <code>{review.contentHash}</code></p>
+    {review.kind === 'source' && <p>{zh ? '向申请的客户端披露所选原稿。' : 'Disclose the selected source to the requesting client.'}</p>}
+    {review.kind === 'book-no-dispatch' && <>
+      <p>{zh ? '核对旧记录中的本机未发送证据' : 'Review historical proof of local, undispatched attempts'}</p>
+      {review.attempts.map(attempt => <p key={`${attempt.taskKey}:${attempt.controlEpoch}:${attempt.attempt}`}>
+        {attempt.taskKey} · #{attempt.attempt} · {attempt.classification}
+      </p>)}
+    </>}
+    {review.kind === 'content' && <>
+      <p>{review.note}</p>
+      {review.tasks.map(task => <p key={task.taskKey}>{task.taskKey} · {task.execution}</p>)}
+      <pre className="whitespace-pre-wrap">{review.draft}</pre>
+    </>}
   </div>
 }
 
@@ -3907,6 +3936,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </p>}
     <ProductBlockerReview review={approval.productBlocker} zh={zh} />
     <TtrpgProductionOriginalReview review={approval.ttrpgProductionOriginal} zh={zh} />
+    <TtrpgProductionRevisionReview review={approval.ttrpgProductionRevision} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{zh ? '新世界' : 'New world'} · {approval.derivation.worldName}</p>
       <p>{approval.derivation.publish

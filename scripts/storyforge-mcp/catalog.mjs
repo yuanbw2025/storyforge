@@ -763,6 +763,15 @@ function tool(scopes, title, description, fields, { readOnlyHint = false, destru
   }
 }
 
+const ttrpgProductionRevisionTarget = { productionId: id, buildId: id, stateHash: hash }
+const ttrpgProductionRevisionAnchor = { artifactKey: z.enum(['ttrpg.open.source-facts', 'ttrpg.open.rule-system', 'ttrpg.open.situation-layer']), sourceHash: hash }
+const ttrpgProductionRevisionChange = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('content'), ...ttrpgProductionRevisionAnchor,
+    authorDraftJson: z.string().min(1).max(120_000), note: z.string().trim().min(1).max(4000) }),
+  z.strictObject({ kind: z.literal('book-no-dispatch'), ...ttrpgProductionRevisionAnchor }),
+  z.strictObject({ kind: z.literal('budget'), maximumModelCalls: id, maximumInputTokens: id, maximumOutputTokens: id }),
+])
+
 const registry = Object.freeze({
   storyforge_device_examples_list: tool(examples, 'List the native StoryForge built-in games',
     'Read built-in editions and their current installation state in this StoryForge browser or desktop profile.',
@@ -4311,6 +4320,18 @@ const registry = Object.freeze({
     'Ask the author to disclose the exact original bytes or the editable native draft. The draft becomes available after original usage is booked and the old authorization is verified.',
     { requestKey, productionId: id, buildId: id, recoveryHash: hash, captureRunId: id, captureReceiptHash: hash,
       view: z.enum(['raw-response', 'author-draft']) }, { readOnlyHint: true }),
+  storyforge_ttrpg_production_revision_options: tool(workspace, 'Read native tabletop production revision choices',
+    'For a paused unpublished Build, list exact adopted drafts and accounting requirements. For a stopped Build, read the budget of its retained Brief.',
+    { productionId: id, buildId: id }, { readOnlyHint: true }),
+  storyforge_ttrpg_production_revision_source: tool(workspace, 'Disclose the exact adopted tabletop source draft',
+    'Ask the author to disclose the complete native JSON of the selected, previously adopted draft from this paused Build.',
+    { requestKey, ...ttrpgProductionRevisionTarget, ...ttrpgProductionRevisionAnchor }, { readOnlyHint: true }),
+  storyforge_ttrpg_production_revision_preview: tool(workspace, 'Preview a native tabletop production revision',
+    'Read the exact impact of replacing a draft, the historical proofs for verified local no-dispatch accounting, or the next Brief budget and task plan.',
+    { ...ttrpgProductionRevisionTarget, change: ttrpgProductionRevisionChange }, { readOnlyHint: true }),
+  storyforge_ttrpg_production_revision_apply: tool(author, 'Apply the reviewed tabletop production revision',
+    'Ask the author to confirm the exact preview. Content revision authorizes the native paused Build to continue. Budget revision only saves a new Brief. Accounting only closes proven historical no-dispatch records.',
+    { requestKey, ...ttrpgProductionRevisionTarget, change: ttrpgProductionRevisionChange, proposalHash: hash }, { destructiveHint: false }),
   storyforge_product_production_resolve_blocker: tool(author, 'Resolve the exact native production blocker',
     'Ask the author to confirm a retry or a complete task revision, including any required provider accounting. Returns the original recovery command and ledger receipt.',
     { requestKey, productionId: id, buildId: id, blockerHash: hash, note: z.string().trim().min(1).max(4000).optional(),
@@ -4484,6 +4505,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_community_work_', mapProducts],
   ['storyforge_community_lfg_prepare_room', ['upper.ttrpg']],
   ['storyforge_ttrpg_production_original_', ['upper.ttrpg']],
+  ['storyforge_ttrpg_production_revision_', ['upper.ttrpg']],
   ['storyforge_ttrpg_online_room_', ['upper.ttrpg']],
   ['storyforge_chat_authoring_', ['upper.character-interaction']],
   ['storyforge_chat_author_', ['upper.character-interaction']],

@@ -45,6 +45,7 @@ export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'w
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
+type TtrpgProductionRevisionAnchor = { artifactKey: 'ttrpg.open.source-facts' | 'ttrpg.open.rule-system' | 'ttrpg.open.situation-layer'; sourceHash: string }
 type ScreenplaySceneReference = { sceneId: number; revision: number }
 type ScreenplaySceneEdit = { kind: 'create-from-card'; cardKey: string }
   | (ScreenplaySceneReference & { kind: 'save'; patch: Partial<Pick<ScreenplayScene, 'planSectionKey' | 'episodeNumber' | 'sceneNumber'
@@ -1569,6 +1570,12 @@ export interface McpToolArguments {
     captureRunId: number; captureReceiptHash: string; disposition: 'use-native-token-usage' | 'charge-reservation-upper-bound' }
   storyforge_ttrpg_production_original_read: McpToolArguments['storyforge_ttrpg_production_original_retain'] & {
     captureRunId: number; captureReceiptHash: string; view: 'raw-response' | 'author-draft' }
+  storyforge_ttrpg_production_revision_options: { productionId: number; buildId: number }
+  storyforge_ttrpg_production_revision_source: RequestKey & McpToolArguments['storyforge_ttrpg_production_revision_options'] & TtrpgProductionRevisionAnchor & { stateHash: string }
+  storyforge_ttrpg_production_revision_preview: McpToolArguments['storyforge_ttrpg_production_revision_options'] & { stateHash: string;
+    change: (TtrpgProductionRevisionAnchor & ({ kind: 'content'; authorDraftJson: string; note: string } | { kind: 'book-no-dispatch' }))
+      | { kind: 'budget'; maximumModelCalls: number; maximumInputTokens: number; maximumOutputTokens: number } }
+  storyforge_ttrpg_production_revision_apply: RequestKey & McpToolArguments['storyforge_ttrpg_production_revision_preview'] & { proposalHash: string }
   storyforge_product_production_resolve_blocker: RequestKey & McpToolArguments['storyforge_product_production_blocker_options'] & {
     blockerHash: string; note?: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound';
     change: { kind: 'retry' } | { kind: 'change-capability' } | { kind: 'author-edit'; authorDraftJson: string;

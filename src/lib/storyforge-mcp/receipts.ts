@@ -85,6 +85,7 @@ export interface McpReceipt {
   nativeTtrpgIntentRejection?: import('./ttrpg-open').McpTtrpgIntentRejection
   nativeTtrpgModelCancellation?: import('./ttrpg-open').McpTtrpgModelCancellation
   nativeTtrpgOriginalCapture?: import('./ttrpg-production-original').McpTtrpgOriginalCapture
+  nativeTtrpgProductionRevisionKind?: McpToolArguments['storyforge_ttrpg_production_revision_apply']['change']['kind']
   nativeTtrpgIntentClarification?: import('../ttrpg/open-table-service').TtrpgOpenTableClarificationProofV1
   nativeTtrpgEpochKey?: string
   nativeTtrpgManualResume?: { epochKey: string; baseSequence: number }
