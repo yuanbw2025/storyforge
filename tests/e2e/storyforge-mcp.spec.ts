@@ -5907,6 +5907,167 @@ test('MCP creates screenplay, comic and motion adaptations from exact approved n
   } finally { await reader.close() }
 })
 
+for (const medium of ['screenplay', 'comic'] as const) {
+  test(`MCP ${medium} authors review and read back native hand-written planning`, async ({ page }) => {
+    test.setTimeout(120_000)
+    await openHome(page)
+    const seeded = await page.evaluate(async medium => {
+      const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+      const adaptationPath = '/storyforge/src/lib/adaptation/source-manifest.ts'
+      const targetsPath = '/storyforge/src/lib/adaptation/target-defaults.ts'
+      const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+      const { createAdaptation } = await import(adaptationPath) as typeof import('../../src/lib/adaptation/source-manifest')
+      const { defaultScreenplayTargetSpec, defaultComicTargetSpec } = await import(targetsPath) as typeof import('../../src/lib/adaptation/target-defaults')
+      const { scope } = await createWorkspace({ name: '原作｜归站', description: '', genres: [], status: 'drafting', targetWordCount: 2_000 },
+        { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 夜站\n她到达旧站，列车离开后仍在等信。' })
+      const source = { sourceScope: scope, sourceWorkId: scope.workId, title: '作者手工规划', sourceSelection: { mode: 'entire-work' as const } }
+      const created = medium === 'screenplay'
+        ? await createAdaptation({ ...source, medium, targetSpec: { ...defaultScreenplayTargetSpec(), targetMinutesPerEpisode: 2 } })
+        : await createAdaptation({ ...source, medium, targetSpec: { ...defaultComicTargetSpec(), chapterCount: 1, targetPagesPerChapter: 1 } })
+      return { scope: created.scope, sourceScope: scope }
+    }, medium)
+    await page.goto('./home/settings?project=' + seeded.scope.projectId)
+    const client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const status = async () => {
+      const response = await invoke(client, 'adaptation_get')
+      expect(response.state).toBe('available')
+      return response.result!
+    }
+    type Stage = import('../../src/lib/types/adaptation').AdaptationPlanningStageV1
+    const argsFor = async (stage: Stage, requestKey: string) => {
+      const current = await status()
+      return { stage, requestKey, adaptationRevision: current.revision, manifestHash: current.manifestHash }
+    }
+    const read = async (stage: Stage, suffix: string) => {
+      const input = await argsFor(stage, `planning-read-${stage}-${suffix}`)
+      const reviewed = await invoke(client, 'adaptation_planning_read', input)
+      expect(reviewed.state, JSON.stringify(reviewed)).toBe('awaiting_author')
+      await approve()
+      const disclosed = await waitForOperation(client, reviewed.operationId!, 'completed')
+      return JSON.parse((await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toString())
+    }
+    const save = async (stage: Stage, value: unknown, suffix: string, allowReplaceDownstream = false) => {
+      const args = await argsFor(stage, `planning-save-${stage}-${suffix}`)
+      const requested = await invoke(client, 'adaptation_planning_save', { ...args, authorPayload: JSON.stringify(value), allowReplaceDownstream })
+      expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+      await approve()
+      const done = await waitForOperation(client, requested.operationId!, 'committed')
+      expect(done.result).toMatchObject({ adaptationRevision: Number(args.adaptationRevision) + (stage === 'adaptation-brief' ? 2 : 1),
+        stage, medium, valueHash: expect.stringMatching(/^[a-f0-9]{64}$/), snapshotId: expect.any(Number) })
+      return done
+    }
+    try {
+      const initial = await status()
+      expect(initial).toMatchObject({ workId: seeded.scope.workId, medium })
+      const units = initial.sourceUnits as { sourceUnitKey: string; sourceKind: string }[]
+      const chapter = units.find(row => row.sourceKind === 'chapter')!.sourceUnitKey
+      const wrongStage = medium === 'screenplay' ? 'page-rhythm' : 'scene-card'
+      const unauthorized = await invoke(client, 'adaptation_planning_read', await argsFor(wrongStage, 'planning-unavailable-stage'))
+      expect(unauthorized.state).toBe('not_available')
+
+      const settings = (await read('target-settings', 'original')).value
+      if (medium === 'screenplay') settings.titlePage.draftLabel = '作者手工准备稿'
+      else settings.artStyleBrief = '仅供作者确认的线稿'
+      await save('target-settings', settings, 'updated')
+      expect((await read('target-settings', 'updated')).value).toEqual(settings)
+      const stale = await invoke(client, 'adaptation_planning_read', { stage: 'target-settings', requestKey: 'planning-stale-revision',
+        adaptationRevision: initial.revision, manifestHash: initial.manifestHash })
+      expect(stale.state).toBe('conflict')
+
+      const facts = [
+        { stableKey: 'fact.arrival', kind: 'event', statement: '她到达旧站。', subjectKeys: ['hero'], sourceUnitKeys: [chapter], confidence: 1 },
+        { stableKey: 'fact.wait', kind: 'event', statement: '她在站台等信。', subjectKeys: ['hero'], sourceUnitKeys: [chapter], confidence: 1 },
+      ]
+      const startFacts = await argsFor('source-analysis', 'planning-before-author-draft')
+      const proposed = await invoke(client, 'adaptation_planning_save', { ...startFacts, authorPayload: JSON.stringify(facts) })
+      expect(proposed.state).toBe('awaiting_author')
+      const authorFacts = [{ ...facts[0], statement: '作者把地点写为旧站。' }, facts[1]]
+      await page.evaluate(async ({ scope, medium, revision, authorFacts }) => {
+        const comicPath = '/storyforge/src/lib/comic/authoring.ts'
+        const screenplayPath = '/storyforge/src/lib/screenplay/author-drafts.ts'
+        const write = medium === 'comic' ? (await import(comicPath)).saveComicAuthorDraft : (await import(screenplayPath)).saveScreenplayAuthorDraft
+        await write(scope, `planning:facts:r${revision}`, JSON.stringify(authorFacts))
+      }, { scope: seeded.scope, medium, revision: startFacts.adaptationRevision, authorFacts })
+      await approve()
+      await waitForOperation(client, proposed.operationId!, 'conflict')
+      const pendingFacts = await read('source-analysis', 'with-local-draft')
+      expect(pendingFacts.value).toEqual([])
+      expect(JSON.parse(pendingFacts.authorDraft)).toEqual(authorFacts)
+      const authoredFacts = await save('source-analysis', authorFacts, 'local-draft')
+      await simulateMcpReplyLoss(page, authoredFacts.operationId!)
+      expect((await waitForOperation(client, authoredFacts.operationId!, 'committed')).result).toEqual(authoredFacts.result)
+      const storedFacts = await read('source-analysis', 'confirmed')
+      expect(storedFacts.value).toEqual(authorFacts)
+      expect(storedFacts.records.map((row: { id: number; workId: number; authorStatus: string }) => [row.id, row.workId, row.authorStatus]))
+        .toEqual((authoredFacts.result!.recordIds as number[]).map(id => [id, seeded.scope.workId, 'confirmed']))
+
+      const edges = [{ stableKey: 'edge.wait', fromFactKey: 'fact.arrival', toFactKey: 'fact.wait', relation: 'enables',
+        rationale: '到站之后才能在原地继续等信。', sourceUnitKeys: [chapter] }]
+      await save('causal-graph', edges, 'confirmed')
+      const unsafe = await invoke(client, 'adaptation_planning_save', {
+        ...await argsFor('source-analysis', 'planning-refuses-implicit-replacement'), authorPayload: JSON.stringify(facts),
+      })
+      expect(unsafe.state).toBe('conflict')
+      expect((await read('causal-graph', 'preserved')).value).toEqual(edges)
+
+      await save('adaptation-brief', { version: 1, coreTheme: '等待', dominantEmotion: '克制', mustKeep: ['等信'], mayCut: [], mayMerge: [],
+        mayReorder: [], allowedAdditions: [], audience: '成年读者', rating: 'PG-13', targetScale: '单一场景', narrativePerspective: '跟随主角',
+        timeBudget: '', costLimit: '', deviationNotes: '', unresolvedQuestions: [], assumptions: [] }, 'confirmed')
+      const decisions = [{ stableKey: 'decision.keep', action: 'keep', sourceFactKeys: ['fact.arrival', 'fact.wait'],
+        targetKeys: ['beat.wait'], rationale: '保留原作等待动作。' }]
+      await save('decision-pass', decisions, 'confirmed')
+      const keys = { causalFactKeys: ['fact.arrival', 'fact.wait'], decisionKeys: ['decision.keep'], sourceUnitKeys: [chapter] }
+      if (medium === 'screenplay') {
+        await save('beat-sheet', [{ stableKey: 'beat.wait', sectionKey: 'act-one', sectionTitle: '第一幕', scope: 'act', episodeNumber: 1,
+          order: 0, objective: '等到信件。', conflict: '列车已经离站。', turn: '她决定等下去。', outcome: '她留在站台。', estimatedSeconds: 120, ...keys }], 'confirmed')
+        const card = { stableKey: 'scene.wait', beatKey: 'beat.wait', episodeNumber: 1, sceneNumber: 1, order: 0,
+          purpose: '呈现等待。', conflict: '列车离站。', entryState: '她走向车门。', exitState: '她留在站台。',
+          visibleAction: '她坐下等信。', informationReveal: '她选择留下。', sourceUnitKeys: [chapter], estimatedSeconds: 120 }
+        await save('scene-card', [card], 'confirmed')
+        expect((await read('scene-card', 'stored')).value).toEqual([card])
+      } else {
+        await save('script-adaptation', [{ stableKey: 'beat.wait', sectionKey: 'chapter-one', chapterNumber: 1, order: 0,
+          narrativeFunction: 'turn', visualAction: '她坐在空站台，手中攥着信封。', dialogueIntent: '', emotion: '克制', estimatedPanels: 1, ...keys }], 'confirmed')
+        const plan = [{ stableKey: 'page.one', chapterNumber: 1, pageNumber: 1, order: 0,
+          goal: '呈现决定。', beatKeys: ['beat.wait'], endReveal: '', pageTurn: 'none', expectedPanelCount: 1, textBudget: 30 }]
+        const failedPlan = await invoke(client, 'adaptation_planning_save', { ...await argsFor('page-rhythm', 'planning-test-failed-receipt'),
+          authorPayload: JSON.stringify(plan) })
+        expect(failedPlan.state, JSON.stringify(failedPlan)).toBe('awaiting_author')
+        await page.evaluate(async () => {
+          const dbPath = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+          const fail = (changes: Record<string, unknown>) => {
+            if (!(changes.authorEditReceipt as { adaptationPlanning?: unknown } | undefined)?.adaptationPlanning) return
+            db.snapshots.hook('updating').unsubscribe(fail)
+            throw Error('Fixture could not write the planning receipt.')
+          }
+          db.snapshots.hook('updating').subscribe(fail)
+        })
+        await approve()
+        await waitForOperation(client, failedPlan.operationId!, 'needs_verification')
+        expect((await read('page-rhythm', 'rolled-back')).value).toEqual([])
+        await save('page-rhythm', plan, 'confirmed')
+        expect((await read('page-rhythm', 'stored')).value).toEqual(plan)
+        const visual = { global: { version: 1, artDirection: '旧站冷光', linework: '墨线', palette: ['蓝'], lighting: '逆光',
+          periodAndMaterials: '当代混凝土车站', cameraLanguage: ['固定镜头'], prohibitedDepictions: [] },
+          subjects: [{ stableKey: 'hero', kind: 'character', label: '等信的人', design: { description: '短发', silhouette: '长风衣',
+            facialFeatures: '直眉', hairAndCostume: '旧风衣', palette: ['蓝'], materials: ['呢料'], distinguishingMarks: ['信封'], prohibitedChanges: [] },
+          sourceUnitKeys: [chapter] }] }
+        await save('visual-bible', visual, 'confirmed')
+        expect((await read('visual-bible', 'stored')).value).toEqual(visual)
+      }
+      const sourceWork = await page.evaluate(async scope => {
+        const dbPath = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+        return { title: (await db.works.get(scope.workId))?.title, derivedRecords: await db.adaptationSourceFacts.where('workId').equals(scope.workId).count() }
+      }, seeded.sourceScope)
+      expect(sourceWork).toEqual({ title: '原作｜归站', derivedRecords: 0 })
+    } finally { await client.close() }
+  })
+}
+
 test('MCP uses the original screenplay pipeline from frozen source through two reviews and native publication', async ({ page }) => {
   test.setTimeout(240_000)
   const baseUrl = 'https://screenplay-mcp.invalid/v1'

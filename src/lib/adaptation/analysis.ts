@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   AdaptationAuthorStatusV1,
@@ -15,20 +16,13 @@ import {
 } from './contracts'
 import { inspectAdaptationFreshness } from './source-manifest'
 
-export type AdaptationSourceFactCandidateV1 = Pick<
-  AdaptationSourceFactV1,
-  'stableKey' | 'kind' | 'statement' | 'subjectKeys' | 'sourceUnitKeys' | 'confidence'
->
+export const ADAPTATION_SOURCE_FACT_KEYS_V1 = ['stableKey', 'kind', 'statement', 'subjectKeys', 'sourceUnitKeys', 'confidence'] as const
+export const ADAPTATION_CAUSAL_EDGE_KEYS_V1 = ['stableKey', 'fromFactKey', 'toFactKey', 'relation', 'rationale', 'sourceUnitKeys'] as const
+export const ADAPTATION_DECISION_KEYS_V1 = ['stableKey', 'action', 'sourceFactKeys', 'targetKeys', 'rationale'] as const
 
-export type AdaptationCausalEdgeCandidateV1 = Pick<
-  AdaptationCausalEdgeV1,
-  'stableKey' | 'fromFactKey' | 'toFactKey' | 'relation' | 'rationale' | 'sourceUnitKeys'
->
-
-export type AdaptationDecisionCandidateV1 = Pick<
-  AdaptationDecisionV1,
-  'stableKey' | 'action' | 'sourceFactKeys' | 'targetKeys' | 'rationale'
->
+export type AdaptationSourceFactCandidateV1 = Pick<AdaptationSourceFactV1, typeof ADAPTATION_SOURCE_FACT_KEYS_V1[number]>
+export type AdaptationCausalEdgeCandidateV1 = Pick<AdaptationCausalEdgeV1, typeof ADAPTATION_CAUSAL_EDGE_KEYS_V1[number]>
+export type AdaptationDecisionCandidateV1 = Pick<AdaptationDecisionV1, typeof ADAPTATION_DECISION_KEYS_V1[number]>
 
 export interface ReviewedAdaptationCandidateV1<T> {
   candidate: T
@@ -45,7 +39,8 @@ interface AnalysisAdoptionInput<T> {
   /** Defaults to true. Screenplay long-source analysis may merge one reviewed chunk at a time. */
   replaceExisting?: boolean
   commitTables?: Parameters<typeof scopeTransactionTables>
-  assertCommitAuthority?: () => Promise<void>
+  assertBeforeChange?: (transaction: Transaction) => Promise<void>
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }
 
 function assertCandidateShape(value: unknown, allowed: readonly string[], label: string): asserts value is Record<string, unknown> {
@@ -100,7 +95,7 @@ export async function adoptAdaptationSourceFactsV1(
   input: AnalysisAdoptionInput<AdaptationSourceFactCandidateV1>,
 ): Promise<AdaptationSourceFactV1[]> {
   assertReviewedBatch(input.items)
-  input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ['stableKey', 'kind', 'statement', 'subjectKeys', 'sourceUnitKeys', 'confidence'], '来源事实'))
+  input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ADAPTATION_SOURCE_FACT_KEYS_V1, '来源事实'))
   const { scope, root } = await requireWritableAnalysis(input)
   const now = Date.now()
   return db.transaction('rw', scopeTransactionTables(
@@ -110,9 +105,10 @@ export async function adoptAdaptationSourceFactsV1(
     db.adaptationCausalEdges,
     db.adaptationDecisions,
     ...input.commitTables ?? [],
-  ), async () => {
+  ), async transaction => {
     const current = await db.adaptationProjects.get(root.id!)
     assertCurrentRoot(current, root)
+    await input.assertBeforeChange?.(transaction)
     const units = await db.adaptationSourceUnits
       .where('[adaptationProjectId+manifestVersion]')
       .equals([root.id!, input.sourceManifestVersion])
@@ -154,7 +150,7 @@ export async function adoptAdaptationSourceFactsV1(
     if (input.replaceExisting === false) await db.adaptationSourceFacts.bulkPut(rows)
     else await db.adaptationSourceFacts.bulkAdd(rows)
     await db.adaptationProjects.update(root.id!, { ...(['screenplay', 'comic'].includes(root.medium) && root.plan ? { briefSourceManifestVersion: null, planSourceManifestVersion: null } : {}), revision: root.revision + 1, updatedAt: now })
-    await input.assertCommitAuthority?.()
+    await input.assertCommitAuthority?.(transaction)
     return db.adaptationSourceFacts.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('stableKey')
   })
 }
@@ -163,12 +159,13 @@ export async function adoptAdaptationCausalEdgesV1(
   input: AnalysisAdoptionInput<AdaptationCausalEdgeCandidateV1>,
 ): Promise<AdaptationCausalEdgeV1[]> {
   assertReviewedBatch(input.items)
-  input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ['stableKey', 'fromFactKey', 'toFactKey', 'relation', 'rationale', 'sourceUnitKeys'], '因果边'))
+  input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ADAPTATION_CAUSAL_EDGE_KEYS_V1, '因果边'))
   const { scope, root } = await requireWritableAnalysis(input)
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationCausalEdges, ...input.commitTables ?? []), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationCausalEdges, ...input.commitTables ?? []), async transaction => {
     const current = await db.adaptationProjects.get(root.id!)
     assertCurrentRoot(current, root)
+    await input.assertBeforeChange?.(transaction)
     const key = [root.id!, input.sourceManifestVersion] as [number, number]
     const [units, facts] = await Promise.all([
       db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(),
@@ -200,7 +197,7 @@ export async function adoptAdaptationCausalEdgesV1(
     await db.adaptationCausalEdges.where('[adaptationProjectId+manifestVersion]').equals(key).delete()
     await db.adaptationCausalEdges.bulkAdd(rows)
     await db.adaptationProjects.update(root.id!, { ...(['screenplay', 'comic'].includes(root.medium) && root.plan ? { briefSourceManifestVersion: null, planSourceManifestVersion: null } : {}), revision: root.revision + 1, updatedAt: now })
-    await input.assertCommitAuthority?.()
+    await input.assertCommitAuthority?.(transaction)
     return db.adaptationCausalEdges.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('stableKey')
   })
 }
@@ -209,12 +206,13 @@ export async function adoptAdaptationDecisionsV1(
   input: AnalysisAdoptionInput<AdaptationDecisionCandidateV1>,
 ): Promise<AdaptationDecisionV1[]> {
   assertReviewedBatch(input.items)
-  input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ['stableKey', 'action', 'sourceFactKeys', 'targetKeys', 'rationale'], '改编决策'))
+  input.items.forEach(({ candidate }) => assertCandidateShape(candidate, ADAPTATION_DECISION_KEYS_V1, '改编决策'))
   const { scope, root } = await requireWritableAnalysis(input)
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceFacts, db.adaptationDecisions, ...input.commitTables ?? []), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceFacts, db.adaptationDecisions, ...input.commitTables ?? []), async transaction => {
     const current = await db.adaptationProjects.get(root.id!)
     assertCurrentRoot(current, root)
+    await input.assertBeforeChange?.(transaction)
     const key = [root.id!, input.sourceManifestVersion] as [number, number]
     const facts = await db.adaptationSourceFacts.where('[adaptationProjectId+manifestVersion]').equals(key).toArray()
     const confirmedFactKeys = new Set(facts.filter(fact => fact.authorStatus === 'confirmed').map(fact => fact.stableKey))
@@ -241,7 +239,7 @@ export async function adoptAdaptationDecisionsV1(
     await db.adaptationDecisions.where('[adaptationProjectId+manifestVersion]').equals(key).delete()
     await db.adaptationDecisions.bulkAdd(rows)
     await db.adaptationProjects.update(root.id!, { ...(['screenplay', 'comic'].includes(root.medium) && root.plan ? { briefSourceManifestVersion: null, planSourceManifestVersion: null } : {}), revision: root.revision + 1, updatedAt: now })
-    await input.assertCommitAuthority?.()
+    await input.assertCommitAuthority?.(transaction)
     return db.adaptationDecisions.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('stableKey')
   })
 }

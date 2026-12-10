@@ -479,6 +479,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_adaptation_create: '冻结原作范围并创建改编作品',
   storyforge_adaptation_reopen: '确认重新打开已完稿作品的审校',
+  storyforge_adaptation_planning_read: '披露选定的原生改编规划和作者草稿',
+  storyforge_adaptation_planning_save: '核对并确认手工改编规划',
   storyforge_adaptation_source_read: '读取选定的改编原作材料',
   storyforge_worldview_field_read: '披露选定的已保存世界观字段',
   storyforge_worldview_field_generate: '生成长篇世界观字段候选',

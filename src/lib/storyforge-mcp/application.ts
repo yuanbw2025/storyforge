@@ -439,6 +439,7 @@ interface PendingRequest {
   screenplay?: AdaptationActionConsent
   screenplayReviewHash?: string
   adaptationReopenReviewHash?: string
+  adaptationPlanningReviewHash?: string
   proseApprovalHash?: string
   selectionEditApprovalHash?: string
   factApprovalHash?: string
@@ -3590,6 +3591,11 @@ export class McpApplication {
       const result = await recoverMcpAdaptationReopen(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_adaptation_planning_save') {
+      const { recoverMcpAdaptationPlanning } = await import('./adaptation-planning')
+      const result = await recoverMcpAdaptationPlanning(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_motion_episode_set' || row.name === 'storyforge_motion_prompt_pack_compile') {
       const api = await import('./motion')
       const recover = row.name === 'storyforge_motion_episode_set' ? api.recoverMcpMotionEpisode : api.recoverMcpMotionPack
@@ -6085,6 +6091,17 @@ export class McpApplication {
       else pending.comic = review
       pending.adaptationReopenReviewHash = reviewHash
     }
+    if (command.name === 'storyforge_adaptation_planning_read' || command.name === 'storyforge_adaptation_planning_save') {
+      const { prepareMcpAdaptationPlanning } = await import('./adaptation-planning')
+      const { root, result, effects, proposal, reviewHash } = await prepareMcpAdaptationPlanning(await readAuthorizedWorkspace(this.auth), command.args)
+      const review = { stage: result.stage, manifestHash: result.manifestHash,
+        replaceDownstream: command.name === 'storyforge_adaptation_planning_save' && effects.requiresReplacement,
+        draft: JSON.stringify({ current: result.value, authorDraft: result.authorDraft,
+          affectedRecords: result.affectedRecords, ...(proposal !== undefined && { proposed: proposal }) }, null, 2) }
+      if (root.medium === 'screenplay') pending.screenplay = review
+      else pending.comic = review
+      pending.adaptationPlanningReviewHash = reviewHash
+    }
     if (command.name === 'storyforge_worldview_field_read' || command.name === 'storyforge_worldview_field_generate') {
       const api = await import('./worldview')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7527,6 +7544,7 @@ export class McpApplication {
         || command.name === 'storyforge_comic_start' || command.name === 'storyforge_comic_release_publish'
         || command.name === 'storyforge_screenplay_start'
         || command.name === 'storyforge_adaptation_reopen'
+        || command.name === 'storyforge_adaptation_planning_save'
         || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
@@ -9819,6 +9837,22 @@ export class McpApplication {
       const { reopenMcpAdaptation } = await import('./adaptation-reopen')
       if (!pending.adaptationReopenReviewHash) throw mcpUnavailable()
       return { state: 'committed', result: await reopenMcpAdaptation(owner, this.auth, command.args.adaptationRevision, pending.adaptationReopenReviewHash, row.id) }
+    }
+    if (command.name === 'storyforge_adaptation_planning_save') {
+      const { saveMcpAdaptationPlanning } = await import('./adaptation-planning')
+      if (!pending.adaptationPlanningReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpAdaptationPlanning(owner, this.auth, command.args, pending.adaptationPlanningReviewHash, row.id) }
+    }
+    if (command.name === 'storyforge_adaptation_planning_read') {
+      const { prepareMcpAdaptationPlanning } = await import('./adaptation-planning')
+      const { result, reviewHash } = await prepareMcpAdaptationPlanning(owner, command.args)
+      if (reviewHash !== pending.adaptationPlanningReviewHash) throw new McpActionError('conflict', 'The selected native planning changed during author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const { value: _value, records, authorDraft: _authorDraft, ...summary } = result
+      const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { ...summary, recordCount: records.length,
+        attachment: await this.attachments.add(blob, `adaptation-${result.stage}-r${result.adaptationRevision}.json`, this.auth.signal),
+      } }
     }
     if (command.name === 'storyforge_adaptation_source_read') {
       const { readMcpAdaptationSource } = await import('./adaptation')

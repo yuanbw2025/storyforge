@@ -1,7 +1,7 @@
 import { db } from '../db/schema'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { assertComicTargetSpecV1 } from '../adaptation/contracts'
-import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
+import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import type { ComicTargetSpecV1, WorkspaceScope } from '../types'
 export { defaultComicTargetSpec } from '../adaptation/target-defaults'
 export async function requireComicAuthorRoot(input:WorkspaceScope) {
@@ -12,8 +12,9 @@ export async function requireComicAuthorRoot(input:WorkspaceScope) {
 /** Drafts are Work-owned author events, never a second copy of confirmed comic fields. */
 export async function readComicAuthorDraft(scope:WorkspaceScope,key:string):Promise<string|null> {
  await requireComicAuthorRoot(scope)
- const c=await getOrCreateAgentConversation({projectId:scope.projectId,scope,worldGroupId:null,purpose:`comic-author-draft:${key}`,title:'漫画编辑草稿'})
- const rows=await readAgentEvents(c.id!,scope);return rows[rows.length-1]?.content??null
+ const conversation=await readActiveAgentConversationV1(scope,`comic-author-draft:${key}`,null)
+ if(conversation?.id==null)return null
+ const rows=await readAgentEvents(conversation.id,scope);return rows[rows.length-1]?.content??null
 }
 export async function saveComicAuthorDraft(scope:WorkspaceScope,key:string,content:string) {
  await requireComicAuthorRoot(scope)

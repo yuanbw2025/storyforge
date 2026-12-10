@@ -1,4 +1,4 @@
-import Dexie, { type Table } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
 import type {
@@ -17,7 +17,7 @@ import type {
   WorkspaceScope,
 } from '../types'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { countWords, htmlToPlainText } from '../utils/html'
 import { buildWorkRecord } from '../workspace/works'
 import { effectiveWorkKind } from '../workspace/work-kind'
@@ -174,7 +174,7 @@ function assertSelectionShape(selection: AdaptationSourceSelectionV1): void {
 
 async function hashInsideTransaction(value: unknown): Promise<string> {
   return Dexie.currentTransaction
-    ? Dexie.waitFor(hashCanonicalValue(value))
+    ? hashCanonicalValueInTransactionV1(value)
     : hashCanonicalValue(value)
 }
 
@@ -804,25 +804,56 @@ export async function resyncAdaptationSource(input: {
   })
 }
 
-export async function saveAdaptationBriefDraft(input: { adaptationProjectId: number; brief: AdaptationProject['brief']; expectedRevision: number }): Promise<AdaptationProject> {
-  if (!input.brief) throw new Error('[adaptation] Brief 不能为空')
-  assertAdaptationBriefV1(input.brief)
-  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => ({
+function applyAdaptationBriefDraft(root: AdaptationProject, brief: NonNullable<AdaptationProject['brief']>): AdaptationProject {
+  return {
     ...root,
-    brief: structuredClone(input.brief),
+    brief: structuredClone(brief),
     ...(root.medium === 'comic' ? { planSourceManifestVersion: null } : {}),
     briefSourceManifestVersion: null,
     status: 'brief-review',
-  }))
+  }
+}
+
+function applyAdaptationBriefConfirmation(root: AdaptationProject): AdaptationProject {
+  if (!root.brief) throw new Error('[adaptation] 请先保存 Brief')
+  assertAdaptationBriefV1(root.brief)
+  return { ...root, briefSourceManifestVersion: root.activeSourceManifestVersion, status: 'planning' }
+}
+
+async function assertFreshAdaptationBrief(adaptationProjectId: number) {
+  const freshness = await inspectAdaptationFreshness(adaptationProjectId)
+  if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能确认 Brief')
+}
+
+export async function saveAdaptationBriefDraft(input: { adaptationProjectId: number; brief: AdaptationProject['brief']; expectedRevision: number }): Promise<AdaptationProject> {
+  const { brief } = input
+  if (!brief) throw new Error('[adaptation] Brief 不能为空')
+  assertAdaptationBriefV1(brief)
+  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => applyAdaptationBriefDraft(root, brief))
 }
 
 export async function confirmAdaptationBrief(input: { adaptationProjectId: number; expectedRevision: number }): Promise<AdaptationProject> {
-  const freshness = await inspectAdaptationFreshness(input.adaptationProjectId)
-  if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能确认 Brief')
-  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
-    if (!root.brief) throw new Error('[adaptation] 请先保存 Brief')
-    assertAdaptationBriefV1(root.brief)
-    return { ...root, briefSourceManifestVersion: root.activeSourceManifestVersion, status: 'planning' }
+  await assertFreshAdaptationBrief(input.adaptationProjectId)
+  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, applyAdaptationBriefConfirmation)
+}
+
+/** Save and confirm exact author text together when a caller needs one commit receipt. */
+export async function confirmAuthoredAdaptationBriefV1(input: { scope: WorkspaceScope; adaptationProjectId: number;
+  expectedRevision: number; brief: NonNullable<AdaptationProject['brief']>; commitTables?: Table[];
+  assertBeforeChange?: (transaction: Transaction) => Promise<void>;
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void> }): Promise<AdaptationProject> {
+  assertAdaptationBriefV1(input.brief)
+  return db.transaction('rw', scopeTransactionTables(...adaptationBriefTransactionTablesV1(), ...input.commitTables ?? []), async transaction => {
+    const current = await db.adaptationProjects.get(input.adaptationProjectId)
+    const { scope } = input
+    if (!current || current.projectId !== scope.projectId || current.worldId !== scope.worldId || current.workId !== scope.workId
+      || current.status === 'complete' || current.revision !== input.expectedRevision) throw new Error('[adaptation] 当前改编 Brief 不可编辑')
+    await input.assertBeforeChange?.(transaction)
+    await Dexie.waitFor(assertFreshAdaptationBrief(input.adaptationProjectId))
+    const draft = await putAdaptationRootContent(current, applyAdaptationBriefDraft(current, input.brief))
+    const confirmed = await putAdaptationRootContent(draft, applyAdaptationBriefConfirmation(draft))
+    await input.assertCommitAuthority?.(transaction)
+    return confirmed
   })
 }
 
@@ -865,6 +896,21 @@ export async function startAdaptationProduction(input: { adaptationProjectId: nu
   }, true, input.recordStart)
 }
 
+async function putAdaptationRootContent(root: AdaptationProject, next: AdaptationProject, markWorkOngoing = false): Promise<AdaptationProject> {
+  const updatedAt = Date.now()
+  next.revision = root.revision + 1
+  next.updatedAt = updatedAt
+  assertAdaptationProjectInvariant(next)
+  await db.adaptationProjects.put(next)
+  if (markWorkOngoing) {
+    const work = await db.works.get(root.workId)
+    if (!work || work.projectId !== root.projectId || work.worldId !== root.worldId) throw new Error('[adaptation] 目标作品已缺失')
+    const ongoingWork: Work = { ...work, status: 'ongoing', updatedAt }
+    await db.works.put(ongoingWork)
+  }
+  return next
+}
+
 async function updateAdaptationRootContent(
   adaptationProjectId: number,
   expectedRevision: number,
@@ -876,20 +922,7 @@ async function updateAdaptationRootContent(
     const root = await db.adaptationProjects.get(adaptationProjectId)
     if (!root) throw new Error('[adaptation] 改编项目不存在')
     if (root.revision !== expectedRevision) throw new Error('[adaptation] 改编项目已变化，请刷新后重试')
-    const next = mutate(root)
-    const updatedAt = Date.now()
-    next.revision = root.revision + 1
-    next.updatedAt = updatedAt
-    assertAdaptationProjectInvariant(next)
-    await db.adaptationProjects.put(next)
-    if (markWorkOngoing) {
-      const work = await db.works.get(root.workId)
-      if (!work || work.projectId !== root.projectId || work.worldId !== root.worldId) {
-        throw new Error('[adaptation] 目标作品已缺失')
-      }
-      const ongoingWork: Work = { ...work, status: 'ongoing', updatedAt }
-      await db.works.put(ongoingWork)
-    }
+    const next = await putAdaptationRootContent(root, mutate(root), markWorkOngoing)
     await recordStart?.(next)
     return next
   })

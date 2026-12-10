@@ -2,6 +2,7 @@ import type { ChapterOrganizationCandidate, ChapterOrganizationDomain } from '..
 import type { CharacterRoleWeight } from './character'
 import type { AuthoringCandidate } from '../node-authoring/contracts'
 import type { ScreenplaySceneStatus } from './screenplay'
+import type { AdaptationPlanningStageV1 } from './adaptation'
 
 export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
@@ -120,6 +121,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   screenplayRelease?: { releaseId: number; previewHash: string; releaseHash: string }
   adaptationReopen?: { adaptationId: number; adaptationRevision: number; state: 'review'; workStatus: 'ongoing';
     releases: { releaseId: number; version: number; label: string; releaseHash: string }[] }
+  adaptationPlanning?: { adaptationId: number; adaptationRevision: number; medium: 'screenplay' | 'comic';
+    stage: AdaptationPlanningStageV1; manifestHash: string; valueHash: string; recordIds: number[] }
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }

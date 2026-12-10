@@ -616,6 +616,10 @@ const adaptationTarget = z.discriminatedUnion('medium', [
     narrativeMode: z.enum(['animated-comic', 'illustrated-motion', 'hybrid']).optional(),
     audience: z.string().max(1_000).optional(), artDirection: z.string().max(8_000).optional() }),
 ])
+const adaptationPlanning = { adaptationRevision: id, manifestHash: hash, stage: z.enum([
+  'source-analysis', 'causal-graph', 'adaptation-brief', 'decision-pass', 'beat-sheet', 'scene-card',
+  'script-adaptation', 'page-rhythm', 'visual-bible', 'target-settings',
+]) }
 const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('language'), value: z.enum(['zh-CN', 'en']) }),
   z.strictObject({ setting: z.literal('theme'), value: z.string().min(1).max(100) }),
@@ -2894,6 +2898,13 @@ const registry = Object.freeze({
   storyforge_adaptation_reopen: tool(author, 'Reopen a published screenplay or comic for review',
     'Ask the author to reopen the exact completed draft using the native production transition. Previously published versions and their original files remain available.',
     { requestKey, adaptationRevision: id }, { destructiveHint: true }),
+  storyforge_adaptation_planning_read: tool(workspace, 'Read a screenplay or comic planning stage',
+    'Ask the author to disclose the selected native stage, its registered records, editable JSON and any saved local author draft. Use the current revision and manifest hash from adaptation_get.',
+    { requestKey, ...adaptationPlanning }, { readOnlyHint: true }),
+  storyforge_adaptation_planning_save: tool(author, 'Confirm hand-written screenplay or comic planning',
+    'Read the matching stage first. Send its complete editable JSON with the current revision and manifest hash. StoryForge asks the author to review the exact change before writing. Set allowReplaceDownstream explicitly when the native action replaces downstream records.',
+    { requestKey, ...adaptationPlanning, authorPayload: z.string().min(1).max(700_000), allowReplaceDownstream: z.boolean().optional() },
+    { destructiveHint: true }),
   storyforge_adaptation_source_read: tool(workspace, 'Read exact source evidence for the authorized adaptation',
     'Ask the author to disclose selected original source units, using the current exact manifest version and hash returned by adaptation_get.',
     { requestKey, manifestVersion: id, manifestHash: hash, sourceUnitKeys: z.array(z.string().regex(/^asu_[A-Za-z0-9_-]{8,64}$/)).min(1).max(64) },
@@ -3995,6 +4006,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_adaptation_create', novelProducts],
   ['storyforge_adaptation_get', adaptationProducts],
   ['storyforge_adaptation_reopen', ['independent.screenplay', 'independent.comic']],
+  ['storyforge_adaptation_planning_', ['independent.screenplay', 'independent.comic']],
   ['storyforge_adaptation_source_read', adaptationProducts],
   ['storyforge_world_map_', mapProducts],
   ['storyforge_world_revision_', ['world-engine']],

@@ -1,6 +1,8 @@
 import type { MotionDramaTargetSpecV1 } from './motion-drama'
 
 export type AdaptationMedium = 'screenplay' | 'comic' | 'motion-drama'
+export type AdaptationPlanningStageV1 = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'decision-pass'
+  | 'beat-sheet' | 'scene-card' | 'script-adaptation' | 'page-rhythm' | 'visual-bible' | 'target-settings'
 export type AdaptationStatus =
   | 'source-frozen'
   | 'brief-review'
