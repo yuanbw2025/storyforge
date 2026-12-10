@@ -3952,6 +3952,12 @@ export class McpApplication {
       const actual = await recoverMcpAvgDesignRefusal(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
       if (actual) return { ...actual, operationId: row.id }
     }
+    if (row.name === 'storyforge_adventure_author_media_revise' && row.nativeProductionId
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAdventureMediaRevision } = await import('./adventure-author-review')
+      const actual = await recoverMcpAdventureMediaRevision(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if ((row.name === 'storyforge_avg_authoring_assembly_compile' || row.name === 'storyforge_avg_authoring_assembly_preview_play') &&
       row.nativeProductionId && row.nativeBuildId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const native = await import('./avg-assembly-preview')
@@ -6507,6 +6513,12 @@ export class McpApplication {
     if (command.name === 'storyforge_adventure_author_review_read') {
       const { previewMcpAdventureAuthorReview } = await import('./adventure-author-review')
       const { review, revision } = await previewMcpAdventureAuthorReview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.adventureAuthorReview = review
+      pending.adventureAuthorReviewRevision = revision
+    }
+    if (command.name === 'storyforge_adventure_author_media_revise') {
+      const { previewMcpAdventureMediaRevision } = await import('./adventure-author-review')
+      const { review, revision } = await previewMcpAdventureMediaRevision(await readAuthorizedWorkspace(this.auth), command.args)
       pending.adventureAuthorReview = review
       pending.adventureAuthorReviewRevision = revision
     }
@@ -10568,6 +10580,12 @@ export class McpApplication {
       const { buildId, artifactKey, version, contentHash, panel } = command.args
       const attachment = await this.attachments.add(blob, filename, this.auth.signal, panel === 'media' ? contentHash : undefined)
       return { state: 'completed', result: { buildId, artifactKey, version, contentHash, attachment } }
+    }
+    if (command.name === 'storyforge_adventure_author_media_revise') {
+      const { applyMcpAdventureMediaRevision } = await import('./adventure-author-review')
+      if (!pending.adventureAuthorReviewRevision) throw mcpUnavailable()
+      const result = await applyMcpAdventureMediaRevision(owner, this.auth, command.args, row.id, pending.adventureAuthorReviewRevision)
+      return { state: 'committed', result }
     }
     if (command.name === 'storyforge_adventure_package_export') {
       const { exportMcpAdventurePackage } = await import('./adventure-package')

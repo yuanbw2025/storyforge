@@ -607,6 +607,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_town_player_fork: '从原存档创建独立小镇分支',
   storyforge_adventure_player_action: '核对文字冒险存档并执行玩家操作',
   storyforge_adventure_author_review_read: '披露文字冒险工作台原始工件或图片',
+  storyforge_adventure_author_media_revise: '从此文字冒险图片派生修订版本',
   storyforge_adventure_player_history: '披露文字冒险原生玩家日志',
   storyforge_adventure_player_checkpoint_save: '保存当前文字冒险检查点',
   storyforge_adventure_player_checkpoint_repair: '从原始事件恢复文字冒险检查点副本',
@@ -2729,6 +2730,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.adventureAuthorReview.label && <p>{approval.adventureAuthorReview.label}</p>}
       {approval.adventureAuthorReview.license && <p>{zh ? '许可' : 'License'} · {approval.adventureAuthorReview.license}</p>}
       <p className="break-all"><code>{approval.adventureAuthorReview.contentHash}</code></p>
+      {approval.adventureAuthorReview.action && <>
+        <p>{zh ? ({ lock: '锁定图片', unlock: '解锁图片', regenerate: '按原评审意见准备重生成' })[approval.adventureAuthorReview.action]
+          : ({ lock: 'Lock image', unlock: 'Unlock image', regenerate: 'Prepare regeneration from the author review' })[approval.adventureAuthorReview.action]}</p>
+        {approval.adventureAuthorReview.reason && <p>{approval.adventureAuthorReview.reason}</p>}
+        <p>{zh ? '此操作会创建新的制作版本。' : 'This action creates a child Build.'}</p>
+      </>}
     </div>}
     {approval.adventurePlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.adventurePlayer.title}</p>

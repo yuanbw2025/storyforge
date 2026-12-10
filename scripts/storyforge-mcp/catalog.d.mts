@@ -1299,6 +1299,10 @@ export interface McpToolArguments {
   storyforge_adventure_author_review_list: { productionId: number; buildId: number; panel: 'artifacts' | 'media'; offset?: number }
   storyforge_adventure_author_review_read: RequestKey & Omit<McpToolArguments['storyforge_adventure_author_review_list'], 'offset'>
     & { artifactKey: string; version: number; contentHash: string }
+  storyforge_adventure_author_media_revise: Omit<McpToolArguments['storyforge_adventure_author_review_read'], 'panel'> & {
+    expectedStateRevision: number
+    change: { kind: 'lock' } | { kind: 'unlock' } | { kind: 'regenerate'; reviewReceiptHash: string }
+  }
   storyforge_adventure_player_view: { sessionId: number }
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }

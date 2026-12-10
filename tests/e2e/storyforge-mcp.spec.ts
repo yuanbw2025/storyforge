@@ -22787,6 +22787,75 @@ test('MCP reads native adventure workbench originals, the player map and media, 
   } finally { await client.close() }
 })
 
+test('MCP locks and unlocks the exact native adventure image in separate Builds', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/text-adventure-media-revision-workbench.ts'
+    const { seedTextAdventureMediaRevisionWorkbenchV1 } = await import(path) as typeof import('../helpers/text-adventure-media-revision-workbench')
+    const canvas = document.createElement('canvas')
+    canvas.width = 1280
+    canvas.height = 720
+    const surface = canvas.getContext('2d')!
+    surface.fillStyle = '#18374a'
+    surface.fillRect(0, 0, canvas.width, canvas.height)
+    const image = canvas.toDataURL('image/png')
+    return seedTextAdventureMediaRevisionWorkbenchV1(image.slice(image.indexOf(',') + 1))
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const { productionId } = fixture
+  const media = (buildId: number) => invoke(client, 'adventure_author_review_list', { productionId, buildId, panel: 'media' })
+  type Image = { artifactKey: string; version: number; contentHash: string; locked: boolean }
+  const listImages = (response: ToolResponse) => response.result?.entries as Image[]
+  const revision = (buildId: number, source: ToolResponse, asset: Image) => ({
+    productionId, buildId, expectedStateRevision: source.result?.expectedStateRevision,
+    artifactKey: asset.artifactKey, version: asset.version, contentHash: asset.contentHash,
+  })
+  const revise = (input: object, requestKey: string, change: object) =>
+    invoke(client, 'adventure_author_media_revise', { ...input, requestKey, change })
+  const approve = async (request: ToolResponse, name: string) => {
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText(name)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, request.operationId!, 'committed', 18_000)
+  }
+  try {
+    const parent = await media(fixture.parentBuildId)
+    expect(parent.state).toBe('available')
+    const target = listImages(parent).find(image => image.artifactKey === 'media.visual.001')!
+    expect(target.locked).toBe(false)
+    const exact = revision(fixture.parentBuildId, parent, target)
+    expect((await revise({ ...exact, contentHash: '0'.repeat(64) }, 'adventure-image-stale-digest', { kind: 'lock' })).state).toBe('conflict')
+    expect((await revise(exact, 'adventure-image-unproven-rejection', { kind: 'regenerate', reviewReceiptHash: '0'.repeat(64) })).state).toBe('conflict')
+    const lock = await revise(exact, 'adventure-image-lock-exact', { kind: 'lock' })
+    expect((await invoke(client, 'product_production_get', { productionId })).result?.build).toMatchObject({ buildId: fixture.parentBuildId })
+    const locked = await approve(lock, '锁定图片')
+    expect(locked.result).toMatchObject({ parentBuildNumber: 1, buildNumber: 2, locked: true, contentHash: target.contentHash })
+    await simulateMcpReplyLoss(page, locked.operationId!)
+    expect((await waitForOperation(client, locked.operationId!, 'committed')).result).toEqual(locked.result)
+    const lockedBuildId = Number(locked.result!.buildId)
+    const lockedSource = await media(lockedBuildId)
+    const lockedAsset = listImages(lockedSource).find(image => image.artifactKey === target.artifactKey)!
+    expect(lockedAsset).toMatchObject({ locked: true, contentHash: target.contentHash })
+    expect(listImages(await media(fixture.parentBuildId))).toEqual(listImages(parent))
+    expect((await revise(exact, 'adventure-image-stale-parent', { kind: 'unlock' })).state).toBe('conflict')
+    await page.evaluate(async args => {
+      const path = '/storyforge/tests/helpers/text-adventure-media-revision-workbench.ts'
+      const { finalizeTextAdventureMediaRevisionBuildV1 } = await import(path) as typeof import('../helpers/text-adventure-media-revision-workbench')
+      await finalizeTextAdventureMediaRevisionBuildV1(args)
+    }, { scope: fixture.scope, productionId })
+    const ready = await media(lockedBuildId)
+    const unlocked = await approve(await revise(revision(lockedBuildId, ready, lockedAsset), 'adventure-image-unlock-exact', { kind: 'unlock' }), '解锁图片')
+    expect(unlocked.result).toMatchObject({ parentBuildNumber: 2, buildNumber: 3, locked: false, contentHash: target.contentHash })
+    const latest = await media(Number(unlocked.result!.buildId))
+    expect(listImages(latest)).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey: target.artifactKey,
+      contentHash: target.contentHash, locked: false })]))
+    expect(listImages(await media(lockedBuildId))).toContainEqual(lockedAsset)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native text adventure Harness for approved free-form actions and narration', async ({ page }) => {
   test.setTimeout(145_000)
   const baseUrl = 'https://native-adventure-model.invalid/v1', model = 'native-adventure-reply-model'

@@ -824,6 +824,8 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   details: ProductProductionDetailsV1
   asset: TextAdventureMediaAssetV1
   action: 'upload-replacement' | 'regenerate' | 'lock' | 'unlock'
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
   repairFeedback?: {
     sourceGateReceiptHash: string
     sourceEvidenceHash: string
@@ -880,8 +882,9 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
-      type: 'revise-media-asset', commandId: commandId(`media-${input.action}`),
+      type: 'revise-media-asset', commandId: input.commandId ?? commandId(`media-${input.action}`),
       expectedStateRevision: input.details.production.stateRevision,
       buildNumber: build.buildNumber, artifactKey: input.asset.artifactKey,
       expectedArtifactHash: input.asset.contentHash, action: input.action,
