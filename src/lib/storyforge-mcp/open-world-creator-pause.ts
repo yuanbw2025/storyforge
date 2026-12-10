@@ -1,15 +1,13 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import {
-  listTextOpenWorldPausedRevisionTargetsV1, pendingTextOpenWorldRevisionV1, prepareTextOpenWorldPausedRevisionV1,
-} from '../open-world/production-content-revision'
+import { listTextOpenWorldPausedRevisionTargetsV1, prepareTextOpenWorldPausedRevisionV1 } from '../open-world/production-content-revision'
 import { parseProductProductionCommandV1 } from '../product-production/contracts'
 import { hashProductProductionValueV2 } from '../product-production/hash'
-import { readProductProductionPausedResumeV1, setProductProductionPausedV1 } from '../product-production/service'
 import type { TextOpenWorldContentRevisionV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertWorkspaceCommitAuthority, McpActionError, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { McpActionError, type McpAuthorization } from './authorization'
 import { requireOwnedCreatorBuild } from './open-world-creator-build'
-import { readMcpProductCommand, requireMcpProduction } from './production'
+import { requireMcpProduction } from './production'
+import { commitMcpNativeResume, readMcpNativePause, recoverMcpProductionResume } from './production-pause'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
@@ -20,24 +18,11 @@ const changed = (message = 'Read the current paused Creator Build before request
   new McpActionError('conflict', message)
 
 async function readPause(owner: Owner, input: Options) {
-  const [production, build] = await Promise.all([
-    requireMcpProduction(owner, input.productionId), requireOwnedCreatorBuild(owner, input),
+  const [context] = await Promise.all([
+    readMcpNativePause(owner, input), requireOwnedCreatorBuild(owner, input),
   ])
-  if (production.productType !== 'text-open-world' || production.status !== 'paused' || build.status !== 'paused'
-    || production.currentBuildNumber !== build.buildNumber || production.controlEpoch !== build.controlEpoch || !build.resumeState) throw changed()
-  const pause = await readProductProductionPausedResumeV1(owner.scope, { ...build, id: input.buildId })
-    .catch(() => { throw changed('The native pause and its provider accounting evidence cannot be verified.') })
-  const pending = pendingTextOpenWorldRevisionV1(pause.after.failureJson)
-  const pauseHash = await hashProductProductionValueV2({
-    productionId: production.id, stateRevision: production.stateRevision, before: pause.before, after: pause.after,
-  })
-  const summary = {
-    productionId: production.id, buildId: input.buildId, title: production.title, buildNumber: build.buildNumber,
-    stateRevision: production.stateRevision, buildRevision: build.stateRevision, controlEpoch: build.controlEpoch,
-    planHash: build.planHash, pauseHash, resumeState: build.resumeState, reservations: pause.reservations,
-    pendingRevision: pending ? { taskKey: pending.taskKey, revisionHash: await hashProductProductionValueV2(pending) } : null,
-  }
-  return { production, pause, summary, pending }
+  if (context.production.productType !== 'text-open-world') throw changed()
+  return context
 }
 
 async function readTargets(owner: Owner, context: Awaited<ReturnType<typeof readPause>>) {
@@ -91,23 +76,9 @@ export async function checkMcpCreatorResume(owner: Owner, input: Resume) {
 }
 
 export async function recoverMcpCreatorResume(owner: Owner, input: Options, operationId: string): Promise<McpResult | undefined> {
-  await requireOwnedCreatorBuild(owner, input)
-  const native = await readMcpProductCommand(owner, input.productionId, operationId)
-  if (!native || native.row.productType !== 'text-open-world' || native.command.type !== 'resume') return undefined
-  const result = JSON.parse(native.command.resultJson) as {
-    buildNumber?: number; restored?: string; controlEpoch?: number; pausedReservationAccountings?: unknown
-    revisionAuthorization?: { openWorldContentRevision?: TextOpenWorldContentRevisionV1 }
-  }
-  if (native.command.status === 'failed') {
-    return { state: 'conflict', operationId, result: { nativeCommandId: native.command.commandId, errorCode: native.command.errorCode } }
-  }
-  const build = await requireOwnedCreatorBuild(owner, input)
-  if (result.buildNumber !== build.buildNumber || typeof result.controlEpoch !== 'number' || !result.restored) return undefined
-  const revision = result.revisionAuthorization?.openWorldContentRevision
-  return { state: 'committed', operationId, result: { productionId: input.productionId, buildId: input.buildId, nativeCommandId: native.command.commandId,
-    buildNumber: result.buildNumber, restored: result.restored, controlEpoch: result.controlEpoch,
-    pausedReservationAccountings: result.pausedReservationAccountings,
-    revision: revision ? { taskKey: revision.taskKey, revisionHash: await hashProductProductionValueV2(revision) } : null } }
+  const [production] = await Promise.all([requireMcpProduction(owner, input.productionId), requireOwnedCreatorBuild(owner, input)])
+  if (production.productType !== 'text-open-world') return undefined
+  return recoverMcpProductionResume(owner, input, operationId)
 }
 
 export async function resumeMcpCreator(owner: Owner, auth: McpAuthorization, input: Resume, operationId: string) {
@@ -116,21 +87,5 @@ export async function resumeMcpCreator(owner: Owner, auth: McpAuthorization, inp
   const existing = await recoverMcpCreatorResume(owner, exact, operationId)
   if (existing) return existing
   const review = await checkMcpCreatorResume(owner, input)
-  try {
-    await setProductProductionPausedV1({
-      scope: owner.scope, production: review.production, build: review.pause.before,
-      pausedReservationDisposition: input.accounting, openWorldContentRevision: review.revision,
-    }, {
-      commandId: operationId, approvedPausedBuild: review.pause,
-      assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
-    })
-  } catch (cause) {
-    const failed = await recoverMcpCreatorResume(await readAuthorizedWorkspace(auth), exact, operationId)
-    if (failed) return failed
-    if (cause instanceof McpActionError) throw cause
-    throw changed('The native Creator Build could not be resumed from this review.')
-  }
-  const result = await recoverMcpCreatorResume(await readAuthorizedWorkspace(auth), exact, operationId)
-  if (!result) throw changed('The native resume receipt could not be verified.')
-  return result
+  return commitMcpNativeResume(owner, auth, exact, review, operationId, input.accounting, review.revision)
 }

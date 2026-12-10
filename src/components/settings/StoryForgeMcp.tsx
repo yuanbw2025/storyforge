@@ -513,6 +513,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_short_novel_candidate_reject: '放弃选定的短篇创作候选',
   storyforge_product_release_export: '导出产品发布游戏包',
   storyforge_product_production_control: '更改产品制作状态',
+  storyforge_product_production_resume: '恢复暂停的制作并核对原请求',
   storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
   storyforge_ttrpg_production_original_book: '核对并记入跑团原请求的用量',
@@ -1593,6 +1594,22 @@ function ChatExperienceSummary({ summary, zh }: { summary: NonNullable<McpApprov
     {!!summary.media.length && <details><summary>{zh ? '素材与许可' : 'Media and licenses'} · {summary.media.length}</summary>
       {summary.media.map((asset, index) => <p key={index}>{asset.name} · {asset.license}</p>)}
     </details>}
+  </div>
+}
+
+function ProductResumeReview({ review, zh, restored }: { review: McpApproval['productResume']; zh: boolean; restored?: string }) {
+  if (!review) return null
+  return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
+    <p>Build #{review.buildNumber} · {zh ? '恢复状态' : 'Resume state'} · {restored ?? review.resumeState} · #{review.controlEpoch}</p>
+    <p className="break-all">{zh ? '冻结计划' : 'Frozen plan'} · <code>{review.planHash}</code></p>
+    {review.reservations.length > 0 && <>
+      <p>{review.accounting === 'confirmed-not-charged'
+        ? (zh ? '确认以下请求未计费' : 'Confirm that the following requests were not charged')
+        : (zh ? '按以下原请求的冻结预留上限入账' : 'Book the following requests at their frozen reservation limits')}</p>
+      <ul>{review.reservations.map(item => <li key={`${item.runId}:${item.attempt}:${item.controlEpoch}`}>
+        {item.taskKey} · Run #{item.runId} / {item.attempt} / {item.controlEpoch} · <code>{JSON.stringify(item.upperBoundUsage)}</code>
+      </li>)}</ul>
+    </>}
   </div>
 }
 
@@ -2689,16 +2706,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{creatorResume.action === 'revise' ? (zh ? '保存完整任务修订并恢复制作' : 'Save the complete task revision and resume production')
         : creatorResume.action === 'continue-revision' ? (zh ? '恢复原已授权的修订' : 'Continue the originally authorized revision')
           : (zh ? '恢复暂停的制作' : 'Resume paused production')}</p>
-      <p>{zh ? '恢复状态' : 'Resume state'} · {creatorResume.revision ? 'building' : creatorResume.resumeState} · #{creatorResume.controlEpoch}</p>
-      <p className="break-all">{zh ? '冻结计划' : 'Frozen plan'} · <code>{creatorResume.planHash}</code></p>
-      {creatorResume.reservations.length > 0 && <>
-        <p>{creatorResume.accounting === 'confirmed-not-charged'
-          ? (zh ? '确认以下请求未计费' : 'Confirm that the following requests were not charged')
-          : (zh ? '按以下原请求的冻结预留上限入账' : 'Book the following requests at their frozen reservation limits')}</p>
-        <ul>{creatorResume.reservations.map(item => <li key={`${item.runId}.${item.attempt}`}>
-          {item.taskKey} · Run #{item.runId} / {item.attempt} · <code>{JSON.stringify(item.upperBoundUsage)}</code>
-        </li>)}</ul>
-      </>}
+      <ProductResumeReview review={creatorResume} zh={zh} restored={creatorResume.revision ? 'building' : undefined} />
       {creatorResume.revision && <div className="space-y-1">
         <p>{creatorResume.revision.taskKey} · {creatorResume.revision.note}</p>
         <ul>{creatorResume.revision.expectedArtifacts.map(item => <li className="break-all" key={item.artifactKey}>
@@ -3935,6 +3943,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
     </p>}
     <ProductBlockerReview review={approval.productBlocker} zh={zh} />
+    <ProductResumeReview review={approval.productResume} zh={zh} />
     <TtrpgProductionOriginalReview review={approval.ttrpgProductionOriginal} zh={zh} />
     <TtrpgProductionRevisionReview review={approval.ttrpgProductionRevision} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">

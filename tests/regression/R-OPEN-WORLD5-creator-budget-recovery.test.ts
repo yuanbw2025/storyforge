@@ -17,6 +17,7 @@ import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { authorizeMcpCreatorRebuild, previewMcpCreatorRebuild, recoverMcpCreatorRebuild } from '../../src/lib/storyforge-mcp/open-world-creator-recovery'
 import { checkMcpCreatorResume, readMcpCreatorPausedOptions, recoverMcpCreatorResume, resumeMcpCreator } from '../../src/lib/storyforge-mcp/open-world-creator-pause'
+import { checkMcpProductionResume } from '../../src/lib/storyforge-mcp/production-pause'
 import { previewTextOpenWorldCreatorBudgetRecoveryV1, authorizeTextOpenWorldCreatorBudgetRecoveryV1, setProductProductionPausedV1 } from '../../src/lib/product-production/service'
 import { carryForwardProductBuildArtifactsAcrossBuildsV1, verifyTextOpenWorldBudgetRecoveryPrefixV1, verifyProductBuildTerminalArtifactSetV1, verifyImportedTextOpenWorldHistoricalTasksV1 } from '../../src/lib/product-production/artifact-store'
 import { canonicalProductProductionJsonV2 as json, hashProductProductionValueV2 } from '../../src/lib/product-production/hash'
@@ -279,6 +280,7 @@ it('revises a paused budget child through its derived authority and rejects ance
   expect(pending.pendingRevision).toEqual({ taskKey: revision.taskKey, revisionHash: await hashProductProductionValueV2(revision) })
   const continuation = { ...exact, pauseHash: pending.pauseHash, requestKey: 'budget-child.continue-revision' }
   await expect(checkMcpCreatorResume(owner, { ...continuation, change: { kind: 'resume' } })).rejects.toThrow(/selected explicitly/)
+  await expect(checkMcpProductionResume(owner, continuation)).rejects.toThrow(/pending revision/)
   expect(await resumeMcpCreator(owner, auth, {
     ...continuation, change: { kind: 'continue-revision', revisionHash: pending.pendingRevision!.revisionHash },
   }, continuation.requestKey)).toMatchObject({ state: 'committed', result: { revision: pending.pendingRevision } })

@@ -1,7 +1,8 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { Transaction } from 'dexie'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import {
-  readTextOpenWorldCreatorArtifactEditRunV1, type TextOpenWorldCreatorArtifactEditGenerationInputV1,
+  readTextOpenWorldCreatorArtifactEditRunV1, readTextOpenWorldCreatorIntakeClosureV1, type TextOpenWorldCreatorArtifactEditGenerationInputV1,
 } from '../open-world/creator-artifact-edit'
 import type { TextOpenWorldCreatorEditFieldV1, TextOpenWorldCreatorEditPatchOperationV1 } from '../open-world/creator-artifact-edit-contract'
 import {
@@ -11,7 +12,7 @@ import {
   resumeTextOpenWorldCreatorArtifactEditIntakeV1, reviseTextOpenWorldCreatorArtifactEditCandidateV1,
 } from '../product-production/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 import { requireOwnedCreatorBuild } from './open-world-creator-build'
 
@@ -22,6 +23,12 @@ type Run = McpToolArguments['storyforge_open_world_creator_edit_state']
 type Evidence = McpToolArguments['storyforge_open_world_creator_edit_evidence']
 type Control = McpToolArguments['storyforge_open_world_creator_edit_control']
 export type McpCreatorEditAcknowledgement = { warningCodes?: string[]; possibleCharge?: boolean }
+type IntakeClosureKind = 'cancel-intake' | 'abandon-unknown'
+export interface McpCreatorEditIntakeClosure {
+  kind: IntakeClosureKind
+  expectedSequence: number
+  intakeHash: string
+}
 
 const changed = () => new McpActionError('conflict', 'Select the verified Creator edit target and its exact current hashes.')
 
@@ -145,6 +152,15 @@ export function creatorEditAcknowledged(review: Awaited<ReturnType<typeof checkM
   return codes.size === review.warnings.length && review.warnings.every(warning => codes.has(warning.code))
 }
 
+export async function recoverMcpCreatorEditIntakeClosure(owner: Owner, input: Run, witness: McpCreatorEditIntakeClosure) {
+  const { native, summary } = await readEditRun(owner, input)
+  if (summary.intakeHash !== witness.intakeHash) return undefined
+  const closure = await readTextOpenWorldCreatorIntakeClosureV1({ scope: owner.scope, snapshot: native.snapshot,
+    expectedSequence: witness.expectedSequence, kind: witness.kind })
+  if (!closure) return undefined
+  return { state: 'committed' as const, result: { ...summary, closure } }
+}
+
 export async function applyMcpCreatorEditControl(owner: Owner, auth: McpAuthorization, input: Control,
   acknowledgement?: McpCreatorEditAcknowledgement, model?: Awaited<ReturnType<typeof captureMcpModel>>) {
   const { selection, review } = await checkMcpCreatorEditControl(owner, input)
@@ -157,6 +173,19 @@ export async function applyMcpCreatorEditControl(owner: Owner, auth: McpAuthoriz
   if (review.sendsModel) await assertMcpModelUnchanged(model)
   await readAuthorizedWorkspace(auth)
   const { decision } = input
+  if (decision.kind === 'cancel-intake' || decision.kind === 'abandon-unknown') {
+    const assertCommitAuthority = (transaction: Transaction) => {
+      guardMcpTransaction(auth, transaction)
+      return assertWorkspaceCommitAuthority(auth, transaction)
+    }
+    const terminal = { ...request, expectedSequence: input.expectedSequence, assertCommitAuthority }
+    if (decision.kind === 'cancel-intake') await cancelTextOpenWorldCreatorArtifactEditIntakeV1(terminal)
+    else await abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1({ ...terminal, acknowledgePossibleCharge: true })
+    const result = await recoverMcpCreatorEditIntakeClosure(await readAuthorizedWorkspace(auth), input,
+      { kind: decision.kind, intakeHash: decision.intakeHash, expectedSequence: input.expectedSequence })
+    if (!result) throw changed()
+    return result
+  }
   switch (decision.kind) {
     case 'revise':
       await reviseTextOpenWorldCreatorArtifactEditCandidateV1({ ...request, expectedCandidateHash: decision.candidateHash,
@@ -172,12 +201,6 @@ export async function applyMcpCreatorEditControl(owner: Owner, auth: McpAuthoriz
       break
     case 'resume':
       await resumeTextOpenWorldCreatorArtifactEditIntakeV1({ ...request, signal: auth.signal, onDurableBoundary })
-      break
-    case 'cancel-intake':
-      await cancelTextOpenWorldCreatorArtifactEditIntakeV1(request)
-      break
-    case 'abandon-unknown':
-      await abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1({ ...request, acknowledgePossibleCharge: true })
       break
   }
   const result = await readMcpCreatorEditState(await readAuthorizedWorkspace(auth), input)

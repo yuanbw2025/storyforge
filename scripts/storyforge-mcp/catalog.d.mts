@@ -1561,6 +1561,9 @@ export interface McpToolArguments {
   storyforge_product_production_control: RequestKey & {
     productionId: number; expectedStateRevision: number; action: 'pause' | 'stop' | 'archive' | 'restore'
   }
+  storyforge_product_production_paused_get: { productionId: number; buildId: number }
+  storyforge_product_production_resume: RequestKey & McpToolArguments['storyforge_product_production_paused_get'] & {
+    pauseHash: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound' }
   storyforge_product_production_blocker_options: { productionId: number; buildId: number }
   storyforge_product_production_repair_candidates: McpToolArguments['storyforge_product_production_blocker_options'] & {
     blockerHash: string; section: string; page?: number }

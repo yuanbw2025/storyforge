@@ -459,14 +459,8 @@ export function resumeTextOpenWorldCreatorArtifactEditIntakeV1(input: Pick<TextO
   })
 }
 
-export function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-}) {
-  return cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1({
-    selection: input.selection,
-    runId: input.runId,
-  })
+export function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: Parameters<typeof cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1>[0]) {
+  return cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1(input)
 }
 
 export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: TextOpenWorldCreatorArtifactEditRevisionInputV1) {
@@ -482,16 +476,8 @@ export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: TextOpe
   })
 }
 
-export function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  acknowledgePossibleCharge: true
-}) {
-  return abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeCoreV1({
-    selection: input.selection,
-    runId: input.runId,
-    acknowledgePossibleCharge: true,
-  })
+export function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1(input: Parameters<typeof abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeCoreV1>[0]) {
+  return abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeCoreV1(input)
 }
 
 export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {

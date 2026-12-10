@@ -61,6 +61,7 @@ export interface McpReceipt {
   nativeAvgAssemblyPlanHash?: string
   nativeOpenWorldCreatorStartCommandId?: string
   nativeCreatorMediaStage?: { artifactKey: string; slotKey: string; mediaRequirementsHash: string; fileName: string }
+  nativeCreatorEditIntakeClosure?: import('./open-world-creator-edit').McpCreatorEditIntakeClosure
   nativeRuntimeSessionId?: number
   nativeOpenWorldPendingCommand?: { commandId: string; requestFingerprint: string }
   nativeOpenWorldDirector?: true

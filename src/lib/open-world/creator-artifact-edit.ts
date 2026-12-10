@@ -1,6 +1,6 @@
 import { readTextOpenWorldObservedTokenPairV1 } from "./production-usage"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } from './creator-derived-authority'
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import { estimateTokens } from '../ai/context-budget'
@@ -281,9 +281,14 @@ export type TextOpenWorldCreatorArtifactEditBlockerV1 =
   | TextOpenWorldCreatorArtifactEditIntakeBlockerV1
   | TextOpenWorldCreatorArtifactEditImpactAnalysisBlockerV1
 
-export interface TextOpenWorldCreatorArtifactEditUnknownOutcomeAbandonInputV1 {
+interface TextOpenWorldCreatorArtifactEditIntakeControlV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedSequence?: number
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
+export interface TextOpenWorldCreatorArtifactEditUnknownOutcomeAbandonInputV1 extends TextOpenWorldCreatorArtifactEditIntakeControlV1 {
   /** Must be the literal true. The cancellation event durably records this acknowledgement. */
   acknowledgePossibleCharge: true
 }
@@ -2673,6 +2678,18 @@ export async function readTextOpenWorldCreatorArtifactEditRunV1(scope: Workspace
   return { state, intake, snapshot, rawResponseHash, modelRequested, modelResultRecorded }
 }
 
+/** Verify the exact terminal event and its native atomic settlement after a lost reply. */
+export async function readTextOpenWorldCreatorIntakeClosureV1(input: {
+  scope: WorkspaceScope; snapshot: AgentRunSnapshotV1; expectedSequence: number; kind: 'cancel-intake' | 'abandon-unknown'
+}) {
+  const { scope, snapshot, kind } = input
+  const closed = kind === 'cancel-intake' ? isExplicitlyCancelledUndispatchedIntakeV1(snapshot) : isExplicitlyAbandonedUnknownModelRunV1(snapshot)
+  const event = eventFor(snapshot, 'run.cancelled')[0]
+  if (!closed || event?.type !== 'run.cancelled' || event.sequence !== input.expectedSequence + 1) return undefined
+  const settlement = await verifyRecordedMemorySettlementV1({ scope, snapshot })
+  return { kind, eventSequence: event.sequence, reason: event.payload.reason, settlementReceiptHash: settlement.receipt.receiptHash }
+}
+
 async function repairCandidateEvent(
   scope: WorkspaceScope,
   state: TextOpenWorldCreatorArtifactEditStateV1,
@@ -3882,10 +3899,7 @@ export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
 }
 
 /** Cancel a frozen intake only while no provider request has been dispatched. */
-export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-}): Promise<AgentRunSnapshotV1> {
+export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: TextOpenWorldCreatorArtifactEditIntakeControlV1): Promise<AgentRunSnapshotV1> {
   input = { ...input, selection: structuredClone(input.selection) }
   assertSelection(input.selection)
   if (!Number.isSafeInteger(input.runId) || input.runId < 1) {
@@ -3916,7 +3930,7 @@ export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
         db.worlds,
         db.works,
       ),
-      async () => {
+      async transaction => {
         const snapshot = await readVerifiedAgentRunInTransactionV1(
           input.selection.scope,
           input.runId,
@@ -3941,12 +3955,14 @@ export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
           return snapshot
         }
         if (!['planned', 'running'].includes(snapshot.projection.state)
+          || (input.expectedSequence !== undefined && snapshot.projection.lastSequence !== input.expectedSequence)
           || eventFor(snapshot, 'model.requested').length !== 0
           || exactArtifactEvent(snapshot, 'tool-result') !== null
           || exactArtifactEvent(snapshot, 'raw-response') !== null
           || eventFor(snapshot, 'model.responded').length !== 0) {
           fail('intake-cancel', '只有尚未派发任何模型请求的 intake 可以安全取消')
         }
+        await input.assertCommitAuthority?.(transaction)
         const event = parseAgentRunEventV1({
           version: 1,
           runId: snapshot.run.id,
@@ -4091,7 +4107,7 @@ export async function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcome
         db.worlds,
         db.works,
       ),
-      async () => {
+      async transaction => {
         const snapshot = await readVerifiedAgentRunInTransactionV1(
           input.selection.scope,
           input.runId,
@@ -4120,9 +4136,11 @@ export async function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcome
           fail('unknown-model-abandon', '该 Run 已由其它原因终止，不能伪装成作者放弃')
         }
         if (!['running', 'paused'].includes(snapshot.projection.state)
+          || (input.expectedSequence !== undefined && snapshot.projection.lastSequence !== input.expectedSequence)
           || requested.length !== 1 || result || rawResponse || responded.length) {
           fail('unknown-model-abandon', '只有唯一请求已发出且没有任何结果证据的 Run 可以显式放弃')
         }
+        await input.assertCommitAuthority?.(transaction)
         const event = parseAgentRunEventV1({
           version: 1,
           runId: snapshot.run.id,
