@@ -1508,6 +1508,123 @@ test('MCP generates and reads native open world model presentations without appl
   } finally { await client.close() }
 })
 
+test('MCP maps open world free input to an approved native action and reuses exact dialogue turns', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'http://localhost:1234/v1'
+  const model = 'storyforge-native-input-fixture'
+  const mapping = '我愿意帮她查清盐渠为什么断流。'
+  const firstUtterance = '你早上听见潮声了吗？'
+  const secondUtterance = '你喜欢早上的潮声吗？'
+  const replies = ['我正忙着照看广场，没留意潮声。', '早晨的港口常让我想起过去。']
+  const requests: Array<{ kind: 'intent' | 'dialogue'; utterance: string }> = []
+  await page.addInitScript(({ model, baseUrl }) => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const prompt = request.messages.map(message => message.content).join('\n')
+    const line = (marker: string) => prompt.split('\n').find(current => current.startsWith(marker))!.slice(marker.length)
+    let candidate: object
+    if (prompt.includes('【玩家原始输入】')) {
+      const utterance = line('【玩家原始输入】')
+      requests.push({ kind: 'intent', utterance })
+      const mapped = utterance === mapping
+      candidate = { kind: mapped ? 'mapped-choice' : 'dialogue-only', confidence: 0.98,
+        actionKeys: [], choiceKeys: mapped ? ['choice.accept-main'] : [], extractedArguments: { targetKey: null },
+        rationale: '这里只使用场景提供的选项。', requiresConfirmation: false, boundaryExplanation: null, replyText: '我明白你的意思。' }
+    } else {
+      const utterance = line('【玩家本轮原话】')
+      requests.push({ kind: 'dialogue', utterance })
+      const current = utterance === firstUtterance ? 0 : 1
+      const actorKey = line('【指定角色】').split('／')[0]
+      expect(actorKey).toBe('actor.caretaker')
+      expect(JSON.parse(line('【本场景临时对话，不得当作事实】'))).toEqual(current === 0 ? [] : [
+        { speaker: 'player', actorKey: null, text: firstUtterance }, { speaker: 'npc', actorKey, text: replies[0] },
+      ])
+      candidate = { kind: 'npc-dialogue', actorKey, replyText: replies[current], tone: line('【代码态度】'),
+        citedKnowledgeKeys: [], recommendedActionKeys: [], recommendedChoiceKeys: [], boundaryExplanation: null }
+    }
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(candidate) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 55, completion_tokens: 32, total_tokens: 87 } } })
+  })
+
+  await openHome(page)
+  const { projectId, sessionId } = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'
+    const sessionPath = '/storyforge/tests/helpers/text-open-world-product-session.ts'
+    const { createTextOpenWorldVNextP9Fixture } = await import(fixturePath) as typeof import('../helpers/text-open-world-vnext-fixture')
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await import(sessionPath) as typeof import('../helpers/text-open-world-product-session')
+    const save = await createGovernedTextOpenWorldSessionFixtureV1({ name: '自由输入与原角色对白', runtimeShape: 'vnext-only',
+      textOpenWorldVNext: createTextOpenWorldVNextP9Fixture() })
+    return { projectId: save.scope.projectId, sessionId: save.session.id! }
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const status = () => invoke(client, 'open_world_player_model_status', { sessionId })
+    const head = (result: ToolResponse) => ({ sessionId, runtimeSourceHash: result.result?.runtimeSourceHash,
+      baseSequence: result.result?.baseSequence, baseStateHash: result.result?.baseStateHash })
+    const initial = await status()
+    const generate = async (save: ToolResponse, target: Record<string, unknown>, requestKey: string) => {
+      const asked = await invoke(client, 'open_world_player_model_start', { ...head(save), requestKey, target })
+      expect(asked.state, JSON.stringify(asked)).toBe('awaiting_author')
+      await expect(dialog.getByText(target.utterance as string, { exact: true })).toBeVisible()
+      await approve()
+      return waitForOperation(client, asked.operationId!, 'completed', 23_000)
+    }
+    const candidate = async (operation: ToolResponse, requestKey: string) => {
+      const artifact = { kind: 'presentation', candidateHash: operation.result!.candidateHash }
+      const asked = await invoke(client, 'open_world_player_model_read', { sessionId, runId: operation.result!.runId, artifact, requestKey })
+      expect(asked.state, JSON.stringify(asked)).toBe('awaiting_author')
+      await approve()
+      const disclosed = await waitForOperation(client, asked.operationId!, 'completed')
+      return readAndReleaseMcpJson(client, disclosed.result?.attachment as McpTestAttachment)
+    }
+    const interpretation = await generate(initial, { kind: 'intent', sceneKey: 'scene.offer.main', utterance: mapping }, 'open-world-exact-free-input')
+    const interpreted = await candidate(interpretation, 'open-world-exact-intent-candidate')
+    expect(interpreted).toMatchObject({ status: 'mapped', options: [{ actionKey: 'action.accept-main' }] })
+    const action = { ...head(initial), runId: interpretation.result!.runId, candidateHash: interpretation.result!.candidateHash,
+      optionKey: interpreted.options[0].optionKey }
+    expect((await invoke(client, 'open_world_player_model_apply', { ...action, requestKey: 'open-world-wrong-native-option', optionKey: 'made-up' })).state).toBe('not_available')
+    const requested = await invoke(client, 'open_world_player_model_apply', { ...action, requestKey: 'open-world-native-confirm-intent' })
+    expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+    expect(head(await status())).toEqual(head(initial))
+    await approve()
+    const applied = await waitForOperation(client, requested.operationId!, 'committed')
+    await simulateMcpReplyLoss(page, applied.operationId!)
+    expect((await waitForOperation(client, applied.operationId!, 'committed')).result).toEqual(applied.result)
+    await simulateMcpReplyLoss(page, interpretation.operationId!)
+    expect((await waitForOperation(client, interpretation.operationId!, 'completed')).result).toEqual(interpretation.result)
+    const stored = await page.evaluate(async ({ sessionId, commandId }) => {
+      const path = '/storyforge/src/lib/open-world/commands.ts'
+      const { getTextOpenWorldCommandStatusV1 } = await import(path) as typeof import('../../src/lib/open-world/commands')
+      return getTextOpenWorldCommandStatusV1({ sessionId, commandId })
+    }, { sessionId, commandId: applied.result!.commandId as string })
+    expect(stored).toMatchObject({ envelope: { source: 'mapped-intent', payload: { runtimeIntent: { candidateHash: interpretation.result!.candidateHash } } } })
+
+    const current = await status()
+    expect(current.result?.baseSequence).not.toBe(initial.result?.baseSequence)
+    const dialogue = async (utterance: string, requestKey: string, previousRunId?: number) => {
+      const intent = await generate(current, { kind: 'intent', sceneKey: 'scene.actor.caretaker', utterance }, `${requestKey}-intent`)
+      const target = { kind: 'dialogue', intentRunId: intent.result!.runId, intentCandidateHash: intent.result!.candidateHash, utterance,
+        ...(previousRunId && { recentDialogueRunIds: [previousRunId] }) }
+      if (!previousRunId) expect((await invoke(client, 'open_world_player_model_start', { ...head(current), requestKey: 'open-world-dialogue-wrong-line',
+        target: { ...target, utterance: '从未批准另一句话。' } })).state).toBe('conflict')
+      return generate(current, target, requestKey)
+    }
+    const first = await dialogue(firstUtterance, 'open-world-first-npc-dialogue')
+    const second = await dialogue(secondUtterance, 'open-world-second-npc-dialogue', first.result!.runId as number)
+    expect(await candidate(second, 'open-world-original-npc-reply')).toMatchObject({ actorKey: 'actor.caretaker', replyText: replies[1] })
+    expect(head(await status())).toEqual(head(current))
+    expect(requests).toEqual([{ kind: 'intent', utterance: mapping }, { kind: 'intent', utterance: firstUtterance },
+      { kind: 'dialogue', utterance: firstUtterance }, { kind: 'intent', utterance: secondUtterance }, { kind: 'dialogue', utterance: secondUtterance }])
+  } finally { await client.close() }
+})
+
 test('MCP migrates an actual open world save into a compatible immutable release branch', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

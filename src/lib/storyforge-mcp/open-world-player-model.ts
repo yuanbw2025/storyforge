@@ -1,29 +1,40 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
+import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { getTextOpenWorldCommandStatusV1 } from '../open-world/commands'
 import { readTextOpenWorldFeedbackV1 } from '../open-world/feedback'
 import { getTextOpenWorldRuntimeAISkillContractV1 } from '../open-world/runtime-ai-contract'
 import { projectTextOpenWorldRuntimeAIObservabilityV1 } from '../open-world/runtime-ai-observability'
+import { generateTextOpenWorldRuntimeDialogueV1, readTextOpenWorldRuntimeDialogueReceiptV1, readTextOpenWorldRuntimeDialogueResolutionV1,
+  TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1, type TextOpenWorldRuntimeDialogueHistoryTurnV1 } from '../open-world/runtime-dialogue'
+import { selectTextOpenWorldRuntimeDialogueWindowV1 } from '../open-world/runtime-dialogue-window'
 import { generateTextOpenWorldRuntimeExpressionV1, readTextOpenWorldRuntimeExpressionPresentationV1,
   TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1 } from '../open-world/runtime-expression'
+import { generateTextOpenWorldRuntimeIntentV1, readTextOpenWorldRuntimeIntentReceiptV1, readTextOpenWorldRuntimeIntentResolutionV1,
+  TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1 } from '../open-world/runtime-intent'
 import { generateTextOpenWorldRuntimeQuestPackagingV1, projectTextOpenWorldRuntimeQuestPackagingSlotV1,
   readTextOpenWorldRuntimeQuestPackagingPresentationsV1, TEXT_OPEN_WORLD_RUNTIME_QUEST_PACKAGING_STEP_ID_V1 } from '../open-world/runtime-quest-packaging'
+import { projectTextOpenWorldScenesV1 } from '../open-world/scene-projection'
+import { projectTextOpenWorldPlayerHudV1 } from '../open-world/player-hud'
 import type { AIConfig, TextOpenWorldSessionProjectionV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpActualModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
-import { readOpenWorldSession } from './open-world-player'
+import { commitMcpOpenWorldPlayerCommand, readOpenWorldSession } from './open-world-player'
 
 type Owner = WorkspaceOwnershipResolution
 type Start = McpToolArguments['storyforge_open_world_player_model_start']
 type Read = McpToolArguments['storyforge_open_world_player_model_read']
+type Apply = McpToolArguments['storyforge_open_world_player_model_apply']
 type Kind = Start['target']['kind']
 
 const runtimeSkills = {
   expression: { stepId: TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-expression' },
   'quest-packaging': { stepId: TEXT_OPEN_WORLD_RUNTIME_QUEST_PACKAGING_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-quest-packaging' },
+  intent: { stepId: TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-intent' },
+  dialogue: { stepId: TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-dialogue' },
 } as const
 
 const stale = () => new McpActionError('conflict', 'The selected native save head, player outcome or quest slot changed. Inspect the save again.')
@@ -40,6 +51,11 @@ async function modelSave(owner: Owner, sessionId: number) {
 
 function questSlot(projection: TextOpenWorldSessionProjectionV1, questInstanceKey: string) {
   return projectTextOpenWorldRuntimeQuestPackagingSlotV1({ runtimePackage: projection.runtimePackage, projection, questInstanceKey })
+}
+
+function visibleScenes(projection: TextOpenWorldSessionProjectionV1) {
+  const scenes = projectTextOpenWorldScenesV1(projection)
+  return scenes.status === 'ready' ? scenes.scenes : []
 }
 
 async function playerFeedback(sessionId: number, commandId: string) {
@@ -79,31 +95,72 @@ export async function readMcpOpenWorldPlayerModelStatus(owner: Owner, input: Mcp
     return slot ? [{ questInstanceKey: slot.questInstanceKey, sourceContentHash: slot.sourceContentHash, templateKey: slot.templateKey,
       regionTitle: slot.regionTitle, title: slot.fallback.title, generation: slot.generation }] : []
   })
-  return { ...runtime, observability: { budgets: observability.budgets, recentRuns: observability.recentRuns },
+  const scenes = visibleScenes(projection).map(scene => ({ sceneKey: scene.key, title: scene.title,
+    actor: scene.actor && { key: scene.actor.key, name: scene.actor.name } }))
+  return { ...runtime, observability: { budgets: observability.budgets, recentRuns: observability.recentRuns }, scenes,
     latestOutcome: latest && { commandId: latest.commandId, receiptHash: latest.receiptHash,
     label: latest.presentation.headline, resultingSequence: latest.resultingSequence }, questSlots, run: selectedRun }
 }
 
-export async function previewMcpOpenWorldPlayerModel(owner: Owner, input: Start) {
+async function approvedHead(owner: Owner, input: Pick<Start, 'sessionId' | 'runtimeSourceHash' | 'baseSequence' | 'baseStateHash'>) {
   const { runtime, projection, session } = await modelSave(owner, input.sessionId)
   if (session.status !== 'active') throw mcpUnavailable()
   if (runtime.runtimeSourceHash !== input.runtimeSourceHash || runtime.baseSequence !== input.baseSequence || runtime.baseStateHash !== input.baseStateHash
     || projection.protocol.pendingCommandId) throw stale()
+  return { runtime, projection }
+}
+
+function readIntent(owner: Owner, sessionId: number, runId: number) {
+  return readTextOpenWorldRuntimeIntentResolutionV1({ scope: owner.scope, productRuntimeSessionId: sessionId, runId }).catch(() => undefined)
+}
+
+function readDialogue(owner: Owner, sessionId: number, runId: number) {
+  return readTextOpenWorldRuntimeDialogueResolutionV1({ scope: owner.scope, productRuntimeSessionId: sessionId, runId }).catch(() => undefined)
+}
+
+export async function previewMcpOpenWorldPlayerModel(owner: Owner, input: Start) {
+  const { runtime, projection } = await approvedHead(owner, input)
   const target = input.target
   if (target.kind === 'expression') {
     const receipt = await playerFeedback(input.sessionId, target.commandId)
     if (receipt.receiptHash !== target.receiptHash || (receipt.resultingSequence ?? Infinity) > input.baseSequence) throw stale()
-    return { runtime, receipt, label: receipt.presentation.headline, digest: receipt.receiptHash }
+    return { kind: target.kind, runtime, receipt, label: receipt.presentation.headline, digest: receipt.receiptHash }
   }
-  const slot = questSlot(projection, target.questInstanceKey)
-  if (!slot?.generation.available) throw mcpUnavailable()
-  if (slot.sourceContentHash !== target.sourceContentHash) throw stale()
-  return { runtime, slot, label: slot.fallback.title, digest: slot.sourceContentHash }
+  if (target.kind === 'quest-packaging') {
+    const slot = questSlot(projection, target.questInstanceKey)
+    if (!slot?.generation.available) throw mcpUnavailable()
+    if (slot.sourceContentHash !== target.sourceContentHash) throw stale()
+    return { kind: target.kind, runtime, slot, label: slot.fallback.title, digest: slot.sourceContentHash }
+  }
+  const utterance = target.utterance.trim().normalize('NFC')
+  const digest = await sha256Text(utterance)
+  if (target.kind === 'intent') {
+    const scene = visibleScenes(projection).find(item => item.key === target.sceneKey)
+    if (!scene) throw mcpUnavailable()
+    return { kind: target.kind, runtime, label: scene.title, sceneKey: scene.key, utterance, digest }
+  }
+  const native = await readIntent(owner, input.sessionId, target.intentRunId)
+  if (!native || native.resolution.candidateHash !== target.intentCandidateHash || native.resolution.status !== 'reply-only'
+    || native.utteranceHash !== digest) throw stale()
+  const scene = visibleScenes(projection).find(item => item.key === native.resolution.selectedSceneKey)
+  if (!scene?.actor || scene.sourceKind !== 'actor-dialogue') throw mcpUnavailable()
+  const runIds = target.recentDialogueRunIds ?? []
+  if (runIds.some((runId, index) => index > 0 && runId <= runIds[index - 1])) throw stale()
+  const prior = await Promise.all(runIds.map(runId => readDialogue(owner, input.sessionId, runId)))
+  const history = prior.flatMap((item): TextOpenWorldRuntimeDialogueHistoryTurnV1[] => {
+    if (!item || item.resolution.selectedSceneKey !== scene.key || item.resolution.actorKey !== scene.actor!.key) throw stale()
+    return [{ speaker: 'player', actorKey: null, text: item.utterance },
+      { speaker: 'npc', actorKey: item.resolution.actorKey, text: item.resolution.replyText }]
+  })
+  const recentDialogue = selectTextOpenWorldRuntimeDialogueWindowV1(history)
+  return { kind: target.kind, runtime, label: scene.actor.name, sceneKey: scene.key, utterance, recentDialogue, digest }
 }
 
 async function persistedPresentation(owner: Owner, sessionId: number, runId: number, kind: Kind) {
   const parameters = { scope: owner.scope, productRuntimeSessionId: sessionId, runId }
   if (kind === 'expression') return readTextOpenWorldRuntimeExpressionPresentationV1(parameters)
+  if (kind === 'intent') return (await readIntent(owner, sessionId, runId))?.resolution
+  if (kind === 'dialogue') return (await readDialogue(owner, sessionId, runId))?.resolution
   const presentations = await readTextOpenWorldRuntimeQuestPackagingPresentationsV1(parameters)
   return Object.values(presentations).find(item => item.runId === runId)
 }
@@ -120,8 +177,15 @@ export async function startMcpOpenWorldPlayerModel(owner: Owner, auth: McpAuthor
       await assertMcpActualModel([model], actual, category)
     },
   }
-  const generated = review.receipt ? await generateTextOpenWorldRuntimeExpressionV1({ ...parameters, receipt: review.receipt })
-    : await generateTextOpenWorldRuntimeQuestPackagingV1({ ...parameters, questInstanceKey: review.slot.questInstanceKey })
+  const generated = await (async () => {
+    switch (review.kind) {
+      case 'expression': return generateTextOpenWorldRuntimeExpressionV1({ ...parameters, receipt: review.receipt })
+      case 'quest-packaging': return generateTextOpenWorldRuntimeQuestPackagingV1({ ...parameters, questInstanceKey: review.slot.questInstanceKey })
+      case 'intent': return generateTextOpenWorldRuntimeIntentV1({ ...parameters, selectedSceneKey: review.sceneKey, utterance: review.utterance })
+      case 'dialogue': return generateTextOpenWorldRuntimeDialogueV1({ ...parameters, selectedSceneKey: review.sceneKey, utterance: review.utterance,
+        recentDialogue: review.recentDialogue })
+    }
+  })()
   const result = await recoverMcpOpenWorldPlayerModel(await readAuthorizedWorkspace(auth), input.sessionId, generated.runId)
   if (result.state !== 'completed' || result.result.candidateHash !== generated.candidateHash) {
     throw new Error('The original runtime model presentation could not be verified.')
@@ -133,8 +197,11 @@ export async function recoverMcpOpenWorldPlayerModel(owner: Owner, sessionId: nu
   await modelSave(owner, sessionId)
   const run = await readPresentationRun(owner, sessionId, runId)
   if (run.state === 'completed' && run.receiptHash && run.candidateHash) {
-    const presentation = await persistedPresentation(owner, sessionId, runId, run.kind)
-    if (presentation?.candidateHash === run.candidateHash) return { state: 'completed' as const, result: run }
+    const input = { scope: owner.scope, productRuntimeSessionId: sessionId, runId }
+    const witness = run.kind === 'intent' ? await readTextOpenWorldRuntimeIntentReceiptV1(input)
+      : run.kind === 'dialogue' ? await readTextOpenWorldRuntimeDialogueReceiptV1(input)
+        : await persistedPresentation(owner, sessionId, runId, run.kind)
+    if (witness?.candidateHash === run.candidateHash) return { state: 'completed' as const, result: run }
   }
   return { state: 'needs_verification' as const, result: run }
 }
@@ -160,4 +227,21 @@ export async function discloseMcpOpenWorldPlayerModel(owner: Owner, input: Read)
   })
   const mime = presentation ? 'application/json' : 'text/plain;charset=utf-8'
   return { digest, blob: new Blob([content], { type: mime }), filename: `open-world-${run.kind}-${run.runId}.${presentation ? 'json' : 'txt'}` }
+}
+
+export async function previewMcpOpenWorldPlayerIntentAction(owner: Owner, input: Apply) {
+  const { runtime, projection } = await approvedHead(owner, input)
+  const native = await readIntent(owner, input.sessionId, input.runId)
+  const intent = native?.resolution
+  if (intent?.candidateHash !== input.candidateHash || intent.baseSequence !== input.baseSequence) throw stale()
+  const option = intent.options.find(item => item.optionKey === input.optionKey)
+  if (!option) throw mcpUnavailable()
+  return { runtime, option, review: { label: option.label, description: option.description,
+    location: projectTextOpenWorldPlayerHudV1(projection).location.title, baseSequence: runtime.baseSequence, subject: option.targetKey ?? undefined } }
+}
+
+export async function applyMcpOpenWorldPlayerIntent(owner: Owner, auth: McpAuthorization, input: Apply, operationId: string) {
+  const { option } = await previewMcpOpenWorldPlayerIntentAction(owner, input)
+  return commitMcpOpenWorldPlayerCommand(owner, auth, input, { actionKey: option.actionKey, targetKey: option.targetKey,
+    source: 'mapped-intent', runtimeIntentAuthorization: option.authorization }, operationId)
 }

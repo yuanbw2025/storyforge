@@ -268,16 +268,25 @@ export async function resumeMcpOpenWorldCommand(owner: Owner, auth: McpAuthoriza
 }
 
 export async function executeMcpOpenWorldAction(owner: Owner, auth: McpAuthorization, input: Action, operationId: string) {
-  const { runtime } = await checkMcpOpenWorldAction(owner, input)
-  const { sessionId, action } = input
-  const receipt = await executeTextOpenWorldActionV1({ sessionId, actionKey: action.actionKey, targetKey: action.targetKey,
+  await checkMcpOpenWorldAction(owner, input)
+  const { action } = input
+  return commitMcpOpenWorldPlayerCommand(owner, auth, input, { actionKey: action.actionKey, targetKey: action.targetKey,
     ...(action.surface === 'economy' && { quantity: action.quantity, ...('itemKey' in action && { itemKey: action.itemKey }) }),
-    commandId: nativePlayerCommandId(operationId), expectedBaseSequence: input.baseSequence, expectedBaseStateHash: input.baseStateHash,
-    confirmed: true, source: action.surface === 'scene' && action.choiceKey ? 'fixed-choice' : 'system-action',
+    source: action.surface === 'scene' && action.choiceKey ? 'fixed-choice' : 'system-action',
+  }, operationId)
+}
+
+export async function commitMcpOpenWorldPlayerCommand(owner: Owner, auth: McpAuthorization,
+  input: Pick<Action, 'sessionId' | 'runtimeSourceHash' | 'baseSequence' | 'baseStateHash'>,
+  command: Pick<Parameters<typeof executeTextOpenWorldActionV1>[0], 'actionKey' | 'targetKey' | 'quantity' | 'itemKey' | 'source' | 'runtimeIntentAuthorization'>,
+  operationId: string) {
+  const { sessionId } = input
+  const receipt = await executeTextOpenWorldActionV1({ ...command, sessionId,
+    commandId: nativePlayerCommandId(operationId), expectedBaseSequence: input.baseSequence, expectedBaseStateHash: input.baseStateHash, confirmed: true,
     assertCommitAuthority: async session => {
       await assertWorkspaceCommitAuthority(auth)
       if (session.id !== sessionId || session.projectId !== owner.scope.projectId || session.worldId !== owner.scope.worldId ||
-        session.workId !== owner.scope.workId || session.runtimeSourceHash !== runtime.runtimeSourceHash) throw mcpUnavailable()
+        session.workId !== owner.scope.workId || session.runtimeSourceHash !== input.runtimeSourceHash) throw mcpUnavailable()
     } })
   if (receipt.phase === 'preflight') throw new McpActionError('conflict', 'The action is no longer available on the approved save head.')
   const recovered = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(auth), sessionId, operationId)
