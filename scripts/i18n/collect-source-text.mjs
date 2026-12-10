@@ -16,6 +16,7 @@ import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
 import { reconcileDocumentSourceBindings } from './project-document-source-bindings.mjs'
+import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -1135,7 +1136,9 @@ function main() {
   const write = args.includes('--write')
   const writeIndex = args.includes('--write-index')
   const reconcileDocuments = args.includes('--reconcile-documents')
+  const reconcileNovelPrompts = args.includes('--reconcile-novel-prompts')
   if (reconcileDocuments && !writeIndex) throw new Error('I18N_DOCUMENT_RECONCILIATION_REQUIRES_INDEX_ONLY')
+  if (reconcileNovelPrompts && !writeIndex) throw new Error('I18N_NOVEL_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (write && writeIndex) throw new Error('I18N_COLLECTION_WRITE_MODE_CONFLICT')
   const pendingReportArg = args.indexOf('--pending-report')
   const pendingReport = pendingReportArg < 0 ? undefined : args[pendingReportArg + 1]
@@ -1267,7 +1270,10 @@ function main() {
     if (!decoded) throw new Error('Source encoding requires review: ' + file)
     return decoded.text
   } })
-  const projectionProofs = reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed) } : {}
+  const projectionProofs = {
+    ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed) } : {}),
+    ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
+  }
   const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
   const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))
   if (pendingReport) {
@@ -1287,6 +1293,7 @@ function main() {
     bindingReviewOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => /requires-/.test(row.binding)).length, 0),
     boundTableLookupOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-table-lookup').length, 0),
     boundDocumentProjectionOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-document-projection').length, 0),
+    boundNativePromptProjectionOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-native-prompt-projection').length, 0),
     sourceRowsNotInMaster: missingSourceRows.length,
     sourceRowsMissingTranslationCells: result.rows.reduce((n, row) => n + row.slice(2).filter(value => value === null).length, 0),
     englishSourceOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.sourceLanguage === 'en').length, 0),

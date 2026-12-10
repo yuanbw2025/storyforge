@@ -11663,6 +11663,29 @@
         "External typed reason producers,clients/player/media and language-sensitive rules remain.",
         "Source index remains c777a79d8 snapshot;new223readers separately proved,not a whole-project completion percentage."
       ]
+    },
+    {
+      "id": "novel-prompt-source-reconciliation-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "2856a8b29",
+      "status": "exact-native-source-proof-and-index-reconciled;full-project-incomplete",
+      "scope": [
+        "118compiled novel prompt assets;1258literal origins in two modules mapped to atomic master fields and existing six-language runtime resources.",
+        "Reconcile527previous direct-reader deltas into grouped source snapshot;preserve old translations,user content and runtime source.",
+        "Pin reviewed native consumers and literal importer set;future source/target/consumer changes invalidate proof."
+      ],
+      "evidence": [
+        {
+          "command": "Pure projection/proof contracts,existing collector/incremental cases,routing,full source reconciliation and host preservation",
+          "result": "54distinct Node cases pass;39553direct readers,5347document origins,1258native prompt origins. Missing/master/parse/uncollected0. All508128host cells/master bytes unchanged. No business/model/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/novel-prompt-source-reconciliation-20261211.json",
+      "remaining": [
+        "32736raw review markers include canonical definitions;actual consumer closure remains.",
+        "875language-rule markers,42media,other clients/player/instructions and final whole-project acceptance remain.",
+        "Full table62553source-row gate remains strict;no public locale readiness or delivery claim."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11698,7 +11721,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,6columns complete,missing0;onlyone combat Items row added;all77683old rows unchanged. Full source snapshotc777a79d8:26406files/members,78853occurrences,39026actualreaders,5347documentproofs,34480rawreviewmarkers;previous661direct delta included,not counted twice. Raw markers include already-translated canonical definitions;actual consumer audit remains. App54485/player30197keys;42media and875language-rule review tokens remain;foreignLocalesReady:false;full-project incomplete. Later195newdirect readers/187keys separately proved;not counted into older full snapshot.17fixedUI tables and pure formatter consumers integrated;other native consumer closure remains. Latest shared read-only batch adds54direct readers separately;1English tool prose cell corrected,other466103master cells retained;29distinct Vitest pass. Full table generation still rejects62553unreconciled source rows. Shared compression:9readers/8captured-locale callers integrated;master/host bytes unchanged;anchor matching remains pending. AI Town consultation/director adds46actual readers/45existing keys and live native reasons;master/host bytes unchanged;full-project acceptance still pending. Runtime context:223actual readers/158existing keys in10sources;App54486/player30202keys,508092old cells retained+36new;master unchanged. Historical exact role context and other consumers remain.",
+    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Runtime snapshot2856a8b29 plus current audit:26428files/members,78894occurrences,39553direct readers,5347document projections,1258exact native novel-prompt origins,32736rawreviewmarkers. All527prior direct-reader deltas included;native origins are not new direct readers or translations. App54486/player30202keys,508128hostcells and all master bytes unchanged. Raw markers are not actual remaining defects or completion percentage.42media,875language-rule tokens,other consumers and final whole-project acceptance remain;foreignLocalesReady:false. Full table generation still rejects62553unreconciled source rows.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12156,30 +12179,27 @@
       }
     },
     "latestSourceReconciliation": {
-      "sourceBaselineCommit": "a2f9e0c81054529d09b968ff4ba04eecd60f9e9a",
-      "mode": "index-only-working-copy-content-hashes",
+      "sourceBaselineCommit": "2856a8b29",
+      "mode": "index-only-working-copy-content-hashes-before-final-audit-proof-and-status-updates",
       "sourceIndexReplaced": true,
-      "filesIncludingArchiveMembers": 26366,
-      "occurrences": 78486,
+      "filesIncludingArchiveMembers": 26428,
+      "occurrences": 78894,
       "parseErrorFiles": 0,
       "uncollectedHanLines": 0,
       "uncollectedHanSpans": 0,
-      "technicalReaderOccurrences": 38365,
-      "rawBindingReviewOccurrences": 34774,
+      "technicalReaderOccurrences": 39553,
+      "priorDirectReaderDeltasReconciled": 527,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1258,
+      "rawBindingReviewOccurrences": 32736,
       "rawCountIsActualRemainingAcceptance": false,
       "sourceProposalsNotInMaster": 0,
       "sourceRowsMissingTranslationCells": 0,
-      "resolvedProposals": {
-        "exactRevalidatedNonCopyReviewEntries": 6,
-        "newExactMachineReviewEntries": 6,
-        "exactMachineOccurrencesRetained": 15
-      },
       "masterChangedByRefresh": false,
       "masterHistoricalRowsRetained": true,
-      "remainingProof": "Reconcile document/native-kit and registered-seed actual consumer manifests; raw source queue alone cannot establish completion.",
-      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
-      "collectorReportHead": "actual-current-git-head; inventoryBaseHead remains separate",
-      "boundDocumentProjectionOccurrences": 5347
+      "remainingProof": "Other canonical definitions need actual native consumer reconciliation;other project chains/platform/media/rules and whole-project acceptance remain.",
+      "proof": "tests/fixtures/i18n/novel-prompt-source-reconciliation-20261211.json",
+      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261211-novel.json"
     },
     "previewCatalogProjection": {
       "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
@@ -12285,6 +12305,29 @@
         "Other helper/prompt/context consumers and historical role formatter/evidence/recovery require full captured-locale integration.",
         "External typed reason producers,clients/player/media and language-sensitive rules remain.",
         "Source index remains c777a79d8 snapshot;new223readers separately proved,not a whole-project completion percentage."
+      ]
+    },
+    "latestNovelPromptSourceBatch": {
+      "id": "novel-prompt-source-reconciliation-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "2856a8b29",
+      "status": "exact-native-source-proof-and-index-reconciled;full-project-incomplete",
+      "scope": [
+        "118compiled novel prompt assets;1258literal origins in two modules mapped to atomic master fields and existing six-language runtime resources.",
+        "Reconcile527previous direct-reader deltas into grouped source snapshot;preserve old translations,user content and runtime source.",
+        "Pin reviewed native consumers and literal importer set;future source/target/consumer changes invalidate proof."
+      ],
+      "evidence": [
+        {
+          "command": "Pure projection/proof contracts,existing collector/incremental cases,routing,full source reconciliation and host preservation",
+          "result": "54distinct Node cases pass;39553direct readers,5347document origins,1258native prompt origins. Missing/master/parse/uncollected0. All508128host cells/master bytes unchanged. No business/model/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/novel-prompt-source-reconciliation-20261211.json",
+      "remaining": [
+        "32736raw review markers include canonical definitions;actual consumer closure remains.",
+        "875language-rule markers,42media,other clients/player/instructions and final whole-project acceptance remain.",
+        "Full table62553source-row gate remains strict;no public locale readiness or delivery claim."
       ]
     }
   }

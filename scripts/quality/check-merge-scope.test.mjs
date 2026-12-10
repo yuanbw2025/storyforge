@@ -1570,6 +1570,17 @@ test('read-only instruction consumers select the shared language path and keep t
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-readonly-instructions.test.ts'))
 })
 
+test('compiled novel prompt coverage checks all literal importers without selecting model tests', () => {
+  for (const file of ['src/new-consumer.ts', 'src/stores/prompt.ts', 'i18n/translations.json', 'scripts/i18n/project-novel-prompt-projection.mjs', 'scripts/i18n/project-novel-prompt-source-bindings.mjs']) {
+    assert.ok(plan([file], present).scripts.includes('check:i18n:novel-projection'), file)
+  }
+  for (const file of ['scripts/i18n/project-novel-prompt-projection.mjs', 'scripts/i18n/collect-source-text.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-novel-prompt-projection.test.mjs'))
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-novel-prompt-source-bindings.test.mjs'))
+  }
+})
+
 
 test('shared compression instruction changes select the captured-language path without repeating it for translation-only edits', () => {
   assert.ok(plan(['src/lib/agent/context-compression.ts'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))

@@ -1,27 +1,28 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "c777a79d81bad98561797cef71b497e2ada8265e",
-  "sourceState": "working-copy-content-hashes",
+  "head": "2856a8b29e8a3acc07f343fd55b38e5f0b281b5a",
+  "sourceState": "working-copy-content-hashes-before-final-audit-proof-and-status-updates",
   "inventoryBaseHead": "c777a79d81bad98561797cef71b497e2ada8265e",
   "phase": "binding-unbound-source-table",
   "table": "i18n/translations.json",
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26406,
-    "chineseFiles": 14659,
-    "projectFilesWithOccurrences": 2681,
-    "occurrences": 78853,
-    "newTableRows": 61947,
-    "reusedOccurrences": 45071,
+    "files": 26428,
+    "chineseFiles": 14667,
+    "projectFilesWithOccurrences": 2682,
+    "occurrences": 78894,
+    "newTableRows": 61948,
+    "reusedOccurrences": 45514,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 34480,
-    "boundTableLookupOccurrences": 39026,
+    "bindingReviewOccurrences": 32736,
+    "boundTableLookupOccurrences": 39553,
     "boundDocumentProjectionOccurrences": 5347,
+    "boundNativePromptProjectionOccurrences": 1258,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 6079,
-    "retainedCodeTokens": 71897,
+    "englishSourceOccurrences": 6076,
+    "retainedCodeTokens": 72717,
     "localeRuleReviewTokens": 875,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -62,6 +63,33 @@
         "applicationAccepted": false,
         "clientsAccepted": false,
         "playersAccepted": false,
+        "wholeProjectAccepted": false
+      }
+    },
+    "novelPrompts": {
+      "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+      "manifestHash": "ac700dd9291f2b985f76fee04755e43fc7163ce6ef5369423ab4ac87e6bf9a1a",
+      "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 2,
+      "canonicalBindings": 1258,
+      "assets": 118,
+      "validation": {
+        "script": "scripts/i18n/project-novel-prompt-projection.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "compiledNovelPromptDefinitions": true,
+        "unrelatedSourcesAccepted": false,
         "wholeProjectAccepted": false
       }
     }

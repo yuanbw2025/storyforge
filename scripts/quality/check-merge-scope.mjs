@@ -72,6 +72,16 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['scripts/i18n/inventory.mjs', 'scripts/i18n/collect-source-text.mjs', 'scripts/i18n/read-source-containers.py'].includes(path))) {
     nodeTests.add('scripts/i18n/collect-source-text.test.mjs')
   }
+  // Any new literal importer must be reviewed before canonical prompt sources
+  // can retain their exact native-consumer coverage proof. No model/UI run.
+  if (paths.some(path => /^src\/.*\.(?:ts|tsx)$/.test(path) || path === 'i18n/translations.json'
+    || /^scripts\/i18n\/(?:project-novel-prompt-(?:projection|source-bindings)|collect-source-text)\./.test(path)
+    || path === 'docs/roadmap/internationalization-novel-prompt-manifest.json'
+    || /^src\/i18n\/(?:prompts\/|.*signature\.mjs$|prompt-contract\.mjs$)/.test(path))) scripts.add('check:i18n:novel-projection')
+  if (paths.some(path => /^scripts\/i18n\/(?:project-novel-prompt-(?:projection|source-bindings)|collect-source-text)\./.test(path))) {
+    nodeTests.add('scripts/i18n/project-novel-prompt-projection.test.mjs')
+    nodeTests.add('scripts/i18n/project-novel-prompt-source-bindings.test.mjs')
+  }
   const nativeLanguage = paths.some(path => /^scripts\/desktop\/(?:language|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
     || /^android\/app\/src\/main\/(?:java\/com\/storyforge\/client\/(?:ClientLanguage|ClientUpdatePlugin|StoryForgeFilesPlugin|StoryForgeHttpPlugin)\.java|assets\/storyforge-native-locales\.json)$/.test(path)
     || /^src\/(?:i18n\/(?:native-client\.|domains\/native-client\/)|lib\/platform\/client-(?:updates|language)\.|components\/settings\/ClientUpdatePanel\.)/.test(path)

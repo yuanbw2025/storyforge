@@ -23197,7 +23197,7 @@
     },
     {
       "file": "src/lib/ai-town/director-harness.ts",
-      "contentHash": "5fb747ca3a0f0397dd03c30fc3acf4e91a92d760a3ffd47117644beb433e0097",
+      "contentHash": "0d3f8a230f5cca08905e54e6916bd2a80ac7a4f2adc72a88a6311e22659f44ae",
       "literalHash": "08113971e891fe7df5602eb1efde28ac17421ed6fe28cb31067f3ffbaf50e73e",
       "count": 1,
       "category": "machine-contract",
@@ -23214,6 +23214,10 @@
         {
           "path": "tests/fixtures/i18n/project-error-detail-retained-review-v1.json",
           "sha256": "94e7d882b688dc03257d7f4ca4e5049e569b4e1d2833ab0c70f89ed326481b1a"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261211-novel.json",
+          "sha256": "9d3ca9e82cb86e26073e4aa38dabbb6ec654791daa86c6f9089b008af387169b"
         }
       ]
     },
