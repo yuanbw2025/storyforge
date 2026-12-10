@@ -35,6 +35,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - uses: actions/setup-python@v6
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.12'
       - name: Download and verify the actual GitHub archive
         run: |
           runner_path="$(node -p 'process.env.RUNNER_TEMP.replaceAll(String.fromCharCode(92), "/")')"
@@ -64,21 +68,31 @@ jobs:
             ditto -x -k "$archive" "$source_root"
           elif [ "$RUNNER_OS" = Windows ]; then
             # GitHub ZIP entries include UTF-8 names and paths beyond MAX_PATH.
-            STORYFORGE_ARCHIVE_ZIP="$archive" STORYFORGE_ARCHIVE_DIR="$source_root" \
-              pwsh -NoLogo -NoProfile -NonInteractive -Command '
-                $ErrorActionPreference = "Stop"
-                $archive = "\\?\" + [IO.Path]::GetFullPath($env:STORYFORGE_ARCHIVE_ZIP)
-                $destination = "\\?\" + [IO.Path]::GetFullPath($env:STORYFORGE_ARCHIVE_DIR)
-                [IO.Compression.ZipFile]::ExtractToDirectory($archive, $destination)
-              '
+            python - "$archive" "$source_root" <<'PY'
+          import sys
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          destination = "\\\\?\\" + str(Path(sys.argv[2]).resolve())
+          with ZipFile(sys.argv[1]) as archive:
+              archive.extractall(destination)
+              print(f"Extracted {len(archive.infolist())} ZIP entries")
+          PY
           else
             unzip -q "$archive" -d "$source_root"
           fi
+          node --input-type=module - "$source_path" <<'NODE'
+          import { existsSync, statSync } from 'node:fs'
+          import { join } from 'node:path'
+          const directory = process.argv[2]
+          for (const file of ['package-lock.json', 'examples/world-map-atlas/comparison/对照-君临.jpg']) {
+            if (!statSync(join(directory, file)).isFile()) throw new Error(`Missing source archive file: ${file}`)
+          }
+          for (const file of ['.git', 'node_modules']) {
+            if (existsSync(join(directory, file))) throw new Error(`Unexpected source archive entry: ${file}`)
+          }
+          NODE
           rm -- "$archive"
-          test -f "$source_path/package-lock.json"
-          test -f "$source_path/examples/world-map-atlas/comparison/对照-君临.jpg"
-          test ! -e "$source_path/.git"
-          test ! -e "$source_path/node_modules"
           printf 'git_checkout=absent\npreinstalled_dependencies=absent\n' >> "$evidence/source.txt"
           printf 'STORYFORGE_ARCHIVE_SOURCE=%s\n' "$source_path" >> "$GITHUB_ENV"
       - name: Install clean archive dependencies and Chromium
