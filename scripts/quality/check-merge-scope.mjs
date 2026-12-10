@@ -143,6 +143,7 @@ export function plan(paths, exists = existsSync) {
   if (readOnlyLanguage || paths.includes('i18n/translations.json')) scripts.add('check:i18n:agent-tools')
   if (readOnlyLanguage) units.push('tests/regression/R-I18N-readonly-instructions.test.ts')
   if (paths.includes('src/lib/agent/context-compression.ts')) units.push('tests/regression/R-I18N-context-compression.test.ts')
+  if (paths.includes('src/lib/registry/context-sources.ts')) units.push('tests/regression/R-I18N-runtime-context.test.ts')
   if (paths.some(path => ['src/lib/ai-town/consultation.ts', 'src/lib/ai-town/director-harness.ts', 'src/lib/ai-town/runtime.ts', 'src/lib/registry/context-sources.ts', 'src/stores/ai-town-player.ts', 'src/components/ai-town/AiTownPanel.tsx'].includes(path))) units.push('tests/regression/R-I18N-ai-town-instructions.test.tsx')
   if (previewCatalog) units.push('tests/regression/R-I18N-preview-catalog.test.ts')
   if (designPreview) units.push('tests/regression/R-I18N-design-preview.test.tsx')

@@ -1,3 +1,4 @@
+import { formatProjectCopyText as formatRuntimeContextText } from '../../i18n/project-copy-value'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { formatProjectCopyText as formatTownText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -823,6 +824,8 @@ async function readActiveNarrativeBlueprint(input: AssembleContextInput): Promis
 }
 
 async function readProductRuntimeContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   const bound = await readBoundRuntimeContextSession(input)
   if (!bound) return ''
   const { session, scope } = bound
@@ -841,7 +844,7 @@ async function readProductRuntimeContext(input: AssembleContextInput): Promise<s
     sourceWorldGroupId = session.worldGroupId ?? null
     sourceHash = playable.runtimeSourceHash
     sourceLines = playable.runtimePackage.sourceWorld.selection.resourceKeys.slice(0, 120)
-      .map(resourceKey => `- ${resourceKey}｜冻结产品来源`)
+      .map(resourceKey => ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_98fb2d9858fe5f9b47687374", `- ${sfRuntimeP0}｜冻结产品来源`, {p0: sfRuntimeP0}))(`${(resourceKey)}`))
   } else {
     const snapshot = parseProductRuntimeCanonSnapshot(session.canonSnapshotJson)
     if (!snapshot || !(await verifyProductRuntimeCanonSnapshot(snapshot))) {
@@ -860,7 +863,7 @@ async function readProductRuntimeContext(input: AssembleContextInput): Promise<s
       .slice(0, 16)
       .map(([key, value]) => `${key}=${String(value)}`)
       .join(', ')
-    return `- ${entity.entityKey}｜${entity.kind}｜${entity.name}｜地点=${entity.locationKey ?? '无'}｜生命周期=${entity.lifecycleStatus}${attributes ? `｜属性=${attributes}` : ''}`
+    return ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_4ceb03ffd069295f808b8479", `- ${sfRuntimeP0}｜${sfRuntimeP1}｜${sfRuntimeP2}｜地点=${sfRuntimeP3}｜生命周期=${sfRuntimeP4}${sfRuntimeP5}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5}))(`${(entity.entityKey)}`, `${(entity.kind)}`, `${(entity.name)}`, `${(entity.locationKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(entity.lifecycleStatus)}`, `${(attributes ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_30c3f72d8f5519dcb2ba6709", `｜属性=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(attributes)}`) : '')}`)
   })
   const memoryLines = state.memories.slice(-80).map(memory => (
     `- ${memory.subjectKey}｜${memory.status}｜${memory.content}`
@@ -868,62 +871,66 @@ async function readProductRuntimeContext(input: AssembleContextInput): Promise<s
   const narrativeLines = state.narratives.slice(-40).map(item => `- #${item.eventSequence} ${item.text}`)
   const ttrpg = state.ttrpg
   const ttrpgLines = ttrpg ? [
-    `- 场景=${ttrpg.scene?.title ?? '未开始'}｜状态=${ttrpg.scene?.status ?? '无'}｜地点=${ttrpg.scene?.locationKey ?? '无'}`,
-    `- 回合=${ttrpg.round}｜当前行动者=${ttrpg.activeActorKey ?? '无'}｜顺序=${ttrpg.turnOrder.join(' → ') || '无'}`,
-    ...ttrpg.actions.slice(-20).map(action => `- 动作 #${action.eventSequence}｜${action.actorKey}｜${action.text}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_caf42c5dd85a73d5b63102ce", `- 场景=${sfRuntimeP0}｜状态=${sfRuntimeP1}｜地点=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(ttrpg.scene?.title ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6e0d6919f8e55ded60f6a37", '未开始'))}`, `${(ttrpg.scene?.status ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(ttrpg.scene?.locationKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_994c01232a67d799c44f195e", `- 回合=${sfRuntimeP0}｜当前行动者=${sfRuntimeP1}｜顺序=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(ttrpg.round)}`, `${(ttrpg.activeActorKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(ttrpg.turnOrder.join(' → ') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ...ttrpg.actions.slice(-20).map(action => ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_71e86b8b726595a8d88cc94b", `- 动作 #${sfRuntimeP0}｜${sfRuntimeP1}｜${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(action.eventSequence)}`, `${(action.actorKey)}`, `${(action.text)}`)),
     ...ttrpg.checks.slice(-20).map(check => (
-      `- 检定 #${check.eventSequence}｜${check.actorKey}｜${check.skill}｜${check.expression}=${check.total} vs DC ${check.dc}｜${check.success ? '成功' : '失败'}`
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string, sfRuntimeP6: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_3f66624e770de901dcf49164", `- 检定 #${sfRuntimeP0}｜${sfRuntimeP1}｜${sfRuntimeP2}｜${sfRuntimeP3}=${sfRuntimeP4} vs DC ${sfRuntimeP5}｜${sfRuntimeP6}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5, p6: sfRuntimeP6}))(`${(check.eventSequence)}`, `${(check.actorKey)}`, `${(check.skill)}`, `${(check.expression)}`, `${(check.total)}`, `${(check.dc)}`, `${(check.success ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_053461ce86d265729d98285c", '成功') : formatRuntimeContextText(sfRuntimeContextLocale, "/source_772d834db49ccda1adb7a8b4", '失败'))}`)
     )),
     ...(ttrpg.attacks ?? []).slice(-20).map(attack => (
-      `- 攻击｜${attack.actorKey} → ${attack.targetKey}｜${attack.attackExpression}=${attack.attackTotal} vs AC ${attack.armorClass}｜${attack.hit ? `命中，${attack.resourceKey} ${attack.damageTotal}` : '未命中'}`
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_1ebad04cd94482e9ea66fd1b", `- 攻击｜${sfRuntimeP0} → ${sfRuntimeP1}｜${sfRuntimeP2}=${sfRuntimeP3} vs AC ${sfRuntimeP4}｜${sfRuntimeP5}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5}))(`${(attack.actorKey)}`, `${(attack.targetKey)}`, `${(attack.attackExpression)}`, `${(attack.attackTotal)}`, `${(attack.armorClass)}`, `${(attack.hit ? ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_65d7ab7e300e01b646a41659", `命中，${sfRuntimeP0} ${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(attack.resourceKey)}`, `${(attack.damageTotal)}`) : formatRuntimeContextText(sfRuntimeContextLocale, "/source_f3a76d896853c1df27830b27", '未命中'))}`)
     )),
     ...(ttrpg.encounter ? [
-      `- 遭遇=${ttrpg.encounter.title}｜状态=${ttrpg.encounter.status}｜战斗回合=${ttrpg.encounter.round}｜当前=${ttrpg.encounter.activeActorKey ?? '无'}`,
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_124e75dee2b5c55fcfded1a0", `- 遭遇=${sfRuntimeP0}｜状态=${sfRuntimeP1}｜战斗回合=${sfRuntimeP2}｜当前=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(ttrpg.encounter.title)}`, `${(ttrpg.encounter.status)}`, `${(ttrpg.encounter.round)}`, `${(ttrpg.encounter.activeActorKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
       ...ttrpg.encounter.turnOrder.map(key => {
         const combatant = ttrpg.encounter?.combatants[key]
-        if (!combatant) return `- 参与者=${key}`
+        if (!combatant) return ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_be1c9ebe8d4b5ec8c37cf44e", `- 参与者=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(key)}`)
         const resources = Object.entries(combatant.resources).map(([name, resource]) => `${name}=${resource.current}/${resource.maximum}`).join(', ')
-        const conditions = combatant.conditions.map(condition => `${condition.name}${condition.stacks > 1 ? `×${condition.stacks}` : ''}`).join('、') || '无'
-        return `- 战斗参与者=${key}｜先攻=${combatant.initiative}｜AC=${combatant.armorClass}｜资源=${resources}｜状态=${conditions}`
+        const conditions = combatant.conditions.map(condition => `${condition.name}${condition.stacks > 1 ? `×${condition.stacks}` : ''}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无')
+        return ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_98bda9029f76de6ff0c2263e", `- 战斗参与者=${sfRuntimeP0}｜先攻=${sfRuntimeP1}｜AC=${sfRuntimeP2}｜资源=${sfRuntimeP3}｜状态=${sfRuntimeP4}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4}))(`${(key)}`, `${(combatant.initiative)}`, `${(combatant.armorClass)}`, `${(resources)}`, `${(conditions)}`)
       }),
     ] : []),
     ...(ttrpg.campaign ? [
-      `- 长期战役摘要=${ttrpg.campaign.summary || '暂无'}`,
+      ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_f87d951763b68f4723ce5fc5", `- 长期战役摘要=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(ttrpg.campaign.summary || formatRuntimeContextText(sfRuntimeContextLocale, "/source_4727e6ddb141863b54ba9d3a", '暂无'))}`),
       ...ttrpg.campaign.quests.slice(-40).map(quest => (
-        `- 任务=${quest.questId}｜${quest.title}｜状态=${quest.status}｜优先级=${quest.priority}${quest.dueClock == null ? '' : `｜期限=${quest.dueClock}`}${quest.description ? `｜${quest.description}` : ''}`
+        ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_53c0638d2c9d728b67f80a24", `- 任务=${sfRuntimeP0}｜${sfRuntimeP1}｜状态=${sfRuntimeP2}｜优先级=${sfRuntimeP3}${sfRuntimeP4}${sfRuntimeP5}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5}))(`${(quest.questId)}`, `${(quest.title)}`, `${(quest.status)}`, `${(quest.priority)}`, `${(quest.dueClock == null ? '' : ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_4bcf04ac4a1671c23f7203f0", `｜期限=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(quest.dueClock)}`))}`, `${(quest.description ? `｜${quest.description}` : '')}`)
       )),
       ...ttrpg.campaign.npcSchedules.slice(-40).map(schedule => (
-        `- NPC日程=${schedule.scheduleId}｜${schedule.entityKey}｜${schedule.startClock}-${schedule.endClock ?? '持续'}｜地点=${schedule.locationKey ?? '无'}｜${schedule.activity}｜重复=${schedule.recurrence}`
+        ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string, sfRuntimeP6: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_569f8ab03a63b2e07a83224c", `- NPC日程=${sfRuntimeP0}｜${sfRuntimeP1}｜${sfRuntimeP2}-${sfRuntimeP3}｜地点=${sfRuntimeP4}｜${sfRuntimeP5}｜重复=${sfRuntimeP6}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5, p6: sfRuntimeP6}))(`${(schedule.scheduleId)}`, `${(schedule.entityKey)}`, `${(schedule.startClock)}`, `${(schedule.endClock ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_1882ae19b6a20526ebd7e976", '持续'))}`, `${(schedule.locationKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(schedule.activity)}`, `${(schedule.recurrence)}`)
       )),
     ] : []),
   ] : []
   const interactionLines = state.interaction ? [
-    `- 场景=${state.interaction.activeScene?.title ?? '未开始'}｜玩家回合=${state.interaction.totalPlayerTurns}｜导演剩余预算=${state.interaction.remainingDirectorBudget}`,
-    `- 当前参与者=${state.interaction.activeScene?.activeParticipantKeys.join('、') || '无'}｜开放线索=${state.interaction.threads.filter(item => item.status === 'open').map(item => item.threadKey).join('、') || '无'}`,
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_4c69b8879127c525236af28e", `- 场景=${sfRuntimeP0}｜玩家回合=${sfRuntimeP1}｜导演剩余预算=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(state.interaction.activeScene?.title ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6e0d6919f8e55ded60f6a37", '未开始'))}`, `${(state.interaction.totalPlayerTurns)}`, `${(state.interaction.remainingDirectorBudget)}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_6c3492332220ee0b65c6dee5", `- 当前参与者=${sfRuntimeP0}｜开放线索=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(state.interaction.activeScene?.activeParticipantKeys.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(state.interaction.threads.filter(item => item.status === 'open').map(item => item.threadKey).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
   ] : []
   return [
-    `【冻结运行时会话】${session.title}｜类型=${session.kind}｜逻辑时间=${state.clock}｜事件序号=${state.lastSequence}`,
-    `【冻结来源】${sourceLabel}｜worldGroupId=${sourceWorldGroupId ?? 'null'}｜hash=${sourceHash.slice(0, 16)}`,
-    '【冻结 Canon 来源（只读）】',
-    ...(sourceLines.length ? sourceLines : ['- 暂无冻结来源']),
-    '【运行时实体（只读）】',
-    ...(entityLines.length ? entityLines : ['- 暂无运行时实体']),
-    '【运行时记忆（只读）】',
-    ...(memoryLines.length ? memoryLines : ['- 暂无记忆']),
-    '【最近运行时叙事（只读）】',
-    ...(narrativeLines.length ? narrativeLines : ['- 暂无叙事']),
-    ...(ttrpgLines.length ? ['【跑团场景与回合（只读）】', ...ttrpgLines] : []),
-    ...(interactionLines.length ? ['【角色互动状态（逐角色知识边界，只读）】', ...interactionLines] : []),
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_9bdcd8b0e8fd22117076c41d", `【冻结运行时会话】${sfRuntimeP0}｜类型=${sfRuntimeP1}｜逻辑时间=${sfRuntimeP2}｜事件序号=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(session.title)}`, `${(session.kind)}`, `${(state.clock)}`, `${(state.lastSequence)}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_541a82c72be64b5b68f15d87", `【冻结来源】${sfRuntimeP0}｜worldGroupId=${sfRuntimeP1}｜hash=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(sourceLabel)}`, `${(sourceWorldGroupId ?? 'null')}`, `${(sourceHash.slice(0, 16))}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_7fdb60e9f26ee0f351a0b02a", '【冻结 Canon 来源（只读）】'),
+    ...(sourceLines.length ? sourceLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_19cc98b69f3ec96db14facdd", '- 暂无冻结来源')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_8fe2295d9440c1f15cc96d3c", '【运行时实体（只读）】'),
+    ...(entityLines.length ? entityLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f77f1512faf538ba655528f2", '- 暂无运行时实体')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_4fd9ad937a8946d7c259f0db", '【运行时记忆（只读）】'),
+    ...(memoryLines.length ? memoryLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_0c2dd233f6acae41195f8875", '- 暂无记忆')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_70f7897d0eaf7dcafa77d639", '【最近运行时叙事（只读）】'),
+    ...(narrativeLines.length ? narrativeLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_3c1a1c9c70bdc1655409e231", '- 暂无叙事')]),
+    ...(ttrpgLines.length ? [formatRuntimeContextText(sfRuntimeContextLocale, "/source_60f69463e3880dd926ef5e27", '【跑团场景与回合（只读）】'), ...ttrpgLines] : []),
+    ...(interactionLines.length ? [formatRuntimeContextText(sfRuntimeContextLocale, "/source_397bb0290785ad42249d7c15", '【角色互动状态（逐角色知识边界，只读）】'), ...interactionLines] : []),
   ].join('\n')
 }
 
 async function readChatMemoryReviewContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   if (!input.scope || input.productRuntimeSessionId == null || input.chatMemoryCandidateRunId == null) return ''
   const {readChatMemoryReviewSourceV1} = await import('../character-interaction/memory-review-source')
-  return `【待审查记忆及实际共同可见来源；尚未采用】\n${await readChatMemoryReviewSourceV1(input.scope, input.productRuntimeSessionId, input.chatMemoryCandidateRunId, input.worldGroupId ?? null)}`
+  return ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_cb7b0d80ccb9b7a130fc72a7", `【待审查记忆及实际共同可见来源；尚未采用】\n${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(await readChatMemoryReviewSourceV1(input.scope, input.productRuntimeSessionId, input.chatMemoryCandidateRunId, input.worldGroupId ?? null))}`)
 }
 
 async function readChatSituationCandidateContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   if (!input.scope || input.productRuntimeSessionId == null || input.chatSituationCandidateRunId == null) return ''
   const bound = await readBoundRuntimeContextSession(input, ['character-interaction'])
   if (!bound) return ''
@@ -933,7 +940,7 @@ async function readChatSituationCandidateContext(input: AssembleContextInput): P
   const candidate = saved.resumePayload as {kind?: string; draft?: unknown}
   if (candidate?.kind !== 'chat-situation-candidate') return ''
   const {parseChatSituationDraftV1} = await import('../character-interaction/narrative-situations')
-  return `【本次持久化情境候选，仅供审查，尚未发生】\n${JSON.stringify(parseChatSituationDraftV1(candidate.draft))}`
+  return ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_fd3ac1d4304cb5367215857f", `【本次持久化情境候选，仅供审查，尚未发生】\n${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(JSON.stringify(parseChatSituationDraftV1(candidate.draft)))}`)
 }
 
 async function readChatActionCandidateValue(input: AssembleContextInput) {
@@ -968,21 +975,25 @@ async function readChatActionCandidateValue(input: AssembleContextInput) {
 }
 
 async function readChatActionRevisionContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   if (!input.scope || input.productRuntimeSessionId == null || !input.interactionParticipantKey || input.chatActionRevisionCurrentRunId == null) return ''
   const {readChatActionRevisionSourceV1} = await import('../character-interaction/action-revision')
   const source = await readChatActionRevisionSourceV1({scope: input.scope, sessionId: input.productRuntimeSessionId,
     actorKey: input.interactionParticipantKey, currentRunId: input.chatActionRevisionCurrentRunId})
   if (!source) return ''
   // Only a failed check code, never coordinator reasons or hidden facts.
-  return `【明确请求修订的未生效行动；不是已发生事实】\n${JSON.stringify({schema: 'storyforge.chat-action-revision-source', version: 1,
-    candidateHash: source.candidateHash, reviewHash: source.reviewHash, failedChecks: ['consequences'], action: source.action})}`
+  return ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_8e589179bd974cd8a248c90e", `【明确请求修订的未生效行动；不是已发生事实】\n${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(JSON.stringify({schema: 'storyforge.chat-action-revision-source', version: 1,
+    candidateHash: source.candidateHash, reviewHash: source.reviewHash, failedChecks: ['consequences'], action: source.action}))}`)
 }
 
 async function readChatActionCandidateContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   const saved = await readChatActionCandidateValue(input)
   if (!saved) return ''
   const candidate = saved.value
-  return `${'options' in candidate ? '【本次持久化行动候选组，仅供逐项审查，彼此互斥且均未发生】' : 'handoff' in candidate ? '【本次持久化交还控制候选及完整对话依据，仅供审查，无新台词或后果】' : '【本次持久化行动候选，仅供审查，尚未展示或提交】'}\n${'handoff' in candidate ? canonicalStringify(candidate) : JSON.stringify(candidate)}`
+  return `${'options' in candidate ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_fb2c884d8c58779cdc5e0df8", '【本次持久化行动候选组，仅供逐项审查，彼此互斥且均未发生】') : 'handoff' in candidate ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_f00eaf93d4e8eff3a2e8a720", '【本次持久化交还控制候选及完整对话依据，仅供审查，无新台词或后果】') : formatRuntimeContextText(sfRuntimeContextLocale, "/source_326121ed52ab1eb164c59215", '【本次持久化行动候选，仅供审查，尚未展示或提交】')}\n${'handoff' in candidate ? canonicalStringify(candidate) : JSON.stringify(candidate)}`
 }
 
 async function readChatSituationRuntimeProjection(input: AssembleContextInput) {
@@ -1051,6 +1062,8 @@ export async function readChatCoordinatorSelectionEvidenceV1(input: AssembleCont
 }
 
 async function readInteractionRuntimeContext(input: AssembleContextInput, townOnly = false): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   const participantKey = input.interactionParticipantKey?.trim()
   if (!participantKey) return ''
   const bound = await readBoundRuntimeContextSession(input,
@@ -1106,22 +1119,24 @@ async function readInteractionRuntimeContext(input: AssembleContextInput, townOn
     memory.ownerResidentKey === townResident.residentKey || memory.visibility === 'public'
   )).slice(-20) : []
   const townLines = town && townResident ? [
-    `【小镇当下】第${town.day}日｜${town.slot}｜你在${townResidentState?.locationKey ?? '未知地点'}｜玩家在${town.player.locationKey}`,
-    `【自己的日程与目标】${townResidentState?.activity ?? ''}｜${townResidentState?.activeGoal ?? ''}`,
-    '【自己可知的小镇事实】',
-    ...(townKnowledge.length ? townKnowledge.map(fact => `- ${fact.factKey}｜${fact.statement}`) : ['- 无']),
-    '【自己的后日谈记忆】',
-    ...(townMemories.length ? townMemories.map(memory => `- ${memory.summary}｜证据=${memory.sourceSequences.join(',') || '初始'}`) : ['- 无']),
-    '【小镇行为边界】你拥有自己的生活和立场；只能谈论自己知道的事实；不得替玩家决定行动；不得把私密想法当作玩家已知信息。',
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_f4895117967dd2a838b262a6", `【小镇当下】第${sfRuntimeP0}日｜${sfRuntimeP1}｜你在${sfRuntimeP2}｜玩家在${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(town.day)}`, `${(town.slot)}`, `${(townResidentState?.locationKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_2e4e2c2dd17a1317b26753ea", '未知地点'))}`, `${(town.player.locationKey)}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_56691bbe9fb9fc25784a1d36", `【自己的日程与目标】${sfRuntimeP0}｜${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(townResidentState?.activity ?? '')}`, `${(townResidentState?.activeGoal ?? '')}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_125fd951081540abe1a7b0f8", '【自己可知的小镇事实】'),
+    ...(townKnowledge.length ? townKnowledge.map(fact => `- ${fact.factKey}｜${fact.statement}`) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_e3d45f495c601b0fadb30dfa", '【自己的后日谈记忆】'),
+    ...(townMemories.length ? townMemories.map(memory => ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_0104e80fcab6be45b659c465", `- ${sfRuntimeP0}｜证据=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(memory.summary)}`, `${(memory.sourceSequences.join(',') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_0d98ffa2cf7ba5d5975d2895", '初始'))}`)) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_7bfdaa6a91335f2414524406", '【小镇行为边界】你拥有自己的生活和立场；只能谈论自己知道的事实；不得替玩家决定行动；不得把私密想法当作玩家已知信息。'),
   ] : []
   const {formatInteractionRuntimeContextV1} = await import('../character-interaction/context-format')
   return formatInteractionRuntimeContextV1(profile, view, townLines)
 }
 
 async function readAiTownRuntimeContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   const context = await readInteractionRuntimeContext(input, true)
   return context ? [
-    '【后日谈 AI 小镇专属运行上下文】以下内容来自冻结 ProductRelease 与当前小镇事件投影；原世界在运行期只读。',
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_c543c96885ef3d5fdab7c10e", '【后日谈 AI 小镇专属运行上下文】以下内容来自冻结 ProductRelease 与当前小镇事件投影；原世界在运行期只读。'),
     context,
   ].join('\n') : ''
 }
@@ -1180,6 +1195,8 @@ async function readAiTownDirectorRuntimeContext(input: AssembleContextInput): Pr
 }
 
 async function readAdventureRuntimeContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   const bound = await readBoundRuntimeContextSession(input, ['text-adventure', 'text-open-world'])
   if (!bound) return ''
   const { session, scope } = bound
@@ -1216,32 +1233,34 @@ async function readAdventureRuntimeContext(input: AssembleContextInput): Promise
     const definition = adventure.quests.find(item => item.key === quest.questKey)
     const objectives = quest.objectives.map(objective => {
       const title = definition?.objectives.find(item => item.key === objective.objectiveKey)?.title ?? objective.objectiveKey
-      return `${objective.completed ? '已完成' : '未完成'}:${title}`
+      return `${objective.completed ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_33d8af75535e9295398dd96d", '已完成') : formatRuntimeContextText(sfRuntimeContextLocale, "/source_f9a2dd40318078b2ad027717", '未完成')}:${title}`
     })
-    return `- ${quest.questKey}｜${quest.status}｜${objectives.join('；') || '无目标'}`
+    return `- ${quest.questKey}｜${quest.status}｜${objectives.join('；') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_0622dcc441102854e73c7e47", '无目标')}`
   })
-  const actionLines = actions.map(item => `- ${item.action.key}｜${item.action.kind}｜${item.action.label}｜${item.available ? '可执行' : `不可执行:${item.reason}`}`)
+  const actionLines = actions.map(item => `- ${item.action.key}｜${item.action.kind}｜${item.action.label}｜${item.available ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_89da98c2041b2c4dc3fb6cd2", '可执行') : ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_404f760448ffe303200ff8cb", `不可执行:${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(item.reason)}`)}`)
   const recent = state.adventure.actionHistory.slice(-12).map(item => `- #${item.eventSequence} ${item.actionKey}｜${item.outcome}｜${item.narrative}`)
   const latestActionEvidence = state.adventure.actionHistory.slice(-1).map(item => item.eventSequence)
   return [
-    `【文字冒险运行时】${session.title}｜事件序号=${state.lastSequence}｜运行源=${playable.packageHash.slice(0, 16)}`,
-    `【当前位置】${location.title}｜key=${location.key}｜${location.description}`,
-    `【在场交互物】${adventure.objects.filter(item => item.locationKey === location.key).map(item => `${item.key}:${item.title}`).join('、') || '无'}`,
-    `【背包】${inventory.join('、') || '空'}`,
-    `【资源】${Object.entries(state.adventure.resources).map(([key, value]) => `${key}=${value}`).join('、') || '无'}`,
-    `【能力】${Object.entries(state.adventure.abilities).map(([key, value]) => `${key}=${value}`).join('、') || '无'}`,
-    `【状态】${state.adventure.conditions.map(item => `${item.conditionKey}${item.duration == null ? '' : `(${item.duration})`}`).join('、') || '无'}`,
-    '【任务】', ...(quests.length ? quests : ['- 无']),
-    '【当前位置行动闭集】', ...(actionLines.length ? actionLines : ['- 无']),
-    `【允许输出的 actionKey JSON】${JSON.stringify(actions.filter(item => item.available).map(item => item.action.key))}`,
-    `【允许引用的冒险事件序号 JSON】${JSON.stringify(latestActionEvidence)}`,
-    `【Narrative】节点=${state.narrative?.currentNodeKey ?? '无'}｜可用选择=${state.narrative?.availableChoiceKeys?.join('、') || '无'}`,
-    '【最近行动结果】', ...(recent.length ? recent : ['- 无']),
-    '自由输入只能映射到“可执行”的 action key；结果叙述只能引用允许序号；不得创造新地点、物品、任务、判定结果或状态变化。',
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_14bd844670adf34bc0d310d7", `【文字冒险运行时】${sfRuntimeP0}｜事件序号=${sfRuntimeP1}｜运行源=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(session.title)}`, `${(state.lastSequence)}`, `${(playable.packageHash.slice(0, 16))}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_34dac470450b6c6c12fb53cd", `【当前位置】${sfRuntimeP0}｜key=${sfRuntimeP1}｜${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(location.title)}`, `${(location.key)}`, `${(location.description)}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_849329f9807592fe526f21d1", `【在场交互物】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(adventure.objects.filter(item => item.locationKey === location.key).map(item => `${item.key}:${item.title}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_cf1bdfb22c4667b5fb863abb", `【背包】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(inventory.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_2f8267a89ad55e6b6ccc4831", '空'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_e3a28ba370ac57f18dfcccc8", `【资源】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(state.adventure.resources).map(([key, value]) => `${key}=${value}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_70a4ffe22d4b9bec31e0d0cf", `【能力】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(state.adventure.abilities).map(([key, value]) => `${key}=${value}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_dc08f32016bae046e5767de4", `【状态】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(state.adventure.conditions.map(item => `${item.conditionKey}${item.duration == null ? '' : `(${item.duration})`}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_611fa2f77163fdef9b60a037", '【任务】'), ...(quests.length ? quests : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_b9ac76611f4a856adc65f22d", '【当前位置行动闭集】'), ...(actionLines.length ? actionLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_b1a93a83d3670ce35bc6444c", `【允许输出的 actionKey JSON】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(JSON.stringify(actions.filter(item => item.available).map(item => item.action.key)))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_f452f82fa207e83fd0a76d52", `【允许引用的冒险事件序号 JSON】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(JSON.stringify(latestActionEvidence))}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_7e3c306ddf885c14637fcb51", `【Narrative】节点=${sfRuntimeP0}｜可用选择=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(state.narrative?.currentNodeKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(state.narrative?.availableChoiceKeys?.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_5d55f16f8cd8178ab3a08173", '【最近行动结果】'), ...(recent.length ? recent : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_a0b9c625d5df9839767e9a63", '自由输入只能映射到“可执行”的 action key；结果叙述只能引用允许序号；不得创造新地点、物品、任务、判定结果或状态变化。'),
   ].join('\n')
 }
 
 async function readTextOpenWorldEvolutionRuntimeContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   const bound = await readBoundRuntimeContextSession(input, ['text-open-world'])
   if (!bound) return ''
   const { session, scope } = bound
@@ -1268,25 +1287,27 @@ async function readTextOpenWorldEvolutionRuntimeContext(input: AssembleContextIn
   const reports = runtimeModule.visibleOpenWorldEvolutionReports(openWorldEvolution, 'player')
   const issueByKey = new Map(runtimePackage.openWorldEvolution.issues.map(issue => [issue.key, issue]))
   return [
-    `【文字开放世界·内部状态演化玩家视角】${session.title}｜回合=${openWorldEvolution.turn}/${openWorldEvolution.turnLimit}｜阶段=${openWorldEvolution.phase}｜事件序号=${state.lastSequence}`,
-    `【冻结运行源】${playable.packageHash.slice(0, 16)}｜行动预算=${openWorldEvolution.actionBudget}`,
-    `【资源】${Object.entries(openWorldEvolution.resources).map(([key, value]) => `${key}=${value}`).join('、') || '无'}`,
-    `【指标】${Object.entries(openWorldEvolution.metrics).map(([key, value]) => `${key}=${value}`).join('、') || '无'}`,
-    '【问题与危机】',
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_22717a938b49cfc5218643f5", `【文字开放世界·内部状态演化玩家视角】${sfRuntimeP0}｜回合=${sfRuntimeP1}/${sfRuntimeP2}｜阶段=${sfRuntimeP3}｜事件序号=${sfRuntimeP4}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4}))(`${(session.title)}`, `${(openWorldEvolution.turn)}`, `${(openWorldEvolution.turnLimit)}`, `${(openWorldEvolution.phase)}`, `${(state.lastSequence)}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_af50c89141397acd82679184", `【冻结运行源】${sfRuntimeP0}｜行动预算=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(playable.packageHash.slice(0, 16))}`, `${(openWorldEvolution.actionBudget)}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_e3a28ba370ac57f18dfcccc8", `【资源】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(openWorldEvolution.resources).map(([key, value]) => `${key}=${value}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_0d863ad1ac67adfaac61743a", `【指标】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(openWorldEvolution.metrics).map(([key, value]) => `${key}=${value}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_e82b5a71570f59a2d8caafca", '【问题与危机】'),
     ...openWorldEvolution.issues.map(issue => {
       const definition = issueByKey.get(issue.issueKey)
-      return `- ${issue.issueKey}｜阶段=${issue.stageKey}｜压力=${issue.pressure}｜${definition?.crisis ? '危机' : '问题'}｜${issue.resolved ? '已解决' : '进行中'}`
+      return ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_4298aedda2c22702f3fd0174", `- ${sfRuntimeP0}｜阶段=${sfRuntimeP1}｜压力=${sfRuntimeP2}｜${sfRuntimeP3}｜${sfRuntimeP4}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4}))(`${(issue.issueKey)}`, `${(issue.stageKey)}`, `${(issue.pressure)}`, `${(definition?.crisis ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_67a532217bd0252c5a846b45", '危机') : formatRuntimeContextText(sfRuntimeContextLocale, "/source_96166b052149b9b80bd27087", '问题'))}`, `${(issue.resolved ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_b7aae49b52a386dc3cf3e737", '已解决') : formatRuntimeContextText(sfRuntimeContextLocale, "/source_dc9591e56d502b436c29bdd2", '进行中'))}`)
     }),
-    '【当前行动闭集】',
-    ...actions.map(item => `- ${item.action.key}｜${item.action.category}｜${item.action.title}｜${item.available ? '可执行' : `不可执行:${item.reason}`}`),
-    '【玩家可见报告】',
-    ...(reports.length ? reports.slice(-24).map(report => `- ${report.reportId}｜回合=${report.turn}｜置信度=${report.confidence}｜证据=${report.sourceEventSequences.join(',') || '父分支快照'}｜${report.text}`) : ['- 暂无']),
-    `【Narrative】节点=${state.narrative?.currentNodeKey ?? '无'}｜可用选择=${state.narrative?.availableChoiceKeys?.join('、') || '无'}｜演化结局=${openWorldEvolution.qualifiedEndingKey ?? '未确定'}`,
-    '模型只能输出有事件证据的报告、建议或表演候选；不得改变资源、指标、问题、行动、回合或结局，也不得读取 actor/debug 私有报告。',
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_53c1b3ae6fbbfc32d714f726", '【当前行动闭集】'),
+    ...actions.map(item => `- ${item.action.key}｜${item.action.category}｜${item.action.title}｜${item.available ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_89da98c2041b2c4dc3fb6cd2", '可执行') : ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_404f760448ffe303200ff8cb", `不可执行:${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(item.reason)}`)}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_0a14186abf0046d60b52901a", '【玩家可见报告】'),
+    ...(reports.length ? reports.slice(-24).map(report => ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_187e12f2599d948f9a584c6a", `- ${sfRuntimeP0}｜回合=${sfRuntimeP1}｜置信度=${sfRuntimeP2}｜证据=${sfRuntimeP3}｜${sfRuntimeP4}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4}))(`${(report.reportId)}`, `${(report.turn)}`, `${(report.confidence)}`, `${(report.sourceEventSequences.join(',') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_bb2bf82b768b676e01a6366b", '父分支快照'))}`, `${(report.text)}`)) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_b319d4f8b5d2daecab20b31a", '- 暂无')]),
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_96a9976f1f0c294ae583b969", `【Narrative】节点=${sfRuntimeP0}｜可用选择=${sfRuntimeP1}｜演化结局=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(state.narrative?.currentNodeKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(state.narrative?.availableChoiceKeys?.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(openWorldEvolution.qualifiedEndingKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_898f3c720c277e3734591101", '未确定'))}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_f21e9ed8adc899767eb5fea5", '模型只能输出有事件证据的报告、建议或表演候选；不得改变资源、指标、问题、行动、回合或结局，也不得读取 actor/debug 私有报告。'),
   ].join('\n')
 }
 
 async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise<string> {
+  const sfRuntimeContextLocale = input.locale
+  if (sfRuntimeContextLocale !== undefined) await prepareProjectCopyLocale(sfRuntimeContextLocale)
   const bound = await readBoundRuntimeContextSession(input, ['text-open-world'])
   if (!bound) return ''
   const { session, scope } = bound
@@ -1360,24 +1381,24 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
             return `${objective?.title ?? key}=${instance.objectiveStatusByKey[key] ?? 'inactive'}`
           })
         : []
-      return `- ${instance.instanceKey}｜定义=${quest.key}｜${quest.type}｜${status}｜${quest.title}｜${quest.description}${stage ? `｜阶段=${stage.title}` : ''}${objectives.length ? `｜目标=${objectives.join('；')}` : ''}`
+      return ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string, sfRuntimeP6: string, sfRuntimeP7: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_b94de5a111754f2d3192f70d", `- ${sfRuntimeP0}｜定义=${sfRuntimeP1}｜${sfRuntimeP2}｜${sfRuntimeP3}｜${sfRuntimeP4}｜${sfRuntimeP5}${sfRuntimeP6}${sfRuntimeP7}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5, p6: sfRuntimeP6, p7: sfRuntimeP7}))(`${(instance.instanceKey)}`, `${(quest.key)}`, `${(quest.type)}`, `${(status)}`, `${(quest.title)}`, `${(quest.description)}`, `${(stage ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_74f3d28929f015ed343afead", `｜阶段=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(stage.title)}`) : '')}`, `${(objectives.length ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_71ac2ff5c0e957c157c9b5d3", `｜目标=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(objectives.join('；'))}`) : '')}`)
     })
     const presentActors = actorsModule.projectTextOpenWorldActorsV1({
       runtimePackage,
       state: runtime,
       attitudeByActorKey: derived.condition.relations.attitudeByActorKey,
     }).map(actor => {
-      const faction = actor.factionKey ? modules.actors.factions.find(item => item.key === actor.factionKey)?.title ?? actor.factionKey : '中立'
-      const portrayal = actor.portrayal ? `｜演绎=${actor.portrayal}` : ''
-      const services = actor.availableServices.length ? `｜当前服务=${actor.availableServices.map(service => `${service.key}:${service.title}`).join('、')}` : '｜当前服务=无'
-      return `- ${actor.key}:${actor.name}｜层级=${actor.tier}｜阵营=${faction}｜态度=${actor.attitude}｜当前活动=${actor.activity}${services}${portrayal}`
+      const faction = actor.factionKey ? modules.actors.factions.find(item => item.key === actor.factionKey)?.title ?? actor.factionKey : formatRuntimeContextText(sfRuntimeContextLocale, "/source_5ad8a6ce49fc5e3ca14713c8", '中立')
+      const portrayal = actor.portrayal ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_561caee89a401c2528bd7d9d", `｜演绎=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(actor.portrayal)}`) : ''
+      const services = actor.availableServices.length ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_b9d206c0ac69aa6727456875", `｜当前服务=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(actor.availableServices.map(service => `${service.key}:${service.title}`).join('、'))}`) : formatRuntimeContextText(sfRuntimeContextLocale, "/source_78bb042585a17a76096c952e", '｜当前服务=无')
+      return ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string, sfRuntimeP6: string, sfRuntimeP7: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_6d61467b67e17e0c00cecf2f", `- ${sfRuntimeP0}:${sfRuntimeP1}｜层级=${sfRuntimeP2}｜阵营=${sfRuntimeP3}｜态度=${sfRuntimeP4}｜当前活动=${sfRuntimeP5}${sfRuntimeP6}${sfRuntimeP7}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5, p6: sfRuntimeP6, p7: sfRuntimeP7}))(`${(actor.key)}`, `${(actor.name)}`, `${(actor.tier)}`, `${(faction)}`, `${(actor.attitude)}`, `${(actor.activity)}`, `${(services)}`, `${(portrayal)}`)
     })
     const knowledgeLines = modules.knowledge.entries.flatMap(entry => {
       const visibility = runtime.knowledge.visibilityByKey[entry.key]
-      if (visibility === 'known') return [`- ${entry.key}｜已知｜${entry.title}：${entry.content}`]
+      if (visibility === 'known') return [((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_716167c5b09d161ebddd957d", `- ${sfRuntimeP0}｜已知｜${sfRuntimeP1}：${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(entry.key)}`, `${(entry.title)}`, `${(entry.content)}`)]
       if (visibility !== 'rumor') return []
       const readRumors = modules.knowledge.rumors.filter(rumor => rumor.knowledgeKey === entry.key && runtime.knowledge.readRumorKeys.includes(rumor.key))
-      return readRumors.map(rumor => `- ${rumor.key}｜传闻｜${rumor.text}`)
+      return readRumors.map(rumor => ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_221c45771981529d79fe034f", `- ${sfRuntimeP0}｜传闻｜${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(rumor.key)}`, `${(rumor.text)}`))
     })
     const directorContext = directorContextModule.projectTextOpenWorldDirectorContextV1({
       modules, state: runtime, regionKey: region.key, regionTitle: region.title,
@@ -1388,8 +1409,8 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
       skillResource: runtime.player.skillResource,
       conditionResults: Object.fromEntries(Object.entries(derived.action.conditionResults).map(([key, result]) => [key, result.satisfied])),
     }).filter(item => item.learned).map(item => {
-      const source = item.skill.unlockSources.map(value => value.kind === 'level' ? `等级${value.level}` : value.kind === 'quest' ? `任务${value.questKey}` : '初始').join('、')
-      return `- ${item.skill.key}:${item.skill.title}｜${item.skill.activation}/${item.skill.kind}｜目标=${item.skill.target}｜消耗=${item.skill.resourceCost}｜冷却=${item.skill.cooldownTurns}回合｜来源=${source}｜${item.available ? '当前可用' : `不可用=${item.unavailableReasons.join('、')}`}`
+      const source = item.skill.unlockSources.map(value => value.kind === 'level' ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_fb92b2e5c9ddafbb749bcc9e", `等级${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(value.level)}`) : value.kind === 'quest' ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_62b6a05458266b8dbd816306", `任务${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(value.questKey)}`) : formatRuntimeContextText(sfRuntimeContextLocale, "/source_0d98ffa2cf7ba5d5975d2895", '初始')).join('、')
+      return ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string, sfRuntimeP6: string, sfRuntimeP7: string, sfRuntimeP8: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_93b558d579138e58fdeb9c07", `- ${sfRuntimeP0}:${sfRuntimeP1}｜${sfRuntimeP2}/${sfRuntimeP3}｜目标=${sfRuntimeP4}｜消耗=${sfRuntimeP5}｜冷却=${sfRuntimeP6}回合｜来源=${sfRuntimeP7}｜${sfRuntimeP8}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5, p6: sfRuntimeP6, p7: sfRuntimeP7, p8: sfRuntimeP8}))(`${(item.skill.key)}`, `${(item.skill.title)}`, `${(item.skill.activation)}`, `${(item.skill.kind)}`, `${(item.skill.target)}`, `${(item.skill.resourceCost)}`, `${(item.skill.cooldownTurns)}`, `${(source)}`, `${(item.available ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_7badcaa8c6399f26d51a9869", '当前可用') : ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_1a075fb3c55fe0da60df0909", `不可用=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(item.unavailableReasons.join('、'))}`))}`)
     })
     const statusLines = skillCatalog.projectStatuses(runtime.player.statusKeys).filter(item => item.active)
       .map(item => `- ${item.status.key}:${item.status.title}｜${item.status.polarity}｜${item.status.description}`)
@@ -1402,38 +1423,38 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
       checkpoints: await db.productRuntimeCheckpoints.where('sessionId').equals(session.id!).toArray(),
     })
     return [
-      `【文字开放世界vNext玩家视角】${session.title}｜事件序号=${projection.lastEventSequence}｜运行源=${playable.packageHash.slice(0, 16)}`,
-      `【体验边界】${runtimePackage.experienceContract.freedomBoundary}`,
-      `【当前位置】${region.title}／${location.title}｜${location.description}｜存在目的=${location.purpose}｜提前到达=${location.earlyArrivalDescription}`,
-      `【时间与天气】第${clockWeather.day}天｜${clockWeather.timePeriodLabel}｜${clockWeather.weatherLabel}｜${clockWeather.weatherDescription}`,
-      `【主角】${modules.actors.player.identity.name}｜等级=${runtime.player.level}/${derived.progression.maximumLevel}｜经验=${runtime.player.experience}${derived.progression.nextLevelThreshold == null ? '（满级）' : `/${derived.progression.nextLevelThreshold}`}｜生命=${runtime.player.health}/${derived.playerStats.maximumHealth}｜技能资源=${runtime.player.skillResource}/${derived.playerStats.maximumSkillResource}`,
-      `【生命状态】${life.phase}｜生命比例=${Math.round(life.healthRatio * 100)}%｜休息=${life.rest.available ? '可用' : life.rest.reason}｜复活点=${life.respawnPoints.map(point => `${point.fastTravelPointKey}:${point.title}`).join('、') || '无'}｜战前重试=${life.combatRetryCheckpointIds.length ? '可用' : '不可用'}`,
-      `【主角身份】称谓=${modules.actors.player.identity.pronouns || '未指定'}｜外观=${modules.actors.player.identity.appearance || '未指定'}｜背景=${modules.actors.player.identity.background || '未指定'}｜性格=${modules.actors.player.identity.personality || '未指定'}`,
-      `【主角目标】近期=${modules.actors.player.identity.shortGoal || '未指定'}｜长期=${modules.actors.player.identity.longGoal || '未指定'}｜演绎=${modules.actors.player.identity.portrayal || '未指定'}`,
-      `【主角自有知识】公开=${modules.actors.player.identity.publicKnowledge || '无'}｜私密=${modules.actors.player.identity.privateKnowledge || '无'}`,
-      `【属性】力量=${runtime.player.attributes.power}｜体质=${runtime.player.attributes.vitality}｜敏捷=${runtime.player.attributes.agility}｜道德=${runtime.relationships.morality}`,
-      `【派生战斗值】攻击=${derived.playerStats.attack}｜防御=${derived.playerStats.defense}｜暴击=${Math.round(derived.playerStats.criticalChance * 10_000) / 100}%｜先手=${derived.playerStats.initiative}`,
-      '【已学技能】', ...(skillLines.length ? skillLines : ['- 无']),
-      '【当前状态】', ...(statusLines.length ? statusLines : ['- 无']),
-      `【背包】${Object.entries(inventoryQuantities).filter(([, quantity]) => quantity > 0).map(([key, quantity]) => `${itemByKey.get(key)?.title ?? key}×${quantity}`).join('、') || '空'}｜货币=${runtime.inventory.currency}`,
-      `【装备】${Object.entries(equippedItemKeys).map(([slot, key]) => `${slot}=${key ? itemByKey.get(key)?.title ?? key : '空'}`).join('、')}`,
-      `【区域认知】${visibleRegions.map(item => `${item.title}=${item.knowledge}`).join('、') || '无'}`,
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_3153f1c0682ade58d564f929", `【文字开放世界vNext玩家视角】${sfRuntimeP0}｜事件序号=${sfRuntimeP1}｜运行源=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(session.title)}`, `${(projection.lastEventSequence)}`, `${(playable.packageHash.slice(0, 16))}`),
+      ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_1926299a03c315f10e4e0d5b", `【体验边界】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(runtimePackage.experienceContract.freedomBoundary)}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_168f2b57cd01b1f4dd843f4c", `【当前位置】${sfRuntimeP0}／${sfRuntimeP1}｜${sfRuntimeP2}｜存在目的=${sfRuntimeP3}｜提前到达=${sfRuntimeP4}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4}))(`${(region.title)}`, `${(location.title)}`, `${(location.description)}`, `${(location.purpose)}`, `${(location.earlyArrivalDescription)}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_3e840c61dc382697d9e32d2f", `【时间与天气】第${sfRuntimeP0}天｜${sfRuntimeP1}｜${sfRuntimeP2}｜${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(clockWeather.day)}`, `${(clockWeather.timePeriodLabel)}`, `${(clockWeather.weatherLabel)}`, `${(clockWeather.weatherDescription)}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string, sfRuntimeP6: string, sfRuntimeP7: string, sfRuntimeP8: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_d09e45ea311edb83d502492b", `【主角】${sfRuntimeP0}｜等级=${sfRuntimeP1}/${sfRuntimeP2}｜经验=${sfRuntimeP3}${sfRuntimeP4}｜生命=${sfRuntimeP5}/${sfRuntimeP6}｜技能资源=${sfRuntimeP7}/${sfRuntimeP8}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5, p6: sfRuntimeP6, p7: sfRuntimeP7, p8: sfRuntimeP8}))(`${(modules.actors.player.identity.name)}`, `${(runtime.player.level)}`, `${(derived.progression.maximumLevel)}`, `${(runtime.player.experience)}`, `${(derived.progression.nextLevelThreshold == null ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_0c27c435e4d81e781bd1796f", '（满级）') : `/${derived.progression.nextLevelThreshold}`)}`, `${(runtime.player.health)}`, `${(derived.playerStats.maximumHealth)}`, `${(runtime.player.skillResource)}`, `${(derived.playerStats.maximumSkillResource)}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_0f617d7375542e9be840ff2e", `【生命状态】${sfRuntimeP0}｜生命比例=${sfRuntimeP1}%｜休息=${sfRuntimeP2}｜复活点=${sfRuntimeP3}｜战前重试=${sfRuntimeP4}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4}))(`${(life.phase)}`, `${(Math.round(life.healthRatio * 100))}`, `${(life.rest.available ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_4d99c976beb8827ecac5f423", '可用') : life.rest.reason)}`, `${(life.respawnPoints.map(point => `${point.fastTravelPointKey}:${point.title}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(life.combatRetryCheckpointIds.length ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_4d99c976beb8827ecac5f423", '可用') : formatRuntimeContextText(sfRuntimeContextLocale, "/source_460b3574e4bdb8ca1d460510", '不可用'))}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_2b7d0581d8640ea14e791eb3", `【主角身份】称谓=${sfRuntimeP0}｜外观=${sfRuntimeP1}｜背景=${sfRuntimeP2}｜性格=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(modules.actors.player.identity.pronouns || formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6f4bfdefad86662e9fa5e0b", '未指定'))}`, `${(modules.actors.player.identity.appearance || formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6f4bfdefad86662e9fa5e0b", '未指定'))}`, `${(modules.actors.player.identity.background || formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6f4bfdefad86662e9fa5e0b", '未指定'))}`, `${(modules.actors.player.identity.personality || formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6f4bfdefad86662e9fa5e0b", '未指定'))}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_a5047b7e4c35eb8f7019b74b", `【主角目标】近期=${sfRuntimeP0}｜长期=${sfRuntimeP1}｜演绎=${sfRuntimeP2}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2}))(`${(modules.actors.player.identity.shortGoal || formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6f4bfdefad86662e9fa5e0b", '未指定'))}`, `${(modules.actors.player.identity.longGoal || formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6f4bfdefad86662e9fa5e0b", '未指定'))}`, `${(modules.actors.player.identity.portrayal || formatRuntimeContextText(sfRuntimeContextLocale, "/source_f6f4bfdefad86662e9fa5e0b", '未指定'))}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_6d96f9fe335a21761e2ac3fe", `【主角自有知识】公开=${sfRuntimeP0}｜私密=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(modules.actors.player.identity.publicKnowledge || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(modules.actors.player.identity.privateKnowledge || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_e58b53c1c42484658b384b4a", `【属性】力量=${sfRuntimeP0}｜体质=${sfRuntimeP1}｜敏捷=${sfRuntimeP2}｜道德=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(runtime.player.attributes.power)}`, `${(runtime.player.attributes.vitality)}`, `${(runtime.player.attributes.agility)}`, `${(runtime.relationships.morality)}`),
+      ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_12b2b3b6910736150d3b3318", `【派生战斗值】攻击=${sfRuntimeP0}｜防御=${sfRuntimeP1}｜暴击=${sfRuntimeP2}%｜先手=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(derived.playerStats.attack)}`, `${(derived.playerStats.defense)}`, `${(Math.round(derived.playerStats.criticalChance * 10_000) / 100)}`, `${(derived.playerStats.initiative)}`),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_728cc0eab8a055ea80503a53", '【已学技能】'), ...(skillLines.length ? skillLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_c888b1f9855326558820b62f", '【当前状态】'), ...(statusLines.length ? statusLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_b6acafed22cabfbbdd39800d", `【背包】${sfRuntimeP0}｜货币=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(Object.entries(inventoryQuantities).filter(([, quantity]) => quantity > 0).map(([key, quantity]) => `${itemByKey.get(key)?.title ?? key}×${quantity}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_2f8267a89ad55e6b6ccc4831", '空'))}`, `${(runtime.inventory.currency)}`),
+      ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_bbbd3487fd2b00d184c236d5", `【装备】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(equippedItemKeys).map(([slot, key]) => `${slot}=${key ? itemByKey.get(key)?.title ?? key : formatRuntimeContextText(sfRuntimeContextLocale, "/source_2f8267a89ad55e6b6ccc4831", '空')}`).join('、'))}`),
+      ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_46e85aaffcfd77312e68a784", `【区域认知】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(visibleRegions.map(item => `${item.title}=${item.knowledge}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
       directorContext.regionStatus,
-      `【已发现地点】${visibleLocations.map(item => `${item.locationKey}:${item.title}=${item.knowledge}`).join('、') || '无'}｜布局=${playerMap.layoutSource}`,
-      '【玩家可知相邻道路】', ...(visibleConnections.length ? visibleConnections.map(connection => {
+      ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_38ec55d28420db09faf01825", `【已发现地点】${sfRuntimeP0}｜布局=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(visibleLocations.map(item => `${item.locationKey}:${item.title}=${item.knowledge}`).join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(playerMap.layoutSource)}`),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_a8a120e4893fbbfe3c739ee1", '【玩家可知相邻道路】'), ...(visibleConnections.length ? visibleConnections.map(connection => {
         const destination = modules.world.locations.find(item => item.key === connection.destinationLocationKey)!
         const travel = travelOptions.find(option => option.edgeKey === connection.edgeKey && option.destinationLocationKey === connection.destinationLocationKey)
-        return `- ${connection.edgeKey}｜前往=${destination.key}:${destination.title}｜${connection.travelMinutes}分钟｜风险=${connection.riskProfile}｜${travel?.available ? `可执行=${travel.actionKey}` : `不可执行=${travel?.unavailableReasons[0]?.message ?? '未开放'}`}`
-      }) : ['- 无']),
-      '【已解锁快速旅行】', ...(fastTravelOptions.length ? fastTravelOptions.map(option => `- ${option.fastTravelPointKey}｜目标=${option.destinationLocationKey}:${option.destinationTitle}｜${option.travelMinutes == null ? '路线阻断' : `${option.travelMinutes}分钟`}｜${option.available ? `可执行=${option.actionKey}` : `不可执行=${option.unavailableReasons[0]?.message ?? '当前不可用'}`}`) : ['- 无可前往目标']),
-      '【当前位置人物】', ...(presentActors.length ? presentActors : ['- 无']),
-      '【可见任务】', ...(questLines.length ? questLines : ['- 无']),
-      '【玩家已知事实】', ...(knowledgeLines.length ? knowledgeLines : ['- 无']),
-      '【近期区域内容】', ...(directorContext.recentContent.length ? directorContext.recentContent : ['- 暂无新发放或随机事件']),
-      '【已获成就】', ...(directorContext.achievements.length ? directorContext.achievements : ['- 无']),
-      '【当前可执行Action闭集】', ...(availableActions.length ? availableActions.map(item => `- ${item.action.key}｜${item.action.category}｜${item.action.label}｜目标=${item.validTargetKeys.join('、') || '无'}`) : ['- 无']),
-      '【最近正式结果】', ...(feedback.length ? feedback.map(item => `- ${item.commandId}｜${item.status}｜${item.presentation.headline}${item.presentation.details.length ? `｜${item.presentation.details.join('；')}` : ''}`) : ['- 无']),
-      '自由输入只能映射到当前可执行Action；模型只能叙述正式Feedback Receipt已经提交的结果。不得创造地点、任务、人物、物品、随机结果或状态变化，也不得透露未发现地点、锁定任务、隐藏知识、NPC小传、保护状态、完整日程表或未来行踪。',
+        return ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_8a1c5a1017e98e84b5402659", `- ${sfRuntimeP0}｜前往=${sfRuntimeP1}:${sfRuntimeP2}｜${sfRuntimeP3}分钟｜风险=${sfRuntimeP4}｜${sfRuntimeP5}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5}))(`${(connection.edgeKey)}`, `${(destination.key)}`, `${(destination.title)}`, `${(connection.travelMinutes)}`, `${(connection.riskProfile)}`, `${(travel?.available ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_631b11ba797f887c7d9169ba", `可执行=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(travel.actionKey)}`) : ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_d5a522b86fcb102b1c211fde", `不可执行=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(travel?.unavailableReasons[0]?.message ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_d82d79ae27071e050942c18d", '未开放'))}`))}`)
+      }) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_3c36de4b337acee0dda0583b", '【已解锁快速旅行】'), ...(fastTravelOptions.length ? fastTravelOptions.map(option => ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_c21bf685ad1230051ea71b6d", `- ${sfRuntimeP0}｜目标=${sfRuntimeP1}:${sfRuntimeP2}｜${sfRuntimeP3}｜${sfRuntimeP4}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4}))(`${(option.fastTravelPointKey)}`, `${(option.destinationLocationKey)}`, `${(option.destinationTitle)}`, `${(option.travelMinutes == null ? formatRuntimeContextText(sfRuntimeContextLocale, "/source_df407503c54ef8bb593a36f4", '路线阻断') : ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_e235256e9729652257e7e4b7", `${sfRuntimeP0}分钟`, {p0: sfRuntimeP0}))(`${(option.travelMinutes)}`))}`, `${(option.available ? ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_631b11ba797f887c7d9169ba", `可执行=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(option.actionKey)}`) : ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_d5a522b86fcb102b1c211fde", `不可执行=${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(option.unavailableReasons[0]?.message ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_8d2c69445d32a5b45ab0a4d9", '当前不可用'))}`))}`)) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_985809877a54d0ab51514cd2", '- 无可前往目标')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_9986761549a83ed0426a06fe", '【当前位置人物】'), ...(presentActors.length ? presentActors : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_4ab202d41342103b2bd920b3", '【可见任务】'), ...(questLines.length ? questLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_51cead114bb56c2dea152ad4", '【玩家已知事实】'), ...(knowledgeLines.length ? knowledgeLines : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_e2740ceddfd42894e4f7aac5", '【近期区域内容】'), ...(directorContext.recentContent.length ? directorContext.recentContent : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_3effd602f4cc12ac2811ddc4", '- 暂无新发放或随机事件')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_8103cab0ace5df771006c4bb", '【已获成就】'), ...(directorContext.achievements.length ? directorContext.achievements : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_fd12900537432ef180898a69", '【当前可执行Action闭集】'), ...(availableActions.length ? availableActions.map(item => ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_cc1ee23741ba6735842ebaeb", `- ${sfRuntimeP0}｜${sfRuntimeP1}｜${sfRuntimeP2}｜目标=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(item.action.key)}`, `${(item.action.category)}`, `${(item.action.label)}`, `${(item.validTargetKeys.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`)) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_8512c1ba05adfe1fa832e664", '【最近正式结果】'), ...(feedback.length ? feedback.map(item => `- ${item.commandId}｜${item.status}｜${item.presentation.headline}${item.presentation.details.length ? `｜${item.presentation.details.join('；')}` : ''}`) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+      formatRuntimeContextText(sfRuntimeContextLocale, "/source_29f2f893bf13f25aac572503", '自由输入只能映射到当前可执行Action；模型只能叙述正式Feedback Receipt已经提交的结果。不得创造地点、任务、人物、物品、随机结果或状态变化，也不得透露未发现地点、锁定任务、隐藏知识、NPC小传、保护状态、完整日程表或未来行踪。'),
     ].join('\n')
   }
   if (!state.openWorld) return ''
@@ -1447,20 +1468,20 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
     .sort((left, right) => left.sequence - right.sequence).slice(-32)
   const visibleQuests = world.questInstances.filter(item => ['revealed', 'active', 'resolved', 'failed'].includes(item.status))
   return [
-    `【文字开放世界玩家视角】${session.title}｜tick=${world.tick}/${world.tickLimit}｜事件序号=${state.lastSequence}`,
-    `【冻结运行源】${playable.packageHash.slice(0, 16)}｜当前区域=${region.key}:${region.title}｜旅行=${world.travel ? `${world.travel.toRegionKey}(${world.travel.remainingTicks})` : '无'}`,
-    `【区域认知】${Object.entries(world.regionKnowledge).map(([key, value]) => `${key}=${value}`).join('、')}`,
-    `【关注级别】${Object.entries(world.attentionLevels).map(([key, value]) => `${key}=${value}`).join('、')}`,
-    `【当前区域资源】${Object.entries(projection.resources).map(([key, value]) => `${key}=${value}`).join('、')}`,
-    `【当前区域指标】${Object.entries(projection.metrics).map(([key, value]) => `${key}=${value}`).join('、')}`,
-    `【当前区域问题】${Object.entries(projection.issuePressures).map(([key, value]) => `${key}=${value}`).join('、')}`,
-    `【在地人物】${region.residentParticipantKeys.join('、') || '无'}｜【组织】${region.organizationKeys.join('、') || '无'}`,
-    '【已公开任务实例】',
-    ...(visibleQuests.length ? visibleQuests.map(quest => `- ${quest.instanceKey}｜${quest.status}｜${quest.questKey}｜${quest.title}｜区域=${quest.regionKey}｜渠道=${quest.channelKey}｜${quest.description}`) : ['- 无']),
-    '【可引用正式事件】',
-    ...(recentEvents.length ? recentEvents.map(event => `- #${event.sequence}｜${event.type}｜actor=${event.actorKey ?? '无'}｜target=${event.targetKey ?? '无'}`) : ['- 无']),
-    `【Narrative】节点=${state.narrative?.currentNodeKey ?? '无'}｜可用选择=${state.narrative?.availableChoiceKeys?.join('、') || '无'}`,
-    '模型只能润色已公开任务或叙述有正式事件证据的场景；不得创造新任务、人物、组织、地点、资源变化、旅行结果或世界事实。',
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_799357291c24b875b658a06d", `【文字开放世界玩家视角】${sfRuntimeP0}｜tick=${sfRuntimeP1}/${sfRuntimeP2}｜事件序号=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(session.title)}`, `${(world.tick)}`, `${(world.tickLimit)}`, `${(state.lastSequence)}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_413b1ad391ae50ad5c2732c6", `【冻结运行源】${sfRuntimeP0}｜当前区域=${sfRuntimeP1}:${sfRuntimeP2}｜旅行=${sfRuntimeP3}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3}))(`${(playable.packageHash.slice(0, 16))}`, `${(region.key)}`, `${(region.title)}`, `${(world.travel ? `${world.travel.toRegionKey}(${world.travel.remainingTicks})` : formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_46e85aaffcfd77312e68a784", `【区域认知】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(world.regionKnowledge).map(([key, value]) => `${key}=${value}`).join('、'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_cac41b9474991919cc11c391", `【关注级别】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(world.attentionLevels).map(([key, value]) => `${key}=${value}`).join('、'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_c325f8ccc3fd08bb2332b0c4", `【当前区域资源】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(projection.resources).map(([key, value]) => `${key}=${value}`).join('、'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_b1dc33f81305fcdf41a6c174", `【当前区域指标】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(projection.metrics).map(([key, value]) => `${key}=${value}`).join('、'))}`),
+    ((sfRuntimeP0: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_f49adf92c0e3e16fdc0f3206", `【当前区域问题】${sfRuntimeP0}`, {p0: sfRuntimeP0}))(`${(Object.entries(projection.issuePressures).map(([key, value]) => `${key}=${value}`).join('、'))}`),
+    ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_58a973fa5f0e3af6bf5159d7", `【在地人物】${sfRuntimeP0}｜【组织】${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(region.residentParticipantKeys.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(region.organizationKeys.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_39fd44f44459d3b3c1c2eb17", '【已公开任务实例】'),
+    ...(visibleQuests.length ? visibleQuests.map(quest => ((sfRuntimeP0: string, sfRuntimeP1: string, sfRuntimeP2: string, sfRuntimeP3: string, sfRuntimeP4: string, sfRuntimeP5: string, sfRuntimeP6: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_17095ea4fb8a7ac006397eaa", `- ${sfRuntimeP0}｜${sfRuntimeP1}｜${sfRuntimeP2}｜${sfRuntimeP3}｜区域=${sfRuntimeP4}｜渠道=${sfRuntimeP5}｜${sfRuntimeP6}`, {p0: sfRuntimeP0, p1: sfRuntimeP1, p2: sfRuntimeP2, p3: sfRuntimeP3, p4: sfRuntimeP4, p5: sfRuntimeP5, p6: sfRuntimeP6}))(`${(quest.instanceKey)}`, `${(quest.status)}`, `${(quest.questKey)}`, `${(quest.title)}`, `${(quest.regionKey)}`, `${(quest.channelKey)}`, `${(quest.description)}`)) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_3822b3aa35a81e55ade082da", '【可引用正式事件】'),
+    ...(recentEvents.length ? recentEvents.map(event => `- #${event.sequence}｜${event.type}｜actor=${event.actorKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无')}｜target=${event.targetKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无')}`) : [formatRuntimeContextText(sfRuntimeContextLocale, "/source_f8f18b51b867601a5872587b", '- 无')]),
+    ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_7e3c306ddf885c14637fcb51", `【Narrative】节点=${sfRuntimeP0}｜可用选择=${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(state.narrative?.currentNodeKey ?? formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`, `${(state.narrative?.availableChoiceKeys?.join('、') || formatRuntimeContextText(sfRuntimeContextLocale, "/source_efa86a355b4287393093029c", '无'))}`),
+    formatRuntimeContextText(sfRuntimeContextLocale, "/source_109617f6f432ba1c51f4a3dc", '模型只能润色已公开任务或叙述有正式事件证据的场景；不得创造新任务、人物、组织、地点、资源变化、旅行结果或世界事实。'),
   ].join('\n')
 }
 

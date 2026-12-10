@@ -1,0 +1,3438 @@
+{
+  "schema": "storyforge.i18n.runtime-context-integration.v1",
+  "baseCommit": "6c22065c4b7b9b3f84dc818672045a01a5f1c6d4",
+  "sourceFiles": [
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "previousHash": "a67a2b6becf111e34d5483ad51379620fd286d025ee726d5039346e36bab5e87",
+      "sha256": "4cfc6d5d5af2e9c494f1e9a67c2aedb312159e26af28c446f13ebe837f4b05ce",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "functions": [
+    {
+      "name": "readProductRuntimeContext",
+      "start": 58908,
+      "end": 64659,
+      "records": 47
+    },
+    {
+      "name": "readChatMemoryReviewContext",
+      "start": 64661,
+      "end": 65145,
+      "records": 1
+    },
+    {
+      "name": "readChatSituationCandidateContext",
+      "start": 65147,
+      "end": 66133,
+      "records": 1
+    },
+    {
+      "name": "readChatActionRevisionContext",
+      "start": 68763,
+      "end": 69672,
+      "records": 1
+    },
+    {
+      "name": "readChatActionCandidateContext",
+      "start": 69674,
+      "end": 70133,
+      "records": 3
+    },
+    {
+      "name": "readInteractionRuntimeContext",
+      "start": 75260,
+      "end": 79544,
+      "records": 10
+    },
+    {
+      "name": "readAiTownRuntimeContext",
+      "start": 79546,
+      "end": 79826,
+      "records": 1
+    },
+    {
+      "name": "readAdventureRuntimeContext",
+      "start": 86257,
+      "end": 90498,
+      "records": 29
+    },
+    {
+      "name": "readTextOpenWorldEvolutionRuntimeContext",
+      "start": 90500,
+      "end": 93514,
+      "records": 24
+    },
+    {
+      "name": "readOpenWorldRuntimeContext",
+      "start": 93516,
+      "end": 109014,
+      "records": 106
+    }
+  ],
+  "bindings": [
+    {
+      "start": 60211,
+      "end": 60341,
+      "line": 847,
+      "key": "/source_98fb2d9858fe5f9b47687374",
+      "keyStart": 60260,
+      "keyEnd": 60294,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 60296,
+      "legacyEnd": 60321
+    },
+    {
+      "start": 61386,
+      "end": 61676,
+      "line": 866,
+      "key": "/source_4ceb03ffd069295f808b8479",
+      "keyStart": 61435,
+      "keyEnd": 61469,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 61471,
+      "legacyEnd": 61571
+    },
+    {
+      "start": 61937,
+      "end": 62062,
+      "line": 866,
+      "key": "/source_30c3f72d8f5519dcb2ba6709",
+      "keyStart": 61986,
+      "keyEnd": 62020,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 62022,
+      "legacyEnd": 62042
+    },
+    {
+      "start": 62467,
+      "end": 62663,
+      "line": 874,
+      "key": "/source_caf42c5dd85a73d5b63102ce",
+      "keyStart": 62516,
+      "keyEnd": 62550,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 62552,
+      "legacyEnd": 62609
+    },
+    {
+      "start": 62691,
+      "end": 62782,
+      "line": 874,
+      "key": "/source_f6e0d6919f8e55ded60f6a37",
+      "keyStart": 62740,
+      "keyEnd": 62774,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 62776,
+      "legacyEnd": 62781
+    },
+    {
+      "start": 62940,
+      "end": 63029,
+      "line": 874,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 62989,
+      "keyEnd": 63023,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 63025,
+      "legacyEnd": 63028
+    },
+    {
+      "start": 63107,
+      "end": 63306,
+      "line": 875,
+      "key": "/source_994c01232a67d799c44f195e",
+      "keyStart": 63156,
+      "keyEnd": 63190,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 63192,
+      "legacyEnd": 63252
+    },
+    {
+      "start": 63356,
+      "end": 63445,
+      "line": 875,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 63405,
+      "keyEnd": 63439,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 63441,
+      "legacyEnd": 63444
+    },
+    {
+      "start": 63485,
+      "end": 63574,
+      "line": 875,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 63534,
+      "keyEnd": 63568,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 63570,
+      "legacyEnd": 63573
+    },
+    {
+      "start": 63694,
+      "end": 63885,
+      "line": 876,
+      "key": "/source_71e86b8b726595a8d88cc94b",
+      "keyStart": 63743,
+      "keyEnd": 63777,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 63779,
+      "legacyEnd": 63831
+    },
+    {
+      "start": 64166,
+      "end": 64491,
+      "line": 878,
+      "key": "/source_3f66624e770de901dcf49164",
+      "keyStart": 64215,
+      "keyEnd": 64249,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 64251,
+      "legacyEnd": 64369
+    },
+    {
+      "start": 64646,
+      "end": 64736,
+      "line": 878,
+      "key": "/source_053461ce86d265729d98285c",
+      "keyStart": 64695,
+      "keyEnd": 64729,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 64731,
+      "legacyEnd": 64735
+    },
+    {
+      "start": 64739,
+      "end": 64829,
+      "line": 878,
+      "key": "/source_772d834db49ccda1adb7a8b4",
+      "keyStart": 64788,
+      "keyEnd": 64822,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 64824,
+      "legacyEnd": 64828
+    },
+    {
+      "start": 65035,
+      "end": 65329,
+      "line": 881,
+      "key": "/source_1ebad04cd94482e9ea66fd1b",
+      "keyStart": 65084,
+      "keyEnd": 65118,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 65120,
+      "legacyEnd": 65224
+    },
+    {
+      "start": 65529,
+      "end": 65685,
+      "line": 881,
+      "key": "/source_65d7ab7e300e01b646a41659",
+      "keyStart": 65578,
+      "keyEnd": 65612,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 65614,
+      "legacyEnd": 65648
+    },
+    {
+      "start": 65743,
+      "end": 65834,
+      "line": 881,
+      "key": "/source_f3a76d896853c1df27830b27",
+      "keyStart": 65792,
+      "keyEnd": 65826,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 65828,
+      "legacyEnd": 65833
+    },
+    {
+      "start": 65970,
+      "end": 66203,
+      "line": 884,
+      "key": "/source_124e75dee2b5c55fcfded1a0",
+      "keyStart": 66019,
+      "keyEnd": 66053,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 66055,
+      "legacyEnd": 66132
+    },
+    {
+      "start": 66334,
+      "end": 66423,
+      "line": 884,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 66383,
+      "keyEnd": 66417,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 66419,
+      "legacyEnd": 66422
+    },
+    {
+      "start": 66593,
+      "end": 66720,
+      "line": 887,
+      "key": "/source_be1c9ebe8d4b5ec8c37cf44e",
+      "keyStart": 66642,
+      "keyEnd": 66676,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 66678,
+      "legacyEnd": 66700
+    },
+    {
+      "start": 67036,
+      "end": 67125,
+      "line": 889,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 67085,
+      "keyEnd": 67119,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 67121,
+      "legacyEnd": 67124
+    },
+    {
+      "start": 67251,
+      "end": 67520,
+      "line": 890,
+      "key": "/source_98bda9029f76de6ff0c2263e",
+      "keyStart": 67300,
+      "keyEnd": 67334,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 67336,
+      "legacyEnd": 67432
+    },
+    {
+      "start": 67711,
+      "end": 67841,
+      "line": 894,
+      "key": "/source_f87d951763b68f4723ce5fc5",
+      "keyStart": 67760,
+      "keyEnd": 67794,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 67796,
+      "legacyEnd": 67821
+    },
+    {
+      "start": 67873,
+      "end": 67963,
+      "line": 894,
+      "key": "/source_4727e6ddb141863b54ba9d3a",
+      "keyStart": 67922,
+      "keyEnd": 67956,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 67958,
+      "legacyEnd": 67962
+    },
+    {
+      "start": 68165,
+      "end": 68456,
+      "line": 896,
+      "key": "/source_53c0638d2c9d728b67f80a24",
+      "keyStart": 68214,
+      "keyEnd": 68248,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 68250,
+      "legacyEnd": 68351
+    },
+    {
+      "start": 68604,
+      "end": 68729,
+      "line": 896,
+      "key": "/source_4bcf04ac4a1671c23f7203f0",
+      "keyStart": 68653,
+      "keyEnd": 68687,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 68689,
+      "legacyEnd": 68709
+    },
+    {
+      "start": 69051,
+      "end": 69378,
+      "line": 899,
+      "key": "/source_569f8ab03a63b2e07a83224c",
+      "keyStart": 69100,
+      "keyEnd": 69134,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 69136,
+      "legacyEnd": 69256
+    },
+    {
+      "start": 69488,
+      "end": 69578,
+      "line": 899,
+      "key": "/source_1882ae19b6a20526ebd7e976",
+      "keyStart": 69537,
+      "keyEnd": 69571,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 69573,
+      "legacyEnd": 69577
+    },
+    {
+      "start": 69611,
+      "end": 69700,
+      "line": 899,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 69660,
+      "keyEnd": 69694,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 69696,
+      "legacyEnd": 69699
+    },
+    {
+      "start": 69912,
+      "end": 70114,
+      "line": 904,
+      "key": "/source_4c69b8879127c525236af28e",
+      "keyStart": 69961,
+      "keyEnd": 69995,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 69997,
+      "legacyEnd": 70060
+    },
+    {
+      "start": 70160,
+      "end": 70251,
+      "line": 904,
+      "key": "/source_f6e0d6919f8e55ded60f6a37",
+      "keyStart": 70209,
+      "keyEnd": 70243,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 70245,
+      "legacyEnd": 70250
+    },
+    {
+      "start": 70401,
+      "end": 70567,
+      "line": 905,
+      "key": "/source_6c3492332220ee0b65c6dee5",
+      "keyStart": 70450,
+      "keyEnd": 70484,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 70486,
+      "legacyEnd": 70530
+    },
+    {
+      "start": 70639,
+      "end": 70728,
+      "line": 905,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 70688,
+      "keyEnd": 70722,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 70724,
+      "legacyEnd": 70727
+    },
+    {
+      "start": 70843,
+      "end": 70932,
+      "line": 905,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 70892,
+      "keyEnd": 70926,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 70928,
+      "legacyEnd": 70931
+    },
+    {
+      "start": 71051,
+      "end": 71290,
+      "line": 908,
+      "key": "/source_9bdcd8b0e8fd22117076c41d",
+      "keyStart": 71100,
+      "keyEnd": 71134,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 71136,
+      "legacyEnd": 71219
+    },
+    {
+      "start": 71455,
+      "end": 71664,
+      "line": 909,
+      "key": "/source_541a82c72be64b5b68f15d87",
+      "keyStart": 71504,
+      "keyEnd": 71538,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 71540,
+      "legacyEnd": 71610
+    },
+    {
+      "start": 71760,
+      "end": 71865,
+      "line": 910,
+      "key": "/source_7fdb60e9f26ee0f351a0b02a",
+      "keyStart": 71809,
+      "keyEnd": 71843,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 71845,
+      "legacyEnd": 71864
+    },
+    {
+      "start": 71911,
+      "end": 72007,
+      "line": 911,
+      "key": "/source_19cc98b69f3ec96db14facdd",
+      "keyStart": 71960,
+      "keyEnd": 71994,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 71996,
+      "legacyEnd": 72006
+    },
+    {
+      "start": 72015,
+      "end": 72114,
+      "line": 912,
+      "key": "/source_8fe2295d9440c1f15cc96d3c",
+      "keyStart": 72064,
+      "keyEnd": 72098,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 72100,
+      "legacyEnd": 72113
+    },
+    {
+      "start": 72160,
+      "end": 72257,
+      "line": 913,
+      "key": "/source_f77f1512faf538ba655528f2",
+      "keyStart": 72209,
+      "keyEnd": 72243,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 72245,
+      "legacyEnd": 72256
+    },
+    {
+      "start": 72265,
+      "end": 72364,
+      "line": 914,
+      "key": "/source_4fd9ad937a8946d7c259f0db",
+      "keyStart": 72314,
+      "keyEnd": 72348,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 72350,
+      "legacyEnd": 72363
+    },
+    {
+      "start": 72410,
+      "end": 72504,
+      "line": 915,
+      "key": "/source_0c2dd233f6acae41195f8875",
+      "keyStart": 72459,
+      "keyEnd": 72493,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 72495,
+      "legacyEnd": 72503
+    },
+    {
+      "start": 72512,
+      "end": 72613,
+      "line": 916,
+      "key": "/source_70f7897d0eaf7dcafa77d639",
+      "keyStart": 72561,
+      "keyEnd": 72595,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 72597,
+      "legacyEnd": 72612
+    },
+    {
+      "start": 72665,
+      "end": 72759,
+      "line": 917,
+      "key": "/source_3c1a1c9c70bdc1655409e231",
+      "keyStart": 72714,
+      "keyEnd": 72748,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 72750,
+      "legacyEnd": 72758
+    },
+    {
+      "start": 72792,
+      "end": 72893,
+      "line": 918,
+      "key": "/source_60f69463e3880dd926ef5e27",
+      "keyStart": 72841,
+      "keyEnd": 72875,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 72877,
+      "legacyEnd": 72892
+    },
+    {
+      "start": 72952,
+      "end": 73060,
+      "line": 919,
+      "key": "/source_397bb0290785ad42249d7c15",
+      "keyStart": 73001,
+      "keyEnd": 73035,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 73037,
+      "legacyEnd": 73059
+    },
+    {
+      "start": 73595,
+      "end": 73739,
+      "line": 928,
+      "key": "/source_cb7b0d80ccb9b7a130fc72a7",
+      "keyStart": 73644,
+      "keyEnd": 73678,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 73680,
+      "legacyEnd": 73719
+    },
+    {
+      "start": 74960,
+      "end": 75104,
+      "line": 943,
+      "key": "/source_fd3ac1d4304cb5367215857f",
+      "keyStart": 75009,
+      "keyEnd": 75043,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 75045,
+      "legacyEnd": 75084
+    },
+    {
+      "start": 78648,
+      "end": 78793,
+      "line": 986,
+      "key": "/source_8e589179bd974cd8a248c90e",
+      "keyStart": 78697,
+      "keyEnd": 78731,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 78733,
+      "legacyEnd": 78773
+    },
+    {
+      "start": 79402,
+      "end": 79519,
+      "line": 996,
+      "key": "/source_fb2c884d8c58779cdc5e0df8",
+      "keyStart": 79451,
+      "keyEnd": 79485,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 79487,
+      "legacyEnd": 79518
+    },
+    {
+      "start": 79547,
+      "end": 79668,
+      "line": 996,
+      "key": "/source_f00eaf93d4e8eff3a2e8a720",
+      "keyStart": 79596,
+      "keyEnd": 79630,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 79632,
+      "legacyEnd": 79667
+    },
+    {
+      "start": 79671,
+      "end": 79783,
+      "line": 996,
+      "key": "/source_326121ed52ab1eb164c59215",
+      "keyStart": 79720,
+      "keyEnd": 79754,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 79756,
+      "legacyEnd": 79782
+    },
+    {
+      "start": 88783,
+      "end": 89013,
+      "line": 1122,
+      "key": "/source_f4895117967dd2a838b262a6",
+      "keyStart": 88832,
+      "keyEnd": 88866,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 88868,
+      "legacyEnd": 88942
+    },
+    {
+      "start": 89088,
+      "end": 89180,
+      "line": 1122,
+      "key": "/source_2e4e2c2dd17a1317b26753ea",
+      "keyStart": 89137,
+      "keyEnd": 89171,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 89173,
+      "legacyEnd": 89179
+    },
+    {
+      "start": 89269,
+      "end": 89432,
+      "line": 1123,
+      "key": "/source_56691bbe9fb9fc25784a1d36",
+      "keyStart": 89318,
+      "keyEnd": 89352,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 89354,
+      "legacyEnd": 89395
+    },
+    {
+      "start": 89525,
+      "end": 89624,
+      "line": 1124,
+      "key": "/source_125fd951081540abe1a7b0f8",
+      "keyStart": 89574,
+      "keyEnd": 89608,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 89610,
+      "legacyEnd": 89623
+    },
+    {
+      "start": 89725,
+      "end": 89816,
+      "line": 1125,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 89774,
+      "keyEnd": 89808,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 89810,
+      "legacyEnd": 89815
+    },
+    {
+      "start": 89824,
+      "end": 89922,
+      "line": 1126,
+      "key": "/source_e3d45f495c601b0fadb30dfa",
+      "keyStart": 89873,
+      "keyEnd": 89907,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 89909,
+      "legacyEnd": 89921
+    },
+    {
+      "start": 90028,
+      "end": 90186,
+      "line": 1127,
+      "key": "/source_0104e80fcab6be45b659c465",
+      "keyStart": 90077,
+      "keyEnd": 90111,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 90113,
+      "legacyEnd": 90149
+    },
+    {
+      "start": 90251,
+      "end": 90341,
+      "line": 1127,
+      "key": "/source_0d98ffa2cf7ba5d5975d2895",
+      "keyStart": 90300,
+      "keyEnd": 90334,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 90336,
+      "legacyEnd": 90340
+    },
+    {
+      "start": 90350,
+      "end": 90441,
+      "line": 1127,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 90399,
+      "keyEnd": 90433,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 90435,
+      "legacyEnd": 90440
+    },
+    {
+      "start": 90449,
+      "end": 90595,
+      "line": 1128,
+      "key": "/source_7bfdaa6a91335f2414524406",
+      "keyStart": 90498,
+      "keyEnd": 90532,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 90534,
+      "legacyEnd": 90594
+    },
+    {
+      "start": 91105,
+      "end": 91255,
+      "line": 1139,
+      "key": "/source_c543c96885ef3d5fdab7c10e",
+      "keyStart": 91154,
+      "keyEnd": 91188,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 91190,
+      "legacyEnd": 91254
+    },
+    {
+      "start": 94405,
+      "end": 94468,
+      "line": 1175,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 94428,
+      "keyEnd": 94462,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 94464,
+      "legacyEnd": 94467
+    },
+    {
+      "start": 97320,
+      "end": 97383,
+      "line": 1191,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 97343,
+      "keyEnd": 97377,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 97379,
+      "legacyEnd": 97382
+    },
+    {
+      "start": 100266,
+      "end": 100357,
+      "line": 1236,
+      "key": "/source_33d8af75535e9295398dd96d",
+      "keyStart": 100315,
+      "keyEnd": 100349,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 100351,
+      "legacyEnd": 100356
+    },
+    {
+      "start": 100360,
+      "end": 100451,
+      "line": 1236,
+      "key": "/source_f9a2dd40318078b2ad027717",
+      "keyStart": 100409,
+      "keyEnd": 100443,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 100445,
+      "legacyEnd": 100450
+    },
+    {
+      "start": 100544,
+      "end": 100635,
+      "line": 1238,
+      "key": "/source_0622dcc441102854e73c7e47",
+      "keyStart": 100593,
+      "keyEnd": 100627,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 100629,
+      "legacyEnd": 100634
+    },
+    {
+      "start": 100767,
+      "end": 100858,
+      "line": 1240,
+      "key": "/source_89da98c2041b2c4dc3fb6cd2",
+      "keyStart": 100816,
+      "keyEnd": 100850,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 100852,
+      "legacyEnd": 100857
+    },
+    {
+      "start": 100887,
+      "end": 101013,
+      "line": 1240,
+      "key": "/source_404f760448ffe303200ff8cb",
+      "keyStart": 100936,
+      "keyEnd": 100970,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 100972,
+      "legacyEnd": 100993
+    },
+    {
+      "start": 101374,
+      "end": 101577,
+      "line": 1244,
+      "key": "/source_14bd844670adf34bc0d310d7",
+      "keyStart": 101423,
+      "keyEnd": 101457,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 101459,
+      "legacyEnd": 101523
+    },
+    {
+      "start": 101743,
+      "end": 101938,
+      "line": 1245,
+      "key": "/source_34dac470450b6c6c12fb53cd",
+      "keyStart": 101792,
+      "keyEnd": 101826,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 101828,
+      "legacyEnd": 101884
+    },
+    {
+      "start": 102044,
+      "end": 102172,
+      "line": 1246,
+      "key": "/source_849329f9807592fe526f21d1",
+      "keyStart": 102093,
+      "keyEnd": 102127,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 102129,
+      "legacyEnd": 102152
+    },
+    {
+      "start": 102300,
+      "end": 102389,
+      "line": 1246,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 102349,
+      "keyEnd": 102383,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 102385,
+      "legacyEnd": 102388
+    },
+    {
+      "start": 102425,
+      "end": 102550,
+      "line": 1247,
+      "key": "/source_cf1bdfb22c4667b5fb863abb",
+      "keyStart": 102474,
+      "keyEnd": 102508,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 102510,
+      "legacyEnd": 102530
+    },
+    {
+      "start": 102579,
+      "end": 102668,
+      "line": 1247,
+      "key": "/source_2f8267a89ad55e6b6ccc4831",
+      "keyStart": 102628,
+      "keyEnd": 102662,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 102664,
+      "legacyEnd": 102667
+    },
+    {
+      "start": 102704,
+      "end": 102829,
+      "line": 1248,
+      "key": "/source_e3a28ba370ac57f18dfcccc8",
+      "keyStart": 102753,
+      "keyEnd": 102787,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 102789,
+      "legacyEnd": 102809
+    },
+    {
+      "start": 102931,
+      "end": 103020,
+      "line": 1248,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 102980,
+      "keyEnd": 103014,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 103016,
+      "legacyEnd": 103019
+    },
+    {
+      "start": 103056,
+      "end": 103181,
+      "line": 1249,
+      "key": "/source_70a4ffe22d4b9bec31e0d0cf",
+      "keyStart": 103105,
+      "keyEnd": 103139,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 103141,
+      "legacyEnd": 103161
+    },
+    {
+      "start": 103283,
+      "end": 103372,
+      "line": 1249,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 103332,
+      "keyEnd": 103366,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 103368,
+      "legacyEnd": 103371
+    },
+    {
+      "start": 103408,
+      "end": 103533,
+      "line": 1250,
+      "key": "/source_dc08f32016bae046e5767de4",
+      "keyStart": 103457,
+      "keyEnd": 103491,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 103493,
+      "legacyEnd": 103513
+    },
+    {
+      "start": 103667,
+      "end": 103756,
+      "line": 1250,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 103716,
+      "keyEnd": 103750,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 103752,
+      "legacyEnd": 103755
+    },
+    {
+      "start": 103766,
+      "end": 103858,
+      "line": 1251,
+      "key": "/source_611fa2f77163fdef9b60a037",
+      "keyStart": 103815,
+      "keyEnd": 103849,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 103851,
+      "legacyEnd": 103857
+    },
+    {
+      "start": 103890,
+      "end": 103981,
+      "line": 1251,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 103939,
+      "keyEnd": 103973,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 103975,
+      "legacyEnd": 103980
+    },
+    {
+      "start": 103989,
+      "end": 104087,
+      "line": 1252,
+      "key": "/source_b9ac76611f4a856adc65f22d",
+      "keyStart": 104038,
+      "keyEnd": 104072,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 104074,
+      "legacyEnd": 104086
+    },
+    {
+      "start": 104129,
+      "end": 104220,
+      "line": 1252,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 104178,
+      "keyEnd": 104212,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 104214,
+      "legacyEnd": 104219
+    },
+    {
+      "start": 104254,
+      "end": 104397,
+      "line": 1253,
+      "key": "/source_b1a93a83d3670ce35bc6444c",
+      "keyStart": 104303,
+      "keyEnd": 104337,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 104339,
+      "legacyEnd": 104377
+    },
+    {
+      "start": 104522,
+      "end": 104661,
+      "line": 1254,
+      "key": "/source_f452f82fa207e83fd0a76d52",
+      "keyStart": 104571,
+      "keyEnd": 104605,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 104607,
+      "legacyEnd": 104641
+    },
+    {
+      "start": 104760,
+      "end": 104932,
+      "line": 1255,
+      "key": "/source_7e3c306ddf885c14637fcb51",
+      "keyStart": 104809,
+      "keyEnd": 104843,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 104845,
+      "legacyEnd": 104895
+    },
+    {
+      "start": 104973,
+      "end": 105062,
+      "line": 1255,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 105022,
+      "keyEnd": 105056,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 105058,
+      "legacyEnd": 105061
+    },
+    {
+      "start": 105122,
+      "end": 105211,
+      "line": 1255,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 105171,
+      "keyEnd": 105205,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 105207,
+      "legacyEnd": 105210
+    },
+    {
+      "start": 105221,
+      "end": 105317,
+      "line": 1256,
+      "key": "/source_5d55f16f8cd8178ab3a08173",
+      "keyStart": 105270,
+      "keyEnd": 105304,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 105306,
+      "legacyEnd": 105316
+    },
+    {
+      "start": 105349,
+      "end": 105440,
+      "line": 1256,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 105398,
+      "keyEnd": 105432,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 105434,
+      "legacyEnd": 105439
+    },
+    {
+      "start": 105448,
+      "end": 105600,
+      "line": 1257,
+      "key": "/source_a0b9c625d5df9839767e9a63",
+      "keyStart": 105497,
+      "keyEnd": 105531,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 105533,
+      "legacyEnd": 105599
+    },
+    {
+      "start": 107473,
+      "end": 107752,
+      "line": 1290,
+      "key": "/source_22717a938b49cfc5218643f5",
+      "keyStart": 107522,
+      "keyEnd": 107556,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 107558,
+      "legacyEnd": 107664
+    },
+    {
+      "start": 107957,
+      "end": 108122,
+      "line": 1291,
+      "key": "/source_af50c89141397acd82679184",
+      "keyStart": 108006,
+      "keyEnd": 108040,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 108042,
+      "legacyEnd": 108085
+    },
+    {
+      "start": 108237,
+      "end": 108362,
+      "line": 1292,
+      "key": "/source_e3a28ba370ac57f18dfcccc8",
+      "keyStart": 108286,
+      "keyEnd": 108320,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 108322,
+      "legacyEnd": 108342
+    },
+    {
+      "start": 108467,
+      "end": 108556,
+      "line": 1292,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 108516,
+      "keyEnd": 108550,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 108552,
+      "legacyEnd": 108555
+    },
+    {
+      "start": 108592,
+      "end": 108717,
+      "line": 1293,
+      "key": "/source_0d863ad1ac67adfaac61743a",
+      "keyStart": 108641,
+      "keyEnd": 108675,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 108677,
+      "legacyEnd": 108697
+    },
+    {
+      "start": 108820,
+      "end": 108909,
+      "line": 1293,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 108869,
+      "keyEnd": 108903,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 108905,
+      "legacyEnd": 108908
+    },
+    {
+      "start": 108919,
+      "end": 109014,
+      "line": 1294,
+      "key": "/source_e82b5a71570f59a2d8caafca",
+      "keyStart": 108968,
+      "keyEnd": 109002,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 109004,
+      "legacyEnd": 109013
+    },
+    {
+      "start": 109243,
+      "end": 109500,
+      "line": 1297,
+      "key": "/source_4298aedda2c22702f3fd0174",
+      "keyStart": 109292,
+      "keyEnd": 109326,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 109328,
+      "legacyEnd": 109412
+    },
+    {
+      "start": 109596,
+      "end": 109686,
+      "line": 1297,
+      "key": "/source_67a532217bd0252c5a846b45",
+      "keyStart": 109645,
+      "keyEnd": 109679,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 109681,
+      "legacyEnd": 109685
+    },
+    {
+      "start": 109689,
+      "end": 109779,
+      "line": 1297,
+      "key": "/source_96166b052149b9b80bd27087",
+      "keyStart": 109738,
+      "keyEnd": 109772,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 109774,
+      "legacyEnd": 109778
+    },
+    {
+      "start": 109805,
+      "end": 109896,
+      "line": 1297,
+      "key": "/source_b7aae49b52a386dc3cf3e737",
+      "keyStart": 109854,
+      "keyEnd": 109888,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 109890,
+      "legacyEnd": 109895
+    },
+    {
+      "start": 109899,
+      "end": 109990,
+      "line": 1297,
+      "key": "/source_dc9591e56d502b436c29bdd2",
+      "keyStart": 109948,
+      "keyEnd": 109982,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 109984,
+      "legacyEnd": 109989
+    },
+    {
+      "start": 110007,
+      "end": 110103,
+      "line": 1299,
+      "key": "/source_53c1b3ae6fbbfc32d714f726",
+      "keyStart": 110056,
+      "keyEnd": 110090,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 110092,
+      "legacyEnd": 110102
+    },
+    {
+      "start": 110218,
+      "end": 110309,
+      "line": 1300,
+      "key": "/source_89da98c2041b2c4dc3fb6cd2",
+      "keyStart": 110267,
+      "keyEnd": 110301,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 110303,
+      "legacyEnd": 110308
+    },
+    {
+      "start": 110338,
+      "end": 110464,
+      "line": 1300,
+      "key": "/source_404f760448ffe303200ff8cb",
+      "keyStart": 110387,
+      "keyEnd": 110421,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 110423,
+      "legacyEnd": 110444
+    },
+    {
+      "start": 110494,
+      "end": 110590,
+      "line": 1301,
+      "key": "/source_0a14186abf0046d60b52901a",
+      "keyStart": 110543,
+      "keyEnd": 110577,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 110579,
+      "legacyEnd": 110589
+    },
+    {
+      "start": 110760,
+      "end": 111021,
+      "line": 1302,
+      "key": "/source_187e12f2599d948f9a584c6a",
+      "keyStart": 110809,
+      "keyEnd": 110843,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 110845,
+      "legacyEnd": 110933
+    },
+    {
+      "start": 111138,
+      "end": 111231,
+      "line": 1302,
+      "key": "/source_bb2bf82b768b676e01a6366b",
+      "keyStart": 111187,
+      "keyEnd": 111221,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 111223,
+      "legacyEnd": 111230
+    },
+    {
+      "start": 111260,
+      "end": 111352,
+      "line": 1302,
+      "key": "/source_b319d4f8b5d2daecab20b31a",
+      "keyStart": 111309,
+      "keyEnd": 111343,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 111345,
+      "legacyEnd": 111351
+    },
+    {
+      "start": 111428,
+      "end": 111637,
+      "line": 1303,
+      "key": "/source_96a9976f1f0c294ae583b969",
+      "keyStart": 111477,
+      "keyEnd": 111511,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 111513,
+      "legacyEnd": 111583
+    },
+    {
+      "start": 111678,
+      "end": 111767,
+      "line": 1303,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 111727,
+      "keyEnd": 111761,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 111763,
+      "legacyEnd": 111766
+    },
+    {
+      "start": 111827,
+      "end": 111916,
+      "line": 1303,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 111876,
+      "keyEnd": 111910,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 111912,
+      "legacyEnd": 111915
+    },
+    {
+      "start": 111966,
+      "end": 112057,
+      "line": 1303,
+      "key": "/source_898f3c720c277e3734591101",
+      "keyStart": 112015,
+      "keyEnd": 112049,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 112051,
+      "legacyEnd": 112056
+    },
+    {
+      "start": 112067,
+      "end": 112223,
+      "line": 1304,
+      "key": "/source_f21e9ed8adc899767eb5fea5",
+      "keyStart": 112116,
+      "keyEnd": 112150,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 112152,
+      "legacyEnd": 112222
+    },
+    {
+      "start": 117426,
+      "end": 117774,
+      "line": 1384,
+      "key": "/source_b94de5a111754f2d3192f70d",
+      "keyStart": 117475,
+      "keyEnd": 117509,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 117511,
+      "legacyEnd": 117635
+    },
+    {
+      "start": 117941,
+      "end": 118066,
+      "line": 1384,
+      "key": "/source_74f3d28929f015ed343afead",
+      "keyStart": 117990,
+      "keyEnd": 118024,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 118026,
+      "legacyEnd": 118046
+    },
+    {
+      "start": 118147,
+      "end": 118272,
+      "line": 1384,
+      "key": "/source_71ac2ff5c0e957c157c9b5d3",
+      "keyStart": 118196,
+      "keyEnd": 118230,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 118232,
+      "legacyEnd": 118252
+    },
+    {
+      "start": 118667,
+      "end": 118757,
+      "line": 1391,
+      "key": "/source_5ad8a6ce49fc5e3ca14713c8",
+      "keyStart": 118716,
+      "keyEnd": 118750,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 118752,
+      "legacyEnd": 118756
+    },
+    {
+      "start": 118826,
+      "end": 118951,
+      "line": 1392,
+      "key": "/source_561caee89a401c2528bd7d9d",
+      "keyStart": 118875,
+      "keyEnd": 118909,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 118911,
+      "legacyEnd": 118931
+    },
+    {
+      "start": 119064,
+      "end": 119191,
+      "line": 1393,
+      "key": "/source_b9d206c0ac69aa6727456875",
+      "keyStart": 119113,
+      "keyEnd": 119147,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 119149,
+      "legacyEnd": 119171
+    },
+    {
+      "start": 119287,
+      "end": 119382,
+      "line": 1393,
+      "key": "/source_78bb042585a17a76096c952e",
+      "keyStart": 119336,
+      "keyEnd": 119370,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 119372,
+      "legacyEnd": 119381
+    },
+    {
+      "start": 119569,
+      "end": 119928,
+      "line": 1394,
+      "key": "/source_6d61467b67e17e0c00cecf2f",
+      "keyStart": 119618,
+      "keyEnd": 119652,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 119654,
+      "legacyEnd": 119789
+    },
+    {
+      "start": 120342,
+      "end": 120532,
+      "line": 1398,
+      "key": "/source_716167c5b09d161ebddd957d",
+      "keyStart": 120391,
+      "keyEnd": 120425,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 120427,
+      "legacyEnd": 120478
+    },
+    {
+      "start": 120878,
+      "end": 121036,
+      "line": 1401,
+      "key": "/source_221c45771981529d79fe034f",
+      "keyStart": 120927,
+      "keyEnd": 120961,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 120963,
+      "legacyEnd": 120999
+    },
+    {
+      "start": 121804,
+      "end": 121927,
+      "line": 1412,
+      "key": "/source_fb92b2e5c9ddafbb749bcc9e",
+      "keyStart": 121853,
+      "keyEnd": 121887,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 121889,
+      "legacyEnd": 121907
+    },
+    {
+      "start": 122002,
+      "end": 122125,
+      "line": 1412,
+      "key": "/source_62b6a05458266b8dbd816306",
+      "keyStart": 122051,
+      "keyEnd": 122085,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 122087,
+      "legacyEnd": 122105
+    },
+    {
+      "start": 122152,
+      "end": 122242,
+      "line": 1412,
+      "key": "/source_0d98ffa2cf7ba5d5975d2895",
+      "keyStart": 122201,
+      "keyEnd": 122235,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 122237,
+      "legacyEnd": 122241
+    },
+    {
+      "start": 122461,
+      "end": 122854,
+      "line": 1413,
+      "key": "/source_93b558d579138e58fdeb9c07",
+      "keyStart": 122510,
+      "keyEnd": 122544,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 122546,
+      "legacyEnd": 122698
+    },
+    {
+      "start": 123085,
+      "end": 123177,
+      "line": 1413,
+      "key": "/source_7badcaa8c6399f26d51a9869",
+      "keyStart": 123134,
+      "keyEnd": 123168,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 123170,
+      "legacyEnd": 123176
+    },
+    {
+      "start": 123206,
+      "end": 123331,
+      "line": 1413,
+      "key": "/source_1a075fb3c55fe0da60df0909",
+      "keyStart": 123255,
+      "keyEnd": 123289,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 123291,
+      "legacyEnd": 123311
+    },
+    {
+      "start": 124343,
+      "end": 124554,
+      "line": 1426,
+      "key": "/source_3153f1c0682ade58d564f929",
+      "keyStart": 124392,
+      "keyEnd": 124426,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 124428,
+      "legacyEnd": 124500
+    },
+    {
+      "start": 124690,
+      "end": 124817,
+      "line": 1427,
+      "key": "/source_1926299a03c315f10e4e0d5b",
+      "keyStart": 124739,
+      "keyEnd": 124773,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 124775,
+      "legacyEnd": 124797
+    },
+    {
+      "start": 124994,
+      "end": 125259,
+      "line": 1428,
+      "key": "/source_168f2b57cd01b1f4dd843f4c",
+      "keyStart": 125043,
+      "keyEnd": 125077,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 125079,
+      "legacyEnd": 125171
+    },
+    {
+      "start": 125496,
+      "end": 125722,
+      "line": 1429,
+      "key": "/source_3e840c61dc382697d9e32d2f",
+      "keyStart": 125545,
+      "keyEnd": 125579,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 125581,
+      "legacyEnd": 125651
+    },
+    {
+      "start": 126061,
+      "end": 126455,
+      "line": 1430,
+      "key": "/source_d09e45ea311edb83d502492b",
+      "keyStart": 126110,
+      "keyEnd": 126144,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 126146,
+      "legacyEnd": 126299
+    },
+    {
+      "start": 126658,
+      "end": 126750,
+      "line": 1430,
+      "key": "/source_0c27c435e4d81e781bd1796f",
+      "keyStart": 126707,
+      "keyEnd": 126741,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 126743,
+      "legacyEnd": 126749
+    },
+    {
+      "start": 127077,
+      "end": 127350,
+      "line": 1431,
+      "key": "/source_0f617d7375542e9be840ff2e",
+      "keyStart": 127126,
+      "keyEnd": 127160,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 127162,
+      "legacyEnd": 127262
+    },
+    {
+      "start": 127440,
+      "end": 127530,
+      "line": 1431,
+      "key": "/source_4d99c976beb8827ecac5f423",
+      "keyStart": 127489,
+      "keyEnd": 127523,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 127525,
+      "legacyEnd": 127529
+    },
+    {
+      "start": 127649,
+      "end": 127738,
+      "line": 1431,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 127698,
+      "keyEnd": 127732,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 127734,
+      "legacyEnd": 127737
+    },
+    {
+      "start": 127786,
+      "end": 127876,
+      "line": 1431,
+      "key": "/source_4d99c976beb8827ecac5f423",
+      "keyStart": 127835,
+      "keyEnd": 127869,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 127871,
+      "legacyEnd": 127875
+    },
+    {
+      "start": 127879,
+      "end": 127970,
+      "line": 1431,
+      "key": "/source_460b3574e4bdb8ca1d460510",
+      "keyStart": 127928,
+      "keyEnd": 127962,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 127964,
+      "legacyEnd": 127969
+    },
+    {
+      "start": 128071,
+      "end": 128306,
+      "line": 1432,
+      "key": "/source_2b7d0581d8640ea14e791eb3",
+      "keyStart": 128120,
+      "keyEnd": 128154,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 128156,
+      "legacyEnd": 128235
+    },
+    {
+      "start": 128355,
+      "end": 128446,
+      "line": 1432,
+      "key": "/source_f6f4bfdefad86662e9fa5e0b",
+      "keyStart": 128404,
+      "keyEnd": 128438,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 128440,
+      "legacyEnd": 128445
+    },
+    {
+      "start": 128500,
+      "end": 128591,
+      "line": 1432,
+      "key": "/source_f6f4bfdefad86662e9fa5e0b",
+      "keyStart": 128549,
+      "keyEnd": 128583,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 128585,
+      "legacyEnd": 128590
+    },
+    {
+      "start": 128645,
+      "end": 128736,
+      "line": 1432,
+      "key": "/source_f6f4bfdefad86662e9fa5e0b",
+      "keyStart": 128694,
+      "keyEnd": 128728,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 128730,
+      "legacyEnd": 128735
+    },
+    {
+      "start": 128791,
+      "end": 128882,
+      "line": 1432,
+      "key": "/source_f6f4bfdefad86662e9fa5e0b",
+      "keyStart": 128840,
+      "keyEnd": 128874,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 128876,
+      "legacyEnd": 128881
+    },
+    {
+      "start": 128962,
+      "end": 129162,
+      "line": 1433,
+      "key": "/source_a5047b7e4c35eb8f7019b74b",
+      "keyStart": 129011,
+      "keyEnd": 129045,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 129047,
+      "legacyEnd": 129108
+    },
+    {
+      "start": 129212,
+      "end": 129303,
+      "line": 1433,
+      "key": "/source_f6f4bfdefad86662e9fa5e0b",
+      "keyStart": 129261,
+      "keyEnd": 129295,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 129297,
+      "legacyEnd": 129302
+    },
+    {
+      "start": 129355,
+      "end": 129446,
+      "line": 1433,
+      "key": "/source_f6f4bfdefad86662e9fa5e0b",
+      "keyStart": 129404,
+      "keyEnd": 129438,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 129440,
+      "legacyEnd": 129445
+    },
+    {
+      "start": 129499,
+      "end": 129590,
+      "line": 1433,
+      "key": "/source_f6f4bfdefad86662e9fa5e0b",
+      "keyStart": 129548,
+      "keyEnd": 129582,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 129584,
+      "legacyEnd": 129589
+    },
+    {
+      "start": 129649,
+      "end": 129816,
+      "line": 1434,
+      "key": "/source_6d96f9fe335a21761e2ac3fe",
+      "keyStart": 129698,
+      "keyEnd": 129732,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 129734,
+      "legacyEnd": 129779
+    },
+    {
+      "start": 129872,
+      "end": 129961,
+      "line": 1434,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 129921,
+      "keyEnd": 129955,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 129957,
+      "legacyEnd": 129960
+    },
+    {
+      "start": 130021,
+      "end": 130110,
+      "line": 1434,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 130070,
+      "keyEnd": 130104,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 130106,
+      "legacyEnd": 130109
+    },
+    {
+      "start": 130211,
+      "end": 130444,
+      "line": 1435,
+      "key": "/source_e58b53c1c42484658b384b4a",
+      "keyStart": 130260,
+      "keyEnd": 130294,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 130296,
+      "legacyEnd": 130373
+    },
+    {
+      "start": 130706,
+      "end": 130943,
+      "line": 1436,
+      "key": "/source_12b2b3b6910736150d3b3318",
+      "keyStart": 130755,
+      "keyEnd": 130789,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 130791,
+      "legacyEnd": 130872
+    },
+    {
+      "start": 131132,
+      "end": 131226,
+      "line": 1437,
+      "key": "/source_728cc0eab8a055ea80503a53",
+      "keyStart": 131181,
+      "keyEnd": 131215,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 131217,
+      "legacyEnd": 131225
+    },
+    {
+      "start": 131266,
+      "end": 131357,
+      "line": 1437,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 131315,
+      "keyEnd": 131349,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 131351,
+      "legacyEnd": 131356
+    },
+    {
+      "start": 131367,
+      "end": 131461,
+      "line": 1438,
+      "key": "/source_c888b1f9855326558820b62f",
+      "keyStart": 131416,
+      "keyEnd": 131450,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 131452,
+      "legacyEnd": 131460
+    },
+    {
+      "start": 131503,
+      "end": 131594,
+      "line": 1438,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 131552,
+      "keyEnd": 131586,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 131588,
+      "legacyEnd": 131593
+    },
+    {
+      "start": 131651,
+      "end": 131811,
+      "line": 1439,
+      "key": "/source_b6acafed22cabfbbdd39800d",
+      "keyStart": 131700,
+      "keyEnd": 131734,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 131736,
+      "legacyEnd": 131774
+    },
+    {
+      "start": 131981,
+      "end": 132070,
+      "line": 1439,
+      "key": "/source_2f8267a89ad55e6b6ccc4831",
+      "keyStart": 132030,
+      "keyEnd": 132064,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 132066,
+      "legacyEnd": 132069
+    },
+    {
+      "start": 132143,
+      "end": 132268,
+      "line": 1440,
+      "key": "/source_bbbd3487fd2b00d184c236d5",
+      "keyStart": 132192,
+      "keyEnd": 132226,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 132228,
+      "legacyEnd": 132248
+    },
+    {
+      "start": 132380,
+      "end": 132469,
+      "line": 1440,
+      "key": "/source_2f8267a89ad55e6b6ccc4831",
+      "keyStart": 132429,
+      "keyEnd": 132463,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 132465,
+      "legacyEnd": 132468
+    },
+    {
+      "start": 132520,
+      "end": 132647,
+      "line": 1441,
+      "key": "/source_46e85aaffcfd77312e68a784",
+      "keyStart": 132569,
+      "keyEnd": 132603,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 132605,
+      "legacyEnd": 132627
+    },
+    {
+      "start": 132728,
+      "end": 132817,
+      "line": 1441,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 132777,
+      "keyEnd": 132811,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 132813,
+      "legacyEnd": 132816
+    },
+    {
+      "start": 132912,
+      "end": 133075,
+      "line": 1443,
+      "key": "/source_38ec55d28420db09faf01825",
+      "keyStart": 132961,
+      "keyEnd": 132995,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 132997,
+      "legacyEnd": 133038
+    },
+    {
+      "start": 133178,
+      "end": 133267,
+      "line": 1443,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 133227,
+      "keyEnd": 133261,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 133263,
+      "legacyEnd": 133266
+    },
+    {
+      "start": 133310,
+      "end": 133408,
+      "line": 1444,
+      "key": "/source_a8a120e4893fbbfe3c739ee1",
+      "keyStart": 133359,
+      "keyEnd": 133393,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 133395,
+      "legacyEnd": 133407
+    },
+    {
+      "start": 133903,
+      "end": 134194,
+      "line": 1447,
+      "key": "/source_8a1c5a1017e98e84b5402659",
+      "keyStart": 133952,
+      "keyEnd": 133986,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 133988,
+      "legacyEnd": 134089
+    },
+    {
+      "start": 134387,
+      "end": 134512,
+      "line": 1447,
+      "key": "/source_631b11ba797f887c7d9169ba",
+      "keyStart": 134436,
+      "keyEnd": 134470,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 134472,
+      "legacyEnd": 134492
+    },
+    {
+      "start": 134567,
+      "end": 134693,
+      "line": 1447,
+      "key": "/source_d5a522b86fcb102b1c211fde",
+      "keyStart": 134616,
+      "keyEnd": 134650,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 134652,
+      "legacyEnd": 134673
+    },
+    {
+      "start": 134741,
+      "end": 134832,
+      "line": 1447,
+      "key": "/source_d82d79ae27071e050942c18d",
+      "keyStart": 134790,
+      "keyEnd": 134824,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 134826,
+      "legacyEnd": 134831
+    },
+    {
+      "start": 134853,
+      "end": 134944,
+      "line": 1448,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 134902,
+      "keyEnd": 134936,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 134938,
+      "legacyEnd": 134943
+    },
+    {
+      "start": 134954,
+      "end": 135051,
+      "line": 1449,
+      "key": "/source_3c36de4b337acee0dda0583b",
+      "keyStart": 135003,
+      "keyEnd": 135037,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 135039,
+      "legacyEnd": 135050
+    },
+    {
+      "start": 135226,
+      "end": 135480,
+      "line": 1449,
+      "key": "/source_c21bf685ad1230051ea71b6d",
+      "keyStart": 135275,
+      "keyEnd": 135309,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 135311,
+      "legacyEnd": 135392
+    },
+    {
+      "start": 135621,
+      "end": 135713,
+      "line": 1449,
+      "key": "/source_df407503c54ef8bb593a36f4",
+      "keyStart": 135670,
+      "keyEnd": 135704,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 135706,
+      "legacyEnd": 135712
+    },
+    {
+      "start": 135742,
+      "end": 135865,
+      "line": 1449,
+      "key": "/source_e235256e9729652257e7e4b7",
+      "keyStart": 135791,
+      "keyEnd": 135825,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 135827,
+      "legacyEnd": 135845
+    },
+    {
+      "start": 135949,
+      "end": 136074,
+      "line": 1449,
+      "key": "/source_631b11ba797f887c7d9169ba",
+      "keyStart": 135998,
+      "keyEnd": 136032,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136034,
+      "legacyEnd": 136054
+    },
+    {
+      "start": 136129,
+      "end": 136255,
+      "line": 1449,
+      "key": "/source_d5a522b86fcb102b1c211fde",
+      "keyStart": 136178,
+      "keyEnd": 136212,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136214,
+      "legacyEnd": 136235
+    },
+    {
+      "start": 136302,
+      "end": 136395,
+      "line": 1449,
+      "key": "/source_8d2c69445d32a5b45ab0a4d9",
+      "keyStart": 136351,
+      "keyEnd": 136385,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136387,
+      "legacyEnd": 136394
+    },
+    {
+      "start": 136408,
+      "end": 136504,
+      "line": 1449,
+      "key": "/source_985809877a54d0ab51514cd2",
+      "keyStart": 136457,
+      "keyEnd": 136491,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136493,
+      "legacyEnd": 136503
+    },
+    {
+      "start": 136514,
+      "end": 136610,
+      "line": 1450,
+      "key": "/source_9986761549a83ed0426a06fe",
+      "keyStart": 136563,
+      "keyEnd": 136597,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136599,
+      "legacyEnd": 136609
+    },
+    {
+      "start": 136656,
+      "end": 136747,
+      "line": 1450,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 136705,
+      "keyEnd": 136739,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136741,
+      "legacyEnd": 136746
+    },
+    {
+      "start": 136757,
+      "end": 136851,
+      "line": 1451,
+      "key": "/source_4ab202d41342103b2bd920b3",
+      "keyStart": 136806,
+      "keyEnd": 136840,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136842,
+      "legacyEnd": 136850
+    },
+    {
+      "start": 136891,
+      "end": 136982,
+      "line": 1451,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 136940,
+      "keyEnd": 136974,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 136976,
+      "legacyEnd": 136981
+    },
+    {
+      "start": 136992,
+      "end": 137088,
+      "line": 1452,
+      "key": "/source_51cead114bb56c2dea152ad4",
+      "keyStart": 137041,
+      "keyEnd": 137075,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 137077,
+      "legacyEnd": 137087
+    },
+    {
+      "start": 137136,
+      "end": 137227,
+      "line": 1452,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 137185,
+      "keyEnd": 137219,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 137221,
+      "legacyEnd": 137226
+    },
+    {
+      "start": 137237,
+      "end": 137333,
+      "line": 1453,
+      "key": "/source_e2740ceddfd42894e4f7aac5",
+      "keyStart": 137286,
+      "keyEnd": 137320,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 137322,
+      "legacyEnd": 137332
+    },
+    {
+      "start": 137411,
+      "end": 137511,
+      "line": 1453,
+      "key": "/source_3effd602f4cc12ac2811ddc4",
+      "keyStart": 137460,
+      "keyEnd": 137494,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 137496,
+      "legacyEnd": 137510
+    },
+    {
+      "start": 137521,
+      "end": 137615,
+      "line": 1454,
+      "key": "/source_8103cab0ace5df771006c4bb",
+      "keyStart": 137570,
+      "keyEnd": 137604,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 137606,
+      "legacyEnd": 137614
+    },
+    {
+      "start": 137691,
+      "end": 137782,
+      "line": 1454,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 137740,
+      "keyEnd": 137774,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 137776,
+      "legacyEnd": 137781
+    },
+    {
+      "start": 137792,
+      "end": 137895,
+      "line": 1455,
+      "key": "/source_fd12900537432ef180898a69",
+      "keyStart": 137841,
+      "keyEnd": 137875,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 137877,
+      "legacyEnd": 137894
+    },
+    {
+      "start": 138045,
+      "end": 138267,
+      "line": 1455,
+      "key": "/source_cc1ee23741ba6735842ebaeb",
+      "keyStart": 138094,
+      "keyEnd": 138128,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 138130,
+      "legacyEnd": 138196
+    },
+    {
+      "start": 138386,
+      "end": 138475,
+      "line": 1455,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 138435,
+      "keyEnd": 138469,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 138471,
+      "legacyEnd": 138474
+    },
+    {
+      "start": 138484,
+      "end": 138575,
+      "line": 1455,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 138533,
+      "keyEnd": 138567,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 138569,
+      "legacyEnd": 138574
+    },
+    {
+      "start": 138585,
+      "end": 138681,
+      "line": 1456,
+      "key": "/source_8512c1ba05adfe1fa832e664",
+      "keyStart": 138634,
+      "keyEnd": 138668,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 138670,
+      "legacyEnd": 138680
+    },
+    {
+      "start": 138881,
+      "end": 138972,
+      "line": 1456,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 138930,
+      "keyEnd": 138964,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 138966,
+      "legacyEnd": 138971
+    },
+    {
+      "start": 138982,
+      "end": 139192,
+      "line": 1457,
+      "key": "/source_29f2f893bf13f25aac572503",
+      "keyStart": 139031,
+      "keyEnd": 139065,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 139067,
+      "legacyEnd": 139191
+    },
+    {
+      "start": 140148,
+      "end": 140387,
+      "line": 1471,
+      "key": "/source_799357291c24b875b658a06d",
+      "keyStart": 140197,
+      "keyEnd": 140231,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 140233,
+      "legacyEnd": 140316
+    },
+    {
+      "start": 140575,
+      "end": 140807,
+      "line": 1472,
+      "key": "/source_413b1ad391ae50ad5c2732c6",
+      "keyStart": 140624,
+      "keyEnd": 140658,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 140660,
+      "legacyEnd": 140736
+    },
+    {
+      "start": 140974,
+      "end": 141063,
+      "line": 1472,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 141023,
+      "keyEnd": 141057,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 141059,
+      "legacyEnd": 141062
+    },
+    {
+      "start": 141099,
+      "end": 141226,
+      "line": 1473,
+      "key": "/source_46e85aaffcfd77312e68a784",
+      "keyStart": 141148,
+      "keyEnd": 141182,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 141184,
+      "legacyEnd": 141206
+    },
+    {
+      "start": 141356,
+      "end": 141483,
+      "line": 1474,
+      "key": "/source_cac41b9474991919cc11c391",
+      "keyStart": 141405,
+      "keyEnd": 141439,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 141441,
+      "legacyEnd": 141463
+    },
+    {
+      "start": 141613,
+      "end": 141742,
+      "line": 1475,
+      "key": "/source_c325f8ccc3fd08bb2332b0c4",
+      "keyStart": 141662,
+      "keyEnd": 141696,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 141698,
+      "legacyEnd": 141722
+    },
+    {
+      "start": 141871,
+      "end": 142000,
+      "line": 1476,
+      "key": "/source_b1dc33f81305fcdf41a6c174",
+      "keyStart": 141920,
+      "keyEnd": 141954,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 141956,
+      "legacyEnd": 141980
+    },
+    {
+      "start": 142127,
+      "end": 142256,
+      "line": 1477,
+      "key": "/source_f49adf92c0e3e16fdc0f3206",
+      "keyStart": 142176,
+      "keyEnd": 142210,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 142212,
+      "legacyEnd": 142236
+    },
+    {
+      "start": 142411,
+      "end": 142574,
+      "line": 1478,
+      "key": "/source_58a973fa5f0e3af6bf5159d7",
+      "keyStart": 142460,
+      "keyEnd": 142494,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 142496,
+      "legacyEnd": 142537
+    },
+    {
+      "start": 142624,
+      "end": 142713,
+      "line": 1478,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 142673,
+      "keyEnd": 142707,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 142709,
+      "legacyEnd": 142712
+    },
+    {
+      "start": 142759,
+      "end": 142848,
+      "line": 1478,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 142808,
+      "keyEnd": 142842,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 142844,
+      "legacyEnd": 142847
+    },
+    {
+      "start": 142858,
+      "end": 142955,
+      "line": 1479,
+      "key": "/source_39fd44f44459d3b3c1c2eb17",
+      "keyStart": 142907,
+      "keyEnd": 142941,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 142943,
+      "legacyEnd": 142954
+    },
+    {
+      "start": 143167,
+      "end": 143488,
+      "line": 1480,
+      "key": "/source_17095ea4fb8a7ac006397eaa",
+      "keyStart": 143216,
+      "keyEnd": 143250,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 143252,
+      "legacyEnd": 143366
+    },
+    {
+      "start": 143659,
+      "end": 143750,
+      "line": 1480,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 143708,
+      "keyEnd": 143742,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 143744,
+      "legacyEnd": 143749
+    },
+    {
+      "start": 143758,
+      "end": 143855,
+      "line": 1481,
+      "key": "/source_3822b3aa35a81e55ade082da",
+      "keyStart": 143807,
+      "keyEnd": 143841,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 143843,
+      "legacyEnd": 143854
+    },
+    {
+      "start": 143975,
+      "end": 144064,
+      "line": 1482,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 144024,
+      "keyEnd": 144058,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 144060,
+      "legacyEnd": 144063
+    },
+    {
+      "start": 144094,
+      "end": 144183,
+      "line": 1482,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 144143,
+      "keyEnd": 144177,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 144179,
+      "legacyEnd": 144182
+    },
+    {
+      "start": 144190,
+      "end": 144281,
+      "line": 1482,
+      "key": "/source_f8f18b51b867601a5872587b",
+      "keyStart": 144239,
+      "keyEnd": 144273,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 144275,
+      "legacyEnd": 144280
+    },
+    {
+      "start": 144336,
+      "end": 144508,
+      "line": 1483,
+      "key": "/source_7e3c306ddf885c14637fcb51",
+      "keyStart": 144385,
+      "keyEnd": 144419,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 144421,
+      "legacyEnd": 144471
+    },
+    {
+      "start": 144549,
+      "end": 144638,
+      "line": 1483,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 144598,
+      "keyEnd": 144632,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 144634,
+      "legacyEnd": 144637
+    },
+    {
+      "start": 144698,
+      "end": 144787,
+      "line": 1483,
+      "key": "/source_efa86a355b4287393093029c",
+      "keyStart": 144747,
+      "keyEnd": 144781,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 144783,
+      "legacyEnd": 144786
+    },
+    {
+      "start": 144797,
+      "end": 144942,
+      "line": 1484,
+      "key": "/source_109617f6f432ba1c51f4a3dc",
+      "keyStart": 144846,
+      "keyEnd": 144880,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 144882,
+      "legacyEnd": 144941
+    }
+  ],
+  "newReaders": 223,
+  "keys": 158,
+  "sixLocaleReads": 948,
+  "translationControls": 790,
+  "masterRows": 77684,
+  "masterBytesUnchanged": true,
+  "explicitCaptionChoices": {
+    "无": [
+      "domain:master-generation",
+      "/inputNone"
+    ],
+    "失败": [
+      "domain:workflow-ui",
+      "/status_failed"
+    ],
+    "暂无": [
+      "domain:detail-generation",
+      "/none"
+    ],
+    "已完成": [
+      "domain:product-production",
+      "/completed36"
+    ],
+    "未完成": [
+      "domain:markdown",
+      "/taskNotDone"
+    ],
+    "未指定": [
+      "domain:registered-context",
+      "/narrativeUnspecified"
+    ]
+  },
+  "sourcePreservation": {
+    "tenReaderControlASTsUnchangedAfterErasingOnlyNativeTextReadsAndPreparation": true,
+    "allOtherDeclarationsAndRegistryDefinitionsBytesUnchanged": true,
+    "oldProjectCopyBindingsRetained": true,
+    "authorValuesAndMachineFieldsPreserved": true,
+    "onlyCapturedLocaleSelectsFixedResources": true
+  },
+  "hosts": [
+    {
+      "directory": "src/i18n/project-copy",
+      "retainedCells": 326910,
+      "addedCells": 6,
+      "newKeys": [
+        "/source_f9a2dd40318078b2ad027717"
+      ]
+    },
+    {
+      "directory": "src/i18n/project-copy-player",
+      "retainedCells": 181182,
+      "addedCells": 30,
+      "newKeys": [
+        "/source_33d8af75535e9295398dd96d",
+        "/source_4727e6ddb141863b54ba9d3a",
+        "/source_772d834db49ccda1adb7a8b4",
+        "/source_f6f4bfdefad86662e9fa5e0b",
+        "/source_f9a2dd40318078b2ad027717"
+      ]
+    }
+  ],
+  "retainedHostCells": 508092,
+  "newHostCells": 36,
+  "remaining": [
+    "Historical character role context formatter and its exact evidence/recovery consumers must be internationalized together;this batch does not change that format.",
+    "Typed external unavailable reasons,other helper/context/prompt consumers,clients/player/media and language-sensitive matching still require closure.",
+    "The full source index remains c777a79d8;later195UI+54readOnly+9compression+46town+223runtime readers are separate precise deltas.",
+    "Foreign readiness and full-project acceptance remain incomplete."
+  ],
+  "test": {
+    "path": "tests/regression/R-I18N-runtime-context.test.ts",
+    "sha256": "1289a24f64cffbedf8ded3b0a2e7b3994e1c0eaef4ee6204a96881b049fb16bf",
+    "strictCacheContentMatch": true
+  },
+  "verification": {
+    "totalDistinctVitestCasesPassed": 16,
+    "newSourceCasesPassed": 3,
+    "oldScopeAndOwnerCasesPassed": 12,
+    "oldChineseVNextSourceCasePassed": 1,
+    "routingCasesPassed": 1,
+    "englishInputAfterFrenchUISwitchUsesCapturedLocale": true,
+    "authorNamesTextWorldWorkAndRuntimeVersionsRetained": true,
+    "hiddenKnowledgeAndSiblingWorkStillExcluded": true,
+    "allTenMissingInputsReturnOriginalEmptyResultBeforePayloadReads": true,
+    "unchangedSourceControlASTs": 10,
+    "realModelOrNetworkCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false,
+    "corrections": [
+      "Private planner rejected a zero-argument declaration before mutation;parameter existence is now checked before the TypeScript identifier predicate.",
+      "One new fixture initially expected a resident ID that the source does not render. Changed only that assertion to the actual participant ID and reran only that failed case;other14passes and1oldChinesecase reused."
+    ]
+  },
+  "runtimeAvailability": {
+    "appSourceKeys": 54486,
+    "playerSourceKeys": 30202,
+    "retainedHostCells": 508092,
+    "newHostCells": 36,
+    "masterBytesUnchanged": true
+  },
+  "logHashes": {
+    "app-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "node-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "binding.log": "e63068c93688413c0057a357962899f747d4a7ed72fb2702c4354e64d0d00ee0",
+    "binding-final.log": "6ae8225c91cc1b61d239ff045f93ccf07d4e09c6ffe3ea93926323162b218369",
+    "tests.log": "edc92461516a3dc8ed52c400b129c6ceb1e85598a28c1507c57942be866f53be",
+    "town-final.log": "92640739a810f1f2d183490d04c0cc6344faaedcfab0eb5b49b43c0cc75dc606",
+    "openworld-legacy.log": "e002a90d9f407fd9209b9dc421a45bd231930ea6b894e19475bdf26e2641ab75",
+    "routing.log": "49c0557d22ca2cbc635f1aefc26bf5cc23af82d24275e7ed8ce6332e2c40c2c2",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "projection.log": "1199acfb0b136ee70ec1e1763192a87b0d56e937b5e548448993b32ad870c63d",
+    "audit.log": "323949350af59939d960140a06f857b5b28fe933375453f74821025962644479"
+  },
+  "delivery": {
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

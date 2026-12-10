@@ -1583,3 +1583,9 @@ test('AI Town instruction and native reason changes select actual shared consume
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-ai-town-instructions.test.tsx'))
 })
+
+
+test('shared runtime source text changes select actual native readers without repeating business for translation-only edits', () => {
+  assert.ok(plan(['src/lib/registry/context-sources.ts'], present).units.includes('tests/regression/R-I18N-runtime-context.test.ts'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-runtime-context.test.ts'))
+})
