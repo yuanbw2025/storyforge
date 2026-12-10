@@ -554,6 +554,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_media_stage: '将作者选取的原图导入此媒资槽位',
   storyforge_open_world_creator_media_start: '授权此文字开放世界的媒资子 Build',
   storyforge_open_world_creator_rebuild: '授权此文字开放世界的新修复或续建版本',
+  storyforge_open_world_creator_resume: '恢复已暂停的文字开放世界制作',
   storyforge_open_world_creator_edit_basis_read: '披露此文字开放世界工件的可编辑字段原值',
   storyforge_open_world_creator_edit_evidence: '披露此文字开放世界工件候选或模型原答',
   storyforge_open_world_creator_edit_generate: '生成此文字开放世界工件的修改候选',
@@ -1623,6 +1624,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const creatorMedia = approval.openWorldCreator?.media
   const creatorRebuild = approval.openWorldCreator?.rebuild
   const creatorEdit = approval.openWorldCreator?.editControl
+  const creatorResume = approval.openWorldCreator?.pausedResume
   const creatorEditComplete = !creatorEdit || creatorEdit.warnings.every(warning => creatorWarnings.includes(warning.code))
     && (creatorEdit.decision.kind !== 'abandon-unknown' || creatorPossibleCharge)
   const creatorEditLabels = {
@@ -2586,6 +2588,28 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <p>{zh ? '正式计划任务数' : 'Tasks in the frozen plan'} · {approval.openWorldCreator.plan.taskCount}</p>
         <p className="break-all">{zh ? '来源方案' : 'Source plan'} · <code>{approval.openWorldCreator.plan.sourcePlanHash}</code></p>
         <p className="break-all">{zh ? '制作计划' : 'Production plan'} · <code>{approval.openWorldCreator.plan.planHash}</code></p>
+      </div>}
+    </div>}
+    {creatorResume && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p>{creatorResume.action === 'revise' ? (zh ? '保存完整任务修订并恢复制作' : 'Save the complete task revision and resume production')
+        : creatorResume.action === 'continue-revision' ? (zh ? '恢复原已授权的修订' : 'Continue the originally authorized revision')
+          : (zh ? '恢复暂停的制作' : 'Resume paused production')}</p>
+      <p>{zh ? '恢复状态' : 'Resume state'} · {creatorResume.revision ? 'building' : creatorResume.resumeState} · #{creatorResume.controlEpoch}</p>
+      <p className="break-all">{zh ? '冻结计划' : 'Frozen plan'} · <code>{creatorResume.planHash}</code></p>
+      {creatorResume.reservations.length > 0 && <>
+        <p>{creatorResume.accounting === 'confirmed-not-charged'
+          ? (zh ? '确认以下请求未计费' : 'Confirm that the following requests were not charged')
+          : (zh ? '按以下原请求的冻结预留上限入账' : 'Book the following requests at their frozen reservation limits')}</p>
+        <ul>{creatorResume.reservations.map(item => <li key={`${item.runId}.${item.attempt}`}>
+          {item.taskKey} · Run #{item.runId} / {item.attempt} · <code>{JSON.stringify(item.upperBoundUsage)}</code>
+        </li>)}</ul>
+      </>}
+      {creatorResume.revision && <div className="space-y-1">
+        <p>{creatorResume.revision.taskKey} · {creatorResume.revision.note}</p>
+        <ul>{creatorResume.revision.expectedArtifacts.map(item => <li className="break-all" key={item.artifactKey}>
+          {item.artifactKey} · v{item.version} · <code>{item.contentHash}</code>
+        </li>)}</ul>
+        <pre className="whitespace-pre-wrap break-words">{creatorResume.revision.authorDraftJson}</pre>
       </div>}
     </div>}
     {approval.openWorldCreator?.confirmBrief && <fieldset className="mt-2 space-y-1 text-sm">

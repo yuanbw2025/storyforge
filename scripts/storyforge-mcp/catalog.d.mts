@@ -1301,6 +1301,11 @@ export interface McpToolArguments {
   storyforge_open_world_creator_rebuild_preview: { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair' }
   storyforge_open_world_creator_rebuild: RequestKey & { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair';
     expectedStateRevision: number; basePlanHash: string; targetPlanHash: string; evidenceHash: string }
+  storyforge_open_world_creator_paused_options: { productionId: number; buildId: number }
+  storyforge_open_world_creator_resume: RequestKey & { productionId: number; buildId: number; pauseHash: string;
+    accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound'; change: { kind: 'resume' }
+      | { kind: 'continue-revision'; revisionHash: string }
+      | { kind: 'revise'; targetHash: string; note: string; authorDraftJson: string } }
   storyforge_open_world_creator_edit_target: CreatorEditKey
   storyforge_open_world_creator_edit_basis_read: RequestKey & CreatorEditKey & { baseDraftHash: string }
   storyforge_open_world_creator_edit_generate: RequestKey & CreatorEditKey & { baseDraftHash: string;

@@ -16,12 +16,12 @@ import { resolveScope, stampNewRecord } from '../../src/lib/workspace/scope'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { authorizeMcpCreatorRebuild, previewMcpCreatorRebuild, recoverMcpCreatorRebuild } from '../../src/lib/storyforge-mcp/open-world-creator-recovery'
+import { checkMcpCreatorResume, readMcpCreatorPausedOptions, recoverMcpCreatorResume, resumeMcpCreator } from '../../src/lib/storyforge-mcp/open-world-creator-pause'
 import { previewTextOpenWorldCreatorBudgetRecoveryV1, authorizeTextOpenWorldCreatorBudgetRecoveryV1, setProductProductionPausedV1 } from '../../src/lib/product-production/service'
 import { carryForwardProductBuildArtifactsAcrossBuildsV1, verifyTextOpenWorldBudgetRecoveryPrefixV1, verifyProductBuildTerminalArtifactSetV1, verifyImportedTextOpenWorldHistoricalTasksV1 } from '../../src/lib/product-production/artifact-store'
 import { canonicalProductProductionJsonV2 as json, hashProductProductionValueV2 } from '../../src/lib/product-production/hash'
 import { parseProductProductionPlanV3 } from '../../src/lib/product-production/plan'
 import { parseProductProductionCommandV1 } from '../../src/lib/product-production/contracts'
-import { executeProductProductionCommand } from '../../src/lib/product-production/commands'
 import { readTextOpenWorldProductionPlanAuthorityV1 } from '../../src/lib/open-world/production-authority'
 import {
   listTextOpenWorldPausedRevisionTargetsV1, prepareTextOpenWorldPausedRevisionV1,
@@ -254,13 +254,35 @@ it('revises a paused budget child through its derived authority and rejects ance
   await expect(assertCurrent()).rejects.toThrow(/原子恢复边界/)
   await db.productBuildArtifacts.put(parentArtifact)
   await expect(assertCurrent()).resolves.toBeUndefined()
-  expect((await executeProductProductionCommand({ scope: f.scope, productionId: f.productionId,
-    command: { type: 'resume', commandId: 'budget-child.explicit-revision',
-      expectedStateRevision: production.stateRevision, openWorldContentRevision: revision },
-  })).ok).toBe(true)
+  const owner = await resolveWorkspaceOwnership(f.scope.projectId)
+  const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+  const exact = { productionId: f.productionId, buildId: child.id! }
+  const options = await readMcpCreatorPausedOptions(owner, exact)
+  expect(options.targets.map(row => row.taskKey)).toEqual(['p3.story-architecture'])
+  const request = { ...exact, requestKey: 'budget-child.explicit-revision', pauseHash: options.pauseHash,
+    change: { kind: 'revise' as const, targetHash: options.targets[0].targetHash, note: revision.note, authorDraftJson: revision.authorDraftJson } }
+  await expect(checkMcpCreatorResume(owner, { ...request, pauseHash: '0'.repeat(64) })).rejects.toThrow(/current paused/)
+  await expect(checkMcpCreatorResume(owner, { ...request, change: { ...request.change, targetHash: '0'.repeat(64) } })).rejects.toThrow(/original outputs/)
+  await expect(checkMcpCreatorResume(owner, { ...request, change: { ...request.change, authorDraftJson: '[]' } })).rejects.toThrow(/JSON object/)
+  expect((await checkMcpCreatorResume(owner, request)).review.revision).toEqual(revision)
+  const approval = await resumeMcpCreator(owner, auth, request, request.requestKey)
+  expect(approval).toMatchObject({ state: 'committed', result: { restored: 'building', revision: { taskKey: revision.taskKey,
+    revisionHash: await hashProductProductionValueV2(revision) } } })
+  expect(await recoverMcpCreatorResume(owner, exact, request.requestKey)).toEqual(approval)
   expect(JSON.parse((await db.productBuilds.get(child.id!))!.failureJson)).toMatchObject({
     code: 'author-revised-content', resolution: { action: 'author-edit', authorDraftJson: revision.authorDraftJson },
   })
+  await expect(setProductProductionPausedV1({ scope: f.scope, production: (await db.productProductions.get(f.productionId))!,
+    build: (await db.productBuilds.get(child.id!))! })).resolves.toBe('paused')
+  const pending = await readMcpCreatorPausedOptions(owner, exact)
+  expect(pending.targets).toEqual([])
+  expect(pending.pendingRevision).toEqual({ taskKey: revision.taskKey, revisionHash: await hashProductProductionValueV2(revision) })
+  const continuation = { ...exact, pauseHash: pending.pauseHash, requestKey: 'budget-child.continue-revision' }
+  await expect(checkMcpCreatorResume(owner, { ...continuation, change: { kind: 'resume' } })).rejects.toThrow(/selected explicitly/)
+  expect(await resumeMcpCreator(owner, auth, {
+    ...continuation, change: { kind: 'continue-revision', revisionHash: pending.pendingRevision!.revisionHash },
+  }, continuation.requestKey)).toMatchObject({ state: 'committed', result: { revision: pending.pendingRevision } })
+  expect(await recoverMcpCreatorResume(owner, exact, request.requestKey)).toEqual(approval)
   expect(await db.productBuilds.get(f.buildId)).toEqual(f.build)
   expect(f.providerExecutor).not.toHaveBeenCalled()
 }, 30_000)
@@ -378,14 +400,26 @@ it('keeps the authorized DAG and completed siblings through an explicit child pa
     executor: f.executor, capabilityBindings: f.capabilityBindings })
   await cycle()
   const child = (await db.productBuilds.where('[productionId+buildNumber]').equals([f.productionId, 2]).first())!
-  for (const expected of ['paused', 'resumed']) {
-    expect(await setProductProductionPausedV1({ scope: f.scope,
-      production: (await db.productProductions.get(f.productionId))!, build: (await db.productBuilds.get(child.id!))!,
-      // This fixture executor throws without contacting any provider; explicitly
-      // settle its conservative unknown hold through the normal author command.
-      ...(expected === 'resumed' ? { pausedReservationDisposition: 'confirmed-not-charged' as const } : {}),
-    })).toBe(expected)
-  }
+  expect(await setProductProductionPausedV1({ scope: f.scope,
+    production: (await db.productProductions.get(f.productionId))!, build: (await db.productBuilds.get(child.id!))!,
+  })).toBe('paused')
+  const owner = await resolveWorkspaceOwnership(f.scope.projectId)
+  const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+  const exact = { productionId: f.productionId, buildId: child.id! }
+  const options = await readMcpCreatorPausedOptions(owner, exact)
+  expect(options.reservations).toHaveLength(1)
+  const originalTask = parseProductProductionPlanV3(child.planJson).tasks.find(task => task.taskKey === 'p1.source-curation')!
+  expect(options.reservations[0]).toMatchObject({ taskKey: originalTask.taskKey,
+    upperBoundUsage: { modelCalls: originalTask.budgetReservation.modelCalls, inputTokens: originalTask.budgetReservation.inputTokens } })
+  const request = { ...exact, requestKey: 'resume-child-after-accounting', pauseHash: options.pauseHash,
+    change: { kind: 'resume' as const } }
+  await expect(checkMcpCreatorResume(owner, request)).rejects.toThrow(/accounting decision/)
+  // The fixture executor throws without contacting a provider.
+  const resumed = await resumeMcpCreator(owner, auth, { ...request, accounting: 'confirmed-not-charged' }, request.requestKey)
+  expect(resumed).toMatchObject({ state: 'committed', result: { pausedReservationAccountings: [{
+    runId: options.reservations[0].runId, attempt: options.reservations[0].attempt, requestedDisposition: 'confirmed-not-charged',
+  }] } })
+  expect(await recoverMcpCreatorResume(owner, exact, request.requestKey)).toEqual(resumed)
   expect((await cycle()).tasks.find(task => task.taskKey === 'p0.source-lock')?.status).toBe('completed')
   const rebound = (await db.productBuilds.get(child.id!))!
   expect(rebound.controlEpoch).toBeGreaterThan(child.controlEpoch)

@@ -500,14 +500,21 @@ export async function checkMcpProductionRevision(
   return row
 }
 
-export async function readMcpProductionControl(
-  owner: WorkspaceOwnershipResolution, productionId: number, operationId: string,
-): Promise<McpResult | undefined> {
+export async function readMcpProductCommand(owner: WorkspaceOwnershipResolution, productionId: number, operationId: string) {
   const row = await requireMcpProduction(owner, productionId)
   const command = await db.productProductionCommands.where('[productionId+commandId]').equals([productionId, operationId]).first()
   if (!command || command.worldId !== owner.scope.worldId
     || !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
   if (command.status !== 'succeeded' && command.status !== 'failed') return undefined
+  return { row, command }
+}
+
+export async function readMcpProductionControl(
+  owner: WorkspaceOwnershipResolution, productionId: number, operationId: string,
+): Promise<McpResult | undefined> {
+  const native = await readMcpProductCommand(owner, productionId, operationId)
+  if (!native) return undefined
+  const { row, command } = native
   return {
     state: command.status === 'succeeded' ? 'committed' : 'conflict', operationId,
     result: { ...productionSummary(row), nativeCommandId: command.commandId, action: command.type, errorCode: command.errorCode },

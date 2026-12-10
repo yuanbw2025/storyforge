@@ -256,6 +256,7 @@ type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?
   visual?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
   media?: Awaited<ReturnType<typeof import('./open-world-creator-media').previewMcpCreatorMediaPlan>>;
   rebuild?: Awaited<ReturnType<typeof import('./open-world-creator-recovery').previewMcpCreatorRebuild>>;
+  pausedResume?: Awaited<ReturnType<typeof import('./open-world-creator-pause').checkMcpCreatorResume>>['review'];
   editControl?: Awaited<ReturnType<typeof import('./open-world-creator-edit').checkMcpCreatorEditControl>>['review'];
   publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
 type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
@@ -2425,6 +2426,11 @@ export class McpApplication {
           result = { state: 'available', result: await previewMcpCreatorRebuild(owner!, command.args) }
           break
         }
+        case 'storyforge_open_world_creator_paused_options': {
+          const { readMcpCreatorPausedOptions } = await import('./open-world-creator-pause')
+          result = { state: 'available', result: await readMcpCreatorPausedOptions(owner!, command.args) }
+          break
+        }
         case 'storyforge_open_world_creator_edit_target': {
           const { readMcpCreatorEditTarget } = await import('./open-world-creator-edit')
           result = { state: 'available', result: await readMcpCreatorEditTarget(owner!, command.args) }
@@ -3991,6 +3997,12 @@ export class McpApplication {
         productionId: row.nativeProductionId, buildId: row.nativeBuildId,
       }, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeProductionId && row.nativeBuildId && row.name === 'storyforge_open_world_creator_resume') {
+      const { recoverMcpCreatorResume } = await import('./open-world-creator-pause')
+      return recoverMcpCreatorResume(await readAuthorizedWorkspace(this.auth), {
+        productionId: row.nativeProductionId, buildId: row.nativeBuildId,
+      }, row.id)
     }
     if (row.nativeProductionId && row.nativeBuildId && row.nativeRunId
       && (row.name === 'storyforge_open_world_creator_edit_generate' || row.name === 'storyforge_open_world_creator_edit_control')
@@ -7039,6 +7051,11 @@ export class McpApplication {
       const { summary } = await checkMcpCreatorRebuild(await readAuthorizedWorkspace(this.auth), command.args)
       pending.openWorldCreator = { label: 'Creator', buildNumber: summary.baseBuildNumber, rebuild: summary }
     }
+    if (command.name === 'storyforge_open_world_creator_resume') {
+      const { checkMcpCreatorResume } = await import('./open-world-creator-pause')
+      const { review } = await checkMcpCreatorResume(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: review.title, buildNumber: review.buildNumber, pausedResume: review }
+    }
     if (command.name === 'storyforge_open_world_creator_edit_basis_read') {
       const { readMcpCreatorEditBasis } = await import('./open-world-creator-edit')
       const { summary } = await readMcpCreatorEditBasis(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7879,7 +7896,7 @@ export class McpApplication {
         command.name === 'storyforge_open_world_creator_visual_confirm' ||
         command.name === 'storyforge_adventure_author_visual_confirm' ||
         command.name === 'storyforge_open_world_creator_media_stage' || command.name === 'storyforge_open_world_creator_media_start' ||
-        command.name === 'storyforge_open_world_creator_rebuild' ||
+        command.name === 'storyforge_open_world_creator_rebuild' || command.name === 'storyforge_open_world_creator_resume' ||
         command.name === 'storyforge_open_world_creator_edit_generate' || command.name === 'storyforge_open_world_creator_edit_control' ||
         command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_media_candidate_stage' ||
         command.name === 'storyforge_avg_authoring_design_proposal_stage' || command.name === 'storyforge_avg_authoring_design_proposal_refuse' ||
@@ -11227,6 +11244,10 @@ export class McpApplication {
     if (command.name === 'storyforge_open_world_creator_rebuild') {
       const { authorizeMcpCreatorRebuild } = await import('./open-world-creator-recovery')
       return { state: 'committed', result: await authorizeMcpCreatorRebuild(owner, this.auth, command.args, row.id, creatorAcknowledgements?.repair) }
+    }
+    if (command.name === 'storyforge_open_world_creator_resume') {
+      const { resumeMcpCreator } = await import('./open-world-creator-pause')
+      return resumeMcpCreator(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_open_world_creator_edit_basis_read') {
       const { readMcpCreatorEditBasis } = await import('./open-world-creator-edit')

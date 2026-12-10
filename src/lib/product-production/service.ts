@@ -38,6 +38,7 @@ import {
   isLegacyOversizedTextAdventureQualityReviewPlanV1,
   isRepairRetryableFailedProductBuildV1,
   isTextAdventureBuildLifetimeBudgetExhaustedV1,
+  type ApprovedProductPausedBuildV1,
   type ProductBriefCommitV1,
   type ProductProductionCommandReceiptV1,
 } from './commands'
@@ -104,6 +105,7 @@ import {
   runProductProductionUntilBlockedV1,
   type ProductProductionCapabilityBindingV1,
   type ProductProductionSchedulerProjectionV1,
+  type ProductProductionTaskUsageV1,
 } from './scheduler'
 import { createProductRuntimeInstanceFromSource } from '../product/runtime-instances'
 import { avgSoundProductionExecutionReadyV1 } from '../avg/sound-production-brief'
@@ -1388,6 +1390,79 @@ export async function authorizeProductProductionStartV1(input: {
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '授权失败'))
 }
 
+function readUnresolvedProductPauseReservationsV1(build: ProductBuildRecordV1) {
+  let failure: Record<string, unknown>
+  try {
+    const parsed = JSON.parse(build.failureJson) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+    failure = parsed as Record<string, unknown>
+  } catch {
+    throw new Error('[product-production-service] 暂停恢复证据损坏')
+  }
+  if (failure.code !== 'pause-provider-result-unknown') return { requiresAccounting: false, reservations: [] }
+  if (!Array.isArray(failure.pausedProviderReservations) || failure.pausedProviderReservations.length < 1) {
+    throw new Error('[product-production-service] 暂停 reservation 证据损坏')
+  }
+  assertProductProductionBudgetLedgerV1(build.budgetLedgerJson)
+  const ledger = build.budgetLedgerJson === '{}' || !build.budgetLedgerJson.trim()
+    ? { version: 2, attempts: [] }
+    : JSON.parse(build.budgetLedgerJson) as {
+        version: number
+        attempts?: Array<Record<string, unknown> & { usage?: ProductProductionTaskUsageV1 | null }>
+      }
+  const currentAttempts = ledger.version === 2 && Array.isArray(ledger.attempts) ? ledger.attempts : []
+  const reservations = (failure.pausedProviderReservations as unknown[]).flatMap((value, index) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 损坏`)
+    }
+    const reservation = value as Record<string, unknown>
+    if (typeof reservation.taskKey !== 'string'
+      || !Number.isSafeInteger(reservation.runId) || Number(reservation.runId) < 1
+      || !Number.isSafeInteger(reservation.attempt) || Number(reservation.attempt) < 1
+      || !Number.isSafeInteger(reservation.controlEpoch) || Number(reservation.controlEpoch) < 0) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 身份损坏`)
+    }
+    const matchingAttempts = currentAttempts.filter(current => (
+      current.runId === reservation.runId && current.attempt === reservation.attempt
+    ))
+    if (matchingAttempts.length > 1) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 重复封账`)
+    }
+    const current = matchingAttempts[0]
+    if (!current) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少精确封账证据`)
+    }
+    if (current.taskKey !== reservation.taskKey
+      || current.runId !== reservation.runId
+      || current.attempt !== reservation.attempt
+      || current.controlEpoch !== reservation.controlEpoch) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 与当前账本不一致`)
+    }
+    if (current.usageKnown !== true && current.usageKnown !== false) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 当前账本损坏`)
+    }
+    if (current.usageKnown) return []
+    const upperBoundUsage = current.usage
+    if (!upperBoundUsage || typeof upperBoundUsage !== 'object' || Array.isArray(upperBoundUsage)) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少冻结预留上限`)
+    }
+    return [{
+      taskKey: reservation.taskKey,
+      runId: Number(reservation.runId),
+      attempt: Number(reservation.attempt),
+      controlEpoch: Number(reservation.controlEpoch),
+      upperBoundUsage,
+    }]
+  })
+  return { requiresAccounting: true, reservations }
+}
+
+/** The workbench and external author confirmation use the same legacy projection and ledger. */
+export async function readProductProductionPausedResumeV1(scope: WorkspaceScope, before: ProductBuildRecordV1 & { id: number }) {
+  const after = await prepareLegacyPausedProductBuildV1(scope, before)
+  return { before, after, ...readUnresolvedProductPauseReservationsV1(after) }
+}
+
 export async function setProductProductionPausedV1(input: {
   scope: WorkspaceScope
   production: ProductProductionRecordV1
@@ -1395,104 +1470,43 @@ export async function setProductProductionPausedV1(input: {
   pausedReservationDisposition?: 'confirmed-not-charged' | 'charge-reservation-upper-bound'
   contentRevision?: import('../types').TextAdventureContentRevisionV1
   openWorldContentRevision?: import('../types').TextOpenWorldContentRevisionV1
+}, authority?: {
+  commandId: string
+  assertCommitAuthority: () => Promise<void>
+  approvedPausedBuild: ApprovedProductPausedBuildV1
 }): Promise<'paused' | 'resumed'> {
-  if (input.build) input = { ...input, build: await prepareLegacyPausedProductBuildV1(input.scope, input.build) }
+  const build = authority?.approvedPausedBuild.after
+    ?? (input.build ? await prepareLegacyPausedProductBuildV1(input.scope, input.build) : null)
   const paused = input.production.status === 'paused'
   if ((input.contentRevision || input.openWorldContentRevision) && !paused) throw new Error('[product-production-service] 请先暂停制作再修订内容')
-  const openWorldContentRevision = input.openWorldContentRevision ?? (paused && input.build && input.production.productType === 'text-open-world'
-    ? (await import('../open-world/production-content-revision')).pendingTextOpenWorldRevisionV1(input.build.failureJson) : undefined)
+  const openWorldContentRevision = input.openWorldContentRevision ?? (paused && build && input.production.productType === 'text-open-world'
+    ? (await import('../open-world/production-content-revision')).pendingTextOpenWorldRevisionV1(build.failureJson) : undefined)
   let pausedReservationDispositions: Extract<
     import('../types').ProductProductionCommandV1,
     { type: 'resume' }
   >['pausedReservationDispositions']
-  if (paused && input.build?.status === 'paused') {
-    let failure: Record<string, unknown>
-    try {
-      const parsed = JSON.parse(input.build.failureJson) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
-      failure = parsed as Record<string, unknown>
-    } catch {
-      throw new Error('[product-production-service] 暂停恢复证据损坏')
+  if (paused && build?.status === 'paused') {
+    const { requiresAccounting, reservations } = readUnresolvedProductPauseReservationsV1(build)
+    const disposition = input.pausedReservationDisposition
+    if (!requiresAccounting && disposition) {
+      throw new Error('[product-production-service] 普通暂停没有待结算 provider reservation')
     }
-    if (failure!.code !== 'pause-provider-result-unknown') {
-      if (input.pausedReservationDisposition) {
-        throw new Error('[product-production-service] 普通暂停没有待结算 provider reservation')
-      }
-    } else if (!Array.isArray(failure!.pausedProviderReservations)
-      || failure!.pausedProviderReservations.length < 1) {
-      throw new Error('[product-production-service] 暂停 reservation 证据损坏')
-    } else {
-      assertProductProductionBudgetLedgerV1(input.build.budgetLedgerJson)
-      const ledger = input.build.budgetLedgerJson === '{}' || !input.build.budgetLedgerJson.trim()
-        ? {
-            version: 2,
-            attempts: [] as Array<Record<string, unknown>>,
-          }
-        : JSON.parse(input.build.budgetLedgerJson) as {
-            version: number
-            attempts?: Array<Record<string, unknown>>
-          }
-      const currentAttempts = ledger.version === 2 && Array.isArray(ledger.attempts)
-        ? ledger.attempts
-        : []
-      const unresolved = (failure!.pausedProviderReservations as unknown[]).flatMap((value, index) => {
-        if (!value || typeof value !== 'object' || Array.isArray(value)) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 损坏`)
-        }
-        const reservation = value as Record<string, unknown>
-        if (typeof reservation.taskKey !== 'string'
-          || !Number.isSafeInteger(reservation.runId) || Number(reservation.runId) < 1
-          || !Number.isSafeInteger(reservation.attempt) || Number(reservation.attempt) < 1
-          || !Number.isSafeInteger(reservation.controlEpoch) || Number(reservation.controlEpoch) < 0) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 身份损坏`)
-        }
-        const matchingAttempts = currentAttempts.filter(current => (
-          current.runId === reservation.runId && current.attempt === reservation.attempt
-        ))
-        if (matchingAttempts.length > 1) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 重复封账`)
-        }
-        const current = matchingAttempts[0]
-        if (!current) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少精确封账证据`)
-        }
-        if (current.taskKey !== reservation.taskKey
-          || current.runId !== reservation.runId
-          || current.attempt !== reservation.attempt
-          || current.controlEpoch !== reservation.controlEpoch) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 与当前账本不一致`)
-        }
-        if (current.usageKnown !== true && current.usageKnown !== false) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 当前账本损坏`)
-        }
-        if (current.usageKnown) return []
-        if (!current.usage || typeof current.usage !== 'object' || Array.isArray(current.usage)) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少冻结预留上限`)
-        }
-        return [{
-          taskKey: reservation.taskKey,
-          runId: Number(reservation.runId),
-          attempt: Number(reservation.attempt),
-          controlEpoch: Number(reservation.controlEpoch),
-        }]
-      })
-      if (unresolved.length > 0 && !input.pausedReservationDisposition) {
-        throw new Error('[product-production-service] 恢复前请先结算暂停时仍在途的供应商请求')
-      }
-      pausedReservationDispositions = unresolved.length > 0
-        ? unresolved.map(reservation => ({
-            ...reservation,
-            disposition: input.pausedReservationDisposition!,
-          }))
-        : undefined
+    if (reservations.length && !disposition) {
+      throw new Error('[product-production-service] 恢复前请先结算暂停时仍在途的供应商请求')
+    }
+    if (reservations.length && disposition) {
+      pausedReservationDispositions = reservations.map(({ taskKey, runId, attempt, controlEpoch }) => ({
+        taskKey, runId, attempt, controlEpoch, disposition,
+      }))
     }
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority, approvedPausedBuild: authority?.approvedPausedBuild,
     command: paused
       ? {
           type: 'resume',
-          commandId: commandId('resume'),
+          commandId: authority?.commandId ?? commandId('resume'),
           expectedStateRevision: input.production.stateRevision,
           ...(pausedReservationDispositions ? { pausedReservationDispositions } : {}),
           ...(input.contentRevision ? { contentRevision: input.contentRevision } : {}),

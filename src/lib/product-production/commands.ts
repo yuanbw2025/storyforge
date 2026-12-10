@@ -255,6 +255,8 @@ interface PreparedPausedBuildV1 {
   runs: Array<{ id: number; lastSequence: number; contractHash: string; projectionHash: string }>
 }
 
+export type ApprovedProductPausedBuildV1 = Pick<PreparedPausedBuildV1, 'before' | 'after'>
+
 interface PausedReservationAccountingV1 {
   taskKey: string
   runId: number
@@ -3526,6 +3528,8 @@ export async function executeProductProductionCommand(input: {
   saltRidgeInstall?: SaltRidgeInstallPermit
   /** Optional owner and author-connection check using the current transaction. */
   assertCommitAuthority?: () => Promise<void>
+  /** Exact paused build and projected accounting that the author reviewed. */
+  approvedPausedBuild?: ApprovedProductPausedBuildV1
   /** Attach a saved authoring draft to the Brief in the native save transaction. */
   briefCommit?: ProductBriefCommitV1
   scope: WorkspaceScope
@@ -3982,6 +3986,11 @@ export async function executeProductProductionCommand(input: {
     const after = await prepareLegacyPausedProductBuildV1(scope, before, run => {
       runs.push({ id: run.id, lastSequence: run.lastSequence, contractHash: run.contractHash, projectionHash: run.projectionHash })
     })
+    if (input.approvedPausedBuild
+      && (canonicalProductProductionJsonV2(before) !== canonicalProductProductionJsonV2(input.approvedPausedBuild.before)
+        || canonicalProductProductionJsonV2(after) !== canonicalProductProductionJsonV2(input.approvedPausedBuild.after))) {
+      reject('production-state-conflict', '暂停恢复证据已变化，请重新核对')
+    }
     preparedPausedBuild = { before, after, runs }
     if (production.productType === 'text-open-world' && after.resumeState === 'recovery-required'
       && !command.contentRevision && !command.openWorldContentRevision) {
