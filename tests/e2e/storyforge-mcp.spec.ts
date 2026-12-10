@@ -13491,13 +13491,23 @@ test('MCP authorizes native Codex entries, city links and registered reference c
   } finally { await client.close() }
 })
 
-test('MCP reads the original concept SVG and image prompt in both native geography workspaces', async ({ page }) => {
+test('MCP reads the original concept SVG and copies the approved image prompt in both native geography workspaces', async ({ page }) => {
   test.setTimeout(100_000)
   const model = 'isolated-concept-map-model'
   const baseUrl = 'http://localhost:1234/v1'
   await page.addInitScript(({ model, baseUrl }) => localStorage.setItem('storyforge-ai-config', JSON.stringify({
     provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0,
   })), { model, baseUrl })
+  await page.addInitScript(() => {
+    const clipboard: string[] = []
+    Object.defineProperty(window, '__verifiedMapPromptCopies', { value: clipboard })
+    // Observe the browser's ClipboardItem without writing to the developer's system clipboard.
+    Object.defineProperty(navigator.clipboard, 'write', { value: async ([item]: [ClipboardItem]) => {
+      if (!navigator.userActivation.isActive) throw new Error('No author activation')
+      clipboard.push(await (await item.getType('text/plain')).text())
+    } })
+  })
+  const clipboardContents = () => page.evaluate(() => Reflect.get(window, '__verifiedMapPromptCopies') as string[])
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64000)
   const calls: string[] = []
   const targets = [{ purpose: 'independent-work', title: '霜汐长篇', location: '霜汐北塔', terrain: '霜汐旧大陆标界' },
@@ -13536,6 +13546,9 @@ test('MCP reads the original concept SVG and image prompt in both native geograp
     try {
       const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
       const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const copy = (expectedRevision: unknown, requestKey: string) =>
+        invoke(client, 'geography_image_prompt_copy', { expectedRevision, requestKey })
+      const approveCopy = () => dialog.getByRole('button', { name: '复制到本机剪贴板', exact: true }).click()
       const read = () => invoke(client, 'geography_preview_status')
       let state = (await read()).result!
       expect(state).toMatchObject({ locationCount: 1, preview: { state: 'empty' } })
@@ -13549,6 +13562,16 @@ test('MCP reads the original concept SVG and image prompt in both native geograp
         await waitForOperation(client, obsolete.operationId!, 'conflict', 10_000)
         expect(calls).toHaveLength(0)
         state = (await read()).result!
+        const cancelledCopy = await copy(state.imagePromptRevision, 'cancel-the-native-map-prompt-copy')
+        expect(cancelledCopy.state).toBe('awaiting_author')
+        expect((await invoke(client, 'operation_cancel', { operationId: cancelledCopy.operationId })).state).toBe('cancelled')
+        const obsoleteCopy = await copy(state.imagePromptRevision, 'reject-the-older-map-prompt-copy')
+        expect(obsoleteCopy.state).toBe('awaiting_author')
+        await saveGeography(`${target.location}的图像说明更新为黄昏潮位。`)
+        await approveCopy()
+        await waitForOperation(client, obsoleteCopy.operationId!, 'conflict', 10_000)
+        expect(await clipboardContents()).toEqual([])
+        state = (await read()).result!
       }
       const prompt = await invoke(client, 'geography_image_prompt_export', { requestKey: 'export-original-image-map-prompt', expectedRevision: state.imagePromptRevision })
       expect(prompt.state).toBe('awaiting_author')
@@ -13557,6 +13580,20 @@ test('MCP reads the original concept SVG and image prompt in both native geograp
       const promptText = (await readMcpAttachment(client, promptFile)).toString('utf8')
       expect(promptText).toContain(target.location)
       expect(calls).toHaveLength(previousSvg.length)
+      const pendingCopy = await copy(state.imagePromptRevision, 'copy-the-author-reviewed-map-prompt')
+      expect(pendingCopy.state).toBe('awaiting_author')
+      await expect(dialog.locator('pre').filter({ hasText: target.location })).toHaveText(promptText)
+      expect(await clipboardContents()).toEqual([])
+      await approveCopy()
+      const copied = await waitForOperation(client, pendingCopy.operationId!, 'completed', 10_000)
+      expect(copied.result).toEqual({ sourceRevision: state.imagePromptRevision, sha256: promptFile.sha256,
+        bytes: Buffer.byteLength(promptText), copied: true })
+      expect(await clipboardContents()).toEqual([promptText])
+      expect((await read()).result).toEqual(state)
+      expect(await copy(state.imagePromptRevision, 'copy-the-author-reviewed-map-prompt')).toMatchObject({
+        operationId: pendingCopy.operationId, result: copied.result,
+      })
+      expect(await clipboardContents()).toEqual([promptText])
 
       const args = { requestKey: 'generate-the-native-geography-svg', expectedRevision: state.conceptRevision }
       const command = await invoke(client, 'geography_concept_generate', args)

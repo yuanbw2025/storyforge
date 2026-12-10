@@ -29,6 +29,7 @@ import type { McpLfgChangeReview, McpLfgRoomReview } from './community-recruitme
 import type { McpOnlineSetupReview, McpOnlineCommandReview, McpOnlineConnectionReview, McpOnlineManagementReview, McpOnlineRoomOperation } from './online-room'
 import type { McpFeedbackActionReview, McpFeedbackReportReview, McpFeedbackReceipt } from './feedback'
 import type { FeedbackImage } from '../feedback/attachments'
+import { beginNativeClipboardTextWrite } from '../clipboard'
 import type { McpPromptAssetReview } from './prompt-assets'
 import type { McpPromptWorkflowReview } from './prompt-workflows'
 import type { McpStyleReview } from './style-learning'
@@ -6222,10 +6223,14 @@ export class McpApplication {
       pending.geographyPreview = (await readMcpGeographySvg(await readAuthorizedWorkspace(this.auth), this.auth,
         command.args.worldGroupId ?? null, command.args.sha256)).review
     }
-    if (command.name === 'storyforge_geography_image_prompt_export') {
+    if (command.name === 'storyforge_geography_image_prompt_export' || command.name === 'storyforge_geography_image_prompt_copy') {
       const { readMcpMapImagePrompt } = await import('./geography-preview')
-      pending.geographyPreview = (await readMcpMapImagePrompt(await readAuthorizedWorkspace(this.auth),
-        command.args.worldGroupId ?? null, command.args.expectedRevision)).review
+      const { file, review } = await readMcpMapImagePrompt(await readAuthorizedWorkspace(this.auth),
+        command.args.worldGroupId ?? null, command.args.expectedRevision)
+      pending.geographyPreview = review
+      if (command.name === 'storyforge_geography_image_prompt_copy') {
+        pending.authorText = { field: { label: '地理图像提示词', value: await file.text() } }
+      }
     }
     if (command.name === 'storyforge_geography_read') {
       const { readMcpGeography } = await import('./geography')
@@ -8612,7 +8617,11 @@ export class McpApplication {
     }
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
       updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
+    let geographyClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
+    let clipboardWritten = false
     try {
+      // Start the browser permission check on the author's click. Supply the exact bytes after validating the saved revision.
+      if (command.name === 'storyforge_geography_image_prompt_copy') geographyClipboard = beginNativeClipboardTextWrite()
       const started = await updateMcpReceipt({
         id, scopeKey, expectedState: 'awaiting_author',
         patch: { state: 'running', ...identify },
@@ -8620,6 +8629,22 @@ export class McpApplication {
       this.pending.delete(id)
       this.publishApprovals()
       if (!started) return
+      const clipboard = geographyClipboard
+      if (command.name === 'storyforge_geography_image_prompt_copy' && clipboard) {
+        const { readMcpMapImagePrompt } = await import('./geography-preview')
+        const owner = await readAuthorizedWorkspace(this.auth)
+        const { file, review } = await readMcpMapImagePrompt(owner, command.args.worldGroupId ?? null, command.args.expectedRevision)
+        const sha256 = await hashMcpFile(file, this.auth.signal)
+        await assertWorkspaceCommitAuthority(this.auth)
+        clipboard.supply(new Blob([file], { type: 'text/plain' }))
+        await clipboard.written.catch(() => {
+          throw new Error('StoryForge could not write to the clipboard in this window.')
+        })
+        clipboardWritten = true
+        const result = { sourceRevision: review.revision, sha256, bytes: file.size, copied: true }
+        if (!await update({ state: 'completed', result })) throw new Error('Clipboard result could not be recorded.')
+        return
+      }
       if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history') {
         if (!pending.liveEditor) throw mcpUnavailable()
         const approved = pending.liveEditor
@@ -8936,11 +8961,12 @@ export class McpApplication {
         || command.name === 'storyforge_town_authoring_brief_prepare' || command.name === 'storyforge_town_authoring_consult_adopt'
         || command.name === 'storyforge_town_authoring_consult_archive' || command.name === 'storyforge_town_authoring_consult_generate')
         && !(error instanceof McpActionError)
-      await update(needVerification || interruptedOnlineRequest ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
+      await update(clipboardWritten || needVerification || interruptedOnlineRequest ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
       })
       if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))
     } finally {
+      geographyClipboard?.cancel()
       this.executing.delete(id)
     }
   }

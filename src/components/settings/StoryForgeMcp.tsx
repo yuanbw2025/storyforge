@@ -304,6 +304,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_geography_concept_generate: '按当前地理与世界设定生成 SVG 概念地图',
   storyforge_geography_concept_export: '披露当前概念地图 SVG 原件',
   storyforge_geography_image_prompt_export: '披露原生地图图像提示词',
+  storyforge_geography_image_prompt_copy: '复制已保存地理的原生图像提示词',
   storyforge_codex_entry_read: '披露选定词条原件',
   storyforge_codex_entry_change: '核对并保存设定词条',
   storyforge_codex_category_read: '披露词条分类与字段定义',
@@ -4288,6 +4289,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind][zh ? 'zh' : 'en']
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
             : approval.openWorldExperienceFeedback ? (zh ? '确认导出反馈文件' : 'Export the feedback file')
+            : approval.name === 'storyforge_geography_image_prompt_copy' ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
             : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']

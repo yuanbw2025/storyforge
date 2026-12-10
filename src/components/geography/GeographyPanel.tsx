@@ -5,6 +5,7 @@ import { useWorldGroupStore } from '../../stores/world-group'
 import WorldGroupSwitcher from '../world-group/WorldGroupSwitcher'
 import { selectAIGenerationSession, useAIGenerationSessionStore } from '../../stores/ai-generation-session'
 import { buildImageMapPrompt } from '../../lib/ai/adapters/geography-adapter'
+import { writeNativeClipboardText } from '../../lib/clipboard'
 import { generateGeographyConceptPreview, geographyConceptPreviewSvg, geographyConceptSessionKey, prepareGeographyConceptPrompt } from '../../lib/agent/geography-concept-preview'
 import type { Project, Location, LocationType } from '../../lib/types'
 import LocationTreeMap from './LocationTreeMap'
@@ -207,7 +208,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
   }
 
   const handleCopyPrompt = async () => {
-    await navigator.clipboard.writeText(imagePrompt)
+    await writeNativeClipboardText(imagePrompt)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }

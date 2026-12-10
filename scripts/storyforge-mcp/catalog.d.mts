@@ -788,6 +788,7 @@ export interface McpToolArguments {
   storyforge_geography_concept_generate: McpToolArguments['storyforge_geography_read']
   storyforge_geography_concept_export: RequestKey & { worldGroupId?: number; sha256: string }
   storyforge_geography_image_prompt_export: McpToolArguments['storyforge_geography_read']
+  storyforge_geography_image_prompt_copy: McpToolArguments['storyforge_geography_image_prompt_export']
   storyforge_codex_catalog: { category?: CodexCategorySelector; offset?: number; expectedRevision?: string }
   storyforge_codex_category_read: RequestKey & { categoryId: number; expectedRevision: string }
   storyforge_codex_category_change: RequestKey & { change: CodexCategoryChange }
