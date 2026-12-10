@@ -1030,7 +1030,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   if(sound)brief=soundServices!.completeAvgSoundPlanningBriefV1(brief,sound)
   if(soundRepair)brief=soundServices!.completeAvgSoundLocalRepairBriefV2(brief,soundRepair)
   const saved = await executeProductProductionCommand({ scope: input.scope, productionId, assertCommitAuthority: authority?.assertMayCommit,
-    briefCommit: authority && { tables: [db.avgAuthoringDrafts], finalize: async (id, transaction) => {
+    briefCommit: authority && { tables: [db.avgAuthoringDrafts], transactionOnly: true, finalize: async (id, transaction) => {
       const current = await readAvgDraftV1(input.scope, transaction)
       const currentWork = await transaction.table<Work, number>(db.works.name).get(input.scope.workId)
       if (canonicalStringify(current) !== canonicalStringify(draft) || currentWork?.title !== work.title)
@@ -1038,6 +1038,9 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       // The guarded entry attaches the draft and Brief in one transaction. If
       // this step fails, another approval reuses the same source-owned intent.
       if (current.productionId == null) draft = await bindAvgDraftProductionV1(input.scope, current.revision, id, transaction)
+      if (visual && canonicalProductProductionJsonV2(workspace) !== canonicalProductProductionJsonV2(parseAvgAuthorWorkspaceV1(draft.editorJson))) {
+        draft = await saveAvgAuthorWorkspaceV1(input.scope, draft.revision, workspace)
+      }
       await authority.assertMayCommit()
     } },
     command: { type: 'save-brief-revision', commandId: authority?.operationId ?? commandId('brief'),
@@ -1045,7 +1048,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   if (!saved.ok) throw new Error(String(saved.result.message ?? saved.errorCode))
   // Persist the reviewable intent first. If the independent draft CAS fails,
   // explicit start can finish this exact saved proposal after revalidation.
-  if(visual&&canonicalProductProductionJsonV2(workspace)!==canonicalProductProductionJsonV2(parseAvgAuthorWorkspaceV1(draft.editorJson))){
+  if(!authority&&visual&&canonicalProductProductionJsonV2(workspace)!==canonicalProductProductionJsonV2(parseAvgAuthorWorkspaceV1(draft.editorJson))){
     try { await saveAvgAuthorWorkspaceV1(input.scope,draft.revision,workspace) }
     catch(cause) { throw Object.assign(new Error('[avg-visual-plan] 制作方案已保存，但消费槽草稿未保存；请刷新后重新核对方案再明确开始'), {cause}) }
   }

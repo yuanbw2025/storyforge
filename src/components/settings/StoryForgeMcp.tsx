@@ -2674,6 +2674,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.avgAuthoring.assembly.briefHash && <p>Brief <code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code></p>}
         {approval.avgAuthoring.assembly.sourcePlanHash && <p>{zh ? '来源计划' : 'SourcePlan'} <code className="text-xs">{approval.avgAuthoring.assembly.sourcePlanHash}</code></p>}
         <ul>{approval.avgAuthoring.assembly.scenes.map((scene, index) => <li key={index}>{scene}</li>)}</ul>
+        {approval.avgAuthoring.assembly.visualPlanning && <details open><summary>{zh ? '专业视觉制作需求' : 'Professional visual production requirements'}</summary>
+          <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.assembly.visualPlanning, null, 2)}</pre></details>}
       </div>}
       {approval.avgAuthoring.artifact && <div>
         <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>

@@ -1,6 +1,9 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { prepareAvgAssemblyBriefV1, startAvgAssemblyV1 } from '../avg/assembly-service'
 import { parseAvgAuthorWorkspaceV1 } from '../avg/author-workspace-contract'
+import { avgVisualPlanningExecutionReadyV4 } from '../avg/visual-planning-brief'
+import { parseAvgVisualPlanningScopeV1 } from '../avg/visual-planning-contract'
+import { parseAvgVisualPlanningScopeV2 } from '../avg/visual-planning-contract-v2'
 import { db } from '../db/schema'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -25,8 +28,25 @@ export async function previewMcpAvgAssemblyPreparation(owner: Owner, input: Prep
   let workspace
   try { workspace = parseAvgAuthorWorkspaceV1(current.draft.editorJson) }
   catch { throw new McpActionError('conflict', 'The saved configuration is not a native AVG workbench draft.') }
-  return { ...current, review: { ...current.review, assembly: { scenes: workspace.systemPlan.scenes.map(scene => scene.title),
-    sourceHash: current.summary.worldReleaseHash, editorHash: current.summary.editorHash, productionId: current.draft.productionId } } }
+  const visualPlanning = input.visualPlanning ? readAvgVisualPlanningForm(input.visualPlanning, workspace.presentation.aspectRatio) : undefined
+  return { ...current, visualPlanning, review: { ...current.review, assembly: { scenes: workspace.systemPlan.scenes.map(scene => scene.title),
+    sourceHash: current.summary.worldReleaseHash, editorHash: current.summary.editorHash, productionId: current.draft.productionId, visualPlanning } } }
+}
+
+function readAvgVisualPlanningForm(value: Record<string, unknown>, aspectRatio: '16:9' | '4:3') {
+  if (!avgVisualPlanningExecutionReadyV4()) throw mcpUnavailable()
+  if ('sourceInputHash' in value || 'aspectRatio' in value) throw new McpActionError('invalid_input', 'The native visual form takes its source and aspect ratio from this saved AVG draft.')
+  try {
+    const scoped = { ...value, aspectRatio, sourceInputHash: '0'.repeat(64) }
+    if (value.version === 2) {
+      const { sourceInputHash: _hash, aspectRatio: _ratio, ...form } = parseAvgVisualPlanningScopeV2(scoped)
+      return form
+    }
+    const { sourceInputHash: _hash, aspectRatio: _ratio, ...form } = parseAvgVisualPlanningScopeV1(scoped)
+    return form
+  } catch {
+    throw new McpActionError('invalid_input', 'The submitted form did not match the native versioned AVG visual planning contract.')
+  }
 }
 
 export async function recoverMcpAvgAssemblyPreparation(owner: Owner, operationId: string) {
@@ -51,8 +71,8 @@ export async function recoverMcpAvgAssemblyPreparation(owner: Owner, operationId
 }
 
 export async function prepareMcpAvgAssembly(owner: Owner, auth: McpAuthorization, input: Prepare, operationId: string) {
-  const { draft } = await previewMcpAvgAssemblyPreparation(owner, input)
-  const native = await prepareAvgAssemblyBriefV1({ scope: owner.scope, expectedDraftRevision: draft.revision }, {
+  const { draft, visualPlanning } = await previewMcpAvgAssemblyPreparation(owner, input)
+  const native = await prepareAvgAssemblyBriefV1({ scope: owner.scope, expectedDraftRevision: draft.revision, visualPlanning }, {
     operationId, assertMayCommit: () => assertWorkspaceCommitAuthority(auth),
   })
   const result = await recoverMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(auth), operationId)

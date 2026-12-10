@@ -21813,6 +21813,83 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
   } finally { await client.close() }
 })
 
+test('MCP prepares the native AVG professional visual Brief and consumer slots atomically', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VISUAL_PLANNING !== '1', 'The native professional visual workbench is disabled by default')
+  await openHome(page)
+  let providerCalls = 0
+  await page.route('https://apihub.agnes-ai.com/v1/**', route => { providerCalls += 1; return route.abort() })
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/avg-v5-workbench-preparation-fixture.ts'
+    const draftPath = '/storyforge/src/lib/avg/draft-service.ts'
+    const editorPath = '/storyforge/src/lib/avg/editor-service.ts'
+    const configPath = '/storyforge/src/stores/ai-config.ts'
+    const { avgV5WorkbenchPreparationFixture } = await import(fixturePath) as typeof import('../helpers/avg-v5-workbench-preparation-fixture')
+    const { readAvgDraftV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
+    const { saveAvgAuthorWorkspaceV1 } = await import(editorPath) as typeof import('../../src/lib/avg/editor-service')
+    const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ provider: 'agnes', apiKey: 'avg-visual-workbench-test-key', model: 'agnes-2.5-flash', baseUrl: 'https://apihub.agnes-ai.com/v1' })
+    const { owner: { scope, productionId }, planning, workspace } = await avgV5WorkbenchPreparationFixture()
+    const itemTemplate = planning.templates.find(row => row.parameters.consumer.domain === 'inventory')!.parameters
+    const { systemPlan } = workspace
+    if (systemPlan.version !== 2) throw Error('The visual fixture needs a native inventory')
+    const item = systemPlan.inventory.items.find(row => row.key === itemTemplate.consumer.subjectKey)!
+    const slot = itemTemplate.itemVariantKey === null ? item : item.variants.find(row => row.key === itemTemplate.itemVariantKey)!
+    slot.iconAssetKey = null
+    await saveAvgAuthorWorkspaceV1(scope, (await readAvgDraftV1(scope)).revision, workspace)
+    return { scope, productionId, planning, expectedAsset: itemTemplate.assetKey, itemKey: item.key, variantKey: itemTemplate.itemVariantKey }
+  })
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const work = await invoke(client, 'avg_authoring_get')
+    const production = () => invoke(client, 'product_production_get', { productionId: fixture.productionId })
+    const before = await production()
+    const proposed = { expectedRevision: work.result?.expectedRevision, visualPlanning: fixture.planning }
+    expect((await invoke(client, 'avg_authoring_assembly_prepare', { ...proposed, requestKey: 'reject-agent-defined-avg-source-hash',
+      visualPlanning: { ...fixture.planning, sourceInputHash: 'f'.repeat(64) } })).state).toBe('invalid_input')
+    const approve = async (name: string, args: Record<string, unknown>, text: string, result: string) => {
+      const pending = await invoke(client, name, args)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog).toContainText(text)
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, pending.operationId!, result)
+    }
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (patch: Record<string, unknown>) => { if (Object.hasOwn(patch, 'editorJson')) throw Error('MCP QA interrupted the native consumer slot write') }
+      db.avgAuthoringDrafts.hook('updating', fail)
+      ;(window as Window & { restoreAvgVisualWrite?: () => void }).restoreAvgVisualWrite = () => db.avgAuthoringDrafts.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await approve('avg_authoring_assembly_prepare', { ...proposed, requestKey: 'interrupt-native-avg-visual-consumers' }, '专业视觉制作需求', 'needs_verification')
+      expect((await invoke(client, 'avg_authoring_get')).result).toEqual(work.result)
+      expect((await production()).result?.brief).toEqual(before.result?.brief)
+    } finally { await page.evaluate(() => (window as Window & { restoreAvgVisualWrite?: () => void }).restoreAvgVisualWrite?.()) }
+    const prepared = await approve('avg_authoring_assembly_prepare', { ...proposed, requestKey: 'prepare-exact-native-avg-visual-brief' }, fixture.planning.batchKey, 'committed')
+    expect(prepared.result).toMatchObject({ productionId: fixture.productionId, briefRevision: 2, sourceWorldHash: work.result?.worldReleaseHash })
+    await simulateMcpReplyLoss(page, prepared.operationId!)
+    expect((await waitForOperation(client, prepared.operationId!, 'committed')).result).toEqual(prepared.result)
+    const brief = await approve('avg_authoring_assembly_brief_read', { productionId: fixture.productionId, briefRevision: prepared.result?.briefRevision,
+      briefHash: prepared.result?.briefHash, sourcePlanHash: prepared.result?.sourcePlanHash, requestKey: 'disclose-native-avg-visual-plan' }, String(prepared.result?.briefHash), 'completed')
+    const original = JSON.parse((await readMcpAttachment(client, brief.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(original.brief).toMatchObject({ avgVisualPlanning: { version: 5, scope: { ...fixture.planning,
+      sourceInputHash: expect.stringMatching(/^[a-f0-9]{64}$/) } } })
+    const current = await invoke(client, 'avg_authoring_get')
+    const editor = await approve('avg_authoring_editor_read', { expectedRevision: current.result?.expectedRevision,
+      requestKey: 'disclose-native-avg-visual-consumer-slot' }, String(current.result?.editorHash), 'completed')
+    const configuration = JSON.parse((await readMcpAttachment(client, editor.result?.attachment as McpTestAttachment)).toString('utf8')) as
+      import('../../src/lib/avg/author-workspace-contract').AvgAuthorWorkspaceV1
+    expect(configuration.systemPlan.version).toBe(2)
+    if (configuration.systemPlan.version !== 2) throw Error('Native inventory draft disappeared')
+    const item = configuration.systemPlan.inventory.items.find(row => row.key === fixture.itemKey)!
+    expect(fixture.variantKey === null ? item.iconAssetKey : item.variants.find(row => row.key === fixture.variantKey)?.iconAssetKey).toBe(fixture.expectedAsset)
+    expect((await production()).result).toMatchObject({ state: 'brief-ready', build: null })
+    expect(providerCalls).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP discloses the original generated AVG candidate only after author confirmation and uses native review and choice', async ({ page }) => {
   test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'The native image factory is disabled by default')
   test.setTimeout(120_000)

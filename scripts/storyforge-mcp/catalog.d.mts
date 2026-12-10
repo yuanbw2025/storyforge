@@ -1159,7 +1159,7 @@ export interface McpToolArguments {
   storyforge_avg_authoring_media_candidate_stage: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
     planHash: string; raw: { artifactKey: string; version: number; contentHash: string }; processed?: { artifactKey: string; version: number; contentHash: string };
     change: { kind: 'choice' } | { kind: 'review'; report: Record<string, unknown> }; declaration: string }
-  storyforge_avg_authoring_assembly_prepare: RequestKey & { expectedRevision: string }
+  storyforge_avg_authoring_assembly_prepare: RequestKey & { expectedRevision: string; visualPlanning?: Record<string, unknown> }
   storyforge_avg_authoring_assembly_brief_read: RequestKey & { productionId: number; briefRevision: number; briefHash: string; sourcePlanHash: string }
   storyforge_avg_authoring_assembly_start: RequestKey & { expectedRevision: string; productionId: number; expectedStateRevision: number; briefHash: string; sourcePlanHash: string }
   storyforge_avg_authoring_assembly_inputs: { productionId: number; buildId: number }
