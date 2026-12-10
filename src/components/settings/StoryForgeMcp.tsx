@@ -2735,6 +2735,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </div>}
       {approval.avgAuthoring.voiceDraft && <div className="space-y-1">
         {approval.avgAuthoring.voiceDraft.change === 'clear' && <p>{zh ? '移除以下尚未进入演出的配音批次及音量设置。' : 'Remove these unused voice requirements and volume settings.'}</p>}
+        {approval.avgAuthoring.voiceDraft.change === 'cancel-repair' && <p>{zh ? '撤销已保存的这项单句音量返修。' : 'Withdraw this saved local volume repair.'}</p>}
+        {approval.avgAuthoring.voiceDraft.retained && <div>
+          <p>{approval.avgAuthoring.voiceDraft.change === 'retain'
+            ? (zh ? '结束本批需求并保留以下已采用配音' : 'Close this batch and retain the adopted voices below')
+            : (zh ? '以这句配音原件为来源保存本地返修要求' : 'Use this original dialogue file for the local repair draft')}
+          {' · '}{zh ? '制作版本' : 'Build'} #{approval.avgAuthoring.voiceDraft.retained.buildNumber}</p>
+          <ul>{approval.avgAuthoring.voiceDraft.retained.assets.map(asset => <li key={asset.assetKey} className="mt-1">
+            <p className="whitespace-pre-wrap">{asset.text}</p>
+            <p>{asset.assetKey} · <code className="text-xs">{asset.audioHash}</code></p>
+          </li>)}</ul>
+        </div>}
         {approval.avgAuthoring.voiceDraft.requirements && <details open>
           <summary>{zh ? '准确台词、音色和使用权' : 'Exact dialogue, voices and usage rights'}</summary>
           <ul>{approval.avgAuthoring.voiceDraft.requirements.batch.requirements.map(line => <li key={line.requirementKey} className="mt-1">

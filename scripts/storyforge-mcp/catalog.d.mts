@@ -1162,7 +1162,9 @@ export interface McpToolArguments {
   storyforge_avg_authoring_voice_change: RequestKey & { expectedRevision: string; change:
     { kind: 'requirements'; profile: import('../../src/lib/avg/voice-draft-service').AvgVoiceDraftProfileV1;
       rows: import('../../src/lib/avg/voice-draft-service').AvgVoiceDraftSelectionV1[] }
-    | { kind: 'processing'; plan: Record<string, unknown> | null } | { kind: 'clear' } }
+    | { kind: 'processing'; plan: Record<string, unknown> | null } | { kind: 'clear' | 'cancel-repair' }
+    | { kind: 'retain'; buildId: number; buildRevision: number; previewHash: string | null }
+    | { kind: 'repair-local'; buildId: number; buildRevision: number; previewHash: string; assetKey: string; assetHash: string; recipe: Record<string, unknown> } }
   storyforge_avg_authoring_media_candidate_list: { productionId: number; buildId: number; offset?: number }
   storyforge_avg_authoring_media_candidate_read: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
     planHash: string; artifactKey: string; version: number; contentHash: string }

@@ -22056,8 +22056,9 @@ test('MCP saves and clears the exact native AVG voice draft without dispatching 
   } finally { await client.close() }
 })
 
-test('MCP verifies and plays the exact AVG dialogue WAV before author review', async ({ page }) => {
-  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION !== '1',
+test('MCP verifies AVG dialogue playback, retains adopted audio and prepares one local repair', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION !== '1'
+    || process.env.VITE_STORYFORGE_AVG_AUDIO_PROCESSING !== '1',
     'Use the isolated native voice production workbench.')
   test.setTimeout(110_000)
   await openHome(page)
@@ -22170,6 +22171,59 @@ test('MCP verifies and plays the exact AVG dialogue WAV before author review', a
     const saved = JSON.parse((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8'))
     expect(saved.audioEvidence).toMatchObject({ audioHash: createHash('sha256').update(wav).digest('hex'), requestIdentityHash,
       audition: { outcome: 'ended' }, checks: audioEvidence.checks })
+    // Exercise the next gates with a fixture author decision over the same
+    // measured WAV. The earlier review records the actual limitations of the tone.
+    await page.evaluate(async ({ scope, productionId, raw, requirementKey, saved }) => {
+      const load = new Function('p', 'return import(p)') as <T>(path: string) => Promise<T>
+      const a = await load<typeof import('../../src/lib/avg/assembly-service')>('/storyforge/src/lib/avg/assembly-service.ts')
+      const drafts = await load<typeof import('../../src/lib/avg/draft-service')>('/storyforge/src/lib/avg/draft-service.ts')
+      const choose = (row: import('../../src/lib/types').ProductBuildArtifactRecordV1) => a.confirmAvgWorkspaceInputV1({
+        scope, productionId, artifactKey: row.artifactKey, candidateVersion: row.version, candidateHash: JSON.parse(row.metadataJson).candidateHash,
+      })
+      const base = { scope, productionId, requirementKey, rawVersion: raw.version, rawContentHash: raw.contentHash,
+        declaration: '针对隔离工程样例的采用夹具，用于核对保留与返修' }
+      await choose(await a.stageAvgAudioReviewV3({ ...base, report: { ...saved, issues: [], audioEvidence: { ...saved.audioEvidence,
+        checks: saved.audioEvidence.checks.map((check: { criterion: string }) => ({ ...check, result: 'pass', note: '工程门夹具结论' })) } } }))
+      await choose(await a.stageAvgVoiceChoiceV3(base))
+      await a.configureAvgChosenVoiceDraftV3({ scope, productionId, expectedDraftRevision: (await drafts.readAvgDraftV1(scope)).revision })
+      await choose(await a.stageAvgWorkspaceInputV1({ scope, productionId, expectedDraftRevision: (await drafts.readAvgDraftV1(scope)).revision,
+        artifactKey: 'avg.author.stage', declaration: '确认隔离试验演出配置' }))
+      const compiled = await a.runAvgAssemblyV1({ scope, productionId })
+      if (compiled.buildStatus !== 'preview-ready') throw Error(`Native voice preview did not freeze: ${compiled.buildStatus}`)
+    }, { scope: fixture.scope, productionId: fixture.productionId, raw, requirementKey, saved })
+
+    const draft = () => invoke(client, 'avg_authoring_voice_get')
+    const voiceChange = (requestKey: string, snapshot: ToolResponse, change: object) => invoke(client, 'avg_authoring_voice_change', {
+      requestKey, expectedRevision: snapshot.result?.expectedRevision, change,
+    })
+    const approveDraft = async (pending: ToolResponse, text: string) => {
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog).toContainText(text)
+      await confirm().click()
+      return waitForOperation(client, pending.operationId!, 'committed', 25_000)
+    }
+    const adopted = await draft()
+    const { buildId, buildRevision, previewHash } = adopted.result?.build as { buildId: number; buildRevision: number; previewHash: string }
+    const parent = { buildId, buildRevision, previewHash }
+    expect(await voiceChange('reject-stale-avg-voice-retention', adopted, { kind: 'retain', ...parent, buildRevision: buildRevision - 1 }))
+      .toMatchObject({ state: 'conflict' })
+    await approveDraft(await voiceChange('retain-adopted-avg-original-voice', adopted, { kind: 'retain', ...parent }), fixture.text)
+    const retained = await draft()
+    const [inheritance] = retained.result?.inherited as Array<{ assetKey: string; assetHash: string; originalHash: string }>
+    expect(retained.result).toMatchObject({ requirements: [], build: parent, inherited: [{ originalHash: createHash('sha256').update(wav).digest('hex') }] })
+    const { assetKey, assetHash } = inheritance
+    const repair = { kind: 'repair-local', ...parent, assetKey, assetHash, recipe: {
+      schema: 'storyforge.avg.audio-processing-recipe', version: 1, gainMilliDb: -2500, maximumDurationMs: 8000,
+      sampleRatePolicy: 'preserve', channelPolicy: 'preserve', timelinePolicy: 'preserve', overflowPolicy: 'reject', declaration: '调整此句，沿用原 WAV',
+    } }
+    expect((await voiceChange('reject-inexact-original-voice-repair', retained, { ...repair, assetHash: '0'.repeat(64) })).state).toBe('conflict')
+    const savedRepair = await approveDraft(await voiceChange('prepare-one-local-original-voice-repair', retained, repair), repair.recipe.declaration)
+    await simulateMcpReplyLoss(page, savedRepair.operationId!)
+    expect((await waitForOperation(client, savedRepair.operationId!, 'committed')).result).toEqual(savedRepair.result)
+    const proposed = await draft()
+    expect(proposed.result).toMatchObject({ localRepairSaved: true, inherited: [inheritance], build: parent })
+    await approveDraft(await voiceChange('withdraw-only-local-voice-repair', proposed, { kind: 'cancel-repair' }), fixture.text)
+    expect((await draft()).result).toMatchObject({ localRepairSaved: false, requirements: [], inherited: [inheritance], build: parent })
     expect(speeches).toBe(1)
   } finally { await client.close() }
 })

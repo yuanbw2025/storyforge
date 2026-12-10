@@ -175,11 +175,16 @@ export async function keepAvgGeneratedStageDraftV1(input:{scope:WorkspaceScope;p
 /** Explicitly finish a consumed voice batch while retaining proved audio in
  * the editable stage. No old call/receipt/Blob is deleted, no old choice is
  * adopted into a new Build, and no provider request is made. */
-export async function keepAvgGeneratedVoiceStageDraftV1(input: { scope: WorkspaceScope; productionId: number;
-  expectedDraftRevision: number; expectedBuildId: number }) {
+type AvgVoiceRetentionInputV1 = { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number; expectedBuildId: number;
+  expectedBuildRevision?: number; expectedPreviewHash?: string | null }
+
+export async function prepareAvgGeneratedVoiceStageRetentionV1(input: AvgVoiceRetentionInputV1) {
   const draft = await readAvgDraftV1(input.scope), details = await readProductProductionDetailsV1(input.scope, input.productionId, ['avg'])
   const build = details.build, brief = details.executionBrief
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId || build?.id !== input.expectedBuildId
+    || input.expectedBuildRevision !== undefined && build.stateRevision !== input.expectedBuildRevision
+    || input.expectedPreviewHash !== undefined && (build.previewHash ?? null) !== input.expectedPreviewHash
+    || details.production.status === 'brief-ready' && details.brief?.revision !== build.briefRevision
     || brief?.avgAssembly?.version !== 3 || !build.previewHash && !['cancelled', 'failed', 'recovery-required'].includes(build.status)) {
     throw new Error('[avg-voice] 请先明确停止或完成当前配音批次，再保留已采用音频')
   }
@@ -200,7 +205,20 @@ export async function keepAvgGeneratedVoiceStageDraftV1(input: { scope: Workspac
   if (consumed.some(r => !next.presentation.inheritedVoices?.some(entry => entry.assetKey === r.assetKey))) {
     throw new Error('[avg-voice] 不能把缺少原作者采用证明的音频当成已采用配音沿用')
   }
-  return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next)
+  return { draft, build, production: details.production, next, consumed }
+}
+
+export async function keepAvgGeneratedVoiceStageDraftV1(input: AvgVoiceRetentionInputV1, authority?: AvgDraftCommitAuthorityV1) {
+  const { draft, build, production, next } = await prepareAvgGeneratedVoiceStageRetentionV1(input)
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
+    const current = await db.productBuilds.get(input.expectedBuildId), currentProduction = await db.productProductions.get(input.productionId)
+    if (!current || current.stateRevision !== build.stateRevision || current.planHash !== build.planHash
+      || !currentProduction || currentProduction.stateRevision !== production.stateRevision || currentProduction.currentBuildNumber !== build.buildNumber
+      || !await assertRecordInScope(input.scope, 'productProductions', currentProduction, { owner: 'work' })) {
+      throw new Error('[avg-voice] 沿用核对期间配音版本已变化')
+    }
+    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next, authority)
+  })
 }
 
 /** Finish only a frozen, consumed batch. The draft proposes original sound
@@ -402,7 +420,7 @@ export async function readAvgVoiceRecoveryOptionsV1(scope: WorkspaceScope, produ
 
 /** Prepare the editable stage from the original, verified image choices. */
 export async function prepareAvgChosenMediaDraftV2(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number }) {
-  input = structuredClone(input)
+  input = { scope: { ...input.scope }, productionId: input.productionId, expectedDraftRevision: input.expectedDraftRevision }
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId) throw new Error('[avg-media] 编辑草稿或制作指针已变化')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -551,7 +569,7 @@ export async function stageAvgVoiceChoiceV3(input: { scope: WorkspaceScope; prod
 
 /** Uses the exact adopted voices to prepare an editable reading plan. */
 export async function prepareAvgChosenVoiceDraftV3(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number }) {
-  input = structuredClone(input)
+  input = { scope: { ...input.scope }, productionId: input.productionId, expectedDraftRevision: input.expectedDraftRevision }
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId) throw new Error('[avg-voice] 编辑草稿或制作指针已变化')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
