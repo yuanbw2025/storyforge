@@ -22611,9 +22611,7 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
   } finally { await client.close() }
 })
 
-test('MCP discloses the original generated AVG candidate only after author confirmation and uses native review and choice', async ({ page }) => {
-  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'The native image factory is disabled by default')
-  test.setTimeout(120_000)
+async function seedMcpNativeAvgImage(page: Page) {
   await openHome(page)
   const png = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
@@ -22660,7 +22658,83 @@ test('MCP discloses the original generated AVG candidate only after author confi
     }
     return { scope, productionId, buildId: started.build!.id!, requirement: configuration.mediaBatch!.requirements[0] }
   })
-  expect(requests).toBe(0)
+  return { fixture, png, requestCount: () => requests }
+}
+
+test('MCP saves an image-only AVG recovery Brief after the original PNG displays', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'Use the isolated native AVG image workbench.')
+  test.setTimeout(115_000)
+  const { fixture, png, requestCount } = await seedMcpNativeAvgImage(page)
+  const originalHash = createHash('sha256').update(Buffer.from(png, 'base64')).digest('hex')
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true })
+  const build = { productionId: fixture.productionId, buildId: fixture.buildId }
+  const production = () => invoke(client, 'product_production_get', { productionId: build.productionId })
+  try {
+    const started = await production()
+    const run = await invoke(client, 'product_production_run', { ...build, expectedStateRevision: started.result?.stateRevision,
+      briefHash: (started.result?.brief as { briefHash: string }).briefHash, requestKey: 'create-the-original-avg-image' })
+    expect(run.state, JSON.stringify(run)).toBe('awaiting_author')
+    await confirm().click()
+    await waitForOperation(client, run.operationId!, 'completed')
+    expect(requestCount()).toBe(1)
+    const active = await production()
+    expect((await invoke(client, 'avg_authoring_image_recovery_options', {
+      ...build, buildRevision: (active.result?.build as { stateRevision: number }).stateRevision,
+    })).state).toBe('conflict')
+    const stop = await invoke(client, 'product_production_control', { productionId: build.productionId,
+      expectedStateRevision: active.result?.stateRevision, action: 'stop', requestKey: 'stop-the-original-avg-image-build' })
+    expect(stop.state).toBe('awaiting_author')
+    await confirm().click()
+    await waitForOperation(client, stop.operationId!, 'committed')
+    const stopped = await production()
+    const parent = stopped.result?.build as { stateRevision: number; planHash: string }
+    const input = { ...build, buildRevision: parent.stateRevision }
+    const options = await invoke(client, 'avg_authoring_image_recovery_options', input)
+    expect(options.state, JSON.stringify(options)).toBe('available')
+    const [original] = options.result!.images as Array<{ requirementKey: string; artifactHash: string; bytesHash: string }>
+    const { requirementKey, artifactHash, bytesHash } = original
+    expect(bytesHash).toBe(originalHash)
+    const prepare = { ...input, expectedRevision: options.result?.expectedRevision, retainImages: [{ requirementKey, artifactHash, bytesHash }],
+      declaration: '复用这个以原字节核对的工程背景。' }
+    expect((await invoke(client, 'avg_authoring_image_recovery_prepare', { ...prepare, requestKey: 'reject-a-different-avg-recovery-image',
+      retainImages: [{ requirementKey, artifactHash: 'f'.repeat(64), bytesHash }] })).state).toBe('conflict')
+    const requested = await invoke(client, 'avg_authoring_image_recovery_prepare', { ...prepare, requestKey: 'prepare-image-only-avg-recovery' })
+    expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+    await expect(confirm()).toBeDisabled()
+    await dialog.getByRole('button', { name: `打开原图 · ${requirementKey}`, exact: true }).click()
+    const image = dialog.getByRole('img', { name: fixture.requirement.name, exact: true })
+    await expect(image).toBeVisible()
+    await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBe(576)
+    await expect(confirm()).toBeEnabled()
+    await confirm().click()
+    const saved = await waitForOperation(client, requested.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ productionId: build.productionId, sourceBuildRevision: parent.stateRevision,
+      sourceBuildPlanHash: parent.planHash, retainedImages: [{ requirementKey, artifactHash }],
+      rerunImageRequirementKeys: [], maximumImageRequests: 0 })
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    expect((await waitForOperation(client, requested.operationId!, 'committed')).result).toEqual(saved.result)
+    expect((await production()).result).toMatchObject({ state: 'brief-ready', build: { buildId: build.buildId, state: 'cancelled' } })
+    const brief = await invoke(client, 'avg_authoring_assembly_brief_read', { productionId: build.productionId,
+      briefRevision: saved.result?.briefRevision, briefHash: saved.result?.briefHash, sourcePlanHash: saved.result?.sourcePlanHash,
+      requestKey: 'read-actual-image-only-avg-brief' })
+    expect(brief.state).toBe('awaiting_author')
+    await confirm().click()
+    const originalBrief = await waitForOperation(client, brief.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, originalBrief.result?.attachment as McpTestAttachment)).toString('utf8'))).toMatchObject({
+      brief: { productionBudget: { maximumMediaCalls: 0 } }, sourcePlan: { planHash: saved.result?.sourcePlanHash },
+    })
+    expect(requestCount()).toBe(1)
+  } finally { await client.close() }
+})
+
+test('MCP discloses the original generated AVG candidate only after author confirmation and uses native review and choice', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'The native image factory is disabled by default')
+  test.setTimeout(120_000)
+  const { fixture, png, requestCount } = await seedMcpNativeAvgImage(page)
+  expect(requestCount()).toBe(0)
   await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
   const client = await connect(page, '授权操作当前工作区')
   try {
@@ -22682,7 +22756,7 @@ test('MCP discloses the original generated AVG candidate only after author confi
     expect(initialRun.state, JSON.stringify(initialRun)).toBe('awaiting_author')
     await expect(dialog).toContainText('agnes-image-2.1-flash')
     await expect(dialog).toContainText('https://apihub.agnes-ai.com')
-    expect(requests).toBe(0)
+    expect(requestCount()).toBe(0)
     const setFixtureKey = (key: string) => page.evaluate(async testKey => {
       const configPath = '/storyforge/src/stores/ai-config.ts'
       const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
@@ -22691,14 +22765,14 @@ test('MCP discloses the original generated AVG candidate only after author confi
     await setFixtureKey('different-intercepted-key')
     await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
     await waitForOperation(client, initialRun.operationId!, 'conflict')
-    expect(requests).toBe(0)
+    expect(requestCount()).toBe(0)
     await setFixtureKey('test-only-intercepted-no-network')
     const generation = await approve('product_production_run', { ...await productionArgs(), requestKey: 'run-author-approved-native-avg-image-task' },
       'agnes-image-2.1-flash', 'completed')
     expect(generation.result).toMatchObject({ buildId: build.buildId, tasks: expect.arrayContaining([
       expect.objectContaining({ taskKey: 'avg.media.generate.desk.background' }),
     ]) })
-    expect(requests).toBe(1)
+    expect(requestCount()).toBe(1)
     const list = await invoke(client, 'avg_authoring_media_candidate_list', build)
     expect(list.state, JSON.stringify(list)).toBe('available')
     expect(list.result?.candidates).toEqual([{ artifactKey: 'avg.media.raw.desk.background', version: 1, contentHash: expect.stringMatching(/^[a-f0-9]{64}$/) }])
@@ -22791,7 +22865,7 @@ test('MCP discloses the original generated AVG candidate only after author confi
     expect(compiled.result).toMatchObject({ buildId: build.buildId, buildStatus: 'preview-ready', terminal: true })
     const compiledHead = await invoke(client, 'product_production_get', { productionId: build.productionId })
     expect(compiledHead.result).toMatchObject({ build: { state: 'preview-ready', previewHash: expect.stringMatching(/^[a-f0-9]{64}$/) } })
-    expect(requests).toBe(1)
+    expect(requestCount()).toBe(1)
   } finally { await client.close() }
 })
 

@@ -372,7 +372,7 @@ export async function readAvgImageRecoveryOptionsV1(scope:WorkspaceScope,product
     try{await assertAvgKnownImageRetriesV1(scope,build,[r.requirementKey])}catch(error){retryBlocker=error instanceof Error?error.message:String(error)}
     items.push({requirementKey:r.requirementKey,name:r.name,asset:candidate?.asset??null,proof:candidate?.proof??null,issue,retryBlocker})
   }
-  return {buildId:build.id,buildRevision:build.stateRevision,items}
+  return {buildId:build.id,buildRevision:build.stateRevision,assemblyVersion:brief?.avgAssembly?.version,items}
 }
 
 /** A reviewable child Brief never changes the source of an existing Build. */
@@ -1233,15 +1233,24 @@ export async function runAvgAssemblyV1(input: { scope: WorkspaceScope; productio
   } : executor })
 }
 
-/** Creates a reviewable child Brief only. Start, each choice and stage adoption
- * remain separate. Retained rows never become fake imported-media entries. */
-export async function prepareAvgImageRecoveryBriefV1(input:{scope:WorkspaceScope;productionId:number;expectedDraftRevision:number;expectedBuildId:number;
-  expectedBuildRevision:number;retainedRequirementKeys:string[];declaration:string}){
+type AvgImageRecoveryBriefInput = { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number; expectedBuildId: number;
+  expectedBuildRevision: number; retainedRequirementKeys: string[]; declaration: string }
+
+export async function previewAvgImageRecoveryBriefV1(input: AvgImageRecoveryBriefInput) {
   const draft=await readAvgDraftV1(input.scope),details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   if(draft.revision!==input.expectedDraftRevision||draft.productionId!==input.productionId||details.build?.id!==input.expectedBuildId)throw new Error('[avg-media] 恢复草稿或当前 Build 已变化')
   if (details.executionBrief?.avgAssembly?.version === 3) throw new Error('[avg-voice] 联合图音恢复须明确逐句配音和图片各自的保留或重做集合')
-  const {recovery}=await prepareAvgImageRecoveryV1(input)
-  return prepareAvgAssemblyBriefV1({scope:input.scope,expectedDraftRevision:input.expectedDraftRevision,imageRecovery:recovery})
+  return prepareAvgImageRecoveryV1(input)
+}
+
+/** Creates a reviewable child Brief only. Start, each choice and stage adoption
+ * remain separate. Retained rows never become fake imported-media entries. */
+export async function prepareAvgImageRecoveryBriefV1(input: AvgImageRecoveryBriefInput,
+  authority?: NonNullable<Parameters<typeof prepareAvgAssemblyBriefV1>[1]> & { expectedRecoveryHash?: string }) {
+  const { recovery } = await previewAvgImageRecoveryBriefV1(input)
+  if (authority?.expectedRecoveryHash && await hashProductProductionValueV2(recovery) !== authority.expectedRecoveryHash)
+    throw new Error('[avg-media] 保留或重做的准确图片来源已变化，请重新核对')
+  return prepareAvgAssemblyBriefV1({ scope: input.scope, expectedDraftRevision: input.expectedDraftRevision, imageRecovery: recovery }, authority)
 }
 
 /** One reviewable recovery proposal. Both media lanes must be explicit in a

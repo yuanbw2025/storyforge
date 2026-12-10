@@ -3275,6 +3275,15 @@ const registry = Object.freeze({
       retainImages: z.array(z.strictObject({ requirementKey: avgVoiceKey, artifactHash: hash, bytesHash: hash })).max(8)
         .refine(items => items.length === new Set(items.map(item => item.requirementKey)).size).optional(),
       declaration: z.string().trim().min(1).max(2_000) }, { destructiveHint: false }),
+  storyforge_avg_authoring_image_recovery_options: tool(workspace, 'Read native recovery options for a stopped AVG image Build',
+    'List exact reusable originals and any unresolved request that would prevent preparing the replacement images.',
+    { productionId: id, buildId: id, buildRevision: offset.unwrap() }, { readOnlyHint: true }),
+  storyforge_avg_authoring_image_recovery_prepare: tool(author, 'Prepare native recovery for a stopped AVG image Build',
+    'Ask the author to open each exact original selected for retention and review the bounded remainder. Saves its native child Brief for separate start authorization.',
+    { requestKey, productionId: id, buildId: id, buildRevision: offset.unwrap(), expectedRevision: hash,
+      retainImages: z.array(z.strictObject({ requirementKey: avgVoiceKey, artifactHash: hash, bytesHash: hash })).min(1).max(8)
+        .refine(items => items.length === new Set(items.map(item => item.requirementKey)).size),
+      declaration: z.string().trim().min(1).max(2_000) }, { destructiveHint: false }),
   storyforge_avg_authoring_media_candidate_list: tool(workspace, 'Find the native AVG image and sound candidates in one Build',
     'List the accepted producer records for raw and processed images, sound, or dialogue clips in the selected AVG Build. Candidate file bytes require their own author confirmation.',
     { productionId: id, buildId: id, offset }, { readOnlyHint: true }),

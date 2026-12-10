@@ -59,7 +59,7 @@ export interface AvgAuthoringConsent {
   voiceDraft?: { change: VoiceChange['change']['kind']; confirmationHash?: string;
     requirements?: AvgVoiceProductionDeclarationV1; processing?: AvgAudioProductionProcessingPlan | null;
     retained?: { buildNumber: number; assets: Array<{ assetKey: string; text: string; audioHash: string }> } }
-  voiceRecovery?: import('./avg-voice-recovery').AvgVoiceRecoveryReview
+  mediaRecovery?: import('./avg-media-recovery').AvgMediaRecoveryReview
   prototype?: { buildNumber: number; previewHash: string; route?: { sessionId: number; endingKey: string; choiceCount: number }; assetCount?: number }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
