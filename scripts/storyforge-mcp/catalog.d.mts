@@ -1280,7 +1280,9 @@ export interface McpToolArguments {
   storyforge_open_world_creator_task_evidence_read: RequestKey & { productionId: number; buildId: number; taskKey: string; index: number; evidenceHash: string }
   storyforge_open_world_creator_quality: { productionId: number; buildId: number }
   storyforge_open_world_creator_quality_read: RequestKey & { productionId: number; buildId: number; snapshotHash: string }
+  storyforge_open_world_creator_issue_export: McpToolArguments['storyforge_open_world_creator_quality_read'] & { issueReceiptHash: string }
   storyforge_open_world_creator_calibration_preview: { productionId: number; buildId: number }
+  storyforge_open_world_creator_calibration_failure_read: RequestKey & { productionId: number; buildId: number; calibrationOperationId: string; outputHash: string }
   storyforge_open_world_creator_quality_change: RequestKey & { productionId: number; buildId: number; snapshotHash: string;
     change: { kind: 'report-issue'; severity: 'advisory' | 'blocking'; category: TextOpenWorldCreatorIssueCategoryV1;
       summary: string; preconditions: string[]; reproductionSteps: string[]; expected: string; actual: string;

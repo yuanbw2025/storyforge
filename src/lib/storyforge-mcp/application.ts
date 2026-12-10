@@ -823,6 +823,8 @@ function issue(error: unknown): McpResult {
 export class McpApplication {
   private readonly pending = new Map<string, PendingRequest>()
   private readonly creatorPreflights = new Map<string, McpOpenWorldCreatorPreflight>()
+  private readonly creatorCalibrationFailures = new Map<string, { productionId: number; buildId: number;
+    diagnostic: import('../open-world/creator-quality-calibration').TextOpenWorldCreatorCalibrationOutputFailureV1 }>()
   private readonly executing = new Set<string>()
   private readonly extensionToolWaits = new Map<string, { controller: AbortController; done: Promise<McpResult> }>()
   private readonly attachments = new McpAttachments()
@@ -834,6 +836,19 @@ export class McpApplication {
     const reviewed = this.creatorPreflights.get(operationId)
     if (!reviewed) throw new McpActionError('conflict', 'Confirm the native model and budget in this authorized window before previewing a Build.')
     return reviewed
+  }
+
+  private async readCreatorCalibrationFailure(owner: Awaited<ReturnType<typeof readAuthorizedWorkspace>>,
+    input: McpToolArguments['storyforge_open_world_creator_calibration_failure_read']) {
+    const retained = this.creatorCalibrationFailures.get(input.calibrationOperationId)
+    if (!retained || retained.productionId !== input.productionId || retained.buildId !== input.buildId
+      || retained.diagnostic.outputHash !== input.outputHash) throw mcpUnavailable()
+    const { requireOwnedCreatorBuild } = await import('./open-world-creator-build')
+    const build = await requireOwnedCreatorBuild(owner, input)
+    if (build.packageHash !== retained.diagnostic.buildPackageHash) throw mcpUnavailable()
+    const { serializeTextOpenWorldCreatorCalibrationFailuresV1 } = await import('../open-world/creator-quality-calibration')
+    const blob = new Blob([serializeTextOpenWorldCreatorCalibrationFailuresV1([retained.diagnostic])], { type: 'application/json;charset=utf-8' })
+    return { blob, buildNumber: build.buildNumber, contentHash: await hashMcpFile(blob, this.auth.signal) }
   }
 
   private async withProseStream(action: (stream: Pick<UseAIStreamReturn, 'start'>) => Promise<McpResult>) {
@@ -870,6 +885,7 @@ export class McpApplication {
 
   dispose() {
     this.pending.clear()
+    this.creatorCalibrationFailures.clear()
     this.attachments.clear()
     this.atlasPaintCandidates?.clear()
     this.styleCalibrationDrafts?.clear()
@@ -7188,6 +7204,16 @@ export class McpApplication {
       pending.openWorldCreator = { label: 'Creator quality workbench', buildNumber: summary.buildNumber,
         evidence: { kind: 'Creator quality', hash: summary.snapshotHash } }
     }
+    if (command.name === 'storyforge_open_world_creator_issue_export') {
+      const { readMcpCreatorIssueExport } = await import('./open-world-creator-quality')
+      const { filename, label, buildNumber, contentHash } = await readMcpCreatorIssueExport(await readAuthorizedWorkspace(this.auth), command.args, this.auth.signal)
+      pending.openWorldCreator = { label, buildNumber, evidence: { kind: filename, hash: contentHash } }
+    }
+    if (command.name === 'storyforge_open_world_creator_calibration_failure_read') {
+      const { buildNumber, contentHash } = await this.readCreatorCalibrationFailure(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.openWorldCreator = { label: 'Creator calibration', buildNumber,
+        evidence: { kind: 'Calibration failure response', hash: contentHash } }
+    }
     if (command.name === 'storyforge_open_world_creator_quality_change') {
       const { checkMcpCreatorQualityChange } = await import('./open-world-creator-quality')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -11517,11 +11543,36 @@ export class McpApplication {
       const attachment = await this.attachments.add(blob, 'storyforge-open-world-creator-quality.json', this.auth.signal, summary.snapshotHash)
       return { state: 'completed', result: { ...summary, attachment } }
     }
+    if (command.name === 'storyforge_open_world_creator_issue_export') {
+      const { readMcpCreatorIssueExport } = await import('./open-world-creator-quality')
+      const { blob, filename, issueReceiptHash, waiverReceiptHash, contentHash } = await readMcpCreatorIssueExport(owner, command.args, this.auth.signal)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, contentHash)
+      return { state: 'completed', result: { issueReceiptHash, waiverReceiptHash, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_calibration_failure_read') {
+      const { blob, contentHash } = await this.readCreatorCalibrationFailure(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(blob, 'text-open-world-calibration-failures.json', this.auth.signal, contentHash)
+      return { state: 'completed', result: { calibrationOperationId: command.args.calibrationOperationId, outputHash: command.args.outputHash, attachment } }
+    }
     if (command.name === 'storyforge_open_world_creator_quality_change') {
       if (!creatorAcknowledgements?.quality) throw mcpUnavailable()
       const { applyMcpCreatorQualityChange } = await import('./open-world-creator-quality')
-      const result = await applyMcpCreatorQualityChange(owner, this.auth, command.args, row.id, creatorAcknowledgements.quality, pending.model)
-      return { state: 'committed', result }
+      try {
+        const result = await applyMcpCreatorQualityChange(owner, this.auth, command.args, row.id, creatorAcknowledgements.quality, pending.model)
+        return { state: 'committed', result }
+      } catch (error) {
+        if (command.args.change.kind !== 'calibrate' || command.args.change.reuseReceiptHash) throw error
+        const { TextOpenWorldCreatorCalibrationOutputErrorV1 } = await import('../open-world/creator-quality-calibration')
+        if (!(error instanceof TextOpenWorldCreatorCalibrationOutputErrorV1)) throw error
+        await readAuthorizedWorkspace(this.auth)
+        if (this.creatorCalibrationFailures.size >= 8) this.creatorCalibrationFailures.delete(this.creatorCalibrationFailures.keys().next().value!)
+        const { productionId, buildId } = command.args
+        this.creatorCalibrationFailures.set(row.id, { productionId, buildId, diagnostic: error.diagnostic })
+        return { state: 'failed', message: 'The calibration response could not be parsed. Request its original diagnostic in this connection.',
+          result: { productionId, buildId, outputHash: error.diagnostic.outputHash } }
+      }
     }
     if (command.name === 'storyforge_open_world_creator_publish') {
       if (!creatorAcknowledgements?.publication) throw mcpUnavailable()

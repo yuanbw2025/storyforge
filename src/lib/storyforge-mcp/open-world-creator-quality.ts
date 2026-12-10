@@ -2,6 +2,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { db } from '../db/schema'
 import {
   finalizeTextOpenWorldCreatorQualityV1,
+  portableTextOpenWorldCreatorIssueJsonV1,
   previewTextOpenWorldCreatorCalibrationV1,
   recordTextOpenWorldCreatorCalibrationV1,
   recordTextOpenWorldCreatorFullPlaytestV1,
@@ -26,6 +27,7 @@ import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '
 import { verifyProductQualityGateReceiptRecordV1 } from '../product-production/quality-receipts'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
+import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { requireOwnedCreatorBuild } from './open-world-creator-build'
@@ -41,6 +43,17 @@ export type McpCreatorQualityReview = Input['change'] & { reviewedIssue?: string
   reviewedRoutes?: Array<{ sessionId: number; title: string; endingKey: string | null; eventCount: number }> }
 
 const changed = () => new McpActionError('conflict', 'Review the current Creator quality evidence before recording this decision.')
+
+export async function readMcpCreatorIssueExport(owner: Owner, input: McpToolArguments['storyforge_open_world_creator_issue_export'], signal: AbortSignal) {
+  const { workspace, summary } = await readMcpOpenWorldCreatorQuality(owner, input, signal)
+  const issue = workspace.issues.find(item => item.receipt.receiptHash === input.issueReceiptHash)
+  if (!issue) throw mcpUnavailable()
+  const evidence = issue.receipt.evidence
+  const filename = `text-open-world-${evidence.issueKey}.json`
+  const blob = new Blob([portableTextOpenWorldCreatorIssueJsonV1(issue)], { type: 'application/json;charset=utf-8' })
+  return { blob, filename, label: evidence.summary, buildNumber: summary.buildNumber, issueReceiptHash: issue.receipt.receiptHash,
+    waiverReceiptHash: issue.waiver?.receiptHash ?? null, contentHash: await hashMcpFile(blob, signal) }
+}
 
 export async function readMcpCreatorCalibrationPreview(owner: Owner, input: { productionId: number; buildId: number }) {
   await requireOwnedCreatorBuild(owner, input)

@@ -43,7 +43,10 @@ import type {
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-world-creator-build'
 import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run/event-store'
+import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { createTextOpenWorldRuntimeAIRunContractV1 } from '../../src/lib/open-world/runtime-ai-contract'
+import { McpApplication } from '../../src/lib/storyforge-mcp/application'
+import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
 import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
 import { applyMcpCreatorQualityChange, checkMcpCreatorQualityChange, readMcpCreatorCalibrationPreview,
   recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
@@ -574,6 +577,67 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     } finally { vi.unstubAllGlobals(); useAIConfigStore.setState(original) }
   })
 
+  it('keeps a malformed native calibration reply in its authorized connection for a separate export', async () => {
+    const { seeded } = await calibrationRecheckFixture()
+    const target = { productionId: seeded.productionId, buildId: seeded.buildId }
+    const initialReceipts = await db.productQualityGateReceipts.toArray()
+    const original = useAIConfigStore.getState()
+    useAIConfigStore.setState({ config: { provider: 'agnes', model: 'agnes-2.5-flash',
+      baseUrl: 'https://grader.example/v1', apiKey: 'isolated-native-grader-fixture',
+      temperature: 0, maxTokens: 2400 }, rememberApiKey: false, presets: [], taskRoutes: {} })
+    const rawOutput = '失去闭合括号的原始校准响应\n{"scores": ['
+    const provider = vi.fn(async () => new Response(JSON.stringify({
+      choices: [{ finish_reason: 'stop', message: { content: rawOutput } }],
+      usage: { prompt_tokens: 581, completion_tokens: 42 },
+    }), { headers: { 'Content-Type': 'application/json' } }))
+    vi.stubGlobal('fetch', provider)
+    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+    const secondConnection = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
+    try {
+      const preview = await app.dispatch('storyforge_open_world_creator_calibration_preview', target)
+      expect(preview).toMatchObject({ state: 'available', result: { ready: true } })
+      const pending = await app.dispatch('storyforge_open_world_creator_quality_change', { ...target, requestKey: 'malformed-grader-reply',
+        snapshotHash: (preview.result as { snapshotHash: string }).snapshotHash, change: { kind: 'calibrate' } })
+      expect(pending.state).toBe('awaiting_author')
+      expect(provider).not.toHaveBeenCalled()
+      await app.approve(pending.operationId!, false, { quality: { reviewCalibration: true } })
+      const outputHash = await hashCanonicalValue(rawOutput)
+      const failed = await get(pending.operationId!)
+      expect(failed).toMatchObject({ state: 'failed', result: { ...target, outputHash } })
+      expect(failed.result).toEqual({ ...target, outputHash })
+      expect(await db.productQualityGateReceipts.toArray()).toEqual(initialReceipts)
+      const tool = 'storyforge_open_world_creator_calibration_failure_read'
+      const selection = { ...target, calibrationOperationId: pending.operationId!, outputHash, requestKey: 'read-grader-original' }
+      expect(await secondConnection.dispatch(tool, { ...selection, requestKey: 'foreign-grader-original' })).toMatchObject({ state: 'not_available' })
+      expect(await app.dispatch(tool, { ...selection, outputHash: 'f'.repeat(64), requestKey: 'mismatched-grader-original' })).toMatchObject({ state: 'not_available' })
+      const read = await app.dispatch(tool, selection)
+      expect(read).toMatchObject({ state: 'awaiting_author' })
+      expect(read.result).toBeUndefined()
+      await app.approve(read.operationId!)
+      const exported = await get(read.operationId!)
+      expect(exported).toMatchObject({ state: 'completed', result: { calibrationOperationId: pending.operationId, outputHash,
+        attachment: { filename: 'text-open-world-calibration-failures.json' } } })
+      const info = (exported.result as { attachment: { id: string; size: number; sha256: string } }).attachment
+      const bytes = await app.dispatch('storyforge_attachment_read', { attachmentId: info.id, offset: 0, length: info.size })
+      expect(bytes).toMatchObject({ state: 'available', result: { sha256: info.sha256, nextOffset: null } })
+      const content = Buffer.from((bytes.result as { data: string }).data, 'base64').toString('utf8')
+      expect(JSON.parse(content)).toEqual([expect.objectContaining({ rawOutput, outputHash, buildPackageHash: seeded.buildBinding.packageHash,
+        inputTokens: 581, outputTokens: 42, finishReason: 'stop' })])
+      expect(content).not.toContain('isolated-native-grader-fixture')
+      expect(provider).toHaveBeenCalledOnce()
+    } finally {
+      app.dispose()
+      secondConnection.dispose()
+      actor.close()
+      vi.unstubAllGlobals()
+      useAIConfigStore.setState(original)
+    }
+  })
+
   it.each([90, 64])('复核沿用原%s分和失败回执，生成v2账本结论且零新增评审调用', async score => {
     const prepared = await calibrationRecheckFixture(score)
     // Import may relocate local Run IDs. The source verifier above represents
@@ -681,6 +745,67 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
       reason: '试图绕过阻断问题的说明不得被系统接受，应创建新的修复Build。',
       confirmation: 'author-accepts-advisory-risk',
     })).rejects.toThrow(/阻断问题不可豁免/)
+  })
+
+  it('exports the actual portable issue only after author approval and rechecks a later native waiver', async () => {
+    const seeded = await fixture()
+    const target = { productionId: seeded.productionId, buildId: seeded.buildId }
+    const advisory = await recordTextOpenWorldCreatorIssueV1({
+      ...target, scope: seeded.scope, severity: 'advisory', category: 'ui-accessibility', summary: '窄屏任务按钮配色需要调整',
+      preconditions: ['390px视口'], reproductionSteps: ['打开任务页'], expected: '任务按钮清晰可见',
+      actual: '文字与底色的对比度偏低', affectedStableKeys: ['ui.quest.primary'], sessionId: null, sourceTextExcluded: true,
+    })
+    const auth = { ...await prepareMcpGrant('workspace-read', seeded.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const approvals = vi.fn()
+    const app = new McpApplication(auth, actor, approvals, vi.fn(), vi.fn(), { start: vi.fn() })
+    const quality = async () => {
+      const result = await app.dispatch('storyforge_open_world_creator_quality', target)
+      expect(result.state).toBe('available')
+      return (result.result as { snapshotHash: string }).snapshotHash
+    }
+    const issueReceiptHash = advisory.receipt.receiptHash
+    const request = (snapshotHash: unknown, requestKey: string, receiptHash = issueReceiptHash) =>
+      app.dispatch('storyforge_open_world_creator_issue_export', { ...target, snapshotHash, issueReceiptHash: receiptHash, requestKey })
+    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
+    const attach = async (operationId: string, original: string, waiverReceiptHash: string | null) => {
+      const exported = await get(operationId)
+      expect(exported).toMatchObject({ state: 'completed', result: { issueReceiptHash, waiverReceiptHash,
+        attachment: { filename: `text-open-world-${advisory.receipt.evidence.issueKey}.json`, mimeType: 'application/json;charset=utf-8' } } })
+      const info = (exported.result as { attachment: { id: string; size: number; sha256: string } }).attachment
+      const bytes = await app.dispatch('storyforge_attachment_read', { attachmentId: info.id, offset: 0, length: info.size })
+      expect(bytes).toMatchObject({ state: 'available', result: { sha256: info.sha256, nextOffset: null } })
+      expect(Buffer.from((bytes.result as { data: string }).data, 'base64')).toEqual(Buffer.from(original, 'utf8'))
+    }
+    try {
+      const initial = await quality()
+      await expect(request(initial, 'unknown-issue', '0'.repeat(64))).resolves.toMatchObject({ state: 'not_available' })
+      const first = await request(initial, 'original-issue-export')
+      expect(first).toMatchObject({ state: 'awaiting_author' })
+      expect(first.result).toBeUndefined()
+      expect(await get(first.operationId!)).toMatchObject({ state: 'awaiting_author' })
+      expect(approvals).toHaveBeenLastCalledWith([expect.objectContaining({ openWorldCreator:
+        expect.objectContaining({ label: advisory.receipt.evidence.summary }) })])
+      await app.approve(first.operationId!)
+      await attach(first.operationId!, portableTextOpenWorldCreatorIssueJsonV1(advisory), null)
+
+      const pending = await request(initial, 'stale-issue-export')
+      expect(pending.state).toBe('awaiting_author')
+      const waiver = await waiveTextOpenWorldCreatorAdvisoryIssueV1({ ...target, scope: seeded.scope, issueReceiptHash,
+        reason: '当前版本仍提供文字和焦点提示，后续版本会提高颜色对比度。', confirmation: 'author-accepts-advisory-risk' })
+      await app.approve(pending.operationId!)
+      expect(await get(pending.operationId!)).toMatchObject({ state: 'conflict' })
+
+      const current = await quality()
+      const revised = await request(current, 'waived-issue-export')
+      expect(revised.state).toBe('awaiting_author')
+      await app.approve(revised.operationId!)
+      await attach(revised.operationId!, portableTextOpenWorldCreatorIssueJsonV1({ ...advisory, waiver }), waiver.receiptHash)
+    } finally {
+      app.dispose()
+      actor.close()
+    }
   })
 
   it('灰盒、逐项软豁免和人工抽检汇合成当前Build唯一发布质量回执；新问题会使旧结论失效', async () => {

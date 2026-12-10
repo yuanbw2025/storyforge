@@ -555,6 +555,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_creator_artifact_read: '披露此文字开放世界原生工件原件',
   storyforge_open_world_creator_task_evidence_read: '披露此文字开放世界任务的原始证据',
   storyforge_open_world_creator_quality_read: '披露此文字开放世界的原生质量工作台',
+  storyforge_open_world_creator_issue_export: '导出此文字开放世界的问题复现回执',
+  storyforge_open_world_creator_calibration_failure_read: '导出此文字开放世界的校准失败原答',
   storyforge_open_world_creator_quality_change: '记录此文字开放世界的质量决定',
   storyforge_open_world_creator_publish: '正式发布此文字开放世界版本',
   storyforge_open_world_creator_play: '创建此文字开放世界 Build 的孤立试玩存档',
