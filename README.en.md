@@ -196,6 +196,10 @@ New-character generation uses StoryForge's native Prompt and dimension selection
 
 Manuscript consistency checks use the chapter editor's Fast Guard and Deep Audit. Authors can read the original report with verified citations and the verbatim model reply. If report saving is interrupted, resume from the original run's checkpoint. Historical reports remain readable after the manuscript changes.
 
+Use `storyforge_product_production_task_evidence` to list the current production task's saved evidence, then ask the author to disclose the selected original. To resume the same Build, review the original in-flight requests and their usage before approving in StoryForge. The tabletop workbench also supports querying an existing local model request and loading its original response for revision after usage is booked.
+
+Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.
+
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.
 
 Choose **Authorize local account actions** on the sign-in screen or in Settings. The client can read the sign-in state and ask the author to open email verification, enter existing local work, or sign out. Enter your email and code in StoryForge. Authorize a new connection after changing the signed-in identity or entering the workbench from the sign-in screen.
