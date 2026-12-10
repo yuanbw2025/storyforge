@@ -2243,6 +2243,45 @@ test('MCP uses the original open world Creator source, conversation and author d
   } finally { await client.close() }
 })
 
+test('MCP exports the built-in open world feedback within the separate example grant', async ({ page }) => {
+  test.setTimeout(65_000)
+  await openHome(page)
+  const client = await connect(page, '授权游玩内置作品')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  try {
+    const exampleId = 'salt-ridge'
+    const play = await invoke(client, 'device_example_start', { exampleId, journey: { kind: 'new' }, requestKey: 'start-built-in-experience-save' })
+    expect(play.state, JSON.stringify(play)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const started = await waitForOperation(client, play.operationId!, 'committed')
+    const { sessionId, runtimeSourceHash } = started.result?.save as { sessionId: number; runtimeSourceHash: string }
+    const read = () => invoke(client, 'device_example_experience', { exampleId, sessionId })
+    const summary = await read()
+    expect(summary.state).toBe('available')
+    expect(summary.result?.summary).toMatchObject({ runtimeSourceHash, scope: 'current-session-branch' })
+    expect((await invoke(client, 'open_world_player_experience', { sessionId })).state).toBe('not_available')
+    expect((await invoke(client, 'device_example_experience', { exampleId: 'tidemark', sessionId })).state).toBe('not_available')
+    const target = { sessionId, summaryHash: summary.result?.summaryHash }
+    expect((await invoke(client, 'device_example_experience_feedback_export', {
+      ...target, exampleId: 'tidemark', requestKey: 'reject-feedback-from-wrong-edition',
+    })).state).toBe('not_available')
+    const request = await invoke(client, 'device_example_experience_feedback_export', { ...target, exampleId,
+      requestKey: 'export-built-in-experience-feedback' })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    const confirm = dialog.getByRole('button', { name: '确认导出反馈文件', exact: true })
+    await expect(confirm).toBeDisabled()
+    const note = '在游戏开场，希望能查看更清楚的任务说明。'
+    await dialog.getByRole('textbox', { name: '反馈描述（至少五字）' }).fill(note)
+    await dialog.getByRole('checkbox', { name: '我已确认描述不含原文或敏感信息。' }).check()
+    await confirm.click()
+    const exported = await waitForOperation(client, request.operationId!, 'completed')
+    const bytes = await readMcpAttachment(client, exported.result?.attachment as unknown as McpTestAttachment)
+    expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({ summary: summary.result?.summary, note,
+      formalAcceptance: false, feedbackHash: exported.result?.feedbackHash })
+    expect((await read()).result).toEqual(summary.result)
+  } finally { await client.close() }
+})
+
 test('MCP starts and advances each real built-in game edition using the author-approved native save', async ({ page }) => {
   test.setTimeout(160_000)
   await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort())

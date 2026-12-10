@@ -2461,9 +2461,12 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpOpenWorldPlayer(owner!, command.args) }
           break
         }
-        case 'storyforge_open_world_player_experience': {
-          const { readMcpOpenWorldExperience } = await import('./open-world-experience-feedback')
-          result = { state: 'available', result: await readMcpOpenWorldExperience(owner!, command.args) }
+        case 'storyforge_open_world_player_experience':
+        case 'storyforge_device_example_experience': {
+          const native = await import('./open-world-experience-feedback')
+          const experienceOwner = command.name === 'storyforge_device_example_experience'
+            ? await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args) : owner!
+          result = { state: 'available', result: await native.readMcpOpenWorldExperience(experienceOwner, command.args) }
           break
         }
         case 'storyforge_open_world_player_pending': {
@@ -7231,9 +7234,11 @@ export class McpApplication {
       const label = command.args.artifact.kind === 'presentation' ? '读取原生表现' : '读取模型原答'
       pending.authorText = { field: { label: `${label} · #${run.runId}`, value: digest, proposed: presentation && JSON.stringify(presentation, null, 2) } }
     }
-    if (command.name === 'storyforge_open_world_player_experience_feedback_export') {
-      const { previewMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
-      const review = await previewMcpOpenWorldExperienceFeedback(await readAuthorizedWorkspace(this.auth), command.args)
+    if (command.name === 'storyforge_open_world_player_experience_feedback_export'
+      || command.name === 'storyforge_device_example_experience_feedback_export') {
+      const native = await import('./open-world-experience-feedback')
+      const owner = await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args)
+      const review = await native.previewMcpOpenWorldExperienceFeedback(owner, command.args)
       pending.openWorldExperienceFeedback = review
       pending.target = review.title
     }
@@ -9139,6 +9144,16 @@ export class McpApplication {
       const { blob, asset, filename } = await readMcpBuiltinExampleMedia(this.auth, command.args)
       return { state: 'completed', result: { sessionId: command.args.sessionId, assetKey: asset.assetKey, assetHash: asset.assetHash,
         attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash) } }
+    }
+    if (command.name === 'storyforge_open_world_player_experience_feedback_export'
+      || command.name === 'storyforge_device_example_experience_feedback_export') {
+      const native = await import('./open-world-experience-feedback')
+      const owner = await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args)
+      const { blob, filename, feedbackHash, throughSequence } = await native.exportMcpOpenWorldExperienceFeedback(owner, command.args, pending.openWorldExperienceFeedbackDraft)
+      await native.readAuthorizedOpenWorldExperienceOwner(this.auth, command.args)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, feedbackHash, throughSequence,
+        summaryHash: command.args.summaryHash, attachment } }
     }
     if (command.name === 'storyforge_device_model_config_change') {
       const { changeMcpModelSettings } = await import('./model-settings')
@@ -11653,14 +11668,6 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal)
       return { state: 'completed', result: { runId: command.args.runId, digest, attachment } }
-    }
-    if (command.name === 'storyforge_open_world_player_experience_feedback_export') {
-      const { exportMcpOpenWorldExperienceFeedback } = await import('./open-world-experience-feedback')
-      const { blob, filename, feedbackHash, throughSequence } = await exportMcpOpenWorldExperienceFeedback(owner, command.args, pending.openWorldExperienceFeedbackDraft)
-      await readAuthorizedWorkspace(this.auth)
-      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
-      return { state: 'completed', result: { sessionId: command.args.sessionId, feedbackHash, throughSequence,
-        summaryHash: command.args.summaryHash, attachment } }
     }
     if (command.name === 'storyforge_open_world_player_head_repair') {
       const { repairMcpOpenWorldRuntimeHead } = await import('./open-world-saves')

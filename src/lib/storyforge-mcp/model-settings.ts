@@ -6,6 +6,7 @@ import { isAIConfigReady } from '../ai/config-readiness'
 import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../ai/openai-endpoint'
 import { discoverModelCapacityV1, getModelCapacityV1, type ModelCapacityV1 } from '../ai/model-capacity'
 import { fetchOpenAIModels } from '../ai/model-list'
+import { getModelRetirement, getModelRetirementPlan } from '../ai/provider-model-lifecycle'
 import { categoryMeta, getUsdCnyRate, readAIUsageEntries, setUsdCnyRate, summarizeAIUsage } from '../ai/usage-log'
 import { CodexConnectionResponseError, codexRequest, isLocalCodexHost, type CodexModel, type CodexStatus } from '../ai/codex-transport'
 import { disconnectLocalCodex, readLocalCodexConnectionHead, startLocalCodexLogin } from '../ai/codex-connection'
@@ -56,6 +57,7 @@ function describeSettings(state: State) {
   return {
     model: { ...modelIdentity(state.config), temperature: state.config.temperature },
     modelCapacity: discloseCapacity(getModelCapacityV1(state.config)),
+    modelLifecycle: { retirement: getModelRetirement(state.config) ?? null, retirementPlan: getModelRetirementPlan(state.config) ?? null },
     activePresetId: state.activePresetId,
     presets: state.presets.map(preset => ({ id: preset.id, name: safeLabel(preset.name),
       ...modelIdentity(preset.config, Boolean(getAIConfigPresetApiKeyV1(preset))) })),

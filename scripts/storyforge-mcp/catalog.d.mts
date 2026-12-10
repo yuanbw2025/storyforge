@@ -243,6 +243,9 @@ export interface McpToolArguments {
   storyforge_device_example_start: RequestKey & { exampleId: McpBuiltinExampleId; journey: { kind: 'new' } | { kind: 'existing'; sessionId: number } }
   storyforge_device_example_state: { exampleId: McpBuiltinExampleId; sessionId: number;
     view?: McpToolArguments['storyforge_open_world_player_view']['view'] }
+  storyforge_device_example_experience: McpToolArguments['storyforge_open_world_player_experience'] & { exampleId: McpBuiltinExampleId }
+  storyforge_device_example_experience_feedback_export: McpToolArguments['storyforge_open_world_player_experience_feedback_export'] & {
+    exampleId: McpBuiltinExampleId }
   storyforge_device_example_action: RequestKey & RuntimeSaveHead & { exampleId: McpBuiltinExampleId; sessionId: number;
     perform: { kind: 'avg'; action: McpToolArguments['storyforge_avg_player_action']['action'] }
       | { kind: 'text-adventure'; action: McpToolArguments['storyforge_adventure_player_action']['action']

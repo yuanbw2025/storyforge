@@ -545,6 +545,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_open_world_player_model_start: '执行此文字开放世界的玩家模型动作',
   storyforge_open_world_player_model_read: '披露此文字开放世界的原始表现或模型答复',
   storyforge_open_world_player_experience_feedback_export: '填写并导出文字开放世界体验反馈',
+  storyforge_device_example_experience_feedback_export: '填写并导出内置文字开放世界体验反馈',
   storyforge_open_world_player_model_apply: '确认执行自由输入对应的原生动作',
   storyforge_open_world_player_director_change: '更改此作品在本机的叙事导演设置',
   storyforge_open_world_player_head_repair: '从规范事件修复此文字开放世界存档的运行缓存',

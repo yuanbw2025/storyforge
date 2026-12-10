@@ -54,6 +54,30 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     expect(localStorage.getItem('storyforge-work-cover-preset-v1')).toBeNull()
   })
 
+  it('MCP reads the native retirement plan only for the configured official model', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings } = await import('../../src/lib/storyforge-mcp/model-settings')
+    const { getModelRetirementPlan } = await import('../../src/lib/ai/provider-model-lifecycle')
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const apiKey = 'synthetic-not-a-provider-credential'
+    store.getState().setConfig({ ...PROVIDER_PRESETS.qwen, provider: 'qwen', model: 'qwen-max', apiKey })
+    const official = store.getState().config
+    const plan = getModelRetirementPlan(official)
+    expect(plan).toBeDefined()
+    expect((await describeMcpModelSettings(auth)).modelLifecycle).toEqual({ retirement: null, retirementPlan: plan })
+    expect(store.getState().config).toEqual(official)
+
+    const privateEndpoint = 'https://private-fixture.invalid/compatible-mode/v1'
+    store.getState().setConfig({ baseUrl: privateEndpoint })
+    const privateConfig = store.getState().config
+    const view = await describeMcpModelSettings(auth)
+    expect(view.modelLifecycle).toEqual({ retirement: null, retirementPlan: null })
+    expect(JSON.stringify(view)).not.toContain(apiKey)
+    expect(JSON.stringify(view)).not.toContain(privateEndpoint)
+    expect(store.getState().config).toEqual(privateConfig)
+  })
+
   it('MCP uses the native fixed connection probe and reports an unknown dispatched result without replay', async () => {
     const store = await freshStore()
     const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
