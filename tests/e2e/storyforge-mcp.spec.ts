@@ -9,6 +9,8 @@ import JSZip from 'jszip'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { avgSoundPublisherFixtureV2 } from '../helpers/avg-sound-publisher-fixture'
+import { AVG_LOCAL_VOICE_IDS_V1, AVG_LOCAL_VOICE_MODEL_V1, AVG_LOCAL_VOICE_REVISION_V1 } from '../../src/lib/avg/voice-local-profile'
+import { AVG_VOICE_REVIEW_CRITERIA_V1 } from '../../src/lib/avg/voice-review-contract'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { openLongformLeaf } from './helpers/longform-navigation'
 import { launchIsolatedVsCode } from './helpers/vscode-display'
@@ -22051,6 +22053,124 @@ test('MCP saves and clears the exact native AVG voice draft without dispatching 
     expect(cleared.result).toMatchObject({ requirements: [], processing: [] })
     expect(cleared.result?.lines).toContainEqual({ ...selection, speakerKey })
     expect(providerCalls).toBe(0)
+  } finally { await client.close() }
+})
+
+test('MCP verifies and plays the exact AVG dialogue WAV before author review', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION !== '1',
+    'Use the isolated native voice production workbench.')
+  test.setTimeout(110_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('p', 'return import(p)') as <T>(path: string) => Promise<T>
+    const [drafts, editor, presets, worlds, voice, assembly, wave] = await Promise.all([
+      load<typeof import('../../src/lib/avg/draft-service')>('/storyforge/src/lib/avg/draft-service.ts'),
+      load<typeof import('../../src/lib/avg/editor-service')>('/storyforge/src/lib/avg/editor-service.ts'),
+      load<typeof import('../../src/lib/avg/authoring-presets')>('/storyforge/src/lib/avg/authoring-presets.ts'),
+      load<typeof import('../../src/lib/world-engine/mist-harbor-preset')>('/storyforge/src/lib/world-engine/mist-harbor-preset.ts'),
+      load<typeof import('../../src/lib/avg/voice-draft-service')>('/storyforge/src/lib/avg/voice-draft-service.ts'),
+      load<typeof import('../../src/lib/avg/assembly-service')>('/storyforge/src/lib/avg/assembly-service.ts'),
+      load<typeof import('../helpers/avg-reading-fixture')>('/storyforge/tests/helpers/avg-reading-fixture.ts'),
+    ])
+    const { scope } = await drafts.createAvgDraftV1('AVG 原生对白 WAV 审听工程样例')
+    const world = await worlds.createMistHarborWorld()
+    const selected = await drafts.selectAvgWorldV1(scope, 0, world.worldReleaseId)
+    const workspace = presets.createAvgAuthoringPresetV1('linear')
+    const saved = await editor.saveAvgAuthorWorkspaceV1(scope, selected.revision, workspace)
+    const [script] = workspace.scripts
+    const [line] = script.lines
+    const mediaInput = await voice.buildAvgVoiceDraftInputV1(scope.projectId, { kind: 'local' }, [{
+      requirementKey: 'voice.mcp-exact-wav', assetKey: 'voice.asset.mcp-exact-wav', sceneKey: script.sceneKey, lineKey: line.lineKey,
+      presetKey: 'voice.preset.mcp-actual-wav', maximumDurationMs: 8000, voiceId: 'Serena', presetRevision: 1,
+      rightsDeclaration: '隔离工程音频，核对原输入和采样字节', rightsReference: 'Qwen fixed voice contract',
+      performance: { revision: 1, intent: 'natural-reading', pronunciations: [], instructions: null, speed: null },
+    }])
+    const configured = await voice.saveAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: saved.revision, ...mediaInput })
+    const prepared = await assembly.prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision: configured.revision })
+    const productionId = prepared.production.id!, briefHash = prepared.brief!.briefHash
+    const started = await assembly.startAvgAssemblyV1({ scope, productionId, expectedBriefHash: briefHash })
+    for (const artifactKey of ['avg.system.plan', ...workspace.scripts.map(script => `avg.content.scene-script.${script.sceneKey}`)]) {
+      const draft = await drafts.readAvgDraftV1(scope)
+      const row = await assembly.stageAvgWorkspaceInputV1({ scope, productionId, expectedDraftRevision: draft.revision,
+        artifactKey, declaration: '工程样例作者输入' })
+      await assembly.confirmAvgWorkspaceInputV1({ scope, productionId, artifactKey, candidateVersion: row.version,
+        candidateHash: JSON.parse(row.metadataJson).candidateHash })
+    }
+    const audio = await wave.avgReadingAudioFixture(1020)
+    let binary = ''
+    const bytes = new Uint8Array(audio.data)
+    for (let offset = 0; offset < bytes.length; offset += 16384) binary += String.fromCharCode(...bytes.subarray(offset, offset + 16384))
+    return { scope, productionId, buildId: started.build!.id!, briefHash, wave: btoa(binary), text: line.text }
+  })
+  const wav = Buffer.from(fixture.wave, 'base64')
+  let speeches = 0
+  await page.route('http://127.0.0.1:5297/v1/capabilities', route => route.fulfill({ json: {
+    schema: 'storyforge.avg.local-speech-capability', version: 1, provider: 'storyforge-local-qwen3',
+    model: AVG_LOCAL_VOICE_MODEL_V1, modelRevision: AVG_LOCAL_VOICE_REVISION_V1, voices: [...AVG_LOCAL_VOICE_IDS_V1],
+    locale: 'zh-CN', outputFormat: 'wav', maximumInputCharacters: 256, supportsInstructions: true,
+    maximumInstructionsCharacters: 2048, speedRange: null, license: 'Apache-2.0', voiceMode: 'fixed-preset',
+  } }))
+  await page.route('http://127.0.0.1:5297/v1/audio/speech', async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type' } })
+    speeches++
+    expect(route.request().postDataJSON()).toEqual({ input: fixture.text, model: AVG_LOCAL_VOICE_MODEL_V1, voice: 'Serena', response_format: 'wav' })
+    expect(route.request().headers()).not.toHaveProperty('authorization')
+    return route.fulfill({ body: wav, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*',
+      'x-request-id': 'voice.mcp.exact-fixture', 'x-storyforge-cost-usd': '0', 'access-control-expose-headers': 'x-request-id,x-storyforge-cost-usd' } })
+  })
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true })
+  const build = { productionId: fixture.productionId, buildId: fixture.buildId }
+  try {
+    const production = await invoke(client, 'product_production_get', { productionId: fixture.productionId })
+    const start = await invoke(client, 'product_production_run', { ...build, expectedStateRevision: production.result?.stateRevision,
+      briefHash: fixture.briefHash, requestKey: 'avg-run-native-exact-voice' })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    expect(speeches).toBe(0)
+    await confirm().click()
+    await waitForOperation(client, start.operationId!, 'completed', 25_000)
+    expect(speeches).toBe(1)
+    const list = await invoke(client, 'avg_authoring_media_candidate_list', build)
+    const raw = (list.result?.candidates as Array<{ artifactKey: string; version: number; contentHash: string }>).find(row => row.artifactKey.startsWith('avg.voice.raw.'))!
+    const exact = { ...build, expectedBuildRevision: list.result?.buildRevision, planHash: list.result?.planHash }
+    const read = await invoke(client, 'avg_authoring_media_candidate_read', { ...exact, ...raw, requestKey: 'avg-disclose-native-original-wav' })
+    expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+    await confirm().click()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    expect(await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)).toEqual(wav)
+    const { requestIdentityHash, requirementKey } = disclosed.result?.audioReview as { requestIdentityHash: string; requirementKey: string }
+    // Use a recorded failure of the tone as speech. This proves playback and byte binding only.
+    const audioEvidence = { requestIdentityHash, audioHash: null, audition: null, note: '确切原音为测试波形',
+      checks: AVG_VOICE_REVIEW_CRITERIA_V1.map(criterion => ({ criterion,
+        result: ['text-match', 'pronunciation', 'delivery'].includes(criterion) ? 'fail' : 'pass', note: '核对隔离样例原音' })) }
+    const issues = audioEvidence.checks.filter(check => check.result === 'fail').map(check => ({
+      issueKey: `audio.${check.criterion}`, locationKey: requirementKey, evidence: '准确波形中没有人声', severity: 'blocking', owner: 'media',
+      allowedChange: '重录准确台词', impact: '不能采用为对白', recheck: '重新审听原句和演法',
+    }))
+    const report = { schema: 'storyforge.avg.review-issues', version: 1, targetKey: requirementKey,
+      observations: [], unobserved: [], issues, audioEvidence }
+    const staging = await invoke(client, 'avg_authoring_media_candidate_stage', { ...exact, raw, requestKey: 'avg-author-hears-exact-voice-wav',
+      declaration: '作者确认本次原始波形观察', change: { kind: 'review', report } })
+    expect(staging.state, JSON.stringify(staging)).toBe('awaiting_author')
+    await expect(confirm()).toBeDisabled()
+    await dialog.getByRole('button', { name: '核验并打开准确音频' }).click()
+    await dialog.getByRole('button', { name: '从头开启新一轮审听', exact: true }).click()
+    await dialog.locator('audio[aria-label="当前准确配音"]').evaluate((audio: HTMLAudioElement) => audio.play())
+    await expect(confirm()).toBeEnabled({ timeout: 20_000 })
+    await confirm().click()
+    const staged = await waitForOperation(client, staging.operationId!, 'candidate_ready')
+    const readback = await invoke(client, 'avg_authoring_assembly_candidate_read', { ...build, artifactKey: staged.result?.artifactKey,
+      version: staged.result?.version, candidateHash: staged.result?.candidateHash, requestKey: 'avg-disclose-exact-voice-audition-report' })
+    expect(readback.state).toBe('awaiting_author')
+    await confirm().click()
+    const original = await waitForOperation(client, readback.operationId!, 'completed')
+    const saved = JSON.parse((await readMcpAttachment(client, original.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(saved.audioEvidence).toMatchObject({ audioHash: createHash('sha256').update(wav).digest('hex'), requestIdentityHash,
+      audition: { outcome: 'ended' }, checks: audioEvidence.checks })
+    expect(speeches).toBe(1)
   } finally { await client.close() }
 })
 
