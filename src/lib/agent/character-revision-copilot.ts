@@ -740,6 +740,7 @@ export async function prepareCharacterRevisionCopilotV1(
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale,
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,

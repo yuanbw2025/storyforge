@@ -1569,3 +1569,9 @@ test('read-only instruction consumers select the shared language path and keep t
   assert.ok(plan(['i18n/translations.json'], present).scripts.includes('check:i18n:agent-tools'))
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-readonly-instructions.test.ts'))
 })
+
+
+test('shared compression instruction changes select the captured-language path without repeating it for translation-only edits', () => {
+  assert.ok(plan(['src/lib/agent/context-compression.ts'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))
+})

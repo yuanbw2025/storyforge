@@ -1,0 +1,231 @@
+{
+  "schema": "storyforge.i18n.context-compression-integration.v1",
+  "baseCommit": "7e1a53196f748dc5211e3642eb4fabfbc3b782e7",
+  "sourceFiles": [
+    {
+      "path": "src/lib/agent/context-compression.ts",
+      "sha256": "fa072ccb58cd5e4f228609f8cfd1fa41a41854607911e23307b5d9b481ddf50f",
+      "previousHash": "716bb7003b92f8667d6821c7655a4326cea29ccf53a11c1b5929967a3b387458",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/worldview-field-copilot.ts",
+      "sha256": "e81156d2729d819f9df19dbb26e1c108d54336a90accc1a293ceb118bcbb8e91",
+      "previousHash": "ae642e4af9798bfecfb7236809de07919771dd7b1d1be986ef3afba1e83e5d51",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/storyline-progress-copilot.ts",
+      "sha256": "e681ee9263ed2f1f32c5ace1674b35fad746d7483da25342e2dc1a2d73eff717",
+      "previousHash": "715d81b13319bb7e3bd1737380dee5d702013aac3bfae22909a947178748715a",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/story-arc-copilot.ts",
+      "sha256": "aed7b468cbfad57908d5c2d3ffa83699e9568bfe6fdf7d81e3cc1ed91df503bc",
+      "previousHash": "2a4ed3dd9549c6b335f67b9f8ca9b20556aa43da14ef1a893313db7a314d3a71",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/character-driven-copilot.ts",
+      "sha256": "62aa9be3a537109d5f25397cfe7ebfd2d27330caf804b861be13e65a6ea3dd34",
+      "previousHash": "dcc52502af04dea7233168367c039ee98db0c045c7b3ca70786cc1432952ce3e",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/creative-rules-copilot.ts",
+      "sha256": "bf9369e048a9bd86768c5e03a8310bac7950fd6d42486e92e647e48add47991c",
+      "previousHash": "9ce07d10760a84f49c33b306dfa8013721e684d3b145d48a2c3a8e82111d549f",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/story-core-copilot.ts",
+      "sha256": "871a7c83e4e4a6e1a44a1fedf128c47652b7ea23ea9f6ee22ccbfb3f696aa160",
+      "previousHash": "aea0def937a30d3caf187feb30d730196294f433f9edec78ad1907e8fed25c39",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/character-revision-copilot.ts",
+      "sha256": "1a63bdace24f2c586d70ad022092c4d74e506033c22ba47d963180f2cf67e118",
+      "previousHash": "e0e08a2ae7761bba49ee3961adade6caf1d03e91a3f005affe01e86dbd0ab1d8",
+      "strictCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/inspiration-copilot.ts",
+      "sha256": "4019f1f893e8df6ee8b9af949d63341dd2816f9efb9e7ebdfa82cd959ec8752c",
+      "previousHash": "c996b0cc5d2325a565a6a2f0e31fa883167d6f31fcf3ae6e6153d26e2c0b0526",
+      "strictCacheContentMatch": true
+    }
+  ],
+  "bindings": [
+    {
+      "start": 6905,
+      "end": 7006,
+      "line": 169,
+      "key": "/source_52494c5c5d323dac9dd80590",
+      "keyStart": 6935,
+      "keyEnd": 6969,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6971,
+      "legacyEnd": 7005
+    },
+    {
+      "start": 7025,
+      "end": 7105,
+      "line": 171,
+      "key": "/source_14da5ce921ccb8924594eeed",
+      "keyStart": 7055,
+      "keyEnd": 7089,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 7091,
+      "legacyEnd": 7104
+    },
+    {
+      "start": 9376,
+      "end": 9755,
+      "line": 231,
+      "key": "/source_6b88ac67754748ef864f17d9",
+      "keyStart": 9412,
+      "keyEnd": 9446,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9448,
+      "legacyEnd": 9731
+    },
+    {
+      "start": 9868,
+      "end": 9990,
+      "line": 238,
+      "key": "/source_8a18d7649847f4b5d264a78b",
+      "keyStart": 9904,
+      "keyEnd": 9938,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9940,
+      "legacyEnd": 9966
+    },
+    {
+      "start": 10082,
+      "end": 10244,
+      "line": 239,
+      "key": "/source_c6fa226f0dfd714a89af7654",
+      "keyStart": 10118,
+      "keyEnd": 10152,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10154,
+      "legacyEnd": 10199
+    },
+    {
+      "start": 10333,
+      "end": 10460,
+      "line": 240,
+      "key": "/source_d39ffb170aab42214e271d7c",
+      "keyStart": 10369,
+      "keyEnd": 10403,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10405,
+      "legacyEnd": 10436
+    },
+    {
+      "start": 10544,
+      "end": 10672,
+      "line": 241,
+      "key": "/source_97d206764ed2ab96c36223ae",
+      "keyStart": 10580,
+      "keyEnd": 10614,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10616,
+      "legacyEnd": 10648
+    },
+    {
+      "start": 10715,
+      "end": 10797,
+      "line": 242,
+      "key": "/source_728ada26de1364ef8508171d",
+      "keyStart": 10751,
+      "keyEnd": 10785,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10787,
+      "legacyEnd": 10796
+    },
+    {
+      "start": 16665,
+      "end": 16780,
+      "line": 375,
+      "key": "/source_cecd5506da8ef03cc952d27a",
+      "keyStart": 16695,
+      "keyEnd": 16729,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 16731,
+      "legacyEnd": 16756
+    }
+  ],
+  "newReaders": 9,
+  "keys": 9,
+  "sixLocaleReads": 54,
+  "translationControls": 45,
+  "masterRows": 77684,
+  "masterBytesUnchanged": true,
+  "hostProjectionChangedFiles": [],
+  "oldChineseMessageComparisons": 12,
+  "originalAnchorExtractionParserBudgetAndFallbackDeclarationsUnchanged": [
+    "CONSTRAINT_PATTERN",
+    "BOUNDARY_PATTERN",
+    "TIMELINE_PATTERN",
+    "IDENTITY_PATTERN",
+    "normalizedSentences",
+    "anchorKind",
+    "anchorExcerpt",
+    "extractContextCompressionAnchorsV1",
+    "parseCandidate",
+    "fallbackEvidence",
+    "compressionOutputBudgetV1"
+  ],
+  "callersOnlyForwardLocale": 8,
+  "verification": {
+    "vitestCases": 24,
+    "routingCases": 1,
+    "sharedEnglishSessionCapturesSettingBeforeTransform": true,
+    "repairAfterSwitchRetainsEnglish": true,
+    "verbatimAuthorSourceAndQuotesRetained": true,
+    "unknownResultAndBudgetGuardsRetained": true,
+    "realModelOrNetworkCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "remaining": [
+    "Other complete instruction consumers and native client/player/media coverage remain.",
+    "Existing Chinese compression-anchor matching rules are unchanged and still require multilingual applicability review;localized messages do not establish that coverage.",
+    "Full source index remains c777a79d8 snapshot;195UI+54readOnly+9compression readers are separately evidenced;no whole-project percentage.",
+    "Foreign readiness and final whole-project generation/acceptance remain blocked."
+  ]
+}

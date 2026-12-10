@@ -284,6 +284,7 @@ export async function prepareInspirationCopilot(input: {
   const authorRequest = assertAuthorRequest(input.authorRequest)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale,
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,

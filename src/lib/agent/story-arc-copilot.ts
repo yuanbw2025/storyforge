@@ -1482,6 +1482,7 @@ export async function prepareStoryArcCopilot(
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale,
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,

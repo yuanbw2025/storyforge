@@ -142,6 +142,7 @@ export function plan(paths, exists = existsSync) {
   const readOnlyLanguage = paths.some(path => ['src/lib/agent/runner.ts', 'src/lib/agent/protocol.ts', 'src/lib/agent/tool-registry.ts', 'src/lib/agent/context-gateway-tools.ts', 'src/lib/agent/client-adapter.ts', 'src/lib/agent/run/read-only-durable.ts', 'src/i18n/agent-tool-presentation.ts', 'src/i18n/agent-protocol-failure.ts', 'src/i18n/agent-tool-descriptions.generated.ts', 'src/i18n/agent-tool-description-keys.json', 'scripts/i18n/agent-tool-descriptions.mjs'].includes(path))
   if (readOnlyLanguage || paths.includes('i18n/translations.json')) scripts.add('check:i18n:agent-tools')
   if (readOnlyLanguage) units.push('tests/regression/R-I18N-readonly-instructions.test.ts')
+  if (paths.includes('src/lib/agent/context-compression.ts')) units.push('tests/regression/R-I18N-context-compression.test.ts')
   if (previewCatalog) units.push('tests/regression/R-I18N-preview-catalog.test.ts')
   if (designPreview) units.push('tests/regression/R-I18N-design-preview.test.tsx')
   if (paths.some(path => ['ui-preview/src/main.tsx', 'ui-preview/index.html'].includes(path))) units.push('tests/regression/R-I18N-preview-bootstrap.test.tsx')

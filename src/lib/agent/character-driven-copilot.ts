@@ -412,6 +412,7 @@ export async function prepareCharacterDrivenCopilotV1(
   const [planPolicy, foundationPolicy] = splitAgentContextPolicy(contextPolicy, [1, 4])
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale,
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,

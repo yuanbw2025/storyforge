@@ -313,6 +313,7 @@ export async function prepareStorylineProgressCopilotV1(
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
   const compression = input.contextCompressionRuntime
     ? createAgentContextCompressionSessionV1({
+        locale: sfInstructionLocale ?? 'zh-CN',
         policy: skill.contextCompression,
         config,
         projectId: input.projectId,
