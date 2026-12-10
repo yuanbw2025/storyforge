@@ -5,9 +5,11 @@ import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-va
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { getLang } from '../../i18n'
+import { stateFieldsFailureText, stateFieldsPresentationCause } from '../../i18n/state-card'
 import type { StateCard } from '../../lib/types'
-import { parseFields } from '../../lib/types/state-card'
+import { parseFields, StateFieldsParseError } from '../../lib/types/state-card'
 import { CInput, CTextarea } from '../shared/CompositionInput'
 
 /** A damaged record is editable only through explicit, validated author repair. */
@@ -27,6 +29,14 @@ export default function StateCardRepair({ card, error, onSave }: {
   const [saving, setSaving] = useState(false)
   const [rawMode, setRawMode] = useState(false)
   const originalText = typeof card.fields === 'string' ? card.fields : JSON.stringify(card.fields, null, 2) ?? ''
+  const warningCause = useMemo(() => {
+    if (error === null) return null
+    try { parseFields(card.fields) } catch (cause) {
+      if (cause instanceof StateFieldsParseError && cause.identity && cause.message === error) return cause
+    }
+    return null
+  }, [card.fields, error])
+  const errorDetail = warningCause ? stateFieldsFailureText(getLang(), warningCause) : error
 
   if (!editing && error === null) return null
 
@@ -49,7 +59,7 @@ export default function StateCardRepair({ card, error, onSave }: {
       await onSave(draft, expectedFields)
       setEditing(false)
     } catch (error) {
-      setSaveError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_fcd80c78a6f7d23b6b42a11e", '修复未保存，输入已保留。')))
+      setSaveError(preserveSfProjectMessage(stateFieldsPresentationCause(error), error instanceof Error ? error.message : new SfProjectCopyText("/source_fcd80c78a6f7d23b6b42a11e", '修复未保存，输入已保留。')))
     } finally { setSaving(false) }
   }
 
@@ -64,7 +74,7 @@ export default function StateCardRepair({ card, error, onSave }: {
 
   return <article data-testid={`state-card-repair-${card.id}`} className="rounded-xl border border-warning/50 bg-bg-surface p-4 space-y-3">
     <h3 className="font-semibold text-text-primary"><SfProjectMessage id="/source_e9c28fce3f18f62175dc78d5" params={{p0: (card.entityName)}} /></h3>
-    <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_27129cabffdae859f4730abf" params={{p0: (error ?? getSfHelperCopy().text("/source_ddb7e73ae8fcc83d96d55eb1"))}} /></p>
+    <p className="text-sm text-text-secondary"><SfProjectMessage id="/source_27129cabffdae859f4730abf" params={{p0: (errorDetail ?? getSfHelperCopy().text("/source_ddb7e73ae8fcc83d96d55eb1"))}} /></p>
     <div className="flex flex-wrap gap-3 text-sm">
       {!editing && <button type="button" className="text-accent" onClick={() => {
         setExpectedFields(card.fields)

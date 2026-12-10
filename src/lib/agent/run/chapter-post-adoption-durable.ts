@@ -1,6 +1,7 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import type { ChapterMemoryInstructionsV1 } from '../../ai/chapter-memory/instructions'
+import { chapterOrganizationPromptBindingV1, type ChapterOrganizationInstructionLanguageV1 } from '../../../i18n/chapter-organization-instructions'
 import {
   getChapterDerivedMemoryStatus,
   hashChapterText,
@@ -196,8 +197,8 @@ function assertChapterPostAdoptionExecutionBindingsV1(snapshot: AgentRunSnapshot
   const memory = bindings.get(CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory)
   if (selected.has('organization')) {
     if (!organization) throw new SfProjectCopyError("/source_01a19305e6f09dab9ae6b6cf", '正文后处理缺少七域整理 Skill/Prompt 执行绑定。')
-    const { stepId: _organizationStepId, ...organizationBinding } = organization
-    if (organizationBinding.version !== 1) throw new SfProjectCopyError("/source_0f4e7dc5270c437f48cabf96", '正文后处理当前只接受历史 V1 Skill 执行绑定。')
+    if (organization.version !== 1) throw new SfProjectCopyError("/source_0f4e7dc5270c437f48cabf96", '正文后处理当前只接受历史 V1 Skill 执行绑定。')
+    const { stepId: _organizationStepId, instructionLocale: _organizationLocale, promptExecution: _organizationPrompt, ...organizationBinding } = organization
     // Frozen historical runs keep their original V1 skill identity; only
     // runs created after the V2 registration bind the capacity-managed skills.
     const organizationSkill = organizationBinding.skillId === ORGANIZATION_SKILL_V1_LEGACY.id
@@ -237,6 +238,7 @@ export function buildChapterPostAdoptionRunContractV1(input: {
   authorization?: PostAdoptionAuthorizationSnapshotV1
   parentRelation?: string
   memoryInstructions?: Pick<ChapterMemoryInstructionsV1, 'locale' | 'binding'>
+  organizationInstructions?: ChapterOrganizationInstructionLanguageV1
 }) {
   const taskTypes = input.authorization?.taskTypes ?? ['organization', 'memory', 'retrieval', 'consistency']
   const contextSourceKeys = authorizedContextSourceKeys(taskTypes)
@@ -299,6 +301,7 @@ export function buildChapterPostAdoptionRunContractV1(input: {
       ...(taskTypes.includes('organization') ? [{
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization,
         ...createAgentSkillExecutionBindingV1(ORGANIZATION_SKILL_V1),
+        ...(input.organizationInstructions ? { instructionLocale: input.organizationInstructions.locale, promptExecution: chapterOrganizationPromptBindingV1(input.organizationInstructions) } : {}),
       }] : []),
       ...(taskTypes.includes('memory') ? [{
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory,
@@ -378,6 +381,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
   }
   authorization?: PostAdoptionAuthorizationSnapshotV1
   memoryInstructions?: Pick<ChapterMemoryInstructionsV1, 'locale' | 'binding'>
+  organizationInstructions?: ChapterOrganizationInstructionLanguageV1
 }): Promise<AgentRunSnapshotV1> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
@@ -446,6 +450,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
         parentRelation,
         authorization: input.authorization,
         memoryInstructions: input.memoryInstructions,
+        organizationInstructions: input.organizationInstructions,
       }),
     })
     return recoverChapterPostAdoptionAuthorizationV1(input.scope, created)

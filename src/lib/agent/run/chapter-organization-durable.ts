@@ -11,6 +11,9 @@ import {
 } from './event-store'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import { hashCanonicalValue } from './hash'
+import { chapterOrganizationPromptBindingV1, type ChapterOrganizationInstructionLanguageV1 } from '../../../i18n/chapter-organization-instructions'
+import { getAgentSkillV1 } from '../skill-registry'
+import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import {
   type ChapterOrganizationCandidate,
   type ChapterOrganizationDurableEvidence,
@@ -99,6 +102,7 @@ export function buildChapterOrganizationRunContractV1(input: {
   worldGroupId: number | null
   chapterId: number
   runtimeBindingHash: string
+  organizationInstructions?: ChapterOrganizationInstructionLanguageV1
 }) {
   return {
     version: 1 as const,
@@ -114,6 +118,12 @@ export function buildChapterOrganizationRunContractV1(input: {
       writeTargets: CHAPTER_ORGANIZATION_WRITE_TARGETS_CURRENT_V1.map(target => ({ ...target, fields: [...target.fields] })),
     },
     runtimeBindingHash: input.runtimeBindingHash,
+    ...(input.organizationInstructions ? { executionBindings: [{
+      stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1,
+      ...createAgentSkillExecutionBindingV1(getAgentSkillV1('prose.organize.v2', 'prose')),
+      instructionLocale: input.organizationInstructions.locale,
+      promptExecution: chapterOrganizationPromptBindingV1(input.organizationInstructions),
+    }] } : {}),
     budget: {
       maxModelCalls: 1,
       maxToolCalls: 0,
@@ -160,6 +170,7 @@ export async function createChapterOrganizationDurableRunV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   chapterId: number
+  organizationInstructions?: ChapterOrganizationInstructionLanguageV1
 }): Promise<AgentRunSnapshotV1> {
   return createAgentRunV1({
     scope: input.scope,
@@ -168,6 +179,7 @@ export async function createChapterOrganizationDurableRunV1(input: {
       projectId: input.scope.projectId,
       worldGroupId: input.worldGroupId,
       chapterId: input.chapterId,
+      ...(input.organizationInstructions ? { organizationInstructions: input.organizationInstructions } : {}),
       runtimeBindingHash: await hashCanonicalValue({
         schema: 'storyforge.chapter-organization-runtime',
         version: 2,

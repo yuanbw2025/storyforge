@@ -1,3 +1,6 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { readChapterOrganizationInstructionLocaleV1, type ChapterOrganizationInstructionLanguageV1 } from '../../i18n/chapter-organization-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { normalizeChapterText, hashChapterText } from '../ai/chapter-memory/text-normalization'
@@ -292,8 +295,8 @@ function parseForeshadowCandidates(
   })
 }
 
-function compactList(values: readonly string[]): string {
-  return values.map(value => value.trim()).filter(Boolean).join('、') || '无'
+function compactList(values: readonly string[], organizationLocale?: LangCode): string {
+  return values.map(value => value.trim()).filter(Boolean).join(formatProjectCopyText(organizationLocale,"/source_cf04866ad0fb26d55f5d726b",'、')) || formatProjectCopyText(organizationLocale,"/source_f43141c50f540bca2383ec64",'无')
 }
 
 export function buildChapterOrganizationPrompt(input: {
@@ -308,51 +311,54 @@ export function buildChapterOrganizationPrompt(input: {
   contextSnapshot?: string
   /** Only new governed calls opt into anchored output; old literal protocol stays readable. */
   strictModelOutput?: boolean
+  instructions?: ChapterOrganizationInstructionLanguageV1
 }): ChatMessage[] {
+ const organizationLocale = readChapterOrganizationInstructionLocaleV1(input.instructions)
+
   const authorizedCharacters = input.characters.filter(character => character.id != null && character.name.trim())
-  const characterList = authorizedCharacters.map(character => `- #${character.id} ${character.name}`).join('\n') || '无'
-  const relationList = input.existingRelations.map(relation => `- ${relation.fromCharacterId} -> ${relation.toCharacterId} (${relation.relationType})`).join('\n') || '无'
+  const characterList = authorizedCharacters.map(character => `- #${character.id} ${character.name}`).join('\n') || formatProjectCopyText(organizationLocale,"/source_f43141c50f540bca2383ec64",'无')
+  const relationList = input.existingRelations.map(relation => `- ${relation.fromCharacterId} -> ${relation.toCharacterId} (${relation.relationType})`).join('\n') || formatProjectCopyText(organizationLocale,"/source_f43141c50f540bca2383ec64",'无')
   const authorizedForeshadows = input.foreshadows.filter(item => item.id != null && item.status !== 'resolved')
-  const foreshadowList = authorizedForeshadows.map(item => `- #${item.id} ${item.name} [${item.status}] ${item.description}`).join('\n') || '无'
+  const foreshadowList = authorizedForeshadows.map(item => `- #${item.id} ${item.name} [${item.status}] ${item.description}`).join('\n') || formatProjectCopyText(organizationLocale,"/source_f43141c50f540bca2383ec64",'无')
   const arcs = (input.storyArcs ?? []).filter(item => item.id != null)
-  const storyArcList = arcs.map(item => `- #${item.id} ${item.name} [${item.type}] ${String(item.description ?? '')} stages=${item.stages}`).join('\n') || '无'
+  const storyArcList = arcs.map(item => `- #${item.id} ${item.name} [${item.type}] ${String(item.description ?? '')} stages=${item.stages}`).join('\n') || formatProjectCopyText(organizationLocale,"/source_f43141c50f540bca2383ec64",'无')
   const anchors = storylineEvidenceAnchorsV1(input.chapterText)
   const firstAnchor = anchors[0]?.anchorId ?? 'p1'
-  const evidence = input.strictModelOutput ? `"anchorId":"${firstAnchor}"` : '"sourceQuote":"逐字引文"'
-  const factEvidence = input.strictModelOutput ? evidence : '"quote":"逐字引文"'
-  const sourceEvidence = input.strictModelOutput ? { anchorId: firstAnchor } : { sourceQuote: '逐字引文' }
-  const stateExample = authorizedCharacters.length ? [{ entityName: authorizedCharacters[0].name, category: 'character', field: '位置', oldValue: null, newValue: '正文中的新位置', ...sourceEvidence }] : []
-  const relationExample = authorizedCharacters.length >= 2 ? [{ char1: authorizedCharacters[0].name, char2: authorizedCharacters[1].name, type: 'ally', label: '盟友', description: '本章明确新建或改变的关系', bidirectional: true, ...sourceEvidence }] : []
+  const evidence = input.strictModelOutput ? `"anchorId":"${firstAnchor}"` : formatProjectCopyText(organizationLocale,"/source_b718f1c8ac1120109719652e",'"sourceQuote":"逐字引文"')
+  const factEvidence = input.strictModelOutput ? evidence : formatProjectCopyText(organizationLocale,"/source_43f69ca6f33ba00d09c4f773",'"quote":"逐字引文"')
+  const sourceEvidence = input.strictModelOutput ? { anchorId: firstAnchor } : { sourceQuote: formatProjectCopyText(organizationLocale,"/source_ba5062e4d8f2d154e05ab06c",'逐字引文') }
+  const stateExample = authorizedCharacters.length ? [{ entityName: authorizedCharacters[0].name, category: 'character', field: formatProjectCopyText(organizationLocale,"/source_47ca7f1dee42a51f9f0f731c",'位置'), oldValue: null, newValue: formatProjectCopyText(organizationLocale,"/source_250ac9805f8b1c3a759b4623",'正文中的新位置'), ...sourceEvidence }] : []
+  const relationExample = authorizedCharacters.length >= 2 ? [{ char1: authorizedCharacters[0].name, char2: authorizedCharacters[1].name, type: 'ally', label: formatProjectCopyText(organizationLocale,"/source_97d1c3a3f41beff5946c6b42",'盟友'), description: formatProjectCopyText(organizationLocale,"/source_04f570e85e7f73e629217b84",'本章明确新建或改变的关系'), bidirectional: true, ...sourceEvidence }] : []
   const firstForeshadow = authorizedForeshadows[0]
-  const foreshadowExample = firstForeshadow ? [{ foreshadowId: firstForeshadow.id, toStatus: firstForeshadow.status === 'planned' ? 'planted' : firstForeshadow.status === 'planted' ? 'echoed' : 'resolved', note: '本章明确推进', ...sourceEvidence }] : []
+  const foreshadowExample = firstForeshadow ? [{ foreshadowId: firstForeshadow.id, toStatus: firstForeshadow.status === 'planned' ? 'planted' : firstForeshadow.status === 'planted' ? 'echoed' : 'resolved', note: formatProjectCopyText(organizationLocale,"/source_eec94372b732c06c6efc35e3",'本章明确推进'), ...sourceEvidence }] : []
   const targetRule = [
-    !authorizedCharacters.length ? '本次没有任何已登记角色：stateDiffs 和 relations 必须为 []。正文、设定或示例中出现名字不构成角色登记。' : `角色状态只能针对这 ${authorizedCharacters.length} 个登记角色。`,
-    authorizedCharacters.length < 2 ? '本次不足两个已登记角色：relations 必须为 []。' : '',
-    !authorizedForeshadows.length ? '本次没有可推进的登记伏笔：foreshadowUpdates 必须为 []，不能从正文另造目标。' : '',
+    !authorizedCharacters.length ? formatProjectCopyText(organizationLocale,"/source_5b9d97f8264bc1d647c423d6",'本次没有任何已登记角色：stateDiffs 和 relations 必须为 []。正文、设定或示例中出现名字不构成角色登记。') : ((sfOrgP0:string)=>formatProjectCopyText(organizationLocale,"/source_45f8ddc6c72282ddd27ac4ca",`角色状态只能针对这 ${sfOrgP0} 个登记角色。`,{p0:sfOrgP0}))(`${(authorizedCharacters.length)}`),
+    authorizedCharacters.length < 2 ? formatProjectCopyText(organizationLocale,"/source_8a810947ffa55994ead562c9",'本次不足两个已登记角色：relations 必须为 []。') : '',
+    !authorizedForeshadows.length ? formatProjectCopyText(organizationLocale,"/source_fc8b51877b479b830d02c3b8",'本次没有可推进的登记伏笔：foreshadowUpdates 必须为 []，不能从正文另造目标。') : '',
   ].filter(Boolean).join('\n')
 
   const firstArc = arcs[0]
   const firstStage = firstArc ? parseAuthorStoryStagesV1(firstArc.stages)[0]?.id ?? null : null
   const storyline = JSON.stringify({
-    progress: firstArc ? [{ arcId: firstArc.id, currentStageId: firstStage, status: 'active', progressNote: '推进说明', involvedEntities: [], ...(input.strictModelOutput ? { anchorId: firstAnchor } : { quote: '逐字引文' }) }] : [],
+    progress: firstArc ? [{ arcId: firstArc.id, currentStageId: firstStage, status: 'active', progressNote: formatProjectCopyText(organizationLocale,"/source_50c2242ba691d23894aeaa87",'推进说明'), involvedEntities: [], ...(input.strictModelOutput ? { anchorId: firstAnchor } : { quote: formatProjectCopyText(organizationLocale,"/source_ba5062e4d8f2d154e05ab06c",'逐字引文') }) }] : [],
     crossings: [], newArcs: [],
   })
   const evidenceRule = input.strictModelOutput
-    ? `每条候选只填写当前正文目录的 anchorId，由系统取出准确引文；不得同时填写 quote/sourceQuote，不得猜测定位编号。没有对应证据就不输出。契约：${CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4}。`
-    : '每条候选都必须有逐字证据：普通分类用 sourceQuote，facts 和 storyline 用 quote，必须逐字复制自正文。没有证据就不输出。'
-  return [{ role: 'system', content: `你是 StoryForge 的“整理本章 Agent”。只从本章正文抽取明确发生的变化，输出一个严格 JSON 对象，不要 markdown，不要解释。
-${evidenceRule}
-${targetRule}
+    ? ((sfOrgP0:string)=>formatProjectCopyText(organizationLocale,"/source_d029aadee6eb2ccdb2bb9aa6",`每条候选只填写当前正文目录的 anchorId，由系统取出准确引文；不得同时填写 quote/sourceQuote，不得猜测定位编号。没有对应证据就不输出。契约：${sfOrgP0}。`,{p0:sfOrgP0}))(`${(CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4)}`)
+    : formatProjectCopyText(organizationLocale,"/source_265ff79b5baecd268b7ad6da",'每条候选都必须有逐字证据：普通分类用 sourceQuote，facts 和 storyline 用 quote，必须逐字复制自正文。没有证据就不输出。')
+  return [{ role: 'system', content: ((sfOrgP0:string,sfOrgP1:string,sfOrgP2:string,sfOrgP3:string,sfOrgP4:string,sfOrgP5:string,sfOrgP6:string,sfOrgP7:string,sfOrgP8:string)=>formatProjectCopyText(organizationLocale,"/source_8357460e4164b33bae2c717a",`你是 StoryForge 的“整理本章 Agent”。只从本章正文抽取明确发生的变化，输出一个严格 JSON 对象，不要 markdown，不要解释。
+${sfOrgP0}
+${sfOrgP1}
 角色和伏笔只可引用登记清单；清单为空时 stateDiffs、relations 或 foreshadowUpdates 对应返回空数组。故事线只能使用登记的数字 arcId 与所属阶段的准确 id，阶段未知用 JSON null，不能使用名称或字符串 "null"。每条故事线最多一项进度，多个推进点写入同一 progressNote。示例仅说明字段，不得照填目标与证据。
 JSON 结构：
 {
-  "stateDiffs":${JSON.stringify(stateExample)},
-  "facts":[{"subject":"角色名","predicate":"location","value":"事实值","object":"可选对象",${factEvidence}}],
-  "inventoryEvents":[{"itemName":"物品","heldByName":"角色名","action":"gain","quantity":1,"note":"说明",${evidence}}],
-  "storyEvents":[{"title":"事件标题","storyTime":"正文明确时间或空串","importance":2,"description":"说明",${evidence}}],
-  "relations":${JSON.stringify(relationExample)},
-  "foreshadowUpdates":${JSON.stringify(foreshadowExample)},
-  "storyline":${storyline}
+  "stateDiffs":${sfOrgP2},
+  "facts":[{"subject":"角色名","predicate":"location","value":"事实值","object":"可选对象",${sfOrgP3}}],
+  "inventoryEvents":[{"itemName":"物品","heldByName":"角色名","action":"gain","quantity":1,"note":"说明",${sfOrgP4}}],
+  "storyEvents":[{"title":"事件标题","storyTime":"正文明确时间或空串","importance":2,"description":"说明",${sfOrgP5}}],
+  "relations":${sfOrgP6},
+  "foreshadowUpdates":${sfOrgP7},
+  "storyline":${sfOrgP8}
 }
 规则：
 1. 状态只写正文实际变化的登记角色字段，oldValue 必须与当前状态一致；不把计划和猜测当结果。
@@ -362,32 +368,32 @@ JSON 结构：
 5. 关系只写新建立或明确改变的关系；type 仅 family/lover/friend/rival/enemy/master/student/ally/subordinate/other，已有同类型关系不重复。
 6. 伏笔只可单向推进 planned→planted/echoed/resolved、planted→echoed/resolved、echoed→resolved；普通提及不算呼应或回收。
 7. storyline 必须包含 progress/crossings/newArcs 三个数组。crossings 的两条线必须不同；新线候选用 name/type/description 和同样的证据字段，type 为 main/sub；交汇用 arcIdA/arcIdB/note 和证据字段。不重复登记已有名称。
-8. 没有候选的分类返回空数组，不能用省略号、省略字段或拼接引文代替。` }, {
-    role: 'user', content: `【章节】${input.chapterTitle}
+8. 没有候选的分类返回空数组，不能用省略号、省略字段或拼接引文代替。`,{p0:sfOrgP0,p1:sfOrgP1,p2:sfOrgP2,p3:sfOrgP3,p4:sfOrgP4,p5:sfOrgP5,p6:sfOrgP6,p7:sfOrgP7,p8:sfOrgP8}))(`${(evidenceRule)}`,`${(targetRule)}`,`${(JSON.stringify(stateExample))}`,`${(factEvidence)}`,`${(evidence)}`,`${(evidence)}`,`${(JSON.stringify(relationExample))}`,`${(JSON.stringify(foreshadowExample))}`,`${(storyline)}`) }, {
+    role: 'user', content: ((sfOrgP0:string,sfOrgP1:string,sfOrgP2:string,sfOrgP3:string,sfOrgP4:string,sfOrgP5:string,sfOrgP6:string,sfOrgP7:string,sfOrgP8:string,sfOrgP9:string)=>formatProjectCopyText(organizationLocale,"/source_94d6298bdf7b0c122ab0bc86",`【章节】${sfOrgP0}
 
 【已登记角色】
-${characterList}
+${sfOrgP1}
 
 【当前状态】
-${input.stateContext || '无'}
+${sfOrgP2}
 
 【已知物品名】
-${compactList(input.knownItemNames)}
+${sfOrgP3}
 
 【已有关系（角色 ID）】
-${relationList}
+${sfOrgP4}
 
 【未完成伏笔】
-${foreshadowList}
+${sfOrgP5}
 
 【已登记故事线与阶段闭集】
-${storyArcList}
+${sfOrgP6}
 
-【正文${input.strictModelOutput ? '定位目录' : ''}】
-${input.strictModelOutput ? JSON.stringify(anchors.map(({ anchorId, quote }) => ({ anchorId, text: quote }))) : input.chapterText}
+【正文${sfOrgP7}】
+${sfOrgP8}
 
-${input.contextSnapshot ? `【Harness 受控上下文快照】\n${input.contextSnapshot}\n` : ''}
-请输出严格 JSON：`,
+${sfOrgP9}
+请输出严格 JSON：`,{p0:sfOrgP0,p1:sfOrgP1,p2:sfOrgP2,p3:sfOrgP3,p4:sfOrgP4,p5:sfOrgP5,p6:sfOrgP6,p7:sfOrgP7,p8:sfOrgP8,p9:sfOrgP9}))(`${(input.chapterTitle)}`,`${(characterList)}`,`${(input.stateContext || formatProjectCopyText(organizationLocale,"/source_f43141c50f540bca2383ec64",'无'))}`,`${(compactList(input.knownItemNames, organizationLocale))}`,`${(relationList)}`,`${(foreshadowList)}`,`${(storyArcList)}`,`${(input.strictModelOutput ? formatProjectCopyText(organizationLocale,"/source_09c74fed431f696eb53f2f4a",'定位目录') : '')}`,`${(input.strictModelOutput ? JSON.stringify(anchors.map(({ anchorId, quote }) => ({ anchorId, text: quote }))) : input.chapterText)}`,`${(input.contextSnapshot ? ((sfOrgP0:string)=>formatProjectCopyText(organizationLocale,"/source_095876a53b0324aacad30d51",`【Harness 受控上下文快照】\n${sfOrgP0}\n`,{p0:sfOrgP0}))(`${(input.contextSnapshot)}`) : '')}`),
   }]
 }
 
@@ -473,12 +479,15 @@ export async function runChapterOrganization(input: {
   contextSnapshot?: string
   budget: AgentTeamBudgetTracker
   call: (messages: ChatMessage[]) => Promise<string>
+  instructions?: ChapterOrganizationInstructionLanguageV1
 }): Promise<ChapterOrganizationCandidate> {
+ const organizationLocale = readChapterOrganizationInstructionLocaleV1(input.instructions)
+
   const chapterText = normalizeChapterText(input.chapterContent)
   const sourceTextHash = await hashChapterText(input.chapterContent)
   const messages = buildChapterOrganizationPrompt({ ...input, chapterText })
   const reservation = input.budget.reserveCall({
-    label: '整理本章',
+    label: formatProjectCopyText(organizationLocale,"/source_e9477608b29892a38122bac6",'整理本章'),
     messages,
     maxOutputTokens: 8_000,
   })

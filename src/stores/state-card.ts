@@ -18,6 +18,9 @@ export interface StateContextPresentation {
   title: string
   categoryLabels: Readonly<Record<StateCategory, string>>
 }
+export interface StateSelectiveContextPresentation extends StateContextPresentation {
+  selectiveTitle: string
+}
 
 interface StateCardStore {
   cards: StateCard[]
@@ -43,7 +46,7 @@ interface StateCardStore {
   buildStateContext: (presentation?: StateContextPresentation) => string
 
   /** 按需召回：只注入与参考文本相关的状态卡 */
-  buildSelectiveStateContext: (referenceText: string, extraIds?: number[]) => { text: string; matchedIds: number[]; allIds: number[] }
+  buildSelectiveStateContext: (referenceText: string, extraIds?: number[], presentation?: StateSelectiveContextPresentation) => { text: string; matchedIds: number[]; allIds: number[] }
 
   // ── Phase G1 ──
   /** 获取角色当前状态（从状态卡中筛选） */
@@ -236,7 +239,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     return parts.join('\n')
   },
 
-  buildSelectiveStateContext: (referenceText: string, extraIds?: number[]) => {
+  buildSelectiveStateContext: (referenceText: string, extraIds?: number[], presentation?: StateSelectiveContextPresentation) => {
     const { cards } = get()
     if (!cards.length) {
       console.log('[StateCard] buildSelectiveStateContext: 无状态卡')
@@ -280,12 +283,12 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
     // 如果匹配为空，回退到全量注入
     if (matched.length === 0) {
       console.log('[StateCard] selectiveContext: 无匹配，回退全量注入', cards.length, '张')
-      return { text: get().buildStateContext(), matchedIds: allIds, allIds }
+      return { text: get().buildStateContext(presentation), matchedIds: allIds, allIds }
     }
 
     console.log(`[StateCard] selectiveContext: 匹配 ${matched.length}/${cards.length} 张卡片`)
 
-    const LABELS: Record<StateCategory, string> = {
+    const LABELS: Readonly<Record<StateCategory, string>> = presentation?.categoryLabels ?? {
       character: '角色', location: '地点', item: '物品', faction: '势力', event: '事件',
     }
 
@@ -296,7 +299,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
       grouped.set(c.category, list)
     }
 
-    const parts: string[] = ['【当前状态表（按需召回）】']
+    const parts: string[] = [presentation?.selectiveTitle ?? '【当前状态表（按需召回）】']
     for (const [cat, catCards] of grouped) {
       parts.push(`\n[${LABELS[cat]}]`)
       for (const card of catCards) {

@@ -26,6 +26,7 @@ import { getLang, type LangCode } from '../../i18n'
 import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../i18n/author-save'
 import { chapterMemoryTextV1 } from '../../i18n/chapter-memory-source'
 import { captureChapterMemoryInstructionsV1 } from '../ai/chapter-memory/instructions'
+import { captureChapterOrganizationInstructionsV1, restoreChapterOrganizationInstructionsV1, ChapterOrganizationInstructionErrorV1 } from '../../i18n/chapter-organization-instructions'
 
 export interface ChapterPostAdoptionTaskV1 {
   instructionLocale?: LangCode
@@ -83,6 +84,7 @@ export async function runChapterPostAdoptionV1(input: {
           chapterId: task.chapterId,
           parent: task.parent,
           memoryInstructions: await captureChapterMemoryInstructionsV1(requestedLocale),
+          organizationInstructions: await captureChapterOrganizationInstructionsV1(requestedLocale),
         })
     const memoryBinding = snapshot.contract.executionBindings?.find(binding => binding.stepId === CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory)
     const memoryLocale = memoryBinding?.version === 1 ? memoryBinding.instructionLocale : undefined
@@ -159,9 +161,13 @@ export async function runChapterPostAdoptionV1(input: {
     callbacks.onPhase?.('extracting')
     try {
       await ensureFresh()
+      const organizationBinding = snapshot.contract.executionBindings?.find(binding => binding.stepId === CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization)
+      const organizationInstructions = organizationBinding?.version === 1
+        ? await restoreChapterOrganizationInstructionsV1(organizationBinding) : undefined
       const organizationAssembly = await assembledFor(
         CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1.organization,
         organizationRequestConfig,
+        organizationInstructions?.locale,
       )
       const organizationManifest = await manifestFor(
         CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization,
@@ -198,6 +204,7 @@ export async function runChapterPostAdoptionV1(input: {
       )).filter(Boolean).join('\n\n')
       const budget = new AgentTeamBudgetTracker(useAIConfigStore.getState().agentTeamBudgetProfile)
       const candidate = await runChapterOrganization({
+        instructions: organizationInstructions,
         projectId: project.id!,
         strictModelOutput: true,
         chapterId: task.chapterId,
@@ -261,7 +268,7 @@ export async function runChapterPostAdoptionV1(input: {
         ...failure,
       }))
       if (!signal?.aborted) {
-        callbacks.onError?.(error instanceof Error ? error.message : '七域交接候选生成失败')
+        callbacks.onError?.(error instanceof ChapterOrganizationInstructionErrorV1 ? error.formatNative(getLang()) : error instanceof Error ? error.message : '七域交接候选生成失败')
       }
       if (signal?.aborted) return
     } finally {
@@ -491,6 +498,7 @@ export async function prepareChapterPostAdoptionV1(input: {
   const chapter = await db.chapters.get(task.chapterId)
   const outline = chapter?.outlineNodeId == null ? null : await db.outlineNodes.get(chapter.outlineNodeId)
   const memoryInstructions = settings.taskTypes.includes('memory') ? await captureChapterMemoryInstructionsV1(instructionLocale) : undefined
-  const snapshot = await createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: outline?.worldGroupId ?? null, chapterId: task.chapterId, parent: task.parent, authorization, memoryInstructions })
+  const organizationInstructions = settings.taskTypes.includes('organization') ? await captureChapterOrganizationInstructionsV1(instructionLocale) : undefined
+  const snapshot = await createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: outline?.worldGroupId ?? null, chapterId: task.chapterId, parent: task.parent, authorization, memoryInstructions, organizationInstructions })
   return { settings, invalidation, snapshot, reason: null }
 }

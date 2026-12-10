@@ -1540,3 +1540,16 @@ test('setting lookup and state presentation changes select actual source consume
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-setting-lookup-state.test.tsx'))
 })
+
+test('chapter organization language resources retain native guards without repeating model workflows for translation-only edits', () => {
+  for (const file of ['src/components/editor/ChapterEditor.tsx', 'src/lib/agent/chapter-organization.ts', 'src/lib/prose/post-adoption-runner.ts', 'src/lib/agent/run/chapter-post-adoption-durable.ts', 'src/i18n/state-context.ts']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:chapter-organization'))
+    assert.ok(selected.units.includes('tests/regression/R-I18N-chapter-organization-instructions.test.ts'))
+    assert.ok(selected.units.includes('tests/regression/R-I18N-chapter-organization-run.test.ts'))
+  }
+  const translated = plan(['i18n/translations.json'], present)
+  assert.ok(translated.units.includes('tests/regression/R-I18N-chapter-organization-instructions.test.ts'))
+  assert.ok(!translated.units.includes('tests/regression/R-I18N-chapter-organization-run.test.ts'))
+  assert.ok(plan(['src/components/state/StateCardRepair.tsx'], present).units.includes('tests/regression/R-I18N-state-repair-ui.test.tsx'))
+})

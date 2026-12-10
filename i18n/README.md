@@ -121,3 +121,5 @@ Codex 默认继续拒绝任何继承的本机指令文件。仅离线翻译可�
 ## 注册字段标题显示
 
 `scripts/i18n/project-registry-field-captions.mjs --write` 从真实 `FIELD_REGISTRY` 和同一总表生成 `src/i18n/registered-field-captions.ts`，不另存译文。修改登记字段或首标签后先更新总表六列，再重新生成；`--check` 核对全部登记、上下文、参数和来源身份，已纳入 `check:i18n`。调用方按 target/field 读取项目标题，自定义字段与作者值原样传递。注册表的解析别名不替换为外语，已有作品、快照名称和数据不迁移。
+
+章节整理完整指令的资源范围由 `scripts/i18n/chapter-organization-copy-resources.mjs --write|--check` 从真实读取和总表生成 `src/i18n/chapter-organization-copy-keys.json`。修改完整指令、示例或状态包装时同步六列并重生成，不直接编辑清单。新任务在原操作入口捕获设置语言和资源版本，复用已有执行绑定；恢复时核对原资源，漂移不可重试且不派发。两项记录均缺失的旧任务只保留原协议，不能把部分记录当作旧任务。持续路由区分仅资源修改与实际调用方修改，不为补译重复跑模型业务。

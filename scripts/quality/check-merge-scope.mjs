@@ -129,6 +129,15 @@ export function plan(paths, exists = existsSync) {
   if (paths.includes('src/lib/editor/registered-text-replacement.ts')) units.push('tests/regression/R-EDITOR6-registered-replacement.test.ts')
   if (paths.some(path => ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx'].includes(path))) units.push('tests/regression/R-I18N-render-helper-captions.test.tsx')
   if (paths.some(path => ['src/components/editor/SettingLookupPanel.tsx', 'src/components/state/StatePanel.tsx', 'src/stores/state-card.ts', 'src/i18n/world-rules-ui.ts', 'src/i18n/character-ui.ts', 'src/i18n/codex-fields.ts', 'src/i18n/codex-ui.ts', 'src/i18n/state-card.ts'].includes(path))) units.push('tests/regression/R-I18N-setting-lookup-state.test.tsx')
+  const chapterOrganizationLanguage = paths.some(path => ['src/components/editor/ChapterEditor.tsx', 'src/i18n/state-card.ts', 'src/lib/agent/chapter-organization.ts', 'src/lib/agent/run/chapter-organization-durable.ts', 'src/lib/agent/run/chapter-post-adoption-durable.ts', 'src/lib/prose/post-adoption-runner.ts', 'src/i18n/chapter-organization-instructions.ts', 'src/i18n/chapter-organization-copy-keys.json', 'src/i18n/state-context.ts', 'src/stores/state-card.ts', 'scripts/i18n/chapter-organization-copy-resources.mjs'].includes(path))
+  if (chapterOrganizationLanguage || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:chapter-organization')
+    units.push('tests/regression/R-I18N-chapter-organization-instructions.test.ts')
+  }
+  if (chapterOrganizationLanguage && !paths.every(path => path === 'scripts/i18n/chapter-organization-copy-resources.mjs' || path === 'src/i18n/chapter-organization-copy-keys.json')) units.push('tests/regression/R-I18N-chapter-organization-run.test.ts')
+  if (paths.includes('src/components/editor/ChapterEditor.tsx')) units.push('tests/regression/R-16-selective-state-extraction.test.ts')
+  if (paths.includes('src/lib/ai/adapters/state-extract-adapter.ts')) units.push('tests/registry/parsers.test.ts')
+  if (paths.some(path => ['src/components/state/StateCardRepair.tsx', 'src/i18n/state-card.ts', 'src/lib/types/state-card.ts'].includes(path))) units.push('tests/regression/R-I18N-state-repair-ui.test.tsx')
   if (previewCatalog) units.push('tests/regression/R-I18N-preview-catalog.test.ts')
   if (designPreview) units.push('tests/regression/R-I18N-design-preview.test.tsx')
   if (paths.some(path => ['ui-preview/src/main.tsx', 'ui-preview/index.html'].includes(path))) units.push('tests/regression/R-I18N-preview-bootstrap.test.tsx')

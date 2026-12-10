@@ -17,6 +17,7 @@ import { finiteServiceConfigFixtureV1 } from '../helpers/model-capacity-fixture'
 import type { ChatMessage, PromptTemplate, WorkspaceScope } from '../../src/lib/types'
 import { authorSaveFailureText } from '../../src/i18n/author-save'
 import * as failurePolicy from '../../src/lib/agent/run/failure-policy'
+import { AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1 } from '../../src/lib/agent/execution-binding'
 
 const scope = gold.scope as WorkspaceScope, chapterId = gold.chapters[0], nodeId = gold.nodes[0]
 const content = gold.cases[0].input.content
@@ -46,7 +47,14 @@ beforeEach(async () => {
 afterEach(() => { db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/'); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 it('preserves all original prepared requests, source checksums and no-language run contracts', async () => {
   expect(await loadChapterPlanSnapshot(scope.projectId, chapterId, scope)).toEqual(gold.plan)
-  expect(buildChapterPostAdoptionRunContractV1({ projectId: scope.projectId, worldGroupId: null, chapterId })).toEqual(gold.contract)
+  // Mainline already replaced v24's token quotas before this i18n change.
+  // Keep the old fixture intact and compare only that reviewed pair separately.
+  const pair = AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1.find(pair => pair.version === 'agent-read-tools-v25-no-token-quotas-v1')!
+  expect(pair).toBeDefined()
+  for (const binding of gold.contract.executionBindings) expect(AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1).toContainEqual({ version: binding.toolSchemaVersion, hash: binding.toolSchemaHash })
+  expect(buildChapterPostAdoptionRunContractV1({ projectId: scope.projectId, worldGroupId: null, chapterId })).toEqual({ ...gold.contract,
+    executionBindings: gold.contract.executionBindings.map(binding => ({ ...binding, toolSchemaVersion: pair.version, toolSchemaHash: pair.hash })),
+  })
   for (const row of gold.cases) {
     const template = structuredClone(gold.template) as PromptTemplate
     if (row.variant === 'legacy-author-template') Object.assign(template, { scope: 'user', assetId: undefined, systemPrompt: 'AUTHOR_SYSTEM 原文', userPromptTemplate: 'AUTHOR_BODY {{chapterText}}', variables: ['chapterText'] })

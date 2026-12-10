@@ -4,6 +4,8 @@ import { editorDialogNoticeV1, editorNoticeV1, editorFailureNoticeV1 } from '../
 import { editorJoinNoticeV1, editorUiStateTextV1, EditorUiNoticeErrorV1, type EditorUiStateV1 } from '../../i18n/editor-ui'
 import { editorUiTextV1, editorFailureTextV1, editorConfigRequiredTextV1, EditorUiErrorV1 } from '../../i18n/editor-ui'
 import { captureProseInstructionLanguageV1, restoreProseInstructionsV1 } from '../../i18n/prose-authoring'
+import { captureChapterOrganizationInstructionsV1 } from '../../i18n/chapter-organization-instructions'
+import { stateContextPresentationV1 } from '../../i18n/state-context'
 import type { ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { MULTILINGUAL_PROSE_BOUNDARY_V1 } from '../../lib/agent/information-boundary-language'
 import { readStateCardFields, StateFieldsParseError } from '../../lib/types/state-card'
@@ -1943,12 +1945,15 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     let candidateEventPersisted = false
     try {
       const workspaceScope = await resolveScopeLike(project.id!)
+      const organizationInstructions = await captureChapterOrganizationInstructionsV1(ownedRequestLocale)
       durableSnapshot = await createChapterOrganizationDurableRunV1({
         scope: workspaceScope,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterId: currentChapter.id,
+        organizationInstructions,
       })
       const assembled = await assembleContext({
+        locale: organizationInstructions.locale,
         projectId: project.id!,
         scope: workspaceScope,
         worldGroupId: chapterWorldGroupId ?? null,
@@ -2004,13 +2009,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       const chapterTitle = outlineNode?.title || currentChapter.title || editorUiTextV1(ownedRequestLocale, 'ChapterEditor_5a046d87')
       const budget = new AgentTeamBudgetTracker(useAIConfigStore.getState().agentTeamBudgetProfile)
       const candidate = await runChapterOrganization({
+        instructions: organizationInstructions,
         projectId: project.id!,
         strictModelOutput: true,
         chapterId: currentChapter.id,
         chapterTitle,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterContent: persisted.html,
-        stateContext: buildSelectiveStateContext(persisted.plain, extraStateIds).text,
+        stateContext: buildSelectiveStateContext(persisted.plain, extraStateIds, stateContextPresentationV1(organizationInstructions.locale)).text,
         characters: scopedCharacters,
         knownItemNames: itemEntries.map(entry => entry.itemName),
         existingRelations,

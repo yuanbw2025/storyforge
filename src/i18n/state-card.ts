@@ -1,6 +1,7 @@
 import type { LangCode } from './catalog'
 import { resolveCatalogMessage } from './core'
 import type { MessageParams } from './types'
+import { LocalizedDomainError } from './domain-error'
 import { renderStateFieldsErrorIdentity, type StateCardKey, type StateCardTranslator } from './state-card-source'
 import { StateFieldsParseError, STATE_CATEGORY_LABELS, type StateCategory } from '../lib/types/state-card'
 import zhCN from './domains/state-card/zh-CN.json'
@@ -22,6 +23,15 @@ export function localizeStateFieldsError(locale: LangCode, cause: unknown): unkn
   const message = stateFieldsFailureText(locale, cause)
   if (!(cause instanceof StateFieldsParseError) || message === undefined || message === cause.message) return cause
   return new StateFieldsParseError(message, cause.identity, cause)
+}
+
+class StateFieldsPresentationError extends LocalizedDomainError {
+  constructor(private readonly source: StateFieldsParseError) { super(source.message, source); this.name = source.name }
+  formatNative(locale: LangCode): string { return stateFieldsFailureText(locale, this.source)! }
+}
+/** Typed parser evidence only. Unknown errors and their diagnostics stay raw. */
+export function stateFieldsPresentationCause(cause: unknown): unknown {
+  return cause instanceof StateFieldsParseError && cause.identity ? new StateFieldsPresentationError(cause) : cause
 }
 
 const categoryKeys: Record<StateCategory, StateCardKey> = { character: 'categoryCharacter', location: 'categoryLocation', item: 'categoryItem', faction: 'categoryFaction', event: 'categoryEvent' }

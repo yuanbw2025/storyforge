@@ -93,6 +93,7 @@ export async function generateRegistryFieldCaptions(projectRoot, write = false) 
   try {
     globalThis.fetch = () => { throw Error('I18N_REGISTRY_CAPTION_UNEXPECTED_NETWORK') }
     server = await createServer({ configFile: false, root: projectRoot, appType: 'custom', logLevel: 'error',
+      optimizeDeps: { noDiscovery: true, entries: [] }, ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
       server: { middlewareMode: true, watch: null, hmr: false } })
     const { FIELD_REGISTRY } = await server.ssrLoadModule('/src/lib/registry/field-registry.ts')
     const table = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8'))

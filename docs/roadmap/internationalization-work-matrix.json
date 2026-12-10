@@ -11497,6 +11497,33 @@
         "Original state field recognition aliases and canonical default AI context remain unchanged;the new optional context presentation is used only by the explicit UI export. Their wider multilingual callers require separate closure.",
         "Existing catalog projections cover many canonical Chinese definitions;raw index markers are not actual untranslated counts. This proof links only the current consumers and does not pretend to refresh the entire index."
       ]
+    },
+    {
+      "id": "chapter-organization-instructions-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "7d0808a41c568f544962d983b6be0570e7c6f046",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "30direct readers/24existing keys for full chapter organization instructions,examples,context wrappers and captured-locale state headings.",
+        "Native typed state repair errors;original parser,author content,CRUD,recall IDs,permissions and adoption retained.",
+        "Existing durable binding schema records selected locale/resource identity;legacy both-absent protocol retained,partial/drift rejected before dispatch."
+      ],
+      "evidence": [
+        {
+          "command": "Focused instructions/repair/parsers/static and isolated formal runner",
+          "result": "26unique Vitest cases pass:23prompt/repair/parser/static+2formal+1legacy contract. Formal fake transport sends1originalENrequest afterFRswitch;drift sends0. No real model/network. Author tables unchanged;candidate awaits confirmation."
+        },
+        {
+          "command": "Source/resources/types/lint and routing",
+          "result": "11source files,30new readers/24keys,144locale reads/120controls. Master77683rows bytes unchanged;App327264old cells retained+18new;App54547/player30196keys. StrictApp/test caches match source;zero-warning lint/resource/source checks;4registryNode+1route case pass."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/chapter-organization-instructions-integration-20261211.json",
+      "remaining": [
+        "Other fixed metadata/helper/full instruction consumers,clients/player,42media resources,language-sensitive matching rules and final whole-project acceptance remain incomplete.",
+        "Existing post-adoption generic error callbacks and other context callers require further native display closure;this batch covers chapter organization instructions and typed resource-drift failure.",
+        "Last full index remains an older snapshot;current30direct consumers are a separate precise delta,not a remaining defect count or whole-project percentage."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11517,7 +11544,7 @@
     "artifactId": "history-copilot-errors-9cc5ef12f"
   },
   "currentExecution": {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "phase": "uniform-source-binding",
     "sequence": [
       "correct-uncommitted-scope",
@@ -11532,7 +11559,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120+187+33+15direct sites and104Canon keys separately proved,not a new full snapshot. Actual185registered first captions covered:184translated,1pov machine alias. World loading and replacement display now integrated. App54544/player30196keys;other full-project surfaces incomplete,foreignLocalesReady:false. Latest33town/wizard helper captions integrated without changing resources;full-project remains incomplete. Native setting lookup and state UI consumers now connected;other state context callers and matching aliases remain pending.",
+    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120+187+33+15+30direct sites and104Canon keys separately proved,not a new full snapshot. Actual185registered first captions covered:184translated,1pov machine alias. World loading and replacement display now integrated. App54547/player30196keys;other full-project surfaces incomplete,foreignLocalesReady:false. Latest33town/wizard helper captions integrated without changing resources;full-project remains incomplete. Native setting lookup and state UI consumers now connected;other state context callers and matching aliases remain pending. Full chapter organization native instructions and typed state repair errors now integrated;remaining context consumers and generic callbacks require closure.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
