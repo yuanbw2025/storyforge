@@ -580,6 +580,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_image_recovery_prepare: '查看选定原图后准备恢复方案',
   storyforge_avg_authoring_visual_processing_save: '核对并保存专业视觉的本地加工方案',
   storyforge_avg_authoring_visual_restart_prepare: '核对并准备专业视觉续作方案',
+  storyforge_avg_authoring_image_retain: '保留已采用演出图并结束图片批次',
+  storyforge_avg_authoring_visual_retain: '保留专业演出图片并准备零调用方案',
   storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
   storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
   storyforge_avg_authoring_design_proposal_read: '披露此 AVG 视觉或声音原方案',
@@ -2883,6 +2885,16 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.avgAuthoring.visualPreparation.budget && <p>
           {zh ? '图片请求上限' : 'Image request limit'} · {approval.avgAuthoring.visualPreparation.budget.maximumMediaCalls}
         </p>}
+      </div>}
+      {approval.avgAuthoring.retainedStageImages && <div className="space-y-2">
+        <p>Build #{approval.avgAuthoring.retainedStageImages.buildNumber} · {approval.avgAuthoring.retainedStageImages.preparesBrief
+          ? (zh ? '沿用图片并准备零生成调用方案' : 'Keep the images and prepare a zero-generation Brief')
+          : (zh ? '沿用图片并结束已使用的批次' : 'Keep the images and retire the consumed batch')}</p>
+        <ul className="max-h-48 overflow-auto">{approval.avgAuthoring.retainedStageImages.images.map(item => <li key={item.assetKey} className="break-all">
+          <p>{item.label}</p>
+          <p>{zh ? '演出文件' : 'Stage file'} · <code>{item.bytesHash}</code></p>
+          <p>{zh ? '原工件' : 'Original artifact'} · <code>{item.artifactHash}</code></p>
+        </li>)}</ul>
       </div>}
       {approval.avgAuthoring.artifact && <div>
         <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>

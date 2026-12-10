@@ -1,5 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { previewAvgVisualRestartV1, restartAvgVisualPlanningFromDraftV4, restartAvgVisualPlanningFromDraftV5 } from '../avg/assembly-service'
+import { prepareAvgAssemblyBriefV1, previewAvgVisualRestartV1, previewAvgVisualStageContinuationV1,
+  restartAvgVisualPlanningFromDraftV4, restartAvgVisualPlanningFromDraftV5 } from '../avg/assembly-service'
 import { parseAvgImageProcessingPlan } from '../avg/image-processing-contract'
 import { prepareAvgVisualImageProcessingV4, prepareAvgVisualImageProcessingV5, previewAvgVisualImageProcessingV1 } from '../avg/visual-processing-workspace'
 import { db } from '../db/schema'
@@ -7,12 +8,13 @@ import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { recoverMcpAvgAssemblyPreparation } from './avg-assembly'
-import { readMcpAvgDraft } from './avg-authoring'
+import { describeMcpAvgRetainedStageImages, readMcpAvgDraft } from './avg-authoring'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
 type Processing = McpToolArguments['storyforge_avg_authoring_visual_processing_save']
 type Restart = McpToolArguments['storyforge_avg_authoring_visual_restart_prepare']
+type Retain = McpToolArguments['storyforge_avg_authoring_visual_retain']
 
 export type AvgVisualPreparationReview = {
   kind: 'processing' | 'restart'
@@ -86,4 +88,39 @@ export async function saveMcpAvgVisualPreparation(owner: Owner, auth: McpAuthori
   const receipt = await recoverMcpAvgVisualPreparation(await readAuthorizedWorkspace(auth), operationId)
   if (!receipt || receipt.productionId !== input.productionId) throw new Error('The original AVG visual Brief could not be verified.')
   return { state: 'committed' as const, result: receipt }
+}
+
+export async function previewMcpAvgVisualRetention(owner: Owner, input: Retain) {
+  const current = await readMcpAvgDraft(owner, input)
+  if (current.draft.productionId !== input.productionId) throw mcpUnavailable()
+  const nativeInput = { scope: owner.scope, productionId: input.productionId, expectedDraftRevision: current.draft.revision,
+    expectedBuildId: input.buildId, expectedBuildRevision: input.buildRevision }
+  const { build, inherited, expectedWorkspaceHash } = await previewAvgVisualStageContinuationV1(nativeInput).catch(() => { throw changed() })
+  if ((build.previewHash ?? null) !== input.previewHash) throw changed()
+  const retainedStageImages = describeMcpAvgRetainedStageImages(inherited, build.buildNumber, true)
+  return { nativeInput, expectedHash: expectedWorkspaceHash, review: { ...current.review, retainedStageImages } }
+}
+
+export async function recoverMcpAvgVisualRetention(owner: Owner, operationId: string) {
+  const receipt = await recoverMcpAvgAssemblyPreparation(owner, operationId)
+  if (!receipt) return undefined
+  const row = await db.productProductionBriefs.where('[productionId+revision]').equals([receipt.productionId, receipt.briefRevision]).first()
+  if (!row || row.briefHash !== receipt.briefHash) return undefined
+  const brief = parseProductProductionBriefV3(row.briefJson)
+  if (brief.avgAssembly?.version !== 1 || brief.productionBudget.maximumMediaCalls !== 0 || brief.productionBudget.maximumModelCalls !== 0
+    || await hashProductProductionValueV2(brief) !== receipt.briefHash) return undefined
+  return { ...receipt, stageAssetKeys: brief.avgAssembly.mediaAssetKeys, budget: brief.productionBudget }
+}
+
+export async function retainMcpAvgVisualStage(owner: Owner, auth: McpAuthorization, input: Retain, operationId: string, expectedHash: string) {
+  const { nativeInput, expectedHash: verifiedHash } = await previewMcpAvgVisualRetention(owner, input)
+  if (verifiedHash !== expectedHash) throw changed()
+  const { scope, expectedDraftRevision, expectedBuildId, expectedBuildRevision } = nativeInput
+  const result = await prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision,
+    visualStageContinuation: { expectedBuildId, expectedBuildRevision, expectedWorkspaceHash: expectedHash } },
+  { operationId, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
+  const receipt = await recoverMcpAvgVisualRetention(await readAuthorizedWorkspace(auth), operationId)
+  if (!receipt || receipt.productionId !== input.productionId || receipt.briefHash !== result.brief?.briefHash)
+    throw new Error('The original AVG visual inheritance Brief could not be verified.')
+  return receipt
 }

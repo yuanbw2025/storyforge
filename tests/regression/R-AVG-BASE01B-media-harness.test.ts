@@ -34,6 +34,9 @@ import { prepareAvgRawImageRequestV1 } from '../../src/lib/avg/media-raw-contrac
 import * as imageProcessing from '../../src/lib/avg/image-processing'
 import { avgImageProcessingRecipeFixture,avgImageProcessingReceiptFixture } from '../helpers/avg-image-processing-fixture'
 import type { AvgImageProcessingPlanV1 } from '../../src/lib/avg/image-processing-contract'
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { previewMcpAvgImageRetention, readMcpAvgDraft, recoverMcpAvgDraftChange, retainMcpAvgImageStage } from '../../src/lib/storyforge-mcp/avg-authoring'
 
 const requirement = (): AvgVisualProductionRequirementV1 => ({ requirementKey: 'desk.background', revision: 1,
   assetKey: 'avg.generated.desk', name: '原创工程背景', altText: '仅用于管线验证的原创色块',
@@ -528,8 +531,19 @@ describe('R-AVG-BASE01B · actual public media Harness with controlled HTTP/deco
     const old=(await db.productBuilds.get(parent.buildId))!,before=await db.productBuildArtifacts.where('buildId').equals(parent.buildId).toArray()
     const draft=await readAvgDraftV1(parent.scope),workspace=parseAvgAuthorWorkspaceV1(draft.editorJson)
     workspace.basePreviewHash=old.previewHash
-    const saved=await saveAvgAuthorWorkspaceV1(parent.scope,draft.revision,workspace)
-    const kept=await keepAvgGeneratedStageDraftV1({scope:parent.scope,productionId:parent.productionId,expectedDraftRevision:saved.revision,expectedBuildId:parent.buildId})
+    await saveAvgAuthorWorkspaceV1(parent.scope,draft.revision,workspace)
+    const owner = await resolveWorkspaceOwnership(parent.scope.projectId)
+    const auth = { ...await prepareMcpGrant('workspace-author', parent.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 25_000 }
+    const retain = { productionId: parent.productionId, buildId: parent.buildId, buildRevision: old.stateRevision,
+      expectedRevision: (await readMcpAvgDraft(owner)).summary.expectedRevision, previewHash: old.previewHash ?? null, requestKey: 'retain-original-generated-stage-image' }
+    await expect(previewMcpAvgImageRetention(owner, { ...retain, buildRevision: retain.buildRevision + 1 })).rejects.toThrow()
+    const review = await previewMcpAvgImageRetention(owner, retain)
+    expect(review.review.retainedStageImages).toMatchObject({ buildNumber: old.buildNumber, preparesBrief: false,
+      images: [{ assetKey: workspace.presentation.stage.assets[0].assetKey, bytesHash: workspace.presentation.stage.assets[0].contentHash }] })
+    const receipt = await retainMcpAvgImageStage(owner, auth, retain, retain.requestKey, review.expectedHash)
+    expect(await recoverMcpAvgDraftChange(owner, retain.requestKey)).toEqual(receipt)
+    expect((await readMcpAvgDraft(owner)).summary.expectedRevision).toBe(receipt.expectedRevision)
+    const kept = await readAvgDraftV1(parent.scope)
     const next=parseAvgAuthorWorkspaceV1(kept.editorJson)
     expect(next.mediaBatch).toBeUndefined();expect(next.presentation.inheritedImages).toHaveLength(1)
     expect(next.presentation.stage.assets).toEqual(workspace.presentation.stage.assets)

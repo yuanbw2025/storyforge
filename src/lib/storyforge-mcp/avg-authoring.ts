@@ -15,7 +15,7 @@ import type { AvgVoiceProductionDeclarationV1 } from '../avg/voice-assembly-cont
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
-import { canonicalProductProductionJsonV2 } from '../product-production/hash'
+import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildRecordV1, ProductProductionRecordV1, SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { listLocalWorldReferenceChoicesV1 } from '../world-engine/reference-cache'
@@ -61,6 +61,7 @@ export interface AvgAuthoringConsent {
     retained?: { buildNumber: number; assets: Array<{ assetKey: string; text: string; audioHash: string }> } }
   mediaRecovery?: import('./avg-media-recovery').AvgMediaRecoveryReview
   visualPreparation?: import('./avg-visual-preparation').AvgVisualPreparationReview
+  retainedStageImages?: { buildNumber: number; preparesBrief: boolean; images: Array<{ assetKey: string; label: string; bytesHash: string; artifactHash: string }> }
   prototype?: { buildNumber: number; previewHash: string; route?: { sessionId: number; endingKey: string; choiceCount: number }; assetCount?: number }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
@@ -549,6 +550,36 @@ export async function saveMcpAvgDraft(owner: Owner, auth: McpAuthorization, inpu
   const current = await previewMcpAvgDraftSave(owner, input)
   const { authority, snapshotId } = await prepareDraftCommit(owner, auth, current.summary, operationId, 2)
   await saveAvgDraftV1(owner.scope, current.draft.revision, current.review.settings, input.title, authority)
+  return readCommittedDraft(auth, operationId, snapshotId)
+}
+
+export async function previewMcpAvgImageRetention(owner: Owner, input: McpToolArguments['storyforge_avg_authoring_image_retain']) {
+  const current = await readMcpAvgDraft(owner, input)
+  if (current.draft.productionId !== input.productionId) throw mcpUnavailable()
+  const { prepareAvgGeneratedImageStageRetentionV1 } = await import('../avg/assembly-service')
+  const nativeInput = { scope: owner.scope, productionId: input.productionId, expectedDraftRevision: current.draft.revision,
+    expectedBuildId: input.buildId, expectedBuildRevision: input.buildRevision, expectedPreviewHash: input.previewHash }
+  const { build, next } = await prepareAvgGeneratedImageStageRetentionV1(nativeInput).catch(() => { throw changed() })
+  return { ...current, nativeInput, expectedHash: await hashProductProductionValueV2(next), review: {
+    ...current.review, retainedStageImages: describeMcpAvgRetainedStageImages(next, build.buildNumber, false),
+  } }
+}
+
+export function describeMcpAvgRetainedStageImages(workspace: AvgAuthorWorkspaceV1, buildNumber: number, preparesBrief: boolean) {
+  const images = workspace.presentation.inheritedImages?.flatMap(entry => {
+    const asset = workspace.presentation.stage.assets.find(item => item.assetKey === entry.assetKey)
+    return asset ? [{ assetKey: entry.assetKey, label: asset.name, bytesHash: asset.contentHash, artifactHash: entry.source.raw.contentHash }] : []
+  }) ?? []
+  return { buildNumber, preparesBrief, images }
+}
+
+export async function retainMcpAvgImageStage(owner: Owner, auth: McpAuthorization, input: McpToolArguments['storyforge_avg_authoring_image_retain'],
+  operationId: string, expectedHash: string) {
+  const current = await previewMcpAvgImageRetention(owner, input)
+  if (current.expectedHash !== expectedHash) throw changed()
+  const { authority, snapshotId } = await prepareDraftCommit(owner, auth, current.summary, operationId, 1)
+  const { keepAvgGeneratedStageDraftV1 } = await import('../avg/assembly-service')
+  await keepAvgGeneratedStageDraftV1(current.nativeInput, { ...authority, expectedWorkspaceHash: expectedHash })
   return readCommittedDraft(auth, operationId, snapshotId)
 }
 

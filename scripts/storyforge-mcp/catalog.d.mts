@@ -1179,6 +1179,8 @@ export interface McpToolArguments {
     parentBuild: { id: number; revision: number } | null; plan: Record<string, unknown> | null }
   storyforge_avg_authoring_visual_restart_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
     expectedRevision: string }
+  storyforge_avg_authoring_image_retain: McpToolArguments['storyforge_avg_authoring_visual_restart_prepare'] & { previewHash: string | null }
+  storyforge_avg_authoring_visual_retain: McpToolArguments['storyforge_avg_authoring_image_retain']
   storyforge_avg_authoring_media_candidate_list: { productionId: number; buildId: number; offset?: number }
   storyforge_avg_authoring_media_candidate_read: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
     planHash: string; artifactKey: string; version: number; contentHash: string }
