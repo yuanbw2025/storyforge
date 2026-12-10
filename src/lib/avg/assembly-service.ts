@@ -5,7 +5,7 @@ import type { ProductBuildArtifactRecordV1, Work, WorkspaceScope } from '../type
 import { canonicalStringify } from '../agent/run/hash'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readAvgDraftV1, bindAvgDraftProductionV1, type AvgDraftCommitAuthorityV1 } from './draft-service'
-import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract'
+import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { AVG_ASSEMBLY_GATE_IDS_V1, avgMediaProductionEnabledV2, avgVoiceProductionEnabledV3, avgMediaAssemblyGateIdsV2, type AvgAssemblyBrief, type AvgAssemblyBriefV2 } from './assembly-contract'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import { draftProductProductionBriefV3, suggestProductStartingPoints } from '../product-production/consultation'
