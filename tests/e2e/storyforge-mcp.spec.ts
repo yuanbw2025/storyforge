@@ -1508,7 +1508,7 @@ test('MCP generates and reads native open world model presentations without appl
   } finally { await client.close() }
 })
 
-test('MCP maps open world free input to an approved native action and reuses exact dialogue turns', async ({ page }) => {
+test('MCP applies open world intent, reuses exact dialogue and saves its native memory', async ({ page }) => {
   test.setTimeout(120_000)
   const baseUrl = 'http://localhost:1234/v1'
   const model = 'storyforge-native-input-fixture'
@@ -1516,7 +1516,8 @@ test('MCP maps open world free input to an approved native action and reuses exa
   const firstUtterance = '你早上听见潮声了吗？'
   const secondUtterance = '你喜欢早上的潮声吗？'
   const replies = ['我正忙着照看广场，没留意潮声。', '早晨的港口常让我想起过去。']
-  const requests: Array<{ kind: 'intent' | 'dialogue'; utterance: string }> = []
+  const memorySummary = '玩家与看守人谈过清晨的潮声和港口。'
+  const requests: Array<{ kind: 'intent' | 'dialogue' | 'memory'; utterance?: string }> = []
   await page.addInitScript(({ model, baseUrl }) => {
     localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
   }, { model, baseUrl })
@@ -1534,6 +1535,12 @@ test('MCP maps open world free input to an approved native action and reuses exa
       candidate = { kind: mapped ? 'mapped-choice' : 'dialogue-only', confidence: 0.98,
         actionKeys: [], choiceKeys: mapped ? ['choice.accept-main'] : [], extractedArguments: { targetKey: null },
         rationale: '这里只使用场景提供的选项。', requiresConfirmation: false, boundaryExplanation: null, replyText: '我明白你的意思。' }
+    } else if (prompt.includes('【已关闭对话窗口】')) {
+      requests.push({ kind: 'memory' })
+      const dialogue = JSON.parse(line('【已关闭对话窗口】')) as { text: string }[]
+      expect(dialogue.map(turn => turn.text)).toEqual([firstUtterance, replies[0], secondUtterance, replies[1]])
+      candidate = { kind: 'dialogue-window', subjectKey: line('【角色】').split('／')[0], summary: memorySummary,
+        coveredEventSequences: JSON.parse(line('【明确授权终态事件序号】')), playerKnowledgeKeys: [], actorKnowledgeKeys: [], openThreadKeys: [] }
     } else {
       const utterance = line('【玩家本轮原话】')
       requests.push({ kind: 'dialogue', utterance })
@@ -1620,8 +1627,32 @@ test('MCP maps open world free input to an approved native action and reuses exa
     const second = await dialogue(secondUtterance, 'open-world-second-npc-dialogue', first.result!.runId as number)
     expect(await candidate(second, 'open-world-original-npc-reply')).toMatchObject({ actorKey: 'actor.caretaker', replyText: replies[1] })
     expect(head(await status())).toEqual(head(current))
+    const memoryTarget = { kind: 'memory', sceneKey: 'scene.actor.caretaker', dialogueRunIds: [first.result!.runId, second.result!.runId],
+      outcome: { commandId: applied.result!.commandId, receiptHash: applied.result!.receiptHash } }
+    expect((await invoke(client, 'open_world_player_model_start', { ...head(current), requestKey: 'open-world-memory-foreign-evidence',
+      target: { ...memoryTarget, dialogueRunIds: [interpretation.result!.runId] } })).state).toBe('conflict')
+    const memory = await invoke(client, 'open_world_player_model_start', { ...head(current), requestKey: 'open-world-save-native-memory', target: memoryTarget })
+    expect(memory.state, JSON.stringify(memory)).toBe('awaiting_author')
+    await expect(dialog.getByText(/保存长期记忆/)).toBeVisible()
+    expect(head(await status())).toEqual(head(current))
+    await approve()
+    let memorized: ToolResponse | undefined
+    await expect.poll(async () => {
+      memorized = await invoke(client, 'operation_get', { operationId: memory.operationId })
+      return ['committed', 'needs_verification', 'failed', 'conflict'].includes(memorized.state)
+    }, { timeout: 24_000 }).toBe(true)
+    expect(memorized!.state, JSON.stringify({ operation: memorized, status: (await status()).result?.observability })).toBe('committed')
+    const after = await status()
+    expect(after.result?.baseSequence).toBe(Number(current.result!.baseSequence) + 1)
+    expect(memorized!.result).toMatchObject({ memoryKey: expect.stringMatching(/^memory\.dialogue\./), eventSequence: after.result?.baseSequence })
+    expect(await candidate(memorized!, 'open-world-committed-memory-read')).toMatchObject({ actorKey: 'actor.caretaker', summary: memorySummary,
+      status: 'committed', eventSequence: after.result?.baseSequence })
+    await simulateMcpReplyLoss(page, memory.operationId!)
+    expect((await waitForOperation(client, memory.operationId!, 'committed')).result).toEqual(memorized!.result)
+    expect((await invoke(client, 'open_world_player_model_start', { ...head(after), requestKey: 'open-world-memory-duplicate-window',
+      target: memoryTarget })).state).toBe('conflict')
     expect(requests).toEqual([{ kind: 'intent', utterance: mapping }, { kind: 'intent', utterance: firstUtterance },
-      { kind: 'dialogue', utterance: firstUtterance }, { kind: 'intent', utterance: secondUtterance }, { kind: 'dialogue', utterance: secondUtterance }])
+      { kind: 'dialogue', utterance: firstUtterance }, { kind: 'intent', utterance: secondUtterance }, { kind: 'dialogue', utterance: secondUtterance }, { kind: 'memory' }])
   } finally { await client.close() }
 })
 

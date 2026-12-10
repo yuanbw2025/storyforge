@@ -1190,7 +1190,8 @@ export interface McpToolArguments {
     target: { kind: 'expression'; commandId: string; receiptHash: string }
       | { kind: 'quest-packaging'; questInstanceKey: string; sourceContentHash: string }
       | { kind: 'intent'; sceneKey: string; utterance: string }
-      | { kind: 'dialogue'; intentRunId: number; intentCandidateHash: string; utterance: string; recentDialogueRunIds?: number[] } }
+      | { kind: 'dialogue'; intentRunId: number; intentCandidateHash: string; utterance: string; recentDialogueRunIds?: number[] }
+      | { kind: 'memory'; sceneKey: string; dialogueRunIds: number[]; outcome?: { commandId: string; receiptHash: string } } }
   storyforge_open_world_player_model_read: RequestKey & { sessionId: number; runId: number;
     artifact: { kind: 'presentation'; candidateHash: string } | { kind: 'original'; contentHash: string } }
   storyforge_open_world_player_model_apply: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string;

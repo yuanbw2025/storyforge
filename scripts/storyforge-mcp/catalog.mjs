@@ -420,6 +420,8 @@ const openWorldPresentationTarget = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('intent'), sceneKey: openWorldActionKey, utterance: z.string().trim().min(1).max(1000) }),
   z.strictObject({ kind: z.literal('dialogue'), intentRunId: id, intentCandidateHash: hash, utterance: z.string().trim().min(1).max(1000),
     recentDialogueRunIds: z.array(id).max(6).optional() }),
+  z.strictObject({ kind: z.literal('memory'), sceneKey: openWorldActionKey, dialogueRunIds: z.array(id).min(1).max(6),
+    outcome: z.strictObject({ commandId: openWorldActionKey, receiptHash: hash }).optional() }),
 ])
 const openWorldActionTarget = { actionKey: openWorldActionKey, targetKey: openWorldActionKey.nullable() }
 const avgRuntimeAction = z.discriminatedUnion('type', [
@@ -3268,7 +3270,7 @@ const registry = Object.freeze({
     'Read the native player’s runtime AI status, the latest player outcome, and the visible quest templates eligible for presentation.',
     { sessionId: id, runId: id.optional() }, { readOnlyHint: true }),
   storyforge_open_world_player_model_start: tool(author, 'Use a native open world player model action',
-    'Ask the author to approve the exact save head and selected scene, reply-only intent, verified command receipt or quest slot. Intent interpretation requires a separate action confirmation.',
+    'Ask the author to approve the exact save head and selected scene, reply-only intent, verified command receipt, quest slot or dialogue window for long-term memory. Intent interpretation requires a separate action confirmation.',
     { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, target: openWorldPresentationTarget }, { openWorldHint: true }),
   storyforge_open_world_player_model_read: tool(workspace, 'Disclose a native open world model presentation or original reply',
     'Ask the author to disclose the exact stored presentation or model reply identified by the selected run and hash.',

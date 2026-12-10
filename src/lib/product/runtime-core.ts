@@ -1454,8 +1454,9 @@ export async function updateProductRuntimeSessionHeadV1(input: {
   stateHash: string;
   updatedAt: number;
   repair?: ProductRuntimeSession["lastRuntimeHeadRepair"];
-}): Promise<void> {
-  const updated = await db.productRuntimeSessions.update(input.sessionId, {
+}, transaction?: Transaction): Promise<void> {
+  const sessions = transaction?.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name) ?? db.productRuntimeSessions;
+  const updated = await sessions.update(input.sessionId, {
     runtimeHeadSequence: input.sequence,
     runtimeHeadStateJson: input.stateJson,
     runtimeHeadStateHash: input.stateHash,

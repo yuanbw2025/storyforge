@@ -6,6 +6,9 @@ import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { getTextOpenWorldCommandStatusV1 } from '../open-world/commands'
 import { readTextOpenWorldFeedbackV1 } from '../open-world/feedback'
 import { getTextOpenWorldRuntimeAISkillContractV1 } from '../open-world/runtime-ai-contract'
+import { parseTextOpenWorldMemoryCommittedEventPayloadV1 } from '../open-world/runtime-memory-contract'
+import { generateAndCommitTextOpenWorldRuntimeMemoryV1, hashTextOpenWorldRuntimeMemoryWindowV1, readTextOpenWorldRuntimeMemoryResultV1,
+  TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1, type TextOpenWorldRuntimeMemoryDialogueTurnV1 } from '../open-world/runtime-memory'
 import { projectTextOpenWorldRuntimeAIObservabilityV1 } from '../open-world/runtime-ai-observability'
 import { generateTextOpenWorldRuntimeDialogueV1, readTextOpenWorldRuntimeDialogueReceiptV1, readTextOpenWorldRuntimeDialogueResolutionV1,
   TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1, type TextOpenWorldRuntimeDialogueHistoryTurnV1 } from '../open-world/runtime-dialogue'
@@ -20,7 +23,7 @@ import { projectTextOpenWorldScenesV1 } from '../open-world/scene-projection'
 import { projectTextOpenWorldPlayerHudV1 } from '../open-world/player-hud'
 import type { AIConfig, TextOpenWorldSessionProjectionV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpActualModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
 import { commitMcpOpenWorldPlayerCommand, readOpenWorldSession } from './open-world-player'
 
@@ -35,6 +38,7 @@ const runtimeSkills = {
   'quest-packaging': { stepId: TEXT_OPEN_WORLD_RUNTIME_QUEST_PACKAGING_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-quest-packaging' },
   intent: { stepId: TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-intent' },
   dialogue: { stepId: TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-dialogue' },
+  memory: { stepId: TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-memory' },
 } as const
 
 const stale = () => new McpActionError('conflict', 'The selected native save head, player outcome or quest slot changed. Inspect the save again.')
@@ -118,6 +122,38 @@ function readDialogue(owner: Owner, sessionId: number, runId: number) {
   return readTextOpenWorldRuntimeDialogueResolutionV1({ scope: owner.scope, productRuntimeSessionId: sessionId, runId }).catch(() => undefined)
 }
 
+async function priorDialogueForScene(owner: Owner, sessionId: number, scene: { key: string; actor: { key: string } }, runIds: readonly number[]) {
+  if (runIds.some((runId, index) => index > 0 && runId <= runIds[index - 1])) throw stale()
+  const prior = await Promise.all(runIds.map(runId => readDialogue(owner, sessionId, runId)))
+  return prior.map(item => {
+    if (!item || item.resolution.selectedSceneKey !== scene.key || item.resolution.actorKey !== scene.actor.key) throw stale()
+    return item
+  })
+}
+
+async function previewMemory(owner: Owner, input: Start, projection: TextOpenWorldSessionProjectionV1,
+  target: Extract<Start['target'], { kind: 'memory' }>) {
+  const scene = visibleScenes(projection).find(item => item.key === target.sceneKey)
+  if (!scene?.actor || scene.sourceKind !== 'actor-dialogue') throw mcpUnavailable()
+  const actorKey = scene.actor.key
+  const prior = await priorDialogueForScene(owner, input.sessionId, { key: scene.key, actor: scene.actor }, target.dialogueRunIds)
+  const dialogue = selectTextOpenWorldRuntimeDialogueWindowV1(prior.flatMap(({ resolution, utterance }): TextOpenWorldRuntimeMemoryDialogueTurnV1[] => [
+    { speaker: 'player', actorKey: null, text: utterance, source: 'player-input', citedKnowledgeKeys: [], dialogueCandidateHash: null,
+      dialogueContextManifestHash: null, dialogueRunId: null },
+    { speaker: 'npc', actorKey, text: resolution.replyText, source: 'ai-candidate', citedKnowledgeKeys: resolution.citedKnowledgeKeys,
+      dialogueCandidateHash: resolution.candidateHash, dialogueContextManifestHash: resolution.contextManifestHash, dialogueRunId: resolution.runId },
+  ]))
+  if (!dialogue.length) throw stale()
+  const parameters = { selectedSceneKey: scene.key, actorKey, dialogue }
+  const digest = await hashTextOpenWorldRuntimeMemoryWindowV1(parameters)
+  const recorded = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).filter(event => event.type === 'text-open-world.memory.committed'
+    && parseTextOpenWorldMemoryCommittedEventPayloadV1(JSON.parse(event.payloadJson)).sourceDialogueHash === digest).first()
+  if (recorded) throw new McpActionError('conflict', 'This dialogue window already has a native long-term memory.')
+  const outcome = target.outcome && await playerFeedback(input.sessionId, target.outcome.commandId)
+  if (target.outcome && (outcome?.receiptHash !== target.outcome.receiptHash || (outcome.resultingSequence ?? Infinity) > input.baseSequence)) throw stale()
+  return { label: scene.actor.name, digest, ...parameters, terminalCommandIds: outcome?.commandId ? [outcome.commandId] : [] }
+}
+
 export async function previewMcpOpenWorldPlayerModel(owner: Owner, input: Start) {
   const { runtime, projection } = await approvedHead(owner, input)
   const target = input.target
@@ -132,6 +168,7 @@ export async function previewMcpOpenWorldPlayerModel(owner: Owner, input: Start)
     if (slot.sourceContentHash !== target.sourceContentHash) throw stale()
     return { kind: target.kind, runtime, slot, label: slot.fallback.title, digest: slot.sourceContentHash }
   }
+  if (target.kind === 'memory') return { kind: target.kind, runtime, ...await previewMemory(owner, input, projection, target) }
   const utterance = target.utterance.trim().normalize('NFC')
   const digest = await sha256Text(utterance)
   if (target.kind === 'intent') {
@@ -144,11 +181,8 @@ export async function previewMcpOpenWorldPlayerModel(owner: Owner, input: Start)
     || native.utteranceHash !== digest) throw stale()
   const scene = visibleScenes(projection).find(item => item.key === native.resolution.selectedSceneKey)
   if (!scene?.actor || scene.sourceKind !== 'actor-dialogue') throw mcpUnavailable()
-  const runIds = target.recentDialogueRunIds ?? []
-  if (runIds.some((runId, index) => index > 0 && runId <= runIds[index - 1])) throw stale()
-  const prior = await Promise.all(runIds.map(runId => readDialogue(owner, input.sessionId, runId)))
+  const prior = await priorDialogueForScene(owner, input.sessionId, { key: scene.key, actor: scene.actor }, target.recentDialogueRunIds ?? [])
   const history = prior.flatMap((item): TextOpenWorldRuntimeDialogueHistoryTurnV1[] => {
-    if (!item || item.resolution.selectedSceneKey !== scene.key || item.resolution.actorKey !== scene.actor!.key) throw stale()
     return [{ speaker: 'player', actorKey: null, text: item.utterance },
       { speaker: 'npc', actorKey: item.resolution.actorKey, text: item.resolution.replyText }]
   })
@@ -161,6 +195,7 @@ async function persistedPresentation(owner: Owner, sessionId: number, runId: num
   if (kind === 'expression') return readTextOpenWorldRuntimeExpressionPresentationV1(parameters)
   if (kind === 'intent') return (await readIntent(owner, sessionId, runId))?.resolution
   if (kind === 'dialogue') return (await readDialogue(owner, sessionId, runId))?.resolution
+  if (kind === 'memory') return readTextOpenWorldRuntimeMemoryResultV1(parameters)
   const presentations = await readTextOpenWorldRuntimeQuestPackagingPresentationsV1(parameters)
   return Object.values(presentations).find(item => item.runId === runId)
 }
@@ -184,10 +219,15 @@ export async function startMcpOpenWorldPlayerModel(owner: Owner, auth: McpAuthor
       case 'intent': return generateTextOpenWorldRuntimeIntentV1({ ...parameters, selectedSceneKey: review.sceneKey, utterance: review.utterance })
       case 'dialogue': return generateTextOpenWorldRuntimeDialogueV1({ ...parameters, selectedSceneKey: review.sceneKey, utterance: review.utterance,
         recentDialogue: review.recentDialogue })
+      case 'memory': return generateAndCommitTextOpenWorldRuntimeMemoryV1({ ...parameters, selectedSceneKey: review.selectedSceneKey, actorKey: review.actorKey,
+        dialogue: review.dialogue, terminalCommandIds: review.terminalCommandIds, assertCommitAuthority: transaction => {
+          guardMcpTransaction(auth, transaction)
+          return assertWorkspaceCommitAuthority(auth, transaction)
+        } })
     }
   })()
   const result = await recoverMcpOpenWorldPlayerModel(await readAuthorizedWorkspace(auth), input.sessionId, generated.runId)
-  if (result.state !== 'completed' || result.result.candidateHash !== generated.candidateHash) {
+  if ((result.state !== 'completed' && result.state !== 'committed') || result.result.candidateHash !== generated.candidateHash) {
     throw new Error('The original runtime model presentation could not be verified.')
   }
   return result
@@ -196,6 +236,11 @@ export async function startMcpOpenWorldPlayerModel(owner: Owner, auth: McpAuthor
 export async function recoverMcpOpenWorldPlayerModel(owner: Owner, sessionId: number, runId: number) {
   await modelSave(owner, sessionId)
   const run = await readPresentationRun(owner, sessionId, runId)
+  if (run.kind === 'memory') {
+    const memory = await readTextOpenWorldRuntimeMemoryResultV1({ scope: owner.scope, productRuntimeSessionId: sessionId, runId })
+    if (memory?.candidateHash === run.candidateHash) return { state: run.state === 'completed' && run.receiptHash ? 'committed' as const : 'needs_verification' as const,
+      result: { ...run, memoryKey: memory.memoryKey, eventSequence: memory.eventSequence } }
+  }
   if (run.state === 'completed' && run.receiptHash && run.candidateHash) {
     const input = { scope: owner.scope, productRuntimeSessionId: sessionId, runId }
     const witness = run.kind === 'intent' ? await readTextOpenWorldRuntimeIntentReceiptV1(input)

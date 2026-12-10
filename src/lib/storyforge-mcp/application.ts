@@ -6594,8 +6594,10 @@ export class McpApplication {
       const review = await native.previewMcpOpenWorldPlayerModel(owner, command.args)
       pending.target = review.runtime.title
       pending.model = await captureMcpModel(native.openWorldPlayerModelCategory(command.args.target.kind), owner.scope.projectId)
-      pending.authorText = { field: { label: review.label, value: review.kind === 'dialogue' && review.recentDialogue.length
-        ? JSON.stringify(review.recentDialogue, null, 2) : review.digest, proposed: 'utterance' in review ? review.utterance : undefined } }
+      pending.authorText = { field: { label: review.kind === 'memory' ? `保存长期记忆 · ${review.label}` : review.label,
+        value: review.kind === 'dialogue' && review.recentDialogue.length ? JSON.stringify(review.recentDialogue, null, 2) : review.digest,
+        proposed: review.kind === 'memory' ? JSON.stringify({ dialogue: review.dialogue, terminalCommandIds: review.terminalCommandIds }, null, 2)
+          : 'utterance' in review ? review.utterance : undefined } }
     }
     if (command.name === 'storyforge_open_world_player_model_read') {
       const { previewMcpOpenWorldPlayerModelRead } = await import('./open-world-player-model')
