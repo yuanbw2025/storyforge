@@ -4,23 +4,25 @@ import { parseAvgSoundPlanV1 } from '../avg/sound-plan-contract'
 import { AVG_SOUND_PLAN_KEY_V1 } from '../avg/sound-production-plan'
 import { readAvgSoundProposalV1, stageAvgSoundPlanV1 } from '../avg/sound-workbench-service'
 import { readAvgVisualProposalEvidenceV4, readAvgVisualProposalEvidenceV5 } from '../avg/visual-planning-evidence'
-import { stageAvgVisualPlanningAuthorInputV4, stageAvgVisualPlanningAuthorInputV5 } from '../avg/visual-planning-workspace'
+import { refuseAvgVisualPlanningBatchV4, refuseAvgVisualPlanningBatchV5, stageAvgVisualPlanningAuthorInputV4,
+  stageAvgVisualPlanningAuthorInputV5 } from '../avg/visual-planning-workspace'
 import { db } from '../db/schema'
 import { verifyAcceptedProductBuildArtifactV1 } from '../product-production/artifact-store'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import type { ProductBuildArtifactRecordV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
-import { readMcpAvgAuthorPlan, readMcpAvgCandidateStageReceipt } from './avg-assembly-input'
+import { readMcpAvgAuthorPlan, readMcpAvgCandidateStageReceipt, requireOwnedAvgBuild } from './avg-assembly-input'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_avg_authoring_design_proposal_read']
 type Stage = McpToolArguments['storyforge_avg_authoring_design_proposal_stage']
+type Refuse = McpToolArguments['storyforge_avg_authoring_design_proposal_refuse']
 const changed = () => new McpActionError('conflict', 'Read the current AVG design proposal and Build revision before review.')
 const same = (left: unknown, right: unknown) => canonicalProductProductionJsonV2(left) === canonicalProductProductionJsonV2(right)
 
-export async function previewMcpAvgDesignProposal(owner: Owner, input: Read | Stage) {
+export async function previewMcpAvgDesignProposal(owner: Owner, input: Read | Stage | Refuse) {
   const plan = await readMcpAvgAuthorPlan(owner, input)
   const target = plan.targetByProposal.get(input.artifactKey)
   const row = plan.proposals.find(row => row.artifactKey === input.artifactKey && row.version === input.version)
@@ -86,4 +88,57 @@ export async function stageMcpAvgDesignProposal(owner: Owner, auth: McpAuthoriza
     !same(saved, actual) || !await assertRecordInScope(authorized.scope, 'productBuildArtifacts', actual, { owner: 'work' })) throw changed()
   return { state: actual.authorStageOperationId === operationId ? 'candidate_ready' as const : 'completed' as const,
     result: await readMcpAvgCandidateStageReceipt(actual) }
+}
+
+export async function previewMcpAvgDesignRefusal(owner: Owner, input: Refuse) {
+  const selection = await previewMcpAvgDesignProposal(owner, input)
+  const { build, brief, target } = selection
+  const version = brief.avgVisualPlanning?.version
+  if (!version || target === AVG_SOUND_PLAN_KEY_V1 || build.status !== 'building' || build.stateRevision !== input.expectedBuildRevision ||
+      selection.visible.some(row => row.artifactKey === target && row.status === 'accepted')) throw changed()
+  const artifact = { ...selection.review.artifact, declaration: input.reason }
+  return { ...selection, visualVersion: version, review: { ...selection.current.review, artifact } }
+}
+
+export async function recoverMcpAvgDesignRefusal(owner: Owner, productionId: number, buildId: number, operationId: string) {
+  const build = await requireOwnedAvgBuild(owner, productionId, buildId)
+  const command = (key: string) => db.productProductionCommands.where('[productionId+commandId]').equals([productionId, key]).first()
+  const stopId = `${operationId}.stop`
+  const [pause, stop] = await Promise.all([command(operationId), command(stopId)])
+  if (!pause || pause.type !== 'pause' || pause.status !== 'succeeded' || pause.expectedStateRevision == null ||
+      !await assertRecordInScope(owner.scope, 'productProductionCommands', pause, { owner: 'work' })) return undefined
+  const paused = JSON.parse(pause.resultJson)
+  if (paused.buildNumber !== build.buildNumber) return undefined
+  const failure = JSON.parse(build.failureJson)
+  const pauseFailure = typeof failure.priorFailureJson === 'string' ? JSON.parse(failure.priorFailureJson) : failure
+  if (typeof pauseFailure.reason !== 'string' || pause.payloadHash !== await hashProductProductionValueV2({ type: 'pause', commandId: operationId,
+    expectedStateRevision: pause.expectedStateRevision, reason: pauseFailure.reason })) return undefined
+  const original = JSON.parse(pauseFailure.reason)
+  const proposal = original.proposal
+  if (original.decision !== 'author-refused-visual-batch' || typeof original.reason !== 'string' ||
+      typeof proposal?.artifactKey !== 'string' || !Number.isSafeInteger(proposal.version) || typeof proposal.contentHash !== 'string') return undefined
+  const artifact = await db.productBuildArtifacts.where('[buildId+artifactKey+version]').equals([buildId, proposal.artifactKey, proposal.version]).first()
+  if (!artifact || artifact.contentHash !== proposal.contentHash ||
+      !await assertRecordInScope(owner.scope, 'productBuildArtifacts', artifact, { owner: 'work' })) return undefined
+
+  const proof = { buildId, proposal: original.proposal, reason: original.reason, pauseCommandId: operationId }
+  if (!stop || stop.type !== 'stop' || stop.status !== 'succeeded' || stop.expectedStateRevision !== pause.expectedStateRevision + 1 ||
+      !await assertRecordInScope(owner.scope, 'productProductionCommands', stop, { owner: 'work' })) {
+    return { state: 'needs_verification' as const, result: { ...proof, buildStatus: build.status } }
+  }
+  const stopped = JSON.parse(stop.resultJson)
+  if (stopped.buildNumber !== build.buildNumber || stopped.controlEpoch !== paused.controlEpoch + 1 || stopped.retention !== 'keep-build') return undefined
+  return { state: 'committed' as const, result: { ...proof, buildStatus: 'cancelled' as const, stopCommandId: stopId, retention: stopped.retention } }
+}
+
+export async function refuseMcpAvgDesignProposal(owner: Owner, auth: McpAuthorization, input: Refuse, operationId: string) {
+  const { target, row, visualVersion } = await previewMcpAvgDesignRefusal(owner, input)
+  const refuse = visualVersion === 5 ? refuseAvgVisualPlanningBatchV5 : refuseAvgVisualPlanningBatchV4
+  await refuse({ scope: owner.scope, productionId: input.productionId, expectedBuildId: input.buildId,
+    expectedBuildRevision: input.expectedBuildRevision, artifactKey: target, reason: input.reason,
+    proposal: { artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash } },
+  { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  const actual = await recoverMcpAvgDesignRefusal(await readAuthorizedWorkspace(auth), input.productionId, input.buildId, operationId)
+  if (actual?.state !== 'committed') throw new Error('The original AVG refusal and retention receipt could not be verified.')
+  return actual
 }

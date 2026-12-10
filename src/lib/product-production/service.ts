@@ -1479,11 +1479,12 @@ export async function setProductProductionPausedV1(input: {
 export async function stopProductProductionV1(input: {
   scope: WorkspaceScope
   production: ProductProductionRecordV1
-}): Promise<void> {
+}, authority?: { commandId: string; assertCommitAuthority: () => Promise<void> }): Promise<void> {
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
     command: {
-      type: 'stop', commandId: commandId('stop'), expectedStateRevision: input.production.stateRevision,
+      type: 'stop', commandId: authority?.commandId ?? commandId('stop'), expectedStateRevision: input.production.stateRevision,
       retention: 'keep-build',
     },
   })

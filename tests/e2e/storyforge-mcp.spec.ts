@@ -21894,13 +21894,19 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
       const request = route.request().postDataJSON() as { messages: Array<{ role: string; content: string }> }
       const content = request.messages.find(message => message.role === 'user')!.content
       const packet = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1)) as {
-        schema: string; subjects: Array<{ subjectKey: string; subjectKind: string }>
+        schema: string; subjects: Array<{ subjectKey: string; subjectKind: string }>;
+        requirements: Array<{ requirementKey: string; requiredReferenceKeys: string[] }>
       }
       expect(packet.schema).toBe('storyforge.avg.visual-planning-inputs')
-      const proposal = { schema: 'storyforge.avg.visual-bible', version: 1,
+      const direction = request.messages.find(message => message.role === 'system')!.content.includes('storyforge.avg.visual-bible')
+      const proposal = direction ? { schema: 'storyforge.avg.visual-bible', version: 1,
         style: { medium: '二维插画', rendering: '清晰轮廓', palette: ['暖灰'], lighting: '左上柔光', composition: '原方案保留对白区' },
         subjects: packet.subjects.map(subject => ({ subjectKey: subject.subjectKey, subjectKind: subject.subjectKind,
           identityInvariants: ['保持确认的主体'], allowedChanges: ['调整光照'], forbiddenDepictions: ['画出新增剧情'] })),
+      } : { schema: 'storyforge.avg.media-brief', version: 1, subjectKey: packet.subjects[0].subjectKey, subjectKind: packet.subjects[0].subjectKind,
+        designIntent: '保持原生消费者规定的用途和对白安全区', outputs: packet.requirements.map(row => ({ requirementKey: row.requirementKey,
+          prompt: '精确描绘当前主体并保留对白区', negativePrompt: '遮挡字幕', invariants: ['保持准确主体'], forbiddenDepictions: ['新增剧情'],
+          referenceKeys: row.requiredReferenceKeys })),
       }
       const response = JSON.stringify(proposal, null, 2).replaceAll('\n', '\r\n')
       modelReplies.push(response)
@@ -21951,6 +21957,30 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
       accepted: expect.objectContaining({ contentHash: staged.result?.contentHash }) })]))
     expect(afterAuth.proposals).toEqual(head.proposals)
     expect(modelReplies).toHaveLength(1)
+    expect(providerCalls).toBe(0)
+    expect((await invoke(client, 'avg_authoring_design_proposal_refuse', { ...coordinate,
+      expectedBuildRevision: afterAuth.buildRevision, reason: '已采用的视觉基准需按原生版本处理', requestKey: 'reject-refusal-of-adopted-visual-direction' })).state).toBe('conflict')
+    await approve('product_production_run', { ...build, briefHash: prepared.result?.briefHash,
+      expectedStateRevision: (await production()).result?.stateRevision, requestKey: 'run-native-avg-visual-subject-design' }, 'agnes-image-2.1-flash', 'completed')
+    const subjects = (await inputs()).result!
+    const subject = (subjects.proposals as Array<{ artifactKey: string; contentHash: string; version: number }>).find(row => row.artifactKey !== artifactKey)!
+    expect(subject).toBeDefined()
+    const subjectCoordinate = { artifactKey: subject.artifactKey, contentHash: subject.contentHash, version: subject.version }
+    const reason = '作者退回主体方案，要求先调整允许参考中的材质表现'
+    const declined = await approve('avg_authoring_design_proposal_refuse', { ...build, ...subjectCoordinate,
+      expectedBuildRevision: subjects.buildRevision, reason, requestKey: 'refuse-native-avg-design-and-retain-build' }, reason, 'committed')
+    expect(declined.result).toMatchObject({ buildId: build.buildId, buildStatus: 'cancelled', retention: 'keep-build',
+      proposal: subjectCoordinate, reason, pauseCommandId: declined.operationId, stopCommandId: `${declined.operationId}.stop` })
+    await simulateMcpReplyLoss(page, declined.operationId!)
+    expect((await waitForOperation(client, declined.operationId!, 'committed')).result).toEqual(declined.result)
+    expect((await production()).result).toMatchObject({ state: 'stopped', build: { buildId: build.buildId, state: 'cancelled' } })
+    const retained = await page.evaluate(async ({ buildId, artifactKey, version }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const row = await db.productBuildArtifacts.where('[buildId+artifactKey+version]').equals([buildId as number, artifactKey, version]).first()
+      return row && { status: row.status, contentHash: row.contentHash }
+    }, { buildId: build.buildId, ...subjectCoordinate })
+    expect(retained).toEqual({ status: 'accepted', contentHash: subject.contentHash })
     expect(providerCalls).toBe(0)
   } finally { await client.close() }
 })

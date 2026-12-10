@@ -1167,6 +1167,8 @@ export interface McpToolArguments {
     artifactKey: string; version: number; contentHash: string; file?: 'proposal' | 'raw-response' }
   storyforge_avg_authoring_design_proposal_stage: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
     artifactKey: string; version: number; contentHash: string; declaration: string; payload?: Record<string, unknown> }
+  storyforge_avg_authoring_design_proposal_refuse: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
+    artifactKey: string; version: number; contentHash: string; reason: string }
   storyforge_avg_authoring_assembly_input_stage: RequestKey & { expectedRevision: string; productionId: number; buildId: number;
     expectedBuildRevision: number; controlEpoch: number; artifactKey: string; declaration: string }
   storyforge_avg_authoring_assembly_candidate_read: RequestKey & { productionId: number; buildId: number; artifactKey: string; version: number; candidateHash: string }

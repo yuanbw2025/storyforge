@@ -207,18 +207,22 @@ async function stageVisualAuthorInput(input:Parameters<typeof stageAvgVisualPlan
 
 /** Explicit batch refusal: record the exact proposal and author's reason in
  * the existing pause receipt, then stop while retaining the Build. No retry. */
-export async function refuseAvgVisualPlanningBatchV4(input: VisualProposalSelectionV4 & { reason: string }) {
-  return refuseVisualBatch(input,4)
+type VisualRefusalAuthority = { operationId: string; assertCommitAuthority: () => Promise<void> }
+export async function refuseAvgVisualPlanningBatchV4(input: VisualProposalSelectionV4 & { reason: string }, authority?: VisualRefusalAuthority) {
+  return refuseVisualBatch(input,4,authority)
 }
-export function refuseAvgVisualPlanningBatchV5(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0]){
-  return refuseVisualBatch(input,5)
+export function refuseAvgVisualPlanningBatchV5(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0], authority?: VisualRefusalAuthority){
+  return refuseVisualBatch(input,5,authority)
 }
-async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0],version:4|5){
+async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0],version:4|5,authority?: VisualRefusalAuthority){
   const reason=avgText(input.reason,'退回依据',2000),{details}=await selectedVisualProposal(input,version)
-  const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'pause',
-    commandId:`avg.visual.refuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,
+  const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,assertCommitAuthority:authority?.assertCommitAuthority,command:{type:'pause',
+    commandId:authority?.operationId??`avg.visual.refuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,
     reason:canonicalProductProductionJsonV2({decision:'author-refused-visual-batch',proposal:input.proposal,reason})}})
   if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
   const paused=await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
-  await stopProductProductionV1({scope:input.scope,production:paused.production})
+  if(paused.build?.id!==input.expectedBuildId||paused.production.status!=='paused'||paused.production.stateRevision!==receipt.stateRevision){
+    throw new Error('[avg-visual-plan] 退回已记录；制作状态发生变化，请重新核对准确 Build')
+  }
+  await stopProductProductionV1({scope:input.scope,production:paused.production},authority&&{commandId:`${authority.operationId}.stop`,assertCommitAuthority:authority.assertCommitAuthority})
 }

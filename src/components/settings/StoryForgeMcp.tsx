@@ -591,6 +591,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
   storyforge_avg_authoring_design_proposal_read: '披露此 AVG 视觉或声音原方案',
   storyforge_avg_authoring_design_proposal_stage: '保存此 AVG 作者修订方案',
+  storyforge_avg_authoring_design_proposal_refuse: '退回此 AVG 视觉方案并停止当前制作',
   storyforge_avg_authoring_assembly_input_stage: '保存此 AVG 原生作者候选',
   storyforge_avg_authoring_assembly_candidate_read: '披露此 AVG 原生作者候选的原文',
   storyforge_avg_authoring_assembly_candidate_adopt: '确认采用此 AVG 原生作者候选',

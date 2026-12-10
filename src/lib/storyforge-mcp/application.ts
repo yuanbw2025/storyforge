@@ -3937,6 +3937,11 @@ export class McpApplication {
       const actual = await recover(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
       if (actual) return { state: adopt ? 'committed' : 'candidate_ready', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_avg_authoring_design_proposal_refuse' && row.nativeProductionId && row.nativeBuildId && !this.executing.has(row.id)) {
+      const { recoverMcpAvgDesignRefusal } = await import('./avg-design-proposals')
+      const actual = await recoverMcpAvgDesignRefusal(await readAuthorizedWorkspace(this.auth), row.nativeProductionId, row.nativeBuildId, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+    }
     if ((row.name === 'storyforge_avg_authoring_assembly_compile' || row.name === 'storyforge_avg_authoring_assembly_preview_play') &&
       row.nativeProductionId && row.nativeBuildId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const native = await import('./avg-assembly-preview')
@@ -6581,6 +6586,10 @@ export class McpApplication {
       pending.avgAuthoring = command.name === 'storyforge_avg_authoring_design_proposal_read'
         ? (await native.previewMcpAvgDesignProposal(owner, command.args)).review : (await native.previewMcpAvgDesignStage(owner, command.args)).review
     }
+    if (command.name === 'storyforge_avg_authoring_design_proposal_refuse') {
+      const { previewMcpAvgDesignRefusal } = await import('./avg-design-proposals')
+      pending.avgAuthoring = (await previewMcpAvgDesignRefusal(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_avg_authoring_prototype_route_confirm' || command.name === 'storyforge_avg_authoring_prototype_media_verify') {
       const native = await import('./avg-prototype')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7567,7 +7576,7 @@ export class McpApplication {
         command.name === 'storyforge_open_world_creator_rebuild' ||
         command.name === 'storyforge_open_world_creator_edit_generate' || command.name === 'storyforge_open_world_creator_edit_control' ||
         command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_media_candidate_stage' ||
-        command.name === 'storyforge_avg_authoring_design_proposal_stage' ||
+        command.name === 'storyforge_avg_authoring_design_proposal_stage' || command.name === 'storyforge_avg_authoring_design_proposal_refuse' ||
         command.name === 'storyforge_avg_authoring_assembly_candidate_adopt' || command.name === 'storyforge_avg_authoring_assembly_compile' ||
         command.name === 'storyforge_avg_authoring_assembly_preview_play' || command.name === 'storyforge_avg_authoring_prototype_route_confirm' ||
         command.name === 'storyforge_avg_authoring_prototype_media_verify' ? { nativeBuildId: command.args.buildId } : {}),
@@ -7981,7 +7990,7 @@ export class McpApplication {
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
         || command.name === 'storyforge_avg_authoring_assembly_start'
         || command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_media_candidate_stage'
-        || command.name === 'storyforge_avg_authoring_design_proposal_stage'
+        || command.name === 'storyforge_avg_authoring_design_proposal_stage' || command.name === 'storyforge_avg_authoring_design_proposal_refuse'
         || command.name === 'storyforge_avg_authoring_assembly_candidate_adopt'
         || command.name === 'storyforge_avg_authoring_assembly_compile' || command.name === 'storyforge_avg_authoring_assembly_preview_play'
         || command.name === 'storyforge_avg_authoring_prototype_route_confirm' || command.name === 'storyforge_avg_authoring_prototype_media_verify'
@@ -10664,6 +10673,10 @@ export class McpApplication {
       const artifact = pending.avgAuthoring?.artifact
       if (!artifact) throw mcpUnavailable()
       return stageMcpAvgDesignProposal(owner, this.auth, command.args, row.id, artifact.hash)
+    }
+    if (command.name === 'storyforge_avg_authoring_design_proposal_refuse') {
+      const { refuseMcpAvgDesignProposal } = await import('./avg-design-proposals')
+      return refuseMcpAvgDesignProposal(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_avg_authoring_prototype_route_confirm') {
       const { confirmMcpAvgPrototypeRoute } = await import('./avg-prototype')
