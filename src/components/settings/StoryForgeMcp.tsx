@@ -721,6 +721,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_model_cancel: '核对并取消尚未发送的跑团模型请求',
   storyforge_ttrpg_open_private_choice_disclose: '向有权选择的角色告知必要代价',
   storyforge_ttrpg_open_consequence_choose: '以获准真人席位确认本次行动后果',
+  storyforge_ttrpg_open_effect_review: '核对主持可查看的阶段后果',
+  storyforge_ttrpg_open_effect_propose: '确认主持裁定并提交相关玩家',
+  storyforge_ttrpg_open_effect_decide: '以本人席位接受或拒绝阶段后果',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
   storyforge_ttrpg_open_host_narrate: '核对真人主持叙述与实际听众',
   storyforge_ttrpg_open_kp_generate: '确认由 AI KP 起草本次行动的叙述',
@@ -3205,6 +3208,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.ttrpgOpen.part === 'private-choice-preview' ? (zh ? '核对可告知的代价' : 'Review the necessary costs')
             : approval.ttrpgOpen.part === 'private-choice-disclose' ? (zh ? '将必要代价告知受影响角色' : 'Disclose the necessary costs to the affected actor')
             : approval.ttrpgOpen.part === 'consequence-choose' ? (zh ? '保存本人对行动后果的选择' : 'Save this seat’s consequence choice')
+            : approval.ttrpgOpen.part === 'effect-review' ? (zh ? '披露此主持可查看的后果' : 'Disclose the effects visible to this host')
+            : approval.ttrpgOpen.part === 'effect-propose' ? (zh ? '将主持裁定提交相关玩家' : 'Submit the host’s effect for player decisions')
+            : approval.ttrpgOpen.part === 'effect-decide' ? (zh ? '记录本人对阶段后果的决定' : 'Record this player’s decision on the stage effect')
             : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
             : approval.ttrpgOpen.part === 'manual-propose' ? (zh ? '提交至跑团风险审查' : 'Submit for native tabletop risk review')
             : approval.ttrpgOpen.part === 'manual-resume' ? (zh ? '继续原提案并进入风险审查' : 'Continue the original proposal to risk review')
@@ -3322,6 +3328,22 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.ttrpgOpen.modelCancellation.receipt
           ? <p>{zh ? '原取消事件' : 'Original cancellation event'} · #{approval.ttrpgOpen.modelCancellation.receipt.eventSequence}</p>
           : <p>{zh ? '冻结预留上限' : 'Frozen reservation limit'} · USD {approval.ttrpgOpen.modelCancellation.reservedCostUsd}</p>}
+      </div>}
+      {approval.ttrpgOpen.effect && <div className="max-h-60 space-y-1 overflow-auto break-words">
+        {approval.ttrpgOpen.effect.title && <p>{approval.ttrpgOpen.effect.title}</p>}
+        {approval.ttrpgOpen.effect.options?.parameters.map(parameter => <p key={parameter.key}>
+          {parameter.label} · {parameter.options.map(option => option.name).join('、')}
+        </p>)}
+        {approval.ttrpgOpen.effect.options?.alternatives.map(option => <p key={option.key}>{option.title}</p>)}
+        {approval.ttrpgOpen.effect.draft && <>
+          <p>{zh ? '受影响角色' : 'Affected actors'} · {approval.ttrpgOpen.effect.draft.affectedNames.join('、')}</p>
+          <ul>{approval.ttrpgOpen.effect.draft.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </>}
+        {approval.ttrpgOpen.effect.decision && <>
+          <p>{approval.ttrpgOpen.effect.decision.actorName} · {approval.ttrpgOpen.effect.decision.decision === 'approve'
+            ? (zh ? '接受后果' : 'Approve effect') : (zh ? '拒绝后果' : 'Reject effect')}</p>
+          <ul>{approval.ttrpgOpen.effect.decision.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </>}
       </div>}
       {approval.ttrpgOpen.part === 'settle' && approval.ttrpgOpen.nextStep &&
         <p>{zh ? '待结算步骤' : 'Pending step'} · {approval.ttrpgOpen.nextStep}</p>}

@@ -102,6 +102,7 @@ export interface McpReceipt {
   nativeChapterMemoryDecision?: 'adopt' | 'reject' | 'abandon'
   nativeTtrpgRisk?: { operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   nativeTtrpgChoice?: import('./ttrpg-open').McpTtrpgChoiceProof
+  nativeTtrpgEffect?: import('./ttrpg-open').McpTtrpgEffectProof
   nativeTtrpgSettlement?: { operationKey: string; frozenPlanHash: string; baseSequence: number }
   nativeScreenplayRecoveryOperationId?: string
   nativeMotionRecoveryOperationId?: string
@@ -169,7 +170,7 @@ export async function readMcpReceiptByRequest(scopeKey: string, name: string, re
 }
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' | 'nativeWorkspacePackageHash' | 'nativeAdventurePackage' |
-  'nativeTtrpgChoice' | 'nativeTtrpgIntentRejection' | 'nativeTtrpgModelCancellation' |
+  'nativeTtrpgChoice' | 'nativeTtrpgEffect' | 'nativeTtrpgIntentRejection' | 'nativeTtrpgModelCancellation' |
   'nativeAvgAssemblyPlanHash' | 'nativeOpenWorldCreatorStartCommandId' | 'nativeCreatorMediaStage' | 'nativeOpenWorldPendingCommand' | 'nativeStyleDecision' | 'nativeExampleId' |
   'nativeSourceSha256' | 'nativeCommunityReceipt' | 'nativeLfgChange' | 'nativeLfgRoom' | 'nativeOnlineRoom' | 'nativeFeedback' | 'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeCoverAdoption' | 'nativeLongformDraftIntent' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeChatNarrativeOption' | 'nativeChatVisualOperation' | 'nativeChatReleaseUpgrade' | 'nativeTtrpgViewer' | 'nativeTtrpgKp' | 'nativeTtrpgHosting' | 'nativeTtrpgContinuation' | 'nativeTtrpgStage' | 'nativeTtrpgIntentOrigin' | 'nativeTtrpgIntentAdoption' | 'nativeTtrpgIntentClarification' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactHandoff' | 'nativeImpactPatchDecision' | 'nativeImpactRegenerationDecision' | 'nativeChapterMemoryDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |

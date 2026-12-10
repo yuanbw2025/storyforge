@@ -155,23 +155,53 @@ export async function prepareTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableCo
   return { reviewKey: review.reviewKey, riskHash: review.riskHash, revision: review.revision, request: structuredClone(review.request), ...tableConsequenceLinesV1(f, effects, true),
     affectedNames: requiredApprovals.filter(a => a.actorKey !== 'gm').map(a => f.state.entities[a.actorKey]?.name ?? '受影响角色') }
 }
-export async function proposeTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableConsequenceInputV1 & { request: TtrpgOpenPressureEffectRequestV1; reviewKey: string; riskHash: string }) {
+type TableConsequenceReview = TtrpgOpenTableConsequenceInputV1 & { reviewKey: string; riskHash: string }
+type TableConsequenceProposal = TableConsequenceReview & { request: TtrpgOpenPressureEffectRequestV1 }
+type TableConsequenceDecision = TableConsequenceReview & { actorKey: string; decision: 'approve' | 'reject' }
+
+export async function proposeTtrpgOpenTableConsequenceV1(input: TableConsequenceProposal, authority?: TableHeadAuthority) {
   // The core command owns idempotent retries after a proposal has been committed.
   if (!['pressure', 'situations', 'stage'].includes(input.owner)) throw new Error('后果类型无效')
   const f = await humanHostTable(input)
-  return proposeTtrpgOpenPressureEffectV1({ ...input, ...await hostOperationCommand(input, f, `${input.owner}.work.${input.workKey}.${input.reviewKey}.propose`) }, input.owner)
+  const command = await hostOperationCommand(input, f, `${input.owner}.work.${input.workKey}.${input.reviewKey}.propose`)
+  verifyTableCommandHead(command, authority)
+  return proposeTtrpgOpenPressureEffectV1({ ...input, ...command, assertCurrentCommit: authority?.assertCurrent }, input.owner)
 }
-export async function confirmTtrpgOpenTableConsequenceV1(input: TtrpgOpenTableConsequenceInputV1 & { actorKey: string; reviewKey: string; riskHash: string; decision: 'approve' | 'reject' }) {
+export async function confirmTtrpgOpenTableConsequenceV1(input: TableConsequenceDecision, authority?: TableHeadAuthority) {
   if (!['pressure', 'situations', 'stage'].includes(input.owner)) throw new Error('后果类型无效')
   if (input.actorKey === 'gm') throw new Error('主持裁定须在明确的主持审查界面提交')
   const f = await humanTable(input)
   const command = await operationCommand(input, `${input.owner}.work.${input.workKey}.${input.reviewKey}.approval.${input.actorKey}`)
+  verifyTableCommandHead(command, authority)
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, command.commandId]).first()
   if (input.decision === 'approve' && !prior) {
     const view = await readTtrpgOpenPressureEffectApprovalViewV1({ ...input, frozenPlanHash: f.runtime.openRun!.operations.find(o => o.operationKey === input.operationKey)!.planHash }, input.owner)
     if (!tableConsequenceLinesV1(f, view.effects, false).reviewable) throw new Error('本次后果尚不能完整展示，请先由主持人审查')
   }
-  return confirmTtrpgOpenPressureEffectV1({ ...input, ...command }, input.owner)
+  return confirmTtrpgOpenPressureEffectV1({ ...input, ...command, assertCurrentCommit: authority?.assertCurrent }, input.owner)
+}
+
+export async function readTtrpgOpenTableConsequenceDecisionV1(input: (TableConsequenceProposal | TableConsequenceDecision) & TableReceiptHead) {
+  const proposal = 'request' in input
+  const f = proposal ? await humanHostTable(input) : await humanTable(input)
+  const step = proposal ? 'propose' : `approval.${input.actorKey}`
+  const operation = f.runtime.openRun?.operations.find(row => row.operationKey === input.operationKey)
+  if (!operation) return undefined
+  const commandId = await ttrpgOpenOperationCommandIdV1(f.runtime.sessionKey, input.operationKey,
+    `${input.owner}.work.${input.workKey}.${input.reviewKey}.${step}`)
+  const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()
+  if (event?.type !== `ttrpg.open.${input.owner}.effect.confirmed` || event.baseSequence !== input.baseSequence || event.baseStateHash !== input.baseStateHash) return undefined
+  const payload = JSON.parse(event.payloadJson)
+  const { actorKey, decision } = proposal ? { actorKey: 'gm', decision: 'approve' } : input
+  if (payload.intent?.viewerKey !== f.seat.viewerKey || payload.intent?.reviewKey !== input.reviewKey || payload.intent?.riskHash !== input.riskHash
+    || payload.operationKey !== operation.operationKey || payload.frozenPlanHash !== operation.planHash
+    || payload.cycleKey !== input.cycleKey || payload.workKey !== input.workKey || payload.proposed !== proposal
+    || payload.actorKey !== actorKey || payload.decision !== decision || payload.review?.riskHash !== input.riskHash
+    || payload.review?.reviewKey !== input.reviewKey || !Number.isSafeInteger(payload.review.revision) || payload.review.revision < 1
+    || (proposal && stableProductRuntimeJsonV1(payload.review.request) !== stableProductRuntimeJsonV1(input.request))) return undefined
+  return { sessionId: input.sessionId, owner: input.owner, operationKey: operation.operationKey, cycleKey: input.cycleKey, workKey: input.workKey,
+    reviewKey: input.reviewKey, riskHash: input.riskHash, revision: payload.review.revision as number, actorKey, decision, proposed: proposal,
+    eventSequence: event.sequence }
 }
 /** Closure prompt/private author material is available only after an explicit host read. */
 export async function readTtrpgOpenTableStageClosureV1(input: TtrpgOpenTableInputV1 & { operationKey: string }) {

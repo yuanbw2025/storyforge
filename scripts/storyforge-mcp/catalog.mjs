@@ -488,6 +488,12 @@ const creatorMediaPlan = { productionId: id, buildId: id, mediaRequirementsHash:
     providerBoundAt: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() }),
 ]) }
 const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
+const tabletopStageEffect = { ...tabletopReadHead, owner: z.enum(['pressure', 'situations', 'stage']),
+  operationKey: tabletopCoordinate, cycleKey: tabletopCoordinate, workKey: tabletopCoordinate }
+const tabletopStageEffectRequest = z.strictObject({
+  bindings: z.record(tabletopCoordinate, tabletopCoordinate.nullable()).refine(bindings => Object.keys(bindings).length <= 100),
+  alternativeKey: tabletopCoordinate.nullable(),
+})
 const checkpointListInput = { sessionId: id, beforeCheckpointId: id.optional() }
 const checkpointSaveInput = { requestKey, sessionId: id, ...runtimeSaveHead, name: z.string().trim().min(1).max(200) }
 const avgFormText = z.string().max(5000)
@@ -4208,6 +4214,17 @@ const registry = Object.freeze({
     'Record one exact native consequence choice after review. Use the disclosure hash for a concealed action. Settlement applies the choice separately.',
     { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), operationKey: tabletopCoordinate, kind: z.enum(['effect', 'knowledge']),
       templateKey: tabletopCoordinate, alternativeKey: tabletopCoordinate, riskHash: hash, disclosureHash: hash.optional() }, { destructiveHint: false }),
+  storyforge_ttrpg_open_effect_review: tool(workspace, 'Inspect host options or an exact proposed tabletop stage effect',
+    'After host confirmation, read eligible bindings and alternatives or the concrete effects of the supplied selection. Covers pressure, situations, and stage effects.',
+    { requestKey, ...tabletopStageEffect, role: z.enum(['player', 'host']), request: tabletopStageEffectRequest.optional() }, { readOnlyHint: true }),
+  storyforge_ttrpg_open_effect_propose: tool(author, 'Submit a reviewed tabletop stage effect to the affected seats',
+    'Ask the authorized human host to confirm the exact native effect review. Records the host’s proposal and preserves separate decisions for each affected actor.',
+    { requestKey, ...tabletopStageEffect, role: z.enum(['player', 'host']), request: tabletopStageEffectRequest,
+      reviewKey: tabletopCoordinate, riskHash: hash }, { destructiveHint: false }),
+  storyforge_ttrpg_open_effect_decide: tool(author, 'Approve or reject a native tabletop stage effect for one actor',
+    'Ask this affected or explicitly authorized human player to review their own effect. The native table applies effects during separate settlement.',
+    { requestKey, ...tabletopStageEffect, actorKey: tabletopCoordinate, reviewKey: tabletopCoordinate, riskHash: hash,
+      decision: z.enum(['approve', 'reject']) }, { destructiveHint: false }),
   storyforge_ttrpg_open_settle: tool(author, 'Continue the exact approved tabletop action in the native engine',
     'Run deterministic tabletop settlement from the current save head for the original initiating seat. Returns verified progress and the next waiting step.',
     { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), operationKey: tabletopCoordinate, frozenPlanHash: hash }),

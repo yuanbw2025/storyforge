@@ -1529,6 +1529,13 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_private_choice_disclose: McpToolArguments['storyforge_ttrpg_open_private_choice_preview'] & { reviewHash: string }
   storyforge_ttrpg_open_consequence_choose: McpToolArguments['storyforge_ttrpg_open_private_choice_preview'] & {
     alternativeKey: string; riskHash: string; disclosureHash?: string }
+  storyforge_ttrpg_open_effect_review: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
+    owner: 'pressure' | 'situations' | 'stage'; operationKey: string; cycleKey: string; workKey: string;
+    request?: import('../../src/lib/ttrpg/open-pressure-effect').TtrpgOpenPressureEffectRequestV1 }
+  storyforge_ttrpg_open_effect_propose: McpToolArguments['storyforge_ttrpg_open_effect_review'] & {
+    request: import('../../src/lib/ttrpg/open-pressure-effect').TtrpgOpenPressureEffectRequestV1; reviewKey: string; riskHash: string }
+  storyforge_ttrpg_open_effect_decide: Omit<McpToolArguments['storyforge_ttrpg_open_effect_review'], 'role' | 'request'> & {
+    actorKey: string; reviewKey: string; riskHash: string; decision: 'approve' | 'reject' }
   storyforge_ttrpg_open_settle: McpToolArguments['storyforge_ttrpg_open_table_read'] & { operationKey: string; frozenPlanHash: string }
   storyforge_ttrpg_open_host_narrate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { text: string }
   storyforge_ttrpg_open_kp_generate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { maximumCostUsd: number }

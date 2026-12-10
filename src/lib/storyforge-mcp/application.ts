@@ -4428,6 +4428,14 @@ export class McpApplication {
         row.nativeTtrpgViewer, row.nativeTtrpgChoice)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgEffect
+      && (row.name === 'storyforge_ttrpg_open_effect_propose' || row.name === 'storyforge_ttrpg_open_effect_decide')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgEffect } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgEffect(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer, row.nativeTtrpgEffect)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_chat_player_media_generate' && row.nativeRuntimeSessionId && row.nativeChatVisualOperation &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpChatVisualOperation } = await import('./chat-visuals')
@@ -7580,6 +7588,15 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_effect_review' || command.name === 'storyforge_ttrpg_open_effect_propose'
+      || command.name === 'storyforge_ttrpg_open_effect_decide') {
+      const { previewMcpTtrpgEffect, previewMcpTtrpgEffectDecision } = await import('./ttrpg-open')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review } = command.name === 'storyforge_ttrpg_open_effect_decide'
+        ? await previewMcpTtrpgEffectDecision(owner, command.args) : await previewMcpTtrpgEffect(owner, command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+    }
     if (command.name === 'storyforge_ttrpg_open_settle') {
       const { previewMcpTtrpgOpenSettlement } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgOpenSettlement(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7968,6 +7985,7 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
         || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
         || command.name === 'storyforge_ttrpg_open_private_choice_disclose' || command.name === 'storyforge_ttrpg_open_consequence_choose'
+        || command.name === 'storyforge_ttrpg_open_effect_propose' || command.name === 'storyforge_ttrpg_open_effect_decide'
         || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
         || command.name === 'storyforge_ttrpg_open_kp_generate' || command.name === 'storyforge_ttrpg_open_kp_adopt' || command.name === 'storyforge_ttrpg_open_hosting_change'
         || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim' || command.name === 'storyforge_ttrpg_open_start'
@@ -11986,6 +12004,24 @@ export class McpApplication {
         patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgChoice: mcpTtrpgChoiceProof(command.args) } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await saveMcpTtrpgChoice(owner, this.auth, command.args, pending.ttrpgOpen) }
+    }
+    if (command.name === 'storyforge_ttrpg_open_effect_review') {
+      const { previewMcpTtrpgEffect } = await import('./ttrpg-open')
+      const { review, result } = await previewMcpTtrpgEffect(owner, command.args)
+      if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
+        throw new McpActionError('conflict', 'The reviewed tabletop effect changed.')
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_open_effect_propose' || command.name === 'storyforge_ttrpg_open_effect_decide') {
+      const { mcpTtrpgEffectProof, saveMcpTtrpgEffect } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey } = command.args
+      const role = command.name === 'storyforge_ttrpg_open_effect_propose' ? command.args.role : 'player'
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role, viewerKey }, nativeTtrpgEffect: mcpTtrpgEffectProof(command.args) } })
+      if (!saved) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpTtrpgEffect(owner, this.auth, command.args, pending.ttrpgOpen) }
     }
     if (command.name === 'storyforge_ttrpg_open_settle') {
       const { settleMcpTtrpgOpenAction } = await import('./ttrpg-open')

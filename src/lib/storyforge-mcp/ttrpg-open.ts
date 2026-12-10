@@ -27,6 +27,8 @@ import {
   readTtrpgOpenTableConsequenceReceiptV1, readTtrpgOpenTablePrivateChoiceReceiptV1,
   readTtrpgOpenTableIntentDispositionV1, rejectTtrpgOpenTableIntentV1,
   readTtrpgOpenTablePreparedCancellationV1,
+  confirmTtrpgOpenTableConsequenceV1, prepareTtrpgOpenTableConsequenceV1, proposeTtrpgOpenTableConsequenceV1,
+  readTtrpgOpenTableConsequenceDecisionV1, readTtrpgOpenTableHostConsequenceV1,
 } from '../ttrpg/open-table-service'
 import { cancelTtrpgOpenPreparedRequestV1 } from '../ttrpg/open-request-cancellation'
 import { readTtrpgOpenIntentCandidateV1 } from '../ttrpg/open-intent-candidate'
@@ -66,6 +68,9 @@ type RiskDecision = McpToolArguments['storyforge_ttrpg_open_risk_decide']
 type PrivateChoicePreview = McpToolArguments['storyforge_ttrpg_open_private_choice_preview']
 type PrivateChoiceDisclose = McpToolArguments['storyforge_ttrpg_open_private_choice_disclose']
 type ConsequenceSelection = McpToolArguments['storyforge_ttrpg_open_consequence_choose']
+type EffectReview = McpToolArguments['storyforge_ttrpg_open_effect_review']
+type EffectPropose = McpToolArguments['storyforge_ttrpg_open_effect_propose']
+type EffectDecide = McpToolArguments['storyforge_ttrpg_open_effect_decide']
 type Settle = McpToolArguments['storyforge_ttrpg_open_settle']
 type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
 type KpGenerate = McpToolArguments['storyforge_ttrpg_open_kp_generate']
@@ -79,6 +84,8 @@ type SeatIdentity = Pick<TableRead, 'viewerKey' | 'role'>
 type ChoiceBinding = Pick<PrivateChoicePreview, 'operationKey' | 'kind' | 'templateKey' | 'baseSequence' | 'baseStateHash'>
 export type McpTtrpgChoiceProof = (ChoiceBinding & { action: 'disclose'; reviewHash: string })
   | (ChoiceBinding & { action: 'choose'; alternativeKey: string; riskHash: string; disclosureHash?: string })
+type EffectBinding = Pick<EffectPropose, 'owner' | 'operationKey' | 'cycleKey' | 'workKey' | 'reviewKey' | 'riskHash' | 'baseSequence' | 'baseStateHash'>
+export type McpTtrpgEffectProof = EffectBinding & (Pick<EffectPropose, 'request'> | Pick<EffectDecide, 'actorKey' | 'decision'>)
 const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
 
 export type TtrpgOpenReview = {
@@ -87,7 +94,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'intent-reject' | 'intent-reject-receipt' | 'model-cancel' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'continuation-options' | 'continuation-start' | 'stage-options' | 'stage-change' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'intent-generate' | 'intent-review' | 'intent-clarify' | 'intent-adopt' | 'intent-reject' | 'intent-reject-receipt' | 'model-cancel' | 'risk-decision' | 'private-choice-preview' | 'private-choice-disclose' | 'consequence-choose' | 'effect-review' | 'effect-propose' | 'effect-decide' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -99,6 +106,12 @@ export type TtrpgOpenReview = {
     selectedAlternativeKey?: string; reviewHash?: string; riskHash?: string
   }
   modelCancellation?: Awaited<ReturnType<typeof readTtrpgOpenTablePreparedCancellationV1>>
+  effect?: {
+    title?: string
+    options?: Pick<Awaited<ReturnType<typeof readTtrpgOpenTableHostConsequenceV1>>, 'parameters' | 'alternatives' | 'canPropose'>
+    draft?: Awaited<ReturnType<typeof prepareTtrpgOpenTableConsequenceV1>>
+    decision?: { actorName: string; reviewKey: string; riskHash: string; decision: EffectDecide['decision']; lines: string[] }
+  }
   nextStep?: string | null
   listeners?: string[]
   unknownCalls?: number
@@ -579,7 +592,7 @@ export async function readMcpTtrpgIntentReview(owner: Owner, input: IntentReview
   if (!candidate?.intent || candidate.candidateHash !== input.candidateHash) throw changed()
   const { goal, method, targetRefs } = candidate.intent
   const result = { ...routing, original: { goal, method, targetRefs } }
-  await assertOpenViewCurrent({ ...input, role: 'player' }, lobby.baseSequence)
+  await assertOpenViewCurrent(input, lobby.baseSequence)
   const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
     baseSequence: input.baseSequence, part: 'intent-review', text: goal, intent: { candidateHash: input.candidateHash,
       routingHash: await hashCanonicalValue(result), method, targets: targetRefs } }
@@ -668,7 +681,7 @@ export async function adoptMcpTtrpgIntent(owner: Owner, auth: McpAuthorization, 
 async function readMcpTtrpgKpTarget(owner: Owner, input: KpGenerate | KpAdopt) {
   const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
   const table = await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
-  await assertOpenViewCurrent({ ...input, role: 'player' }, table.sequence)
+  await assertOpenViewCurrent(input, table.sequence)
   const player = table.player
   if (table.safetyStatus !== 'active' || !player?.canRequestKp || !player.hostingAllowed) throw mcpUnavailable()
   const op = player.operation
@@ -720,7 +733,7 @@ export async function previewMcpTtrpgHosting(owner: Owner, input: Hosting) {
   if (!native || !native.active || native.head.sequence !== input.baseSequence || native.head.stateHash !== input.baseStateHash) throw changed()
   if (change.kind === 'delegate') {
     const table = await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
-    await assertOpenViewCurrent({ ...input, role: 'player' }, table.sequence)
+    await assertOpenViewCurrent(input, table.sequence)
     if (!table.player?.hosting?.canDelegate || !native.policyEnabled || native.safetyStatus !== 'active' || native.permission
       || native.blocked || native.remainingCalls <= 0 || change.maximumCostUsdPerCall > native.maximumCostUsd) throw changed()
   } else if (!native.permission || native.permission.sourceRef.sequence !== change.delegationSequence || native.permission.stoppedRef
@@ -1070,6 +1083,63 @@ export async function saveMcpTtrpgChoice(owner: Owner, auth: McpAuthorization, i
   const result = await recoverMcpTtrpgChoice(await readAuthorizedWorkspace(auth), sessionId,
     { viewerKey, role: input.role }, mcpTtrpgChoiceProof(input))
   if (!result || result.eventSequence !== eventSequence) throw new Error('The original tabletop choice event could not be verified.')
+  return result
+}
+
+export async function previewMcpTtrpgEffect(owner: Owner, input: EffectReview | EffectPropose) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, input)
+  const location = { scope: owner.scope, sessionId: input.sessionId, viewerKey: nativeInput.viewerKey,
+    owner: input.owner, operationKey: input.operationKey, cycleKey: input.cycleKey, workKey: input.workKey }
+  const { scope: _scope, ...options } = await nativeRead(() => readTtrpgOpenTableHostConsequenceV1(location))
+  const { request } = input
+  const draft = request ? await nativeRead(() => prepareTtrpgOpenTableConsequenceV1({ ...location, request })) : undefined
+  await assertOpenViewCurrent(input, options.sequence)
+  const proposing = 'reviewKey' in input
+  if (proposing && (!draft || !draft.reviewable || draft.reviewKey !== input.reviewKey || draft.riskHash !== input.riskHash)) throw changed()
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey, baseSequence: input.baseSequence,
+    part: proposing ? 'effect-propose' : 'effect-review', effect: draft ? { title: options.title, draft } : { title: options.title, options } }
+  return { review, result: draft ? { ...draft, frozenPlanHash: options.frozenPlanHash } : options }
+}
+
+export async function previewMcpTtrpgEffectDecision(owner: Owner, input: EffectDecide) {
+  const { review: base, projection } = await readMcpTtrpgOpenTable(owner, { ...input, role: 'player' })
+  const location = projection.player?.consequence
+  const selected = projection.player?.consequenceApprovals.find(row => row.actorKey === input.actorKey
+    && row.reviewKey === input.reviewKey && row.riskHash === input.riskHash)
+  if (!location || location.owner !== input.owner || location.operationKey !== input.operationKey
+    || location.cycleKey !== input.cycleKey || location.workKey !== input.workKey
+    || !selected?.canApprove || (input.decision === 'approve' && !selected.reviewable)) throw changed()
+  const review: TtrpgOpenReview = { ...base, part: 'effect-decide', effect: { decision: {
+    actorName: selected.actorName, reviewKey: selected.reviewKey, riskHash: selected.riskHash,
+    decision: input.decision, lines: selected.lines,
+  } } }
+  return { review }
+}
+
+export function mcpTtrpgEffectProof(input: EffectPropose | EffectDecide): McpTtrpgEffectProof {
+  const { owner, operationKey, cycleKey, workKey, reviewKey, riskHash, baseSequence, baseStateHash } = input
+  const proof = { owner, operationKey, cycleKey, workKey, reviewKey, riskHash, baseSequence, baseStateHash }
+  return 'request' in input ? { ...proof, request: input.request } : { ...proof, actorKey: input.actorKey, decision: input.decision }
+}
+
+export async function recoverMcpTtrpgEffect(owner: Owner, sessionId: number, seat: SeatIdentity, proof: McpTtrpgEffectProof) {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(row => row.role === seat.role && row.viewerKey === seat.viewerKey && row.human && row.claimed)) throw mcpUnavailable()
+  return nativeRead(() => readTtrpgOpenTableConsequenceDecisionV1({ scope: owner.scope, sessionId, viewerKey: seat.viewerKey, ...proof }))
+}
+
+export async function saveMcpTtrpgEffect(owner: Owner, auth: McpAuthorization, input: EffectPropose | EffectDecide, approved: TtrpgOpenReview) {
+  const { sessionId, viewerKey, baseSequence, baseStateHash } = input
+  const proposal = 'request' in input
+  const { review } = proposal ? await previewMcpTtrpgEffect(owner, input) : await previewMcpTtrpgEffectDecision(owner, input)
+  if (canonicalStringify(review) !== canonicalStringify(approved)) throw changed()
+  const authority = { expectedHead: { sequence: baseSequence, stateHash: baseStateHash }, assertCurrent: tabletopCommitAuthority(owner, auth, sessionId) }
+  const event = await nativeRead(() => proposal
+    ? proposeTtrpgOpenTableConsequenceV1({ ...input, scope: owner.scope }, authority)
+    : confirmTtrpgOpenTableConsequenceV1({ ...input, scope: owner.scope }, authority))
+  const result = await recoverMcpTtrpgEffect(await readAuthorizedWorkspace(auth), sessionId,
+    { role: proposal ? input.role : 'player', viewerKey }, mcpTtrpgEffectProof(input))
+  if (!result || result.eventSequence !== event.sequence) throw new Error('The original tabletop effect event could not be verified.')
   return result
 }
 
