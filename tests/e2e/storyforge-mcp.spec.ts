@@ -22056,11 +22056,7 @@ test('MCP saves and clears the exact native AVG voice draft without dispatching 
   } finally { await client.close() }
 })
 
-test('MCP verifies AVG dialogue playback, retains adopted audio and prepares one local repair', async ({ page }) => {
-  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION !== '1'
-    || process.env.VITE_STORYFORGE_AVG_AUDIO_PROCESSING !== '1',
-    'Use the isolated native voice production workbench.')
-  test.setTimeout(110_000)
+async function seedMcpNativeAvgVoice(page: Page) {
   await openHome(page)
   const fixture = await page.evaluate(async () => {
     const load = new Function('p', 'return import(p)') as <T>(path: string) => Promise<T>
@@ -22120,6 +22116,15 @@ test('MCP verifies AVG dialogue playback, retains adopted audio and prepares one
     return route.fulfill({ body: wav, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*',
       'x-request-id': 'voice.mcp.exact-fixture', 'x-storyforge-cost-usd': '0', 'access-control-expose-headers': 'x-request-id,x-storyforge-cost-usd' } })
   })
+  return { fixture, wav, speechCount: () => speeches }
+}
+
+test('MCP verifies AVG dialogue playback, retains adopted audio and prepares one local repair', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION !== '1'
+    || process.env.VITE_STORYFORGE_AVG_AUDIO_PROCESSING !== '1',
+    'Use the isolated native voice production workbench.')
+  test.setTimeout(110_000)
+  const { fixture, wav, speechCount } = await seedMcpNativeAvgVoice(page)
   await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -22130,10 +22135,10 @@ test('MCP verifies AVG dialogue playback, retains adopted audio and prepares one
     const start = await invoke(client, 'product_production_run', { ...build, expectedStateRevision: production.result?.stateRevision,
       briefHash: fixture.briefHash, requestKey: 'avg-run-native-exact-voice' })
     expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
-    expect(speeches).toBe(0)
+    expect(speechCount()).toBe(0)
     await confirm().click()
     await waitForOperation(client, start.operationId!, 'completed', 25_000)
-    expect(speeches).toBe(1)
+    expect(speechCount()).toBe(1)
     const list = await invoke(client, 'avg_authoring_media_candidate_list', build)
     const raw = (list.result?.candidates as Array<{ artifactKey: string; version: number; contentHash: string }>).find(row => row.artifactKey.startsWith('avg.voice.raw.'))!
     const exact = { ...build, expectedBuildRevision: list.result?.buildRevision, planHash: list.result?.planHash }
@@ -22224,7 +22229,77 @@ test('MCP verifies AVG dialogue playback, retains adopted audio and prepares one
     expect(proposed.result).toMatchObject({ localRepairSaved: true, inherited: [inheritance], build: parent })
     await approveDraft(await voiceChange('withdraw-only-local-voice-repair', proposed, { kind: 'cancel-repair' }), fixture.text)
     expect((await draft()).result).toMatchObject({ localRepairSaved: false, requirements: [], inherited: [inheritance], build: parent })
-    expect(speeches).toBe(1)
+    expect(speechCount()).toBe(1)
+  } finally { await client.close() }
+})
+
+test('MCP saves a native AVG voice recovery Brief after opening the exact original WAV', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION !== '1',
+    'Use the isolated native voice production workbench.')
+  test.setTimeout(100_000)
+  const { fixture, wav, speechCount } = await seedMcpNativeAvgVoice(page)
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true })
+  const build = { productionId: fixture.productionId, buildId: fixture.buildId }
+  const production = () => invoke(client, 'product_production_get', { productionId: fixture.productionId })
+  try {
+    const run = await invoke(client, 'product_production_run', { ...build, expectedStateRevision: (await production()).result?.stateRevision,
+      briefHash: fixture.briefHash, requestKey: 'native-avg-raw-voice-to-recover' })
+    expect(run.state, JSON.stringify(run)).toBe('awaiting_author')
+    await confirm().click()
+    await waitForOperation(client, run.operationId!, 'completed')
+    const current = await invoke(client, 'avg_authoring_voice_get')
+    const buildRevision = Number((current.result?.build as { buildRevision: number }).buildRevision)
+    expect((await invoke(client, 'avg_authoring_voice_recovery_options', { ...build, buildRevision })).state).toBe('conflict')
+    const stop = await invoke(client, 'product_production_control', { productionId: fixture.productionId,
+      expectedStateRevision: (await production()).result?.stateRevision, action: 'stop', requestKey: 'stop-exact-unsealed-avg-voice-build' })
+    expect(stop.state, JSON.stringify(stop)).toBe('awaiting_author')
+    await confirm().click()
+    await waitForOperation(client, stop.operationId!, 'committed')
+    const stopped = await invoke(client, 'avg_authoring_voice_get')
+    const input = { ...build, buildRevision: (stopped.result?.build as { buildRevision: number }).buildRevision }
+    const options = await invoke(client, 'avg_authoring_voice_recovery_options', input)
+    expect(options.state, JSON.stringify(options)).toBe('available')
+    const [original] = options.result!.voices as Array<{ requirementKey: string; artifactHash: string; bytesHash: string }>
+    expect(original.bytesHash).toBe(createHash('sha256').update(wav).digest('hex'))
+    const { requirementKey, artifactHash, bytesHash } = original
+    const prepare = { ...input, expectedRevision: options.result?.expectedRevision, retainVoices: [{ requirementKey, artifactHash, bytesHash }],
+      declaration: '保留这一份已核对的原始音频。' }
+    expect((await invoke(client, 'avg_authoring_voice_recovery_prepare', { ...prepare, requestKey: 'refuse-different-avg-recovery-wav',
+      retainVoices: [{ requirementKey, artifactHash, bytesHash: 'f'.repeat(64) }] })).state).toBe('conflict')
+    const recovery = await invoke(client, 'avg_authoring_voice_recovery_prepare', { ...prepare, requestKey: 'prepare-native-zero-call-avg-voice-recovery' })
+    expect(recovery.state, JSON.stringify(recovery)).toBe('awaiting_author')
+    await expect(dialog).toContainText(fixture.text)
+    await expect(confirm()).toBeDisabled()
+    await dialog.getByRole('button', { name: `打开原音频 · ${requirementKey}`, exact: true }).click()
+    await expect(dialog.locator('audio')).toBeVisible()
+    await expect(confirm()).toBeEnabled()
+    const previewHash = await dialog.locator('audio').evaluate(async audio => {
+      const bytes = await (await fetch((audio as HTMLAudioElement).src)).arrayBuffer()
+      return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(byte => byte.toString(16).padStart(2, '0')).join('')
+    })
+    expect(previewHash).toBe(bytesHash)
+    await confirm().click()
+    const prepared = await waitForOperation(client, recovery.operationId!, 'committed')
+    expect(prepared.result).toMatchObject({ productionId: fixture.productionId, sourceBuildRevision: input.buildRevision,
+      retainedVoices: [{ requirementKey, artifactHash }], rerunVoiceRequirementKeys: [], maximumVoiceRequests: 0, maximumImageRequests: 0 })
+    await simulateMcpReplyLoss(page, recovery.operationId!)
+    expect((await waitForOperation(client, recovery.operationId!, 'committed')).result).toEqual(prepared.result)
+    const actual = await production()
+    expect(actual.result).toMatchObject({ state: 'brief-ready', build: { buildId: fixture.buildId, state: 'cancelled' } })
+    expect(prepared.result?.sourceBuildPlanHash).toBe((actual.result?.build as { planHash: string }).planHash)
+    const brief = await invoke(client, 'avg_authoring_assembly_brief_read', { productionId: fixture.productionId,
+      briefRevision: prepared.result?.briefRevision, briefHash: prepared.result?.briefHash, sourcePlanHash: prepared.result?.sourcePlanHash,
+      requestKey: 'disclose-native-avg-recovery-brief' })
+    expect(brief.state).toBe('awaiting_author')
+    await confirm().click()
+    const originalBrief = await waitForOperation(client, brief.operationId!, 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, originalBrief.result?.attachment as McpTestAttachment)).toString('utf8'))).toMatchObject({
+      brief: { productionBudget: { maximumMediaCalls: 0 } }, sourcePlan: { planHash: prepared.result?.sourcePlanHash },
+    })
+    expect(speechCount()).toBe(1)
   } finally { await client.close() }
 })
 

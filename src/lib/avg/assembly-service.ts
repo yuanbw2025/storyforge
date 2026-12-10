@@ -1237,10 +1237,11 @@ export async function prepareAvgImageRecoveryBriefV1(input:{scope:WorkspaceScope
 
 /** One reviewable recovery proposal. Both media lanes must be explicit in a
  * mixed batch, so a voice-only edit cannot silently regenerate paid images. */
-export async function prepareAvgVoiceRecoveryBriefV1(input: {
+type AvgVoiceRecoveryBriefInput = {
   scope: WorkspaceScope; productionId: number; expectedDraftRevision: number; expectedBuildId: number
   expectedBuildRevision: number; retainedRequirementKeys: string[]; retainedImageRequirementKeys?: string[]; declaration: string
-}) {
+}
+export async function previewAvgVoiceRecoveryBriefV1(input: AvgVoiceRecoveryBriefInput) {
   const draft = await readAvgDraftV1(input.scope), details = await readProductProductionDetailsV1(input.scope, input.productionId, ['avg'])
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId || details.build?.id !== input.expectedBuildId) throw new Error('[avg-voice] 恢复草稿或当前配音版本已变化')
   const { recovery, sourceBrief } = await prepareAvgVoiceRecoveryV1(input)
@@ -1250,8 +1251,16 @@ export async function prepareAvgVoiceRecoveryBriefV1(input: {
   }
   const imageRecovery = input.retainedImageRequirementKeys?.length
     ? (await prepareAvgImageRecoveryV1({ ...input, retainedRequirementKeys: input.retainedImageRequirementKeys })).recovery : undefined
+  return { voiceRecovery: recovery, imageRecovery }
+}
+
+export async function prepareAvgVoiceRecoveryBriefV1(input: AvgVoiceRecoveryBriefInput,
+  authority?: NonNullable<Parameters<typeof prepareAvgAssemblyBriefV1>[1]> & { expectedRecoveryHash?: string }) {
+  const { voiceRecovery, imageRecovery } = await previewAvgVoiceRecoveryBriefV1(input)
+  if (authority?.expectedRecoveryHash && await hashProductProductionValueV2({ voiceRecovery, imageRecovery: imageRecovery ?? null }) !== authority.expectedRecoveryHash)
+    throw new Error('[avg-voice] 保留或重录的准确来源已变化，请重新核对')
   return prepareAvgAssemblyBriefV1({ scope: input.scope, expectedDraftRevision: input.expectedDraftRevision,
-    voiceRecovery: recovery, ...(imageRecovery ? { imageRecovery } : {}) })
+    voiceRecovery, ...(imageRecovery ? { imageRecovery } : {}) }, authority)
 }
 
 /** Explicit restart for unsealed attempts; the old Run, inputs and failures remain. */

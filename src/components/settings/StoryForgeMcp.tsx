@@ -575,6 +575,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_prototype_route_confirm: '确认已核对的 AVG 原型完整路线',
   storyforge_avg_authoring_prototype_media_verify: '实际解码此 AVG 原型的全部冻结媒资',
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
+  storyforge_avg_authoring_voice_recovery_prepare: '核对原图与原配音后准备恢复方案',
   storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
   storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
   storyforge_avg_authoring_design_proposal_read: '披露此 AVG 视觉或声音原方案',
@@ -1280,6 +1281,31 @@ function AvgAudioApproval({ app, operationId, onReady, zh }: {
   </div>
 }
 
+type AvgRecoveryReview = import('../../lib/storyforge-mcp/avg-voice-recovery').AvgVoiceRecoveryReview
+
+function AvgRecoveryOriginal({ app, operationId, item, zh, onViewed }: {
+  app: McpApplication; operationId: string; item: AvgRecoveryReview['items'][number]; zh: boolean; onViewed: (key: string) => void
+}) {
+  const [media, setMedia] = useState<Blob>()
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const label = item.kind === 'voice' ? (zh ? '打开原音频' : 'Open original audio') : (zh ? '打开原图' : 'Open original image')
+  const load = async () => {
+    setLoading(true)
+    setFailed(false)
+    try {
+      setMedia(await app.readAvgVoiceRecoveryApprovalOriginal(operationId, item.kind, item.requirementKey))
+      onViewed(`${item.kind}:${item.requirementKey}`)
+    } catch { setFailed(true) }
+    finally { setLoading(false) }
+  }
+  return <div className="mt-1">
+    {media ? <ApprovalMediaPreview media={media} label={item.label} />
+      : <button type="button" className="lf-action" aria-label={`${label} · ${item.requirementKey}`} disabled={loading} onClick={() => { void load() }}>{label}</button>}
+    {failed && <p role="alert">{zh ? '无法核对这个原件。' : 'This original could not be verified.'}</p>}
+  </div>
+}
+
 function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
   const artifact = review.artifact && ({
     'candidate-image': ['候选原图', 'Original candidate image'], draft: ['封面草稿', 'Cover brief'],
@@ -1552,6 +1578,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
   const [avgAuditionReady, setAvgAuditionReady] = useState(false)
+  const [avgRecoveryViewed, setAvgRecoveryViewed] = useState<ReadonlySet<string>>(() => new Set())
+  const avgRecovery = approval.avgAuthoring?.voiceRecovery
+  const avgRecoveryPending = avgRecovery?.items.some(item => item.retained && !avgRecoveryViewed.has(`${item.kind}:${item.requirementKey}`)) === true
   const [chatImagesViewed, setChatImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
@@ -2773,6 +2802,21 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.voiceDraft.processing, null, 2)}</pre>
         </details> : approval.avgAuthoring.voiceDraft.change === 'processing' && <p>{zh ? '清除已有配音音量设置。' : 'Clear the saved voice volume settings.'}</p>}
       </div>}
+      {avgRecovery && <div className="space-y-2">
+        <p>{zh ? '原制作版本' : 'Original build'} #{avgRecovery.buildId} · {zh ? '修订' : 'Revision'} {avgRecovery.buildRevision}</p>
+        <p>{avgRecovery.declaration}</p>
+        <p>{zh ? '另行确认开始后，配音和图片允许的最高请求数' : 'Maximum voice and image requests after a separate start approval'}
+          {' · '}{avgRecovery.maximumVoiceRequests} / {avgRecovery.maximumImageRequests}</p>
+        <ul className="max-h-64 space-y-2 overflow-auto">
+          {avgRecovery.items.map(item => <li key={`${item.kind}:${item.requirementKey}`}>
+            <p>{item.label} · {item.retained ? (zh ? '保留原件' : 'Retain original') : (zh ? '重做' : 'Regenerate')}
+              {item.voiceId && ` · ${item.voiceId}`}</p>
+            {item.kind === 'voice' && <p>{zh ? '原始费用' : 'Original cost'} · {item.costUsd == null ? (zh ? '未知' : 'Unknown') : `USD ${item.costUsd}`}</p>}
+            {item.retained && <AvgRecoveryOriginal app={app} operationId={approval.operationId} item={item} zh={zh}
+              onViewed={key => setAvgRecoveryViewed(loaded => new Set([...loaded, key]))} />}
+          </li>)}
+        </ul>
+      </div>}
       {approval.avgAuthoring.artifact && <div>
         <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>
         <code className="text-xs">{approval.avgAuthoring.artifact.hash}</code>
@@ -3869,7 +3913,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
         (adventureVisual && (!visualInspectionConfirmed || !adventureImagesComplete)) ||
-        (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) ||
+        (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) || avgRecoveryPending ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
         !creatorEditComplete ||

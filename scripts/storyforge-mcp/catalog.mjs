@@ -3254,6 +3254,17 @@ const registry = Object.freeze({
         assetKey: avgVoiceKey, assetHash: hash, recipe: z.record(z.string(), z.json()) }),
       z.strictObject({ kind: z.literal('cancel-repair') }),
     ]) }, { destructiveHint: false }),
+  storyforge_avg_authoring_voice_recovery_options: tool(workspace, 'Read native recovery options for a stopped AVG voice Build',
+    'Read original voice and joint image requirements, reusable artifact coordinates, and any known barrier to generating a replacement.',
+    { productionId: id, buildId: id, buildRevision: offset.unwrap() }, { readOnlyHint: true }),
+  storyforge_avg_authoring_voice_recovery_prepare: tool(author, 'Prepare recovery for a stopped AVG voice or voice-and-image Build',
+    'Ask the author to check each original selected for retention and the exact items that would be redone. Saves the native recovery Brief for a separate start decision.',
+    { requestKey, productionId: id, buildId: id, buildRevision: offset.unwrap(), expectedRevision: hash,
+      retainVoices: z.array(z.strictObject({ requirementKey: avgVoiceKey, artifactHash: hash, bytesHash: hash })).max(8)
+        .refine(items => items.length === new Set(items.map(item => item.requirementKey)).size),
+      retainImages: z.array(z.strictObject({ requirementKey: avgVoiceKey, artifactHash: hash, bytesHash: hash })).max(8)
+        .refine(items => items.length === new Set(items.map(item => item.requirementKey)).size).optional(),
+      declaration: z.string().trim().min(1).max(2_000) }, { destructiveHint: false }),
   storyforge_avg_authoring_media_candidate_list: tool(workspace, 'Find the native AVG image and sound candidates in one Build',
     'List the accepted producer records for raw and processed images, sound, or dialogue clips in the selected AVG Build. Candidate file bytes require their own author confirmation.',
     { productionId: id, buildId: id, offset }, { readOnlyHint: true }),
