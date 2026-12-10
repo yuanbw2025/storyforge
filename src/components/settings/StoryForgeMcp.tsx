@@ -4039,14 +4039,14 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
   }, [accountOnly, accountWindow, close, navigate, proseStream.start, receive, zh])
 
   const context = useMemo<McpSettingsContext>(() => ({ connection: active, notice,
-    busy: busy || Boolean(publishRemoteContext && !ready), remote: Boolean(publishRemoteContext), open, disconnect: close,
-  }), [active, notice, busy, ready, publishRemoteContext, open, close])
+    busy: busy || Boolean(publishRemoteContext && !ready && !accountOnly), remote: Boolean(publishRemoteContext), open, disconnect: close,
+  }), [active, notice, busy, ready, accountOnly, publishRemoteContext, open, close])
   useEffect(() => { publishRemoteContext?.(context) }, [context, publishRemoteContext])
   useEffect(() => {
-    if (!ready || !takeRemoteRequest) return
+    if ((!ready && !accountOnly) || !takeRemoteRequest) return
     const request = takeRemoteRequest()
     if (request) void open(...request)
-  }, [open, ready, takeRemoteRequest])
+  }, [accountOnly, open, ready, takeRemoteRequest])
 
   const approval = approvals[0]
   const visibleApproval = approval && reviewing !== approval.operationId

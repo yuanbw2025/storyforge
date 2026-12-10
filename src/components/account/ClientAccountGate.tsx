@@ -8,6 +8,7 @@ import { ClientAccountError, LOGIN, LOGOUT, clientAccountRequired, clientLoginNo
   readClientAccount, readClientLoginAttempt, saveClientLoginAttempt, requestClientLogin, sendClientCode, signOutClient,
   subscribeClientAccount, verifyClientCode, type ClientAccountWindow, type ClientAccountWindowState } from '../../lib/account/client-account'
 import { ClientAccountWindowContext } from './account-window'
+import StoryForgeRemoteMcpHost from '../settings/StoryForgeRemoteMcpHost'
 
 const McpLoginProvider = lazy(() => import('../settings/StoryForgeMcp'))
 const McpLoginSettings = lazy(async () => ({ default: (await import('../settings/StoryForgeMcp')).StoryForgeMcpSettings }))
@@ -112,7 +113,11 @@ function LoginForm({ onDone, onClose, recover, connection }: {
   </div>
 }
 
-export default function ClientAccountGate({ children, mcpLogin = false }: { children: ReactNode; mcpLogin?: boolean }) {
+export default function ClientAccountGate({ children, mcpLogin = false, mcpRemoteLogin = false }: {
+  children: ReactNode
+  mcpLogin?: boolean
+  mcpRemoteLogin?: boolean
+}) {
   const [entered, setEntered] = useState(() => !!readClientAccount()), [showLogin, setShowLogin] = useState(false)
   const [localWork, setLocalWork] = useState(false)
   const account = useAccount(), { lang } = useTranslation(), zh = lang === 'zh-CN'
@@ -142,8 +147,9 @@ export default function ClientAccountGate({ children, mcpLogin = false }: { chil
       return view.current.workbenchOpen && !readClientAccount()
     },
   }
-  const loginConnection = mcpLogin ? <Suspense fallback={null}>
-    <McpLoginProvider accountOnly><McpLoginSettings accountOnly /></McpLoginProvider>
+  const loginConnection = mcpLogin || mcpRemoteLogin ? <Suspense fallback={null}>
+    {mcpLogin ? <McpLoginProvider accountOnly><McpLoginSettings accountOnly /></McpLoginProvider>
+      : <StoryForgeRemoteMcpHost accountOnly><McpLoginSettings accountOnly /></StoryForgeRemoteMcpHost>}
   </Suspense> : undefined
   const loginGate = <main className="min-h-screen bg-bg-base p-4 text-text-primary flex items-center justify-center">
     <LoginForm onDone={done} recover={windowState.canOpenExistingWork ? () => { void accountWindow.openExistingWork() } : undefined}

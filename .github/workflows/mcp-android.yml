@@ -1,0 +1,63 @@
+name: StoryForge MCP on Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/storyforge-external-mcp-*'
+    paths:
+      - '.github/workflows/mcp-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android-webview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      BROWSER: none
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - run: npm ci --no-audit --no-fund
+      - name: Assemble the checkout's Android web payload
+        run: npm run build:android:web
+        env:
+          STORYFORGE_ANDROID_SOURCE_SHA: ${{ github.sha }}
+      - name: Enable the runner's emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-storyforge-mcp-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Pair the installed APK and verify native account approval through MCP
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          STORYFORGE_ANDROID_MCP_EVIDENCE: ${{ runner.temp }}/storyforge-android-mcp.json
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: node scripts/storyforge-mcp/android-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcp-android-evidence
+          path: ${{ runner.temp }}/storyforge-android-mcp.json
+          if-no-files-found: error
+          retention-days: 14

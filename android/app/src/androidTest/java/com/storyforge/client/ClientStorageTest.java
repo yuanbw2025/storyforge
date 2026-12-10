@@ -2,12 +2,18 @@ package com.storyforge.client;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.Test;
+import org.json.JSONObject;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
+import static org.junit.Assume.assumeNoException;
 
 @RunWith(AndroidJUnit4.class)
 public class ClientStorageTest {
@@ -50,6 +56,44 @@ public class ClientStorageTest {
             assertEquals("\"preserved\"", evaluate(scenario, "localStorage.getItem('native-client-probe')"));
             evaluate(scenario, "window.__read = null; var r = indexedDB.open('native-client-probe', 1); r.onsuccess = () => { var q = r.result.transaction('values').objectStore('values').get('sample'); q.onsuccess = () => { window.__read = q.result; r.result.close(); }; }; true");
             awaitTrue(scenario, "window.__read === 'manuscript-probe'");
+        }
+    }
+
+    @Test public void remoteMcpPairingFromNativeLogin() throws Exception {
+        JSONObject fixture;
+        try (InputStream input = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("mcp-relay-fixture.json")) {
+            fixture = new JSONObject(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (FileNotFoundException missingFixture) {
+            assumeNoException("Run the isolated Android MCP workflow to provision the test relay", missingFixture);
+            return;
+        }
+        final String region = "document.querySelector('section[aria-label=\"StoryForge MCP\"]')";
+        final String authorize = "Array.from(" + region + ".querySelectorAll('button')).find(button => ['授权管理本机登录','Authorize local account actions'].includes(button.textContent.trim()))";
+        final String revoke = "Array.from(" + region + ".querySelectorAll('button')).find(button => ['撤销连接','Revoke connection'].includes(button.textContent.trim()))";
+        final String approval = "document.querySelector('dialog[aria-label=\"StoryForge MCP 操作确认\"],dialog[aria-label=\"StoryForge MCP approval\"]')";
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            ready(scenario);
+            awaitTrue(scenario, "!!" + region + "?.querySelector('input[type=url]')");
+            assertEquals("true", evaluate(scenario, "isSecureContext && !!document.querySelector('input[type=email]')"));
+            assertEquals("true", evaluate(scenario, "(function(){const region=" + region + ";"
+                + "const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;"
+                + "for (const [type,value] of [['url'," + JSONObject.quote(fixture.getString("url")) + "],['password',"
+                + JSONObject.quote(fixture.getString("code")) + "]]){const field=region.querySelector('input[type='+type+']');"
+                + "set.call(field,value);field.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()"));
+            awaitTrue(scenario, "Boolean(" + authorize + " && !(" + authorize + ").disabled)");
+            assertEquals("true", evaluate(scenario, "(" + authorize + ").click();true"));
+            awaitTrue(scenario, "Boolean(" + revoke + ")");
+            awaitTrue(scenario, "!!" + approval);
+            assertEquals("true", evaluate(scenario, "Array.from(" + approval + ".querySelectorAll('button'))"
+                + ".find(button=>['确认执行','Confirm action'].includes(button.textContent.trim())).click();true"));
+            evaluate(scenario, "window.__androidMcpSettled=false;(async()=>{for(let retry=0;retry<90;retry++){"
+                + "try{const response=await fetch(" + JSONObject.quote(fixture.getString("statusUrl")) + ",{cache:'no-store'});"
+                + "if(response.ok&&(await response.json()).settled){window.__androidMcpSettled=true;return;}}catch{}"
+                + "await new Promise(resolve=>setTimeout(resolve,500));}})();true");
+            awaitTrue(scenario, "window.__androidMcpSettled === true");
+            assertEquals("true", evaluate(scenario, "(" + revoke + ").click();true"));
+            awaitTrue(scenario, "Boolean(" + authorize + ")");
+            assertEquals("true", evaluate(scenario, "!!document.querySelector('input[type=email]')"));
         }
     }
 }

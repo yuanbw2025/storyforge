@@ -4,7 +4,7 @@ import { McpContext, type McpAuthorizationRequest, type McpSettingsContext } fro
 const Controller = lazy(() => import('./StoryForgeMcp'))
 const idleDisconnect = () => {}
 
-export default function StoryForgeRemoteMcpHost({ children }: { children: ReactNode }) {
+export default function StoryForgeRemoteMcpHost({ children, accountOnly = false }: { children: ReactNode; accountOnly?: boolean }) {
   const [started, setStarted] = useState(false)
   const [context, setContext] = useState<McpSettingsContext | null>(null)
   const pending = useRef<McpAuthorizationRequest>(undefined)
@@ -24,7 +24,7 @@ export default function StoryForgeRemoteMcpHost({ children }: { children: ReactN
   return <McpContext.Provider value={context ?? awaitingController}>
     {children}
     {started && <Suspense fallback={null}>
-      <Controller publishRemoteContext={setContext} takeRemoteRequest={takeRemoteRequest} />
+      <Controller accountOnly={accountOnly} publishRemoteContext={setContext} takeRemoteRequest={takeRemoteRequest} />
     </Suspense>}
   </McpContext.Provider>
 }

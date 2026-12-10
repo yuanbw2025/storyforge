@@ -294,6 +294,8 @@ test('MCP submits only the reviewed native community snapshot and withdraws thro
 })
 
 async function openHome(page: Page) {
+  const errors: string[] = []
+  const notePageError = (error: Error) => { if (errors.length < 8) errors.push(error.message.slice(0, 300)) }
   await page.addInitScript(() => {
     localStorage.setItem('storyforge_guide_completed', 'e2e')
     if (!localStorage.getItem('sf_lang')) localStorage.setItem('sf_lang', 'zh-CN')
@@ -301,8 +303,23 @@ async function openHome(page: Page) {
       value: async (text: string) => { (window as Window & { suiteClipboard?: string }).suiteClipboard = text },
     })
   })
-  await page.goto('./home/settings')
-  await expect(page.getByRole('region', { name: 'StoryForge MCP' })).toBeVisible({ timeout: 30_000 })
+  page.on('pageerror', notePageError)
+  try {
+    await page.goto('./home/settings')
+    const coldStartTimeout = process.env.CI && process.platform === 'win32' ? 50_000 : 30_000
+    await expect(page.getByRole('region', { name: 'StoryForge MCP' })).toBeVisible({ timeout: coldStartTimeout })
+  } catch (error) {
+    const visibleState = await page.evaluate(() => ({
+      path: location.pathname, ready: document.readyState,
+      root: document.getElementById('root')?.innerText.slice(0, 300),
+    })).catch(() => null)
+    await test.info().attach('MCP startup state', {
+      body: JSON.stringify({ visibleState, errors }), contentType: 'application/json',
+    })
+    throw error
+  } finally {
+    page.off('pageerror', notePageError)
+  }
 }
 
 async function copyMcpConfiguration(page: Page, authorization: string) {
