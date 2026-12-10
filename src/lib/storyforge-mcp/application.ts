@@ -479,6 +479,7 @@ interface PendingRequest {
   comic?: AdaptationActionConsent
   motion?: AdaptationActionConsent
   motionReviewHash?: string
+  motionManualReviewHash?: string
   comicReviewHash?: string
   comicImageReview?: Awaited<ReturnType<typeof import('./comic-media').previewMcpComicImageGeneration>>
   snapshot?: SnapshotConsent
@@ -3628,6 +3629,11 @@ export class McpApplication {
       const result = await recover(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_motion_manual_save') {
+      const { recoverMcpMotionManualSave } = await import('./motion-manual')
+      const result = await recoverMcpMotionManualSave(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_comic_media_generate' && row.nativeComicImageRequest
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { readMcpComicGeneratedImages } = await import('./comic-media')
@@ -6030,6 +6036,15 @@ export class McpApplication {
       await prepareMcpMotionEpisode(await readAuthorizedWorkspace(this.auth), command.args)
       pending.motion = { stage: 'select-episode', episodeNumber: command.args.episodeNumber }
     }
+    if (command.name === 'storyforge_motion_manual_read' || command.name === 'storyforge_motion_manual_save') {
+      const { prepareMcpMotionManualReview } = await import('./motion-manual')
+      const { result, proposed, requiresReplacement, reviewHash } = await prepareMcpMotionManualReview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: result.stage, episodeNumber: result.episodeNumber, manifestHash: result.manifestHash,
+        replaceDownstream: command.name === 'storyforge_motion_manual_save' && requiresReplacement,
+        draft: JSON.stringify({ current: result.editable, localDraft: result.authorDraft, affectedRecords: result.affectedRecords,
+          ...(proposed === undefined ? {} : { proposed }) }, null, 2) }
+      pending.motionManualReviewHash = reviewHash
+    }
     if (command.name === 'storyforge_motion_generate') {
       const { prepareMcpMotionGeneration } = await import('./motion')
       const { motionDramaStageModelCategoryV1 } = await import('../motion-drama/durable-production')
@@ -7648,6 +7663,7 @@ export class McpApplication {
         || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
+        || command.name === 'storyforge_motion_manual_save'
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_work_text_replace_undo'
         || command.name === 'storyforge_project_snapshot_create'
@@ -9780,6 +9796,22 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_release_publish') {
       const { publishMcpMotion } = await import('./motion')
       return { state: 'committed', result: await publishMcpMotion(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_motion_manual_save') {
+      const { saveMcpMotionManualStage } = await import('./motion-manual')
+      if (!pending.motionManualReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await saveMcpMotionManualStage(owner, this.auth, command.args, pending.motionManualReviewHash, row.id) }
+    }
+    if (command.name === 'storyforge_motion_manual_read') {
+      const { prepareMcpMotionManualReview } = await import('./motion-manual')
+      const { result, reviewHash } = await prepareMcpMotionManualReview(owner, command.args)
+      if (reviewHash !== pending.motionManualReviewHash) throw new McpActionError('conflict', 'The native motion-drama stage changed during author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const { editable: _editable, authorDraft: _draft, records, ...summary } = result
+      const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { ...summary, recordCount: records.length,
+        attachment: await this.attachments.add(blob, `motion-${result.stage}-episode-${result.episodeNumber}-r${result.productionRevision}.json`, this.auth.signal),
+      } }
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')

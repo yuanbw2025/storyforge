@@ -470,6 +470,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_comic_response_read: '披露漫画制作的模型原答',
   storyforge_comic_candidate_decide: '处理选定的漫画制作候选',
   storyforge_motion_episode_set: '选择漫剧制作集',
+  storyforge_motion_manual_read: '披露选定的漫剧手工制作稿',
+  storyforge_motion_manual_save: '核对并确认漫剧手工制作稿',
   storyforge_motion_generate: '启动选定的漫剧制作阶段',
   storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
   storyforge_motion_candidate_read: '披露漫剧制作候选',

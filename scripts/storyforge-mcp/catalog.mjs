@@ -634,6 +634,7 @@ const comicStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-brief'
 const motionDramaStage = z.enum(['series-bible', 'asset-bible', 'episode-outline', 'episode-script',
   'shot-design', 'image-prompts', 'video-prompts', 'quality-review'])
 const motionEpisode = z.number().int().min(1).max(200)
+const motionManual = { adaptationRevision: id, productionRevision: id, manifestHash: hash, episodeNumber: motionEpisode, stage: motionDramaStage }
 const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
 const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEpisode).min(1).max(200),
   providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
@@ -2839,6 +2840,14 @@ const registry = Object.freeze({
   storyforge_motion_episode_set: tool(author, 'Select the native motion-drama episode',
     'After author approval, change the active episode on the exact native production revision. Existing episode materials stay in their own episode.',
     { requestKey, episodeNumber: motionEpisode, productionRevision: id }),
+  storyforge_motion_manual_read: tool(workspace, 'Read native motion-drama records and a manual stage draft',
+    'Ask the author to disclose the saved records and editable draft for the selected stage and active episode. Use the current adaptation revision, production revision and frozen source hash from motion_status.',
+    { requestKey, ...motionManual }, { readOnlyHint: true }),
+  storyforge_motion_manual_save: tool(author, 'Confirm hand-written motion-drama preproduction',
+    'Read the stage first and supply its full native JSON for the current episode. StoryForge presents the exact draft and any affected records for author review. Explicitly allow replacing affected scenes, shots or frame references.',
+    { requestKey, ...motionManual, stage: motionDramaStage.exclude(['quality-review']),
+      authorPayload: z.string().min(1).max(700_000), allowReplaceDownstream: z.boolean().optional() },
+    { destructiveHint: true }),
   storyforge_motion_generate: tool(author, 'Generate a native motion-drama stage candidate',
     'Ask the author to approve the exact episode, complete frozen novel source, saved production revision, prompt version and configured model. The native stage may repair an invalid format once.',
     { requestKey, stage: motionDramaStage, episodeNumber: motionEpisode, adaptationRevision: id, productionRevision: id, manifestHash: hash,

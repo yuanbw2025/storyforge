@@ -7110,7 +7110,7 @@ test('MCP runs native motion-drama preproduction, delivers provider packs and st
     const made = await createAdaptation({ sourceScope: scope, sourceWorkId: scope.workId, title: '旧票漫剧', medium: 'motion-drama',
       targetSpec: { ...defaultMotionTargetSpec(), episodeCount: 2, targetSecondsPerEpisode: 20, providerTargets: ['seedance', 'runway', 'ltx'] },
       sourceSelection: { mode: 'entire-work' } })
-    return { projectId: made.scope.projectId, workId: made.scope.workId }
+    return { projectId: made.scope.projectId, workId: made.scope.workId, scope: made.scope }
   })
   await page.goto('./home/settings?project=' + seeded.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -7228,7 +7228,10 @@ test('MCP runs native motion-drama preproduction, delivers provider packs and st
       const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
       expect(JSON.parse(bytes.toString())).toMatchObject({ schema: 'storyforge.motion-drama-prompt-pack', provider })
     }
-    await run('quality-review', [])
+    const issue = { stableKey: 'issue.author.station', episodeNumber: 1, sceneKey: 'episode.1.scene.1',
+      shotKey: 'episode.1.shot.1', subjectKey: null, category: 'visual', severity: 'minor',
+      evidence: '检票钳遮住了旧票的日期。', problem: '前景层次不清。', suggestion: '向左挪开检票钳。' }
+    await run('quality-review', [issue])
     expect(await status()).toMatchObject({ phase: 'release-ready', shots: [
       expect.objectContaining({ hasImagePrompt: true, hasVideoPrompt: true }),
       expect.objectContaining({ hasImagePrompt: true, hasVideoPrompt: true }),
@@ -7253,10 +7256,115 @@ test('MCP runs native motion-drama preproduction, delivers provider packs and st
     await approve()
     const delivered = await waitForOperation(client, deliver.operationId!, 'completed')
     const { default: JSZip } = await import('jszip')
-    const zip = await JSZip.loadAsync(await readMcpAttachment(client, delivered.result?.attachment as McpTestAttachment), { checkCRC32: true })
+    const originalFile = delivered.result?.attachment as McpTestAttachment
+    const originalDelivery = await readMcpAttachment(client, originalFile)
+    await invoke(client, 'attachment_release', { attachmentId: originalFile.id })
+    const zip = await JSZip.loadAsync(originalDelivery, { checkCRC32: true })
     const delivery = JSON.parse(await zip.file('manifest.json')!.async('string'))
     expect(delivery.releaseScope).toMatchObject({ providers, episodeNumbers: [1] })
     expect(delivery.promptPacks.map((pack: { provider: string }) => pack.provider)).toEqual(providers)
+
+    await test.step('Edit the native manual stages and disclose formal review issues against the frozen source', async () => {
+      type Stage = import('../../src/lib/types').MotionDramaPromptStageV1
+      const revisions = async (stage: Stage) => {
+        const current = await status()
+        return { stage, episodeNumber: 1, adaptationRevision: current.revision,
+          productionRevision: current.productionRevision, manifestHash: current.manifestHash }
+      }
+      const read = async (stage: Stage, name: string) => {
+        const request = await invoke(client, 'motion_manual_read', { ...await revisions(stage), requestKey: 'motion-manual-read-' + name })
+        expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+        await approve()
+        const result = await waitForOperation(client, request.operationId!, 'completed', 12_000)
+        return readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment)
+      }
+      const request = async (stage: Stage, name: string, payload: unknown, allowReplaceDownstream = false) =>
+        invoke(client, 'motion_manual_save', { ...await revisions(stage), requestKey: 'motion-manual-save-' + name,
+          authorPayload: JSON.stringify(payload), allowReplaceDownstream })
+      const save = async (stage: Stage, name: string, payload: unknown, allowReplaceDownstream = false) => {
+        const editing = await request(stage, name, payload, allowReplaceDownstream)
+        expect(editing.state, JSON.stringify(editing)).toBe('awaiting_author')
+        await approve()
+        const saved = await waitForOperation(client, editing.operationId!, 'committed', 12_000)
+        const readBack = await read(stage, name)
+        expect(saved.result).toMatchObject({ stage, episodeNumber: 1, productionRevision: readBack.productionRevision,
+          recordIds: readBack.records.map((row: { id: number }) => row.id), stageHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+        for (const row of readBack.records) expect(row.workId).toBe(seeded.workId)
+        return { editing, saved, readBack }
+      }
+      const series = await read('series-bible', 'current-series')
+      const material = await read('asset-bible', 'current-assets')
+      const episode = await read('episode-outline', 'current-outline')
+      const scenes = await read('episode-script', 'current-script')
+      const shotsDraft = await read('shot-design', 'current-shots')
+      const imageDraft = await read('image-prompts', 'current-images')
+      const videoDraft = await read('video-prompts', 'current-videos')
+      expect((await read('quality-review', 'current-review')).records[0]).toMatchObject({ ...issue, status: 'open' })
+      expect((await request('quality-review', 'must-use-native-review', [])).state).toBe('invalid_input')
+      const seriesArgs = await revisions('series-bible')
+      expect((await invoke(client, 'motion_manual_read', { ...seriesArgs, episodeNumber: 2,
+        requestKey: 'motion-manual-other-episode' })).state).toBe('conflict')
+      const localDraft = { ...series.editable, titlePromise: '作者保留的旧票约定。' }
+      await page.evaluate(async ({ scope, revision, localDraft }) => {
+        const path = '/storyforge/src/lib/motion-drama/author-drafts.ts'
+        const drafts = await import(path) as typeof import('../../src/lib/motion-drama/author-drafts')
+        await drafts.saveMotionAuthorDraft(scope, drafts.motionManualDraftKeyV1('series-bible', 1, revision), JSON.stringify(localDraft))
+      }, { scope: seeded.scope, revision: seriesArgs.productionRevision as number, localDraft })
+      expect((await request('series-bible', 'would-overwrite', { ...series.editable, titlePromise: '未经作者确认的覆盖。' })).state).toBe('conflict')
+      expect(JSON.parse((await read('series-bible', 'current-author-draft')).authorDraft)).toEqual(localDraft)
+      const fault = await request('series-bible', 'receipt-fault', localDraft)
+      expect(fault.state, JSON.stringify(fault)).toBe('awaiting_author')
+      await page.evaluate(async () => {
+        const dbPath = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+        const fail = (changes: Record<string, unknown>) => {
+          if (!(changes.authorEditReceipt as { motionDramaManual?: unknown } | undefined)?.motionDramaManual) return
+          db.snapshots.hook('updating').unsubscribe(fail)
+          throw Error('Fixture could not write the motion-drama author receipt.')
+        }
+        db.snapshots.hook('updating').subscribe(fail)
+      })
+      await approve()
+      await waitForOperation(client, fault.operationId!, 'needs_verification', 12_000)
+      const rolledBack = await read('series-bible', 'rolled-back-series')
+      expect(rolledBack.productionRevision).toBe(seriesArgs.productionRevision)
+      expect(rolledBack.records).toEqual(series.records)
+      const savedSeries = await save('series-bible', 'author-series', localDraft)
+      expect(savedSeries.readBack.records[0].bible).toEqual(localDraft)
+      await simulateMcpReplyLoss(page, savedSeries.editing.operationId!)
+      expect((await waitForOperation(client, savedSeries.editing.operationId!, 'committed')).result).toEqual(savedSeries.saved.result)
+      expect((await invoke(client, 'motion_manual_read', { ...seriesArgs, requestKey: 'motion-manual-stale-series' })).state).toBe('conflict')
+
+      const revisedAsset = { ...material.editable[0], label: '林岚·作者设定' }
+      expect((await save('asset-bible', 'author-asset', [revisedAsset])).readBack.records[0]).toMatchObject(revisedAsset)
+      const revisedOutline = { ...episode.editable, endHook: '妹妹的倒影在车窗里先一步抬眼。' }
+      expect((await request('episode-outline', 'would-remove-scenes', revisedOutline)).state).toBe('conflict')
+      expect((await save('episode-outline', 'author-outline', revisedOutline, true)).readBack.records[0]).toMatchObject(revisedOutline)
+      expect(await status()).toMatchObject({ shots: [], phase: 'script' })
+      const revisedScene = { ...scenes.editable[0], heading: '内景·封闭站台·深夜' }
+      expect((await save('episode-script', 'author-script', [revisedScene])).readBack.records[0]).toMatchObject(revisedScene)
+      const editedShots = [{ ...shotsDraft.editable[0], composition: '作者让旧票占据前景。' }, ...shotsDraft.editable.slice(1)]
+      expect((await save('shot-design', 'author-board', editedShots)).readBack.records[0]).toMatchObject(editedShots[0])
+      const withRevisions = async (payload: { shotKey: string }[]) => {
+        const revisionsByShot = new Map((await shots()).map(shot => [shot.key, shot.revision]))
+        return payload.map(row => ({ ...row, expectedRevision: revisionsByShot.get(row.shotKey) }))
+      }
+      const images = await withRevisions(imageDraft.editable)
+      const videos = [...videoDraft.editable]
+      const imagePrompt = '作者定稿图像提示词，站台的湿石与冷光。'
+      expect((await save('image-prompts', 'author-images', [{ ...images[0], imagePrompt }, ...images.slice(1)])).readBack.records[0].imagePrompt).toBe(imagePrompt)
+      videos[0] = { ...videos[0], videoPrompt: '动作定稿，闭合后镜头停留半拍。' }
+      expect((await save('video-prompts', 'author-videos', await withRevisions(videos))).readBack.records[0].videoPrompt).toBe(videos[0].videoPrompt)
+      expect((await read('quality-review', 'review-after-editing-the-episode')).records).toEqual([])
+      expect(calls).toBe(8)
+      const exportAgain = await invoke(client, 'work_release_export', { requestKey: 'motion-reexport-after-manual-changes',
+        releaseId: published.result?.releaseId, releaseHash: published.result?.releaseHash, format: 'material-zip' })
+      expect(exportAgain.state).toBe('awaiting_author')
+      await approve()
+      const exported = await waitForOperation(client, exportAgain.operationId!, 'completed')
+      const afterEditZip = await JSZip.loadAsync(await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment), { checkCRC32: true })
+      expect(await afterEditZip.file('manifest.json')!.async('string')).toBe(await zip.file('manifest.json')!.async('string'))
+    })
 
     modelBody = '已收到的迟到原答，缺少合法候选结构。'
     pauseNextResponse = true

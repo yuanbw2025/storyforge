@@ -1,9 +1,9 @@
-import Dexie from 'dexie'
+import type { Table, Transaction } from 'dexie'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { resyncAdaptationSource } from '../adaptation/source-manifest'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { prepareAudioBlobV1, prepareMediaBlobV1, putPreparedAudioBlobV1, putPreparedMediaBlobV1 } from '../media/blob-store'
 import { assertMediaRightsV1 } from '../media/rights'
 import type {
@@ -46,7 +46,7 @@ export type MotionDramaCandidatePayloadV1 =
   | MotionDramaVideoPromptCandidateV1[]
   | MotionDramaReviewIssueCandidateV1[]
 
-export interface MotionDramaStudioSnapshotV1 {
+export interface MotionDramaDraftSnapshotV1 {
   scope: WorkspaceScope
   adaptation: AdaptationProject
   production: MotionDramaProductionV1 & { id: number }
@@ -61,15 +61,22 @@ export interface MotionDramaStudioSnapshotV1 {
   shotReferences: MotionDramaShotReferenceV1[]
   promptPacks: MotionDramaPromptPackV1[]
   reviewIssues: MotionDramaReviewIssueV1[]
+}
+
+export interface MotionDramaStudioSnapshotV1 extends MotionDramaDraftSnapshotV1 {
   sourceFreshness: Awaited<ReturnType<typeof inspectAdaptationFreshness>>
 }
 
-export async function requireMotionDramaRootsV1(scopeInput: WorkspaceScope, requireFresh = false): Promise<{ scope: WorkspaceScope; adaptation: AdaptationProject & { id: number }; production: MotionDramaProductionV1 & { id: number }; work: Work }> {
-  const scope = await resolveScope({ scope: scopeInput })
+function motionTable<T>(store: Table<T, number>, transaction?: Transaction) {
+  return transaction?.table<T, number>(store.name) ?? store
+}
+
+export async function requireMotionDramaRootsV1(scopeInput: WorkspaceScope, requireFresh = false, transaction?: Transaction): Promise<{ scope: WorkspaceScope; adaptation: AdaptationProject & { id: number }; production: MotionDramaProductionV1 & { id: number }; work: Work }> {
+  const scope = await resolveScope({ scope: scopeInput }, transaction)
   const [adaptation, production, work] = await Promise.all([
-    db.adaptationProjects.where('workId').equals(scope.workId).first(),
-    db.motionDramaProductions.where('workId').equals(scope.workId).first(),
-    db.works.get(scope.workId),
+    motionTable(db.adaptationProjects, transaction).where('workId').equals(scope.workId).first(),
+    motionTable(db.motionDramaProductions, transaction).where('workId').equals(scope.workId).first(),
+    motionTable(db.works, transaction).get(scope.workId),
   ])
   if (!adaptation?.id || adaptation.medium !== 'motion-drama' || !production?.id || !work
     || adaptation.projectId !== scope.projectId || adaptation.worldId !== scope.worldId
@@ -80,24 +87,29 @@ export async function requireMotionDramaRootsV1(scopeInput: WorkspaceScope, requ
   return { scope, adaptation: adaptation as AdaptationProject & { id: number }, production: production as MotionDramaProductionV1 & { id: number }, work }
 }
 
-export async function loadMotionDramaStudioV1(scopeInput: WorkspaceScope): Promise<MotionDramaStudioSnapshotV1> {
-  const roots = await requireMotionDramaRootsV1(scopeInput)
+export async function readMotionDramaDraftV1(scopeInput: WorkspaceScope, transaction?: Transaction): Promise<MotionDramaDraftSnapshotV1> {
+  const roots = await requireMotionDramaRootsV1(scopeInput, false, transaction)
   const adaptationId = roots.adaptation.id
-  const [sourceWork, bibles, episodes, scenes, assets, assetVersions, shots, shotReferences, promptPacks, reviewIssues, sourceFreshness] = await Promise.all([
-    roots.adaptation.sourceWorkId == null ? null : db.works.get(roots.adaptation.sourceWorkId),
-    db.motionDramaSeriesBibles.where('adaptationProjectId').equals(adaptationId).sortBy('version'),
-    db.motionDramaEpisodes.where('adaptationProjectId').equals(adaptationId).sortBy('episodeNumber'),
-    db.motionDramaScriptScenes.where('adaptationProjectId').equals(adaptationId).sortBy('order'),
-    db.motionDramaAssetSubjects.where('adaptationProjectId').equals(adaptationId).sortBy('stableKey'),
-    db.motionDramaAssetVersions.where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
-    db.motionDramaShots.where('adaptationProjectId').equals(adaptationId).sortBy('order'),
-    db.motionDramaShotReferences.where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
-    db.motionDramaPromptPacks.where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
-    db.motionDramaReviewIssues.where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
-    inspectAdaptationFreshness(adaptationId),
+  const [sourceWork, bibles, episodes, scenes, assets, assetVersions, shots, shotReferences, promptPacks, reviewIssues] = await Promise.all([
+    roots.adaptation.sourceWorkId == null ? null : motionTable(db.works, transaction).get(roots.adaptation.sourceWorkId),
+    motionTable(db.motionDramaSeriesBibles, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('version'),
+    motionTable(db.motionDramaEpisodes, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('episodeNumber'),
+    motionTable(db.motionDramaScriptScenes, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('order'),
+    motionTable(db.motionDramaAssetSubjects, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('stableKey'),
+    motionTable(db.motionDramaAssetVersions, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
+    motionTable(db.motionDramaShots, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('order'),
+    motionTable(db.motionDramaShotReferences, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
+    motionTable(db.motionDramaPromptPacks, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
+    motionTable(db.motionDramaReviewIssues, transaction).where('adaptationProjectId').equals(adaptationId).sortBy('createdAt'),
   ])
   const active = roots.production.activeSeriesBibleVersion
-  return { ...roots, sourceWork: sourceWork ?? null, seriesBibleRecord: bibles.find(row => row.version === active) ?? null, episodes, scenes, assets, assetVersions, shots, shotReferences, promptPacks, reviewIssues, sourceFreshness }
+  return { ...roots, sourceWork: sourceWork ?? null, seriesBibleRecord: bibles.find(row => row.version === active) ?? null, episodes, scenes, assets, assetVersions, shots, shotReferences, promptPacks, reviewIssues }
+}
+
+export async function loadMotionDramaStudioV1(scopeInput: WorkspaceScope): Promise<MotionDramaStudioSnapshotV1> {
+  const draft = await readMotionDramaDraftV1(scopeInput)
+  const sourceFreshness = await inspectAdaptationFreshness(draft.production.adaptationProjectId)
+  return { ...draft, sourceFreshness }
 }
 
 function nextPhase(stage: MotionDramaPromptStageV1, issues: MotionDramaReviewIssueCandidateV1[] = []): MotionDramaProductionPhaseV1 {
@@ -137,27 +149,39 @@ export async function setCurrentMotionDramaEpisodeV1(input: { scope: WorkspaceSc
   })
 }
 
-async function clearEpisodeDownstream(adaptationId: number, episodeNumber: number, from: 'outline' | 'script' | 'shots'): Promise<void> {
-  const scenes = await db.motionDramaScriptScenes.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray()
-  const shots = await db.motionDramaShots.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray()
+async function clearEpisodeDownstream(adaptationId: number, episodeNumber: number, from: 'outline' | 'script' | 'shots', transaction: Transaction): Promise<void> {
+  const sceneTable = motionTable(db.motionDramaScriptScenes, transaction)
+  const shotTable = motionTable(db.motionDramaShots, transaction)
+  const referenceTable = motionTable(db.motionDramaShotReferences, transaction)
+  const packTable = motionTable(db.motionDramaPromptPacks, transaction)
+  const issueTable = motionTable(db.motionDramaReviewIssues, transaction)
+  const scenes = await sceneTable.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray()
+  const shots = await shotTable.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray()
   const shotKeys = shots.map(row => row.stableKey)
-  if (from === 'outline' || from === 'script') await db.motionDramaScriptScenes.bulkDelete(scenes.flatMap(row => row.id == null ? [] : [row.id]))
-  if (from !== 'shots' || shots.length) await db.motionDramaShots.bulkDelete(shots.flatMap(row => row.id == null ? [] : [row.id]))
+  if (from === 'outline' || from === 'script') await sceneTable.bulkDelete(scenes.flatMap(row => row.id == null ? [] : [row.id]))
+  if (from !== 'shots' || shots.length) await shotTable.bulkDelete(shots.flatMap(row => row.id == null ? [] : [row.id]))
   if (shotKeys.length) {
-    const refs = await db.motionDramaShotReferences.where('adaptationProjectId').equals(adaptationId).filter(row => shotKeys.includes(row.shotKey)).toArray()
-    await db.motionDramaShotReferences.bulkDelete(refs.flatMap(row => row.id == null ? [] : [row.id]))
+    const refs = await referenceTable.where('adaptationProjectId').equals(adaptationId).filter(row => shotKeys.includes(row.shotKey)).toArray()
+    await referenceTable.bulkDelete(refs.flatMap(row => row.id == null ? [] : [row.id]))
   }
   const [packs, issues] = await Promise.all([
-    db.motionDramaPromptPacks.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray(),
-    db.motionDramaReviewIssues.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray(),
+    packTable.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray(),
+    issueTable.where('adaptationProjectId').equals(adaptationId).filter(row => row.episodeNumber === episodeNumber).toArray(),
   ])
-  await db.motionDramaPromptPacks.bulkDelete(packs.flatMap(row => row.id == null ? [] : [row.id]))
-  await db.motionDramaReviewIssues.bulkDelete(issues.flatMap(row => row.id == null ? [] : [row.id]))
+  await packTable.bulkDelete(packs.flatMap(row => row.id == null ? [] : [row.id]))
+  await issueTable.bulkDelete(issues.flatMap(row => row.id == null ? [] : [row.id]))
+}
+
+export function motionDramaDraftTransactionTablesV1() {
+  return scopeTransactionTables(db.adaptationProjects, db.motionDramaProductions, db.motionDramaSeriesBibles, db.motionDramaEpisodes,
+    db.motionDramaScriptScenes, db.motionDramaAssetSubjects, db.motionDramaAssetVersions, db.motionDramaShots,
+    db.motionDramaShotReferences, db.motionDramaPromptPacks, db.motionDramaReviewIssues)
 }
 
 /** The only formal author-confirmed write boundary for all eight AI stages. */
 export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; payload: unknown; expectedAdaptationRevision: number; expectedProductionRevision: number; episodeNumber: number;
-  assertCommitAuthority?: () => Promise<void> }): Promise<void> {
+  commitTables?: Table[]; assertBeforeChange?: (transaction: Transaction) => Promise<void>;
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void> }): Promise<void> {
   const parsed = parseMotionDramaCandidatePayloadV1(input.stage, input.payload) as MotionDramaCandidatePayloadV1
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   if (roots.adaptation.sourceCoverage !== 'full-text') throw new Error('[motion-drama] 请先完成小说正文并显式同步完整来源，不能从一句话或空大纲直接跳过小说')
@@ -170,65 +194,63 @@ export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope
   const assetPrepared = input.stage === 'asset-bible'
     ? await Promise.all((parsed as MotionDramaAssetSubjectCandidateV1[]).map(async candidate => ({ candidate, contentHash: await hashCanonicalValue({ prompt: candidate.basePrompt, negativePrompt: candidate.negativePrompt, referenceBrief: candidate.referenceBrief }) })))
     : []
-  await db.transaction('rw', scopeTransactionTables(
-    db.adaptationProjects, db.motionDramaProductions, db.motionDramaSeriesBibles, db.motionDramaEpisodes,
-    db.motionDramaScriptScenes, db.motionDramaAssetSubjects, db.motionDramaAssetVersions, db.motionDramaShots,
-    db.motionDramaShotReferences, db.motionDramaPromptPacks, db.motionDramaReviewIssues,
-  ), async () => {
-    const [adaptation, production] = await Promise.all([db.adaptationProjects.get(roots.adaptation.id), db.motionDramaProductions.get(roots.production.id)])
+  await db.transaction('rw', scopeTransactionTables(...motionDramaDraftTransactionTablesV1(), ...input.commitTables ?? []), async transaction => {
+    const table = <T>(store: Table<T, number>) => motionTable(store, transaction)
+    const [adaptation, production] = await Promise.all([table(db.adaptationProjects).get(roots.adaptation.id), table(db.motionDramaProductions).get(roots.production.id)])
     if (!adaptation || !production || adaptation.revision !== input.expectedAdaptationRevision || production.revision !== input.expectedProductionRevision || production.currentEpisodeNumber !== input.episodeNumber) throw new Error('[motion-drama] 采纳 CAS 失败：生产内容已变化')
+    await input.assertBeforeChange?.(transaction)
     const scope = roots.scope
     // A pack is a frozen compilation of the series and material definitions.
     // Keep authored scenes/shots, but require explicit recompilation after upstream edits.
     if (input.stage === 'series-bible' || input.stage === 'asset-bible') {
-      await db.motionDramaPromptPacks.where('adaptationProjectId').equals(adaptation.id!).delete()
+      await table(db.motionDramaPromptPacks).where('adaptationProjectId').equals(adaptation.id!).delete()
     }
     if (input.stage === 'series-bible') {
-      const latest = await db.motionDramaSeriesBibles.where('adaptationProjectId').equals(adaptation.id!).last()
+      const latest = await table(db.motionDramaSeriesBibles).where('adaptationProjectId').equals(adaptation.id!).last()
       const version = (latest?.version ?? 0) + 1
       const bible = structuredClone(parsed as MotionDramaSeriesBibleV1)
-      const row: MotionDramaSeriesBibleRecordV1 = stampNewRecord(scope, 'motionDramaSeriesBibles', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, version, sourceManifestVersion: adaptation.activeSourceManifestVersion, bible, contentHash: await Dexie.waitFor(hashCanonicalValue(bible)), createdAt: now }, { owner: 'work' })
-      await db.motionDramaSeriesBibles.add(row)
-      await db.motionDramaProductions.update(production.id!, { activeSeriesBibleVersion: version })
+      const row: MotionDramaSeriesBibleRecordV1 = stampNewRecord(scope, 'motionDramaSeriesBibles', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, version, sourceManifestVersion: adaptation.activeSourceManifestVersion, bible, contentHash: hashCanonicalValueInTransactionV1(bible), createdAt: now }, { owner: 'work' })
+      await table(db.motionDramaSeriesBibles).add(row)
+      await table(db.motionDramaProductions).update(production.id!, { activeSeriesBibleVersion: version })
     } else if (input.stage === 'asset-bible') {
       for (const prepared of assetPrepared) {
         const candidate = prepared.candidate
-        const existing = await db.motionDramaAssetSubjects.where('adaptationProjectId').equals(adaptation.id!).filter(row => row.stableKey === candidate.stableKey).first()
+        const existing = await table(db.motionDramaAssetSubjects).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.stableKey === candidate.stableKey).first()
         const subject: MotionDramaAssetSubjectV1 = stampNewRecord(scope, 'motionDramaAssetSubjects', {
           ...(existing?.id ? { id: existing.id } : {}), projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion,
           ...structuredClone(candidate), selectedVersionKey: existing && existing.basePrompt === candidate.basePrompt && existing.appearance === candidate.appearance && existing.identity === candidate.identity ? existing.selectedVersionKey : null, authorStatus: 'confirmed', revision: (existing?.revision ?? 0) + 1,
           createdAt: existing?.createdAt ?? now, updatedAt: now,
         }, { owner: 'work' })
-        await db.motionDramaAssetSubjects.put(subject)
-        const versions = await db.motionDramaAssetVersions.where('adaptationProjectId').equals(adaptation.id!).filter(row => row.subjectKey === candidate.stableKey).toArray()
+        await table(db.motionDramaAssetSubjects).put(subject)
+        const versions = await table(db.motionDramaAssetVersions).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.subjectKey === candidate.stableKey).toArray()
         if (!versions.some(row => row.contentHash === prepared.contentHash)) {
           const version = Math.max(0, ...versions.map(row => row.version)) + 1
           const stableKey = `${candidate.stableKey}.v${version}`
           const versionRow: MotionDramaAssetVersionV1 = stampNewRecord(scope, 'motionDramaAssetVersions', { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, adaptationProjectId: adaptation.id!, subjectKey: candidate.stableKey, stableKey, version, prompt: candidate.basePrompt, negativePrompt: candidate.negativePrompt, referenceNotes: candidate.referenceBrief, blobObjectId: null, origin: 'prompt-only', provider: null, model: null, rights: null, contentHash: prepared.contentHash, createdAt: now, updatedAt: now }, { owner: 'work' })
-          await db.motionDramaAssetVersions.add(versionRow)
+          await table(db.motionDramaAssetVersions).add(versionRow)
         }
       }
     } else if (input.stage === 'episode-outline') {
       const candidate = parsed as MotionDramaEpisodeCandidateV1
-      const existing = await db.motionDramaEpisodes.where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === candidate.episodeNumber).first()
-      await clearEpisodeDownstream(adaptation.id!, candidate.episodeNumber, 'outline')
+      const existing = await table(db.motionDramaEpisodes).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === candidate.episodeNumber).first()
+      await clearEpisodeDownstream(adaptation.id!, candidate.episodeNumber, 'outline', transaction)
       const row: MotionDramaEpisodeV1 = stampNewRecord(scope, 'motionDramaEpisodes', { ...(existing?.id ? { id: existing.id } : {}), projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), authorStatus: 'confirmed', revision: (existing?.revision ?? 0) + 1, createdAt: existing?.createdAt ?? now, updatedAt: now }, { owner: 'work' })
-      await db.motionDramaEpisodes.put(row)
+      await table(db.motionDramaEpisodes).put(row)
     } else if (input.stage === 'episode-script') {
       const scenes = parsed as MotionDramaScriptSceneCandidateV1[]
       if (scenes.some(row => row.episodeNumber !== input.episodeNumber)) throw new Error('[motion-drama] 剧本候选混入其他集')
-      await clearEpisodeDownstream(adaptation.id!, input.episodeNumber, 'script')
-      await db.motionDramaScriptScenes.bulkAdd(scenes.map(candidate => stampNewRecord(scope, 'motionDramaScriptScenes', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' })))
+      await clearEpisodeDownstream(adaptation.id!, input.episodeNumber, 'script', transaction)
+      await table(db.motionDramaScriptScenes).bulkAdd(scenes.map(candidate => stampNewRecord(scope, 'motionDramaScriptScenes', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' })))
     } else if (input.stage === 'shot-design') {
       const shots = parsed as MotionDramaShotCandidateV1[]
       if (shots.some(row => row.episodeNumber !== input.episodeNumber)) throw new Error('[motion-drama] 分镜候选混入其他集')
-      const validScenes = new Set((await db.motionDramaScriptScenes.where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()).map(row => row.stableKey))
+      const validScenes = new Set((await table(db.motionDramaScriptScenes).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()).map(row => row.stableKey))
       if (shots.some(row => !validScenes.has(row.sceneKey))) throw new Error('[motion-drama] 分镜引用了当前集之外的场景')
-      await clearEpisodeDownstream(adaptation.id!, input.episodeNumber, 'shots')
-      await db.motionDramaShots.bulkAdd(shots.map(candidate => stampNewRecord(scope, 'motionDramaShots', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' })))
+      await clearEpisodeDownstream(adaptation.id!, input.episodeNumber, 'shots', transaction)
+      await table(db.motionDramaShots).bulkAdd(shots.map(candidate => stampNewRecord(scope, 'motionDramaShots', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), authorStatus: 'confirmed' as const, revision: 1, createdAt: now, updatedAt: now }, { owner: 'work' })))
     } else if (input.stage === 'image-prompts' || input.stage === 'video-prompts') {
       const candidates = parsed as Array<MotionDramaImagePromptCandidateV1 | MotionDramaVideoPromptCandidateV1>
-      const shots = await db.motionDramaShots.where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
+      const shots = await table(db.motionDramaShots).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
       if (candidates.length !== shots.length) throw new Error('[motion-drama] Prompt IR 必须完整覆盖当前集全部镜头')
       const byKey = new Map(shots.map(row => [row.stableKey, row]))
       const updates = candidates.map(candidate => {
@@ -239,23 +261,23 @@ export async function adoptMotionDramaCandidateV1(input: { scope: WorkspaceScope
       for (const { candidate, shot } of updates) {
         if (input.stage === 'image-prompts') {
           const image = candidate as MotionDramaImagePromptCandidateV1
-          await db.motionDramaShots.update(shot.id!, { imagePrompt: image.imagePrompt, negativeImagePrompt: image.negativeImagePrompt, firstFramePrompt: image.firstFramePrompt, keyFramePrompt: image.keyFramePrompt, lastFramePrompt: image.lastFramePrompt, revision: shot.revision + 1, updatedAt: now })
+          await table(db.motionDramaShots).update(shot.id!, { imagePrompt: image.imagePrompt, negativeImagePrompt: image.negativeImagePrompt, firstFramePrompt: image.firstFramePrompt, keyFramePrompt: image.keyFramePrompt, lastFramePrompt: image.lastFramePrompt, revision: shot.revision + 1, updatedAt: now })
         } else {
           const video = candidate as MotionDramaVideoPromptCandidateV1
-          await db.motionDramaShots.update(shot.id!, { videoPrompt: video.videoPrompt, negativeVideoPrompt: video.negativeVideoPrompt, revision: shot.revision + 1, updatedAt: now })
+          await table(db.motionDramaShots).update(shot.id!, { videoPrompt: video.videoPrompt, negativeVideoPrompt: video.negativeVideoPrompt, revision: shot.revision + 1, updatedAt: now })
         }
       }
-      const packs = await db.motionDramaPromptPacks.where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
-      await db.motionDramaPromptPacks.bulkDelete(packs.flatMap(row => row.id == null ? [] : [row.id]))
+      const packs = await table(db.motionDramaPromptPacks).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
+      await table(db.motionDramaPromptPacks).bulkDelete(packs.flatMap(row => row.id == null ? [] : [row.id]))
     } else {
       const issues = parsed as MotionDramaReviewIssueCandidateV1[]
       if (issues.some(row => row.episodeNumber !== input.episodeNumber)) throw new Error('[motion-drama] 审查候选混入其他集')
-      const previous = await db.motionDramaReviewIssues.where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
-      await db.motionDramaReviewIssues.bulkDelete(previous.flatMap(row => row.id == null ? [] : [row.id]))
-      if (issues.length) await db.motionDramaReviewIssues.bulkAdd(issues.map(candidate => stampNewRecord(scope, 'motionDramaReviewIssues', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), status: 'open' as const, reviewedRevision: production.revision, createdAt: now, updatedAt: now }, { owner: 'work' })))
+      const previous = await table(db.motionDramaReviewIssues).where('adaptationProjectId').equals(adaptation.id!).filter(row => row.episodeNumber === input.episodeNumber).toArray()
+      await table(db.motionDramaReviewIssues).bulkDelete(previous.flatMap(row => row.id == null ? [] : [row.id]))
+      if (issues.length) await table(db.motionDramaReviewIssues).bulkAdd(issues.map(candidate => stampNewRecord(scope, 'motionDramaReviewIssues', { projectId: scope.projectId, workId: scope.workId, adaptationProjectId: adaptation.id!, manifestVersion: adaptation.activeSourceManifestVersion, ...structuredClone(candidate), status: 'open' as const, reviewedRevision: production.revision, createdAt: now, updatedAt: now }, { owner: 'work' })))
     }
-    await db.motionDramaProductions.update(production.id!, { phase: nextPhase(input.stage, input.stage === 'quality-review' ? parsed as MotionDramaReviewIssueCandidateV1[] : []), revision: production.revision + 1, updatedAt: now })
-    await input.assertCommitAuthority?.()
+    await table(db.motionDramaProductions).update(production.id!, { phase: nextPhase(input.stage, input.stage === 'quality-review' ? parsed as MotionDramaReviewIssueCandidateV1[] : []), revision: production.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
   })
 }
 

@@ -4,6 +4,7 @@ import type { AuthoringCandidate } from '../node-authoring/contracts'
 import type { ScreenplaySceneStatus } from './screenplay'
 import type { AdaptationPlanningStageV1 } from './adaptation'
 import type { ComicEditorChangeV1, ComicPageStatus, ComicPanelStatus } from './comic'
+import type { MotionDramaProductionPhaseV1, MotionDramaPromptStageV1 } from './motion-drama'
 
 export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
@@ -138,6 +139,8 @@ export interface SnapshotAuthorEditReceiptV1 {
     category: 'grounding' | 'dramaturgy' | 'page'; targetId: number; targetKey: string; targetRevision: number;
     reviewedPanels: { panelId: number; revision: number }[]; removedIssueIds: number[] }
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
+  motionDramaManual?: { productionId: number; adaptationId: number; productionRevision: number; adaptationRevision: number;
+    episodeNumber: number; stage: MotionDramaPromptStageV1; phase: MotionDramaProductionPhaseV1; recordIds: number[]; stageHash: string }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }
 }

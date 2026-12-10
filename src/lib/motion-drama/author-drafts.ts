@@ -1,10 +1,16 @@
-import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
+import type { Transaction } from 'dexie'
+import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import { coordinatePendingEditV1 } from '../authoring/pending-edit-coordinator'
-import type { WorkspaceScope } from '../types'
+import type { MotionDramaPromptStageV1, WorkspaceScope } from '../types'
 
-export async function readMotionAuthorDraft(scope: WorkspaceScope, key: string): Promise<string | null> {
-  const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null, purpose: `motion-author-draft:${key}`, title: '漫剧素材编辑草稿' })
-  const rows = await readAgentEvents(conversation.id!, scope)
+export function motionManualDraftKeyV1(stage: MotionDramaPromptStageV1, episodeNumber: number, productionRevision: number) {
+  return `manual:${stage}:${episodeNumber}:${productionRevision}`
+}
+
+export async function readMotionAuthorDraft(scope: WorkspaceScope, key: string, transaction?: Transaction): Promise<string | null> {
+  const conversation = await readActiveAgentConversationV1(scope, `motion-author-draft:${key}`, null, transaction)
+  if (conversation?.id == null) return null
+  const rows = await readAgentEvents(conversation.id, scope, transaction)
   return rows[rows.length-1]?.content ?? null
 }
 export function saveMotionAuthorDraft(scope: WorkspaceScope, key: string, content: string) {

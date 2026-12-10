@@ -1,7 +1,7 @@
 import { liveQuery } from 'dexie'
 import { Link, useNavigate } from 'react-router'
 import { useDialog } from '../shared/Dialog'
-import { readMotionAuthorDraft, saveMotionAuthorDraft } from '../../lib/motion-drama/author-drafts'
+import { motionManualDraftKeyV1, readMotionAuthorDraft, saveMotionAuthorDraft } from '../../lib/motion-drama/author-drafts'
 import { exportMotionMaterialBundle } from '../../lib/motion-drama/delivery'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { downloadJSON, exportProjectJSON } from '../../lib/export/json-export'
@@ -331,13 +331,13 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
     if(!candidate||candidate.resuming)return
     const currentScope = scopeKey; const capturedScope = { ...taskScope }
     setCandidate({...candidate,text});setDraftStatus('正在保存草稿…')
-    const key=candidate.runId?`candidate:${candidate.runId}`:`manual:${candidate.stage}:${candidate.episodeNumber}:${candidate.productionRevision}`
+    const key=candidate.runId?`candidate:${candidate.runId}`:motionManualDraftKeyV1(candidate.stage,candidate.episodeNumber,candidate.productionRevision!)
     void saveMotionAuthorDraft(capturedScope,key,text).then(()=>{if(isCurrentScope(currentScope))setDraftStatus('编辑草稿已保存')}).catch(c=>{if(isCurrentScope(currentScope)){setDraftStatus('草稿保存失败');setError(String(c))}})
   }
   const openManual=async(stage:MotionDramaPromptStageV1)=>{
     if(!snapshot)return
     const currentScope = scopeKey; const serial = ++selectionSerial.current
-    const key=`manual:${stage}:${snapshot.production.currentEpisodeNumber}:${snapshot.production.revision}`
+    const key=motionManualDraftKeyV1(stage,snapshot.production.currentEpisodeNumber,snapshot.production.revision)
     try{const text=await readMotionAuthorDraft(taskScope,key)??JSON.stringify(motionStageDraft(snapshot,stage,units.map(row=>row.sourceUnitKey)),null,2);if(isCurrentScope(currentScope)&&selectionSerial.current===serial&&visibleEpisode.current===snapshot.production.currentEpisodeNumber)setCandidate({scopeKey:currentScope,runId:0,stage,text,productionRevision:snapshot.production.revision,adaptationRevision:snapshot.adaptation.revision,episodeNumber:snapshot.production.currentEpisodeNumber})}catch(c){if(isCurrentScope(currentScope))setError(String(c))}
   }
   const syncSource=async()=>{

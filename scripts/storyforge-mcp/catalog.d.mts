@@ -1028,6 +1028,10 @@ export interface McpToolArguments {
     decision: 'adopt' | 'reject'; authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
   storyforge_motion_status: Record<string, never>
   storyforge_motion_episode_set: RequestKey & { episodeNumber: number; productionRevision: number }
+  storyforge_motion_manual_read: RequestKey & { adaptationRevision: number; productionRevision: number; manifestHash: string; episodeNumber: number; stage: MotionStage }
+  storyforge_motion_manual_save: Omit<McpToolArguments['storyforge_motion_manual_read'], 'stage'> & {
+    stage: Exclude<MotionStage, 'quality-review'>; authorPayload: string; allowReplaceDownstream?: boolean
+  }
   storyforge_motion_generate: RequestKey & { stage: MotionStage; episodeNumber: number; adaptationRevision: number;
     productionRevision: number; manifestHash: string; authorInstruction?: string }
   storyforge_motion_task_get: { runId: number }
