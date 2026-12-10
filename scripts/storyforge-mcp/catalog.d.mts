@@ -406,6 +406,7 @@ export interface McpToolArguments {
     connectorId: string; tool: string; input: Record<string, Json> }
   storyforge_extension_tool_read: RequestKey & McpToolArguments['storyforge_extension_tool_get'] & { expectedSequence: number }
   storyforge_extension_tool_task: McpToolArguments['storyforge_extension_tool_read'] & { action: 'query' | 'cancel' }
+  storyforge_extension_tool_stop_wait: { operationId: string }
   storyforge_extension_ai_runs: { owner: 'work' | 'world'; beforeRunId?: number }
   storyforge_extension_ai_get: { owner: 'work' | 'world'; runId: number }
   storyforge_extension_ai_start: RequestKey & { owner: 'work' | 'world'; profileId: number; expectedProfileRevision: number;

@@ -3693,6 +3693,8 @@ test('MCP uses the native Workshop external tool review and reads its saved resu
   const requests: string[] = []
   const calls: unknown[] = []
   const remoteIds: unknown[] = []
+  let releaseStalledResponse!: () => void
+  const stalledResponse = new Promise<void>(resolve => { releaseStalledResponse = resolve })
   const resultContent = [{ type: 'text', text: '隔离资料服务找到了灯塔。' }]
   let remoteStatus = 'working'
   const task = () => ({ taskId: 'lighthouse-1', status: remoteStatus, ttlMs: 600_000,
@@ -3719,6 +3721,7 @@ test('MCP uses the native Workshop external tool review and reads its saved resu
     }] }
     else if (body.method === 'tools/call') {
       calls.push(body.params.arguments)
+      if (body.params.arguments.query === '等待外部结果') await stalledResponse
       result = body.params.arguments.query === '长任务' ? { ...task(), resultType: 'task' }
         : { resultType: 'complete', content: resultContent }
     } else if (body.method === 'tasks/get' || body.method === 'tasks/cancel') {
@@ -3726,7 +3729,9 @@ test('MCP uses the native Workshop external tool review and reads its saved resu
       if (body.method === 'tasks/cancel') remoteStatus = 'cancelled'
       result = { ...task(), resultType: 'complete' }
     } else throw new Error('Unexpected method ' + body.method)
-    await route.fulfill({ json: { jsonrpc: '2.0', id: body.id, result }, headers: { 'access-control-allow-origin': '*' } })
+    const response = { json: { jsonrpc: '2.0', id: body.id, result }, headers: { 'access-control-allow-origin': '*' } }
+    if (body.method === 'tools/call' && body.params.arguments.query === '等待外部结果') await route.fulfill(response).catch(() => {})
+    else await route.fulfill(response)
   })
 
   const original = await readFile('public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin')
@@ -3850,7 +3855,24 @@ test('MCP uses the native Workshop external tool review and reads its saved resu
     expect((await invoke(client, 'operation_get', { operationId: long.operationId })).state).toBe('cancelled')
     expect(remoteIds).toEqual(['lighthouse-1', 'lighthouse-1'])
     expect(calls).toEqual([{ query: '灯塔' }, { query: '长任务' }])
-  } finally { await client.close() }
+
+    expect((await invoke(client, 'extension_tool_stop_wait', { operationId: ask.operationId })).state).toBe('not_available')
+    const slowArgs = start(profiles[1], 'stop-one-native-tool-wait', '等待外部结果')
+    const slow = await invoke(client, 'extension_tool_start', slowArgs)
+    expect((await invoke(client, 'extension_tool_stop_wait', { operationId: slow.operationId })).state).toBe('awaiting_author')
+    await approve('确认执行一次外部工具', true)
+    await expect.poll(() => calls).toContainEqual({ query: '等待外部结果' })
+    const stopped = await invoke(client, 'extension_tool_stop_wait', { operationId: slow.operationId })
+    expect(stopped).toMatchObject({ state: 'needs_verification', operationId: slow.operationId,
+      result: { owner: 'world', status: 'paused', hasResult: false, pendingRemoteTask: false } })
+    expect((await get('world', stopped.result?.runId)).result).toMatchObject({ status: 'paused', hasResult: false })
+    expect((await invoke(client, 'extension_tool_start', slowArgs)).result?.runId).toBe(stopped.result?.runId)
+    expect(calls.filter(args => (args as { query: string }).query === '等待外部结果')).toHaveLength(1)
+    expect(remoteIds).toEqual(['lighthouse-1', 'lighthouse-1'])
+  } finally {
+    releaseStalledResponse()
+    await client.close()
+  }
 })
 
 test('MCP runs native Workshop AI tasks through authorized model dispatch, drafts and adoption', async ({ page }) => {

@@ -824,6 +824,7 @@ export class McpApplication {
   private readonly pending = new Map<string, PendingRequest>()
   private readonly creatorPreflights = new Map<string, McpOpenWorldCreatorPreflight>()
   private readonly executing = new Set<string>()
+  private readonly extensionToolWaits = new Map<string, { controller: AbortController; done: Promise<McpResult> }>()
   private readonly attachments = new McpAttachments()
   private readonly coverImageRequests = new Map<number, { controller: AbortController; settled: Promise<void> }>()
   private proseStreamActive = false
@@ -1172,6 +1173,7 @@ export class McpApplication {
       switch (command.name) {
         case 'storyforge_operation_get': result = await this.getOperation(command.args.operationId); break
         case 'storyforge_operation_cancel': result = await this.cancel(command.args.operationId); break
+        case 'storyforge_extension_tool_stop_wait': result = await this.stopExtensionToolWait(command.args.operationId); break
         case 'storyforge_device_account_status': {
           const { readMcpAccountWindow } = await import('./account')
           result = { state: 'available', result: await readMcpAccountWindow(this.auth, this.accountWindow) }
@@ -8029,6 +8031,26 @@ export class McpApplication {
     return mcpReceiptResult(row)
   }
 
+  private async withExtensionToolWait(id: string, execute: (signal: AbortSignal) => Promise<McpResult>) {
+    const controller = new AbortController()
+    const done = execute(controller.signal)
+    this.extensionToolWaits.set(id, { controller, done })
+    try { return await done }
+    finally { this.extensionToolWaits.delete(id) }
+  }
+
+  private async stopExtensionToolWait(id: string): Promise<McpResult> {
+    const row = await this.findOperation(id)
+    if (!row || (row.name !== 'storyforge_extension_tool_start' && row.name !== 'storyforge_extension_tool_task')) throw mcpUnavailable()
+    await readAuthorizedWorkspace(this.auth)
+    const active = this.extensionToolWaits.get(id)
+    if (!active) return this.getOperation(id)
+    active.controller.abort()
+    const result = await active.done.catch(() => undefined)
+    await readAuthorizedWorkspace(this.auth)
+    return result ? { ...result, operationId: id } : this.getOperation(id)
+  }
+
   async approve(id: string, visualInspectionConfirmed = false, creatorAcknowledgements?: OpenWorldCreatorAcknowledgements,
     modelConnectionDraft?: McpModelConnectionDraft, referenceRightsConfirmed = false, extensionToolToken?: string,
     githubConnectionDraft?: McpGitHubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false): Promise<void> {
@@ -8779,8 +8801,9 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_extension_tool_start') {
       if (pending.extensionTool?.kind !== 'start') throw mcpUnavailable()
+      const approved = pending.extensionTool
       const { startMcpExtensionTool } = await import('./workshop-tools')
-      return startMcpExtensionTool(this.auth, command.args, pending.extensionTool, row, extensionToolToken)
+      return this.withExtensionToolWait(row.id, signal => startMcpExtensionTool(this.auth, command.args, approved, row, extensionToolToken, signal))
     }
     if (command.name === 'storyforge_extension_tool_read') {
       if (pending.extensionTool?.kind !== 'read') throw mcpUnavailable()
@@ -8793,8 +8816,9 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_extension_tool_task') {
       if (pending.extensionTool?.kind !== 'task') throw mcpUnavailable()
+      const approved = pending.extensionTool
       const { changeMcpExtensionToolTask } = await import('./workshop-tools')
-      return changeMcpExtensionToolTask(this.auth, command.args, pending.extensionTool, extensionToolToken)
+      return this.withExtensionToolWait(row.id, signal => changeMcpExtensionToolTask(this.auth, command.args, approved, extensionToolToken, signal))
     }
     if (command.name === 'storyforge_extension_ai_start') {
       if (pending.extensionAi?.kind !== 'start') throw mcpUnavailable()

@@ -178,13 +178,16 @@ export async function recoverMcpExtensionToolOperation(auth: McpAuthorization, o
   return stateFromRun(run, owner)
 }
 
-export async function startMcpExtensionTool(auth: McpAuthorization, input: Start, approved: StartReview, operation: Operation, token?: string) {
+export async function startMcpExtensionTool(auth: McpAuthorization, input: Start, approved: StartReview, operation: Operation,
+  token?: string, waitSignal?: AbortSignal): Promise<McpResult> {
   const current = await currentTool(auth, input)
   if (current.preview.hash !== approved.callHash) throw changedTool()
   const actorKey = await extensionActorKey()
   const expiry = AbortSignal.timeout(Math.max(1, auth.expiresAt - Date.now()))
+  const signal = AbortSignal.any(waitSignal ? [auth.signal, expiry, waitSignal] : [auth.signal, expiry])
   try {
-    await runReviewedExtensionTool(current.request, approved.callHash, { token, signal: AbortSignal.any([auth.signal, expiry]) }, {
+    signal.throwIfAborted()
+    await runReviewedExtensionTool(current.request, approved.callHash, { token, signal }, {
       tables: [receipts, db.extensionProfiles, db.extensionContracts, db.extensionPackages],
       async assertCurrent(transaction) {
         if (transaction) guardMcpTransaction(auth, transaction)
@@ -202,6 +205,7 @@ export async function startMcpExtensionTool(auth: McpAuthorization, input: Start
     if (error instanceof McpActionError) throw error
     const result = await recoverMcpExtensionToolOperation(auth, input.owner, operation.id)
     if (result) return result
+    if (waitSignal?.aborted) return { state: 'cancelled', message: 'The local wait ended before a Workshop tool run was recorded.' }
     throw new McpActionError('invalid_input', 'The declared service did not accept the reviewed connection or input. Check it in Workshop.')
   }
   const result = await recoverMcpExtensionToolOperation(auth, input.owner, operation.id)
@@ -223,12 +227,14 @@ export async function readMcpExtensionToolResult(auth: McpAuthorization, input: 
     blob: new Blob([formatExtensionToolResult(run.checkpoint.result)], { type: 'application/json' }) }
 }
 
-export async function changeMcpExtensionToolTask(auth: McpAuthorization, input: Task, approved: Extract<RunReview, { kind: 'task' }>, token?: string): Promise<McpResult> {
+export async function changeMcpExtensionToolTask(auth: McpAuthorization, input: Task, approved: Extract<RunReview, { kind: 'task' }>,
+  token?: string, waitSignal?: AbortSignal): Promise<McpResult> {
   const run = await reviewedRun(auth, input, approved)
   const connector = await currentRemoteTask(auth, input, run)
   const expiry = AbortSignal.timeout(Math.max(1, auth.expiresAt - Date.now()))
-  const signal = AbortSignal.any([auth.signal, expiry])
+  const signal = AbortSignal.any(waitSignal ? [auth.signal, expiry, waitSignal] : [auth.signal, expiry])
   try {
+    signal.throwIfAborted()
     const connection = await connectExtensionMcp(connector, { token, signal })
     try {
       await currentRemoteTask(auth, input, await reviewedRun(auth, input, approved))
@@ -236,6 +242,10 @@ export async function changeMcpExtensionToolTask(auth: McpAuthorization, input: 
     } finally { await connection.close() }
   } catch (error) {
     if (error instanceof McpActionError) throw error
+    if (waitSignal?.aborted) {
+      const result = stateFromRun((await authorizedRun(auth, input)).run, input.owner)
+      return result.state === 'running' ? { ...result, state: 'needs_verification', message: 'The local wait ended. The saved Workshop task still has a remote identifier.' } : result
+    }
     return { state: 'needs_verification', message: 'Check the saved Workshop task or the service status. StoryForge will not repeat this request automatically.' }
   }
   const updated = (await authorizedRun(auth, input)).run
