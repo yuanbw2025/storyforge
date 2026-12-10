@@ -1,4 +1,5 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { characterChatPath } from '../character-interaction/navigation'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { CHAT_EXPERIENCE_FILE_LIMIT, describeChatExperienceV1, exportChatExperiencePackageV1, installChatExperiencePackageV1,
@@ -94,8 +95,7 @@ export async function recoverMcpChatExperienceInstall(owner: Owner, operationId:
   const assets = pkg.presentation?.assets ?? []
   if (assets.length !== install.assetCount || pkg.definition.title !== install.title) return undefined
   for (const asset of assets) await readProductReleaseMediaBytes({ scope: owner.scope, productReleaseId: install.releaseId, asset })
-  return { ...install, snapshotId: proof.snapshotId,
-    path: `/chat/play?project=${owner.scope.projectId}&work=${owner.scope.workId}` }
+  return { ...install, snapshotId: proof.snapshotId, path: characterChatPath('play', owner.scope) }
 }
 
 export async function importMcpChatExperience(owner: Owner, auth: McpAuthorization, file: PreparedMcpChatExperience, operationId: string) {

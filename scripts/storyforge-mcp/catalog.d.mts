@@ -1473,6 +1473,7 @@ export interface McpToolArguments {
     { type: 'wait' } | { type: 'event'; seedKey: string } | { type: 'offline'; days: number } |
     { type: 'major-change'; candidateKey: string; decision: 'accepted' | 'rejected' } }
   storyforge_chat_player_view: { sessionId: number }
+  storyforge_chat_player_open: RequestKey & RuntimeSaveHead & { sessionId: number }
   storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
   storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     text: string; audienceKeys: string[] | null }
@@ -1523,6 +1524,11 @@ export interface McpToolArguments {
   storyforge_chat_player_voice_get: { sessionId: number }
   storyforge_chat_player_voice_change: RequestKey & { sessionId: number; expectedRevision: string; change:
     { kind: 'volume'; volume: number } | { kind: 'voice'; participantKey: string; voiceURI: string } }
+  storyforge_chat_player_voice_session_get: { sessionId: number; messageId?: string }
+  storyforge_chat_player_voice_session_control: RequestKey & RuntimeSaveHead & { sessionId: number; expectedRevision: string;
+    action: { kind: 'listen' | 'finish' | 'pause' | 'resume' | 'stop' | 'confirm-transcript' | 'discard-transcript' }
+      | { kind: 'speak'; messageId: string; sourceHash: string } }
+  storyforge_chat_player_voice_transcript_read: RequestKey & RuntimeSaveHead & { sessionId: number; expectedRevision: string; transcriptHash: string }
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }

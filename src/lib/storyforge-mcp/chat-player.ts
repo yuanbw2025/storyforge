@@ -1,5 +1,6 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readPendingChatNarrativeRunsV1 } from '../character-interaction/narrative-turn'
+import { characterChatPath } from '../character-interaction/navigation'
 import { projectChatPlayerMessages } from '../character-interaction/player-messages'
 import { commitInteractionPlayerMessage } from '../character-interaction/runtime-commands'
 import { db } from '../db/schema'
@@ -88,6 +89,11 @@ export async function checkMcpChatSaveHead(owner: Owner, input: SaveHead) {
   const current = await readChat(owner, input.sessionId)
   if (current.view.baseSequence !== input.baseSequence || current.view.baseStateHash !== input.baseStateHash) throw moved()
   return current
+}
+
+export async function prepareMcpChatPlayerPath(owner: Owner, input: SaveHead) {
+  const { view } = await checkMcpChatSaveHead(owner, input)
+  return { view, path: characterChatPath('play', owner.scope, { sessionId: view.sessionId }) }
 }
 
 export function assertSameChatSave(current: ProductRuntimeSession, approved: ProductRuntimeSession) {

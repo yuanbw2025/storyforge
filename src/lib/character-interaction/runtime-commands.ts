@@ -11,23 +11,31 @@ import {assertChatTurnCompletionBindingV1} from './turn-completion';
 import {chatInquiryEvidenceVersionForContractV1, parseChatInquiryEvidenceVersionV1} from './inquiry-evidence';
 import type {ChatControlHandoffV1, ChatControlHandoffReviewV1} from './control-handoff-contract';
 import type { ProductRuntimeCommandEnvelopeV1 } from "../product/runtime-command-id";
-import { JsonObject, applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readProductRuntimeState, readProductRuntimeStateVersion, readSessionEvents, replayProductRuntimeEvents, stableJson, updateProductRuntimeSessionHeadV1, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
+import { JsonObject, applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readLatestSessionEventSequenceV1, readProductRuntimeState, readProductRuntimeStateVersion, readSessionEvents, replayProductRuntimeEvents, stableJson, updateProductRuntimeSessionHeadV1, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { assertTextOpenWorldRuntimeNewWorkV1 } from '../open-world/source-admission';
 import type { ProductRuntimeEventType, ProductRuntimeEvent, ProductRuntimeSession, InteractionMemoryKind } from "../types";
 import type { ChatNarrativeActionV1, ChatNarrativeActionReviewV1, ChatNarrativeTriggerV1, ChatSituationDraftV1, ChatSituationReviewV1 } from "../types/chat-narrative";
 
 export interface ChatComposerSendBindingV1 {scope: WorkspaceScope; sessionId: number; revision: number; text: string; audienceKeys?: string[] | null}
-export async function saveChatComposerDraftV1(input: {scope: WorkspaceScope; sessionId: number; expectedRevision: number; text: string; audienceKeys?: string[] | null}, host?: {
+export interface ChatComposerDraftAuthorizationV1 {
   operationId: string
+  expectedRuntimeSequence?: number
   assertCommitAuthority: (session: ProductRuntimeSession) => Promise<void>
-}): Promise<ChatComposerDraftV1> {
+}
+export async function saveChatComposerDraftV1(input: {scope: WorkspaceScope; sessionId: number; expectedRevision: number; text: string; audienceKeys?: string[] | null},
+  host?: ChatComposerDraftAuthorizationV1): Promise<ChatComposerDraftV1> {
   const request = structuredClone(input);
-  return db.transaction('rw', scopeTransactionTables(db.productRuntimeSessions), async () => {
+  const tables = scopeTransactionTables(db.productRuntimeSessions, ...(host?.expectedRuntimeSequence === undefined ? [] : [db.productRuntimeEvents]));
+  return db.transaction('rw', tables, async () => {
     const session = await readChatComposerSessionV1(request.scope, request.sessionId);
     if (!['active', 'paused'].includes(session.status)) throw new Error('已结束或归档的存档不能修改输入草稿。');
     if (host) await host.assertCommitAuthority(session);
     const current = session.chatComposerDraft === undefined ? null : parseChatComposerDraftV1(session.chatComposerDraft);
     if ((current?.revision ?? 0) !== request.expectedRevision) throw new ChatComposerConflictError(current);
+    if (host?.expectedRuntimeSequence !== undefined
+      && await readLatestSessionEventSequenceV1(request.sessionId) !== host.expectedRuntimeSequence) {
+      throw new ChatComposerConflictError(current);
+    }
     // An old text-only caller cannot silently widen a saved private draft.
     const audienceKeys = request.audienceKeys === undefined ? current?.audienceKeys : request.audienceKeys;
     const draft = parseChatComposerDraftV1({version: 1, text: request.text, revision: request.expectedRevision + 1, updatedAt: Date.now(),

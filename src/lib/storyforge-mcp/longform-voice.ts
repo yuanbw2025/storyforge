@@ -6,27 +6,18 @@ import { masterConversationPendingCandidatesV1 } from '../agent/master-conversat
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { speechText } from '../longform-voice/contract'
 import { findMountedLongformVoice, isLongformVoiceReply, type LongformVoiceTarget } from '../longform-voice/mounted-voice'
-import type { VoiceObserver, VoiceOutcome, VoiceSession } from '../longform-voice/session'
+import type { VoiceSession } from '../longform-voice/session'
 import { parseAgentEventPayload } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { checkMcpLongformGroup } from './longform-draft'
+import { nativeVoiceInstanceId, observeMcpVoice } from './native-voice'
 
 type VoiceRead = McpToolArguments['storyforge_longform_voice_status']
 type VoiceChange = McpToolArguments['storyforge_longform_voice_change']
 type VoiceTranscriptRead = McpToolArguments['storyforge_longform_voice_transcript_read']
-const instances = new WeakMap<object, string>()
 const changed = () => new McpActionError('conflict', 'Review the current voice session, source and settings in the authorized longform panel again.')
-
-function instanceId(value: object) {
-  let id = instances.get(value)
-  if (!id) {
-    id = crypto.randomUUID()
-    instances.set(value, id)
-  }
-  return id
-}
 
 async function readTarget(owner: WorkspaceOwnershipResolution, worldGroupId: number | null): Promise<LongformVoiceTarget> {
   await checkMcpLongformGroup(owner, worldGroupId)
@@ -51,7 +42,8 @@ function captureVoice(auth: McpAuthorization, target: LongformVoiceTarget) {
     hasError: Boolean(snapshot.error), inputMode: preferences.inputMode, outputMode: preferences.outputMode,
     conversationId: target.conversationId, worldGroupId: target.worldGroupId,
   }
-  const revision = hashCanonicalValueInTransactionV1({ session: instanceId(session), config: instanceId(preferences), generation, state })
+  const revision = hashCanonicalValueInTransactionV1({ session: nativeVoiceInstanceId(session),
+    config: nativeVoiceInstanceId(preferences), generation, state })
   return { panel, session, preferences, status: { ...state, revision }, target }
 }
 
@@ -136,25 +128,9 @@ export function startMcpLongformVoice(auth: McpAuthorization,
   const { session, preferences, speech, target } = prepared
   const live = captureVoice(auth, target)
   if (live.status.revision !== prepared.status.revision) throw changed()
-  if (navigator.userActivation && !navigator.userActivation.isActive) {
-    throw new McpActionError('conflict', 'Confirm in the StoryForge window again while it can access the device voice controls.')
-  }
-  let settle!: VoiceObserver
-  const settled = new Promise<VoiceOutcome>(resolve => { settle = resolve })
-  const stop = () => session.cancelObserved(settle)
-  const expiry = setTimeout(stop, Math.max(0, auth.expiresAt - Date.now()))
-  auth.signal.addEventListener('abort', stop, { once: true })
-  const done = settled.finally(() => {
-    clearTimeout(expiry)
-    auth.signal.removeEventListener('abort', stop)
-  })
-  const begin = action === 'listen' ? session.listen(preferences, settle) : session.speak(speech!.original, preferences, settle)
-  void begin.catch(() => { settle({ kind: 'failed' }); stop() })
   const identity = { conversationId: target.conversationId, worldGroupId: target.worldGroupId }
-  return { stop, done, session, identity, read: () => {
-    const { phase, error } = session.readState().snapshot
-    return { ...identity, phase, hasError: Boolean(error) }
-  } }
+  return observeMcpVoice(auth, session, identity, observer => action === 'listen'
+    ? session.listen(preferences, observer) : session.speak(speech!.original, preferences, observer))
 }
 
 export async function makeMcpVoiceTranscript(operationId: string, session: VoiceSession, text: string, signal: AbortSignal): Promise<McpVoiceTranscript> {

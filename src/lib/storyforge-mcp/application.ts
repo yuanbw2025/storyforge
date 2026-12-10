@@ -3,7 +3,8 @@ import type { ClientAccountWindow } from '../account/client-account'
 import type { McpAccountReview } from './account'
 import type { McpClientUpdateReview } from './client-update'
 import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
-import type { McpVoiceTranscript, startMcpLongformVoice } from './longform-voice'
+import type { McpVoiceTranscript } from './longform-voice'
+import type { observeMcpVoice } from './native-voice'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -859,7 +860,7 @@ export class McpApplication {
     diagnostic: import('../open-world/creator-quality-calibration').TextOpenWorldCreatorCalibrationOutputFailureV1 }>()
   private readonly executing = new Set<string>()
   private readonly extensionToolWaits = new Map<string, { controller: AbortController; done: Promise<McpResult> }>()
-  private longformVoice?: Pick<ReturnType<typeof startMcpLongformVoice>, 'read' | 'stop'> & { operationId: string; done: Promise<void> }
+  private readonly voiceActivities = new Map<string, Pick<ReturnType<typeof observeMcpVoice>, 'read' | 'stop'> & { done: Promise<void> }>()
   private longformVoiceCapture?: { transcript?: McpVoiceTranscript }
   private performanceLab?: { activity: McpPerformanceLabActivity; controller: AbortController; done: Promise<McpResult> }
   private readonly productMediaScans = new Map<string, { controller: AbortController; done: Promise<McpResult>;
@@ -868,6 +869,27 @@ export class McpApplication {
   private readonly coverImageRequests = new Map<number, { controller: AbortController; settled: Promise<void> }>()
   private proseStreamActive = false
   private chapterAfterActive = false
+
+  private async recordLiveVoice(id: string, activity: ReturnType<typeof observeMcpVoice>,
+    update: (outcome: McpResult) => Promise<McpReceipt | undefined>,
+    onTranscript: (text: string) => Promise<Record<string, unknown> | undefined>,
+    source: Record<string, unknown> | undefined) {
+    const finish = async (): Promise<McpResult> => {
+      const outcome = await activity.done
+      const { identity } = activity
+      if (outcome.kind === 'cancelled' || this.auth.signal.aborted) return { state: 'cancelled', result: identity }
+      if (outcome.kind === 'failed') return { state: 'failed', message: 'Review the native voice status in StoryForge.' }
+      if (outcome.kind === 'played') return { state: 'completed', result: { ...identity, played: true, source } }
+      const transcript = await onTranscript(outcome.text)
+      if (!transcript || this.auth.signal.aborted) return { state: 'cancelled', result: identity }
+      return { state: 'completed', result: { ...identity, ...transcript } }
+    }
+    const done = finish().then(async outcome => {
+      if (!await update(outcome)) throw Error('The original voice receipt could not be written.')
+    })
+    this.voiceActivities.set(id, { read: activity.read, stop: activity.stop, done })
+    try { await done } finally { this.voiceActivities.delete(id) }
+  }
 
   private approvedCreatorPreflight(operationId: string) {
     const reviewed = this.creatorPreflights.get(operationId)
@@ -990,7 +1012,7 @@ export class McpApplication {
   dispose() {
     this.performanceLab?.controller.abort()
     this.longformVoiceCapture = undefined
-    this.longformVoice?.stop()
+    for (const voice of this.voiceActivities.values()) voice.stop()
     for (const scan of this.productMediaScans.values()) scan.controller.abort()
     this.pending.clear()
     this.creatorCalibrationFailures.clear()
@@ -2820,6 +2842,11 @@ export class McpApplication {
           result = { state: 'available', result: await getMcpChatVoice(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_chat_player_voice_session_get': {
+          const { getMcpChatVoiceSession } = await import('./chat-live-voice')
+          result = { state: 'available', result: await getMcpChatVoiceSession(this.auth, owner!, command.args) }
+          break
+        }
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
@@ -2994,8 +3021,8 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
-    const voice = this.longformVoice
-    if (row.name === 'storyforge_longform_voice_change' && row.state === 'running' && voice?.operationId === row.id) {
+    const voice = this.voiceActivities.get(row.id)
+    if (row.state === 'running' && voice) {
       return { ...result, result: voice.read() }
     }
     const performance = this.performanceLab?.activity
@@ -4620,7 +4647,8 @@ export class McpApplication {
       const native = await recoverMcpChatSend(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
-    if (row.nativeRuntimeSessionId && row.name === 'storyforge_chat_player_draft_save' && ['running', 'needs_verification'].includes(row.state)) {
+    if (row.nativeRuntimeSessionId && ['running', 'needs_verification'].includes(row.state)
+      && (row.name === 'storyforge_chat_player_draft_save' || row.name === 'storyforge_chat_player_voice_session_control')) {
       const { recoverMcpChatDraftSave } = await import('./chat-draft')
       const native = await recoverMcpChatDraftSave(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
@@ -5159,6 +5187,26 @@ export class McpApplication {
       const transcript = await readMcpVoiceTranscript(this.auth, owner, command.args, this.longformVoiceCapture?.transcript)
       pending.target = owner.work.title
       pending.authorText = { field: { label: '本次麦克风识别文字', value: await transcript.blob.text(),
+        proposed: '将这份识别文字交给当前 MCP 连接。' } }
+    }
+    if (command.name === 'storyforge_chat_player_voice_session_control') {
+      const { prepareMcpChatVoiceSession } = await import('./chat-live-voice')
+      const { native, speech, voice } = await prepareMcpChatVoiceSession(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      const { kind } = command.args.action
+      const actions = { listen: '使用当前设备的麦克风和浏览器识别。识别文字须单独确认才会进入输入框。',
+        finish: '结束当前录音并在应用内核对识别文字。', speak: '在此设备上朗读这条当前玩家可见的角色对白。',
+        stop: '停止当前朗读或放弃当前录音。', pause: '暂停当前角色朗读。', resume: '继续当前角色朗读。',
+        'discard-transcript': '放弃以下尚未填写的识别文字。',
+        'confirm-transcript': '将以下文字追加到此存档、此听众的未发送草稿。' }
+      pending.target = native.view.title
+      pending.authorText = { field: { label: '角色聊天语音', proposed: actions[kind],
+        value: speech?.spoken ?? (kind === 'confirm-transcript' || kind === 'discard-transcript' ? voice.transcript : undefined) } }
+    }
+    if (command.name === 'storyforge_chat_player_voice_transcript_read') {
+      const { readMcpChatVoiceTranscript } = await import('./chat-live-voice')
+      const transcript = await readMcpChatVoiceTranscript(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = transcript.title
+      pending.authorText = { field: { label: '本次麦克风识别文字', value: transcript.text,
         proposed: '将这份识别文字交给当前 MCP 连接。' } }
     }
     if (command.name === 'storyforge_longform_candidate_change') {
@@ -7700,6 +7748,11 @@ export class McpApplication {
       const { previewMcpChatUpgrade } = await import('./chat-upgrade')
       pending.chatUpgrade = await previewMcpChatUpgrade(await readAuthorizedWorkspace(this.auth), command.args)
     }
+    if (command.name === 'storyforge_chat_player_open') {
+      const { prepareMcpChatPlayerPath } = await import('./chat-player')
+      const { view } = await prepareMcpChatPlayerPath(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = view.title
+    }
     if (command.name === 'storyforge_chat_authoring_consult_generate' || command.name === 'storyforge_chat_authoring_consult_candidate_read' ||
       command.name === 'storyforge_chat_authoring_consult_response_read' || command.name === 'storyforge_chat_authoring_consult_adopt' ||
       command.name === 'storyforge_chat_authoring_consult_recover' || command.name === 'storyforge_chat_authoring_consult_end' ||
@@ -8342,8 +8395,8 @@ export class McpApplication {
     assertMcpAuthorization(this.auth)
     const target = await this.findOperation(id)
     if (!target) throw mcpUnavailable()
-    const voice = this.longformVoice
-    if (target.name === 'storyforge_longform_voice_change' && voice?.operationId === id) {
+    const voice = this.voiceActivities.get(id)
+    if (voice) {
       await readAuthorizedWorkspace(this.auth)
       voice.stop()
       await voice.done.catch(() => undefined)
@@ -8577,7 +8630,8 @@ export class McpApplication {
         commandId: command.args.commandId, requestFingerprint: command.args.requestFingerprint } } : {}),
       ...(command.name === 'storyforge_chat_player_narrative_compare' || command.name === 'storyforge_chat_player_memory_change' || command.name === 'storyforge_chat_player_scene_change' ||
         command.name === 'storyforge_chat_player_media_generate' || command.name === 'storyforge_chat_player_memory_generate' ||
-        command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send'
+        command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send' ||
+        (command.name === 'storyforge_chat_player_voice_session_control' && command.args.action.kind === 'confirm-transcript')
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_chat_player_memory_review_resume' || command.name === 'storyforge_chat_player_memory_candidate_record' ||
         command.name === 'storyforge_chat_player_memory_run_cancel' ? { nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId } : {}),
@@ -8743,25 +8797,11 @@ export class McpApplication {
         voiceStarted = true
         const capture: { transcript?: McpVoiceTranscript } | undefined = kind === 'listen' ? {} : undefined
         if (capture) this.longformVoiceCapture = capture
-        const done = (async () => {
-          const outcome = await active.done
-          if (outcome.kind === 'cancelled' || this.auth.signal.aborted) {
-            await update({ state: 'cancelled', result: active.identity })
-          } else if (outcome.kind === 'failed') {
-            await update({ state: 'failed', message: 'Review the native voice status in StoryForge.' })
-          } else if (outcome.kind === 'transcript') {
-            const transcript = await operations.makeMcpVoiceTranscript(id, active.session, outcome.text, this.auth.signal)
-            if (capture && this.longformVoiceCapture === capture) capture.transcript = transcript
-            await update({ state: 'completed', result: { ...active.identity, recognized: true, characters: transcript.characters,
-              transcriptHash: transcript.sha256 } })
-          } else {
-            await update({ state: 'completed', result: { ...active.identity, played: true, source: prepared.speech?.ref } })
-          }
-        })()
-        this.longformVoice = { operationId: id, read: active.read, stop: active.stop, done }
-        try { await done } finally {
-          if (this.longformVoice?.operationId === id) this.longformVoice = undefined
-        }
+        await this.recordLiveVoice(id, active, update, async text => {
+          const transcript = await operations.makeMcpVoiceTranscript(id, active.session, text, this.auth.signal)
+          if (capture && this.longformVoiceCapture === capture) capture.transcript = transcript
+          return { recognized: true, characters: transcript.characters, transcriptHash: transcript.sha256 }
+        }, prepared.speech?.ref)
         return
       }
       if (command.name === 'storyforge_longform_voice_transcript_read') {
@@ -8770,6 +8810,29 @@ export class McpApplication {
         const transcript = await readMcpVoiceTranscript(this.auth, owner, command.args, this.longformVoiceCapture?.transcript)
         const attachment = await this.attachments.add(transcript.blob, transcript.filename, this.auth.signal, transcript.sha256)
         await update({ state: 'completed', result: { attachment, operationId: transcript.operationId, conversationId: transcript.conversationId } })
+        return
+      }
+      if (command.name === 'storyforge_chat_player_voice_session_control') {
+        const operations = await import('./chat-live-voice')
+        const prepared = await operations.prepareMcpChatVoiceSession(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+        const { kind } = command.args.action
+        if (kind !== 'listen' && kind !== 'speak') {
+          await update(await operations.controlMcpChatVoiceSession(this.auth, prepared, kind, id))
+          return
+        }
+        const active = operations.startMcpChatVoiceSession(this.auth, prepared, kind)
+        voiceStarted = true
+        await this.recordLiveVoice(id, active, update, async text => {
+          const transcript = operations.readMcpChatVoiceOutcome(prepared, text)
+          return transcript && { awaitingConfirmation: true, ...transcript }
+        }, prepared.speech?.ref)
+        return
+      }
+      if (command.name === 'storyforge_chat_player_voice_transcript_read') {
+        const { readMcpChatVoiceTranscript } = await import('./chat-live-voice')
+        const transcript = await readMcpChatVoiceTranscript(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+        const attachment = await this.attachments.add(transcript.blob, transcript.filename, this.auth.signal, transcript.sha256)
+        await update({ state: 'completed', result: { sessionId: command.args.sessionId, attachment } })
         return
       }
       if (command.name === 'storyforge_ttrpg_online_room_connect' || command.name === 'storyforge_ttrpg_online_room_command'
@@ -12177,6 +12240,14 @@ export class McpApplication {
         patch: { nativeChatReleaseUpgrade: { sessionId, targetReleaseId, targetReleaseHash, planHash } } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await copyMcpChatUpgrade(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { prepareMcpChatPlayerPath } = await import('./chat-player')
+      await flushPendingEditsV1()
+      const opened = await prepareMcpChatPlayerPath(await readAuthorizedWorkspace(this.auth), command.args)
+      await this.navigateToNativeView(opened.path)
+      return { state: 'completed', result: opened }
     }
     if (command.name === 'storyforge_chat_authoring_read' || command.name === 'storyforge_chat_authoring_world_choices' ||
       command.name === 'storyforge_chat_authoring_source_options' || command.name === 'storyforge_chat_authoring_source_review_read') {

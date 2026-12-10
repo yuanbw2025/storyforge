@@ -47,6 +47,22 @@ it('uses a compare-and-swap revision so concurrent editors cannot silently overw
   expect(current.revision).toBe(2)
   expect(failure.reason.current).toEqual(current)
 })
+it('keeps a confirmed transcript bound to the exact native event sequence and private draft', async () => {
+  const f = await seedChatNarrativeRuntimeFixture()
+  const saved = await saveChatComposerDraftV1({ ...f, expectedRevision: 0, text: '原草稿。', audienceKeys: ['guard'] })
+  const approved = await readProductRuntimeStateVersion(f.sessionId)
+  await leaveInteractionParticipant({ sessionId: f.sessionId, participantKey: 'artisan', commandId: 'scene-advanced-before-transcript',
+    baseSequence: approved.sequence, baseStateHash: approved.stateHash })
+  const current = await readProductRuntimeStateVersion(f.sessionId)
+  expect(current.sequence).toBeGreaterThan(approved.sequence)
+  const input = { ...f, expectedRevision: saved.revision, text: `${saved.text}\n精确转写。` }
+  const host = { operationId: 'op_00000000-0000-4000-8000-000000000001', assertCommitAuthority: async () => {} }
+  await expect(saveChatComposerDraftV1(input, { ...host, expectedRuntimeSequence: approved.sequence })).rejects.toBeInstanceOf(ChatComposerConflictError)
+  expect(await readChatComposerDraftV1(f.scope, f.sessionId)).toEqual(saved)
+  const next = await saveChatComposerDraftV1(input, { ...host, expectedRuntimeSequence: current.sequence })
+  expect(next).toMatchObject({ text: input.text, audienceKeys: ['guard'], revision: saved.revision + 1, mcpOperationId: host.operationId })
+  expect(await readProductRuntimeStateVersion(f.sessionId)).toEqual(current)
+})
 it('freezes caller input across async writes and rejects oversized text or ended sessions without replacing the last draft', async () => {
   const f = await ready(), input = {scope: {...f.scope}, sessionId: f.sessionId, expectedRevision: 1, text: '已提交的保存意图'}
   const pending = saveChatComposerDraftV1(input)

@@ -12,6 +12,7 @@ import { avgSoundPublisherFixtureV2 } from '../helpers/avg-sound-publisher-fixtu
 import { AVG_LOCAL_VOICE_IDS_V1, AVG_LOCAL_VOICE_MODEL_V1, AVG_LOCAL_VOICE_REVISION_V1 } from '../../src/lib/avg/voice-local-profile'
 import { AVG_VOICE_REVIEW_CRITERIA_V1 } from '../../src/lib/avg/voice-review-contract'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
+import { installChatVoiceFixture, seedChatVoiceRuntime, type VoiceWindow } from './helpers/character-chat-voice'
 import { openLongformLeaf } from './helpers/longform-navigation'
 import { launchIsolatedVsCode } from './helpers/vscode-display'
 import type { ClientUpdateAction, ClientUpdateReceipt, ClientUpdateRequest, ClientUpdateState } from '../../src/lib/platform/client-updates'
@@ -27293,6 +27294,135 @@ test('MCP discloses original frozen chat images and persists native device voice
       roles: expect.arrayContaining([expect.objectContaining({ participantKey: 'guard', voiceURI: fixtureVoice })]) })
     expect((await getVoice(oldSessionId)).result).toMatchObject({ volume: 0.35, roles: legacy.result?.roles })
     expect(await head()).toEqual(current)
+  } finally { await client.close() }
+})
+
+test('MCP controls the mounted character chat voice and confirms an exact unsent transcript', async ({ page }) => {
+  test.setTimeout(110_000)
+  await installChatVoiceFixture(page)
+  const baseUrl = 'https://mcp-chat-voice.invalid/v1'
+  await page.addInitScript(url => localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'openai',
+    model: 'isolated-model', baseUrl: url, apiKey: '' })), baseUrl)
+  let modelCalls = 0
+  await page.route('https://mcp-chat-voice.invalid/**', async route => { modelCalls++; await route.abort() })
+  await page.route('**/local-codex/v1/requests', async route => {
+    if (route.request().method() === 'POST') { modelCalls++; await route.abort() }
+    else await route.continue()
+  })
+  await openHome(page)
+  const fixture = await seedChatVoiceRuntime(page)
+  const { scope, sessionId, line, messageId } = fixture
+  await page.goto(`./home/settings?project=${scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (name = '确认语音操作') => dialog.getByRole('button', { name, exact: true }).click()
+  const get = (source?: string) => invoke(client, 'chat_player_voice_session_get', { sessionId, ...(source && { messageId: source }) })
+  const draftGet = () => invoke(client, 'chat_player_draft_get', { sessionId })
+  const input = page.getByLabel('发送给角色的消息', { exact: true })
+  const originalDraft = '保留玩家草稿。'
+  const text = '沿着旧路走，再敲门。'
+  const hash = createHash('sha256').update(text).digest('hex')
+  try {
+    expect((await get()).state).toBe('not_available')
+    const view = await invoke(client, 'chat_player_view', { sessionId })
+    const head = { sessionId, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash }
+    expect((await invoke(client, 'chat_player_open', { ...head, baseStateHash: '0'.repeat(64), requestKey: 'chat-open-stale' })).state).toBe('conflict')
+    const opening = await invoke(client, 'chat_player_open', { ...head, requestKey: 'chat-open-approved' })
+    expect(opening.state).toBe('awaiting_author')
+    expect((await get()).state).toBe('not_available')
+    await approve('确认执行')
+    const opened = await waitForOperation(client, opening.operationId!, 'completed')
+    expect(opened.result).toMatchObject({ view: view.result, path: `/chat/play?project=${scope.projectId}&work=${scope.workId}&session=${sessionId}` })
+    await expect(page.getByRole('button', { name: '朗读', exact: true })).toBeEnabled()
+    expect((await get('unavailable-message')).state).toBe('not_available')
+    const control = (requestKey: string, action: Record<string, unknown>, expectedRevision: unknown) => invoke(client,
+      'chat_player_voice_session_control', { ...head, requestKey, action, expectedRevision })
+    const step = async (kind: string, state: string, requestKey = `chat-voice-${kind}`) => {
+      const pending = await control(requestKey, { kind }, (await get()).result?.revision)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, pending.operationId!, state)
+    }
+    const original = await get(messageId)
+    const source = original.result?.source as { sourceHash: string }
+    expect(original.result).toMatchObject({ canSpeak: true, source: { messageId, speakerKey: 'guard', characters: line.length } })
+    expect(JSON.stringify(original)).not.toContain(line)
+    expect((await control('chat-voice-wrong-source', { kind: 'speak', messageId, sourceHash: '0'.repeat(64) }, original.result?.revision)).state).toBe('conflict')
+    const speech = await control('chat-voice-speak', { kind: 'speak', messageId, sourceHash: source.sourceHash }, original.result?.revision)
+    expect(speech.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(line)
+    expect(await page.evaluate(() => (window as unknown as VoiceWindow).chatVoiceFixture.spoken.length)).toBe(0)
+    await approve()
+    await expect.poll(async () => (await get()).result?.phase).toBe('speaking')
+    expect((await step('pause', 'completed')).result).toMatchObject({ phase: 'speaking', paused: true })
+    expect((await step('resume', 'completed')).result).toMatchObject({ phase: 'speaking', paused: false })
+    await page.evaluate(() => (window as unknown as VoiceWindow).chatVoiceFixture.endPlayback())
+    expect((await waitForOperation(client, speech.operationId!, 'completed')).result).toMatchObject({ played: true, source })
+    expect(await page.evaluate(() => { const { spoken, pauses, resumes } = (window as unknown as VoiceWindow).chatVoiceFixture
+      return { spoken, pauses, resumes } })).toEqual({ spoken: [{ text: line, voice: '', volume: 1 }], pauses: 1, resumes: 1 })
+
+    await input.fill(originalDraft)
+    await expect(page.getByText('草稿已保存，仅在此存档可见', { exact: true })).toBeVisible()
+    const priorDraft = await draftGet()
+    const recording = await control('chat-voice-record', { kind: 'listen' }, (await get()).result?.revision)
+    expect(recording.state).toBe('awaiting_author')
+    expect(await page.evaluate(() => (window as unknown as VoiceWindow).chatVoiceFixture.starts)).toBe(0)
+    await approve()
+    await expect.poll(async () => (await get()).result?.phase).toBe('listening')
+    await page.evaluate(value => (window as unknown as VoiceWindow).chatVoiceFixture.result(value), text)
+    await step('finish', 'completed')
+    const captured = await waitForOperation(client, recording.operationId!, 'completed')
+    expect(captured.result).toMatchObject({ awaitingConfirmation: true, transcriptHash: hash, characters: text.length })
+    const ready = await get()
+    expect(ready.result).toMatchObject({ canConfirm: true, transcript: { transcriptHash: hash, characters: text.length } })
+    expect(JSON.stringify([captured, ready])).not.toContain(text)
+    await expect(input).toHaveValue(originalDraft)
+    expect(await draftGet()).toEqual(priorDraft)
+    const share = await invoke(client, 'chat_player_voice_transcript_read', { ...head, expectedRevision: ready.result?.revision,
+      transcriptHash: hash, requestKey: 'chat-voice-author-shares-transcript' })
+    expect(share.state).toBe('awaiting_author')
+    expect(share.result).toBeUndefined()
+    await expect(dialog).toContainText(text)
+    await approve('共享本次识别文字')
+    const shared = await waitForOperation(client, share.operationId!, 'completed')
+    expect((await readMcpAttachment(client, shared.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(text)
+    expect(await draftGet()).toEqual(priorDraft)
+    const confirmed = await step('confirm-transcript', 'committed')
+    await expect(input).toHaveValue(`${originalDraft}\n${text}`)
+    const native = await page.evaluate(async ({ scope, sessionId }) => {
+      const load = new Function('p', 'return import(p)')
+      const api = await load('/storyforge/src/lib/character-interaction/runtime-api.ts')
+      const { db } = await load('/storyforge/src/lib/db/schema.ts')
+      return { draft: await api.readChatComposerDraftV1(scope, sessionId), state: JSON.stringify(await api.readProductRuntimeState(sessionId)),
+        worlds: JSON.stringify(await db.worldReleases.toArray()) }
+    }, { scope, sessionId })
+    expect(native).toMatchObject({ draft: { text: `${originalDraft}\n${text}`, mcpOperationId: confirmed.operationId },
+      state: fixture.state, worlds: fixture.worlds })
+    await simulateMcpReplyLoss(page, confirmed.operationId!)
+    expect(await waitForOperation(client, confirmed.operationId!, 'committed')).toMatchObject({ result: confirmed.result })
+    expect((await get()).result?.transcript).toBeNull()
+    expect((await control('chat-voice-double-confirm', { kind: 'confirm-transcript' }, ready.result?.revision)).state).toBe('conflict')
+
+    const stale = await step('listen', 'running', 'chat-voice-new-audience-recording')
+    await expect.poll(async () => (await get()).result?.phase).toBe('listening')
+    await page.evaluate(value => (window as unknown as VoiceWindow).chatVoiceFixture.result(value), '这句旧范围不会被恢复。')
+    await step('finish', 'completed', 'chat-voice-new-audience-finish')
+    await waitForOperation(client, stale.operationId!, 'completed')
+    const awaiting = await control('chat-voice-confirm-previous-audience', { kind: 'confirm-transcript' }, (await get()).result?.revision)
+    expect(awaiting.state).toBe('awaiting_author')
+    const audience = page.getByLabel('对话范围', { exact: true })
+    await audience.selectOption(JSON.stringify(['guard']))
+    await expect.poll(async () => (await get()).result?.transcript).toBeNull()
+    await audience.selectOption('')
+    await approve()
+    await waitForOperation(client, awaiting.operationId!, 'conflict')
+    expect((await get()).result?.transcript).toBeNull()
+    await expect(input).toHaveValue(`${originalDraft}\n${text}`)
+    const cancellation = await step('listen', 'running', 'chat-voice-cancel-active-recording')
+    expect((await invoke(client, 'operation_cancel', { operationId: cancellation.operationId })).state).toBe('cancelled')
+    expect((await get()).result).toMatchObject({ phase: 'idle', transcript: null })
+    expect(await invoke(client, 'chat_player_view', { sessionId })).toEqual(view)
+    expect(modelCalls).toBe(0)
   } finally { await client.close() }
 })
 

@@ -11,6 +11,7 @@ import { db } from '../lib/db/schema';
 import type { Project, Work, WorkspaceScope } from '../lib/types';
 import { DEFAULT_CHAT_SETTINGS_V2 as DEFAULT_CHAT_SETTINGS, type ChatAuthoringDraftV1, type ChatAuthoringSettings } from '../lib/character-interaction/authoring-contract';
 import { createChatDraftV2, createChatDraftV3, saveChatDraftV1, selectChatWorldV1, readChatDraftV1 } from '../lib/character-interaction/draft-service';
+import { characterChatPath } from '../lib/character-interaction/navigation';
 import { listLocalWorldReferenceChoicesV1 } from '../lib/world-engine/reference-cache';
 import { loadProductProductionConsultationSourceV2 } from '../lib/product-production/world-source';
 import { updateWorkspace } from '../lib/workspace/works';
@@ -96,7 +97,9 @@ export default function CharacterChatPage() {
         void loadProductProductionConsultationSourceV2({ scope, worldReleaseId: row.draft.worldReleaseId, productType: 'character-interaction' }).then(v => { if (active)
             setCharacters(v.selectionOptions.characters.map(c => ({ resourceKey: c.resourceKey, name: c.label, description: c.summary }))); }).catch(e => { if (active)
             setError(String(e)); }); return () => { active = false; }; }, [scope, row?.draft?.worldReleaseId]);
-    const path = (p: string, target = row, extra = '') => `/chat/${p}${target ? `?project=${target.project.id}&work=${target.work.id}${(target === row ? productionId : null) || target.productionId ? `&production=${(target === row ? productionId : null) || target.productionId}` : ''}${extra}` : ''}${narrativePreview ? `${target ? '&' : '?'}narrative-preview=1` : ''}`;
+    const path = (p: string, target = row, selectedSession?: number | null) => characterChatPath(p,
+        target && { projectId: target.project.id!, workId: target.work.id! },
+        { productionId: (target === row ? productionId : null) || target?.productionId, sessionId: selectedSession, narrativePreview });
     useEffect(() => { const before = (event: BeforeUnloadEvent) => { if (dirty) {
         event.preventDefault();
         event.returnValue = '';
@@ -126,7 +129,7 @@ export default function CharacterChatPage() {
         navigate(`/chat/${p}?project=${saved.projectId}&work=${saved.workId}`);
     }
     else
-        navigate(path(p, row, sessionId ? `&session=${sessionId}` : '')); setMenu(false); });
+        navigate(path(p, row, sessionId)); setMenu(false); });
     const update = <K extends keyof ChatAuthoringSettings>(k: K, v: ChatAuthoringSettings[K]) => { setSettings(s => ({ ...s, [k]: v })); setDirty(true); };
     const field = (k: keyof ChatAuthoringSettings, label: string, numeric = false) => <label>{label}{numeric ? <input disabled={!canAuthor} type="number" min="1" value={Number(settings[k])} onChange={e => update(k, Number(e.target.value) as never)}/> : <textarea disabled={!canAuthor} aria-label={label} value={String(settings[k])} maxLength={5000} onChange={e => update(k, e.target.value as never)}/>}</label>;
     const setup = useMemo(() => row?.draft ? { settings: JSON.parse(row.draft.settingsJson) as ChatAuthoringSettings, title: row.work.title, worldReleaseId: row.draft.worldReleaseId, sourcePurpose: row.draft.sourcePurpose } : undefined, [row?.draft, row?.work.title]);

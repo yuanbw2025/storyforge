@@ -1,6 +1,7 @@
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { characterChatPath } from '../character-interaction/navigation'
 import { copyChatSaveToReleaseV1 } from '../character-interaction/release-upgrade'
 import { verifyChatReleaseUpgradeBranchV1 } from '../character-interaction/release-upgrade-branch'
 import { prepareChatReleaseUpgradeV1, readCompletedChatReleaseUpgradeV1, type ChatReleaseUpgradePlanV1 } from '../character-interaction/release-upgrade-plan'
@@ -55,11 +56,11 @@ export async function recoverMcpChatUpgrade(owner: Owner, input: McpChatUpgradeW
   if (!receipt) return undefined
   const [parentManifest, childManifest] = await Promise.all([verifyProductReleaseManifestV1(source.manifestJson), verifyProductReleaseManifestV1(target.manifestJson)])
   await verifyChatReleaseUpgradeBranchV1({ parentSession: parent, childSession: child, parentManifest, childManifest, parentEvents, childEvents })
-  const path = `/chat/play?project=${owner.scope.projectId}&work=${owner.scope.workId}&session=`
   return { sessionId: child.id, parentSessionId: input.sessionId, throughSequence: child.parentThroughSequence, title: child.title,
     targetReleaseId: target.id, targetReleaseHash: target.contentHash, sourceReleaseHash: source.contentHash, runtimeSourceHash: child.runtimeSourceHash,
     planHash: input.planHash, receiptHash: await hashCanonicalValue(receipt), nativeCommandId: operationId,
-    path: path + child.id, originalPath: path + input.sessionId }
+    path: characterChatPath('play', owner.scope, { sessionId: child.id }),
+    originalPath: characterChatPath('play', owner.scope, { sessionId: input.sessionId }) }
 }
 
 export async function copyMcpChatUpgrade(owner: Owner, auth: McpAuthorization, input: Copy, operationId: string) {
