@@ -8,10 +8,7 @@ import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { assertRecordInScope } from '../workspace/scope'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
-import {
-  findTextAdventurePlayerVisibleLanguageIssuesV1,
-  groupTextAdventurePlayerVisibleLanguageIssuesV1,
-} from '../adventure/language-quality'
+
 import { TEXT_ADVENTURE_QUALITY_REVIEW_SCORE_KEYS_BY_SCOPE_V1 } from '../adventure/production-artifacts'
 import { textAdventureDecisionEchoPresentationV1 } from '../adventure/production-compiler'
 import { isSha256Hash, canonicalProductProductionJsonV2, hashProductProductionValueV2 } from './hash'
@@ -2097,25 +2094,7 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
       recommendation: contextText(issue.recommendation, 1_000),
     }
   }).filter(issue => targetTaskKey == null || issue.repairTaskKeys.includes(targetTaskKey))
-  const languageBlockingIssues = groupTextAdventurePlayerVisibleLanguageIssuesV1(
-    findTextAdventurePlayerVisibleLanguageIssuesV1([...latestArtifacts.values()]),
-  )
-    .map(issue => {
-      const repairIssue = {
-        artifactKey: contextText(issue.artifactKey, 120),
-        detail: contextText(
-        `玩家可见字段混入未本地化词 ${issue.tokens.join('、')}；位置：${issue.examples.map(example => example.path).join('、')}`,
-        240,
-        ),
-        recommendation: '保持稳定 key 和叙事含义，将混入的外语单词改成自然、完整的简体中文。',
-      }
-      const ownerArtifactKey = contextText(textAdventureQualityIssueOwnerArtifactKeyV1(repairIssue), 120)
-      return {
-        ...repairIssue, ownerArtifactKey,
-        repairTaskKeys: repairTaskKeysForIssue(repairIssue),
-      }
-    })
-    .filter(issue => targetTaskKey == null || issue.repairTaskKeys.includes(targetTaskKey))
+
   const blockingIssues = [...new Map([
     ...providerReviewBlockingIssues,
     ...perspectiveBlockingIssues,
@@ -2123,7 +2102,7 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
     ...dialogueAttributionBlockingIssues,
     ...sceneSpeakerAuthorityBlockingIssues,
     ...questLocationAuthorityBlockingIssues,
-    ...languageBlockingIssues,
+
   ].map(issue => [
     `${issue.ownerArtifactKey}\n${issue.detail}\n${issue.recommendation}`, issue,
   ] as const)).values()].slice(0, 40)

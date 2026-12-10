@@ -100039,7 +100039,7 @@
     [
       "domain:product-production",
       "/executor527",
-      "successConsequence 和 failureForwardConsequence 是玩家会直接读到的自然语言叙事，必须各写一句完整简体中文，说清玩家当下看到的结果及新局面。这两个字段严禁填写 flag.quest.main=true、flag_quest_main_true、item.obtained、relationship.neilo.trust 等机器状态、key、赋值式、布尔值或英文标识符。机器状态只能放入 persistentEffectKeys，且必须使用合法稳定 key。错误示例：successConsequence=\"flag.quest.main.teacher.hint.received=true\"；正确示例：successConsequence=\"守钟人交出导师留下的线索，新的追查目标因此开放。\"。",
+      "successConsequence 和 failureForwardConsequence 是玩家会直接读到的自然语言叙事，必须各写一句完整的自然语言叙事，说清玩家当下看到的结果及新局面。这两个字段严禁填写 flag.quest.main=true、flag_quest_main_true、item.obtained、relationship.neilo.trust 等机器状态、key、赋值式、布尔值或机读标识符。机器状态只能放入 persistentEffectKeys，且必须使用合法稳定 key。错误示例：successConsequence=\"flag.quest.main.teacher.hint.received=true\"；正确示例：successConsequence=\"守钟人交出导师留下的线索，新的追查目标因此开放。\"。",
       "successConsequence and failureForwardConsequence are player-facing narrative: each must be a complete natural sentence explaining the immediate observed outcome and new situation. Never put machine states, keys, assignments, booleans or identifiers such as flag.quest.main=true, flag_quest_main_true, item.obtained or relationship.neilo.trust in them. Machine states belong only in persistentEffectKeys using valid stable keys. Wrong: successConsequence=\"flag.quest.main.teacher.hint.received=true\". Correct: successConsequence=\"The clockkeeper hands over the mentor’s clue, opening a new lead.\".",
       "successConsequence et failureForwardConsequence sont des récits destinés au joueur : chacun doit être une phrase naturelle complète expliquant le résultat observé immédiatement et la nouvelle situation. N’y mettez jamais états machine, clés, affectations, booléens ou identifiants tels que flag.quest.main=true, flag_quest_main_true, item.obtained ou relationship.neilo.trust. Les états machine vont uniquement dans persistentEffectKeys avec des clés stables valides. Incorrect : successConsequence=\"flag.quest.main.teacher.hint.received=true\". Correct : successConsequence=\"Le gardien de l’horloge remet l’indice du mentor, ouvrant une nouvelle piste.\".",
       "successConsequence und failureForwardConsequence sind spielersichtbare Erzählung: jeweils ein vollständiger natürlicher Satz über das unmittelbar beobachtete Ergebnis und die neue Lage. Keine Maschinenzustände, Schlüssel, Zuweisungen, Booleschen Werte oder Kennungen wie flag.quest.main=true, flag_quest_main_true, item.obtained oder relationship.neilo.trust. Maschinenzustände gehören nur mit gültigen stabilen Schlüsseln in persistentEffectKeys. Falsch: successConsequence=\"flag.quest.main.teacher.hint.received=true\". Richtig: successConsequence=\"Der Uhrhüter übergibt den Hinweis des Mentors und eröffnet eine neue Spur.\".",
@@ -100949,12 +100949,12 @@
     [
       "domain:product-production",
       "/executor313",
-      "提交前最后强制执行两项逐字段检查：第一，scenes.length 必须精确等于 {p0}，不能为 0、不能漏掉冻结清单中的任何 sceneKey；第二，只扫描 moduleTitle、scene.title/summary、beats[].text、choices[].text/description/unavailableReason、ending.title/summary/beats[].text，凡出现三个或更多连续拉丁字母（例如 sealed、selectively、descended）都必须改写成自然简体中文后再提交。机器 key、schema、kind 与字段名不参与这项语言扫描。",
-      "Before submitting, perform both field-level checks. First, scenes.length equals exactly {p0}, never 0; no frozen sceneKey is missing. Second, inspect only moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason and ending.title/summary/beats[].text for accidental unlocalized language fragments and correct them while preserving narrative meaning. Machine keys, schema, kind and field names are outside this prose check.",
-      "Avant de soumettre, effectuez les deux contrôles. D’abord scenes.length vaut exactement {p0}, jamais 0 ; aucun sceneKey figé ne manque. Ensuite vérifiez seulement moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason et ending.title/summary/beats[].text pour corriger les fragments accidentellement non traduits sans changer le sens. Clés machine, schema, kind et noms de champs sont hors de ce contrôle textuel.",
-      "Führe vor Abgabe beide Feldprüfungen durch. Erstens scenes.length ist exakt {p0}, nie 0; kein eingefrorener sceneKey fehlt. Zweitens prüfe nur moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason und ending.title/summary/beats[].text auf versehentlich unlokalisierte Sprachfragmente und korrigiere sie bedeutungstreu. Maschinenschlüssel, schema, kind und Feldnamen sind von dieser Prosaprüfung ausgenommen.",
-      "Prima di inviare esegui entrambi i controlli. Primo: scenes.length è esattamente {p0}, mai 0; nessun sceneKey congelato manca. Secondo: esamina solo moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason ed ending.title/summary/beats[].text per correggere frammenti accidentalmente non localizzati mantenendo il significato. Chiavi macchina, schema, kind e nomi di campi non fanno parte di questo controllo della prosa.",
-      "Antes de enviar realiza ambos controles. Primero scenes.length es exactamente {p0}, nunca 0; no falta ningún sceneKey congelado. Segundo revisa solo moduleTitle, scene.title/summary, beats[].text, choices[].text/description/unavailableReason y ending.title/summary/beats[].text para corregir fragmentos accidentalmente sin localizar conservando el significado. Claves de máquina, schema, kind y nombres de campos quedan fuera de este control de prosa."
+      "提交前检查：scenes.length 必须精确等于 {p0}，不能为 0，不能漏掉冻结清单中的任何 sceneKey。",
+      "Before submitting, check that scenes.length is exactly {p0}, never 0, and that no sceneKey from the frozen list is missing.",
+      "Avant de soumettre, vérifiez que scenes.length vaut exactement {p0}, jamais 0, et qu’aucun sceneKey de la liste figée ne manque.",
+      "Prüfe vor der Abgabe, dass scenes.length genau {p0} und niemals 0 ist und kein sceneKey aus der eingefrorenen Liste fehlt.",
+      "Prima di inviare, verifica che scenes.length sia esattamente {p0}, mai 0, e che non manchi alcun sceneKey dell’elenco congelato.",
+      "Antes de enviar, comprueba que scenes.length sea exactamente {p0}, nunca 0, y que no falte ningún sceneKey de la lista congelada."
     ],
     [
       "domain:product-production",
@@ -101179,7 +101179,7 @@
     [
       "domain:product-production",
       "/executor335",
-      "speakerKey 仅用于纠正对白归属，可写合法角色稳定 key 或 null；其余 value 必须是简体中文字符串。",
+      "speakerKey 仅用于纠正对白归属，可写合法角色稳定 key 或 null；其余 value 必须是文本字符串。",
       "speakerKey may only correct dialogue attribution and must be a valid stable character key or null. Every other value must be a string. ",
       "speakerKey ne sert qu'à corriger l'attribution des dialogues et doit être une clé stable de personnage valide ou null. Toute autre value doit être une chaîne. ",
       "speakerKey darf nur die Dialogzuordnung korrigieren und muss ein gültiger stabiler Figurenschlüssel oder null sein. Jeder andere value muss ein String sein. ",

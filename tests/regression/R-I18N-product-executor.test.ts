@@ -13,6 +13,7 @@ import { hashProductProductionValueV2 } from '../../src/lib/product-production/h
 import { createConfiguredProductProductionExecutorV1, productProductionTaskSystemV1, productProductionModelMessagesV1 } from '../../src/lib/product-production/production-executor'
 import { repairKnownTextAdventureLanguageLeaksV1, findTextAdventurePlayerVisibleLanguageIssuesV1 } from '../../src/lib/adventure/language-quality'
 import * as capabilities from '../../src/lib/product-production/capabilities'
+import {productProductionText} from '../../src/i18n/product-production'
 
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
@@ -80,7 +81,9 @@ it('uses the frozen English locale for actual generic executor messages without 
   }
   const { instructionLocale: ignored, ...oldBrief } = brief
   expect(ignored).toBe('fr')
-  const expectedCommon = legacy.common.replace('{p0}', 'content.design')
+  const retiredLanguageRule = productProductionText('zh-CN', 'executor445')
+  const expectedCommon = legacy.common.replace('{p0}', 'content.design').replace(retiredLanguageRule, '')
+  expect(productProductionTaskSystemV1('content.design', oldBrief)).not.toContain(retiredLanguageRule)
   const expectedPrefix = legacy.designPrefix.replace('{p0}', expectedCommon).replace('{p1}', '')
   const expectedTail = legacy.designTail.replace('{p0}', JSON.stringify([...brief.source.startingPoint.sourceRefs, `world:${release.contentHash}`])).replace('{p1}', String(brief.scale.targetPlayMinutes)).replace('{p2}', String(brief.scale.targetEndingCount))
   expect(productProductionTaskSystemV1('content.design', oldBrief)).toBe(expectedPrefix + legacy.designShape + expectedTail)
@@ -98,7 +101,8 @@ it('never rewrites valid English prose through the legacy Chinese word-replaceme
   expect(native.repairedFields).toEqual([])
   expect(findTextAdventurePlayerVisibleLanguageIssuesV1([{ artifactKey, payload }], 'en')).toEqual([])
   const old = repairKnownTextAdventureLanguageLeaksV1({ artifactKey, payload })
-  expect(old.repairedFields).toEqual(['text'])
-  expect(findTextAdventurePlayerVisibleLanguageIssuesV1([{ artifactKey, payload }])).toHaveLength(1)
+  expect(old.payload).toBe(payload)
+  expect(old.repairedFields).toEqual([])
+  expect(findTextAdventurePlayerVisibleLanguageIssuesV1([{ artifactKey, payload }])).toEqual([])
   expect(payload.text).toBe('Nobody uses mana for this objective.')
 })

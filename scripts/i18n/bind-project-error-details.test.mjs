@@ -79,6 +79,32 @@ test('spread argument positions and reassigned helper functions are not assumed 
   assert.match(result.source, /check\(null,"固定字段"\)/)
 })
 
+test('type witnesses and function-value injection preserve the diagnostic body while direct inputs are localized', async () => {
+  const source = helpers + 'function check(value:unknown,label:string){if(value===null)fail(`${label} 无效`)}\n'
+    + 'export type Helpers={fail:typeof fail;check:typeof check};const injected={fail,check};\n'
+    + 'export function local(){try{check(null,"固定字段")}catch(error){return error}}\n'
+    + 'export function external(value:string){try{injected.check(null,value)}catch(error){return error}}\n'
+    + 'export {installProjectCopyReader} from "../i18n/project-copy-value"'
+  const result = convert(source), before = await executable(source), after = await executable(result.source)
+  assert.equal(result.bindings.length, 2)
+  assert.equal(after.local().message, before.local().message)
+  const author = 'Author / 作者 {keep}'
+  assert.equal(after.external(author).message, before.external(author).message)
+  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Fixed field').replace('无效', 'is invalid')]))
+  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  assert.equal(after.local().formatNative('en'), '[parser] Fixed field is invalid')
+  assert.equal(after.external(author).formatNative('en'), `[parser] ${author} is invalid`)
+})
+
+test('destructuring, compound assignments and updates also invalidate a diagnostic helper binding', () => {
+  for (const mutation of ['[check]=other', '({check}=other)', '({value:check}=other)', 'check ||= other', 'check++']) {
+    const result = convert(helpers + 'function check(value:unknown,label:string){if(value===null)fail(`${label} 无效`)}\n'
+      + mutation + ';export function run(){check(null,"固定字段")}')
+    assert.match(result.source, /check\(value:unknown,label:string\)/)
+    assert.match(result.source, /check\(null,"固定字段"\)/)
+  }
+})
+
 test('comma expressions inside interpolation remain one ordered capture argument', async () => {
   const source = helpers + 'function check(label:string){fail(`${label} 无效`)}\n'
     + 'export function run(first,tick){try{check(`固定字段 ${tick(),first}`)}catch(error){return error.message}}'

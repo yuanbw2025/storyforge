@@ -35,6 +35,24 @@ export function bindProjectErrorDetails(file, source, occurrences) {
     ts.forEachChild(node, inventory)
   }
   inventory(tree)
+  // A value reference does not change a function declaration's body. Only
+  // direct, statically resolved calls are rewritten; unknown callers retain
+  // their original inputs. Rebinding the declaration invalidates that proof.
+  function rebindsFunction(id) {
+    let current = id
+    for (let parent = id.parent; parent; current = parent, parent = parent.parent) {
+      if (ts.isParenthesizedExpression(parent) || ts.isNonNullExpression(parent)
+        || ts.isAsExpression(parent) || ts.isSatisfiesExpression(parent)
+        || ts.isArrayLiteralExpression(parent) || ts.isObjectLiteralExpression(parent)
+        || ts.isShorthandPropertyAssignment(parent) || ts.isSpreadElement(parent)
+        || ts.isPropertyAssignment(parent) && parent.initializer === current) continue
+      return ts.isBinaryExpression(parent) && ts.isAssignmentOperator(parent.operatorToken.kind) && parent.left === current
+        || (ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent))
+          && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(parent.operator)
+        || ts.isDeleteExpression(parent)
+    }
+    return false
+  }
   if (ids.some(id => id.text === 'eval' && ts.isCallExpression(id.parent) && id.parent.expression === id)) {
     return { source, bindings: [], helpers: [], paths: 0 }
   }
@@ -43,8 +61,8 @@ export function bindProjectErrorDetails(file, source, occurrences) {
       ? checker.getShorthandAssignmentValueSymbol(id.parent) : checker.getSymbolAtLocation(id)
     const item = candidates.get(symbol)
     if (item && id !== item.node.name) item.refs.push(id)
-    const fn = functions.get(checker.getSymbolAtLocation(id))
-    if (fn && id !== fn.node.name && !(ts.isCallExpression(id.parent) && id.parent.expression === id)) fn.escapes = true
+    const fn = functions.get(symbol)
+    if (fn && id !== fn.node.name && rebindsFunction(id)) fn.escapes = true
     if (['arguments', 'eval'].includes(id.text)) {
       for (const fn of functions.values()) if (id.getStart(tree) >= fn.node.body.pos && id.end <= fn.node.body.end) fn.escapes = true
     }

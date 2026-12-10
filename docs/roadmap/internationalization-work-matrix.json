@@ -11141,6 +11141,38 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "production-diagnostics-and-language-freedom-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "4ee87754f3ac9d70e6fba9270c2c2c9157d42fbe",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "207diagnostic readers preserve fixed labels through production helper calls;cross-module receiver inspected.",
+        "Remove automatic foreign-word rewriting,language detection/blocking and language-only retries;preserve user content and independent constraints.",
+        "3existing master rows/8cells revised without prose-language bans;all historical master rows kept."
+      ],
+      "evidence": [
+        {
+          "command": "Focused non-browser validation",
+          "result": "9i18n cases,6production regressions,7Node contracts passed.App/i18n test types and changed-source lint passed.Existing large regression type errors baseline52/current52/new0.No model,foreground window or new build."
+        },
+        {
+          "command": "Whole-source reconciliation and master/runtime preservation",
+          "result": "37984readers,5347doc proofs,35098raw review occurrences.No missing/uncollected/parse gaps;196keys checked in6locales.All465454other master cells and507642retained runtime cells unchanged."
+        }
+      ],
+      "remaining": [
+        "Continue all remaining actual fixed-text and full-instruction consumers,client/player/media and language-sensitive rule coverage.",
+        "Final whole-project acceptance and foreign readiness remain false."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11161,7 +11193,7 @@
     "artifactId": "history-copilot-errors-9cc5ef12f"
   },
   "currentExecution": {
-    "date": "2026-12-05",
+    "date": "2026-12-10",
     "phase": "uniform-source-binding",
     "sequence": [
       "correct-uncommitted-scope",
@@ -11176,15 +11208,14 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77577rows,6columns complete,missing0. Full source index:37777technical readers;5347canonical document positions verified separately through actual six-language projection;35318raw review occurrences. Latest134readers in32sources preserve fixed action feedback identities through existing UI message state. Whole-project binding and acceptance remain incomplete; foreignLocalesReady:false.",
+    "translationStatus": "Master77577rows,6columns complete,missing0. Full source index:37984technical readers;5347canonical document positions verified separately;35098raw review occurrences. Latest207diagnostic readers and removal of live foreign-word rewriting/language blocking. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
       "Resolve the remaining machine/control ownership and binding roles at their actual callers; source collection alone is not acceptance.",
       "Review language-sensitive comparisons, switch/case markers, Markdown headings and structured examples together with matching rules; preserve genuine machine identities and author originals.",
       "Bind every collected project surface, client, player, document and media resource to the selected global language without rewriting user content. Check loading and switching centrally, then resolve only actual platform or locale differences.",
-      "The 13 preserved original kinship lexemes and their relationship-matching RegExp still require multilingual applicability review during uniform integration; machine classification does not establish functional coverage.",
-      "Review diagnostic messages crossing ProductProductionExecutorHelpersV1: the error helper has a typeof type witness and a runtime shorthand export to the open-executor factory. A local-only helper scan is insufficient; inspect the real receiver before tagging its arguments."
+      "The 13 preserved original kinship lexemes and their relationship-matching RegExp still require multilingual applicability review during uniform integration; machine classification does not establish functional coverage."
     ],
     "mediaClassification": "The source index records exact-byte discovery classifications, verified project captions, original evidence and required locale editions. Artwork without detected project copy and checked common font glyphs are not full display or native acceptance.",
     "translationSnapshot": {
@@ -11530,6 +11561,23 @@
         "runtimeResourcesUnchanged": true,
         "proof": "tests/fixtures/i18n/feedback-and-document-integration-20261205.json",
         "status": "integrated-and-focused-checks-passed;not-global-acceptance"
+      },
+      "latestProductionDiagnosticsBatch": {
+        "date": "2026-12-10",
+        "proof": "tests/fixtures/i18n/production-diagnostics-and-language-freedom-20261210.json",
+        "readers": 207,
+        "selectedKeys": 196,
+        "sixLocaleReads": 1176,
+        "sourceTranslationComparisons": 980,
+        "crossModuleHelperReceiverReviewed": true,
+        "oldForeignWordRewritingAndLanguageBlockRemoved": true,
+        "userContentChanged": false,
+        "masterRows": 77577,
+        "masterRowsChanged": 3,
+        "masterCellsChanged": 8,
+        "webSourceKeys": 54411,
+        "playerSourceKeys": 30196,
+        "status": "integrated-and-focused-checks-passed;not-global-acceptance"
       }
     },
     "documentProjection": {
@@ -11579,27 +11627,27 @@
       }
     },
     "latestSourceReconciliation": {
-      "sourceBaselineCommit": "87706d328d62ce5d3fd80c254a2377f8224a5baf",
+      "sourceBaselineCommit": "4ee87754f3ac9d70e6fba9270c2c2c9157d42fbe",
       "mode": "index-only-working-copy-content-hashes",
       "sourceIndexReplaced": true,
-      "filesIncludingArchiveMembers": 26356,
-      "occurrences": 78442,
+      "filesIncludingArchiveMembers": 26359,
+      "occurrences": 78429,
       "parseErrorFiles": 0,
       "uncollectedHanLines": 0,
       "uncollectedHanSpans": 0,
-      "technicalReaderOccurrences": 37777,
-      "rawBindingReviewOccurrences": 35318,
+      "technicalReaderOccurrences": 37984,
+      "rawBindingReviewOccurrences": 35098,
       "rawCountIsActualRemainingAcceptance": false,
       "sourceProposalsNotInMaster": 0,
       "sourceRowsMissingTranslationCells": 0,
       "resolvedProposals": {
-        "exactRevalidatedNonCopyReviewEntries": 2,
-        "exactRevalidatedOccurrences": 2
+        "exactRevalidatedNonCopyReviewEntries": 1,
+        "exactRevalidatedOccurrences": 1
       },
       "masterChangedByRefresh": false,
       "masterHistoricalRowsRetained": true,
       "remainingProof": "Reconcile document/native-kit and registered-seed actual consumer manifests; raw source queue alone cannot establish completion.",
-      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261205-feedback-parameters.json",
+      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261210-production.json",
       "collectorReportHead": "actual-current-git-head; inventoryBaseHead remains separate",
       "boundDocumentProjectionOccurrences": 5347
     },

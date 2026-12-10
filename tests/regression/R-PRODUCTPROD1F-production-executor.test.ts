@@ -6163,7 +6163,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(directive).not.toContain('最后输出完整工件')
   })
 
-  it('确定性语言门点名具体字段时只允许字段补丁，不得放开整包重写', () => {
+  it('历史语言门失败记录仍只允许字段补丁，不得放开整包重写', () => {
     const taskKey = 'content.scene-script.act-3.part-1'
     const feedback = JSON.stringify({
       schema: 'storyforge.text-adventure-repair-feedback', version: 1,
@@ -6784,15 +6784,15 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     let sceneLocalizationAttempt = 0
     const sceneLocalizationSystems: string[] = []
     const sceneLocalizationContexts: string[] = []
-    const invalidSceneOutput = structuredClone(outputs['content.scene-script.act-1.part-1']) as {
+    const mixedSceneOutput = structuredClone(outputs['content.scene-script.act-1.part-1']) as {
       scenes: Array<{ beats: Array<{ text: string }> }>
     }
-    invalidSceneOutput.scenes[0].beats[0].text += ' vessels'
-    invalidSceneOutput.scenes[1].beats[7].text += ' seal'
-    const invalidAmbientOutput = structuredClone(outputs['content.adventure-ambient-events']) as {
+    mixedSceneOutput.scenes[0].beats[0].text += ' vessels'
+    mixedSceneOutput.scenes[1].beats[7].text += ' seal'
+    const mixedAmbientOutput = structuredClone(outputs['content.adventure-ambient-events']) as {
       entries: Array<{ stages: Array<{ successText: string }> }>
     }
-    invalidAmbientOutput.entries[2].stages[0].successText += ' descended'
+    mixedAmbientOutput.entries[2].stages[0].successText += ' descended'
     const runText: ProductionTextRunnerV1 = async request => {
       modelCallCount += 1
       const taskKey = Object.keys(outputs).find(key => request.system.includes(`任务=${key}。`))
@@ -6941,9 +6941,9 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
               }
             })()
         : taskKey === 'content.scene-script.act-1.part-1' && sceneLocalizationAttempt === 1
-          ? invalidSceneOutput
+          ? mixedSceneOutput
         : taskKey === 'content.adventure-ambient-events' && ambientEventAttempt === 1
-          ? invalidAmbientOutput
+          ? mixedAmbientOutput
           : outputs[taskKey]
       const outputTokens = taskKey === 'content.adventure-side-quests'
         ? 7_457
@@ -6982,7 +6982,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     const adoptedQuestPart = (await db.productBuildArtifacts.where('buildId').equals(projection.buildId).toArray())
       .find(row => row.artifactKey === 'content.quest-script.main.act-1.single' && row.status === 'accepted')!
     expect(JSON.parse(adoptedQuestPart.payloadJson).mainObjectiveScripts).toEqual(authoredQuestPart.mainObjectiveScripts)
-    expect(sceneScriptSystems).toHaveLength(7)
+    expect(sceneScriptSystems).toHaveLength(6)
     const actOneSceneSystem = sceneScriptSystems.find(system => (
       system.includes('任务=content.scene-script.act-1.part-1')
     ))
@@ -7004,31 +7004,14 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(actOneSceneSystem).toContain('choices 只能作为根对象的数组')
     expect(actOneSceneSystem).toContain('禁止填写角色姓名、称谓、narrator、空字符串或 null')
     expect(actOneSceneSystem).toContain('必须使用 kind=narration 且 speakerKey=null')
-    expect(actOneSceneSystem).toContain('凡出现三个或更多连续拉丁字母')
-    expect(actOneSceneSystem).toContain('sealed、selectively、descended')
+    expect(actOneSceneSystem).not.toContain('凡出现三个或更多连续拉丁字母')
+    expect(actOneSceneSystem).not.toContain('sealed、selectively、descended')
     expect(actOneSceneSystem).toContain('scenes.length 必须精确等于')
-    expect(sceneLocalizationAttempt).toBe(2)
-    expect(sceneLocalizationSystems).toHaveLength(2)
+    expect(sceneLocalizationAttempt).toBe(1)
+    expect(sceneLocalizationSystems).toHaveLength(1)
+    expect(sceneLocalizationContexts).toHaveLength(1)
     expect(sceneLocalizationSystems[0]).not.toContain('强制返修清单=')
-    expect(sceneLocalizationSystems[1]).toContain(
-      '强制返修清单=[{"path":"scenes[0].beats[0].text","tokens":["vessels"]},{"path":"scenes[1].beats[7].text","tokens":["seal"]}]',
-    )
-    expect(sceneLocalizationSystems[1]).toContain('任何匹配 [A-Za-z]{3,} 的 ASCII 词都必须本地化')
-    expect(sceneLocalizationSystems[1]).not.toContain('entries[2].stages[0].successText')
-    const sceneRetryFeedbackSegment = sceneLocalizationContexts[1].split('\n\n').find(segment => (
-      segment.includes('storyforge.text-adventure-repair-feedback')
-    ))
-    expect(sceneRetryFeedbackSegment).toBeDefined()
-    const sceneRetryFeedback = JSON.parse(sceneRetryFeedbackSegment!) as {
-      lastTaskFailures: Array<{ taskKey: string; detail: string }>
-    }
-    expect(sceneRetryFeedback.lastTaskFailures).toContainEqual({
-      taskKey: 'content.scene-script.act-1.part-1', code: 'task-executor-failed', attempt: 1,
-      controlEpoch: 0,
-      detail: '[product-production-executor] '
-        + '文字冒险玩家可见字段混入未本地化外语:'
-        + 'scenes[0].beats[0].text:vessels；scenes[1].beats[7].text:seal',
-    })
+    expect(sceneLocalizationSystems[0]).not.toContain('[A-Za-z]{3,}')
     expect(actThreeSceneSystem).toContain('"endings":["ending.001","ending.002","ending.003"]')
     expect(actThreeSceneSystem).toContain('终幕冻结结局后果逐字清单=')
     expect(actThreeSceneSystem).toContain(
@@ -7071,7 +7054,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(mainQuestSystem).toContain('根对象只能包含 schema、version、bundleKind、quests 四个字段')
     expect(mainQuestSystem).toContain('requiredActionKinds 和 nonPlayerCastKeys 只是冻结输入约束')
     expect(mainQuestSystem).toContain('总数恰好')
-    expect(sceneScriptContexts).toHaveLength(7)
+    expect(sceneScriptContexts).toHaveLength(6)
     const actOneSceneContext = sceneScriptContexts.find(context => (
       context.includes('"taskKey":"content.scene-script.act-1.part-1"')
     ))
@@ -7572,28 +7555,12 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       },
       issues: [],
     })
-    expect(ambientEventAttempt).toBe(2)
-    expect(ambientEventSystems).toHaveLength(2)
+    expect(ambientEventAttempt).toBe(1)
+    expect(ambientEventSystems).toHaveLength(1)
     expect(ambientEventSystems[0]).not.toContain('强制返修清单=')
-    expect(ambientEventSystems[1]).toContain(
-      '强制返修清单=[{"path":"entries[2].stages[0].successText","tokens":["descended"]}]',
-    )
-    expect(ambientEventSystems[1]).toContain('任何匹配 [A-Za-z]{3,} 的 ASCII 词都必须本地化')
-    expect(ambientEventContexts).toHaveLength(2)
+    expect(ambientEventSystems[0]).not.toContain('[A-Za-z]{3,}')
+    expect(ambientEventContexts).toHaveLength(1)
     expect(ambientEventContexts[0]).not.toContain('descended')
-    const ambientRetryFeedbackSegment = ambientEventContexts[1].split('\n\n').find(segment => (
-      segment.includes('storyforge.text-adventure-repair-feedback')
-    ))
-    expect(ambientRetryFeedbackSegment).toBeDefined()
-    const ambientRetryFeedback = JSON.parse(ambientRetryFeedbackSegment!) as {
-      lastTaskFailures: unknown[]
-    }
-    expect(ambientRetryFeedback.lastTaskFailures).toEqual([{
-      taskKey: 'content.adventure-ambient-events', code: 'task-executor-failed', attempt: 1,
-      controlEpoch: 0,
-      detail: '[product-production-executor] '
-        + '文字冒险玩家可见字段混入未本地化外语:entries[2].stages[0].successText:descended',
-    }])
     const plan = JSON.parse(build.planJson) as {
       tasks: Array<{ taskKey: string; budgetReservation: { outputTokens: number } }>
     }
@@ -7615,16 +7582,10 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         usage: expect.objectContaining({ outputTokens: 7_457 }),
       })])
     expect(ledger.attempts.filter(attempt => attempt.taskKey === 'content.adventure-ambient-events'))
-      .toEqual([
-        expect.objectContaining({
-          attempt: 1, outcome: 'failed', usageKnown: true, errorCode: 'task-executor-failed',
-          usage: expect.objectContaining({ outputTokens: 1_703 }),
-        }),
-        expect.objectContaining({
-          attempt: 2, outcome: 'settled', usageKnown: true, errorCode: null,
-          usage: expect.objectContaining({ outputTokens: 2_000 }),
-        }),
-      ])
+      .toEqual([expect.objectContaining({
+        attempt: 1, outcome: 'settled', usageKnown: true, errorCode: null,
+        usage: expect.objectContaining({ outputTokens: 1_703 }),
+      })])
     const sideQuestRows = await db.productBuildArtifacts
       .where('[buildId+artifactKey]').equals([build.id!, 'content.adventure-side-quests']).toArray()
     expect(sideQuestRows).toHaveLength(1)
@@ -7634,8 +7595,14 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     expect(ambientEventRows).toHaveLength(1)
     expect(ambientEventRows[0]).toMatchObject({ status: 'accepted' })
     expect(JSON.parse(ambientEventRows[0].payloadJson))
-      .toEqual(outputs['content.adventure-ambient-events'])
-    expect(ambientEventRows.every(row => !row.payloadJson.includes('descended'))).toBe(true)
+      .toEqual(mixedAmbientOutput)
+    expect(ambientEventRows[0].payloadJson).toContain('descended')
+    const mixedScene = await db.productBuildArtifacts
+      .where('[buildId+artifactKey]').equals([build.id!, 'content.scene-script.act-1.part-1']).first()
+    expect(mixedScene?.status).toBe('accepted')
+    const mixedScenePayload = JSON.parse(mixedScene!.payloadJson) as typeof mixedSceneOutput
+    expect(mixedScenePayload.scenes[0].beats[0].text).toBe(mixedSceneOutput.scenes[0].beats[0].text)
+    expect(mixedScenePayload.scenes[1].beats[7].text).toBe(mixedSceneOutput.scenes[1].beats[7].text)
     const quality = JSON.parse(build.qualityReportJson) as {
       hardGateResults: Array<{ gateId: string; passed: boolean; evidence: string[] }>
     }
