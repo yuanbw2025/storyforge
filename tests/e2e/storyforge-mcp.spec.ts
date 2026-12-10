@@ -21755,6 +21755,88 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
   } finally { await client.close() }
 })
 
+test('MCP discloses the original generated AVG candidate only after author confirmation', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1', 'The native image factory is disabled by default')
+  await openHome(page)
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 576
+    canvas.height = 324
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#165075'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  let requests = 0
+  await page.route('https://apihub.agnes-ai.com/v1/images/generations', async route => {
+    requests += 1
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [{ b64_json: png }] }) })
+  })
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/avg-production-assembly-fixture.ts'
+    const assemblyPath = '/storyforge/src/lib/avg/assembly-service.ts'
+    const draftPath = '/storyforge/src/lib/avg/draft-service.ts'
+    const configPath = '/storyforge/src/stores/ai-config.ts'
+    const { prepareNativeAvgAssembly } = await import(fixturePath) as typeof import('../helpers/avg-production-assembly-fixture')
+    const assembly = await import(assemblyPath) as typeof import('../../src/lib/avg/assembly-service')
+    const { readAvgDraftV1 } = await import(draftPath) as typeof import('../../src/lib/avg/draft-service')
+    const { useAIConfigStore } = await import(configPath) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ provider: 'agnes', apiKey: 'test-only-intercepted-no-network', model: 'agnes-2.5-flash', baseUrl: 'https://apihub.agnes-ai.com/v1' })
+    const { scope, productionId } = await prepareNativeAvgAssembly()
+    const saved = await assembly.saveAvgVisualBatchDraftV1({ scope, expectedDraftRevision: (await readAvgDraftV1(scope)).revision,
+      batchKey: 'mcp.image.candidate', revision: 1, visualReviewPolicy: 'author-visual-v1', requirements: [{
+        requirementKey: 'desk.background', revision: 1, assetKey: 'avg.generated.desk', name: '原生生成绘景', altText: '工程用绘景',
+        family: { subjectKey: 'desk', familyKey: 'desk.original', variantKey: 'day', revision: 1 },
+        consumer: { consumerKey: 'desk.background', domain: 'stage', slot: 'background', subjectKey: 'desk', sceneKey: 'desk', lineKey: null, required: true, fallback: 'none' },
+        triggerBeatKey: 'line.desk', itemVariantKey: null, mediaKind: 'background', prompt: '原创工程房间', negativePrompt: '', invariants: [], forbiddenDepictions: [],
+        width: 576, height: 324, resolutionTier: '1K', alpha: 'not-required', references: [],
+      }] })
+    const prepared = await assembly.prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision: saved.revision })
+    const started = await assembly.startAvgAssemblyV1({ scope, productionId, expectedBriefHash: prepared.brief!.briefHash })
+    const draft = await readAvgDraftV1(scope)
+    const configuration = JSON.parse(draft.editorJson!) as import('../../src/lib/avg/author-workspace-contract').AvgAuthorWorkspaceV1
+    for (const artifactKey of ['avg.system.plan', ...configuration.systemPlan.scenes.map(scene => `avg.content.scene-script.${scene.key}`)]) {
+      const candidate = await assembly.stageAvgWorkspaceInputV1({ scope, productionId, expectedDraftRevision: draft.revision,
+        artifactKey, declaration: '作者确认工程校准用规则与对白' })
+      await assembly.confirmAvgWorkspaceInputV1({ scope, productionId, artifactKey,
+        candidateVersion: candidate.version, candidateHash: JSON.parse(candidate.metadataJson).candidateHash })
+    }
+    await assembly.runAvgAssemblyV1({ scope, productionId })
+    return { scope, productionId, buildId: started.build!.id! }
+  })
+  expect(requests).toBe(1)
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const build = { productionId: fixture.productionId, buildId: fixture.buildId }
+    const list = await invoke(client, 'avg_authoring_media_candidate_list', build)
+    expect(list.state, JSON.stringify(list)).toBe('available')
+    expect(list.result?.candidates).toEqual([{ artifactKey: 'avg.media.raw.desk.background', version: 1, contentHash: expect.stringMatching(/^[a-f0-9]{64}$/) }])
+    const [candidate] = list.result?.candidates as Array<{ artifactKey: string; version: number; contentHash: string }>
+    const query = { ...build, ...candidate, expectedBuildRevision: list.result?.buildRevision, planHash: list.result?.planHash }
+    expect((await invoke(client, 'avg_authoring_media_candidate_read', { ...query, requestKey: 'reject-stale-native-avg-generated-image',
+      expectedBuildRevision: (list.result?.buildRevision as number) + 1 })).state).toBe('conflict')
+    expect((await invoke(client, 'avg_authoring_media_candidate_read', { ...query, requestKey: 'reject-fictional-native-avg-artifact', artifactKey: 'avg.author.stage' })).state).toBe('not_available')
+    const reading = await invoke(client, 'avg_authoring_media_candidate_read', { ...query, requestKey: 'author-discloses-native-image-candidate' })
+    expect(reading.state, JSON.stringify(reading)).toBe('awaiting_author')
+    expect(reading.result?.attachment).toBeUndefined()
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(dialog).toContainText(candidate.artifactKey)
+    await expect(dialog).toContainText(candidate.contentHash)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const original = await waitForOperation(client, reading.operationId!, 'completed')
+    expect(original.result?.candidate).toEqual(candidate)
+    const asset = original.result?.asset as import('../../src/lib/types').FrozenRuntimeMediaAssetV2
+    const attachment = original.result?.attachment as McpTestAttachment
+    const bytes = Buffer.from(png, 'base64')
+    expect(asset).toMatchObject({ name: '原生生成绘景', assetKey: 'avg.generated.desk', width: 576, height: 324,
+      blobContentHash: createHash('sha256').update(bytes).digest('hex') })
+    expect(await readMcpAttachment(client, attachment)).toEqual(bytes)
+    expect((await invoke(client, 'avg_authoring_media_candidate_list', build)).result).toEqual(list.result)
+    expect(requests).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP uses native AVG evidence and recovers the original historical player result', async ({ page }) => {
   test.setTimeout(170_000)
   await openHome(page)

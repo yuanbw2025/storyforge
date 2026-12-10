@@ -2163,6 +2163,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpAvgAuthorMedia(owner!, command.args.beforeId) }
           break
         }
+        case 'storyforge_avg_authoring_media_candidate_list': {
+          const { listMcpAvgMediaCandidates } = await import('./avg-media-candidates')
+          result = { state: 'available', result: await listMcpAvgMediaCandidates(owner!, command.args) }
+          break
+        }
         case 'storyforge_avg_authoring_prototype_evidence': {
           const { readMcpAvgPrototypeEvidence } = await import('./avg-prototype')
           result = { state: 'available', result: await readMcpAvgPrototypeEvidence(owner!, command.args) }
@@ -6556,6 +6561,10 @@ export class McpApplication {
       pending.avgAuthoring = command.name === 'storyforge_avg_authoring_media_import'
         ? (await native.previewMcpAvgAuthorMediaImport(owner, command.args)).review : (await native.previewMcpAvgAuthorMediaRead(owner, command.args)).review
     }
+    if (command.name === 'storyforge_avg_authoring_media_candidate_read') {
+      const { previewMcpAvgMediaCandidate } = await import('./avg-media-candidates')
+      pending.avgAuthoring = (await previewMcpAvgMediaCandidate(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_avg_authoring_prototype_route_confirm' || command.name === 'storyforge_avg_authoring_prototype_media_verify') {
       const native = await import('./avg-prototype')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -10613,6 +10622,11 @@ export class McpApplication {
       const { readMcpAvgAuthorMedia } = await import('./avg-authoring-media')
       const { asset, blob, filename } = await readMcpAvgAuthorMedia(owner, this.auth, command.args)
       return { state: 'completed', result: { asset, attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.blobContentHash) } }
+    }
+    if (command.name === 'storyforge_avg_authoring_media_candidate_read') {
+      const { discloseMcpAvgMediaCandidate } = await import('./avg-media-candidates')
+      const { asset, candidate, blob, filename } = await discloseMcpAvgMediaCandidate(owner, this.auth, command.args)
+      return { state: 'completed', result: { asset, candidate, attachment: await this.attachments.add(blob, filename, this.auth.signal, asset.blobContentHash) } }
     }
     if (command.name === 'storyforge_avg_authoring_prototype_route_confirm') {
       const { confirmMcpAvgPrototypeRoute } = await import('./avg-prototype')

@@ -1152,6 +1152,9 @@ export interface McpToolArguments {
     kind: 'background' | 'character-pose' | 'character-expression' | 'cg' | 'bgm' | 'ambience' | 'sfx' | 'voice' | 'ui';
     license: string; altText?: string; characterTag?: string }
   storyforge_avg_authoring_media_read: RequestKey & { assetKey: string; assetHash: string }
+  storyforge_avg_authoring_media_candidate_list: { productionId: number; buildId: number; offset?: number }
+  storyforge_avg_authoring_media_candidate_read: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
+    planHash: string; artifactKey: string; version: number; contentHash: string }
   storyforge_avg_authoring_assembly_prepare: RequestKey & { expectedRevision: string }
   storyforge_avg_authoring_assembly_brief_read: RequestKey & { productionId: number; briefRevision: number; briefHash: string; sourcePlanHash: string }
   storyforge_avg_authoring_assembly_start: RequestKey & { expectedRevision: string; productionId: number; expectedStateRevision: number; briefHash: string; sourcePlanHash: string }
