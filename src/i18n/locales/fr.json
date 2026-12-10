@@ -40,7 +40,8 @@
         "one": "{count} caractère",
         "other": "{count} caractères"
       }
-    }
+    },
+    "labeledDescription": "{label} : {description}"
   },
   "nav": {
     "info": "Informations sur l’œuvre",

@@ -846031,6 +846031,16 @@
       "Bedeutung für die Handlung",
       "Importanza per la trama",
       "Importancia en la trama"
+    ],
+    [
+      "core",
+      "/common/labeledDescription",
+      "{label}：{description}",
+      "{label}: {description}",
+      "{label} : {description}",
+      "{label}: {description}",
+      "{label}: {description}",
+      "{label}: {description}"
     ]
   ]
 }

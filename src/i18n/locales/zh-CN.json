@@ -37,7 +37,8 @@
       "$plural": {
         "other": "{count} 字符"
       }
-    }
+    },
+    "labeledDescription": "{label}：{description}"
   },
   "nav": {
     "info": "著作信息",

@@ -22279,11 +22279,11 @@
     },
     {
       "file": "src/pages/AiTownPage.tsx",
-      "contentHash": "84cb30b84d0693c427a92ba4bce3a0ca3f2594832d0316bbe70fae2b51ccd2af",
+      "contentHash": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f",
       "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
       "count": 2,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Exact router destinations, query names and argument expressions remain executable protocol identities. Display-only navigation changes preserve all reviewed frames and callers; nearby labels and prose stay translatable.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22316,6 +22316,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
           "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+        },
+        {
+          "path": "tests/fixtures/i18n/product-navigation-route-source-review-20261210.json",
+          "sha256": "49b17e5a3c36f7eba6fe7d879b36513414f72ad6fe4a616bc50d809e7cfc6754"
         }
       ]
     },
@@ -22663,11 +22667,11 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "contentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Exact router destinations, query names and argument expressions remain executable protocol identities. Display-only navigation changes preserve all reviewed frames and callers; nearby labels and prose stay translatable.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22708,16 +22712,20 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-feedback-parameters.json",
           "sha256": "ddf3ac5306d5a51f790bdc0fc3af76b7f313ed462ad1bb3f6ff0deddbc35f266"
+        },
+        {
+          "path": "tests/fixtures/i18n/product-navigation-route-source-review-20261210.json",
+          "sha256": "49b17e5a3c36f7eba6fe7d879b36513414f72ad6fe4a616bc50d809e7cfc6754"
         }
       ]
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "contentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Exact router destinations, query names and argument expressions remain executable protocol identities. Display-only navigation changes preserve all reviewed frames and callers; nearby labels and prose stay translatable.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22758,6 +22766,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-feedback-parameters.json",
           "sha256": "ddf3ac5306d5a51f790bdc0fc3af76b7f313ed462ad1bb3f6ff0deddbc35f266"
+        },
+        {
+          "path": "tests/fixtures/i18n/product-navigation-route-source-review-20261210.json",
+          "sha256": "49b17e5a3c36f7eba6fe7d879b36513414f72ad6fe4a616bc50d809e7cfc6754"
         }
       ]
     },

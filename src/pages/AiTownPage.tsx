@@ -1,3 +1,4 @@
+import { getUpperProductNavigation } from '../i18n/upper-product-navigation'
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
@@ -42,7 +43,6 @@ import { saveFile } from "../lib/platform/save-file";
 import { useProductNavigation } from "../components/navigation/product-navigation";
 import {
   TOWN_PAGES,
-  TOWN_PRIMARY,
   TOWN_SETUP_PAGES,
   TOWN_BUILD_PAGES,
   TOWN_PLAY_PAGES,
@@ -131,6 +131,7 @@ export default function AiTownPage() {
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const nativeNavigation = getUpperProductNavigation("ai-town")
 
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.ai-town')
@@ -616,7 +617,7 @@ export default function AiTownPage() {
           {row?.work.title ?? <SfProjectMessage2 id="/source_ac4b053867a297fa4534074c" />}
         </button>
         <nav aria-label={sfProjectCopy.text("/source_4dff803ca7d5aabc00198020")}>
-          {TOWN_PRIMARY.map(([id, label, entry]) => (
+          {nativeNavigation.primary.map(([id, label, entry]) => (
             <button
               key={id}
               aria-current={primary === id ? "page" : undefined}
@@ -634,7 +635,7 @@ export default function AiTownPage() {
       <section className="lf-main">
         <header className="lf-heading">
           <div className="town-heading-line">
-            <h2>{page[1]}</h2>
+            <h2>{nativeNavigation.pageLabel(page[0])}</h2>
             {row && <span className="town-current-title">{row.work.title}</span>}
           </div>
             {!["library", "player", "community"].includes(primary) && (
@@ -685,15 +686,15 @@ export default function AiTownPage() {
                     ]
                   : [{ label: "游玩与团局", pages: TOWN_PLAY_PAGES }]
                 ).map((g) => (
-                  <section key={g.label}>
-                    <h3>{g.label}</h3>
-                    {g.pages.map(([id, label]) => (
+                  <section key={g.pages[0][0]}>
+                    <h3>{nativeNavigation.groupLabel(g.pages[0][0])}</h3>
+                    {g.pages.map(([id]) => (
                       <button
                         key={id}
                         aria-current={page[0] === id ? "page" : undefined}
                         onClick={() => go(id)}
                       >
-                        {label}
+                        {nativeNavigation.pageLabel(id)}
                       </button>
                     ))}
                   </section>
@@ -808,7 +809,7 @@ export default function AiTownPage() {
                 ) : step >= 0 ? (
                   <>
                     <section className="lf-paper">
-                      <h3>{page[1]}</h3>
+                      <h3>{nativeNavigation.pageLabel(page[0])}</h3>
                       <p>
                         <SfProjectMessage id="/source_bb54c0fbda6254e65f5acb5f" /></p>
                       <fieldset
@@ -1043,7 +1044,7 @@ export default function AiTownPage() {
                     {scope && productionId ? (
                       <>
                         <section className="lf-paper">
-                          <h3>{page[1]}</h3>
+                          <h3>{nativeNavigation.pageLabel(page[0])}</h3>
                           {row?.draft &&
                             row.draft.preparedRevision !==
                               row.draft.revision && (
@@ -1101,7 +1102,7 @@ export default function AiTownPage() {
                       needsSource
                     ) : (
                       <section className="lf-paper">
-                        <h3>{page[1]}</h3>
+                        <h3>{nativeNavigation.pageLabel(page[0])}</h3>
                         <p><SfProjectMessage id="/source_4a918bd84d584e587b4a4a23" /></p>
                         <button
                           className="lf-action"

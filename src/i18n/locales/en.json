@@ -40,7 +40,8 @@
         "one": "{count} character",
         "other": "{count} characters"
       }
-    }
+    },
+    "labeledDescription": "{label}: {description}"
   },
   "nav": {
     "info": "Work details",

@@ -1,0 +1,1368 @@
+{
+  "schema": "storyforge.i18n.upper-product-navigation-integration.v1",
+  "baseCommit": "822dcd48fcaee1415479cb36099516529f4f5f78",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/i18n/upper-product-navigation.ts",
+      "previousHash": null,
+      "sha256": "199101da4aa9c7a544a25497fb5f05126fe20480a1558089447a840b372582cf",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/module-content-type.ts",
+      "previousHash": null,
+      "sha256": "d03a1edb37b0df8222fbab80712e54e9db11cb631fbf2f89c75d9a29cc9346e0",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/pages/AvgPage.tsx",
+      "previousHash": "bea32a8b6e0f6717ec05d4bd83c2718c08792d10e54c803766a0a9a87b37b5ab",
+      "sha256": "2642403c0a0e8fda60d6c25223e11cc014221477bab2839f9c90f175ffec46ed",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/pages/TtrpgPage.tsx",
+      "previousHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "sha256": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/pages/AiTownPage.tsx",
+      "previousHash": "84cb30b84d0693c427a92ba4bce3a0ca3f2594832d0316bbe70fae2b51ccd2af",
+      "sha256": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/layout/ContentTypeBadge.tsx",
+      "previousHash": "3ffa327656e2f65985f1a7588bac2f2ddb913e8c9b1764508903ea52ddc50636",
+      "sha256": "29c2cd4bea717fadab9d2559f5852fcfb484e1e99c30f98add7478c972d1f9e8",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "canonicalMetadataUnchanged": [
+    {
+      "path": "src/components/avg/navigation.ts",
+      "sha256": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76"
+    },
+    {
+      "path": "src/components/ttrpg/author-navigation.ts",
+      "sha256": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42"
+    },
+    {
+      "path": "src/components/ai-town/author-navigation.ts",
+      "sha256": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57"
+    },
+    {
+      "path": "src/components/layout/sidebar-tree.ts",
+      "sha256": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c"
+    }
+  ],
+  "pageBehaviorSyntax": [
+    {
+      "path": "src/pages/AvgPage.tsx",
+      "functionInitializers": 8,
+      "sourceEffects": 6,
+      "criticalAttributes": 78,
+      "exactSyntaxUnchanged": true
+    },
+    {
+      "path": "src/pages/TtrpgPage.tsx",
+      "functionInitializers": 16,
+      "sourceEffects": 8,
+      "criticalAttributes": 103,
+      "exactSyntaxUnchanged": true
+    },
+    {
+      "path": "src/pages/AiTownPage.tsx",
+      "functionInitializers": 20,
+      "sourceEffects": 7,
+      "criticalAttributes": 60,
+      "exactSyntaxUnchanged": true
+    }
+  ],
+  "newProjectCopyReaders": 97,
+  "uniqueResourceKeys": 62,
+  "sixLocaleReads": 372,
+  "formatMessageLocaleChecks": 6,
+  "foreignControls": 315,
+  "masterRows": 77682,
+  "oldMasterRowsAndCellsUnchanged": true,
+  "newCoreMessage": "/common/labeledDescription",
+  "oldCoreCellsUnchanged": true,
+  "scopes": {
+    "pages": 60,
+    "primaryCaptions": 17,
+    "groupCaptions": 8,
+    "badgeLabelsAndDescriptions": 12
+  },
+  "provenance": [
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 41,
+      "end": 46,
+      "source": "作品库",
+      "key": "/source_197e5c77e1772f15174523ba",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage79"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 69,
+      "end": 75,
+      "source": "世界引擎",
+      "key": "/source_dc56e026267bb90e51406c01",
+      "reference": [
+        "core",
+        "/nav/worldEngine"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 99,
+      "end": 106,
+      "source": "故事与体验",
+      "key": "/source_7a593ee9ab4b90bfce2e4627",
+      "reference": [
+        "domain:project-source",
+        "/source_7a593ee9ab4b90bfce2e4627"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 135,
+      "end": 144,
+      "source": "路线与结局目标",
+      "key": "/source_77c1e837b2d4540a6c902fd1",
+      "reference": [
+        "domain:project-source",
+        "/source_77c1e837b2d4540a6c902fd1"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 172,
+      "end": 178,
+      "source": "方案会谈",
+      "key": "/source_443cf6466103a01ce0a197c1",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage84"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 208,
+      "end": 216,
+      "source": "确认制作方案",
+      "key": "/source_438e4478a1ab97c4b3a373df",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage85"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 249,
+      "end": 255,
+      "source": "制作流程",
+      "key": "/source_302fec0986021a56f99b1e7f",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage86"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 287,
+      "end": 295,
+      "source": "叙事图与对白",
+      "key": "/source_35febc8faaac36b0bc3f61c2",
+      "reference": [
+        "domain:project-source",
+        "/source_35febc8faaac36b0bc3f61c2"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 327,
+      "end": 334,
+      "source": "变量与结局",
+      "key": "/source_48a7123d1ee88cbac9ade46d",
+      "reference": [
+        "domain:project-source",
+        "/source_48a7123d1ee88cbac9ade46d"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 363,
+      "end": 370,
+      "source": "背景与立绘",
+      "key": "/source_836f47b1d1a720a03c2b697b",
+      "reference": [
+        "domain:project-source",
+        "/source_836f47b1d1a720a03c2b697b"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 398,
+      "end": 405,
+      "source": "音频与演出",
+      "key": "/source_eb29f635a6222afd1454f2a9",
+      "reference": [
+        "domain:project-source",
+        "/source_eb29f635a6222afd1454f2a9"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 437,
+      "end": 443,
+      "source": "素材管理",
+      "key": "/source_9eedd5faf6ec5ab0a79b6966",
+      "reference": [
+        "domain:project-source",
+        "/source_9eedd5faf6ec5ab0a79b6966"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 472,
+      "end": 479,
+      "source": "检查与试玩",
+      "key": "/source_50da614d23927ffb5fa34b9c",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage90"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 509,
+      "end": 516,
+      "source": "发布与版本",
+      "key": "/source_c77c2f9499c90c0156947b22",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage91"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 543,
+      "end": 549,
+      "source": "玩家舞台",
+      "key": "/source_d995b7916f430150dc8a33de",
+      "reference": [
+        "domain:project-source",
+        "/source_d995b7916f430150dc8a33de"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 572,
+      "end": 579,
+      "source": "存档与路线",
+      "key": "/source_54de06422a8fc823754c8726",
+      "reference": [
+        "domain:project-source",
+        "/source_54de06422a8fc823754c8726"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 728,
+      "end": 733,
+      "source": "作品库",
+      "key": "/source_197e5c77e1772f15174523ba",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage79"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 760,
+      "end": 766,
+      "source": "世界引擎",
+      "key": "/source_dc56e026267bb90e51406c01",
+      "reference": [
+        "core",
+        "/nav/worldEngine"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 795,
+      "end": 800,
+      "source": "制作台",
+      "key": "/source_2ec04d8e0c414b36c0a1ae69",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage95"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 827,
+      "end": 834,
+      "source": "发布与版本",
+      "key": "/source_c77c2f9499c90c0156947b22",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage91"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 861,
+      "end": 865,
+      "source": "游玩",
+      "key": "/source_d76bb5d96f507128202c36ea",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage20"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 937,
+      "end": 948,
+      "source": "S2 · 产品定向",
+      "key": "/source_eb2abcf36e3e4fdf9d567536",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage18"
+      ]
+    },
+    {
+      "file": "src/components/avg/navigation.ts",
+      "sourceHash": "f231f91d2f4e0078ac24960187a379f7083a569ae25d558519c1170befb92b76",
+      "start": 1021,
+      "end": 1032,
+      "source": "S3 · 产品执行",
+      "key": "/source_8d73294ecce98d31f02580f6",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage19"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 53,
+      "end": 60,
+      "source": "世界与指令",
+      "key": "/source_9ed2ebfd4b78fcd904ea9cd7",
+      "reference": [
+        "domain:project-source",
+        "/source_9ed2ebfd4b78fcd904ea9cd7"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 76,
+      "end": 82,
+      "source": "战役愿景",
+      "key": "/source_5fbef4cd008dd454fe0218da",
+      "reference": [
+        "domain:project-source",
+        "/source_5fbef4cd008dd454fe0218da"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 97,
+      "end": 104,
+      "source": "规则与村规",
+      "key": "/source_c2c7692fccaf13c613b1ce39",
+      "reference": [
+        "domain:project-source",
+        "/source_c2c7692fccaf13c613b1ce39"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 119,
+      "end": 126,
+      "source": "主持与席位",
+      "key": "/source_270940128935cd16b0dd917d",
+      "reference": [
+        "domain:project-source",
+        "/source_270940128935cd16b0dd917d"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 141,
+      "end": 147,
+      "source": "车卡策略",
+      "key": "/source_f3bc96bee78375436c3fad8d",
+      "reference": [
+        "domain:project-source",
+        "/source_f3bc96bee78375436c3fad8d"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 166,
+      "end": 172,
+      "source": "剧情结构",
+      "key": "/source_50e0b4e250504ddfac129db4",
+      "reference": [
+        "domain:project-source",
+        "/source_50e0b4e250504ddfac129db4"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 192,
+      "end": 199,
+      "source": "信息与共识",
+      "key": "/source_7a983f016da415f10436839c",
+      "reference": [
+        "domain:project-source",
+        "/source_7a983f016da415f10436839c"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 219,
+      "end": 225,
+      "source": "媒资方案",
+      "key": "/source_f54954080cbdbc9a6f0d38a5",
+      "reference": [
+        "domain:project-source",
+        "/source_f54954080cbdbc9a6f0d38a5"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 242,
+      "end": 250,
+      "source": "确认制作方案",
+      "key": "/source_438e4478a1ab97c4b3a373df",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage85"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 317,
+      "end": 323,
+      "source": "制作流程",
+      "key": "/source_302fec0986021a56f99b1e7f",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage86"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 339,
+      "end": 346,
+      "source": "战役与场景",
+      "key": "/source_b4ab89b8f92895d4054a3ce0",
+      "reference": [
+        "domain:project-source",
+        "/source_b4ab89b8f92895d4054a3ce0"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 366,
+      "end": 371,
+      "source": "角色卡",
+      "key": "/source_b2fc88ef97b305bd65f39e9f",
+      "reference": [
+        "domain:project-source",
+        "/source_b2fc88ef97b305bd65f39e9f"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 386,
+      "end": 393,
+      "source": "地图与手册",
+      "key": "/source_4a8ae50866f1a4bc7dcb4d0e",
+      "reference": [
+        "domain:project-source",
+        "/source_4a8ae50866f1a4bc7dcb4d0e"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 412,
+      "end": 418,
+      "source": "素材管理",
+      "key": "/source_9eedd5faf6ec5ab0a79b6966",
+      "reference": [
+        "domain:project-source",
+        "/source_9eedd5faf6ec5ab0a79b6966"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 434,
+      "end": 441,
+      "source": "检查与试玩",
+      "key": "/source_50da614d23927ffb5fa34b9c",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage90"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 501,
+      "end": 507,
+      "source": "跑团桌面",
+      "key": "/source_239eb704663bbd6795cb1a7a",
+      "reference": [
+        "domain:project-source",
+        "/source_239eb704663bbd6795cb1a7a"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 526,
+      "end": 536,
+      "source": "角色、物品与规则",
+      "key": "/source_84cad5338df6d796deee873c",
+      "reference": [
+        "domain:project-source",
+        "/source_84cad5338df6d796deee873c"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 554,
+      "end": 561,
+      "source": "桌面与地图",
+      "key": "/source_5346ea14c0c6a09f218ecee5",
+      "reference": [
+        "domain:project-source",
+        "/source_5346ea14c0c6a09f218ecee5"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 575,
+      "end": 581,
+      "source": "在线房间",
+      "key": "/source_924aa19c8db46923b6235fe8",
+      "reference": [
+        "domain:project-source",
+        "/source_924aa19c8db46923b6235fe8"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 598,
+      "end": 605,
+      "source": "团局与续团",
+      "key": "/source_df1a07dbafc466b6c9400e25",
+      "reference": [
+        "domain:project-source",
+        "/source_df1a07dbafc466b6c9400e25"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 907,
+      "end": 912,
+      "source": "作品库",
+      "key": "/source_197e5c77e1772f15174523ba",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage79"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 928,
+      "end": 934,
+      "source": "世界引擎",
+      "key": "/source_dc56e026267bb90e51406c01",
+      "reference": [
+        "core",
+        "/nav/worldEngine"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 973,
+      "end": 979,
+      "source": "方案会谈",
+      "key": "/source_443cf6466103a01ce0a197c1",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage84"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 1020,
+      "end": 1027,
+      "source": "发布与版本",
+      "key": "/source_c77c2f9499c90c0156947b22",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage91"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 1069,
+      "end": 1076,
+      "source": "社区与发行",
+      "key": "/source_df25cf59118dac3beea80398",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage8"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 665,
+      "end": 670,
+      "source": "作品库",
+      "key": "/source_197e5c77e1772f15174523ba",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage79"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 697,
+      "end": 703,
+      "source": "世界引擎",
+      "key": "/source_dc56e026267bb90e51406c01",
+      "reference": [
+        "core",
+        "/nav/worldEngine"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 732,
+      "end": 737,
+      "source": "制作台",
+      "key": "/source_2ec04d8e0c414b36c0a1ae69",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage95"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 764,
+      "end": 771,
+      "source": "发布与版本",
+      "key": "/source_c77c2f9499c90c0156947b22",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage91"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 798,
+      "end": 802,
+      "source": "游玩",
+      "key": "/source_d76bb5d96f507128202c36ea",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage20"
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/author-navigation.ts",
+      "sourceHash": "8ce9688cec3f45f820698804ff1a6be9a6a46eb88ea85d48b0e254e87260fa42",
+      "start": 829,
+      "end": 836,
+      "source": "社区与发行",
+      "key": "/source_df25cf59118dac3beea80398",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage8"
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "sourceHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "start": 27195,
+      "end": 27207,
+      "source": "S2 · 方案与配置",
+      "key": "/source_855b3d9e6dd8a86491f777b9",
+      "reference": [
+        "domain:project-source",
+        "/source_855b3d9e6dd8a86491f777b9"
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "sourceHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "start": 27479,
+      "end": 27491,
+      "source": "S3 · 制作与检查",
+      "key": "/source_658781e6907a54731a250b06",
+      "reference": [
+        "domain:project-source",
+        "/source_658781e6907a54731a250b06"
+      ]
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "sourceHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "start": 27573,
+      "end": 27580,
+      "source": "游玩与团局",
+      "key": "/source_8e96f1b27d421b6af13d1b3c",
+      "reference": [
+        "domain:project-source",
+        "/source_8e96f1b27d421b6af13d1b3c"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 43,
+      "end": 50,
+      "source": "结局与生活",
+      "key": "/source_fa8755632a9d83c0f6da41df",
+      "reference": [
+        "domain:project-source",
+        "/source_fa8755632a9d83c0f6da41df"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 65,
+      "end": 72,
+      "source": "居民与地点",
+      "key": "/source_87a6b8962418e0c6329d4609",
+      "reference": [
+        "domain:project-source",
+        "/source_87a6b8962418e0c6329d4609"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 84,
+      "end": 93,
+      "source": "日程与生活规则",
+      "key": "/source_e9f0d31a7bf65f60e34ac6be",
+      "reference": [
+        "domain:project-source",
+        "/source_e9f0d31a7bf65f60e34ac6be"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 109,
+      "end": 115,
+      "source": "视听方案",
+      "key": "/source_ad74d20ad75cf85e98e0701d",
+      "reference": [
+        "domain:project-source",
+        "/source_ad74d20ad75cf85e98e0701d"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 128,
+      "end": 136,
+      "source": "确认制作方案",
+      "key": "/source_438e4478a1ab97c4b3a373df",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage85"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 196,
+      "end": 202,
+      "source": "制作流程",
+      "key": "/source_302fec0986021a56f99b1e7f",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage86"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 218,
+      "end": 224,
+      "source": "居民档案",
+      "key": "/source_79d8fc556bade433788b9b54",
+      "reference": [
+        "domain:project-source",
+        "/source_79d8fc556bade433788b9b54"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 238,
+      "end": 245,
+      "source": "日程与事件",
+      "key": "/source_080fe11e63f0dd9b0688c986",
+      "reference": [
+        "domain:project-source",
+        "/source_080fe11e63f0dd9b0688c986"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 256,
+      "end": 263,
+      "source": "小镇与设施",
+      "key": "/source_1086271cdb8de7c231330022",
+      "reference": [
+        "domain:project-source",
+        "/source_1086271cdb8de7c231330022"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 278,
+      "end": 284,
+      "source": "素材管理",
+      "key": "/source_9eedd5faf6ec5ab0a79b6966",
+      "reference": [
+        "domain:project-source",
+        "/source_9eedd5faf6ec5ab0a79b6966"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 296,
+      "end": 303,
+      "source": "检查与试玩",
+      "key": "/source_50da614d23927ffb5fa34b9c",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage90"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 356,
+      "end": 362,
+      "source": "进入小镇",
+      "key": "/source_3742e29ca7cea7035b4cb132",
+      "reference": [
+        "domain:project-source",
+        "/source_3742e29ca7cea7035b4cb132"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 381,
+      "end": 388,
+      "source": "邻里与变化",
+      "key": "/source_6f57645de2e0a54a2d916b26",
+      "reference": [
+        "domain:project-source",
+        "/source_6f57645de2e0a54a2d916b26"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 401,
+      "end": 407,
+      "source": "小镇档案",
+      "key": "/source_9b815188d9694a471f66b067",
+      "reference": [
+        "domain:project-source",
+        "/source_9b815188d9694a471f66b067"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 669,
+      "end": 674,
+      "source": "作品库",
+      "key": "/source_197e5c77e1772f15174523ba",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage79"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 686,
+      "end": 692,
+      "source": "世界引擎",
+      "key": "/source_dc56e026267bb90e51406c01",
+      "reference": [
+        "core",
+        "/nav/worldEngine"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 723,
+      "end": 729,
+      "source": "方案会谈",
+      "key": "/source_443cf6466103a01ce0a197c1",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage84"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 762,
+      "end": 769,
+      "source": "发布与版本",
+      "key": "/source_c77c2f9499c90c0156947b22",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage91"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 803,
+      "end": 810,
+      "source": "社区与发行",
+      "key": "/source_df25cf59118dac3beea80398",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage8"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 460,
+      "end": 465,
+      "source": "作品库",
+      "key": "/source_197e5c77e1772f15174523ba",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage79"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 487,
+      "end": 493,
+      "source": "世界引擎",
+      "key": "/source_dc56e026267bb90e51406c01",
+      "reference": [
+        "core",
+        "/nav/worldEngine"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 517,
+      "end": 522,
+      "source": "制作台",
+      "key": "/source_2ec04d8e0c414b36c0a1ae69",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage95"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 544,
+      "end": 551,
+      "source": "发布与版本",
+      "key": "/source_c77c2f9499c90c0156947b22",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage91"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 573,
+      "end": 577,
+      "source": "游玩",
+      "key": "/source_d76bb5d96f507128202c36ea",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage20"
+      ]
+    },
+    {
+      "file": "src/components/ai-town/author-navigation.ts",
+      "sourceHash": "a972624718c986c3131f3291496d51d7e0f4b6f0c9fb9d508619d0a5978abe57",
+      "start": 599,
+      "end": 606,
+      "source": "社区与发行",
+      "key": "/source_df25cf59118dac3beea80398",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage8"
+      ]
+    },
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "sourceHash": "84cb30b84d0693c427a92ba4bce3a0ca3f2594832d0316bbe70fae2b51ccd2af",
+      "start": 31617,
+      "end": 31629,
+      "source": "S2 · 方案与配置",
+      "key": "/source_855b3d9e6dd8a86491f777b9",
+      "reference": [
+        "domain:project-source",
+        "/source_855b3d9e6dd8a86491f777b9"
+      ]
+    },
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "sourceHash": "84cb30b84d0693c427a92ba4bce3a0ca3f2594832d0316bbe70fae2b51ccd2af",
+      "start": 31794,
+      "end": 31806,
+      "source": "S3 · 制作与检查",
+      "key": "/source_658781e6907a54731a250b06",
+      "reference": [
+        "domain:project-source",
+        "/source_658781e6907a54731a250b06"
+      ]
+    },
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "sourceHash": "84cb30b84d0693c427a92ba4bce3a0ca3f2594832d0316bbe70fae2b51ccd2af",
+      "start": 31887,
+      "end": 31894,
+      "source": "游玩与团局",
+      "key": "/source_8e96f1b27d421b6af13d1b3c",
+      "reference": [
+        "domain:project-source",
+        "/source_8e96f1b27d421b6af13d1b3c"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 1896,
+      "end": 1900,
+      "source": "设定",
+      "key": "/source_d9b0425b985b71f443eaef59",
+      "reference": [
+        "domain:product-production",
+        "/visualSetting"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 1919,
+      "end": 1946,
+      "source": "你填写或规划的内容，会作为 AI 创作的上游依据。",
+      "key": "/source_4fb3ebfc73d3c6ebb5fab3d6",
+      "reference": [
+        "domain:project-source",
+        "/source_4fb3ebfc73d3c6ebb5fab3d6"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 1977,
+      "end": 1981,
+      "source": "创作",
+      "key": "/source_685ad5410207eef1de3bd188",
+      "reference": [
+        "domain:project-source",
+        "/source_685ad5410207eef1de3bd188"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2000,
+      "end": 2017,
+      "source": "小说正文的实际写作与编辑区域。",
+      "key": "/source_138485e01e149d7807c0c878",
+      "reference": [
+        "domain:project-source",
+        "/source_138485e01e149d7807c0c878"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2051,
+      "end": 2055,
+      "source": "产物",
+      "key": "/source_faa3e87e26be0348bfee8000",
+      "reference": [
+        "domain:project-source",
+        "/source_faa3e87e26be0348bfee8000"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2074,
+      "end": 2097,
+      "source": "从已写正文提取或整理的内容，可由作者校正。",
+      "key": "/source_85eb7dd233dfaab49297f106",
+      "reference": [
+        "domain:project-source",
+        "/source_85eb7dd233dfaab49297f106"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2125,
+      "end": 2132,
+      "source": "AI 工具",
+      "key": "/source_c252814845e2f26ee4263e11",
+      "reference": [
+        "domain:project-source",
+        "/source_c252814845e2f26ee4263e11"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2151,
+      "end": 2172,
+      "source": "用于生成、反推、分析或考证的辅助工具。",
+      "key": "/source_c47489466e268f8d75d75327",
+      "reference": [
+        "domain:project-source",
+        "/source_c47489466e268f8d75d75327"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2206,
+      "end": 2210,
+      "source": "体验",
+      "key": "/source_9165e4c18502f950ded226cc",
+      "reference": [
+        "domain:product-production",
+        "/summaryExperience"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2229,
+      "end": 2257,
+      "source": "独立于创作 Canon 的互动运行、存档与事件区域。",
+      "key": "/source_cb1ce783b6af13b87be6af33",
+      "reference": [
+        "domain:project-source",
+        "/source_cb1ce783b6af13b87be6af33"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2287,
+      "end": 2291,
+      "source": "系统",
+      "key": "/source_424b80e4db01c117d0fae6ed",
+      "reference": [
+        "domain:prompt-library",
+        "/system"
+      ]
+    },
+    {
+      "file": "src/components/layout/sidebar-tree.ts",
+      "sourceHash": "a94acf46bc3e2917e26ad6502da6f53ef3eeb0129867f1633c2d4b10d27e511c",
+      "start": 2310,
+      "end": 2332,
+      "source": "项目导入、导出、版本、提示词与应用配置。",
+      "key": "/source_380262d99739f79ca171bb58",
+      "reference": [
+        "domain:project-source",
+        "/source_380262d99739f79ca171bb58"
+      ]
+    }
+  ],
+  "runtime": {
+    "appSourceKeys": 54420,
+    "playerSourceKeys": 30196,
+    "preservedAppCells": 326508,
+    "newAvailabilityKeys": [
+      "/source_424b80e4db01c117d0fae6ed",
+      "/source_df25cf59118dac3beea80398"
+    ],
+    "newCells": 12,
+    "retiredKeys": 0,
+    "playerBytesUnchanged": true
+  },
+  "sourceChecks": {
+    "files": 6,
+    "newUncollectedRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "oldProjectCopyBindingsRetained": true,
+    "machineRouteReviewPositions": 4
+  },
+  "verification": {
+    "uniqueCases": 7,
+    "newCases": 5,
+    "existingNavigationRegressions": 2,
+    "otherExistingCasesNotRerun": 3,
+    "englishMainPageNavigationAndGermanSwitchPassed": true,
+    "queryAndNavDomRetained": true,
+    "canonicalRoutesPhaseAndPrimaryTargetsPreserved": true,
+    "allIsolatedDbTablesUnchanged": true,
+    "busyControlsAndSavedAcknowledgementPreserved": true,
+    "badgesAllSixTypesAndBothVariantsNative": true,
+    "coreParamsKeptVerbatim": true,
+    "sourceAppAndNewTestStrictTypesPassed": true,
+    "changedSourceZeroWarningLintPassed": true,
+    "resourceCatalogValidationPassed": true,
+    "networkAndModelCallsInNewCases": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false
+  },
+  "fullSourceSnapshotRefreshed": false,
+  "remaining": [
+    "Other page-body and state/helper fixed messages,full internal instructions and their consumers remain under review.",
+    "Canonical metadata sources stay unchanged and linked here; reconcile the next full source snapshot without counting raw review markers as actual defects.",
+    "Continue client/player,42media,language-rule markers and final all-project acceptance."
+  ],
+  "delivery": {
+    "localBranch": true,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  },
+  "otherDomainManifestEntriesUnchanged": true,
+  "testSources": [
+    {
+      "path": "tests/regression/R-I18N-upper-product-navigation.test.tsx",
+      "sha256": "13e22321bede2f6a833852137d9d0915209d8bff05366a57cddac262c1681746"
+    },
+    {
+      "path": "tests/regression/R-AVG3-pending-navigation-ui.test.tsx",
+      "sha256": "f03b712e9c519dac6e779968054a22584fdaf430e72c0a2f826257973045dcfc"
+    },
+    {
+      "path": "tests/regression/R-TTRPG-navigation-busy-ack.test.tsx",
+      "sha256": "2ddefbed744a59e791c14b208e1f862540626d829e7122de99d18fc66151afdd"
+    }
+  ],
+  "validationReports": [
+    {
+      "name": "ui-verified.log",
+      "sha256": "283f6680c6dd621619cbc00c5b715963deb4fa89c66e7f6cf0f1a90ff9619e3c"
+    },
+    {
+      "name": "navigation-regressions.log",
+      "sha256": "4a4b53147a21570399e4b8790d0b90dd177c14d4505a095d9ca093da67bdd764"
+    },
+    {
+      "name": "app-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "test-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "test-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resources.log",
+      "sha256": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5"
+    },
+    {
+      "name": "projection.log",
+      "sha256": "e2fbc1fd8a34c4d8471e38196a28863d434cddd3ee4fbd566a25b7864354ff2a"
+    }
+  ],
+  "validationScope": "Actual three product page shells and badge variants; example/community galleries and auto-backup are mocked. No whole-product,model,native-platform or release acceptance is claimed."
+}

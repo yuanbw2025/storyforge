@@ -1,0 +1,73 @@
+{
+  "schema": "storyforge.i18n.source-token-revalidation.v1",
+  "baseCommit": "822dcd48fcaee1415479cb36099516529f4f5f78",
+  "records": [
+    {
+      "file": "src/pages/AiTownPage.tsx",
+      "previousContentHash": "84cb30b84d0693c427a92ba4bce3a0ca3f2594832d0316bbe70fae2b51ccd2af",
+      "contentHash": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f",
+      "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
+      "count": 2,
+      "roles": [
+        {
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "params": [
+            "release.projectId",
+            "release.workId"
+          ],
+          "syntax": "`/town/play?project=${release.projectId}&work=${release.workId}`"
+        },
+        {
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "params": [
+            "release.projectId",
+            "release.workId"
+          ],
+          "syntax": "`/town/play?project=${release.projectId}&work=${release.workId}`"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousContentHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "contentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
+      "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
+      "count": 1,
+      "roles": [
+        {
+          "kind": "template",
+          "context": "navigate",
+          "argument": 0,
+          "params": [
+            "seatApprovalDraft.owner.projectId",
+            "seatApprovalDraft.owner.workId"
+          ],
+          "syntax": "`/ttrpg/seats?project=${seatApprovalDraft.owner.projectId}&work=${seatApprovalDraft.owner.workId}`"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    },
+    {
+      "file": "src/pages/TtrpgPage.tsx",
+      "previousContentHash": "1ed4fb3669b9da0b780b3374c03d7b24e17e8af085458ffc429455694a013375",
+      "contentHash": "c008cf0b8fd82d246463cd0cc5692ff05b730086624015e9bc1e31d7497426cb",
+      "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
+      "count": 1,
+      "roles": [
+        {
+          "kind": "string",
+          "context": "navigate",
+          "argument": 0,
+          "params": [],
+          "syntax": "'/ttrpg/vision?format=open'"
+        }
+      ],
+      "status": "revalidated-original-machine-review"
+    }
+  ]
+}

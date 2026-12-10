@@ -11338,6 +11338,40 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "upper-product-navigation-integration-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "822dcd48fcaee1415479cb36099516529f4f5f78",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "AVG/TTRPG/AI-town:60page labels,17primary captions,8group headings;shared badges12captions/descriptions.97direct readers/62existing keys.",
+        "Preserve canonical directories,phase identities,IDs/paths/targets,author state and all save/busy handlers. Group DOM keys use canonical first-page IDs.",
+        "Add1core label-description format in all6columns;retain all prior77681rows and core cells."
+      ],
+      "evidence": [
+        {
+          "command": "Actual page/badge display and selected navigation regressions",
+          "result": "7cases pass:5new+2existing. English shared page navigation/German display switching preserve queries,DOM,routeIDs and all isolated DB tables.3unchanged legacy cases not rerun. Gallery/backup children mocked;not whole-product acceptance."
+        },
+        {
+          "command": "Resource,syntax,type,lint and source checks",
+          "result": "62keys/372six-language reads+6format checks/315controls pass.6source hashes match strict App cache;newtest types and zero-warning lint pass.44function/21effect/241interaction syntaxes identical.3route reviews/4positions revalidated. App326508old cells retained+12new cells,player unchanged."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/upper-product-navigation-integration-20261210.json",
+      "remaining": [
+        "Other page-body and state/helper fixed messages,full internal instructions and their consumers remain under review.",
+        "Canonical metadata sources stay unchanged and linked here; reconcile the next full source snapshot without counting raw review markers as actual defects.",
+        "Continue client/player,42media,language-rule markers and final all-project acceptance."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11373,7 +11407,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77681rows,6columns complete,missing0. Added104Canon field-caption keys by reusing existing master cells;all prior77577rows retained. Last full source index38365readers/5347document proofs/34774raw review occurrences;24reader delta and104dynamic domain keys separately evidenced;no new full snapshot.3Rag/annotation UI consumers and cold/global loading integrated. App54418/player30196keys unchanged. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
+    "translationStatus": "Master77682rows,6columns complete,missing0;old77681rows retained and1core format added. Last full source index38365readers/5347document proofs/34774raw review occurrences;later24+97ProjectCopy sites and104Canon domain keys separately evidenced,not a new full snapshot.3upper-product navigation shells and shared content badges now native. App54420/player30196keys. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

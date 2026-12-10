@@ -1,3 +1,4 @@
+import { getUpperProductNavigation } from '../i18n/upper-product-navigation'
 import { ProjectCopyText as SfFeedbackText2 } from "../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../i18n/project-copy-value"
@@ -51,7 +52,6 @@ import { canonicalProductProductionJsonV2 } from '../lib/product-production/hash
 import { useProductNavigation } from "../components/navigation/product-navigation";
 import {
   TTRPG_PAGES,
-  TTRPG_PRIMARY,
   TTRPG_SETUP_PAGES,
   TTRPG_BUILD_PAGES,
   TTRPG_PLAY_PAGES,
@@ -93,6 +93,7 @@ export default function TtrpgPage() {
 
 
   const sfProjectCopy = useSfProjectCopy()
+  const nativeNavigation = getUpperProductNavigation("ttrpg")
 
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.ttrpg')
@@ -495,7 +496,7 @@ export default function TtrpgPage() {
           {row?.work.title ?? <SfProjectMessage2 id="/source_00d28ef8459f8d5b941e28db" />}
         </button>
         <nav aria-label={sfProjectCopy.text("/source_ff4e3f8ad146f742189b19f2")}>
-          {TTRPG_PRIMARY.map(([id, label, entry]) => (
+          {nativeNavigation.primary.map(([id, label, entry]) => (
             <button
               key={id}
               aria-current={primary === id ? "page" : undefined}
@@ -520,8 +521,8 @@ export default function TtrpgPage() {
       </aside>
       <section className="lf-main">
         <header className="lf-heading">
-          <small><SfProjectMessage id="/source_d755bd56b97cd55397fcbb4a" params={{p0: (TTRPG_PRIMARY.find((p) => p[0] === primary)?.[1]), p1: (" "), p2: (page[1]), p3: (row ? ` · ${row.work.title}` : "")}} /></small>
-          <h2>{page[1]}</h2>
+          <small><SfProjectMessage id="/source_d755bd56b97cd55397fcbb4a" params={{p0: (nativeNavigation.primary.find((p) => p[0] === primary)?.[1]), p1: (" "), p2: (nativeNavigation.pageLabel(page[0])), p3: (row ? ` · ${row.work.title}` : "")}} /></small>
+          <h2>{nativeNavigation.pageLabel(page[0])}</h2>
             {!["library", "player", "community"].includes(primary) && (
               <nav className="avg-phases" aria-label={sfProjectCopy.text("/source_5ca18c52162d8a714ecc5f8f")}>
                 {[
@@ -574,16 +575,16 @@ export default function TtrpgPage() {
                     ]
                   : [{ label: "游玩与团局", pages: TTRPG_PLAY_PAGES }]
                 ).map((g) => (
-                  <section key={g.label}>
-                    <h3>{g.label}</h3>
-                    {g.pages.map(([id, label]) => (
+                  <section key={g.pages[0][0]}>
+                    <h3>{nativeNavigation.groupLabel(g.pages[0][0])}</h3>
+                    {g.pages.map(([id]) => (
                       <button
                         key={id}
                         aria-current={page[0] === id ? "page" : undefined}
                         disabled={busy}
                         onClick={() => go(id)}
                       >
-                        {label}
+                        {nativeNavigation.pageLabel(id)}
                       </button>
                     ))}
                   </section>

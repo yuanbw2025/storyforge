@@ -1,6 +1,7 @@
+import { useTranslation } from '../../i18n'
+import { getModuleContentTypeDefinition } from '../../i18n/module-content-type'
 import { BookOpenCheck, DatabaseZap, Gamepad2, PenLine, Settings2, WandSparkles } from 'lucide-react'
 import {
-  MODULE_CONTENT_TYPE_DEFINITIONS,
   type ModuleContentType,
 } from './sidebar-tree'
 
@@ -35,7 +36,8 @@ export default function ContentTypeBadge({
   showDescription = false,
   className = '',
 }: Props) {
-  const definition = MODULE_CONTENT_TYPE_DEFINITIONS[contentType]
+  const { t } = useTranslation()
+  const definition = getModuleContentTypeDefinition(contentType)
   const Icon = TYPE_ICONS[contentType]
 
   if (compact) {
@@ -43,7 +45,7 @@ export default function ContentTypeBadge({
       <span
         data-content-type={contentType}
         aria-hidden="true"
-        title={`${definition.label}：${definition.description}`}
+        title={t('common.labeledDescription', { label: definition.label, description: definition.description })}
         className={`ml-auto inline-flex shrink-0 items-center rounded-sm px-1 py-0.5 text-[9px] font-medium ${TYPE_STYLES[contentType]} ${className}`}
       >
         {definition.label}
@@ -54,7 +56,7 @@ export default function ContentTypeBadge({
   return (
     <span
       data-content-type={contentType}
-      title={`${definition.label}：${definition.description}`}
+      title={t('common.labeledDescription', { label: definition.label, description: definition.description })}
       className={`inline-flex min-w-0 items-center gap-1.5 rounded border px-2 py-1 text-xs ${TYPE_STYLES[contentType]} ${className}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" />

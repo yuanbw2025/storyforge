@@ -1,3 +1,4 @@
+import { getUpperProductNavigation } from '../i18n/upper-product-navigation'
 import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../i18n/project-message-state"
@@ -41,7 +42,7 @@ import { exportProjectJSON, downloadJSON } from "../lib/export/json-export";
 import { useAutoBackup } from "../hooks/useAutoBackup";
 import { useGistAutoBackup } from "../hooks/useGistAutoBackup";
 import { useProductNavigation } from "../components/navigation/product-navigation";
-import { AVG_PAGES, AVG_PRIMARY_NAV, AVG_WORKBENCH_GROUPS, AVG_PLAYER_PAGES, avgPrimaryForPage } from "../components/avg/navigation";
+import { AVG_PAGES, AVG_WORKBENCH_GROUPS, AVG_PLAYER_PAGES, avgPrimaryForPage } from "../components/avg/navigation";
 import "../components/longform/longform.css";
 import "../components/avg/avg.css";
 import "../components/avg/author-layout.css";
@@ -67,6 +68,7 @@ export default function AvgPage() {
 
 
   const sfProjectCopy = useSfProjectCopy()
+  const nativeNavigation = getUpperProductNavigation("avg")
 
   const { navigation: productNavigation, t: navigationText } = useProductNavigation()
   const catalogEntry = evaluateCurrentProductEntryV1('upper.avg')
@@ -353,7 +355,7 @@ export default function AvgPage() {
           {row?.work.title ?? <SfProjectMessage2 id="/source_0bfdeddc4b84ae0d3add880e" />}
         </button>
         <nav aria-label={sfProjectCopy.text("/source_0df4cc464109c4c5871b6662")}>
-          {AVG_PRIMARY_NAV.map(([id, label, entry]) => (
+          {nativeNavigation.primary.map(([id, label, entry]) => (
             <button key={id} disabled={busy} aria-current={primaryId === id ? 'page' : undefined} onClick={() => go(nativeAssembly&&id==='workbench'?'production':entry)}>{label}</button>
           ))}
           <button disabled={busy} onClick={() => void run(async () => { await nativeFlushRef.current?.(); if (dirty) await save(); navigate('/home/settings'); })}><SfProjectMessage3 id="/source_6f0841bfad97cb0b2b72b8ba" /></button>
@@ -362,7 +364,7 @@ export default function AvgPage() {
       <section className="lf-main">
         <header className="lf-heading">
           <div className="avg-heading-line">
-            <h2>{page[1]}</h2>
+            <h2>{nativeNavigation.pageLabel(page[0])}</h2>
             {row && page[0] !== 'library' && <span className="avg-current-title">{row.work.title}</span>}
           </div>
             {primaryId !== 'library' && primaryId !== 'player' && <nav className="avg-phases" aria-label={sfProjectCopy.text("/source_5ca18c52162d8a714ecc5f8f")}>
@@ -384,10 +386,10 @@ export default function AvgPage() {
         <div className={`lf-body ${hasContentNav ? 'lf-with-steps' : ''}`}>
           {hasContentNav && <aside ref={contentNavRef} className="lf-steps avg-content-sidebar">
             <nav aria-label={sfProjectCopy.text("/source_45bd21aff1152198db558276")}>
-              {primaryId === 'workbench' ? AVG_WORKBENCH_GROUPS.map(group => <section key={group.label}>
-                <h3>{group.label}</h3>
-                {group.pages.map(item => <button key={item[0]} disabled={busy} aria-current={page[0] === item[0] ? 'page' : undefined} onClick={() => go(item[0])}>{item[1]}</button>)}
-              </section>) : <section><h3><SfProjectMessage id="/source_3814d361fc6fcc7da082bc02" /></h3>{AVG_PLAYER_PAGES.map(item => <button key={item[0]} disabled={busy} aria-current={page[0] === item[0] ? 'page' : undefined} onClick={() => go(item[0])}>{item[1]}</button>)}</section>}
+              {primaryId === 'workbench' ? AVG_WORKBENCH_GROUPS.map(group => <section key={group.pages[0][0]}>
+                <h3>{nativeNavigation.groupLabel(group.pages[0][0])}</h3>
+                {group.pages.map(item => <button key={item[0]} disabled={busy} aria-current={page[0] === item[0] ? 'page' : undefined} onClick={() => go(item[0])}>{nativeNavigation.pageLabel(item[0])}</button>)}
+              </section>) : <section><h3><SfProjectMessage id="/source_3814d361fc6fcc7da082bc02" /></h3>{AVG_PLAYER_PAGES.map(item => <button key={item[0]} disabled={busy} aria-current={page[0] === item[0] ? 'page' : undefined} onClick={() => go(item[0])}>{nativeNavigation.pageLabel(item[0])}</button>)}</section>}
             </nav>
           </aside>}
           <main ref={contentRef} className="lf-content">
@@ -725,7 +727,7 @@ export default function AvgPage() {
                   <>
                     {!scope ? (
                       <section className="lf-paper">
-                        <h3>{page[1]}</h3>
+                        <h3>{nativeNavigation.pageLabel(page[0])}</h3>
                         <p>
                           <SfProjectMessage id="/source_bd81a1f2f83533ee09967512" /></p>
                         <button
@@ -832,7 +834,7 @@ export default function AvgPage() {
                     />
                   ) : (
                     <section className="lf-paper">
-                      <h3>{page[1]}</h3>
+                      <h3>{nativeNavigation.pageLabel(page[0])}</h3>
                       <p>
                         <SfProjectMessage id="/source_4bf83ce2f714b68267976d2f" /></p>
                       <Link className="lf-action" to="/play/mist-harbor">
