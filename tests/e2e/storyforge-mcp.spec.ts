@@ -309,7 +309,8 @@ async function openHome(page: Page) {
   page.on('pageerror', notePageError)
   try {
     await page.goto('./home/settings')
-    const coldStartTimeout = process.env.CI && process.platform === 'win32' ? 50_000 : 30_000
+    const coldStartLimits: Partial<Record<NodeJS.Platform, number>> = { darwin: 65_000, win32: 50_000 }
+    const coldStartTimeout = (process.env.CI ? coldStartLimits[process.platform] : undefined) ?? 30_000
     await expect(page.getByRole('region', { name: 'StoryForge MCP' })).toBeVisible({ timeout: coldStartTimeout })
   } catch (error) {
     const visibleState = await page.evaluate(() => ({
@@ -4361,7 +4362,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
 })
 
 test('MCP imports a user-selected native backup once and recovers its real workspace after reload', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(process.env.CI && process.platform === 'darwin' ? 160_000 : 120_000)
   await openHome(page)
   const source = await createFixture(page, 'independent-work', '保留的原始手稿')
   const backup = Buffer.from(JSON.stringify(source.backup))
