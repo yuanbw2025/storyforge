@@ -1581,6 +1581,13 @@ test('compiled novel prompt coverage checks all literal importers without select
   }
 })
 
+test('shared authoring source and annotation changes select the captured-language consumers once', () => {
+  for (const file of ['src/lib/registry/context-sources.ts', 'src/lib/style/style-learning.ts', 'src/lib/agent/run/narrative-annotation-durable.ts', 'src/lib/world-engine/narrative-domain-candidate.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-shared-authoring-context.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-shared-authoring-context.test.ts'))
+})
+
 
 test('shared compression instruction changes select the captured-language path without repeating it for translation-only edits', () => {
   assert.ok(plan(['src/lib/agent/context-compression.ts'], present).units.includes('tests/regression/R-I18N-context-compression.test.ts'))

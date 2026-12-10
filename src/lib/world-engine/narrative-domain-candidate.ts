@@ -1,4 +1,5 @@
 import { assembleContext } from '../registry/assemble-context'
+import type { LangCode } from '../../i18n/catalog'
 import { FIELD_BY_TARGET } from '../registry/field-registry'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
 import { historicalCanonFieldPolicyHashV1 } from '../context-gateway/canon-provider'
@@ -81,11 +82,13 @@ async function candidateSourceHash(capture: NarrativeDomainCaptureV1, table: str
 }
 
 export async function prepareNarrativeCandidateV1(input: { scope: WorkspaceScope; selection: NarrativeCandidateSelectionV1;
+  locale?: LangCode
   /** Only legacy candidate revision uses the original context contract. */
   includeTargetState?: boolean
 }): Promise<PreparedNarrativeCandidateV1> {
   // Detach the request before the first await: UI edits cannot change a pending read.
   const selection = JSON.parse(canonicalNarrativeJsonV1(input.selection)) as NarrativeCandidateSelectionV1
+  const locale = input.locale
   if (!selection.entryKeys.length) narrativeFail('candidate-selection', '请明确选择抽取原文')
   const capture = await captureNarrativeDomainV1({ scope: input.scope, owner: selection.owner })
   if (!REGISTRY_BY_NAME.get(selection.table)?.worldSemantic?.projector) narrativeFail('candidate-target', '目标尚未登记叙事注释投影')
@@ -93,7 +96,7 @@ export async function prepareNarrativeCandidateV1(input: { scope: WorkspaceScope
   selection.worldGroupUid ??= resolveNarrativeDomainGroupV1(capture, selection.table, target)?.ragDocumentId as string | null | undefined ?? null
   const group = selection.worldGroupUid == null ? null : capture.rows.get('worldGroups')?.find(row => row.ragDocumentId === selection.worldGroupUid)
   if (selection.worldGroupUid && !group) narrativeFail('candidate-group', '所选子世界不存在')
-  const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope,
+  const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, locale,
     worldGroupId: group?.id as number | null ?? null, sourceKeys: ['ragSelection'], ragReadMode: 'original-evidence-v1',
     ...(input.includeTargetState === false ? {} : { ragAnnotationTarget: { table: selection.table, sourceUid: selection.sourceUid } }),
     ragEntryKeys: selection.entryKeys, inputBudgetTokens: 12_000 })

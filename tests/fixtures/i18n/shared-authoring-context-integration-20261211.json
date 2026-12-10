@@ -1,0 +1,806 @@
+{
+  "schema": "storyforge.i18n.shared-authoring-context-integration.v1",
+  "baseCommit": "264a3ed1722b53b33baacf9a1aae1a513580c6e4",
+  "sourceFiles": [
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "previousHash": "4cfc6d5d5af2e9c494f1e9a67c2aedb312159e26af28c446f13ebe837f4b05ce",
+      "sha256": "9c8fa84340f560f4526fbe3f949c574a5ffbadfafd03d3b8e9c7ee3887d2c950",
+      "readers": 15,
+      "unchangedNonTargetFunctionDeclarations": true,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/style/style-learning.ts",
+      "previousHash": "58ea6502fc9b7d74d8e738305041a4b22fddc514456fa0a45535533cb60fbd6c",
+      "sha256": "afc42d1d4d30b3a4c6954e7689eb21591c96a2465a83a0f3463852493aacc595",
+      "readers": 7,
+      "unchangedNonTargetFunctionDeclarations": true,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "previousHash": "7ad12c67e777fe4ee5c102624ca1017d0594379d6b69ae535205091f546824d8",
+      "sha256": "09f5ff6e964b2efb3df68f5df41feac9b952ff2c10f156f1f68cfcc800c958fb",
+      "readers": 21,
+      "unchangedNonTargetFunctionDeclarations": true,
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/world-engine/narrative-domain-candidate.ts",
+      "previousHash": "b3d0dcf5d70c911345174bc846e1dfab55fbc00739ea8dad61a04f981f12b0dc",
+      "sha256": "c5cf1057c1100558bc05d1139073d0cfdc8bc8013e7fa3f9982e9839b3172252",
+      "change": "Capture and forward optional instruction locale only;all source/baseline/quote/adoption code retained.",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "newReaders": 43,
+  "keys": 43,
+  "bindings": [
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 145993,
+      "end": 146110,
+      "line": 1503,
+      "key": "/source_fc86ab09c8671f27f33e19d7",
+      "keyStart": 146026,
+      "keyEnd": 146060,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 146062,
+      "legacyEnd": 146088
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 146332,
+      "end": 146449,
+      "line": 1507,
+      "key": "/source_7e371aab2d513583d2d526e3",
+      "keyStart": 146365,
+      "keyEnd": 146399,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 146401,
+      "legacyEnd": 146427
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 146630,
+      "end": 146705,
+      "line": 1508,
+      "key": "/source_cb8266069d0c544590526d08",
+      "keyStart": 146663,
+      "keyEnd": 146697,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 146699,
+      "legacyEnd": 146704
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 149569,
+      "end": 149649,
+      "line": 1566,
+      "key": "/source_fcec3474bdedfd2b8c997851",
+      "keyStart": 149602,
+      "keyEnd": 149636,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 149638,
+      "legacyEnd": 149648
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 149655,
+      "end": 149771,
+      "line": 1567,
+      "key": "/source_07230b99c6896860025e6a11",
+      "keyStart": 149688,
+      "keyEnd": 149722,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 149724,
+      "legacyEnd": 149770
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 149848,
+      "end": 149976,
+      "line": 1569,
+      "key": "/source_f71e95f3a08c2436c594ed57",
+      "keyStart": 149881,
+      "keyEnd": 149915,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 149917,
+      "legacyEnd": 149954
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 150048,
+      "end": 150167,
+      "line": 1570,
+      "key": "/source_fd8ab3849fb53c1b66a19ea4",
+      "keyStart": 150081,
+      "keyEnd": 150115,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 150117,
+      "legacyEnd": 150145
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 155273,
+      "end": 155355,
+      "line": 1671,
+      "key": "/source_4e2d4a5e773fdd12cfd6f44a",
+      "keyStart": 155306,
+      "keyEnd": 155340,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 155342,
+      "legacyEnd": 155354
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 155407,
+      "end": 155521,
+      "line": 1672,
+      "key": "/source_40800b7fa116e855ff2d2d0f",
+      "keyStart": 155440,
+      "keyEnd": 155474,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 155476,
+      "legacyEnd": 155499
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 156555,
+      "end": 156811,
+      "line": 1692,
+      "key": "/source_9c848b67aa8c4b5a22be5fa7",
+      "keyStart": 156588,
+      "keyEnd": 156622,
+      "parameterNames": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 156624,
+      "legacyEnd": 156732
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 157010,
+      "end": 157126,
+      "line": 1693,
+      "key": "/source_b3086e25e9f2a597ce00187e",
+      "keyStart": 157043,
+      "keyEnd": 157077,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 157079,
+      "legacyEnd": 157104
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 157206,
+      "end": 157322,
+      "line": 1694,
+      "key": "/source_3680647567c8986b532e09e3",
+      "keyStart": 157239,
+      "keyEnd": 157273,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 157275,
+      "legacyEnd": 157300
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 157393,
+      "end": 157505,
+      "line": 1694,
+      "key": "/source_8573deb95473d4ad50655ad1",
+      "keyStart": 157426,
+      "keyEnd": 157460,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 157462,
+      "legacyEnd": 157483
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 157553,
+      "end": 157642,
+      "line": 1694,
+      "key": "/source_82144a30612493d7f0b787d6",
+      "keyStart": 157586,
+      "keyEnd": 157620,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 157622,
+      "legacyEnd": 157641
+    },
+    {
+      "file": "src/lib/registry/context-sources.ts",
+      "start": 158536,
+      "end": 158654,
+      "line": 1714,
+      "key": "/source_9a2e7f0bbc1951871668dc49",
+      "keyStart": 158569,
+      "keyEnd": 158603,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 158605,
+      "legacyEnd": 158632
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 3775,
+      "end": 3922,
+      "line": 122,
+      "key": "/source_b631df62160801d358300e3c",
+      "keyStart": 3803,
+      "keyEnd": 3837,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 3839,
+      "legacyEnd": 3881
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 4001,
+      "end": 4108,
+      "line": 123,
+      "key": "/source_25d9d3c586fbe25abc937671",
+      "keyStart": 4029,
+      "keyEnd": 4063,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4065,
+      "legacyEnd": 4086
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 4167,
+      "end": 4274,
+      "line": 124,
+      "key": "/source_260500c7d084b9c875f67c08",
+      "keyStart": 4195,
+      "keyEnd": 4229,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4231,
+      "legacyEnd": 4252
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 4364,
+      "end": 4473,
+      "line": 126,
+      "key": "/source_e2f95abd100211f3e4644245",
+      "keyStart": 4392,
+      "keyEnd": 4426,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 4428,
+      "legacyEnd": 4451
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 5515,
+      "end": 5588,
+      "line": 160,
+      "key": "/source_49289bda5b0d71c8821b8cbf",
+      "keyStart": 5543,
+      "keyEnd": 5577,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5579,
+      "legacyEnd": 5587
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 5591,
+      "end": 5662,
+      "line": 160,
+      "key": "/source_e6be460bdae9fecad8ff9980",
+      "keyStart": 5619,
+      "keyEnd": 5653,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5655,
+      "legacyEnd": 5661
+    },
+    {
+      "file": "src/lib/style/style-learning.ts",
+      "start": 5695,
+      "end": 5771,
+      "line": 161,
+      "key": "/source_d0cdf82e8d7be203bfe1db59",
+      "keyStart": 5723,
+      "keyEnd": 5757,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 5759,
+      "legacyEnd": 5770
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 6122,
+      "end": 6218,
+      "line": 88,
+      "key": "/source_3b2ede5b4fa341247f8b32b8",
+      "keyStart": 6150,
+      "keyEnd": 6184,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 6186,
+      "legacyEnd": 6217
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 7945,
+      "end": 8114,
+      "line": 110,
+      "key": "/source_975d8f8536da67b44ece676d",
+      "keyStart": 7973,
+      "keyEnd": 8007,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8009,
+      "legacyEnd": 8113
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 8120,
+      "end": 8300,
+      "line": 111,
+      "key": "/source_7c8a711085575c24097e6137",
+      "keyStart": 8148,
+      "keyEnd": 8182,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8184,
+      "legacyEnd": 8299
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 8306,
+      "end": 8569,
+      "line": 112,
+      "key": "/source_f58c28fa6352b3b3fd9aebfc",
+      "keyStart": 8334,
+      "keyEnd": 8368,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8370,
+      "legacyEnd": 8568
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 8575,
+      "end": 8829,
+      "line": 113,
+      "key": "/source_a350340ee648527579013a72",
+      "keyStart": 8603,
+      "keyEnd": 8637,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8639,
+      "legacyEnd": 8828
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 8835,
+      "end": 9229,
+      "line": 114,
+      "key": "/source_0ebdaf49b30cf1ae2984ae1e",
+      "keyStart": 8863,
+      "keyEnd": 8897,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 8899,
+      "legacyEnd": 9228
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 9235,
+      "end": 9501,
+      "line": 115,
+      "key": "/source_63077a7919b3aa9aa1404424",
+      "keyStart": 9263,
+      "keyEnd": 9297,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9299,
+      "legacyEnd": 9500
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 9535,
+      "end": 9681,
+      "line": 116,
+      "key": "/source_f92d02f68bee2315f6cedead",
+      "keyStart": 9563,
+      "keyEnd": 9597,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9599,
+      "legacyEnd": 9659
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 9832,
+      "end": 10151,
+      "line": 117,
+      "key": "/source_d6879cba8af35d3071d218d3",
+      "keyStart": 9860,
+      "keyEnd": 9894,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 9896,
+      "legacyEnd": 10150
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 10157,
+      "end": 10539,
+      "line": 118,
+      "key": "/source_4edf7fa37d30f34ba374079e",
+      "keyStart": 10185,
+      "keyEnd": 10219,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10221,
+      "legacyEnd": 10538
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 10545,
+      "end": 10910,
+      "line": 119,
+      "key": "/source_f7f7b751f4c6032c7e47509e",
+      "keyStart": 10573,
+      "keyEnd": 10607,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10609,
+      "legacyEnd": 10909
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 10916,
+      "end": 11347,
+      "line": 120,
+      "key": "/source_1cc7bacec5e291ef48669a4e",
+      "keyStart": 10944,
+      "keyEnd": 10978,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 10980,
+      "legacyEnd": 11346
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 11353,
+      "end": 11805,
+      "line": 121,
+      "key": "/source_13247392093f68bfb7683d16",
+      "keyStart": 11381,
+      "keyEnd": 11415,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11417,
+      "legacyEnd": 11804
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 11811,
+      "end": 12024,
+      "line": 122,
+      "key": "/source_5715662ab8f76b27a5ce8340",
+      "keyStart": 11839,
+      "keyEnd": 11873,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11875,
+      "legacyEnd": 12023
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 12058,
+      "end": 12165,
+      "line": 123,
+      "key": "/source_81b218333f326e6d0efe9954",
+      "keyStart": 12086,
+      "keyEnd": 12120,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12122,
+      "legacyEnd": 12143
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 12386,
+      "end": 12571,
+      "line": 124,
+      "key": "/source_cba31c3f8369b4b2cc455d28",
+      "keyStart": 12414,
+      "keyEnd": 12448,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12450,
+      "legacyEnd": 12549
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 12614,
+      "end": 12693,
+      "line": 124,
+      "key": "/source_507a4f8d71d845ebddd717ba",
+      "keyStart": 12642,
+      "keyEnd": 12676,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12678,
+      "legacyEnd": 12692
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 12789,
+      "end": 12948,
+      "line": 125,
+      "key": "/source_5c881db0bc8858900e13adb5",
+      "keyStart": 12817,
+      "keyEnd": 12851,
+      "parameterNames": [
+        "p0",
+        "p1"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12853,
+      "legacyEnd": 12907
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 19228,
+      "end": 19301,
+      "line": 210,
+      "key": "/source_eafdb52e906ff6a8e72074c6",
+      "keyStart": 19256,
+      "keyEnd": 19290,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 19292,
+      "legacyEnd": 19300
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 21870,
+      "end": 21943,
+      "line": 251,
+      "key": "/source_fb5e1cb5c22f426db40d2d32",
+      "keyStart": 21898,
+      "keyEnd": 21932,
+      "parameterNames": [],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 21934,
+      "legacyEnd": 21942
+    },
+    {
+      "file": "src/lib/agent/run/narrative-annotation-durable.ts",
+      "start": 22256,
+      "end": 22391,
+      "line": 257,
+      "key": "/source_598c6c02513eda11379ce87a",
+      "keyStart": 22284,
+      "keyEnd": 22318,
+      "parameterNames": [
+        "p0"
+      ],
+      "kind": "project-copy-format",
+      "binding": "bound-table-lookup",
+      "legacyStart": 22320,
+      "legacyEnd": 22369
+    }
+  ],
+  "sixLocaleReads": 258,
+  "translationControls": 215,
+  "sourcePreservation": {
+    "normalizedControlASTs": [
+      "readGeographyContext",
+      "readUserStyleProfile",
+      "readEmotionBeats",
+      "readConsistencyReport",
+      "readStateCards",
+      "formatStyleFewShotPairs",
+      "formatStyleCalibrationFeedback",
+      "messages"
+    ],
+    "stringConcatenationNormalization": "Fixed prefix + values and equivalent cooked template interpolation;ordered String conversion retained.",
+    "allOldReaderBindingsRetained": true,
+    "otherFunctionDeclarationsRetained": true,
+    "narrativeCandidateOnlyCapturesAndForwardsLocale": true,
+    "existingAuthorBaselinesAndQuoteBytesAndMachineFieldsRetained": true
+  },
+  "masterRows": 77684,
+  "masterBytesUnchanged": true,
+  "resourceDelta": {
+    "masterHash": "ab53782fad6c712ea25f69cee42061573f5fe49e52401b66881e5fbb750dce1d",
+    "hosts": [
+      {
+        "host": "app",
+        "sourceKeys": 54487,
+        "retainedCells": 326916,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [
+          "/source_81b218333f326e6d0efe9954"
+        ],
+        "newCells": 6
+      },
+      {
+        "host": "player",
+        "sourceKeys": 30203,
+        "retainedCells": 181212,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [
+          "/source_81b218333f326e6d0efe9954"
+        ],
+        "newCells": 6
+      }
+    ]
+  },
+  "remaining": [
+    "World constitution extraction full native instructions and saved prompt/context freshness must be integrated together.",
+    "Style-learning full request/protocol and historical learning-run evidence remain separate from the nested examples localized here.",
+    "Narrative compiler/typed diagnostic producers and historical character evidence/recovery,other consumers,client/player/media and language-sensitive rules remain.",
+    "Full source index264a3ed17 reflects preceding2856a8b29runtime snapshot;these43newdirect readers are separately proved,not a whole-project percentage."
+  ],
+  "wholeProjectComplete": false,
+  "test": {
+    "path": "tests/regression/R-I18N-shared-authoring-context.test.ts",
+    "sha256": "ffe856ef7f03d09d0be9f4ea4f0dd213e576f72cfd2139a567c8b998d5eff840",
+    "strictCacheContentMatch": true
+  },
+  "explicitTranslationRoles": [
+    {
+      "key": "/source_0ebdaf49b30cf1ae2984ae1e",
+      "sourceRole": "typed-reference-instruction-example",
+      "existingChecker": "scripts/i18n/translation-controls.mjs",
+      "boundary": "Only reviewed human UID/reference placeholders;keys,null,root,FKlist and other controls remain exact."
+    }
+  ],
+  "verification": {
+    "distinctVitestCasesPassed": 19,
+    "newEnglishCases": 2,
+    "existingNarrativeAdoptionCases": 12,
+    "existingStyleCases": 5,
+    "routingCasesPassed": 1,
+    "normalizedControlASTs": 8,
+    "englishRequestSurvivesFrenchUISwitch": true,
+    "savedLocaleUsedAfterRefreshAndRevision": true,
+    "originalSourceAndFirstInvalidOutputRetained": true,
+    "boundedRepairAndAuthorAdoptionVerified": true,
+    "otherProducersAndFullProjectAcceptanceRemainPending": true,
+    "realModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "incrementalSourceGate": "i18n changed-source: 26 paths inspected, 0 unreviewed additions; existing-source and full-product acceptance remain separate."
+  },
+  "corrections": [
+    "Initial private binder refused a concatenated diagnostic form before writing that file;all final replacements are literal/templates validated together before writes.",
+    "New revision fixture used future creation times;froze Date like the existing fixture and reran only the failed English recovery case. The18other passes were reused.",
+    "Two test-only at(-1) accesses became equivalent length-1 indexes for the declared ES2020 library;strict test types pass without repeating the same business flow.",
+    "Private control check now consumes the validators result object and the pre-existing exact typed-reference-example role;all215foreign controls pass. No global contract or final coverage gate weakened."
+  ],
+  "runtimeAvailability": {
+    "appSourceKeys": 54487,
+    "playerSourceKeys": 30203,
+    "retainedHostCells": 508128,
+    "newHostCells": 12,
+    "masterBytesUnchanged": true
+  },
+  "logHashes": {
+    "app-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "node-lint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests.log": "7bcc023ebf1e8df97348abda34bcdb46c42247adc54c38fcbe5b20e82b1a10c4",
+    "recovery-final.log": "d9e205528c41eabe3192be936670c0ebc111e0951a23448380dae2b8c2b6ccdc",
+    "routing.log": "aa11078d206de561c022cb54303997f1f02d03c83bb3ff1a5b0b8c00e6cb341d",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "native-prompt-check.log": "1cd4d183e922dd3fae45fc3fa908a5f2d940c296429f318de375bec205e29843",
+    "audit-final.log": "a8ccdb246ca18b0aba27d10aab36005a7c9b7b788e94151a2738e3d0043a5b33",
+    "projection.log": "a6ac2e9789c632beeb7ac2001c0e9993478ea81d26d50122f5fac06efdf0f8ca"
+  },
+  "delivery": {
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

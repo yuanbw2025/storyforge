@@ -1492,20 +1492,21 @@ async function readWorldview(projectId: number, worldGroupId?: number | null, sc
   return rows.find(w => (w.worldGroupId ?? null) === worldGroupId) ?? null
 }
 
-async function readGeographyContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readGeographyContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope, locale?: LangCode): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = await readOwnedRows<Geography>(resolved, 'geographies', { owner: 'world' })
   if (worldGroupId === undefined) return ''
   const geography = rows.find(row => (row.worldGroupId ?? null) === worldGroupId)
   if (!geography) return ''
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   const parts: string[] = []
-  if (geography.overview?.trim()) parts.push(`【地理总述】\n${geography.overview.trim()}`)
+  if (geography.overview?.trim()) parts.push(((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_fc86ab09c8671f27f33e19d7", `【地理总述】\n${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(geography.overview.trim())}`))
   try {
     const locations = JSON.parse(geography.locations || '[]') as Location[]
     if (Array.isArray(locations) && locations.length) {
-      parts.push(`【地理地点】\n${locations.slice(0, 100).map(location => (
-        `- ${String(location.name ?? '').trim()}（${String(location.type ?? 'other')}）：${String(location.description ?? '').trim() || '无描述'}`
-      )).join('\n')}`)
+      parts.push(((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_7e371aab2d513583d2d526e3", `【地理地点】\n${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(locations.slice(0, 100).map(location => (
+        `- ${String(location.name ?? '').trim()}（${String(location.type ?? 'other')}）：${String(location.description ?? '').trim() || formatRuntimeContextText(locale, "/source_cb8266069d0c544590526d08", '无描述')}`
+      )).join('\n'))}`))
     }
   } catch {
     // Invalid stored location JSON is omitted; the registered source never
@@ -1551,20 +1552,22 @@ async function readForeshadows(projectId: number, chapterId?: number | null, sco
 }
 
 /** FB-5:作者文风画像。仅当画像存在且 enabled 时返回,否则空串(不进上下文)。 */
-async function readUserStyleProfile(projectId: number, scope?: WorkspaceScope): Promise<string> {
+async function readUserStyleProfile(projectId: number, scope?: WorkspaceScope, locale?: LangCode): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const profile = (await readOwnedRows<any>(resolved, 'userStyleProfiles', { owner: 'work' }))[0]
   if (!profile || !profile.enabled || !profile.profile.trim()) return ''
-  const pairExamples = formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs))
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
+  const pairExamples = formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs), undefined, locale)
   const feedback = formatStyleCalibrationFeedback(
     parseStyleCalibrationFeedback(profile.calibrationFeedback),
+    undefined, locale,
   )
   return [
-    '【作者文风偏好】',
-    '请在本次写作中贴合作者一贯的表达习惯，但不要照搬样本中的剧情、人物名、地点名或专有名词。',
+    formatRuntimeContextText(locale, "/source_fcec3474bdedfd2b8c997851", '【作者文风偏好】'),
+    formatRuntimeContextText(locale, "/source_07230b99c6896860025e6a11", '请在本次写作中贴合作者一贯的表达习惯，但不要照搬样本中的剧情、人物名、地点名或专有名词。'),
     profile.profile.trim(),
-    pairExamples ? `【作者改稿对照（仅学习改写方向）】\n${pairExamples}` : '',
-    feedback ? `【最近校准反馈】\n${feedback}` : '',
+    pairExamples ? ((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_f71e95f3a08c2436c594ed57", `【作者改稿对照（仅学习改写方向）】\n${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(pairExamples)}`) : '',
+    feedback ? ((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_fd8ab3849fb53c1b66a19ea4", `【最近校准反馈】\n${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(feedback)}`) : '',
   ].filter(Boolean).join('\n\n')
 }
 
@@ -1655,7 +1658,7 @@ async function readStoryArcs(projectId: number, scope?: WorkspaceScope, t: Regis
   return formatStoryArcsContext(arcs, t)
 }
 
-async function readEmotionBeats(projectId: number, chapterId?: number | null, scope?: WorkspaceScope): Promise<string> {
+async function readEmotionBeats(projectId: number, chapterId?: number | null, scope?: WorkspaceScope, locale?: LangCode): Promise<string> {
   if (chapterId == null) return ''
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = await readOwnedRows<any>(resolved, 'emotionBeatCards', { owner: 'work' })
@@ -1663,9 +1666,10 @@ async function readEmotionBeats(projectId: number, chapterId?: number | null, sc
   if (!card) return ''
   const beats = parseBeats(String(card.beats || '[]'))
   if (!beats.length) return ''
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   return [
-    '【本章情感节拍规划】',
-    card.overallArc ? `整体弧线:${card.overallArc}` : '',
+    formatRuntimeContextText(locale, "/source_4e2d4a5e773fdd12cfd6f44a", '【本章情感节拍规划】'),
+    card.overallArc ? ((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_40800b7fa116e855ff2d2d0f", `整体弧线:${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(card.overallArc)}`) : '',
     ...beats.map(b => `- ${b.label}${b.sceneGoal ? `: ${b.sceneGoal}` : ''}`),
   ].filter(Boolean).join('\n')
 }
@@ -1675,22 +1679,24 @@ async function readConsistencyReport(
   projectId: number,
   chapterId?: number | null,
   scope?: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<string> {
   if (chapterId == null) return ''
   // The impact graph is only needed for this explicit source read. Keep its
   // analysis dependencies out of ordinary context-source initialization.
   const { buildEditImpactGraphV1 } = await import('../consistency/impact-analysis')
   const impact = await buildEditImpactGraphV1(scope ?? projectId, chapterId)
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   const staleFacts = impact.nodes.filter(node => node.kind === 'fact' && node.status && ['stale', 'source-missing', 'invalid-range'].includes(node.status))
   const lines = [
-    `【一致性影响图】${impact.nodes.length} 个节点、${impact.edges.length} 条边；当前章节来源事实 ${impact.nodes.filter(node => node.kind === 'fact').length} 条；后续可能受影响章节 ${impact.downstreamChapterIds.length} 个。`,
-    `【影响图指纹】${impact.graphHash}`,
-    staleFacts.length ? `【待复核事实】${staleFacts.map(fact => fact.label ?? `事实#${fact.recordId ?? '?'}`).join('；')}` : '【待复核事实】暂无已标记失效事实。',
+    ((sfAuthoringP0: string, sfAuthoringP1: string, sfAuthoringP2: string, sfAuthoringP3: string) => formatRuntimeContextText(locale, "/source_9c848b67aa8c4b5a22be5fa7", `【一致性影响图】${sfAuthoringP0} 个节点、${sfAuthoringP1} 条边；当前章节来源事实 ${sfAuthoringP2} 条；后续可能受影响章节 ${sfAuthoringP3} 个。`, {p0: sfAuthoringP0, p1: sfAuthoringP1, p2: sfAuthoringP2, p3: sfAuthoringP3}))(`${(impact.nodes.length)}`, `${(impact.edges.length)}`, `${(impact.nodes.filter(node => node.kind === 'fact').length)}`, `${(impact.downstreamChapterIds.length)}`),
+    ((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_b3086e25e9f2a597ce00187e", `【影响图指纹】${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(impact.graphHash)}`),
+    staleFacts.length ? ((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_3680647567c8986b532e09e3", `【待复核事实】${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(staleFacts.map(fact => fact.label ?? ((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_8573deb95473d4ad50655ad1", `事实#${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(fact.recordId ?? '?')}`)).join('；'))}`) : formatRuntimeContextText(locale, "/source_82144a30612493d7f0b787d6", '【待复核事实】暂无已标记失效事实。'),
   ]
   return lines.join('\n')
 }
 
-async function readStateCards(projectId: number, referenceText?: string, extraIds?: number[], scope?: WorkspaceScope): Promise<string> {
+async function readStateCards(projectId: number, referenceText?: string, extraIds?: number[], scope?: WorkspaceScope, locale?: LangCode): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = await readOwnedRows<any>(resolved, 'stateCards', { owner: 'work' })
   if (!rows.length) return ''
@@ -1700,11 +1706,12 @@ async function readStateCards(projectId: number, referenceText?: string, extraId
     ? rows.filter(c => extra.has(c.id!) || text.includes(c.entityName))
     : rows.slice(0, 40)
   if (!selected.length) return ''
+  if (locale !== undefined) await prepareProjectCopyLocale(locale)
   const lines = selected.map(c => {
     const fields = readStateCardFields(c).slice(0, 8).map(f => `${f.key}:${f.value}`).join(' | ')
     return `- ${c.category}/${c.entityName}: ${fields}`
   })
-  return `【当前状态表】\n${lines.join('\n')}`
+  return ((sfAuthoringP0: string) => formatRuntimeContextText(locale, "/source_9a2e7f0bbc1951871668dc49", `【当前状态表】\n${sfAuthoringP0}`, {p0: sfAuthoringP0}))(`${(lines.join('\n'))}`)
 }
 
 async function readChapterOutline(projectId: number, outlineNodeId?: number | null, chapterId?: number | null, scope?: WorkspaceScope, t: RegisteredContextTranslator = translateRegisteredContextSource): Promise<string> {
@@ -3669,7 +3676,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     protectedFromTrim: true,
     requiresChapterId: true,
     acceptsOutlineNodeAsChapterBoundary: true,
-    read: input => readConsistencyReport(input.projectId, input.chapterId, input.scope),
+    read: input => readConsistencyReport(input.projectId, input.chapterId, input.scope, input.locale),
   },
   {
     // MEMORY-9: authoritative rows are read exactly; local keyword evidence is
@@ -3794,7 +3801,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 3_000,
     requiresWorldGroupId: true,
     ownerFrom: 'world',
-    read: input => readGeographyContext(input.projectId, input.worldGroupId, input.scope),
+    read: input => readGeographyContext(input.projectId, input.worldGroupId, input.scope, input.locale),
   },
   {
     key: 'storyCore',
@@ -3991,7 +3998,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L1',
     budgetTokens: 1000,
     requiresChapterId: true,
-    read: input => readEmotionBeats(input.projectId, input.chapterId, input.scope),
+    read: input => readEmotionBeats(input.projectId, input.chapterId, input.scope, input.locale),
   },
   {
     key: 'stateCards',
@@ -4000,7 +4007,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     layer: 'L2',
     budgetTokens: 1800,
     ownerFrom: 'work',
-    read: input => readStateCards(input.projectId, input.stateReferenceText, input.extraStateIds, input.scope),
+    read: input => readStateCards(input.projectId, input.stateReferenceText, input.extraStateIds, input.scope, input.locale),
   },
   {
     key: 'itemLedger',
@@ -4079,7 +4086,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     ownerFrom: 'work',
     layer: 'L2',
     budgetTokens: 1800,
-    read: input => readUserStyleProfile(input.projectId, input.scope),
+    read: input => readUserStyleProfile(input.projectId, input.scope, input.locale),
   },
   {
     // CM-1:只读取作者本次明确勾选的短灵感和同模式最近确认版本。

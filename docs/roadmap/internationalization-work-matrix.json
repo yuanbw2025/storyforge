@@ -11686,6 +11686,29 @@
         "875language-rule markers,42media,other clients/player/instructions and final whole-project acceptance remain.",
         "Full table62553source-row gate remains strict;no public locale readiness or delivery claim."
       ]
+    },
+    {
+      "id": "shared-authoring-context-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "264a3ed17",
+      "status": "shared-wrapper-and-annotation-instructions-integrated;full-project-incomplete",
+      "scope": [
+        "43actual readers/43existing keys:15registered shared-source wrappers,7nested style example/feedback labels,21narrative extraction objective/system/user/repair/call labels.",
+        "Five source callbacks forward captured locale;pure formatters retain historical omission. New narrative run captures setting language and saves foreign instructionLocale;revision uses saved binding.",
+        "No new table,column,permission or author-data transformation;old source selection,quote bytes,baselines,checks and author adoption retained."
+      ],
+      "evidence": [
+        {
+          "command": "Source/translation controls,English shared sources and actual durable repair/refresh/revision/adoption,prior regressions and strict checks",
+          "result": "8normalized control ASTs identical;258six-language reads/215foreign controls.19distinct Vitest(2new+17old),1route,strict App/test,lint/resources/native-projection and source gate pass. Master/508128old cells retained;12new cells. No actual model/network/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/shared-authoring-context-integration-20261211.json",
+      "remaining": [
+        "World constitution full instructions and saved prompt/context freshness,full style-learning request/protocol and historical evidence remain.",
+        "Narrative compiler/typed diagnostics,external impact-node labels,historical character evidence/recovery,other consumers,client/player/media and locale-sensitive rules remain.",
+        "Last full source snapshot is2856a8b29;new43readers separately proved,not full-project acceptance."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11721,7 +11744,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Runtime snapshot2856a8b29 plus current audit:26428files/members,78894occurrences,39553direct readers,5347document projections,1258exact native novel-prompt origins,32736rawreviewmarkers. All527prior direct-reader deltas included;native origins are not new direct readers or translations. App54486/player30202keys,508128hostcells and all master bytes unchanged. Raw markers are not actual remaining defects or completion percentage.42media,875language-rule tokens,other consumers and final whole-project acceptance remain;foreignLocalesReady:false. Full table generation still rejects62553unreconciled source rows.",
+    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29(audit commit264a3ed17):26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel-prompt origins,32736rawreviewmarkers. All527earlier deltas included. New shared authoring/context batch adds43direct readers/43existing keys separately;no percentage. App54487/player30203keys;508128old hostcells/masterbytes retained,12new availability cells.42media,875language-rule markers,other instructions/diagnostic producers and final acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12328,6 +12351,29 @@
         "32736raw review markers include canonical definitions;actual consumer closure remains.",
         "875language-rule markers,42media,other clients/player/instructions and final whole-project acceptance remain.",
         "Full table62553source-row gate remains strict;no public locale readiness or delivery claim."
+      ]
+    },
+    "latestSharedAuthoringContextBatch": {
+      "id": "shared-authoring-context-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "264a3ed17",
+      "status": "shared-wrapper-and-annotation-instructions-integrated;full-project-incomplete",
+      "scope": [
+        "43actual readers/43existing keys:15registered shared-source wrappers,7nested style example/feedback labels,21narrative extraction objective/system/user/repair/call labels.",
+        "Five source callbacks forward captured locale;pure formatters retain historical omission. New narrative run captures setting language and saves foreign instructionLocale;revision uses saved binding.",
+        "No new table,column,permission or author-data transformation;old source selection,quote bytes,baselines,checks and author adoption retained."
+      ],
+      "evidence": [
+        {
+          "command": "Source/translation controls,English shared sources and actual durable repair/refresh/revision/adoption,prior regressions and strict checks",
+          "result": "8normalized control ASTs identical;258six-language reads/215foreign controls.19distinct Vitest(2new+17old),1route,strict App/test,lint/resources/native-projection and source gate pass. Master/508128old cells retained;12new cells. No actual model/network/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/shared-authoring-context-integration-20261211.json",
+      "remaining": [
+        "World constitution full instructions and saved prompt/context freshness,full style-learning request/protocol and historical evidence remain.",
+        "Narrative compiler/typed diagnostics,external impact-node labels,historical character evidence/recovery,other consumers,client/player/media and locale-sensitive rules remain.",
+        "Last full source snapshot is2856a8b29;new43readers separately proved,not full-project acceptance."
       ]
     }
   }
