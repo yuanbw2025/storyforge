@@ -2208,6 +2208,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpOpenWorldPlayerModelStatus(owner!, command.args) }
           break
         }
+        case 'storyforge_open_world_player_director_get': {
+          const { readMcpOpenWorldDirectorPreference } = await import('./open-world-director')
+          result = { state: 'available', result: await readMcpOpenWorldDirectorPreference(owner!, command.args.sessionId) }
+          break
+        }
         case 'storyforge_open_world_player_saves': {
           const { listMcpOpenWorldSaves } = await import('./open-world-saves')
           result = { state: 'available', result: await listMcpOpenWorldSaves(owner!, command.args.sessionId) }
@@ -3946,7 +3951,8 @@ export class McpApplication {
     if (row.nativeRuntimeSessionId && (row.name === 'storyforge_open_world_player_action' || row.name === 'storyforge_open_world_player_model_apply') &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpOpenWorldAction } = await import('./open-world-player')
-      const native = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id)
+      const native = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id,
+        row.nativeOpenWorldDirector && { runId: row.nativeRunId })
       if (native) return { state: native.phase === 'terminal' ? 'committed' : 'needs_verification', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && row.name === 'storyforge_open_world_player_resume' && row.nativeOpenWorldPendingCommand &&
@@ -6612,6 +6618,19 @@ export class McpApplication {
       pending.target = runtime.title
       pending.openWorldPlayer = review
     }
+    if ((command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_model_apply') && command.args.consultDirector) {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./open-world-director')
+      await native.requireMcpOpenWorldDirectorPreference(owner, command.args.sessionId, command.args.runtimeSourceHash)
+      pending.model = await captureMcpModel(native.openWorldDirectorModelCategory, owner.scope.projectId)
+      pending.authorText = { field: { label: '叙事导演', value: '游戏规则判定至少有两个合法的非主线候选时，导演可能调用一次所列模型。' } }
+    }
+    if (command.name === 'storyforge_open_world_player_director_change') {
+      const { previewMcpOpenWorldDirectorPreference } = await import('./open-world-director')
+      const preference = await previewMcpOpenWorldDirectorPreference(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = preference.title
+      pending.authorText = { field: { label: '此作品在本机的叙事导演', value: preference.enabled ? '开启' : '关闭', proposed: command.args.enabled ? '开启' : '关闭' } }
+    }
     if (command.name === 'storyforge_open_world_player_head_repair') {
       const { previewMcpOpenWorldRuntimeHeadRepair } = await import('./open-world-saves')
       const { summary, review } = await previewMcpOpenWorldRuntimeHeadRepair(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7589,6 +7608,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_story_timeline_adopt' ? { nativeTimelineSelection: {
         candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
       } } : {}),
+      ...((command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_model_apply') && command.args.consultDirector
+        ? { nativeOpenWorldDirector: true as const } : {}),
       ...(command.name === 'storyforge_work_inventory_adopt' ? { nativeInventorySelection: {
         candidateHash: command.args.candidateHash, selectedIndexes: command.args.selectedIndexes,
       } } : {}),
@@ -10601,9 +10622,22 @@ export class McpApplication {
       const { verifyMcpAvgPrototypeMedia } = await import('./avg-prototype')
       return verifyMcpAvgPrototypeMedia(owner, this.auth, command.args, row.id)
     }
-    if (command.name === 'storyforge_open_world_player_action') {
-      const { executeMcpOpenWorldAction } = await import('./open-world-player')
-      return executeMcpOpenWorldAction(owner, this.auth, command.args, row.id)
+    if (command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_model_apply') {
+      const director = command.args.consultDirector ? { model: pending.model, onRunCreated: async (nativeRunId: number) => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      } } : undefined
+      if (command.name === 'storyforge_open_world_player_action') {
+        const { executeMcpOpenWorldAction } = await import('./open-world-player')
+        return executeMcpOpenWorldAction(owner, this.auth, command.args, row.id, director)
+      }
+      const { applyMcpOpenWorldPlayerIntent } = await import('./open-world-player-model')
+      return applyMcpOpenWorldPlayerIntent(owner, this.auth, command.args, row.id, director)
+    }
+    if (command.name === 'storyforge_open_world_player_director_change') {
+      const { saveMcpOpenWorldDirectorPreference } = await import('./open-world-director')
+      const result = await saveMcpOpenWorldDirectorPreference(owner, this.auth, command.args)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_open_world_player_resume') {
       const { resumeMcpOpenWorldCommand } = await import('./open-world-player')
@@ -10622,10 +10656,6 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal)
       return { state: 'completed', result: { runId: command.args.runId, digest, attachment } }
-    }
-    if (command.name === 'storyforge_open_world_player_model_apply') {
-      const { applyMcpOpenWorldPlayerIntent } = await import('./open-world-player-model')
-      return applyMcpOpenWorldPlayerIntent(owner, this.auth, command.args, row.id)
     }
     if (command.name === 'storyforge_open_world_player_head_repair') {
       const { repairMcpOpenWorldRuntimeHead } = await import('./open-world-saves')

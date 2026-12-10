@@ -85,6 +85,13 @@ interface RuntimeDirectionSettlementOptionsV1 {
   aiConfig?: AIConfig
   runAI?: TextOpenWorldRuntimeDirectionRunAIV1
   onOutcome?: (outcome: TextOpenWorldRuntimeDirectionOutcomeV1) => void | Promise<void>
+  authority?: RuntimeDirectionAuthorityV1
+}
+
+interface RuntimeDirectionAuthorityV1 {
+  signal: AbortSignal
+  assertBeforeModel: (config: AIConfig) => Promise<void>
+  onRunCreated?: (runId: number) => Promise<void>
 }
 
 async function settleAcceptedCommand(
@@ -232,7 +239,12 @@ async function settleAcceptedCommand(
           trigger: directorInput!.trigger,
           aiConfig: runtimeDirection.aiConfig,
           runAI: runtimeDirection.runAI,
-          onRunCreated: runId => { directionRunId = runId },
+          signal: runtimeDirection.authority?.signal,
+          assertBeforeModel: runtimeDirection.authority?.assertBeforeModel,
+          onRunCreated: async runId => {
+            directionRunId = runId
+            await runtimeDirection.authority?.onRunCreated?.(runId)
+          },
         })
         if (resolution.advice) {
           directorAuthorization = directorCatalog!.resolve({
@@ -365,6 +377,7 @@ type ExecuteTextOpenWorldActionInputV1 = {
   runtimeDirectionAIConfig?: AIConfig
   /** Test/host injection for one model request; never enters durable runtime state. */
   runtimeDirectionRunAI?: TextOpenWorldRuntimeDirectionRunAIV1
+  runtimeDirectionAuthority?: RuntimeDirectionAuthorityV1
   onRuntimeDirectionOutcome?: (outcome: TextOpenWorldRuntimeDirectionOutcomeV1) => void | Promise<void>
 }
 type ExecuteTextOpenWorldActionInternalInputV1 = ExecuteTextOpenWorldActionInputV1 & {
@@ -1161,6 +1174,7 @@ export async function executeTextOpenWorldActionV1(input: ExecuteTextOpenWorldAc
       aiConfig: input.runtimeDirectionAIConfig,
       runAI: input.runtimeDirectionRunAI,
       onOutcome: input.onRuntimeDirectionOutcome,
+      authority: input.runtimeDirectionAuthority,
     })
     await reconcileTextOpenWorldSessionCompletionV1(input.sessionId)
   }

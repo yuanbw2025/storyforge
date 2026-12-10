@@ -63,6 +63,7 @@ export interface McpReceipt {
   nativeCreatorMediaStage?: { artifactKey: string; slotKey: string; mediaRequirementsHash: string; fileName: string }
   nativeRuntimeSessionId?: number
   nativeOpenWorldPendingCommand?: { commandId: string; requestFingerprint: string }
+  nativeOpenWorldDirector?: true
   nativeStyleDecision?: McpToolArguments['storyforge_work_style_control']['decision']
   nativeReferenceDerivedOperation?: import('./reference-derived').McpReferenceDerivedOperation
   nativeCharacterLifecycleDecision?: McpToolArguments['storyforge_character_lifecycle_decide']['decision']

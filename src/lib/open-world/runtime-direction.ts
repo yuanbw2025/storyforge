@@ -1,6 +1,6 @@
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
-import { createAgentRunCheckpointV1 } from '../agent/run/checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import {
   appendAgentRunEventV1,
   appendRuntimeCandidateAdoptedV1,
@@ -313,6 +313,34 @@ async function append(
   } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
+function presentDirection(candidate: RuntimeDirectionCandidateV1, receiptHash: string): TextOpenWorldRuntimeDirectionResolutionV1 {
+  const { candidateHash, contextManifestHash } = candidate
+  return { version: 1, source: 'ai-candidate', kind: candidate.kind, trigger: candidate.trigger, regionKey: candidate.regionKey,
+    candidateKey: candidate.candidateKey, rationale: candidate.rationale, pacingTags: [...candidate.pacingTags], conflictKeys: [...candidate.conflictKeys],
+    mainlineSafe: true, baseSequence: candidate.baseSequence, runId: candidate.runId, candidateHash, contextManifestHash, terminalReceiptHash: receiptHash,
+    advice: candidate.kind === 'recommend' ? { version: 1, source: 'runtime-direction', candidateKey: candidate.candidateKey!,
+      candidateHash, contextManifestHash, terminalReceiptHash: receiptHash } : null }
+}
+
+export async function readTextOpenWorldRuntimeDirectionResolutionV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
+  const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
+  const receiptHash = saved?.snapshot.projection.terminalReceiptHash
+  if (!saved || !receiptHash || saved.snapshot.projection.state !== 'completed'
+    || saved.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId) return undefined
+  const candidate = record(saved.resumePayload, '导演建议检查点') as unknown as RuntimeDirectionCandidateV1
+  const { candidateHash, contextManifestHash, ...body } = candidate
+  const binding = saved.snapshot.contract.version === 3 ? saved.snapshot.contract.scope.runtime : undefined
+  const stepId = TEXT_OPEN_WORLD_RUNTIME_DIRECTION_STEP_ID_V1
+  if (!binding || candidate.schema !== 'storyforge.text-open-world.runtime-direction-candidate' || candidate.version !== 1 || candidate.portable !== false
+    || candidate.runId !== input.runId || candidate.productRuntimeSessionId !== input.productRuntimeSessionId
+    || candidate.baseSequence !== binding.baseSequence || candidate.releaseHash !== binding.releaseHash
+    || candidate.stateHash !== binding.stateHash || candidate.visibilityHash !== binding.visibilityHash
+    || saved.snapshot.projection.steps[stepId]?.candidateHash !== candidateHash
+    || !saved.snapshot.events.some(event => event.type === 'context.assembled' && event.payload.stepId === stepId
+      && event.payload.manifestHash === contextManifestHash) || await hashCanonicalValue(body) !== candidateHash) return undefined
+  return presentDirection(candidate, receiptHash)
+}
+
 export async function generateTextOpenWorldRuntimeDirectionV1(input: {
   scope: WorkspaceScope
   productRuntimeSessionId: number
@@ -321,6 +349,7 @@ export async function generateTextOpenWorldRuntimeDirectionV1(input: {
   runAI?: TextOpenWorldRuntimeDirectionRunAIV1
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
+  assertBeforeModel?: (actual: AIConfig) => Promise<void>
 }): Promise<TextOpenWorldRuntimeDirectionResolutionV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }), trigger: structuredClone(input.trigger) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
@@ -404,6 +433,10 @@ export async function generateTextOpenWorldRuntimeDirectionV1(input: {
           aiConfig: input.aiConfig!,
           projectId: input.scope.projectId,
           signal: input.signal,
+          assertBeforeModel: input.assertBeforeModel && (async actual => {
+            await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: contract.scope })
+            await input.assertBeforeModel!(actual)
+          }),
         })
     providerResponseObserved = true
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'model.responded', {
@@ -523,31 +556,7 @@ export async function generateTextOpenWorldRuntimeDirectionV1(input: {
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'verification.accepted', {
       receiptHash: receipt.receiptHash,
     })
-    return {
-      version: 1,
-      source: 'ai-candidate',
-      kind: candidate.kind,
-      trigger: candidate.trigger,
-      regionKey: candidate.regionKey,
-      candidateKey: candidate.candidateKey,
-      rationale: candidate.rationale,
-      pacingTags: [...candidate.pacingTags],
-      conflictKeys: [...candidate.conflictKeys],
-      mainlineSafe: true,
-      baseSequence: candidate.baseSequence,
-      runId: candidate.runId,
-      candidateHash,
-      contextManifestHash: candidate.contextManifestHash,
-      terminalReceiptHash: receipt.receiptHash,
-      advice: candidate.kind === 'recommend' ? {
-        version: 1,
-        source: 'runtime-direction',
-        candidateKey: candidate.candidateKey!,
-        candidateHash,
-        contextManifestHash: candidate.contextManifestHash,
-        terminalReceiptHash: receipt.receiptHash,
-      } : null,
-    }
+    return presentDirection(candidate, receipt.receiptHash)
   } catch (error) {
     const { failTextOpenWorldRuntimeAIRunV1 } = await import('./runtime-ai-resilience')
     throw await failTextOpenWorldRuntimeAIRunV1({

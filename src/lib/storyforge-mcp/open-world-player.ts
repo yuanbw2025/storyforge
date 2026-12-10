@@ -24,11 +24,13 @@ import { assertInstanceBinding } from '../product/runtime-instances'
 import type { ProductRuntimeSession, ProductRuntimeState, TextOpenWorldActionAvailabilityV1, TextOpenWorldSessionProjectionV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import type { McpCapturedModel } from './model'
 
 type Owner = WorkspaceOwnershipResolution
 type PlayerView = McpToolArguments['storyforge_open_world_player_view']
 type Action = McpToolArguments['storyforge_open_world_player_action']
 type Resume = McpToolArguments['storyforge_open_world_player_resume']
+export type McpOpenWorldDirectorExecution = { model: McpCapturedModel | undefined; onRunCreated: (runId: number) => Promise<void> }
 type PlayerOffer = { label: string; description: string; subject?: string; price?: { amount: number; currency: string } }
 
 const eventsThrough = (sessionId: number, sequence: number) => db.productRuntimeEvents.where('[sessionId+sequence]')
@@ -183,13 +185,16 @@ export async function checkMcpOpenWorldAction(owner: Owner, input: Action) {
 
 const nativePlayerCommandId = (operationId: string) => `mcp.open-world.${operationId}`
 
-export async function recoverMcpOpenWorldAction(owner: Owner, sessionId: number, operationId: string) {
+export async function recoverMcpOpenWorldAction(owner: Owner, sessionId: number, operationId: string, director?: { runId?: number }) {
   const { runtime, projection } = await readOpenWorldSession(owner, sessionId)
   if (!projection) return undefined
   const commandId = nativePlayerCommandId(operationId)
   const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
   if (status.status !== 'committed' || status.envelope.actorKey !== 'player') return undefined
-  return readNativeOpenWorldFeedback(runtime, status)
+  const receipt = await readNativeOpenWorldFeedback(runtime, status)
+  if (!director || receipt.phase !== 'terminal') return receipt
+  const { readMcpOpenWorldDirectorResult } = await import('./open-world-director')
+  return { ...receipt, director: await readMcpOpenWorldDirectorResult(owner, sessionId, receipt.commandId, director.runId) }
 }
 
 async function readNativeOpenWorldFeedback(
@@ -267,21 +272,26 @@ export async function resumeMcpOpenWorldCommand(owner: Owner, auth: McpAuthoriza
   return actual
 }
 
-export async function executeMcpOpenWorldAction(owner: Owner, auth: McpAuthorization, input: Action, operationId: string) {
+export async function executeMcpOpenWorldAction(owner: Owner, auth: McpAuthorization, input: Action, operationId: string, director?: McpOpenWorldDirectorExecution) {
   await checkMcpOpenWorldAction(owner, input)
   const { action } = input
   return commitMcpOpenWorldPlayerCommand(owner, auth, input, { actionKey: action.actionKey, targetKey: action.targetKey,
     ...(action.surface === 'economy' && { quantity: action.quantity, ...('itemKey' in action && { itemKey: action.itemKey }) }),
     source: action.surface === 'scene' && action.choiceKey ? 'fixed-choice' : 'system-action',
-  }, operationId)
+  }, operationId, director)
 }
 
 export async function commitMcpOpenWorldPlayerCommand(owner: Owner, auth: McpAuthorization,
   input: Pick<Action, 'sessionId' | 'runtimeSourceHash' | 'baseSequence' | 'baseStateHash'>,
   command: Pick<Parameters<typeof executeTextOpenWorldActionV1>[0], 'actionKey' | 'targetKey' | 'quantity' | 'itemKey' | 'source' | 'runtimeIntentAuthorization'>,
-  operationId: string) {
+  operationId: string, director?: McpOpenWorldDirectorExecution) {
   const { sessionId } = input
-  const receipt = await executeTextOpenWorldActionV1({ ...command, sessionId,
+  let directorRunId: number | undefined
+  const direction = director && await (await import('./open-world-director')).prepareMcpOpenWorldDirectorAction(owner, auth, input, director.model, async runId => {
+    await director.onRunCreated(runId)
+    directorRunId = runId
+  })
+  const receipt = await executeTextOpenWorldActionV1({ ...command, ...direction, sessionId,
     commandId: nativePlayerCommandId(operationId), expectedBaseSequence: input.baseSequence, expectedBaseStateHash: input.baseStateHash, confirmed: true,
     assertCommitAuthority: async session => {
       await assertWorkspaceCommitAuthority(auth)
@@ -289,7 +299,7 @@ export async function commitMcpOpenWorldPlayerCommand(owner: Owner, auth: McpAut
         session.workId !== owner.scope.workId || session.runtimeSourceHash !== input.runtimeSourceHash) throw mcpUnavailable()
     } })
   if (receipt.phase === 'preflight') throw new McpActionError('conflict', 'The action is no longer available on the approved save head.')
-  const recovered = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(auth), sessionId, operationId)
+  const recovered = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(auth), sessionId, operationId, director && { runId: directorRunId })
   if (!recovered || recovered.receiptHash !== receipt.receiptHash) throw new Error('The exact native player feedback could not be verified.')
   return { state: recovered.phase === 'terminal' ? 'committed' as const : 'needs_verification' as const, result: recovered }
 }

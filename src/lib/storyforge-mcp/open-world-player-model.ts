@@ -13,6 +13,7 @@ import { projectTextOpenWorldRuntimeAIObservabilityV1 } from '../open-world/runt
 import { generateTextOpenWorldRuntimeDialogueV1, readTextOpenWorldRuntimeDialogueReceiptV1, readTextOpenWorldRuntimeDialogueResolutionV1,
   TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1, type TextOpenWorldRuntimeDialogueHistoryTurnV1 } from '../open-world/runtime-dialogue'
 import { selectTextOpenWorldRuntimeDialogueWindowV1 } from '../open-world/runtime-dialogue-window'
+import { readTextOpenWorldRuntimeDirectionResolutionV1, TEXT_OPEN_WORLD_RUNTIME_DIRECTION_STEP_ID_V1 } from '../open-world/runtime-direction'
 import { generateTextOpenWorldRuntimeExpressionV1, readTextOpenWorldRuntimeExpressionPresentationV1,
   TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1 } from '../open-world/runtime-expression'
 import { generateTextOpenWorldRuntimeIntentV1, readTextOpenWorldRuntimeIntentReceiptV1, readTextOpenWorldRuntimeIntentResolutionV1,
@@ -25,13 +26,13 @@ import type { AIConfig, TextOpenWorldSessionProjectionV1 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpActualModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
-import { commitMcpOpenWorldPlayerCommand, readOpenWorldSession } from './open-world-player'
+import { commitMcpOpenWorldPlayerCommand, readOpenWorldSession, type McpOpenWorldDirectorExecution } from './open-world-player'
 
 type Owner = WorkspaceOwnershipResolution
 type Start = McpToolArguments['storyforge_open_world_player_model_start']
 type Read = McpToolArguments['storyforge_open_world_player_model_read']
 type Apply = McpToolArguments['storyforge_open_world_player_model_apply']
-type Kind = Start['target']['kind']
+type Kind = Start['target']['kind'] | 'direction'
 
 const runtimeSkills = {
   expression: { stepId: TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-expression' },
@@ -39,6 +40,7 @@ const runtimeSkills = {
   intent: { stepId: TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-intent' },
   dialogue: { stepId: TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-dialogue' },
   memory: { stepId: TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-memory' },
+  direction: { stepId: TEXT_OPEN_WORLD_RUNTIME_DIRECTION_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-direction' },
 } as const
 
 const stale = () => new McpActionError('conflict', 'The selected native save head, player outcome or quest slot changed. Inspect the save again.')
@@ -196,6 +198,7 @@ async function persistedPresentation(owner: Owner, sessionId: number, runId: num
   if (kind === 'intent') return (await readIntent(owner, sessionId, runId))?.resolution
   if (kind === 'dialogue') return (await readDialogue(owner, sessionId, runId))?.resolution
   if (kind === 'memory') return readTextOpenWorldRuntimeMemoryResultV1(parameters)
+  if (kind === 'direction') return readTextOpenWorldRuntimeDirectionResolutionV1(parameters)
   const presentations = await readTextOpenWorldRuntimeQuestPackagingPresentationsV1(parameters)
   return Object.values(presentations).find(item => item.runId === runId)
 }
@@ -285,8 +288,8 @@ export async function previewMcpOpenWorldPlayerIntentAction(owner: Owner, input:
     location: projectTextOpenWorldPlayerHudV1(projection).location.title, baseSequence: runtime.baseSequence, subject: option.targetKey ?? undefined } }
 }
 
-export async function applyMcpOpenWorldPlayerIntent(owner: Owner, auth: McpAuthorization, input: Apply, operationId: string) {
+export async function applyMcpOpenWorldPlayerIntent(owner: Owner, auth: McpAuthorization, input: Apply, operationId: string, director?: McpOpenWorldDirectorExecution) {
   const { option } = await previewMcpOpenWorldPlayerIntentAction(owner, input)
   return commitMcpOpenWorldPlayerCommand(owner, auth, input, { actionKey: option.actionKey, targetKey: option.targetKey,
-    source: 'mapped-intent', runtimeIntentAuthorization: option.authorization }, operationId)
+    source: 'mapped-intent', runtimeIntentAuthorization: option.authorization }, operationId, director)
 }

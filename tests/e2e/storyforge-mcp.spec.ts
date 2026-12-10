@@ -1656,6 +1656,93 @@ test('MCP applies open world intent, reuses exact dialogue and saves its native 
   } finally { await client.close() }
 })
 
+test('MCP uses the native narrative director preference and reads back the original settled advice', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'http://localhost:1234/v1'
+  const model = 'storyforge-native-director-fixture'
+  const advice = { kind: 'recommend', candidateKey: 'event.channel-rumor', rationale: '先用地区线索维持节奏。',
+    pacingTags: ['regional-flavor', 'variety'], conflictKeys: [], mainlineSafe: true }
+  let calls = 0
+  await page.addInitScript(({ model, baseUrl }) => {
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0 }))
+  }, { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const prompt = request.messages.map(message => message.content).join('\n')
+    expect(prompt).toContain('template.supplies')
+    expect(prompt).toContain('event.channel-rumor')
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(advice) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 60, completion_tokens: 23, total_tokens: 83 } } })
+  })
+  await openHome(page)
+  const { projectId, sessionId, secondId } = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'
+    const sessionPath = '/storyforge/tests/helpers/text-open-world-product-session.ts'
+    const instancesPath = '/storyforge/src/lib/product/runtime-instances.ts'
+    const { createTextOpenWorldVNextP9Fixture } = await import(fixturePath) as typeof import('../helpers/text-open-world-vnext-fixture')
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await import(sessionPath) as typeof import('../helpers/text-open-world-product-session')
+    const { createTextOpenWorldInstance } = await import(instancesPath) as typeof import('../../src/lib/product/runtime-instances')
+    const runtime = createTextOpenWorldVNextP9Fixture()
+    const director = runtime.modules.director.payload as { decks: { blankWeight: number }[] }
+    director.decks[0].blankWeight = 0
+    const created = await createGovernedTextOpenWorldSessionFixtureV1({ name: '作品的本机叙事导演', runtimeShape: 'vnext-only', textOpenWorldVNext: runtime })
+    const second = await createTextOpenWorldInstance({ scope: created.scope, productReleaseId: created.release.id!, title: '同一作品的另一存档' })
+    return { projectId: created.scope.projectId, sessionId: created.session.id!, secondId: second.id! }
+  })
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const pref = (id = sessionId) => invoke(client, 'open_world_player_director_get', { sessionId: id })
+    const before = await pref()
+    expect(before.result?.enabled).toBe(false)
+    const screen = await invoke(client, 'open_world_player_view', { sessionId, view: 'scene' })
+    const offers = screen.result?.data as { actions: Array<{ actionKey: string; targetKey: string }> }
+    const talk = offers.actions.find(offer => offer.actionKey === 'action.talk-caretaker')!
+    const action = { sessionId, baseSequence: screen.result?.baseSequence, baseStateHash: screen.result?.baseStateHash,
+      runtimeSourceHash: screen.result?.runtimeSourceHash, consultDirector: true, action: { surface: 'scene', actionKey: talk.actionKey, targetKey: talk.targetKey } }
+    expect((await invoke(client, 'open_world_player_action', { ...action, requestKey: 'native-director-disabled' })).state).toBe('conflict')
+    const enable = await invoke(client, 'open_world_player_director_change', { requestKey: 'native-director-enable', sessionId,
+      enabled: true, expectedRevision: before.result?.revision })
+    expect(enable.state).toBe('awaiting_author')
+    expect((await pref(secondId)).result?.enabled).toBe(false)
+    await approve()
+    const active = await waitForOperation(client, enable.operationId!, 'committed')
+    expect((await pref(secondId)).result?.enabled).toBe(true)
+    expect((await invoke(client, 'open_world_player_director_change', { requestKey: 'native-director-old-disable', sessionId,
+      enabled: false, expectedRevision: before.result?.revision })).state).toBe('conflict')
+    const request = await invoke(client, 'open_world_player_action', { ...action, requestKey: 'native-director-consult' })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog.getByText(new RegExp(model))).toBeVisible()
+    expect(calls).toBe(0)
+    await approve()
+    const result = await waitForOperation(client, request.operationId!, 'committed', 25_000)
+    type Director = { status: string; candidateHash: string; attempt: { runId: number; receiptHash: string } }
+    const director = result.result!.director as Director
+    expect(director).toMatchObject({ status: 'adopted', trigger: 'talk', outcome: 'random-event', selectedCandidateKey: advice.candidateKey,
+      attempt: { runId: expect.any(Number), state: 'completed', receiptHash: expect.any(String) } })
+    const read = await invoke(client, 'open_world_player_model_read', { requestKey: 'native-director-read-advice', sessionId,
+      runId: director.attempt.runId, artifact: { kind: 'presentation', candidateHash: director.candidateHash } })
+    expect(read.state, JSON.stringify(read)).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+    expect(await readAndReleaseMcpJson(client, disclosed.result?.attachment as McpTestAttachment)).toMatchObject({ ...advice, terminalReceiptHash: director.attempt.receiptHash })
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect((await waitForOperation(client, request.operationId!, 'committed')).result).toEqual(result.result)
+    const disable = await invoke(client, 'open_world_player_director_change', { requestKey: 'native-director-disable', sessionId: secondId,
+      enabled: false, expectedRevision: active.result?.revision })
+    expect(disable.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, disable.operationId!, 'committed')
+    expect((await pref()).result?.enabled).toBe(false)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP migrates an actual open world save into a compatible immutable release branch', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)
