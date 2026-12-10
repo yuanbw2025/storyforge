@@ -22079,9 +22079,28 @@ test('MCP saves and clears the exact native AVG voice draft without dispatching 
   } finally { await client.close() }
 })
 
-async function seedMcpNativeAvgVoice(page: Page) {
+async function routeMcpNativeAvgPng(page: Page) {
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 576
+    canvas.height = 324
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#165075'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  let requests = 0
+  await page.route('https://apihub.agnes-ai.com/v1/images/generations', async route => {
+    requests += 1
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [{ b64_json: png }] }) })
+  })
+  return { png, requestCount: () => requests }
+}
+
+async function seedMcpNativeAvgVoice(page: Page, withImage = false) {
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const image = withImage ? await routeMcpNativeAvgPng(page) : undefined
+  const fixture = await page.evaluate(async withImage => {
     const load = new Function('p', 'return import(p)') as <T>(path: string) => Promise<T>
     const [drafts, editor, presets, worlds, voice, assembly, wave] = await Promise.all([
       load<typeof import('../../src/lib/avg/draft-service')>('/storyforge/src/lib/avg/draft-service.ts'),
@@ -22092,7 +22111,7 @@ async function seedMcpNativeAvgVoice(page: Page) {
       load<typeof import('../../src/lib/avg/assembly-service')>('/storyforge/src/lib/avg/assembly-service.ts'),
       load<typeof import('../helpers/avg-reading-fixture')>('/storyforge/tests/helpers/avg-reading-fixture.ts'),
     ])
-    const { scope } = await drafts.createAvgDraftV1('AVG 原生对白 WAV 审听工程样例')
+    const { scope } = await drafts.createAvgDraftV1(withImage ? 'AVG 原生图音联合恢复工程样例' : 'AVG 原生对白 WAV 审听工程样例')
     const world = await worlds.createMistHarborWorld()
     const selected = await drafts.selectAvgWorldV1(scope, 0, world.worldReleaseId)
     const workspace = presets.createAvgAuthoringPresetV1('linear')
@@ -22105,7 +22124,20 @@ async function seedMcpNativeAvgVoice(page: Page) {
       rightsDeclaration: '隔离工程音频，核对原输入和采样字节', rightsReference: 'Qwen fixed voice contract',
       performance: { revision: 1, intent: 'natural-reading', pronunciations: [], instructions: null, speed: null },
     }])
-    const configured = await voice.saveAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: saved.revision, ...mediaInput })
+    let configured = await voice.saveAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: saved.revision, ...mediaInput })
+    if (withImage) {
+      const { useAIConfigStore } = await load<typeof import('../../src/stores/ai-config')>('/storyforge/src/stores/ai-config.ts')
+      useAIConfigStore.getState().setConfig({ provider: 'agnes', apiKey: 'test-only-intercepted-no-network', model: 'agnes-2.5-flash', baseUrl: 'https://apihub.agnes-ai.com/v1' })
+      configured = await assembly.saveAvgVisualBatchDraftV1({ scope, expectedDraftRevision: configured.revision,
+        batchKey: 'mcp.mixed.recovery', revision: 1, visualReviewPolicy: 'author-visual-v1', requirements: [{
+          requirementKey: 'mcp.mixed.background', revision: 1, assetKey: 'avg.generated.mcp-mixed', name: '联合恢复原景', altText: '工程用原景',
+          family: { subjectKey: script.sceneKey, familyKey: 'mcp.mixed', variantKey: 'day', revision: 1 },
+          consumer: { consumerKey: 'mcp.mixed.background', domain: 'stage', slot: 'background', subjectKey: script.sceneKey, sceneKey: script.sceneKey,
+            lineKey: null, required: true, fallback: 'none' },
+          triggerBeatKey: line.beatKey, itemVariantKey: null, mediaKind: 'background', prompt: '原创工程房间', negativePrompt: '',
+          invariants: [], forbiddenDepictions: [], width: 576, height: 324, resolutionTier: '1K', alpha: 'not-required', references: [],
+        }] })
+    }
     const prepared = await assembly.prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision: configured.revision })
     const productionId = prepared.production.id!, briefHash = prepared.brief!.briefHash
     const started = await assembly.startAvgAssemblyV1({ scope, productionId, expectedBriefHash: briefHash })
@@ -22121,7 +22153,7 @@ async function seedMcpNativeAvgVoice(page: Page) {
     const bytes = new Uint8Array(audio.data)
     for (let offset = 0; offset < bytes.length; offset += 16384) binary += String.fromCharCode(...bytes.subarray(offset, offset + 16384))
     return { scope, productionId, buildId: started.build!.id!, briefHash, wave: btoa(binary), text: line.text }
-  })
+  }, withImage)
   const wav = Buffer.from(fixture.wave, 'base64')
   let speeches = 0
   await page.route('http://127.0.0.1:5297/v1/capabilities', route => route.fulfill({ json: {
@@ -22139,7 +22171,7 @@ async function seedMcpNativeAvgVoice(page: Page) {
     return route.fulfill({ body: wav, contentType: 'audio/wav', headers: { 'access-control-allow-origin': '*',
       'x-request-id': 'voice.mcp.exact-fixture', 'x-storyforge-cost-usd': '0', 'access-control-expose-headers': 'x-request-id,x-storyforge-cost-usd' } })
   })
-  return { fixture, wav, speechCount: () => speeches }
+  return { fixture, wav, image, speechCount: () => speeches }
 }
 
 test('MCP verifies AVG dialogue playback, retains adopted audio and prepares one local repair', async ({ page }) => {
@@ -22323,6 +22355,99 @@ test('MCP saves a native AVG voice recovery Brief after opening the exact origin
       brief: { productionBudget: { maximumMediaCalls: 0 } }, sourcePlan: { planHash: prepared.result?.sourcePlanHash },
     })
     expect(speechCount()).toBe(1)
+  } finally { await client.close() }
+})
+
+test('MCP resumes a stopped mixed AVG Build with individually verified PNG and WAV originals', async ({ page }) => {
+  test.skip(process.env.VITE_STORYFORGE_AVG_MEDIA_PRODUCTION !== '1' || process.env.VITE_STORYFORGE_AVG_VOICE_PRODUCTION !== '1',
+    'Use the isolated native image and voice workbench.')
+  test.setTimeout(125_000)
+  const { fixture, wav, image, speechCount } = await seedMcpNativeAvgVoice(page, true)
+  const originalImage = Buffer.from(image!.png, 'base64')
+  await page.goto(`./home/settings?project=${fixture.scope.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true })
+  const { productionId, buildId } = fixture
+  const parent = { productionId, buildId }
+  const production = () => invoke(client, 'product_production_get', { productionId })
+  const draft = () => invoke(client, 'avg_authoring_get')
+  const approve = async (name: string, args: object, state = 'committed') => {
+    const pending = await invoke(client, name, args)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await confirm().click()
+    return waitForOperation(client, pending.operationId!, state, 35_000)
+  }
+  try {
+    await approve('product_production_run', { ...parent, expectedStateRevision: (await production()).result?.stateRevision,
+      briefHash: fixture.briefHash, requestKey: 'produce-one-avg-image-and-voice' }, 'completed')
+    expect([image!.requestCount(), speechCount()]).toEqual([1, 1])
+    await approve('product_production_control', { productionId, expectedStateRevision: (await production()).result?.stateRevision,
+      action: 'stop', requestKey: 'stop-one-avg-mixed-build' })
+    const stopped = (await production()).result?.build as { stateRevision: number; planHash: string }
+    const input = { ...parent, buildRevision: stopped.stateRevision }
+    const options = await invoke(client, 'avg_authoring_voice_recovery_options', input)
+    expect(options.state, JSON.stringify(options)).toBe('available')
+    type Retained = { requirementKey: string; artifactHash: string; bytesHash: string }
+    const { voices, images } = options.result as { voices: Retained[]; images: Retained[] }
+    const imageCoordinates = images.map(({ requirementKey, artifactHash, bytesHash }) => ({ requirementKey, artifactHash, bytesHash }))
+    const voiceCoordinates = voices.map(({ requirementKey, artifactHash, bytesHash }) => ({ requirementKey, artifactHash, bytesHash }))
+    expect(imageCoordinates).toMatchObject([{ requirementKey: 'mcp.mixed.background', bytesHash: createHash('sha256').update(originalImage).digest('hex') }])
+    expect(voiceCoordinates).toMatchObject([{ requirementKey: 'voice.mcp-exact-wav', bytesHash: createHash('sha256').update(wav).digest('hex') }])
+    const recovery = { ...input, expectedRevision: options.result?.expectedRevision, retainVoices: voiceCoordinates,
+      declaration: '分别核对同一轮次的原图和原声。' }
+    expect((await invoke(client, 'avg_authoring_voice_recovery_prepare', { ...recovery, requestKey: 'reject-unspecified-mixed-images' })).state).toBe('conflict')
+    expect((await invoke(client, 'avg_authoring_voice_recovery_prepare', { ...recovery, requestKey: 'reject-inexact-mixed-png',
+      retainImages: [{ ...imageCoordinates[0], bytesHash: 'f'.repeat(64) }] })).state).toBe('conflict')
+    const pending = await invoke(client, 'avg_authoring_voice_recovery_prepare', { ...recovery, retainImages: imageCoordinates,
+      requestKey: 'retain-native-mixed-avg-originals' })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(confirm()).toBeDisabled()
+    await dialog.getByRole('button', { name: `打开原图 · ${imageCoordinates[0].requirementKey}`, exact: true }).click()
+    await expect.poll(() => dialog.getByRole('img', { name: '联合恢复原景' }).evaluate(node => (node as HTMLImageElement).naturalWidth)).toBe(576)
+    await expect(confirm()).toBeDisabled()
+    await dialog.getByRole('button', { name: `打开原音频 · ${voiceCoordinates[0].requirementKey}`, exact: true }).click()
+    await expect(dialog.locator('audio')).toBeVisible()
+    await expect(confirm()).toBeEnabled()
+    await confirm().click()
+    const prepared = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(prepared.result).toMatchObject({ productionId, sourceBuildPlanHash: stopped.planHash,
+      retainedImages: [{ artifactHash: imageCoordinates[0].artifactHash }], retainedVoices: [{ artifactHash: voiceCoordinates[0].artifactHash }],
+      maximumImageRequests: 0, maximumVoiceRequests: 0 })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(prepared.result)
+    expect((await production()).result).toMatchObject({ state: 'brief-ready', build: { buildId, state: 'cancelled' } })
+
+    const started = await approve('avg_authoring_assembly_start', { productionId, expectedStateRevision: (await production()).result?.stateRevision,
+      expectedRevision: (await draft()).result?.expectedRevision, briefHash: prepared.result?.briefHash,
+      sourcePlanHash: prepared.result?.sourcePlanHash, requestKey: 'start-recovered-mixed-avg-build' })
+    const successor = { productionId, buildId: started.result?.buildId }
+    expect(successor.buildId).not.toBe(buildId)
+    const inputs = () => invoke(client, 'avg_authoring_assembly_inputs', successor)
+    const revision = (await draft()).result?.expectedRevision
+    const items = (await inputs()).result?.inputs as Array<{ artifactKey: string }>
+    for (const { artifactKey } of items.filter(item => item.artifactKey === 'avg.system.plan' || item.artifactKey.startsWith('avg.content.scene-script.'))) {
+      const head = (await inputs()).result!
+      const candidate = await approve('avg_authoring_assembly_input_stage', { ...successor, expectedRevision: revision,
+        expectedBuildRevision: head.buildRevision, controlEpoch: head.controlEpoch, artifactKey,
+        declaration: '作者确认新轮次使用原有规则与对白。', requestKey: `mixed-avg-stage-${artifactKey}` }, 'candidate_ready')
+      await approve('avg_authoring_assembly_candidate_adopt', { ...successor, expectedBuildRevision: (await inputs()).result?.buildRevision,
+        artifactKey, version: candidate.result?.version, candidateHash: candidate.result?.candidateHash, requestKey: `mixed-avg-adopt-${artifactKey}` })
+    }
+    await approve('product_production_run', { ...successor, expectedStateRevision: (await production()).result?.stateRevision,
+      briefHash: prepared.result?.briefHash, requestKey: 'materialize-recovered-original-media' }, 'completed')
+    const recreated = await invoke(client, 'avg_authoring_media_candidate_list', successor)
+    const candidates = recreated.result?.candidates as Array<{ artifactKey: string; version: number; contentHash: string }>
+    const head = (await inputs()).result!
+    for (const [artifactPrefix, expected] of [['avg.media.raw.', originalImage], ['avg.voice.raw.', wav]] as const) {
+      const candidate = candidates.find(row => row.artifactKey.startsWith(artifactPrefix))!
+      expect(candidate, JSON.stringify(recreated)).toBeDefined()
+      const { artifactKey, version, contentHash } = candidate
+      const read = await approve('avg_authoring_media_candidate_read', { ...successor, artifactKey, version, contentHash,
+        expectedBuildRevision: head.buildRevision, planHash: head.planHash, requestKey: `mixed-avg-read-${artifactKey}` }, 'completed')
+      expect(await readMcpAttachment(client, read.result?.attachment as McpTestAttachment)).toEqual(expected)
+    }
+    expect([image!.requestCount(), speechCount()]).toEqual([1, 1])
   } finally { await client.close() }
 })
 
@@ -22635,20 +22760,7 @@ test('MCP prepares the native AVG professional visual Brief and consumer slots a
 
 async function seedMcpNativeAvgImage(page: Page) {
   await openHome(page)
-  const png = await page.evaluate(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 576
-    canvas.height = 324
-    const context = canvas.getContext('2d')!
-    context.fillStyle = '#165075'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/png').split(',')[1]
-  })
-  let requests = 0
-  await page.route('https://apihub.agnes-ai.com/v1/images/generations', async route => {
-    requests += 1
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [{ b64_json: png }] }) })
-  })
+  const { png, requestCount } = await routeMcpNativeAvgPng(page)
   const fixture = await page.evaluate(async () => {
     const fixturePath = '/storyforge/tests/helpers/avg-production-assembly-fixture.ts'
     const assemblyPath = '/storyforge/src/lib/avg/assembly-service.ts'
@@ -22680,7 +22792,7 @@ async function seedMcpNativeAvgImage(page: Page) {
     }
     return { scope, productionId, buildId: started.build!.id!, requirement: configuration.mediaBatch!.requirements[0] }
   })
-  return { fixture, png, requestCount: () => requests }
+  return { fixture, png, requestCount }
 }
 
 test('MCP saves an image-only AVG recovery Brief after the original PNG displays', async ({ page }) => {
