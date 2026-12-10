@@ -4,7 +4,7 @@ import { db } from '../db/schema'
 import type { ProductBuildArtifactRecordV1, Work, WorkspaceScope } from '../types'
 import { canonicalStringify } from '../agent/run/hash'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
-import { readAvgDraftV1, bindAvgDraftProductionV1 } from './draft-service'
+import { readAvgDraftV1, bindAvgDraftProductionV1, type AvgDraftCommitAuthorityV1 } from './draft-service'
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { AVG_ASSEMBLY_GATE_IDS_V1, avgMediaProductionEnabledV2, avgVoiceProductionEnabledV3, avgMediaAssemblyGateIdsV2, type AvgAssemblyBrief, type AvgAssemblyBriefV2 } from './assembly-contract'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -400,8 +400,9 @@ export async function readAvgVoiceRecoveryOptionsV1(scope: WorkspaceScope, produ
   return { buildId, buildRevision: build.stateRevision, voices, images }
 }
 
-/** Applies only actually adopted choices into an editable stage proposal. */
-export async function configureAvgChosenMediaDraftV2(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number }) {
+/** Prepare the editable stage from the original, verified image choices. */
+export async function prepareAvgChosenMediaDraftV2(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number }) {
+  input = structuredClone(input)
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId) throw new Error('[avg-media] 编辑草稿或制作指针已变化')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -425,13 +426,19 @@ export async function configureAvgChosenMediaDraftV2(input: { scope: WorkspaceSc
   const next = await (image.mediaBatch.version===2
     ?applyAvgMediaChoicesToDraftV2({...configuration,batch:image.mediaBatch})
     :applyAvgMediaChoicesToDraftV1({...configuration,batch:image.mediaBatch}))
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productBuilds, db.productProductions), async () => {
+  const save = (authority?: AvgDraftCommitAuthorityV1) => db.transaction('rw',
+    scopeTransactionTables(db.avgAuthoringDrafts, db.productBuilds, db.productProductions, ...(authority?.tables ?? [])), async () => {
     const current = await db.productBuilds.get(build.id!), production = await db.productProductions.get(input.productionId)
     if (!current || !production || current.stateRevision !== build.stateRevision || current.controlEpoch !== build.controlEpoch
       || current.briefHash !== build.briefHash || current.planHash !== build.planHash || current.previewHash
       || production.currentBuildNumber !== build.buildNumber || production.controlEpoch !== build.controlEpoch) throw new Error('[avg-media] 图片配置期间制作版本已变化')
-    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next)
+    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next, authority)
   })
+  return { next, build, save }
+}
+
+export async function configureAvgChosenMediaDraftV2(input: Parameters<typeof prepareAvgChosenMediaDraftV2>[0]) {
+  return (await prepareAvgChosenMediaDraftV2(input)).save()
 }
 
 /** Read the actual current producer/response/Blob for audition. No credential,
@@ -542,9 +549,9 @@ export async function stageAvgVoiceChoiceV3(input: { scope: WorkspaceScope; prod
     taskKey: `avg.author.voice-choice.${input.requirementKey}`, artifactKey: avgVoiceChoiceArtifactKeyV1(input.requirementKey), kind: 'presentation', payload, declaration: input.declaration }, commit)
 }
 
-/** Produces an editable proposal after actual choices are adopted. Stage
- * adoption independently rechecks the exact source and reading consumers. */
-export async function configureAvgChosenVoiceDraftV3(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number }) {
+/** Uses the exact adopted voices to prepare an editable reading plan. */
+export async function prepareAvgChosenVoiceDraftV3(input: { scope: WorkspaceScope; productionId: number; expectedDraftRevision: number }) {
+  input = structuredClone(input)
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision || draft.productionId !== input.productionId) throw new Error('[avg-voice] 编辑草稿或制作指针已变化')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -568,13 +575,19 @@ export async function configureAvgChosenVoiceDraftV3(input: { scope: WorkspaceSc
   const next = await applyAvgVoiceChoicesToDraftV1({ workspace, assembly,
     sourceScripts: source.scripts.filter(script => requiredScripts.has(script.artifact.artifactKey)).map(s => ({ ...s.artifact, payload: s.payload })),
     choices: (source.voiceChoices ?? []).map(choice => choice.payload), replaceableAssets })
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productBuilds, db.productProductions), async () => {
+  const save = (authority?: AvgDraftCommitAuthorityV1) => db.transaction('rw',
+    scopeTransactionTables(db.avgAuthoringDrafts, db.productBuilds, db.productProductions, ...(authority?.tables ?? [])), async () => {
     const current = await db.productBuilds.get(build.id!), production = await db.productProductions.get(input.productionId)
     if (!current || !production || current.stateRevision !== build.stateRevision || current.controlEpoch !== build.controlEpoch
       || current.briefHash !== build.briefHash || current.planHash !== build.planHash || current.previewHash
       || production.currentBuildNumber !== build.buildNumber || production.controlEpoch !== build.controlEpoch) throw new Error('[avg-voice] 配音配置期间制作版本已变化')
-    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next)
+    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next, authority)
   })
+  return { next, build, save }
+}
+
+export async function configureAvgChosenVoiceDraftV3(input: Parameters<typeof prepareAvgChosenVoiceDraftV3>[0]) {
+  return (await prepareAvgChosenVoiceDraftV3(input)).save()
 }
 
 function runtimeMediaKeys(workspace: ReturnType<typeof parseAvgAuthorWorkspaceV1>) {

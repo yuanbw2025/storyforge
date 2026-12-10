@@ -3166,10 +3166,12 @@ const registry = Object.freeze({
     'Ask the author to disclose the exact saved configuration or the workbench’s initial calibration configuration if the draft is empty.',
     { requestKey, expectedRevision: hash }, { readOnlyHint: true }),
   storyforge_avg_authoring_editor_save: tool(author, 'Save native AVG system, dialogue and stage inputs',
-    'Review and save a complete authored configuration, select a calibration preset, or change the selected media using the original AVG workbench rules. Media remains in its original source history. Production and per-artifact confirmation are separate actions.',
+    'Review and save an authored configuration, select a calibration preset, or use the native workbench to configure original or adopted media. The saved stage still needs its own adoption.',
     { requestKey, expectedRevision: hash, source: z.discriminatedUnion('kind', [
       z.strictObject({ kind: z.literal('preset'), preset: z.enum(['evidence', 'linear']) }),
       z.strictObject({ kind: z.literal('configuration'), configuration: z.record(z.string(), z.json()) }),
+      z.strictObject({ kind: z.literal('adopted-media'), domain: z.enum(['image', 'voice', 'sound']), productionId: id,
+        buildId: id, expectedBuildRevision: offset.unwrap(), planHash: hash }),
       z.strictObject({ kind: z.literal('media'), change: z.discriminatedUnion('action', [
         z.strictObject({ action: z.literal('remove'), assetKey: z.string().min(1).max(240), assetHash: hash }),
         z.strictObject({ action: z.literal('include'), assetKey: z.string().min(1).max(240), assetHash: hash,

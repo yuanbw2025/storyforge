@@ -1144,6 +1144,7 @@ export interface McpToolArguments {
   storyforge_avg_authoring_editor_read: RequestKey & { expectedRevision: string }
   storyforge_avg_authoring_editor_save: RequestKey & { expectedRevision: string; source:
     { kind: 'preset'; preset: 'evidence' | 'linear' } | { kind: 'configuration'; configuration: Record<string, unknown> }
+    | { kind: 'adopted-media'; domain: 'image' | 'voice' | 'sound'; productionId: number; buildId: number; expectedBuildRevision: number; planHash: string }
     | { kind: 'media'; change: { action: 'remove'; assetKey: string; assetHash: string }
       | { action: 'include'; assetKey: string; assetHash: string; placement?: { kind: 'replace'; assetKey: string }
         | { kind: 'item'; itemKey: string } | { kind: 'stage'; sceneKey: string } } } }

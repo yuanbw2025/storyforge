@@ -21869,6 +21869,35 @@ test('MCP discloses the original generated AVG candidate only after author confi
       expect.objectContaining({ artifactKey: 'avg.review.visual.desk.background', accepted: expect.objectContaining({ contentHash: observation.result?.contentHash }) }),
       expect.objectContaining({ artifactKey: 'avg.media.choice.desk.background', accepted: expect.objectContaining({ contentHash: choice.result?.contentHash }) }),
     ]))
+    const initialDraft = await invoke(client, 'avg_authoring_get')
+    const adoptedSource = { kind: 'adopted-media', domain: 'image', ...build, planHash: list.result?.planHash,
+      expectedBuildRevision: finalInputs.result?.buildRevision }
+    const configure = { source: adoptedSource, expectedRevision: initialDraft.result?.expectedRevision }
+    expect((await invoke(client, 'avg_authoring_editor_save', { ...configure, requestKey: 'reject-stale-adopted-avg-image-configuration',
+      source: { ...adoptedSource, expectedBuildRevision: (finalInputs.result?.buildRevision as number) + 1 } })).state).toBe('conflict')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (patch: Record<string, unknown>) => { if (Object.hasOwn(patch, 'authorEditReceipt')) throw Error('MCP QA interrupted the adopted-media configuration receipt') }
+      db.snapshots.hook('updating', fail)
+      ;(window as Window & { restoreAvgMediaReceipt?: () => void }).restoreAvgMediaReceipt = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await approve('avg_authoring_editor_save', { ...configure, requestKey: 'interrupt-native-avg-media-configuration-receipt' }, asset.name, 'needs_verification')
+      expect((await invoke(client, 'avg_authoring_get')).result).toEqual(initialDraft.result)
+    } finally { await page.evaluate(() => (window as Window & { restoreAvgMediaReceipt?: () => void }).restoreAvgMediaReceipt?.()) }
+    const configured = await approve('avg_authoring_editor_save', { ...configure, requestKey: 'configure-native-avg-adopted-media' }, asset.name, 'committed')
+    await simulateMcpReplyLoss(page, configured.operationId!)
+    expect((await waitForOperation(client, configured.operationId!, 'committed')).result).toEqual(configured.result)
+    const editorOriginal = await approve('avg_authoring_editor_read', { requestKey: 'disclose-native-stage-with-adopted-image',
+      expectedRevision: configured.result?.expectedRevision }, String(configured.result?.editorHash), 'completed')
+    const editor = JSON.parse((await readMcpAttachment(client, editorOriginal.result?.attachment as McpTestAttachment)).toString()) as
+      import('../../src/lib/avg/author-workspace-contract').AvgAuthorWorkspaceV1
+    expect(editor.presentation.stage.assets).toContainEqual(asset)
+    expect(editor.presentation.stage.cues).toContainEqual(expect.objectContaining({ assetKey: asset.assetKey, type: 'set-background', beatKey: 'line.desk' }))
+    expect((await invoke(client, 'avg_authoring_assembly_inputs', build)).result?.inputs).toEqual(expect.arrayContaining([
+      expect.objectContaining({ artifactKey: 'avg.author.stage', pending: null, accepted: null }),
+    ]))
     expect(requests).toBe(1)
   } finally { await client.close() }
 })

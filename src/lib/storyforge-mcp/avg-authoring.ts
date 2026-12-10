@@ -28,6 +28,7 @@ type Choices = McpToolArguments['storyforge_avg_authoring_world_choices']
 type Select = McpToolArguments['storyforge_avg_authoring_world_select']
 type EditorSave = McpToolArguments['storyforge_avg_authoring_editor_save']
 type MediaChange = Extract<EditorSave['source'], { kind: 'media' }>['change']
+type AdoptedMedia = Extract<EditorSave['source'], { kind: 'adopted-media' }>
 type Summary = NonNullable<SnapshotAuthorEditReceiptV1['avgDraftChange']>
 
 export interface AvgAuthoringConsent {
@@ -178,18 +179,39 @@ async function applyAvgMediaChange(owner: Owner, workspace: AvgAuthorWorkspaceV1
   return asset
 }
 
+async function prepareAvgAdoptedMedia(owner: Owner, draft: AvgAuthoringDraftV1, source: AdoptedMedia) {
+  if (source.productionId !== draft.productionId) throw mcpUnavailable()
+  const expected = { scope: owner.scope, productionId: source.productionId, expectedDraftRevision: draft.revision }
+  let prepared
+  try {
+    if (source.domain === 'sound') {
+      const { prepareAvgChosenSoundDraftV1 } = await import('../avg/sound-author-service')
+      prepared = await prepareAvgChosenSoundDraftV1(expected)
+    } else {
+      const native = await import('../avg/assembly-service')
+      prepared = source.domain === 'voice' ? await native.prepareAvgChosenVoiceDraftV3(expected) : await native.prepareAvgChosenMediaDraftV2(expected)
+    }
+  } catch {
+    throw new McpActionError('conflict', 'Read the current AVG Build and confirm the required native media selections before configuring the stage.')
+  }
+  if (prepared.build.id !== source.buildId || prepared.build.stateRevision !== source.expectedBuildRevision || prepared.build.planHash !== source.planHash) throw changed()
+  return prepared
+}
+
 export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
   const current = await readMcpAvgDraft(owner, input)
   const stored = current.draft.editorJson ? JSON.parse(current.draft.editorJson) as { schema?: unknown; basePreviewHash?: string | null } : null
   if (stored && stored.schema !== 'storyforge.avg.author-workspace') {
     throw new McpActionError('conflict', 'The saved AVG draft uses the legacy editor. Disclose and retain its original configuration before conversion.')
   }
-  const editBase = input.source.kind === 'configuration' ? null : await readAvgEditableWorkbenchBase(current.draft)
+  const editBase = input.source.kind === 'preset' || input.source.kind === 'media' ? await readAvgEditableWorkbenchBase(current.draft) : null
+  const preparedMedia = input.source.kind === 'adopted-media' ? await prepareAvgAdoptedMedia(owner, current.draft, input.source) : undefined
   let next: AvgAuthorWorkspaceV1
   let asset: FrozenRuntimeMediaAssetV2 | undefined
   try {
     next = input.source.kind === 'configuration' ? parseAvgAuthorWorkspaceV1(input.source.configuration)
       : input.source.kind === 'preset' ? { ...createAvgAuthoringPresetV1(input.source.preset), basePreviewHash: editBase ?? stored?.basePreviewHash ?? null }
+      : preparedMedia ? parseAvgAuthorWorkspaceV1(preparedMedia.next)
       : stored ? parseAvgAuthorWorkspaceV1(stored) : createAvgAuthoringPresetV1()
     if (input.source.kind === 'media') {
       asset = await applyAvgMediaChange(owner, next, input.source.change, input.expectedRevision)
@@ -204,7 +226,9 @@ export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
   const change = input.source.kind === 'media' ? input.source.change.action : undefined
   const media = asset && { name: asset.name, kind: asset.kind, license: asset.license, altText: asset.altText,
     characterTag: asset.characterTag, change, hash: asset.blobContentHash }
-  return { ...current, editBase, upload: change === 'include' ? asset : undefined, next, review: { ...current.review, editor, media } }
+  const assemblyBuild = preparedMedia && { buildNumber: preparedMedia.build.buildNumber, hash: preparedMedia.build.planHash }
+  return { ...current, editBase, preparedMedia, upload: change === 'include' ? asset : undefined, next,
+    review: { ...current.review, editor, media, assemblyBuild } }
 }
 
 export async function readMcpAvgWorldChoices(owner: Owner, input: Choices) {
@@ -272,6 +296,14 @@ export async function saveMcpAvgEditor(owner: Owner, auth: McpAuthorization, inp
   const current = await previewMcpAvgEditorSave(owner, input)
   if (current.review.editor.hash !== editorHash) throw changed()
   const original = await prepareDraftCommit(owner, auth, current.summary, operationId, 1)
+  if (current.preparedMedia) {
+    const expectedEditorJson = canonicalProductProductionJsonV2(current.next)
+    await current.preparedMedia.save({ ...original.authority, record: async (draft, title, transaction) => {
+      if (draft.editorJson !== expectedEditorJson) throw changed()
+      await original.authority.record(draft, title, transaction)
+    } })
+    return readCommittedDraft(auth, operationId, original.snapshotId)
+  }
   const authority: AvgDraftCommitAuthorityV1 = input.source.kind === 'configuration' ? original.authority : {
     ...original.authority,
     tables: [...original.authority.tables, db.productProductions, db.productBuilds, ...(current.upload ? [db.avgDraftMedia] : [])],
