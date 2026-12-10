@@ -1126,6 +1126,7 @@ async function applyCommand(input: {
   preparedOriginalResponseBooking?: PreparedOriginalResponseBookingV1 | null
   preparedTextRevision?: Awaited<ReturnType<typeof prepareTextContentRevisionV1>> | null
   preparedPausedBuild?: PreparedPausedBuildV1 | null
+  approvedBlockerBuild?: ProductBuildRecordV1
   preparedFailureRun?: PreparedPausedProductTaskFailureV1
   preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | null } | null
   scope: WorkspaceScope
@@ -2296,6 +2297,9 @@ async function applyCommand(input: {
 
   if (command.type === 'resolve-blocker') {
     const build = await currentBuild(production)
+    if (input.approvedBlockerBuild && canonicalProductProductionJsonV2(build) !== canonicalProductProductionJsonV2(input.approvedBlockerBuild)) {
+      reject('production-state-conflict', '已审阅的失败任务或原请求证据已变化，请重新核对')
+    }
     const originalAuthorSource = input.preparedOriginalAuthorSource
     if (command.resolution.originalResponseSource && !originalAuthorSource) reject('invalid-state-transition', '原回答来源缺少准确作者核对准备')
     if (originalAuthorSource) {
@@ -3260,6 +3264,7 @@ async function executeTransaction(input: {
   preparedOriginalResponseBooking?: PreparedOriginalResponseBookingV1 | null
   preparedTextRevision?: Awaited<ReturnType<typeof prepareTextContentRevisionV1>> | null
   preparedPausedBuild?: PreparedPausedBuildV1 | null
+  approvedBlockerBuild?: ProductBuildRecordV1
   preparedFailureRun?: PreparedPausedProductTaskFailureV1
   preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | null } | null
   scope: WorkspaceScope
@@ -3481,6 +3486,7 @@ async function executeTransaction(input: {
         preparedCreatorEvidence: input.preparedCreatorEvidence,
         preparedCreatorStart: transactionCreatorStart,
         preparedPausedBuild: input.preparedPausedBuild,
+        approvedBlockerBuild: input.approvedBlockerBuild,
         preparedFailureRun: input.preparedFailureRun,
         preparedOpenWorldRevision: input.preparedOpenWorldRevision,
         preparedCreatorRepair: input.preparedCreatorRepair,
@@ -3530,6 +3536,8 @@ export async function executeProductProductionCommand(input: {
   assertCommitAuthority?: () => Promise<void>
   /** Exact paused build and projected accounting that the author reviewed. */
   approvedPausedBuild?: ApprovedProductPausedBuildV1
+  /** Exact stopped Build captured in the author's review of a blocked task. */
+  approvedBlockerBuild?: ProductBuildRecordV1
   /** Attach a saved authoring draft to the Brief in the native save transaction. */
   briefCommit?: ProductBriefCommitV1
   scope: WorkspaceScope
@@ -4050,6 +4058,7 @@ export async function executeProductProductionCommand(input: {
     preparedCreatorEvidence,
     preparedCreatorStart,
     preparedPausedBuild,
+    approvedBlockerBuild: input.approvedBlockerBuild,
     preparedFailureRun,
     preparedOpenWorldRevision,
     preparedCreatorRepair,

@@ -1560,6 +1560,13 @@ export interface McpToolArguments {
   storyforge_product_production_control: RequestKey & {
     productionId: number; expectedStateRevision: number; action: 'pause' | 'stop' | 'archive' | 'restore'
   }
+  storyforge_product_production_blocker_options: { productionId: number; buildId: number }
+  storyforge_product_production_repair_candidates: McpToolArguments['storyforge_product_production_blocker_options'] & {
+    blockerHash: string; section: string; page?: number }
+  storyforge_product_production_resolve_blocker: RequestKey & McpToolArguments['storyforge_product_production_blocker_options'] & {
+    blockerHash: string; note?: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound';
+    change: { kind: 'retry' } | { kind: 'change-capability' } | { kind: 'author-edit'; authorDraftJson: string;
+      candidates?: { section: string; page: number; contextSelectionHash: string } } }
   storyforge_product_release_list: { productType?: ProductType; beforeReleaseId?: number }
   storyforge_product_release_export: RequestKey & Release
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }

@@ -1,0 +1,179 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { db } from '../db/schema'
+import {
+  readTextOpenWorldCraftingEconomyRepairCandidatesV1, readTextOpenWorldNpcRuntimeRepairCandidatesV1,
+  readTextOpenWorldSceneScriptsRepairCandidatesV1,
+} from '../open-world/catalog-author-repair'
+import { CRAFTING_ECONOMY_REPAIR_SECTIONS_V1 } from '../open-world/crafting-economy-catalog-production'
+import { readTextOpenWorldItemRewardRepairCandidatesV1 } from '../open-world/item-reward-author-repair'
+import { ITEM_REWARD_REPAIR_SECTIONS_V1 } from '../open-world/item-reward-catalog-production'
+import { NPC_RUNTIME_REPAIR_SECTIONS_V1 } from '../open-world/npc-runtime-catalog-production'
+import { readTextOpenWorldQuestFinalizeRepairCandidatesV1 } from '../open-world/quest-finalize-author-repair'
+import { QUEST_FINALIZE_REPAIR_SECTIONS_V1 } from '../open-world/quest-finalize-production'
+import { SCENE_SCRIPTS_REPAIR_SECTIONS_V1 } from '../open-world/scene-scripts-production'
+import { parseProductProductionCommandV1 } from '../product-production/contracts'
+import { hashProductProductionValueV2 } from '../product-production/hash'
+import { inspectProductProductionBuildRecoveryPolicyV1, readProductProductionRecoveryTaskKeyV1 } from '../product-production/recovery-policy'
+import { productProductionFailureNeedsProviderAccountingV1, type ProductProductionTaskUsageV1 } from '../product-production/scheduler'
+import { canRetryProductProductionBlockerV1, prepareProductProductionBlockerResolutionV1,
+  readProductProductionDetailsV1, retryProductProductionBlockerV1 } from '../product-production/service'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { assertRecordInScope } from '../workspace/scope'
+import { assertWorkspaceCommitAuthority, McpActionError, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { readMcpProductCommand, requireMcpProduction } from './production'
+import type { McpResult } from './receipts'
+
+type Owner = WorkspaceOwnershipResolution
+type Options = McpToolArguments['storyforge_product_production_blocker_options']
+type Candidates = McpToolArguments['storyforge_product_production_repair_candidates']
+type Resolve = McpToolArguments['storyforge_product_production_resolve_blocker']
+type FailureEvidence = { code?: string; failureProvenance?: { runId?: number; attempt?: number; controlEpoch?: number } }
+
+const sections = {
+  'p8.catalog.items-rewards': ITEM_REWARD_REPAIR_SECTIONS_V1,
+  'p8.catalog.crafting-economy': CRAFTING_ECONOMY_REPAIR_SECTIONS_V1,
+  'p8.catalog.npc-runtime': NPC_RUNTIME_REPAIR_SECTIONS_V1,
+  'p9.scene-scripts': SCENE_SCRIPTS_REPAIR_SECTIONS_V1,
+  'p8f.quest-finalize': QUEST_FINALIZE_REPAIR_SECTIONS_V1,
+}
+type RepairTask = keyof typeof sections
+const changed = (message = 'Read the current native blocked task and its recovery options.') => new McpActionError('conflict', message)
+
+function isRepairTask(taskKey: string | null): taskKey is RepairTask {
+  return taskKey != null && Object.prototype.hasOwnProperty.call(sections, taskKey)
+}
+
+function requireSection<T extends string>(available: readonly T[], selection: string) {
+  const section = available.find(value => value === selection)
+  if (!section) throw new McpActionError('invalid_input', 'Choose a section registered for the current failed task.')
+  return section
+}
+
+async function readBlocker(owner: Owner, input: Options) {
+  const production = await requireMcpProduction(owner, input.productionId)
+  const details = await readProductProductionDetailsV1(owner.scope, input.productionId, [production.productType])
+  const build = details.build
+  if (build?.id !== input.buildId || !canRetryProductProductionBlockerV1(details)) throw changed()
+  const taskKey = readProductProductionRecoveryTaskKeyV1(build.failureJson)
+  let failed: FailureEvidence
+  try {
+    failed = JSON.parse(build.failureJson)
+    if (!failed || typeof failed !== 'object' || Array.isArray(failed)) throw Error('Invalid failure evidence')
+  } catch { throw changed('The native failure evidence cannot be read.') }
+  const policy = taskKey ? inspectProductProductionBuildRecoveryPolicyV1({ productType: production.productType, planJson: build.planJson, taskKey }) : null
+  const blockerHash = await hashProductProductionValueV2({ productionId: production.id, stateRevision: details.production.stateRevision, build })
+  const repairTask = production.productType === 'text-open-world' && policy?.authorDraftAllowed && isRepairTask(taskKey) ? taskKey : null
+  const provenance = failed.failureProvenance
+  const requiresAccounting = productProductionFailureNeedsProviderAccountingV1(build)
+  const reservation = requiresAccounting && provenance
+    ? (JSON.parse(build.budgetLedgerJson).attempts as Array<{
+      taskKey: string; runId: number; attempt: number; controlEpoch: number; usage: ProductProductionTaskUsageV1 | null
+    }> | undefined)?.find(row => row.taskKey === taskKey && row.runId === provenance.runId
+      && row.attempt === provenance.attempt && row.controlEpoch === provenance.controlEpoch)
+    : null
+  return { details, build, repairTask, summary: {
+    productionId: production.id, buildId: build.id, buildNumber: build.buildNumber, planHash: build.planHash,
+    title: details.production.title, taskKey, failureCode: failed.code ?? null, blockerHash,
+    canGiveRepairNote: policy?.repairNoteAllowed ?? false, canSupplyDraft: policy?.authorDraftAllowed ?? false,
+    repairSections: repairTask ? sections[repairTask] : [],
+    accounting: requiresAccounting ? { runId: provenance?.runId ?? null, attempt: provenance?.attempt ?? null,
+      controlEpoch: provenance?.controlEpoch ?? null, upperBoundUsage: reservation?.usage ?? null,
+      allowed: failed.code === 'provider-response-uncheckpointed' ? ['charge-reservation-upper-bound'] : ['confirmed-not-charged', 'charge-reservation-upper-bound'] } : null,
+  } }
+}
+
+export async function readMcpProductionBlocker(owner: Owner, input: Options) {
+  return (await readBlocker(owner, input)).summary
+}
+
+export async function readMcpProductionRepairCandidates(owner: Owner, input: Candidates) {
+  const { build, repairTask, summary } = await readBlocker(owner, input)
+  if (!repairTask || summary.blockerHash !== input.blockerHash) throw changed()
+  const selectors = { scope: owner.scope, productionId: input.productionId, expectedBuildId: input.buildId,
+    expectedControlEpoch: build.controlEpoch, page: input.page ?? 0 }
+  const page = await readRepairCandidatePage(repairTask, selectors, input.section)
+  if ((await readBlocker(owner, input)).summary.blockerHash !== input.blockerHash) throw changed()
+  return page
+}
+
+function readRepairCandidatePage(task: RepairTask, selectors: {
+  scope: Owner['scope']; productionId: number; expectedBuildId: number; expectedControlEpoch: number; page: number
+}, section: string) {
+  switch (task) {
+    case 'p8.catalog.items-rewards':
+      return readTextOpenWorldItemRewardRepairCandidatesV1({ ...selectors, section: requireSection(sections[task], section) })
+    case 'p8.catalog.crafting-economy':
+      return readTextOpenWorldCraftingEconomyRepairCandidatesV1({ ...selectors, section: requireSection(sections[task], section) })
+    case 'p8.catalog.npc-runtime':
+      return readTextOpenWorldNpcRuntimeRepairCandidatesV1({ ...selectors, section: requireSection(sections[task], section) })
+    case 'p9.scene-scripts':
+      return readTextOpenWorldSceneScriptsRepairCandidatesV1({ ...selectors, section: requireSection(sections[task], section) })
+    case 'p8f.quest-finalize':
+      return readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...selectors, section: requireSection(sections[task], section) })
+  }
+}
+
+export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) {
+  const { details, summary, repairTask } = await readBlocker(owner, input)
+  if (summary.blockerHash !== input.blockerHash) throw changed()
+  const { change } = input
+  let draft: string | undefined
+  if (change.kind === 'author-edit') {
+    let raw: Record<string, unknown>
+    try {
+      raw = JSON.parse(change.authorDraftJson)
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('Expected object')
+    } catch { throw new McpActionError('invalid_input', 'Provide a complete native task draft as a JSON object.') }
+    if (repairTask) {
+      if (!change.candidates) throw changed('Read an eligible candidate page before submitting this task revision.')
+      const actual = await readMcpProductionRepairCandidates(owner, { ...input, ...change.candidates })
+      if (actual.contextSelectionHash !== change.candidates.contextSelectionHash) throw changed()
+      raw.authorContextSelectionHash = actual.contextSelectionHash
+    } else if (change.candidates) throw changed()
+    draft = JSON.stringify(raw)
+  }
+  const native = { scope: owner.scope, details, repairNote: input.note, authorDraftJson: draft,
+    afterCapabilityChange: change.kind === 'change-capability', unknownResultDisposition: input.accounting }
+  try {
+    const prepared = prepareProductProductionBlockerResolutionV1(native)
+    parseProductProductionCommandV1({ type: 'resolve-blocker', commandId: 'mcp-review',
+      expectedStateRevision: details.production.stateRevision, ...prepared })
+  } catch {
+    throw changed('The requested revision, retry or provider accounting is unavailable for this native blocked task.')
+  }
+  return { native, review: { ...summary, action: change.kind, note: input.note ?? null, draft: draft ?? null,
+    disposition: input.accounting ?? null } }
+}
+
+export async function recoverMcpProductionBlocker(owner: Owner, input: Options, operationId: string): Promise<McpResult | undefined> {
+  const native = await readMcpProductCommand(owner, input.productionId, operationId)
+  if (!native || native.command.type !== 'resolve-blocker') return undefined
+  const build = await db.productBuilds.get(input.buildId)
+  if (!build || build.productionId !== input.productionId || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })) return undefined
+  const result = JSON.parse(native.command.resultJson) as {
+    buildNumber?: number; blockerKey?: string; action?: string; controlEpoch?: number; unknownResultAccounting?: unknown
+  }
+  if (native.command.status === 'failed')
+    return { state: 'conflict', operationId, result: { nativeCommandId: native.command.commandId, errorCode: native.command.errorCode } }
+  if (result.buildNumber !== build.buildNumber || !result.blockerKey || !result.action || typeof result.controlEpoch !== 'number') return undefined
+  return { state: 'committed', operationId, result: { productionId: input.productionId, buildId: input.buildId, nativeCommandId: native.command.commandId,
+    buildNumber: result.buildNumber, taskKey: result.blockerKey, action: result.action, controlEpoch: result.controlEpoch,
+    accounting: result.unknownResultAccounting ?? null } }
+}
+
+export async function resolveMcpProductionBlocker(owner: Owner, auth: McpAuthorization, input: Resolve, operationId: string) {
+  const exact = { productionId: input.productionId, buildId: input.buildId }
+  const prior = await recoverMcpProductionBlocker(owner, exact, operationId)
+  if (prior) return prior
+  const { native } = await previewMcpProductionBlocker(owner, input)
+  try {
+    await retryProductProductionBlockerV1(native, { commandId: operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+  } catch (cause) {
+    const receipt = await recoverMcpProductionBlocker(await readAuthorizedWorkspace(auth), exact, operationId)
+    if (receipt) return receipt
+    throw cause
+  }
+  const receipt = await recoverMcpProductionBlocker(await readAuthorizedWorkspace(auth), exact, operationId)
+  if (!receipt) throw changed('The native task recovery receipt could not be verified.')
+  return receipt
+}

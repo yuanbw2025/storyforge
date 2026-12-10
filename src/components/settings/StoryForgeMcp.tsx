@@ -513,6 +513,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_short_novel_candidate_reject: '放弃选定的短篇创作候选',
   storyforge_product_release_export: '导出产品发布游戏包',
   storyforge_product_production_control: '更改产品制作状态',
+  storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_product_production_consult: '披露冻结世界的产品起点与来源',
   storyforge_product_production_brief_preview: '披露当前产品的原生 Brief',
   storyforge_product_production_brief_save: '保存所核对的产品 Brief 和来源计划',
@@ -1587,6 +1588,31 @@ function ChatExperienceSummary({ summary, zh }: { summary: NonNullable<McpApprov
     {!!summary.media.length && <details><summary>{zh ? '素材与许可' : 'Media and licenses'} · {summary.media.length}</summary>
       {summary.media.map((asset, index) => <p key={index}>{asset.name} · {asset.license}</p>)}
     </details>}
+  </div>
+}
+
+function ProductBlockerReview({ review, zh }: { review: McpApproval['productBlocker']; zh: boolean }) {
+  if (!review) return null
+  const { accounting, action, buildNumber, disposition, draft, failureCode, note, taskKey } = review
+  const actions = {
+    'author-edit': zh ? '提交完整的作者修订稿' : 'Submit the complete author revision',
+    'change-capability': zh ? '调整模型能力后重试' : 'Retry after updating the model capability',
+    retry: zh ? '按冻结任务输入重试' : 'Retry using the frozen task inputs',
+  }
+  return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
+    <p>Build #{buildNumber} · {taskKey ?? failureCode}</p>
+    <p>{actions[action]}</p>
+    {accounting && <div>
+      <p>{disposition === 'confirmed-not-charged'
+        ? (zh ? '已核对原请求未计费' : 'Confirm that the original request was not charged')
+        : (zh ? '按原请求的冻结预留上限记账' : 'Book the original request at its frozen reservation limit')}</p>
+      <p>Run #{accounting.runId} · {zh ? '尝试' : 'Attempt'} {accounting.attempt}
+        {' · '}{zh ? '控制轮次' : 'Control epoch'} {accounting.controlEpoch}</p>
+      {accounting.upperBoundUsage && <p>{zh ? '冻结预留' : 'Frozen reservation'} ·
+        {' '}<code>{JSON.stringify(accounting.upperBoundUsage)}</code></p>}
+    </div>}
+    {note && <p className="whitespace-pre-wrap">{note}</p>}
+    {draft && <pre className="whitespace-pre-wrap">{draft}</pre>}
   </div>
 }
 
@@ -3856,6 +3882,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
       {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
     </p>}
+    <ProductBlockerReview review={approval.productBlocker} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{zh ? '新世界' : 'New world'} · {approval.derivation.worldName}</p>
       <p>{approval.derivation.publish

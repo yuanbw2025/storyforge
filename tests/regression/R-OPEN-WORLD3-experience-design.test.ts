@@ -12,6 +12,7 @@ import { readTextOpenWorldCreatorMediaExecutionAuthorityV1 } from '../../src/lib
 import { prepareMcpCreatorMedia, previewMcpCreatorMediaPlan, readMcpCreatorMediaWorkspace, recoverMcpCreatorMediaStart,
   stageMcpCreatorMedia, startMcpCreatorMedia } from '../../src/lib/storyforge-mcp/open-world-creator-media'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { previewMcpProductionBlocker, readMcpProductionBlocker, readMcpProductionRepairCandidates } from '../../src/lib/storyforge-mcp/production-blocker'
 import { getOrStartMcpReceipt, updateMcpReceipt } from '../../src/lib/storyforge-mcp/receipts'
 
 import { prepareTextOpenWorldCreatorArtifactEditV1, createTextOpenWorldCreatorDirectEditOperationsV1, generateTextOpenWorldCreatorArtifactEditCandidateV1, confirmTextOpenWorldCreatorArtifactEditIntentV1 } from '../../src/lib/open-world/creator-artifact-edit'
@@ -6307,6 +6308,26 @@ describe('R-OPEN-WORLD3 · P8F QuestFinalize / EncounterFinalize', () => {
     const second = await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...input, page: 1,
       expectedContextSelectionHash: page.contextSelectionHash })
     expect(second.rows).toEqual(demands.slice(5, 10))
+    if (state === 'terminal') {
+      const owner = await resolveWorkspaceOwnership(f.scope.projectId)
+      const exact = { productionId: input.productionId, buildId: input.expectedBuildId }
+      const options = await readMcpProductionBlocker(owner, exact)
+      expect(options).toMatchObject({ taskKey, canSupplyDraft: true, accounting: null })
+      const current = { ...exact, blockerHash: options.blockerHash }
+      const selector = { section: 'objectives', page: 1 }
+      expect(await readMcpProductionRepairCandidates(owner, { ...current, ...selector })).toEqual(second)
+      await expect(readMcpProductionRepairCandidates(owner, { ...current, ...selector, section: 'unknown' })).rejects.toThrow(/registered/)
+      await expect(readMcpProductionRepairCandidates(owner, { ...current, ...selector, blockerHash: 'f'.repeat(64) })).rejects.toThrow()
+      const change = { kind: 'author-edit' as const, authorDraftJson: '{"objectives":[]}', candidates: {
+        ...selector, contextSelectionHash: page.contextSelectionHash,
+      } }
+      const request = { ...current, requestKey: 'inspect-original-quest-repair', change }
+      const review = await previewMcpProductionBlocker(owner, request)
+      expect(JSON.parse(review.review.draft!)).toEqual({ objectives: [], authorContextSelectionHash: page.contextSelectionHash })
+      await expect(previewMcpProductionBlocker(owner, { ...request, change: { ...change,
+        candidates: { ...change.candidates, contextSelectionHash: 'f'.repeat(64) },
+      } })).rejects.toThrow()
+    }
     const allObjectives = f.questFinalizeContext.questSkeletons.objectives
     const lastPage = Math.floor((allObjectives.length - 1) / 5)
     const descriptions = await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...input,

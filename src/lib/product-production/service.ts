@@ -1565,7 +1565,7 @@ export async function restoreArchivedProductProductionV1(input: {
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '恢复归档失败'))
 }
 
-export async function retryProductProductionBlockerV1(input: {
+type ProductProductionBlockerInput = {
   saltRidgeInstall?: SaltRidgeInstallPermit
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
@@ -1574,12 +1574,11 @@ export async function retryProductProductionBlockerV1(input: {
   authorDraftJson?: string
   originalResponseSource?: import('../types').ProductProductionBlockerResolutionV1['originalResponseSource']
   unknownResultDisposition?: 'confirmed-not-charged' | 'charge-reservation-upper-bound'
-}): Promise<
-  | 'provider-actual-charge'
-  | 'author-confirmed-not-charged'
-  | 'author-charged-reservation-upper-bound'
-  | null
-> {
+}
+
+export function prepareProductProductionBlockerResolutionV1(input: ProductProductionBlockerInput): {
+  blockerKey: string; resolution: import('../types').ProductProductionBlockerResolutionV1
+} {
   if (!input.details.build || !canRetryProductProductionBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有可重试 blocker')
   }
@@ -1647,19 +1646,33 @@ export async function retryProductProductionBlockerV1(input: {
   } else if (input.unknownResultDisposition) {
     throw new Error('[product-production-service] 当前 blocker 不存在待结算 provider reservation')
   }
+  return { blockerKey, resolution: {
+    action: authorDraftJson ? 'author-edit' : input.afterCapabilityChange ? 'change-capability' : 'retry',
+    ...(authorDraftJson ? { authorDraftJson } : {}),
+    ...(input.originalResponseSource ? { originalResponseSource: input.originalResponseSource } : {}),
+    ...(unknownResultReservation ? { unknownResultReservation } : {}),
+    note: repairNote || (input.afterCapabilityChange ? '作者已调整全局能力配置并要求重试' : '作者从制作工作台要求重试'),
+  } }
+}
+
+export async function retryProductProductionBlockerV1(input: ProductProductionBlockerInput, authority?: {
+  commandId: string
+  assertCommitAuthority: () => Promise<void>
+}): Promise<
+  | 'provider-actual-charge'
+  | 'author-confirmed-not-charged'
+  | 'author-charged-reservation-upper-bound'
+  | null
+> {
+  const change = prepareProductProductionBlockerResolutionV1(input)
   const receipt = await executeProductProductionCommand({
     saltRidgeInstall: input.saltRidgeInstall,
     scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build! : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('resolve-blocker'),
-      expectedStateRevision: input.details.production.stateRevision, blockerKey,
-      resolution: {
-        action: authorDraftJson ? 'author-edit' : input.afterCapabilityChange ? 'change-capability' : 'retry',
-        ...(authorDraftJson ? { authorDraftJson } : {}),
-        ...(input.originalResponseSource ? { originalResponseSource: input.originalResponseSource } : {}),
-        ...(unknownResultReservation ? { unknownResultReservation } : {}),
-        note: repairNote || (input.afterCapabilityChange ? '作者已调整全局能力配置并要求重试' : '作者从制作工作台要求重试'),
-      },
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('resolve-blocker'),
+      expectedStateRevision: input.details.production.stateRevision, ...change,
     },
   })
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'blocker 重试失败'))
