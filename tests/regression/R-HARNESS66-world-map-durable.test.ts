@@ -19,8 +19,10 @@ import {
   generateWorldMapConfigCandidateV1,
   readPendingWorldMapConfigCandidateV1,
   readRecoverableWorldMapConfigRunV1,
+  readWorldMapConfigRejectionV1,
   rejectWorldMapConfigCandidateV1,
 } from '../../src/lib/agent/run/world-map-config-durable'
+import { appendAgentRunEventV1, readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { stampCurrentFixtureResourceUidsV1 } from '../helpers/current-resource-identity'
 
@@ -359,6 +361,44 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     })
     expect(rejected.projection.state).toBe('cancelled')
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('撤销权限回滚两条拒绝事件，原操作重试只留下自己的拒绝凭据', async () => {
+    const fixture = await seed()
+    const { snapshot, candidate } = await generate(fixture)
+    const address = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: snapshot.run.id }
+    const binding = { worldNodeId: fixture.worldNodeId, candidateHash: candidate.candidateHash, operationId: 'op_native-map-reject' }
+    let checks = 0
+    const assertMayCommit = async () => {
+      if (++checks === 2) throw new Error('late-revocation')
+    }
+    await expect(rejectWorldMapConfigCandidateV1({ ...address, authority: { ...binding, assertMayCommit } }))
+      .rejects.toThrow('late-revocation')
+    expect(checks).toBe(2)
+    expect((await readAgentRunV1(address.scope, address.runId)).events).toEqual(snapshot.events)
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding })).toBeUndefined()
+
+    const authority = { ...binding, assertMayCommit: async () => undefined }
+    const rejected = await rejectWorldMapConfigCandidateV1({ ...address, authority })
+    expect(rejected.events.slice(snapshot.events.length).map(event => event.type)).toEqual([
+      'confirmation.recorded', 'run.cancelled', 'memory.settlement.recorded',
+    ])
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding })).toMatchObject({ candidateHash: binding.candidateHash })
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding, operationId: 'op_another' })).toBeUndefined()
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding, worldNodeId: fixture.worldNodeId + 1 })).toBeUndefined()
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('旧版只记录拒绝确认的运行可以补齐终态', async () => {
+    const fixture = await seed()
+    const { snapshot, candidate } = await generate(fixture)
+    const address = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: snapshot.run.id }
+    await appendAgentRunEventV1({ ...address, type: 'confirmation.recorded', payload: {
+      stepId: 'world-origin:map-config', candidateHash: candidate.candidateHash, decision: 'reject',
+    } })
+    const recovered = await rejectWorldMapConfigCandidateV1(address)
+    expect(recovered.projection.state).toBe('cancelled')
+    expect(recovered.events.filter(event => event.type === 'confirmation.recorded')).toHaveLength(1)
   })
 
   it.each<WorldMapConfigBoundaryV1>([

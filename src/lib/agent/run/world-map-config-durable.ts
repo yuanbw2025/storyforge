@@ -1,3 +1,4 @@
+import Dexie, { type Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat, resolveRequestConfig } from '../../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../../ai/model-capacity'
@@ -7,21 +8,26 @@ import {
   readVoronoiMapPromptTemplateSnapshotV1,
 } from '../../ai/adapters/voronoi-map-adapter'
 import type { AIConfig, ChatMessage, WorkspaceScope, WorldNode } from '../../types'
+import type { AgentRunEventPayloadByTypeV1 } from '../../types/agent-run'
 import { atlasDraftPrompt, parseAtlasDraft } from '../../world-map/atlas/draft'
 import type { MapGenConfig } from '../../world-map/engine'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
 import { db } from '../../db/schema'
-import { assertRecordInScope, readOwnedRows } from '../../workspace/scope'
+import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
 import { getAgentSkillV1 } from '../skill-registry'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import {
   appendAgentRunEventV1,
+  appendAgentRunEventWithSettlementInTransactionV1,
   createAgentRunV1,
   readAgentRunV1,
+  readVerifiedAgentRunInTransactionV1,
   staleAgentRunVerificationV1,
+  withAgentRunMutationLockV1,
   type AgentRunSnapshotV1,
 } from './event-store'
+import { parseAgentRunEventV1 } from './event-schema'
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { createVerificationReceiptV1 } from './verification-receipt'
@@ -761,21 +767,67 @@ export async function adoptWorldMapConfigCandidateV1(input: {
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
 }
 
+const mapRejectionReason = (operationId?: string) => 'author-rejected-world-map-config' + (operationId ? `:${operationId}` : '')
+
+function appendMapRejectionEvent<T extends 'confirmation.recorded' | 'run.cancelled'>(scope: WorkspaceScope,
+  snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
+  const event = parseAgentRunEventV1({ version: 1, runId: snapshot.run.id, projectId: snapshot.run.projectId,
+    worldGroupId: snapshot.run.worldGroupId ?? null, generation: snapshot.projection.generation,
+    contractHash: snapshot.run.contractHash, sequence: snapshot.projection.lastSequence + 1,
+    type, payload, createdAt: Date.now() })
+  return Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({ snapshot, scope, event }))
+}
+
 export async function rejectWorldMapConfigCandidateV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   runId: number
+  authority?: {
+    operationId: string
+    worldNodeId: number
+    candidateHash: string
+    assertMayCommit: (transaction: Transaction) => Promise<void>
+  }
 }): Promise<AgentRunSnapshotV1> {
-  let snapshot = await readAgentRunV1(input.scope, input.runId)
-  const { candidate } = await latestState(input.scope, input.runId)
-  assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
-  if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('世界地图候选不在等待确认状态。')
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-    stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
-    candidateHash: candidate.candidateHash,
-    decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-world-map-config' })
+  const { scope, runId, authority } = input
+  const before = await readAgentRunV1(scope, runId)
+  const { candidate } = await latestState(scope, runId)
+  assertCandidateTarget(scope, input.worldGroupId, before, candidate)
+  if (authority && (authority.worldNodeId !== candidate.worldNodeId || authority.candidateHash !== candidate.candidateHash)) {
+    throw new Error('世界地图候选与作者确认的目标不符。')
+  }
+  return withAgentRunMutationLockV1(runId, () => db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async transaction => {
+    let current = await readVerifiedAgentRunInTransactionV1(scope, runId)
+    if (current.projection.lastSequence !== before.projection.lastSequence) throw new Error('世界地图候选的原运行已推进。')
+    if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
+    const step = current.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]
+    if (current.projection.state === 'awaiting_confirmation') {
+      current = await appendMapRejectionEvent(scope, current, 'confirmation.recorded', {
+        stepId: WORLD_MAP_CONFIG_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
+      })
+    } else if (authority || current.projection.state !== 'running'
+      || step?.confirmation !== 'reject' || step.candidateHash !== candidate.candidateHash) {
+      throw new Error('世界地图候选不在等待确认状态。')
+    }
+    const cancelled = await appendMapRejectionEvent(scope, current, 'run.cancelled', { reason: mapRejectionReason(authority?.operationId) })
+    if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
+    return cancelled
+  }))
+}
+
+export async function readWorldMapConfigRejectionV1(input: {
+  scope: WorkspaceScope
+  worldNodeId: number
+  runId: number
+  operationId: string
+}) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (snapshot.projection.state !== 'cancelled' || !contractTargetsWorldNode(snapshot.run.contractJson, input.worldNodeId)) return undefined
+  const eventIndex = snapshot.events.findIndex(event => event.type === 'run.cancelled' && event.payload.reason === mapRejectionReason(input.operationId))
+  const decision = snapshot.events[eventIndex - 1]
+  if (decision?.type !== 'confirmation.recorded' || decision.payload.stepId !== WORLD_MAP_CONFIG_STEP_ID_V1
+    || decision.payload.decision !== 'reject') return undefined
+  return { snapshot, candidateHash: decision.payload.candidateHash }
 }
 
 export async function abandonWorldMapConfigRunV1(input: {

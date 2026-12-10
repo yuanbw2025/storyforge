@@ -29185,6 +29185,72 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
   }
 })
 
+test('MCP recovers only the original native world map rejection after a lost reply', async ({ page }) => {
+  test.setTimeout(65_000)
+  await openHome(page)
+  const source = await createFixture(page, 'world-engine', '独立候选拒绝验收')
+  const original = await page.evaluate(async ({ projectId, worldNodeId, nodeName }) => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const ownerPath = '/storyforge/src/lib/workspace/ownership.ts'
+    const mapPath = '/storyforge/src/lib/agent/run/world-map-config-durable.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { resolveWorkspaceOwnership } = await import(ownerPath) as typeof import('../../src/lib/workspace/ownership')
+    const { generateWorldMapConfigCandidateV1 } = await import(mapPath) as typeof import('../../src/lib/agent/run/world-map-config-durable')
+    const { scope } = await resolveWorkspaceOwnership(projectId)
+    const node = (await db.worldNodes.get(worldNodeId))!
+    const map = { seed: 'another-candidate-must-not-become-formal', mapName: nodeName, pointCount: 5000,
+      landRatio: 0.68, continentCount: 1, stateCount: 2, burgDensity: 0.2,
+      temperatureShift: 1, precipitationFactor: 1, heightmapTemplate: 'pangea', namingStyle: 'chinese',
+      stateNames: ['雾潮', '长岬'], burgNames: ['潮灯港', '雨檐城'], riverNames: ['折光河'], spatialEntities: [], spatialRelations: [] }
+    const savedConfig = JSON.stringify({ ...map, seed: 'original-native-map' })
+    await db.worldNodes.update(worldNodeId, { mapConfigJSON: savedConfig })
+    const { snapshot, candidate } = await generateWorldMapConfigCandidateV1({ scope, worldNodeId,
+      worldGroupId: node.worldGroupId ?? null, runAI: async () => JSON.stringify(map) })
+    return { runId: snapshot.run.id, candidateHash: candidate.candidateHash, savedConfig }
+  }, source)
+  await page.goto('./home/settings?project=' + source.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const worldNodeId = source.worldNodeId
+  const { runId, candidateHash } = original
+  const read = () => invoke(client, 'world_map_get', { worldNodeId })
+  const reject = (requestKey: string, candidate = candidateHash) => invoke(client, 'world_map_reject', {
+    requestKey, runId, candidateHash: candidate, worldNodeId,
+  })
+  try {
+    const before = await read()
+    expect(before.result).toMatchObject({ hasSavedMap: true, candidate: { runId, candidateHash } })
+    expect((await reject('reject-wrong-map-candidate-hash', '0'.repeat(64))).state).toBe('conflict')
+    const approved = await reject('reject-selected-native-map-candidate')
+    const competing = await reject('second-rejection-of-same-native-map-candidate')
+    expect(approved.state, JSON.stringify(approved)).toBe('awaiting_author')
+    expect(competing.state, JSON.stringify(competing)).toBe('awaiting_author')
+    expect((await read()).result).toEqual(before.result)
+    await confirm()
+    const result = await waitForOperation(client, approved.operationId!, 'cancelled')
+    expect(result.result).toMatchObject({ state: 'cancelled', runId, candidateHash })
+    expect((await read()).result).toMatchObject({ hasSavedMap: true, revision: before.result?.revision, candidate: null })
+    await confirm()
+    await waitForOperation(client, competing.operationId!, 'conflict')
+    await simulateMcpReplyLoss(page, approved.operationId!)
+    await simulateMcpReplyLoss(page, competing.operationId!)
+    await client.close()
+    await page.reload()
+    const reconnected = await connect(page, '授权操作当前工作区')
+    try {
+      expect((await waitForOperation(reconnected, approved.operationId!, 'cancelled')).result).toEqual(result.result)
+      expect((await invoke(reconnected, 'operation_get', { operationId: competing.operationId })).state).toBe('needs_verification')
+      const saved = await page.evaluate(async worldNodeId => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        return (await db.worldNodes.get(worldNodeId))?.mapConfigJSON
+      }, worldNodeId)
+      expect(saved).toBe(original.savedConfig)
+    } finally { await reconnected.close() }
+  } finally { await client.close().catch(() => undefined) }
+})
+
 for (const purpose of ['independent-work', 'world-engine'] as const) {
   test('MCP uses native map candidate, adoption and PNG for ' + purpose, async ({ page }) => {
     test.setTimeout(150_000)

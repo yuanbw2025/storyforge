@@ -4945,11 +4945,19 @@ export class McpApplication {
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.nativeRunId && row.nativeNodeId) {
-      const { readAgentRunV1 } = await import('../agent/run/event-store')
       const owner = await readAuthorizedWorkspace(this.auth)
+      const path = worldMapMcpPath(owner)
+      if (row.name === 'storyforge_world_map_reject') {
+        const { readWorldMapConfigRejectionV1 } = await import('../agent/run/world-map-config-durable')
+        const actual = await readWorldMapConfigRejectionV1({ scope: owner.scope, worldNodeId: row.nativeNodeId,
+          runId: row.nativeRunId, operationId: row.id }).catch(() => undefined)
+        return actual ? { state: 'cancelled', operationId: row.id,
+          result: { ...nativeMapRun(actual.snapshot), path, candidateHash: actual.candidateHash } }
+          : { state: 'needs_verification', operationId: row.id, message: 'The original map rejection was not found in the native run.' }
+      }
+      const { readAgentRunV1 } = await import('../agent/run/event-store')
       const node = await readMcpMapNode(owner, row.nativeNodeId)
       const run = await readAgentRunV1(owner.scope, row.nativeRunId).catch(() => undefined)
-      const path = worldMapMcpPath(owner)
       if (run?.projection.state === 'failed') {
         return { state: 'failed', operationId: row.id, result: { ...nativeMapRun(run), path } }
       }
@@ -6828,6 +6836,12 @@ export class McpApplication {
       const node = await readMcpMapNode(owner, command.args.worldNodeId)
       if ('expectedRevision' in command.args) await ensureMapRevision(node, command.args.expectedRevision)
       if (command.name === 'storyforge_world_map_reference_import' && !node.mapConfigJSON) throw mcpUnavailable()
+      if (command.name === 'storyforge_world_map_reject') {
+        const current = await readNativeMapCandidate(owner, node)
+        if (current?.snapshot.run.id !== command.args.runId || current.candidate.candidateHash !== command.args.candidateHash) {
+          throw new McpActionError('conflict', 'Read the exact pending candidate before asking the author to reject it.')
+        }
+      }
       pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
       pending.mapPath = worldMapMcpPath(owner)
     }
@@ -12929,7 +12943,10 @@ export class McpApplication {
     }
     assertMcpAuthorization(this.auth)
     if (command.name === 'storyforge_world_map_reject') {
-      const snapshot = await run.rejectWorldMapConfigCandidateV1({ ...target, runId })
+      const snapshot = await run.rejectWorldMapConfigCandidateV1({ ...target, runId, authority: {
+        operationId: row.id, worldNodeId: node.id, candidateHash,
+        assertMayCommit: transaction => assertWorkspaceCommitAuthority(this.auth, transaction),
+      } })
       indicateMapChanged(owner.scope.projectId)
       return { state: 'cancelled', result: { ...nativeMapRun(snapshot), path, candidateHash } }
     }
