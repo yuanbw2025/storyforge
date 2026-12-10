@@ -1,8 +1,12 @@
 import type { MotionDramaTargetSpecV1 } from './motion-drama'
+import type { ComicPanelEditorReferenceV1 } from './comic'
 
 export type AdaptationMedium = 'screenplay' | 'comic' | 'motion-drama'
 export type AdaptationPlanningStageV1 = 'source-analysis' | 'causal-graph' | 'adaptation-brief' | 'decision-pass'
   | 'beat-sheet' | 'scene-card' | 'script-adaptation' | 'page-rhythm' | 'visual-bible' | 'target-settings'
+export type AdaptationAuthorReviewTargetV1 =
+  | { kind: 'screenplay'; category: 'grounding' | 'dramaturgy'; sceneId: number; revision: number }
+  | { kind: 'comic'; pageId: number; revision: number; panels: ComicPanelEditorReferenceV1[] }
 export type AdaptationStatus =
   | 'source-frozen'
   | 'brief-review'

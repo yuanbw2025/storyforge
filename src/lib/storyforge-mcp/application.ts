@@ -441,6 +441,7 @@ interface PendingRequest {
   adaptationReopenReviewHash?: string
   adaptationPlanningReviewHash?: string
   adaptationIssueReviewHash?: string
+  adaptationAuthorReviewHash?: string
   comicEditorReviewHash?: string
   proseApprovalHash?: string
   selectionEditApprovalHash?: string
@@ -3608,6 +3609,11 @@ export class McpApplication {
       const result = await recoverMcpComicEditorChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_adaptation_author_review') {
+      const { recoverMcpAdaptationAuthorReview } = await import('./adaptation-author-review')
+      const result = await recoverMcpAdaptationAuthorReview(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_motion_episode_set' || row.name === 'storyforge_motion_prompt_pack_compile') {
       const api = await import('./motion')
       const recover = row.name === 'storyforge_motion_episode_set' ? api.recoverMcpMotionEpisode : api.recoverMcpMotionPack
@@ -6139,6 +6145,15 @@ export class McpApplication {
       pending.comic = { stage: command.args.change.kind, manifestHash: command.args.manifestHash,
         replaceDownstream: command.args.change.kind === 'delete-page', draft: JSON.stringify(review, null, 2) }
     }
+    if (command.name === 'storyforge_adaptation_author_review') {
+      const { prepareMcpAdaptationAuthorReview } = await import('./adaptation-author-review')
+      const { review, reviewHash } = await prepareMcpAdaptationAuthorReview(await readAuthorizedWorkspace(this.auth), command.args)
+      const selection = { stage: review.category, manifestHash: command.args.manifestHash, targets: [review.target.stableKey],
+        draft: JSON.stringify(review, null, 2) }
+      if (review.medium === 'comic') pending.comic = selection
+      else pending.screenplay = selection
+      pending.adaptationAuthorReviewHash = reviewHash
+    }
     if (command.name === 'storyforge_worldview_field_read' || command.name === 'storyforge_worldview_field_generate') {
       const api = await import('./worldview')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7584,6 +7599,7 @@ export class McpApplication {
         || command.name === 'storyforge_adaptation_planning_save'
         || command.name === 'storyforge_adaptation_issue_dismiss'
         || command.name === 'storyforge_comic_editor_apply'
+        || command.name === 'storyforge_adaptation_author_review'
         || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
@@ -9924,6 +9940,11 @@ export class McpApplication {
       return { state: 'completed', result: { adaptationId, adaptationRevision, manifestHash, pageId: page.id, revision: page.revision,
         panelCount: panels.length, attachment: await this.attachments.add(blob, `comic-page-${page.id}-r${page.revision}.json`, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_adaptation_author_review') {
+      const { confirmMcpAdaptationAuthorReview } = await import('./adaptation-author-review')
+      if (!pending.adaptationAuthorReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await confirmMcpAdaptationAuthorReview(owner, this.auth, command.args, pending.adaptationAuthorReviewHash, row.id) }
     }
     if (command.name === 'storyforge_adaptation_source_read') {
       const { readMcpAdaptationSource } = await import('./adaptation')

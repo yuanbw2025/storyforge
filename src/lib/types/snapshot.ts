@@ -130,6 +130,9 @@ export interface SnapshotAuthorEditReceiptV1 {
     stage: AdaptationPlanningStageV1; manifestHash: string; valueHash: string; recordIds: number[] }
   adaptationDismissal?: { adaptationId: number; medium: 'screenplay' | 'comic'; issueId: number;
     issueKey: string; issueHash: string; status: 'dismissed'; reasonHash: string | null }
+  adaptationAuthorReview?: { adaptationId: number; adaptationRevision: number; medium: 'screenplay' | 'comic';
+    category: 'grounding' | 'dramaturgy' | 'page'; targetId: number; targetKey: string; targetRevision: number;
+    reviewedPanels: { panelId: number; revision: number }[]; removedIssueIds: number[] }
   motionDramaEpisode?: { productionId: number; episodeNumber: number; revision: number }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }

@@ -6476,6 +6476,22 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
     { ...target, targetIssueKeys: ['issue.boarding'] })
     await runStage('grounding-review', [], target)
     await runStage('dramaturgy-review', [], target)
+    const sentBeforeAuthorReview = calls
+    for (const category of ['grounding', 'dramaturgy'] as const) {
+      const current = await status()
+      const [scene] = current.scenes as { sceneId: number; revision: number }[]
+      const requested = await invoke(client, 'adaptation_author_review', { requestKey: 'screenplay-manual-review-' + category,
+        adaptationRevision: current.revision, manifestHash: current.manifestHash,
+        target: { kind: 'screenplay', category, sceneId: scene.sceneId, revision: scene.revision } })
+      expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+      await expect(dialog.getByText(/她面前合拢/)).toBeVisible()
+      await approve()
+      const done = await waitForOperation(client, requested.operationId!, 'committed', 10_000)
+      expect(done.result).toMatchObject({ medium: 'screenplay', category, targetId: scene.sceneId, targetRevision: scene.revision })
+      await simulateMcpReplyLoss(page, requested.operationId!)
+      expect((await waitForOperation(client, requested.operationId!, 'committed')).result).toEqual(done.result)
+    }
+    expect(calls).toBe(sentBeforeAuthorReview)
     const checked = await status()
     expect(checked.counts).toMatchObject({ facts: 2, causalEdges: 1, decisions: 1, beats: 1, sceneCards: 1 })
     expect(checked.issues).toEqual(expect.arrayContaining([expect.objectContaining({ key: 'issue.boarding', status: 'resolved' })]))
@@ -6747,6 +6763,22 @@ test('MCP confirms native comic stage candidates and preserves the original mode
     await runStage('targeted-repair', { ...initialPrompt, visualPrompt: '在旧车站放下车票，转动手腕。',
       issueKeys: ['issue_turn'], preserveSubjectKeys: ['hero'], repairMode: 'full-regenerate' },
       { targetPanelKeys: ['panel_1'], targetIssueKeys: ['issue_turn'] })
+    const beforeAuthorReview = await status()
+    const [pageForReview] = beforeAuthorReview.pages as { pageId: number; revision: number; panels: { panelId: number; revision: number }[] }[]
+    const panelRevisions = pageForReview.panels.map(({ panelId, revision }) => ({ panelId, revision }))
+    const authorReview = { adaptationRevision: beforeAuthorReview.revision, manifestHash: beforeAuthorReview.manifestHash,
+      target: { kind: 'comic', pageId: pageForReview.pageId, revision: pageForReview.revision, panels: panelRevisions } }
+    const oldPanels = await invoke(client, 'adaptation_author_review', { ...authorReview, requestKey: 'comic-review-stale-panel',
+      target: { ...authorReview.target, panels: panelRevisions.map(panel => ({ ...panel, revision: panel.revision + 1 })) } })
+    expect(oldPanels.state).toBe('conflict')
+    const modelCountBeforeReview = calls
+    const confirm = await invoke(client, 'adaptation_author_review', { ...authorReview, requestKey: 'comic-native-author-page-review' })
+    expect(confirm.state, JSON.stringify(confirm)).toBe('awaiting_author')
+    await approveButton.click()
+    const confirmed = await waitForOperation(client, confirm.operationId!, 'committed', 10_000)
+    expect(confirmed.result).toMatchObject({ category: 'page', targetId: pageForReview.pageId, targetRevision: pageForReview.revision + 1,
+      reviewedPanels: panelRevisions })
+    expect(calls).toBe(modelCountBeforeReview)
     const withoutArt = await status()
     expect((await invoke(client, 'comic_release_preview', { adaptationRevision: withoutArt.revision, tier: 'visual' })).state).toBe('conflict')
     const png = Buffer.from(await page.evaluate(async () => {

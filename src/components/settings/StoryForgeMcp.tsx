@@ -485,6 +485,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_adaptation_planning_save: '核对并确认手工改编规划',
   storyforge_adaptation_issue_read: '披露选定的改编审查问题',
   storyforge_adaptation_issue_dismiss: '核对并驳回选定的改编审查问题',
+  storyforge_adaptation_author_review: '确认选定的改编作者审查无问题',
   storyforge_adaptation_source_read: '读取选定的改编原作材料',
   storyforge_worldview_field_read: '披露选定的已保存世界观字段',
   storyforge_worldview_field_generate: '生成长篇世界观字段候选',

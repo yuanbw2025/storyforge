@@ -661,6 +661,10 @@ const adaptationPlanning = { adaptationRevision: id, manifestHash: hash, stage: 
   'script-adaptation', 'page-rhythm', 'visual-bible', 'target-settings',
 ]) }
 const adaptationIssue = { adaptationRevision: id, manifestHash: hash, issueId: id, issueHash: hash }
+const adaptationAuthorReviewTarget = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('screenplay'), category: z.enum(['grounding', 'dramaturgy']), sceneId: id, revision: id }),
+  z.strictObject({ kind: z.literal('comic'), ...comicPageRef.shape, panels: z.array(comicPanelRef).min(1).max(9) }),
+])
 const appearanceChange = z.discriminatedUnion('setting', [
   z.strictObject({ setting: z.literal('language'), value: z.enum(['zh-CN', 'en']) }),
   z.strictObject({ setting: z.literal('theme'), value: z.string().min(1).max(100) }),
@@ -2958,6 +2962,9 @@ const registry = Object.freeze({
   storyforge_adaptation_issue_dismiss: tool(author, 'Dismiss the exact native adaptation review finding',
     'Ask the author to dismiss an open finding in the native draft. Supply the author’s reason for preserving the screenplay scene. Comic findings use the native dismissal without a reason field.',
     { requestKey, ...adaptationIssue, reason: z.string().trim().min(1).max(8_000).optional() }),
+  storyforge_adaptation_author_review: tool(author, 'Confirm the exact native adaptation review as the author',
+    'Ask the author to confirm a screenplay source or dramaturgy review, or a comic narrative page review, with no findings. Show the saved target and the exact findings the native confirmation can remove. Supply the current target revision and all comic panel revisions from the product status.',
+    { requestKey, adaptationRevision: id, manifestHash: hash, target: adaptationAuthorReviewTarget }, { destructiveHint: true }),
   storyforge_adaptation_source_read: tool(workspace, 'Read exact source evidence for the authorized adaptation',
     'Ask the author to disclose selected original source units, using the current exact manifest version and hash returned by adaptation_get.',
     { requestKey, manifestVersion: id, manifestHash: hash, sourceUnitKeys: z.array(z.string().regex(/^asu_[A-Za-z0-9_-]{8,64}$/)).min(1).max(64) },
@@ -4061,6 +4068,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_adaptation_reopen', ['independent.screenplay', 'independent.comic']],
   ['storyforge_adaptation_planning_', ['independent.screenplay', 'independent.comic']],
   ['storyforge_adaptation_issue_', ['independent.screenplay', 'independent.comic']],
+  ['storyforge_adaptation_author_review', ['independent.screenplay', 'independent.comic']],
   ['storyforge_adaptation_source_read', adaptationProducts],
   ['storyforge_world_map_', mapProducts],
   ['storyforge_world_revision_', ['world-engine']],

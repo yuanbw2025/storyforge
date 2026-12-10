@@ -3,7 +3,7 @@ import type { AtlasLayers } from '../../src/lib/world-map/atlas/layers'
 import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
-import type { AdaptationPlanningStageV1, AdaptationSourceSelectionV1, ComicEditorChangeV1, ComicPageEditorReferenceV1, ComicTargetSpecV1, MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
+import type { AdaptationAuthorReviewTargetV1, AdaptationPlanningStageV1, AdaptationSourceSelectionV1, ComicEditorChangeV1, ComicPageEditorReferenceV1, ComicTargetSpecV1, MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
 import type { TemporalFact } from '../../src/lib/types/temporal-fact'
 import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
@@ -1072,6 +1072,7 @@ export interface McpToolArguments {
   storyforge_adaptation_planning_save: McpToolArguments['storyforge_adaptation_planning_read'] & { authorPayload: string; allowReplaceDownstream?: boolean }
   storyforge_adaptation_issue_read: RequestKey & { adaptationRevision: number; manifestHash: string; issueId: number; issueHash: string }
   storyforge_adaptation_issue_dismiss: McpToolArguments['storyforge_adaptation_issue_read'] & { reason?: string }
+  storyforge_adaptation_author_review: RequestKey & { adaptationRevision: number; manifestHash: string; target: AdaptationAuthorReviewTargetV1 }
   storyforge_adaptation_source_read: RequestKey & { manifestVersion: number; manifestHash: string; sourceUnitKeys: string[] }
   storyforge_product_catalog_list: Record<string, never>
   storyforge_product_production_source_list: { productType: StudioProduct; offset?: number }

@@ -97,13 +97,13 @@ export interface ComicFormalCommitV1 {
   assertCommitAuthority?: () => Promise<void>
 }
 
-interface ComicPlanningCommitV1 extends Omit<ComicFormalCommitV1, 'assertCommitAuthority'> {
-  /** Compare the author-approved state after the root CAS and before replacing any page or media reference. */
+interface ComicProductionCommitV1 extends Omit<ComicFormalCommitV1, 'assertCommitAuthority'> {
+  /** Compare the author-approved state after the root CAS and before the native write. */
   assertBeforeChange?: (transaction: Transaction) => Promise<void>
   assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }
 
-export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicScriptBeatCandidateV1[]; allowReplaceDownstream?: boolean } & ComicPlanningCommitV1): Promise<ComicScriptBeatV1[]> {
+export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicScriptBeatCandidateV1[]; allowReplaceDownstream?: boolean } & ComicProductionCommitV1): Promise<ComicScriptBeatV1[]> {
   assertComicCandidateBatchV1(input.candidates, assertComicScriptBeatCandidateV1, 'script beat', 1_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   if (root.briefSourceManifestVersion !== input.sourceManifestVersion || root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[comic-production] 当前来源版本的 Brief 尚未确认')
@@ -136,7 +136,7 @@ export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; ex
   return result
 }
 
-export async function adoptComicPagePlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPagePlanCandidateV1[]; allowReplaceDownstream?: boolean } & ComicPlanningCommitV1): Promise<ComicPagePlanV1[]> {
+export async function adoptComicPagePlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPagePlanCandidateV1[]; allowReplaceDownstream?: boolean } & ComicProductionCommitV1): Promise<ComicPagePlanV1[]> {
   assertComicCandidateBatchV1(input.candidates, assertComicPagePlanCandidateV1, 'page plan', 5_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   const expectedPages = root.targetSpec.chapterCount * root.targetSpec.targetPagesPerChapter
@@ -173,7 +173,7 @@ export async function adoptComicPagePlansV1(input: { scope: WorkspaceScope; expe
  * into an editable vertical storyboard; it does not claim AI authorship or
  * visual-release quality.
  */
-export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number } & ComicPlanningCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
+export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number } & ComicProductionCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   if (root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[comic-production] 基础分镜来源版本已变化')
   const key = [root.id, input.sourceManifestVersion] as [number, number]
@@ -204,7 +204,7 @@ export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { scope
   return adoptComicPanelPlansV1({ ...input, expectedAdaptationRevision: root.revision, candidates })
 }
 
-export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean } & ComicPlanningCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
+export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean } & ComicProductionCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
   assertComicCandidateBatchV1(input.candidates, assertComicPanelPlanCandidateV1, 'panel plan', 20_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   const garbage = new Set<number>()
@@ -241,7 +241,7 @@ export async function adoptComicPanelPlansV1(input: { scope: WorkspaceScope; exp
   return result
 }
 
-export async function adoptComicVisualBibleV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidate: ComicVisualBibleCandidateV1; allowReplaceExisting?: boolean } & ComicPlanningCommitV1): Promise<void> {
+export async function adoptComicVisualBibleV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidate: ComicVisualBibleCandidateV1; allowReplaceExisting?: boolean } & ComicProductionCommitV1): Promise<void> {
   input = { ...input, scope: { ...input.scope }, candidate: structuredClone(input.candidate) }
   assertComicVisualBibleCandidateV1(input.candidate)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
@@ -356,11 +356,12 @@ export async function adoptComicRepairRequestV1(input: { scope: WorkspaceScope; 
     { panelKey, expectedPanelRevision, visualPrompt, negativePrompt, referenceSubjectKeys, protectedAreas }, input)
 }
 
-export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; reviewKind: 'page' | 'visual'; targetPageKeys: string[]; expectedPanelRevisions: Record<string, number>; candidates: ComicReviewIssueCandidateV1[]; visualInspectionConfirmed?: boolean } & ComicFormalCommitV1): Promise<ComicReviewIssueV1[]> {
+export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; reviewKind: 'page' | 'visual'; targetPageKeys: string[]; expectedPanelRevisions: Record<string, number>; candidates: ComicReviewIssueCandidateV1[]; visualInspectionConfirmed?: boolean } & ComicProductionCommitV1): Promise<ComicReviewIssueV1[]> {
   assertComicCandidateBatchV1(input.candidates, assertComicReviewIssueCandidateV1, 'review issue', 2_000, true)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicMediaAssets, db.comicReviewIssues, ...input.commitTables ?? []), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicMediaAssets, db.comicReviewIssues, ...input.commitTables ?? []), async transaction => {
     assertRootCas(await db.adaptationProjects.get(root.id), root); const key = [root.id, input.sourceManifestVersion] as [number, number]
+    await input.assertBeforeChange?.(transaction)
     const [pages, subjects, assets] = await Promise.all([db.comicPages.where('adaptationProjectId').equals(root.id).toArray(), db.comicVisualSubjects.where('adaptationProjectId').equals(root.id).toArray(), db.comicMediaAssets.where('adaptationProjectId').equals(root.id).toArray()])
     const targetPages = pages.filter(page => input.targetPageKeys.includes(page.stableKey)); if (targetPages.length !== new Set(input.targetPageKeys).size) throw new Error('[comic-production] 审查页面不存在')
     const targetIds = targetPages.map(page => page.id!); const panels = targetIds.length ? await db.comicPanels.where('pageId').anyOf(targetIds).toArray() : []
@@ -383,7 +384,7 @@ export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; e
     await db.comicPanels.bulkPut(panels.map(panel => ({ ...panel, [input.reviewKind === 'page' ? 'narrativeReviewRevision' : 'visualReviewRevision']: panel.revision, ...(input.reviewKind === 'visual' ? { visualReviewBasis: 'author-visual' as const, visualReviewedAt: now } : {}), status: input.reviewKind === 'page' ? 'reviewed' as const : panel.status, updatedAt: now })))
     if (input.reviewKind === 'page') await db.comicPages.bulkPut(targetPages.map(page => ({ ...page, status: 'reviewed' as const, revision: page.revision + 1, updatedAt: now })))
     await db.adaptationProjects.update(root.id, { status: 'review', revision: root.revision + 1, updatedAt: now })
-    await input.assertCommitAuthority?.()
+    await input.assertCommitAuthority?.(transaction)
     return db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).toArray()
   })
 }
