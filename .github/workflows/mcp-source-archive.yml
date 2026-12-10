@@ -134,6 +134,29 @@ jobs:
           codesign --verify --deep --strict "$installed/StoryForge.app"
           node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.app/Contents/MacOS/StoryForge" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
+      - name: Install and verify the Windows desktop package in the background
+        if: always() && runner.os == 'Windows' && env.STORYFORGE_CLONE_SOURCE != ''
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          NODE_OPTIONS=--max-old-space-size=6500 npm run build:windows
+          installer=(release/windows/*-windows-x64-setup.exe)
+          test "${#installer[@]}" -eq 1
+          test -f "${installer[0]}"
+          installed="${STORYFORGE_SOURCE_EVIDENCE%/*}/StoryForge 安装验收"
+          node --input-type=module - "${installer[0]}" "$installed" <<'NODE' | tee "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          import { execFileSync } from 'node:child_process'
+          import { createHash } from 'node:crypto'
+          import { createReadStream } from 'node:fs'
+          import { resolve } from 'node:path'
+          const installer = resolve(process.argv[2])
+          const destination = resolve(process.argv[3])
+          const hash = createHash('sha256')
+          for await (const chunk of createReadStream(installer)) hash.update(chunk)
+          console.log(`commit=${process.env.GITHUB_SHA}\nsha256=${hash.digest('hex')}`)
+          execFileSync(installer, ['/S', '/D=' + destination], { timeout: 180_000 })
+          NODE
+          node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.exe" \
+            | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

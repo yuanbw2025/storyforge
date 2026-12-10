@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtemp } from 'node:fs/promises'
+import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, normalize, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
@@ -57,7 +57,7 @@ try {
   })
   const page = await app.firstWindow()
   assert.ok(await app.evaluate(({ app, BrowserWindow }) =>
-    (app.dock?.isVisible() ?? false) === false
+    app.isPackaged && (app.dock?.isVisible() ?? false) === false
       && BrowserWindow.getAllWindows().every(window => !window.isVisible() && !window.isFocusable())))
   await page.waitForURL(url => url.protocol === 'http:' && url.hostname === 'localhost'
     && url.port !== '17831' && url.pathname.startsWith('/storyforge/'))
@@ -86,8 +86,11 @@ try {
       const documentWindow = /** @type {Window & {storyforgeMcpSmokeClipboard?: string}} */ (window)
       return JSON.parse(documentWindow.storyforgeMcpSmokeClipboard ?? '').mcpServers.storyforge
     })
-    assert.ok(config.args[0].includes('.app/Contents/Resources/'))
-    const next = new Client({ name: 'storyforge-packaged-macos-smoke', version: '1.0' })
+    const resources = await app.evaluate(() => process.resourcesPath)
+    assert.equal(await realpath(config.command), await realpath(executablePath))
+    assert.equal(normalize(config.args[0]), join(resources, 'app.asar', 'scripts', 'storyforge-mcp', 'stdio.mjs'))
+    assert.equal(config.env.ELECTRON_RUN_AS_NODE, '1')
+    const next = new Client({ name: 'storyforge-packaged-desktop-smoke', version: '1.0' })
     client = next
     await next.connect(new StdioClientTransport({ ...config, cwd: profile, stderr: 'pipe' }))
   }
@@ -197,7 +200,7 @@ try {
   await chooseGrant('授权导入新工作区')
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
-  console.log(JSON.stringify({ packagedApp: true, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
+  console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true }))
 } finally {
   await closeClient()
@@ -207,4 +210,5 @@ try {
   }
   modelServer.closeAllConnections()
   modelServer.close()
+  await rm(profile, { recursive: true, force: true, maxRetries: 3 })
 }
