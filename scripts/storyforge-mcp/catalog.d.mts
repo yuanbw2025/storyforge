@@ -1500,6 +1500,8 @@ export interface McpToolArguments {
   storyforge_ttrpg_open_kp_generate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { maximumCostUsd: number }
   storyforge_ttrpg_open_kp_adopt: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { runId: number; nativeRequestKey: string; candidateHash: string }
   storyforge_ttrpg_open_kp_response_read: McpToolArguments['storyforge_ttrpg_open_settle'] & { runId: number; nativeRequestKey: string; rawResponseHash: string }
+  storyforge_ttrpg_open_hosting_change: Omit<McpToolArguments['storyforge_ttrpg_open_table_read'], 'role'> & { epochKey: string; change:
+    { kind: 'delegate'; maximumCostUsdPerCall: number } | { kind: 'resume' | 'stop'; delegationSequence: number } }
   storyforge_ttrpg_open_finish_turn: McpToolArguments['storyforge_ttrpg_open_table_read'] & { epochKey: string }
   storyforge_ttrpg_open_safety_change: McpToolArguments['storyforge_ttrpg_open_table_read'] & { status: 'active' | 'paused'; reason: string }
   storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }

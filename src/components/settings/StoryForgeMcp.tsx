@@ -711,6 +711,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_kp_generate: '确认由 AI KP 起草本次行动的叙述',
   storyforge_ttrpg_open_kp_adopt: '核对并采用本次 AI KP 叙述',
   storyforge_ttrpg_open_kp_response_read: '确认披露 AI KP 的原始叙述答复',
+  storyforge_ttrpg_open_hosting_change: '核对本轮跑团自动主持决定',
   storyforge_ttrpg_open_finish_turn: '结束当前跑团轮次的原生授权',
   storyforge_ttrpg_open_safety_change: '确认跑团安全暂停或恢复及原因',
   storyforge_world_map_generate: '生成世界地图候选',
@@ -3094,6 +3095,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : approval.ttrpgOpen.part === 'kp-generate' ? (zh ? '由 AI KP 起草本次行动的叙述' : 'Ask the AI game master for a narration candidate')
           : approval.ttrpgOpen.part === 'kp-adopt' ? (zh ? '将此叙述记入实际跑团存档' : 'Record this narration in the tabletop save')
           : approval.ttrpgOpen.part === 'kp-response' ? (zh ? '披露此席位的原始 AI KP 答复' : 'Disclose this seat’s original AI game master response')
+          : approval.ttrpgOpen.part === 'hosting' ? (zh ? '本轮自动主持' : 'Hosting for this turn')
             : approval.ttrpgOpen.part === 'finish-turn' ? (zh ? '结束本人开启的轮次' : 'Close the window opened by this seat')
               : approval.ttrpgOpen.part === 'safety' ? (approval.ttrpgOpen.safetyStatus === 'paused'
                 ? (zh ? '安全暂停冒险' : 'Pause play for safety') : (zh ? '恢复冒险' : 'Resume play'))
@@ -3112,6 +3114,18 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.ttrpgOpen.kp.maximumCostUsd !== undefined && <p>{zh ? '本次保留费用上限' : 'Reserved cost limit'} · USD {approval.ttrpgOpen.kp.maximumCostUsd}</p>}
         {approval.ttrpgOpen.kp.candidateHash && <code className="text-xs">{approval.ttrpgOpen.kp.candidateHash}</code>}
         {approval.ttrpgOpen.kp.rawResponseHash && <code className="text-xs">{approval.ttrpgOpen.kp.rawResponseHash}</code>}
+      </div>}
+      {approval.ttrpgOpen.hosting && <div>
+        <p>{approval.ttrpgOpen.hosting.kind === 'delegate' ? (zh ? '只授予当前轮次' : 'Grant hosting for this turn')
+          : approval.ttrpgOpen.hosting.kind === 'resume' ? (zh ? '沿用本轮委托继续主持' : 'Continue under the current delegation')
+            : (zh ? '停止本轮自动主持' : 'Stop hosting for this turn')} · <code>{approval.ttrpgOpen.hosting.epochKey}</code></p>
+        <p>{zh ? '剩余调用' : 'Remaining calls'} · {approval.ttrpgOpen.hosting.remainingCalls} ·
+          {' '}{zh ? '单次保留上限' : 'Reserved per call'} USD {approval.ttrpgOpen.hosting.maximumCostUsdPerCall} ·
+          {' '}{zh ? '本轮费用上限' : 'Turn limit'} USD {approval.ttrpgOpen.hosting.maximumCostUsd}</p>
+        {approval.ttrpgOpen.hosting.models?.map(model => <p key={model.category}>
+          {model.category.endsWith('.kp') ? (zh ? '主持模型' : 'Game master model') : (zh ? '队友模型' : 'Companion model')}
+          {' · '}{model.model} · {model.destination}
+        </p>)}
       </div>}
       {approval.ttrpgOpen.agreement && <div className="max-h-60 space-y-1 overflow-auto">
         <p>{approval.ttrpgOpen.agreement.premise}</p>

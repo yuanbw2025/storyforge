@@ -1,4 +1,5 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useAIConfigStore } from '../../stores/ai-config'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { readProductRuntimeStateVersion } from '../product/runtime-core'
 import {
@@ -11,6 +12,7 @@ import {
   readTtrpgOpenTableMessageReceiptV1, readTtrpgOpenTableRiskDecisionV1, readTtrpgOpenTableSettlementV1, readTtrpgOpenTableV1,
   readTtrpgOpenManualResumeV1, readTtrpgOpenTableStartV1, resumeTtrpgOpenManualActionV1, resumeTtrpgOpenTableV1, sendTtrpgOpenTableMessageV1, startTtrpgOpenTableV1,
   acceptTtrpgOpenTableCandidateV1, readTtrpgOpenTableHistoricalResponseV1, readTtrpgOpenTableKpReceiptV1, requestTtrpgOpenTableCandidateV1,
+  delegateTtrpgOpenTableHostingV1, readTtrpgOpenTableHostingV1, resumeTtrpgOpenTableHostingV1, stopTtrpgOpenTableHostingV1,
 } from '../ttrpg/open-table-service'
 import { TtrpgOpenReadConflictV1 } from '../ttrpg/open-read-conflict'
 import { readTtrpgOpenPreviewEnabledV1 } from '../ttrpg/open-preview-preferences'
@@ -36,6 +38,7 @@ type Narrate = McpToolArguments['storyforge_ttrpg_open_host_narrate']
 type KpGenerate = McpToolArguments['storyforge_ttrpg_open_kp_generate']
 type KpAdopt = McpToolArguments['storyforge_ttrpg_open_kp_adopt']
 type KpResponse = McpToolArguments['storyforge_ttrpg_open_kp_response_read']
+type Hosting = McpToolArguments['storyforge_ttrpg_open_hosting_change']
 type Finish = McpToolArguments['storyforge_ttrpg_open_finish_turn']
 type Safety = McpToolArguments['storyforge_ttrpg_open_safety_change']
 type RiskIdentity = Pick<RiskDecision, 'operationKey' | 'actorKey' | 'riskHash' | 'decision'>
@@ -48,7 +51,7 @@ export type TtrpgOpenReview = {
   name: string
   viewerKey: string
   baseSequence: number
-  part: 'table' | 'claim-seat' | 'start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'finish-turn' | 'safety'
+  part: 'table' | 'claim-seat' | 'start' | 'discussion' | 'send' | 'manual-catalog' | 'manual-propose' | 'manual-resume' | 'risk-decision' | 'settle' | 'host-narration' | 'kp-generate' | 'kp-adopt' | 'kp-response' | 'hosting' | 'finish-turn' | 'safety'
   count?: number
   text?: string
   audience?: string
@@ -65,9 +68,13 @@ export type TtrpgOpenReview = {
   openingResume?: boolean
   humanSeatRevisions?: Awaited<ReturnType<typeof readTtrpgOpenTableStartV1>>['humanSeatRevisions']
   kp?: { operationKey: string; maximumCostUsd?: number; candidateHash?: string; rawResponseHash?: string }
+  hosting?: { kind: Hosting['change']['kind']; epochKey: string; delegationSequence?: number; maximumCostUsdPerCall: number;
+    remainingCalls: number; maximumCostUsd: number; models?: Array<Omit<McpCapturedModel, 'hash'>> }
 }
 
 export type McpTtrpgKpOperation = { runId: number; requestKey: string; operationKey: string; frozenPlanHash: string; adoptingHash?: string }
+export type McpTtrpgHostingOperation = { kind: Hosting['change']['kind']; epochKey: string; baseSequence: number; delegationSequence?: number }
+export type McpTtrpgHostingModels = Record<'kp' | 'companion', McpCapturedModel>
 
 async function nativeRead<T>(read: () => Promise<T>) {
   try {
@@ -247,6 +254,80 @@ export async function readMcpTtrpgKpOriginal(owner: Owner, input: KpResponse) {
   const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
     baseSequence: input.baseSequence, part: 'kp-response', kp: { operationKey, rawResponseHash }, text }
   return { report: { ...proof, operationKey, frozenPlanHash, sessionId: input.sessionId, runId: input.runId }, review, text }
+}
+
+export async function previewMcpTtrpgHosting(owner: Owner, input: Hosting) {
+  const { lobby, seat, nativeInput } = await readSeat(owner, { ...input, role: 'player' })
+  const { change, epochKey } = input
+  const native = await nativeRead(() => readTtrpgOpenTableHostingV1({ ...nativeInput, epochKey }))
+  if (!native || !native.active || native.head.sequence !== input.baseSequence || native.head.stateHash !== input.baseStateHash) throw changed()
+  if (change.kind === 'delegate') {
+    const table = await nativeRead(() => readTtrpgOpenTableV1(nativeInput))
+    await assertOpenViewCurrent({ ...input, role: 'player' }, table.sequence)
+    if (!table.player?.hosting?.canDelegate || !native.policyEnabled || native.safetyStatus !== 'active' || native.permission
+      || native.blocked || native.remainingCalls <= 0 || change.maximumCostUsdPerCall > native.maximumCostUsd) throw changed()
+  } else if (!native.permission || native.permission.sourceRef.sequence !== change.delegationSequence || native.permission.stoppedRef
+    || change.kind === 'resume' && (!native.policyEnabled || native.safetyStatus !== 'active')) throw changed()
+  const models: McpTtrpgHostingModels | undefined = change.kind === 'resume' ? {
+    kp: await captureMcpModel('runtime.ttrpg-open.kp', owner.scope.projectId),
+    companion: await captureMcpModel('runtime.ttrpg-open.companion', owner.scope.projectId),
+  } : undefined
+  const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
+    baseSequence: input.baseSequence, part: 'hosting', hosting: { kind: change.kind, epochKey,
+      ...(native.permission && { delegationSequence: native.permission.sourceRef.sequence }),
+      maximumCostUsdPerCall: change.kind === 'delegate' ? change.maximumCostUsdPerCall : native.permission!.maximumCostUsdPerCall,
+      remainingCalls: native.remainingCalls, maximumCostUsd: native.maximumCostUsd,
+      ...(models && { models: Object.values(models).map(({ hash: _hash, ...publicModel }) => publicModel) }) } }
+  return { nativeInput, native, review, models }
+}
+
+export async function recoverMcpTtrpgHosting(owner: Owner, sessionId: number, viewerKey: string,
+  operationId: string, binding: McpTtrpgHostingOperation): Promise<McpResult | undefined> {
+  const lobby = await listMcpTtrpgOpenSeats(owner, sessionId)
+  if (!lobby.seats.some(seat => seat.role === 'player' && seat.human && seat.claimed && seat.viewerKey === viewerKey)) throw mcpUnavailable()
+  const native = await nativeRead(() => readTtrpgOpenTableHostingV1({ scope: owner.scope, sessionId, viewerKey, epochKey: binding.epochKey,
+    ...(binding.kind !== 'resume' && { submission: { kind: binding.kind, key: operationId } }) }))
+  if (!native?.permission || binding.delegationSequence !== undefined && native.permission.sourceRef.sequence !== binding.delegationSequence) return undefined
+  const result = { sessionId, ...native }
+  if (binding.kind === 'resume') return { state: 'needs_verification', result }
+  if (native.confirmedSequence === null || native.confirmedSequence <= binding.baseSequence) return undefined
+  return { state: 'committed', result }
+}
+
+export async function changeMcpTtrpgHosting(owner: Owner, auth: McpAuthorization, input: Hosting, approved: TtrpgOpenReview,
+  approvedModels: McpTtrpgHostingModels | undefined, operationId: string): Promise<McpResult> {
+  const prepared = await previewMcpTtrpgHosting(owner, input)
+  if (canonicalStringify(prepared.review) !== canonicalStringify(approved) || prepared.models?.kp.hash !== approvedModels?.kp.hash
+    || prepared.models?.companion.hash !== approvedModels?.companion.hash) throw changed()
+  const { change } = input
+  const options = { submissionKey: operationId, expectedHead: prepared.native.head, assertCurrent: tabletopCommitAuthority(owner, auth, input.sessionId) }
+  const binding: McpTtrpgHostingOperation = { kind: change.kind, epochKey: input.epochKey, baseSequence: input.baseSequence,
+    ...(change.kind !== 'delegate' && { delegationSequence: change.delegationSequence }) }
+  try {
+    if (change.kind === 'delegate') await delegateTtrpgOpenTableHostingV1({ ...prepared.nativeInput, decision: 'delegate-this-epoch',
+      maximumCostUsdPerCall: change.maximumCostUsdPerCall }, options)
+    else if (change.kind === 'stop') await stopTtrpgOpenTableHostingV1({ ...prepared.nativeInput, epochKey: input.epochKey,
+      hostingDelegationRef: prepared.native.permission!.sourceRef }, undefined, options)
+    else {
+      const outcome = await resumeTtrpgOpenTableHostingV1({ ...prepared.nativeInput, aiConfig: useAIConfigStore.getState().config,
+        signal: auth.signal, authority: { ...options, assertDispatch: async purpose => {
+          await readAuthorizedWorkspace(auth)
+          await readMcpConfirmedModelConfig([approvedModels?.[purpose]], 'Configure the reviewed native tabletop model in StoryForge.')
+        } } })
+      const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId, binding)
+      if (!native?.result) throw new Error('The original hosting window could not be verified.')
+      return { state: 'completed', result: { ...native.result, handoff: outcome } }
+    }
+  } catch (error) {
+    if (error instanceof TtrpgOpenReadConflictV1) throw changed()
+    if (error instanceof McpActionError) throw error
+    const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId, binding)
+    if (native) return native
+    throw error
+  }
+  const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId, binding)
+  if (!native) throw new Error('The original tabletop hosting decision could not be verified.')
+  return native
 }
 
 export async function recoverMcpTtrpgKp(owner: Owner, sessionId: number, viewerKey: string, binding: McpTtrpgKpOperation): Promise<McpResult | undefined> {

@@ -45,7 +45,7 @@ import { ttrpgOpenSituationEffectWorkV1 } from './open-situation-cycle'
 /** Player desk adapter: real scoped APIs, sanitized read model and durable candidates. */
 import { rejectTtrpgOpenIntentCandidateV1 } from './open-intent-disposition'
 import { db } from '../db/schema'
-import type { WorkspaceScope, AIConfig, ProductRuntimeSession } from '../types'
+import type { WorkspaceScope, AIConfig, ProductRuntimeEvent, ProductRuntimeSession } from '../types'
 import { listTtrpgOpenHumanDirectionsV1 } from './open-human-directions'
 import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 import { assertInstanceBinding } from '../product/runtime-instances'
@@ -1085,18 +1085,52 @@ export async function recoverTtrpgOpenTableResponseV1(input: TtrpgOpenTableInput
 }
 
 
-export async function delegateTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & { maximumCostUsdPerCall: number; decision: 'delegate-this-epoch' }) {
+type HostingControlAuthority = TableHeadAuthority & { submissionKey: string }
+
+export async function readTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & { epochKey: string;
+  submission?: { kind: 'delegate' | 'stop'; key: string } }) {
+  const f = await humanTable(input)
+  const epoch = f.runtime.openRun?.coordination.epochs.find(row => row.epochKey === input.epochKey && row.viewerKey === input.viewerKey)
+  if (!epoch) return undefined
+  const permission = epoch.hostingDelegation ?? null
+  const calls = f.runtime.openRun!.coordination.calls.filter(call => call.authorizationEpochKey === epoch.epochKey
+    && permission && stableProductRuntimeJsonV1(call.hostingDelegationRef) === stableProductRuntimeJsonV1(permission.sourceRef))
+  const budget = ttrpgOpenCallBudgetV1(epoch, f.runtime.openRun!.coordination.calls)
+  let event: ProductRuntimeEvent | undefined
+  if (input.submission && permission) {
+    const { kind, key } = input.submission
+    const commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, `table-hosting-${kind}`, [input.viewerKey, epoch.epochKey, key])
+    const found = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()
+    const source = kind === 'delegate' ? permission.sourceRef : permission.stoppedRef
+    if (source && found?.type === (kind === 'delegate' ? 'ttrpg.open.hosting.delegated' : 'ttrpg.open.hosting.stopped')
+      && found.sequence === source.sequence && source.sessionKey === f.runtime.sessionKey) event = found
+  }
+  const head = await readProductRuntimeStateVersion(input.sessionId)
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取主持委托期间进度已变化')
+  return { head, epochKey: epoch.epochKey, active: epoch.status === 'active' && f.runtime.openRun!.coordination.activeEpochKey === epoch.epochKey,
+    permission, safetyStatus: f.runtime.product.safety.status, policyEnabled: f.content.campaign.runtimePolicy.enabled,
+    maximumCalls: epoch.budget.maximumCalls, maximumCostUsd: epoch.budget.maximumCostUsd,
+    remainingCalls: Math.max(0, epoch.budget.maximumCalls - budget.countedRequests), blocked: budget.blockedByUnknown || budget.blockedByDenial,
+    calls: calls.map(row => ({ requestKey: row.requestKey, status: row.status })), confirmedSequence: event?.sequence ?? null }
+}
+
+export async function delegateTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & { maximumCostUsdPerCall: number;
+  decision: 'delegate-this-epoch' }, authority?: HostingControlAuthority) {
   const f = await humanTable(input), epochKey = f.runtime.openRun?.coordination.activeEpochKey
   if (!epochKey) throw new Error('请先明确开始本轮行动，再委托主持')
-  await delegateTtrpgOpenHostingV1({ ...await envelope(input.sessionId, 'hosting.grant'), viewerKey: input.viewerKey,
+  const command = await envelope(input.sessionId, 'hosting.grant')
+  verifyTableCommandHead(command, authority)
+  await delegateTtrpgOpenHostingV1({ ...command, ...(authority && { assertCurrentCommit: authority.assertCurrent,
+    commandId: await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-hosting-delegate', [input.viewerKey, epochKey, authority.submissionKey]) }), viewerKey: input.viewerKey,
     epochKey, maximumCostUsdPerCall: input.maximumCostUsdPerCall, decision: input.decision })
 }
-export async function resumeTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & Pick<TtrpgOpenHostingInputV1, 'aiConfig' | 'runAI' | 'signal'>) {
+export async function resumeTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & Pick<TtrpgOpenHostingInputV1, 'aiConfig' | 'runAI' | 'signal' | 'authority'>) {
   const f = await humanTable(input), epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === f.runtime.openRun!.coordination.activeEpochKey)
   if (!epoch?.hostingDelegation) throw new Error('请先明确委托本轮主持')
   return resumeTtrpgOpenHostingV1({ ...input, epochKey: epoch.epochKey, hostingDelegationRef: epoch.hostingDelegation.sourceRef })
 }
-export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & { epochKey: string; hostingDelegationRef: import('./open-coordination').TtrpgOpenSourceRefV1 }, onStopped?: () => void | Promise<void>) {
+export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 & { epochKey: string; hostingDelegationRef: import('./open-coordination').TtrpgOpenSourceRefV1 },
+  onStopped?: () => void | Promise<void>, authority?: HostingControlAuthority) {
   // Persist revocation before cancelling a local UI signal. CAS retries never send a model request.
   for (let attempt = 0; attempt < 6; attempt++) {
     const f = await humanTable(input), epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === input.epochKey)
@@ -1104,12 +1138,15 @@ export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 &
       || stableProductRuntimeJsonV1(epoch.hostingDelegation.sourceRef) !== stableProductRuntimeJsonV1(input.hostingDelegationRef)) throw new Error('不是当前玩家的原主持委托')
     if (epoch.hostingDelegation.stoppedRef || epoch.status !== 'active') break
     try {
-      await stopTtrpgOpenHostingV1({ ...await envelope(input.sessionId, 'hosting.stop'), epochKey: epoch.epochKey,
+      const command = await envelope(input.sessionId, 'hosting.stop')
+      verifyTableCommandHead(command, authority)
+      await stopTtrpgOpenHostingV1({ ...command, ...(authority && { assertCurrentCommit: authority.assertCurrent,
+        commandId: await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-hosting-stop', [input.viewerKey, epoch.epochKey, authority.submissionKey]) }), epochKey: epoch.epochKey,
         viewerKey: input.viewerKey, reason: '真人明确停止本轮自动主持，保留既有进度和请求用量' })
       break
     } catch (error) {
       const head = await readProductRuntimeStateVersion(input.sessionId)
-      if (head.sequence === f.state.lastSequence || attempt === 5) throw error
+      if (authority || head.sequence === f.state.lastSequence || attempt === 5) throw error
     }
   }
   const f = await humanTable(input), epoch = f.runtime.openRun?.coordination.epochs.find(e => e.epochKey === input.epochKey)
@@ -1122,13 +1159,14 @@ export async function stopTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 &
     && (c.status === 'prepared' || c.status === 'failed' && c.terminalReason === 'cancelled-before-dispatch'))) {
     const owner = runs.find(r => r.contractHash === call.runContractHash)
     if (!owner?.id) throw new Error('停止已保存，但原未发送请求的运行回执仍需修复')
-    await cancelTtrpgOpenPreparedRequestV1({ ...input, runId: owner.id, requestKey: call.requestKey })
+    await cancelTtrpgOpenPreparedRequestV1({ ...input, runId: owner.id, requestKey: call.requestKey, assertCurrentCommit: authority?.assertCurrent })
   }
   const current = await humanTable(input)
   const proposal = current.runtime.openRun!.operations.find(o => o.authorizationEpochKey === epoch.epochKey
     && stableProductRuntimeJsonV1(o.intentEvidence?.hostingDelegationRef) === stableProductRuntimeJsonV1(input.hostingDelegationRef)
     && ['awaiting-approval', 'executing'].includes(o.status) && !o.approvals.length && !o.businessRefs.length && !o.inheritance)
   if (proposal) await disposeTtrpgOpenIntentV1({ ...await envelope(input.sessionId, 'hosting.dispose'), viewerKey: input.viewerKey,
+    assertCurrentCommit: authority?.assertCurrent,
     operationKey: proposal.operationKey, frozenPlanHash: proposal.planHash,
     commandId: await ttrpgOpenOperationCommandIdV1(current.runtime.sessionKey, proposal.operationKey, 'disposed'),
     reason: '真人停止自动主持，撤销尚未结算的本轮系统提案' })

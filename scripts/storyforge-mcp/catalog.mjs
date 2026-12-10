@@ -4141,6 +4141,13 @@ const registry = Object.freeze({
     'Ask the authorized original tabletop viewer to disclose the exact stored reply and its digest. The response remains historical.',
     { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), operationKey: tabletopCoordinate, frozenPlanHash: hash,
       runId: id, nativeRequestKey: tabletopCoordinate, rawResponseHash: hash }, { readOnlyHint: true }),
+  storyforge_ttrpg_open_hosting_change: tool(author, 'Confirm a bounded native tabletop hosting action',
+    'Grant the eligible human’s current turn to StoryForge hosting, continue under the original grant, or stop it. Existing human decisions and limits still apply.',
+    { requestKey, ...tabletopReadHead, epochKey: tabletopCoordinate, change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('delegate'), maximumCostUsdPerCall: z.number().min(0).max(1000) }),
+      z.strictObject({ kind: z.literal('resume'), delegationSequence: id }),
+      z.strictObject({ kind: z.literal('stop'), delegationSequence: id }),
+    ]) }),
   storyforge_ttrpg_open_finish_turn: tool(author, 'Close the current tabletop authorization window',
     'Ask the original human seat to close a native tabletop window after all required actions settle. Returns the actual closing event.',
     { requestKey, ...tabletopReadHead, role: z.enum(['player', 'host']), epochKey: tabletopCoordinate }, { destructiveHint: false }),

@@ -165,7 +165,7 @@ async function generateTtrpgOpenOracleCandidate(input: OracleGenerationInputV1, 
 }
 
 export async function generateTtrpgOpenCompanionCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenCompanionInputV1>[0], 'modelIdentity'> & {
-  aiConfig?: AIConfig; runAI?: TestTransport
+  aiConfig?: AIConfig; runAI?: TestTransport; assertDispatchAuthority?: () => Promise<void>
 }) {
   if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-oracle] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.companion', projectId: input.scope.projectId,

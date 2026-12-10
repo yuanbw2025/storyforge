@@ -6,7 +6,8 @@ import { readProductRuntimeState, readProductRuntimeStateVersion } from '../prod
 import { parseTtrpgRuntimeStateV2 } from './open-runtime-contract'
 import { finishTtrpgOpenModelCallV1 } from './runtime-commands'
 import { appendAgentRunEventV1, readInstanceAgentRunV1, AgentRunStoreError } from '../agent/run/event-store'
-type PreparedCancellationInputV1 = { scope: WorkspaceScope; sessionId: number; viewerKey: string; runId: number; requestKey: string }
+type PreparedCancellationInputV1 = { scope: WorkspaceScope; sessionId: number; viewerKey: string; runId: number; requestKey: string;
+  assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit'] }
 export async function cancelTtrpgOpenPreparedRequestV1(input: PreparedCancellationInputV1) {
   return cancelPrepared(input, false)
 }

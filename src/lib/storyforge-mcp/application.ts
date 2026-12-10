@@ -527,6 +527,7 @@ interface PendingRequest {
   chatPlayer?: ChatPlayerConsent
   ttrpgOpen?: TtrpgOpenConsent
   ttrpgSave?: TtrpgSaveConsent
+  ttrpgHostingModels?: import('./ttrpg-open').McpTtrpgHostingModels
   productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
@@ -4412,6 +4413,13 @@ export class McpApplication {
         row.nativeTtrpgViewer.viewerKey, row.nativeTtrpgKp)
       if (native) return { ...native, operationId: row.id }
     }
+    if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgHosting && row.name === 'storyforge_ttrpg_open_hosting_change'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpTtrpgHosting } = await import('./ttrpg-open')
+      const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId,
+        row.nativeTtrpgViewer.viewerKey, row.id, row.nativeTtrpgHosting)
+      if (native) return { ...native, operationId: row.id }
+    }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.nativeTtrpgEpochKey && row.name === 'storyforge_ttrpg_open_finish_turn'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpTtrpgFinishTurn } = await import('./ttrpg-open')
@@ -7439,6 +7447,13 @@ export class McpApplication {
       pending.target = review.title
       pending.ttrpgOpen = review
     }
+    if (command.name === 'storyforge_ttrpg_open_hosting_change') {
+      const { previewMcpTtrpgHosting } = await import('./ttrpg-open')
+      const { review, models } = await previewMcpTtrpgHosting(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = review.title
+      pending.ttrpgOpen = review
+      pending.ttrpgHostingModels = models
+    }
     if (command.name === 'storyforge_ttrpg_open_finish_turn') {
       const { previewMcpTtrpgFinishTurn } = await import('./ttrpg-open')
       const { review } = await previewMcpTtrpgFinishTurn(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7787,7 +7802,7 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_reply_decide' || command.name === 'storyforge_ttrpg_open_discussion_send'
         || command.name === 'storyforge_ttrpg_open_manual_propose' || command.name === 'storyforge_ttrpg_open_manual_resume' || command.name === 'storyforge_ttrpg_open_risk_decide'
         || command.name === 'storyforge_ttrpg_open_settle' || command.name === 'storyforge_ttrpg_open_host_narrate' || command.name === 'storyforge_ttrpg_open_finish_turn'
-        || command.name === 'storyforge_ttrpg_open_kp_generate' || command.name === 'storyforge_ttrpg_open_kp_adopt'
+        || command.name === 'storyforge_ttrpg_open_kp_generate' || command.name === 'storyforge_ttrpg_open_kp_adopt' || command.name === 'storyforge_ttrpg_open_hosting_change'
         || command.name === 'storyforge_ttrpg_open_safety_change' || command.name === 'storyforge_ttrpg_open_seat_claim' || command.name === 'storyforge_ttrpg_open_start'
         || command.name === 'storyforge_ttrpg_open_checkpoint_save' || command.name === 'storyforge_ttrpg_open_fork'
         ? { nativeRuntimeSessionId: command.args.sessionId } : {}),
@@ -11815,6 +11830,17 @@ export class McpApplication {
       const blob = new Blob([text], { type: 'text/plain' })
       return { state: 'completed', result: { ...report,
         attachment: await this.attachments.add(blob, `storyforge-tabletop-kp-${report.runId}.txt`, this.auth.signal, report.rawResponseHash) } }
+    }
+    if (command.name === 'storyforge_ttrpg_open_hosting_change') {
+      const { changeMcpTtrpgHosting } = await import('./ttrpg-open')
+      if (!pending.ttrpgOpen) throw mcpUnavailable()
+      const { viewerKey, epochKey, baseSequence, change } = command.args
+      const nativeTtrpgHosting = { kind: change.kind, epochKey, baseSequence,
+        ...(change.kind !== 'delegate' && { delegationSequence: change.delegationSequence }) }
+      const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+        patch: { nativeTtrpgViewer: { role: 'player', viewerKey }, nativeTtrpgHosting } })
+      if (!saved) throw mcpUnavailable()
+      return changeMcpTtrpgHosting(owner, this.auth, command.args, pending.ttrpgOpen, pending.ttrpgHostingModels, row.id)
     }
     if (command.name === 'storyforge_ttrpg_open_finish_turn') {
       const { finishMcpTtrpgTurn } = await import('./ttrpg-open')

@@ -26869,6 +26869,93 @@ test('MCP creates and separately adopts the exact native open-table AI KP narrat
   } finally { await client.close() }
 })
 
+test('MCP grants, continues and stops only the original native tabletop hosting turn', async ({ page }) => {
+  test.setTimeout(100_000)
+  await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
+  await openHome(page)
+  const aiConfig = { provider: 'custom' as const, model: 'gpt-4o', baseUrl: 'https://mcp-tabletop-host.invalid/v1', apiKey: 'isolated-fixture' }
+  await installBrowserServiceCapacityFixtureV1(page, aiConfig, 64000)
+  const narration = '你们看清了本次行动留下的结果。'
+  let sends = 0
+  await page.route(aiConfig.baseUrl + '/chat/completions', route => {
+    sends++
+    const text = sends === 2
+      ? JSON.stringify({ goal: '观察港口', method: '调查', targetRefs: [], declaredResources: [], declaredAssumptions: [], requestedOutcome: null })
+      : JSON.stringify({ paragraphs: [{ text: narration, sourceKeys: ['action.receipt'] }] })
+    return route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: text }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 811, completion_tokens: 31, total_tokens: 842 } } })
+  })
+  const fixture = await page.evaluate(async config => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { setupChecksFixtureV1 } = await load<typeof import('../helpers/open-ttrpg-checks')>('/storyforge/tests/helpers/open-ttrpg-checks.ts')
+    const { resumeTtrpgOpenPlayV1 } = await load<typeof import('../../src/lib/ttrpg/runtime-api')>('/storyforge/src/lib/ttrpg/runtime-api.ts')
+    const { readTtrpgOpenTableV1 } = await load<typeof import('../../src/lib/ttrpg/open-table-service')>('/storyforge/src/lib/ttrpg/open-table-service.ts')
+    const { useAIConfigStore } = await load<typeof import('../../src/stores/ai-config')>('/storyforge/src/stores/ai-config.ts')
+    const { command, f } = await setupChecksFixtureV1({ cooperative: true, maximumCalls: 3 })
+    if ((await resumeTtrpgOpenPlayV1(command)).status !== 'awaiting-narration') throw Error('Fixture did not reach the hosting narration step.')
+    const { player } = await readTtrpgOpenTableV1({ scope: f.scope, sessionId: command.sessionId, viewerKey: command.viewerKey })
+    if (!player?.hosting?.canDelegate) throw Error('Fixture cannot delegate its original hosting window.')
+    useAIConfigStore.getState().setConfig(config)
+    return { projectId: f.scope.projectId, sessionId: command.sessionId, viewerKey: command.viewerKey, epochKey: player.hosting.epochKey }
+  }, aiConfig)
+  await page.goto(`./home/settings?project=${fixture.projectId}`)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const target = async () => {
+    const { projectId: _projectId, ...identity } = fixture
+    const lobby = await invoke(client, 'ttrpg_open_table_catalog', { sessionId: fixture.sessionId })
+    expect(lobby.state, JSON.stringify(lobby)).toBe('available')
+    return { ...identity, baseSequence: lobby.result?.baseSequence, baseStateHash: lobby.result?.baseStateHash }
+  }
+  const begin = (requestKey: string, identity: Awaited<ReturnType<typeof target>>, change: object) => invoke(client, 'ttrpg_open_hosting_change', { ...identity, requestKey, change })
+  try {
+    const initial = await target()
+    const delegate = { kind: 'delegate', maximumCostUsdPerCall: 0.1 }
+    expect((await begin('refuse-other-hosting-seat', { ...initial, viewerKey: 'viewer.unrelated' }, delegate)).state).toBe('not_available')
+    const pending = await begin('grant-current-native-hosting-turn', initial, delegate)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await expect(dialog).toContainText('只授予当前轮次')
+    await confirm()
+    const grant = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(grant.result).toMatchObject({ epochKey: fixture.epochKey, confirmedSequence: expect.any(Number), remainingCalls: 3,
+      permission: { maximumCostUsdPerCall: 0.1, stoppedRef: null }, calls: [] })
+    expect(sends).toBe(0)
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(grant.result)
+    const delegationSequence = Number(grant.result!.confirmedSequence)
+    const current = await target()
+    expect((await begin('refuse-mismatched-hosting-delegation', current, { kind: 'resume', delegationSequence: delegationSequence - 1 })).state).toBe('conflict')
+    const continuation = await begin('continue-exact-native-hosting', current, { kind: 'resume', delegationSequence })
+    expect(continuation.state, JSON.stringify(continuation)).toBe('awaiting_author')
+    await expect(dialog).toContainText('gpt-4o')
+    expect(sends).toBe(0)
+    await confirm()
+    const resumed = await waitForOperation(client, continuation.operationId!, 'completed')
+    const succeeded = Array.from({ length: 3 }, () => ({ status: 'succeeded' }))
+    expect(resumed.result).toMatchObject({ epochKey: fixture.epochKey, calls: succeeded, remainingCalls: 0, handoff: { status: 'handoff' } })
+    const after = await target()
+    const actual = await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/product/runtime-core.ts'
+      const core = await import(path) as typeof import('../../src/lib/product/runtime-core')
+      return (await core.readProductRuntimeState(sessionId)).ttrpg
+    }, fixture.sessionId)
+    const recorded = { hostingDelegationRef: { sequence: delegationSequence }, narration: { paragraphs: [{ text: narration }] } }
+    expect(actual).toMatchObject({ openRun: { narrations: [recorded, recorded], operations: [
+      { status: 'completed' }, { status: 'completed', approvals: [], preauthorization: { hostingDelegationRef: { sequence: delegationSequence } } },
+    ] } })
+    const stop = await begin('stop-only-the-confirmed-hosting-turn', after, { kind: 'stop', delegationSequence })
+    expect(stop.state, JSON.stringify(stop)).toBe('awaiting_author')
+    await confirm()
+    const stopped = await waitForOperation(client, stop.operationId!, 'committed')
+    expect(stopped.result).toMatchObject({ permission: { sourceRef: { sequence: delegationSequence }, stoppedRef: { sequence: stopped.result?.confirmedSequence } }, calls: succeeded })
+    await simulateMcpReplyLoss(page, stop.operationId!)
+    expect((await waitForOperation(client, stop.operationId!, 'committed')).result).toEqual(stopped.result)
+    expect((await begin('refuse-resume-after-hosting-stop', await target(), { kind: 'resume', delegationSequence })).state).toBe('conflict')
+    expect(sends).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP settles an authorized open tabletop check and resumes its original dice result after interruption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))
