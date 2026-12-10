@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { PROJECT_TABLES } from '../registry/project-tables'
 import type { TableSpec } from '../registry/types'
 import { mapNarrativeDomainReferencesV1, NARRATIVE_DOMAIN_FIELDS_V1 } from './codec'
@@ -31,7 +32,7 @@ export function assertNarrativeDomainReferenceRowsV1(rows: Rows, coordinate: 'lo
     const locator = spec.domainOwner?.locator
     if (!locator || locator.kind === 'workspace') return {}
     const token = `${spec.name}:${coordinate === 'local' ? row.id : row._exportId}`
-    if (seen.has(token)) narrativeFail('owner-cycle', '叙事来源 owner 存在循环')
+    if (seen.has(token)) narrativeFail('owner-cycle', new SfForwardedCopy("/source_62a6ce2314aa8eb5e361ee43",'叙事来源 owner 存在循环'))
     seen.add(token)
     if (locator.kind === 'parent') {
       const parent = byTable.get(locator.table)!
@@ -55,25 +56,25 @@ export function assertNarrativeDomainReferenceRowsV1(rows: Rows, coordinate: 'lo
     for (const field of NARRATIVE_DOMAIN_FIELDS_V1) {
       const key = coordinate === 'local' ? field : `_${field}Portable`
       if (!Object.prototype.hasOwnProperty.call(row, key)) continue
-      if (!allowed.includes(field)) narrativeFail('domain-field', `${spec.name}.${field} 未登记`)
+      if (!allowed.includes(field)) narrativeFail('domain-field', ((sfForwardedP0,sfForwardedP1) => new SfForwardedCopy("/source_4be07d44b4bf1839f347b81c",`${sfForwardedP0}.${sfForwardedP1} 未登记`,{p0:sfForwardedP0,p1:sfForwardedP1}))(sfForwardedParameter(spec.name),sfForwardedParameter(field)))
       mapNarrativeDomainReferencesV1(field, row[key], source => {
         const target = narrativeDomainReferenceTargetV1(source)
         if (target.id === null) return source
         const record = byId.get(target.table)?.get(target.id)
         if (!record) {
-          if (coordinate === 'portable') narrativeFail('source-missing', `${spec.name}.${field} 便携来源不存在`)
+          if (coordinate === 'portable') narrativeFail('source-missing', ((sfForwardedP02,sfForwardedP12) => new SfForwardedCopy("/source_e2e0c282e54b86ceb7b48508",`${sfForwardedP02}.${sfForwardedP12} 便携来源不存在`,{p0:sfForwardedP02,p1:sfForwardedP12}))(sfForwardedParameter(spec.name),sfForwardedParameter(field)))
           return source
         }
         const targetSpec = byTable.get(target.table)!
         if (record[targetSpec.resourceIdentity!.field] !== target.sourceUid
           || counts.get(target.table)?.get(target.sourceUid.toLowerCase()) !== 1) {
-          narrativeFail('reference-identity', `${spec.name}.${field} 的来源 UID 与编号不一致或不唯一`)
+          narrativeFail('reference-identity', ((sfForwardedP03,sfForwardedP13) => new SfForwardedCopy("/source_23f8826462ef30e810d811fd",`${sfForwardedP03}.${sfForwardedP13} 的来源 UID 与编号不一致或不唯一`,{p0:sfForwardedP03,p1:sfForwardedP13}))(sfForwardedParameter(spec.name),sfForwardedParameter(field)))
         }
         const from = owner(spec, row), to = owner(targetSpec, record)
         if ((coordinate === 'local' && row.projectId !== record.projectId)
           || from.world == null || to.world == null || from.world !== to.world
           || (from.work != null && to.work != null && from.work !== to.work)) {
-          narrativeFail('scope', `${spec.name}.${field} 不允许跨 World/Work 引用`)
+          narrativeFail('scope', ((sfForwardedP04,sfForwardedP14) => new SfForwardedCopy("/source_3c7eab7f2c415ae116917bb0",`${sfForwardedP04}.${sfForwardedP14} 不允许跨 World/Work 引用`,{p0:sfForwardedP04,p1:sfForwardedP14}))(sfForwardedParameter(spec.name),sfForwardedParameter(field)))
         }
         return source
       }, coordinate)

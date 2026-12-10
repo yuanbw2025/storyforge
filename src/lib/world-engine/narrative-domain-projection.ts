@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { narrativeDomainTableV1 } from './narrative-domain-registry'
 import type { NarrativeDomainRegistryV1 } from '../types/narrative-domain-registry'
 import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
@@ -34,7 +35,7 @@ function pointer(field: string): string { return `/${field.replace(/~/g, '~0').r
 function knownSourceKey(registry: NarrativeDomainRegistryV1, table: string, row: NarrativeDomainRowV1): string {
   const identity = narrativeDomainTableV1(registry, table).resourceIdentity
   const uid = identity && row[identity.field]
-  if (!identity || !isPortableResourceUidV1(uid, identity.resourceKind)) narrativeFail('source-uid', `${table} 来源缺少稳定 UID`)
+  if (!identity || !isPortableResourceUidV1(uid, identity.resourceKind)) narrativeFail('source-uid', ((sfForwardedP0) => new SfForwardedCopy("/source_7890f6e56cd4e0a178417af5",`${sfForwardedP0} 来源缺少稳定 UID`,{p0:sfForwardedP0}))(sfForwardedParameter(table)))
   return `${identity.contextKind}:${uid}`
 }
 
@@ -57,7 +58,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
   immutableIR?: boolean
 }): Promise<NarrativeDomainProjectionV1> {
   if (input.compilerVersion !== undefined && !NARRATIVE_DOMAIN_COMPILERS_V4.includes(input.compilerVersion)) {
-    narrativeFail('compiler-version', '叙事投影编译器版本不受支持')
+    narrativeFail('compiler-version', new SfForwardedCopy("/source_8b5a9d5dc7f40379444cbdd4",'叙事投影编译器版本不受支持'))
   }
   // This index belongs to this one captured projection, never to mutable DB
   // state. Keep all project peers so a collision in another Work still fails.
@@ -75,13 +76,13 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
       }
       peerUidCounts.set(table, counts)
     }
-    if (counts.get(sourceUid.toLowerCase()) !== 1) narrativeFail('duplicate-uid', '来源 UID 在当前工作区不唯一')
+    if (counts.get(sourceUid.toLowerCase()) !== 1) narrativeFail('duplicate-uid', new SfForwardedCopy("/source_d95e553fabcb4998808edac0",'来源 UID 在当前工作区不唯一'))
     return createNarrativeSemanticIdV1(capture.owner, kind, { resourceKind: spec.resourceIdentity!.resourceKind, sourceUid, subKey })
   }
   const coverage: NarrativeProjectionCoverageV1 = { version: 1, eligibleSelected: [], projectedSourceKeys: [],
     explicitlyUnsupportedSourceKeys: [], gaps: [], excluded: [], fields: [], declaredAtoms: 0, projectedAtoms: 0, sourceSpans: [] }
   const selected = input.selectedSourceKeys && new Set(input.selectedSourceKeys)
-  if (selected && selected.size !== input.selectedSourceKeys!.length) narrativeFail('selection', '来源选择重复')
+  if (selected && selected.size !== input.selectedSourceKeys!.length) narrativeFail('selection', new SfForwardedCopy("/source_b1897405f753d25a656d2a88",'来源选择重复'))
   const seenKeys = new Set<string>(), inputs: Source[] = []
   const eligibleRows: Array<{ key: string; table: string; row: NarrativeDomainRowV1 }> = []
   for (const spec of capture.registry.tables.filter(item => item.worldSemantic)) for (const row of capture.rows.get(spec.name) ?? []) {
@@ -89,7 +90,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
     try { key = knownSourceKey(capture.registry, spec.name, row) } catch (error) {
       coverage.excluded.push({ sourceKey: `unaddressable:${spec.name}`, table: spec.name, ...reason(error) }); continue
     }
-    if (seenKeys.has(key)) narrativeFail('duplicate-uid', '同一来源 key 不能对应多条记录')
+    if (seenKeys.has(key)) narrativeFail('duplicate-uid', new SfForwardedCopy("/source_2b43fe8162e3cb6b2b0a0f40",'同一来源 key 不能对应多条记录'))
     seenKeys.add(key)
     if (selected && !selected.has(key)) continue
     const gap = (code: string, detail: string) => ({ sourceKey: key, table: spec.name, code, detail })
@@ -105,15 +106,15 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
     }
     try {
       const hash = await hashNarrativeDomainSourceV1(capture, spec.name, row)
-      if (!row.narrativeAuthorityV1) narrativeFail('review-required', '旧来源缺少显式语义确认；不能推断已发生、可见范围或因果')
-      if (row.narrativeAuthorityV1.contentHash !== hash) narrativeFail('stale', '确认后来源或注释发生变化')
+      if (!row.narrativeAuthorityV1) narrativeFail('review-required', new SfForwardedCopy("/source_c067d7d47a3e59528070b179",'旧来源缺少显式语义确认；不能推断已发生、可见范围或因果'))
+      if (row.narrativeAuthorityV1.contentHash !== hash) narrativeFail('stale', new SfForwardedCopy("/source_75c28828e5402010aeca3deb",'确认后来源或注释发生变化'))
       for (const field of spec.worldSemantic!.projector!.annotationFields) if (row[field] !== undefined) {
         mapNarrativeDomainReferencesV1(field, row[field], reference => { resolveNarrativeDomainReferenceV1(capture, reference); return reference })
       }
       inputs.push({ table: spec.name, key, row, hash })
     } catch (error) { coverage.gaps.push({ sourceKey: key, table: spec.name, ...reason(error) }) }
   }
-  if (selected && [...selected].some(key => !seenKeys.has(key))) narrativeFail('selection', '选择包含不存在或越界来源')
+  if (selected && [...selected].some(key => !seenKeys.has(key))) narrativeFail('selection', new SfForwardedCopy("/source_591deae845c045281e5ad070",'选择包含不存在或越界来源'))
   const sequenceKey = `chapters:${narrativeOwnerKeyV1(capture.owner)}`
   const frozen = freezeNarrativeChapterSequenceV1({ owner: capture.owner, sequenceKey, revision: 'preparing',
     chapters: (capture.rows.get('chapters') ?? []) as unknown as Chapter[],
@@ -150,7 +151,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
   const registeredFk = <K extends SemanticKindV1>(source: Source, field: string, kind: K): SemanticRefV1<K> => {
     const remap = narrativeDomainTableV1(capture.registry, source.table).exportRemap?.find(item => item.field === field)
     const target = remap && capture.rows.get(remap.remapVia)?.find(row => row.id === source.row[field])
-    if (!remap || !target) narrativeFail('source-missing', `${source.table}.${field} 没有可解析的同作用域来源`)
+    if (!remap || !target) narrativeFail('source-missing', ((sfForwardedP02,sfForwardedP1) => new SfForwardedCopy("/source_2490af50fc28477badbcfcdf",`${sfForwardedP02}.${sfForwardedP1} 没有可解析的同作用域来源`,{p0:sfForwardedP02,p1:sfForwardedP1}))(sfForwardedParameter(source.table),sfForwardedParameter(field)))
     return { kind, semanticId: semanticId(remap.remapVia, target, kind), revisionHash: UNBOUND }
   }
   const value = (input: NarrativeDomainValueV1): TypedValueV1 => input.kind === 'entity-ref' ? { kind: 'entity-ref', value: entity(input.value) }
@@ -163,7 +164,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
     const chapter = (reference: Parameters<typeof resolveNarrativeDomainReferenceV1>[1]) => {
       const target = resolveNarrativeDomainReferenceV1(capture, reference)
       if (!frozen.sequence || !frozen.sequence.units.some(unit => unit.unitKey === target.row.ragDocumentId)) {
-        narrativeFail('sequence-unavailable', '章节不在有效的冻结规范章序中')
+        narrativeFail('sequence-unavailable', new SfForwardedCopy("/source_2aa23cb2080f07396d976a94",'章节不在有效的冻结规范章序中'))
       }
       return { sequenceKey, unitKey: target.row.ragDocumentId as string }
     }
@@ -188,13 +189,13 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
       const target = 'self' in annotation.source ? source : resolveNarrativeDomainReferenceV1(capture, annotation.source)
       inheritedVisibility.push(narrativeDomainEvidenceVisibilityV1(target.table, target.row, annotation.fieldPointer, capture.registry))
     }
-    if ((metadata.narrativeEvidenceV1 ?? []).some(item => item.supportRole === 'contradicts')) narrativeFail('evidence-conflict', '反证尚未裁决，不能当成已确认 Canon')
+    if ((metadata.narrativeEvidenceV1 ?? []).some(item => item.supportRole === 'contradicts')) narrativeFail('evidence-conflict', new SfForwardedCopy("/source_5d8da1470ba1c1f1a8dde898",'反证尚未裁决，不能当成已确认 Canon'))
     const dependencies = (metadata.narrativeDependenciesV1 ?? []).map(dependency => {
       if (!dependency.evidenceKeys.length || dependency.evidenceKeys.some(key => !localEvidence.has(key))) {
-        narrativeFail('dependency-evidence', '依赖/因果边必须绑定本记录的明确证据')
+        narrativeFail('dependency-evidence', new SfForwardedCopy("/source_0377ae6bf480a527aedef343",'依赖/因果边必须绑定本记录的明确证据'))
       }
       if (dependency.evidenceKeys.some(key => !metadata.narrativeEvidenceV1?.some(item => item.evidenceKey === key && item.supportRole === 'supports'))) {
-        narrativeFail('dependency-evidence', '背景资料不能单独充当确定性依赖/因果支持')
+        narrativeFail('dependency-evidence', new SfForwardedCopy("/source_1a54f47044aa095269b32e56",'背景资料不能单独充当确定性依赖/因果支持'))
       }
       const target = ref(dependency.target)
       dependencyEvidence.push({ fromSemanticId: id, toSemanticId: target.semanticId, role: dependency.role,
@@ -218,14 +219,14 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
       if (point?.kind === 'tick') {
         const groups = (capture.rows.get('worldGroups') ?? []).filter(group => group.narrativeChronologyV1?.timelines
           .some(timeline => timeline.timelineKey === point.timelineKey))
-        if (groups.length !== 1) narrativeFail('time-reference', '时间点必须引用唯一显式时制')
+        if (groups.length !== 1) narrativeFail('time-reference', new SfForwardedCopy("/source_f7c6ddfdc4b7181c4fa87300",'时间点必须引用唯一显式时制'))
         requireGroup(groups[0])
       }
     }
     for (const mapping of source.row.narrativeChronologyV1?.mappings ?? []) {
       requireGroup(resolveNarrativeDomainReferenceV1(capture, mapping.targetWorldGroup).row)
       if (!mapping.evidenceKeys.length || mapping.evidenceKeys.some(key => !metadata.narrativeEvidenceV1?.some(
-        item => item.evidenceKey === key && item.supportRole === 'supports'))) narrativeFail('mapping-evidence', '时制映射必须绑定明确支持证据')
+        item => item.evidenceKey === key && item.supportRole === 'supports'))) narrativeFail('mapping-evidence', new SfForwardedCopy("/source_a4024ab426aaeaa090322da3",'时制映射必须绑定明确支持证据'))
     }
     const modality = metadata.narrativeModalityV1 ?? (kind === 'development' ? 'intent' : kind === 'epistemic-event' ? 'belief' : 'established')
     const visibility = metadata.narrativeVisibilityV1 ?? { class: modality === 'intent' ? 'author-only' as const : 'unclassified' as const,
@@ -251,14 +252,14 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
     const beforeCount = records.length
     try {
       if (projector.kind === 'entity') {
-        if (!spec.resourceIdentity?.narrativeEntityType) narrativeFail('entity-kind', '来源未登记实体类型')
+        if (!spec.resourceIdentity?.narrativeEntityType) narrativeFail('entity-kind', new SfForwardedCopy("/source_d284a96f8f979fae88a7e804",'来源未登记实体类型'))
         const base = await envelope(source, 'entity', row)
         add(source, { ...base, kind: 'entity', payload: { entityType: spec.resourceIdentity.narrativeEntityType,
           canonicalLabel: String(row.name), aliases: row.narrativeAliasesV1 ?? [], sourceIdentity: {
             resourceKind: spec.resourceIdentity.resourceKind, sourceUid: row[spec.resourceIdentity.field] as string, subKey: 'root' } } })
       } else if (projector.kind === 'event') {
         const payload = row.narrativeEventV1
-        if (!payload) narrativeFail('event-metadata', '事件缺少参与者/传播方式等显式语义；自由文本不自动抽取')
+        if (!payload) narrativeFail('event-metadata', new SfForwardedCopy("/source_d6feabc9b4d10fd5b3647073",'事件缺少参与者/传播方式等显式语义；自由文本不自动抽取'))
         const base = await envelope(source, 'event', row)
         base.dependencies = [...new Map([...base.dependencies, ...payload.before.map(item => ({
           semanticId: ref(item).semanticId, revisionHash: UNBOUND, role: 'requires' as const,
@@ -271,40 +272,40 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
         } })
       } else if (projector.kind === 'assertion') {
         const predicate = capture.registry.predicates.find(item => item.key === String(row.predicate))
-        if (!predicate || row.factKind === 'derived') narrativeFail('predicate-unavailable', '派生或未登记谓词不能冒充作者事实')
+        if (!predicate || row.factKind === 'derived') narrativeFail('predicate-unavailable', new SfForwardedCopy("/source_3da1aab614ce88aa9251a394",'派生或未登记谓词不能冒充作者事实'))
         const subjects = ['characterId', 'locationId', 'codexEntryId', 'subjectWorldGroupId', 'storyArcId'].filter(field => row[field] != null)
-        if (subjects.length !== 1 || subjects[0] === 'storyArcId') narrativeFail('subject-unavailable', '事实必须引用唯一已登记实体主体')
+        if (subjects.length !== 1 || subjects[0] === 'storyArcId') narrativeFail('subject-unavailable', new SfForwardedCopy("/source_abec3a64e52e0e9598196307",'事实必须引用唯一已登记实体主体'))
         const subjectType = { characterId: 'character', locationId: 'location', codexEntryId: 'codexEntry', subjectWorldGroupId: 'worldGroup' }[subjects[0]]
-        if (!predicate.subjectTypes.includes(subjectType as typeof predicate.subjectTypes[number])) narrativeFail('predicate-subject', '主体类型不在该谓词允许范围内')
+        if (!predicate.subjectTypes.includes(subjectType as typeof predicate.subjectTypes[number])) narrativeFail('predicate-subject', new SfForwardedCopy("/source_8fe8b9e64037ac948e4accf9",'主体类型不在该谓词允许范围内'))
         const subjectRef = registeredFk(source, subjects[0], 'entity')
         let typed: TypedValueV1
         if (predicate.valueType === 'entity-ref') {
           const objects = ['objectCharacterId', 'objectLocationId', 'objectCodexEntryId'].filter(field => row[field] != null)
-          if (objects.length !== 1) narrativeFail('predicate-value', '实体值必须有唯一类型化 FK')
+          if (objects.length !== 1) narrativeFail('predicate-value', new SfForwardedCopy("/source_8f2b3e0793c3eac57c5434ef",'实体值必须有唯一类型化 FK'))
           typed = { kind: 'entity-ref', value: registeredFk(source, objects[0], 'entity') }
         } else if (predicate.valueType === 'boolean') {
-          if (row.value !== 'true' && row.value !== 'false') narrativeFail('predicate-value', '布尔事实必须规范编码')
+          if (row.value !== 'true' && row.value !== 'false') narrativeFail('predicate-value', new SfForwardedCopy("/source_4000ad805c2f897d61157e55",'布尔事实必须规范编码'))
           typed = { kind: 'boolean', value: row.value === 'true' }
         } else if (predicate.valueType === 'number') typed = { kind: 'decimal', value: String(row.value), unit: null }
         else if (predicate.valueType === 'enum') {
-          if (!predicate.enums?.includes(String(row.value))) narrativeFail('predicate-value', '枚举事实不在谓词闭集中')
+          if (!predicate.enums?.includes(String(row.value))) narrativeFail('predicate-value', new SfForwardedCopy("/source_c89418ea344f5ec51e3d1e94",'枚举事实不在谓词闭集中'))
           typed = { kind: 'enum', value: String(row.value) }
         }
         else if (predicate.valueType === 'string') typed = { kind: 'text', value: String(row.value) }
-        else narrativeFail('predicate-value', '任意 JSON 不能自动映射为强类型事实')
+        else narrativeFail('predicate-value', new SfForwardedCopy("/source_076b64ec001d9ab58c8ab808",'任意 JSON 不能自动映射为强类型事实'))
         const base = await envelope(source, 'assertion', row)
-        if (base.modality !== 'established') narrativeFail('fact-modality', 'Canon 事实不能被注释改写成角色误信或未来计划')
+        if (base.modality !== 'established') narrativeFail('fact-modality', new SfForwardedCopy("/source_b7413f10210be937cdebbcc6",'Canon 事实不能被注释改写成角色误信或未来计划'))
         add(source, { ...base, kind: 'assertion', payload: { subjectRef, predicateKey: predicate.key, value: typed,
           polarity: row.narrativeAssertionV1?.polarity ?? 'positive',
           supersedesRefs: row.supersedesFactId == null ? [] : [registeredFk(source, 'supersedesFactId', 'assertion')] } })
         if (row.narrativeRuleV1) {
-          if (!predicate.constitution) narrativeFail('rule-predicate', '只有已登记宪法谓词能投影为规则')
+          if (!predicate.constitution) narrativeFail('rule-predicate', new SfForwardedCopy("/source_2efde6cebab0d5f70a4c99cf",'只有已登记宪法谓词能投影为规则'))
           add(source, { ...await envelope(source, 'rule', row), kind: 'rule', payload: { scopeRefs: [subjectRef],
             statement: String(row.value), strength: 'advisory', validatorRef: null, preconditionRefs: row.narrativeRuleV1.preconditions.map(ref) } })
         }
       } else if (projector.kind === 'relation') {
         if (row.narrativeRelationV1?.causeEvent && !row.narrativeEvidenceV1?.some(item => item.supportRole === 'supports')) {
-          narrativeFail('dependency-evidence', '关系变化的原因必须有支持证据')
+          narrativeFail('dependency-evidence', new SfForwardedCopy("/source_fbd728bc5d1ce7cbde2df03d",'关系变化的原因必须有支持证据'))
         }
         add(source, { ...await envelope(source, 'relation', row), kind: 'relation', payload: {
           fromRef: registeredFk(source, 'fromCharacterId', 'entity'), toRef: registeredFk(source, 'toCharacterId', 'entity'),
@@ -313,13 +314,13 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
         } })
       } else if (projector.kind === 'epistemic-event') {
         const payload = row.narrativeEpistemicV1
-        if (!payload) narrativeFail('epistemic-metadata', '认知缺少显式命题值、态度和修正链注释')
+        if (!payload) narrativeFail('epistemic-metadata', new SfForwardedCopy("/source_5af3f9f745e13fd4eee8f8c3",'认知缺少显式命题值、态度和修正链注释'))
         if ((row.action === 'mislearn' && payload.attitude !== 'believe')
           || (row.action === 'correct' && payload.transition !== 'revise')
           || (row.action === 'forget' && payload.transition !== 'forget')
           || (row.action === 'learn' && payload.transition !== 'acquire')
           || (row.action === 'mislearn' && (payload.transition !== 'acquire' || payload.assertedValue.kind !== 'text'
-            || payload.assertedValue.value !== row.belief))) narrativeFail('epistemic-conflict', '新注释与已有认知动作或误信原值冲突')
+            || payload.assertedValue.value !== row.belief))) narrativeFail('epistemic-conflict', new SfForwardedCopy("/source_47d74e1013ff9e19de6dda14",'新注释与已有认知动作或误信原值冲突'))
         add(source, { ...await envelope(source, 'epistemic-event', row), kind: 'epistemic-event', payload: {
           holderRef: registeredFk(source, 'characterId', 'entity'), propositionRef: registeredFk(source, 'factId', 'assertion'),
           assertedValue: value(payload.assertedValue), transition: payload.transition, attitude: payload.attitude,
@@ -327,26 +328,26 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
           revisesRef: payload.revises && ref({ kind: 'epistemic-event', source: payload.revises, subKey: 'root' }),
         } })
       } else if (projector.kind === 'development') {
-        if (!row.narrativeDevelopmentsV1?.length) narrativeFail('development-metadata', '计划文本尚未标注稳定发展原子')
+        if (!row.narrativeDevelopmentsV1?.length) narrativeFail('development-metadata', new SfForwardedCopy("/source_ec43972e978fb56601ebc3e6",'计划文本尚未标注稳定发展原子'))
         for (const item of row.narrativeDevelopmentsV1) {
           const metadata = { ...row, ...item }, base = await envelope(source, 'development', metadata, item.semanticSubKey)
           const resolved = item.state === 'resolved' || item.state === 'fulfilled'
           if ((row.status === 'planned' && base.modality !== 'intent') || (resolved && (base.modality !== 'established'
-            || !item.resolutionEvidenceKeys.length))) narrativeFail('development-evidence', '计划不能冒充已兑现；兑现必须有明确证据')
+            || !item.resolutionEvidenceKeys.length))) narrativeFail('development-evidence', new SfForwardedCopy("/source_82196ef8176274c1c43f6ea5",'计划不能冒充已兑现；兑现必须有明确证据'))
           const evidenceIds = item.resolutionEvidenceKeys.map(key => {
             const id = `evidence:v1:${encodeURIComponent(source.key)}:${encodeURIComponent(item.semanticSubKey)}:${encodeURIComponent(key)}`
-            if (!base.evidenceIds.includes(id)) narrativeFail('development-evidence', '兑现证据不在该发展原子中')
+            if (!base.evidenceIds.includes(id)) narrativeFail('development-evidence', new SfForwardedCopy("/source_777e686e0204ff2724c01326",'兑现证据不在该发展原子中'))
             return id
           })
           add(source, { ...base, kind: 'development', payload: { developmentType: item.developmentType, ownerRefs: item.owners.map(entity),
             memberRefs: item.members.map(ref), state: item.state, transitionEventRefs: item.transitions.map(ref), resolutionEvidenceIds: evidenceIds } })
         }
       } else if (projector.kind === 'disclosure') {
-        if (!row.narrativeDisclosuresV1?.length) narrativeFail('disclosure-metadata', '正文未标注揭示原子，不自动推断谁知道')
+        if (!row.narrativeDisclosuresV1?.length) narrativeFail('disclosure-metadata', new SfForwardedCopy("/source_55c37a717ef893717c9d763a",'正文未标注揭示原子，不自动推断谁知道'))
         for (const item of row.narrativeDisclosuresV1) {
           const base = await envelope(source, 'disclosure', { ...row, ...item }, item.semanticSubKey)
           const spanRef = `evidence:v1:${encodeURIComponent(source.key)}:${encodeURIComponent(item.semanticSubKey)}:${encodeURIComponent(item.evidenceKey)}`
-          if (!base.evidenceIds.includes(spanRef)) narrativeFail('disclosure-evidence', '揭示缺少原文证据')
+          if (!base.evidenceIds.includes(spanRef)) narrativeFail('disclosure-evidence', new SfForwardedCopy("/source_6aa406f43d73eaa67ce57410",'揭示缺少原文证据'))
           add(source, { ...base, kind: 'disclosure', payload: { subjectRefs: item.subjects.map(ref), audienceKeys: item.audienceKeys,
             sequenceKey, unitKey: row.ragDocumentId as string, spanRef } })
         }
@@ -409,7 +410,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
     const target = resolveNarrativeDomainReferenceV1(capture, mapping.targetWorldGroup)
     if (timeContext.timelines.find(timeline => timeline.timelineKey === mapping.fromTimelineKey)?.worldKey !== source.row.ragDocumentId
       || timeContext.timelines.find(timeline => timeline.timelineKey === mapping.toTimelineKey)?.worldKey !== target.row.ragDocumentId) {
-      narrativeFail('mapping-scope', '时制映射的来源/目标世界与显式声明不一致')
+      narrativeFail('mapping-scope', new SfForwardedCopy("/source_9365a51238685db094853e94",'时制映射的来源/目标世界与显式声明不一致'))
     }
   }
   // Chronology itself is a closed deterministic contract. Invalid mapping or
@@ -432,17 +433,17 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
       try {
         validateNarrativeTimeReferencesV1(record.time, activeContext)
         forEachNarrativeReferenceV1(record, reference => {
-          if (!ids.has(reference.semanticId)) narrativeFail('dependency-gap', '原子引用指向未选入、未确认或无效来源')
+          if (!ids.has(reference.semanticId)) narrativeFail('dependency-gap', new SfForwardedCopy("/source_c83a3839ed9e5b0a560121bd",'原子引用指向未选入、未确认或无效来源'))
         })
-        if (record.dependencies.some(item => !ids.has(item.semanticId))) narrativeFail('dependency-gap', '硬依赖闭包不完整')
+        if (record.dependencies.some(item => !ids.has(item.semanticId))) narrativeFail('dependency-gap', new SfForwardedCopy("/source_f82f6f5b4722e8f500dab813",'硬依赖闭包不完整'))
         if (record.modality === 'established' && record.dependencies.some(item => item.role === 'causes'
           && byId.get(item.semanticId)!.modality === 'intent')) {
-          narrativeFail('dependency-state', '未来意图不能作为已发生内容的确定原因')
+          narrativeFail('dependency-state', new SfForwardedCopy("/source_e8aa53108fc33e2394cafb09",'未来意图不能作为已发生内容的确定原因'))
         }
         const occurred = (event: SemanticRefV1<'event'>) => {
           const target = byId.get(event.semanticId)
           if (!target || target.kind !== 'event' || target.modality !== 'established') {
-            narrativeFail('dependency-state', '计划/假设事件不能成为已发生的原因、认知来源或兑现证据')
+            narrativeFail('dependency-state', new SfForwardedCopy("/source_1baf1c057549e30460c64f0e",'计划/假设事件不能成为已发生的原因、认知来源或兑现证据'))
           }
         }
         if (record.kind === 'relation' && record.payload.causeEventRef) occurred(record.payload.causeEventRef)
@@ -451,20 +452,20 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
         if (record.kind === 'assertion') for (const prior of record.payload.supersedesRefs) {
           const target = byId.get(prior.semanticId)
           if (target?.kind !== 'assertion' || target.payload.predicateKey !== record.payload.predicateKey
-            || target.payload.subjectRef.semanticId !== record.payload.subjectRef.semanticId) narrativeFail('supersedes', '历史状态的主体或谓词不一致')
+            || target.payload.subjectRef.semanticId !== record.payload.subjectRef.semanticId) narrativeFail('supersedes', new SfForwardedCopy("/source_e8c8e3f0ac8d5a5e215106ee",'历史状态的主体或谓词不一致'))
         }
         const narration = record.time.narratedAt
         if (narration && !evidence.some(span => record.evidenceIds.includes(span.evidenceId)
           && span.sourceResourceKey.endsWith(`:${narration.unitKey}`) && narration.spanStart >= span.start && narration.spanStart < span.end
           && sources.some(source => source.sourceResourceKey === span.sourceResourceKey && source.sourceRevision === span.sourceRevision
             && source.fieldPointer === span.fieldPointer && (new TextEncoder().encode(source.text)[narration.spanStart] & 0xc0) !== 0x80))) {
-          narrativeFail('narration-evidence', '叙述位置必须落在该记录的实际原文证据中')
+          narrativeFail('narration-evidence', new SfForwardedCopy("/source_71051680cae8f21830a3bfde",'叙述位置必须落在该记录的实际原文证据中'))
         }
         if (record.kind === 'disclosure') {
           if (!activeContext.sequences.some(sequence => sequence.sequenceKey === record.payload.sequenceKey
             && sequence.units.some(unit => unit.unitKey === record.payload.unitKey))
             || !evidence.some(span => span.evidenceId === record.payload.spanRef && span.sourceResourceKey.endsWith(`:${record.payload.unitKey}`))) {
-            narrativeFail('disclosure-evidence', '揭示必须有可解析规范章序和同章原文证据')
+            narrativeFail('disclosure-evidence', new SfForwardedCopy("/source_24678672033c5a1c7004a7d1",'揭示必须有可解析规范章序和同章原文证据'))
           }
         }
         next.push(record)
@@ -498,7 +499,7 @@ export async function projectNarrativeDomainCaptureV1(capture: NarrativeDomainCa
       return { ...record, visibility: effective }
     })
     if (!changed) break
-    if (pass === included.length) narrativeFail('visibility', '可见范围闭包未收敛')
+    if (pass === included.length) narrativeFail('visibility', new SfForwardedCopy("/source_0061c3cd052089f35a4226a3",'可见范围闭包未收敛'))
   }
   const evidenceIds = new Set([...included.flatMap(record => record.evidenceIds), ...finalTimeContext.mappings.flatMap(mapping => mapping.evidenceIds)])
   const uniqueEvidence = [...new Map(evidence.filter(item => evidenceIds.has(item.evidenceId)).map(item => [item.evidenceId, item])).values()]

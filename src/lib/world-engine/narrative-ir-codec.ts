@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import {
   NARRATIVE_KINDS_V1, type EvidenceSpanV1, type NarrativeEnvelopeV1, type NarrativeIdentityAliasV1,
   type NarrativeIRBundleV1, type NarrativePayloadsV1, type NarrativeRecordV1, type NarrativeScopeV1,
@@ -26,7 +27,7 @@ export const semanticRefDecoderV1 = <K extends SemanticKindV1>(kinds: readonly K
   // The kind check below already parses and validates the complete identity;
   // avoid decoding the same URI a second time for every edge.
   const ref = objectV1<SemanticRefV1<K>>({ kind: enumV1(kinds), semanticId: keyV1, revisionHash: hashV1 })(value, path)
-  if (parseNarrativeSemanticIdV1(ref.semanticId).kind !== ref.kind) narrativeFail('ref-kind', '引用 kind 与 semanticId 不一致')
+  if (parseNarrativeSemanticIdV1(ref.semanticId).kind !== ref.kind) narrativeFail('ref-kind', new SfForwardedCopy("/source_4f314da2821cad84f34c5447",'引用 kind 与 semanticId 不一致'))
   return ref
 }
 const ref = semanticRefDecoderV1(NARRATIVE_KINDS_V1)
@@ -39,12 +40,12 @@ const assertionRef = semanticRefDecoderV1(['assertion'])
 export const typedValueDecoderV1: DecoderV1<TypedValueV1> = (value, path) => {
   switch ((value as TypedValueV1 | null)?.kind) {
     case 'boolean': return objectV1<Extract<TypedValueV1, { kind: 'boolean' }>>({ kind: enumV1(['boolean']), value: (item, at) => {
-      if (typeof item !== 'boolean') narrativeFail('shape', `${at} 必须是 boolean`)
+      if (typeof item !== 'boolean') narrativeFail('shape', ((sfForwardedP0) => new SfForwardedCopy("/source_ffcc1906c85709f3851d8e6c",`${sfForwardedP0} 必须是 boolean`,{p0:sfForwardedP0}))(sfForwardedParameter(at)))
       return item
     } })(value, path)
     case 'decimal': return objectV1<Extract<TypedValueV1, { kind: 'decimal' }>>({ kind: enumV1(['decimal']), unit: nullableV1(keyV1), value: (item, at) => {
       const text = textV1(item, at)
-      if (!/^-?(0|[1-9][0-9]*)(\.[0-9]*[1-9])?$/.test(text) || text === '-0') narrativeFail('decimal', 'decimal 必须是规范十进制字符串')
+      if (!/^-?(0|[1-9][0-9]*)(\.[0-9]*[1-9])?$/.test(text) || text === '-0') narrativeFail('decimal', new SfForwardedCopy("/source_751311450fbb34926d8293fe",'decimal 必须是规范十进制字符串'))
       return text
     } })(value, path)
     case 'text': return objectV1<Extract<TypedValueV1, { kind: 'text' }>>({ kind: enumV1(['text']), value: textV1 })(value, path)
@@ -52,16 +53,16 @@ export const typedValueDecoderV1: DecoderV1<TypedValueV1> = (value, path) => {
     case 'entity-ref': return objectV1<Extract<TypedValueV1, { kind: 'entity-ref' }>>({ kind: enumV1(['entity-ref']), value: entityRef })(value, path)
     case 'ordered-set': {
       const set = objectV1<Extract<TypedValueV1, { kind: 'ordered-set' }>>({ kind: enumV1(['ordered-set']), values: arrayV1(typedValueDecoderV1) })(value, path)
-      if (set.values.some(item => item.kind === 'ordered-set')) narrativeFail('value-depth', 'v1 ordered-set 仅包含原子值')
-      if (new Set(set.values.map(item => canonicalNarrativeJsonV1(item))).size !== set.values.length) narrativeFail('duplicate', '有序集合值重复')
+      if (set.values.some(item => item.kind === 'ordered-set')) narrativeFail('value-depth', new SfForwardedCopy("/source_3f9505240da6614b66190d1b",'v1 ordered-set 仅包含原子值'))
+      if (new Set(set.values.map(item => canonicalNarrativeJsonV1(item))).size !== set.values.length) narrativeFail('duplicate', new SfForwardedCopy("/source_af2eb40208a85a8e2a9087e0",'有序集合值重复'))
       return set
     }
-    default: return narrativeFail('value-kind', `${path} 未知 typed value`)
+    default: return narrativeFail('value-kind', ((sfForwardedP02) => new SfForwardedCopy("/source_3427f82ffad7763e22e37d70",`${sfForwardedP02} 未知 typed value`,{p0:sfForwardedP02}))(sfForwardedParameter(path)))
   }
 }
 const setOf = <T>(decoder: DecoderV1<T>, identity: (item: T) => string): DecoderV1<T[]> => (value, path) => {
   const values = arrayV1(decoder)(value, path)
-  if (new Set(values.map(identity)).size !== values.length) narrativeFail('duplicate', `${path} 包含重复项`)
+  if (new Set(values.map(identity)).size !== values.length) narrativeFail('duplicate', ((sfForwardedP03) => new SfForwardedCopy("/source_39613cf9696ba579e1eccda5",`${sfForwardedP03} 包含重复项`,{p0:sfForwardedP03}))(sfForwardedParameter(path)))
   return values.sort((a, b) => compareUnicodeCodePointsV1(identity(a), identity(b)))
 }
 const refs = <K extends SemanticKindV1>(kinds: readonly K[]) => setOf(semanticRefDecoderV1(kinds), r => r.semanticId)
@@ -94,7 +95,7 @@ const envelopeShape: { [K in keyof NarrativeEnvelopeV1]: DecoderV1<NarrativeEnve
   reviewState: enumV1(['accepted', 'candidate', 'conflict', 'stale', 'rejected', 'source-missing', 'historical']),
   authority: enumV1(['author-confirmed', 'author-declared', 'derived', 'model-proposed']),
   confidence: nullableV1((value, path) => {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) narrativeFail('confidence', `${path} 必须在 [0,1]`)
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) narrativeFail('confidence', ((sfForwardedP04) => new SfForwardedCopy("/source_8cde53e09fc1c93492b6053d",`${sfForwardedP04} 必须在 [0,1]`,{p0:sfForwardedP04}))(sfForwardedParameter(path)))
     return value
   }),
   time: narrativeTimeDecoderV1, perspectiveKeys: uniqueKeysV1, visibility: visibilityDecoder, evidenceIds: uniqueKeysV1,
@@ -108,28 +109,28 @@ const recordDecoder: DecoderV1<NarrativeRecordV1> = (value, path) => {
   const kind = enumV1(NARRATIVE_KINDS_V1)((value as NarrativeRecordV1 | null)?.kind, `${path}.kind`)
   const record = objectV1({ ...envelopeShape, payload: payloadDecoders[kind] as DecoderV1<NarrativePayloadsV1[SemanticKindV1]> })(value, path) as NarrativeRecordV1
   const identity = parseNarrativeSemanticIdV1(record.semanticId)
-  if (identity.kind !== kind || identity.ownerKey !== narrativeOwnerKeyV1(record.scope.owner)) narrativeFail('identity', '信封 owner/kind 与身份不一致')
+  if (identity.kind !== kind || identity.ownerKey !== narrativeOwnerKeyV1(record.scope.owner)) narrativeFail('identity', new SfForwardedCopy("/source_55cb867c32c713cac021c5fa",'信封 owner/kind 与身份不一致'))
   const spec = narrativeResourceIdentitySpecV1(identity.source.resourceKind)
   if (record.provenance.sourceResourceKey !== `${spec.resourceIdentity!.contextKind}:${identity.source.sourceUid}`) {
-    narrativeFail('provenance', '身份与来源资源 key 不一致')
+    narrativeFail('provenance', new SfForwardedCopy("/source_4f1622c5cc6f3464285bef05",'身份与来源资源 key 不一致'))
   }
-  if (record.authorUpdatedAt < record.authorCreatedAt) narrativeFail('audit-time', '审计修改时间早于创建')
+  if (record.authorUpdatedAt < record.authorCreatedAt) narrativeFail('audit-time', new SfForwardedCopy("/source_2aae4fb52c9ca33b76012a58",'审计修改时间早于创建'))
   if (record.visibility.class === 'restricted' ? record.visibility.audienceKeys.length === 0 : record.visibility.audienceKeys.length !== 0) {
-    narrativeFail('visibility', 'restricted 必须声明受众，其他分类不能夹带受众授权')
+    narrativeFail('visibility', new SfForwardedCopy("/source_d4f712932f03c1862d24b0bc",'restricted 必须声明受众，其他分类不能夹带受众授权'))
   }
-  if (record.modality === 'intent' && record.visibility.class !== 'author-only') narrativeFail('intent-visibility', 'v1 意图保持 author-only')
+  if (record.modality === 'intent' && record.visibility.class !== 'author-only') narrativeFail('intent-visibility', new SfForwardedCopy("/source_5113075c2fa1dd34ac6071cd",'v1 意图保持 author-only'))
   if (kind === 'entity' && record.kind === 'entity') {
     if (record.payload.entityType !== spec.resourceIdentity!.narrativeEntityType
-      || canonicalNarrativeJsonV1(identity.source) !== canonicalNarrativeJsonV1(record.payload.sourceIdentity)) narrativeFail('entity-kind', '实体类型/来源与注册表不一致')
+      || canonicalNarrativeJsonV1(identity.source) !== canonicalNarrativeJsonV1(record.payload.sourceIdentity)) narrativeFail('entity-kind', new SfForwardedCopy("/source_aeb0191624177a9838f570b4",'实体类型/来源与注册表不一致'))
   }
   if (record.kind === 'event') {
     if ((record.payload.eventType === 'observation') !== (record.payload.observerRef !== null)
       || (record.payload.eventType === 'communication') !== (record.payload.communication !== null)
-      || record.payload.communication?.recipientRefs.length === 0) narrativeFail('event-variant', '观察/通信必须提供对应 typed payload')
+      || record.payload.communication?.recipientRefs.length === 0) narrativeFail('event-variant', new SfForwardedCopy("/source_1f3a79b1b724e4038b25484a",'观察/通信必须提供对应 typed payload'))
   }
-  if (record.kind === 'rule' && record.payload.strength === 'hard' && !record.payload.validatorRef) narrativeFail('hard-rule', 'hard rule 必須有版本化 validator')
+  if (record.kind === 'rule' && record.payload.strength === 'hard' && !record.payload.validatorRef) narrativeFail('hard-rule', new SfForwardedCopy("/source_351152bbfd5a97b6daa50c9a",'hard rule 必須有版本化 validator'))
   if (record.kind === 'epistemic-event' && ((record.payload.transition === 'revise') !== (record.payload.revisesRef !== null)
-    || (record.payload.transition === 'deny-awareness' && record.payload.attitude !== 'unaware'))) narrativeFail('epistemic-transition', '认知修订/不知声明结构不闭合')
+    || (record.payload.transition === 'deny-awareness' && record.payload.attitude !== 'unaware'))) narrativeFail('epistemic-transition', new SfForwardedCopy("/source_46b0b0938e954a15089c71fd",'认知修订/不知声明结构不闭合'))
   record.time.disclosedAt = setOf(objectV1({ audienceKey: keyV1, sequenceKey: keyV1, unitKey: keyV1 }), canonicalNarrativeJsonV1)(record.time.disclosedAt, 'disclosedAt')
   return record
 }
@@ -144,7 +145,7 @@ const aliasDecoder: DecoderV1<NarrativeIdentityAliasV1> = objectV1<NarrativeIden
 function parsedInput(input: unknown): unknown {
   let value = input
   if (typeof input === 'string') {
-    try { value = JSON.parse(input) } catch { narrativeFail('json', '不是合法 JSON') }
+    try { value = JSON.parse(input) } catch { narrativeFail('json', new SfForwardedCopy("/source_e69d6032f72bf877d8ca8f95",'不是合法 JSON')) }
   }
   assertNarrativeJsonV1(value)
   return value
@@ -168,7 +169,7 @@ export function parseNarrativeIRBundleV1(input: unknown): NarrativeIRBundleV1 {
   context.mappings.sort((a, b) => compareUnicodeCodePointsV1(a.mappingKey, b.mappingKey))
   const bundleScopeKey = canonicalNarrativeJsonV1(bundle.scope)
   for (const record of bundle.records) {
-    if (canonicalNarrativeJsonV1(record.scope) !== bundleScopeKey) narrativeFail('scope', '同一 IR bundle 不允许混装 owner/branch/revision')
+    if (canonicalNarrativeJsonV1(record.scope) !== bundleScopeKey) narrativeFail('scope', new SfForwardedCopy("/source_847abcf0e0d763b59f1de492",'同一 IR bundle 不允许混装 owner/branch/revision'))
   }
   return bundle
 }

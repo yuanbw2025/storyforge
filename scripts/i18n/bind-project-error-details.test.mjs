@@ -30,6 +30,23 @@ async function executable(source) {
 }
 const helpers = 'function fail(message:string):never{throw new Error(`[parser] ${message}`)}\n'
 
+test('a direct diagnostic-forwarding sink localizes proven helper inputs without adding a wrapper message', async () => {
+  const source = 'import {ProjectCopyDiagnosticError as DiagnosticError} from "../i18n/project-copy-value";'
+    + 'function fail(message:string):never{throw new DiagnosticError(message)}'
+    + 'function check(value:unknown,label:string){if(value===null)fail(`${label} 无效`)}'
+    + 'export function run(){try{check(null,"固定字段")}catch(error){return error}}'
+    + 'export {installProjectCopyReader} from "../i18n/project-copy-value"'
+  const result = convert(source), before = await executable(source), after = await executable(result.source)
+  assert.equal(result.bindings.length, 2)
+  const a = before.run(), b = after.run()
+  assert.equal(b.message, a.message); assert.equal(JSON.stringify(b), JSON.stringify(a))
+  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Field').replace('无效', 'invalid')]))
+  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  assert.equal(b.formatNative('en'), 'Field invalid')
+  const fake = source.replace('../i18n/project-copy-value', '../other')
+  assert.equal(convert(fake).bindings.length, 0)
+})
+
 test('diagnostic-only helper closure localizes nested field labels and paths, preserving author bytes and coercion order', async () => {
   const source = helpers + 'function check(value:unknown,label:string){if(value===null)fail(`${label} 无效`)}\n'
     + 'function nested(value:unknown,label:string,index:string){check(value,`${label}[${index}].key`)}\n'

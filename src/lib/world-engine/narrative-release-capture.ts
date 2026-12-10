@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types/world-ownership'
@@ -26,7 +27,7 @@ export function captureWorldReleaseInputInTransactionV4(input: WorldReleaseCaptu
 /** These indexes prove local restoration during derivation, outside the wire. */
 export function captureWorldReleaseSourceInTransactionV4(input: WorldReleaseCaptureRequestV4) {
   if (input.compilerVersion !== undefined && !NARRATIVE_DOMAIN_COMPILERS_V4.includes(input.compilerVersion)) {
-    narrativeFail('compiler-version', '叙事封存编译器版本不受支持')
+    narrativeFail('compiler-version', new SfForwardedCopy("/source_2827dc295940935d15bc2d3b",'叙事封存编译器版本不受支持'))
   }
   return Dexie.Promise.all([
     db.projects.get(input.scope.projectId), db.worlds.get(input.scope.worldId), db.works.get(input.scope.workId),
@@ -34,13 +35,13 @@ export function captureWorldReleaseSourceInTransactionV4(input: WorldReleaseCapt
   ]).then(([project, world, work, derivations]) => {
     if (!project || !world || !work || world.projectId !== project.id || work.projectId !== project.id || work.worldId !== world.id
       || project.workspacePurpose !== 'world-engine' || !isShareableWorld(world)) {
-      narrativeFail('release-owner', 'v4 封存必须明确选择世界引擎草稿；独立作品须先显式派生')
+      narrativeFail('release-owner', new SfForwardedCopy("/source_6e244c9cca76cd84175741f2",'v4 封存必须明确选择世界引擎草稿；独立作品须先显式派生'))
     }
     const lineages = derivations.filter(row => row.narrativeLineageJson !== undefined)
-    if (lineages.length > 1 || lineages.some(row => row.projectId !== project.id)) narrativeFail('release-lineage', '世界派生来源不唯一或不属于当前工作区')
+    if (lineages.length > 1 || lineages.some(row => row.projectId !== project.id)) narrativeFail('release-lineage', new SfForwardedCopy("/source_433476343b37e577ae017860",'世界派生来源不唯一或不属于当前工作区'))
     const lineage = lineages[0] && parseNarrativeLineageV1(JSON.parse(lineages[0].narrativeLineageJson!))
-    if (lineage && (lineage.targetWorldCode !== world.code || lineage.sourceContentHash !== lineages[0].sourceContentHash)) narrativeFail('release-lineage', '派生回执与世界来源不匹配')
-    if (input.includeWorkSources !== undefined && typeof input.includeWorkSources !== 'boolean') narrativeFail('release-lineage', '作品来源选择必须明确')
+    if (lineage && (lineage.targetWorldCode !== world.code || lineage.sourceContentHash !== lineages[0].sourceContentHash)) narrativeFail('release-lineage', new SfForwardedCopy("/source_cd87d97faf96f49b15fd71b1",'派生回执与世界来源不匹配'))
+    if (input.includeWorkSources !== undefined && typeof input.includeWorkSources !== 'boolean') narrativeFail('release-lineage', new SfForwardedCopy("/source_a495b75d900120a294a0bcd0",'作品来源选择必须明确'))
     const sourceWorkCode = input.includeWorkSources ? work.code : lineage?.sourceOwner.kind === 'work' ? lineage.sourceOwner.workCode : null
     return Dexie.Promise.resolve(captureNarrativeDomainInTransactionV1({ scope: input.scope,
       owner: { kind: 'world', worldCode: world.code, sourceWorkCode: input.includeWorkSources ? work.code : null } })).then(captured => {

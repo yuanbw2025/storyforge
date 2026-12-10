@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { WorldReleaseCompiledV4, WorldReleaseSemanticContentV4, WorldReleaseManifestV4 } from '../types/narrative-release'
 import type { WorldImpactPlanV1 } from '../types/world-impact'
 import type { NarrativeIndexReuseReceiptV1 } from './narrative-index'
@@ -46,7 +47,7 @@ export async function planNarrativeReleaseUpdateV1(base: WorldReleaseManifestV4,
  * full, and are honestly recorded in the receipt. Nothing is persisted here. */
 export async function compileNarrativeReleaseIncrementalV1(input: Omit<WorldReleaseSemanticContentV4, 'narrative'>,
   baseline: NarrativeIncrementalBaseV1): Promise<NarrativeCompilationResultV1> {
-  if (baseline.version !== 1) narrativeFail('incremental-version', '增量基线版本不受支持')
+  if (baseline.version !== 1) narrativeFail('incremental-version', new SfForwardedCopy("/source_3942bf82b1ff9404f647acaa",'增量基线版本不受支持'))
   const base = await verifyWorldReleaseContentV4({ manifest: baseline.manifestJson, expectedContentHash: baseline.contentHash,
     expectedWorldCode: input.worldCode, retainIncrementalShards: true })
   const { content, semanticRootHash } = await prepareNarrativeReleaseContentV4(input)

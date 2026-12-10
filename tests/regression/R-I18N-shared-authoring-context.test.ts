@@ -61,9 +61,10 @@ it('keeps full English extraction and one repair in the saved language across re
   const draft = JSON.stringify({ annotations: { narrativeModalityV1: 'intent',
     narrativeVisibilityV1: { class: 'author-only', audienceKeys: [], policyVersion: 'review-v1' } }, clearFields: [] })
   const original = await db.storyTimelineEvents.get(fixture.event.id), selectionBefore = structuredClone(selection)
+  const invalidDraft = JSON.stringify({ annotations: { unregisteredField: 'author payload' }, clearFields: [] })
   const read = vi.spyOn(assembly, 'assembleContext')
   const runAI = vi.fn(async () => ({ output: draft, durationMs: 1 }))
-    .mockImplementationOnce(async () => { await changeLanguage('fr'); return { output: '{bad', durationMs: 1 } })
+    .mockImplementationOnce(async () => { await changeLanguage('fr'); return { output: invalidDraft, durationMs: 1 } })
   const generated = await generateNarrativeAnnotationCandidateV1({ scope, selection, instruction: author,
     modelIdentity: { provider: 'fixture', model: 'test-only' }, runAI })
   expect(runAI).toHaveBeenCalledTimes(2)
@@ -76,10 +77,11 @@ it('keeps full English extraction and one repair in the saved language across re
   }
   const repairMessages = calls[1][0]
   expect(repairMessages[repairMessages.length - 1].content).not.toContain('只修复以下协议')
+  expect(repairMessages[repairMessages.length - 1].content).not.toMatch(/\p{Script=Han}/u)
   expect(generated.snapshot.contract.executionBindings?.[0].instructionLocale).toBe('en')
   expect(read.mock.calls[0][0].locale).toBe('en'); expect(selection).toEqual(selectionBefore)
   expect(await db.storyTimelineEvents.get(fixture.event.id)).toEqual(original)
-  expect(generated.candidate.artifact.originalText).toBe('{bad')
+  expect(generated.candidate.artifact.originalText).toBe(invalidDraft)
   db.close(); await db.open()
   const restored = await readNarrativeAnnotationRunV1(scope, generated.snapshot.run.id)
   expect(restored.candidate).toEqual(generated.candidate)

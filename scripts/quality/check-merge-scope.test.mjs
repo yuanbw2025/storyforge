@@ -1595,6 +1595,14 @@ test('constitution extraction changes select saved-locale recovery and keep tran
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'))
 })
 
+test('forwarded diagnostics select native typed-error and transformer contracts without repeating them for translation-only edits', () => {
+  for (const file of ['src/i18n/project-copy-value.ts', 'src/lib/narrative-domain/json.ts', 'src/lib/agent/run/master-durable.ts', 'src/lib/world-engine/narrative-domain-candidate.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-forwarded-diagnostics.test.ts'), file)
+  }
+  assert.ok(plan(['scripts/i18n/bind-project-forwarded-errors.mjs'], present).nodeTests.includes('scripts/i18n/bind-project-forwarded-errors.test.mjs'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-forwarded-diagnostics.test.ts'))
+})
+
 test('style learning selects saved-title recovery for source changes and pure agreement checks for translation edits', () => {
   for (const file of ['src/lib/style/learning-agent.ts', 'src/lib/style/style-learning.ts', 'src/lib/agent/run/style-learning-durable.ts', 'src/stores/user-style.ts', 'src/i18n/style-learning-protocol.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-style-learning.test.ts'), file)

@@ -11756,6 +11756,30 @@
         "Other instructions and typed diagnostics,historical character context/evidence recovery,clients/players,42media and locale-sensitive rules.",
         "Full index remains2856a8b29;43+40+10 readers separately proved;final62553source-row gate remains strict."
       ]
+    },
+    {
+      "id": "forwarded-diagnostics-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "d57666979",
+      "status": "557forwarded-diagnostic-bindings-integrated;full-project-incomplete",
+      "scope": [
+        "24sourcefiles /557new bindings /528existing keys:196master durable diagnostic/label bindings and361narrative codec,reference,time,index,adoption and package messages.",
+        "Known tagged diagnostics retain native identity through existing domain errors;raw legacy messages/codes/JSON/coercion and all data/authorization gates unchanged. Existing single narrative repair formats known failures in captured locale.",
+        "Strict reviewed sink symbols and const aliases only;master reuses diagnostic-only closure.24source transforms replay exactly;2immutable code reviews retained. No master/host resource changes."
+      ],
+      "evidence": [
+        {
+          "command": "Native diagnostics and real English repair plus existing master/IR/domain/compile/lineage/query contracts,strict checks and scoped source audit",
+          "result": "153distinct Vitest +15distinct Node +1route pass;3168locale reads/2640controls;strict App/test andlint/resources pass.12IR corpus results/evidence retained,new source hashes/new pure dependencies on dated receipt;old receipt preserved. Master466104andhost508266cells retained. No actual network/model/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/forwarded-diagnostics-integration-20261211.json",
+      "remaining": [
+        "Coverage-gap strings,worker/serialized diagnostic boundaries and other typed-error families.",
+        "Other instructions,historical character context/evidence recovery,clients/player,42media and locale-sensitive rules.",
+        "Full index remains2856a8b29;43+40+10+557bindings separately proved;final62553source-row gate remains strict."
+      ],
+      "foundationCommit": "3b8117555"
     }
   ],
   "verificationPolicy": {
@@ -11791,7 +11815,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43shared-authoring,40constitution,10style-learning direct readers separately proved. App54492/player30219keys. Latest:5style-template foreign cells aligned with exact protocol headings,466099othermastercells and508266hostcells retained. Raw counts are not remaining defects or completion percentage.42media,875snapshot language-rule markers,other instructions/diagnostics/platform acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
+    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Full source snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43shared-authoring+40constitution+10style-learning+557diagnostic bindings separately proved,total650. App54492/player30219keys. Master466104cells andhost508266cells retained. Raw counts are not remaining defects or completion percentage. Gap/worker diagnostic boundaries,other instructions,42media,875snapshot rule markers and platform/full-project acceptance remain;foreignLocalesReady:false. Full table gate still rejects62553unreconciled source rows.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12469,6 +12493,30 @@
         "Other instructions and typed diagnostics,historical character context/evidence recovery,clients/players,42media and locale-sensitive rules.",
         "Full index remains2856a8b29;43+40+10 readers separately proved;final62553source-row gate remains strict."
       ]
+    },
+    "latestForwardedDiagnosticsBatch": {
+      "id": "forwarded-diagnostics-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "d57666979",
+      "status": "557forwarded-diagnostic-bindings-integrated;full-project-incomplete",
+      "scope": [
+        "24sourcefiles /557new bindings /528existing keys:196master durable diagnostic/label bindings and361narrative codec,reference,time,index,adoption and package messages.",
+        "Known tagged diagnostics retain native identity through existing domain errors;raw legacy messages/codes/JSON/coercion and all data/authorization gates unchanged. Existing single narrative repair formats known failures in captured locale.",
+        "Strict reviewed sink symbols and const aliases only;master reuses diagnostic-only closure.24source transforms replay exactly;2immutable code reviews retained. No master/host resource changes."
+      ],
+      "evidence": [
+        {
+          "command": "Native diagnostics and real English repair plus existing master/IR/domain/compile/lineage/query contracts,strict checks and scoped source audit",
+          "result": "153distinct Vitest +15distinct Node +1route pass;3168locale reads/2640controls;strict App/test andlint/resources pass.12IR corpus results/evidence retained,new source hashes/new pure dependencies on dated receipt;old receipt preserved. Master466104andhost508266cells retained. No actual network/model/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/forwarded-diagnostics-integration-20261211.json",
+      "remaining": [
+        "Coverage-gap strings,worker/serialized diagnostic boundaries and other typed-error families.",
+        "Other instructions,historical character context/evidence recovery,clients/player,42media and locale-sensitive rules.",
+        "Full index remains2856a8b29;43+40+10+557bindings separately proved;final62553source-row gate remains strict."
+      ],
+      "foundationCommit": "3b8117555"
     }
   }
 }

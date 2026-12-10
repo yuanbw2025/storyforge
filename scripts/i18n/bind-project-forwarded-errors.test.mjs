@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import path from 'node:path'
+import { Buffer } from 'node:buffer'
+import { build } from 'esbuild'
+import { bindProjectForwardedErrors } from './bind-project-forwarded-errors.mjs'
+import { collectRepositorySource } from './collect-source-text.mjs'
+import { findHan } from './inventory.mjs'
+import { formatMessage } from '../../src/i18n/message-contract.mjs'
+
+const file = 'src/lib/Pilot.ts'
+function collect(source, table = { rows: [] }) {
+  return collectRepositorySource({ table, includeEnglish: true,
+    files: [{ path: file, area: 'application', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
+}
+function convert(source) {
+  const original = collect(source), table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: original.rows }
+  const result = bindProjectForwardedErrors(file, source, original.indexed[0].occurrences)
+  const sorted = rows => [...rows].sort((a, b) => a[1].localeCompare(b[1]))
+  assert.deepEqual(sorted(collect(result.source, table).rows), sorted(original.rows))
+  return { ...result, table }
+}
+async function executable(source) {
+  const result = await build({ stdin: { contents: source, sourcefile: 'Pilot.ts', resolveDir: path.resolve('src/lib'), loader: 'ts' },
+    bundle: true, write: false, format: 'esm', platform: 'node', target: 'es2020', logLevel: 'silent' })
+  return import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'))
+}
+
+test('reviewed aliased diagnostic sink retains codes, legacy JSON, author bytes and coercion order', async () => {
+  const source = 'import {narrativeFail as reject} from "./world-engine/narrative-json";'
+    + 'export function run(first,next){try{reject("固定错误码",`固定字段 ${first} 无效 ${next()}`)}catch(error){return error}}'
+    + 'export {installProjectCopyReader} from "../i18n/project-copy-value"'
+  const result = convert(source), before = await executable(source), after = await executable(result.source)
+  assert.equal(result.bindings.length, 1)
+  function exercise(run) {
+    const events = [], author = { [Symbol.toPrimitive](hint) { events.push('author:' + hint); return 'Author 原文 {p1}' } }
+    return { error: run(author, () => { events.push('next'); return { [Symbol.toPrimitive](hint) { events.push('value:' + hint); return '後 😀' } } }), events }
+  }
+  const a = exercise(before.run), b = exercise(after.run)
+  assert.deepEqual(b.events, a.events)
+  assert.deepEqual(b.events, ['author:string', 'next', 'value:string'])
+  assert.equal(b.error.message, a.error.message)
+  assert.equal(JSON.stringify(b.error), JSON.stringify(a.error))
+  assert.equal(b.error.code, '固定错误码')
+  const row = result.table.rows.find(r => r[1] === result.bindings[0].key)
+  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, row[2].replace('固定字段', 'Field').replace('无效', 'invalid'), params) }))
+  assert.equal(b.error.formatNative('en'), '[narrative-ir:固定错误码] Field Author 原文 {p1} invalid 後 😀')
+  assert.equal(b.error.message, a.error.message)
+  let calls = 0
+  assert.equal(after.run(Symbol('author'), () => calls++).message, before.run(Symbol('author'), () => calls++).message)
+  assert.equal(calls, 0)
+})
+
+test('only diagnostic branches are tagged; machine codes and unsupported expressions remain unchanged', () => {
+  const source = 'import {narrativeFail as reject} from "./narrative-domain/json";'
+    + 'reject("原始错误码",ok ? "缺失字段" : "字段重复");reject("code","字段"+value);'
+    + 'function other(reject){reject("code","未知调用")}reject(...args)'
+  const result = convert(source)
+  assert.equal(result.bindings.length, 2)
+  assert.match(result.source, /reject\("原始错误码",ok \?/)
+  assert.match(result.source, /reject\("code","字段"\+value\)/)
+  assert.match(result.source, /reject\("code","未知调用"\)/)
+  assert.match(result.source, /reject\(\.\.\.args\)/)
+  assert.equal(convert('import {narrativeFail} from "./other";narrativeFail("code","未知来源")').bindings.length, 0)
+  assert.equal(convert('import * as api from "./narrative-domain/json";api.narrativeFail("code","动态入口")').bindings.length, 0)
+})
+
+test('a const forwarding alias widens only its diagnostic parameter and rejects unrelated arrow bodies', () => {
+  const source = 'import {narrativeFail} from "./world-engine/narrative-json";'
+    + 'const fail=(message:string):never=>narrativeFail("package",message);fail("固定失败");'
+    + 'const other=(message:string)=>consume(message);other("业务值");'
+  const result = convert(source)
+  assert.equal(result.bindings.length, 1)
+  assert.match(result.source, /message:string \| SfForwardedFragment/)
+  assert.match(result.source, /other\("业务值"\)/)
+})
+
+test('comma interpolation remains one ordered capture argument', async () => {
+  const source = 'import {narrativeFail} from "./world-engine/narrative-json";'
+    + 'export function run(first,next){try{narrativeFail("code",`固定错误 ${first(), next()}`)}catch(error){return error}}'
+  const result = convert(source), before = await executable(source), after = await executable(result.source)
+  function exercise(run) { const events=[];const error=run(()=>events.push('first'),()=>{events.push('next');return '作者'});return{message:error.message,events} }
+  assert.deepEqual(exercise(after.run), exercise(before.run))
+})

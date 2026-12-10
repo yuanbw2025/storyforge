@@ -107,9 +107,11 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/check-resources.test.mjs')
   }
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'scripts/i18n/bind-project-error-details.mjs',
-    'scripts/i18n/bind-project-error-details.test.mjs'].includes(path))) {
+    'scripts/i18n/bind-project-error-details.test.mjs', 'scripts/i18n/bind-project-forwarded-errors.mjs',
+    'scripts/i18n/bind-project-forwarded-errors.test.mjs'].includes(path))) {
     nodeTests.add('scripts/i18n/project-copy-error.test.mjs')
     nodeTests.add('scripts/i18n/bind-project-error-details.test.mjs')
+    nodeTests.add('scripts/i18n/bind-project-forwarded-errors.test.mjs')
   }
   for (const path of nodeSources) {
     const sibling = path.replace(/(\.[cm]?js)$/, '.test$1')
@@ -134,6 +136,9 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => path === 'src/i18n/project-copy-value.ts' || path === 'src/lib/agent/run/master-durable.ts'
+    || /^src\/lib\/narrative-domain\//.test(path) || /^src\/lib\/world-engine\/narrative-/.test(path)
+    || path === 'src/lib/consistency/world-impact.ts')) units.push('tests/regression/R-I18N-forwarded-diagnostics.test.ts')
   if (registryCaptionSource || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-field-captions.test.ts')
   if (paths.some(path => ['src/i18n/registered-field-captions.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts', 'src/i18n/editor-ui.ts'].includes(path))) units.push('tests/regression/R-I18N-registry-caption-surfaces.test.tsx')
   if (paths.includes('src/lib/editor/registered-text-replacement.ts')) units.push('tests/regression/R-EDITOR6-registered-replacement.test.ts')

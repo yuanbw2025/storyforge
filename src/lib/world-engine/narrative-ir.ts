@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type {
   EvidenceSpanV1, NarrativeEvidenceSourceV1, NarrativeIRBundleV1, NarrativeRecordV1, SemanticRefV1,
 } from '../types/narrative-ir'
@@ -53,18 +54,18 @@ export async function verifyNarrativeEvidenceV1(evidence: EvidenceSpanV1, source
 }
 async function verifyEvidenceBytes(evidence: EvidenceSpanV1, source: NarrativeEvidenceSourceV1,
   bytes: Uint8Array, sourceContentHash?: string): Promise<void> {
-  if (sourceKey(evidence) !== sourceKey(source)) narrativeFail('evidence-source', '证据源/字段/版本不一致')
+  if (sourceKey(evidence) !== sourceKey(source)) narrativeFail('evidence-source', new SfForwardedCopy("/source_69cc64d644214d6dc6ed37f7",'证据源/字段/版本不一致'))
   if (evidence.normalizationVersion !== 'raw-utf8-v1' || !Number.isSafeInteger(evidence.start)
     || !Number.isSafeInteger(evidence.end) || evidence.start < 0 || evidence.end <= evidence.start || evidence.end > bytes.length) {
-    narrativeFail('evidence-span', '原文跨度必须非空、合法且在原始 UTF-8 范围内')
+    narrativeFail('evidence-span', new SfForwardedCopy("/source_19d871170a2c437787a88d79",'原文跨度必须非空、合法且在原始 UTF-8 范围内'))
   }
   const boundary = (position: number) => position === bytes.length || (bytes[position] & 0xc0) !== 0x80
-  if (!boundary(evidence.start) || !boundary(evidence.end)) narrativeFail('evidence-boundary', '证据不能切开 UTF-8 码点')
+  if (!boundary(evidence.start) || !boundary(evidence.end)) narrativeFail('evidence-boundary', new SfForwardedCopy("/source_8b61c5b271d7b53e8102d631",'证据不能切开 UTF-8 码点'))
   const currentHash = sourceContentHash ?? await hashNarrativeBytesV1(source.text)
   const spanHash = evidence.start === 0 && evidence.end === bytes.length
     ? currentHash : await hashNarrativeBytesV1(bytes.subarray(evidence.start, evidence.end))
   if (currentHash !== evidence.sourceContentHash || spanHash !== evidence.spanHash) {
-    narrativeFail('evidence-hash', '原文/证据 hash 不符')
+    narrativeFail('evidence-hash', new SfForwardedCopy("/source_cc890742d119da3f6b8fed11",'原文/证据 hash 不符'))
   }
 }
 
@@ -89,7 +90,7 @@ async function verifyParsedNarrativeBundle(
   const evidenceById = new Map(bundle.evidence.map(e => [e.evidenceId, e]))
   const checkedSources = parseEvidenceSources(sources)
   const sourceMap = new Map(checkedSources.map(s => [sourceKey(s), s]))
-  if (sourceMap.size !== sources.length) narrativeFail('duplicate-source', '冻结原文来源重复')
+  if (sourceMap.size !== sources.length) narrativeFail('duplicate-source', new SfForwardedCopy("/source_e5ec0eab2e64e59a28d31596",'冻结原文来源重复'))
   // Exact decoding above owns these strings. Cache bytes/digests only for
   // this invocation, so repeated proofs and provenance checks share work
   // without trusting a caller's mutable source or a previous verification.
@@ -106,12 +107,12 @@ async function verifyParsedNarrativeBundle(
     return hash
   }
   const requireEvidence = (ids: string[]) => {
-    if (ids.some(id => !evidenceById.has(id))) narrativeFail('evidence-missing', '引用的证据不在闭包内')
+    if (ids.some(id => !evidenceById.has(id))) narrativeFail('evidence-missing', new SfForwardedCopy("/source_3a5d58c40edc74ae627fa8f0",'引用的证据不在闭包内'))
   }
   const lookup = (id: string, revisionHash: string) => {
     const target = records.get(id)
-    if (!target) narrativeFail('reference-missing', '语义引用缺失或跨 owner/branch')
-    if (target.revisionHash !== revisionHash) narrativeFail('stale-reference', '依赖目标 revisionHash 已变化')
+    if (!target) narrativeFail('reference-missing', new SfForwardedCopy("/source_382dd8d87650c24331b67adb",'语义引用缺失或跨 owner/branch'))
+    if (target.revisionHash !== revisionHash) narrativeFail('stale-reference', new SfForwardedCopy("/source_dcc0b7f77ab68aa6e68c3118",'依赖目标 revisionHash 已变化'))
     return target
   }
   const namespace = narrativeOwnerKeyV1(bundle.scope.owner)
@@ -119,36 +120,36 @@ async function verifyParsedNarrativeBundle(
   for (const record of bundle.records) {
     const uid = parseNarrativeSemanticIdV1(record.semanticId).source.sourceUid
     const previous = uidSpellings.get(uid.toLowerCase())
-    if (previous && previous !== uid) narrativeFail('duplicate-uid', '同一 UID 使用不同大小写声明多个身份')
+    if (previous && previous !== uid) narrativeFail('duplicate-uid', new SfForwardedCopy("/source_085a0ab7584ccfbff05c65df",'同一 UID 使用不同大小写声明多个身份'))
     uidSpellings.set(uid.toLowerCase(), uid)
   }
   for (const sequence of bundle.timeContext.sequences) {
-    if (sequence.ownerKey !== namespace) narrativeFail('sequence-owner', 'sequence owner 与 bundle 不符')
+    if (sequence.ownerKey !== namespace) narrativeFail('sequence-owner', new SfForwardedCopy("/source_b070572bf2b1920cf1e871ac",'sequence owner 与 bundle 不符'))
   }
   const worldKeys = new Set([namespace, ...bundle.records.filter(r => r.kind === 'entity' && r.payload.entityType === 'world-group')
     .map(r => parseNarrativeSemanticIdV1(r.semanticId).source.sourceUid)])
-  if (bundle.scope.worldGroupKey !== null && !worldKeys.has(bundle.scope.worldGroupKey)) narrativeFail('world-group', '子世界缺少稳定身份声明')
+  if (bundle.scope.worldGroupKey !== null && !worldKeys.has(bundle.scope.worldGroupKey)) narrativeFail('world-group', new SfForwardedCopy("/source_30f0a5e650074922c7e2ac9f",'子世界缺少稳定身份声明'))
   for (const timeline of bundle.timeContext.timelines) {
-    if (!worldKeys.has(timeline.worldKey) || timeline.branchKey !== bundle.scope.branchKey) narrativeFail('timeline-scope', '时间体系 scope/branch 不符')
+    if (!worldKeys.has(timeline.worldKey) || timeline.branchKey !== bundle.scope.branchKey) narrativeFail('timeline-scope', new SfForwardedCopy("/source_34bf5b0bbdcee70c4ff3992e",'时间体系 scope/branch 不符'))
   }
   for (const anchor of bundle.timeContext.anchors) {
-    if (records.get(anchor.eventKey)?.kind !== 'event') narrativeFail('anchor-reference', '时间 anchor 必须指向本包事件')
+    if (records.get(anchor.eventKey)?.kind !== 'event') narrativeFail('anchor-reference', new SfForwardedCopy("/source_76648df82da6fe069392cfd4",'时间 anchor 必须指向本包事件'))
   }
   for (const mapping of bundle.timeContext.mappings) requireEvidence(mapping.evidenceIds)
   for (const evidence of bundle.evidence) {
     const source = sourceMap.get(sourceKey(evidence))
-    if (!source) narrativeFail('evidence-source', '缺少冻结原文')
+    if (!source) narrativeFail('evidence-source', new SfForwardedCopy("/source_0fd25aa3e6a3a07280da697f",'缺少冻结原文'))
     await verifyEvidenceBytes(evidence, source, bytesFor(source), await hashFor(source))
   }
   for (const record of bundle.records) {
     const recordHash = compiledHashes?.records.get(record.semanticId) ?? await hashParsedNarrativeRecord(record)
-    if (recordHash !== record.revisionHash) narrativeFail('record-hash', '记录 hash 不符')
+    if (recordHash !== record.revisionHash) narrativeFail('record-hash', new SfForwardedCopy("/source_164be389393d19f4c9b16563",'记录 hash 不符'))
     validateNarrativeTimeReferencesV1(record.time, bundle.timeContext)
     requireEvidence(record.evidenceIds)
     const provenanceSource = sourceMap.get(sourceKey({ sourceResourceKey: record.provenance.sourceResourceKey,
       sourceRevision: record.provenance.sourceRevision, fieldPointer: record.provenance.sourceField }))
     if (!provenanceSource || await hashFor(provenanceSource) !== record.provenance.sourceContentHash) {
-      narrativeFail('provenance-hash', '来源字段/版本/原文 hash 不匹配')
+      narrativeFail('provenance-hash', new SfForwardedCopy("/source_462f418d530c8433434047a6",'来源字段/版本/原文 hash 不匹配'))
     }
     const narration = record.time.narratedAt
     if (narration) {
@@ -158,29 +159,29 @@ async function verifyParsedNarrativeBundle(
         const bytes = bytesFor(sourceMap.get(sourceKey(span))!)
         return narration.spanStart >= span.start && narration.spanStart < span.end
           && (bytes[narration.spanStart] & 0xc0) !== 0x80
-      })) narrativeFail('narration-evidence', '叙述 offset 必须落在本记录关联的原文证据码点内')
+      })) narrativeFail('narration-evidence', new SfForwardedCopy("/source_4239bf13bb9d84a7c5eb6619",'叙述 offset 必须落在本记录关联的原文证据码点内'))
     }
     for (const dependency of record.dependencies) lookup(dependency.semanticId, dependency.revisionHash)
     forEachParsedRecordReference(record, ref => {
-      if (lookup(ref.semanticId, ref.revisionHash).kind !== ref.kind) narrativeFail('ref-kind', '语义目标类型不符')
+      if (lookup(ref.semanticId, ref.revisionHash).kind !== ref.kind) narrativeFail('ref-kind', new SfForwardedCopy("/source_d8650a0106d2c1fd63e188f5",'语义目标类型不符'))
     })
     if (record.kind === 'assertion') {
       const predicate = predicates.find(item => item.key === record.payload.predicateKey)
-      if (!predicate) narrativeFail('predicate-unregistered', '未知 predicate 不能进入已验证合同')
+      if (!predicate) narrativeFail('predicate-unregistered', new SfForwardedCopy("/source_0e60aaf11be8daca8fd91480",'未知 predicate 不能进入已验证合同'))
       const kind = record.payload.value.kind
       const acceptedKind = predicate.valueType === 'string' ? 'text' : predicate.valueType === 'number' ? 'decimal' : predicate.valueType
       if (kind !== acceptedKind || (kind === 'enum' && record.payload.value.kind === 'enum'
-        && !predicate.enums?.includes(record.payload.value.value))) narrativeFail('predicate-value', '值不符合谓词注册类型')
+        && !predicate.enums?.includes(record.payload.value.value))) narrativeFail('predicate-value', new SfForwardedCopy("/source_88718e25eaebdd6655e19801",'值不符合谓词注册类型'))
       for (const prior of record.payload.supersedesRefs) {
         const previous = lookup(prior.semanticId, prior.revisionHash)
         if (previous.kind !== 'assertion' || previous.payload.subjectRef.semanticId !== record.payload.subjectRef.semanticId
-          || previous.payload.predicateKey !== record.payload.predicateKey) narrativeFail('supersedes', '只能替代同一主体/谓词的历史状态')
+          || previous.payload.predicateKey !== record.payload.predicateKey) narrativeFail('supersedes', new SfForwardedCopy("/source_c338be0c947b687863d81479",'只能替代同一主体/谓词的历史状态'))
       }
     }
     if (record.kind === 'rule' && record.payload.strength === 'hard') {
       // No narrative hard-rule executors are registered in NW-1A. Do not turn
       // a model-supplied validator name into a proof of executable semantics.
-      narrativeFail('validator-unavailable', 'NW-1A 不注册硬规则执行器；保留 advisory 或等待后续领域注册')
+      narrativeFail('validator-unavailable', new SfForwardedCopy("/source_c7a9eadd242d00ff4e6ebb50",'NW-1A 不注册硬规则执行器；保留 advisory 或等待后续领域注册'))
     }
     if (record.kind === 'development') requireEvidence(record.payload.resolutionEvidenceIds)
     if (record.kind === 'disclosure') {
@@ -188,28 +189,28 @@ async function verifyParsedNarrativeBundle(
       validateNarrativeTimeReferencesV1({ occurred: null, valid: null, narratedAt: null, acquiredAt: null,
         disclosedAt: record.payload.audienceKeys.map(audienceKey => ({ audienceKey, sequenceKey: record.payload.sequenceKey, unitKey: record.payload.unitKey })) }, bundle.timeContext)
       const span = evidenceById.get(record.payload.spanRef)!
-      if (!span.sourceResourceKey.endsWith(`:${record.payload.unitKey}`)) narrativeFail('disclosure-evidence', '揭示证据不属于指定冻结 unit')
+      if (!span.sourceResourceKey.endsWith(`:${record.payload.unitKey}`)) narrativeFail('disclosure-evidence', new SfForwardedCopy("/source_ca68554d4f73086b38e618b4",'揭示证据不属于指定冻结 unit'))
     }
   }
   const aliasSources = new Set<string>()
   const mergeEdges = new Map<string, string>()
   for (const alias of bundle.aliases) {
     const target = records.get(alias.toSemanticId)
-    if (!target) narrativeFail('alias-target', 'alias 目标不在当前 bundle')
+    if (!target) narrativeFail('alias-target', new SfForwardedCopy("/source_8097e068dc181c7ccf1f419a",'alias 目标不在当前 bundle'))
     const from = alias.from
     const sourceId = from.kind === 'semantic' ? from.semanticId : canonicalNarrativeJsonV1(from)
-    if (aliasSources.has(sourceId)) narrativeFail('alias-conflict', '同一身份存在多个 alias')
+    if (aliasSources.has(sourceId)) narrativeFail('alias-conflict', new SfForwardedCopy("/source_fad8405cf0592b388de1acd1",'同一身份存在多个 alias'))
     aliasSources.add(sourceId)
     if (from.kind === 'legacy-release') {
       if (alias.reason !== 'legacy' || !isPublicWorldCode(from.worldCode)
-        || bundle.scope.owner.kind !== 'world' || from.worldCode !== bundle.scope.owner.worldCode) narrativeFail('alias-legacy', 'legacy alias 必须绑定原世界/release hash/key')
+        || bundle.scope.owner.kind !== 'world' || from.worldCode !== bundle.scope.owner.worldCode) narrativeFail('alias-legacy', new SfForwardedCopy("/source_7288d68c6221aa15a4586986",'legacy alias 必须绑定原世界/release hash/key'))
     } else {
       const origin = parseNarrativeSemanticIdV1(from.semanticId), to = parseNarrativeSemanticIdV1(alias.toSemanticId)
       if (from.semanticId === alias.toSemanticId || origin.kind !== to.kind
         || (alias.reason === 'merge' ? origin.ownerKey !== to.ownerKey
-          : alias.reason !== 'derivation' || origin.ownerKey === to.ownerKey)) narrativeFail('alias-scope', '合并保持 namespace；派生必须显式换 namespace')
+          : alias.reason !== 'derivation' || origin.ownerKey === to.ownerKey)) narrativeFail('alias-scope', new SfForwardedCopy("/source_a4db5bf452415007d701ea96",'合并保持 namespace；派生必须显式换 namespace'))
       if (alias.reason === 'derivation' && origin.ownerKey.startsWith('work/') && bundle.scope.owner.kind === 'world'
-        && origin.ownerKey !== `work/${bundle.scope.owner.sourceWorkCode}`) narrativeFail('alias-lineage', '作品派生 alias 与 sourceWorkCode 不一致')
+        && origin.ownerKey !== `work/${bundle.scope.owner.sourceWorkCode}`) narrativeFail('alias-lineage', new SfForwardedCopy("/source_1b0a787924a21c7e1cda940c",'作品派生 alias 与 sourceWorkCode 不一致'))
       if (records.has(from.semanticId)) lookup(from.semanticId, from.revisionHash)
       mergeEdges.set(from.semanticId, alias.toSemanticId)
     }
@@ -218,12 +219,12 @@ async function verifyParsedNarrativeBundle(
     const seen = new Set<string>()
     let next: string | undefined = origin
     while (next !== undefined) {
-      if (seen.has(next)) narrativeFail('alias-cycle', 'alias 存在环')
+      if (seen.has(next)) narrativeFail('alias-cycle', new SfForwardedCopy("/source_cb3cc17353a14f6145dfbd9c",'alias 存在环'))
       seen.add(next); next = mergeEdges.get(next)
     }
   }
   const rootHash = compiledHashes?.semanticRootHash ?? await hashParsedNarrativeBundle(bundle)
-  if (rootHash !== bundle.semanticRootHash) narrativeFail('root-hash', 'IR bundle root 不符')
+  if (rootHash !== bundle.semanticRootHash) narrativeFail('root-hash', new SfForwardedCopy("/source_4fede994ef32b2909f5c838f",'IR bundle root 不符'))
   return bundle
 }
 
@@ -316,10 +317,10 @@ async function compileNarrativeBundle(
       .map(async record => [record.semanticId, await hashParsedNarrativeRecord(record, immutable)] as const))
     for (const [key, hash] of batch) hashes.set(key, hash)
   }
-  const hashFor = (id: string) => hashes.get(id) ?? narrativeFail('reference-missing', '编译依赖未闭合')
+  const hashFor = (id: string) => hashes.get(id) ?? narrativeFail('reference-missing', new SfForwardedCopy("/source_8a9ca898128c159aa7514559",'编译依赖未闭合'))
   const bind = (id: string, prior: string) => {
     const actual = hashFor(id)
-    if (prior !== UNBOUND_HASH && prior !== actual) narrativeFail('stale-reference', '显式输入已绑定旧 revision；不能静默重绑')
+    if (prior !== UNBOUND_HASH && prior !== actual) narrativeFail('stale-reference', new SfForwardedCopy("/source_f2c607a09c05f8bab2a417f7",'显式输入已绑定旧 revision；不能静默重绑'))
     return actual
   }
   for (let index = 0; index < bundle.records.length; index++) {

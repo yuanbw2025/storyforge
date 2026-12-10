@@ -23367,7 +23367,7 @@
     },
     {
       "file": "src/lib/world-engine/narrative-domain-authoring.ts",
-      "contentHash": "3a5c9484f034821db1fbfe76b52acafb34a67da15926db4fd247b40a0ad534bd",
+      "contentHash": "b0dbb40447776bdff1e24149957e59a9544a26d89ec38c3276e501150d58197e",
       "literalHash": "0f12166cd5d87ffdea9fac1f51ec96cb283f95e1e6b6dc35e14e15f2bad2ff69",
       "count": 1,
       "category": "machine-contract",
@@ -23381,7 +23381,7 @@
     },
     {
       "file": "src/lib/world-engine/narrative-domain-capture.ts",
-      "contentHash": "9085133c1a79184c9854b901ea1376e0faee046e877759b18fdf4aefede0e40d",
+      "contentHash": "5af650d010c62e158fc804b8f4e9e4c13d87aa6d5e8a4052755bb25dfc795455",
       "literalHash": "0f12166cd5d87ffdea9fac1f51ec96cb283f95e1e6b6dc35e14e15f2bad2ff69",
       "count": 1,
       "category": "machine-contract",

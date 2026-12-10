@@ -15,7 +15,7 @@ export function bindProjectErrorDetails(file, source, occurrences) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   if (tree.parseDiagnostics.length) throw Error('I18N_ERROR_DETAIL_SOURCE_SYNTAX')
   const errorBindings = new Map(collectProjectCopyBindings(tree).filter(b => b.kind === 'project-copy-error').map(b => [b.start, b]))
-  if (!errorBindings.size) return { source, bindings: [], helpers: [], paths: 0 }
+  if (!errorBindings.size && !source.includes('ProjectCopyDiagnosticError')) return { source, bindings: [], helpers: [], paths: 0 }
   const checker = createSourceSymbolChecker(tree), candidates = new Map(), functions = new Map(), names = new Set(), ids = []
   const positions = new Map(occurrences.filter(o => ['string', 'template'].includes(o.kind) && /requires-/.test(o.binding)
     && (o.lookupKey || o.references?.length === 1 && o.references[0][0] === 'domain:project-source')).map(o => [o.start + ':' + o.end, o]))
@@ -35,6 +35,17 @@ export function bindProjectErrorDetails(file, source, occurrences) {
     ts.forEachChild(node, inventory)
   }
   inventory(tree)
+  function diagnosticConstructor(node) {
+    if (!ts.isIdentifier(node)) return false
+    return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => {
+      if (!ts.isImportSpecifier(declaration) || declaration.isTypeOnly || (declaration.propertyName ?? declaration.name).text !== 'ProjectCopyDiagnosticError') return false
+      const statement = declaration.parent.parent.parent
+      if (statement.importClause.isTypeOnly || !ts.isStringLiteral(statement.moduleSpecifier)) return false
+      const specifier = statement.moduleSpecifier.text, resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+        : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+      return resolved.replace(/\.tsx?$/, '') === 'src/i18n/project-copy-value'
+    }) ?? false
+  }
   // A value reference does not change a function declaration's body. Only
   // direct, statically resolved calls are rewritten; unknown callers retain
   // their original inputs. Rebinding the declaration invalidates that proof.
@@ -83,6 +94,11 @@ export function bindProjectErrorDetails(file, source, occurrences) {
     const statements = item.fn.node.body.statements
     if (item.fn.node.parameters.length !== 1 || statements.length !== 1 || !ts.isThrowStatement(statements[0]) || item.refs.length !== 1) continue
     const call = unwrap(statements[0].expression)
+    if (ts.isNewExpression(call) && diagnosticConstructor(call.expression) && call.arguments?.length === 1
+      && unwrap(call.arguments[0]) === item.refs[0]) {
+      item.seed = call.arguments[0]
+      continue
+    }
     if (!ts.isCallExpression(call) || call.arguments.length !== 1) continue
     const arrow = unwrap(call.expression), arg = unwrap(call.arguments[0])
     if (!ts.isArrowFunction(arrow) || arrow.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)

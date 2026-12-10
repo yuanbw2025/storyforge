@@ -2,6 +2,7 @@ import { formatProjectCopyText as formatAuthoringText } from '../../../i18n/proj
 import { isLangCode, type LangCode } from '../../../i18n/catalog'
 import { getLang } from '../../../i18n'
 import { prepareProjectCopyLocale } from '../../../i18n/project-copy'
+import { LocalizedDomainError } from '../../../i18n/domain-error'
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
@@ -248,7 +249,8 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
         return []
       } catch (error) {
         compiled = null
-        const message = error instanceof Error ? error.message : formatAuthoringText(locale, "/source_fb5e1cb5c22f426db40d2d32", '注释协议无效')
+        const message = error instanceof LocalizedDomainError ? error.formatNative(locale)
+          : error instanceof Error ? error.message : formatAuthoringText(locale, "/source_fb5e1cb5c22f426db40d2d32", '注释协议无效')
         state.calls[state.calls.length - 1].validationIssues = [message]
         return [{ code: 'narrative-proposal-invalid', message }]
       }

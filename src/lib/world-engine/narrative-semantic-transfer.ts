@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { Project, World, Work } from '../types'
 import type { WorldSemanticSnapshotV1 } from '../types/world-release'
 import type { NarrativeDomainCaptureV1 } from './narrative-domain-capture'
@@ -14,7 +15,7 @@ export function deriveNarrativeSemanticTransferV1(input: {
   const { project, world, work } = input
   const selectedTables = [...(input.selectedTables ?? WORLD_SEMANTIC_REGISTRY_V4.tables.map(spec => spec.name))].sort(compareUnicodeCodePointsV1)
   if (new Set(selectedTables).size !== selectedTables.length || selectedTables.some(name => !WORLD_SEMANTIC_REGISTRY_V4.tables.some(spec => spec.name === name))) {
-    narrativeFail('release-selection', '封存领域重复或未登记在 v4 合同中')
+    narrativeFail('release-selection', new SfForwardedCopy("/source_47b671b69f98772aca00298c",'封存领域重复或未登记在 v4 合同中'))
   }
   const rows = new Map(selectedTables.map(name => [name,
     input.capture.rows.get(name)!.filter(row => isWorldReleaseSourceEligibleV4(name, row))] as const))

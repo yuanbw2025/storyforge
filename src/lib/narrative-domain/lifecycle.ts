@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
 import { replaceNarrativeDomainReferenceV1 } from './references'
 import { narrativeFail } from './json'
@@ -16,18 +17,18 @@ export async function remapNarrativeDomainReferencesV1(input: {
   if (!from) return 0
   const to = input.toId === undefined ? undefined : await source.table.get(input.toId) as Record<string, unknown> | undefined
   if (input.toId !== undefined && (!to || to.projectId !== from.projectId)) {
-    narrativeFail('scope', '合并目标不存在或不属于当前项目')
+    narrativeFail('scope', new SfForwardedCopy("/source_69c16bad418dc9e3595e787a",'合并目标不存在或不属于当前项目'))
   }
   if (to) {
-    if (from.id === to.id) narrativeFail('merge', '合并来源和目标不能相同')
+    if (from.id === to.id) narrativeFail('merge', new SfForwardedCopy("/source_78b7b85bd7f4869b8b092fec",'合并来源和目标不能相同'))
     const locator = source.domainOwner?.locator
     const fields = locator?.kind === 'field' ? [locator.field]
       : locator?.kind === 'exclusive-fields' ? [locator.worldField, locator.workField] : []
     if (!fields.length || fields.some(field => (from[field] ?? null) !== (to[field] ?? null))) {
-      narrativeFail('scope', '不能跨 World/Work owner 合并叙事身份')
+      narrativeFail('scope', new SfForwardedCopy("/source_30f9ddbe59594adf2093f14f",'不能跨 World/Work owner 合并叙事身份'))
     }
     if (from.narrativeAuthorityV1 || to.narrativeAuthorityV1) {
-      narrativeFail('merge-review', '已确认叙事身份需要显式 alias 与作者合并回执；自动合并不修改来源')
+      narrativeFail('merge-review', new SfForwardedCopy("/source_de495fd6ae3c5ce0432c4b5b",'已确认叙事身份需要显式 alias 与作者合并回执；自动合并不修改来源'))
     }
   }
   const identity = source.resourceIdentity!.field
@@ -48,7 +49,7 @@ export async function remapNarrativeDomainReferencesV1(input: {
       }
       if (Object.keys(patch).length) {
         if (to && row.narrativeAuthorityV1) {
-          narrativeFail('merge-review', '合并会改变已确认注释的来源身份，需要作者审阅；保留旧来源及证据')
+          narrativeFail('merge-review', new SfForwardedCopy("/source_f88f988f0d81834bb29ebe7e",'合并会改变已确认注释的来源身份，需要作者审阅；保留旧来源及证据'))
         }
         // Preserve receipt and raw evidence for audit. Projection rechecks FK
         // existence and the portable content hash, so neither stays effective.
