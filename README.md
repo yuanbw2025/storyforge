@@ -261,6 +261,8 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 产品制作中，客户端可用 `storyforge_product_production_task_evidence` 列出当前任务的原生证据，再申请作者披露选择的原文。暂停的制作可先核对原任务和在途用量，再由作者确认恢复同一个 Build。跑团工作台可单独查询已有本机模型请求，核对原用量后载入原回答供修订。
 
+用 `storyforge_product_production_quality` 查看同一 Build 的质量门、回执状态和已完成的预览试玩。作者可继续确认披露指定回执的原始 JSON。
+
 文字开放世界的 Creator 质量工作台支持经作者确认导出原生问题复现回执。校准响应解析失败后，可在原授权连接用原操作 ID 和输出摘要申请导出原答及用量。发布继续经过 StoryForge 的独立校准和真人验收。
 
 工坊外部工具等待期间，客户端可用 `storyforge_extension_tool_stop_wait` 停止本机等待并读回原任务状态。已有远端任务标识时，可另行申请查询或取消远端任务。

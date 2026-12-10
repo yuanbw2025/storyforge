@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { legacyPackage } from '../helpers/avg-carrier-fixture'
 import { db } from '../../src/lib/db/schema'
 import {
@@ -30,6 +30,9 @@ import { parseProductMediaRequirementsArtifactV2 } from '../../src/lib/product-p
 import { putMediaBlobObject } from '../../src/lib/product-production/media-blob-store'
 import { compileTextAdventureProductionBriefV1 } from '../../src/lib/adventure/production-brief'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
+import { McpApplication, type McpApproval } from '../../src/lib/storyforge-mcp/application'
+import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 import { commitNarrativeChoice, readProductRuntimeStateVersion } from '../../src/lib/avg/runtime-api'
 import { commitAdventureAction, commitAdventureNarrativeChoice } from '../../src/lib/adventure/runtime-api'
 import { createProductRuntimeInstance } from '../../src/lib/product/runtime-instances'
@@ -148,7 +151,7 @@ async function fixture() {
   const preview=await createProductBuildPreviewManifestV1({productionKey:production!.productionKey,buildNumber:1,
     buildManifestHash:PREVIEW_HASH,runtimePackage,mediaBindings:[]})
   await db.productBuilds.update(buildId,{packageHash:preview.packageHash,previewHash:preview.previewHash,previewManifestJson:canonicalProductProductionJsonV2(preview)})
-  return { ...owned, buildId, packageHash:preview.packageHash,previewHash:preview.previewHash }
+  return { ...owned, productionId, buildId, packageHash: preview.packageHash, previewHash: preview.previewHash }
 }
 
 async function mediaFixture(input: { width?: number; height?: number } = {}) {
@@ -592,6 +595,58 @@ describe('R-PRODUCTPROD-1I · durable Build quality receipts', () => {
       scope: owned.scope, productBuildId: owned.buildId,
     })).resolves.toMatchObject({ row: { receiptHash: playthrough.row.receiptHash } })
     expect(await db.productBuilds.get(owned.buildId)).toMatchObject({ status: 'release-ready', stateRevision: 2 })
+  })
+
+  it('discloses the original quality receipt only for the authorized Build and rechecks the current digest', async () => {
+    const owned = await fixture()
+    const foreign = await fixture()
+    const target = { productionId: owned.productionId, buildId: owned.buildId }
+    const address = { scope: owned.scope, productBuildId: owned.buildId }
+    const story = await completePreviewMainRoute(owned)
+    const smoke = measurement(owned)
+    smoke.memorySamples = [{ elapsedMs: 60_000, usedHeapBytes: 90 * 1024 * 1024 }]
+    const first = await recordProductBrowserPerformanceMeasurementV1({ ...address, measurement: smoke })
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const approvals = vi.fn<(approvals: McpApproval[]) => void>()
+    const auth = { ...await prepareMcpGrant('workspace-read', owned.scope.projectId), expiresAt: Date.now() + 20_000, signal: new AbortController().signal }
+    const app = new McpApplication(auth, actor, approvals, vi.fn(), vi.fn(), { start: vi.fn() })
+    const quality = 'storyforge_product_production_quality'
+    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
+    const disclose = (receiptHash: string, requestKey: string) => app.dispatch('storyforge_product_production_quality_read',
+      { ...target, requestKey, receiptHash, gate: 'browser-performance' })
+    try {
+      expect(await app.dispatch(quality, { productionId: foreign.productionId, buildId: foreign.buildId })).toMatchObject({ state: 'not_available' })
+      expect(await app.dispatch(quality, { ...target, buildId: foreign.buildId })).toMatchObject({ state: 'not_available' })
+      expect(await app.dispatch(quality, target)).toMatchObject({ state: 'available', result: {
+        gates: [{ gate: 'browser-performance', state: 'failed', receiptHash: first.gateReceipt.receiptHash },
+          { gate: 'main-route', state: 'missing' }, { gate: 'media-runtime', state: 'missing' }],
+        playthroughs: [{ sessionId: story, endingKey: 'ending' }], nextPlaythroughOffset: null,
+      } })
+      expect(await app.dispatch(quality, { ...target, playthroughOffset: 1 })).toMatchObject({ result: { playthroughs: [] } })
+
+      const stale = await disclose(first.gateReceipt.receiptHash, 'stale-browser-quality-export')
+      expect(stale).toMatchObject({ state: 'awaiting_author' })
+      expect(stale.result).toBeUndefined()
+      expect(approvals.mock.lastCall?.[0]).toMatchObject([{ productQuality: { status: 'failed', receiptHash: first.gateReceipt.receiptHash } }])
+      const second = await recordProductBrowserPerformanceMeasurementV1({ ...address, measurement: measurement(owned, smoke.measuredAt + 1) })
+      await app.approve(stale.operationId!)
+      expect(await get(stale.operationId!)).toMatchObject({ state: 'conflict' })
+
+      const current = await disclose(second.gateReceipt.receiptHash, 'current-browser-quality-export')
+      expect(current).toMatchObject({ state: 'awaiting_author' })
+      await app.approve(current.operationId!)
+      const disclosed = await get(current.operationId!)
+      expect(disclosed).toMatchObject({ state: 'completed', result: { receiptHash: second.gateReceipt.receiptHash, status: 'passed' } })
+      const info = (disclosed.result as { attachment: { id: string; size: number; sha256: string } }).attachment
+      const read = await app.dispatch('storyforge_attachment_read', { attachmentId: info.id, offset: 0, length: info.size })
+      expect(read).toMatchObject({ state: 'available', result: { sha256: info.sha256, nextOffset: null } })
+      expect(Buffer.from((read.result as { data: string }).data, 'base64')).toEqual(Buffer.from(second.row.receiptJson, 'utf8'))
+      expect(await db.productQualityGateReceipts.count()).toBe(2)
+    } finally {
+      app.dispose()
+      actor.close()
+    }
   })
 
   it('短时 smoke 作为 failed 证据保留，且最新失败会阻止旧通过回执解锁商业发布', async () => {

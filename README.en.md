@@ -198,6 +198,8 @@ Manuscript consistency checks use the chapter editor's Fast Guard and Deep Audit
 
 Use `storyforge_product_production_task_evidence` to list the current production task's saved evidence, then ask the author to disclose the selected original. To resume the same Build, review the original in-flight requests and their usage before approving in StoryForge. The tabletop workbench also supports querying an existing local model request and loading its original response for revision after usage is booked.
 
+Use `storyforge_product_production_quality` to inspect the Build's quality gates, receipt states, and completed preview playthroughs. The author can then approve disclosing the original JSON for a selected receipt.
+
 The open-world Creator quality workbench can export the native issue reproduction receipt with author approval. If a calibration response fails to parse, use the original operation ID and output hash in the authorized connection to request the original response and usage. Publishing still requires StoryForge's independent calibration and human review.
 
 Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.

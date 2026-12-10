@@ -515,6 +515,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_control: '更改产品制作状态',
   storyforge_product_production_resume: '恢复暂停的制作并核对原请求',
   storyforge_product_production_task_evidence_read: '披露所选制作任务的原始证据',
+  storyforge_product_production_quality_read: '披露当前 Build 的原生质量回执',
   storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
   storyforge_ttrpg_production_original_query: '查询所选跑团制作尝试的原本机回执',
@@ -3960,6 +3961,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     <ProductBlockerReview review={approval.productBlocker} zh={zh} />
     <ProductResumeReview review={approval.productResume} zh={zh} />
     <ProductTaskEvidenceReview evidence={approval.productTaskEvidence} zh={zh} />
+    {approval.productQuality && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>Build #{approval.productQuality.buildNumber} · {approval.productQuality.gateId} · {approval.productQuality.status}</p>
+      <p>{zh ? '原回执' : 'Original receipt'} · <code>{approval.productQuality.receiptHash}</code></p>
+    </div>}
     <TtrpgProductionOriginalReview review={approval.ttrpgProductionOriginal} zh={zh} />
     <TtrpgProductionRevisionReview review={approval.ttrpgProductionRevision} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">
