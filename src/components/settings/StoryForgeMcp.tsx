@@ -25,7 +25,7 @@ import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQu
 import { isMcpProductPlaytestConfirmed } from '../../lib/storyforge-mcp/production-playtest-attestation'
 import { createTextAdventurePlaytestAssessmentDraft, prepareTextAdventurePlaytestAssessment } from '../../lib/product-production/playtest-assessment'
 import { TextAdventurePlaytestAssessmentFields } from '../product/TextAdventurePlaytestAssessmentFields'
-import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
+import { McpApplication, type McpApproval, type McpPerformanceLabActivity } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
 import { captureMcpWorkshopSafeModeStartup } from '../../lib/storyforge-mcp/workshop-safe-mode'
@@ -520,6 +520,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_task_evidence_read: '披露所选制作任务的原始证据',
   storyforge_product_production_quality_read: '披露当前 Build 的原生质量回执',
   storyforge_product_production_playtest_confirm: '记录当前 Build 的原生试玩验收',
+  storyforge_product_production_performance_start: '开始当前 Build 的浏览器性能验收',
   storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
   storyforge_ttrpg_production_original_query: '查询所选跑团制作尝试的原本机回执',
@@ -1628,6 +1629,15 @@ function ProductTaskEvidenceReview({ evidence, zh }: { evidence: McpApproval['pr
     <p>Build #{evidence.buildNumber} · {evidence.taskKey} · Run #{evidence.runId}</p>
     <p>{zh ? '证据类型' : 'Evidence type'} · {evidence.kind} · {zh ? '尝试' : 'Attempt'} {evidence.attempt}</p>
     <p><code>{evidence.contentHash}</code></p>
+  </div>
+}
+
+function ProductPerformanceApproval({ review, zh }: { review: McpApproval['productPerformance']; zh: boolean }) {
+  if (!review) return null
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{zh ? '分钟' : 'minutes'}</p>
+    <p>{zh ? '验收使用该版本的冻结媒资和当前窗口的实际浏览器采样。'
+      : 'The lab samples the actual browser in this window using this Build’s frozen media.'}</p>
   </div>
 }
 
@@ -3977,6 +3987,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>Build #{approval.productQuality.buildNumber} · {approval.productQuality.gateId} · {approval.productQuality.status}</p>
       <p>{zh ? '原回执' : 'Original receipt'} · <code>{approval.productQuality.receiptHash}</code></p>
     </div>}
+    <ProductPerformanceApproval review={approval.productPerformance} zh={zh} />
     {productPlaytest && <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
       <legend>{zh ? '试玩验收' : 'Playtest review'} · Build #{productPlaytest.buildNumber}</legend>
       <p>{zh ? '会话' : 'Session'} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}
@@ -4400,6 +4411,8 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
   const accountWindow = useContext(ClientAccountWindowContext)
   const safePluginsInUrl = new URLSearchParams(useLocation().search).get('safe-plugins') === '1'
   const [active, setActive] = useState<McpConnection | null>(null)
+  const [performanceActivity, setPerformanceActivity] = useState<McpPerformanceLabActivity | null>(null)
+  const performanceHost = useRef<HTMLDivElement>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -4420,6 +4433,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
     connection.controller.abort()
     connection.app.dispose()
     setActive(null)
+    setPerformanceActivity(null)
     void revokeMcpWindow(connection.window).catch(() => {})
     if (accountOnly) {
       authorWindow.current?.close()
@@ -4546,12 +4560,15 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
         return
       }
       const controller = new AbortController()
-      const app = new McpApplication({
+      const app: McpApplication = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
       }, actor, setApprovals, setNotice, navigate, { start: proseStream.start },
       capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection, query, signal) : undefined,
       capability === 'device-account' ? accountWindow : undefined,
-      capability === 'device-client-update' ? connection.browserToken : undefined)
+      capability === 'device-client-update' ? connection.browserToken : undefined, {
+        getHost: () => performanceHost.current,
+        onActivity: activity => { if (current.current?.app === app) setPerformanceActivity(activity) },
+      })
       authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
       if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
@@ -4592,6 +4609,23 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
   const visibleApproval = approval && reviewing !== approval.operationId
   return <McpContext.Provider value={context}>
     {accountOnly || ready ? children : !publishRemoteContext && <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
+    <section aria-label={zh ? '浏览器性能验收' : 'Browser performance lab'} hidden={!performanceActivity}
+      className="fixed bottom-4 left-4 right-4 z-40 max-w-md space-y-2 rounded border border-border bg-bg-surface p-3 shadow-lg">
+      {performanceActivity && <>
+        <p className="truncate text-sm font-semibold">{performanceActivity.title} · Build #{performanceActivity.buildNumber}</p>
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <progress aria-label={zh ? '浏览器性能验收进度' : 'Browser performance progress'}
+            max={performanceActivity.durationMs} value={performanceActivity.progress?.elapsedMs ?? 0} />
+          <span>{performanceActivity.progress?.sceneSamples ?? 0} {zh ? '场景采样' : 'scene samples'}</span>
+          <button type="button" className="lf-action" disabled={performanceActivity.stopping}
+            onClick={() => { void active?.app.cancel(performanceActivity.operationId).catch(() =>
+              setNotice(zh ? '无法停止当前验收。' : 'The lab could not be stopped.')) }}>
+            {zh ? '停止性能验收' : 'Stop performance lab'}
+          </button>
+        </div>
+      </>}
+      <div ref={performanceHost} data-testid="mcp-product-performance-surface" />
+    </section>
     {active && visibleApproval && <AuthorApproval key={approval.operationId} approval={approval} app={active.app}
       onReview={() => setReviewing(approval.operationId)} />}
     {active && approval && !visibleApproval && <button type="button" className="lf-action fixed bottom-4 right-4 z-40"

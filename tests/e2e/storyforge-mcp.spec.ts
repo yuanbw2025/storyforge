@@ -23639,6 +23639,55 @@ test('MCP records a native adventure playtest only after the local human form is
   } finally { await client.close() }
 })
 
+test('MCP stops the live native browser performance lab without saving partial measurements', async ({ page }) => {
+  test.setTimeout(85_000)
+  const { scope, productionId, parentBuildId: buildId } = await seedMcpAdventureCommercialWorkbench(page)
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const lab = page.getByRole('region', { name: '浏览器性能验收' })
+  const target = { productionId, buildId }
+  const quality = () => invoke(client, 'product_production_quality', target)
+  const send = (requestKey: string, change: object = {}) => invoke(client, 'product_production_performance_start',
+    { ...target, previewHash, requestKey, ...change })
+  const original = await quality()
+  const previewHash = original.result?.previewHash
+  const start = async (requestKey: string) => {
+    const pending = await send(requestKey)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return pending.operationId!
+  }
+  const waitForLab = async (operationId: string) => {
+    await expect(lab.getByRole('button', { name: '停止性能验收' })).toBeEnabled()
+    await expect(lab.getByTestId('mcp-product-performance-surface').locator('img').first()).toBeVisible()
+    const status = await invoke(client, 'operation_get', { operationId })
+    expect(status).toMatchObject({ state: 'running', result: { operationId, durationMs: 30 * 60_000,
+      progress: expect.objectContaining({ durationMs: 30 * 60_000 }) } })
+  }
+  try {
+    expect(original.result).toMatchObject({ gates: expect.arrayContaining([{ gate: 'browser-performance', state: 'missing' }]) })
+    expect((await send('reject-wrong-preview-for-performance', { previewHash: '0'.repeat(64) })).state).toBe('conflict')
+    expect((await send('reject-reduced-performance-duration', { durationMs: 500 })).state).toBe('invalid_input')
+    const first = await start('original-native-browser-lab')
+    await waitForLab(first)
+    const duplicate = await start('overlapping-native-browser-lab')
+    await waitForOperation(client, duplicate, 'conflict')
+    expect((await invoke(client, 'operation_cancel', { operationId: first })).state).toBe('cancelled')
+    await waitForOperation(client, first, 'cancelled')
+    await expect(lab).toBeHidden()
+    await expect(lab.getByTestId('mcp-product-performance-surface').locator('img')).toHaveCount(0)
+    expect((await quality()).result).toEqual(original.result)
+
+    const second = await start('native-browser-lab-after-stop')
+    await waitForLab(second)
+    await lab.getByRole('button', { name: '停止性能验收' }).click()
+    await waitForOperation(client, second, 'cancelled')
+    await expect(lab).toBeHidden()
+    expect((await quality()).result).toEqual(original.result)
+  } finally { await client.close() }
+})
+
 test('MCP reviews, locks, unlocks and replaces exact native adventure images', async ({ page }) => {
   test.setTimeout(120_000)
   const fixture = await seedMcpAdventureCommercialWorkbench(page)

@@ -1,23 +1,28 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
+import { PRODUCT_BROWSER_PERFORMANCE_POLICY_V1 } from '../product-production/browser-performance'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
+import type { InAppBrowserPerformanceLabProgressV1 } from '../product-production/in-app-browser-performance-lab'
 import { captureProductPlaythroughBrowserEnvironmentV1 } from '../product-production/playthrough-browser-environment'
 import { listCompletedProductBuildPlaythroughsV1, readLatestProductBrowserPerformanceGateV1,
   readLatestProductBuildMainRouteGateV1, readLatestProductMediaRuntimeGateV1,
   readLatestTextAdventureHumanPlaytestGateV1, readLatestTextAdventureHumanVisualReviewGateV1,
-  recordProductBuildMainRoutePlaythroughV1, recordTextAdventureHumanPlaytestV1 } from '../product-production/quality-receipts'
+  recordProductBrowserPerformanceMeasurementV1, recordProductBuildMainRoutePlaythroughV1,
+  recordTextAdventureHumanPlaytestV1 } from '../product-production/quality-receipts'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { requireMcpProduction } from './production'
 import { isMcpProductPlaytestConfirmed, type McpProductPlaytestAttestation } from './production-playtest-attestation'
+import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_product_production_quality']
 type Read = McpToolArguments['storyforge_product_production_quality_read']
 type Playtest = McpToolArguments['storyforge_product_production_playtest_confirm']
+type Performance = McpToolArguments['storyforge_product_production_performance_start']
 
 const commonGates = ['browser-performance', 'main-route', 'media-runtime'] as const
 const adventureGates = [...commonGates, 'human-playtest', 'human-visual'] as const
@@ -30,6 +35,7 @@ const readers = {
 }
 const changed = () => new McpActionError('conflict', 'Read the current verified receipt for this Build and quality gate.')
 const changedPlaytest = () => new McpActionError('conflict', 'Review the current native preview playthrough and its receipts again.')
+const changedPerformance = () => new McpActionError('conflict', 'Review the current commercial preview and browser performance gate again.')
 
 async function locateBuild(owner: Owner, { productionId, buildId }: Target) {
   const [production, build] = await Promise.all([requireMcpProduction(owner, productionId), db.productBuilds.get(buildId)])
@@ -72,17 +78,33 @@ export async function readMcpProductionQualityReceipt(owner: Owner, input: Read,
   return { review, blob, filename: `storyforge-${input.gate}-receipt.json` }
 }
 
-async function currentPlaytest(owner: Owner, input: Playtest) {
+async function currentCommercialPreview(owner: Owner, input: Target & { previewHash: string }, conflict: () => McpActionError) {
   const { production, build, address } = await locateBuild(owner, input)
   if (production.status !== 'preview-ready' || production.currentBuildNumber !== build.buildNumber
     || !['preview-ready', 'release-ready'].includes(build.status) || build.releasedProductReleaseId != null
-    || build.previewHash !== input.previewHash) throw changedPlaytest()
+    || build.previewHash !== input.previewHash) throw conflict()
   const briefRow = await db.productProductionBriefs.where('[productionId+revision]').equals([input.productionId, build.briefRevision]).first()
   if (!briefRow || briefRow.briefHash !== build.briefHash
-    || !await assertRecordInScope(owner.scope, 'productProductionBriefs', briefRow, { owner: 'work' })) throw changedPlaytest()
+    || !await assertRecordInScope(owner.scope, 'productProductionBriefs', briefRow, { owner: 'work' })) throw conflict()
   const brief = parseProductProductionBriefV3(briefRow.briefJson)
   if (brief.intent.productType !== production.productType || await hashProductProductionValueV2(brief) !== briefRow.briefHash
-    || brief.qualityProfile !== 'commercial-candidate') throw changedPlaytest()
+    || brief.qualityProfile !== 'commercial-candidate') throw conflict()
+  return { production, build, address, brief }
+}
+
+function previewAuthority(auth: McpAuthorization, operationId: string, input: Target,
+  reviewed: { productionRevision: number; buildRevision: number; buildNumber: number; previewHash: string },
+  conflict: () => McpActionError) {
+  return { operationId, assertMayCommit: async () => {
+    await assertWorkspaceCommitAuthority(auth)
+    const [production, build] = await Promise.all([db.productProductions.get(input.productionId), db.productBuilds.get(input.buildId)])
+    if (production?.stateRevision !== reviewed.productionRevision || production.currentBuildNumber !== reviewed.buildNumber
+      || build?.stateRevision !== reviewed.buildRevision || build.previewHash !== reviewed.previewHash) throw conflict()
+  } }
+}
+
+async function currentPlaytest(owner: Owner, input: Playtest) {
+  const { production, build, address, brief } = await currentCommercialPreview(owner, input, changedPlaytest)
   const isAdventure = production.productType === 'text-adventure'
   if (isAdventure !== (input.review.kind === 'adventure-human')) throw mcpUnavailable()
   const [routes, main, human] = await Promise.all([listCompletedProductBuildPlaythroughsV1(address),
@@ -93,7 +115,7 @@ async function currentPlaytest(owner: Owner, input: Playtest) {
   if (review.kind === 'main-route' && main) throw changedPlaytest()
   if (review.kind === 'adventure-human' && human?.evidence.sessions.some(item =>
     item.eventStreamHash === input.eventStreamHash && item.participantRole !== review.participantRole)) throw changedPlaytest()
-  return { build, production, address, review: { title: production.title, buildNumber: build.buildNumber,
+  return { address, review: { title: production.title, buildNumber: build.buildNumber,
     buildRevision: build.stateRevision, productionRevision: production.stateRevision,
     buildId: input.buildId, previewHash: build.previewHash, review, route, targetPlayMinutes: brief.scale.targetPlayMinutes,
     previousHumanReceiptHash: human?.gateReceipt.receiptHash ?? null, previousMainReceiptHash: main?.gateReceipt.receiptHash ?? null } }
@@ -123,15 +145,10 @@ export async function recoverMcpProductionPlaytest(owner: Owner, input: Target, 
 
 export async function confirmMcpProductionPlaytest(owner: Owner, auth: McpAuthorization, input: Playtest,
   reviewed: McpProductPlaytestReview, attestation: McpProductPlaytestAttestation, operationId: string) {
-  const { build, production, review, address } = await currentPlaytest(owner, input)
+  const { review, address } = await currentPlaytest(owner, input)
   if (canonicalProductProductionJsonV2(review) !== canonicalProductProductionJsonV2(reviewed) ||
     !isMcpProductPlaytestConfirmed(review.review, attestation)) throw changedPlaytest()
-  const authority = { operationId, assertMayCommit: async () => {
-    await assertWorkspaceCommitAuthority(auth)
-    const [latest, currentBuild] = await Promise.all([db.productProductions.get(input.productionId), db.productBuilds.get(input.buildId)])
-    if (latest?.stateRevision !== production.stateRevision || latest.currentBuildNumber !== build.buildNumber
-      || currentBuild?.stateRevision !== build.stateRevision || currentBuild.previewHash !== build.previewHash) throw changedPlaytest()
-  } }
+  const authority = previewAuthority(auth, operationId, input, review, changedPlaytest)
   const record = { ...address, productRuntimeSessionId: input.sessionId, expectedReviewedStreamHash: input.eventStreamHash,
     environment: captureProductPlaythroughBrowserEnvironmentV1() }
   const decision = review.review
@@ -145,4 +162,46 @@ export async function confirmMcpProductionPlaytest(owner: Owner, auth: McpAuthor
   const actual = await recoverMcpProductionPlaytest(await readAuthorizedWorkspace(auth), input, operationId)
   if (!actual || actual.receiptHash !== native.gateReceipt.receiptHash) throw changedPlaytest()
   return actual
+}
+
+async function currentPerformance(owner: Owner, input: Performance) {
+  const { production, build, address } = await currentCommercialPreview(owner, input, changedPerformance)
+  const prior = await readLatestProductBrowserPerformanceGateV1(address)
+  if (build.status !== 'preview-ready' || prior?.gateReceipt.status === 'passed') throw changedPerformance()
+  return { address, review: { title: production.title, buildNumber: build.buildNumber, buildId: input.buildId,
+    productionRevision: production.stateRevision, buildRevision: build.stateRevision, previewHash: build.previewHash,
+    previousReceiptHash: prior?.gateReceipt.receiptHash ?? null, durationMs: PRODUCT_BROWSER_PERFORMANCE_POLICY_V1.minimumLongRunDurationMs } }
+}
+
+export async function previewMcpProductionPerformance(owner: Owner, input: Performance) {
+  return (await currentPerformance(owner, input)).review
+}
+
+export type McpProductionPerformanceReview = Awaited<ReturnType<typeof previewMcpProductionPerformance>>
+
+export async function recoverMcpProductionPerformance(owner: Owner, input: Target, operationId: string) {
+  const { address } = await locateBuild(owner, input)
+  const native = await readLatestProductBrowserPerformanceGateV1({ ...address, authorOperationId: operationId })
+  if (!native) return undefined
+  return { productionId: input.productionId, buildId: input.buildId, receiptHash: native.gateReceipt.receiptHash,
+    status: native.gateReceipt.status, summary: native.evidence.receipt }
+}
+
+export async function runMcpProductionPerformance(owner: Owner, auth: McpAuthorization, input: Performance,
+  reviewed: McpProductionPerformanceReview, operationId: string, host: HTMLElement,
+  onProgress: (progress: InAppBrowserPerformanceLabProgressV1) => void): Promise<McpResult> {
+  const { review, address } = await currentPerformance(owner, input)
+  if (!host.isConnected || canonicalProductProductionJsonV2(review) !== canonicalProductProductionJsonV2(reviewed)) throw changedPerformance()
+  const { ProductBrowserPerformanceLabBusy, runInAppBrowserPerformanceLabV1 } = await import('../product-production/in-app-browser-performance-lab')
+  const measurement = await runInAppBrowserPerformanceLabV1({ ...address, host, signal: auth.signal, onProgress }).catch(error => {
+    if (auth.signal.aborted) throw error
+    if (error instanceof ProductBrowserPerformanceLabBusy) throw new McpActionError('conflict', 'This Build already has an active browser performance lab.')
+    return undefined
+  })
+  if (!measurement) return { state: 'failed', message: 'The native browser measurement ended before a quality receipt was saved.' }
+  const native = await recordProductBrowserPerformanceMeasurementV1({ ...address, measurement, expectedPriorReceiptHash: review.previousReceiptHash },
+    previewAuthority(auth, operationId, input, review, changedPerformance))
+  const actual = await recoverMcpProductionPerformance(await readAuthorizedWorkspace(auth), input, operationId)
+  if (!actual || actual.receiptHash !== native.gateReceipt.receiptHash) throw changedPerformance()
+  return { state: 'committed', result: actual }
 }

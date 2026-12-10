@@ -694,6 +694,31 @@ describe('R-PRODUCTPROD-1I · durable Build quality receipts', () => {
     })).rejects.toThrow(/first-interactive-bytes/)
   })
 
+  it('keeps the original browser receipt bound to its operation and rolls back a revoked write', async () => {
+    const owned = await fixture()
+    const address = { scope: owned.scope, productBuildId: owned.buildId }
+    const smoke = measurement(owned)
+    smoke.memorySamples = [{ elapsedMs: 60_000, usedHeapBytes: 90 * 1024 * 1024 }]
+    const revoked = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('browser performance authorization revoked'))
+    await expect(recordProductBrowserPerformanceMeasurementV1({ ...address, measurement: smoke, expectedPriorReceiptHash: null },
+      { operationId: 'performance-revoked', assertMayCommit: revoked })).rejects.toThrow('authorization revoked')
+    expect(await db.productQualityGateReceipts.count()).toBe(0)
+    expect(await readLatestProductBrowserPerformanceGateV1({ ...address, authorOperationId: 'performance-revoked' })).toBeNull()
+
+    const operationId = 'performance-original'
+    const first = await recordProductBrowserPerformanceMeasurementV1({ ...address, measurement: smoke, expectedPriorReceiptHash: null },
+      { operationId, assertMayCommit: vi.fn().mockResolvedValue(undefined) })
+    expect(first.evidence.receipt.failures).toContain('long-run-incomplete')
+    await expect(recordProductBrowserPerformanceMeasurementV1({
+      ...address, measurement: { ...smoke, measuredAt: smoke.measuredAt + 1 }, expectedPriorReceiptHash: null,
+    }, { operationId: 'performance-stale', assertMayCommit: vi.fn().mockResolvedValue(undefined) })).rejects.toThrow(/审核后已变化/)
+    const original = await readLatestProductBrowserPerformanceGateV1({ ...address, authorOperationId: operationId })
+    expect(original?.row.receiptJson).toBe(first.row.receiptJson)
+    expect(original?.gateReceipt.status).toBe('failed')
+    expect(await db.productQualityGateReceipts.count()).toBe(1)
+    expect(await db.productBuilds.get(owned.buildId)).toMatchObject({ status: 'preview-ready' })
+  })
+
   it('Build hash 或 Work scope 不一致时零写入', async () => {
     const owned = await fixture()
     const badHash = measurement(owned)

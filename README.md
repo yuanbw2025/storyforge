@@ -265,6 +265,8 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 用 `storyforge_product_production_playtest_confirm` 选择已完成的原生预览会话。玩过该会话的人在 StoryForge 确认身份。商业文字冒险的作者和独立玩家各自使用不同会话，并在应用中填写评分与反馈。
 
+用 `storyforge_product_production_performance_start` 在当前授权窗口启动原生 30 分钟浏览器性能验收。可用原操作 ID 查询实际采样进度，或在应用和客户端停止验收。完整测量的原生回执会显示在同一 Build 的质量工作台。
+
 文字开放世界的 Creator 质量工作台支持经作者确认导出原生问题复现回执。校准响应解析失败后，可在原授权连接用原操作 ID 和输出摘要申请导出原答及用量。发布继续经过 StoryForge 的独立校准和真人验收。
 
 工坊外部工具等待期间，客户端可用 `storyforge_extension_tool_stop_wait` 停止本机等待并读回原任务状态。已有远端任务标识时，可另行申请查询或取消远端任务。

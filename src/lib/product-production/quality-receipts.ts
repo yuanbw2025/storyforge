@@ -1203,7 +1203,8 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   measurement: ProductBrowserPerformanceMeasurementV1
-}): Promise<VerifiedProductBrowserPerformanceGateV1> {
+  expectedPriorReceiptHash?: string | null
+}, authority?: ProductQualityGateCommitAuthorityV1): Promise<VerifiedProductBrowserPerformanceGateV1> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
@@ -1270,10 +1271,10 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
     buildId: build.id!, gateId: gateReceipt.gateId, gateVersion: gateReceipt.gateVersion,
     verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
     status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
-    receiptHash: gateReceipt.receiptHash, createdAt,
+    receiptHash: gateReceipt.receiptHash, createdAt, ...(authority && { authorOperationId: authority.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productProductionBriefs, db.productQualityGateReceipts,
+    db.productProductions, db.productBuilds, db.productProductionBriefs, db.productQualityGateReceipts,
   ), async () => {
     const current = await db.productBuilds.get(build.id!)
     if (!current || current.packageHash !== build.packageHash || current.previewHash !== build.previewHash) {
@@ -1283,14 +1284,23 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
       .where('[productionId+revision]').equals([current.productionId, current.briefRevision]).first()
     if (!currentBrief || currentBrief.briefHash !== current.briefHash
       || currentBrief.briefHash !== briefRow.briefHash) fail('Build 对应 Brief 在写入回执前已变化')
+    if (input.expectedPriorReceiptHash !== undefined) {
+      const prior = await readLatestProductBrowserPerformanceGateV1({ scope, productBuildId: build.id! })
+      if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash
+        || prior && createdAt < prior.gateReceipt.createdAt) fail('浏览器性能回执在审核后已变化')
+    }
+    await authority?.assertMayCommit()
     let stored = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([
         current.id!, gateReceipt.gateId, gateReceipt.receiptHash,
       ]).first()
-    if (!stored) {
+    if (stored) {
+      if (authority && stored.authorOperationId !== authority.operationId) fail('浏览器性能回执已由另一操作保存')
+    } else {
       const id = await db.productQualityGateReceipts.add(pendingRow) as number
       stored = { ...pendingRow, id }
     }
+    await authority?.assertMayCommit()
     return stored
   })
   const verified = await verifyBrowserGateReceipt(row, {
@@ -1303,12 +1313,15 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
 export async function readLatestProductBrowserPerformanceGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
+  authorOperationId?: string
 }): Promise<VerifiedProductBrowserPerformanceGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
   const rows = await db.productQualityGateReceipts
-    .where('[buildId+gateId]').equals([build.id!, PRODUCT_BROWSER_PERFORMANCE_GATE_ID_V1]).toArray()
+    .where('[buildId+gateId]').equals([build.id!, PRODUCT_BROWSER_PERFORMANCE_GATE_ID_V1])
+    .filter(row => input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId).toArray()
+  if (input.authorOperationId !== undefined && rows.length > 1) fail('浏览器性能操作对应多个回执')
   rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = rows[0]
   if (!latest) return null
