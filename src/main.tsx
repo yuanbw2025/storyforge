@@ -20,7 +20,8 @@ import { applyStoryForgeTheme, resolveStoryForgeTheme } from './lib/theme-bootst
 import { registerStoryForgeServiceWorker } from './lib/pwa/register-service-worker'
 import { installRuntimeDiagnostics, recordRuntimeDiagnosticError } from './lib/diagnostics/runtime-errors'
 import FailureFeedbackPanel from './components/shared/FailureFeedbackPanel'
-import { canConnectStoryForgeMcp } from './lib/storyforge-mcp/channel'
+import { canConnectStoryForgeMcp, canPairRemoteStoryForgeMcp } from './lib/storyforge-mcp/channel'
+import StoryForgeRemoteMcpHost from './components/settings/StoryForgeRemoteMcpHost'
 import './index.css'
 
 const StoryForgeMcpProvider = React.lazy(() => import('./components/settings/StoryForgeMcp'))
@@ -104,7 +105,7 @@ async function bootstrap() {
               {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate mcpLogin={canConnectStoryForgeMcp()}>
                 {canConnectStoryForgeMcp()
                   ? <React.Suspense fallback={null}><StoryForgeMcpProvider><App /></StoryForgeMcpProvider></React.Suspense>
-                  : <App />}
+                  : canPairRemoteStoryForgeMcp() ? <StoryForgeRemoteMcpHost><App /></StoryForgeRemoteMcpHost> : <App />}
                 <ClientUpdatePanel notice /><FeedbackInbox monitor />
               </ClientAccountGate>}
             </ToastProvider>

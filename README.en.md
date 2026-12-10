@@ -246,6 +246,20 @@ From source, run `npm run mcp:serve-remote`. In the portable build, run `scripts
 
 Use the authorized StoryForge window to approve operations. Check long-running work using its original operation ID. Requests return an unavailable state when the device is offline. [MCP transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 
+##### Pair the HTTPS web app, PWA, or Android as a data device
+
+In **Settings → StoryForge MCP** on the data device, enter the remote MCP URL and the one-time pairing code, then select the access scope. Configure your IDE or agent with the same HTTPS MCP URL and sign in through OAuth there. Enter the pairing code on the data device.
+
+The self-hosted remote service uses the TLS and OAuth settings above. Set the OAuth audience to the complete MCP URL, and set these additional `STORYFORGE_MCP_REMOTE_` variables to pair the browser window.
+
+| Suffix | Value |
+| --- | --- |
+| `BROWSER_ORIGIN` | The data device origin shown in Settings, such as `https://storyforge.example`. |
+| `BROWSER_PAIRING_CODE` | Generate 32 random bytes and encode them as 43 unpadded Base64URL characters. Use the first 32 hexadecimal characters of the code’s SHA-256 digest as the last segment of the MCP URL. |
+| `BROWSER_PAIRING_STATE_DIR` | A persistent private directory on the service host that records consumed pairing codes by digest. |
+
+For browser pairing, remove `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the service environment. Pairing codes can be used within 15 minutes of service startup. Use a fresh code and URL for each new pairing. The existing connection remains bound to its original author window, which handles approvals, receipts, and project data.
+
 Use **Authorize built-in game play** to start a journey or continue a save in the selected edition. Review and approve each choice, move or other native action at the current save position. Checkpoints and branches retain the edition's frozen release.
 
 Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.

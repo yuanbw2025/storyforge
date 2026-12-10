@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { Client, type ClientOptions } from '@modelcontextprotocol/client'
+import { Client, StreamableHTTPClientTransport, type ClientOptions } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
@@ -305,13 +305,17 @@ async function openHome(page: Page) {
   await expect(page.getByRole('region', { name: 'StoryForge MCP' })).toBeVisible({ timeout: 30_000 })
 }
 
-async function connect(page: Page, authorization: string, options?: ClientOptions) {
+async function copyMcpConfiguration(page: Page, authorization: string) {
   await page.getByRole('button', { name: authorization, exact: true }).click()
   await page.getByRole('button', { name: '复制 MCP JSON', exact: true }).click()
-  const config = await page.evaluate(() => {
+  return page.evaluate(() => {
     const text = (window as Window & { suiteClipboard?: string }).suiteClipboard!
     return JSON.parse(text).mcpServers.storyforge as { command: string; args: string[]; env: Record<string, string> }
   })
+}
+
+async function connect(page: Page, authorization: string, options?: ClientOptions) {
+  const config = await copyMcpConfiguration(page, authorization)
   const client = new Client({ name: 'storyforge-e2e', version: '1.0.0' }, options)
   await client.connect(new StdioClientTransport({ ...config, stderr: 'pipe' }))
   return client
@@ -22824,21 +22828,21 @@ test('MCP locks and unlocks the exact native adventure image in separate Builds'
   try {
     const parent = await media(fixture.parentBuildId)
     expect(parent.state).toBe('available')
-    const target = listImages(parent).find(image => image.artifactKey === 'media.visual.001')!
-    expect(target.locked).toBe(false)
-    const exact = revision(fixture.parentBuildId, parent, target)
+    const parentImage = listImages(parent).find(image => image.artifactKey === 'media.visual.001')!
+    expect(parentImage.locked).toBe(false)
+    const exact = revision(fixture.parentBuildId, parent, parentImage)
     expect((await revise({ ...exact, contentHash: '0'.repeat(64) }, 'adventure-image-stale-digest', { kind: 'lock' })).state).toBe('conflict')
     expect((await revise(exact, 'adventure-image-unproven-rejection', { kind: 'regenerate', reviewReceiptHash: '0'.repeat(64) })).state).toBe('conflict')
     const lock = await revise(exact, 'adventure-image-lock-exact', { kind: 'lock' })
     expect((await invoke(client, 'product_production_get', { productionId })).result?.build).toMatchObject({ buildId: fixture.parentBuildId })
     const locked = await approve(lock, '锁定图片')
-    expect(locked.result).toMatchObject({ parentBuildNumber: 1, buildNumber: 2, locked: true, contentHash: target.contentHash })
+    expect(locked.result).toMatchObject({ parentBuildNumber: 1, buildNumber: 2, locked: true, contentHash: parentImage.contentHash })
     await simulateMcpReplyLoss(page, locked.operationId!)
     expect((await waitForOperation(client, locked.operationId!, 'committed')).result).toEqual(locked.result)
     const lockedBuildId = Number(locked.result!.buildId)
     const lockedSource = await media(lockedBuildId)
-    const lockedAsset = listImages(lockedSource).find(image => image.artifactKey === target.artifactKey)!
-    expect(lockedAsset).toMatchObject({ locked: true, contentHash: target.contentHash })
+    const lockedAsset = listImages(lockedSource).find(image => image.artifactKey === parentImage.artifactKey)!
+    expect(lockedAsset).toMatchObject({ locked: true, contentHash: parentImage.contentHash })
     expect(listImages(await media(fixture.parentBuildId))).toEqual(listImages(parent))
     expect((await revise(exact, 'adventure-image-stale-parent', { kind: 'unlock' })).state).toBe('conflict')
     await page.evaluate(async args => {
@@ -22848,10 +22852,10 @@ test('MCP locks and unlocks the exact native adventure image in separate Builds'
     }, { scope: fixture.scope, productionId })
     const ready = await media(lockedBuildId)
     const unlocked = await approve(await revise(revision(lockedBuildId, ready, lockedAsset), 'adventure-image-unlock-exact', { kind: 'unlock' }), '解锁图片')
-    expect(unlocked.result).toMatchObject({ parentBuildNumber: 2, buildNumber: 3, locked: false, contentHash: target.contentHash })
+    expect(unlocked.result).toMatchObject({ parentBuildNumber: 2, buildNumber: 3, locked: false, contentHash: parentImage.contentHash })
     const latest = await media(Number(unlocked.result!.buildId))
-    expect(listImages(latest)).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey: target.artifactKey,
-      contentHash: target.contentHash, locked: false })]))
+    expect(listImages(latest)).toEqual(expect.arrayContaining([expect.objectContaining({ artifactKey: parentImage.artifactKey,
+      contentHash: parentImage.contentHash, locked: false })]))
     expect(listImages(await media(lockedBuildId))).toContainEqual(lockedAsset)
   } finally { await client.close() }
 })
@@ -26835,6 +26839,164 @@ test('MCP recovers an account Gist in a fresh browser profile and controls nativ
     expect((await waitForOperation(client, disconnect.operationId!, 'committed')).result).toMatchObject({ connected: false, credentialStorage: null, automaticBackupEnabled: false })
     expect((await invokeDevice('revisions', { backupRef })).state).toBe('not_available')
   } finally { await client?.close(); await context.close() }
+})
+
+test('MCP remote transport waits for the bound author window and never switches to a second profile', async ({ page, browser, baseURL }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  const work = await createFixture(page, 'independent-work', '已授权远程作品')
+  await page.goto('./home/settings?project=' + work.projectId)
+  const configuration = await copyMcpConfiguration(page, '授权操作当前工作区')
+  const gatewayModule = new URL('../../scripts/storyforge-mcp/local-client.mjs', import.meta.url).href
+  const remoteModule = new URL('../../scripts/storyforge-mcp/remote-http.mjs', import.meta.url).href
+  const [{ createStoryForgeLocalClient }, { createStoryForgeRemoteMcp, createStoryForgeMcpTokenVerifier }] = await Promise.all([
+    import(gatewayModule), import(remoteModule),
+  ])
+  const resource = new URL('https://mcp.storyforge-fixture.invalid/storyforge/mcp')
+  const issuer = 'https://accounts.storyforge-fixture.invalid'
+  const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, subject: 'fixture-author', clientId: 'fixture-editor',
+    introspectionUrl: new URL(issuer + '/introspect'), introspectionClient: 'fixture-service', introspectionSecret: 'fixture-only',
+    fetchImpl: async (_: URL, request: { body: URLSearchParams }) => Response.json({
+      active: true, iss: issuer, sub: request.body.get('token') === 'fixture-editor-token' ? 'fixture-author' : 'foreign-author',
+      aud: resource.href, client_id: 'fixture-editor', scope: 'storyforge:connect', exp: Math.floor(Date.now() / 1000) + 180,
+    }),
+  })
+  const gateway = createStoryForgeLocalClient(configuration.env.STORYFORGE_MCP_ENDPOINT, configuration.env.STORYFORGE_MCP_TOKEN)
+  const remote: { fetch(request: Request): Promise<Response>; close(): Promise<void> } = createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway })
+  const connectRemote = async () => {
+    const edge = new Client({ name: 'storyforge-remote-e2e', version: '1.0.0' })
+    await edge.connect(new StreamableHTTPClientTransport(resource, {
+      fetch: (input, init) => remote.fetch(new Request(input, init)),
+      requestInit: { headers: { authorization: 'Bearer fixture-editor-token' } },
+    }))
+    return edge
+  }
+  const secondProfile = await browser.newContext({ baseURL })
+  let client: Client | undefined
+  let otherClient: Client | undefined
+  try {
+    const other = await secondProfile.newPage()
+    await openHome(other)
+    const stranger = await createFixture(other, 'independent-work', '另一浏览器配置的作品')
+    await other.goto('./home/settings?project=' + stranger.projectId)
+    otherClient = await connect(other, '授权操作当前工作区')
+    expect((await remote.fetch(new Request(resource, {
+      method: 'POST', headers: { authorization: 'Bearer foreign-editor-token' },
+    }))).status).toBe(401)
+    client = await connectRemote()
+    const current = (await invoke(client, 'workspace_get')).result
+    expect(current).toMatchObject({ projectId: work.projectId, work: { title: '已授权远程作品' } })
+    expect((await client.listTools()).tools.some(tool => tool.name === 'storyforge_workspace_update_metadata')).toBe(true)
+    const previous = current!.work as { updatedAt: number }
+    const exact = { expectedUpdatedAt: previous.updatedAt, title: '作者确认后的远程名称', description: '通过绑定作者窗口保存。' }
+    const skipped = await invoke(client, 'workspace_update_metadata', { ...exact, requestKey: 'remote-author-cancel' })
+    expect(skipped.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: skipped.operationId })).state).toBe('cancelled')
+    const request = { ...exact, requestKey: 'remote-exact-native-metadata' }
+    const pending = await invoke(client, 'workspace_update_metadata', request)
+    expect(pending.state).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(dialog.getByText(request.description, { exact: true })).toBeVisible()
+    await expect(other.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })).toHaveCount(0)
+    expect((await invoke(client, 'workspace_get')).result).toEqual(current)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const saved = await waitForOperation(client, pending.operationId!, 'committed')
+    await client.close()
+    client = await connectRemote()
+    expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(saved.result)
+    expect((await invoke(client, 'workspace_update_metadata', request)).operationId).toBe(pending.operationId)
+    expect((await invoke(client, 'workspace_get')).result).toMatchObject({ projectId: work.projectId, work: { title: request.title } })
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    expect((await invoke(client, 'workspace_get')).state).toBe('application_unavailable')
+    expect((await invoke(otherClient, 'workspace_get')).result).toMatchObject({ projectId: stranger.projectId, work: { title: '另一浏览器配置的作品' } })
+  } finally {
+    await client?.close()
+    await otherClient?.close()
+    await remote.close()
+    await secondProfile.close()
+  }
+})
+
+test('MCP pairs a secure web data device and reads it through the remote client', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000)
+  if (!baseURL) throw Error('The secure web pairing test requires StoryForge’s isolated development server.')
+  const dataOrigin = 'https://data.storyforge-fixture.invalid'
+  const pairingCode = randomBytes(32).toString('base64url')
+  const pairingId = createHash('sha256').update(pairingCode).digest('hex').slice(0, 32)
+  const resource = new URL('https://pair.storyforge-fixture.invalid/mcp/' + pairingId)
+  const issuer = 'https://accounts.storyforge-fixture.invalid'
+  const relayPath = new URL('../../scripts/storyforge-mcp/remote-browser-relay.mjs', import.meta.url).href
+  const remotePath = new URL('../../scripts/storyforge-mcp/remote-http.mjs', import.meta.url).href
+  const [{ createStoryForgeRemoteBrowserRelay }, { createStoryForgeRemoteMcp, createStoryForgeMcpTokenVerifier }] = await Promise.all([
+    import(relayPath), import(remotePath),
+  ])
+  let consumed = 0
+  const relay = createStoryForgeRemoteBrowserRelay({ resource, browserOrigin: dataOrigin, pairingCode, consumePairing: async () => ++consumed === 1 })
+  const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, subject: 'test-author', clientId: 'test-sdk',
+    introspectionUrl: new URL(issuer + '/introspect'), introspectionClient: 'test-service', introspectionSecret: 'test-only',
+    fetchImpl: async () => Response.json({ active: true, iss: issuer, sub: 'test-author', aud: resource.href, client_id: 'test-sdk',
+      scope: 'storyforge:connect', exp: Math.floor(Date.now() / 1000) + 180 }),
+  })
+  const remote: { fetch(request: Request): Promise<Response>; close(): Promise<void> } =
+    createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway: relay.gateway })
+  const context = await browser.newContext({ baseURL: dataOrigin + '/storyforge/', serviceWorkers: 'block' })
+  let client: Client | undefined
+  try {
+    await context.route(dataOrigin + '/**', async route => {
+      const original = new URL(route.request().url())
+      const served = await route.fetch({ url: new URL(original.pathname + original.search, baseURL).href })
+      await route.fulfill({ response: served })
+    })
+    await context.route(resource.origin + '/**', async route => {
+      const incoming = route.request()
+      const result = await relay.fetch(new Request(incoming.url(), { method: incoming.method(), headers: await incoming.allHeaders(),
+        ...(incoming.method() === 'POST' && { body: incoming.postData() }) })) as Response
+      await route.fulfill({ status: result.status, headers: Object.fromEntries(result.headers),
+        ...(result.status !== 204 && { body: Buffer.from(await result.arrayBuffer()) }) }).catch(() => {})
+    })
+    const page = await context.newPage()
+    await openHome(page)
+    const fixture = await createFixture(page, 'independent-work', 'HTTPS 网页的原始作品')
+    await page.goto('./home/settings?project=' + fixture.projectId)
+    await expect(page.getByText(dataOrigin, { exact: false })).toBeVisible()
+    const authorize = page.getByRole('button', { name: '授权操作当前工作区', exact: true })
+    await expect(authorize).toBeDisabled()
+    await page.getByLabel('远程 MCP 地址').fill(resource.href)
+    await page.getByLabel('一次性配对码').fill(randomBytes(32).toString('base64url'))
+    await authorize.click()
+    await expect(page.getByRole('status').filter({ hasText: '远程配对失败' })).toBeVisible()
+    expect(consumed).toBe(0)
+    await page.getByLabel('一次性配对码').fill(pairingCode)
+    await authorize.click()
+    await expect(page.getByRole('button', { name: '复制远程 MCP 地址', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '复制 MCP JSON', exact: true })).toHaveCount(0)
+    expect(consumed).toBe(1)
+    client = new Client({ name: 'storyforge-web-pairing-e2e', version: '1.0.0' })
+    await client.connect(new StreamableHTTPClientTransport(resource, {
+      fetch: (input, init) => remote.fetch(new Request(input, init)),
+      requestInit: { headers: { authorization: 'Bearer secure-web-test' } },
+    }))
+    const project = await invoke(client, 'workspace_get')
+    expect(project.result).toMatchObject({ projectId: fixture.projectId, work: { title: 'HTTPS 网页的原始作品' } })
+    const write = await invoke(client, 'workspace_update_metadata', {
+      requestKey: 'web-pairing-confirmed-update', title: 'HTTPS 数据设备保存后的作品',
+      description: '通过 HTTPS 网页授权窗口保存。',
+      expectedUpdatedAt: (project.result?.work as { updatedAt: number }).updatedAt,
+    })
+    expect(write.state).toBe('awaiting_author')
+    const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(approval).toContainText('HTTPS 数据设备保存后的作品')
+    await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    const completed = await waitForOperation(client, write.operationId!, 'committed')
+    expect(completed.result?.workspace).toMatchObject({ work: { title: 'HTTPS 数据设备保存后的作品' } })
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await expect.poll(async () => (await invoke(client!, 'workspace_get')).state).toBe('application_unavailable')
+  } finally {
+    await client?.close()
+    await remote.close()
+    relay.close()
+    await context.close()
+  }
 })
 
 test('MCP updates native metadata using the exact work or world owner and rejects an intervening edit', async ({ page }) => {

@@ -5,7 +5,7 @@ import { readCommunityGallery } from './community-gallery.mjs'
 export const SOURCE_MCP_PATH = '/storyforge/__storyforge_mcp/v1'
 export const DESKTOP_MCP_PATH = '/storyforge-mcp/v1'
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
-const MAX_BODY_BYTES = 256 * 1024
+export const MCP_HOST_MESSAGE_LIMIT_BYTES = 256 * 1024
 const BROWSER_OPERATIONS = new Set(['open', 'receive', 'reply', 'workshop-catalog', 'public-community-read', 'revoke'])
 const CLIENT_OPERATIONS = new Set(['scope', 'invoke', 'workshop-revision'])
 
@@ -41,13 +41,13 @@ function token(request) {
 /** @param {IncomingMessage} request @returns {Promise<Record<string, unknown>>} */
 async function readObject(request) {
   const declaredLength = Number(request.headers['content-length'])
-  if (declaredLength > MAX_BODY_BYTES) throw new McpHostError(413, 'StoryForge message exceeds the transport limit.')
+  if (declaredLength > MCP_HOST_MESSAGE_LIMIT_BYTES) throw new McpHostError(413, 'StoryForge message exceeds the transport limit.')
   if (request.headers['content-type'] !== 'application/json') throw new McpHostError(415, 'StoryForge expects application/json.')
   const chunks = []
   let size = 0
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     size += chunk.length
-    if (size > MAX_BODY_BYTES) throw new McpHostError(413, 'StoryForge message exceeds the transport limit.')
+    if (size > MCP_HOST_MESSAGE_LIMIT_BYTES) throw new McpHostError(413, 'StoryForge message exceeds the transport limit.')
     chunks.push(chunk)
   }
   try {
@@ -72,7 +72,7 @@ function send(response, status, value) {
 
 /** Electron uses the same browser-side protocol through verified IPC.
  * @param {{ broker: Broker, owner: string | object, operation: string, browserToken?: string,
- * input: Record<string, unknown>, endpoint: string, launch: BrowserLaunch, signal?: AbortSignal, galleryOrigin?: string | null }} request
+ * input: Record<string, unknown>, endpoint?: string, launch?: BrowserLaunch, signal?: AbortSignal, galleryOrigin?: string | null }} request
  */
 export function browserOperation({ broker, owner, operation, browserToken, input, endpoint, launch, signal, galleryOrigin }) {
   switch (operation) {
@@ -104,6 +104,20 @@ export function browserOperation({ broker, owner, operation, browserToken, input
     case 'revoke': return broker.revoke(browserToken, owner) ?? true
     default: throw new McpHostError(404, 'StoryForge operation is unavailable.')
   }
+}
+
+/** @param {{broker: Broker, clientToken: string, operation: string, input: Record<string, unknown>, signal?: AbortSignal}} request */
+export function clientOperation({ broker, clientToken, operation, input, signal }) {
+  if (!CLIENT_OPERATIONS.has(operation)) throw new McpHostError(404, 'StoryForge operation is unavailable.')
+  if (operation === 'workshop-revision') return broker.watchWorkshop(clientToken, input.afterRevision, signal)
+  const grant = broker.discover(clientToken)
+  if (operation === 'scope') return grant
+  if (typeof input.name !== 'string' || !input.args || typeof input.args !== 'object' || Array.isArray(input.args)) {
+    throw new McpHostError(400, 'Invalid StoryForge tool call.')
+  }
+  const tool = parsePublishedMcpTool(grant, input.name, input.args)
+  if (!tool.ok) return { state: tool.state, message: tool.message }
+  return broker.invoke(clientToken, tool.name, tool.args, signal)
 }
 
 /** @param {{broker: Broker, path: string, browserLaunch?: BrowserLaunch, galleryOrigin?: string | null}} config @returns {HttpHandler} */
@@ -138,27 +152,9 @@ export function createStoryForgeMcpHttpHandler({ broker, path, browserLaunch, ga
           throw new McpHostError(403, 'StoryForge client authorization is unavailable.')
         }
         const clientToken = token(request)
-        if (operation === 'workshop-revision') {
-          broker.getScope(clientToken)
-          const input = await readObject(request)
-          send(response, 200, await broker.watchWorkshop(clientToken, input.afterRevision, signal.signal))
-          return
-        }
-        const grant = broker.discover(clientToken)
+        broker.getScope(clientToken)
         const input = await readObject(request)
-        if (operation === 'scope') {
-          send(response, 200, grant)
-          return
-        }
-        if (typeof input.name !== 'string' || !input.args || typeof input.args !== 'object' || Array.isArray(input.args)) {
-          throw new McpHostError(400, 'Invalid StoryForge tool call.')
-        }
-        const tool = parsePublishedMcpTool(grant, input.name, input.args)
-        if (!tool.ok) {
-          send(response, 200, { state: tool.state, message: tool.message })
-          return
-        }
-        const value = await broker.invoke(clientToken, tool.name, tool.args, signal.signal)
+        const value = await clientOperation({ broker, clientToken, operation, input, signal: signal.signal })
         send(response, 200, value)
       } catch (error) {
         const status = error instanceof McpHostError ? error.status : 500

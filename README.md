@@ -297,6 +297,20 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 原生确认仍在授权的 StoryForge 窗口进行。长任务使用原操作 ID 回读，设备离线时返回不可用。 [MCP 传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 
+##### 把 HTTPS 网页、PWA 或 Android 作为数据设备
+
+在数据设备的 **设置 → StoryForge MCP** 填写远程 MCP 地址和一次性配对码，然后选择授权范围。用同一个 HTTPS MCP 地址配置 IDE 或 Agent，并由该客户端完成 OAuth 登录。配对码留在数据设备。
+
+在自管远程服务中继续使用上表的 TLS 和 OAuth 配置，并将 OAuth 受众设为完整的 MCP 地址。网页配对模式使用以下 `STORYFORGE_MCP_REMOTE_` 设置，服务从当前网页接收授权。
+
+| 后缀 | 值 |
+| --- | --- |
+| `BROWSER_ORIGIN` | 设置面板所示的数据设备来源，例如 `https://storyforge.example`。 |
+| `BROWSER_PAIRING_CODE` | 32 个随机字节编码成无填充的 Base64URL，一共 43 个字符。MCP 地址的最后一个路径段使用该码 SHA-256 的前 32 个十六进制字符。 |
+| `BROWSER_PAIRING_STATE_DIR` | 服务所在设备的持久化私有目录，保存已使用的配对标记。 |
+
+采用网页配对时，请从服务环境移除本机 stdio 配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN`。配对码在服务启动后 15 分钟内可用。每次重新配对使用新码及对应的新地址，已有连接只通向原作者窗口。作者批准、回执与作品数据继续由该窗口处理。
+
 选择 **授权调整本机外观** 后，客户端可以读取当前语言、主题、工作区底板不透明度，以及正文编辑器的字体、字号、行距和段距。每次更改需在 StoryForge 中确认。排版偏好保存在本机，并应用于打开的正文编辑器。
 
 在登录页或设置中选择 **授权管理本机登录**，客户端可查看登录状态，并请作者打开邮箱验证、先进入本机已有作品，或退出当前账号。邮箱和验证码由作者在 StoryForge 填写。登录身份变化或从登录页进入本机工作台后，可在新界面重新授权。
