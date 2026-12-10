@@ -15,6 +15,7 @@ const run = promisify(execFile)
 const pwd = process.cwd()
 const android = resolve(pwd, 'android')
 const testMethod = 'com.storyforge.client.ClientStorageTest#remoteMcpPairingFromNativeLogin'
+const debugApplication = 'com.storyforge.client.dev'
 /** @typedef {{state: string, operationId?: string, result?: Record<string, unknown>}} ToolReply */
 
 /** @param {string} executable @param {string[]} args @param {import('node:child_process').SpawnOptions} [options] */
@@ -145,6 +146,12 @@ async function verifyAndroid(directory) {
     await runVisible('./gradlew', [':app:assembleDebug', ':app:assembleDebugAndroidTest', '--no-daemon'], { cwd: android })
     await adb(['install', '-r', join(android, 'app/build/outputs/apk/debug/app-debug.apk')], 60_000)
     await adb(['install', '-r', join(android, 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')], 60_000)
+    const registered = (await adb(['shell', 'pm', 'list', 'instrumentation', debugApplication])).stdout.trim()
+    const runners = registered.split(/\r?\n/).flatMap(line => {
+      const match = /^instrumentation:(\S+\/androidx\.test\.runner\.AndroidJUnitRunner) \(target=([^\s()]+)\)$/.exec(line)
+      return match?.[2] === debugApplication ? [match[1]] : []
+    })
+    assert.equal(runners.length, 1, 'The installed StoryForge debug APK must have one AndroidJUnitRunner.')
     for (const port of [mcpPort, issuerPort]) {
       await adb(['reverse', 'tcp:' + port, 'tcp:' + port])
       reversals.push(port)
@@ -161,7 +168,7 @@ async function verifyAndroid(directory) {
     await waitForOutput(gateway, 'accepting authenticated HTTPS requests')
 
     instrumentation = run('adb', ['-s', serial, 'shell', 'am', 'instrument', '-w', '-e', 'class', testMethod,
-      'com.storyforge.client.test/androidx.test.runner.AndroidJUnitRunner'], { signal: cancellation.signal, timeout: 130_000, maxBuffer: 2_000_000 })
+      runners[0]], { signal: cancellation.signal, timeout: 130_000, maxBuffer: 2_000_000 })
     instrumentation.then(({ stdout }) => {
       if (!/OK \(1 test\)/.test(stdout)) deviceFailure = new Error(stdout)
     }, error => { deviceFailure = error })
