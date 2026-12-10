@@ -1,0 +1,89 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { previewAvgVisualRestartV1, restartAvgVisualPlanningFromDraftV4, restartAvgVisualPlanningFromDraftV5 } from '../avg/assembly-service'
+import { parseAvgImageProcessingPlan } from '../avg/image-processing-contract'
+import { prepareAvgVisualImageProcessingV4, prepareAvgVisualImageProcessingV5, previewAvgVisualImageProcessingV1 } from '../avg/visual-processing-workspace'
+import { db } from '../db/schema'
+import { parseProductProductionBriefV3 } from '../product-production/contracts'
+import { hashProductProductionValueV2 } from '../product-production/hash'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import { recoverMcpAvgAssemblyPreparation } from './avg-assembly'
+import { readMcpAvgDraft } from './avg-authoring'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+
+type Owner = WorkspaceOwnershipResolution
+type Processing = McpToolArguments['storyforge_avg_authoring_visual_processing_save']
+type Restart = McpToolArguments['storyforge_avg_authoring_visual_restart_prepare']
+
+export type AvgVisualPreparationReview = {
+  kind: 'processing' | 'restart'
+  sourceBriefHash: string
+  sourceBuildId?: number
+  version: 4 | 5
+  plan: ReturnType<typeof parseAvgImageProcessingPlan> | null
+  requirements?: { key: string; label: string }[]
+  budget?: ReturnType<typeof parseProductProductionBriefV3>['productionBudget']
+}
+
+const changed = () => new McpActionError('conflict', 'Review the current native AVG visual source, draft and outstanding requests.')
+
+export async function previewMcpAvgVisualProcessing(owner: Owner, input: Processing) {
+  const current = await readMcpAvgDraft(owner, input)
+  if (current.draft.productionId !== input.productionId) throw mcpUnavailable()
+  let plan: AvgVisualPreparationReview['plan']
+  try { plan = input.plan === null ? null : parseAvgImageProcessingPlan(input.plan) }
+  catch { throw new McpActionError('invalid_input', 'Provide the native AVG image processing plan or null to clear it.') }
+  const nativeInput = { scope: owner.scope, productionId: input.productionId,
+    expectedBriefHash: input.briefHash, expectedDraftRevision: current.draft.revision, expectedBuild: input.parentBuild, plan }
+  const { details, parsed } = await previewAvgVisualImageProcessingV1(nativeInput).catch(() => { throw changed() })
+  const planning = parsed.avgVisualPlanning!
+  const visualPreparation: AvgVisualPreparationReview = { kind: 'processing', sourceBriefHash: input.briefHash,
+    sourceBuildId: input.parentBuild?.id, version: planning.version, plan: planning.imageProcessing ?? null, budget: parsed.productionBudget }
+  return { nativeInput, review: { ...current.review, visualPreparation }, expectedHash: await hashProductProductionValueV2(parsed),
+    version: planning.version, sourceBrief: details.brief! }
+}
+
+export async function previewMcpAvgVisualRestart(owner: Owner, input: Restart) {
+  const current = await readMcpAvgDraft(owner, input)
+  if (current.draft.productionId !== input.productionId) throw mcpUnavailable()
+  const nativeInput = { scope: owner.scope, productionId: input.productionId, expectedBuildId: input.buildId,
+    expectedBuildRevision: input.buildRevision, expectedDraftRevision: current.draft.revision }
+  const { planning, expectedRestartHash, visualRestart } = await previewAvgVisualRestartV1(nativeInput).catch(() => { throw changed() })
+  const visualPreparation: AvgVisualPreparationReview = { kind: 'restart', sourceBriefHash: visualRestart.briefHash,
+    sourceBuildId: input.buildId, version: planning.version, plan: planning.imageProcessing ?? null,
+    requirements: planning.scope.templates.map(row => ({ key: row.parameters.requirementKey, label: row.parameters.name })) }
+  return { nativeInput, review: { ...current.review, visualPreparation }, expectedHash: expectedRestartHash, version: planning.version }
+}
+
+export async function recoverMcpAvgVisualPreparation(owner: Owner, operationId: string) {
+  const receipt = await recoverMcpAvgAssemblyPreparation(owner, operationId)
+  if (!receipt) return undefined
+  const row = await db.productProductionBriefs.where('[productionId+revision]').equals([receipt.productionId, receipt.briefRevision]).first()
+  if (!row || row.briefHash !== receipt.briefHash) return undefined
+  const brief = parseProductProductionBriefV3(row.briefJson)
+  const planning = brief.avgVisualPlanning
+  if (!planning || await hashProductProductionValueV2(brief) !== receipt.briefHash) return undefined
+  return { ...receipt, version: planning.version, imageProcessing: planning.imageProcessing ?? null, budget: brief.productionBudget }
+}
+
+export async function saveMcpAvgVisualPreparation(owner: Owner, auth: McpAuthorization, input: Processing | Restart, operationId: string, expectedHash: string) {
+  const authority = { operationId, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) }
+  if ('plan' in input) {
+    const review = await previewMcpAvgVisualProcessing(owner, input)
+    if (review.expectedHash !== expectedHash) throw changed()
+    const prepare = review.version === 5 ? prepareAvgVisualImageProcessingV5 : prepareAvgVisualImageProcessingV4
+    const native = await prepare(review.nativeInput, { ...authority, expectedResultHash: expectedHash })
+    if (native.brief?.briefHash === review.sourceBrief.briefHash && native.brief.sourcePlanHash === review.sourceBrief.sourcePlanHash) {
+      return { state: 'completed' as const, result: { productionId: input.productionId, briefHash: native.brief.briefHash,
+        briefRevision: native.brief.revision, sourcePlanHash: native.brief.sourcePlanHash, version: review.version,
+        imageProcessing: review.review.visualPreparation.plan, budget: review.review.visualPreparation.budget } }
+    }
+  } else {
+    const review = await previewMcpAvgVisualRestart(owner, input)
+    if (review.expectedHash !== expectedHash) throw changed()
+    const restart = review.version === 5 ? restartAvgVisualPlanningFromDraftV5 : restartAvgVisualPlanningFromDraftV4
+    await restart(review.nativeInput, { ...authority, expectedRestartHash: expectedHash })
+  }
+  const receipt = await recoverMcpAvgVisualPreparation(await readAuthorizedWorkspace(auth), operationId)
+  if (!receipt || receipt.productionId !== input.productionId) throw new Error('The original AVG visual Brief could not be verified.')
+  return { state: 'committed' as const, result: receipt }
+}

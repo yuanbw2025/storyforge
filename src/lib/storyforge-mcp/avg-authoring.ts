@@ -60,6 +60,7 @@ export interface AvgAuthoringConsent {
     requirements?: AvgVoiceProductionDeclarationV1; processing?: AvgAudioProductionProcessingPlan | null;
     retained?: { buildNumber: number; assets: Array<{ assetKey: string; text: string; audioHash: string }> } }
   mediaRecovery?: import('./avg-media-recovery').AvgMediaRecoveryReview
+  visualPreparation?: import('./avg-visual-preparation').AvgVisualPreparationReview
   prototype?: { buildNumber: number; previewHash: string; route?: { sessionId: number; endingKey: string; choiceCount: number }; assetCount?: number }
   choices?: { labels: string[]; hash: string }
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }

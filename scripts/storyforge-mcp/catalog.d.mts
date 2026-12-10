@@ -1175,6 +1175,10 @@ export interface McpToolArguments {
   storyforge_avg_authoring_image_recovery_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
     expectedRevision: string; retainImages: NonNullable<McpToolArguments['storyforge_avg_authoring_voice_recovery_prepare']['retainImages']>;
     declaration: string }
+  storyforge_avg_authoring_visual_processing_save: RequestKey & { productionId: number; expectedRevision: string; briefHash: string;
+    parentBuild: { id: number; revision: number } | null; plan: Record<string, unknown> | null }
+  storyforge_avg_authoring_visual_restart_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
+    expectedRevision: string }
   storyforge_avg_authoring_media_candidate_list: { productionId: number; buildId: number; offset?: number }
   storyforge_avg_authoring_media_candidate_read: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
     planHash: string; artifactKey: string; version: number; contentHash: string }

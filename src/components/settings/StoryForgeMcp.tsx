@@ -578,6 +578,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
   storyforge_avg_authoring_voice_recovery_prepare: '核对原图与原配音后准备恢复方案',
   storyforge_avg_authoring_image_recovery_prepare: '查看选定原图后准备恢复方案',
+  storyforge_avg_authoring_visual_processing_save: '核对并保存专业视觉的本地加工方案',
+  storyforge_avg_authoring_visual_restart_prepare: '核对并准备专业视觉续作方案',
   storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
   storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
   storyforge_avg_authoring_design_proposal_read: '披露此 AVG 视觉或声音原方案',
@@ -2869,6 +2871,18 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               onViewed={key => setAvgRecoveryViewed(loaded => new Set([...loaded, key]))} />}
           </li>)}
         </ul>
+      </div>}
+      {approval.avgAuthoring.visualPreparation && <div className="space-y-2 break-words">
+        <p>{zh ? '原视觉方案' : 'Original visual Brief'} V{approval.avgAuthoring.visualPreparation.version}
+          {approval.avgAuthoring.visualPreparation.sourceBuildId != null && ` · Build #${approval.avgAuthoring.visualPreparation.sourceBuildId}`}</p>
+        <code className="break-all">{approval.avgAuthoring.visualPreparation.sourceBriefHash}</code>
+        {approval.avgAuthoring.visualPreparation.requirements?.map(item => <p key={item.key}>{item.label}</p>)}
+        {approval.avgAuthoring.visualPreparation.plan
+          ? <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.visualPreparation.plan, null, 2)}</pre>
+          : <p>{zh ? '本地加工设置为空' : 'No local processing is configured'}</p>}
+        {approval.avgAuthoring.visualPreparation.budget && <p>
+          {zh ? '图片请求上限' : 'Image request limit'} · {approval.avgAuthoring.visualPreparation.budget.maximumMediaCalls}
+        </p>}
       </div>}
       {approval.avgAuthoring.artifact && <div>
         <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>

@@ -3284,6 +3284,13 @@ const registry = Object.freeze({
       retainImages: z.array(z.strictObject({ requirementKey: avgVoiceKey, artifactHash: hash, bytesHash: hash })).min(1).max(8)
         .refine(items => items.length === new Set(items.map(item => item.requirementKey)).size),
       declaration: z.string().trim().min(1).max(2_000) }, { destructiveHint: false }),
+  storyforge_avg_authoring_visual_processing_save: tool(author, 'Save image processing for the current native AVG visual Brief',
+    'Confirm the exact unstarted Brief, saved draft and parent Build. Save or clear its native local processing recipes and read back the resulting Brief and budget.',
+    { requestKey, productionId: id, expectedRevision: hash, briefHash: hash,
+      parentBuild: z.strictObject({ id, revision: offset.unwrap() }).nullable(), plan: z.record(z.string(), z.json()).nullable() }, { destructiveHint: false }),
+  storyforge_avg_authoring_visual_restart_prepare: tool(author, 'Prepare a successor for a stopped native AVG professional visual Build',
+    'Confirm the exact original visual scope and local processing plan. The native service validates prior request evidence and saves a fresh Brief for separate start approval.',
+    { requestKey, productionId: id, buildId: id, buildRevision: offset.unwrap(), expectedRevision: hash }, { destructiveHint: false }),
   storyforge_avg_authoring_media_candidate_list: tool(workspace, 'Find the native AVG image and sound candidates in one Build',
     'List the accepted producer records for raw and processed images, sound, or dialogue clips in the selected AVG Build. Candidate file bytes require their own author confirmation.',
     { productionId: id, buildId: id, offset }, { readOnlyHint: true }),

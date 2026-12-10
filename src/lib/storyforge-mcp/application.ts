@@ -511,6 +511,7 @@ interface PendingRequest {
   avgAuthoring?: AvgAuthoringConsent
   avgAudition?: { validate: (observation: McpAvgAudioObservation) => void; observation?: McpAvgAudioObservation }
   avgMediaRecovery?: { expectedRecoveryHash: string; openedImages: Set<string>; viewed: Set<string> }
+  avgVisualPreparationHash?: string
   townPlayer?: TownPlayerConsent
   adventurePlayer?: AdventurePlayerConsent
   adventureAuthorReview?: AdventureAuthorReviewConsent
@@ -4061,6 +4062,12 @@ export class McpApplication {
       const native = await recover(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if ((row.name === 'storyforge_avg_authoring_visual_processing_save' || row.name === 'storyforge_avg_authoring_visual_restart_prepare')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpAvgVisualPreparation } = await import('./avg-visual-preparation')
+      const native = await recoverMcpAvgVisualPreparation(await readAuthorizedWorkspace(this.auth), row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if (row.name === 'storyforge_avg_authoring_assembly_start' && row.nativeProductionId &&
       ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpAvgAssemblyStart } = await import('./avg-assembly')
@@ -6847,6 +6854,14 @@ export class McpApplication {
       pending.avgAuthoring = review
       pending.avgMediaRecovery = { expectedRecoveryHash, openedImages: new Set(), viewed: new Set() }
     }
+    if (command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare') {
+      const { previewMcpAvgVisualProcessing, previewMcpAvgVisualRestart } = await import('./avg-visual-preparation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, expectedHash } = command.name === 'storyforge_avg_authoring_visual_processing_save'
+        ? await previewMcpAvgVisualProcessing(owner, command.args) : await previewMcpAvgVisualRestart(owner, command.args)
+      pending.avgAuthoring = review
+      pending.avgVisualPreparationHash = expectedHash
+    }
     if (command.name === 'storyforge_avg_authoring_assembly_prepare') {
       const { previewMcpAvgAssemblyPreparation } = await import('./avg-assembly')
       pending.avgAuthoring = (await previewMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(this.auth), command.args)).review
@@ -8400,6 +8415,7 @@ export class McpApplication {
         || command.name === 'storyforge_avg_authoring_editor_save' || command.name === 'storyforge_avg_authoring_sound_change'
         || command.name === 'storyforge_avg_authoring_voice_change' || command.name === 'storyforge_avg_authoring_voice_recovery_prepare'
         || command.name === 'storyforge_avg_authoring_image_recovery_prepare'
+        || command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare'
         || command.name === 'storyforge_avg_authoring_assembly_prepare'
         || command.name === 'storyforge_avg_authoring_assembly_start'
         || command.name === 'storyforge_avg_authoring_assembly_input_stage' || command.name === 'storyforge_avg_authoring_media_candidate_stage'
@@ -11108,6 +11124,11 @@ export class McpApplication {
       const { prepareMcpAvgImageRecovery } = await import('./avg-media-recovery')
       return { state: 'committed', result: await prepareMcpAvgImageRecovery(owner, this.auth, command.args, row.id,
         pending.avgMediaRecovery.expectedRecoveryHash) }
+    }
+    if (command.name === 'storyforge_avg_authoring_visual_processing_save' || command.name === 'storyforge_avg_authoring_visual_restart_prepare') {
+      if (!pending.avgVisualPreparationHash) throw mcpUnavailable()
+      const { saveMcpAvgVisualPreparation } = await import('./avg-visual-preparation')
+      return saveMcpAvgVisualPreparation(owner, this.auth, command.args, row.id, pending.avgVisualPreparationHash)
     }
     if (command.name === 'storyforge_avg_authoring_media_import') {
       if (file?.kind !== 'avg-author-media') throw mcpUnavailable()

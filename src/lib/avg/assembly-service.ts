@@ -771,12 +771,21 @@ async function expectedBaselinePackageHash(details: ProductProductionDetailsV1) 
 }
 
 /** Prepare a reviewable Brief only. User start and per-artifact adoption remain explicit. */
+type AvgVisualRestartSource = { buildId: number; buildRevision: number; briefHash: string; planHash: string }
+
+function assertAvgVisualRestartBuild(build: Awaited<ReturnType<typeof readProductProductionDetailsV1>>['build'], source: AvgVisualRestartSource) {
+  if (!build || build.id !== source.buildId || build.stateRevision !== source.buildRevision || build.briefHash !== source.briefHash
+    || build.planHash !== source.planHash || build.previewHash || !['cancelled', 'failed', 'recovery-required'].includes(build.status))
+    throw new Error('[avg-visual-restart] 原专业视觉版本在核对后已变化')
+}
+
 export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; expectedDraftRevision: number;
   imageRecovery?:AvgImageRecoveryV1; voiceRecovery?: AvgVoiceRecovery; visualPlanning?: AvgVisualPlanningDraftV4|AvgVisualPlanningDraftV5;
-  visualStageContinuation?:{expectedBuildId:number;expectedBuildRevision:number} },
+  visualStageContinuation?:{expectedBuildId:number;expectedBuildRevision:number}; visualRestart?: AvgVisualRestartSource },
   authority?: { operationId: string; assertMayCommit: () => Promise<void> }) {
   let draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg] 编辑草稿已变化，请刷新后再准备方案')
+  if (input.visualRestart && (!input.visualPlanning || !draft.productionId)) throw new Error('[avg-visual-restart] 缺少原专业视觉制作')
   let workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   if (workspace.soundLocalRepair && (input.visualPlanning || input.imageRecovery || input.voiceRecovery || input.visualStageContinuation)) throw new Error('[avg-sound-repair] 请单独准备已保存声音返修，不能夹带其他生成授权')
   if (workspace.voiceLocalRepair && (workspace.mediaBatch || workspace.soundProduction || input.visualPlanning || input.imageRecovery
@@ -792,8 +801,10 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   if(input.visualStageContinuation&&(!draft.productionId||input.visualPlanning||input.imageRecovery||input.voiceRecovery||workspace.mediaBatch||workspace.voiceProduction))throw new Error('[avg-visual-retain] 请单独保留专业演出图并准备零调用组装方案')
   if (input.visualPlanning && (input.imageRecovery || input.voiceRecovery)) throw new Error('[avg-visual-plan] 专业视觉不能借用旧批次恢复合同')
   let visualAdapter:import('./media-reference-contract').AvgImageAdapterIdV4='agnes.image-2.1-flash.v1'
+  let restartImageProcessing: AvgImageProcessingPlan | undefined
   if(input.visualPlanning){
     const existing=draft.productionId?await readProductProductionDetailsV1(input.scope,draft.productionId,['avg']):null
+    if (input.visualRestart) assertAvgVisualRestartBuild(existing?.build ?? null, input.visualRestart)
     let retired:ProductProductionBriefV3['avgVisualPlanning']
     if(existing?.build&&!existing.build.previewHash){
       const build=existing.build,row=existing.briefHistory.find(r=>r.revision===build.briefRevision&&r.briefHash===build.briefHash)
@@ -801,6 +812,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       if(old){
         if(!['cancelled','failed','recovery-required'].includes(build.status))throw new Error('[avg-visual-plan] 原制作仍在执行，不能撤销其物件显示声明')
         await assertAvgVisualPlanningRestartKnownV4(input.scope,build)
+        if (input.visualRestart) restartImageProcessing = old.imageProcessing
         retired=old
       }
     }
@@ -908,6 +920,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   let continuationState: {productionRevision:number;buildId:number;buildRevision:number}|null=null
   if (productionId != null) {
     const details = await readProductProductionDetailsV1(input.scope,productionId,['avg'])
+    if (input.visualRestart) assertAvgVisualRestartBuild(details.build, input.visualRestart)
     if(input.visualStageContinuation&&!details.build)throw new Error('[avg-visual-retain] 原专业版本已变化或不存在')
     if (details.build) {
       const old = details.executionBrief
@@ -937,6 +950,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       else if(input.visualStageContinuation)throw new Error('[avg-visual-retain] 此操作只接受原专业视觉版本')
       const pending = details.production.status === 'brief-ready' && details.brief?.revision !== details.build.briefRevision
         ? parseProductProductionBriefV3(details.brief!.briefJson) : null
+      if (input.visualRestart && pending) throw new Error('[avg-visual-restart] 已有待开始的新方案，请重新核对')
       if (details.build.previewHash) {
         if (workspace.basePreviewHash !== details.build.previewHash) throw new Error('[avg] 修订基线已变化，请读取准确预览后再创建新 Build')
         const preview = await verifyStoredProductBuildPreview(details.build)
@@ -1008,6 +1022,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
     if (!authority) draft=await bindAvgDraftProductionV1(input.scope,draft.revision,productionId)
   }
   const details = await readProductProductionDetailsV1(input.scope,productionId,['avg'])
+  if (input.visualRestart) assertAvgVisualRestartBuild(details.build, input.visualRestart)
   if(continuationState&&(details.production.stateRevision!==continuationState.productionRevision
     ||details.build?.id!==continuationState.buildId||details.build.stateRevision!==continuationState.buildRevision))throw new Error('[avg-visual-retain] 制作方案或原版本在核对期间变化，请刷新后重试')
   const priorBrief = details.brief ? parseProductProductionBriefV3(details.brief.briefJson) : null
@@ -1054,6 +1069,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
     completionContract:{ requiresPlayablePreview:true,requiredGateIds:voiceAssembly ? [...avgVoiceAssemblyGateIdsV3(voiceAssembly), ...(voiceProcessing ? avgAudioProcessingGateIdsV1(voiceProcessing) : [])] : workspace.mediaBatch ? avgMediaAssemblyGateIdsV2(workspace.mediaBatch,workspace.imageProcessing) : [...AVG_ASSEMBLY_GATE_IDS_V1],minimumMediaCoverage:1,allowSoftWaivers:false },
     unresolvedDecisionKeys:[] })
   if(visual)brief=parseProductProductionBriefV3(visual.version===5?planningServices!.completeAvgVisualPlanningBriefV5(brief,visual.configuration):planningServices!.completeAvgVisualPlanningBriefV4(brief,visual.configuration))
+  if (restartImageProcessing) brief = (await import('./visual-processing-workspace')).withAvgVisualImageProcessingV1(brief, restartImageProcessing)
   if(sound)brief=soundServices!.completeAvgSoundPlanningBriefV1(brief,sound)
   if(soundRepair)brief=soundServices!.completeAvgSoundLocalRepairBriefV2(brief,soundRepair)
   const saved = await executeProductProductionCommand({ scope: input.scope, productionId, assertCommitAuthority: authority?.assertMayCommit,
@@ -1062,6 +1078,9 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       const currentWork = await transaction.table<Work, number>(db.works.name).get(input.scope.workId)
       if (canonicalStringify(current) !== canonicalStringify(draft) || currentWork?.title !== work.title)
         throw new Error('[avg] 作者工作区在保存制作方案前已变化，请重新核对')
+      if (input.visualRestart) {
+        assertAvgVisualRestartBuild(await db.productBuilds.get(input.visualRestart.buildId) ?? null, input.visualRestart)
+      }
       // The guarded entry attaches the draft and Brief in one transaction. If
       // this step fails, another approval reuses the same source-owned intent.
       if (current.productionId == null) draft = await bindAvgDraftProductionV1(input.scope, current.revision, id, transaction)
@@ -1295,26 +1314,29 @@ export async function restartAvgAssemblyFromDraftV1(input: { scope: WorkspaceSco
  * Run or bill is changed and no request is dispatched. Explicit start and
  * every current-version adoption remain separate actions. */
 type VisualRestartInput={scope:WorkspaceScope;productionId:number;expectedBuildId:number;expectedBuildRevision:number;expectedDraftRevision:number}
-export async function restartAvgVisualPlanningFromDraftV4(input:VisualRestartInput){return restartVisualPlanning(input,4)}
-export async function restartAvgVisualPlanningFromDraftV5(input:VisualRestartInput){return restartVisualPlanning(input,5)}
-async function restartVisualPlanning(input:VisualRestartInput,version:4|5){
+type AvgVisualRestartAuthority = NonNullable<Parameters<typeof prepareAvgAssemblyBriefV1>[1]> & { expectedRestartHash: string }
+
+export async function restartAvgVisualPlanningFromDraftV4(input:VisualRestartInput, authority?: AvgVisualRestartAuthority){return restartVisualPlanning(input,4,authority)}
+export async function restartAvgVisualPlanningFromDraftV5(input:VisualRestartInput, authority?: AvgVisualRestartAuthority){return restartVisualPlanning(input,5,authority)}
+
+export async function previewAvgVisualRestartV1(input: VisualRestartInput, version?: 4 | 5) {
   const draft=await readAvgDraftV1(input.scope),details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   const build=details.build,planning=details.executionBrief?.avgVisualPlanning
-  if(draft.revision!==input.expectedDraftRevision||draft.productionId!==input.productionId||!build?.id||planning?.version!==version
+  if(draft.revision!==input.expectedDraftRevision||draft.productionId!==input.productionId||!build?.id||!planning||(version!=null&&planning.version!==version)
     ||build.id!==input.expectedBuildId||build.stateRevision!==input.expectedBuildRevision||build.previewHash
     ||!['cancelled','failed','recovery-required'].includes(build.status)
     ||details.production.status==='brief-ready')throw new Error('[avg-visual-restart] 当前失败版本或草稿已变化，请重新核对')
-  const {sourceInputHash:_hash,aspectRatio:_ratio,...scope}=planning.scope
-  const prepared=await prepareAvgAssemblyBriefV1({scope:input.scope,expectedDraftRevision:input.expectedDraftRevision,visualPlanning:scope})
-  if(!planning.imageProcessing)return prepared
-  // The recipe is reviewable intent, not an old producer or author decision.
-  // Reuse the existing unstarted-Brief command so requirements, budget and
-  // gates are revalidated together; no provider request or start is added.
-  const currentDraft=await readAvgDraftV1(input.scope)
-  const processing=await import('./visual-processing-workspace')
-  return (version===5?processing.prepareAvgVisualImageProcessingV5:processing.prepareAvgVisualImageProcessingV4)({
-    scope:input.scope,productionId:input.productionId,expectedBriefHash:prepared.brief!.briefHash,
-    expectedDraftRevision:currentDraft.revision,expectedBuild:{id:input.expectedBuildId,revision:input.expectedBuildRevision},
-    plan:planning.imageProcessing,
-  })
+  const ready = planning.version === 5 ? avgVisualPlanningExecutionReadyV5 : (await import('./visual-planning-brief')).avgVisualPlanningExecutionReadyV4
+  if (!ready()) throw new Error('[avg-visual-restart] 当前专业视觉工作台未开放')
+  await assertAvgVisualPlanningRestartKnownV4(input.scope, build)
+  const visualRestart = { buildId: build.id, buildRevision: build.stateRevision, briefHash: build.briefHash, planHash: build.planHash }
+  const expectedRestartHash = await hashProductProductionValueV2({ visualRestart, planning, draftRevision: draft.revision })
+  return { visualRestart, expectedRestartHash, planning }
+}
+
+async function restartVisualPlanning(input: VisualRestartInput, version: 4 | 5, authority?: AvgVisualRestartAuthority) {
+  const { visualRestart, expectedRestartHash, planning } = await previewAvgVisualRestartV1(input, version)
+  if (authority && authority.expectedRestartHash !== expectedRestartHash) throw new Error('[avg-visual-restart] 专业视觉基线已变化，请重新核对')
+  const { sourceInputHash: _hash, aspectRatio: _ratio, ...visualPlanning } = planning.scope
+  return prepareAvgAssemblyBriefV1({ scope: input.scope, expectedDraftRevision: input.expectedDraftRevision, visualPlanning, visualRestart }, authority)
 }
