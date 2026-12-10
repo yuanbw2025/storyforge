@@ -642,6 +642,13 @@ const motionReferenceTarget = z.discriminatedUnion('kind', [
 ])
 const motionReference = z.strictObject({ referenceKey: motionKey, contentHash: hash })
 const motionUploadRights = comicMediaRights.extend({ commercialUse: z.literal('allowed'), redistribution: z.literal('allowed') })
+const motionPromptSlot = { ...motionRevision, stage: motionDramaStage, overrideScope: z.enum(['work', 'episode']) }
+const motionPromptChange = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('save'), instruction: z.string().trim().min(1).max(64_000) }),
+  z.strictObject({ kind: z.literal('restore'), historyKey: z.string().min(1).max(128) }),
+  z.strictObject({ kind: z.literal('reset') }),
+  z.strictObject({ kind: z.literal('set-instruction'), instruction: z.string().max(32_000) }),
+])
 const motionProvider = z.enum(['seedance', 'runway', 'ltx', 'generic'])
 const motionRelease = { productionRevision: id, episodeNumbers: z.array(motionEpisode).min(1).max(200),
   providers: z.array(motionProvider).min(1).max(4), tier: z.enum(['prompt-only', 'reference-ready']), label: z.string().trim().min(1).max(200).optional() }
@@ -2876,6 +2883,12 @@ const registry = Object.freeze({
   storyforge_motion_review_decide: tool(author, 'Resolve or dismiss a native motion-drama review issue',
     'Show the exact open issue and proposed author decision before saving the original issue and reading its status back.',
     { requestKey, ...motionRevision, issueId: id, status: z.enum(['resolved', 'dismissed']) }),
+  storyforge_motion_prompt_read: tool(workspace, 'Disclose the motion-drama prompt, override and history',
+    'After author confirmation, read the effective native stage prompt, its selected work or episode override, retained history and the saved additional author instruction.',
+    { requestKey, ...motionPromptSlot }, { readOnlyHint: true }),
+  storyforge_motion_prompt_edit: tool(author, 'Edit the native motion-drama prompt or stage instruction',
+    'Read the exact stage prompt first. Request author confirmation to save, restore from retained history, reset the selected override or save the stage’s additional instruction.',
+    { requestKey, ...motionPromptSlot, expectedPromptHash: hash, change: motionPromptChange }, { destructiveHint: true }),
   storyforge_motion_generate: tool(author, 'Generate a native motion-drama stage candidate',
     'Ask the author to approve the exact episode, complete frozen novel source, saved production revision, prompt version and configured model. The native stage may repair an invalid format once.',
     { requestKey, stage: motionDramaStage, episodeNumber: motionEpisode, adaptationRevision: id, productionRevision: id, manifestHash: hash,

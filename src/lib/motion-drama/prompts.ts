@@ -1,7 +1,9 @@
-import { hashCanonicalValue } from '../agent/run/hash'
+import Dexie, { type Table, type Transaction } from 'dexie'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
-import type { MotionDramaPromptOverrideV1, MotionDramaPromptStageV1, WorkspaceScope } from '../types'
+import type { MotionDramaProductionV1, MotionDramaPromptOverrideV1, MotionDramaPromptPackV1, MotionDramaPromptStageV1, WorkspaceScope } from '../types'
 import { resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
+import { motionPromptHistoryKeyV1, readMotionPromptHistoryV1, writeMotionAuthorDraftV1 } from './author-drafts'
 
 export interface MotionDramaPromptDefinitionV1 {
   version: 1
@@ -87,61 +89,95 @@ export function getMotionDramaPromptDefinitionV1(stage: MotionDramaPromptStageV1
   return MOTION_DRAMA_PROMPT_LIBRARY_V1[stage]
 }
 
-export async function listMotionDramaPromptOverridesV1(scopeInput: WorkspaceScope): Promise<MotionDramaPromptOverrideV1[]> {
-  const scope = await resolveScope({ scope: scopeInput })
-  return db.motionDramaPromptOverrides.where('workId').equals(scope.workId).sortBy('updatedAt')
+function promptOverrides(transaction?: Transaction) {
+  return transaction?.table<MotionDramaPromptOverrideV1, number>(db.motionDramaPromptOverrides.name) ?? db.motionDramaPromptOverrides
 }
 
-export async function resolveMotionDramaPromptV1(scopeInput: WorkspaceScope, stage: MotionDramaPromptStageV1, episodeNumber: number): Promise<ResolvedMotionDramaPromptV1> {
-  const scope = await resolveScope({ scope: scopeInput })
-  const rows = await db.motionDramaPromptOverrides.where('workId').equals(scope.workId).filter(row => row.stage === stage).toArray()
+export async function listMotionDramaPromptOverridesV1(scopeInput: WorkspaceScope, transaction?: Transaction): Promise<MotionDramaPromptOverrideV1[]> {
+  const scope = await resolveScope({ scope: scopeInput }, transaction)
+  return promptOverrides(transaction).where('workId').equals(scope.workId).filter(row => row.projectId === scope.projectId).sortBy('updatedAt')
+}
+
+export async function resolveMotionDramaPromptV1(scopeInput: WorkspaceScope, stage: MotionDramaPromptStageV1, episodeNumber: number,
+  transaction?: Transaction): Promise<ResolvedMotionDramaPromptV1> {
+  const scope = await resolveScope({ scope: scopeInput }, transaction)
+  const rows = await promptOverrides(transaction).where('workId').equals(scope.workId).filter(row => row.stage === stage && row.projectId === scope.projectId).toArray()
   const episode = rows.find(row => row.scope === 'episode' && row.episodeNumber === episodeNumber)
   const work = rows.find(row => row.scope === 'work' && row.episodeNumber === null)
   const selected = episode ?? work
   const definition = getMotionDramaPromptDefinitionV1(stage)
   const instruction = selected?.instruction.trim() || definition.instruction
-  return { definition, instruction, source: selected?.scope ?? 'built-in', revision: selected?.revision ?? 1, contentHash: await hashCanonicalValue({ stage, instruction, source: selected?.scope ?? 'built-in', revision: selected?.revision ?? 1 }) }
+  const source = selected?.scope ?? 'built-in'
+  const revision = selected?.revision ?? 1
+  const payload = { stage, instruction, source, revision }
+  return { definition, instruction, source, revision, contentHash: transaction ? hashCanonicalValueInTransactionV1(payload) : await hashCanonicalValue(payload) }
 }
 
-export async function saveMotionDramaPromptOverrideV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; overrideScope: 'work' | 'episode'; episodeNumber: number; instruction: string }): Promise<MotionDramaPromptOverrideV1> {
+interface MotionPromptSlotV1 {
+  scope: WorkspaceScope
+  stage: MotionDramaPromptStageV1
+  overrideScope: 'work' | 'episode'
+  episodeNumber: number
+  expectedProductionRevision?: number
+  commitTables?: Table[]
+  assertBeforeChange?: (transaction: Transaction) => Promise<void>
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
+export function motionDramaPromptTransactionTablesV1(trackHistory = false) {
+  return scopeTransactionTables(db.motionDramaPromptOverrides, db.motionDramaPromptPacks, db.motionDramaProductions,
+    ...(trackHistory ? [db.agentConversations, db.agentEvents] : []))
+}
+
+async function editMotionDramaPromptV1(input: MotionPromptSlotV1, instruction: string | null, trackHistory = false) {
   const scope = await resolveScope({ scope: input.scope })
-  const instruction = input.instruction.trim()
-  if (!instruction) throw new Error('[motion-drama-prompt] 覆盖提示词不能为空')
   const episodeNumber = input.overrideScope === 'episode' ? input.episodeNumber : null
   if (episodeNumber != null && (!Number.isInteger(episodeNumber) || episodeNumber < 1 || episodeNumber > 200)) throw new Error('[motion-drama-prompt] 集号非法')
-  return db.transaction('rw', scopeTransactionTables(db.motionDramaPromptOverrides, db.motionDramaPromptPacks, db.motionDramaProductions), async () => {
+  return db.transaction('rw', scopeTransactionTables(...motionDramaPromptTransactionTablesV1(trackHistory), ...input.commitTables ?? []), async transaction => {
+    const overrides = promptOverrides(transaction)
+    const productions = transaction.table<MotionDramaProductionV1, number>(db.motionDramaProductions.name)
     const [existing, production] = await Promise.all([
-      db.motionDramaPromptOverrides.where('workId').equals(scope.workId).filter(row => row.stage === input.stage && row.scope === input.overrideScope && row.episodeNumber === episodeNumber).first(),
-      db.motionDramaProductions.where('workId').equals(scope.workId).first(),
+      overrides.where('workId').equals(scope.workId).filter(row => row.stage === input.stage && row.scope === input.overrideScope
+        && row.episodeNumber === episodeNumber && row.projectId === scope.projectId).first(),
+      productions.where('workId').equals(scope.workId).first(),
     ])
-    if (!production?.id) throw new Error('[motion-drama-prompt] 漫剧生产根不存在')
+    if (instruction === null && !existing?.id) return null
+    if (!production?.id || production.projectId !== scope.projectId || production.worldId !== scope.worldId) throw Error('[motion-drama-prompt] 漫剧生产根不存在')
+    if (input.expectedProductionRevision != null && production.revision !== input.expectedProductionRevision) throw Error('[motion-drama-prompt] 漫剧生产内容已经变化')
+    await input.assertBeforeChange?.(transaction)
     const now = Date.now()
-    const row: MotionDramaPromptOverrideV1 = stampNewRecord(scope, 'motionDramaPromptOverrides', {
-      ...(existing?.id ? { id: existing.id } : {}), projectId: scope.projectId, workId: scope.workId, stage: input.stage,
-      scope: input.overrideScope, episodeNumber, instruction, revision: (existing?.revision ?? 0) + 1,
-      createdAt: existing?.createdAt ?? now, updatedAt: now,
-    }, { owner: 'work' })
-    const id = await db.motionDramaPromptOverrides.put(row) as number
-    const packs = await db.motionDramaPromptPacks.where('workId').equals(scope.workId).filter(pack => episodeNumber == null || pack.episodeNumber === episodeNumber).toArray()
-    await db.motionDramaPromptPacks.bulkDelete(packs.flatMap(pack => pack.id == null ? [] : [pack.id]))
-    await db.motionDramaProductions.update(production.id, { revision: production.revision + 1, updatedAt: now })
-    return { ...row, id }
+    let saved: MotionDramaPromptOverrideV1 | null = null
+    if (instruction === null) await overrides.delete(existing!.id!)
+    else {
+      if (trackHistory) {
+        await Dexie.waitFor((async () => {
+          const key = motionPromptHistoryKeyV1(input.stage, input.overrideScope, input.episodeNumber)
+          const history = await readMotionPromptHistoryV1(scope, key, transaction)
+          const resolved = await resolveMotionDramaPromptV1(scope, input.stage, input.episodeNumber, transaction)
+          await writeMotionAuthorDraftV1(scope, key, JSON.stringify([...history, { key: String(now), text: resolved.instruction }]), transaction)
+        })())
+      }
+      const row: MotionDramaPromptOverrideV1 = stampNewRecord(scope, 'motionDramaPromptOverrides', {
+        ...(existing?.id ? { id: existing.id } : {}), projectId: scope.projectId, workId: scope.workId, stage: input.stage,
+        scope: input.overrideScope, episodeNumber, instruction, revision: (existing?.revision ?? 0) + 1,
+        createdAt: existing?.createdAt ?? now, updatedAt: now,
+      }, { owner: 'work' })
+      saved = { ...row, id: await overrides.put(row) as number }
+    }
+    await transaction.table<MotionDramaPromptPackV1, number>(db.motionDramaPromptPacks.name).where('workId').equals(scope.workId)
+      .filter(pack => episodeNumber == null || pack.episodeNumber === episodeNumber).delete()
+    await productions.update(production.id, { revision: production.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
+    return saved
   })
 }
 
-export async function deleteMotionDramaPromptOverrideV1(input: { scope: WorkspaceScope; stage: MotionDramaPromptStageV1; overrideScope: 'work' | 'episode'; episodeNumber: number }): Promise<void> {
-  const scope = await resolveScope({ scope: input.scope })
-  const episodeNumber = input.overrideScope === 'episode' ? input.episodeNumber : null
-  await db.transaction('rw', scopeTransactionTables(db.motionDramaPromptOverrides, db.motionDramaPromptPacks, db.motionDramaProductions), async () => {
-    const [row, production] = await Promise.all([
-      db.motionDramaPromptOverrides.where('workId').equals(scope.workId).filter(item => item.stage === input.stage && item.scope === input.overrideScope && item.episodeNumber === episodeNumber).first(),
-      db.motionDramaProductions.where('workId').equals(scope.workId).first(),
-    ])
-    if (!row?.id) return
-    if (!production?.id) throw new Error('[motion-drama-prompt] 漫剧生产根不存在')
-    await db.motionDramaPromptOverrides.delete(row.id)
-    const packs = await db.motionDramaPromptPacks.where('workId').equals(scope.workId).filter(pack => episodeNumber == null || pack.episodeNumber === episodeNumber).toArray()
-    await db.motionDramaPromptPacks.bulkDelete(packs.flatMap(pack => pack.id == null ? [] : [pack.id]))
-    await db.motionDramaProductions.update(production.id, { revision: production.revision + 1, updatedAt: Date.now() })
-  })
+export async function saveMotionDramaPromptOverrideV1(input: MotionPromptSlotV1 & { instruction: string; trackHistory?: boolean }): Promise<MotionDramaPromptOverrideV1> {
+  const instruction = input.instruction.trim()
+  if (!instruction) throw Error('[motion-drama-prompt] 覆盖提示词不能为空')
+  return (await editMotionDramaPromptV1(input, instruction, input.trackHistory))!
+}
+
+export async function deleteMotionDramaPromptOverrideV1(input: MotionPromptSlotV1): Promise<void> {
+  await editMotionDramaPromptV1(input, null)
 }

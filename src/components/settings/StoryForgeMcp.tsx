@@ -478,6 +478,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_motion_material_remove: '删除未被引用的漫剧草稿物料',
   storyforge_motion_quality_report: '披露当前集的漫剧质量报告',
   storyforge_motion_review_decide: '确认处理选中的漫剧审查问题',
+  storyforge_motion_prompt_read: '披露漫剧岗位提示词与版本历史',
+  storyforge_motion_prompt_edit: '核对并保存漫剧岗位提示词修改',
   storyforge_motion_generate: '启动选定的漫剧制作阶段',
   storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
   storyforge_motion_candidate_read: '披露漫剧制作候选',

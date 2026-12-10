@@ -7724,6 +7724,121 @@ test('MCP resynchronizes screenplay and comic sources through their own native t
   }
 })
 
+test('MCP changes native motion-drama prompt history and sends only the approved stage instruction', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://motion-prompts-mcp.invalid/v1'
+  const model = 'motion-prompts-mcp-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'motion-prompts-test', model, baseUrl, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/motion-drama-reference-release.ts'
+    const { createMotionDramaReferenceReleaseFixtureV1 } = await import(fixturePath) as typeof import('../helpers/motion-drama-reference-release')
+    const f = await createMotionDramaReferenceReleaseFixtureV1({ promptOnly: true })
+    return { scope: f.scope, candidate: (await f.snapshot()).seriesBibleRecord!.bible }
+  })
+  let calls = 0
+  const note = '本集末班车应以克制的节奏抵达。'
+  const newerNote = '作者后来要求广播提前。'
+  const workPrompt = '项目提示词：只描写可以拍到的物件和动作。'
+  const episodePrompt = '单集提示词：留出检票动作发生前的停顿。'
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = JSON.stringify(route.request().postDataJSON())
+    expect(request).toContain(workPrompt)
+    expect(request).toContain(newerNote)
+    expect(request).not.toContain(note)
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(fixture.candidate) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 100, total_tokens: 200 } } })
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const revisions = async (overrideScope: 'work' | 'episode') => {
+    const response = await invoke(client, 'motion_status')
+    expect(response.state).toBe('available')
+    const { revision, productionRevision, manifestHash, episodeNumber } = response.result!
+    return { stage: 'series-bible', overrideScope, adaptationRevision: revision, productionRevision, manifestHash, episodeNumber }
+  }
+  const read = async (scope: 'work' | 'episode', name: string) => {
+    const request = await invoke(client, 'motion_prompt_read', { ...await revisions(scope), requestKey: 'motion-prompt-read-' + name })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await approve()
+    const result = await waitForOperation(client, request.operationId!, 'completed', 12_000)
+    return readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment)
+  }
+  const requestEdit = async (scope: 'work' | 'episode', name: string, expectedPromptHash: string, change: object) => {
+    const pending = await invoke(client, 'motion_prompt_edit', { ...await revisions(scope), requestKey: 'motion-prompt-edit-' + name, expectedPromptHash, change })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    return pending
+  }
+  const edit = async (...params: Parameters<typeof requestEdit>) => {
+    const pending = await requestEdit(...params)
+    await approve()
+    return { pending, saved: await waitForOperation(client, pending.operationId!, 'committed', 12_000) }
+  }
+  try {
+    const builtIn = await read('work', 'builtin')
+    expect(builtIn).toMatchObject({ resolved: { source: 'built-in' }, override: null, history: [], authorInstruction: null })
+    await edit('work', 'work', builtIn.promptHash, { kind: 'save', instruction: workPrompt })
+    const work = await read('episode', 'fallback')
+    expect(work).toMatchObject({ resolved: { source: 'work', instruction: workPrompt }, override: null, history: [] })
+    const fault = await requestEdit('episode', 'fault', work.promptHash, { kind: 'save', instruction: episodePrompt })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (!(changes.authorEditReceipt as { motionDramaPrompt?: unknown } | undefined)?.motionDramaPrompt) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw Error('Fixture failed to persist the native prompt receipt.')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+    })
+    await approve()
+    await waitForOperation(client, fault.operationId!, 'needs_verification', 12_000)
+    expect(await read('episode', 'after-rollback')).toEqual(work)
+    const { pending, saved } = await edit('episode', 'episode', work.promptHash, { kind: 'save', instruction: episodePrompt })
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(saved.result)
+    const episode = await read('episode', 'episode')
+    expect(episode).toMatchObject({ resolved: { source: 'episode', instruction: episodePrompt }, history: [{ key: expect.any(String), text: workPrompt }] })
+    await edit('episode', 'restore', episode.promptHash, { kind: 'restore', historyKey: episode.history[0].key })
+    const restored = await read('episode', 'restored')
+    expect(restored).toMatchObject({ resolved: { source: 'episode', instruction: workPrompt }, history: [{ text: workPrompt }, { text: episodePrompt }] })
+    await edit('episode', 'reset', restored.promptHash, { kind: 'reset' })
+    const reset = await read('episode', 'reset')
+    expect(reset).toMatchObject({ resolved: { source: 'work', instruction: workPrompt }, override: null, history: restored.history })
+    const instruction = await edit('episode', 'instruction', reset.promptHash, { kind: 'set-instruction', instruction: note })
+    expect(instruction.saved.result).toMatchObject({ productionRevision: reset.productionRevision, action: 'set-instruction' })
+    expect((await read('episode', 'author-instruction')).authorInstruction).toBe(note)
+    expect(calls).toBe(0)
+    const generate = async (requestKey: string) => {
+      const { overrideScope: _scope, ...args } = await revisions('episode')
+      return invoke(client, 'motion_generate', { ...args, requestKey })
+    }
+    const stale = await generate('motion-prompt-stale-instruction')
+    expect(stale.state, JSON.stringify(stale)).toBe('awaiting_author')
+    await page.evaluate(async ({ scope, newerNote }) => {
+      const path = '/storyforge/src/lib/motion-drama/author-drafts.ts'
+      const { motionInstructionDraftKeyV1, saveMotionAuthorDraft } = await import(path) as typeof import('../../src/lib/motion-drama/author-drafts')
+      await saveMotionAuthorDraft(scope, motionInstructionDraftKeyV1('series-bible', 1), newerNote)
+    }, { scope: fixture.scope, newerNote })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict', 12_000)
+    expect(calls).toBe(0)
+    const exact = await generate('motion-prompt-dispatch-confirmed')
+    expect(exact.state, JSON.stringify(exact)).toBe('awaiting_author')
+    await expect(dialog.getByText(newerNote, { exact: true })).toBeVisible()
+    await approve()
+    await waitForOperation(client, exact.operationId!, 'candidate_ready', 12_000)
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP uses the native longform worldview source, candidate revisions and adoption ledger', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {

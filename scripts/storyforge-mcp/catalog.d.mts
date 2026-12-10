@@ -196,6 +196,9 @@ type MotionRevision = { adaptationRevision: number; productionRevision: number; 
 type MotionReferenceTarget = { kind: 'material'; subjectKey: string }
   | { kind: 'frame'; shotKey: string; role: 'start-frame' | 'key-frame' | 'end-frame' }
 type MotionReference = { referenceKey: string; contentHash: string }
+type MotionPromptSlot = MotionRevision & { stage: MotionStage; overrideScope: 'work' | 'episode' }
+type MotionPromptChange = { kind: 'save'; instruction: string } | { kind: 'restore'; historyKey: string }
+  | { kind: 'reset' } | { kind: 'set-instruction'; instruction: string }
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
 type AtlasPaintCandidate = { candidateId: string; candidateHash: string }
@@ -1044,6 +1047,8 @@ export interface McpToolArguments {
   storyforge_motion_material_remove: RequestKey & MotionRevision & { subjectKey: string }
   storyforge_motion_quality_report: RequestKey & MotionRevision
   storyforge_motion_review_decide: RequestKey & MotionRevision & { issueId: number; status: 'resolved' | 'dismissed' }
+  storyforge_motion_prompt_read: RequestKey & MotionPromptSlot
+  storyforge_motion_prompt_edit: RequestKey & MotionPromptSlot & { expectedPromptHash: string; change: MotionPromptChange }
   storyforge_motion_generate: RequestKey & { stage: MotionStage; episodeNumber: number; adaptationRevision: number;
     productionRevision: number; manifestHash: string; authorInstruction?: string }
   storyforge_motion_task_get: { runId: number }

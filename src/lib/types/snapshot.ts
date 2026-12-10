@@ -149,6 +149,9 @@ export interface SnapshotAuthorEditReceiptV1 {
     action: 'upload' | 'select' | 'remove'; selectedKey: string | null; contentHash: string | null; removedVersionIds: number[] }
   motionDramaReview?: { productionId: number; adaptationId: number; productionRevision: number; episodeNumber: number;
     issueId: number; issueKey: string; status: 'resolved' | 'dismissed' }
+  motionDramaPrompt?: { productionId: number; adaptationId: number; productionRevision: number; episodeNumber: number; stage: MotionDramaPromptStageV1;
+    action: 'save' | 'restore' | 'reset' | 'set-instruction'; overrideScope: 'work' | 'episode'; resolvedFrom: 'built-in' | 'work' | 'episode';
+    overrideRevision: number | null; historyCount: number; promptHash: string; authorInstructionHash: string | null }
   motionDramaPack?: { packId: number; episodeNumber: number; contentHash: string }
   motionDramaRelease?: { releaseId: number; previewHash: string; releaseHash: string }
 }

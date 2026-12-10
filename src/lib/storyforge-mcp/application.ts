@@ -3665,6 +3665,11 @@ export class McpApplication {
       const result = await recoverMcpMotionReviewDecision(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_motion_prompt_edit') {
+      const { recoverMcpMotionPrompt } = await import('./motion-prompt')
+      const result = await recoverMcpMotionPrompt(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_comic_media_generate' && row.nativeComicImageRequest
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { readMcpComicGeneratedImages } = await import('./comic-media')
@@ -6107,12 +6112,29 @@ export class McpApplication {
         targets: [issue.stableKey], draft: JSON.stringify({ issue, status: command.args.status }, null, 2) }
       pending.motionNativeReviewHash = hash
     }
+    if (command.name === 'storyforge_motion_prompt_read') {
+      const { readMcpMotionPrompt } = await import('./motion-prompt')
+      const { output, promptHash } = await readMcpMotionPrompt(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motion = { stage: output.stage, episodeNumber: output.episodeNumber, promptVersionHash: output.resolved.contentHash,
+        targets: [output.overrideScope, output.resolved.source], draft: JSON.stringify({ effectivePrompt: output.resolved.instruction,
+          localInstruction: output.authorInstruction, historyCount: output.history.length }, null, 2) }
+      pending.motionNativeReviewHash = promptHash
+    }
+    if (command.name === 'storyforge_motion_prompt_edit') {
+      const { prepareMcpMotionPromptEdit } = await import('./motion-prompt')
+      const { output, proposed, reviewHash } = await prepareMcpMotionPromptEdit(await readAuthorizedWorkspace(this.auth), command.args)
+      const action = command.args.change.kind
+      pending.motion = { stage: output.stage, episodeNumber: output.episodeNumber, promptVersionHash: output.resolved.contentHash,
+        targets: [output.overrideScope, action], draft: JSON.stringify({ currentOverride: output.override?.instruction ?? null, currentInstruction: output.authorInstruction,
+          proposed, affectedPacks: action === 'set-instruction' ? 0 : output.affectedPacks }, null, 2) }
+      pending.motionNativeReviewHash = reviewHash
+    }
     if (command.name === 'storyforge_motion_generate') {
       const { prepareMcpMotionGeneration } = await import('./motion')
       const { motionDramaStageModelCategoryV1 } = await import('../motion-drama/durable-production')
       const prepared = await prepareMcpMotionGeneration(await readAuthorizedWorkspace(this.auth), command.args)
       pending.motion = { stage: command.args.stage, episodeNumber: command.args.episodeNumber, manifestHash: command.args.manifestHash,
-        instruction: command.args.authorInstruction, sourceCount: prepared.sourceCount, promptVersionHash: prepared.promptVersionHash,
+        instruction: prepared.authorInstruction, sourceCount: prepared.sourceCount, promptVersionHash: prepared.promptVersionHash,
       }
       pending.motionReviewHash = prepared.reviewHash
       pending.model = await captureMcpModel(motionDramaStageModelCategoryV1(command.args.stage))
@@ -7743,6 +7765,7 @@ export class McpApplication {
         || command.name === 'storyforge_motion_episode_set' || command.name === 'storyforge_motion_prompt_pack_compile'
         || command.name === 'storyforge_motion_manual_save' || command.name === 'storyforge_motion_media_upload'
         || command.name === 'storyforge_motion_media_select' || command.name === 'storyforge_motion_material_remove' || command.name === 'storyforge_motion_review_decide'
+        || command.name === 'storyforge_motion_prompt_edit'
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_work_text_replace_undo'
         || command.name === 'storyforge_project_snapshot_create'
@@ -9920,6 +9943,20 @@ export class McpApplication {
       const { decideMcpMotionReview } = await import('./motion-review')
       if (!pending.motionNativeReviewHash) throw mcpUnavailable()
       return { state: 'committed', result: await decideMcpMotionReview(owner, this.auth, command.args, row.id, pending.motionNativeReviewHash) }
+    }
+    if (command.name === 'storyforge_motion_prompt_read') {
+      const { readMcpMotionPrompt } = await import('./motion-prompt')
+      const { output, promptHash } = await readMcpMotionPrompt(owner, command.args)
+      if (promptHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama prompt changed during approval.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify({ ...output, promptHash }, null, 2)], { type: 'application/json' })
+      return { state: 'completed', result: { promptHash, resolvedFrom: output.resolved.source, historyCount: output.history.length,
+        attachment: await this.attachments.add(blob, `motion-prompt-${output.stage}-${output.overrideScope}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_motion_prompt_edit') {
+      const { editMcpMotionPrompt } = await import('./motion-prompt')
+      if (!pending.motionNativeReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await editMcpMotionPrompt(owner, this.auth, command.args, row.id, pending.motionNativeReviewHash) }
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')

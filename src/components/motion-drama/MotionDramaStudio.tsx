@@ -1,7 +1,8 @@
 import { liveQuery } from 'dexie'
 import { Link, useNavigate } from 'react-router'
 import { useDialog } from '../shared/Dialog'
-import { motionManualDraftKeyV1, readMotionAuthorDraft, saveMotionAuthorDraft } from '../../lib/motion-drama/author-drafts'
+import { motionInstructionDraftKeyV1, motionManualDraftKeyV1, motionPromptHistoryKeyV1, readMotionAuthorDraft,
+  readMotionPromptHistoryV1, saveMotionAuthorDraft } from '../../lib/motion-drama/author-drafts'
 import { exportMotionMaterialBundle } from '../../lib/motion-drama/delivery'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { downloadJSON, exportProjectJSON } from '../../lib/export/json-export'
@@ -252,7 +253,9 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   useEffect(() => {
     if (!snapshot || !showPromptLibrary) return
     let active = true; const key = scopeKey
-    void readMotionAuthorDraft(taskScope,`prompt-history:${promptEditorStage}:${promptEditorScope}:${snapshot.production.currentEpisodeNumber}`).then(value=>{if(active&&isCurrentScope(key))setPromptHistory(JSON.parse(value??'[]'))}).catch(c=>{if(active&&isCurrentScope(key))setError(String(c))})
+    const historyKey = motionPromptHistoryKeyV1(promptEditorStage, promptEditorScope, snapshot.production.currentEpisodeNumber)
+    void readMotionPromptHistoryV1(taskScope, historyKey).then(value => { if (active && isCurrentScope(key)) setPromptHistory(value) })
+      .catch(c => { if (active && isCurrentScope(key)) setError(String(c)) })
     void resolveMotionDramaPromptV1(taskScope, promptEditorStage, snapshot.production.currentEpisodeNumber).then(value => {
       if (!active || !isCurrentScope(key)) return
       const definition = getMotionDramaPromptDefinitionV1(promptEditorStage)
@@ -355,18 +358,14 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
 
   const savePrompt = async () => {
     if (!snapshot) return
-    await act(async () => {
-      const historyKey=`prompt-history:${promptEditorStage}:${promptEditorScope}:${snapshot.production.currentEpisodeNumber}`
-      const history=JSON.parse(await readMotionAuthorDraft(scope,historyKey)??'[]') as Array<{key:string;text:string}>
-      const existing=await resolveMotionDramaPromptV1(scope,promptEditorStage,snapshot.production.currentEpisodeNumber)
-      await saveMotionAuthorDraft(scope,historyKey,JSON.stringify([...history,{key:String(Date.now()),text:existing.instruction}]))
-      await saveMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope, episodeNumber: snapshot.production.currentEpisodeNumber, instruction: promptEditorText })
-    })
+    await act(() => saveMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope,
+      episodeNumber: snapshot.production.currentEpisodeNumber, expectedProductionRevision: snapshot.production.revision, instruction: promptEditorText, trackHistory: true }))
   }
 
   const resetPrompt = async () => {
     if (!snapshot) return
-    await act(async () => { await deleteMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope, episodeNumber: snapshot.production.currentEpisodeNumber }) })
+    await act(() => deleteMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope,
+      episodeNumber: snapshot.production.currentEpisodeNumber, expectedProductionRevision: snapshot.production.revision }))
   }
 
   const uploadRights = () => ({ version: 1 as const, source: 'author-upload' as const, commercialUse: 'allowed' as const, redistribution: 'allowed' as const, attribution: '', declaration: '作者确认拥有该参考素材用于商业创作与随项目包再分发的权利。', declaredAt: Date.now() })
@@ -413,7 +412,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   }
 
   const currentStage = page==='image'?'image-prompts':page==='video'?'video-prompts':page==='frames'||page==='pack'||page==='versions'||page==='episodes'||page==='prompts'?null:generationStage(view,promptKind)
-  useEffect(()=>{let cancelled=false;const key=scopeKey;setAuthorInstruction('');if(currentStage&&snapshot)void readMotionAuthorDraft(taskScope,`instruction:${currentStage}:${snapshot.production.currentEpisodeNumber}`).then(value=>{if(!cancelled&&isCurrentScope(key))setAuthorInstruction(value??'')}).catch(c=>{if(!cancelled&&isCurrentScope(key))setError(String(c))});return()=>{cancelled=true}
+  useEffect(()=>{let cancelled=false;const key=scopeKey;setAuthorInstruction('');if(currentStage&&snapshot)void readMotionAuthorDraft(taskScope,motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber)).then(value=>{if(!cancelled&&isCurrentScope(key))setAuthorInstruction(value??'')}).catch(c=>{if(!cancelled&&isCurrentScope(key))setError(String(c))});return()=>{cancelled=true}
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[currentStage,snapshot?.production.currentEpisodeNumber,taskScope])
   const sourceWork = snapshot?.sourceWork ?? null
@@ -512,7 +511,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
         {(page==='image'||page==='video')&&<section className="mm-ir-list">{shots.length?shots.map(shot=><article key={shot.stableKey}><h4>镜头 {shot.shotNumber} · {shot.visibleAction}</h4>{(page==='image'?[['画面提示词',shot.imagePrompt],['画面负向约束',shot.negativeImagePrompt],['起始帧',shot.firstFramePrompt],['关键帧',shot.keyFramePrompt],['结束帧',shot.lastFramePrompt]]:[['运动提示词',shot.videoPrompt],['运动负向约束',shot.negativeVideoPrompt]]).map(([label,text])=><div key={label}><h5>{label}</h5><p>{text||'尚未填写'}</p></div>)}</article>):<p>先准备单集分镜，再生成或编辑逐镜提示词。</p>}</section>}
         {view === 'quality-review' && <section className="motion-review"><div className={`motion-quality-score ${quality?.ready ? 'ready' : ''}`}><div><small>DELIVERY READINESS</small><strong>{Math.round((quality?.metrics.promptCoverage ?? 0) * 100)}%</strong></div><dl><div><dt>场景</dt><dd>{quality?.metrics.sceneCount ?? 0}</dd></div><div><dt>镜头</dt><dd>{quality?.metrics.shotCount ?? 0}</dd></div><div><dt>时长</dt><dd>{quality?.metrics.totalSeconds ?? 0}s</dd></div><div><dt>适配包</dt><dd>{quality?.metrics.providerPackCount ?? 0}</dd></div><div><dt>可直投</dt><dd>{quality?.metrics.directUseReadyProviderCount ?? 0}</dd></div></dl><span>{quality?.achievableTier === 'reference-ready' ? 'REFERENCE READY' : 'PROMPT ONLY'}</span></div>{quality?.blockers.length ? <div className="motion-issues blockers"><h4>交付前待完成</h4>{quality.blockers.map(item => <p key={item}><AlertTriangle />{item}</p>)}</div> : <div className="motion-quality-pass"><PackageCheck /><div><strong>当前集通过结构与引用检查</strong><p>工具适配包已通过结构与能力校验；仍需在目标工具内逐镜生成、选片和定点返修。</p></div></div>}{quality?.warnings.length? <div className="motion-warning"><div><h4>仍需注意</h4>{quality.warnings.map(w=><p key={w}>{w}</p>)}</div></div>:null}{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).length > 0 && <div className="motion-issue-list">{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).map(issue => <article key={issue.stableKey} className={issue.severity}><span>{issue.severity} · {issue.category}</span><h4>{issue.problem}</h4><p>{issue.evidence}</p><em>{issue.suggestion}</em>{issue.status === 'open' && <div><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'resolved', expectedProductionRevision: snapshot.production.revision }))}>标记已解决</button><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'dismissed', expectedProductionRevision: snapshot.production.revision }))}>忽略</button></div>}</article>)}</div>}<div className="motion-release-actions"><label>交付范围<select aria-label="交付范围" value={deliveryRange} onChange={e=>setDeliveryRange(e.target.value)}><option value="current">当前集</option><option value="all">整季（逐集检查）</option></select></label><button className="motion-primary" disabled={!quality?.ready || busy} onClick={() => publish('prompt-only')}><PackageCheck />保存提示词交付版</button><button className="motion-primary accent" disabled={!quality?.ready || quality?.achievableTier !== 'reference-ready' || busy} onClick={() => publish('reference-ready')}><Image />保存含参考素材交付版</button></div>{releases.length > 0 && <div className="motion-releases"><h4>已冻结的素材版本</h4>{releases.map(release=><article className="mm-release" key={release.id}><strong>v{release.version} · {release.label}</strong><small>{new Date(release.createdAt).toLocaleString()}</small><button onClick={()=>void exportRelease(release)}>清单 JSON</button><button onClick={()=>void exportBundle(release)}>下载提示词与素材 ZIP</button><button onClick={()=>void readMotionDramaReleaseManifestV1(scope,release.id!).then(value=>setReleasePreview(JSON.stringify(value,null,2))).catch(c=>setError(String(c)))}>查看冻结内容</button></article>)}</div>}</section>}
 
-        {currentStage && <section className="motion-author-note"><label>给当前岗位的附加要求<textarea value={authorInstruction} onChange={event=>{setAuthorInstruction(event.target.value);void saveMotionAuthorDraft(scope,`instruction:${currentStage}:${snapshot.production.currentEpisodeNumber}`,event.target.value).catch(c=>setError(String(c)))}} placeholder="例如：保持克制写实；第 3 个节拍必须用无对白动作完成。留空则使用提示词库。" /></label><button onClick={() => { setPromptEditorStage(currentStage); setShowPromptLibrary(true) }}><Library />查看当前提示词</button></section>}
+        {currentStage && <section className="motion-author-note"><label>给当前岗位的附加要求<textarea value={authorInstruction} onChange={event=>{setAuthorInstruction(event.target.value);void saveMotionAuthorDraft(scope,motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber),event.target.value).catch(c=>setError(String(c)))}} placeholder="例如：保持克制写实；第 3 个节拍必须用无对白动作完成。留空则使用提示词库。" /></label><button onClick={() => { setPromptEditorStage(currentStage); setShowPromptLibrary(true) }}><Library />查看当前提示词</button></section>}
       </main>
     </div>
 

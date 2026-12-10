@@ -3,9 +3,11 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { db } from '../db/schema'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { parseMotionDramaCandidatePayloadV1 } from '../motion-drama/contracts'
+import { motionInstructionDraftKeyV1, readMotionAuthorDraft } from '../motion-drama/author-drafts'
 import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1, listMotionMaterialTasks,
   previewMotionDramaGenerationV1, readMotionDramaTaskV1, rejectMotionDramaProfessionalCandidateV1,
   stopWaitingMotionDramaTaskV1,
@@ -111,19 +113,15 @@ export async function setMcpMotionEpisode(owner: Owner, auth: McpAuthorization, 
 }
 
 export async function prepareMcpMotionGeneration(owner: Owner, input: Generate) {
+  await flushPendingEditsV1()
   const roots = await motionRoot(owner)
-  const verify = (actual: typeof roots) => {
-    if (actual.adaptation.revision !== input.adaptationRevision || actual.adaptation.activeSourceManifestHash !== input.manifestHash
-      || actual.production.revision !== input.productionRevision || actual.production.currentEpisodeNumber !== input.episodeNumber) {
-      throw new McpActionError('conflict', 'Read the current motion-drama revision, frozen source and active episode before generating.')
-    }
-  }
-  verify(roots)
+  assertMcpMotionRevision(roots, input)
   const native = await previewMotionDramaGenerationV1(owner.scope, input.stage, input.episodeNumber)
     .catch(() => { throw new McpActionError('conflict', 'The complete frozen novel or native stage prerequisites are unavailable.') })
-  verify(native)
-  const reviewHash = await hashCanonicalValue({ input, promptVersionHash: native.promptVersionHash, sourceUnitKeys: native.sourceUnitKeys })
-  return { reviewHash, sourceCount: native.sourceUnitKeys.length, promptVersionHash: native.promptVersionHash }
+  assertMcpMotionRevision(native, input)
+  const authorInstruction = input.authorInstruction ?? await readMotionAuthorDraft(owner.scope, motionInstructionDraftKeyV1(input.stage, input.episodeNumber)) ?? undefined
+  const reviewHash = await hashCanonicalValue({ input, authorInstruction, promptVersionHash: native.promptVersionHash, sourceUnitKeys: native.sourceUnitKeys })
+  return { reviewHash, sourceCount: native.sourceUnitKeys.length, promptVersionHash: native.promptVersionHash, authorInstruction }
 }
 
 async function nativeMotionTask(owner: Owner, runId: number) {
@@ -172,15 +170,16 @@ export async function generateMcpMotion(
   if (active.some(task => task.resuming || (!task.stoppedWaiting && ['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused'].includes(task.status)))) {
     throw new McpActionError('conflict', 'Complete the existing native motion-drama task before sending another model request.')
   }
-  const assertMayDispatch = async () => {
+  const ensureApprovedDispatch = async () => {
     const actual = await prepareMcpMotionGeneration(await readAuthorizedWorkspace(auth), input)
     if (actual.reviewHash !== expectedReview) throw new McpActionError('conflict', 'The selected episode, prompt or saved source changed after review.')
     await assertMcpModelUnchanged(model)
+    return actual.authorInstruction
   }
-  await assertMayDispatch()
+  const authorInstruction = await ensureApprovedDispatch()
   const result = await generateMotionDramaCandidateV1({ scope: owner.scope, stage: input.stage, episodeNumber: input.episodeNumber,
-    authorInstruction: input.authorInstruction, aiConfig: useAIConfigStore.getState().config, signal: auth.signal,
-    onTaskCreated: ({ runId }) => onRunPrepared(runId), assertMayDispatch,
+    authorInstruction, aiConfig: useAIConfigStore.getState().config, signal: auth.signal,
+    onTaskCreated: ({ runId }) => onRunPrepared(runId), assertMayDispatch: async () => { await ensureApprovedDispatch() },
   })
   return readMcpMotionTask(owner, result.snapshot.run.id)
 }
