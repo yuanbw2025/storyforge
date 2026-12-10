@@ -5954,6 +5954,329 @@ test('MCP edits, adopts and rejects native Luniang candidates with chapter hando
   } finally { await client.close() }
 })
 
+test('MCP controls the visible Luniang voice session and discloses only the separately approved native transcript', async ({ page }) => {
+  test.setTimeout(80_000)
+  const transcript = '沿着旧堤去看灯塔。'
+  const speech = '留一盏灯给夜归的人。'
+  const serviceTranscript = '确认过潮位后再出发。'
+  const voiceUrl = 'https://mcp-voice-fixture.invalid/v1'
+  let transcriptions = 0
+  let playbacks = 0
+  let releaseLate!: () => void
+  let concludeLate!: () => void
+  const lateResponse = new Promise<void>(resolve => { releaseLate = resolve })
+  const lateHandled = new Promise<void>(resolve => { concludeLate = resolve })
+  const wave = Buffer.alloc(44 + 16_000 * 2 * 4)
+  wave.write('RIFF', 0); wave.writeUInt32LE(wave.length - 8, 4); wave.write('WAVEfmt ', 8)
+  wave.writeUInt32LE(16, 16); wave.writeUInt16LE(1, 20); wave.writeUInt16LE(1, 22)
+  wave.writeUInt32LE(16_000, 24); wave.writeUInt32LE(32_000, 28)
+  wave.writeUInt16LE(2, 32); wave.writeUInt16LE(16, 34); wave.write('data', 36); wave.writeUInt32LE(wave.length - 44, 40)
+  await page.route(voiceUrl + '/audio/speech', async route => {
+    playbacks++
+    expect(route.request().postDataJSON()).toEqual({
+      input: speech, model: 'tts-mcp-fixture', voice: 'isolated-voice', response_format: 'mp3',
+    })
+    await route.fulfill({ contentType: 'audio/wav', body: wave })
+  })
+  await page.route(voiceUrl + '/audio/transcriptions', async route => {
+    transcriptions++
+    const late = transcriptions === 2
+    const request = route.request().postDataBuffer()!
+    expect(request.toString('utf8')).toContain('asr-mcp-fixture')
+    expect(request.toString('utf8')).toMatch(/name="file"; filename="recording\.(webm|ogg|mp4)"/)
+    expect(request.byteLength).toBeGreaterThan(500)
+    if (late) await lateResponse
+    try { await route.fulfill({ json: { text: late ? '撤权后的迟到语音。' : serviceTranscript } }) }
+    catch (error) { if (!late) throw error }
+    finally { if (late) concludeLate() }
+  })
+  await page.addInitScript(({ transcript }) => {
+    const probe = { recording: 0, stopped: 0, aborted: 0, utterances: [] as string[], endSpeech: () => {} }
+    Object.defineProperty(window, '__mcpVoiceProbe', { value: probe })
+    class Recognition {
+      onstart?: () => void
+      onresult?: (event: unknown) => void
+      onend?: () => void
+      start() {
+        if (!navigator.userActivation.isActive) throw new Error('Recording needs author activation')
+        probe.recording++
+        this.onstart?.()
+      }
+      stop() {
+        probe.stopped++
+        this.onresult?.({ results: [{ isFinal: false, 0: { transcript: '未确认的临时识别' } }] })
+        this.onresult?.({ results: [{ isFinal: true, 0: { transcript } }] })
+        this.onend?.()
+      }
+      abort() { probe.aborted++ }
+    }
+    Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: Recognition })
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: class { constructor(public text: string) {} } })
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      getVoices: () => [], addEventListener: () => {}, removeEventListener: () => {},
+      speak: (utterance: SpeechSynthesisUtterance) => {
+        if (!navigator.userActivation.isActive) throw new Error('Playback needs author activation')
+        probe.utterances.push(utterance.text)
+        probe.endSpeech = () => { utterance.onend?.({} as SpeechSynthesisEvent) }
+        utterance.onstart?.({} as SpeechSynthesisEvent)
+      },
+      cancel: () => {},
+    } })
+  }, { transcript })
+  await openHome(page)
+  const fixture = await page.evaluate(async ({ speech }) => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const channelPath = '/storyforge/src/lib/agent/conversation-channel.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { appendAgentEvent, getOrCreateAgentConversation, MASTER_AUTHOR_CONVERSATION_PURPOSE } =
+      await import(channelPath) as typeof import('../../src/lib/agent/conversation-channel')
+    const { scope } = await createWorkspace({ name: '原生语音权限验收', description: '', genres: [], status: 'drafting', targetWordCount: 6000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const conversation = await getOrCreateAgentConversation({
+      scope, projectId: scope.projectId, worldGroupId: null, purpose: MASTER_AUTHOR_CONVERSATION_PURPOSE,
+    })
+    const add = (role: 'user' | 'assistant', content: string, payload: object = {}) => appendAgentEvent({
+      scope, projectId: scope.projectId, conversationId: conversation.id!, kind: 'message', role, content, payload,
+    })
+    const user = await add('user', '原作中的作者问题。')
+    const reply = await add('assistant', '**' + speech + '**')
+    const hidden = await add('assistant', '仅供核对的运行记录。', { kind: 'harness-lifecycle' })
+    return { projectId: scope.projectId, conversationId: conversation.id, userId: user.id, replyId: reply.id, hiddenId: hidden.id }
+  }, { speech })
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  const pairing = page.waitForResponse(response => response.url().endsWith('/__storyforge_mcp/v1/browser/open') && response.ok())
+  const client = await connect(page, '授权操作当前工作区')
+  const grantResponse = await pairing
+  const { browserToken } = await grantResponse.json() as { browserToken: string }
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (name = '确认语音操作') => dialog.getByRole('button', { name, exact: true }).click()
+  const read = (eventId?: number) => invoke(client, 'longform_voice_status', eventId === undefined ? {} : { eventId })
+  type VoiceAction = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_longform_voice_change']['action']
+  const change = (requestKey: string, expectedRevision: unknown, action: VoiceAction) =>
+    invoke(client, 'longform_voice_change', { requestKey, expectedRevision, action })
+  const probe = () => page.evaluate(() => {
+    const { recording, stopped, aborted, utterances } = Reflect.get(window, '__mcpVoiceProbe')
+    return { recording, stopped, aborted, utterances }
+  })
+  try {
+    expect((await read()).state).toBe('not_available')
+    const open = await invoke(client, 'workspace_open', { requestKey: 'open-workspace-for-native-device-voice', page: 'workbench' })
+    expect(open.state).toBe('awaiting_author')
+    await approve('确认执行')
+    await waitForOperation(client, open.operationId!, 'completed')
+    await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+    const input = page.getByRole('textbox', { name: '告诉主 Agent 你的目标' })
+    await expect(input).toBeEnabled()
+    await expect.poll(read).toMatchObject({ state: 'available', result: { phase: 'idle', canListen: true, conversationId: fixture.conversationId } })
+    const conversationBefore = await invoke(client, 'longform_conversation_status')
+    expect((await read(fixture.userId)).state).toBe('not_available')
+    expect((await read(fixture.hiddenId)).state).toBe('not_available')
+    const selected = await read(fixture.replyId)
+    const source = selected.result?.source as { eventId: number; sourceHash: string }
+    expect(source).toMatchObject({ kind: 'reply', eventId: fixture.replyId, characters: speech.length })
+    expect((await change('reject-substituted-spoken-source', selected.result?.revision, {
+      kind: 'speak', eventId: source.eventId, sourceHash: '0'.repeat(64),
+    })).state).toBe('conflict')
+    const speakInput = { kind: 'speak' as const, eventId: source.eventId, sourceHash: source.sourceHash }
+    const play = await change('play-exact-native-reply', selected.result?.revision, speakInput)
+    expect(play.state).toBe('awaiting_author')
+    await expect(dialog.getByText(speech, { exact: true })).toBeVisible()
+    expect((await probe()).utterances).toEqual([])
+    await approve()
+    await expect.poll(() => invoke(client, 'operation_get', { operationId: play.operationId })).toMatchObject({
+      state: 'running', result: { phase: 'speaking', conversationId: fixture.conversationId },
+    })
+    await expect(page.getByRole('button', { name: '停止朗读', exact: true })).toBeVisible()
+    await page.evaluate(() => Reflect.get(window, '__mcpVoiceProbe').endSpeech())
+    expect((await waitForOperation(client, play.operationId!, 'completed')).result).toMatchObject({ played: true, source })
+    expect(await change('play-exact-native-reply', selected.result?.revision, speakInput)).toMatchObject({
+      state: 'completed', operationId: play.operationId,
+    })
+    expect((await probe()).utterances).toEqual([speech])
+    await input.fill('作者已经写的想法')
+    const before = await read()
+    const listen = await change('record-author-approved-dictation', before.result?.revision, { kind: 'listen' })
+    expect(listen.state).toBe('awaiting_author')
+    expect((await probe()).recording).toBe(0)
+    await approve()
+    await expect.poll(() => invoke(client, 'operation_get', { operationId: listen.operationId })).toMatchObject({
+      state: 'running', result: { phase: 'listening' },
+    })
+    await expect(page.getByRole('button', { name: '结束说话并识别' })).toBeVisible()
+    const listening = await read()
+    const finish = await change('finish-original-native-dictation', listening.result?.revision, { kind: 'finish' })
+    expect(finish.state).toBe('awaiting_author')
+    expect((await probe()).stopped).toBe(0)
+    await approve()
+    await waitForOperation(client, finish.operationId!, 'completed')
+    const recorded = await waitForOperation(client, listen.operationId!, 'completed')
+    expect(recorded.result).toMatchObject({ recognized: true, characters: transcript.length, transcriptHash: createHash('sha256').update(transcript).digest('hex') })
+    expect(JSON.stringify(recorded)).not.toContain(transcript)
+    await expect(input).toHaveValue('作者已经写的想法\n' + transcript)
+    expect((await invoke(client, 'longform_conversation_status')).result).toEqual(conversationBefore.result)
+    const disclosureArgs = { operationId: listen.operationId, transcriptHash: recorded.result?.transcriptHash }
+    expect((await invoke(client, 'longform_voice_transcript_read', { ...disclosureArgs, transcriptHash: 'f'.repeat(64),
+      requestKey: 'reject-foreign-dictation-hash' })).state).toBe('conflict')
+    const share = await invoke(client, 'longform_voice_transcript_read', { ...disclosureArgs, requestKey: 'share-exact-native-dictation-text' })
+    expect(share).toMatchObject({ state: 'awaiting_author' })
+    expect(share.result).toBeUndefined()
+    await approve('共享本次识别文字')
+    const shared = await waitForOperation(client, share.operationId!, 'completed')
+    expect((await readMcpAttachment(client, shared.result!.attachment as McpTestAttachment)).toString('utf8')).toBe(transcript)
+    const again = await change('cancel-only-this-voice-capture', (await read()).result?.revision, { kind: 'listen' })
+    expect(again.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => invoke(client, 'operation_get', { operationId: again.operationId })).toMatchObject({
+      state: 'running', result: { phase: 'listening' },
+    })
+    expect((await invoke(client, 'operation_cancel', { operationId: again.operationId })).state).toBe('cancelled')
+    expect(await probe()).toMatchObject({ recording: 2, stopped: 1, aborted: 2 })
+    expect((await read()).result).toMatchObject({ phase: 'idle' })
+    await expect(input).toHaveValue('作者已经写的想法\n' + transcript)
+
+    const oldMode = await read(fixture.replyId)
+    const openVoiceSettings = await change('open-the-native-voice-settings', oldMode.result?.revision, { kind: 'open-settings' })
+    expect(openVoiceSettings.state).toBe('awaiting_author')
+    const voiceSettings = page.getByRole('dialog', { name: '炉娘 · 助手设置' })
+    await expect(voiceSettings).toHaveCount(0)
+    await approve()
+    expect((await waitForOperation(client, openVoiceSettings.operationId!, 'completed')).result).toMatchObject({ settingsOpen: true })
+    await expect(voiceSettings).toBeVisible()
+    await page.getByLabel('语音识别方式').selectOption('service')
+    await page.getByLabel('识别服务地址（含版本路径）').fill(voiceUrl)
+    await page.getByLabel('识别模型', { exact: true }).fill('asr-mcp-fixture')
+    await page.getByLabel('朗读方式').selectOption('service')
+    await page.getByLabel('合成服务地址（含版本路径）').fill(voiceUrl)
+    await page.getByLabel('合成模型', { exact: true }).fill('tts-mcp-fixture')
+    await page.getByLabel('合成音色 ID').fill('isolated-voice')
+    const closeVoiceSettings = await change('close-the-native-voice-settings', (await read()).result?.revision, { kind: 'close-settings' })
+    expect(closeVoiceSettings.state).toBe('awaiting_author')
+    await approve()
+    expect((await waitForOperation(client, closeVoiceSettings.operationId!, 'completed')).result).toMatchObject({ settingsOpen: false })
+    await expect(voiceSettings).toHaveCount(0)
+    expect((await change('refuse-approval-from-previous-mode', oldMode.result?.revision, speakInput)).state).toBe('conflict')
+    await page.evaluate(() => {
+      const media = { streams: [] as MediaStream[], contexts: [] as AudioContext[], encoded: false, playback: null as HTMLAudioElement | null }
+      Object.defineProperty(window, '__mcpVoiceMedia', { value: media })
+      navigator.mediaDevices.getUserMedia = async () => {
+        if (!navigator.userActivation.isActive) throw new Error('Recording needs author activation')
+        const audio = new AudioContext()
+        const destination = audio.createMediaStreamDestination()
+        const oscillator = audio.createOscillator()
+        oscillator.connect(destination)
+        oscillator.start()
+        await audio.resume()
+        media.streams.push(destination.stream)
+        media.contexts.push(audio)
+        return destination.stream
+      }
+      const Recorder = window.MediaRecorder
+      window.MediaRecorder = class extends Recorder {
+        constructor(stream: MediaStream, options?: MediaRecorderOptions) {
+          super(stream, options)
+          this.addEventListener('dataavailable', event => { if (event.data.size) media.encoded = true })
+        }
+      }
+      const AudioElement = window.Audio
+      window.Audio = class extends AudioElement {
+        constructor(src?: string) {
+          super(src)
+          media.playback = this
+        }
+      }
+    })
+    const service = await read(fixture.replyId)
+    expect(service.result).toMatchObject({ inputMode: 'service', outputMode: 'service' })
+    const playService = await change('play-the-configured-native-voice', service.result?.revision, speakInput)
+    expect(playService.state).toBe('awaiting_author')
+    expect(playbacks).toBe(0)
+    await approve()
+    await expect.poll(() => read()).toMatchObject({ result: { phase: 'speaking' } })
+    const stop = await change('stop-the-active-native-service-playback', (await read()).result?.revision, { kind: 'stop' })
+    expect(stop.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, stop.operationId!, 'completed')
+    await waitForOperation(client, playService.operationId!, 'cancelled')
+    expect(playbacks).toBe(1)
+    expect(await page.evaluate(() => {
+      const { playback } = Reflect.get(window, '__mcpVoiceMedia')
+      return playback.paused && !playback.getAttribute('src')
+    })).toBe(true)
+
+    const recordService = await change('start-native-service-recording', (await read()).result?.revision, { kind: 'listen' })
+    expect(recordService.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => read()).toMatchObject({ result: { phase: 'listening' } })
+    await page.waitForFunction(() => Reflect.get(window, '__mcpVoiceMedia').encoded)
+    expect(transcriptions).toBe(0)
+    const finishService = await change('send-native-audio-for-recognition', (await read()).result?.revision, { kind: 'finish' })
+    expect(finishService.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, finishService.operationId!, 'completed')
+    const serviceResult = await waitForOperation(client, recordService.operationId!, 'completed')
+    expect(serviceResult.result).toMatchObject({ recognized: true, transcriptHash: createHash('sha256').update(serviceTranscript).digest('hex') })
+    expect(transcriptions).toBe(1)
+    await expect(input).toHaveValue('作者已经写的想法\n' + transcript + '\n' + serviceTranscript)
+    expect((await invoke(client, 'longform_conversation_status')).result).toEqual(conversationBefore.result)
+    const leave = await change('leave-panel-with-device-recording', (await read()).result?.revision, { kind: 'listen' })
+    expect(leave.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => read()).toMatchObject({ result: { phase: 'listening' } })
+    await page.getByRole('button', { name: '关闭主 Agent' }).click()
+    await waitForOperation(client, leave.operationId!, 'cancelled')
+    expect((await read()).state).toBe('not_available')
+    expect(transcriptions).toBe(1)
+    expect(await page.evaluate(() => {
+      const { streams } = Reflect.get(window, '__mcpVoiceMedia') as { streams: MediaStream[] }
+      return streams.length === 2 && streams.every(stream => stream.getTracks().every(track => track.readyState === 'ended'))
+    })).toBe(true)
+    await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+    await expect(input).toBeEnabled()
+    await input.fill('撤销连接前的原有输入')
+    await page.evaluate(() => { Reflect.get(window, '__mcpVoiceMedia').encoded = false })
+    const revokeRecording = await change('start-capture-before-window-revocation', (await read()).result?.revision, { kind: 'listen' })
+    expect(revokeRecording.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => read()).toMatchObject({ result: { phase: 'listening' } })
+    await page.waitForFunction(() => Reflect.get(window, '__mcpVoiceMedia').encoded)
+    const finishBeforeRevoke = await change('hold-native-recognition-before-revocation', (await read()).result?.revision, { kind: 'finish' })
+    expect(finishBeforeRevoke.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, finishBeforeRevoke.operationId!, 'completed')
+    await expect.poll(() => transcriptions).toBe(2)
+    const revoked = await page.evaluate(async ({ url, token }) => {
+      const response = await fetch(url, { method: 'POST', mode: 'same-origin', credentials: 'omit',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' })
+      return response.ok
+    }, { url: grantResponse.url().replace(/\/open$/, '/revoke'), token: browserToken })
+    expect(revoked).toBe(true)
+    expect((await read()).state).toBe('application_unavailable')
+    await expect(page.getByRole('button', { name: '语音输入', exact: true })).toBeEnabled()
+    await expect(input).toHaveValue('撤销连接前的原有输入')
+    releaseLate()
+    await lateHandled
+    await expect(input).toHaveValue('撤销连接前的原有输入')
+    await page.evaluate(async () => {
+      const { contexts } = Reflect.get(window, '__mcpVoiceMedia') as { contexts: AudioContext[] }
+      await Promise.all(contexts.map(context => context.close()))
+    })
+    await client.close()
+    await page.goto(settings)
+    const reconnected = await connect(page, '授权操作当前工作区')
+    try {
+      expect(await invoke(reconnected, 'operation_get', { operationId: recordService.operationId })).toEqual(serviceResult)
+      expect((await invoke(reconnected, 'operation_get', { operationId: revokeRecording.operationId })).state).toBe('cancelled')
+      expect((await invoke(reconnected, 'longform_voice_transcript_read', {
+        requestKey: 'reject-ephemeral-text-after-reload', operationId: recordService.operationId, transcriptHash: serviceResult.result?.transcriptHash,
+      })).state).toBe('not_available')
+    } finally { await reconnected.close() }
+  } finally {
+    releaseLate()
+    await client.close().catch(() => undefined)
+  }
+})
+
 test('MCP uses the native Luniang conversation and starts production only from the approved plan', async ({ page }) => {
   test.setTimeout(90_000)
   const baseUrl = 'https://mcp-native-conversation.invalid/v1'

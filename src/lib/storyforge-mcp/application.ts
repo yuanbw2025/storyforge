@@ -3,6 +3,7 @@ import type { ClientAccountWindow } from '../account/client-account'
 import type { McpAccountReview } from './account'
 import type { McpClientUpdateReview } from './client-update'
 import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
+import type { McpVoiceTranscript, startMcpLongformVoice } from './longform-voice'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -858,6 +859,8 @@ export class McpApplication {
     diagnostic: import('../open-world/creator-quality-calibration').TextOpenWorldCreatorCalibrationOutputFailureV1 }>()
   private readonly executing = new Set<string>()
   private readonly extensionToolWaits = new Map<string, { controller: AbortController; done: Promise<McpResult> }>()
+  private longformVoice?: Pick<ReturnType<typeof startMcpLongformVoice>, 'read' | 'stop'> & { operationId: string; done: Promise<void> }
+  private longformVoiceCapture?: { transcript?: McpVoiceTranscript }
   private performanceLab?: { activity: McpPerformanceLabActivity; controller: AbortController; done: Promise<McpResult> }
   private readonly productMediaScans = new Map<string, { controller: AbortController; done: Promise<McpResult>;
     progress: { completed: number; total: number } }>()
@@ -986,6 +989,8 @@ export class McpApplication {
 
   dispose() {
     this.performanceLab?.controller.abort()
+    this.longformVoiceCapture = undefined
+    this.longformVoice?.stop()
     for (const scan of this.productMediaScans.values()) scan.controller.abort()
     this.pending.clear()
     this.creatorCalibrationFailures.clear()
@@ -1410,6 +1415,11 @@ export class McpApplication {
           const { getMcpLongformConversation } = await import('./longform-conversation')
           result = { state: 'available', result: await getMcpLongformConversation(owner!, command.args) }
           await assertWorkspaceCommitAuthority(this.auth)
+          break
+        }
+        case 'storyforge_longform_voice_status': {
+          const { readMcpLongformVoice } = await import('./longform-voice')
+          result = { state: 'available', result: await readMcpLongformVoice(this.auth, owner!, command.args) }
           break
         }
         case 'storyforge_longform_conversation_run': {
@@ -2984,6 +2994,10 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    const voice = this.longformVoice
+    if (row.name === 'storyforge_longform_voice_change' && row.state === 'running' && voice?.operationId === row.id) {
+      return { ...result, result: voice.read() }
+    }
     const performance = this.performanceLab?.activity
     if (row.name === 'storyforge_product_production_performance_start' && row.state === 'running' && performance?.operationId === row.id) {
       return { ...result, result: performance }
@@ -5123,6 +5137,29 @@ export class McpApplication {
       pending.longformConversation = prepared
       pending.target = prepared.review.title
       if (prepared.action === 'send') pending.model = prepared.model
+    }
+    if (command.name === 'storyforge_longform_voice_change') {
+      const { prepareMcpLongformVoice } = await import('./longform-voice')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { status, speech } = await prepareMcpLongformVoice(this.auth, owner, command.args)
+      const input = status.inputMode === 'browser' ? '浏览器语音识别' : '助手设置中已配置的识别服务'
+      const output = status.outputMode === 'browser' ? '浏览器朗读' : '助手设置中已配置的合成服务'
+      const { kind } = command.args.action
+      const actions = { listen: `使用当前设备麦克风，录音由${input}处理。识别文字进入当前输入框供编辑。`,
+        finish: `结束录音，由${input}识别并填写当前输入框。`,
+        speak: `使用${output}播放所选内容（${speech?.ref.characters ?? 0} 字符）。`,
+        stop: '停止当前朗读或放弃当前录音。',
+        'open-settings': '打开本机助手与语音设置。打开时停止当前语音。', 'close-settings': '关闭助手与语音设置。' }
+      pending.target = owner.work.title
+      pending.authorText = { field: { label: '炉娘语音', value: speech?.text, proposed: actions[kind] } }
+    }
+    if (command.name === 'storyforge_longform_voice_transcript_read') {
+      const { readMcpVoiceTranscript } = await import('./longform-voice')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const transcript = await readMcpVoiceTranscript(this.auth, owner, command.args, this.longformVoiceCapture?.transcript)
+      pending.target = owner.work.title
+      pending.authorText = { field: { label: '本次麦克风识别文字', value: await transcript.blob.text(),
+        proposed: '将这份识别文字交给当前 MCP 连接。' } }
     }
     if (command.name === 'storyforge_longform_candidate_change') {
       const { prepareMcpLongformCandidate } = await import('./longform-candidates')
@@ -8305,6 +8342,13 @@ export class McpApplication {
     assertMcpAuthorization(this.auth)
     const target = await this.findOperation(id)
     if (!target) throw mcpUnavailable()
+    const voice = this.longformVoice
+    if (target.name === 'storyforge_longform_voice_change' && voice?.operationId === id) {
+      await readAuthorizedWorkspace(this.auth)
+      voice.stop()
+      await voice.done.catch(() => undefined)
+      return this.getOperation(id)
+    }
     const lab = this.performanceLab
     if (target.name === 'storyforge_product_production_performance_start' && lab?.activity.operationId === id) {
       await readAuthorizedWorkspace(this.auth)
@@ -8633,6 +8677,7 @@ export class McpApplication {
       updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
     let geographyClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
     let clipboardWritten = false
+    let voiceStarted = false
     try {
       // Start the browser permission check on the author's click. Supply the exact bytes after validating the saved revision.
       if (command.name === 'storyforge_geography_image_prompt_copy') geographyClipboard = beginNativeClipboardTextWrite()
@@ -8682,6 +8727,49 @@ export class McpApplication {
         const { applyMcpWorkPanelLayout } = await import('./work-panel-layout')
         const result = applyMcpWorkPanelLayout(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
         await update({ state: 'completed', result })
+        return
+      }
+      if (command.name === 'storyforge_longform_voice_change') {
+        const operations = await import('./longform-voice')
+        const owner = await readAuthorizedWorkspace(this.auth)
+        const prepared = await operations.prepareMcpLongformVoice(this.auth, owner, command.args)
+        const { kind } = command.args.action
+        if (kind !== 'listen' && kind !== 'speak') {
+          const result = operations.controlMcpLongformVoice(this.auth, prepared, kind)
+          await update({ state: 'completed', result })
+          return
+        }
+        const active = operations.startMcpLongformVoice(this.auth, prepared, kind)
+        voiceStarted = true
+        const capture: { transcript?: McpVoiceTranscript } | undefined = kind === 'listen' ? {} : undefined
+        if (capture) this.longformVoiceCapture = capture
+        const done = (async () => {
+          const outcome = await active.done
+          if (outcome.kind === 'cancelled' || this.auth.signal.aborted) {
+            await update({ state: 'cancelled', result: active.identity })
+          } else if (outcome.kind === 'failed') {
+            await update({ state: 'failed', message: 'Review the native voice status in StoryForge.' })
+          } else if (outcome.kind === 'transcript') {
+            const transcript = await operations.makeMcpVoiceTranscript(id, active.session, outcome.text, this.auth.signal)
+            if (capture && this.longformVoiceCapture === capture) capture.transcript = transcript
+            await update({ state: 'completed', result: { ...active.identity, recognized: true, characters: transcript.characters,
+              transcriptHash: transcript.sha256 } })
+          } else {
+            await update({ state: 'completed', result: { ...active.identity, played: true, source: prepared.speech?.ref } })
+          }
+        })()
+        this.longformVoice = { operationId: id, read: active.read, stop: active.stop, done }
+        try { await done } finally {
+          if (this.longformVoice?.operationId === id) this.longformVoice = undefined
+        }
+        return
+      }
+      if (command.name === 'storyforge_longform_voice_transcript_read') {
+        const { readMcpVoiceTranscript } = await import('./longform-voice')
+        const owner = await readAuthorizedWorkspace(this.auth)
+        const transcript = await readMcpVoiceTranscript(this.auth, owner, command.args, this.longformVoiceCapture?.transcript)
+        const attachment = await this.attachments.add(transcript.blob, transcript.filename, this.auth.signal, transcript.sha256)
+        await update({ state: 'completed', result: { attachment, operationId: transcript.operationId, conversationId: transcript.conversationId } })
         return
       }
       if (command.name === 'storyforge_ttrpg_online_room_connect' || command.name === 'storyforge_ttrpg_online_room_command'
@@ -8981,7 +9069,7 @@ export class McpApplication {
         || command.name === 'storyforge_town_authoring_brief_prepare' || command.name === 'storyforge_town_authoring_consult_adopt'
         || command.name === 'storyforge_town_authoring_consult_archive' || command.name === 'storyforge_town_authoring_consult_generate')
         && !(error instanceof McpActionError)
-      await update(clipboardWritten || needVerification || interruptedOnlineRequest ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
+      await update(clipboardWritten || voiceStarted || needVerification || interruptedOnlineRequest ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
       })
       if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))

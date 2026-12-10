@@ -308,6 +308,10 @@ export interface McpToolArguments {
   storyforge_longform_conversation_stop: RequestKey & { worldGroupId?: number }
   storyforge_longform_conversation_run: { runId: number; worldGroupId?: number }
   storyforge_longform_conversation_resume: RequestKey & McpToolArguments['storyforge_longform_conversation_run'] & { expectedRevision: string; expectedLastSequence: number }
+  storyforge_longform_voice_status: { worldGroupId?: number; eventId?: number }
+  storyforge_longform_voice_change: RequestKey & ExpectedRevision & { worldGroupId?: number;
+    action: { kind: 'listen' | 'finish' | 'stop' | 'open-settings' | 'close-settings' } | { kind: 'speak'; eventId: number; sourceHash: string } }
+  storyforge_longform_voice_transcript_read: RequestKey & { worldGroupId?: number; operationId: string; transcriptHash: string }
   storyforge_longform_candidate_get: { runId: number; candidateEventId: number; worldGroupId?: number }
   storyforge_longform_candidate_change: RequestKey & McpToolArguments['storyforge_longform_candidate_get'] & { expectedLastSequence: number; candidateHash: string;
     change: { kind: 'edit'; draft: string } | { kind: 'adopt' } | { kind: 'reject'; reason?: string } }

@@ -20,7 +20,11 @@ export function useCompanionVoice(
     current.cancel()
     const onVisibility = () => { if (document.hidden) current.cancel() }
     document.addEventListener('visibilitychange', onVisibility)
-    return () => { current.dispose(); document.removeEventListener('visibilitychange', onVisibility) }
+    return () => {
+      current.dispose()
+      if (session.current === current) session.current = null
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [scope])
   useEffect(() => { session.current?.cancel() }, [preferences])
   // Establish a fresh baseline when opening a conversation or enabling auto-read.
@@ -44,5 +48,6 @@ export function useCompanionVoice(
   const speak = useCallback((text: string) => { void session.current?.speak(text, preferences) }, [preferences])
   const finish = useCallback(() => session.current?.finish(), [])
   const cancel = useCallback(() => session.current?.cancel(), [])
-  return { state, listen, speak, finish, cancel }
+  const currentSession = useCallback(() => session.current, [])
+  return { state, listen, speak, finish, cancel, currentSession }
 }
