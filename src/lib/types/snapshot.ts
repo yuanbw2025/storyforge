@@ -114,6 +114,8 @@ export interface SnapshotAuthorEditReceiptV1 {
     action: 'upload' | 'select' }
   comicMediaRemoval?: { adaptationId: number; assetKey: string; contentHash: string; blobObjectId: number;
     clearedPanelIds: number[]; clearedSubjectIds: number[]; clearedReferenceKeys: string[] }
+  comicVisualSubjectChange?: { adaptationId: number; adaptationRevision: number; kind: 'save' | 'delete'; subjectId: number;
+    subjectKey: string; subjectRevision: number | null; changedPanelIds: number[]; removedAssetKeys: string[]; clearedReferenceKeys: string[] }
   comicRelease?: { releaseId: number; previewHash: string; releaseHash: string }
   comicEditorChange?: { adaptationId: number; adaptationRevision: number; kind: ComicEditorChangeV1['kind'];
     pages: { pageId: number; key: string; chapterNumber: number; order: number; revision: number; status: ComicPageStatus }[];

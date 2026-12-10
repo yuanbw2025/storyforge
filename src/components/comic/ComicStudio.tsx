@@ -1,4 +1,4 @@
-import {comicPageSummaryDraftKeyV1,comicPanelDraftKeyV1,readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring';
+import {comicPageSummaryDraftKeyV1,comicPanelDraftKeyV1,comicVisualSubjectDraftKeyV1,comicVisualSubjectDraftV1,readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring';
 import {queueCandidateDraftV1,flushCandidateDraftsV1} from '../../lib/agent/candidate-draft-coordinator';
 import {registerPendingDraftFlusherV1} from '../../lib/authoring/pending-edit-coordinator';
 import ComicReleaseHistory from './ComicReleaseHistory';
@@ -306,24 +306,16 @@ export default function ComicStudio({ scope, page }: Props) {
   useEffect(() => {
     const subject = subjects.find((row) => row.id === selectedSubjectId);
     let cancelled=false;
-    if(subject)void readComicAuthorDraft(scope,`subject:${subject.id}:r${subject.revision}`).then(text=>{if(text&&!cancelled)setSubjectDraft(JSON.parse(text))}).catch(c=>setError(String(c)));
-    if (subject)
-      setSubjectDraft({
-        stableKey: subject.stableKey,
-        kind: subject.kind,
-        characterId: subject.characterId,
-        locationRefKey: subject.locationRefKey,
-        label: subject.label,
-        design: structuredClone(subject.design),
-        sourceUnitIds: [...subject.sourceUnitIds],
-        status: subject.status,
-      });
+    if (subject) {
+      void readComicAuthorDraft(scope,comicVisualSubjectDraftKeyV1(subject)).then(text=>{if(text&&!cancelled)setSubjectDraft(JSON.parse(text))}).catch(c=>setError(String(c)));
+      setSubjectDraft(comicVisualSubjectDraftV1(subject));
+    }
     return ()=>{cancelled=true};
   }, [selectedSubjectId, subjects,scope]);
   const updateSubjectDraft: typeof setSubjectDraft = nextValue => {
     const next=typeof nextValue==='function'?nextValue(subjectDraft):nextValue;setSubjectDraft(next);
     const subject=subjects.find(s=>s.id===selectedSubjectId);
-    if(subject){const key=`subject:${subject.id}:r${subject.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)});}
+    if(subject){const key=comicVisualSubjectDraftKeyV1(subject);queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)});}
   };
 
 

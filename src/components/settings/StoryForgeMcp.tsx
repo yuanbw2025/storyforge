@@ -458,6 +458,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_comic_media_read: '披露选定的漫画原件',
   storyforge_comic_media_remove: '确认删除指定漫画候选图及其草稿引用',
   storyforge_comic_quality_read: '披露漫画工作台的原生 QA 报告',
+  storyforge_comic_visual_subject_read: '披露选定的漫画视觉主体和绑定选项',
+  storyforge_comic_visual_subject_change: '核对并确认漫画视觉主体改动',
   storyforge_comic_page_read: '披露已保存的漫画页和排字',
   storyforge_comic_editor_apply: '核对并确认漫画页格编辑',
   storyforge_comic_start: '开始漫画制作',

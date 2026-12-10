@@ -260,14 +260,17 @@ export async function readOwnedRows<T = Record<string, unknown>>(
 export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
   transaction: Transaction,
   scope: WorldOwnerScope,
-  tableName: 'histories' | 'worldGroups' | 'narrativeSummaryNodes' | 'inspirationWorkspaces' | 'agentConversations',
+  tableName: 'histories' | 'worldGroups' | 'narrativeSummaryNodes' | 'inspirationWorkspaces' | 'agentConversations'
+    | 'workCharacterBindings' | 'characters' | 'geographies',
   options: ScopeReadOptions & { owner: 'world' | 'work' },
 ): Promise<T[]> {
   try {
-    const workAuthor = (tableName === 'narrativeSummaryNodes' || tableName === 'inspirationWorkspaces' || tableName === 'agentConversations')
+    const workAuthor = (tableName === 'narrativeSummaryNodes' || tableName === 'inspirationWorkspaces' || tableName === 'agentConversations'
+      || tableName === 'workCharacterBindings')
       && options.owner === 'work'
-    const worldHistory = (tableName === 'histories' || tableName === 'worldGroups') && options.owner === 'world'
-    if (!workAuthor && !worldHistory) {
+    const worldAuthor = (tableName === 'histories' || tableName === 'worldGroups' || tableName === 'characters' || tableName === 'geographies')
+      && options.owner === 'world'
+    if (!workAuthor && !worldAuthor) {
       fail('原事务读取只开放已登记的作者工作表')
     }
     const native = transaction.idbtrans

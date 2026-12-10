@@ -61,8 +61,7 @@ export async function inspectComicMediaRemovalV1(input: Omit<ComicMediaRemovalIn
 }
 
 /** Draft references are cleared atomically; registered Blob GC runs after commit. */
-export async function removeComicMediaRowsInTransactionV1(input: ComicMediaRemovalInputV1): Promise<number[]> {
-  const transaction = Dexie.currentTransaction
+export async function removeComicMediaRowsInTransactionV1(input: ComicMediaRemovalInputV1, transaction = Dexie.currentTransaction): Promise<number[]> {
   if (transaction?.db !== db || transaction.mode !== 'readwrite') {
     throw new Error('[media] 图片引用清理必须在同一写事务中执行')
   }

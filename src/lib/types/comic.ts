@@ -162,6 +162,13 @@ export interface ComicVisualSubject {
   updatedAt: number
 }
 
+export type ComicVisualSubjectAuthorDraftV1 = Pick<ComicVisualSubject, 'stableKey' | 'kind' | 'characterId'
+  | 'locationRefKey' | 'label' | 'design' | 'sourceUnitIds' | 'status'>
+export interface ComicVisualSubjectReferenceV1 { subjectId: number; revision: number }
+export type ComicVisualSubjectChangeV1 =
+  | { kind: 'save'; subject?: ComicVisualSubjectReferenceV1; draft: Omit<ComicVisualSubjectAuthorDraftV1, 'sourceUnitIds'> & { sourceUnitKeys: string[] } }
+  | { kind: 'delete'; subject: ComicVisualSubjectReferenceV1; clearReferences?: boolean }
+
 export type ComicMediaAssetRole = 'panel-render' | 'character-sheet' | 'location-sheet' | 'prop-sheet' | 'style-reference'
 
 export interface MediaProviderReceiptV1 {

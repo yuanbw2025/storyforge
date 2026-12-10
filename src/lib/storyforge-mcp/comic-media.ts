@@ -4,7 +4,7 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
 import { commitUploadedComicAssetV1, generateComicPanelCandidatesV1, generateComicSubjectCandidatesV1,
   listComicMediaAssets, previewComicImageGenerationV1, removeComicMediaAssetV1, selectComicMediaAssetV1 } from '../comic/media-service'
-import { comicPanelDraftKeyV1, readComicAuthorDraft } from '../comic/authoring'
+import { comicPanelDraftKeyV1, comicVisualSubjectDraftKeyV1, comicVisualSubjectDraftV1, readComicAuthorDraft } from '../comic/authoring'
 import { comicMediaRemovalTransactionTablesV1, inspectComicMediaRemovalV1 } from '../comic/media-lifecycle'
 import { listComicPages, listComicVisualSubjects } from '../comic/service'
 import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -257,9 +257,8 @@ async function readMcpComicMediaRemoval(owner: Owner, args: Remove, transaction:
     }
   }
   for (const subject of impact.subjects) {
-    const { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status } = subject
-    const saved = await readComicAuthorDraft(scope, `subject:${subject.id}:r${subject.revision}`, transaction)
-    if (!matchesComicDraft(saved, { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status })) {
+    const saved = await readComicAuthorDraft(scope, comicVisualSubjectDraftKeyV1(subject), transaction)
+    if (!matchesComicDraft(saved, comicVisualSubjectDraftV1(subject))) {
       throw new McpActionError('conflict', 'Save the current visual subject draft before removing its selected image.')
     }
   }

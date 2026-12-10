@@ -445,6 +445,7 @@ interface PendingRequest {
   comicEditorReviewHash?: string
   comicQualityReviewHash?: string
   comicMediaRemovalReviewHash?: string
+  comicSubjectReviewHash?: string
   proseApprovalHash?: string
   selectionEditApprovalHash?: string
   factApprovalHash?: string
@@ -3611,6 +3612,11 @@ export class McpApplication {
       const result = await recoverMcpComicEditorChange(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_comic_visual_subject_change') {
+      const { recoverMcpComicVisualSubjectChange } = await import('./comic-subjects')
+      const result = await recoverMcpComicVisualSubjectChange(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_adaptation_author_review') {
       const { recoverMcpAdaptationAuthorReview } = await import('./adaptation-author-review')
       const result = await recoverMcpAdaptationAuthorReview(await readAuthorizedWorkspace(this.auth), row.id)
@@ -5960,6 +5966,22 @@ export class McpApplication {
       pending.comic = { stage: 'read-quality', manifestHash: command.args.manifestHash, draft: JSON.stringify(report, null, 2) }
       pending.comicQualityReviewHash = reviewHash
     }
+    if (command.name === 'storyforge_comic_visual_subject_read') {
+      const { prepareMcpComicVisualSubjectRead } = await import('./comic-subjects')
+      const { evidence, reviewHash } = await prepareMcpComicVisualSubjectRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: 'read-visual-subject', manifestHash: evidence.manifestHash,
+        targets: evidence.selected ? [evidence.selected.stableKey] : undefined, draft: JSON.stringify(evidence, null, 2) }
+      pending.comicSubjectReviewHash = reviewHash
+    }
+    if (command.name === 'storyforge_comic_visual_subject_change') {
+      const { prepareMcpComicVisualSubjectChange } = await import('./comic-subjects')
+      const { review, reviewHash } = await prepareMcpComicVisualSubjectChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: `${command.args.change.kind}-visual-subject`, manifestHash: command.args.manifestHash,
+        draft: JSON.stringify({ subject: review.selected, proposed: review.draft, panels: review.panels.map(panel => panel.stableKey),
+          ownedReferenceImages: review.assets.map(asset => asset.stableKey), referencedBy: review.images?.references.map(asset => asset.stableKey),
+          clearReferences: review.clearReferences }, null, 2) }
+      pending.comicSubjectReviewHash = reviewHash
+    }
     if (command.name === 'storyforge_comic_start') {
       const { prepareMcpComicStart } = await import('./comic')
       const ready = await prepareMcpComicStart(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7621,6 +7643,7 @@ export class McpApplication {
         || command.name === 'storyforge_adaptation_planning_save'
         || command.name === 'storyforge_adaptation_issue_dismiss'
         || command.name === 'storyforge_comic_editor_apply'
+        || command.name === 'storyforge_comic_visual_subject_change'
         || command.name === 'storyforge_adaptation_author_review'
         || command.name === 'storyforge_screenplay_scene_edit'
         || command.name === 'storyforge_screenplay_scene_status' || command.name === 'storyforge_screenplay_release_publish'
@@ -9647,6 +9670,22 @@ export class McpApplication {
       return { state: 'completed', result: { adaptationRevision: root.revision, pageCount: report.pageCount, issueCount: report.issues.length,
         canStoryboardRelease: report.canStoryboardRelease, canVisualRelease: report.canVisualRelease,
         attachment: await this.attachments.add(blob, `comic-quality-r${root.revision}.json`, this.auth.signal),
+      } }
+    }
+    if (command.name === 'storyforge_comic_visual_subject_change') {
+      const { changeMcpComicVisualSubject } = await import('./comic-subjects')
+      if (!pending.comicSubjectReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await changeMcpComicVisualSubject(owner, this.auth, command.args, pending.comicSubjectReviewHash, row.id) }
+    }
+    if (command.name === 'storyforge_comic_visual_subject_read') {
+      const { prepareMcpComicVisualSubjectRead } = await import('./comic-subjects')
+      const { evidence, reviewHash } = await prepareMcpComicVisualSubjectRead(owner, command.args)
+      if (reviewHash !== pending.comicSubjectReviewHash) throw new McpActionError('conflict', 'The native visual subjects or their source choices changed during author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' })
+      const { adaptationRevision, manifestHash, subjects, selected } = evidence
+      return { state: 'completed', result: { adaptationRevision, manifestHash, subjectCount: subjects.length, subjectId: selected?.id,
+        attachment: await this.attachments.add(blob, 'comic-visual-subjects.json', this.auth.signal),
       } }
     }
     if (command.name === 'storyforge_comic_start') {

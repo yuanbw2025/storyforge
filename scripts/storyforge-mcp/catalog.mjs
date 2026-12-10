@@ -574,6 +574,19 @@ const comicTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.liter
 const comicPageRef = z.strictObject({ pageId: id, revision: id })
 const comicPanelRef = z.strictObject({ panelId: id, revision: id })
 const comicStableKey = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,95}$/i)
+const comicSubjectRef = z.strictObject({ subjectId: id, revision: id })
+const comicSubjectDesign = z.strictObject({ description: z.string().max(8_000), silhouette: z.string().max(8_000),
+  facialFeatures: z.string().max(8_000), hairAndCostume: z.string().max(8_000),
+  palette: z.array(z.string().max(1_000)).max(100), materials: z.array(z.string().max(1_000)).max(100),
+  distinguishingMarks: z.array(z.string().max(1_000)).max(100), prohibitedChanges: z.array(z.string().max(1_000)).max(100) })
+const comicSubjectDraft = z.strictObject({ stableKey: comicStableKey, kind: z.enum(['character', 'location', 'prop', 'style']),
+  characterId: id.nullable(), locationRefKey: z.string().min(1).max(500).nullable(), label: z.string().trim().min(1).max(500),
+  design: comicSubjectDesign, status: z.enum(['draft', 'reviewed', 'locked']),
+  sourceUnitKeys: z.array(z.string().regex(/^asu_[A-Za-z0-9_-]{8,64}$/)).min(1).max(1_000) })
+const comicSubjectChange = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('save'), subject: comicSubjectRef.optional(), draft: comicSubjectDraft }),
+  z.strictObject({ kind: z.literal('delete'), subject: comicSubjectRef, clearReferences: z.boolean().optional() }),
+])
 const comicFrame = z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1),
   width: z.number().min(0.01).max(1), height: z.number().min(0.01).max(1) })
 const comicLetteringItem = z.strictObject({ id: comicStableKey, kind: z.enum(['speech', 'thought', 'caption', 'sfx']),
@@ -2778,6 +2791,12 @@ const registry = Object.freeze({
   storyforge_comic_quality_read: tool(workspace, 'Disclose the native comic quality report',
     'Ask the author to disclose the app’s current QA report for page and panel layout, confirmed images, lettering and publication gates. Use comic_status to read the current adaptation revision and manifest hash.',
     { requestKey, adaptationRevision: id, manifestHash: hash }, { readOnlyHint: true }),
+  storyforge_comic_visual_subject_read: tool(workspace, 'Read native comic visual subjects or their source choices',
+    'Ask the author to disclose the current subject index and eligible source choices. Pass the exact subject reference to include its native visual design, saved local draft and reference images.',
+    { requestKey, adaptationRevision: id, manifestHash: hash, subject: comicSubjectRef.optional() }, { readOnlyHint: true }),
+  storyforge_comic_visual_subject_change: tool(author, 'Edit a native comic visual subject',
+    'Ask the author to review a new or existing character, location, prop or style subject before saving it. To delete a subject with active references, explicitly request clearing the shown comic panel and media references.',
+    { requestKey, adaptationRevision: id, manifestHash: hash, change: comicSubjectChange }, { destructiveHint: true }),
   storyforge_comic_page_read: tool(workspace, 'Read the exact saved comic page and its editable panels',
     'Ask the author to disclose the selected native page, its panel layout and lettering, available media references and any saved local drafts. Use the adaptation revision, manifest and exact page revision listed by comic_status.',
     { requestKey, adaptationRevision: id, manifestHash: hash, ...comicPageRef.shape }, { readOnlyHint: true }),

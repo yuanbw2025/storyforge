@@ -3,7 +3,7 @@ import { db } from '../db/schema'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { assertComicTargetSpecV1 } from '../adaptation/contracts'
 import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
-import type { AdaptationProject, ComicPage, ComicPanel, ComicTargetSpecV1, WorkspaceScope } from '../types'
+import type { AdaptationProject, ComicPage, ComicPanel, ComicTargetSpecV1, ComicVisualSubject, ComicVisualSubjectAuthorDraftV1, WorkspaceScope } from '../types'
 export { defaultComicTargetSpec } from '../adaptation/target-defaults'
 export async function requireComicAuthorRoot(input:WorkspaceScope,transaction?:Transaction) {
  const scope=await resolveScope({scope:input},transaction)
@@ -15,6 +15,12 @@ export async function requireComicAuthorRoot(input:WorkspaceScope,transaction?:T
 
 export function comicPanelDraftKeyV1(panel: Pick<ComicPanel, 'id' | 'revision'>) { return `panel:${panel.id}:r${panel.revision}` }
 export function comicPageSummaryDraftKeyV1(page: Pick<ComicPage, 'id' | 'revision'>) { return `page:${page.id}:summary:r${page.revision}` }
+export function comicVisualSubjectDraftKeyV1(subject: Pick<ComicVisualSubject, 'id' | 'revision'>) { return `subject:${subject.id}:r${subject.revision}` }
+
+export function comicVisualSubjectDraftV1(subject: ComicVisualSubject): ComicVisualSubjectAuthorDraftV1 {
+  const { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status } = subject
+  return { stableKey, kind, characterId, locationRefKey, label, design: structuredClone(design), sourceUnitIds: [...sourceUnitIds], status }
+}
 
 /** Drafts are Work-owned author events, never a second copy of confirmed comic fields. */
 export async function readComicAuthorDraft(scope:WorkspaceScope,key:string,transaction?:Transaction):Promise<string|null> {

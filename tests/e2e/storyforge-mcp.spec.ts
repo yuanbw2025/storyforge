@@ -6234,6 +6234,57 @@ for (const medium of ['screenplay', 'comic'] as const) {
           const deleted = await edit('comic-editor-delete-page', { kind: 'delete-page', page: pageRef(toDelete) })
           expect(deleted.result).toMatchObject({ deletedPageIds: [toDelete.pageId], deletedPanelIds: [toDelete.panels[0].panelId] })
           expect((await groups()).map(row => row.pageId)).toEqual([toKeep.pageId])
+
+          type SubjectChange = import('../../src/lib/types/comic').ComicVisualSubjectChangeV1
+          type SubjectRef = import('../../src/lib/types/comic').ComicVisualSubjectReferenceV1
+          const readSubject = async (requestKey: string, subject?: SubjectRef) => {
+            const current = await comicStatus()
+            const requested = await invoke(client, 'comic_visual_subject_read', { requestKey, adaptationRevision: current.revision,
+              manifestHash: current.manifestHash, subject })
+            expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+            await approve()
+            const readback = await waitForOperation(client, requested.operationId!, 'completed', 12_000)
+            return readAndReleaseMcpJson(client, readback.result?.attachment as McpTestAttachment)
+          }
+          const requestSubject = async (requestKey: string, change: SubjectChange) => {
+            const current = await comicStatus()
+            return invoke(client, 'comic_visual_subject_change', { requestKey, adaptationRevision: current.revision, manifestHash: current.manifestHash, change })
+          }
+          const applySubject = async (requestKey: string, change: SubjectChange) => {
+            const requested = await requestSubject(requestKey, change)
+            expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+            await approve()
+            return waitForOperation(client, requested.operationId!, 'committed', 12_000)
+          }
+          const visualIndex = await readSubject('comic-visual-native-index')
+          expect(visualIndex.subjects).toMatchObject([{ key: 'hero' }])
+          expect(visualIndex.options.sourceUnits).toEqual(expect.arrayContaining([expect.objectContaining({ sourceUnitKey: chapter })]))
+          const newSubject = { stableKey: 'prop.ticket', kind: 'prop' as const, characterId: null, locationRefKey: null,
+            label: '车票', status: 'draft' as const, sourceUnitKeys: [chapter], design: visual.subjects[0].design }
+          const foreignSource = await requestSubject('comic-visual-reject-foreign-source', { kind: 'save',
+            draft: { ...newSubject, sourceUnitKeys: ['asu_not_this_source'] } })
+          expect(foreignSource.state).toBe('invalid_input')
+          const prop = await applySubject('comic-visual-save-manual-prop', { kind: 'save', draft: newSubject })
+          const propRef = { subjectId: Number(prop.result!.subjectId), revision: Number(prop.result!.subjectRevision) }
+          const propState = await readSubject('comic-visual-prop-readback', propRef)
+          expect(propState.selected).toMatchObject({ id: propRef.subjectId, workId: seeded.scope.workId, stableKey: newSubject.stableKey,
+            label: newSubject.label, design: newSubject.design })
+          const [stillHere] = await groups()
+          const currentPanel = (await readPage('comic-read-visual-panel-for-link', stillHere)).panels[0] as Panel
+          await edit('comic-link-visual-prop-to-panel', { kind: 'save-panel', panel: { panelId: currentPanel.id!, revision: currentPanel.revision },
+            patch: { continuityRefs: [...currentPanel.continuityRefs, { subjectKey: newSubject.stableKey, note: '车票留在画面中央。' }] } })
+          const renamed = await applySubject('comic-edit-linked-prop', { kind: 'save', subject: propRef,
+            draft: { ...newSubject, label: '旧车票', design: { ...newSubject.design, description: '纸质旧票，右角磨损。' } } })
+          const nextProp = { subjectId: propRef.subjectId, revision: Number(renamed.result!.subjectRevision) }
+          expect(renamed.result).toMatchObject({ subjectId: propRef.subjectId, subjectRevision: propRef.revision + 1 })
+          expect((await readSubject('comic-read-linked-prop-version', nextProp)).selected.label).toBe('旧车票')
+          expect((await requestSubject('comic-refuse-implicit-prop-deletion', { kind: 'delete', subject: nextProp })).state).toBe('conflict')
+          const removedSubject = await applySubject('comic-visual-delete-linked-prop', { kind: 'delete', subject: nextProp, clearReferences: true })
+          expect(removedSubject.result).toMatchObject({ subjectId: nextProp.subjectId, subjectRevision: null, changedPanelIds: [currentPanel.id] })
+          await simulateMcpReplyLoss(page, removedSubject.operationId!)
+          expect((await waitForOperation(client, removedSubject.operationId!, 'committed')).result).toEqual(removedSubject.result)
+          expect((await readSubject('comic-visual-index-after-delete')).subjects).toMatchObject([{ key: 'hero' }])
+          expect((await readPage('comic-read-panel-after-prop-delete', (await groups())[0])).panels[0].continuityRefs).toEqual(currentPanel.continuityRefs)
         })
       }
       const sourceWork = await page.evaluate(async scope => {

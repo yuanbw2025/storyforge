@@ -3,7 +3,9 @@ import type { AtlasLayers } from '../../src/lib/world-map/atlas/layers'
 import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
 import type { ShortNovelArtifactKindV1 } from '../../src/lib/short-novel/prompts'
-import type { AdaptationAuthorReviewTargetV1, AdaptationPlanningStageV1, AdaptationSourceSelectionV1, ComicEditorChangeV1, ComicPageEditorReferenceV1, ComicTargetSpecV1, MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
+import type { AdaptationAuthorReviewTargetV1, AdaptationPlanningStageV1, AdaptationSourceSelectionV1, ComicEditorChangeV1,
+  ComicPageEditorReferenceV1, ComicTargetSpecV1, ComicVisualSubjectChangeV1, ComicVisualSubjectReferenceV1,
+  MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
 import type { TemporalFact } from '../../src/lib/types/temporal-fact'
 import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
 import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
@@ -1009,6 +1011,8 @@ export interface McpToolArguments {
   storyforge_comic_media_remove: RequestKey & ComicMediaAsset & { adaptationRevision: number; manifestHash: string; clearReferences?: boolean }
   storyforge_comic_status: Record<string, never>
   storyforge_comic_quality_read: RequestKey & { adaptationRevision: number; manifestHash: string }
+  storyforge_comic_visual_subject_read: RequestKey & { adaptationRevision: number; manifestHash: string; subject?: ComicVisualSubjectReferenceV1 }
+  storyforge_comic_visual_subject_change: RequestKey & { adaptationRevision: number; manifestHash: string; change: ComicVisualSubjectChangeV1 }
   storyforge_comic_page_read: RequestKey & { adaptationRevision: number; manifestHash: string } & ComicPageEditorReferenceV1
   storyforge_comic_editor_apply: RequestKey & { adaptationRevision: number; manifestHash: string; change: ComicEditorChangeV1 }
   storyforge_comic_start: RequestKey & { adaptationRevision: number; manifestHash: string }
