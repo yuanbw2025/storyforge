@@ -8,6 +8,7 @@ import {
 import {
   listCompletedProductBuildPlaythroughsV1,
   readLatestProductBrowserPerformanceGateV1,
+  readLatestProductBuildMainRouteGateV1,
   readLatestProductMediaRuntimeGateV1,
   readLatestTextAdventureHumanPlaytestGateV1,
   recordProductBrowserPerformanceMeasurementV1,
@@ -33,6 +34,8 @@ import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { McpApplication, type McpApproval } from '../../src/lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
 import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { updateMcpReceipt } from '../../src/lib/storyforge-mcp/receipts'
+import type { McpProductPlaytestAttestation } from '../../src/lib/storyforge-mcp/production-playtest-attestation'
 import { commitNarrativeChoice, readProductRuntimeStateVersion } from '../../src/lib/avg/runtime-api'
 import { commitAdventureAction, commitAdventureNarrativeChoice } from '../../src/lib/adventure/runtime-api'
 import { createProductRuntimeInstance } from '../../src/lib/product/runtime-instances'
@@ -829,6 +832,93 @@ describe('R-PRODUCTPROD-1I · durable Build quality receipts', () => {
     await expect(requirePassedTextAdventureHumanPlaytestGateV1({
       scope: owned.scope, productBuildId: owned.buildId,
     })).resolves.toMatchObject({ row: { receiptHash: completed.row.receiptHash } })
+  })
+
+  it('MCP atomically records the author route and human assessment, and recovers both after receipt loss', async () => {
+    const owned = await textAdventurePlaytestFixture()
+    const authorId = await completeTextAdventureHumanPlaytest(owned, 'rescue', 2)
+    const independentId = await completeTextAdventureHumanPlaytest(owned, 'seal', 3)
+    const address = { scope: owned.scope, productBuildId: owned.buildId }
+    const routes = await listCompletedProductBuildPlaythroughsV1(address)
+    const auth = { ...await prepareMcpGrant('workspace-author', owned.scope.projectId), expiresAt: Date.now() + 60_000,
+      signal: new AbortController().signal }
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const approvals = vi.fn<(approvals: McpApproval[]) => void>()
+    const app = new McpApplication(auth, actor, approvals, vi.fn(), vi.fn(), { start: vi.fn() })
+    const clientAfterLoss = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+    const tool = 'storyforge_product_production_playtest_confirm'
+    const selection = (sessionId: number, participantRole: 'author' | 'independent-player') => ({
+      productionId: owned.productionId, buildId: owned.buildId, previewHash: owned.previewHash, sessionId,
+      eventStreamHash: routes.find(route => route.sessionId === sessionId)!.eventStreamHash,
+      review: { kind: 'adventure-human', participantRole },
+    })
+    const authorSelection = selection(authorId, 'author')
+    const independentSelection = selection(independentId, 'independent-player')
+    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
+    const approval = (operationId: string, attestation: McpProductPlaytestAttestation) =>
+      app.approve(operationId, false, undefined, undefined, false, undefined, undefined, false, false, attestation)
+    const entered = { confirmed: true, participantLabel: '工程测试作者',
+      assessment: { ...passingHumanAssessment(), blockingIssues: ['测试夹具主动保留阻断问题'] } }
+    try {
+      expect(await app.dispatch(tool, { ...authorSelection, requestKey: 'cannot-inject-human-rating', attestation: entered })).toMatchObject({ state: 'invalid_input' })
+      expect(await app.dispatch(tool, { ...authorSelection, requestKey: 'reject-stale-route-digest', eventStreamHash: 'f'.repeat(64) }))
+        .toMatchObject({ state: 'conflict' })
+      const interrupted = await app.dispatch(tool, { ...authorSelection, requestKey: 'atomic-fault-after-main-route' })
+      expect(interrupted.state).toBe('awaiting_author')
+      expect(approvals.mock.lastCall?.[0]).toMatchObject([{ productPlaytest: { route: { sessionId: authorId } } }])
+      await app.approve(interrupted.operationId!)
+      expect(await get(interrupted.operationId!)).toMatchObject({ state: 'awaiting_author' })
+      expect(await db.productQualityGateReceipts.count()).toBe(0)
+
+      const failHuman = (_key: unknown, row: { gateId: string }) => {
+        if (row.gateId === 'text-adventure.playtest.human-coverage') throw new Error('interrupt human receipt after native route write')
+      }
+      db.productQualityGateReceipts.hook('creating', failHuman)
+      try { await approval(interrupted.operationId!, entered) }
+      finally { db.productQualityGateReceipts.hook('creating').unsubscribe(failHuman) }
+      expect(await db.productQualityGateReceipts.count()).toBe(0)
+
+      const author = await app.dispatch(tool, { ...authorSelection, requestKey: 'sign-actual-author-fixture' })
+      const stale = await app.dispatch(tool, { ...independentSelection, requestKey: 'stale-independent-after-author' })
+      expect(author.state).toBe('awaiting_author')
+      expect(stale.state).toBe('awaiting_author')
+      await approval(author.operationId!, entered)
+      const exact = { ...address, authorOperationId: author.operationId }
+      const [main, human] = await Promise.all([
+        readLatestProductBuildMainRouteGateV1(exact), readLatestTextAdventureHumanPlaytestGateV1(exact),
+      ])
+      expect(main?.gateReceipt.status).toBe('passed')
+      expect(human?.gateReceipt.status).toBe('failed')
+      expect(human?.evidence.sessions).toMatchObject([{ participantRole: 'author', assessment: entered.assessment,
+        eventStreamHash: authorSelection.eventStreamHash, elapsedMs: 2 * 60_000 }])
+      const result = await get(author.operationId!)
+      expect(result).toMatchObject({ state: 'committed', result: { gate: 'human-playtest', status: 'failed',
+        receiptHash: human?.gateReceipt.receiptHash, mainRouteReceiptHash: main?.gateReceipt.receiptHash } })
+      expect(await updateMcpReceipt({ id: author.operationId!, scopeKey: auth.scopeKey, expectedState: 'committed',
+        patch: { state: 'running', result: undefined } })).toMatchObject({ state: 'running' })
+      expect(await clientAfterLoss.dispatch('storyforge_operation_get', { operationId: author.operationId })).toEqual(result)
+
+      await approval(stale.operationId!, { ...entered, participantLabel: '工程测试独立玩家' })
+      expect(await get(stale.operationId!)).toMatchObject({ state: 'conflict' })
+      expect(await app.dispatch(tool, { ...selection(authorId, 'independent-player'), requestKey: 'reject-another-role-for-same-events' }))
+        .toMatchObject({ state: 'conflict' })
+      const second = await app.dispatch(tool, { ...independentSelection, requestKey: 'sign-different-independent-fixture' })
+      expect(second.state).toBe('awaiting_author')
+      await approval(second.operationId!, { ...entered, participantLabel: '工程测试独立玩家' })
+      expect(await get(second.operationId!)).toMatchObject({ state: 'committed', result: { status: 'failed', mainRouteReceiptHash: null } })
+      const coverage = await readLatestTextAdventureHumanPlaytestGateV1(address)
+      expect(coverage?.evidence).toMatchObject({ passed: false, sessions: expect.arrayContaining([
+        expect.objectContaining({ participantRole: 'author', eventStreamHash: authorSelection.eventStreamHash }),
+        expect.objectContaining({ participantRole: 'independent-player', eventStreamHash: independentSelection.eventStreamHash }),
+      ]) })
+      expect(await db.productQualityGateReceipts.count()).toBe(3)
+      expect(await db.productBuilds.get(owned.buildId)).toMatchObject({ status: 'preview-ready' })
+    } finally {
+      app.dispose()
+      clientAfterLoss.dispose()
+      actor.close()
+    }
   })
 
   it('过短、交互量不足、低评分或未关闭 blocking 问题会冻结失败证据且拒绝篡改', async () => {

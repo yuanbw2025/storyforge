@@ -1571,6 +1571,8 @@ export interface McpToolArguments {
   storyforge_product_production_quality: { productionId: number; buildId: number; playthroughOffset?: number }
   storyforge_product_production_quality_read: RequestKey & Omit<McpToolArguments['storyforge_product_production_quality'], 'playthroughOffset'> & {
     gate: 'browser-performance' | 'main-route' | 'media-runtime' | 'human-playtest' | 'human-visual'; receiptHash: string }
+  storyforge_product_production_playtest_confirm: RequestKey & { productionId: number; buildId: number; previewHash: string;
+    sessionId: number; eventStreamHash: string; review: { kind: 'main-route' } | { kind: 'adventure-human'; participantRole: 'author' | 'independent-player' } }
   storyforge_product_production_resume: RequestKey & McpToolArguments['storyforge_product_production_paused_get'] & {
     pauseHash: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound' }
   storyforge_product_production_blocker_options: { productionId: number; buildId: number }

@@ -85,6 +85,10 @@ import type {
   AiTownBriefSettingsV1,
 } from '../../lib/types'
 import { PRODUCT_BROWSER_PERFORMANCE_POLICY_V1 } from '../../lib/product-production/browser-performance'
+import { captureProductPlaythroughBrowserEnvironmentV1 } from '../../lib/product-production/playthrough-browser-environment'
+import { createTextAdventurePlaytestAssessmentDraft, isTextAdventurePlaytestAssessmentComplete,
+  prepareTextAdventurePlaytestAssessment } from '../../lib/product-production/playtest-assessment'
+import { TextAdventurePlaytestAssessmentFields } from './TextAdventurePlaytestAssessmentFields'
 import type {
   CompletedProductBuildPlaythroughV1,
   VerifiedProductBrowserPerformanceGateV1,
@@ -655,14 +659,7 @@ export default function ProductProductionStudio(props: {
   const [humanPlaytestRole, setHumanPlaytestRole] = useState<'author' | 'independent-player'>('author')
   const [humanPlaytestParticipantLabel, setHumanPlaytestParticipantLabel] = useState('作者')
   const [humanPlaytestIndependenceConfirmed, setHumanPlaytestIndependenceConfirmed] = useState(false)
-  const [humanPlaytestRatings, setHumanPlaytestRatings] = useState({
-    comprehension: 0, pacing: 0, agency: 0, emotionalImpact: 0,
-  })
-  const [humanPlaytestFeedback, setHumanPlaytestFeedback] = useState({
-    comprehensionObstacles: '', boringMoments: '', errors: '', choiceExperience: '', endingFeedback: '',
-  })
-  const [humanPlaytestBlockingIssues, setHumanPlaytestBlockingIssues] = useState('')
-  const [humanPlaytestNote, setHumanPlaytestNote] = useState('')
+  const [humanPlaytestDraft, setHumanPlaytestDraft] = useState(createTextAdventurePlaytestAssessmentDraft)
   const [mediaRuntimeGate, setMediaRuntimeGate] = useState<VerifiedProductMediaRuntimeGateV1 | null>(null)
   const [mediaRuntimeGateError, setMediaRuntimeGateError] = useState('')
   const [humanVisualGate, setHumanVisualGate] = useState<VerifiedTextAdventureHumanVisualReviewGateV1 | null>(null)
@@ -1476,26 +1473,14 @@ export default function ProductProductionStudio(props: {
     if (!details?.build) throw new Error('缺少当前 Build。')
     const candidate = completedPlaythroughs[0]
     if (!candidate) throw new Error('请先试玩当前未发布 Build 并到达一个结局。')
-    const userAgent = navigator.userAgent || 'unknown-browser'
-    const browserName = /Edg\//.test(userAgent) ? 'edge'
-      : /Chrome\//.test(userAgent) ? 'chromium'
-        : /Firefox\//.test(userAgent) ? 'firefox'
-          : /Safari\//.test(userAgent) ? 'safari' : 'browser'
     const qualityReceipts = await loadProductQualityReceiptsV1()
     await qualityReceipts.recordProductBuildMainRoutePlaythroughV1({
       scope: props.scope,
       productBuildId: details.build.id!,
       productRuntimeSessionId: candidate.sessionId,
+      expectedReviewedStreamHash: candidate.eventStreamHash,
       authorConfirmation: 'author-confirmed-main-route',
-      environment: {
-        browserName,
-        browserVersion: userAgent,
-        platform: navigator.platform || 'desktop',
-        viewport: {
-          width: Math.max(1, window.innerWidth),
-          height: Math.max(1, window.innerHeight),
-        },
-      },
+      environment: captureProductPlaythroughBrowserEnvironmentV1(),
     })
     await refresh(details.production.id)
     setMessage(`已确认主路线试玩：${candidate.choiceCount} 次选择到达结局 ${candidate.endingKey}，事件流与 Build hash 已冻结。`)
@@ -1507,42 +1492,23 @@ export default function ProductProductionStudio(props: {
     }
     const candidate = completedPlaythroughs.find(item => item.sessionId === humanPlaytestSessionId)
     if (!candidate) throw new Error('请选择一个已经到达结局的当前 Build 试玩会话。')
-    if (Object.values(humanPlaytestRatings).some(score => score < 1 || score > 5)) {
+    if (Object.values(humanPlaytestDraft.ratings).some(score => score < 1 || score > 5)) {
       throw new Error('请对理解、节奏、能动性和情绪触达分别给出 1–5 分。')
     }
-    if (Object.values(humanPlaytestFeedback).some(value => !value.trim())) {
+    if (Object.values(humanPlaytestDraft.feedback).some(value => !value.trim())) {
       throw new Error('请填写理解障碍、无聊点、错误、选择感受和结局反馈；没有问题时请明确填写“无”。')
     }
-    const userAgent = navigator.userAgent || 'unknown-browser'
-    const environment = {
-      browserName: /Edg\//.test(userAgent) ? 'edge'
-        : /Chrome\//.test(userAgent) ? 'chromium'
-          : /Firefox\//.test(userAgent) ? 'firefox'
-            : /Safari\//.test(userAgent) ? 'safari' : 'browser',
-      browserVersion: userAgent,
-      platform: navigator.platform || 'desktop',
-      viewport: { width: Math.max(1, window.innerWidth), height: Math.max(1, window.innerHeight) },
-    }
     const qualityReceipts = await loadProductQualityReceiptsV1()
-    if (humanPlaytestRole === 'author' && playthroughGate?.gateReceipt.status !== 'passed') {
-      await qualityReceipts.recordProductBuildMainRoutePlaythroughV1({
-        scope: props.scope, productBuildId: details.build.id!, productRuntimeSessionId: candidate.sessionId,
-        authorConfirmation: 'author-confirmed-main-route', environment,
-      })
-    }
     const result = await qualityReceipts.recordTextAdventureHumanPlaytestV1({
       scope: props.scope, productBuildId: details.build.id!, productRuntimeSessionId: candidate.sessionId,
+      expectedReviewedStreamHash: candidate.eventStreamHash,
+      confirmMainRoute: humanPlaytestRole === 'author',
       participantRole: humanPlaytestRole,
       participantLabel: humanPlaytestParticipantLabel,
       participantDeclaration: humanPlaytestRole === 'author'
         ? 'author-self-attestation' : 'not-involved-in-production',
-      environment,
-      assessment: {
-        ratings: humanPlaytestRatings,
-        blockingIssues: humanPlaytestBlockingIssues.split('\n').map(item => item.trim()).filter(Boolean),
-        feedback: humanPlaytestFeedback,
-        note: humanPlaytestNote,
-      },
+      environment: captureProductPlaythroughBrowserEnvironmentV1(),
+      assessment: prepareTextAdventurePlaytestAssessment(humanPlaytestDraft),
     })
     await refresh(details.production.id)
     setMessage(result.gateReceipt.status === 'passed'
@@ -2087,8 +2053,7 @@ export default function ProductProductionStudio(props: {
   const selectedHumanPlaytestClaimedByOtherRole = selectedHumanPlaytest != null
     && humanPlaytestGate?.evidence.sessions.some(item => item.eventStreamHash === selectedHumanPlaytest.eventStreamHash
       && item.participantRole !== humanPlaytestRole) === true
-  const humanPlaytestFormComplete = Object.values(humanPlaytestRatings).every(score => score >= 1 && score <= 5)
-    && Object.values(humanPlaytestFeedback).every(value => value.trim().length > 0)
+  const humanPlaytestFormComplete = isTextAdventurePlaytestAssessmentComplete(humanPlaytestDraft)
     && humanPlaytestParticipantLabel.trim().length > 0
     && (humanPlaytestRole === 'author' || humanPlaytestIndependenceConfirmed)
   const commercialMediaRuntimeRequired = commercialPerformanceRequired
@@ -2675,10 +2640,7 @@ export default function ProductProductionStudio(props: {
           {humanPlaytestRole === 'independent-player' && <label className="mt-3 flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px]"><input type="checkbox" checked={humanPlaytestIndependenceConfirmed} onChange={event => setHumanPlaytestIndependenceConfirmed(event.target.checked)} /><span>我确认该试玩者未参与本 Build 的故事、任务、脚本、美术或质量生产，只依据玩家界面独立完成本次会话。</span></label>}
           {selectedHumanPlaytest && <p className="mt-3 rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted">实测 {Math.round(selectedHumanPlaytest.elapsedMs / 60_000)} 分钟（目标区间 {Math.round(selectedBrief!.scale.targetPlayMinutes * 0.75)}–{Math.round(selectedBrief!.scale.targetPlayMinutes * 1.25)} 分钟）· {selectedHumanPlaytest.choiceCount}/{Math.max(2, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 6))} 选择 · {selectedHumanPlaytest.meaningfulActionCount}/{Math.max(6, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 4))} 个不同有效行动（总操作 {selectedHumanPlaytest.actionCount}）· {selectedHumanPlaytest.dialogueActionCount} 交谈</p>}
           {selectedHumanPlaytestClaimedByOtherRole && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">这个事件流已经由另一身份签收，不能重复使用；请启动一个全新的 Build Preview 会话。</p>}
-          <fieldset className="mt-4"><legend className="font-semibold">1–5 分主观评价（3 分为最低通过线）</legend><div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{([['comprehension', '目标与规则理解'], ['pacing', '节奏'], ['agency', '选择能动性'], ['emotionalImpact', '情绪触达']] as const).map(([key, label]) => <label key={key} className="grid gap-1"><span>{label}</span><select aria-label={label} value={humanPlaytestRatings[key]} onChange={event => setHumanPlaytestRatings(current => ({ ...current, [key]: Number(event.target.value) }))} className="rounded border border-border bg-bg-base p-2"><option value={0}>请选择</option>{[1, 2, 3, 4, 5].map(score => <option key={score} value={score}>{score} 分</option>)}</select></label>)}</div></fieldset>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">{([['comprehensionObstacles', '理解障碍'], ['boringMoments', '无聊或拖沓点'], ['errors', '错误或异常'], ['choiceExperience', '选择与后果感受'], ['endingFeedback', '结局反馈']] as const).map(([key, label]) => <label key={key} className="grid gap-1 text-[10px]"><span>{label}（没有时明确写“无”）</span><textarea value={humanPlaytestFeedback[key]} onChange={event => setHumanPlaytestFeedback(current => ({ ...current, [key]: event.target.value }))} rows={2} maxLength={2000} className="rounded border border-border bg-bg-base p-2" /></label>)}</div>
-          <label className="mt-3 grid gap-1 text-[10px]"><span>尚未关闭的 blocking 问题（每行一项；没有则留空）</span><textarea value={humanPlaytestBlockingIssues} onChange={event => setHumanPlaytestBlockingIssues(event.target.value)} rows={2} maxLength={4000} className="rounded border border-border bg-bg-base p-2" /></label>
-          <label className="mt-3 grid gap-1 text-[10px]"><span>补充说明（可选）</span><textarea value={humanPlaytestNote} onChange={event => setHumanPlaytestNote(event.target.value)} rows={2} maxLength={4000} className="rounded border border-border bg-bg-base p-2" /></label>
+          <div className="mt-4"><TextAdventurePlaytestAssessmentFields draft={humanPlaytestDraft} onChange={setHumanPlaytestDraft} /></div>
           <button disabled={(busy || productionRunning || !selectedHumanPlaytest || !humanPlaytestFormComplete || selectedHumanPlaytestClaimedByOtherRole) || (!catalogEntry.enterable)} onClick={recordHumanPlaytest} className="mt-4 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">冻结本次真人试玩证据</button>
         </section>}
         {commercialPerformanceRequired && details.build?.status === 'preview-ready' && !commercialPerformancePassed && <section className="mt-5 rounded border border-error/30 bg-error/5 p-4 text-[10px] text-error" data-testid="product-production-performance-blocker">

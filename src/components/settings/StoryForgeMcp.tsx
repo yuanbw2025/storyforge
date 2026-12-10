@@ -22,6 +22,9 @@ import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-set
 import type { McpGitHubConnectionDraft } from '../../lib/storyforge-mcp/device-cloud-backup'
 import type { CommunityRecruitmentDraft } from '../../lib/storyforge-mcp/community-recruitment'
 import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQualityChecks } from '../../lib/storyforge-mcp/open-world-creator-quality-checks'
+import { isMcpProductPlaytestConfirmed } from '../../lib/storyforge-mcp/production-playtest-attestation'
+import { createTextAdventurePlaytestAssessmentDraft, prepareTextAdventurePlaytestAssessment } from '../../lib/product-production/playtest-assessment'
+import { TextAdventurePlaytestAssessmentFields } from '../product/TextAdventurePlaytestAssessmentFields'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
@@ -516,6 +519,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_resume: '恢复暂停的制作并核对原请求',
   storyforge_product_production_task_evidence_read: '披露所选制作任务的原始证据',
   storyforge_product_production_quality_read: '披露当前 Build 的原生质量回执',
+  storyforge_product_production_playtest_confirm: '记录当前 Build 的原生试玩验收',
   storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
   storyforge_ttrpg_production_original_query: '查询所选跑团制作尝试的原本机回执',
@@ -1706,6 +1710,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
+  const [playtestConfirmed, setPlaytestConfirmed] = useState(false)
+  const [playtestParticipant, setPlaytestParticipant] = useState('')
+  const [playtestDraft, setPlaytestDraft] = useState(createTextAdventurePlaytestAssessmentDraft)
+  const productPlaytest = approval.productPlaytest
+  const playtestAttestation = productPlaytest && {
+    confirmed: playtestConfirmed, participantLabel: playtestParticipant,
+    assessment: prepareTextAdventurePlaytestAssessment(playtestDraft),
+  }
   const [avgAuditionReady, setAvgAuditionReady] = useState(false)
   const [avgRecoveryViewed, setAvgRecoveryViewed] = useState<ReadonlySet<string>>(() => new Set())
   const avgRecovery = approval.avgAuthoring?.mediaRecovery
@@ -3965,6 +3977,27 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>Build #{approval.productQuality.buildNumber} · {approval.productQuality.gateId} · {approval.productQuality.status}</p>
       <p>{zh ? '原回执' : 'Original receipt'} · <code>{approval.productQuality.receiptHash}</code></p>
     </div>}
+    {productPlaytest && <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
+      <legend>{zh ? '试玩验收' : 'Playtest review'} · Build #{productPlaytest.buildNumber}</legend>
+      <p>{zh ? '会话' : 'Session'} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}
+        {' · '}{productPlaytest.route.choiceCount} {zh ? '次选择' : 'choices'}</p>
+      {productPlaytest.review.kind === 'adventure-human' && <>
+        <p>{zh ? '实测时长' : 'Recorded playtime'} · {Math.round(productPlaytest.route.elapsedMs / 60_000)} {zh ? '分钟' : 'minutes'}
+          {' · '}{productPlaytest.route.meaningfulActionCount} {zh ? '个不同有效行动' : 'distinct effective actions'}</p>
+        <label className="grid gap-1">
+          <span>{zh ? '试玩者公开代号' : 'Playtester alias'}</span>
+          <input value={playtestParticipant} onChange={event => setPlaytestParticipant(event.currentTarget.value)}
+            maxLength={200} className="rounded border border-border bg-bg-base p-2" />
+        </label>
+        <TextAdventurePlaytestAssessmentFields draft={playtestDraft} onChange={setPlaytestDraft} zh={zh} />
+      </>}
+      <label className="flex items-start gap-2">
+        <input type="checkbox" checked={playtestConfirmed} onChange={event => setPlaytestConfirmed(event.currentTarget.checked)} />
+        {productPlaytest.review.kind === 'adventure-human' && productPlaytest.review.participantRole === 'independent-player'
+          ? (zh ? '我未参与该版本的制作，并亲自在此会话中完成试玩。' : 'I completed this session myself as a playtester independent of production.')
+          : (zh ? '我是此版本的作者，并亲自在此会话中完成试玩。' : 'I am the author and completed this playtest session myself.')}
+      </label>
+    </fieldset>}
     <TtrpgProductionOriginalReview review={approval.ttrpgProductionOriginal} zh={zh} />
     <TtrpgProductionRevisionReview review={approval.ttrpgProductionRevision} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">
@@ -4150,6 +4183,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
         (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
         (adventureVisual && (!visualInspectionConfirmed || !adventureImagesComplete)) ||
+        (productPlaytest && !isMcpProductPlaytestConfirmed(productPlaytest.review, playtestAttestation)) ||
         (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) || avgRecoveryPending ||
         (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
         (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
@@ -4167,7 +4201,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           repair: creatorRepairAcknowledged,
           edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
         }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined, connectingGitHub ? githubConnectionDraft : undefined,
-          communityRightsConfirmed, feedbackFollowupConfirmed)
+          communityRightsConfirmed, feedbackFollowupConfirmed, playtestAttestation)
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>

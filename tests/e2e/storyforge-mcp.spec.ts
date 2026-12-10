@@ -23552,10 +23552,9 @@ test('MCP reads native adventure workbench originals, the player map and media, 
   } finally { await client.close() }
 })
 
-test('MCP reviews, locks, unlocks and replaces exact native adventure images', async ({ page }) => {
-  test.setTimeout(120_000)
+async function seedMcpAdventureCommercialWorkbench(page: Page) {
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  return page.evaluate(async () => {
     const path = '/storyforge/tests/helpers/text-adventure-media-revision-workbench.ts'
     const { seedTextAdventureMediaRevisionWorkbenchV1 } = await import(path) as typeof import('../helpers/text-adventure-media-revision-workbench')
     const canvas = document.createElement('canvas')
@@ -23567,6 +23566,82 @@ test('MCP reviews, locks, unlocks and replaces exact native adventure images', a
     const image = canvas.toDataURL('image/png')
     return seedTextAdventureMediaRevisionWorkbenchV1(image.slice(image.indexOf(',') + 1))
   })
+}
+
+test('MCP records a native adventure playtest only after the local human form is completed', async ({ page }) => {
+  test.setTimeout(80_000)
+  const { scope, productionId, parentBuildId: buildId } = await seedMcpAdventureCommercialWorkbench(page)
+  const sessionId = await page.evaluate(async ({ scope, buildId }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [{ db }, player, adventure, runtime] = await Promise.all([
+      load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts'),
+      load<typeof import('../../src/lib/product/runtime-instances')>('/storyforge/src/lib/product/runtime-instances.ts'),
+      load<typeof import('../../src/lib/adventure/runtime-api')>('/storyforge/src/lib/adventure/runtime-api.ts'),
+      load<typeof import('../../src/lib/avg/runtime-api')>('/storyforge/src/lib/avg/runtime-api.ts'),
+    ])
+    const build = (await db.productBuilds.get(buildId))!
+    const session = await player.createProductRuntimeInstance({ scope, kind: 'text-adventure', title: '试玩回执隔离验证',
+      productSource: { kind: 'build', productBuildId: buildId, expectedPreviewHash: build.previewHash } })
+    const sessionId = session.id!
+    const act = async (actionKey: string) => {
+      const version = await runtime.readProductRuntimeStateVersion(sessionId)
+      await adventure.commitAdventureAction({ sessionId, actionKey, commandId: `playtest-${actionKey}`,
+        baseSequence: version.sequence, baseStateHash: version.stateHash })
+    }
+    for (const key of ['action.look.harbor', 'action.equip.cloak', 'action.search.cache', 'action.move.marsh', 'action.find.route',
+      'action.move.tower', 'action.take.lens', 'action.rest.tower']) await act(key)
+    await adventure.commitAdventureNarrativeChoice({ sessionId, choiceKey: 'choice.enter-core', commandId: 'playtest-enter-actual-core' })
+    await act('action.prepare.rescue')
+    await adventure.commitAdventureNarrativeChoice({ sessionId, choiceKey: 'choice.rescue', commandId: 'playtest-reach-rescue' })
+    return sessionId
+  }, { scope, buildId })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const target = { productionId, buildId }
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const readQuality = () => invoke(client, 'product_production_quality', target)
+  const tool = 'product_production_playtest_confirm'
+  try {
+    const quality = await readQuality()
+    expect(quality.state).toBe('available')
+    const routes = quality.result?.playthroughs as Array<{ sessionId: number; eventStreamHash: string }>
+    const route = routes.find(item => item.sessionId === sessionId)!
+    const selected = { ...target, previewHash: quality.result?.previewHash, sessionId, eventStreamHash: route.eventStreamHash,
+      review: { kind: 'adventure-human', participantRole: 'author' } }
+    expect((await invoke(client, tool, { ...selected, requestKey: 'wrong-adventure-playtest-stream', eventStreamHash: 'f'.repeat(64) })).state)
+      .toBe('conflict')
+    const request = await invoke(client, tool, { ...selected, requestKey: 'actual-local-adventure-playtest' })
+    expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+    await expect(dialog).toContainText(`会话 #${sessionId}`)
+    const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+    await expect(confirm).toBeDisabled()
+    await dialog.getByRole('checkbox', { name: '我是此版本的作者，并亲自在此会话中完成试玩。' }).check()
+    await expect(confirm).toBeDisabled()
+    await dialog.getByLabel('试玩者公开代号', { exact: true }).fill('工程样例')
+    for (const label of ['目标与规则理解', '节奏', '选择能动性', '情绪触达']) {
+      await dialog.getByLabel(label, { exact: true }).selectOption('4')
+    }
+    for (const label of ['理解障碍', '无聊或拖沓点', '错误或异常', '选择与后果感受', '结局反馈']) {
+      await dialog.getByLabel(new RegExp('^' + label)).fill('隔离测试反馈')
+    }
+    await dialog.getByLabel(/^尚未关闭的阻断问题/).fill('短时工程试玩，保持商业门槛未通过')
+    await expect(confirm).toBeEnabled()
+    await confirm.click()
+    const result = await waitForOperation(client, request.operationId!, 'committed')
+    expect(result.result).toMatchObject({ gate: 'human-playtest', status: 'failed', receiptHash: expect.any(String),
+      mainRouteReceiptHash: expect.any(String), independentPlayerSessionEvidenceHash: null })
+    expect((await readQuality()).result).toMatchObject({ buildStatus: 'preview-ready', gates: expect.arrayContaining([
+      { gate: 'main-route', state: 'passed', gateId: 'playthrough.main-route', receiptHash: result.result?.mainRouteReceiptHash },
+      { gate: 'human-playtest', state: 'failed', gateId: 'text-adventure.playtest.human-coverage', receiptHash: result.result?.receiptHash },
+    ]) })
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect((await waitForOperation(client, request.operationId!, 'committed')).result).toEqual(result.result)
+  } finally { await client.close() }
+})
+
+test('MCP reviews, locks, unlocks and replaces exact native adventure images', async ({ page }) => {
+  test.setTimeout(120_000)
+  const fixture = await seedMcpAdventureCommercialWorkbench(page)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
