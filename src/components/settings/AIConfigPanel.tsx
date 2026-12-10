@@ -1,3 +1,4 @@
+import { useProjectMessageState as useSfModelListMessageState, preserveProjectUiMessage as preserveSfModelListMessage } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
@@ -79,6 +80,29 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+const sfProviderCopy = {
+'codex': { label: sfProjectCopy.text("/source_b0d972e1018e01717362d4e4"), hint: sfProjectCopy.text("/source_a8a3fe2556a4bc2426ff6d33") },
+'deepseek': { label: sfProjectCopy.text("/source_0648d2111ec0ca3d37d68ea0"), hint: sfProjectCopy.text("/source_02af65bfcb16c150efd1ec75") },
+'qwen': { label: sfProjectCopy.text("/source_800ee6802e567789a2491f8c"), hint: sfProjectCopy.text("/source_e461d703b66f57e044af9669") },
+'doubao': { label: sfProjectCopy.text("/source_2ded373c7a8ffdfb3e3f35c8"), hint: sfProjectCopy.text("/source_d9d819cee1d5c572209b85c0") },
+'minimax': { label: sfProjectCopy.text("/source_b248f2e01881f536176ab4f5"), hint: sfProjectCopy.text("/source_130651de6e743c85b1bc9161") },
+'glm': { label: sfProjectCopy.text("/source_3777d3667de2368a491184dc"), hint: sfProjectCopy.text("/source_a3c92703aa49ffafd652d450") },
+'wenxin': { label: sfProjectCopy.text("/source_88f70e4ac297bbd7c0dc7c4d"), hint: sfProjectCopy.text("/source_f97c0dcb2729b06e4568b2d1") },
+'gemini': { label: sfProjectCopy.text("/source_f6ece80b88d6dfbd2f65dad5"), hint: sfProjectCopy.text("/source_50bb93158a09be801d111ea1") },
+'poe': { label: sfProjectCopy.text("/source_6d29958b70b05d738bba4872"), hint: sfProjectCopy.text("/source_91ebff43086356e587c5c1f8") },
+'openai': { hint: sfProjectCopy.text("/source_3a5bce1a0499a611ba0bf5c4") },
+'kimi': { label: sfProjectCopy.text("/source_83f10a44727fc9299e50b28c"), hint: sfProjectCopy.text("/source_f203427e79ffe207e9a5dd29") },
+'claude': { label: sfProjectCopy.text("/source_0615570f9ea136946c5dc08a"), hint: sfProjectCopy.text("/source_f50aee12e8fa585b6a656bfa") },
+'nvidia': { label: sfProjectCopy.text("/source_b839c7d6a5e2269835d90cab"), hint: sfProjectCopy.text("/source_ebd4a7a175d3039a9d2485be") },
+'modelscope': { label: sfProjectCopy.text("/source_f947611ab7bda6f3911289b0"), hint: sfProjectCopy.text("/source_2132b66406481a331ff69bc2") },
+'agnes': { label: sfProjectCopy.text("/source_048945ffdd45700393876a38"), hint: sfProjectCopy.text("/source_8abfef571b9c4596bf1698ee") },
+'longcat': { label: sfProjectCopy.text("/source_dd438e88d4fe4727084cc01c"), hint: sfProjectCopy.text("/source_783e4f73652776b26a251150") },
+'opencode': { label: sfProjectCopy.text("/source_4f2a2aab07bed43e6bd51a35"), hint: sfProjectCopy.text("/source_4d44e49417b23d1a400514e4") },
+'ollama': { label: sfProjectCopy.text("/source_dd4fd9100e18d92fc6f82c80"), hint: sfProjectCopy.text("/source_59e3c18441309563006ed10f") },
+'custom': { label: sfProjectCopy.text("/source_a76fea1004d9bf5d92ceba67"), hint: sfProjectCopy.text("/source_dd86748bf78fc7f4a4d1f132") }
+}
+const sfDisplayProviderOptions = PROVIDER_OPTIONS.map(option => ({ ...option, ...sfProviderCopy[option.value] }))
+
 
   const { config, setConfig, switchProvider, testConnection,
     rememberApiKey, setRememberApiKey,
@@ -94,7 +118,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
   const [presetName, setPresetName] = useState('')
   const [fetchedModels, setFetchedModels] = useState<string[]>([])
   const [refreshingModels, setRefreshingModels] = useState(false)
-  const [modelListError, setModelListError] = useState('')
+  const [modelListError, setModelListError] = useSfModelListMessageState('')
   const modelListSession = useRef<{ active: boolean; generation: number; resultOwner: ModelListRequest | null }>({
     active: true, generation: 0, resultOwner: null,
   }).current
@@ -109,7 +133,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
     setSavingPreset(false)
   }
 
-  const currentProviderInfo = PROVIDER_OPTIONS.find((p) => p.value === config.provider)
+  const currentProviderInfo = sfDisplayProviderOptions.find((p) => p.value === config.provider)
   const modelRetirement = getModelRetirement(config)
   const supportsTemperature = allowsSamplingTemperature(config)
   const editingPreset = editingPresetId ? presets.find(p => p.id === editingPresetId) : null
@@ -133,12 +157,12 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
       if (!isCurrent()) return
       modelListSession.resultOwner = request
       setFetchedModels(models)
-      if (models.length === 0) setModelListError('服务返回了空模型列表；仍可手动填写模型名')
+      if (models.length === 0) setModelListError(new SfFeedbackText("/source_38dfc4d8f6f59f8e1c585f76",'服务返回了空模型列表；仍可手动填写模型名'))
     } catch (error) {
       if (!isCurrent()) return
       modelListSession.resultOwner = null
       setFetchedModels([])
-      setModelListError(error instanceof Error ? error.message : '刷新模型列表失败')
+      setModelListError(error instanceof Error ? preserveSfModelListMessage(error,error.message) : new SfFeedbackText("/source_9864fb3ad381f807822ffabc",'刷新模型列表失败'))
     } finally {
       if (isCurrent()) setRefreshingModels(false)
     }
@@ -168,7 +192,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
   const handleDeletePreset = async (id: string, name: string) => {
     const ok = await dialog.confirm({
       title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_12e47d532013d64e98504943",`删除预设「${sfFeedbackP0}」？`,{p0:sfFeedbackP0}))(`${(name)}`)),
-      message: '此操作不可恢复。',
+      message: renderSfFeedback(new SfFeedbackText("/source_278c3b3d3804e7898cbbbac8",'此操作不可恢复。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })
@@ -200,7 +224,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
       modelListSession.resultOwner = null
       unsubscribe()
     }
-  }, [modelListSession])
+  }, [modelListSession, setModelListError])
 
   return (
     <div className="ai-config-panel w-full min-w-0">
@@ -251,7 +275,7 @@ function AIConfigPanelFull({ showDeveloperTools }: { showDeveloperTools: boolean
               onChange={(e) => switchProvider(e.target.value as AIProvider)}
               className="w-full px-3 py-2 bg-bg-base border border-border rounded-lg text-text-primary focus:outline-none focus:border-accent transition-colors"
             >
-              {PROVIDER_OPTIONS.map((opt) => (
+              {sfDisplayProviderOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}{!opt.cors ? ' ⚠️' : ''}
                 </option>

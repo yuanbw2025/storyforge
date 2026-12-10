@@ -11399,6 +11399,32 @@
         "The full repository source snapshot remains unchanged; this batch adds155 direct ProjectCopy readers to the previous24+97-reader deltas, with104 Canon domain keys evidenced separately.",
         "Manual fact desk unavailable/review rows, original rule-pack tables/tier titles, some read-model name fallbacks,other fixed state/helper captions,full prompt consumers,clients/player,42media resources,language-sensitive rules and final whole-project acceptance remain pending."
       ]
+    },
+    {
+      "id": "settings-resource-captions-integration-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "6501bb10fda3cb245b9fdec7cfe4e745a4e5c010",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "40task-route/strategy+40provider/feedback+9wizardstep+31resource labels;120direct readers/114existing keys.",
+        "Keep master bytes,canonical provider/step metadata,keys/controls/owners,original JSON and author content."
+      ],
+      "evidence": [
+        {
+          "command": "Actual display and selected existing regressions",
+          "result": "4new+2existing cases pass;12other legacy cases not rerun. English shared path with German/French/Italian/Spanish displays preserves selectors,connection fields,stepDOM,query,rawJSON,isolatedDB and read counts. Final provider branch alone rerun after brand inheritance correction."
+        },
+        {
+          "command": "Source/resources/types/lint",
+          "result": "114keys/684locale reads/570controls pass;4source bindings and strict App cache hashes match,newtest types/lint/resources pass.221critical attrs and6effect bodies/business deps unchanged,1stable setter added.1CSS declaration/24style references revalidated. App326532old cells retained+48new;player unchanged."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/settings-resource-captions-integration-20261210.json",
+      "remaining": [
+        "Original registry-derived field labels and transient detail-loading text in the world resource browser remain pending,as do other products,state/helper text,full prompt consumers,clients/player,42media resources,language-sensitive rules and whole-project acceptance.",
+        "The527file scan is a current component subset,not a full-repository completion or a new total source-index snapshot.",
+        "ShortNovelFields already uses an owned-label domain reader;raw source occurrences there do not establish missing UI translations. Continue by following actual callers."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11434,7 +11460,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77683rows,6columns complete,missing0;prior77682rows retained and1core format added. Last full source index38365readers/5347document proofs/34774raw review occurrences;later24+97+155ProjectCopy sites and104Canon domain keys separately evidenced,not a new full snapshot. Open TTRPG fixed state messages and fact captions now integrated in the selected8panels/2read desks;manual review/unavailable rows and other raw view captions remain pending. App54422/player30196keys. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
+    "translationStatus": "Master77683rows,6columns complete,missing0;master bytes retained. Last full index38365readers/5347document proofs/34774raw review markers;later24+97+155+120direct sites and104Canon keys separately evidenced,not a new full snapshot. Current527component subset checked;AI routing/provider captions,9TTRPGstep titles and31world labels newly integrated. Original registry-derived labels and loading feedback remain pending with other project surfaces. App54430/player30196keys;whole-project incomplete,foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

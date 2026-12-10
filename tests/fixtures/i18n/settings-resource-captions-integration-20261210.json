@@ -1,0 +1,2602 @@
+{
+  "schema": "storyforge.i18n.settings-resource-captions-integration.v1",
+  "baseCommit": "6501bb10fda3cb245b9fdec7cfe4e745a4e5c010",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/components/settings/AITaskRoutingSection.tsx",
+      "previousHash": "03900acb15cf46173a4c2a257e05b8aa2478025fec50e2c61ffaadb51565bfab",
+      "sha256": "2b600a79de215427b12fe96b23d82127294edd166cb9a9aba2ffee15ed725751",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/settings/AIConfigPanel.tsx",
+      "previousHash": "d864c80257f11fad3b86e9818f803054be7f0880f09e6a7ec5d400d38c2f695b",
+      "sha256": "8bea1531fa78c394105111153ae8ba914ccf53e5229e1866821a4aa75fdb9386",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "previousHash": "e3d46c6438524d98a554888d187d1794ba1e5e5de92d96fa3d832f62b1e7b303",
+      "sha256": "b21db023fcb814226cfe36cbd254a118b926badfa19c5a71616e128c70a3d850",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/world-engine/WorldResourceBrowser.tsx",
+      "previousHash": "7d61a1cd6aa27e9c362e2f02f5e488e9c623687b4b744bb0a70c85b0df967a2d",
+      "sha256": "ebe87094f104e87f1338e7f50eb968f8d5ca1ae3b71b882f7fc912c8c7e9ddce",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "bindings": [
+    {
+      "start": 1936,
+      "end": 1990,
+      "line": 60,
+      "key": "/source_8c09a15647a30e00719ceec7",
+      "keyStart": 1955,
+      "keyEnd": 1989,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2005,
+      "end": 2059,
+      "line": 60,
+      "key": "/source_2f411ef51252d4536213e1a0",
+      "keyStart": 2024,
+      "keyEnd": 2058,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2086,
+      "end": 2140,
+      "line": 61,
+      "key": "/source_08c299bedc63df70f83c327f",
+      "keyStart": 2105,
+      "keyEnd": 2139,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2155,
+      "end": 2209,
+      "line": 61,
+      "key": "/source_d8e590b83437eecd9c11a094",
+      "keyStart": 2174,
+      "keyEnd": 2208,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2234,
+      "end": 2288,
+      "line": 62,
+      "key": "/source_7e652f4db8423363824fa420",
+      "keyStart": 2253,
+      "keyEnd": 2287,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2303,
+      "end": 2357,
+      "line": 62,
+      "key": "/source_d88f2bcdb581a4176a238ffc",
+      "keyStart": 2322,
+      "keyEnd": 2356,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2380,
+      "end": 2434,
+      "line": 63,
+      "key": "/source_585ed1a4ef08a80e839d6995",
+      "keyStart": 2399,
+      "keyEnd": 2433,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2449,
+      "end": 2503,
+      "line": 63,
+      "key": "/source_4953f4c5836fcfba3224dfec",
+      "keyStart": 2468,
+      "keyEnd": 2502,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2540,
+      "end": 2594,
+      "line": 64,
+      "key": "/source_bf55eb6156c80878a4c56741",
+      "keyStart": 2559,
+      "keyEnd": 2593,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2609,
+      "end": 2663,
+      "line": 64,
+      "key": "/source_7bd791e6ae2003253ec8ce8b",
+      "keyStart": 2628,
+      "keyEnd": 2662,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2700,
+      "end": 2754,
+      "line": 65,
+      "key": "/source_bf8a14eba15310f6ac1c8bae",
+      "keyStart": 2719,
+      "keyEnd": 2753,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2769,
+      "end": 2823,
+      "line": 65,
+      "key": "/source_20b50737e9797303f9dd0b34",
+      "keyStart": 2788,
+      "keyEnd": 2822,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2857,
+      "end": 2911,
+      "line": 66,
+      "key": "/source_aeed392ee6125fa5a4816b0e",
+      "keyStart": 2876,
+      "keyEnd": 2910,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 2926,
+      "end": 2980,
+      "line": 66,
+      "key": "/source_bc235b5aaf78e8b7c2339b4a",
+      "keyStart": 2945,
+      "keyEnd": 2979,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3016,
+      "end": 3070,
+      "line": 67,
+      "key": "/source_d6ff985525f027050d06fa93",
+      "keyStart": 3035,
+      "keyEnd": 3069,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3085,
+      "end": 3139,
+      "line": 67,
+      "key": "/source_d2321edf7ed3c6fd56da4308",
+      "keyStart": 3104,
+      "keyEnd": 3138,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3171,
+      "end": 3225,
+      "line": 68,
+      "key": "/source_459fd70499d81b3886269149",
+      "keyStart": 3190,
+      "keyEnd": 3224,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3240,
+      "end": 3294,
+      "line": 68,
+      "key": "/source_35df7fac1656011af9047b1b",
+      "keyStart": 3259,
+      "keyEnd": 3293,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3324,
+      "end": 3378,
+      "line": 69,
+      "key": "/source_80911dc2bb442da9e63ec240",
+      "keyStart": 3343,
+      "keyEnd": 3377,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3393,
+      "end": 3447,
+      "line": 69,
+      "key": "/source_ed3f27c0961bf8b4e9876ca2",
+      "keyStart": 3412,
+      "keyEnd": 3446,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3571,
+      "end": 3625,
+      "line": 73,
+      "key": "/source_a2d590bbd6d16a3b871df0a2",
+      "keyStart": 3590,
+      "keyEnd": 3624,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3640,
+      "end": 3694,
+      "line": 73,
+      "key": "/source_feedb8203d48c85b4c36154b",
+      "keyStart": 3659,
+      "keyEnd": 3693,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3719,
+      "end": 3773,
+      "line": 74,
+      "key": "/source_8dd1fceed43b6a459e227f2f",
+      "keyStart": 3738,
+      "keyEnd": 3772,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3788,
+      "end": 3842,
+      "line": 74,
+      "key": "/source_820c706de986dd4404d3e64b",
+      "keyStart": 3807,
+      "keyEnd": 3841,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3863,
+      "end": 3917,
+      "line": 75,
+      "key": "/source_196881f2ea1bd02c4cc179bc",
+      "keyStart": 3882,
+      "keyEnd": 3916,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 3932,
+      "end": 3986,
+      "line": 75,
+      "key": "/source_d6921fbe51cf92aa2a847042",
+      "keyStart": 3951,
+      "keyEnd": 3985,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4123,
+      "end": 4177,
+      "line": 79,
+      "key": "/source_b3a597fe91f6bdaac32d8468",
+      "keyStart": 4142,
+      "keyEnd": 4176,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4192,
+      "end": 4246,
+      "line": 79,
+      "key": "/source_70630356b58167585e093963",
+      "keyStart": 4211,
+      "keyEnd": 4245,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4270,
+      "end": 4324,
+      "line": 80,
+      "key": "/source_adde7ca654535fbae49a9caf",
+      "keyStart": 4289,
+      "keyEnd": 4323,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4339,
+      "end": 4393,
+      "line": 80,
+      "key": "/source_0bcc3557161db28fa67d1fbc",
+      "keyStart": 4358,
+      "keyEnd": 4392,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4418,
+      "end": 4472,
+      "line": 81,
+      "key": "/source_8dd1fceed43b6a459e227f2f",
+      "keyStart": 4437,
+      "keyEnd": 4471,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4487,
+      "end": 4541,
+      "line": 81,
+      "key": "/source_91c927db343b6e06cc57d0c7",
+      "keyStart": 4506,
+      "keyEnd": 4540,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4566,
+      "end": 4620,
+      "line": 82,
+      "key": "/source_52b60cf62c82505c1800e014",
+      "keyStart": 4585,
+      "keyEnd": 4619,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4635,
+      "end": 4689,
+      "line": 82,
+      "key": "/source_0d5496f5c69d6425a898a5d8",
+      "keyStart": 4654,
+      "keyEnd": 4688,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4819,
+      "end": 4873,
+      "line": 86,
+      "key": "/source_adde7ca654535fbae49a9caf",
+      "keyStart": 4838,
+      "keyEnd": 4872,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4888,
+      "end": 4942,
+      "line": 86,
+      "key": "/source_03fbf7443869089037673c7b",
+      "keyStart": 4907,
+      "keyEnd": 4941,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 4967,
+      "end": 5021,
+      "line": 87,
+      "key": "/source_8dd1fceed43b6a459e227f2f",
+      "keyStart": 4986,
+      "keyEnd": 5020,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 5036,
+      "end": 5090,
+      "line": 87,
+      "key": "/source_c176e667c72656146727f23f",
+      "keyStart": 5055,
+      "keyEnd": 5089,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 5113,
+      "end": 5167,
+      "line": 88,
+      "key": "/source_a5f7ad7e443f5f704c53f2fb",
+      "keyStart": 5132,
+      "keyEnd": 5166,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 5182,
+      "end": 5236,
+      "line": 88,
+      "key": "/source_8fdb30a9942d0f8cbb6cae21",
+      "keyStart": 5201,
+      "keyEnd": 5235,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AITaskRoutingSection.tsx"
+    },
+    {
+      "start": 5855,
+      "end": 5909,
+      "line": 84,
+      "key": "/source_b0d972e1018e01717362d4e4",
+      "keyStart": 5874,
+      "keyEnd": 5908,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 5917,
+      "end": 5971,
+      "line": 84,
+      "key": "/source_a8a3fe2556a4bc2426ff6d33",
+      "keyStart": 5936,
+      "keyEnd": 5970,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 5996,
+      "end": 6050,
+      "line": 85,
+      "key": "/source_0648d2111ec0ca3d37d68ea0",
+      "keyStart": 6015,
+      "keyEnd": 6049,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6058,
+      "end": 6112,
+      "line": 85,
+      "key": "/source_02af65bfcb16c150efd1ec75",
+      "keyStart": 6077,
+      "keyEnd": 6111,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6133,
+      "end": 6187,
+      "line": 86,
+      "key": "/source_800ee6802e567789a2491f8c",
+      "keyStart": 6152,
+      "keyEnd": 6186,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6195,
+      "end": 6249,
+      "line": 86,
+      "key": "/source_e461d703b66f57e044af9669",
+      "keyStart": 6214,
+      "keyEnd": 6248,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6272,
+      "end": 6326,
+      "line": 87,
+      "key": "/source_2ded373c7a8ffdfb3e3f35c8",
+      "keyStart": 6291,
+      "keyEnd": 6325,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6334,
+      "end": 6388,
+      "line": 87,
+      "key": "/source_d9d819cee1d5c572209b85c0",
+      "keyStart": 6353,
+      "keyEnd": 6387,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6412,
+      "end": 6466,
+      "line": 88,
+      "key": "/source_b248f2e01881f536176ab4f5",
+      "keyStart": 6431,
+      "keyEnd": 6465,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6474,
+      "end": 6528,
+      "line": 88,
+      "key": "/source_130651de6e743c85b1bc9161",
+      "keyStart": 6493,
+      "keyEnd": 6527,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6548,
+      "end": 6602,
+      "line": 89,
+      "key": "/source_3777d3667de2368a491184dc",
+      "keyStart": 6567,
+      "keyEnd": 6601,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6610,
+      "end": 6664,
+      "line": 89,
+      "key": "/source_a3c92703aa49ffafd652d450",
+      "keyStart": 6629,
+      "keyEnd": 6663,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6687,
+      "end": 6741,
+      "line": 90,
+      "key": "/source_88f70e4ac297bbd7c0dc7c4d",
+      "keyStart": 6706,
+      "keyEnd": 6740,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6749,
+      "end": 6803,
+      "line": 90,
+      "key": "/source_f97c0dcb2729b06e4568b2d1",
+      "keyStart": 6768,
+      "keyEnd": 6802,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6826,
+      "end": 6880,
+      "line": 91,
+      "key": "/source_f6ece80b88d6dfbd2f65dad5",
+      "keyStart": 6845,
+      "keyEnd": 6879,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6888,
+      "end": 6942,
+      "line": 91,
+      "key": "/source_50bb93158a09be801d111ea1",
+      "keyStart": 6907,
+      "keyEnd": 6941,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 6962,
+      "end": 7016,
+      "line": 92,
+      "key": "/source_6d29958b70b05d738bba4872",
+      "keyStart": 6981,
+      "keyEnd": 7015,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7024,
+      "end": 7078,
+      "line": 92,
+      "key": "/source_91ebff43086356e587c5c1f8",
+      "keyStart": 7043,
+      "keyEnd": 7077,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7100,
+      "end": 7154,
+      "line": 93,
+      "key": "/source_3a5bce1a0499a611ba0bf5c4",
+      "keyStart": 7119,
+      "keyEnd": 7153,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7175,
+      "end": 7229,
+      "line": 94,
+      "key": "/source_83f10a44727fc9299e50b28c",
+      "keyStart": 7194,
+      "keyEnd": 7228,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7237,
+      "end": 7291,
+      "line": 94,
+      "key": "/source_f203427e79ffe207e9a5dd29",
+      "keyStart": 7256,
+      "keyEnd": 7290,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7314,
+      "end": 7368,
+      "line": 95,
+      "key": "/source_0615570f9ea136946c5dc08a",
+      "keyStart": 7333,
+      "keyEnd": 7367,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7376,
+      "end": 7430,
+      "line": 95,
+      "key": "/source_f50aee12e8fa585b6a656bfa",
+      "keyStart": 7395,
+      "keyEnd": 7429,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7453,
+      "end": 7507,
+      "line": 96,
+      "key": "/source_b839c7d6a5e2269835d90cab",
+      "keyStart": 7472,
+      "keyEnd": 7506,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7515,
+      "end": 7569,
+      "line": 96,
+      "key": "/source_ebd4a7a175d3039a9d2485be",
+      "keyStart": 7534,
+      "keyEnd": 7568,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7596,
+      "end": 7650,
+      "line": 97,
+      "key": "/source_f947611ab7bda6f3911289b0",
+      "keyStart": 7615,
+      "keyEnd": 7649,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7658,
+      "end": 7712,
+      "line": 97,
+      "key": "/source_2132b66406481a331ff69bc2",
+      "keyStart": 7677,
+      "keyEnd": 7711,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7734,
+      "end": 7788,
+      "line": 98,
+      "key": "/source_048945ffdd45700393876a38",
+      "keyStart": 7753,
+      "keyEnd": 7787,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7796,
+      "end": 7850,
+      "line": 98,
+      "key": "/source_8abfef571b9c4596bf1698ee",
+      "keyStart": 7815,
+      "keyEnd": 7849,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7874,
+      "end": 7928,
+      "line": 99,
+      "key": "/source_dd438e88d4fe4727084cc01c",
+      "keyStart": 7893,
+      "keyEnd": 7927,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 7936,
+      "end": 7990,
+      "line": 99,
+      "key": "/source_783e4f73652776b26a251150",
+      "keyStart": 7955,
+      "keyEnd": 7989,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 8015,
+      "end": 8069,
+      "line": 100,
+      "key": "/source_4f2a2aab07bed43e6bd51a35",
+      "keyStart": 8034,
+      "keyEnd": 8068,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 8077,
+      "end": 8131,
+      "line": 100,
+      "key": "/source_4d44e49417b23d1a400514e4",
+      "keyStart": 8096,
+      "keyEnd": 8130,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 8154,
+      "end": 8208,
+      "line": 101,
+      "key": "/source_dd4fd9100e18d92fc6f82c80",
+      "keyStart": 8173,
+      "keyEnd": 8207,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 8216,
+      "end": 8270,
+      "line": 101,
+      "key": "/source_59e3c18441309563006ed10f",
+      "keyStart": 8235,
+      "keyEnd": 8269,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 8293,
+      "end": 8347,
+      "line": 102,
+      "key": "/source_a76fea1004d9bf5d92ceba67",
+      "keyStart": 8312,
+      "keyEnd": 8346,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 8355,
+      "end": 8409,
+      "line": 102,
+      "key": "/source_dd86748bf78fc7f4a4d1f132",
+      "keyStart": 8374,
+      "keyEnd": 8408,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 11287,
+      "end": 11364,
+      "line": 160,
+      "key": "/source_38dfc4d8f6f59f8e1c585f76",
+      "keyStart": 11306,
+      "keyEnd": 11340,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11341,
+      "legacyEnd": 11363,
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 11587,
+      "end": 11652,
+      "line": 165,
+      "key": "/source_9864fb3ad381f807822ffabc",
+      "keyStart": 11606,
+      "keyEnd": 11640,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 11641,
+      "legacyEnd": 11651,
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 12652,
+      "end": 12717,
+      "line": 195,
+      "key": "/source_278c3b3d3804e7898cbbbac8",
+      "keyStart": 12671,
+      "keyEnd": 12705,
+      "parameterNames": [],
+      "kind": "project-copy-value",
+      "binding": "bound-table-lookup",
+      "legacyStart": 12706,
+      "legacyEnd": 12716,
+      "file": "src/components/settings/AIConfigPanel.tsx"
+    },
+    {
+      "start": 2186,
+      "end": 2240,
+      "line": 47,
+      "key": "/source_9ed2ebfd4b78fcd904ea9cd7",
+      "keyStart": 2205,
+      "keyEnd": 2239,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2241,
+      "end": 2295,
+      "line": 47,
+      "key": "/source_5fbef4cd008dd454fe0218da",
+      "keyStart": 2260,
+      "keyEnd": 2294,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2296,
+      "end": 2350,
+      "line": 47,
+      "key": "/source_c2c7692fccaf13c613b1ce39",
+      "keyStart": 2315,
+      "keyEnd": 2349,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2351,
+      "end": 2405,
+      "line": 47,
+      "key": "/source_270940128935cd16b0dd917d",
+      "keyStart": 2370,
+      "keyEnd": 2404,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2406,
+      "end": 2460,
+      "line": 47,
+      "key": "/source_f3bc96bee78375436c3fad8d",
+      "keyStart": 2425,
+      "keyEnd": 2459,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2461,
+      "end": 2515,
+      "line": 47,
+      "key": "/source_50e0b4e250504ddfac129db4",
+      "keyStart": 2480,
+      "keyEnd": 2514,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2516,
+      "end": 2570,
+      "line": 47,
+      "key": "/source_986d08191229fba9eb7852bc",
+      "keyStart": 2535,
+      "keyEnd": 2569,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2571,
+      "end": 2625,
+      "line": 47,
+      "key": "/source_2cb1fa20139491058a2bbbbf",
+      "keyStart": 2590,
+      "keyEnd": 2624,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2626,
+      "end": 2680,
+      "line": 47,
+      "key": "/source_55c9249176f1feaf7978b0b4",
+      "keyStart": 2645,
+      "keyEnd": 2679,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx"
+    },
+    {
+      "start": 2261,
+      "end": 2315,
+      "line": 27,
+      "key": "/source_acae74bd42b4e88a0af84292",
+      "keyStart": 2280,
+      "keyEnd": 2314,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 2519,
+      "end": 2573,
+      "line": 27,
+      "key": "/source_dbd2d7ec9164bc7885374631",
+      "keyStart": 2538,
+      "keyEnd": 2572,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 2593,
+      "end": 2647,
+      "line": 27,
+      "key": "/source_91fd6216ac904fb779664963",
+      "keyStart": 2612,
+      "keyEnd": 2646,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 2659,
+      "end": 2713,
+      "line": 27,
+      "key": "/source_3513151e59e09b1bfc2b54d3",
+      "keyStart": 2678,
+      "keyEnd": 2712,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 2869,
+      "end": 2923,
+      "line": 30,
+      "key": "/source_73460a56b628a5f9adee9d12",
+      "keyStart": 2888,
+      "keyEnd": 2922,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 2942,
+      "end": 2996,
+      "line": 30,
+      "key": "/source_d6f797d2b20b25d2b323f1fc",
+      "keyStart": 2961,
+      "keyEnd": 2995,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3016,
+      "end": 3070,
+      "line": 30,
+      "key": "/source_d6a46897afa83acc4a2219e3",
+      "keyStart": 3035,
+      "keyEnd": 3069,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3081,
+      "end": 3135,
+      "line": 30,
+      "key": "/source_1be1b87e201a88ce09544aef",
+      "keyStart": 3100,
+      "keyEnd": 3134,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3157,
+      "end": 3211,
+      "line": 30,
+      "key": "/source_a55f0fa9010ad40c6a53778f",
+      "keyStart": 3176,
+      "keyEnd": 3210,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3224,
+      "end": 3278,
+      "line": 30,
+      "key": "/source_e8968d4c3efe641c08dc456a",
+      "keyStart": 3243,
+      "keyEnd": 3277,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3300,
+      "end": 3354,
+      "line": 30,
+      "key": "/source_3a54c8a9474f7d42e52d16dd",
+      "keyStart": 3319,
+      "keyEnd": 3353,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3370,
+      "end": 3424,
+      "line": 30,
+      "key": "/source_dbd2d7ec9164bc7885374631",
+      "keyStart": 3389,
+      "keyEnd": 3423,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3444,
+      "end": 3498,
+      "line": 30,
+      "key": "/source_91fd6216ac904fb779664963",
+      "keyStart": 3463,
+      "keyEnd": 3497,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3507,
+      "end": 3561,
+      "line": 30,
+      "key": "/source_3513151e59e09b1bfc2b54d3",
+      "keyStart": 3526,
+      "keyEnd": 3560,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3573,
+      "end": 3627,
+      "line": 30,
+      "key": "/source_be43b8623bc39d80e135142e",
+      "keyStart": 3592,
+      "keyEnd": 3626,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3637,
+      "end": 3691,
+      "line": 30,
+      "key": "/source_55b8aaed71d132f626a13a11",
+      "keyStart": 3656,
+      "keyEnd": 3690,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3706,
+      "end": 3760,
+      "line": 30,
+      "key": "/source_d1773b37499eb27b26dfcd72",
+      "keyStart": 3725,
+      "keyEnd": 3759,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3774,
+      "end": 3828,
+      "line": 30,
+      "key": "/source_c72199261e5af1d55d6d2d9c",
+      "keyStart": 3793,
+      "keyEnd": 3827,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 3834,
+      "end": 3888,
+      "line": 30,
+      "key": "/source_932ec54e1387791214fa40a8",
+      "keyStart": 3853,
+      "keyEnd": 3887,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4344,
+      "end": 4398,
+      "line": 38,
+      "key": "/source_f28f5f1437ab025bf0720afa",
+      "keyStart": 4363,
+      "keyEnd": 4397,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4405,
+      "end": 4459,
+      "line": 38,
+      "key": "/source_ec979d0ea0239265c896b373",
+      "keyStart": 4424,
+      "keyEnd": 4458,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4472,
+      "end": 4526,
+      "line": 38,
+      "key": "/source_867aeb088228d20eacd5c3af",
+      "keyStart": 4491,
+      "keyEnd": 4525,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4535,
+      "end": 4589,
+      "line": 38,
+      "key": "/source_9a377ae82211e65af4c270ed",
+      "keyStart": 4554,
+      "keyEnd": 4588,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4598,
+      "end": 4652,
+      "line": 38,
+      "key": "/source_8ae21d45574370d0f90ee476",
+      "keyStart": 4617,
+      "keyEnd": 4651,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4664,
+      "end": 4718,
+      "line": 38,
+      "key": "/source_86e680b4050db8a4c104b5cd",
+      "keyStart": 4683,
+      "keyEnd": 4717,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4730,
+      "end": 4784,
+      "line": 38,
+      "key": "/source_b5dc5087577b341126c8c9c8",
+      "keyStart": 4749,
+      "keyEnd": 4783,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4797,
+      "end": 4851,
+      "line": 38,
+      "key": "/source_60aa84bb4ccb405283e099ce",
+      "keyStart": 4816,
+      "keyEnd": 4850,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4863,
+      "end": 4917,
+      "line": 38,
+      "key": "/source_72cc836becb7f86d33f99f7d",
+      "keyStart": 4882,
+      "keyEnd": 4916,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4929,
+      "end": 4983,
+      "line": 38,
+      "key": "/source_3dbf202f6c56308c74d85663",
+      "keyStart": 4948,
+      "keyEnd": 4982,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 4992,
+      "end": 5046,
+      "line": 38,
+      "key": "/source_6c07429739934158ef0d0321",
+      "keyStart": 5011,
+      "keyEnd": 5045,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    },
+    {
+      "start": 5059,
+      "end": 5113,
+      "line": 38,
+      "key": "/source_51c22886b57358bde2f20b05",
+      "keyStart": 5078,
+      "keyEnd": 5112,
+      "parameterNames": [],
+      "kind": "project-copy-text",
+      "binding": "bound-table-lookup",
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx"
+    }
+  ],
+  "provenance": [
+    {
+      "file": "src/components/settings/AITaskRoutingSection.tsx",
+      "bindings": [
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 941,
+          "end": 947,
+          "key": "/source_8c09a15647a30e00719ceec7",
+          "source": "创作生成"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 962,
+          "end": 981,
+          "key": "/source_2f411ef51252d4536213e1a0",
+          "source": "正文、大纲、细纲、世界观与角色生成"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1008,
+          "end": 1014,
+          "key": "/source_08c299bedc63df70f83c327f",
+          "source": "结构提取"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1029,
+          "end": 1050,
+          "key": "/source_d8e590b83437eecd9c11a094",
+          "source": "状态、事实、物品、关系、词条与导入解析"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1075,
+          "end": 1081,
+          "key": "/source_7e652f4db8423363824fa420",
+          "source": "分析总结"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1096,
+          "end": 1115,
+          "key": "/source_d88f2bcdb581a4176a238ffc",
+          "source": "参考资料、摘要、文风学习与检索分析"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1138,
+          "end": 1144,
+          "key": "/source_585ed1a4ef08a80e839d6995",
+          "source": "审查校验"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1159,
+          "end": 1179,
+          "key": "/source_4953f4c5836fcfba3224dfec",
+          "source": "章节审校、一致性检查、场景与历史考证"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1216,
+          "end": 1228,
+          "key": "/source_bf55eb6156c80878a4c56741",
+          "source": "主 Agent 编排",
+          "reference": [
+            "domain:master-generation",
+            "/plannerCall"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1243,
+          "end": 1262,
+          "key": "/source_7bd791e6ae2003253ec8ce8b",
+          "source": "拆分任务、安排依赖；不直接生成作品"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1299,
+          "end": 1311,
+          "key": "/source_bf8a14eba15310f6ac1c8bae",
+          "source": "世界领域 Agent"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1326,
+          "end": 1339,
+          "key": "/source_20b50737e9797303f9dd0b34",
+          "source": "世界来源与文明起点生成"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1373,
+          "end": 1385,
+          "key": "/source_aeed392ee6125fa5a4816b0e",
+          "source": "角色领域 Agent",
+          "reference": [
+            "domain:master-generation",
+            "/characterCallLabel"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1400,
+          "end": 1407,
+          "key": "/source_bc235b5aaf78e8b7c2339b4a",
+          "source": "新角色设计"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1443,
+          "end": 1455,
+          "key": "/source_d6ff985525f027050d06fa93",
+          "source": "灵感领域 Agent",
+          "reference": [
+            "domain:master-generation",
+            "/inspirationCallLabel"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1470,
+          "end": 1478,
+          "key": "/source_d2321edf7ed3c6fd56da4308",
+          "source": "项目灵感反推"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1510,
+          "end": 1522,
+          "key": "/source_459fd70499d81b3886269149",
+          "source": "大纲领域 Agent",
+          "reference": [
+            "domain:outline-copilot",
+            "/callLabel"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1537,
+          "end": 1546,
+          "key": "/source_35df7fac1656011af9047b1b",
+          "source": "卷纲与章纲生成"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1576,
+          "end": 1588,
+          "key": "/source_80911dc2bb442da9e63ec240",
+          "source": "正文领域 Agent",
+          "reference": [
+            "domain:prose-authoring",
+            "/callLabel"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 1603,
+          "end": 1615,
+          "key": "/source_ed3f27c0961bf8b4e9876ca2",
+          "source": "空白章生成与显式续写"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2238,
+          "end": 2242,
+          "key": "/source_a2d590bbd6d16a3b871df0a2",
+          "source": "精简",
+          "reference": [
+            "domain:master-ui",
+            "/profileLean"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2257,
+          "end": 2277,
+          "key": "/source_feedb8203d48c85b4c36154b",
+          "source": "约 45% 登记源预算，优先节省输入"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2302,
+          "end": 2310,
+          "key": "/source_8dd1fceed43b6a459e227f2f",
+          "source": "均衡（推荐）"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2325,
+          "end": 2346,
+          "key": "/source_820c706de986dd4404d3e64b",
+          "source": "约 72% 登记源预算，兼顾质量与成本"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2367,
+          "end": 2371,
+          "key": "/source_196881f2ea1bd02c4cc179bc",
+          "source": "完整",
+          "reference": [
+            "domain:master-ui",
+            "/profileFull"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2386,
+          "end": 2409,
+          "key": "/source_d6921fbe51cf92aa2a847042",
+          "source": "沿用登记源完整预算，适合高风险长上下文任务"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2546,
+          "end": 2553,
+          "key": "/source_b3a597fe91f6bdaac32d8468",
+          "source": "按服务容量",
+          "reference": [
+            "domain:master-ui",
+            "/serviceCapacity"
+          ]
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2568,
+          "end": 2601,
+          "key": "/source_70630356b58167585e093963",
+          "source": "不设应用层总 token 和调用额度，单次请求遵从实际服务容量"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2625,
+          "end": 2629,
+          "key": "/source_adde7ca654535fbae49a9caf",
+          "source": "节省"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2644,
+          "end": 2662,
+          "key": "/source_0bcc3557161db28fa67d1fbc",
+          "source": "每轮最多约 80K tokens"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2687,
+          "end": 2695,
+          "key": "/source_8dd1fceed43b6a459e227f2f",
+          "source": "均衡（推荐）"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2710,
+          "end": 2729,
+          "key": "/source_91c927db343b6e06cc57d0c7",
+          "source": "每轮最多约 160K tokens"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2754,
+          "end": 2758,
+          "key": "/source_52b60cf62c82505c1800e014",
+          "source": "充分"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2773,
+          "end": 2792,
+          "key": "/source_0d5496f5c69d6425a898a5d8",
+          "source": "每轮最多约 240K tokens"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2922,
+          "end": 2926,
+          "key": "/source_adde7ca654535fbae49a9caf",
+          "source": "节省"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2941,
+          "end": 2956,
+          "key": "/source_03fbf7443869089037673c7b",
+          "source": "一次生成，只做免费本地校验"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 2981,
+          "end": 2989,
+          "key": "/source_8dd1fceed43b6a459e227f2f",
+          "source": "均衡（推荐）"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 3004,
+          "end": 3017,
+          "key": "/source_c176e667c72656146727f23f",
+          "source": "必要时最多一次定向修复"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 3040,
+          "end": 3044,
+          "key": "/source_a5f7ad7e443f5f704c53f2fb",
+          "source": "精修"
+        },
+        {
+          "file": "src/components/settings/AITaskRoutingSection.tsx",
+          "start": 3059,
+          "end": 3083,
+          "key": "/source_8fdb30a9942d0f8cbb6cae21",
+          "source": "自动调用仍为 1+1；语义评审由作者另行触发"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/AIConfigPanel.tsx",
+      "bindings": [
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2072,
+          "end": 2094,
+          "key": "/source_b0d972e1018e01717362d4e4",
+          "source": "Codex（本机 ChatGPT 登录）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2114,
+          "end": 2162,
+          "key": "/source_a8a3fe2556a4bc2426ff6d33",
+          "source": "无需 API Key；复用本机 Codex 登录，需要 StoryForge 本地服务运行。"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2196,
+          "end": 2206,
+          "key": "/source_0648d2111ec0ca3d37d68ea0",
+          "source": "DeepSeek"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2227,
+          "end": 2314,
+          "key": "/source_02af65bfcb16c150efd1ec75",
+          "source": "官方 V4 Flash / Pro · 付费 API · 获取 Key: platform.deepseek.com → API Keys（直连受限时请查看下方代理说明）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2344,
+          "end": 2350,
+          "key": "/source_800ee6802e567789a2491f8c",
+          "source": "通义千问"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2370,
+          "end": 2421,
+          "key": "/source_e461d703b66f57e044af9669",
+          "source": "获取 Key: dashscope.console.aliyun.com → API-KEY 管理"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2453,
+          "end": 2474,
+          "key": "/source_2ded373c7a8ffdfb3e3f35c8",
+          "source": "火山方舟（豆包 / DeepSeek）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2495,
+          "end": 2593,
+          "key": "/source_d9d819cee1d5c572209b85c0",
+          "source": "火山方舟文本生成 · 支持已开通的豆包与 DeepSeek 模型 · 获取 Key: console.volcengine.com → 方舟 → API Key（直连受限时请查看下方代理说明）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2626,
+          "end": 2635,
+          "key": "/source_b248f2e01881f536176ab4f5",
+          "source": "MiniMax"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2655,
+          "end": 2697,
+          "key": "/source_130651de6e743c85b1bc9161",
+          "source": "获取 Key: platform.minimaxi.com → API Keys"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2726,
+          "end": 2734,
+          "key": "/source_3777d3667de2368a491184dc",
+          "source": "智谱 GLM"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2754,
+          "end": 2791,
+          "key": "/source_a3c92703aa49ffafd652d450",
+          "source": "获取 Key: open.bigmodel.cn → API Keys"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2823,
+          "end": 2829,
+          "key": "/source_88f70e4ac297bbd7c0dc7c4d",
+          "source": "文心一言"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2849,
+          "end": 2898,
+          "key": "/source_f97c0dcb2729b06e4568b2d1",
+          "source": "获取 Key: console.bce.baidu.com → 千帆大模型 → API Key"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2930,
+          "end": 2938,
+          "key": "/source_f6ece80b88d6dfbd2f65dad5",
+          "source": "Gemini"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 2959,
+          "end": 3014,
+          "key": "/source_50bb93158a09be801d111ea1",
+          "source": "官方 OpenAI 兼容接口 · 默认 Gemini 3.5 Flash · 直连受限时请查看下方代理说明"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3043,
+          "end": 3048,
+          "key": "/source_6d29958b70b05d738bba4872",
+          "source": "Poe"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3068,
+          "end": 3112,
+          "key": "/source_91ebff43086356e587c5c1f8",
+          "source": "获取 Key: poe.com → Settings → API → API Key"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3173,
+          "end": 3229,
+          "key": "/source_3a5bce1a0499a611ba0bf5c4",
+          "source": "获取 Key: platform.openai.com → API Keys（直连受限时请查看下方代理说明）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3259,
+          "end": 3265,
+          "key": "/source_83f10a44727fc9299e50b28c",
+          "source": "Kimi"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3286,
+          "end": 3345,
+          "key": "/source_f203427e79ffe207e9a5dd29",
+          "source": "获取 Key: platform.moonshot.cn → API Key 管理（直连受限时请查看下方代理说明）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3377,
+          "end": 3385,
+          "key": "/source_0615570f9ea136946c5dc08a",
+          "source": "Claude"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3406,
+          "end": 3464,
+          "key": "/source_f50aee12e8fa585b6a656bfa",
+          "source": "获取 Key: console.anthropic.com → API Keys（直连受限时请查看下方代理说明）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3496,
+          "end": 3516,
+          "key": "/source_b839c7d6a5e2269835d90cab",
+          "source": "NVIDIA NIM（开发免费端点）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3537,
+          "end": 3594,
+          "key": "/source_ebd4a7a175d3039a9d2485be",
+          "source": "开发者原型端点按模型限速，额度以 build.nvidia.com 账户显示为准；直连受限时请查看下方代理说明"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3630,
+          "end": 3636,
+          "key": "/source_f947611ab7bda6f3911289b0",
+          "source": "魔搭社区"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3656,
+          "end": 3699,
+          "key": "/source_2132b66406481a331ff69bc2",
+          "source": "获取 Key: modelscope.cn → 我的 → Access Token"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3730,
+          "end": 3747,
+          "key": "/source_048945ffdd45700393876a38",
+          "source": "Agnes AI（提供免费层）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3767,
+          "end": 3831,
+          "key": "/source_8abfef571b9c4596bf1698ee",
+          "source": "官方 OpenAI 兼容接口 · 免费层与模型额度以账户/Key 为准 · Agent 推荐 agnes-2.5-flash"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3864,
+          "end": 3877,
+          "key": "/source_dd438e88d4fe4727084cc01c",
+          "source": "LongCat（美团）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3898,
+          "end": 3954,
+          "key": "/source_783e4f73652776b26a251150",
+          "source": "获取 Key: longcat.chat 平台控制台；OpenAI 兼容接口（直连受限时请查看下方代理说明）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 3988,
+          "end": 4005,
+          "key": "/source_4f2a2aab07bed43e6bd51a35",
+          "source": "OpenCode Go（月付）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 4026,
+          "end": 4082,
+          "key": "/source_4d44e49417b23d1a400514e4",
+          "source": "获取 Key: opencode.ai → Zen → Go API Key（直连受限时请查看下方代理说明）"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 4114,
+          "end": 4143,
+          "key": "/source_dd4fd9100e18d92fc6f82c80",
+          "source": "本地模型 (Ollama / LM Studio 等)"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 4163,
+          "end": 4280,
+          "key": "/source_59e3c18441309563006ed10f",
+          "source": "本地 OpenAI-compatible /v1 接口；Ollama 常用 http://localhost:11434/v1，LM Studio 常用 http://localhost:1234/v1；通常无需 API Key。"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 4312,
+          "end": 4317,
+          "key": "/source_a76fea1004d9bf5d92ceba67",
+          "source": "自定义",
+          "reference": [
+            "domain:product-production",
+            "/custom460"
+          ]
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 4337,
+          "end": 4360,
+          "key": "/source_dd86748bf78fc7f4a4d1f132",
+          "source": "填写任何兼容 OpenAI 格式的 API"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 8595,
+          "end": 8605,
+          "key": "/source_9864fb3ad381f807822ffabc",
+          "source": "刷新模型列表失败"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 8384,
+          "end": 8406,
+          "key": "/source_38dfc4d8f6f59f8e1c585f76",
+          "source": "服务返回了空模型列表；仍可手动填写模型名"
+        },
+        {
+          "file": "src/components/settings/AIConfigPanel.tsx",
+          "start": 9588,
+          "end": 9598,
+          "key": "/source_278c3b3d3804e7898cbbbac8",
+          "source": "此操作不可恢复。",
+          "reference": [
+            "domain:history-ui",
+            "/irreversibleDelete"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "bindings": [
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1290,
+          "end": 1297,
+          "key": "/source_9ed2ebfd4b78fcd904ea9cd7",
+          "source": "世界与指令"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1301,
+          "end": 1307,
+          "key": "/source_5fbef4cd008dd454fe0218da",
+          "source": "战役愿景"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1311,
+          "end": 1318,
+          "key": "/source_c2c7692fccaf13c613b1ce39",
+          "source": "规则与村规"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1322,
+          "end": 1329,
+          "key": "/source_270940128935cd16b0dd917d",
+          "source": "主持与席位"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1333,
+          "end": 1339,
+          "key": "/source_f3bc96bee78375436c3fad8d",
+          "source": "车卡策略"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1343,
+          "end": 1349,
+          "key": "/source_50e0b4e250504ddfac129db4",
+          "source": "剧情结构"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1353,
+          "end": 1360,
+          "key": "/source_986d08191229fba9eb7852bc",
+          "source": "信息与安全"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1364,
+          "end": 1370,
+          "key": "/source_2cb1fa20139491058a2bbbbf",
+          "source": "动态媒资"
+        },
+        {
+          "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+          "start": 1374,
+          "end": 1380,
+          "key": "/source_55c9249176f1feaf7978b0b4",
+          "source": "审查确认"
+        }
+      ]
+    },
+    {
+      "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+      "bindings": [
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1776,
+          "end": 1782,
+          "key": "/source_73460a56b628a5f9adee9d12",
+          "source": "世界集合"
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1801,
+          "end": 1807,
+          "key": "/source_d6f797d2b20b25d2b323f1fc",
+          "source": "世界设定",
+          "reference": [
+            "domain:world-engine",
+            "/page_worldbuilding"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1827,
+          "end": 1833,
+          "key": "/source_d6a46897afa83acc4a2219e3",
+          "source": "故事核心",
+          "reference": [
+            "domain:canon-context",
+            "/table_storyCores"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1844,
+          "end": 1848,
+          "key": "/source_1be1b87e201a88ce09544aef",
+          "source": "角色",
+          "reference": [
+            "domain:canon-context",
+            "/table_characters"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1870,
+          "end": 1876,
+          "key": "/source_a55f0fa9010ad40c6a53778f",
+          "source": "人物关系",
+          "reference": [
+            "domain:canon-context",
+            "/predicate_relation"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1889,
+          "end": 1894,
+          "key": "/source_e8968d4c3efe641c08dc456a",
+          "source": "故事线",
+          "reference": [
+            "domain:canon-context",
+            "/table_storyArcs"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1916,
+          "end": 1923,
+          "key": "/source_3a54c8a9474f7d42e52d16dd",
+          "source": "故事线进度",
+          "reference": [
+            "domain:canon-context",
+            "/table_storylineProgress"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1939,
+          "end": 1943,
+          "key": "/source_dbd2d7ec9164bc7885374631",
+          "source": "大纲",
+          "reference": [
+            "core",
+            "/nav/outline"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1963,
+          "end": 1967,
+          "key": "/source_91fd6216ac904fb779664963",
+          "source": "细纲",
+          "reference": [
+            "domain:world-engine",
+            "/domain_detailed_outline"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1976,
+          "end": 1980,
+          "key": "/source_3513151e59e09b1bfc2b54d3",
+          "source": "正文",
+          "reference": [
+            "domain:world-engine",
+            "/domain_manuscript"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 1992,
+          "end": 1996,
+          "key": "/source_be43b8623bc39d80e135142e",
+          "source": "伏笔",
+          "reference": [
+            "domain:canon-context",
+            "/table_foreshadows"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2006,
+          "end": 2010,
+          "key": "/source_55b8aaed71d132f626a13a11",
+          "source": "地点",
+          "reference": [
+            "domain:character-ui",
+            "/locationShort"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2025,
+          "end": 2031,
+          "key": "/source_d1773b37499eb27b26dfcd72",
+          "source": "实体词条"
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2045,
+          "end": 2051,
+          "key": "/source_c72199261e5af1d55d6d2d9c",
+          "source": "世界通道",
+          "reference": [
+            "domain:canon-context",
+            "/table_worldGroupLinks"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2057,
+          "end": 2061,
+          "key": "/source_932ec54e1387791214fa40a8",
+          "source": "事实",
+          "reference": [
+            "domain:node-catalog",
+            "/node_continuity_fact_label"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2627,
+          "end": 2631,
+          "key": "/source_f28f5f1437ab025bf0720afa",
+          "source": "名称",
+          "reference": [
+            "domain:codex-ui",
+            "/name"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2638,
+          "end": 2642,
+          "key": "/source_ec979d0ea0239265c896b373",
+          "source": "标题",
+          "reference": [
+            "domain:canon-context",
+            "/field_chapters_title"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2655,
+          "end": 2659,
+          "key": "/source_867aeb088228d20eacd5c3af",
+          "source": "说明",
+          "reference": [
+            "domain:codex-fields",
+            "/field_humSociety_detail_label"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2668,
+          "end": 2672,
+          "key": "/source_9a377ae82211e65af4c270ed",
+          "source": "概述"
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2681,
+          "end": 2685,
+          "key": "/source_8ae21d45574370d0f90ee476",
+          "source": "正文",
+          "reference": [
+            "domain:master-ui",
+            "/domainProse"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2697,
+          "end": 2701,
+          "key": "/source_86e680b4050db8a4c104b5cd",
+          "source": "背景",
+          "reference": [
+            "domain:canon-context",
+            "/field_characters_background"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2713,
+          "end": 2717,
+          "key": "/source_b5dc5087577b341126c8c9c8",
+          "source": "外貌",
+          "reference": [
+            "domain:canon-context",
+            "/field_characters_appearance"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2730,
+          "end": 2734,
+          "key": "/source_60aa84bb4ccb405283e099ce",
+          "source": "性格",
+          "reference": [
+            "domain:canon-context",
+            "/field_characters_personality"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2746,
+          "end": 2750,
+          "key": "/source_72cc836becb7f86d33f99f7d",
+          "source": "动机",
+          "reference": [
+            "domain:canon-context",
+            "/field_characters_motivation"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2762,
+          "end": 2768,
+          "key": "/source_3dbf202f6c56308c74d85663",
+          "source": "整体规则"
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2777,
+          "end": 2783,
+          "key": "/source_6c07429739934158ef0d0321",
+          "source": "规则条目"
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 2796,
+          "end": 2803,
+          "key": "/source_51c22886b57358bde2f20b05",
+          "source": "自定义规则"
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 3635,
+          "end": 3639,
+          "key": "/source_acae74bd42b4e88a0af84292",
+          "source": "角色",
+          "reference": [
+            "core",
+            "/nav/characters"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 3843,
+          "end": 3847,
+          "key": "/source_dbd2d7ec9164bc7885374631",
+          "source": "大纲",
+          "reference": [
+            "core",
+            "/nav/outline"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 3867,
+          "end": 3871,
+          "key": "/source_91fd6216ac904fb779664963",
+          "source": "细纲",
+          "reference": [
+            "domain:world-engine",
+            "/domain_detailed_outline"
+          ]
+        },
+        {
+          "file": "src/components/world-engine/WorldResourceBrowser.tsx",
+          "start": 3883,
+          "end": 3887,
+          "key": "/source_3513151e59e09b1bfc2b54d3",
+          "source": "正文",
+          "reference": [
+            "domain:world-engine",
+            "/domain_manuscript"
+          ]
+        }
+      ]
+    }
+  ],
+  "behaviorSyntax": [
+    {
+      "path": "src/components/settings/AITaskRoutingSection.tsx",
+      "criticalAttributesByteIdentical": 19,
+      "effectBodiesAndBusinessDependenciesByteIdentical": 0
+    },
+    {
+      "path": "src/components/settings/AIConfigPanel.tsx",
+      "criticalAttributesByteIdentical": 37,
+      "effectBodiesAndBusinessDependenciesByteIdentical": 2
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "criticalAttributesByteIdentical": 141,
+      "effectBodiesAndBusinessDependenciesByteIdentical": 1
+    },
+    {
+      "path": "src/components/world-engine/WorldResourceBrowser.tsx",
+      "criticalAttributesByteIdentical": 24,
+      "effectBodiesAndBusinessDependenciesByteIdentical": 3
+    }
+  ],
+  "newProjectCopyReaders": 120,
+  "uniqueResourceKeys": 114,
+  "sixLocaleReads": 684,
+  "foreignControls": 570,
+  "masterRows": 77683,
+  "missingTranslationCells": 0,
+  "masterBytesUnchanged": true,
+  "canonicalProvidersAndStepsUnchanged": true,
+  "newStableSetterDependency": 1,
+  "sourceChecks": {
+    "files": 4,
+    "newRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "oldBindingsRetained": true
+  },
+  "runtime": {
+    "appSourceKeys": 54430,
+    "playerSourceKeys": 30196,
+    "preservedAppCells": 326532,
+    "newAvailabilityKeys": [
+      "/source_278c3b3d3804e7898cbbbac8",
+      "/source_3513151e59e09b1bfc2b54d3",
+      "/source_86e680b4050db8a4c104b5cd",
+      "/source_a2d590bbd6d16a3b871df0a2",
+      "/source_a55f0fa9010ad40c6a53778f",
+      "/source_d6a46897afa83acc4a2219e3",
+      "/source_d6f797d2b20b25d2b323f1fc",
+      "/source_ec979d0ea0239265c896b373"
+    ],
+    "newCells": 48,
+    "retiredKeys": 0,
+    "playerBytesUnchanged": true
+  },
+  "discovery": {
+    "componentFilesReviewed": 527,
+    "existingAutoBinderEligibleFiles": 0,
+    "sixColumnIdenticalAliasOccurrences": 1433,
+    "ambiguousAliasOccurrences": 215,
+    "allProjectSourceIndexRefreshed": false,
+    "sourceIndexHashBeforeIntegration": "175acc64435ae49e0ff9e9108c44e95740f8033d15f50bc23204cdb1a2e4c02c",
+    "reportHash": "35245c985e7d5776145af745e2e9c1245edb226d5dfce398fc0616a15fe655b3",
+    "proposalsHash": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "remaining": [
+    "Original registry-derived field labels and transient detail-loading text in the world resource browser remain pending,as do other products,state/helper text,full prompt consumers,clients/player,42media resources,language-sensitive rules and whole-project acceptance.",
+    "The527file scan is a current component subset,not a full-repository completion or a new total source-index snapshot.",
+    "ShortNovelFields already uses an owned-label domain reader;raw source occurrences there do not establish missing UI translations. Continue by following actual callers."
+  ],
+  "canonicalStyleReview": {
+    "path": "tests/fixtures/i18n/settings-resource-caption-source-review-20261210.json",
+    "sha256": "45d4e1225efe8b00c041817c7c3fa6f4d171d93d02783f85787937f39a38c1d6",
+    "reviewRecords": 1,
+    "styleReferencesUnchanged": 24
+  },
+  "newTest": {
+    "path": "tests/regression/R-I18N-settings-resource-captions.test.tsx",
+    "sha256": "de734914f4e001e96a61088ed297a4e4232bee467ca1c718b438822a11e50f88",
+    "strictTestCacheContentMatch": true
+  },
+  "verification": {
+    "uniqueCases": 6,
+    "newCases": 4,
+    "selectedExistingCases": 2,
+    "otherExistingCasesNotRerun": 12,
+    "englishSharedComponentsWithGermanFrenchItalianSpanishDisplayPassed": true,
+    "onlyProviderCaseRepeatedAfterBrandInheritanceCorrection": true,
+    "finalTestAssertionApiKeptAtEs2020": true,
+    "newTestStrictTypesAndAppTypesPassed": true,
+    "zeroWarningChangedSourceAndTestLintPassed": true,
+    "resourceValidationPassed": true,
+    "languageSwitchDoesNotRequestAgain": true,
+    "configRoutesBudgetIdsAndAuthorPresetNamesRetained": true,
+    "wizardButtonsAndStepIdsRetained": true,
+    "worldQueryRawJsonAndAllIsolatedDbTablesUnchanged": true,
+    "apiAndWorldReadBoundariesMockedInDisplayCases": true,
+    "realNetworkOrModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false,
+    "changedSourcePaths": 48
+  },
+  "localLogHashes": {
+    "ui-test.log": "0c1f12550b0be0e6224a2700e47e17ab226ca39ab7af4aba2f5d596e3c8145ae",
+    "provider-final-test.log": "e7ef3789831eabf292fcbb3249c87beae31cc145252f9daf4b740a82cad5c754",
+    "legacy-test.log": "eed7d6c33db1948a18de6c1aa5b23eab9af7e8e5f46342438f6dd9d126955b92",
+    "app-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resources.log": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5",
+    "changed-source-final.log": "d46e26cabc5070319efd6a8ff05291aa4b7697ac0446d095fe31b1312a81c431"
+  },
+  "delivery": {
+    "localBranch": true,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

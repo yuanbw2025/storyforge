@@ -44,6 +44,8 @@ export default function TtrpgProductionWizard(props: {
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfProjectCopy.text("/source_5fbef4cd008dd454fe0218da"),sfProjectCopy.text("/source_c2c7692fccaf13c613b1ce39"),sfProjectCopy.text("/source_270940128935cd16b0dd917d"),sfProjectCopy.text("/source_f3bc96bee78375436c3fad8d"),sfProjectCopy.text("/source_50e0b4e250504ddfac129db4"),sfProjectCopy.text("/source_986d08191229fba9eb7852bc"),sfProjectCopy.text("/source_2cb1fa20139491058a2bbbbf"),sfProjectCopy.text("/source_55c9249176f1feaf7978b0b4")] as const
+
 
   const [localStep, setLocalStep] = useState(0);
   const step = props.activeStep ?? localStep;
@@ -132,7 +134,7 @@ export default function TtrpgProductionWizard(props: {
           <small className="font-mono text-[9px] text-accent">
             <SfProjectMessage id="/source_37ec984c2a78ac112b77b70b" /></small>
           <h3 className="mt-1 text-sm font-semibold">
-            {step + 1}. {STEPS[step]}
+            {step + 1}. {sfStepLabels[step]}
           </h3>
         </div>
         <span className="text-[10px] text-text-muted">
@@ -144,8 +146,8 @@ export default function TtrpgProductionWizard(props: {
           <button
             type="button"
             key={label}
-            title={label}
-            aria-label={sfProjectCopy2.text("/source_c6811cd8c7f09eacd212e9ff", {p0: (`${(index + 1)}`), p1: (`${(label)}`)})}
+            title={sfStepLabels[index]}
+            aria-label={sfProjectCopy2.text("/source_c6811cd8c7f09eacd212e9ff", {p0: (`${(index + 1)}`), p1: (`${(sfStepLabels[index])}`)})}
             onClick={() => setStep(index)}
             className={`h-1.5 rounded ${index <= step ? "bg-accent" : "bg-border"}`}
           />

@@ -18,22 +18,28 @@ import type { WorldQueryAccessV1 } from '../../lib/types/world-query'
 const NarrativeResourceBrowser = lazy(() => import('./NarrativeResourceBrowser'))
 
 
-const kinds:Record<string,string>={world:'世界集合','worldview-field':'世界设定','story-core-field':'故事核心',character:'角色','character-relation':'人物关系','story-arc':'故事线','storyline-progress':'故事线进度','outline-node':'大纲','detailed-outline':'细纲',chapter:'正文',foreshadow:'伏笔',location:'地点','codex-entry':'实体词条','world-link':'世界通道',fact:'事实'}
-const resourceTitle=(item:ContextResourceDescriptorV1)=>/^[a-z][a-z-]* \d+$/.test(item.title)?`${kinds[item.kind]??getSfHelperCopy2().text("/source_28eec4abe16e54c3eecd0908")} ${item.title.match(/\d+$/)?.[0]??''}`:item.title
+
+
 const fieldLabels=Object.fromEntries(FIELD_REGISTRY.filter(f=>f.labels?.length).map(f=>[f.field,f.labels![0]]))
+
+export default function WorldResourceBrowser({projectId,worldId,onEdit,onVersions,initialReleaseId}:{projectId:number;worldId:number;onEdit?:()=>void;onVersions:()=>void;initialReleaseId?:number}){
+ const sfDisplayCopy=useSfDisplayCopy()
+const areas:Record<string,string>={foundation:sfDisplayCopy.text("/source_6d01362bf29a06e010d0f80f"),story:sfDisplayCopy.text("/source_b35e04efc7676e5b1094076b"),characters:sfDisplayCopy.text("/source_acae74bd42b4e88a0af84292"),relations:sfDisplayCopy.text("/source_9e6d92b58304bb201eb43318"),entities:sfDisplayCopy.text("/source_d5adc89af15adff1cfa3d809"),storylines:sfDisplayCopy.text("/source_3d6f54d600799fd34cb089d7"),outline:sfDisplayCopy.text("/source_dbd2d7ec9164bc7885374631"),'detailed-outline':sfDisplayCopy.text("/source_91fd6216ac904fb779664963"),manuscript:sfDisplayCopy.text("/source_3513151e59e09b1bfc2b54d3"),'multi-world':sfDisplayCopy.text("/source_a34e1e8c80e6faa1ca64d7ca")}
+
+  const sfProjectCopy = useSfProjectCopy()
+const kinds:Record<string,string>={world:sfProjectCopy.text("/source_73460a56b628a5f9adee9d12"),'worldview-field':sfProjectCopy.text("/source_d6f797d2b20b25d2b323f1fc"),'story-core-field':sfProjectCopy.text("/source_d6a46897afa83acc4a2219e3"),character:sfProjectCopy.text("/source_1be1b87e201a88ce09544aef"),'character-relation':sfProjectCopy.text("/source_a55f0fa9010ad40c6a53778f"),'story-arc':sfProjectCopy.text("/source_e8968d4c3efe641c08dc456a"),'storyline-progress':sfProjectCopy.text("/source_3a54c8a9474f7d42e52d16dd"),'outline-node':sfProjectCopy.text("/source_dbd2d7ec9164bc7885374631"),'detailed-outline':sfProjectCopy.text("/source_91fd6216ac904fb779664963"),chapter:sfProjectCopy.text("/source_3513151e59e09b1bfc2b54d3"),foreshadow:sfProjectCopy.text("/source_be43b8623bc39d80e135142e"),location:sfProjectCopy.text("/source_55b8aaed71d132f626a13a11"),'codex-entry':sfProjectCopy.text("/source_d1773b37499eb27b26dfcd72"),'world-link':sfProjectCopy.text("/source_c72199261e5af1d55d6d2d9c"),fact:sfProjectCopy.text("/source_932ec54e1387791214fa40a8")}
+
+const resourceTitle=(item:ContextResourceDescriptorV1)=>/^[a-z][a-z-]* \d+$/.test(item.title)?`${kinds[item.kind]??getSfHelperCopy2().text("/source_28eec4abe16e54c3eecd0908")} ${item.title.match(/\d+$/)?.[0]??''}`:item.title
+
 function readableContent(content:string):string {
  try {
   const value=JSON.parse(content)
   if(!value || typeof value!=='object' || Array.isArray(value))return content
-  const labels:Record<string,string>={...fieldLabels,name:'名称',title:'标题',description:'说明',summary:'概述',content:'正文',background:'背景',appearance:'外貌',personality:'性格',motivation:'动机',globalNote:'整体规则',entries:'规则条目',customNodes:'自定义规则'}
+  const labels:Record<string,string>={...fieldLabels,name:sfProjectCopy.text("/source_f28f5f1437ab025bf0720afa"),title:sfProjectCopy.text("/source_ec979d0ea0239265c896b373"),description:sfProjectCopy.text("/source_867aeb088228d20eacd5c3af"),summary:sfProjectCopy.text("/source_9a377ae82211e65af4c270ed"),content:sfProjectCopy.text("/source_8ae21d45574370d0f90ee476"),background:sfProjectCopy.text("/source_86e680b4050db8a4c104b5cd"),appearance:sfProjectCopy.text("/source_b5dc5087577b341126c8c9c8"),personality:sfProjectCopy.text("/source_60aa84bb4ccb405283e099ce"),motivation:sfProjectCopy.text("/source_72cc836becb7f86d33f99f7d"),globalNote:sfProjectCopy.text("/source_3dbf202f6c56308c74d85663"),entries:sfProjectCopy.text("/source_6c07429739934158ef0d0321"),customNodes:sfProjectCopy.text("/source_51c22886b57358bde2f20b05")}
   return Object.entries(value).filter(([key,v])=>!key.startsWith('_')&&!key.endsWith('Id')&&!key.endsWith('Ids')&&!['id','createdAt','updatedAt','fieldSchema','order','hidden'].includes(key)&&v!==null&&v!==''&&v!=='[]'&&v!=='{}').map(([key,v])=>`${labels[key]??key}：${typeof v==='string'?v:JSON.stringify(v,null,2)}`).join('\n\n') || getSfHelperCopy().text("/source_29ff400fb1b913b6e90b058d")
  }catch{return content}
 }
-export default function WorldResourceBrowser({projectId,worldId,onEdit,onVersions,initialReleaseId}:{projectId:number;worldId:number;onEdit?:()=>void;onVersions:()=>void;initialReleaseId?:number}){
- const sfDisplayCopy=useSfDisplayCopy()
-const areas:Record<string,string>={foundation:sfDisplayCopy.text("/source_6d01362bf29a06e010d0f80f"),story:sfDisplayCopy.text("/source_b35e04efc7676e5b1094076b"),characters:'角色',relations:sfDisplayCopy.text("/source_9e6d92b58304bb201eb43318"),entities:sfDisplayCopy.text("/source_d5adc89af15adff1cfa3d809"),storylines:sfDisplayCopy.text("/source_3d6f54d600799fd34cb089d7"),outline:'大纲','detailed-outline':'细纲',manuscript:'正文','multi-world':sfDisplayCopy.text("/source_a34e1e8c80e6faa1ca64d7ca")}
 
-  const sfProjectCopy = useSfProjectCopy()
 
  const [narrativeAccess,setNarrativeAccess]=useState<WorldQueryAccessV1|null>(null)
  const narrativePreview=import.meta.env.DEV&&new URLSearchParams(window.location.search).has('narrative-preview')

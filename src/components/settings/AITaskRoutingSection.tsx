@@ -18,18 +18,7 @@ import {
 import type { AgentTeamBudgetProfile } from '../../lib/agent/team-budget'
 import type { CreativeQualityModeV1 } from '../../lib/agent/creative-reliability'
 
-const TASK_ROUTE_META: Record<AITaskKind, { label: string; description: string }> = {
-  creation: { label: '创作生成', description: '正文、大纲、细纲、世界观与角色生成' },
-  extraction: { label: '结构提取', description: '状态、事实、物品、关系、词条与导入解析' },
-  analysis: { label: '分析总结', description: '参考资料、摘要、文风学习与检索分析' },
-  review: { label: '审查校验', description: '章节审校、一致性检查、场景与历史考证' },
-  'agent-orchestrator': { label: '主 Agent 编排', description: '拆分任务、安排依赖；不直接生成作品' },
-  'agent-world-origin': { label: '世界领域 Agent', description: '世界来源与文明起点生成' },
-  'agent-character': { label: '角色领域 Agent', description: '新角色设计' },
-  'agent-inspiration': { label: '灵感领域 Agent', description: '项目灵感反推' },
-  'agent-outline': { label: '大纲领域 Agent', description: '卷纲与章纲生成' },
-  'agent-prose': { label: '正文领域 Agent', description: '空白章生成与显式续写' },
-}
+
 
 interface Props {
   presets: AIConfigPreset[]
@@ -43,24 +32,11 @@ interface Props {
   onSetCreativeQualityMode: (mode: CreativeQualityModeV1) => void
 }
 
-const CONTEXT_PROFILE_META: Record<AgentContextProfile, { label: string; description: string }> = {
-  lean: { label: '精简', description: '约 45% 登记源预算，优先节省输入' },
-  balanced: { label: '均衡（推荐）', description: '约 72% 登记源预算，兼顾质量与成本' },
-  full: { label: '完整', description: '沿用登记源完整预算，适合高风险长上下文任务' },
-}
 
-const TEAM_BUDGET_META: Record<AgentTeamBudgetProfile, { label: string; description: string }> = {
-  'service-capacity': { label: '按服务容量', description: '不设应用层总 token 和调用额度，单次请求遵从实际服务容量' },
-  economy: { label: '节省', description: '每轮最多约 80K tokens' },
-  balanced: { label: '均衡（推荐）', description: '每轮最多约 160K tokens' },
-  expanded: { label: '充分', description: '每轮最多约 240K tokens' },
-}
 
-const CREATIVE_QUALITY_META: Record<CreativeQualityModeV1, { label: string; description: string }> = {
-  economy: { label: '节省', description: '一次生成，只做免费本地校验' },
-  balanced: { label: '均衡（推荐）', description: '必要时最多一次定向修复' },
-  refine: { label: '精修', description: '自动调用仍为 1+1；语义评审由作者另行触发' },
-}
+
+
+
 
 function isContextTaskKind(taskKind: AITaskKind): taskKind is AgentContextTaskKind {
   return AGENT_CONTEXT_TASK_KINDS.includes(taskKind as AgentContextTaskKind)
@@ -80,6 +56,38 @@ export default function AITaskRoutingSection({
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+const TASK_ROUTE_META: Record<AITaskKind, { label: string; description: string }> = {
+  creation: { label: sfProjectCopy.text("/source_8c09a15647a30e00719ceec7"), description: sfProjectCopy.text("/source_2f411ef51252d4536213e1a0") },
+  extraction: { label: sfProjectCopy.text("/source_08c299bedc63df70f83c327f"), description: sfProjectCopy.text("/source_d8e590b83437eecd9c11a094") },
+  analysis: { label: sfProjectCopy.text("/source_7e652f4db8423363824fa420"), description: sfProjectCopy.text("/source_d88f2bcdb581a4176a238ffc") },
+  review: { label: sfProjectCopy.text("/source_585ed1a4ef08a80e839d6995"), description: sfProjectCopy.text("/source_4953f4c5836fcfba3224dfec") },
+  'agent-orchestrator': { label: sfProjectCopy.text("/source_bf55eb6156c80878a4c56741"), description: sfProjectCopy.text("/source_7bd791e6ae2003253ec8ce8b") },
+  'agent-world-origin': { label: sfProjectCopy.text("/source_bf8a14eba15310f6ac1c8bae"), description: sfProjectCopy.text("/source_20b50737e9797303f9dd0b34") },
+  'agent-character': { label: sfProjectCopy.text("/source_aeed392ee6125fa5a4816b0e"), description: sfProjectCopy.text("/source_bc235b5aaf78e8b7c2339b4a") },
+  'agent-inspiration': { label: sfProjectCopy.text("/source_d6ff985525f027050d06fa93"), description: sfProjectCopy.text("/source_d2321edf7ed3c6fd56da4308") },
+  'agent-outline': { label: sfProjectCopy.text("/source_459fd70499d81b3886269149"), description: sfProjectCopy.text("/source_35df7fac1656011af9047b1b") },
+  'agent-prose': { label: sfProjectCopy.text("/source_80911dc2bb442da9e63ec240"), description: sfProjectCopy.text("/source_ed3f27c0961bf8b4e9876ca2") },
+}
+
+const CONTEXT_PROFILE_META: Record<AgentContextProfile, { label: string; description: string }> = {
+  lean: { label: sfProjectCopy.text("/source_a2d590bbd6d16a3b871df0a2"), description: sfProjectCopy.text("/source_feedb8203d48c85b4c36154b") },
+  balanced: { label: sfProjectCopy.text("/source_8dd1fceed43b6a459e227f2f"), description: sfProjectCopy.text("/source_820c706de986dd4404d3e64b") },
+  full: { label: sfProjectCopy.text("/source_196881f2ea1bd02c4cc179bc"), description: sfProjectCopy.text("/source_d6921fbe51cf92aa2a847042") },
+}
+
+const TEAM_BUDGET_META: Record<AgentTeamBudgetProfile, { label: string; description: string }> = {
+  'service-capacity': { label: sfProjectCopy.text("/source_b3a597fe91f6bdaac32d8468"), description: sfProjectCopy.text("/source_70630356b58167585e093963") },
+  economy: { label: sfProjectCopy.text("/source_adde7ca654535fbae49a9caf"), description: sfProjectCopy.text("/source_0bcc3557161db28fa67d1fbc") },
+  balanced: { label: sfProjectCopy.text("/source_8dd1fceed43b6a459e227f2f"), description: sfProjectCopy.text("/source_91c927db343b6e06cc57d0c7") },
+  expanded: { label: sfProjectCopy.text("/source_52b60cf62c82505c1800e014"), description: sfProjectCopy.text("/source_0d5496f5c69d6425a898a5d8") },
+}
+
+const CREATIVE_QUALITY_META: Record<CreativeQualityModeV1, { label: string; description: string }> = {
+  economy: { label: sfProjectCopy.text("/source_adde7ca654535fbae49a9caf"), description: sfProjectCopy.text("/source_03fbf7443869089037673c7b") },
+  balanced: { label: sfProjectCopy.text("/source_8dd1fceed43b6a459e227f2f"), description: sfProjectCopy.text("/source_c176e667c72656146727f23f") },
+  refine: { label: sfProjectCopy.text("/source_a5f7ad7e443f5f704c53f2fb"), description: sfProjectCopy.text("/source_8fdb30a9942d0f8cbb6cae21") },
+}
+
 
   const renderModelSelect = (taskKind: AITaskKind) => {
     const selectedPreset = presets.find(preset => preset.id === routes[taskKind])
