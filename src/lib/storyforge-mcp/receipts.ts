@@ -118,6 +118,7 @@ export interface McpReceipt {
   nativeRunId?: number
   nativeNodeRunControl?: { flowId: number; runId: number; executionId: string }
   nativeNodeId?: number
+  nativeMapAdoptionOrigin?: string
   nativeLayoutHash?: string
   nativeAdaptationWorkCode?: string
   nativeDocumentSessionId?: number
@@ -178,7 +179,7 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeSourceSha256' | 'nativeCommunityReceipt' | 'nativeLfgChange' | 'nativeLfgRoom' | 'nativeOnlineRoom' | 'nativeFeedback' | 'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeCoverAdoption' | 'nativeLongformDraftIntent' |
   'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' | 'nativeDerivedRelease' | 'nativeProductionId' | 'nativeBuildId' | 'nativeRuntimeSessionId' | 'nativeAdventureDecision' | 'nativeChatReplyDecision' | 'nativeChatNarrativeOption' | 'nativeChatVisualOperation' | 'nativeChatReleaseUpgrade' | 'nativeTtrpgViewer' | 'nativeTtrpgKp' | 'nativeTtrpgHosting' | 'nativeTtrpgContinuation' | 'nativeTtrpgStage' | 'nativeTtrpgIntentOrigin' | 'nativeTtrpgIntentAdoption' | 'nativeTtrpgIntentClarification' | 'nativeTtrpgEpochKey' | 'nativeTtrpgManualResume' | 'nativeTtrpgStartBaseSequence' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' | 'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' | 'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactHandoff' | 'nativeImpactPatchDecision' | 'nativeImpactRegenerationDecision' | 'nativeChapterMemoryDecision' | 'nativeTtrpgRisk' | 'nativeTtrpgSettlement' | 'nativeScreenplayRecoveryOperationId' | 'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' |
   'nativeChapterOpening' | 'nativeEditorHistory' | 'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' | 'nativeNodeRunControl' | 'nativeHistoryDraftGroupId' | 'nativeHistoryRunChange' | 'nativeWorldOriginRunChange' | 'nativeGeographyConcept' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' | 'nativeDocumentSessionId' |
-  'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget' | 'nativeCharacterRelationResumeOperationId' | 'nativeWorkshopInstall'>>
+  'nativeDocumentChunkIndex' | 'nativeDocumentCandidateHash' | 'nativeDocumentSourceTextHash' | 'nativeAtlasPaintTarget' | 'nativeMapAdoptionOrigin' | 'nativeCharacterRelationResumeOperationId' | 'nativeWorkshopInstall'>>
 
 export async function updateMcpReceipt(input: {
   id: string

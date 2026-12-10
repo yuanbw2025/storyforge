@@ -357,6 +357,7 @@ interface PendingRequest {
   title: string
   target?: string
   mapPath?: string
+  mapAdoptionOrigin?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
   chatVisualModel?: Awaited<ReturnType<typeof import('./chat-visuals').prepareMcpChatVisualGeneration>>['model']
   chatReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
@@ -4955,6 +4956,14 @@ export class McpApplication {
           result: { ...nativeMapRun(actual.snapshot), path, candidateHash: actual.candidateHash } }
           : { state: 'needs_verification', operationId: row.id, message: 'The original map rejection was not found in the native run.' }
       }
+      if (row.name === 'storyforge_world_map_adopt') {
+        const { readWorldMapConfigAdoptionV1 } = await import('../agent/run/world-map-config-durable')
+        const actual = await readWorldMapConfigAdoptionV1({ scope: owner.scope, worldNodeId: row.nativeNodeId,
+          runId: row.nativeRunId, operationId: row.nativeMapAdoptionOrigin ?? row.id }).catch(() => undefined)
+        return actual ? { state: 'committed', operationId: row.id,
+          result: { ...nativeMapRun(actual.snapshot), path, candidateHash: actual.candidate.candidateHash, receiptHash: actual.receiptHash } }
+          : { state: 'needs_verification', operationId: row.id, message: 'The original map adoption receipt was not found in the native run.' }
+      }
       const { readAgentRunV1 } = await import('../agent/run/event-store')
       const node = await readMcpMapNode(owner, row.nativeNodeId)
       const run = await readAgentRunV1(owner.scope, row.nativeRunId).catch(() => undefined)
@@ -6836,11 +6845,12 @@ export class McpApplication {
       const node = await readMcpMapNode(owner, command.args.worldNodeId)
       if ('expectedRevision' in command.args) await ensureMapRevision(node, command.args.expectedRevision)
       if (command.name === 'storyforge_world_map_reference_import' && !node.mapConfigJSON) throw mcpUnavailable()
-      if (command.name === 'storyforge_world_map_reject') {
+      if (command.name === 'storyforge_world_map_reject' || command.name === 'storyforge_world_map_adopt') {
         const current = await readNativeMapCandidate(owner, node)
         if (current?.snapshot.run.id !== command.args.runId || current.candidate.candidateHash !== command.args.candidateHash) {
-          throw new McpActionError('conflict', 'Read the exact pending candidate before asking the author to reject it.')
+          throw new McpActionError('conflict', 'Read the exact pending map candidate before asking for an author decision.')
         }
+        if (command.name === 'storyforge_world_map_adopt') pending.mapAdoptionOrigin = current.adoptionOperationId ?? pending.receipt.id
       }
       pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
       pending.mapPath = worldMapMcpPath(owner)
@@ -8567,6 +8577,7 @@ export class McpApplication {
         nativeProseChapterId: command.args.chapterId, nativeParentRunId: command.args.parentRunId,
       } : {}),
       ...('worldNodeId' in command.args ? { nativeNodeId: command.args.worldNodeId } : {}),
+      ...(pending.mapAdoptionOrigin ? { nativeMapAdoptionOrigin: pending.mapAdoptionOrigin } : {}),
       ...('runId' in command.args && command.name !== 'storyforge_short_novel_candidate_read' ? { nativeRunId: command.args.runId } : {}),
       ...(isLongformConversationCommand(command) ? { nativeConversationGroupId: command.args.worldGroupId ?? null } : {}),
       ...(command.name === 'storyforge_history_drafts_change' ? { nativeHistoryDraftGroupId: command.args.worldGroupId ?? null } : {}),
@@ -12950,9 +12961,11 @@ export class McpApplication {
       indicateMapChanged(owner.scope.projectId)
       return { state: 'cancelled', result: { ...nativeMapRun(snapshot), path, candidateHash } }
     }
-    const adopted = await run.adoptWorldMapConfigCandidateV1({
-      ...target, runId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(this.auth),
-    })
+    if (!pending.mapAdoptionOrigin || current.adoptionOperationId && current.adoptionOperationId !== pending.mapAdoptionOrigin) {
+      throw new McpActionError('conflict', 'The native map adoption intent changed after review.')
+    }
+    const adopted = await run.adoptWorldMapConfigCandidateV1({ ...target, runId, authorOperationId: pending.mapAdoptionOrigin,
+      assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(this.auth, transaction) })
     indicateMapChanged(owner.scope.projectId)
     return { state: 'committed', result: {
       ...nativeMapRun(adopted.snapshot), path, candidateHash, receiptHash: adopted.receiptHash,

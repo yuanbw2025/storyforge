@@ -29336,6 +29336,8 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
       const adopted = await waitForOperation(client, adopt.operationId!, 'committed')
       expect(adopted.result?.receiptHash).toMatch(/^[0-9a-f]{64}$/)
+      await simulateMcpReplyLoss(page, adopt.operationId!)
+      expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(adopted.result)
       const saved = await invoke(client, 'world_map_get', { worldNodeId })
       expect(saved.result).toMatchObject({ hasSavedMap: true, candidate: null })
       await expect(page.getByRole('button', { name: 'AI 重新生成', exact: true })).toBeVisible()

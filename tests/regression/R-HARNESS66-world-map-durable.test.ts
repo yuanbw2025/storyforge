@@ -19,6 +19,7 @@ import {
   generateWorldMapConfigCandidateV1,
   readPendingWorldMapConfigCandidateV1,
   readRecoverableWorldMapConfigRunV1,
+  readWorldMapConfigAdoptionV1,
   readWorldMapConfigRejectionV1,
   rejectWorldMapConfigCandidateV1,
 } from '../../src/lib/agent/run/world-map-config-durable'
@@ -417,6 +418,26 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect(completed.snapshot.projection.state).toBe('completed')
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBe(generated.candidate.mapConfigJSON)
     expect(completed.snapshot.events.filter(event => event.type === 'adoption.committed')).toHaveLength(1)
+  })
+
+  it('采纳中断后仍可核对原作者意图及正式回执，不接受不同操作标识', async () => {
+    const fixture = await seed()
+    const { snapshot, candidate } = await generate(fixture)
+    const address = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: snapshot.run.id }
+    const authorOperationId = 'op_original-map-adoption'
+    const lookup = { ...address, worldNodeId: fixture.worldNodeId, operationId: authorOperationId }
+    await expect(adoptWorldMapConfigCandidateV1({ ...address, authorOperationId, onDurableBoundary: boundary => {
+      if (boundary === 'confirmation.recorded') throw new Error('confirmation-reply-lost')
+    } })).rejects.toThrow('confirmation-reply-lost')
+    expect(await readWorldMapConfigAdoptionV1(lookup)).toBeUndefined()
+    expect(await readPendingWorldMapConfigCandidateV1({ ...lookup, repairCheckpoint: false }))
+      .toMatchObject({ adoptionOperationId: authorOperationId, candidate: { candidateHash: candidate.candidateHash } })
+    await expect(adoptWorldMapConfigCandidateV1({ ...address, authorOperationId: 'op_different-adoption' })).rejects.toThrow('原操作不符')
+    const actual = await adoptWorldMapConfigCandidateV1({ ...address, authorOperationId })
+    expect(await readWorldMapConfigAdoptionV1(lookup)).toMatchObject({ receiptHash: actual.receiptHash,
+      candidate: { candidateHash: candidate.candidateHash } })
+    expect(await readWorldMapConfigAdoptionV1({ ...lookup, operationId: 'op_different-adoption' })).toBeUndefined()
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBe(candidate.mapConfigJSON)
   })
 
   it('终验后正式配置改变会撤销旧 receipt，不冒充当前完成', async () => {

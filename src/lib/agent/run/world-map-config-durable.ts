@@ -80,6 +80,7 @@ interface WorldMapConfigAdoptionIntentV1 {
   kind: 'world-map-config-adoption-intent'
   portable: false
   candidate: WorldMapConfigCandidateV1
+  authorOperationId?: string
   intentHash: string
 }
 
@@ -101,6 +102,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
+function isAuthorOperationId(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= 200
+}
+
 function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
     throw new Error(`${label}字段不在允许闭集。`)
@@ -112,6 +117,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: (transaction?: Transaction) => void | Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -119,6 +125,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority: assertCommitAuthority && (async (transaction?: Transaction) => { await assertCommitAuthority(transaction) }),
   } as any)
 }
 
@@ -327,10 +334,16 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'world-map-config-adoption-intent') {
     const row = value as Record<string, any>
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '世界地图采纳意图')
-    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) throw new Error('世界地图采纳意图无效。')
+    const authorOperationId = row.authorOperationId
+    const operationKey = authorOperationId === undefined ? [] : ['authorOperationId']
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash', ...operationKey], '世界地图采纳意图')
+    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)
+      || authorOperationId !== undefined && !isAuthorOperationId(authorOperationId)) {
+      throw new Error('世界地图采纳意图无效。')
+    }
     const candidate = await parseCandidate(row.candidate)
-    const body = { version: 1 as const, kind: 'world-map-config-adoption-intent' as const, portable: false as const, candidate }
+    const body = { version: 1 as const, kind: 'world-map-config-adoption-intent' as const, portable: false as const, candidate,
+      ...(authorOperationId !== undefined && { authorOperationId }) }
     if (await hashCanonicalValue(body) !== row.intentHash) throw new Error('世界地图采纳意图 hash 不匹配。')
     return { candidate, intent: row as WorldMapConfigAdoptionIntentV1 }
   }
@@ -557,7 +570,7 @@ export async function readPendingWorldMapConfigCandidateV1(input: {
   worldGroupId: number | null
   worldNodeId: number
   repairCheckpoint?: boolean
-}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1 } | null> {
+}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1; adoptionOperationId?: string } | null> {
   const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => (
       ['awaiting_confirmation', 'running', 'verifying'].includes(row.status)
@@ -574,11 +587,12 @@ export async function readPendingWorldMapConfigCandidateV1(input: {
       assertCandidateTarget(input.scope, input.worldGroupId, snapshot, state.candidate)
       if (state.candidate.worldNodeId !== input.worldNodeId) continue
       if (input.repairCheckpoint === false) {
-        if (snapshot.projection.state === 'running') continue
+        if (snapshot.projection.state === 'running'
+          && (!state.intent || snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]?.confirmation !== 'adopt')) continue
       } else {
         snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, state.candidate)
       }
-      return { snapshot, candidate: state.candidate }
+      return { snapshot, candidate: state.candidate, adoptionOperationId: state.intent?.authorOperationId }
     } catch {
       // Damaged or out-of-scope historical runs remain auditable, not resumable.
     }
@@ -621,7 +635,8 @@ export async function adoptWorldMapConfigCandidateV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   runId: number
-  assertCommitAuthority?: () => void | Promise<void>
+  authorOperationId?: string
+  assertCommitAuthority?: (transaction?: Transaction) => void | Promise<void>
   onDurableBoundary?: (boundary: WorldMapConfigBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
@@ -629,6 +644,11 @@ export async function adoptWorldMapConfigCandidateV1(input: {
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
+  if (input.authorOperationId !== undefined && !isAuthorOperationId(input.authorOperationId)) throw new Error('世界地图采纳意图的作者操作标识无效。')
+  if (input.authorOperationId && intent?.authorOperationId && input.authorOperationId !== intent.authorOperationId) {
+    throw new Error('世界地图采纳意图与作者确认的原操作不符。')
+  }
+  await input.assertCommitAuthority?.()
 
   let evidence = await currentEvidence(input.scope, candidate, frozenWorldMapInputBudgetV1(snapshot))
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
@@ -656,9 +676,12 @@ export async function adoptWorldMapConfigCandidateV1(input: {
         kind: 'world-map-config-adoption-intent' as const,
         portable: false as const,
         candidate,
+        ...(input.authorOperationId && { authorOperationId: input.authorOperationId }),
       }
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
-      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent })
+      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent,
+        expectedLastSequence: snapshot.projection.lastSequence,
+        assertCommitAuthority: input.assertCommitAuthority && (async transaction => { await input.assertCommitAuthority?.(transaction) }) })
       snapshot = saved.snapshot
       await input.onDurableBoundary?.('intent.checkpoint', snapshot)
     }
@@ -666,13 +689,13 @@ export async function adoptWorldMapConfigCandidateV1(input: {
       stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: WORLD_MAP_CONFIG_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       intentHash: intent.intentHash,
-    })
+    }, input.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
     throw new Error('世界地图候选不在可恢复采纳状态。')
@@ -765,6 +788,16 @@ export async function adoptWorldMapConfigCandidateV1(input: {
   snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
+}
+
+export async function readWorldMapConfigAdoptionV1(input: { scope: WorkspaceScope; worldNodeId: number; runId: number; operationId: string }) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  const receiptHash = snapshot.projection.terminalReceiptHash
+  if (snapshot.projection.state !== 'completed' || !receiptHash || !contractTargetsWorldNode(snapshot.run.contractJson, input.worldNodeId)) return undefined
+  const { candidate, intent } = await latestState(input.scope, input.runId)
+  if (intent?.authorOperationId !== input.operationId || candidate.worldNodeId !== input.worldNodeId) return undefined
+  assertCandidateTarget(input.scope, candidate.worldGroupId, snapshot, candidate)
+  return { snapshot, candidate, receiptHash }
 }
 
 const mapRejectionReason = (operationId?: string) => 'author-rejected-world-map-config' + (operationId ? `:${operationId}` : '')
