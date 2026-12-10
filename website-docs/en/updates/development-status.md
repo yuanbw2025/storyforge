@@ -1,5 +1,28 @@
 # Pending development and branch audit
 
+## December 7: MCP pushed, town planning still uncommitted
+
+This round enumerated 365 local branches and 36 worktrees (including two detached), with uncommitted state in 13. Mainline has only traffic archival merges since the last successful maintenance, with no new mainline product feature or package release. The latest stable version remains v4.0.12.
+
+### External MCP branch: expanded prototype, still unmerged
+
+`feat/storyforge-external-mcp-20261202` was checked at pushed commit `b63250bb`, with a clean worktree. The previous “53 unpushed commits and 12 uncommitted paths” describes December 5, not its current state. The branch remains outside mainline ancestry, with no open PR found this round.
+
+After current-mainline ancestry and patch-equivalence checks, the branch has 321 unique non-merge patches. Since the previous closing snapshot, 74 new non-merge commits remain outside mainline. Neither count measures features or successful acceptance. Source, tool-catalog and commit differences show follow-up work in these areas:
+
+- **Nodes and longform**: native adapters for canvas, templates/context selection, pause/cancel/recovery, outline/scene/prose and character/story-arc candidates, whole-chapter review, scoped revision and fact-ledger handoff.
+- **Editors and creative panels**: prose selections, typography/history, inspiration templates/fragments, creative rules, relationships/character-driven planning, and power/cultivation editing adapters.
+- **Character chat and adaptations**: drafts, character cards, memory, visual/voice preferences, experience bundles and save upgrades; screenplay scene editing and reopening published screenplay/comic content as drafts.
+- **Local app and community**: account entry/sign-out, agreement state, redacted failure summaries, usage/clearing, updater receipts and public community reading; source-archive, independent-clone and installation-verification scripts also changed.
+
+This records branch implementation scope only. It does not open MCP operating guides or treat branch scripts, test titles or existing native features as MCP entries in the current release. This maintenance read evidence without running its models, product tests or installation workflows.
+
+### AI town: uncommitted contract and routing drafts
+
+`feat/ai-town-development-20261204` remains at its original base. Six uncommitted paths add `docs/products/AI-TOWN.md` and edit the product directory, upper-product contract, context routing, document-authority registration and its checker. This records planning/document wiring only, not completed implementation or acceptance. The current [town guide](/en/features/interactive/ai-town) keeps its existing capability status.
+
+Other recorded branches have no new commit-head changes. Internationalization, original imports, AVG layout, draft maps, private art and old residual work remain deduplicated in the dated snapshots below. The unchanged dirty-worktree count hides a real change: MCP is now clean while town planning gained uncommitted work. This task does not commit, push, merge or clean those developments. Historical text follows.
+
 ## December 5: new local prototypes and undelivered work
 
 The initial audit enumerated 363 local branches and 36 worktrees (including two detached), with uncommitted state in 13. Mainline ancestry, patch equivalence, net files, remote reachability and PRs were checked; commit counts are not feature counts. Whole-book drafting (#963/#965) is merged and is not listed again as missing local work.

@@ -47,6 +47,21 @@ export function getModelRetirement(config: ModelTarget) {
   return RETIRED_MODELS.find(item => item.provider === config.provider && item.model === config.model)
 }
 
+// Reviewed 2026-12-08: announced 2026-11-30; all regions unless explicitly excluded.
+// Plans are advisory: they never disable a model or migrate author-owned settings.
+const MODEL_RETIREMENT_PLANS = [{
+  provider: 'qwen',
+  model: 'qwen-max',
+  stopsNewPurchasesOn: '2026-12-30',
+  retiresOn: '2027-03-01',
+  sourceUrl: 'https://help.aliyun.com/zh/model-studio/model-depreciation',
+}] as const
+
+export function getModelRetirementPlan(config: ModelTarget) {
+  if (!targetsOfficialProvider(config)) return undefined
+  return MODEL_RETIREMENT_PLANS.find(item => item.provider === config.provider && item.model === config.model)
+}
+
 // Official OpenAI compatibility docs reject custom sampling on these model families.
 // Keep older Claude models and private/custom gateways on their existing contracts.
 const CLAUDE_FIXED_SAMPLING_MODELS = new Set([
