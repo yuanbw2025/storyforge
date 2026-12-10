@@ -245,7 +245,8 @@ type ProductStartConsent = {
     voice?: { model: string; destination: string } | null; music?: { model: string; destination: string } | null }
 }
 type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
-type ProductRuntimeConsent = { productType: string; releaseLabel: string; releaseHash: string; runtimeSourceHash: string; worldGroupId?: number }
+type ProductRuntimeConsent = { kind: 'release' | 'preview'; productType: string; label: string; sourceHash: string;
+  runtimeSourceHash: string; worldGroupId?: number | null }
 type ProductBlockerConsent = Awaited<ReturnType<typeof import('./production-blocker').previewMcpProductionBlocker>>['review']
 type ProductResumeConsent = Awaited<ReturnType<typeof import('./production-pause').checkMcpProductionResume>>['review']
 type ProductTaskEvidenceConsent = Awaited<ReturnType<typeof import('./production-evidence').readMcpProductionTaskEvidence>>['review']
@@ -4195,6 +4196,12 @@ export class McpApplication {
       const native = await recoverMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), row.id)
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
+    if (row.name === 'storyforge_product_production_preview_open' && row.nativeProductionId && row.nativeBuildId) {
+      const { recoverMcpProductPreview } = await import('./runtime')
+      const native = await recoverMcpProductPreview(await readAuthorizedWorkspace(this.auth),
+        { productionId: row.nativeProductionId, buildId: row.nativeBuildId }, row.id)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
     if ((row.name === 'storyforge_avg_authoring_save' || row.name === 'storyforge_avg_authoring_world_select'
       || row.name === 'storyforge_avg_authoring_editor_save' || row.name === 'storyforge_avg_authoring_sound_change'
       || row.name === 'storyforge_avg_authoring_voice_change' || row.name === 'storyforge_avg_authoring_image_retain') &&
@@ -7034,8 +7041,15 @@ export class McpApplication {
       const { checkMcpRuntimeCreation } = await import('./runtime')
       const { release, runtimeSourceHash } = await checkMcpRuntimeCreation(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = command.args.title
-      pending.productRuntime = { productType: release.productType, releaseLabel: release.label, releaseHash: release.contentHash,
+      pending.productRuntime = { kind: 'release', productType: release.productType, label: release.label, sourceHash: release.contentHash,
         runtimeSourceHash, worldGroupId: command.args.worldGroupId }
+    }
+    if (command.name === 'storyforge_product_production_preview_open') {
+      const { checkMcpProductPreview } = await import('./runtime')
+      const preview = await checkMcpProductPreview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = preview.title
+      pending.productRuntime = { kind: 'preview', productType: preview.productType, label: `Build #${preview.buildNumber}`,
+        sourceHash: preview.previewHash, runtimeSourceHash: preview.packageHash, worldGroupId: preview.worldGroupId }
     }
     if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
       command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||
@@ -8324,7 +8338,7 @@ export class McpApplication {
         } : {}),
       ...(command.name === 'storyforge_product_production_run' || command.name === 'storyforge_product_production_resolve_blocker' ||
         command.name === 'storyforge_product_production_resume' || command.name === 'storyforge_product_production_playtest_confirm' ||
-        command.name === 'storyforge_product_production_performance_start' ||
+        command.name === 'storyforge_product_production_performance_start' || command.name === 'storyforge_product_production_preview_open' ||
         command.name === 'storyforge_open_world_creator_run' ||
         command.name === 'storyforge_open_world_creator_publish' || command.name === 'storyforge_open_world_creator_quality_change' ||
         command.name === 'storyforge_open_world_creator_play' ||
@@ -8751,7 +8765,8 @@ export class McpApplication {
         || command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || command.name === 'storyforge_device_usage_clear'
         || command.name === 'storyforge_device_account_control'
         || command.name === 'storyforge_device_update_control'
-        || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_town_player_action'
+        || command.name === 'storyforge_product_runtime_create' || command.name === 'storyforge_product_production_preview_open'
+        || command.name === 'storyforge_town_player_action'
         || command.name === 'storyforge_avg_authoring_save' || command.name === 'storyforge_avg_authoring_world_select'
         || command.name === 'storyforge_avg_authoring_editor_save' || command.name === 'storyforge_avg_authoring_sound_change'
         || command.name === 'storyforge_avg_authoring_voice_change' || command.name === 'storyforge_avg_authoring_voice_recovery_prepare'
@@ -11400,6 +11415,10 @@ export class McpApplication {
     if (command.name === 'storyforge_product_runtime_create') {
       const { createMcpRuntime } = await import('./runtime')
       return { state: 'committed', result: await createMcpRuntime(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_product_production_preview_open') {
+      const { openMcpProductPreview } = await import('./runtime')
+      return { state: 'committed', result: await openMcpProductPreview(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_avg_authoring_read' || command.name === 'storyforge_avg_authoring_save' ||
       command.name === 'storyforge_avg_authoring_world_choices' || command.name === 'storyforge_avg_authoring_world_select' ||

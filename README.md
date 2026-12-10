@@ -263,7 +263,7 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 用 `storyforge_product_production_quality` 查看同一 Build 的质量门、回执状态和已完成的预览试玩。作者可继续确认披露指定回执的原始 JSON。
 
-用 `storyforge_product_production_playtest_confirm` 选择已完成的原生预览会话。玩过该会话的人在 StoryForge 确认身份。商业文字冒险的作者和独立玩家各自使用不同会话，并在应用中填写评分与反馈。
+共用制作台可用 `storyforge_product_production_preview_open` 请求打开指定 Build 的独立试玩存档。用 `storyforge_product_production_playtest_confirm` 选择已完成的原生预览会话。玩过该会话的人在 StoryForge 确认身份。商业文字冒险的作者和独立玩家各自使用不同会话，并在应用中填写评分与反馈。
 
 用 `storyforge_product_production_performance_start` 在当前授权窗口启动原生 30 分钟浏览器性能验收。可用原操作 ID 查询实际采样进度，或在应用和客户端停止验收。完整测量的原生回执会显示在同一 Build 的质量工作台。
 

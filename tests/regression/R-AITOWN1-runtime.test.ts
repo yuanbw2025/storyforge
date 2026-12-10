@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import Dexie from 'dexie'
 import {
   createInitialAiTownStateV1,
   parseAiTownRuntimeContentV1,
@@ -14,6 +15,7 @@ import {
   runAiTownOfflineBatchV1,
 } from '../../src/lib/ai-town/runtime-api'
 import { db } from '../../src/lib/db/schema'
+import { startProductProductionPreviewV1 } from '../../src/lib/product-production/service'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../../src/lib/product/runtime-api'
 import { commitInteractionPlayerMessage, startInteractionScene } from '../../src/lib/character-interaction/runtime-api'
 import {
@@ -25,6 +27,34 @@ import { currentAiTownContentV1 as content, seedCurrentAiTownRuntimeV1 as runtim
 describe('R-AITOWN1 · 后日谈 AI 小镇产品闭环', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
+
+  it('rolls back the new preview save if authority is revoked after writing the first town scene', async () => {
+    const seeded = await runtimeFixture(undefined, 'AI 小镇预览的原生事务')
+    const target = { scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId }
+    const original = await db.productRuntimeSessions.where('projectId').equals(seeded.scope.projectId).toArray()
+    const seed = 'town-preview-authorization-revoked'
+    let sceneWasWritten = false
+    await expect(startProductProductionPreviewV1(target, { commandId: seed, seed, assertMayCommit: async () => {
+      const stores = Dexie.currentTransaction?.storeNames
+      if (!stores?.includes(db.productRuntimeSessions.name) || !stores.includes(db.productRuntimeEvents.name)) return
+      const session = await db.productRuntimeSessions.where('projectId').equals(seeded.scope.projectId).filter(row => row.seed === seed).first()
+      if (session?.id === undefined) return
+      const events = await db.productRuntimeEvents.where('sessionId').equals(session.id).toArray()
+      if (events.some(event => event.type === 'interaction.scene.started')) {
+        sceneWasWritten = true
+        throw new Error('town preview authority revoked after scene commit check')
+      }
+    } })).rejects.toThrow('town preview authority revoked')
+    expect(sceneWasWritten).toBe(true)
+    expect(await db.productRuntimeSessions.where('projectId').equals(seeded.scope.projectId).toArray()).toEqual(original)
+    const events = await db.productRuntimeEvents.where('projectId').equals(seeded.scope.projectId).toArray()
+    expect(events.every(event => original.some(session => session.id === event.sessionId))).toBe(true)
+
+    const opened = await startProductProductionPreviewV1(target, { commandId: 'town-preview-native-retry',
+      seed: 'town-preview-native-retry', assertMayCommit: async () => {} })
+    expect((await readProductRuntimeState(opened.sessionId)).interaction?.activeScene?.sceneKey).toBe('town.arrival')
+    expect(opened.sessionId).not.toBe(seeded.session.id)
+  })
 
   it('严格验证 4..8 居民、六时段和从住所可达的语义地图', () => {
     const valid = parseAiTownRuntimeContentV1(content())

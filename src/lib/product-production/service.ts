@@ -110,7 +110,6 @@ import {
 import { createProductRuntimeInstanceFromSource } from '../product/runtime-instances'
 import { avgSoundProductionExecutionReadyV1 } from '../avg/sound-production-brief'
 import { avgAudioProcessingExecutionReadyV1 } from '../avg/audio-production-brief'
-import { startAiTownInitialSceneV1 } from '../ai-town/runtime-api'
 import {
   listProductMediaProviderCapabilitiesV1,
   type ProductMediaProviderCapabilityV1,
@@ -2105,13 +2104,8 @@ export async function startProductProductionPreviewV1(input: {
     title: `${details.production.title} · Build #${details.build.buildNumber} 预览`,
     worldGroupId: input.worldGroupId ?? null,
     seed: authority?.seed,
+    initializeAiTownPreview: brief.intent.productType === 'ai-town',
   }, authority?.assertMayCommit)
-  if (brief.intent.productType === 'ai-town') {
-    await startAiTownInitialSceneV1({
-      sessionId: session.id!,
-      commandId: `product-preview:ai-town-scene:${session.id}`,
-    })
-  }
   return { sessionId: session.id!, productType: brief.intent.productType }
 }
 

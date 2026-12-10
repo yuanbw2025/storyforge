@@ -2,6 +2,8 @@ import { startInteractionScene } from '../character-interaction/runtime-api'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../product/runtime-api'
 import type { ProductRuntimeSession } from '../types'
 
+export const aiTownPreviewSceneCommandId = (sessionId: number) => `product-preview:ai-town-scene:${sessionId}`
+
 /**
  * Product-owned launch hook for a newly-created AI town session. Build previews
  * and formal Release sessions must enter the same first frozen interaction

@@ -13,6 +13,7 @@ import {
   preparePreviewProductRuntimeSessionRecordV1,
   prepareReleasedProductRuntimeSessionRecordV1,
   readProductRuntimeState,
+  readProductRuntimeStateVersion,
   type CreateProductRuntimeSessionInput,
 } from './runtime-core'
 import {
@@ -92,6 +93,7 @@ import {
  */
 export interface CreateProductRuntimeInstanceInput {
   scope: WorkspaceScope
+  initializeAiTownPreview?: boolean
   kind: ProductRuntimeKind
   title: string
   productSource: ProductRuntimeSourceV1
@@ -377,6 +379,12 @@ export async function createProductRuntimeInstance(
     source: input.productSource,
     ttrpgProtocol: input.kind === 'ttrpg' ? 2 : undefined,
   })
+  if (input.initializeAiTownPreview &&
+    (input.productSource.kind !== 'build' || playable.runtimePackage.productType !== 'ai-town')) {
+    throw new Error('[instance] 小镇预览的初始场景必须绑定当前小镇 Build')
+  }
+  const initializeAiTownPreview = input.initializeAiTownPreview
+    ? await import('../ai-town/launch') : undefined
   const runtimePackage = playable.runtimePackage as ProductRuntimePackageWithTtrpgV2
   const expectedKind = sessionKindForProduct(runtimePackage.productType)
   if (input.kind !== expectedKind) {
@@ -596,7 +604,7 @@ export async function createProductRuntimeInstance(
     db.productProductionBriefs,
     db.productBuilds,
     db.productRuntimeEvents,
-    ...(chatUpgrade ? [db.agentRuns] : []),
+    ...(chatUpgrade || initializeAiTownPreview ? [db.agentRuns] : []),
   ), async () => {
     if (assertCommitAuthority) await assertCommitAuthority()
     const currentScope = await resolveScope({ scope })
@@ -689,6 +697,13 @@ export async function createProductRuntimeInstance(
     if (openContinuation && continuationParent) await cloneTtrpgRuntimePreservedExtensionsV1({ parent: continuationParent, child: boundSession,
       throughSequence: openContinuation.expectedParentSequence, state: initialState,
       events: await db.productRuntimeEvents.where('sessionId').equals(continuationParent.id!).sortBy('sequence') })
+    if (initializeAiTownPreview) {
+      const sessionId = boundSession.id!
+      const head = assertCommitAuthority ? await readProductRuntimeStateVersion(sessionId) : undefined
+      await initializeAiTownPreview.startAiTownInitialSceneV1({ sessionId, commandId: initializeAiTownPreview.aiTownPreviewSceneCommandId(sessionId),
+        authority: head && assertCommitAuthority ? { baseSequence: head.sequence, baseStateHash: head.stateHash,
+          assertCommitAuthority } : undefined })
+    }
     if (assertCommitAuthority) await assertCommitAuthority()
     return boundSession
   })
@@ -701,6 +716,7 @@ export async function createProductRuntimeInstanceFromSource(input: {
   title: string
   worldGroupId?: number | null
   seed?: string
+  initializeAiTownPreview?: boolean
 }, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeSession> {
   const playable = await verifyProductRuntimeSource({
     scope: input.scope,
@@ -714,6 +730,7 @@ export async function createProductRuntimeInstanceFromSource(input: {
     title: input.title,
     worldGroupId: input.worldGroupId,
     seed: input.seed,
+    initializeAiTownPreview: input.initializeAiTownPreview,
   }, assertCommitAuthority)
 }
 

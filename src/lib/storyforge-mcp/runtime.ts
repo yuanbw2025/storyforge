@@ -8,9 +8,12 @@ import type { ProductRuntimeSession } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { requireMcpProduction } from './production'
 
 type Owner = WorkspaceOwnershipResolution
 type RuntimeCreate = McpToolArguments['storyforge_product_runtime_create']
+type PreviewOpen = McpToolArguments['storyforge_product_production_preview_open']
+type PreviewTarget = Pick<PreviewOpen, 'productionId' | 'buildId'>
 const PAGE_SIZE = 25
 
 function runtimeSummary(session: ProductRuntimeSession & { id: number }) {
@@ -71,4 +74,68 @@ export async function createMcpRuntime(owner: Owner, auth: McpAuthorization, arg
     throw new Error('The exact native player instance could not be verified.')
   }
   return saved
+}
+
+const previewChanged = () => new McpActionError('conflict', 'Select the current Build and its verified preview and package hashes.')
+const previewSeed = (operationId: string) => `mcp.product.preview.${operationId}`
+
+async function requireOwnedSharedPreview(owner: Owner, input: PreviewTarget) {
+  const [production, build] = await Promise.all([requireMcpProduction(owner, input.productionId), db.productBuilds.get(input.buildId)])
+  if (production.productType === 'text-open-world' || production.productType === 'avg' || build?.productionId !== production.id
+    || !await assertRecordInScope(owner.scope, 'productBuilds', build, { owner: 'work' })) throw mcpUnavailable()
+  return { production, build }
+}
+
+export async function checkMcpProductPreview(owner: Owner, input: PreviewOpen) {
+  const { production, build } = await requireOwnedSharedPreview(owner, input)
+  if (build.buildNumber !== production.currentBuildNumber || !['preview-ready', 'release-ready', 'released'].includes(build.status)
+    || build.previewHash !== input.previewHash || build.packageHash !== input.packageHash) throw previewChanged()
+  if (input.worldGroupId !== undefined && !await assertRecordInScope(owner.scope, 'worldGroups',
+    await db.worldGroups.get(input.worldGroupId), { owner: 'world' })) throw mcpUnavailable()
+  const source = { kind: 'build' as const, productBuildId: input.buildId, expectedPreviewHash: input.previewHash }
+  const verified = await verifyProductRuntimeSource({ scope: owner.scope, source, ttrpgProtocol: 2 }).catch(() => { throw previewChanged() })
+  if (verified.runtimePackage.productType !== production.productType || verified.runtimeSourceHash !== input.packageHash) throw previewChanged()
+  return { title: production.title, buildNumber: build.buildNumber, productType: production.productType,
+    previewHash: build.previewHash, packageHash: verified.runtimeSourceHash, worldGroupId: input.worldGroupId ?? null }
+}
+
+export async function recoverMcpProductPreview(owner: Owner, input: PreviewTarget, operationId: string) {
+  const { production, build } = await requireOwnedSharedPreview(owner, input)
+  const command = await db.productProductionCommands.where('[productionId+commandId]').equals([input.productionId, operationId]).first()
+  if (!command || command.type !== 'request-preview' || command.status !== 'succeeded'
+    || !await assertRecordInScope(owner.scope, 'productProductionCommands', command, { owner: 'work' })) return undefined
+  const result = JSON.parse(command.resultJson)
+  if (result.buildNumber !== build.buildNumber || result.previewHash !== build.previewHash || result.packageHash !== build.packageHash) return undefined
+  const sessions = (await readBoundInstances(owner.scope)).filter(session => session.seed === previewSeed(operationId)
+    && session.productBuildId === input.buildId && session.productReleaseId == null && session.kind === production.productType)
+  if (sessions.length !== 1 || sessions[0].id == null) return undefined
+  const session = sessions[0]
+  if (session.kind === 'ai-town') {
+    const { aiTownPreviewSceneCommandId } = await import('../ai-town/launch')
+    const scene = await db.productRuntimeEvents.where('[sessionId+commandId]')
+      .equals([session.id!, aiTownPreviewSceneCommandId(session.id!)]).first()
+    if (scene?.type !== 'interaction.scene.started' || scene.projectId !== session.projectId
+      || (scene.worldGroupId ?? null) !== (session.worldGroupId ?? null)) return undefined
+  }
+  const native = await readMcpRuntime(owner, session.id!)
+  return native.runtimeSourceHash === build.packageHash ? { ...native, productionId: input.productionId, buildId: input.buildId,
+    previewHash: build.previewHash, buildNumber: build.buildNumber } : undefined
+}
+
+export async function openMcpProductPreview(owner: Owner, auth: McpAuthorization, input: PreviewOpen, operationId: string) {
+  const reviewed = await checkMcpProductPreview(owner, input)
+  const { startProductProductionPreviewV1 } = await import('../product-production/service')
+  const opened = await startProductProductionPreviewV1({ scope: owner.scope, productionId: input.productionId,
+    expectedBuildId: input.buildId, expectedPreviewHash: reviewed.previewHash, worldGroupId: reviewed.worldGroupId }, {
+    commandId: operationId, seed: previewSeed(operationId), assertMayCommit: async () => {
+      await assertWorkspaceCommitAuthority(auth)
+      const [production, build] = await Promise.all([db.productProductions.get(input.productionId), db.productBuilds.get(input.buildId)])
+      if (production?.currentBuildNumber !== reviewed.buildNumber || build?.previewHash !== reviewed.previewHash
+        || build.packageHash !== reviewed.packageHash) throw previewChanged()
+    },
+  })
+  const actual = await recoverMcpProductPreview(await readAuthorizedWorkspace(auth), input, operationId)
+  if (!actual || actual.sessionId !== opened.sessionId || actual.worldGroupId !== reviewed.worldGroupId
+    || actual.runtimeSourceHash !== reviewed.packageHash) throw new Error('The original native preview save could not be verified.')
+  return actual
 }

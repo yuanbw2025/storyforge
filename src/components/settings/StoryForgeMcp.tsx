@@ -521,6 +521,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_quality_read: '披露当前 Build 的原生质量回执',
   storyforge_product_production_playtest_confirm: '记录当前 Build 的原生试玩验收',
   storyforge_product_production_performance_start: '开始当前 Build 的浏览器性能验收',
+  storyforge_product_production_preview_open: '开启当前 Build 的独立预览存档',
   storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
   storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
   storyforge_ttrpg_production_original_query: '查询所选跑团制作尝试的原本机回执',
@@ -1641,6 +1642,17 @@ function ProductPerformanceApproval({ review, zh }: { review: McpApproval['produ
   </div>
 }
 
+function ProductRuntimeApproval({ review, zh }: { review: McpApproval['productRuntime']; zh: boolean }) {
+  if (!review) return null
+  const source = review.kind === 'preview' ? (zh ? '冻结预览' : 'Frozen preview') : (zh ? '产品发布' : 'Product release')
+  return <div className="mt-2 space-y-1 break-words text-sm">
+    <p>{review.productType} · {review.label}</p>
+    <p className="break-all">{source} · <code>{review.sourceHash}</code></p>
+    <p className="break-all">{zh ? '存档来源' : 'Save source'} · <code>{review.runtimeSourceHash}</code></p>
+    {review.worldGroupId && <p>{zh ? '世界分组' : 'World group'} · #{review.worldGroupId}</p>}
+  </div>
+}
+
 function ProductBlockerReview({ review, zh }: { review: McpApproval['productBlocker']; zh: boolean }) {
   if (!review) return null
   const { accounting, action, buildNumber, disposition, draft, failureCode, note, originalResponse, taskKey } = review
@@ -2707,12 +2719,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all">{zh ? '运行包' : 'Runtime package'} · <code>{approval.productPublish.packageHash}</code></p>
       <p className="break-all">{zh ? '发布确认' : 'Release intent'} · <code>{approval.productPublish.adoptionIntentHash}</code></p>
     </div>}
-    {approval.productRuntime && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.productRuntime.productType} · {approval.productRuntime.releaseLabel}</p>
-      <p className="break-all">{zh ? '产品发布' : 'Product release'} · <code>{approval.productRuntime.releaseHash}</code></p>
-      <p className="break-all">{zh ? '存档来源' : 'Save source'} · <code>{approval.productRuntime.runtimeSourceHash}</code></p>
-      {approval.productRuntime.worldGroupId && <p>{zh ? '世界分组' : 'World group'} · #{approval.productRuntime.worldGroupId}</p>}
-    </div>}
+    <ProductRuntimeApproval review={approval.productRuntime} zh={zh} />
     {approval.ttrpgSave && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.ttrpgSave.title} · #{approval.ttrpgSave.sequence}</p>
       {approval.ttrpgSave.source && <p>{zh ? '源检查点' : 'Source checkpoint'} · {approval.ttrpgSave.source}</p>}
