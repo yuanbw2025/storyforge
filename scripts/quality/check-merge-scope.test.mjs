@@ -1526,3 +1526,10 @@ test('registry field captions retain resource checks while translation-only edit
   assert.ok(!translated.units.includes('tests/regression/R-EDITOR6-registered-replacement.test.ts'))
   for (const file of ['src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts']) assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-registry-caption-surfaces.test.tsx'))
 })
+
+test('render helper caption changes select their actual form display check', () => {
+  for (const file of ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))
+})

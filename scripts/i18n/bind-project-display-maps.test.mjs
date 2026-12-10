@@ -18,6 +18,47 @@ function transform(source) {
   return bindProjectDisplayMaps('src/pages/Card.tsx', source, occurrences)
 }
 
+test('binds only directly displayed parameters of closed local render helpers', () => {
+  const result = transform(`export function Card({value,change}){
+ const field=(id:string,label:string,min:number)=><label key={id}>{label}<input value={value[id]} min={min} onChange={e=>change(id,e.target.value)}/></label>;
+ return <>{field('title','标题',1)}{field('name','姓名',2)}</>
+}`)
+  assert.equal(result.bindings.length, 2)
+  assert.match(result.source, /field\('title',sfDisplayCopy.text\(/)
+  assert.match(result.source, /field\('name',sfDisplayCopy.text\(/)
+  assert.match(result.source, /key=\{id\}>\{label\}<input value=\{value\[id\]\} min=\{min\} onChange=\{e=>change\(id,e.target.value\)\}/)
+  assert.equal(collectProjectCopyBindings(ts.createSourceFile('src/pages/Card.tsx', result.source, ts.ScriptTarget.Latest, true)).length, 2)
+  assert.equal(transform(result.source).bindings.length, 0)
+})
+
+test('rejects helper captions used as data, identities, conditions, callbacks or escaped values', () => {
+  for (const body of ['<input value={label}/>', '<label key={label}>{label}</label>', '<label>{label === "标题" ? "x" : "y"}</label>', '<label>{label && "x"}</label>', '<button onClick={()=>save(label)}>{label}</button>', '<option>{label}</option>', '<label>{other(label)}</label>', '<label>{label}{eval("label")}</label>']) {
+    const source = `export function Card(){const field=(id,label)=>${body};return <>{field('id','标题')}</>}`
+    assert.equal(transform(source).source, source, body)
+  }
+  for (const usage of ['const escaped=field;', 'field("id","标题");', 'const memo=useMemo(()=>field("id","标题"),[]);']) {
+    const source = `export function Card(){const field=(id,label)=><label>{label}</label>;${usage}return <>{field('id','标题')}</>}`
+    assert.equal(transform(source).source, source, usage)
+  }
+  const moduleHelper = `export const field=(id,label)=><label>{label}</label>;export function Card(){return <>{field('id','标题')}</>}`
+  assert.equal(transform(moduleHelper).source, moduleHelper)
+})
+
+test('shared private render helpers keep their bodies and give each component a live reader', () => {
+  const helper = `function caption(id,label){return <label key={id}>{label}</label>}`
+  const source = `${helper}\nconst hint=(label)=><p>{label}</p>;export function First(){return <>{caption('id','标题')}{hint('提示')}</>}export function Second(){return <>{caption('other','姓名')}</>}`
+  const result = transform(source)
+  assert.equal(result.bindings.length, 3)
+  assert.ok(result.source.includes(helper))
+  assert.match(result.source, /const hint=\(label\)=><p>\{label\}<\/p>/)
+  assert.equal((result.source.match(/=useSfDisplayCopy\(\)/g) ?? []).length, 2)
+  assert.equal(transform(result.source).bindings.length, 0)
+  for (const extra of ['export {caption};', 'const escaped=caption;', 'caption("id","标题");']) {
+    const unsafe = `${helper}${extra}export function Card(){return <>{caption('id','标题')}</>}`
+    assert.equal(transform(unsafe).source, unsafe)
+  }
+})
+
 test('localizes only live display lookups and keeps option values and local declarations', () => {
   const result = transform(`'use client';
 const LABELS:Record<string,string>={ready:'就绪',done:'完成'};

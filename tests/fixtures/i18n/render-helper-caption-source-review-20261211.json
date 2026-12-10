@@ -1,0 +1,308 @@
+{
+  "schema": "storyforge.i18n.source-token-revalidation.v1",
+  "baseCommit": "e038a73106fda8d8efd2af9c07f5ebd03b103ca7",
+  "records": [
+    {
+      "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
+      "previousContentHash": "b21db023fcb814226cfe36cbd254a118b926badfa19c5a71616e128c70a3d850",
+      "contentHash": "ce64acdf3fe6fda8e7ae8d0fec024eb6a8b36a1663a7f1240241ae86d132a82f",
+      "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
+      "count": 1,
+      "unchangedDeclaration": true,
+      "previousRefs": [
+        {
+          "start": 7292,
+          "end": 7302,
+          "line": 159,
+          "role": "className-only"
+        },
+        {
+          "start": 7974,
+          "end": 7984,
+          "line": 172,
+          "role": "className-only"
+        },
+        {
+          "start": 8720,
+          "end": 8730,
+          "line": 184,
+          "role": "className-only"
+        },
+        {
+          "start": 9162,
+          "end": 9172,
+          "line": 191,
+          "role": "className-only"
+        },
+        {
+          "start": 9555,
+          "end": 9565,
+          "line": 199,
+          "role": "className-only"
+        },
+        {
+          "start": 10325,
+          "end": 10335,
+          "line": 212,
+          "role": "className-only"
+        },
+        {
+          "start": 11300,
+          "end": 11310,
+          "line": 240,
+          "role": "className-only"
+        },
+        {
+          "start": 13256,
+          "end": 13266,
+          "line": 274,
+          "role": "className-only"
+        },
+        {
+          "start": 15259,
+          "end": 15269,
+          "line": 303,
+          "role": "className-only"
+        },
+        {
+          "start": 16291,
+          "end": 16301,
+          "line": 324,
+          "role": "className-only"
+        },
+        {
+          "start": 17852,
+          "end": 17862,
+          "line": 361,
+          "role": "className-only"
+        },
+        {
+          "start": 23304,
+          "end": 23314,
+          "line": 475,
+          "role": "className-only"
+        },
+        {
+          "start": 31730,
+          "end": 31740,
+          "line": 642,
+          "role": "className-only"
+        },
+        {
+          "start": 32530,
+          "end": 32540,
+          "line": 656,
+          "role": "className-only"
+        },
+        {
+          "start": 33113,
+          "end": 33123,
+          "line": 669,
+          "role": "className-only"
+        },
+        {
+          "start": 33981,
+          "end": 33991,
+          "line": 683,
+          "role": "className-only"
+        },
+        {
+          "start": 35566,
+          "end": 35576,
+          "line": 720,
+          "role": "className-only"
+        },
+        {
+          "start": 36580,
+          "end": 36590,
+          "line": 745,
+          "role": "className-only"
+        },
+        {
+          "start": 37337,
+          "end": 37347,
+          "line": 758,
+          "role": "className-only"
+        },
+        {
+          "start": 37759,
+          "end": 37769,
+          "line": 765,
+          "role": "className-only"
+        },
+        {
+          "start": 38357,
+          "end": 38367,
+          "line": 776,
+          "role": "className-only"
+        },
+        {
+          "start": 38735,
+          "end": 38745,
+          "line": 785,
+          "role": "className-only"
+        },
+        {
+          "start": 39527,
+          "end": 39537,
+          "line": 800,
+          "role": "className-only"
+        },
+        {
+          "start": 40342,
+          "end": 40352,
+          "line": 814,
+          "role": "className-only"
+        }
+      ],
+      "currentRefs": [
+        {
+          "start": 7417,
+          "end": 7427,
+          "line": 163,
+          "role": "className-only"
+        },
+        {
+          "start": 8099,
+          "end": 8109,
+          "line": 176,
+          "role": "className-only"
+        },
+        {
+          "start": 8845,
+          "end": 8855,
+          "line": 188,
+          "role": "className-only"
+        },
+        {
+          "start": 9287,
+          "end": 9297,
+          "line": 195,
+          "role": "className-only"
+        },
+        {
+          "start": 9680,
+          "end": 9690,
+          "line": 203,
+          "role": "className-only"
+        },
+        {
+          "start": 10450,
+          "end": 10460,
+          "line": 216,
+          "role": "className-only"
+        },
+        {
+          "start": 11425,
+          "end": 11435,
+          "line": 244,
+          "role": "className-only"
+        },
+        {
+          "start": 13381,
+          "end": 13391,
+          "line": 278,
+          "role": "className-only"
+        },
+        {
+          "start": 15384,
+          "end": 15394,
+          "line": 307,
+          "role": "className-only"
+        },
+        {
+          "start": 16416,
+          "end": 16426,
+          "line": 328,
+          "role": "className-only"
+        },
+        {
+          "start": 17977,
+          "end": 17987,
+          "line": 365,
+          "role": "className-only"
+        },
+        {
+          "start": 23429,
+          "end": 23439,
+          "line": 479,
+          "role": "className-only"
+        },
+        {
+          "start": 31970,
+          "end": 31980,
+          "line": 646,
+          "role": "className-only"
+        },
+        {
+          "start": 32770,
+          "end": 32780,
+          "line": 660,
+          "role": "className-only"
+        },
+        {
+          "start": 33353,
+          "end": 33363,
+          "line": 673,
+          "role": "className-only"
+        },
+        {
+          "start": 34221,
+          "end": 34231,
+          "line": 687,
+          "role": "className-only"
+        },
+        {
+          "start": 35806,
+          "end": 35816,
+          "line": 724,
+          "role": "className-only"
+        },
+        {
+          "start": 37116,
+          "end": 37126,
+          "line": 749,
+          "role": "className-only"
+        },
+        {
+          "start": 37873,
+          "end": 37883,
+          "line": 762,
+          "role": "className-only"
+        },
+        {
+          "start": 38295,
+          "end": 38305,
+          "line": 769,
+          "role": "className-only"
+        },
+        {
+          "start": 38971,
+          "end": 38981,
+          "line": 780,
+          "role": "className-only"
+        },
+        {
+          "start": 39349,
+          "end": 39359,
+          "line": 789,
+          "role": "className-only"
+        },
+        {
+          "start": 40473,
+          "end": 40483,
+          "line": 804,
+          "role": "className-only"
+        },
+        {
+          "start": 41288,
+          "end": 41298,
+          "line": 818,
+          "role": "className-only"
+        }
+      ],
+      "category": "machine-contract",
+      "reason": "Tailwind CSS utility class list assigned to labelClass; not the label content."
+    }
+  ]
+}

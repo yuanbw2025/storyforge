@@ -23827,7 +23827,7 @@
     },
     {
       "file": "src/components/ttrpg/TtrpgProductionWizard.tsx",
-      "contentHash": "b21db023fcb814226cfe36cbd254a118b926badfa19c5a71616e128c70a3d850",
+      "contentHash": "ce64acdf3fe6fda8e7ae8d0fec024eb6a8b36a1663a7f1240241ae86d132a82f",
       "literalHash": "e4330f96345c34428d2ee3d4efb7de5d306220537d688ab3f008aa642b79f5c0",
       "count": 1,
       "reason": "Tailwind CSS utility class list assigned to labelClass; not the label content.",
@@ -23860,6 +23860,10 @@
         {
           "path": "tests/fixtures/i18n/settings-resource-caption-source-review-20261210.json",
           "sha256": "45d4e1225efe8b00c041817c7c3fa6f4d171d93d02783f85787937f39a38c1d6"
+        },
+        {
+          "path": "tests/fixtures/i18n/render-helper-caption-source-review-20261211.json",
+          "sha256": "cf1cd942a20f80d74a26beba17175ed9d8af85b519fbd7b77e3256903a75a5af"
         }
       ]
     },

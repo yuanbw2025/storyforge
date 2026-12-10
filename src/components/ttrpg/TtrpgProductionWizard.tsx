@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
@@ -37,6 +38,9 @@ export default function TtrpgProductionWizard(props: {
   sourceSelection: ProductProductionSourceSelectionV1 | null;
   sourceLabel?: string;
 }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy4 = useSfProjectCopy4()
 
   const sfProjectCopy3 = useSfProjectCopy3()
@@ -635,9 +639,9 @@ const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfP
         {step === 4 && (
           <>
             <div className="space-y-3 md:col-span-2">
-              {boolean("允许玩家自定义完整角色卡", "allowCustomSheets")}
-              {boolean("允许 AI 按规则生成角色卡", "allowAiGeneration")}
-              {boolean("开团前必须由 KP 审核角色卡", "requireGmApproval")}
+              {boolean(sfDisplayCopy.text("/source_ab0351e94ddad2edd7aafe0d"), "allowCustomSheets")}
+              {boolean(sfDisplayCopy.text("/source_0dcec05b6264b63cdc91a98d"), "allowAiGeneration")}
+              {boolean(sfDisplayCopy.text("/source_416d39e5103ac3abe78af758"), "requireGmApproval")}
             </div>
             <label className={labelClass}><SfProjectMessage id="/source_6c4bfdea97761a715926a632" params={{p0: (<select
                 className={inputClass}
@@ -728,19 +732,19 @@ const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfP
                 }
               />)}} /></label>
             <div className="space-y-2">
-              {boolean("失败也推进剧情并产生明确代价", "failForward")}
-              {boolean("允许脱离主线自由探索", "freeRoam")}
+              {boolean(sfDisplayCopy.text("/source_c7c7999f62093e44774249d1"), "failForward")}
+              {boolean(sfDisplayCopy.text("/source_bfe926d2daf8ece998441e55"), "freeRoam")}
             </div>
           </>
         )}
         {step === 6 && (
           <>
             <div className="space-y-2">
-              {boolean("角色私人频道", "characterPrivateChannels")}
-              {boolean("KP 秘密与准备信息", "gmSecrets")}
-              {boolean("隐藏 NPC 内部状态", "hiddenNpcState")}
-              {boolean("玩家之间可私聊", "interPlayerWhispers")}
-              {boolean("所有揭示保留审计轨迹", "revealAuditTrail")}
+              {boolean(sfDisplayCopy.text("/source_ec9d06daaf2bdf956a81b356"), "characterPrivateChannels")}
+              {boolean(sfDisplayCopy.text("/source_20d303cfa1a49d543d62f598"), "gmSecrets")}
+              {boolean(sfDisplayCopy.text("/source_307d79a448e26039f6fe2ade"), "hiddenNpcState")}
+              {boolean(sfDisplayCopy.text("/source_af1309a609691b35c01e49a8"), "interPlayerWhispers")}
+              {boolean(sfDisplayCopy.text("/source_bf7d6cde896224808899c5b6"), "revealAuditTrail")}
             </div>
             <label className={labelClass}><SfProjectMessage id="/source_9887a2bdd50b9afabf1e12c4" params={{p0: (<select
                 className={inputClass}
@@ -770,8 +774,8 @@ const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfP
                 placeholder={sfProjectCopy3.text("/source_c1cf8a29541a84c6660bff31")}
               />)}} /></label>
             <div className="space-y-2">
-              {boolean("必须进行 Session Zero", "sessionZeroRequired")}
-              {boolean("开放离桌，无需解释", "openDoor")}
+              {boolean(sfDisplayCopy.text("/source_cc170f417628b7b34d49d69d"), "sessionZeroRequired")}
+              {boolean(sfDisplayCopy.text("/source_931217914f88b48a001df04a"), "openDoor")}
             </div>
             <label className={labelClass}><SfProjectMessage id="/source_fc58914dc631903fd220447e" params={{p0: (<input
                 className={inputClass}
@@ -789,13 +793,13 @@ const sfStepLabels = [sfProjectCopy.text("/source_9ed2ebfd4b78fcd904ea9cd7"),sfP
                 onChange={(event) => patch({ visualStyle: event.target.value })}
               />)}} /></label>
             <div className="grid gap-2 sm:grid-cols-2 md:col-span-2 lg:grid-cols-4">
-              {boolean("场景图", "sceneImages")}
-              {boolean("角色立绘", "characterPortraits")}
-              {boolean("立绘表情", "characterExpressions")}
-              {boolean("物品图标", "itemIcons")}
-              {boolean("可揭示讲义", "handouts")}
-              {boolean("地图", "maps")}
-              {boolean("棋子 / Token", "tokens")}
+              {boolean(sfDisplayCopy.text("/source_bd7533862b4c778efd964816"), "sceneImages")}
+              {boolean(sfDisplayCopy.text("/source_82d38587d720c0a1bb0e8823"), "characterPortraits")}
+              {boolean(sfDisplayCopy.text("/source_ed971cc9aee0e7ea2e158903"), "characterExpressions")}
+              {boolean(sfDisplayCopy.text("/source_e531643f63d70a737a3d2393"), "itemIcons")}
+              {boolean(sfDisplayCopy.text("/source_23d9b5e1d0e911beb5cbeb59"), "handouts")}
+              {boolean(sfDisplayCopy.text("/source_41ab2e0ecbec6674679cf06c"), "maps")}
+              {boolean(sfDisplayCopy.text("/source_f3554959441ac944b1e1e8a1"), "tokens")}
             </div>
             <label className={labelClass}><SfProjectMessage id="/source_4057673fc22e0f40c049b7ad" params={{p0: (<select
                 className={inputClass}

@@ -71,6 +71,7 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
     return false
   }
   function symbolOf(node) {
+    if (ts.isExportSpecifier(node.parent)) return checker.getExportSpecifierLocalTargetSymbol(node.parent)
     return ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
       ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node)
   }
@@ -321,6 +322,47 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
         if (read.option) options.add(read.option)
       }
       for (const option of options) edits.push({ start: option.openingElement.end - 1, end: option.openingElement.end - 1, text: ' value={' + parameter.name.text + '}' })
+    }
+  }
+  // Local render helpers may receive captions alongside field IDs and values.
+  // Prove each caption parameter has only direct JSX display reads, and every
+  // helper reference is an inline render call. Never translate its other args.
+  for (const declaration of nodes.filter(n => ts.isVariableDeclaration(n) || ts.isFunctionDeclaration(n))) {
+    if (!declaration.name || !ts.isIdentifier(declaration.name) || !/^[a-z]/.test(declaration.name.text)) continue
+    const isFunction = ts.isFunctionDeclaration(declaration)
+    if (!isFunction && (!declaration.initializer || !(declaration.parent.flags & ts.NodeFlags.Const))) continue
+    const helper = isFunction ? declaration : unwrap(declaration.initializer), owner = component(declaration)
+    const statement = isFunction ? declaration : declaration.parent.parent
+    if (!owner && (!ts.isSourceFile(statement.parent) || statement.modifiers?.length)) continue
+    if (!(ts.isArrowFunction(helper) || ts.isFunctionExpression(helper) || ts.isFunctionDeclaration(helper)) || !helper.body
+      || ts.isFunctionExpression(helper) && helper.name || helper.asteriskToken
+      || helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
+      || helper.parameters.some(p => !ts.isIdentifier(p.name) || p.dotDotDotToken || p.initializer)) continue
+    const helperNodes = []
+    function scan(node) { helperNodes.push(node); ts.forEachChild(node, scan) }
+    scan(helper.body)
+    if (helperNodes.some(n => ts.isIdentifier(n) && ['arguments', 'eval'].includes(n.text))) continue
+    const symbol = checker.getSymbolAtLocation(declaration.name)
+    const references = nodes.filter(n => ts.isIdentifier(n) && n !== declaration.name && symbolOf(n) === symbol)
+    const calls = references.map(n => n.parent)
+    if (!calls.length || calls.some((call, index) => !ts.isCallExpression(call) || call.expression !== references[index]
+      || call.questionDotToken || call.arguments.some(ts.isSpreadElement) || !displayed(call) || !component(call)
+      || owner && component(call) !== owner)) continue
+    for (const [index, parameter] of helper.parameters.entries()) {
+      const parameterSymbol = checker.getSymbolAtLocation(parameter.name)
+      const reads = helperNodes.filter(n => ts.isIdentifier(n) && symbolOf(n) === parameterSymbol)
+      const directDisplay = node => {
+        let current = node
+        while (ts.isParenthesizedExpression(current.parent) || ts.isNonNullExpression(current.parent)) current = current.parent
+        return ts.isJsxExpression(current.parent) && displayed(current)
+      }
+      if (!reads.length || !reads.every(directDisplay)) continue
+      for (const call of calls) {
+        const argument = call.arguments[index], item = argument && ts.isStringLiteralLike(argument) ? translatable(argument) : undefined
+        if (!item || edits.some(e => e.start <= argument.getStart(tree) && e.end >= argument.end)) continue
+        edits.push({ start: argument.getStart(tree), end: argument.end,
+          text: translated(argument.getText(tree), argument.getStart(tree), [item], component(call), 'render-helper:' + declaration.name.text + ':' + parameter.name.text) })
+      }
     }
   }
   if (!bindings.length) return { source, bindings, skipped }
