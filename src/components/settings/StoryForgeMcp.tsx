@@ -717,6 +717,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_intent_adopt: '核对准确行动建议并提交原生风险审查',
   storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
   storyforge_ttrpg_open_private_choice_preview: '核对保密裁定中可告知的代价',
+  storyforge_ttrpg_open_intent_reject: '确认放弃跑团行动建议或补齐回执',
   storyforge_ttrpg_open_private_choice_disclose: '向有权选择的角色告知必要代价',
   storyforge_ttrpg_open_consequence_choose: '以获准真人席位确认本次行动后果',
   storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
@@ -3210,6 +3211,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.ttrpgOpen.part === 'intent-review' ? (zh ? '披露此席位的行动裁定选项' : 'Disclose the rules and choices visible to this player')
             : approval.ttrpgOpen.part === 'intent-clarify' ? (zh ? '保存本人补充的行动意图' : 'Save this player’s clarification')
             : approval.ttrpgOpen.part === 'intent-adopt' ? (zh ? '将此行动建议提交风险审查' : 'Send this action suggestion to risk review')
+            : approval.ttrpgOpen.part === 'intent-reject' ? (zh ? '放弃此行动建议' : 'Reject this action suggestion')
+            : approval.ttrpgOpen.part === 'intent-reject-receipt' ? (zh ? '补齐原放弃记录' : 'Reconcile the original rejection receipt')
           : approval.ttrpgOpen.audience === 'host-private' ? (zh ? '仅提问者与主持可见' : 'Visible to the questioner and host')
             : (zh ? '本桌真人席位可见' : 'Visible to the human seats at this table')}
         {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
@@ -3250,6 +3253,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           {zh ? '本次保留费用上限' : 'Reserved cost limit'} · USD {approval.ttrpgOpen.intent.maximumCostUsd}
         </p>}
         {approval.ttrpgOpen.intent.candidateHash && <code className="text-xs">{approval.ttrpgOpen.intent.candidateHash}</code>}
+        {approval.ttrpgOpen.intent.rawResponseHash && <p className="break-all">
+          {zh ? '原始答复' : 'Original response'} · <code>{approval.ttrpgOpen.intent.rawResponseHash}</code></p>}
+        {approval.ttrpgOpen.intent.rejectionSequence != null && <p>
+          {zh ? '原放弃事件' : 'Original rejection event'} · #{approval.ttrpgOpen.intent.rejectionSequence}</p>}
         {approval.ttrpgOpen.intent.method && <p>{zh ? '行动方式' : 'Method'} · {approval.ttrpgOpen.intent.method}</p>}
         {!!approval.ttrpgOpen.intent.targets?.length && <p>{zh ? '行动对象' : 'Targets'} · {approval.ttrpgOpen.intent.targets.join('、')}</p>}
         {approval.ttrpgOpen.intent.attempt !== undefined && <p>{zh ? '本次补充' : 'Clarification attempt'} · {approval.ttrpgOpen.intent.attempt} / 3</p>}

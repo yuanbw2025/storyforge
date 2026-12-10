@@ -1518,6 +1518,8 @@ export interface McpToolArguments {
     expectedCount: number; selection: { goal: string; method: string | null; targetRefs: string[]; requestedOutcome: string | null };
     effectBindings?: TtrpgOpenRuleRequestV1['effectBindings']; discovery?: TtrpgOpenRuleRequestV1['discovery'] }
   storyforge_ttrpg_open_intent_adopt: McpToolArguments['storyforge_ttrpg_open_intent_review'] & { clarificationHash?: string }
+  storyforge_ttrpg_open_intent_reject: McpToolArguments['storyforge_ttrpg_open_intent_review'] & {
+    change: { kind: 'reject' } | { kind: 'finish-receipt'; rejectionSequence: number } }
   storyforge_ttrpg_open_risk_decide: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
     operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
   storyforge_ttrpg_open_private_choice_preview: McpToolArguments['storyforge_ttrpg_open_table_read'] & {

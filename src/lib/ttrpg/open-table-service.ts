@@ -45,7 +45,7 @@ import { ttrpgOpenGateBasisJsonV1, ttrpgOpenGateHumanActorsV1 } from './open-ter
 import { chooseTtrpgOpenGateRecoveryV1 } from './open-gate-recovery'
 import { ttrpgOpenSituationEffectWorkV1 } from './open-situation-cycle'
 /** Player desk adapter: real scoped APIs, sanitized read model and durable candidates. */
-import { rejectTtrpgOpenIntentCandidateV1 } from './open-intent-disposition'
+import { readTtrpgOpenIntentRejectionV1, rejectTtrpgOpenIntentCandidateV1 } from './open-intent-disposition'
 import { db } from '../db/schema'
 import type { WorkspaceScope, AIConfig, ProductRuntimeEvent, ProductRuntimeSession } from '../types'
 import { listTtrpgOpenHumanDirectionsV1 } from './open-human-directions'
@@ -287,7 +287,8 @@ export async function readTtrpgOpenTableV1(input: Pick<TtrpgOpenTableInputV1, 's
   const runs = await readTtrpgOpenModelCallRunsV1({ ...input, calls: f.runtime.openRun!.coordination.calls })
   const pendingRejections = run.coordination.calls.filter(c => c.intentRejection && run.coordination.epochs.find(e => e.epochKey === c.authorizationEpochKey)?.viewerKey === input.viewerKey).flatMap(c => {
     const owner = runs.find(r => r.contractHash === c.runContractHash)
-    return owner?.id && owner.status !== 'failed' ? [{ runId: owner.id, requestKey: c.requestKey, candidateHash: c.intentRejection!.candidateHash }] : []
+    return owner?.id && owner.status !== 'failed' ? [{ runId: owner.id, requestKey: c.requestKey, candidateHash: c.intentRejection!.candidateHash,
+      rejectionSequence: c.intentRejection!.sourceRef.sequence }] : []
   })
   const pendingCancellations: string[] = []
   for (const c of run.coordination.calls.filter(c => c.status === 'failed' && c.terminalReason === 'cancelled-before-dispatch'
@@ -1132,9 +1133,16 @@ export async function finishTtrpgOpenTableWindowV1(input: TtrpgOpenTableInputV1,
     ...(authority && { assertCurrentCommit: authority.assertCurrent }) })
 }
 
-export async function rejectTtrpgOpenTableIntentV1(input: TtrpgOpenTableInputV1 & { runId: number; requestKey: string; candidateHash: string }) {
+export async function readTtrpgOpenTableIntentDispositionV1(input: IntentReviewInput) {
   await humanTable(input)
-  return rejectTtrpgOpenIntentCandidateV1(input)
+  const candidate = await readTtrpgOpenIntentCandidateV1(input)
+  if (candidate?.candidateHash !== input.candidateHash) throw new Error('行动候选与当前实际版本不一致')
+  return { candidate, rejection: await readTtrpgOpenIntentRejectionV1(input) }
+}
+
+export async function rejectTtrpgOpenTableIntentV1(input: IntentReviewInput, authority?: Parameters<typeof rejectTtrpgOpenIntentCandidateV1>[1]) {
+  await humanTable(input)
+  return rejectTtrpgOpenIntentCandidateV1(input, authority)
 }
 
 type TableSafetyInput = TtrpgOpenTableInputV1 & { status: 'active' | 'paused'; reason: string }
