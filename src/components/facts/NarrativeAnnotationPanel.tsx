@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getNarrativeLabelCopy} from '../../i18n/project-copy-browser'
@@ -14,7 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Project, RagLibraryEntry, WorkspaceScope } from '../../lib/types'
 import { db } from '../../lib/db/schema'
 import { resolveScopeLike } from '../../lib/workspace/scope'
-import { buildRagLibrary } from '../../lib/retrieval/rag-library'
+import { buildRagLibrary, ragLibraryFieldLabelForDisplay, ragLibrarySourceLabelForDisplay } from '../../lib/retrieval/rag-library'
 import { REGISTRY_BY_NAME } from '../../lib/registry/project-tables'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -103,6 +104,7 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
 }
 
 export default function NarrativeAnnotationPanel({ project, onBack }: { project: Project; onBack: () => void }) {
+  const { lang } = useTranslation()
   const LABELS=getNarrativeLabels()
 
  const sfDisplayCopy=useSfDisplayCopy()
@@ -237,10 +239,10 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
       <label className="block text-sm"><SfProjectMessage id="/source_bd3ef35282dd90becca6c40e" params={{p0: (<select className={control} value={target} disabled={busy} onChange={event => {
         const key = event.target.value, entry = targets.find(([value]) => value === key)?.[1]; setTarget(key)
         setSelected(entry ? entries.filter(item => item.documentId === entry.documentId).map(item => item.key) : [])
-      }}><option value=""><SfProjectMessage id="/source_37c9f80bf3b1ae5a8770eae6" /></option>{targets.map(([key, entry]) => <option value={key} key={key}>{entry.sourceLabel} · {entry.title}</option>)}</select>)}} /></label>
+      }}><option value=""><SfProjectMessage id="/source_37c9f80bf3b1ae5a8770eae6" /></option>{targets.map(([key, entry]) => <option value={key} key={key}>{ragLibrarySourceLabelForDisplay(entry, lang)} · {entry.title}</option>)}</select>)}} /></label>
       <fieldset className="max-h-64 overflow-auto space-y-2"><legend className="mb-2 text-sm"><SfProjectMessage id="/source_971f2ccce765fcdac6942e4f" /></legend>
         {entries.map(entry => <label key={entry.key} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={selected.includes(entry.key)} disabled={busy}
-          onChange={event => setSelected(event.target.checked ? [...selected, entry.key] : selected.filter(key => key !== entry.key))}/><span>{entry.title} · {entry.fieldLabel}</span></label>)}
+          onChange={event => setSelected(event.target.checked ? [...selected, entry.key] : selected.filter(key => key !== entry.key))}/><span>{entry.title} · {ragLibraryFieldLabelForDisplay(entry, lang)}</span></label>)}
         {!entries.length && <p className="text-sm text-text-muted"><SfProjectMessage id="/source_3d9f6850b0d32ea1a82c2382" /></p>}
       </fieldset>
       <p className="text-xs text-text-muted"><SfProjectMessage id="/source_0506d852cb26e875dcfeca3c" /></p>

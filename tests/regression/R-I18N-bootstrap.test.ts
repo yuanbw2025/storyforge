@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({ showcase: false, retry: false }))
 const summary = vi.hoisted(() => vi.fn())
 const feedbackLink = vi.hoisted(() => vi.fn(() => 'https://docs.storyforge-lab.com/en/feedback/bug#isolated-summary'))
 const prepareCopy = vi.hoisted(() => vi.fn())
+const prepareCanon = vi.hoisted(() => vi.fn())
 const mainImports = vi.hoisted(() => ({ count: 0 }))
 vi.mock('../../src/lib/showcase/policy', () => ({ get IS_SHOWCASE() { return state.showcase } }))
 vi.mock('../../src/lib/showcase/bootstrap', () => ({ installShowcaseBoundary: vi.fn() }))
@@ -14,6 +15,7 @@ vi.mock('../../src/lib/diagnostics/build-failure-summary', () => ({ buildFailure
 vi.mock('../../src/lib/diagnostics/failure-summary', () => ({ failureFeedbackLink: feedbackLink }))
 vi.mock('../../src/lib/module-load-recovery', () => ({ acknowledgeBootstrapModuleLoadV1: vi.fn(), reserveBootstrapModuleReloadV1: () => state.retry }))
 vi.mock('../../src/i18n/project-copy', () => ({ prepareProjectCopyLocale: prepareCopy }))
+vi.mock('../../src/i18n/canon-context', () => ({ prepareCanonContextLocale: prepareCanon }))
 vi.mock('../../src/main', () => { mainImports.count++; throw new TypeError('Isolated module loading failure') })
 
 let root: HTMLDivElement
@@ -27,6 +29,7 @@ beforeEach(() => {
   summary.mockReset().mockResolvedValue({ isolated: true })
   feedbackLink.mockClear()
   prepareCopy.mockReset().mockResolvedValue(undefined)
+  prepareCanon.mockReset().mockResolvedValue(undefined)
   mainImports.count = 0
   root = document.createElement('div')
   root.id = 'root'
@@ -118,4 +121,16 @@ it('shows the demo-specific storage recovery message without enabling feedback o
   expect(root.textContent).toBe(emergency.en.bootstrap.showcaseFailed)
   expect(root.querySelector('button')).toBeNull()
   expect(summary).not.toHaveBeenCalled()
+})
+
+it('waits for native Canon labels before importing the app and keeps early failure native if those labels cannot load',async()=>{
+  let reject!:(cause:Error)=>void
+  prepareCanon.mockReturnValueOnce(new Promise<void>((_resolve,rejectPromise)=>{reject=rejectPromise}))
+  vi.resetModules();await import('../../src/entry')
+  await vi.waitFor(()=>expect(prepareCanon).toHaveBeenCalledExactlyOnceWith('en'))
+  expect(mainImports.count).toBe(0);expect(root.textContent).toBe('')
+  reject(new Error('PRIVATE_CANON_RESOURCE_FAILURE'))
+  await vi.waitFor(()=>expect(root.textContent).toContain(emergency.en.bootstrap.failed))
+  expect(mainImports.count).toBe(0);expect(root.textContent).not.toContain('PRIVATE_CANON_RESOURCE_FAILURE')
+  expect(localStorage.getItem('author-original')).toBe('作者原稿 {untouched}')
 })

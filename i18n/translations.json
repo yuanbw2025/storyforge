@@ -844991,6 +844991,1046 @@
       "Erzählstrang",
       "Filo narrativo",
       "Hilo narrativo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldRulesProfiles_entries",
+      "世界规则条目",
+      "World rule entry",
+      "Entrée de règle du monde",
+      "Eintrag für eine Weltregel",
+      "Voce di una regola del mondo",
+      "Entrada de regla del mundo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldRulesProfiles_customNodes",
+      "自定义世界规则节点",
+      "Custom world rule node",
+      "Nœud de règle du monde personnalisée",
+      "Knoten für eine benutzerdefinierte Weltregel",
+      "Nodo per una regola personalizzata del mondo",
+      "Nodo de regla personalizada del mundo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldRulesProfiles_globalNote",
+      "世界规则总则",
+      "General rules of the world",
+      "Règles générales du monde",
+      "Allgemeine Regeln der Welt",
+      "Regole generali del mondo",
+      "Reglas generales del mundo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_geographies_overview",
+      "地理总述",
+      "Geography overview",
+      "Aperçu géographique",
+      "Geografischer Überblick",
+      "Panoramica geografica",
+      "Panorama geográfico"
+    ],
+    [
+      "domain:canon-context",
+      "/field_geographies_locations",
+      "地理地点",
+      "Geographic location",
+      "Lieu géographique",
+      "Geografischer Ort",
+      "Luogo geografico",
+      "Ubicación geográfica"
+    ],
+    [
+      "domain:canon-context",
+      "/field_geographies_worldMapData",
+      "世界地图数据",
+      "World map data",
+      "Données de la carte du monde",
+      "Weltkartendaten",
+      "Dati della mappa del mondo",
+      "Datos del mapa del mundo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_histories_overview",
+      "历史总述",
+      "Historical overview",
+      "Vue d’ensemble historique",
+      "Historischer Überblick",
+      "Panoramica storica",
+      "Panorama histórico"
+    ],
+    [
+      "domain:canon-context",
+      "/field_histories_eraSystem",
+      "纪年体系",
+      "Calendar system",
+      "Système de datation",
+      "Zeitrechnung",
+      "Sistema di datazione",
+      "Sistema de datación"
+    ],
+    [
+      "domain:canon-context",
+      "/field_histories_events",
+      "历史事件",
+      "Historical event",
+      "Événement historique",
+      "Historisches Ereignis",
+      "Evento storico",
+      "Suceso histórico"
+    ],
+    [
+      "domain:canon-context",
+      "/field_powerSystems_name",
+      "力量体系名称",
+      "Power system name",
+      "Nom du système de pouvoirs",
+      "Name des Kräftesystems",
+      "Nome del sistema di poteri",
+      "Nombre del sistema de poderes"
+    ],
+    [
+      "domain:canon-context",
+      "/field_powerSystems_description",
+      "力量体系描述",
+      "Power system description",
+      "Description du système de pouvoirs",
+      "Beschreibung des Kräftesystems",
+      "Descrizione del sistema dei poteri",
+      "Descripción del sistema de poderes"
+    ],
+    [
+      "domain:canon-context",
+      "/field_powerSystems_levels",
+      "力量层级",
+      "Power ranks",
+      "Rangs de pouvoir",
+      "Machtränge",
+      "Gradi di potere",
+      "Rangos de poder"
+    ],
+    [
+      "domain:canon-context",
+      "/field_powerSystems_rules",
+      "力量体系规则",
+      "Power system rules",
+      "Règles du système de pouvoirs",
+      "Regeln des Kräftesystems",
+      "Regole del sistema di poteri",
+      "Reglas del sistema de poderes"
+    ],
+    [
+      "domain:canon-context",
+      "/field_characterRelations_label",
+      "关系名",
+      "Relationship name",
+      "Nom de la relation",
+      "Beziehungsname",
+      "Nome della relazione",
+      "Nombre de la relación"
+    ],
+    [
+      "domain:canon-context",
+      "/field_characterRelations_description",
+      "关系描述",
+      "Relationship description",
+      "Description de la relation",
+      "Beziehungsbeschreibung",
+      "Descrizione della relazione",
+      "Descripción de la relación"
+    ],
+    [
+      "domain:canon-context",
+      "/field_characterRelations_isBidirectional",
+      "双向关系",
+      "Bidirectional relationship",
+      "Relation bidirectionnelle",
+      "Bidirektionale Beziehung",
+      "Relazione bidirezionale",
+      "Relación bidireccional"
+    ],
+    [
+      "domain:canon-context",
+      "/field_creativeRules_writingStyle",
+      "文风",
+      "Writing style",
+      "Style d’écriture",
+      "Schreibstil",
+      "Stile di scrittura",
+      "Estilo de escritura"
+    ],
+    [
+      "domain:canon-context",
+      "/field_creativeRules_narrativePOV",
+      "叙事视角",
+      "Narrative point of view",
+      "Point de vue narratif",
+      "Erzählperspektive",
+      "Punto di vista narrativo",
+      "Punto de vista narrativo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_creativeRules_atmosphere",
+      "氛围",
+      "Atmosphere",
+      "Ambiance",
+      "Atmosphäre",
+      "Atmosfera",
+      "Atmósfera"
+    ],
+    [
+      "domain:canon-context",
+      "/field_creativeRules_prohibitions",
+      "禁止事项",
+      "Prohibitions",
+      "Interdictions",
+      "Verbote",
+      "Divieti",
+      "Prohibiciones"
+    ],
+    [
+      "domain:canon-context",
+      "/field_creativeRules_consistencyRules",
+      "一致性规则",
+      "Consistency rules",
+      "Règles de cohérence",
+      "Konsistenzregeln",
+      "Regole di coerenza",
+      "Reglas de coherencia"
+    ],
+    [
+      "domain:canon-context",
+      "/field_creativeRules_specialRequirements",
+      "特殊要求",
+      "Special requirements",
+      "Exigences particulières",
+      "Besondere Anforderungen",
+      "Requisiti particolari",
+      "Requisitos especiales"
+    ],
+    [
+      "domain:canon-context",
+      "/field_creativeRules_systemFictionElements",
+      "系统文元素",
+      "System-fiction elements",
+      "Éléments de fiction à système",
+      "Systemfiktionselemente",
+      "Elementi della narrativa con sistema",
+      "Elementos de ficción con sistema"
+    ],
+    [
+      "domain:canon-context",
+      "/field_outlineNodes_title",
+      "标题",
+      "Title",
+      "Titre",
+      "Titel",
+      "Titolo",
+      "Título"
+    ],
+    [
+      "domain:canon-context",
+      "/field_outlineNodes_summary",
+      "摘要",
+      "Summary",
+      "Résumé",
+      "Zusammenfassung",
+      "Riepilogo",
+      "Resumen"
+    ],
+    [
+      "domain:canon-context",
+      "/field_outlineNodes_type",
+      "节点类型",
+      "Node type",
+      "Type de nœud",
+      "Knotentyp",
+      "Tipo di nodo",
+      "Tipo de nodo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_chapters_title",
+      "标题",
+      "Title",
+      "Titre",
+      "Titel",
+      "Titolo",
+      "Título"
+    ],
+    [
+      "domain:canon-context",
+      "/field_chapters_content",
+      "正文",
+      "Body",
+      "Texte principal",
+      "Haupttext",
+      "Testo principale",
+      "Texto principal"
+    ],
+    [
+      "domain:canon-context",
+      "/field_chapters_summary",
+      "章节摘要",
+      "Chapter summary",
+      "Résumé du chapitre",
+      "Kapitelzusammenfassung",
+      "Riepilogo del capitolo",
+      "Resumen del capítulo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_chapters_continuityHandoff",
+      "章节交接记忆",
+      "Chapter handoff memory",
+      "Mémoire de transition entre chapitres",
+      "Gedächtnis für Kapitelübergänge",
+      "Memoria di passaggio tra capitoli",
+      "Memoria de transición entre capítulos"
+    ],
+    [
+      "domain:canon-context",
+      "/field_chapters_planReconciliation",
+      "计划正文对账",
+      "Plan and manuscript reconciliation",
+      "Vérification de la concordance entre le plan et le manuscrit",
+      "Abgleich von Plan und Manuskript",
+      "Verifica della corrispondenza tra piano e manoscritto",
+      "Cotejo del plan con el manuscrito"
+    ],
+    [
+      "domain:canon-context",
+      "/field_chapters_status",
+      "状态",
+      "State",
+      "État",
+      "Zustand",
+      "Stato",
+      "Estado"
+    ],
+    [
+      "domain:canon-context",
+      "/field_chapters_notes",
+      "笔记",
+      "Notes",
+      "Notes",
+      "Notizen",
+      "Note",
+      "Notas"
+    ],
+    [
+      "domain:canon-context",
+      "/field_detailedOutlines_scenes",
+      "场景",
+      "Scene",
+      "Scène",
+      "Szene",
+      "Scena",
+      "Escena"
+    ],
+    [
+      "domain:canon-context",
+      "/field_foreshadows_name",
+      "伏笔名",
+      "Foreshadowing clue name",
+      "Nom de l’indice annonciateur",
+      "Name der Vorausdeutung",
+      "Nome dell’anticipazione narrativa",
+      "Nombre del presagio"
+    ],
+    [
+      "domain:canon-context",
+      "/field_foreshadows_description",
+      "描述",
+      "Description",
+      "Description",
+      "Beschreibung",
+      "Descrizione",
+      "Descripción"
+    ],
+    [
+      "domain:canon-context",
+      "/field_foreshadows_notes",
+      "备注",
+      "Notes",
+      "Notes",
+      "Notizen",
+      "Note",
+      "Notas"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyArcs_name",
+      "故事线名",
+      "Storyline name",
+      "Nom de l’intrigue",
+      "Name des Handlungsstrangs",
+      "Nome della linea narrativa",
+      "Nombre de la línea argumental"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyArcs_stages",
+      "阶段",
+      "Stage",
+      "Étape",
+      "Phase",
+      "Fase",
+      "Etapa"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyArcs_description",
+      "描述",
+      "Description",
+      "Description",
+      "Beschreibung",
+      "Descrizione",
+      "Descripción"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineProgress_progressNote",
+      "进度说明",
+      "Progress notes",
+      "Notes sur l’avancement",
+      "Hinweise zum Fortschritt",
+      "Note sull’avanzamento",
+      "Notas sobre el progreso"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineProgress_lastActiveChapterTitle",
+      "最近活跃章节",
+      "Recently active chapters",
+      "Chapitres récemment actifs",
+      "Kürzlich aktive Kapitel",
+      "Capitoli attivi di recente",
+      "Capítulos activos recientemente"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineProgress_involvedEntities",
+      "涉及实体",
+      "Entities involved",
+      "Entités concernées",
+      "Beteiligte Entitäten",
+      "Entità coinvolte",
+      "Entidades implicadas"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineProgress_evidenceQuote",
+      "正文证据",
+      "Evidence from the main text",
+      "Preuves tirées du texte principal",
+      "Belege aus dem Haupttext",
+      "Evidenze tratte dal testo principale",
+      "Evidencias del texto principal"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineCrossings_arcIdA",
+      "故事线A",
+      "Storyline A",
+      "Intrigue A",
+      "Handlungsstrang A",
+      "Linea narrativa A",
+      "Línea argumental A"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineCrossings_arcIdB",
+      "故事线B",
+      "Storyline B",
+      "Intrigue B",
+      "Handlungsstrang B",
+      "Filone narrativo B",
+      "Trama B"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineCrossings_chapterTitle",
+      "章节标题",
+      "Chapter title",
+      "Titre du chapitre",
+      "Kapiteltitel",
+      "Titolo del capitolo",
+      "Título del capítulo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineCrossings_note",
+      "交汇说明",
+      "Crossover notes",
+      "Notes sur les points de convergence",
+      "Hinweise zu Überschneidungen",
+      "Note sui punti d’incontro",
+      "Notas sobre los cruces"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storylineCrossings_evidenceQuote",
+      "正文证据",
+      "Evidence from the main text",
+      "Preuves tirées du texte principal",
+      "Belege aus dem Haupttext",
+      "Evidenze tratte dal testo principale",
+      "Evidencias del texto principal"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexCategories_name",
+      "分类名",
+      "Category name",
+      "Nom de la catégorie",
+      "Kategoriename",
+      "Nome della categoria",
+      "Nombre de la categoría"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationSystems_name",
+      "体系名",
+      "System name",
+      "Nom du système",
+      "Systemname",
+      "Nome del sistema",
+      "Nombre del sistema"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationSystems_description",
+      "体系描述",
+      "System description",
+      "Description du système",
+      "Systembeschreibung",
+      "Descrizione del sistema",
+      "Descripción del sistema"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationSystems_stages",
+      "境界阶梯",
+      "Cultivation ranks",
+      "Paliers de cultivation",
+      "Kultivierungsstufen",
+      "Gradi di coltivazione",
+      "Niveles de cultivo espiritual"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationProgress_characterName",
+      "角色名",
+      "Character Name",
+      "Nom du personnage",
+      "Figurenname",
+      "Nome personaggio",
+      "Nombre del personaje"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationProgress_cultivationSystemName",
+      "修炼体系名",
+      "Cultivation system name",
+      "Nom du système de cultivation",
+      "Name des Kultivierungssystems",
+      "Nome del sistema di coltivazione",
+      "Nombre del sistema de cultivo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationProgress_stageName",
+      "境界名",
+      "Cultivation stage name",
+      "Nom du stade de cultivation",
+      "Name der Kultivierungsstufe",
+      "Nome dello stadio di coltivazione",
+      "Nombre de la etapa de cultivo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationProgress_sourceChapterTitle",
+      "来源章节",
+      "Source chapter",
+      "Chapitre source",
+      "Quellkapitel",
+      "Capitolo di origine",
+      "Capítulo de origen"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationProgress_sourceQuote",
+      "正文证据",
+      "Evidence from the main text",
+      "Preuves tirées du texte principal",
+      "Belege aus dem Haupttext",
+      "Evidenze tratte dal testo principale",
+      "Evidencias del texto principal"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationProgress_sourceOffset",
+      "正文位置",
+      "Position in the main text",
+      "Emplacement dans le corps du texte",
+      "Position im Haupttext",
+      "Posizione nel corpo del testo",
+      "Ubicación en el cuerpo del texto"
+    ],
+    [
+      "domain:canon-context",
+      "/field_cultivationProgress_trigger",
+      "突破触发",
+      "Breakthrough trigger",
+      "Déclencheur de percée",
+      "Auslöser für den Durchbruch",
+      "Innesco del passaggio di stadio",
+      "Desencadenante del avance de nivel"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldNodes_mapConfigJSON",
+      "地图配置",
+      "Map configuration",
+      "Configuration de la carte",
+      "Kartenkonfiguration",
+      "Configurazione della mappa",
+      "Configuración del mapa"
+    ],
+    [
+      "domain:canon-context",
+      "/field_itemLedger_itemName",
+      "物品名",
+      "Item name",
+      "Nom de l’objet",
+      "Gegenstandsname",
+      "Nome dell’oggetto",
+      "Nombre del objeto"
+    ],
+    [
+      "domain:canon-context",
+      "/field_itemLedger_quantity",
+      "数量",
+      "Count",
+      "Quantité",
+      "Anzahl",
+      "Quantità",
+      "Cantidad"
+    ],
+    [
+      "domain:canon-context",
+      "/field_itemLedger_heldByName",
+      "持有人",
+      "Holder",
+      "Détenteur",
+      "Inhaber",
+      "Detentore",
+      "Poseedor"
+    ],
+    [
+      "domain:canon-context",
+      "/field_itemLedger_chapterTitle",
+      "章节标题",
+      "Chapter title",
+      "Titre du chapitre",
+      "Kapiteltitel",
+      "Titolo del capitolo",
+      "Título del capítulo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_itemLedger_note",
+      "备注",
+      "Notes",
+      "Notes",
+      "Notizen",
+      "Note",
+      "Notas"
+    ],
+    [
+      "domain:canon-context",
+      "/field_knowledgeLedger_characterName",
+      "角色名",
+      "Character Name",
+      "Nom du personnage",
+      "Figurenname",
+      "Nome personaggio",
+      "Nombre del personaje"
+    ],
+    [
+      "domain:canon-context",
+      "/field_knowledgeLedger_knowledgeKey",
+      "知识Key",
+      "Knowledge key",
+      "Clé de connaissance",
+      "Wissensschlüssel",
+      "Chiave di conoscenza",
+      "Clave de conocimiento"
+    ],
+    [
+      "domain:canon-context",
+      "/field_knowledgeLedger_statement",
+      "知识命题",
+      "Knowledge proposition",
+      "Proposition de connaissance",
+      "Wissensproposition",
+      "Proposizione di conoscenza",
+      "Proposición de conocimiento"
+    ],
+    [
+      "domain:canon-context",
+      "/field_knowledgeLedger_belief",
+      "错误认知",
+      "Misconception",
+      "Croyance erronée",
+      "Fehlvorstellung",
+      "Convinzione errata",
+      "Creencia errónea"
+    ],
+    [
+      "domain:canon-context",
+      "/field_knowledgeLedger_sourceQuote",
+      "来源引文",
+      "Source quotation",
+      "Citation de la source",
+      "Quellenzitat",
+      "Citazione della fonte",
+      "Cita de la fuente"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyTimelineEvents_title",
+      "事件标题",
+      "Event title",
+      "Titre de l’événement",
+      "Ereignistitel",
+      "Titolo dell’evento",
+      "Título del evento"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyTimelineEvents_storyTime",
+      "故事时间",
+      "Story time",
+      "Temps de l’histoire",
+      "Erzählte Zeit",
+      "Tempo della storia",
+      "Tiempo de la historia"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyTimelineEvents_importance",
+      "重要度",
+      "Importance",
+      "Importance",
+      "Bedeutung",
+      "Importanza",
+      "Importancia"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyTimelineEvents_description",
+      "事件描述",
+      "Event Description",
+      "Description de l’événement",
+      "Ereignisbeschreibung",
+      "Descrizione dell’evento",
+      "Descripción del evento"
+    ],
+    [
+      "domain:canon-context",
+      "/field_storyTimelineEvents_chapterTitle",
+      "章节标题",
+      "Chapter title",
+      "Titre du chapitre",
+      "Kapiteltitel",
+      "Titolo del capitolo",
+      "Título del capítulo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_historicalTimelineEvents_title",
+      "历史事件名称",
+      "Historical event name",
+      "Nom de l’événement historique",
+      "Name des historischen Ereignisses",
+      "Nome dell’evento storico",
+      "Nombre del acontecimiento histórico"
+    ],
+    [
+      "domain:canon-context",
+      "/field_historicalTimelineEvents_era",
+      "历史事件时期",
+      "Historical event period",
+      "Période de l’événement historique",
+      "Zeitraum des historischen Ereignisses",
+      "Periodo dell’evento storico",
+      "Periodo del acontecimiento histórico"
+    ],
+    [
+      "domain:canon-context",
+      "/field_historicalTimelineEvents_date",
+      "历史事件时间表达",
+      "Time expressions for historical events",
+      "Expressions temporelles pour les événements historiques",
+      "Zeitangaben zu historischen Ereignissen",
+      "Espressioni temporali per gli eventi storici",
+      "Expresiones temporales para acontecimientos históricos"
+    ],
+    [
+      "domain:canon-context",
+      "/field_historicalTimelineEvents_description",
+      "历史事件过程",
+      "Unfolding of the historical event",
+      "Déroulement de l’événement historique",
+      "Verlauf des historischen Ereignisses",
+      "Svolgimento dell’evento storico",
+      "Desarrollo del acontecimiento histórico"
+    ],
+    [
+      "domain:canon-context",
+      "/field_historicalTimelineEvents_impact",
+      "历史事件影响",
+      "Impact of historical events",
+      "Impact des événements historiques",
+      "Auswirkungen historischer Ereignisse",
+      "Impatto degli eventi storici",
+      "Impacto de los acontecimientos históricos"
+    ],
+    [
+      "domain:canon-context",
+      "/field_stateCards_entityName",
+      "角色名",
+      "Character Name",
+      "Nom du personnage",
+      "Figurenname",
+      "Nome personaggio",
+      "Nombre del personaje"
+    ],
+    [
+      "domain:canon-context",
+      "/field_stateCards_fields",
+      "状态字段",
+      "Status field",
+      "Champ d’état",
+      "Statusfeld",
+      "Campo di stato",
+      "Campo de estado"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_name",
+      "世界名称",
+      "World name",
+      "Nom du monde",
+      "Weltname",
+      "Nome del mondo",
+      "Nombre del mundo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_description",
+      "世界描述",
+      "World description",
+      "Description du monde",
+      "Weltbeschreibung",
+      "Descrizione del mondo",
+      "Descripción del mundo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_icon",
+      "世界图标",
+      "World icon",
+      "Icône du monde",
+      "Weltsymbol",
+      "Icona del mondo",
+      "Icono del mundo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_order",
+      "世界顺序",
+      "World sequence",
+      "Ordre des mondes",
+      "Weltenreihenfolge",
+      "Ordine dei mondi",
+      "Orden de los mundos"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_entryCondition",
+      "进入条件",
+      "Entry conditions",
+      "Conditions d’entrée",
+      "Zugangsbedingungen",
+      "Condizioni di ingresso",
+      "Condiciones de entrada"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_exitCondition",
+      "离开条件",
+      "Exit conditions",
+      "Conditions de sortie",
+      "Ausgangsbedingungen",
+      "Condizioni di uscita",
+      "Condiciones de salida"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_powerRestriction",
+      "能力限制",
+      "Power restrictions",
+      "Restrictions des pouvoirs",
+      "Kraftbeschränkungen",
+      "Limitazioni dei poteri",
+      "Restricciones de poderes"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_takeawayRules",
+      "带出规则",
+      "Rules for taking items out",
+      "Règles de sortie des objets",
+      "Regeln für das Mitnehmen von Gegenständen",
+      "Regole per portare fuori gli oggetti",
+      "Reglas para sacar objetos"
+    ],
+    [
+      "domain:canon-context",
+      "/field_worldGroups_plannedChapterCount",
+      "预计章节数",
+      "Planned chapter count",
+      "Nombre de chapitres prévu",
+      "Geplante Kapitelzahl",
+      "Numero di capitoli previsto",
+      "Número de capítulos previsto"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_name",
+      "词条名",
+      "Entry name",
+      "Nom de l’entrée",
+      "Name des Eintrags",
+      "Nome della voce",
+      "Nombre de la entrada"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_summary",
+      "简介",
+      "Summary",
+      "Résumé",
+      "Zusammenfassung",
+      "Riassunto",
+      "Resumen"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_description",
+      "描述",
+      "Description",
+      "Description",
+      "Beschreibung",
+      "Descrizione",
+      "Descripción"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_fields",
+      "字段",
+      "Field",
+      "Champ",
+      "Feld",
+      "Campo",
+      "Campo"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_refs",
+      "引用",
+      "Reference",
+      "Référence",
+      "Verweis",
+      "Riferimento",
+      "Referencia"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_tags",
+      "标签",
+      "Tags",
+      "Étiquettes",
+      "Schlagwörter",
+      "Etichette",
+      "Etiquetas"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_importance",
+      "重要度",
+      "Importance",
+      "Importance",
+      "Bedeutung",
+      "Importanza",
+      "Importancia"
+    ],
+    [
+      "domain:canon-context",
+      "/field_codexEntries_sourceEvidenceQuotes",
+      "来源逐字证据",
+      "Verbatim evidence from the source",
+      "Preuve citée mot pour mot à partir de la source",
+      "Wörtlicher Beleg aus der Quelle",
+      "Prova testuale citata alla lettera dalla fonte",
+      "Evidencia textual extraída literalmente de la fuente"
+    ],
+    [
+      "domain:canon-context",
+      "/field_importantLocations_name",
+      "地点名",
+      "Location name",
+      "Nom du lieu",
+      "Ortsname",
+      "Nome del luogo",
+      "Nombre del lugar"
+    ],
+    [
+      "domain:canon-context",
+      "/field_importantLocations_tags",
+      "地点标签",
+      "Location tags",
+      "Étiquettes de lieu",
+      "Orts-Tags",
+      "Etichette dei luoghi",
+      "Etiquetas de lugar"
+    ],
+    [
+      "domain:canon-context",
+      "/field_importantLocations_description",
+      "地点描述",
+      "Location description",
+      "Description du lieu",
+      "Ortsbeschreibung",
+      "Descrizione del luogo",
+      "Descripción del lugar"
+    ],
+    [
+      "domain:canon-context",
+      "/field_importantLocations_significance",
+      "剧情重要性",
+      "Plot importance",
+      "Importance dans l’intrigue",
+      "Bedeutung für die Handlung",
+      "Importanza per la trama",
+      "Importancia en la trama"
     ]
   ]
 }

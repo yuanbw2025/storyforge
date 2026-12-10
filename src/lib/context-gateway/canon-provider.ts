@@ -391,7 +391,7 @@ async function fieldsForRow(spec: ResourceSpec, row: ResourceRow, native?: Nativ
     projected.push({
       key: definition.key,
       label: labelForField(definition.field, definition.key),
-      ...(native ? { displayLabel: nativeFieldLabel(spec, definition.field, definition.key, native) } : {}),
+      ...(native ? { displayLabel: nativeFieldLabel(spec, contextRule, definition.key, native) } : {}),
       ...(shortCardDisplay !== undefined ? { displayContent: shortCardDisplay } : {}),
       ...(native && spec.name === 'codexCategories' && definition.key === 'name'
         ? { displayContent: codexCategoryDisplayName(native.locale, codexCategoryPresentationIdentity(row)) } : {}),

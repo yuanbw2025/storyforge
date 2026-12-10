@@ -6,6 +6,7 @@ import {prepareCanonContextLocale,canonContextTranslator} from '../../src/i18n/c
 import {nodeContextTranslatorV1} from '../../src/i18n/node-context-source'
 import type {LangCode} from '../../src/i18n/catalog'
 import RagEntrySelector from '../../src/components/retrieval/RagEntrySelector'
+import NarrativeAnnotationPanel from '../../src/components/facts/NarrativeAnnotationPanel'
 import gold from '../fixtures/i18n/story-arc-legacy-v1.json'
 import {db} from '../../src/lib/db/schema'
 import {resolveWorkspaceScope,WorkspaceOwnershipError} from '../../src/lib/workspace/ownership'
@@ -114,7 +115,11 @@ it('uses actual verified Canon presentation in the library and selector while ra
   const selector=host.querySelector(':scope > section')!
   expect(selector.querySelector('details button')?.textContent).toContain(german.presentation!.fieldLabel)
   expect([...host.querySelectorAll('input:not([type])')]).toEqual(inputs);expect(inputs.map(i=>i.value)).toEqual(['作者','作者'])
-  expect(library.mock.calls.map(([input])=>input.locale)).toEqual(['en','en','de','de'])
+  await act(async()=>{await changeLanguage('zh-CN')});await settleLibrary()
+  expect(host.querySelector(':scope > section details button')?.textContent).toContain('正文')
+  expect(host.querySelector('pre')?.textContent).toContain(author)
+  expect([...host.querySelectorAll('input:not([type])')]).toEqual(inputs)
+  expect(library.mock.calls.map(([input])=>input.locale)).toEqual(['en','en','de','de','zh-CN','zh-CN'])
   for(const read of readings)expect(JSON.stringify(read.raw)).toBe(read.original)
   expect(await snapshot()).toEqual(before);expect(policy).not.toHaveBeenCalled();expect(rebuildChunks).not.toHaveBeenCalled();expect(clear).not.toHaveBeenCalled()
 })
@@ -137,4 +142,26 @@ it('ignores a late old-language read and reports mismatched native presentation 
   await act(async()=>{await changeLanguage('fr')})
   expect(host.querySelector('details')).toBeNull();expect(host.textContent).toContain(nodeContextTranslatorV1('fr')('errorPresentation'))
   expect(host.querySelector('input')).toBe(input);expect(input.value).toBe('作者');expect(onChange).not.toHaveBeenCalled();expect(await snapshot()).toEqual(before)
+})
+
+it('switches annotation source and field captions without reloading Canon, resetting the author instruction or changing selections',async()=>{
+  for(const [name,rows] of Object.entries(gold.tables))if(rows.length)await db.table(name).bulkPut(structuredClone(rows))
+  const actual=await vi.importActual<typeof import('../../src/lib/retrieval/rag-library')>('../../src/lib/retrieval/rag-library')
+  library.mockImplementation(actual.buildRagLibrary)
+  const project=await db.projects.get(gold.scope.projectId),before=await snapshot(),onBack=vi.fn()
+  await act(async()=>root.render(<NarrativeAnnotationPanel project={project!} onBack={onBack}/>))
+  await act(async()=>{await vi.waitFor(()=>expect(library).toHaveBeenCalledOnce());await Promise.all(library.mock.results.map(result=>result.value))})
+  const choice=host.querySelector<HTMLSelectElement>('select')!,option=[...choice.options].find(o=>o.value.startsWith('chapters:'))!
+  expect(option).toBeDefined();expect(option.textContent).toContain(canonContextTranslator('en')('table_chapters'))
+  await act(async()=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value')!.set!.call(choice,option.value);choice.dispatchEvent(new Event('change',{bubbles:true}))})
+  const instruction=host.querySelector<HTMLTextAreaElement>('textarea')!,original='Author instruction / 作者 {keep} 😀'
+  await act(async()=>{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(instruction,original);instruction.dispatchEvent(new Event('input',{bubbles:true}))})
+  const selected=[...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map(i=>i.checked),span=[...host.querySelectorAll('fieldset label span')].find(n=>n.textContent?.includes(canonContextTranslator('en')('field_chapters_content')))!
+  expect(span).toBeDefined()
+  await act(async()=>{await changeLanguage('de')})
+  expect(option.textContent).toContain(canonContextTranslator('de')('table_chapters'))
+  expect(span.textContent).toContain(canonContextTranslator('de')('field_chapters_content'))
+  expect(choice.value).toBe(option.value);expect([...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map(i=>i.checked)).toEqual(selected)
+  expect(host.querySelector('textarea')).toBe(instruction);expect(instruction.value).toBe(original)
+  expect(library).toHaveBeenCalledOnce();expect(await snapshot()).toEqual(before);expect(onBack).not.toHaveBeenCalled()
 })

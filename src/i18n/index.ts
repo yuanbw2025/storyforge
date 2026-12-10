@@ -29,10 +29,10 @@ export async function prepareLocale(locale: LangCode): Promise<void> {
   const issues = validateMessageCatalogs(CORE_CATALOGS, SUPPORTED_LOCALES)
   const issue = issues.find(item => item.locale === locale || item.locale === 'zh-CN')
   if (issue) throw new MessageContractError(issue.code, issue.locale, issue.key)
-  const [{ prepareBuiltinPromptLocale }, { prepareBuiltinWorkflowLocale }, { prepareProseGenerationLocale }, { prepareWorldFieldGenerationLocale }, { prepareWorldFieldUiLocale }] = await Promise.all([
-    import('./builtin-prompts'), import('./builtin-workflows'), import('./prose-generation'), import('./world-field-generation'), import('./world-field-ui'),
+  const [{ prepareBuiltinPromptLocale }, { prepareBuiltinWorkflowLocale }, { prepareProseGenerationLocale }, { prepareWorldFieldGenerationLocale }, { prepareWorldFieldUiLocale }, { prepareCanonContextLocale }] = await Promise.all([
+    import('./builtin-prompts'), import('./builtin-workflows'), import('./prose-generation'), import('./world-field-generation'), import('./world-field-ui'), import('./canon-context'),
   ])
-  await Promise.all([prepareBuiltinPromptLocale(locale), prepareBuiltinWorkflowLocale(locale), prepareProseGenerationLocale(locale), prepareWorldFieldGenerationLocale(locale), prepareWorldFieldUiLocale(locale), prepareProjectCopyLocale(locale)])
+  await Promise.all([prepareBuiltinPromptLocale(locale), prepareBuiltinWorkflowLocale(locale), prepareProseGenerationLocale(locale), prepareWorldFieldGenerationLocale(locale), prepareWorldFieldUiLocale(locale), prepareCanonContextLocale(locale), prepareProjectCopyLocale(locale)])
 }
 
 async function prepareNativeLanguage(locale: LangCode, isCurrent: () => boolean): Promise<void> {

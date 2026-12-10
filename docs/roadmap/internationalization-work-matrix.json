@@ -11303,6 +11303,41 @@
         "deployed": false,
         "released": false
       }
+    },
+    {
+      "id": "canon-registered-field-labels-integration-20261210",
+      "date": "2026-12-10",
+      "baseCommit": "fd7d027c81f2799805b7d42c76bc423f177db9ac",
+      "status": "integrated-and-focused-checks-passed;full-project-incomplete",
+      "scope": [
+        "104actual registered readable field captions now native in semantic-row Canon presentation;reuse existing master translations and retain raw registry aliases/IDs/canonical bytes.",
+        "Rag library/selector and annotation source-field display;annotation switches without reread or author draft/selection reset.",
+        "Cold entry and global locale switch prepare existing Canon service;native early failure preserved."
+      ],
+      "evidence": [
+        {
+          "command": "Actual UI/bootstrap,old Canon,English compatibility and actual registry coverage",
+          "result": "14unique cases pass across4files;62other existing cases not rerun.3UIconsumers preserve author text/instruction/query/selection and all DB tables.Original annotation source effect syntax unchanged."
+        },
+        {
+          "command": "Six-locale service,translation controls and source/resource checks",
+          "result": "104keys/624reads/520controls pass;all old77577master rows and Canon cells retained.6current source hashes match strict App cache;modified test strict types/lint/resource checks pass.Projection check App54418/player30196keys no differences. No model/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/canon-registered-field-labels-integration-20261210.json",
+      "remaining": [
+        "Continue other fixed metadata/state/helper and complete instruction consumers; dynamic domain integration is recorded by actual registry keys, not a fabricated full source snapshot.",
+        "Review character binding picker title fallback and remaining client/player interfaces and42media.",
+        "Historical recall and skipped-reason receipts need program-message display identities while original evidence stays unchanged.",
+        "Language-rule markers and final all-project acceptance remain unfinished."
+      ],
+      "delivery": {
+        "localBranch": true,
+        "pushed": false,
+        "merged": false,
+        "deployed": false,
+        "released": false
+      }
     }
   ],
   "verificationPolicy": {
@@ -11338,7 +11373,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77577rows,6columns complete,missing0. Last full source index38365readers/5347document proofs/34774raw review occurrences; current delta24readers not a new full snapshot. Latest two Rag UI consumers use verified native projection through one readonly hook;5current sources checked,4selected cases pass. App54418/player30196keys. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
+    "translationStatus": "Master77681rows,6columns complete,missing0. Added104Canon field-caption keys by reusing existing master cells;all prior77577rows retained. Last full source index38365readers/5347document proofs/34774raw review occurrences;24reader delta and104dynamic domain keys separately evidenced;no new full snapshot.3Rag/annotation UI consumers and cold/global loading integrated. App54418/player30196keys unchanged. Whole-project binding and acceptance incomplete;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [

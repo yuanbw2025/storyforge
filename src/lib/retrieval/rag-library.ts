@@ -126,6 +126,23 @@ function fieldLabel(tableName: string, fieldKey: string): string {
   return field?.label ?? field?.labels?.find(label => /[\u3400-\u9fff]/.test(label)) ?? fieldKey
 }
 
+/** Registered captions are project resources; custom field names stay verbatim. */
+export function ragLibraryFieldLabelForDisplay(entry: Pick<RagLibraryEntry, 'tableName' | 'fieldKey' | 'fieldLabel'>, locale: LangCode): string {
+  const source = fieldLabel(entry.tableName, entry.fieldKey)
+  if (source === entry.fieldKey) return entry.fieldLabel
+  const key = `field_${entry.tableName}_${entry.fieldKey}`
+  canonContextSourceLabel(key, source)
+  return canonContextTranslator(locale)(key)
+}
+
+export function ragLibrarySourceLabelForDisplay(entry: Pick<RagLibraryEntry, 'tableName' | 'sourceLabel'>, locale: LangCode): string {
+  const spec = REGISTRY_BY_NAME.get(entry.tableName)
+  if (!spec?.resourceIdentity) return entry.sourceLabel
+  const key = `table_${entry.tableName}`
+  canonContextSourceLabel(key, spec.resourceIdentity.label)
+  return canonContextTranslator(locale)(key)
+}
+
 function titleWithoutField(descriptor: Pick<ContextResourceDescriptorV1, 'title'>, label: string): string {
   const suffix = ` · ${label}`
   return descriptor.title.endsWith(suffix) ? descriptor.title.slice(0, -suffix.length) : descriptor.title

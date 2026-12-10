@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '../../i18n'
 import { NodeContextLanguageErrorV1 } from '../../i18n/node-context-source'
 import { preserveProjectUiMessage, useProjectMessageState } from '../../i18n/project-message-state'
-import { buildRagLibrary, readRecentRagRecalls, type RecentRagRecall } from '../../lib/retrieval/rag-library'
+import { buildRagLibrary, ragLibraryFieldLabelForDisplay, readRecentRagRecalls, type RecentRagRecall } from '../../lib/retrieval/rag-library'
 import type { RagLibraryEntry } from '../../lib/types'
 
 interface LibraryInput {
@@ -41,7 +41,9 @@ export function useRagLibrary({ projectId, worldGroupId, includeRecent = false }
         captured.includeRecent ? readRecentRagRecalls(captured.projectId) : Promise.resolve([]),
       ])
       if (!isCurrent()) return
-      const entries = captured.locale === 'zh-CN' ? library : library.map(entry => {
+      const entries = captured.locale === 'zh-CN'
+        ? library.map(entry => ({ ...entry, fieldLabel: ragLibraryFieldLabelForDisplay(entry, captured.locale) }))
+        : library.map(entry => {
         const presentation = entry.presentation
         if (!presentation || presentation.locale !== captured.locale
           || typeof presentation.sourceLabel !== 'string' || typeof presentation.title !== 'string'

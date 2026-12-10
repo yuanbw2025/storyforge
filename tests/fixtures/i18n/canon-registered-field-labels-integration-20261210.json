@@ -1,0 +1,1445 @@
+{
+  "schema": "storyforge.i18n.canon-registered-field-labels-integration.v1",
+  "baseCommit": "fd7d027c81f2799805b7d42c76bc423f177db9ac",
+  "sourceState": "working-copy-content-hashes",
+  "sourceFiles": [
+    {
+      "path": "src/components/facts/NarrativeAnnotationPanel.tsx",
+      "previousHash": "6ae14cbabaff2f4070df0710d15a4df9973d33b5bc15f40424210b6b48835dda",
+      "sha256": "9175c08eb9e7679b103351a730c3718325e0569f076cb31d1d9c7e31401e72eb",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/components/retrieval/useRagLibrary.ts",
+      "previousHash": "8f625a871153249c8c5cef2a5ba08cf86684eef8e0fc05bd7f6787af87fc15bb",
+      "sha256": "ef91e215c01da114d5ebdc8fcc06f5c1ed8c8102218fea3522479db6d064c098",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/entry.ts",
+      "previousHash": "c649d1ed9437c4e0090e0febf19e5e71dd66778ff7f9fb9aabd8d78eb2996dd0",
+      "sha256": "6f24ceee4aaaf3e77a4bc4f7ab62bcb1e91daf4e7e9cd20f60cd9f20b9b5f53b",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/i18n/index.ts",
+      "previousHash": "df7c3b85877c7ac3b680d54d5bae91410c4997cb4aa755f9a3155572ab48f8ff",
+      "sha256": "f4cf2dd469868d22382cc3b037b00a6704f96603184ffe955dbdb4063217a774",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/context-gateway/canon-provider.ts",
+      "previousHash": "80db2ef51f24598fe434403fdefffc3f2286141d87f886abe52b4e74c4369702",
+      "sha256": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+      "strictAppCacheContentMatch": true
+    },
+    {
+      "path": "src/lib/retrieval/rag-library.ts",
+      "previousHash": "b35247a606f05ddcd62d1508a2ca0b92ac35bcfe35898a520ae73a4cf1c793ac",
+      "sha256": "dbfcf533f15ef2aa912c9c4fadd50ecd2704abbf57da422e62eaba5bbef2013a",
+      "strictAppCacheContentMatch": true
+    }
+  ],
+  "registriesUnchanged": [
+    {
+      "path": "src/lib/registry/field-registry.ts",
+      "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c"
+    },
+    {
+      "path": "src/lib/registry/project-tables.ts",
+      "sha256": "93ddda77ed91b6592b8dd01fa87e3e9e6e53da1b093748b59a299a58bde72b90"
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "33a90ff00952a513a03a9cbd79373e6cb7b2ead1ec0b2fadd28803d50933f0fa"
+    }
+  ],
+  "newRegisteredCaptions": 104,
+  "masterRows": 77681,
+  "allOldMasterRowsAndCellsUnchanged": true,
+  "translationsReusedFromExistingMasterRows": true,
+  "mappings": [
+    {
+      "table": "worldRulesProfiles",
+      "field": "entries",
+      "source": "世界规则条目",
+      "mode": "semantic-fields",
+      "key": "/field_worldRulesProfiles_entries",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_fb670775438d871289148f01"
+      ],
+      "rowHash": "ece28e43f094d3e11027587077f53783fd50e065595e5a2f39f727851858ea50"
+    },
+    {
+      "table": "worldRulesProfiles",
+      "field": "customNodes",
+      "source": "自定义世界规则节点",
+      "mode": "semantic-fields",
+      "key": "/field_worldRulesProfiles_customNodes",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_040b34d395b7d3cec0f14bfa"
+      ],
+      "rowHash": "ad25ab63286f2b4dd9d381870dfccc5ef584cebeb9e1cdc6c2acfce7bf3b7915"
+    },
+    {
+      "table": "worldRulesProfiles",
+      "field": "globalNote",
+      "source": "世界规则总则",
+      "mode": "semantic-fields",
+      "key": "/field_worldRulesProfiles_globalNote",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_923638e42263b8ea5f587ddc"
+      ],
+      "rowHash": "3287944a0601e4e0841a2c3d5645528007ca207f9ab926dda13ee90abf41f4e7"
+    },
+    {
+      "table": "geographies",
+      "field": "overview",
+      "source": "地理总述",
+      "mode": "semantic-fields",
+      "key": "/field_geographies_overview",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_74d2d8023c1272e931783032"
+      ],
+      "rowHash": "69354bbde7a1b4fb8e24225e962334bdf78793306fd2af3c1e3f515ff996cfa3"
+    },
+    {
+      "table": "geographies",
+      "field": "locations",
+      "source": "地理地点",
+      "mode": "semantic-fields",
+      "key": "/field_geographies_locations",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_2649432aba0e598c710a36ad"
+      ],
+      "rowHash": "52abb7af278c3a55591381016d7c52f907ed99b88264cb1a1e33b89f4992dee1"
+    },
+    {
+      "table": "geographies",
+      "field": "worldMapData",
+      "source": "世界地图数据",
+      "mode": "semantic-fields",
+      "key": "/field_geographies_worldMapData",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_e6c6f0beec96f61241ab09d2"
+      ],
+      "rowHash": "300b10055f8937519629e0041a5371a279ea01a39ae1327a32d158dadfe309ca"
+    },
+    {
+      "table": "histories",
+      "field": "overview",
+      "source": "历史总述",
+      "mode": "semantic-fields",
+      "key": "/field_histories_overview",
+      "reusedFrom": [
+        "domain:history-generation",
+        "/labelOverview"
+      ],
+      "rowHash": "3f51a94553891774eac2ecc7c46dd982f92a68dd7b349a9d49268f9335051d93"
+    },
+    {
+      "table": "histories",
+      "field": "eraSystem",
+      "source": "纪年体系",
+      "mode": "semantic-fields",
+      "key": "/field_histories_eraSystem",
+      "reusedFrom": [
+        "domain:history-generation",
+        "/labelCalendar"
+      ],
+      "rowHash": "80702c8f64df80f680ef2c2ea6afc5d35a77bfcb7e6a8afbc40bd98b92bb693b"
+    },
+    {
+      "table": "histories",
+      "field": "events",
+      "source": "历史事件",
+      "mode": "semantic-fields",
+      "key": "/field_histories_events",
+      "reusedFrom": [
+        "domain:canon-context",
+        "/table_historicalTimelineEvents"
+      ],
+      "rowHash": "6b178b495a18df955ccd7b9db8028ffc7d87b94480587b63d0c2e25b4067829c"
+    },
+    {
+      "table": "powerSystems",
+      "field": "name",
+      "source": "力量体系名称",
+      "mode": "semantic-fields",
+      "key": "/field_powerSystems_name",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_4ab865502b15f1c0669e4dae"
+      ],
+      "rowHash": "8d49966e21bb2ae890674241d216480bdf473c0fe0422fdc6ece2c849014b372"
+    },
+    {
+      "table": "powerSystems",
+      "field": "description",
+      "source": "力量体系描述",
+      "mode": "semantic-fields",
+      "key": "/field_powerSystems_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_63e2db12572dcdb0b7df1910"
+      ],
+      "rowHash": "eaf8c0d53c4926d57b558a4f71ba0169374bcd4d437277e4e7b657b1d2c1d7ca"
+    },
+    {
+      "table": "powerSystems",
+      "field": "levels",
+      "source": "力量层级",
+      "mode": "semantic-fields",
+      "key": "/field_powerSystems_levels",
+      "reusedFrom": [
+        "domain:codex-ui",
+        "/category_originPower"
+      ],
+      "rowHash": "72529fc1bad19be9f30e397ab7c9d0555b61a65424b525a542bd5d408fe3c846"
+    },
+    {
+      "table": "powerSystems",
+      "field": "rules",
+      "source": "力量体系规则",
+      "mode": "semantic-fields",
+      "key": "/field_powerSystems_rules",
+      "reusedFrom": [
+        "domain:power-authoring",
+        "/rulesTitle"
+      ],
+      "rowHash": "c253151ae25d512f7621f4198c9fd60496dacb2e1d5865ab268dd9c169efce78"
+    },
+    {
+      "table": "characterRelations",
+      "field": "label",
+      "source": "关系名",
+      "mode": "semantic-fields",
+      "key": "/field_characterRelations_label",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_0e3eac392c057fcf23d3ff5a"
+      ],
+      "rowHash": "f90626799a3fda6412a60c1fb377f7cddfc38c36de6f13ec9dea693465bc78fb"
+    },
+    {
+      "table": "characterRelations",
+      "field": "description",
+      "source": "关系描述",
+      "mode": "semantic-fields",
+      "key": "/field_characterRelations_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_3f379e38f98b9c6865c4c38c"
+      ],
+      "rowHash": "a70f0c00dd587967c2bd99dbbbee231788630ac26e71fa14c8a0663a846dbf81"
+    },
+    {
+      "table": "characterRelations",
+      "field": "isBidirectional",
+      "source": "双向关系",
+      "mode": "semantic-fields",
+      "key": "/field_characterRelations_isBidirectional",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_e3fda290c854aebe0b74a61d"
+      ],
+      "rowHash": "51429e9c948265815c0d0bdde4b0ddf599681a6bb7bdee8fd36dadb8cd12bba0"
+    },
+    {
+      "table": "creativeRules",
+      "field": "writingStyle",
+      "source": "文风",
+      "mode": "semantic-fields",
+      "key": "/field_creativeRules_writingStyle",
+      "reusedFrom": [
+        "domain:prompt-library",
+        "/module_style"
+      ],
+      "rowHash": "083359e88bfa3cfd9a084e39bb04314e7383a20e1fd6c65d4a64f92d3878a921"
+    },
+    {
+      "table": "creativeRules",
+      "field": "narrativePOV",
+      "source": "叙事视角",
+      "mode": "semantic-fields",
+      "key": "/field_creativeRules_narrativePOV",
+      "reusedFrom": [
+        "domain:outline-rules-ui",
+        "/narrativePOV"
+      ],
+      "rowHash": "1e80799ba32cf151d403ce6236c1f9f235a284328bdba6030a3788a1edaf93c0"
+    },
+    {
+      "table": "creativeRules",
+      "field": "atmosphere",
+      "source": "氛围",
+      "mode": "semantic-fields",
+      "key": "/field_creativeRules_atmosphere",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_d443c8fcab04c74df7ca152c"
+      ],
+      "rowHash": "95d87b3ff42cd5fb462861399c3c1c569de33aca6445452fbfc380c529df4b08"
+    },
+    {
+      "table": "creativeRules",
+      "field": "prohibitions",
+      "source": "禁止事项",
+      "mode": "semantic-fields",
+      "key": "/field_creativeRules_prohibitions",
+      "reusedFrom": [
+        "domain:outline-rules-ui",
+        "/prohibitions"
+      ],
+      "rowHash": "24c66baaca7820cc64e23d870db0c7bd472e4233e4c28f3fd5e19b5cb2047c67"
+    },
+    {
+      "table": "creativeRules",
+      "field": "consistencyRules",
+      "source": "一致性规则",
+      "mode": "semantic-fields",
+      "key": "/field_creativeRules_consistencyRules",
+      "reusedFrom": [
+        "domain:outline-rules-ui",
+        "/consistencyRules"
+      ],
+      "rowHash": "3b702060d885046d29b94a9caced0cc9ecfdc2cc005e0e163919d3051922dc1b"
+    },
+    {
+      "table": "creativeRules",
+      "field": "specialRequirements",
+      "source": "特殊要求",
+      "mode": "semantic-fields",
+      "key": "/field_creativeRules_specialRequirements",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_6d06b6f139c11e1b7ee0e053"
+      ],
+      "rowHash": "02ad4efea6950dfcc49576eae8a15b43720e2728e0fa1c570140cb1c4fbc5306"
+    },
+    {
+      "table": "creativeRules",
+      "field": "systemFictionElements",
+      "source": "系统文元素",
+      "mode": "semantic-fields",
+      "key": "/field_creativeRules_systemFictionElements",
+      "reusedFrom": [
+        "domain:outline-rules-ui",
+        "/elements"
+      ],
+      "rowHash": "857a8689893b36195f32a891f4fb4e1952ce9923e14a421b3367d4994ee84c99"
+    },
+    {
+      "table": "outlineNodes",
+      "field": "title",
+      "source": "标题",
+      "mode": "semantic-fields",
+      "key": "/field_outlineNodes_title",
+      "reusedFrom": [
+        "domain:client-feedback",
+        "/title"
+      ],
+      "rowHash": "bee099a2bb44b35b4c4b1298ea9b25481bb1889a689a38246848d39607f43791"
+    },
+    {
+      "table": "outlineNodes",
+      "field": "summary",
+      "source": "摘要",
+      "mode": "semantic-fields",
+      "key": "/field_outlineNodes_summary",
+      "reusedFrom": [
+        "domain:master-ui",
+        "/field_outlineNodes_summary"
+      ],
+      "rowHash": "9123bad675adf22f1404630c7fd4ff2d88d6dc9583b4398256c95f9ef08398e1"
+    },
+    {
+      "table": "outlineNodes",
+      "field": "type",
+      "source": "节点类型",
+      "mode": "semantic-fields",
+      "key": "/field_outlineNodes_type",
+      "reusedFrom": [
+        "domain:master-ui",
+        "/field_outlineNodes_type"
+      ],
+      "rowHash": "79874446933d3bf2cff6d9c9438b225f15d1ed929b4b8a72c3e2d98963e1f0f0"
+    },
+    {
+      "table": "chapters",
+      "field": "title",
+      "source": "标题",
+      "mode": "semantic-fields",
+      "key": "/field_chapters_title",
+      "reusedFrom": [
+        "domain:client-feedback",
+        "/title"
+      ],
+      "rowHash": "bee099a2bb44b35b4c4b1298ea9b25481bb1889a689a38246848d39607f43791"
+    },
+    {
+      "table": "chapters",
+      "field": "content",
+      "source": "正文",
+      "mode": "semantic-fields",
+      "key": "/field_chapters_content",
+      "reusedFrom": [
+        "domain:editor-ui",
+        "/ChapterEditor_d661c3d9"
+      ],
+      "rowHash": "7267f07fab02981851ac3517767c8e957233d6732bc2fa9661612042bdd97911"
+    },
+    {
+      "table": "chapters",
+      "field": "summary",
+      "source": "章节摘要",
+      "mode": "semantic-fields",
+      "key": "/field_chapters_summary",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_edb0ff72d26a74d0e7a3eacf"
+      ],
+      "rowHash": "42204a47487065cb47b5297da9bc5d3378d501f2f2b3aa67887614fb449cfea1"
+    },
+    {
+      "table": "chapters",
+      "field": "continuityHandoff",
+      "source": "章节交接记忆",
+      "mode": "semantic-fields",
+      "key": "/field_chapters_continuityHandoff",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_7514a88d2aa9dcfac8c823af"
+      ],
+      "rowHash": "f6f2899808f5eb93879a62a37a67058234a0ce38dbf0a96e7957f5e705a9cab2"
+    },
+    {
+      "table": "chapters",
+      "field": "planReconciliation",
+      "source": "计划正文对账",
+      "mode": "semantic-fields",
+      "key": "/field_chapters_planReconciliation",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_4f0f4fa857c23ee93edb9df8"
+      ],
+      "rowHash": "8c02053e4c1eb40c7a5d54aa9fa9a0e910a11b635c05932052b1c0ddb3bca8d1"
+    },
+    {
+      "table": "chapters",
+      "field": "status",
+      "source": "状态",
+      "mode": "semantic-fields",
+      "key": "/field_chapters_status",
+      "reusedFrom": [
+        "domain:comic-ui",
+        "/msg_6320b4a872"
+      ],
+      "rowHash": "392fe30e2d62f74a3e5c20379ec7d876cc8d5f6c74a5a2ad15d40f5a8e2006f3"
+    },
+    {
+      "table": "chapters",
+      "field": "notes",
+      "source": "笔记",
+      "mode": "semantic-fields",
+      "key": "/field_chapters_notes",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_b778e307964fb978f7deb01a"
+      ],
+      "rowHash": "3c6fdcdea33b1de848366729cb0a62e3cbc96da95a31bae3e02d5b0002348880"
+    },
+    {
+      "table": "detailedOutlines",
+      "field": "scenes",
+      "source": "场景",
+      "mode": "semantic-fields",
+      "key": "/field_detailedOutlines_scenes",
+      "reusedFrom": [
+        "domain:motion-ui",
+        "/msg_7f72f06a88"
+      ],
+      "rowHash": "62e10bd716260d9988f5a314d161909faf64410e6914ab111421845e6c772842"
+    },
+    {
+      "table": "foreshadows",
+      "field": "name",
+      "source": "伏笔名",
+      "mode": "semantic-fields",
+      "key": "/field_foreshadows_name",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_90cdab9c59246fbe61303114"
+      ],
+      "rowHash": "94e9a58a4ecf94c3e6ca44ce5ac818b7f318287d1459907fde2ee53fce67ac42"
+    },
+    {
+      "table": "foreshadows",
+      "field": "description",
+      "source": "描述",
+      "mode": "semantic-fields",
+      "key": "/field_foreshadows_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_dc2ba467fc7ac96247845dff"
+      ],
+      "rowHash": "c2672a3868e0cffcd6b0465cbb72199b8e1dfc21aeb93555202ea2689f27d5ee"
+    },
+    {
+      "table": "foreshadows",
+      "field": "notes",
+      "source": "备注",
+      "mode": "semantic-fields",
+      "key": "/field_foreshadows_notes",
+      "reusedFrom": [
+        "domain:detail-ui",
+        "/fieldNotes"
+      ],
+      "rowHash": "edfdef093f34790829ba47a7923a1e7cf561a0ecd6251f5a0b1d99a5ca057464"
+    },
+    {
+      "table": "storyArcs",
+      "field": "name",
+      "source": "故事线名",
+      "mode": "semantic-fields",
+      "key": "/field_storyArcs_name",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_b19f1f21ed6ef98026aa21b0"
+      ],
+      "rowHash": "d5f958c525106803ae19eb555c6a28bfeb8cc170aadfadd5ccfd491cc7a55bec"
+    },
+    {
+      "table": "storyArcs",
+      "field": "stages",
+      "source": "阶段",
+      "mode": "semantic-fields",
+      "key": "/field_storyArcs_stages",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_59eb8d03efea005720fdae40"
+      ],
+      "rowHash": "f604733479fe71322b1c32fe4ff469bfe0f3b8c3d0f65a65366c2c799cf67ee9"
+    },
+    {
+      "table": "storyArcs",
+      "field": "description",
+      "source": "描述",
+      "mode": "semantic-fields",
+      "key": "/field_storyArcs_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_dc2ba467fc7ac96247845dff"
+      ],
+      "rowHash": "c2672a3868e0cffcd6b0465cbb72199b8e1dfc21aeb93555202ea2689f27d5ee"
+    },
+    {
+      "table": "storylineProgress",
+      "field": "progressNote",
+      "source": "进度说明",
+      "mode": "semantic-fields",
+      "key": "/field_storylineProgress_progressNote",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_5ab90679d33dcbd69c30d445"
+      ],
+      "rowHash": "f118ec3c4ac64461edb91780deb4ad7c66cf2d6181b5e4dbfb168c8360e1048b"
+    },
+    {
+      "table": "storylineProgress",
+      "field": "lastActiveChapterTitle",
+      "source": "最近活跃章节",
+      "mode": "semantic-fields",
+      "key": "/field_storylineProgress_lastActiveChapterTitle",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_c8cb3e9ff7ebd447dc9d6618"
+      ],
+      "rowHash": "74fb6739945394668226afce82c1faa8399a74bcddf90c9e88ce82388963e50b"
+    },
+    {
+      "table": "storylineProgress",
+      "field": "involvedEntities",
+      "source": "涉及实体",
+      "mode": "semantic-fields",
+      "key": "/field_storylineProgress_involvedEntities",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_438d417d6750d9ff6bccd6cd"
+      ],
+      "rowHash": "427002e9cde16302d0a20d40ecf60a14d70bd1e27ed5be8ff8b7ea4c493771af"
+    },
+    {
+      "table": "storylineProgress",
+      "field": "evidenceQuote",
+      "source": "正文证据",
+      "mode": "semantic-fields",
+      "key": "/field_storylineProgress_evidenceQuote",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_54f0595baf465f60f64fb879"
+      ],
+      "rowHash": "318e3b51e67496e500999760abc453de3b6563c286777ab2f1c2c1234870e07c"
+    },
+    {
+      "table": "storylineCrossings",
+      "field": "arcIdA",
+      "source": "故事线A",
+      "mode": "semantic-fields",
+      "key": "/field_storylineCrossings_arcIdA",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_f256b4de98e06c496cdd02ca"
+      ],
+      "rowHash": "7672781df2e310898c7585f3f5980fb78911572f219263f417985c2459a7ff13"
+    },
+    {
+      "table": "storylineCrossings",
+      "field": "arcIdB",
+      "source": "故事线B",
+      "mode": "semantic-fields",
+      "key": "/field_storylineCrossings_arcIdB",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_4061b55c3f9367e525c2532e"
+      ],
+      "rowHash": "370ff411afa7ba0511cd91817be962eda23b44b64210e8df993543010b398a8f"
+    },
+    {
+      "table": "storylineCrossings",
+      "field": "chapterTitle",
+      "source": "章节标题",
+      "mode": "semantic-fields",
+      "key": "/field_storylineCrossings_chapterTitle",
+      "reusedFrom": [
+        "domain:short-novel",
+        "/chapterTitle"
+      ],
+      "rowHash": "c5790d63e293c2102c11327c3e0ceb58985e87883d0753de2b2111e4cd49af33"
+    },
+    {
+      "table": "storylineCrossings",
+      "field": "note",
+      "source": "交汇说明",
+      "mode": "semantic-fields",
+      "key": "/field_storylineCrossings_note",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_cfa5845f13ab2e6f3e085a6c"
+      ],
+      "rowHash": "3675b23a46b8ce9fdac4b4875603671765fa87d36f3d8e2f240d77c08cda9bb6"
+    },
+    {
+      "table": "storylineCrossings",
+      "field": "evidenceQuote",
+      "source": "正文证据",
+      "mode": "semantic-fields",
+      "key": "/field_storylineCrossings_evidenceQuote",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_54f0595baf465f60f64fb879"
+      ],
+      "rowHash": "318e3b51e67496e500999760abc453de3b6563c286777ab2f1c2c1234870e07c"
+    },
+    {
+      "table": "codexCategories",
+      "field": "name",
+      "source": "分类名",
+      "mode": "semantic-fields",
+      "key": "/field_codexCategories_name",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_faa78217d529b94b864444e7"
+      ],
+      "rowHash": "b0a402a89fc8afd289e1618aa6c5d4afb4773851277a50de23b782cedb6cd861"
+    },
+    {
+      "table": "cultivationSystems",
+      "field": "name",
+      "source": "体系名",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationSystems_name",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_be4ec47e2019656db0c7732c"
+      ],
+      "rowHash": "74704a71cf3539b683e831b4eec2560e962e5ed49ce53910f4d3a9d9f6aaca1a"
+    },
+    {
+      "table": "cultivationSystems",
+      "field": "description",
+      "source": "体系描述",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationSystems_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_449dac9d9570ab010c6e201c"
+      ],
+      "rowHash": "9d4a30bf7bc43c2e1448feb73b3dd9fb9200ccfac0ba361fa77b24057b3a045e"
+    },
+    {
+      "table": "cultivationSystems",
+      "field": "stages",
+      "source": "境界阶梯",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationSystems_stages",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_94c53e6e92673b76a660f8e3"
+      ],
+      "rowHash": "2f896a8d3f79fdba5b96b9f3da445abb66b6ae0079a43e399ab7631b9fa7ab03"
+    },
+    {
+      "table": "cultivationProgress",
+      "field": "characterName",
+      "source": "角色名",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationProgress_characterName",
+      "reusedFrom": [
+        "domain:screenplay-diagnostics",
+        "/msg_c0362bdb59"
+      ],
+      "rowHash": "8db84a2df5f2d2573115d82ac3446e89e18ccd2937fb8461336dfcffa8289f83"
+    },
+    {
+      "table": "cultivationProgress",
+      "field": "cultivationSystemName",
+      "source": "修炼体系名",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationProgress_cultivationSystemName",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_50a2095348227f2d08aa4948"
+      ],
+      "rowHash": "c5643f9f905f1cbd14ed64562b4da433599a2d6f5a02882838b117d1a9b41aa4"
+    },
+    {
+      "table": "cultivationProgress",
+      "field": "stageName",
+      "source": "境界名",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationProgress_stageName",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_a912e90a8e0c05bf9cd10455"
+      ],
+      "rowHash": "59350863104cf8b928ffda8a5fd63f88720d1855cd1972c1c27633039dabf7ef"
+    },
+    {
+      "table": "cultivationProgress",
+      "field": "sourceChapterTitle",
+      "source": "来源章节",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationProgress_sourceChapterTitle",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_edb5b4f852fdc5c189b23531"
+      ],
+      "rowHash": "347b4a3cdcfe1258921b48de82cc0557508666fe123f80ef25679d960111a42e"
+    },
+    {
+      "table": "cultivationProgress",
+      "field": "sourceQuote",
+      "source": "正文证据",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationProgress_sourceQuote",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_54f0595baf465f60f64fb879"
+      ],
+      "rowHash": "318e3b51e67496e500999760abc453de3b6563c286777ab2f1c2c1234870e07c"
+    },
+    {
+      "table": "cultivationProgress",
+      "field": "sourceOffset",
+      "source": "正文位置",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationProgress_sourceOffset",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_15139b6950b8be4356fbfda6"
+      ],
+      "rowHash": "af5475e99fca5ca78a8d5567caac2fc87302dc97352421909ce8dbb2dc0b2592"
+    },
+    {
+      "table": "cultivationProgress",
+      "field": "trigger",
+      "source": "突破触发",
+      "mode": "semantic-fields",
+      "key": "/field_cultivationProgress_trigger",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_ad790a7c13c9641308f640e0"
+      ],
+      "rowHash": "8b2d0c5abcee820aea18f319125d92fe90c40b228182ddbc6e8b018758328e9f"
+    },
+    {
+      "table": "worldNodes",
+      "field": "mapConfigJSON",
+      "source": "地图配置",
+      "mode": "semantic-fields",
+      "key": "/field_worldNodes_mapConfigJSON",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_2a0faa5834f818e0700a39ff"
+      ],
+      "rowHash": "5f3816f70837ac3d08d7d3cf5fb269744a1da6bc886c630ef9c1b1e8b83b017c"
+    },
+    {
+      "table": "itemLedger",
+      "field": "itemName",
+      "source": "物品名",
+      "mode": "semantic-fields",
+      "key": "/field_itemLedger_itemName",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_e58ba0818a8c6739e62e62dc"
+      ],
+      "rowHash": "4adefc134730db35b280173e32078fd9356009ec52a0698350b2aa1920d4768e"
+    },
+    {
+      "table": "itemLedger",
+      "field": "quantity",
+      "source": "数量",
+      "mode": "semantic-fields",
+      "key": "/field_itemLedger_quantity",
+      "reusedFrom": [
+        "domain:node-catalog",
+        "/node_control_candidate_count_parameter_value"
+      ],
+      "rowHash": "6f3d75b1b6490f4db2264a0802266a05ab538719d78daa3d12a2f835f45a47f2"
+    },
+    {
+      "table": "itemLedger",
+      "field": "heldByName",
+      "source": "持有人",
+      "mode": "semantic-fields",
+      "key": "/field_itemLedger_heldByName",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_b2bd2ee5fb35bd135eaa053e"
+      ],
+      "rowHash": "ac7a696bca67f2dff686e5a5471e0e115ca24220b7f4cdf1f73156e3d9eb2d64"
+    },
+    {
+      "table": "itemLedger",
+      "field": "chapterTitle",
+      "source": "章节标题",
+      "mode": "semantic-fields",
+      "key": "/field_itemLedger_chapterTitle",
+      "reusedFrom": [
+        "domain:short-novel",
+        "/chapterTitle"
+      ],
+      "rowHash": "c5790d63e293c2102c11327c3e0ceb58985e87883d0753de2b2111e4cd49af33"
+    },
+    {
+      "table": "itemLedger",
+      "field": "note",
+      "source": "备注",
+      "mode": "semantic-fields",
+      "key": "/field_itemLedger_note",
+      "reusedFrom": [
+        "domain:detail-ui",
+        "/fieldNotes"
+      ],
+      "rowHash": "edfdef093f34790829ba47a7923a1e7cf561a0ecd6251f5a0b1d99a5ca057464"
+    },
+    {
+      "table": "knowledgeLedger",
+      "field": "characterName",
+      "source": "角色名",
+      "mode": "semantic-fields",
+      "key": "/field_knowledgeLedger_characterName",
+      "reusedFrom": [
+        "domain:screenplay-diagnostics",
+        "/msg_c0362bdb59"
+      ],
+      "rowHash": "8db84a2df5f2d2573115d82ac3446e89e18ccd2937fb8461336dfcffa8289f83"
+    },
+    {
+      "table": "knowledgeLedger",
+      "field": "knowledgeKey",
+      "source": "知识Key",
+      "mode": "semantic-fields",
+      "key": "/field_knowledgeLedger_knowledgeKey",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_381c0241d03dda6791b5b9b3"
+      ],
+      "rowHash": "3d31d2a02447888789cf85536262e1d789b43bb4406f7825e68458242e14bdf5"
+    },
+    {
+      "table": "knowledgeLedger",
+      "field": "statement",
+      "source": "知识命题",
+      "mode": "semantic-fields",
+      "key": "/field_knowledgeLedger_statement",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_cbb098afbb798821bddc9d2d"
+      ],
+      "rowHash": "ad3115965db1cb31a8c07cf953c87da364856a1513e6c36f757c261a7835724a"
+    },
+    {
+      "table": "knowledgeLedger",
+      "field": "belief",
+      "source": "错误认知",
+      "mode": "semantic-fields",
+      "key": "/field_knowledgeLedger_belief",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_929e923564f2f5e26d6414f6"
+      ],
+      "rowHash": "3cedd5adced4905736fc71440cd3569d3e8180bdb0576902f4a58d2504408a57"
+    },
+    {
+      "table": "knowledgeLedger",
+      "field": "sourceQuote",
+      "source": "来源引文",
+      "mode": "semantic-fields",
+      "key": "/field_knowledgeLedger_sourceQuote",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_102964bb87612884613e765d"
+      ],
+      "rowHash": "76b64e762c5b1b9463836cb60ff3fa3b3d10a63fe4c43171299ae44e1cea9cb9"
+    },
+    {
+      "table": "storyTimelineEvents",
+      "field": "title",
+      "source": "事件标题",
+      "mode": "semantic-fields",
+      "key": "/field_storyTimelineEvents_title",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_ee1099ddf29ba33c3230ba6c"
+      ],
+      "rowHash": "b8c093791d0e2f61d1783bd2938e5f10fa6ca88c9953bbe2cffd5c458c7ac4c6"
+    },
+    {
+      "table": "storyTimelineEvents",
+      "field": "storyTime",
+      "source": "故事时间",
+      "mode": "semantic-fields",
+      "key": "/field_storyTimelineEvents_storyTime",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_788e7ac6dc84f8f0f69bd6eb"
+      ],
+      "rowHash": "46c03e519a64120dab89ec8843d422d4fb3f84911912308d30fd29684f1bccea"
+    },
+    {
+      "table": "storyTimelineEvents",
+      "field": "importance",
+      "source": "重要度",
+      "mode": "semantic-fields",
+      "key": "/field_storyTimelineEvents_importance",
+      "reusedFrom": [
+        "domain:codex-ui",
+        "/importance"
+      ],
+      "rowHash": "a786d5135aaefbac7642c22f575a68c968a1e7120559c5860de871f7db309816"
+    },
+    {
+      "table": "storyTimelineEvents",
+      "field": "description",
+      "source": "事件描述",
+      "mode": "semantic-fields",
+      "key": "/field_storyTimelineEvents_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_8b2faf49614fd16538c34d8b"
+      ],
+      "rowHash": "0f94bd97345a1686950d10a262ec9f9c0e5e4f608a8d5c70f48ddda6c0d88762"
+    },
+    {
+      "table": "storyTimelineEvents",
+      "field": "chapterTitle",
+      "source": "章节标题",
+      "mode": "semantic-fields",
+      "key": "/field_storyTimelineEvents_chapterTitle",
+      "reusedFrom": [
+        "domain:short-novel",
+        "/chapterTitle"
+      ],
+      "rowHash": "c5790d63e293c2102c11327c3e0ceb58985e87883d0753de2b2111e4cd49af33"
+    },
+    {
+      "table": "historicalTimelineEvents",
+      "field": "title",
+      "source": "历史事件名称",
+      "mode": "semantic-fields",
+      "key": "/field_historicalTimelineEvents_title",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_9ca1d5669625ca862c0ab9f4"
+      ],
+      "rowHash": "5b40550bf2c6f3108f72309913efa0dedfb1eae31d1d20d303c1c96814822433"
+    },
+    {
+      "table": "historicalTimelineEvents",
+      "field": "era",
+      "source": "历史事件时期",
+      "mode": "semantic-fields",
+      "key": "/field_historicalTimelineEvents_era",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_cd09249c21a39af81002fba3"
+      ],
+      "rowHash": "0fe9b0c8000665b8240490e51922cb117b924f03387b6def5b8e68fa50a186cf"
+    },
+    {
+      "table": "historicalTimelineEvents",
+      "field": "date",
+      "source": "历史事件时间表达",
+      "mode": "semantic-fields",
+      "key": "/field_historicalTimelineEvents_date",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_a9a2ba9c61db643fa2438c67"
+      ],
+      "rowHash": "939da73e38a6f4dbddedbc8a960345bda1a24963b7708cacfe27c25225523267"
+    },
+    {
+      "table": "historicalTimelineEvents",
+      "field": "description",
+      "source": "历史事件过程",
+      "mode": "semantic-fields",
+      "key": "/field_historicalTimelineEvents_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_bd7d0c76f1d7516d9c61f2c3"
+      ],
+      "rowHash": "e1334a764df82f5e3bd47a58181499d1b3de938cc4c10cf7ee7731550dc41752"
+    },
+    {
+      "table": "historicalTimelineEvents",
+      "field": "impact",
+      "source": "历史事件影响",
+      "mode": "semantic-fields",
+      "key": "/field_historicalTimelineEvents_impact",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_5eaf43e40c6b04138ce30780"
+      ],
+      "rowHash": "7f43abfbd350463be3e8e5c5db333f919b58ec4e9bbf30517c1e88297a215bdb"
+    },
+    {
+      "table": "stateCards",
+      "field": "entityName",
+      "source": "角色名",
+      "mode": "semantic-fields",
+      "key": "/field_stateCards_entityName",
+      "reusedFrom": [
+        "domain:screenplay-diagnostics",
+        "/msg_c0362bdb59"
+      ],
+      "rowHash": "8db84a2df5f2d2573115d82ac3446e89e18ccd2937fb8461336dfcffa8289f83"
+    },
+    {
+      "table": "stateCards",
+      "field": "fields",
+      "source": "状态字段",
+      "mode": "semantic-fields",
+      "key": "/field_stateCards_fields",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_b811c764409c858354672bf7"
+      ],
+      "rowHash": "24401244fd22506943974bd581adc71b59836383d2f642aea96a75d61b112151"
+    },
+    {
+      "table": "worldGroups",
+      "field": "name",
+      "source": "世界名称",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_name",
+      "reusedFrom": [
+        "domain:world-group",
+        "/worldName"
+      ],
+      "rowHash": "0abdbad55db7e4f7fc805336948f0e7446eff34a04a21c269d9bfa424ab49574"
+    },
+    {
+      "table": "worldGroups",
+      "field": "description",
+      "source": "世界描述",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_description",
+      "reusedFrom": [
+        "domain:world-group",
+        "/worldDescription"
+      ],
+      "rowHash": "5f2cdfc6e46eb48350a20be93eab89c710772f078ee66a12671631be845a645e"
+    },
+    {
+      "table": "worldGroups",
+      "field": "icon",
+      "source": "世界图标",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_icon",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_683cee34c935c6ee757edc98"
+      ],
+      "rowHash": "34a6c6e25ebadd954a8ad38b59ccccbb8896d468c9fa547afd9280e3c3a89669"
+    },
+    {
+      "table": "worldGroups",
+      "field": "order",
+      "source": "世界顺序",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_order",
+      "reusedFrom": [
+        "domain:world-group",
+        "/order"
+      ],
+      "rowHash": "06e3aec95f78f7f5b36ea5591f9decf4e4d0d1e82e8ca6570b694a9116ea52e1"
+    },
+    {
+      "table": "worldGroups",
+      "field": "entryCondition",
+      "source": "进入条件",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_entryCondition",
+      "reusedFrom": [
+        "domain:world-group",
+        "/entryCondition"
+      ],
+      "rowHash": "36ea7a0697bcc0ba25f3e03d4605586b853de9a2b8667dd83ffceea5362fd616"
+    },
+    {
+      "table": "worldGroups",
+      "field": "exitCondition",
+      "source": "离开条件",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_exitCondition",
+      "reusedFrom": [
+        "domain:world-group",
+        "/exitCondition"
+      ],
+      "rowHash": "c314d372f20abbc1df6939437e5df4d6a6120ab194053a7ada52e78170d2ec94"
+    },
+    {
+      "table": "worldGroups",
+      "field": "powerRestriction",
+      "source": "能力限制",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_powerRestriction",
+      "reusedFrom": [
+        "domain:world-group",
+        "/powerRestriction"
+      ],
+      "rowHash": "986edba4251a6b314c6a381217011f96e196881a3e90c9620e0da4cf1704164f"
+    },
+    {
+      "table": "worldGroups",
+      "field": "takeawayRules",
+      "source": "带出规则",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_takeawayRules",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_c3dc8a5ec55e49866bd65530"
+      ],
+      "rowHash": "456f440daac572e570a5396a08f07b0f01ae69897aafcc3e703fae60d0e96569"
+    },
+    {
+      "table": "worldGroups",
+      "field": "plannedChapterCount",
+      "source": "预计章节数",
+      "mode": "semantic-fields",
+      "key": "/field_worldGroups_plannedChapterCount",
+      "reusedFrom": [
+        "domain:world-group",
+        "/plannedChapterCount"
+      ],
+      "rowHash": "d4b73ad14a60d64e1331fbbbf8ee67cf32272ec91f7ae384695500580d0eb214"
+    },
+    {
+      "table": "codexEntries",
+      "field": "name",
+      "source": "词条名",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_name",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_4b0e6715598394df70783538"
+      ],
+      "rowHash": "e126a9a69d8a93f974823a63d9d6ecfa796bdc79cee9f7758afdd614469f0112"
+    },
+    {
+      "table": "codexEntries",
+      "field": "summary",
+      "source": "简介",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_summary",
+      "reusedFrom": [
+        "domain:codex-ui",
+        "/summaryLabel"
+      ],
+      "rowHash": "c15086a5a036b21ab162c1cc8cbc23f2ed6478fa10913f9099eedf589828b2fd"
+    },
+    {
+      "table": "codexEntries",
+      "field": "description",
+      "source": "描述",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_dc2ba467fc7ac96247845dff"
+      ],
+      "rowHash": "c2672a3868e0cffcd6b0465cbb72199b8e1dfc21aeb93555202ea2689f27d5ee"
+    },
+    {
+      "table": "codexEntries",
+      "field": "fields",
+      "source": "字段",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_fields",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_49ecd0e342d6d23bd00d6709"
+      ],
+      "rowHash": "5596a583d6879877858b74a92c09b2c56e4fbe4287bd5fed1a3f10ead8913c62"
+    },
+    {
+      "table": "codexEntries",
+      "field": "refs",
+      "source": "引用",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_refs",
+      "reusedFrom": [
+        "domain:registered-context",
+        "/narrativeFieldReference"
+      ],
+      "rowHash": "50e84ba07b61b74f33941553accca612868d43f7ec37cf7a50e71effc87bb273"
+    },
+    {
+      "table": "codexEntries",
+      "field": "tags",
+      "source": "标签",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_tags",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_1d0fd5f9336d9103b3ed62c6"
+      ],
+      "rowHash": "463d13d76faf3dce2fd42e9a44f88a6330e7ef2a0933accf174f74d2fe793ba6"
+    },
+    {
+      "table": "codexEntries",
+      "field": "importance",
+      "source": "重要度",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_importance",
+      "reusedFrom": [
+        "domain:codex-ui",
+        "/importance"
+      ],
+      "rowHash": "a786d5135aaefbac7642c22f575a68c968a1e7120559c5860de871f7db309816"
+    },
+    {
+      "table": "codexEntries",
+      "field": "sourceEvidenceQuotes",
+      "source": "来源逐字证据",
+      "mode": "semantic-fields",
+      "key": "/field_codexEntries_sourceEvidenceQuotes",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_06a3544c38f3a89a56614cef"
+      ],
+      "rowHash": "47aaf12f57bd51150633ebb5d72e716a95196c9ea18fd2168a4adc850a3d7eeb"
+    },
+    {
+      "table": "importantLocations",
+      "field": "name",
+      "source": "地点名",
+      "mode": "semantic-fields",
+      "key": "/field_importantLocations_name",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_3e1cc0c5cc4a29f5392b2320"
+      ],
+      "rowHash": "3ab12000cddf181005b4fcd4deabf10f2d4673a642b4a71789f5f430891bc9e6"
+    },
+    {
+      "table": "importantLocations",
+      "field": "tags",
+      "source": "地点标签",
+      "mode": "semantic-fields",
+      "key": "/field_importantLocations_tags",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_312a135ef39a133de8023e0d"
+      ],
+      "rowHash": "3dd7b36de25ac9d10865e312dfb70dfab6b486319947cbee524452fc86efd959"
+    },
+    {
+      "table": "importantLocations",
+      "field": "description",
+      "source": "地点描述",
+      "mode": "semantic-fields",
+      "key": "/field_importantLocations_description",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_4e3a614b089e65fcd658c5ec"
+      ],
+      "rowHash": "e95ec463445a734a5901942a832e15dda000c0eec1da5291d5e729379e85b4ea"
+    },
+    {
+      "table": "importantLocations",
+      "field": "significance",
+      "source": "剧情重要性",
+      "mode": "semantic-fields",
+      "key": "/field_importantLocations_significance",
+      "reusedFrom": [
+        "domain:project-source",
+        "/source_f26f54dbf91ab4a7466e5a98"
+      ],
+      "rowHash": "a425d2273ba5945dacfa12c53d12cef14f248998185538097863bbbb50645ac6"
+    }
+  ],
+  "sixLocaleServiceReads": 624,
+  "foreignTranslationControls": 520,
+  "allOldCanonCatalogCellsRetained": true,
+  "otherDomainManifestEntriesUnchanged": true,
+  "projectCopyRuntimeBytesUnchanged": true,
+  "sourceChecks": {
+    "files": 6,
+    "newUncollectedRows": 0,
+    "parseErrors": 0,
+    "uncollectedHanSpans": 0,
+    "oldProjectCopyBindingsRetained": true
+  },
+  "verification": {
+    "selectedUniqueCases": 14,
+    "caseBreakdown": {
+      "ragUi": 4,
+      "earlyBootstrap": 7,
+      "oldChineseCanonMetadata": 1,
+      "englishCanonicalRagCompatibility": 1,
+      "allActualReadableRegistryCaptions": 1
+    },
+    "unselectedExistingCanonAndNodeCases": 62,
+    "annotationSourceEffectExactSyntaxUnchanged": true,
+    "actualThreeUiConsumersPassed": true,
+    "authorTextInstructionQuerySelectionsAndAllDbTablesPreserved": true,
+    "annotationLocaleSwitchDoesNotReadAgain": true,
+    "lateOrWrongLocalePresentationChecksReused": true,
+    "earlyEntryWaitsForCanonAndFailureKeepsNativeCopy": true,
+    "sourceAndModifiedTestStrictTypesPassed": true,
+    "changedSourceZeroWarningLintPassed": true,
+    "allResourceCatalogValidationPassed": true,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "wholeProjectComplete": false
+  },
+  "fullSourceSnapshotRefreshed": false,
+  "remaining": [
+    "Continue other fixed metadata/state/helper and complete instruction consumers; dynamic domain integration is recorded by actual registry keys, not a fabricated full source snapshot.",
+    "Review character binding picker title fallback and remaining client/player interfaces and42media.",
+    "Historical recall and skipped-reason receipts need program-message display identities while original evidence stays unchanged.",
+    "Language-rule markers and final all-project acceptance remain unfinished."
+  ],
+  "delivery": {
+    "localBranch": true,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  },
+  "testSources": [
+    {
+      "path": "tests/regression/R-I18N-rag-feedback.test.tsx",
+      "sha256": "c5e9e7db608a8cec5505c581c8f0d3d7d3992e22d4ddb85b0f9f74c273fd72e0"
+    },
+    {
+      "path": "tests/regression/R-I18N-bootstrap.test.ts",
+      "sha256": "1148d5acd461fae4b6a0078190a7cba3bbfdddb3056886fb00caf5805ae2ec29"
+    },
+    {
+      "path": "tests/regression/R-I18N-canon-presentation.test.ts",
+      "sha256": "4eb4157edbb95629f9b0b503a87a9963135fed597ee58cbdd6cae74a847d9ff2"
+    },
+    {
+      "path": "tests/regression/R-I18N-node-context.test.ts",
+      "sha256": "c0cdc582f458e7b4f58d1f4cacc4952ca6f12f03f191a00712654207641474a6"
+    }
+  ],
+  "validationReports": [
+    {
+      "name": "verification.log",
+      "sha256": "b16fa4ce5062d4716ec1cd24235a7da39333f2fc8f1c7aec89bd348aff7fb132"
+    },
+    {
+      "name": "registry-final.log",
+      "sha256": "d84bd09f1c2c09d670a8bfe43c62c33bdaf4bbfef8675b0cb2f175ab290b0ee3"
+    },
+    {
+      "name": "ui-bootstrap.log",
+      "sha256": "99902770725bf4c4c6cd79e4816adbf4ae70f231c21a08501ef55c39c0fe83a1"
+    },
+    {
+      "name": "annotation-final.log",
+      "sha256": "39bc70c416f3ef826ffb52463e038225f05e82b5a6d1ad5a29a5cf84e9cfda52"
+    },
+    {
+      "name": "app-types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "test-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "test-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "resources.log",
+      "sha256": "1884d1f9675caf406bd36ef9252da7c02e7c61da7e9747cb397bb439cde30ca5"
+    },
+    {
+      "name": "projection-check.log",
+      "sha256": "3ef3cd9702d6106b689886ad0076d3b623f5d38319a010b0e885f64da1f212a6"
+    }
+  ],
+  "intermediateFindings": [
+    "Actual registry coverage caught21additional captions behind object-spread resource identities;all104 are now checked against the actual runtime registry.",
+    "The annotation UI check now waits for the existing asynchronous scope read before awaiting Canon;production load semantics and source effects stayed unchanged."
+  ],
+  "runtimeProjectionCheck": [
+    {
+      "host": "app",
+      "sourceKeys": 54418,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 442939,
+      "bindingComplete": false
+    },
+    {
+      "host": "player",
+      "sourceKeys": 30196,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 273485,
+      "bindingComplete": false
+    }
+  ]
+}

@@ -51,7 +51,6 @@ describe('I18N · canonical identity and ephemeral native Canon presentation',()
   const actual=new Set<string>()
   for(const spec of contextResourceSpecsV1()) {
    const key=`table_${spec.name}`;canonContextSourceLabel(key,spec.resourceIdentity.label);actual.add(key)
-   if(spec.resourceIdentity.descriptorMode!=='registered-fields')continue
    for(const field of [...new Map((FIELD_BY_TARGET.get(spec.name)??[]).map(f=>[f.field,f])).values()]) {
     const label=field.label??field.labels?.find(l=>/[\u3400-\u9fff]/.test(l))??field.field
     if(!/\p{Script=Han}/u.test(label)||/(?:Id|Ids|Hash)$/.test(field.field))continue

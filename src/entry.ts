@@ -14,8 +14,11 @@ async function start() {
     const { installShowcaseBoundary } = await import('./lib/showcase/bootstrap')
     installShowcaseBoundary()
   }
-  const { prepareProjectCopyLocale } = await import('./i18n/project-copy')
-  await prepareProjectCopyLocale(readInitialBrowserLocale())
+  const [{ prepareProjectCopyLocale }, { prepareCanonContextLocale }] = await Promise.all([
+    import('./i18n/project-copy'), import('./i18n/canon-context'),
+  ])
+  const locale = readInitialBrowserLocale()
+  await Promise.all([prepareProjectCopyLocale(locale), prepareCanonContextLocale(locale)])
   await import('./main')
 }
 void start().then(() => {
