@@ -1,3 +1,4 @@
+import { useTranslation as usePlayerViewLanguage } from "../../i18n"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -40,13 +41,15 @@ function ResourceMeter(props: {
 export default function TextOpenWorldCharacterPanel(props: {
   projection: TextOpenWorldSessionProjectionV1
 }) {
+  const playerViewLocale = usePlayerViewLanguage().lang
+
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
 
   // Deliberately recompute from the authoritative Projection on every render.
   // Restores may replace nested state without changing its outer object identity.
-  const character = projectTextOpenWorldPlayerCharacterV1(props.projection)
+  const character = projectTextOpenWorldPlayerCharacterV1(props.projection, playerViewLocale)
   const { identity, progression, resources } = character
   const experiencePercent = progression.atMaximumLevel
     ? 100
@@ -223,7 +226,7 @@ export default function TextOpenWorldCharacterPanel(props: {
             <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_86344fd28ab4ea2d54c4932f" /></dt><dd className="inline">{skill.availabilityLabel}</dd></div>
             <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_409b2c7954c3f2654b989afc" /></dt><dd className="inline">{skill.resourceCost ? <SfProjectMessage2 id="/source_f37d32b303e8a8b193b59f70" params={{p0: (`${(skill.resourceCost)}`)}} /> : <SfProjectMessage3 id="/source_030b6e817d46a1f57ec1c1aa" />}</dd></div>
             <div><dt className="inline text-text-muted"><SfProjectMessage id="/source_47e218e0ad79cc0e308c79f3" /></dt><dd className="inline">{skill.cooldownTurns ? <SfProjectMessage2 id="/source_38a229be9d2e4b309492afc4" params={{p0: (`${(skill.cooldownTurns)}`)}} /> : <SfProjectMessage3 id="/source_030b6e817d46a1f57ec1c1aa" />}</dd></div>
-            {skill.learned && skill.activationLabel === '主动技能' && <div>
+            {skill.learned && skill.activation === 'active' && <div>
               <dt className="inline text-text-muted"><SfProjectMessage id="/source_fca2731847feaa8238780905" /></dt>
               <dd className="inline">{skill.cooldownRemainingTurns ? <SfProjectMessage2 id="/source_8cf18fb05613a9e07511f67a" params={{p0: (`${(skill.cooldownRemainingTurns)}`)}} /> : <SfProjectMessage2 id="/source_d79b1d0e5c61745ba89a882e" />}</dd>
             </div>}

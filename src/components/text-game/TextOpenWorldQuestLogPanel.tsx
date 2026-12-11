@@ -1,3 +1,4 @@
+import { useTranslation as usePlayerViewLanguage } from "../../i18n"
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
@@ -155,9 +156,11 @@ export interface TextOpenWorldQuestLogPanelProps {
 }
 
 export default function TextOpenWorldQuestLogPanel(props: TextOpenWorldQuestLogPanelProps) {
+  const playerViewLocale = usePlayerViewLanguage().lang
+
  const sfDisplayCopy=useSfDisplayCopy()
 const CATEGORY_LABELS: Record<TextOpenWorldPlayerQuestLogCategoryV1, string> = {
-  main: '主线',
+  main: sfDisplayCopy.text("/source_6c36146b3baf29f2bd75ec30"),
   significant: sfDisplayCopy.text("/source_48d595aa5da8db6644e79e22"),
   ordinary: sfDisplayCopy.text("/source_7a9f85ec36f47e5ba23c6a0e"),
   random: sfDisplayCopy.text("/source_044b013d4fab4abf157812be"),
@@ -167,7 +170,7 @@ const STATUS_LABELS: Record<TextOpenWorldPlayerQuestLogStatusV1, string> = {
   accepted: sfDisplayCopy.text("/source_019d506e3b96ed1df188c17b"),
   active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
   suspended: sfDisplayCopy.text("/source_c5bb8da78675fc78188d42c5"),
-  completed: '已完成',
+  completed: sfDisplayCopy.text("/source_07f50d7f3254b209c25788c1"),
   failed: sfDisplayCopy.text("/source_f76879ee1935a901afbb17e2"),
   expired: sfDisplayCopy.text("/source_2fe0e3339ac4d1bb337b06c5"),
   abandoned: sfDisplayCopy.text("/source_b6719689189554a458cc745a"),
@@ -176,8 +179,8 @@ const STATUS_LABELS: Record<TextOpenWorldPlayerQuestLogStatusV1, string> = {
 const OBJECTIVE_STATUS_LABELS = {
   inactive: sfDisplayCopy.text("/source_f6e0d6919f8e55ded60f6a37"),
   active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
-  completed: '已完成',
-  failed: '未完成',
+  completed: sfDisplayCopy.text("/source_07f50d7f3254b209c25788c1"),
+  failed: sfDisplayCopy.text("/source_f9a2dd40318078b2ad027717"),
 } as const
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -198,7 +201,7 @@ const OBJECTIVE_STATUS_LABELS = {
     sessionId: props.sessionId,
     projection: props.projection,
     events: props.events,
-  })
+  }, playerViewLocale)
   const regions = useMemo(() => {
     const byKey = new Map<string, string>()
     log.entries.forEach(entry => entry.regions.forEach(item => byKey.set(item.regionKey, item.title)))
@@ -263,12 +266,12 @@ const OBJECTIVE_STATUS_LABELS = {
       </div>
       <nav className="mt-3 flex min-w-0 flex-wrap gap-2 pb-1" aria-label={sfProjectCopy.text("/source_272c49ad94614c68ecdb32d1")}>
         {([
-          ['all', '全部', log.visibleTotal],
-          ['main', '主线', log.facets.categories.main],
-          ['significant', '重要支线', log.facets.categories.significant],
-          ['ordinary', '普通支线', log.facets.categories.ordinary],
-          ['random', '随机任务', log.facets.categories.random],
-          ['history', '历史', log.facets.statuses.completed + log.facets.statuses.failed
+          ['all', sfDisplayCopy.text("/source_d1be592b3d51d16781c3dee9"), log.visibleTotal],
+          ['main', sfDisplayCopy.text("/source_6c36146b3baf29f2bd75ec30"), log.facets.categories.main],
+          ['significant', sfDisplayCopy.text("/source_48d595aa5da8db6644e79e22"), log.facets.categories.significant],
+          ['ordinary', sfDisplayCopy.text("/source_7a9f85ec36f47e5ba23c6a0e"), log.facets.categories.ordinary],
+          ['random', sfDisplayCopy.text("/source_044b013d4fab4abf157812be"), log.facets.categories.random],
+          ['history', sfDisplayCopy.text("/source_ed765ef62edc158375a13c2d"), log.facets.statuses.completed + log.facets.statuses.failed
             + log.facets.statuses.expired + log.facets.statuses.abandoned + log.facets.statuses.withdrawn],
         ] as const).map(([key, label, count]) => <button
           key={key}

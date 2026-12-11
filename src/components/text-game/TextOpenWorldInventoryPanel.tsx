@@ -1,3 +1,4 @@
+import { useTranslation as usePlayerViewLanguage } from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -240,11 +241,13 @@ export interface TextOpenWorldInventoryPanelProps {
 }
 
 export default function TextOpenWorldInventoryPanel(props: TextOpenWorldInventoryPanelProps) {
+  const playerViewLocale = usePlayerViewLanguage().lang
+
   const sfProjectCopy3 = useSfProjectCopy2()
 
   const sfProjectCopy2 = useSfProjectCopy()
 
-  const inventory = projectTextOpenWorldPlayerInventoryV1(props.projection)
+  const inventory = projectTextOpenWorldPlayerInventoryV1(props.projection, playerViewLocale)
   const [view, setView] = useState<InventoryView>('inventory')
   const [category, setCategory] = useState<InventoryCategory>('all')
   const [query, setQuery] = useState('')
@@ -293,7 +296,7 @@ export default function TextOpenWorldInventoryPanel(props: TextOpenWorldInventor
     ?? null
 
   const categoryOptions: Array<{ kind: InventoryCategory; label: string; count: number }> = [
-    { kind: 'all', label: '全部', count: inventory.summary.distinctItemCount },
+    { kind: 'all', label: sfProjectCopy2.text("/source_d1be592b3d51d16781c3dee9"), count: inventory.summary.distinctItemCount },
     ...inventory.categories.map(entry => ({
       kind: entry.kind,
       label: entry.label,

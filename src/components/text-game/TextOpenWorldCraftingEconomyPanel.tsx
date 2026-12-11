@@ -1,3 +1,5 @@
+import { useTranslation as useReceiptLanguage } from "../../i18n"
+import { presentTextOpenWorldPlayerCraftingEconomyReceiptV1 } from "../../lib/open-world/player-crafting-economy"
 import { ProjectCopyText as SfPlayerText, captureProjectCopyParameter as sfPlayerParameter, type ProjectCopyFragment as PlayerCopyFragment } from "../../i18n/project-copy-value"
 import { textOpenWorldPlayerIssueFieldCopyV1 } from '../../i18n/open-world-player-errors.generated'
 import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
@@ -294,6 +296,8 @@ function ConfirmationDialog(props: {
 export default function TextOpenWorldCraftingEconomyPanel(
   props: TextOpenWorldCraftingEconomyPanelProps,
 ) {
+  const receiptLocale = useReceiptLanguage().lang
+
  const sfDisplayCopy=useSfDisplayCopy()
 
 
@@ -518,7 +522,8 @@ export default function TextOpenWorldCraftingEconomyPanel(
     ? props.receipt
     : null
   const visibleOutcome = outcome?.sessionKey === props.sessionKey ? outcome : null
-  const visibleReceipt = propReceipt ?? visibleOutcome?.receipt ?? null
+  const rawReceipt = propReceipt ?? visibleOutcome?.receipt ?? null
+  const visibleReceipt = rawReceipt ? presentTextOpenWorldPlayerCraftingEconomyReceiptV1(rawReceipt, receiptLocale) : null
   const visibleError = visibleOutcome?.error ?? null
   const receiptSuccessful = visibleReceipt?.status === 'succeeded' || visibleReceipt?.status === 'degraded'
   const receiptPending = visibleReceipt?.status === 'pending'

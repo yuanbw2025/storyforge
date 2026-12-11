@@ -11,20 +11,20 @@
     "files": 26643,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2703,
-    "occurrences": 79862,
+    "occurrences": 79859,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 22827,
-    "boundTableLookupOccurrences": 45731,
+    "bindingReviewOccurrences": 22583,
+    "boundTableLookupOccurrences": 45972,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 1972,
     "boundCanonicalPresentationOccurrences": 2426,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 5828,
-    "retainedCodeTokens": 86056,
+    "englishSourceOccurrences": 5826,
+    "retainedCodeTokens": 86506,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -34,7 +34,7 @@
     "classifiedMediaFiles": 190,
     "mediaRequiringLocalizedResources": 44,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 181,
+    "reusedSourceReviewFiles": 183,
     "mediaOrArchiveReviewFiles": 217
   },
   "projectionProofs": {
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "751715db800d2adea36952ec0e855b67e62917aab018a93aa96b235c06b5ca2e",
+      "manifestHash": "004399f22992932ff4c0e769302d34111dac65fd6d327d37aa81f0e14a3c3968",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "5b0a27dac41f716e529c4a820eeca882f2942ebcf7e315bdf2b62d2e27ff6629",
+      "manifestHash": "f39a3ecc4f1f3a6239336187ca761550d012dabfcd77db1d618da4b00b7fca30",
       "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
       "locales": [
         "zh-CN",
@@ -193,7 +193,7 @@
           },
           {
             "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
-            "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+            "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3"
           },
           {
             "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
@@ -201,7 +201,7 @@
           },
           {
             "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-            "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
+            "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47"
           }
         ]
       },
@@ -246,7 +246,7 @@
           },
           {
             "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
-            "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+            "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3"
           },
           {
             "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
@@ -254,13 +254,13 @@
           },
           {
             "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-            "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
+            "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47"
           }
         ]
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "a990cdc689c5ac1d58a492a0f7771a0a93f59c3b52c383791cbb7fe04fb0cbcd",
+        "manifestHash": "f3349e10d021c7fdd51125a368c47d890f899ebd0e0aaac371d8ff4afd7bcff5",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -682,36 +682,201 @@
       "wholeProjectAccepted": false
     },
     "historicalSnapshot": true,
-    "note": "The full snapshot precedes this recorded two-source working-copy refresh; do not use its covered counts as current acceptance."
+    "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "83872de72",
+    "baseCommit": "81ec45c0559db89e9e6a56ccf2e4aca3d5ab3653",
     "files": [
       {
-        "path": "src/lib/open-world/player-combat.ts",
+        "path": "src/lib/open-world/player-crafting-economy.ts",
         "before": {
-          "sha256": "8bb136bdfca387d3c0b7a0763855c6aca796f9c35bd920578a3f7d86836c94f8",
-          "occurrences": 156,
-          "pending": 109,
-          "bound": 47
+          "sha256": "4418ac835fc1942cebf39f54c0ae5a1a25b06427c30b67810456b5cb62cf38f1",
+          "occurrences": 101,
+          "pending": 70,
+          "bound": 31
         },
         "after": {
-          "sha256": "5c61c3d78e7235a6b2ae4d6c5ce4dae87cbe674abb29067ef8931920a68d7b33",
-          "occurrences": 162,
+          "sha256": "003fa535fc6242121bb9112f828cbfa79920c7ca6f96a8a6361574415f3f41fc",
+          "occurrences": 101,
           "pending": 0,
-          "bound": 162
+          "bound": 101
+        }
+      },
+      {
+        "path": "src/lib/open-world/player-world-record.ts",
+        "before": {
+          "sha256": "c715d8b5940f8d9cb6cc8397257efbf9e6ce23b61c80029b38f48c6fc855fc05",
+          "occurrences": 71,
+          "pending": 70,
+          "bound": 1
+        },
+        "after": {
+          "sha256": "cd6074d27324c884d29ecbfde9972f2c4347f7c1efda4cc72e8186f3b40715c2",
+          "occurrences": 72,
+          "pending": 0,
+          "bound": 72
+        }
+      },
+      {
+        "path": "src/lib/open-world/player-inventory.ts",
+        "before": {
+          "sha256": "8d2b624ccf448e34b3cac0ae737235df142c22ce060e5dec6d994328acf571ca",
+          "occurrences": 27,
+          "pending": 27,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "116cc6dd2976996891ba1a3f222feae37631807e5b5820823116dae2d67a7c8e",
+          "occurrences": 27,
+          "pending": 0,
+          "bound": 27
+        }
+      },
+      {
+        "path": "src/lib/open-world/player-character.ts",
+        "before": {
+          "sha256": "f8bf8cf6a173f69f8420d22bddfe32820ebc8b155e9bc101566e13ddbb06932b",
+          "occurrences": 44,
+          "pending": 39,
+          "bound": 5
+        },
+        "after": {
+          "sha256": "c38e62c4f72cbee9096d5c45ef46038c60c6f02ef3ed3c1cf100adbe593377be",
+          "occurrences": 44,
+          "pending": 0,
+          "bound": 44
+        }
+      },
+      {
+        "path": "src/lib/open-world/player-quest-log.ts",
+        "before": {
+          "sha256": "851e8274c4bab2ba11bbbaabfffb3b397423f383b1fa9e9ab5a0f933ad2bd90e",
+          "occurrences": 55,
+          "pending": 22,
+          "bound": 33
+        },
+        "after": {
+          "sha256": "53a2f9c65a24a6bf1c3f8ddb108d15c50513c0b41cab80153d78436ca81f6946",
+          "occurrences": 53,
+          "pending": 0,
+          "bound": 53
+        }
+      },
+      {
+        "path": "src/lib/open-world/player-ending.ts",
+        "before": {
+          "sha256": "67e2b9184af8a773ae88b811507652dcfe46d56270ab89a3e93eaee222373dc1",
+          "occurrences": 7,
+          "pending": 1,
+          "bound": 6
+        },
+        "after": {
+          "sha256": "5bcd153242f9626173364de4edf5de76a5da3dd8f2df083f5ac94003c5509705",
+          "occurrences": 7,
+          "pending": 0,
+          "bound": 7
+        }
+      },
+      {
+        "path": "src/lib/open-world/player-map.ts",
+        "before": {
+          "sha256": "973cd7075c65473d5b21bf567e68769ad74720d8c45b8dab98742359afa20b7d",
+          "occurrences": 2,
+          "pending": 2,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "d1c866afdf6395f7aed70bdbbd98733369b7d4a1f9a296dc81e79862df0801a4",
+          "occurrences": 2,
+          "pending": 0,
+          "bound": 2
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCharacterPanel.tsx",
+        "before": {
+          "sha256": "bf7f583a774edc4f8d68da319afaed88ffafed4878651952e205b25cb6fee5be",
+          "occurrences": 45,
+          "pending": 0,
+          "bound": 45
+        },
+        "after": {
+          "sha256": "99faefca1930dfc3982bae779d4601dd28808e67b8c458b7af7d5aa2459a4abb",
+          "occurrences": 45,
+          "pending": 0,
+          "bound": 45
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+        "before": {
+          "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578",
+          "occurrences": 117,
+          "pending": 0,
+          "bound": 117
+        },
+        "after": {
+          "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47",
+          "occurrences": 117,
+          "pending": 0,
+          "bound": 117
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldInventoryPanel.tsx",
+        "before": {
+          "sha256": "35f292d715ff86080361663e4144f6b5046838e13435ed2d0bdf7bf42633f7cd",
+          "occurrences": 74,
+          "pending": 1,
+          "bound": 73
+        },
+        "after": {
+          "sha256": "85e31f8cb16183e35c6f1166552a7276be579cd87b2fba5a4df5af0dea5e02a7",
+          "occurrences": 74,
+          "pending": 0,
+          "bound": 74
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
+        "before": {
+          "sha256": "aef383982c72426ac04d6d0688d342ef2ab8b69515ba04d0920f371179208be3",
+          "occurrences": 127,
+          "pending": 12,
+          "bound": 115
+        },
+        "after": {
+          "sha256": "62d2ac025073111bfa0009d7093d8e4a8f6edba1a82065ef75aa5d2ff4253092",
+          "occurrences": 125,
+          "pending": 0,
+          "bound": 125
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+        "before": {
+          "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf",
+          "occurrences": 84,
+          "pending": 0,
+          "bound": 84
+        },
+        "after": {
+          "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3",
+          "occurrences": 84,
+          "pending": 0,
+          "bound": 84
         }
       },
       {
         "path": "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
         "before": {
-          "sha256": "6ad1f7f870a1ff348687c33b4dbda45ba71428680c1c7ac3d75292cd278dd914",
+          "sha256": "f8a07cb86c0adb486f364922e91191b51f220240002a32f29edab41dec77fa65",
           "occurrences": 77,
           "pending": 0,
           "bound": 77
         },
         "after": {
-          "sha256": "f8a07cb86c0adb486f364922e91191b51f220240002a32f29edab41dec77fa65",
+          "sha256": "7191bafa37c91763245d2df73b24cc306c77dde5cdd618f90b148b27af77c0e4",
           "occurrences": 77,
           "pending": 0,
           "bound": 77

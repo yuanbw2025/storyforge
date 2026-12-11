@@ -23,7 +23,7 @@ const reviewedConsumers={
   },
   {
     "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
-    "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+    "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3"
   },
   {
     "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
@@ -31,7 +31,7 @@ const reviewedConsumers={
   },
   {
     "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-    "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
+    "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47"
   }
 ],
   runtimeAIFailures: [
@@ -45,7 +45,7 @@ const reviewedConsumers={
   },
   {
     "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
-    "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+    "sha256": "c32adfe951ef4e7b26f4e877031cb3d64e864d37781329c96cadef5f91bbefd3"
   },
   {
     "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
@@ -53,7 +53,7 @@ const reviewedConsumers={
   },
   {
     "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-    "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
+    "sha256": "3596b0ab2b334b218bc897b878953f6fb52d6ae4361c91f2fe858ec8bc519d47"
   }
 ],
   "preview": [

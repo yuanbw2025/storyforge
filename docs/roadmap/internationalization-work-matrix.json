@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：六语言总表 78,041 行、468,246 格，缺译 0；App/播放器为 54,854/30,248 key、510,612 个运行格，原生 1,044 格不变。本批战斗显示链路的 109 个原固定文案角色全部接表，当前模块 162 个准确读取、无剩余固定文案来源；五条完整框架补齐六列，三条旧外文框架修正拼接，旧中文原列全部保留。最近全仓盘点加本次两文件准确刷新记录 79,862 处来源；仍有 22,827 个其它来源角色、44 项媒资、873 个语言规则标记与最终整体验收待处理。该数字不是缺译或完成率，外语 ready:false；完整国际化尚未实现。",
+    "translationStatus": "2026-12-12 当前：六语言总表 78,043 行、468,258 格，缺译 0；旧 468,246 格全部保持，本批只新增“线索”和完整扣除句的 12 格。App/播放器仍为 54,854/30,248 key、510,612 个运行格，原生 1,044 格不变。七个只读投影及六个实际界面的 242 处固定文字接表，两处筛选值按准确机器身份保留。最新准确增量为 79,859 处来源，直接读取 45,972；仍有 22,583 个其它来源角色、17,374 个来源行、44 项媒资、873 个语言规则标记和最终整体验收待处理。来源角色不是欠译或完成率；完整国际化尚未实现，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15064,6 +15064,54 @@
       "remainingSourceRoles": 22827,
       "remainingLocaleRules": 873,
       "remainingMedia": 44,
+      "wholeRepositoryRescanned": false,
+      "wholeProjectAccepted": false
+    },
+    "latestPlayerReadonlyViews": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/player-readonly-views-20261212.json",
+      "master": {
+        "path": "i18n/translations.json",
+        "sha256": "00cd7ba9e41521a7a08a880f7dc793aaf00c180dbbfa44777e00d9f1c26511f6",
+        "rows": 78043,
+        "cells": 468258,
+        "oldRowsRetained": 78041,
+        "oldCellsRetained": 468246,
+        "addedRows": [
+          {
+            "key": "/source_bfc935ea3355dd6fd3fd0d88",
+            "source": "线索"
+          },
+          {
+            "key": "/source_9a3bacfbdfaedeb04dcf22d1",
+            "source": "扣除{p0}{p1}"
+          }
+        ],
+        "addedCells": 12,
+        "missingTranslations": 0,
+        "existingCellsChanged": 0
+      },
+      "sourceCoverage": {
+        "collectedSourceRows": 62909,
+        "coveredSourceRows": 45535,
+        "unresolvedSourceRows": 17374,
+        "retainedUnusedTranslationRows": 640,
+        "sourceOccurrences": 79859,
+        "boundOccurrences": 56011,
+        "retainedOriginalOccurrences": 1265,
+        "unresolvedOccurrences": 22583,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 44,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false
+      },
+      "sourceFiles": 13,
+      "oldHumanCopyOriginsConnected": 242,
+      "machineFilterOriginsRetained": 2,
+      "sharedTests": 41,
+      "sixColumnRuntimeChecks": 4152,
       "wholeRepositoryRescanned": false,
       "wholeProjectAccepted": false
     }

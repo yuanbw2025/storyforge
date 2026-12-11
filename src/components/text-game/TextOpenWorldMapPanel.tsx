@@ -197,7 +197,7 @@ const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> 
 
   const sfProjectCopy = useSfProjectCopy()
 
-  const map = projectTextOpenWorldPlayerMapScreenV1(props.projection)
+  const map = projectTextOpenWorldPlayerMapScreenV1(props.projection, notificationLocale)
   const sessionKey = props.sessionKey ?? 'map-session'
   const nodeByKey = new Map(map.locations.map(node => [node.locationKey, node]))
   const regionByKey = new Map(map.regions.map(region => [region.regionKey, region]))

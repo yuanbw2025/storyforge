@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { PRODUCT_RUNTIME_STATUSES } from '../types'
@@ -72,7 +74,7 @@ function endingPhase(
  * omitted from the returned UI model.
  */
 export function projectTextOpenWorldPlayerEndingV1(
-  input: TextOpenWorldPlayerEndingProjectionInputV1,
+  input: TextOpenWorldPlayerEndingProjectionInputV1, locale?: LangCode
 ): TextOpenWorldPlayerEndingProjectionV1 {
   const projection = parseTextOpenWorldSessionProjectionV1(input.projection)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -92,7 +94,7 @@ export function projectTextOpenWorldPlayerEndingV1(
     earnedAchievementCount: projection.state.knowledge.earnedAchievementKeys.length,
     worldDay,
     timePeriodLabel: timePeriod.label,
-    worldTimeLabel: `第 ${worldDay} 天 · ${timePeriod.label}`,
+    worldTimeLabel: ((sfViewP0,sfViewP1)=>sfPlayerText(locale,"/source_b07bea0c18ec102d407bbb0a",`第 ${sfViewP0} 天 · ${sfViewP1}`,{p0:sfViewP0,p1:sfViewP1}))(`${(worldDay)}`,`${(timePeriod.label)}`),
   }
 
   if (phase === 'in-progress') {

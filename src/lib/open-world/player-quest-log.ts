@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -398,11 +400,11 @@ function trackingFor(
 
 function ownerFor(
   definition: QuestDefinition,
-  modules: TextOpenWorldParsedModulesV1,
+  modules: TextOpenWorldParsedModulesV1, locale?: LangCode
 ): TextOpenWorldPlayerQuestOwnerV1 {
   const ownerKey = definition.ownerKey
   if (definition.ownerKind === 'global') {
-    return { kind: 'global', key: null, title: definition.type === 'mainline' ? '主线' : '世界' }
+    return { kind: 'global', key: null, title: definition.type === 'mainline' ? sfPlayerText(locale,"/source_6c36146b3baf29f2bd75ec30",'主线') : sfPlayerText(locale,"/source_924a5634fba4c68fd3077293",'世界') }
   }
   if (ownerKey == null) return fail(((sfDetailP012)=>new SfProjectCopyText("/source_5bf514ee7f33e625ee69adae",`任务${sfDetailP012}缺少Owner Key`,{p0:sfDetailP012}))(sfCopyParameter(definition.key)))
   if (definition.ownerKind === 'actor') {
@@ -430,7 +432,7 @@ function fixedRewardLine(input: {
   modules: TextOpenWorldParsedModulesV1
   mapView: MapView
   state: TextOpenWorldSessionProjectionV1['state']
-}): string | null {
+}, locale?: LangCode): string | null {
   const { effect, modules } = input
   const itemTitle = (itemKey: string) => modules.items.items.find(item => item.key === itemKey)?.title
     ?? fail(((sfDetailP017)=>new SfProjectCopyText("/source_496471dbaa89c83545bdc8f6",`奖励Effect引用未知物品:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(itemKey)))
@@ -442,33 +444,39 @@ function fixedRewardLine(input: {
     ?? fail(((sfDetailP020)=>new SfProjectCopyText("/source_05353603c291956da4d996c4",`奖励Effect引用未知阵营:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(factionKey)))
   switch (effect.operation) {
     case 'claim-quest-reward': return null
-    case 'grant-experience': return `获得${effect.payload.amount}点经验`
-    case 'grant-item': return `获得${itemTitle(effect.payload.itemKey)} × ${effect.payload.quantity}`
-    case 'learn-skill': return `学会技能：${skillTitle(effect.payload.skillKey)}`
-    case 'learn-recipe': return `学会配方：${recipeTitle(effect.payload.recipeKey)}`
-    case 'change-currency': return `${effect.payload.amount >= 0 ? '获得' : '扣除'}${Math.abs(effect.payload.amount)}${modules.economy.currency.label}`
-    case 'change-morality': return `道德评价${effect.payload.amount >= 0 ? '提高' : '降低'}${Math.abs(effect.payload.amount)}`
-    case 'change-faction-affinity': return `${factionTitle(effect.payload.factionKey)}亲合度${effect.payload.amount >= 0 ? '提高' : '降低'}${Math.abs(effect.payload.amount)}`
+    case 'grant-experience': return ((sfViewP0)=>sfPlayerText(locale,"/source_2d27f53aa937a15004e7ae6f",`获得${sfViewP0}点经验`,{p0:sfViewP0}))(`${(effect.payload.amount)}`)
+    case 'grant-item': return ((sfViewP0,sfViewP1)=>sfPlayerText(locale,"/source_c974e74f0e5d5972844e20ec",`获得${sfViewP0} × ${sfViewP1}`,{p0:sfViewP0,p1:sfViewP1}))(`${(itemTitle(effect.payload.itemKey))}`,`${(effect.payload.quantity)}`)
+    case 'learn-skill': return ((sfViewP0)=>sfPlayerText(locale,"/source_533d15164b48f0f97f76bbd0",`学会技能：${sfViewP0}`,{p0:sfViewP0}))(`${(skillTitle(effect.payload.skillKey))}`)
+    case 'learn-recipe': return ((sfViewP0)=>sfPlayerText(locale,"/source_927a2df788d262c1e7d4654f",`学会配方：${sfViewP0}`,{p0:sfViewP0}))(`${(recipeTitle(effect.payload.recipeKey))}`)
+    case 'change-currency': return effect.payload.amount >= 0
+      ? ((p0,p1)=>sfPlayerText(locale,"/source_74f62b506a3218c5b626af03",`获得${p0}${p1}`,{p0,p1}))(`${Math.abs(effect.payload.amount)}`,modules.economy.currency.label)
+      : ((p0,p1)=>sfPlayerText(locale,"/source_9a3bacfbdfaedeb04dcf22d1",`扣除${p0}${p1}`,{p0,p1}))(`${Math.abs(effect.payload.amount)}`,modules.economy.currency.label)
+    case 'change-morality': return effect.payload.amount >= 0
+      ? ((p0)=>sfPlayerText(locale,"/source_0a42abb5bd6193bce7ed0d34",`道德评价提高${p0}`,{p0}))(`${Math.abs(effect.payload.amount)}`)
+      : ((p0)=>sfPlayerText(locale,"/source_bfef9e08f31a591bd26d7286",`道德评价降低${p0}`,{p0}))(`${Math.abs(effect.payload.amount)}`)
+    case 'change-faction-affinity': return effect.payload.amount >= 0
+      ? ((p0,p1)=>sfPlayerText(locale,"/source_ec0d8ec24f46200819b43298",`${p0}亲合度提高${p1}`,{p0,p1}))(factionTitle(effect.payload.factionKey),`${Math.abs(effect.payload.amount)}`)
+      : ((p0,p1)=>sfPlayerText(locale,"/source_6c99ff06ca7f7c28e4d3a3c0",`${p0}亲合度降低${p1}`,{p0,p1}))(factionTitle(effect.payload.factionKey),`${Math.abs(effect.payload.amount)}`)
     case 'reveal-knowledge': {
       const entry = modules.knowledge.entries.find(candidate => candidate.key === effect.payload.knowledgeKey)
         ?? fail(((sfDetailP021)=>new SfProjectCopyText("/source_717e107b6814ef6f41c593a1",`奖励Effect引用未知知识:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(effect.payload.knowledgeKey)))
-      return input.state.knowledge.visibilityByKey[entry.key] === 'hidden' ? '获得一条新线索' : `获得线索：${entry.title}`
+      return input.state.knowledge.visibilityByKey[entry.key] === 'hidden' ? sfPlayerText(locale,"/source_c46f54b7a886783520ebb710",'获得一条新线索') : ((sfViewP0)=>sfPlayerText(locale,"/source_4c9a13ad99a579eea64180ac",`获得线索：${sfViewP0}`,{p0:sfViewP0}))(`${(entry.title)}`)
     }
     case 'reveal-location': {
       const location = input.mapView.locations.find(candidate => candidate.locationKey === effect.payload.locationKey)
-      return location ? `发现地点：${location.title}` : '发现新地点'
+      return location ? ((sfViewP0)=>sfPlayerText(locale,"/source_ea67421a0735dd45b6de6553",`发现地点：${sfViewP0}`,{p0:sfViewP0}))(`${(location.title)}`) : sfPlayerText(locale,"/source_4609b4f43ba3bfd1608428a8",'发现新地点')
     }
     case 'unlock-fast-travel': {
       const point = modules.world.fastTravelPoints.find(candidate => candidate.key === effect.payload.fastTravelPointKey)
         ?? fail(((sfDetailP022)=>new SfProjectCopyText("/source_0fbedc25a5f12fbe1f178eb8",`奖励Effect引用未知快速旅行点:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(effect.payload.fastTravelPointKey)))
       const location = input.mapView.locations.find(candidate => candidate.locationKey === point.locationKey)
-      return location ? `解锁快速旅行：${location.title}` : '解锁快速旅行点'
+      return location ? ((sfViewP0)=>sfPlayerText(locale,"/source_93b6c0a5f16b62eeb17cc6a7",`解锁快速旅行：${sfViewP0}`,{p0:sfViewP0}))(`${(location.title)}`) : sfPlayerText(locale,"/source_653da73e384d5f3d56da0536",'解锁快速旅行点')
     }
-    case 'set-world-flag': return '世界状态发生变化'
+    case 'set-world-flag': return sfPlayerText(locale,"/source_a44031578866d043e04b39ca",'世界状态发生变化')
     case 'earn-achievement': {
       const achievement = modules.knowledge.achievements.find(candidate => candidate.key === effect.payload.achievementKey)
         ?? fail(((sfDetailP023)=>new SfProjectCopyText("/source_71bd8cff590d743e28e8f130",`奖励Effect引用未知成就:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(effect.payload.achievementKey)))
-      return `获得成就：${achievement.title}`
+      return ((sfViewP0)=>sfPlayerText(locale,"/source_e01f4d62ceb26da1efe8f143",`获得成就：${sfViewP0}`,{p0:sfViewP0}))(`${(achievement.title)}`)
     }
     default: return fail(((sfDetailP024,sfDetailP17)=>new SfProjectCopyText("/source_22502323d4d8d35ab7ca9218",`RewardContract包含不可预览Effect:${sfDetailP024}:${sfDetailP17}`,{p0:sfDetailP024,p1:sfDetailP17}))(sfCopyParameter(effect.key),sfCopyParameter(effect.operation)))
   }
@@ -480,7 +488,7 @@ function rewardFor(input: {
   projection: TextOpenWorldSessionProjectionV1
   modules: TextOpenWorldParsedModulesV1
   mapView: MapView
-}): TextOpenWorldPlayerQuestLogEntryV1['reward'] {
+}, locale?: LangCode): TextOpenWorldPlayerQuestLogEntryV1['reward'] {
   if (input.definition.rewardContractKey == null) {
     return {
       contractKey: null, title: null, configured: false, claimable: false,
@@ -493,7 +501,7 @@ function rewardFor(input: {
   const effectByKey = new Map(input.modules.actions.effects.map(effect => [effect.key, effect]))
   const lines = contract.effectKeys.flatMap(effectKey => {
     const effect = effectByKey.get(effectKey) ?? fail(((sfDetailP026)=>new SfProjectCopyText("/source_f8853f859dcce46bcee5a96f",`RewardContract引用未知Effect:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(effectKey)))
-    const line = fixedRewardLine({ effect, modules: input.modules, mapView: input.mapView, state: input.projection.state })
+    const line = fixedRewardLine({ effect, modules: input.modules, mapView: input.mapView, state: input.projection.state }, locale)
     return line == null ? [] : [line]
   })
   const randomTableCount = contract.dropTableKeys.length
@@ -518,7 +526,7 @@ function projectEntry(input: {
   modules: TextOpenWorldParsedModulesV1
   mapView: MapView
   history: TextOpenWorldQuestHistoryEntryV1[]
-}): TextOpenWorldPlayerQuestLogEntryV1 {
+}, locale?: LangCode): TextOpenWorldPlayerQuestLogEntryV1 {
   const { instance, definition, projection, modules } = input
   const orderedStages = definition.stageKeys
     .map(stageKey => modules.quests.stages.find(stage => stage.key === stageKey) ?? fail(((sfDetailP027)=>new SfProjectCopyText("/source_bd244c7a6307d03fab74b96e",`任务引用未知Stage:${sfDetailP027}`,{p0:sfDetailP027}))(sfCopyParameter(stageKey))))
@@ -635,7 +643,7 @@ function projectEntry(input: {
     status: instance.status,
     title: presentation.title,
     description: presentation.description,
-    owner: ownerFor(definition, modules),
+    owner: ownerFor(definition, modules, locale),
     sourceKind: instance.sourceKind,
     createdAtWorldMinute: instance.createdAtWorldMinute,
     offeredAtWorldMinute: instance.offeredAtWorldMinute,
@@ -662,7 +670,7 @@ function projectEntry(input: {
     })),
     locations,
     knownFacts,
-    reward: rewardFor({ instance, definition, projection, modules, mapView: input.mapView }),
+    reward: rewardFor({ instance, definition, projection, modules, mapView: input.mapView }, locale),
     history,
     lifecycleEvidence: {
       failed: history.filter(entry => entry.kind === 'failed'),
@@ -703,7 +711,7 @@ export function projectTextOpenWorldPlayerQuestLogV1(input: {
   projection: TextOpenWorldSessionProjectionV1 | unknown
   events: readonly ProductRuntimeEvent[]
   filter?: Partial<TextOpenWorldPlayerQuestLogFilterV1>
-}): TextOpenWorldPlayerQuestLogProjectionV1 {
+}, locale?: LangCode): TextOpenWorldPlayerQuestLogProjectionV1 {
   if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const projection = parseTextOpenWorldSessionProjectionV1(input.projection)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -715,7 +723,7 @@ export function projectTextOpenWorldPlayerQuestLogV1(input: {
   const filter = parseFilter(input.filter)
   const allEntries = projectTextOpenWorldQuestInstancesV1(modules, projection.state.quests)
     .flatMap(({ instance, definition }) => instanceIsDisclosed(instance)
-      ? [projectEntry({ instance, definition, projection, modules, mapView, history })]
+      ? [projectEntry({ instance, definition, projection, modules, mapView, history }, locale)]
       : [])
     .sort(sortEntries)
   const facets: TextOpenWorldPlayerQuestLogProjectionV1['facets'] = {

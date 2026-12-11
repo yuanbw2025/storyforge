@@ -849631,6 +849631,26 @@
       "{p0}: {p1} Punkte verbraucht",
       "{p0}: consumo di {p1} punti",
       "{p0}: consumo de {p1} puntos"
+    ],
+    [
+      "domain:project-source",
+      "/source_bfc935ea3355dd6fd3fd0d88",
+      "线索",
+      "Clues",
+      "Indices",
+      "Hinweise",
+      "Indizi",
+      "Pistas"
+    ],
+    [
+      "domain:project-source",
+      "/source_9a3bacfbdfaedeb04dcf22d1",
+      "扣除{p0}{p1}",
+      "Deducted {p0} {p1}",
+      "Déduction de {p0} {p1}",
+      "Abgezogen: {p0} {p1}",
+      "Dedotti {p0} {p1}",
+      "Se descontaron {p0} {p1}"
     ]
   ]
 }

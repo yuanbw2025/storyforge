@@ -405,12 +405,12 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
           sessionId: selectedSessionId,
           projection,
           events: store.events,
-        }),
+        }, notificationLocale),
       }
     } catch {
       return { ready: false, value: null }
     }
-  }, [projection, projectionSequence, selectedSessionId, store.events])
+  }, [notificationLocale, projection, projectionSequence, selectedSessionId, store.events])
   const worldRecordProjection = worldRecordProjectionResult.value
   const combatProjectionResult = useMemo((): {
     ready: boolean
@@ -446,12 +446,12 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
           sessionId: selectedSessionId,
           projection,
           runtimeEventSequence: store.runtimeState.lastSequence,
-        }),
+        }, notificationLocale),
       }
     } catch {
       return { ready: false, value: null }
     }
-  }, [projection, selectedSessionId, store.runtimeState.lastSequence])
+  }, [notificationLocale, projection, selectedSessionId, store.runtimeState.lastSequence])
   const craftingEconomyProjection = craftingEconomyProjectionResult.value
   const endingProjectionResult = useMemo(() => {
     if (!projection) return { ready: true, value: null }
@@ -461,12 +461,12 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
         value: projectTextOpenWorldPlayerEndingV1({
           projection,
           sessionStatus: session?.status ?? 'active',
-        }),
+        }, notificationLocale),
       }
     } catch {
       return { ready: false, value: null }
     }
-  }, [projection, session?.status])
+  }, [notificationLocale, projection, session?.status])
   const endingProjection = endingProjectionResult.value
   const projectionIssue = !notificationsReady
     || !combatProjectionResult.ready
@@ -943,7 +943,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       sessionId: request.sessionId,
       projection: liveProjection,
       runtimeEventSequence: liveStore.runtimeState.lastSequence,
-    })
+    }, notificationLocale)
     const executable = request.kind === 'craft'
       ? (() => {
           const recipe = liveScreen.crafting.learnedRecipes.find(candidate => (
@@ -991,7 +991,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       runtimeEventSequence: request.expectedBaseSequence,
       request,
       receipt: feedback,
-    })
+    }, notificationLocale)
   }
 
   const combatSurfaceVisible = state.combat != null

@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
 import type {
   TextOpenWorldActionAvailabilityV1,
   TextOpenWorldActionUnavailableCodeV1,
@@ -64,7 +66,7 @@ export interface TextOpenWorldPlayerInventoryItemV1 {
   equippedSlot: { semantic: TextOpenWorldPlayerEquipmentSlotV1; label: string } | null
   critical: boolean
   unique: boolean
-  baseValue: { label: '基础价值'; amount: number }
+  baseValue: { label: string; amount: number }
   sourceSummary: string
   statModifiers: TextOpenWorldPlayerInventoryModifierV1[]
   protectionMessages: string[]
@@ -152,12 +154,14 @@ const CATEGORY_ORDER: TextOpenWorldPlayerInventoryCategoryV1[] = [
   'misc',
 ]
 
-const CATEGORY_LABELS: Record<TextOpenWorldPlayerInventoryCategoryV1, string> = {
-  equipment: '装备',
-  consumable: '消耗品',
-  material: '材料',
-  quest: '任务物品',
-  misc: '其他',
+function CATEGORY_LABELS(locale?: LangCode): Record<TextOpenWorldPlayerInventoryCategoryV1, string> {
+  return {
+  equipment: sfPlayerText(locale,"/source_144a327039fee815aaee2481",'装备'),
+  consumable: sfPlayerText(locale,"/source_31080e04777a024f35b41ff6",'消耗品'),
+  material: sfPlayerText(locale,"/source_52bb423ed41a2837b89c1286",'材料'),
+  quest: sfPlayerText(locale,"/source_63ca26c86eb399e7cb49b2a8",'任务物品'),
+  misc: sfPlayerText(locale,"/source_a49c2b845353beef18d2328c",'其他'),
+}
 }
 
 const STAT_ORDER: TextOpenWorldDerivedPlayerStatKeyV1[] = [
@@ -169,13 +173,15 @@ const STAT_ORDER: TextOpenWorldDerivedPlayerStatKeyV1[] = [
   'maximumSkillResource',
 ]
 
-const STAT_LABELS: Record<TextOpenWorldDerivedPlayerStatKeyV1, string> = {
-  maximumHealth: '最大生命',
-  attack: '攻击',
-  defense: '防御',
-  criticalChance: '暴击率',
-  initiative: '先手',
-  maximumSkillResource: '技能资源上限',
+function STAT_LABELS(locale?: LangCode): Record<TextOpenWorldDerivedPlayerStatKeyV1, string> {
+  return {
+  maximumHealth: sfPlayerText(locale,"/source_e94c9ea1308e89cbf34f3816",'最大生命'),
+  attack: sfPlayerText(locale,"/source_8226ca02ff365b0793dc16f8",'攻击'),
+  defense: sfPlayerText(locale,"/source_75ba7a572706c98eaf57aab1",'防御'),
+  criticalChance: sfPlayerText(locale,"/source_d4b0baf9557a144096efeb17",'暴击率'),
+  initiative: sfPlayerText(locale,"/source_b6d56b94f7bc6a6ee044acb9",'先手'),
+  maximumSkillResource: sfPlayerText(locale,"/source_cb5bafdf1c94e6b0490a3c76",'技能资源上限'),
+}
 }
 
 function compareText(left: string, right: string): number {
@@ -195,7 +201,7 @@ function displayDelta(value: number, percentage: boolean): string {
 function actionForItem(
   availability: TextOpenWorldActionAvailabilityV1 | undefined,
   itemKey: string,
-  extraReasons: TextOpenWorldPlayerInventoryPublicReasonV1[] = [],
+  extraReasons: TextOpenWorldPlayerInventoryPublicReasonV1[] = [], locale?: LangCode
 ): TextOpenWorldPlayerInventoryActionV1 | null {
   if (!availability) return null
   const rawReasons = [
@@ -211,7 +217,7 @@ function actionForItem(
   const targetAvailable = availability.validTargetKeys.includes(itemKey)
   if (!targetAvailable
     && !unavailableReasons.some(reason => reason.code === 'no-valid-target' || reason.code === 'item-unavailable')) {
-    unavailableReasons.push({ code: 'no-valid-target', message: '当前没有可作用的该物品。' })
+    unavailableReasons.push({ code: 'no-valid-target', message: sfPlayerText(locale,"/source_5775da6371b6792e3f5396fb",'当前没有可作用的该物品。') })
   }
   return {
     actionKey: availability.action.key,
@@ -237,7 +243,7 @@ function equipmentCountByItemKey(
   return result
 }
 
-function statModifiers(item: Item): TextOpenWorldPlayerInventoryModifierV1[] {
+function statModifiers(item: Item, locale?: LangCode): TextOpenWorldPlayerInventoryModifierV1[] {
   const modifierByStat: Partial<Record<TextOpenWorldDerivedPlayerStatKeyV1, number>> = {
     maximumHealth: item.statModifiers.maximumHealth,
     attack: item.statModifiers.attack,
@@ -251,14 +257,14 @@ function statModifiers(item: Item): TextOpenWorldPlayerInventoryModifierV1[] {
     if (value == null) return []
     return [{
       semantic,
-      label: STAT_LABELS[semantic],
+      label: STAT_LABELS(locale)[semantic],
       value,
       displayValue: displayDelta(value, semantic === 'criticalChance'),
     }]
   })
 }
 
-function comparison(before: Stats, after: Stats): TextOpenWorldPlayerEquipmentStatComparisonV1[] {
+function comparison(before: Stats, after: Stats, locale?: LangCode): TextOpenWorldPlayerEquipmentStatComparisonV1[] {
   return STAT_ORDER.map(semantic => {
     const beforeValue = before[semantic]
     const afterValue = after[semantic]
@@ -266,7 +272,7 @@ function comparison(before: Stats, after: Stats): TextOpenWorldPlayerEquipmentSt
     const percentage = semantic === 'criticalChance'
     return {
       semantic,
-      label: STAT_LABELS[semantic],
+      label: STAT_LABELS(locale)[semantic],
       before: beforeValue,
       after: afterValue,
       delta,
@@ -287,7 +293,7 @@ function changePreview(input: {
   modules: TextOpenWorldParsedModulesV1
   before: Stats
   slots: Slots
-}): TextOpenWorldPlayerEquipmentChangePreviewV1 {
+}, locale?: LangCode): TextOpenWorldPlayerEquipmentChangePreviewV1 {
   const after = deriveTextOpenWorldPlayerStatsFromModulesV1({
     modules: input.modules,
     level: input.projection.state.player.level,
@@ -304,12 +310,12 @@ function changePreview(input: {
   )
   const resourceAdjustmentMessages: string[] = []
   if (health !== input.projection.state.player.health) {
-    resourceAdjustmentMessages.push(`当前生命将由${input.projection.state.player.health}调整为${health}。`)
+    resourceAdjustmentMessages.push(((sfViewP0,sfViewP1)=>sfPlayerText(locale,"/source_73f9f44468dcc8963e7e0dfd",`当前生命将由${sfViewP0}调整为${sfViewP1}。`,{p0:sfViewP0,p1:sfViewP1}))(`${(input.projection.state.player.health)}`,`${(health)}`))
   }
   if (skillResource !== input.projection.state.player.skillResource) {
-    resourceAdjustmentMessages.push(`当前技能资源将由${input.projection.state.player.skillResource}调整为${skillResource}。`)
+    resourceAdjustmentMessages.push(((sfViewP0,sfViewP1)=>sfPlayerText(locale,"/source_70554892380d56c3a0e6c10f",`当前技能资源将由${sfViewP0}调整为${sfViewP1}。`,{p0:sfViewP0,p1:sfViewP1}))(`${(input.projection.state.player.skillResource)}`,`${(skillResource)}`))
   }
-  return { stats: comparison(input.before, after), resourceAdjustmentMessages }
+  return { stats: comparison(input.before, after, locale), resourceAdjustmentMessages }
 }
 
 /**
@@ -320,7 +326,7 @@ function changePreview(input: {
  * stable submission keys required to execute governed Actions.
  */
 export function projectTextOpenWorldPlayerInventoryV1(
-  value: TextOpenWorldSessionProjectionV1 | unknown,
+  value: TextOpenWorldSessionProjectionV1 | unknown, locale?: LangCode
 ): TextOpenWorldPlayerInventoryProjectionV1 {
   const projection = parseTextOpenWorldSessionProjectionV1(value)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -352,14 +358,14 @@ export function projectTextOpenWorldPlayerInventoryV1(
     const physicallyUnequipped = removableQuantities[item.key] ?? 0
     const removableQuantity = item.critical ? 0 : physicallyUnequipped
     const dropExtraReasons: TextOpenWorldPlayerInventoryPublicReasonV1[] = []
-    if (item.critical) dropExtraReasons.push({ code: 'item-unavailable', message: '关键物品受到保护，不能丢弃。' })
-    else if (!item.droppable) dropExtraReasons.push({ code: 'item-unavailable', message: '此物品不能丢弃。' })
-    else if (removableQuantity === 0) dropExtraReasons.push({ code: 'item-unavailable', message: '当前没有可丢弃的未装备物品。' })
+    if (item.critical) dropExtraReasons.push({ code: 'item-unavailable', message: sfPlayerText(locale,"/source_c66a7e165a1faf1dcb66e0ef",'关键物品受到保护，不能丢弃。') })
+    else if (!item.droppable) dropExtraReasons.push({ code: 'item-unavailable', message: sfPlayerText(locale,"/source_437820cfc1fce9257ab6c1ed",'此物品不能丢弃。') })
+    else if (removableQuantity === 0) dropExtraReasons.push({ code: 'item-unavailable', message: sfPlayerText(locale,"/source_ec9fb81776e62e76b9c7fbe4",'当前没有可丢弃的未装备物品。') })
 
     const protectionMessages = [
-      ...(item.critical ? ['关键物品受到保护，不能丢弃、出售或作为材料消耗。'] : []),
-      ...(!item.critical && !item.droppable ? ['此物品不能丢弃。'] : []),
-      ...(!item.critical && !item.sellable ? ['此物品不能出售。'] : []),
+      ...(item.critical ? [sfPlayerText(locale,"/source_0301eb662d1134ea155e1827",'关键物品受到保护，不能丢弃、出售或作为材料消耗。')] : []),
+      ...(!item.critical && !item.droppable ? [sfPlayerText(locale,"/source_437820cfc1fce9257ab6c1ed",'此物品不能丢弃。')] : []),
+      ...(!item.critical && !item.sellable ? [sfPlayerText(locale,"/source_1b9d14061c40ce497b12ef45",'此物品不能出售。')] : []),
     ]
     const catalogSellable = item.sellable && !item.critical
     const sellable = catalogSellable && removableQuantity > 0
@@ -368,7 +374,7 @@ export function projectTextOpenWorldPlayerInventoryV1(
       title: item.title,
       description: item.description,
       tags: [...item.tags],
-      category: { kind: item.kind, label: CATEGORY_LABELS[item.kind] },
+      category: { kind: item.kind, label: CATEGORY_LABELS(locale)[item.kind] },
       quantity,
       equippedQuantity,
       removableQuantity,
@@ -377,35 +383,35 @@ export function projectTextOpenWorldPlayerInventoryV1(
         : null,
       critical: item.critical,
       unique: item.unique,
-      baseValue: { label: '基础价值', amount: item.baseValue },
-      sourceSummary: initialItemKeys.has(item.key) ? '初始配置包含此物品。' : '冒险途中获得。',
-      statModifiers: statModifiers(item),
+      baseValue: { label: sfPlayerText(locale,"/source_1115f9ee8637b3339186f152",'基础价值'), amount: item.baseValue },
+      sourceSummary: initialItemKeys.has(item.key) ? sfPlayerText(locale,"/source_8321ac0b4c43d659acae2746",'初始配置包含此物品。') : sfPlayerText(locale,"/source_8e4e8d7d4007817e2e5ef679",'冒险途中获得。'),
+      statModifiers: statModifiers(item, locale),
       protectionMessages,
       actions: {
-        use: item.useActionKey ? actionForItem(actionByKey.get(item.useActionKey), item.key) : null,
-        equip: item.equipActionKey ? actionForItem(actionByKey.get(item.equipActionKey), item.key) : null,
-        unequip: item.unequipActionKey ? actionForItem(actionByKey.get(item.unequipActionKey), item.key) : null,
-        drop: actionForItem(dropActionByItemKey.get(item.key), item.key, dropExtraReasons),
+        use: item.useActionKey ? actionForItem(actionByKey.get(item.useActionKey), item.key, undefined, locale) : null,
+        equip: item.equipActionKey ? actionForItem(actionByKey.get(item.equipActionKey), item.key, undefined, locale) : null,
+        unequip: item.unequipActionKey ? actionForItem(actionByKey.get(item.unequipActionKey), item.key, undefined, locale) : null,
+        drop: actionForItem(dropActionByItemKey.get(item.key), item.key, dropExtraReasons, locale),
       },
       salePolicy: sellable
         ? {
             sellable: true,
             protected: false,
             requiresMerchant: true,
-            message: '需前往商店交易，实际售价以商店结算为准。',
+            message: sfPlayerText(locale,"/source_cb69aa859f2fad0b39cc87f9",'需前往商店交易，实际售价以商店结算为准。'),
           }
         : catalogSellable
           ? {
               sellable: false,
               protected: false,
               requiresMerchant: true,
-              message: '当前没有可出售的未装备物品；请先卸下装备，再前往商店交易。',
+              message: sfPlayerText(locale,"/source_1c84a4cbf3c7af8c9e1ab9ea",'当前没有可出售的未装备物品；请先卸下装备，再前往商店交易。'),
             }
         : {
             sellable: false,
             protected: item.critical || !item.sellable,
             requiresMerchant: false,
-            message: item.critical ? '关键物品受到保护，不能出售。' : '此物品不能出售。',
+            message: item.critical ? sfPlayerText(locale,"/source_717d85add4802b1d2df21656",'关键物品受到保护，不能出售。') : sfPlayerText(locale,"/source_1b9d14061c40ce497b12ef45",'此物品不能出售。'),
           },
     }
     return [itemProjection]
@@ -435,7 +441,7 @@ export function projectTextOpenWorldPlayerInventoryV1(
           modules,
           before: currentStats,
           slots: { ...equippedBySlot, [slot.key]: item.operationTargetKey },
-        }),
+        }, locale),
       }))
     return {
       semantic: slot.key,
@@ -449,7 +455,7 @@ export function projectTextOpenWorldPlayerInventoryV1(
           modules,
           before: currentStats,
           slots: { ...equippedBySlot, [slot.key]: null },
-        }),
+        }, locale),
       } : null,
       candidates,
     }
@@ -459,7 +465,7 @@ export function projectTextOpenWorldPlayerInventoryV1(
     const matching = items.filter(item => item.category.kind === kind)
     return {
       kind,
-      label: CATEGORY_LABELS[kind],
+      label: CATEGORY_LABELS(locale)[kind],
       distinctItemCount: matching.length,
       totalQuantity: matching.reduce((sum, item) => sum + item.quantity, 0),
     }

@@ -27160,6 +27160,90 @@
           "sha256": "f32f1c660fe7d8bd3146dcf65e17c3e4230e38c0fcfe5851f98125dcc6d3cdc3"
         }
       ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
+      "contentHash": "62d2ac025073111bfa0009d7093d8e4a8f6edba1a82065ef75aa5d2ff4253092",
+      "literalHash": "259aa8ef98a8b91de574cd904138ef643240c23080cf24da4793a6f10a43fa9d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact status filter identity passed to the existing setStatus callback. Original selectCategory/resetFilters bodies are byte-identical; visible captions are independent table reads. The attached exact-source control proof does not exempt other text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-views-controls-20261212.json",
+          "sha256": "40111987e34bc9d00ff50de803f598b305a8d6c95ea8368791c1cad892fbfb1c"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
+      "contentHash": "62d2ac025073111bfa0009d7093d8e4a8f6edba1a82065ef75aa5d2ff4253092",
+      "literalHash": "5ef5ef0364b6939c4ca61f34b393f7b368d1be8619647aaf83d5b395919ab629",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact status filter identity passed to the existing setStatus callback. Original selectCategory/resetFilters bodies are byte-identical; visible captions are independent table reads. The attached exact-source control proof does not exempt other text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-views-controls-20261212.json",
+          "sha256": "40111987e34bc9d00ff50de803f598b305a8d6c95ea8368791c1cad892fbfb1c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-quest-log.ts",
+      "literalHash": "6d12f4bc4b519c85f41561f5b92d313761c3ba761b873657742b18e2e5ec23e6",
+      "contentHash": "53a2f9c65a24a6bf1c3f8ddb108d15c50513c0b41cab80153d78436ca81f6946",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-readonly-views-20261212.json",
+          "sha256": "bfb63a5e59107f7b133ff30b53a9d4383fed46e625a0b2658a3f896d0aef9ba4"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-quest-log.ts",
+      "literalHash": "27724e515861ebb41933d69817743813c524239669c644c65da9ed50acb1b5c0",
+      "contentHash": "53a2f9c65a24a6bf1c3f8ddb108d15c50513c0b41cab80153d78436ca81f6946",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-readonly-views-20261212.json",
+          "sha256": "bfb63a5e59107f7b133ff30b53a9d4383fed46e625a0b2658a3f896d0aef9ba4"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-quest-log.ts",
+      "literalHash": "210256b8ea5012ae932647c224ac64e0472b9b3bb19fb10f61cebfd82413811e",
+      "contentHash": "53a2f9c65a24a6bf1c3f8ddb108d15c50513c0b41cab80153d78436ca81f6946",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-readonly-views-20261212.json",
+          "sha256": "bfb63a5e59107f7b133ff30b53a9d4383fed46e625a0b2658a3f896d0aef9ba4"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-quest-log.ts",
+      "literalHash": "03f481e8d32d517372e6a26617e7e3154534be5f97c10e1c866526d9a5ab9765",
+      "contentHash": "53a2f9c65a24a6bf1c3f8ddb108d15c50513c0b41cab80153d78436ca81f6946",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-readonly-views-20261212.json",
+          "sha256": "bfb63a5e59107f7b133ff30b53a9d4383fed46e625a0b2658a3f896d0aef9ba4"
+        }
+      ]
     }
   ]
 }
