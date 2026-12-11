@@ -200,7 +200,7 @@ ${MAP_NUMBER_GUIDANCE}
 
 **空间约束枚举**：
 - kind 只能是 state / settlement / fortress / mountain / river / region / landmark
-- scaleTier 只能是 supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark
+- scaleTier 可省略，只能是 supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark。仅在资料明确给出其中一种规模时使用。河流、海湾等只有类别的实体省略 scaleTier，不能把 kind 或地貌名称当作 scaleTier。
 - direction 表示 from 位于 to 的哪个方向，只能是 north / north-east / east / south-east / south / south-west / west / north-west
 - distanceTier 只能是 adjacent / near / medium / far / very-far
 - distanceUnit 只能是 km（公里）/ li（里）/ day（日程）/ month（月程）
