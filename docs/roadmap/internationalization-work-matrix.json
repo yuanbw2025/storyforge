@@ -14698,6 +14698,49 @@
         "Other product defaults/full instructions and actual readers, source roles, clients/player, 42 media items, 874 language-rule markers and whole-project acceptance remain incomplete.",
         "The final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
       ]
+    },
+    "latestProductionContextCopy": {
+      "id": "production-context-copy-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "proof": "tests/fixtures/i18n/production-context-copy-20261212.json",
+      "fixedReads": 71,
+      "resourceKeys": 71,
+      "modelFrames": 39,
+      "deferredDiagnosticsAndLabels": 32,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "checks": {
+        "distinctVitest": 8,
+        "actualSharedPipelineAndEnglishRegisteredReaders": 1,
+        "typedDiagnosticsAndUnknownAuthorCases": 3,
+        "staleAndCurrentRepairSourceCases": 2,
+        "completeBaselineRepairCase": 1,
+        "realBudgetPreflightNoDispatchCase": 1,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 426,
+        "sourceTranslationControls": 355,
+        "strictAppTypeDiagnostics": 0,
+        "lintWarnings": 0,
+        "sourceUnreviewedAddedLiterals": 0,
+        "canonicalProfilesPassed": 4,
+        "method": "One actual common text-adventure fixture, then English quality/dialogue/playtest reads and bilingual diagnostic rendering; existing repair cases retain legacy and English read-only projections. No production replay per locale.",
+        "verified": "Budget failure produces no executor/model request and refresh preserves its ledger. Invalid recovery rejects before command storage reads. Nested labels render English/French while preserving original error evidence. English repair instruction changes no raw failure or baseline payload.",
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceIndex": {
+        "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "occurrences": 79139,
+        "bound": 44787,
+        "pendingRoles": 24378
+      },
+      "remaining": [
+        "The context reader has zero remaining fixed-text review occurrences; scheduler still has 31, including other failures and canonical event descriptions.",
+        "Other project defaults/full instructions and actual readers, source-role proofs, clients/player, 42 media items, 874 language-rule markers and whole-project acceptance remain incomplete.",
+        "The final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+      ]
     }
   }
 }

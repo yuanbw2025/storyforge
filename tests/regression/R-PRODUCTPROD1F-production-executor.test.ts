@@ -1,5 +1,5 @@
 import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
-import { readTextAdventureQualityInputsV1 } from '../../src/lib/product-production/context'
+import { readTextAdventureDialogueInputsV1, readTextAdventurePlaytestInputsV1, readTextAdventureQualityInputsV1, readTextAdventureSceneScriptInputsV1 } from '../../src/lib/product-production/context'
 import { productProductionText } from '../../src/i18n/product-production'
 import { textRevisionRecoveryPreservesVisualContractV1, verifiedTextRevisionVisualCarryTaskKeysV1 } from '../../src/lib/product-production/text-content-revision-authority'
 import { installReferenceExtensionRules } from '../helpers/extension-rule-pack'
@@ -8856,7 +8856,9 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         scope: owned.scope, projectId: owned.scope.projectId, productProductionId: owned.productionId,
         productBuildId: build.id!, productProductionTaskKey: 'content.adventure-quality-review.structure',
         productArtifactKeys: reviewArtifacts.map(artifact => artifact.artifactKey), locale: 'en',
-      })) as { graphFacts: { echoTextDictionary: string[]; decisionChoiceBindings: Array<{
+      })) as { reviewScope: { coverageRule: string }; locationAuthority: { rule: string };
+        authorityBoundary: { modelMay: string[]; modelMayNot: string[] };
+        graphFacts: { rule: string; echoTextDictionary: string[]; decisionChoiceBindings: Array<{
         decisionKey: string; options: Array<{ optionKey: string; echoes: Array<{ actionKey: string; labelTextRef: number }> }>
       }> } }
       const nativeBinding = nativeQuality.graphFacts.decisionChoiceBindings[0]!.options[0]!.echoes[0]!
@@ -8864,6 +8866,29 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       const nativeLabel = nativeQuality.graphFacts.echoTextDictionary[nativeBinding.labelTextRef]!
       expect(nativeLabel).toContain(compilation.arcPlan.decisions[0]!.options[0]!.label)
       expect(nativeAction.label).toBe(conciseTextAdventureActionLabelV1(nativeLabel))
+      for (const rule of [nativeQuality.reviewScope.coverageRule, nativeQuality.locationAuthority.rule,
+        nativeQuality.graphFacts.rule, ...nativeQuality.authorityBoundary.modelMay, ...nativeQuality.authorityBoundary.modelMayNot]) {
+        expect(rule).not.toMatch(/\p{Script=Han}/u)
+      }
+      const readInput = { scope: owned.scope, projectId: owned.scope.projectId, productProductionId: owned.productionId,
+        productBuildId: build.id!, productArtifactKeys: reviewArtifacts.map(artifact => artifact.artifactKey), locale: 'en' as const }
+      const dialogue = JSON.parse(await readTextAdventureDialogueInputsV1({ ...readInput,
+        productProductionTaskKey: 'content.dialogue-pass.act-1' })) as { reviewContract: { rule: string } }
+      expect(dialogue.reviewContract.rule).not.toMatch(/\p{Script=Han}/u)
+      const playtest = JSON.parse(await readTextAdventurePlaytestInputsV1({ ...readInput,
+        productProductionTaskKey: 'qa.playtest-strategy' })) as { authorityBoundary: { prohibition: string } }
+      expect(playtest.authorityBoundary.prohibition).not.toMatch(/\p{Script=Han}/u)
+      const labelFailure = await readTextAdventureSceneScriptInputsV1({ ...readInput, productArtifactKeys: [],
+        productProductionTaskKey: 'content.scene-script.act-1.part-1' }).catch(error => error) as {
+          message: string; formatNative(locale: 'en' | 'fr'): string
+        }
+      const legacyDiagnostic = labelFailure.message
+      expect(legacyDiagnostic).toContain('第 1 幕分场投影')
+      expect(labelFailure.formatNative('en')).not.toMatch(/\p{Script=Han}/u)
+      await prepareProjectCopyLocale('fr')
+      expect(labelFailure.formatNative('fr')).not.toMatch(/\p{Script=Han}/u)
+      expect(labelFailure.formatNative('fr')).not.toBe(labelFailure.formatNative('en'))
+      expect(labelFailure.message).toBe(legacyDiagnostic)
       const echoedOption = compilation.arcPlan.decisions[0].options[0]
       for (const sceneKey of echoedOption.echoSceneKeys) {
         const action = runtimePackage.adventure!.actions.find(action => action.key ===

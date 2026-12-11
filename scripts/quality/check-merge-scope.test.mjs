@@ -8,6 +8,13 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('production context and budget diagnostic changes retain typed native/error evidence checks without per-locale production', () => {
+  for (const file of ['src/lib/product-production/context.ts', 'src/lib/product-production/scheduler.ts', 'src/i18n/project-copy-value.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-production-context-diagnostics.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-production-context-diagnostics.test.ts'))
+})
+
 test('adventure compiler copy changes retain native interaction and public-copy boundaries without replaying production for translation-only edits', () => {
   for (const file of ['src/lib/adventure/production-compiler.ts', 'src/lib/product-production/public-copy.ts', 'src/lib/product-production/context.ts']) {
     const result = plan([file], present)

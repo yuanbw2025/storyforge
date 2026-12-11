@@ -1,0 +1,1342 @@
+{
+  "schema": "storyforge.i18n.production-context-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "ffe1ea51421ff302e9964bac82a8d8929c3b6915",
+  "scope": {
+    "product": "shared production / text-adventure context and governed recovery",
+    "lifecycle": "product-development",
+    "stage": "S3 read-only context, repair and failure presentation",
+    "entry": "Existing captured AssembleContextInput.locale -> fixed dialogue, visual/quality/playtest/repair instructions",
+    "errors": "Existing typed budget/recovery exceptions preserve original message/name/JSON/classification and carry known copy identities for native display. Six diagnostic labels forward their copy identity instead of freezing a translated string.",
+    "unchanged": "No new model request, authority, permission, budget, retry, source selection, schema/table, Work language setting, input-language policy, automatic translation/rename or stored-author-content rewrite."
+  },
+  "fixedReads": 71,
+  "resourceKeys": 71,
+  "modelFrames": 39,
+  "deferredDiagnosticsAndLabels": 32,
+  "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+  "masterChangedCells": 0,
+  "runtimeChangedCells": 0,
+  "origins": [
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 6312,
+      "end": 6358,
+      "line": 114,
+      "scope": "assertProductProductionRecoveryControlChainV1",
+      "key": "/source_2f8fcca40479536d7779c9d6",
+      "reference": [
+        "domain:project-source",
+        "/source_2f8fcca40479536d7779c9d6"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 9255,
+      "end": 9298,
+      "line": 170,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_ee482480f0377ab9aa2a80b3",
+      "reference": [
+        "domain:project-source",
+        "/source_ee482480f0377ab9aa2a80b3"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 9670,
+      "end": 9711,
+      "line": 177,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_1834c846fb28990be86a1393",
+      "reference": [
+        "domain:project-source",
+        "/source_1834c846fb28990be86a1393"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 9977,
+      "end": 10022,
+      "line": 182,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_d01d8f7162d83e5d7e63836e",
+      "reference": [
+        "domain:project-source",
+        "/source_d01d8f7162d83e5d7e63836e"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 10235,
+      "end": 10282,
+      "line": 186,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_822295605cf7caa861aeb4a2",
+      "reference": [
+        "domain:project-source",
+        "/source_822295605cf7caa861aeb4a2"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 10842,
+      "end": 10893,
+      "line": 197,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_9cc98f75f97916c2db0a1d0c",
+      "reference": [
+        "domain:project-source",
+        "/source_9cc98f75f97916c2db0a1d0c"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 11218,
+      "end": 11240,
+      "line": 202,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_7fa02bfd99baa020586c17c9",
+      "reference": [
+        "domain:project-source",
+        "/source_7fa02bfd99baa020586c17c9"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 13450,
+      "end": 13494,
+      "line": 218,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_7db517c020decae0e309e020",
+      "reference": [
+        "domain:project-source",
+        "/source_7db517c020decae0e309e020"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 14760,
+      "end": 14805,
+      "line": 232,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_815b678a4496a5a22d09f1b9",
+      "reference": [
+        "domain:project-source",
+        "/source_815b678a4496a5a22d09f1b9"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 15400,
+      "end": 15442,
+      "line": 239,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_fd1ae92df248a3a56335dda4",
+      "reference": [
+        "domain:project-source",
+        "/source_fd1ae92df248a3a56335dda4"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 16063,
+      "end": 16108,
+      "line": 248,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_9b6a3e20d89cd5bea545435b",
+      "reference": [
+        "domain:project-source",
+        "/source_9b6a3e20d89cd5bea545435b"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 16555,
+      "end": 16600,
+      "line": 255,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_bea544b45bdd469cddd894fb",
+      "reference": [
+        "domain:project-source",
+        "/source_bea544b45bdd469cddd894fb"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 18265,
+      "end": 18323,
+      "line": 293,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_13795757c6243a87e5f2ec53",
+      "reference": [
+        "domain:project-source",
+        "/source_13795757c6243a87e5f2ec53"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 19124,
+      "end": 19163,
+      "line": 306,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_bf2dd16b8f8f0dbb66013497",
+      "reference": [
+        "domain:project-source",
+        "/source_bf2dd16b8f8f0dbb66013497"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 19589,
+      "end": 19596,
+      "line": 314,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_48358f003c8d89d29054e74b",
+      "reference": [
+        "domain:project-source",
+        "/source_48358f003c8d89d29054e74b"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 19633,
+      "end": 19643,
+      "line": 314,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_d64ce90ec1a6837b08514ab0",
+      "reference": [
+        "domain:project-source",
+        "/source_d64ce90ec1a6837b08514ab0"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 19678,
+      "end": 19699,
+      "line": 315,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_9b4b8ce35305ad5571d49687",
+      "reference": [
+        "domain:project-source",
+        "/source_9b4b8ce35305ad5571d49687"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 1
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 19742,
+      "end": 19751,
+      "line": 316,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_90a968b34e456dd9453cb6e0",
+      "reference": [
+        "domain:project-source",
+        "/source_90a968b34e456dd9453cb6e0"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 19754,
+      "end": 19763,
+      "line": 316,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_d6d373fff9a125c2c80a1f56",
+      "reference": [
+        "domain:project-source",
+        "/source_d6d373fff9a125c2c80a1f56"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 19820,
+      "end": 19887,
+      "line": 317,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_daeb088627c8d819d8f2b692",
+      "reference": [
+        "domain:project-source",
+        "/source_daeb088627c8d819d8f2b692"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 1
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 20486,
+      "end": 20546,
+      "line": 329,
+      "scope": "validateProductProductionRecoveryDirectiveV1",
+      "key": "/source_06ac715b6689f3af88c52daa",
+      "reference": [
+        "domain:project-source",
+        "/source_06ac715b6689f3af88c52daa"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 31468,
+      "end": 31493,
+      "line": 496,
+      "scope": "readTextAdventureSceneScriptInputsV1",
+      "key": "/source_16bf8f716dc42dce79902c27",
+      "reference": [
+        "domain:project-source",
+        "/source_16bf8f716dc42dce79902c27"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic-label",
+      "params": 1
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 46571,
+      "end": 46579,
+      "line": 789,
+      "scope": "readTextAdventureDialogueInputsV1",
+      "key": "/source_d86cf0fac3d48077776ae383",
+      "reference": [
+        "domain:project-source",
+        "/source_d86cf0fac3d48077776ae383"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic-label",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 48155,
+      "end": 48187,
+      "line": 821,
+      "scope": "readTextAdventureDialogueInputsV1",
+      "key": "/source_d1d43f28cbf3bb0357e300d2",
+      "reference": [
+        "domain:project-source",
+        "/source_d1d43f28cbf3bb0357e300d2"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 52033,
+      "end": 52045,
+      "line": 891,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_a667ff0cd786e7b6306cbac1",
+      "reference": [
+        "domain:project-source",
+        "/source_a667ff0cd786e7b6306cbac1"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic-label",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53498,
+      "end": 53572,
+      "line": 920,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_a01de51aa97cffea348fa425",
+      "reference": [
+        "domain:project-source",
+        "/source_a01de51aa97cffea348fa425"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53590,
+      "end": 53615,
+      "line": 921,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_6e7a44b9fea4f47a88e902a9",
+      "reference": [
+        "domain:project-source",
+        "/source_6e7a44b9fea4f47a88e902a9"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53617,
+      "end": 53641,
+      "line": 921,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_092dc6dd4b0f9bbb7c4461de",
+      "reference": [
+        "domain:project-source",
+        "/source_092dc6dd4b0f9bbb7c4461de"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53643,
+      "end": 53678,
+      "line": 921,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_61b92e7bb6f67ed95f4f9ad2",
+      "reference": [
+        "domain:project-source",
+        "/source_61b92e7bb6f67ed95f4f9ad2"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53680,
+      "end": 53706,
+      "line": 921,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_eb9de8a583dea074dd38dce7",
+      "reference": [
+        "domain:project-source",
+        "/source_eb9de8a583dea074dd38dce7"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53726,
+      "end": 53753,
+      "line": 922,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_e758af3ec57ffbbd41ddf000",
+      "reference": [
+        "domain:project-source",
+        "/source_e758af3ec57ffbbd41ddf000"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53755,
+      "end": 53798,
+      "line": 922,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_94c353b555ed5acff3678df1",
+      "reference": [
+        "domain:project-source",
+        "/source_94c353b555ed5acff3678df1"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53821,
+      "end": 53836,
+      "line": 923,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_cc327346ad3772a008d8080c",
+      "reference": [
+        "domain:project-source",
+        "/source_cc327346ad3772a008d8080c"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53838,
+      "end": 53872,
+      "line": 923,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_df69d10c444156b883649b77",
+      "reference": [
+        "domain:project-source",
+        "/source_df69d10c444156b883649b77"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53874,
+      "end": 53913,
+      "line": 923,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_e65e3ec8c1d9d0193d904856",
+      "reference": [
+        "domain:project-source",
+        "/source_e65e3ec8c1d9d0193d904856"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 53915,
+      "end": 53931,
+      "line": 923,
+      "scope": "readTextAdventureVisualDirectionInputsV1",
+      "key": "/source_064d9086f56201896d6e5c86",
+      "reference": [
+        "domain:project-source",
+        "/source_064d9086f56201896d6e5c86"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 54867,
+      "end": 54881,
+      "line": 942,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_8643552031eb455b7359af93",
+      "reference": [
+        "domain:project-source",
+        "/source_8643552031eb455b7359af93"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic-label",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 57252,
+      "end": 57276,
+      "line": 987,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_1080e4dc50d72928d3500dfa",
+      "reference": [
+        "domain:project-source",
+        "/source_1080e4dc50d72928d3500dfa"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 57278,
+      "end": 57327,
+      "line": 987,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_6a10c2dc73f73d019d9423e5",
+      "reference": [
+        "domain:project-source",
+        "/source_6a10c2dc73f73d019d9423e5"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 57350,
+      "end": 57369,
+      "line": 988,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_b57bdf4aad74a118e202e80e",
+      "reference": [
+        "domain:project-source",
+        "/source_b57bdf4aad74a118e202e80e"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 57371,
+      "end": 57391,
+      "line": 988,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_f9bb5c174d42d10ca885833f",
+      "reference": [
+        "domain:project-source",
+        "/source_f9bb5c174d42d10ca885833f"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 57393,
+      "end": 57414,
+      "line": 988,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_b9c3adb7c410d9a3d5d22b4b",
+      "reference": [
+        "domain:project-source",
+        "/source_b9c3adb7c410d9a3d5d22b4b"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 57416,
+      "end": 57432,
+      "line": 988,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_512ec11699475a963c0f8a2f",
+      "reference": [
+        "domain:project-source",
+        "/source_512ec11699475a963c0f8a2f"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 57434,
+      "end": 57449,
+      "line": 988,
+      "scope": "readTextAdventureVisualQualityInputsV1",
+      "key": "/source_86f041a9817f3199dba83af4",
+      "reference": [
+        "domain:project-source",
+        "/source_86f041a9817f3199dba83af4"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 58913,
+      "end": 58934,
+      "line": 1018,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_17b66edd21a7ae355c271682",
+      "reference": [
+        "domain:project-source",
+        "/source_17b66edd21a7ae355c271682"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic-label",
+      "params": 1
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 81080,
+      "end": 81116,
+      "line": 1443,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_471e39ab7c1b2f78965f4696",
+      "reference": [
+        "domain:project-source",
+        "/source_471e39ab7c1b2f78965f4696"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 81127,
+      "end": 81176,
+      "line": 1444,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_82b6f3372ccd954b7af0f875",
+      "reference": [
+        "domain:project-source",
+        "/source_82b6f3372ccd954b7af0f875"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 83550,
+      "end": 83631,
+      "line": 1496,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_be0df62da05766e5cd0efd50",
+      "reference": [
+        "domain:project-source",
+        "/source_be0df62da05766e5cd0efd50"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 83989,
+      "end": 84187,
+      "line": 1507,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_12db77b0b0a56869a23a3476",
+      "reference": [
+        "domain:project-source",
+        "/source_12db77b0b0a56869a23a3476"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 84247,
+      "end": 84552,
+      "line": 1510,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_a257dff1ca259ad68cd5b0fa",
+      "reference": [
+        "domain:project-source",
+        "/source_a257dff1ca259ad68cd5b0fa"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 89665,
+      "end": 89709,
+      "line": 1619,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_28de732f31038a55b9b9fdd5",
+      "reference": [
+        "domain:project-source",
+        "/source_28de732f31038a55b9b9fdd5"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 89711,
+      "end": 89738,
+      "line": 1619,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_73d345c3fba539907dccca1e",
+      "reference": [
+        "domain:project-source",
+        "/source_73d345c3fba539907dccca1e"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 89740,
+      "end": 89759,
+      "line": 1619,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_eaa05e2f03f4586244246086",
+      "reference": [
+        "domain:project-source",
+        "/source_eaa05e2f03f4586244246086"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 89791,
+      "end": 89822,
+      "line": 1621,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_1070733ddf07a9293a9cfaa3",
+      "reference": [
+        "domain:project-source",
+        "/source_1070733ddf07a9293a9cfaa3"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 89824,
+      "end": 89863,
+      "line": 1621,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_2d4cb468513695399b59d810",
+      "reference": [
+        "domain:project-source",
+        "/source_2d4cb468513695399b59d810"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 89873,
+      "end": 89913,
+      "line": 1622,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_85cf6b43112f63a05b6d013f",
+      "reference": [
+        "domain:project-source",
+        "/source_85cf6b43112f63a05b6d013f"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 89915,
+      "end": 89945,
+      "line": 1622,
+      "scope": "readTextAdventureQualityInputsV1",
+      "key": "/source_a4a249ff6bc370e4675e35d8",
+      "reference": [
+        "domain:project-source",
+        "/source_a4a249ff6bc370e4675e35d8"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 90978,
+      "end": 90990,
+      "line": 1645,
+      "scope": "readTextAdventurePlaytestInputsV1",
+      "key": "/source_25bf71009bafc5cd04fab6d0",
+      "reference": [
+        "domain:project-source",
+        "/source_25bf71009bafc5cd04fab6d0"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic-label",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 92772,
+      "end": 92806,
+      "line": 1679,
+      "scope": "readTextAdventurePlaytestInputsV1",
+      "key": "/source_9c22805b74ac92441819191a",
+      "reference": [
+        "domain:project-source",
+        "/source_9c22805b74ac92441819191a"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 92808,
+      "end": 92857,
+      "line": 1679,
+      "scope": "readTextAdventurePlaytestInputsV1",
+      "key": "/source_47e1e53a59b74396a8eb8bea",
+      "reference": [
+        "domain:project-source",
+        "/source_47e1e53a59b74396a8eb8bea"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 92867,
+      "end": 92908,
+      "line": 1680,
+      "scope": "readTextAdventurePlaytestInputsV1",
+      "key": "/source_9a90d6384d3f5503f21605fb",
+      "reference": [
+        "domain:project-source",
+        "/source_9a90d6384d3f5503f21605fb"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 92910,
+      "end": 92948,
+      "line": 1680,
+      "scope": "readTextAdventurePlaytestInputsV1",
+      "key": "/source_4922efbff018dc65986a5d89",
+      "reference": [
+        "domain:project-source",
+        "/source_4922efbff018dc65986a5d89"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 92958,
+      "end": 92994,
+      "line": 1681,
+      "scope": "readTextAdventurePlaytestInputsV1",
+      "key": "/source_464db1db054999e82c85a14f",
+      "reference": [
+        "domain:project-source",
+        "/source_464db1db054999e82c85a14f"
+      ],
+      "sourceLocale": "en",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 93024,
+      "end": 93081,
+      "line": 1683,
+      "scope": "readTextAdventurePlaytestInputsV1",
+      "key": "/source_6f85cf5829d563405e61eb0b",
+      "reference": [
+        "domain:project-source",
+        "/source_6f85cf5829d563405e61eb0b"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 116853,
+      "end": 116955,
+      "line": 2135,
+      "scope": "readTextAdventureRepairFeedbackV1",
+      "key": "/source_323abe7961067ffe7f07d72f",
+      "reference": [
+        "domain:project-source",
+        "/source_323abe7961067ffe7f07d72f"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/context.ts",
+      "start": 116964,
+      "end": 117266,
+      "line": 2136,
+      "scope": "readTextAdventureRepairFeedbackV1",
+      "key": "/source_24b9cbd328346201cf4511aa",
+      "reference": [
+        "domain:project-source",
+        "/source_24b9cbd328346201cf4511aa"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "captured-locale-context",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "start": 279332,
+      "end": 279438,
+      "line": 5353,
+      "scope": "runClaimedTaskCore",
+      "key": "/source_203ed315fcaffc9c68c1b6ee",
+      "reference": [
+        "domain:project-source",
+        "/source_203ed315fcaffc9c68c1b6ee"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 2
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "start": 279604,
+      "end": 279650,
+      "line": 5356,
+      "scope": "runClaimedTaskCore",
+      "key": "/source_793e556091114723ba7f64ea",
+      "reference": [
+        "domain:project-source",
+        "/source_793e556091114723ba7f64ea"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "start": 281609,
+      "end": 281814,
+      "line": 5388,
+      "scope": "runClaimedTaskCore",
+      "key": "/source_aa15a4f45227d50d0dc6a6f0",
+      "reference": [
+        "domain:project-source",
+        "/source_aa15a4f45227d50d0dc6a6f0"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 3
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "start": 282181,
+      "end": 282244,
+      "line": 5398,
+      "scope": "runClaimedTaskCore",
+      "key": "/source_6988c14542bde92764166ac1",
+      "reference": [
+        "domain:project-source",
+        "/source_6988c14542bde92764166ac1"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "start": 283046,
+      "end": 283101,
+      "line": 5413,
+      "scope": "runClaimedTaskCore",
+      "key": "/source_3eba4df31259839e329b8ad4",
+      "reference": [
+        "domain:project-source",
+        "/source_3eba4df31259839e329b8ad4"
+      ],
+      "sourceLocale": "zh-CN",
+      "kind": "deferred-diagnostic",
+      "params": 0
+    }
+  ],
+  "sources": [
+    {
+      "file": "src/lib/product-production/context.ts",
+      "beforeHash": "73dfc5bf418dc225cdfd11c8cd969e159cf762fe743c368ca4fc574dd01a4887",
+      "afterHash": "383615e64e8bdcf67e84d2b9ab5a6b6b01bf5e3d3eab51dd3561cb02acc589fd",
+      "metadataEdits": [
+        {
+          "before": "export class ProductProductionContextBudgetErrorV1 extends Error {}",
+          "after": "export class ProductProductionContextBudgetErrorV1 extends SfContextDiagnosticError {\n  constructor(message: string | SfContextFragment = '') { super(message) }\n}"
+        },
+        {
+          "before": "export class ProductProductionRecoveryDirectiveErrorV1 extends Error {}",
+          "after": "export class ProductProductionRecoveryDirectiveErrorV1 extends SfContextDiagnosticError {\n  constructor(message: string | SfContextFragment = '') { super(message) }\n}"
+        },
+        {
+          "before": "async function requiredContextArtifactsV1(input: AssembleContextInput, options: {\n  label: string",
+          "after": "async function requiredContextArtifactsV1(input: AssembleContextInput, options: {\n  label: string | SfContextFragment"
+        },
+        {
+          "before": "`${(options.label)}`",
+          "after": "sfContextParameter(options.label)"
+        },
+        {
+          "before": "`${(options.label)}`",
+          "after": "sfContextParameter(options.label)"
+        },
+        {
+          "before": "`${(options.label)}`",
+          "after": "sfContextParameter(options.label)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "beforeHash": "679012cdca35c332181417235f4669e5a6b4508ec6bc52f29f1390a166e375fd",
+      "afterHash": "46df53c78979b34c84d9f8c4a035c2185b584c8ddd211a96b7bed3c1fdeee3e5",
+      "metadataEdits": []
+    }
+  ],
+  "preservation": {
+    "wholeSourceRestoresExactlyAfterDeclaredCopyAndMetadataEdits": true,
+    "metadata": "Two Error subclasses inherit the existing native diagnostic carrier; optional default message semantics remain. One private diagnostic-label type and three parameter forwarders preserve tagged labels.",
+    "raw": "Error.message, original failure/detail strings, author note/draft, baseline Artifact bytes and hashes remain raw. Model frames read the already captured locale; no source-language guessing.",
+    "controls": "Only explanatory human text in authorityBoundary arrays is translated; no consumer interprets those phrases as machine permissions. Stable keys, enum values, numbers, guards, lineage, limits, effects, scope and retry decisions retain their original code.",
+    "omission": "Omitted locale retains the original strings, including original English explanations. Historical rendered messages, raw responses and accepted artifacts are not rewritten."
+  },
+  "sourceIndex": {
+    "keys": [
+      "/source_2f8fcca40479536d7779c9d6",
+      "/source_ee482480f0377ab9aa2a80b3",
+      "/source_1834c846fb28990be86a1393",
+      "/source_d01d8f7162d83e5d7e63836e",
+      "/source_822295605cf7caa861aeb4a2",
+      "/source_9cc98f75f97916c2db0a1d0c",
+      "/source_7fa02bfd99baa020586c17c9",
+      "/source_7db517c020decae0e309e020",
+      "/source_815b678a4496a5a22d09f1b9",
+      "/source_fd1ae92df248a3a56335dda4",
+      "/source_9b6a3e20d89cd5bea545435b",
+      "/source_bea544b45bdd469cddd894fb",
+      "/source_13795757c6243a87e5f2ec53",
+      "/source_bf2dd16b8f8f0dbb66013497",
+      "/source_48358f003c8d89d29054e74b",
+      "/source_d64ce90ec1a6837b08514ab0",
+      "/source_9b4b8ce35305ad5571d49687",
+      "/source_90a968b34e456dd9453cb6e0",
+      "/source_d6d373fff9a125c2c80a1f56",
+      "/source_daeb088627c8d819d8f2b692",
+      "/source_06ac715b6689f3af88c52daa",
+      "/source_16bf8f716dc42dce79902c27",
+      "/source_d86cf0fac3d48077776ae383",
+      "/source_d1d43f28cbf3bb0357e300d2",
+      "/source_a667ff0cd786e7b6306cbac1",
+      "/source_a01de51aa97cffea348fa425",
+      "/source_6e7a44b9fea4f47a88e902a9",
+      "/source_092dc6dd4b0f9bbb7c4461de",
+      "/source_61b92e7bb6f67ed95f4f9ad2",
+      "/source_eb9de8a583dea074dd38dce7",
+      "/source_e758af3ec57ffbbd41ddf000",
+      "/source_94c353b555ed5acff3678df1",
+      "/source_cc327346ad3772a008d8080c",
+      "/source_df69d10c444156b883649b77",
+      "/source_e65e3ec8c1d9d0193d904856",
+      "/source_064d9086f56201896d6e5c86",
+      "/source_8643552031eb455b7359af93",
+      "/source_1080e4dc50d72928d3500dfa",
+      "/source_6a10c2dc73f73d019d9423e5",
+      "/source_b57bdf4aad74a118e202e80e",
+      "/source_f9bb5c174d42d10ca885833f",
+      "/source_b9c3adb7c410d9a3d5d22b4b",
+      "/source_512ec11699475a963c0f8a2f",
+      "/source_86f041a9817f3199dba83af4",
+      "/source_17b66edd21a7ae355c271682",
+      "/source_471e39ab7c1b2f78965f4696",
+      "/source_82b6f3372ccd954b7af0f875",
+      "/source_be0df62da05766e5cd0efd50",
+      "/source_12db77b0b0a56869a23a3476",
+      "/source_a257dff1ca259ad68cd5b0fa",
+      "/source_28de732f31038a55b9b9fdd5",
+      "/source_73d345c3fba539907dccca1e",
+      "/source_eaa05e2f03f4586244246086",
+      "/source_1070733ddf07a9293a9cfaa3",
+      "/source_2d4cb468513695399b59d810",
+      "/source_85cf6b43112f63a05b6d013f",
+      "/source_a4a249ff6bc370e4675e35d8",
+      "/source_25bf71009bafc5cd04fab6d0",
+      "/source_9c22805b74ac92441819191a",
+      "/source_47e1e53a59b74396a8eb8bea",
+      "/source_9a90d6384d3f5503f21605fb",
+      "/source_4922efbff018dc65986a5d89",
+      "/source_464db1db054999e82c85a14f",
+      "/source_6f85cf5829d563405e61eb0b",
+      "/source_323abe7961067ffe7f07d72f",
+      "/source_24b9cbd328346201cf4511aa",
+      "/source_203ed315fcaffc9c68c1b6ee",
+      "/source_793e556091114723ba7f64ea",
+      "/source_aa15a4f45227d50d0dc6a6f0",
+      "/source_6988c14542bde92764166ac1",
+      "/source_3eba4df31259839e329b8ad4"
+    ],
+    "resourceReads": 426,
+    "translationControls": 355,
+    "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+    "masterChangedCells": 0,
+    "delta": [
+      {
+        "file": "src/lib/product-production/context.ts",
+        "beforeHash": "73dfc5bf418dc225cdfd11c8cd969e159cf762fe743c368ca4fc574dd01a4887",
+        "afterHash": "383615e64e8bdcf67e84d2b9ab5a6b6b01bf5e3d3eab51dd3561cb02acc589fd",
+        "occurrences": 105,
+        "beforePending": 66,
+        "afterPending": 0,
+        "newlyBound": 66
+      },
+      {
+        "file": "src/lib/product-production/scheduler.ts",
+        "beforeHash": "679012cdca35c332181417235f4669e5a6b4508ec6bc52f29f1390a166e375fd",
+        "afterHash": "46df53c78979b34c84d9f8c4a035c2185b584c8ddd211a96b7bed3c1fdeee3e5",
+        "occurrences": 225,
+        "beforePending": 36,
+        "afterPending": 31,
+        "newlyBound": 5
+      }
+    ],
+    "beforeSummary": {
+      "files": 26574,
+      "chineseFiles": 14676,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 50618,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 24449,
+      "boundTableLookupOccurrences": 44716,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1392,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5823,
+      "retainedCodeTokens": 82975,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "afterSummary": {
+      "files": 26574,
+      "chineseFiles": 14676,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 50689,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 24378,
+      "boundTableLookupOccurrences": 44787,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1392,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5792,
+      "retainedCodeTokens": 83117,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "indexSnapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+    "changedAreas": [
+      {
+        "file": "docs/roadmap/internationalization-source-index/ai-context-governance.json",
+        "beforeHash": "c91d0c9cd4a97cda25856b83c3fe64aaabefbdc22f0cce4cd5e125c8a913b1fc",
+        "afterHash": "271b0f20ec45a270e440c7d011c659abb661acb1476997ef47994de0466373a8"
+      }
+    ],
+    "limits": "Exact 2-file incremental refresh, not a full census. No original source occurrence, reference or unrelated file is removed. Metrics retain the normal collector definition."
+  },
+  "checks": {
+    "distinctVitest": 8,
+    "actualSharedPipelineAndEnglishRegisteredReaders": 1,
+    "typedDiagnosticsAndUnknownAuthorCases": 3,
+    "staleAndCurrentRepairSourceCases": 2,
+    "completeBaselineRepairCase": 1,
+    "realBudgetPreflightNoDispatchCase": 1,
+    "nodeAffectedRoute": 1,
+    "pureSixLocaleResourceReads": 426,
+    "sourceTranslationControls": 355,
+    "strictAppTypeDiagnostics": 0,
+    "lintWarnings": 0,
+    "sourceUnreviewedAddedLiterals": 0,
+    "canonicalProfilesPassed": 4,
+    "method": "One actual common text-adventure fixture, then English quality/dialogue/playtest reads and bilingual diagnostic rendering; existing repair cases retain legacy and English read-only projections. No production replay per locale.",
+    "verified": "Budget failure produces no executor/model request and refresh preserves its ledger. Invalid recovery rejects before command storage reads. Nested labels render English/French while preserving original error evidence. English repair instruction changes no raw failure or baseline payload.",
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0
+  },
+  "evidence": {
+    "privateDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-production-context-v1",
+    "files": [
+      "bindings.json",
+      "tests.log",
+      "app-types.log",
+      "lint.log",
+      "projection.log",
+      "resources-and-index.json",
+      "resources-and-index.log",
+      "source-delta.log",
+      "canonical.log",
+      "route.log",
+      "tooling-lint.log"
+    ]
+  },
+  "remaining": [
+    "The context reader has zero remaining fixed-text review occurrences; scheduler still has 31, including other failures and canonical event descriptions.",
+    "Other project defaults/full instructions and actual readers, source-role proofs, clients/player, 42 media items, 874 language-rule markers and whole-project acceptance remain incomplete.",
+    "The final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+  ]
+}

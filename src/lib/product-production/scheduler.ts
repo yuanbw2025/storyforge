@@ -5350,10 +5350,10 @@ async function runClaimedTaskCore(input: {
   let repairAssembled: AssembleContextResult | null = null
   try {
     if (openSystem && contextInputBudget < 1) throw new ProductProductionContextBudgetErrorV1(
-      `[ttrpg-open-production] 完整格式说明已超过原任务剩余输入预算（system=${openSystemTokens}, budget=${totalInputBudget}）；未调用模型`,
+      ((sfContextP0,sfContextP1) => new SfProjectCopyText("/source_203ed315fcaffc9c68c1b6ee", `[ttrpg-open-production] 完整格式说明已超过原任务剩余输入预算（system=${sfContextP0}, budget=${sfContextP1}）；未调用模型`, {p0:sfContextP0,p1:sfContextP1}))(sfCopyParameter(openSystemTokens),sfCopyParameter(totalInputBudget)),
     )
     if (openPaidAttempt && (openMaximumOutputTokens! < 1 || attemptBudgetReservation.modelCalls < 1)) {
-      throw new ProductProductionContextBudgetErrorV1('[ttrpg-open-production] 原任务剩余调用/输出预算不足；未调用模型')
+      throw new ProductProductionContextBudgetErrorV1(new SfProjectCopyText("/source_793e556091114723ba7f64ea", '[ttrpg-open-production] 原任务剩余调用/输出预算不足；未调用模型'))
     }
     // assembleContext([]) intentionally means all sources. A new zero-model
     // kernel task declares no model context, so never call that default path.
@@ -5385,9 +5385,9 @@ async function runClaimedTaskCore(input: {
         .map(source => source.key)
         .join(',') || 'unknown'
       throw new ProductProductionContextBudgetErrorV1(
-        `[product-production-context] 制作合同或依赖产物未完整进入任务预算`
-        + `（required=${normalAssembled.totalInputTokens}, budget=${normalAssembled.inputBudget}, sources=${incompleteSources}）`
-        + '；未调用模型，请缩小制作范围。',
+        ((sfContextP0,sfContextP1,sfContextP2) => new SfProjectCopyText("/source_aa15a4f45227d50d0dc6a6f0", `[product-production-context] 制作合同或依赖产物未完整进入任务预算`
+        + `（required=${sfContextP0}, budget=${sfContextP1}, sources=${sfContextP2}）`
+        + '；未调用模型，请缩小制作范围。', {p0:sfContextP0,p1:sfContextP1,p2:sfContextP2}))(sfCopyParameter(normalAssembled.totalInputTokens),sfCopyParameter(normalAssembled.inputBudget),sfCopyParameter(incompleteSources)),
       )
     }
     if (separateRepairFeedback) {
@@ -5395,7 +5395,7 @@ async function runClaimedTaskCore(input: {
       // uses only the remaining budget and is delivered as untrusted data.
       const repairBudget = totalInputBudget - normalAssembled.totalInputTokens
       if (repairBudget < 1) {
-        throw new ProductProductionContextBudgetErrorV1('[product-production-context] 权威任务上下文已用完Plan预算，无法交付修复证据；未调用模型。')
+        throw new ProductProductionContextBudgetErrorV1(new SfProjectCopyText("/source_6988c14542bde92764166ac1", '[product-production-context] 权威任务上下文已用完Plan预算，无法交付修复证据；未调用模型。'))
       }
       repairAssembled = await assembleContext({
         projectId: input.scope.projectId, scope: input.scope,
@@ -5410,7 +5410,7 @@ async function runClaimedTaskCore(input: {
         || !repairAssembled.sourceEvidence?.some(source => source.key === 'product-production.repair-feedback'
           && source.status === 'included' && source.delivery === 'full')
 ) {
-        throw new ProductProductionContextBudgetErrorV1('[product-production-context] 修复证据未完整进入剩余Plan预算；未调用模型。')
+        throw new ProductProductionContextBudgetErrorV1(new SfProjectCopyText("/source_3eba4df31259839e329b8ad4", '[product-production-context] 修复证据未完整进入剩余Plan预算；未调用模型。'))
       }
     }
   } catch (error) {

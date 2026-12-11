@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfContextCopy, ProjectCopyDiagnosticError as SfContextDiagnosticError, captureProjectCopyParameter as sfContextParameter, formatProjectCopyText as sfContextText, type ProjectCopyFragment as SfContextFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatSettingsForAIContextV1} from '../character-interaction/experience-info'
 import {readChatOpeningAutomaticRepairFeedbackV1} from '../character-interaction/opening-repair-evidence'
@@ -37,8 +38,12 @@ import {
   isTextAdventureRecomputedQualityIssueV1,
 } from './text-adventure-quality'
 
-export class ProductProductionContextBudgetErrorV1 extends Error {}
-export class ProductProductionRecoveryDirectiveErrorV1 extends Error {}
+export class ProductProductionContextBudgetErrorV1 extends SfContextDiagnosticError {
+  constructor(message: string | SfContextFragment = '') { super(message) }
+}
+export class ProductProductionRecoveryDirectiveErrorV1 extends SfContextDiagnosticError {
+  constructor(message: string | SfContextFragment = '') { super(message) }
+}
 
 type ProductProductionRecoveryActionV1 = 'retry' | 'author-edit' | 'change-capability'
 
@@ -111,7 +116,7 @@ export async function assertProductProductionRecoveryControlChainV1(input: {
 }): Promise<void> {
   const { scope, build, failedControlEpoch, targetControlEpoch } = input
   if (failedControlEpoch === targetControlEpoch) return
-  const invalid = () => new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复来源暂停/恢复命令链不闭合')
+  const invalid = () => new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_2f8fcca40479536d7779c9d6", '[product-production-context] 修复来源暂停/恢复命令链不闭合'))
   if (targetControlEpoch < failedControlEpoch
     || (targetControlEpoch - failedControlEpoch) % 2 !== (input.allowTrailingPause ? 1 : 0)) throw invalid()
   const receipts = await db.productProductionCommands.where('productionId').equals(build.productionId).toArray()
@@ -167,23 +172,23 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
     productProductionId: input.productProductionId,
     productBuildId: input.productBuildId,
   })
-  if (!build) throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复指令需要 Build')
+  if (!build) throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_ee482480f0377ab9aa2a80b3", '[product-production-context] 修复指令需要 Build'))
   let failureState: Record<string, unknown>
   try {
     const parsed = JSON.parse(build.failureJson)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError("/source_f1234d75178d892a133a4103", 'invalid')
     failureState = parsed as Record<string, unknown>
   } catch {
-    throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复指令不是合法对象')
+    throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_1834c846fb28990be86a1393", '[product-production-context] 修复指令不是合法对象'))
   }
   const resolvedDirective = typeof failureState.blockerKey === 'string'
   if ((input.expectedState === 'blocked' && resolvedDirective)
     || (input.expectedState === 'resolved' && !resolvedDirective)) {
-    throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复指令状态与执行阶段不一致')
+    throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_d01d8f7162d83e5d7e63836e", '[product-production-context] 修复指令状态与执行阶段不一致'))
   }
   const failureTaskKey = resolvedDirective ? failureState.blockerKey : failureState.taskKey
   if (failureTaskKey !== input.productProductionTaskKey) {
-    throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复指令与当前 task 不一致')
+    throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_822295605cf7caa861aeb4a2", '[product-production-context] 修复指令与当前 task 不一致'))
   }
   const resolution = failureState.resolution && typeof failureState.resolution === 'object'
     && !Array.isArray(failureState.resolution)
@@ -194,12 +199,12 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
     ? resolution.action as ProductProductionRecoveryActionV1
     : null
   if (resolvedDirective && resolvedAction == null) {
-    throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 已解决 blocker 缺少合法恢复动作')
+    throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_9cc98f75f97916c2db0a1d0c", '[product-production-context] 已解决 blocker 缺少合法恢复动作'))
   }
   const action = resolvedDirective ? resolvedAction : input.requestedAction ?? null
   if (failureState.code === 'author-revised-content' && production.productType === 'text-open-world') {
     if (input.expectedState === 'blocked' || action !== 'author-edit') {
-      throw new ProductProductionRecoveryDirectiveErrorV1('开放世界内容修订必须来自已签收的恢复命令')
+      throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_7fa02bfd99baa020586c17c9", '开放世界内容修订必须来自已签收的恢复命令'))
     }
     const { validateTextOpenWorldContentRevisionAuthorityV1 } = await import('../open-world/production-content-revision')
     await validateTextOpenWorldContentRevisionAuthorityV1({ scope, production, build, failure: failureState, taskKey: input.productProductionTaskKey })
@@ -215,7 +220,7 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
       || command.type !== 'resume' || !revision || revision.artifactKey !== input.productProductionTaskKey
       || (ttrpgRevision != null && !isTtrpgRevision)
       || command.commandId !== failureState.commandId) {
-      throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 内容修订缺少准确的恢复命令')
+      throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_7db517c020decae0e309e020", '[product-production-context] 内容修订缺少准确的恢复命令'))
     }
     const receipt = await db.productProductionCommands.where('[productionId+commandId]')
       .equals([production.id!, command.commandId]).first()
@@ -229,14 +234,14 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
       || result?.buildNumber !== build.buildNumber || result?.controlEpoch !== build.controlEpoch
       || canonicalProductProductionJsonV2(resolution) !== canonicalProductProductionJsonV2(expectedResolution)
       || canonicalProductProductionJsonV2(failureState.revisionSource) !== canonicalProductProductionJsonV2(expectedSource)) {
-      throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 内容修订命令回执或候选已变化')
+      throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_815b678a4496a5a22d09f1b9", '[product-production-context] 内容修订命令回执或候选已变化'))
     }
     const baseline = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
       .find(row => row.artifactKey === revision.artifactKey && row.version === revision.expectedArtifactVersion
         && row.contentHash === revision.expectedArtifactHash && row.controlEpoch < build.controlEpoch)
     if (!baseline || !await assertRecordInScope(scope, 'productBuildArtifacts', baseline, { owner: 'work' })
       || await hashProductProductionValueV2(JSON.parse(baseline.payloadJson)) !== baseline.contentHash) {
-      throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 内容修订原稿证据已变化')
+      throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_fd1ae92df248a3a56335dda4", '[product-production-context] 内容修订原稿证据已变化'))
     }
     if (isTtrpgRevision) {
       const plan = parseProductProductionPlanV3(build.planJson)
@@ -245,14 +250,14 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
         || !ttrpgRevision || ttrpgRevision.expectedControlEpoch + 1 !== build.controlEpoch
         || failureState.resumedFromControlEpoch !== ttrpgRevision.expectedControlEpoch
         || result.revisionSourceProofHash !== failureState.revisionSourceProofHash) {
-        throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 跑团修订岗位或原稿证明不一致')
+        throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_9b6a3e20d89cd5bea545435b", '[product-production-context] 跑团修订岗位或原稿证明不一致'))
       }
       const source = await (await import('./artifact-store')).prepareTtrpgOpenContentRevisionSourceV1({
         scope, build: { ...build, id: build.id! }, artifactKey: revision.artifactKey,
         version: revision.expectedArtifactVersion, contentHash: revision.expectedArtifactHash, historical: true,
       })
       if (source.proofHash !== result.revisionSourceProofHash) {
-        throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 跑团修订原稿生产者证明已变化')
+        throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_bea544b45bdd469cddd894fb", '[product-production-context] 跑团修订原稿生产者证明已变化'))
       }
     }
     return { resolvedDirective: true, resolution, previousFailure: null, snapshot: null, failedAttempt: null }
@@ -290,7 +295,7 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
         failedAttempt: null,
       }
     }
-    throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复来源缺少可验证 failureProvenance')
+    throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_13795757c6243a87e5f2ec53", '[product-production-context] 修复来源缺少可验证 failureProvenance'))
   }
   const runId = provenance.runId
   const rootRunId = provenance.rootRunId
@@ -303,7 +308,7 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
     || typeof failedControlEpoch !== 'number' || !Number.isInteger(failedControlEpoch) || failedControlEpoch < 0
     || typeof failedPlanHash !== 'string' || !/^[a-f0-9]{64}$/.test(failedPlanHash)
     || typeof failedAttempt !== 'number' || !Number.isInteger(failedAttempt) || failedAttempt < 1) {
-    throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复来源谱系无效')
+    throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_bf2dd16b8f8f0dbb66013497", '[product-production-context] 修复来源谱系无效'))
   }
   await assertProductProductionRecoveryControlChainV1({ scope, build, failedControlEpoch,
     targetControlEpoch: build.controlEpoch - (resolvedDirective ? 1 : 0) })
@@ -311,10 +316,10 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
   if (!run || run.productBuildId !== build.id || run.status !== 'failed'
     || run.parentRunId !== rootRunId
     || run.parentRelation !== `task:${input.productProductionTaskKey}`) {
-    const reason = !run ? 'Run缺失' : run.productBuildId !== build.id ? 'Build不匹配'
-      : run.status !== 'failed' ? `Run状态为${run.status}` : run.parentRunId !== rootRunId
-        ? '根Run不匹配' : '任务关系不匹配'
-    throw new ProductProductionRecoveryDirectiveErrorV1(`[product-production-context] 修复来源 Run 不存在或越过 Build/task：${reason}`)
+    const reason = !run ? new SfContextCopy("/source_48358f003c8d89d29054e74b", 'Run缺失') : run.productBuildId !== build.id ? new SfContextCopy("/source_d64ce90ec1a6837b08514ab0", 'Build不匹配')
+      : run.status !== 'failed' ? ((sfContextP0) => new SfContextCopy("/source_9b4b8ce35305ad5571d49687", `Run状态为${sfContextP0}`, {p0:sfContextP0}))(sfContextParameter(run.status)) : run.parentRunId !== rootRunId
+        ? new SfContextCopy("/source_90a968b34e456dd9453cb6e0", '根Run不匹配') : new SfContextCopy("/source_d6d373fff9a125c2c80a1f56", '任务关系不匹配')
+    throw new ProductProductionRecoveryDirectiveErrorV1(((sfContextP0) => new SfContextCopy("/source_daeb088627c8d819d8f2b692", `[product-production-context] 修复来源 Run 不存在或越过 Build/task：${sfContextP0}`, {p0:sfContextP0}))(sfContextParameter(reason)))
   }
   const snapshot = await readAgentRunV1(scope, runId)
   const boundary = snapshot.contract.scope.productProduction
@@ -326,7 +331,7 @@ export async function validateProductProductionRecoveryDirectiveV1(input: {
     || snapshot.run.parentRunId !== rootRunId
     || failedStep?.status !== 'failed'
     || failedStep.attempt !== failedAttempt) {
-    throw new ProductProductionRecoveryDirectiveErrorV1('[product-production-context] 修复草稿与失败 Run/epoch/attempt 不一致')
+    throw new ProductProductionRecoveryDirectiveErrorV1(new SfContextCopy("/source_06ac715b6689f3af88c52daa", '[product-production-context] 修复草稿与失败 Run/epoch/attempt 不一致'))
   }
   return {
     resolvedDirective,
@@ -449,14 +454,14 @@ function contextFailureDetail(value: unknown, maximum = 800): string {
 }
 
 async function requiredContextArtifactsV1(input: AssembleContextInput, options: {
-  label: string
+  label: string | SfContextFragment
   requiredKeys: readonly string[]
 }) {
   const { build } = await productionAndBuild(input)
-  if (!build) throw ((sfErrorP06) => new SfProjectCopyError("/source_e94c751f8327a68981ab6b1e", `[product-production-context] ${sfErrorP06} 需要 productBuildId`, {p0: sfErrorP06}))(`${(options.label)}`)
+  if (!build) throw ((sfErrorP06) => new SfProjectCopyError("/source_e94c751f8327a68981ab6b1e", `[product-production-context] ${sfErrorP06} 需要 productBuildId`, {p0: sfErrorP06}))(sfContextParameter(options.label))
   const requested = new Set(input.productArtifactKeys ?? [])
   if (options.requiredKeys.some(key => !requested.has(key))) {
-    throw ((sfErrorP05) => new SfProjectCopyError("/source_8400363bf08d69dac97588b9", `[product-production-context] ${sfErrorP05} Artifact 选择不完整`, {p0: sfErrorP05}))(`${(options.label)}`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_8400363bf08d69dac97588b9", `[product-production-context] ${sfErrorP05} Artifact 选择不完整`, {p0: sfErrorP05}))(sfContextParameter(options.label))
   }
   const candidateRows = (await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray())
     .filter(row => options.requiredKeys.includes(row.artifactKey)
@@ -468,7 +473,7 @@ async function requiredContextArtifactsV1(input: AssembleContextInput, options: 
     return row ? [row] : []
   })
   if (rows.length !== options.requiredKeys.length) {
-    throw ((sfErrorP04) => new SfProjectCopyError("/source_aab7fec7189064a0f1f273cd", `[product-production-context] ${sfErrorP04} Artifact 缺失或未验收`, {p0: sfErrorP04}))(`${(options.label)}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_aab7fec7189064a0f1f273cd", `[product-production-context] ${sfErrorP04} Artifact 缺失或未验收`, {p0: sfErrorP04}))(sfContextParameter(options.label))
   }
   return {
     build,
@@ -493,7 +498,7 @@ export async function readTextAdventureSceneScriptInputsV1(input: AssembleContex
     'content.adventure-side-quests', 'content.adventure-ambient-events', 'content.quest-script',
   ]
   const { build, payloadByKey } = await requiredContextArtifactsV1(input, {
-    label: `第 ${actIndex + 1} 幕分场投影`, requiredKeys,
+    label: ((sfContextP0) => new SfContextCopy("/source_16bf8f716dc42dce79902c27", `第 ${sfContextP0} 幕分场投影`, {p0:sfContextP0}))(sfContextParameter(actIndex + 1)), requiredKeys,
   })
   const story = payloadByKey.get('content.story-bible') ?? {}
   const cast = payloadByKey.get('content.cast-bible') ?? {}
@@ -786,7 +791,7 @@ export async function readTextAdventureDialogueInputsV1(input: AssembleContextIn
     `content.scene-script.act-${act}`,
   ]
   const { build, rows, payloadByKey } = await requiredContextArtifactsV1(input, {
-    label: '对白审校投影', requiredKeys,
+    label: new SfContextCopy("/source_d86cf0fac3d48077776ae383", '对白审校投影'), requiredKeys,
   })
   const story = payloadByKey.get('content.story-bible') ?? {}
   const cast = payloadByKey.get('content.cast-bible') ?? {}
@@ -818,7 +823,7 @@ export async function readTextAdventureDialogueInputsV1(input: AssembleContextIn
       reviewedCharacterCount: usedSpeakerKeys.length,
       reviewedBeatCount: dialogueBeats.length,
       reviewedChoiceCount: contextRows(sceneScript.choices).length,
-      rule: '输出必须逐字复制这三个冻结计数；不得使用样例数值或自行计数。',
+      rule: sfContextText(input.locale, "/source_d1d43f28cbf3bb0357e300d2", '输出必须逐字复制这三个冻结计数；不得使用样例数值或自行计数。'),
     },
     sources: rows.map(row => ({ artifactKey: row.artifactKey, contentHash: row.contentHash }))
       .sort((left, right) => left.artifactKey.localeCompare(right.artifactKey)),
@@ -888,7 +893,7 @@ export async function readTextAdventureVisualDirectionInputsV1(input: AssembleCo
     throw new SfProjectCopyError("/source_6f7fb3ca2a7e5046e9c1605c", '[product-production-context] 美术定向投影只适用于文字冒险')
   }
   const { build, rows, payloadByKey } = await requiredContextArtifactsV1(input, {
-    label: '文字冒险美术定向投影',
+    label: new SfContextCopy("/source_a667ff0cd786e7b6306cbac1", '文字冒险美术定向投影'),
     requiredKeys: [
       'content.story-bible', 'content.cast-bible', 'content.adventure-architecture',
       'content.narrative', 'quality.adventure-review',
@@ -917,10 +922,10 @@ export async function readTextAdventureVisualDirectionInputsV1(input: AssembleCo
       nodes: narrative.nodes, beats: narrative.beats,
     },
     authorityBoundary: {
-      narrativeText: 'Complete accepted beat text; do not invent events or character presence.',
-      omitted: ['duplicate draft scripts', 'dialogue review copies', 'runtime quest settlement variants', 'choice execution effects'],
-      modelMay: ['select existing beat keys', 'describe composition and visual treatment'],
-      modelMayNot: ['rewrite prose', 'change frozen character identity', 'change image count or editorial roles', 'approve images'],
+      narrativeText: sfContextText(input.locale, "/source_a01de51aa97cffea348fa425", 'Complete accepted beat text; do not invent events or character presence.'),
+      omitted: [sfContextText(input.locale, "/source_6e7a44b9fea4f47a88e902a9", 'duplicate draft scripts'), sfContextText(input.locale, "/source_092dc6dd4b0f9bbb7c4461de", 'dialogue review copies'), sfContextText(input.locale, "/source_61b92e7bb6f67ed95f4f9ad2", 'runtime quest settlement variants'), sfContextText(input.locale, "/source_eb9de8a583dea074dd38dce7", 'choice execution effects')],
+      modelMay: [sfContextText(input.locale, "/source_e758af3ec57ffbbd41ddf000", 'select existing beat keys'), sfContextText(input.locale, "/source_94c353b555ed5acff3678df1", 'describe composition and visual treatment')],
+      modelMayNot: [sfContextText(input.locale, "/source_cc327346ad3772a008d8080c", 'rewrite prose'), sfContextText(input.locale, "/source_df69d10c444156b883649b77", 'change frozen character identity'), sfContextText(input.locale, "/source_e65e3ec8c1d9d0193d904856", 'change image count or editorial roles'), sfContextText(input.locale, "/source_064d9086f56201896d6e5c86", 'approve images')],
     },
   }
   const serialized = JSON.stringify(packet)
@@ -939,7 +944,7 @@ export async function readTextAdventureVisualQualityInputsV1(input: AssembleCont
     'content.cast-bible', 'media.requirements', 'media.visual-bible', 'media.audit', ...visualKeys,
   ]
   const { build, rows, payloadByKey } = await requiredContextArtifactsV1(input, {
-    label: '文字冒险视觉质量审查投影', requiredKeys,
+    label: new SfContextCopy("/source_8643552031eb455b7359af93", '文字冒险视觉质量审查投影'), requiredKeys,
   })
   const rowByKey = new Map(rows.map(row => [row.artifactKey, row]))
   const mediaRequirements = payloadByKey.get('media.requirements') ?? {}
@@ -984,8 +989,8 @@ export async function readTextAdventureVisualQualityInputsV1(input: AssembleCont
       }
     }),
     authorityBoundary: {
-      modelMay: ['identify visual issues', 'recommend accept revise replace or human review'],
-      modelMayNot: ['change blob bytes', 'change world facts', 'change visual bible', 'approve rights', 'publish build'],
+      modelMay: [sfContextText(input.locale, "/source_1080e4dc50d72928d3500dfa", 'identify visual issues'), sfContextText(input.locale, "/source_6a10c2dc73f73d019d9423e5", 'recommend accept revise replace or human review')],
+      modelMayNot: [sfContextText(input.locale, "/source_b57bdf4aad74a118e202e80e", 'change blob bytes'), sfContextText(input.locale, "/source_f9bb5c174d42d10ca885833f", 'change world facts'), sfContextText(input.locale, "/source_b9c3adb7c410d9a3d5d22b4b", 'change visual bible'), sfContextText(input.locale, "/source_512ec11699475a963c0f8a2f", 'approve rights'), sfContextText(input.locale, "/source_86f041a9817f3199dba83af4", 'publish build')],
     },
   }
   const serialized = JSON.stringify(packet)
@@ -1015,7 +1020,7 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
     'content.adventure-side-quests', 'content.adventure-ambient-events',
   ]
   const { build, rows, payloadByKey } = await requiredContextArtifactsV1(input, {
-    label: `文字冒险叙事质量审查 ${scope}`, requiredKeys,
+    label: ((sfContextP0) => new SfContextCopy("/source_17b66edd21a7ae355c271682", `文字冒险叙事质量审查 ${sfContextP0}`, {p0:sfContextP0}))(sfContextParameter(scope)), requiredKeys,
   })
   const architecture = payloadByKey.get('content.adventure-architecture') ?? {}
   const storyBible = payloadByKey.get('content.story-bible') ?? {}
@@ -1440,8 +1445,8 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
         ? structureSupplementalStageKeys : supplementalStageKeys,
       supplementalAssignmentRule: 'bundle-entry-index-modulo-three',
       coverageRule: scope === 'structure'
-        ? '全局故事脊柱、三幕因果、路线差异、人物动机与铺垫回收；不审逐句文风。'
-        : '本幕玩家可见正文、对白、选择、主线脚本与按稳定序号分配的补充内容；跨幕判断以全局故事脊柱为锚。',
+        ? sfContextText(input.locale, "/source_471e39ab7c1b2f78965f4696", '全局故事脊柱、三幕因果、路线差异、人物动机与铺垫回收；不审逐句文风。')
+        : sfContextText(input.locale, "/source_82b6f3372ccd954b7af0f875", '本幕玩家可见正文、对白、选择、主线脚本与按稳定序号分配的补充内容；跨幕判断以全局故事脊柱为锚。'),
     },
     sources: rows.map(row => ({
       artifactKey: row.artifactKey,
@@ -1493,7 +1498,7 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
       narrativeNodeOwnsLocationOrdinal: false,
       repeatedLocationOrdinalAllowed: true,
       maximumLocationOrdinal: locations.length,
-      rule: '同一登记地点允许承载多个连续场景；locationOrdinal 是地点引用，不是场景唯一编号。content.narrative.nodes 不复制该字段。',
+      rule: sfContextText(input.locale, "/source_be0df62da05766e5cd0efd50", '同一登记地点允许承载多个连续场景；locationOrdinal 是地点引用，不是场景唯一编号。content.narrative.nodes 不复制该字段。'),
     },
     graphFacts: {
       authority: 'accepted-content.narrative-deterministic-projection',
@@ -1504,10 +1509,10 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
       decisionChoiceBindings,
       ...(scope === 'structure' ? {
         echoTextDictionary,
-        echoTextEncoding: 'labelTextRef indexes echoTextDictionary; successTextRefs indexes the same dictionary and concatenates in order with no separator to recover the complete exact successText. No echo text is omitted.',
+        echoTextEncoding: sfContextText(input.locale, "/source_12db77b0b0a56869a23a3476", 'labelTextRef indexes echoTextDictionary; successTextRefs indexes the same dictionary and concatenates in order with no separator to recover the complete exact successText. No echo text is omitted.'),
       } : {}),
       endingRouteRequirements,
-      rule: '此处是冻结图事实。不得把已列出的入边、出边或 reachable node 误报为缺失；decisionChoiceBindings 是运行编译器按冻结顺序应用的 option→choice 精确绑定，options[].echoes 是将进入运行包的条件化玩家可见回响精确投影，不得自行猜测、交换、解绑或声称已列回响不存在。endingRouteRequirements 是已经过互斥、完备与可达性穷举验证的结局运行条件，最终场景 choice.availableConditionJson 不是结局资格 owner；不得要求用最终菜单覆盖或重复这些条件。只可评价实际玩家可见措辞、代价、差异和回响质量。',
+      rule: sfContextText(input.locale, "/source_a257dff1ca259ad68cd5b0fa", '此处是冻结图事实。不得把已列出的入边、出边或 reachable node 误报为缺失；decisionChoiceBindings 是运行编译器按冻结顺序应用的 option→choice 精确绑定，options[].echoes 是将进入运行包的条件化玩家可见回响精确投影，不得自行猜测、交换、解绑或声称已列回响不存在。endingRouteRequirements 是已经过互斥、完备与可达性穷举验证的结局运行条件，最终场景 choice.availableConditionJson 不是结局资格 owner；不得要求用最终菜单覆盖或重复这些条件。只可评价实际玩家可见措辞、代价、差异和回响质量。'),
     },
     cast: contextRows(castBible.characters)
       .filter(character => scope === 'structure'
@@ -1616,10 +1621,10 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
       ambientEvents: ambientEntries.map(projectSupplementalEntry),
     },
     authorityBoundary: {
-      modelMay: ['score only the fixed applicable dimensions', 'identify evidenced issues', 'recommend repairs'],
+      modelMay: [sfContextText(input.locale, "/source_28de732f31038a55b9b9fdd5", 'score only the fixed applicable dimensions'), sfContextText(input.locale, "/source_73d345c3fba539907dccca1e", 'identify evidenced issues'), sfContextText(input.locale, "/source_eaa05e2f03f4586244246086", 'recommend repairs')],
       modelMayNot: [
-        'change story or runtime state', 'invent stable keys or field ownership',
-        'perform prompt-security classification', 'approve or publish the Build',
+        sfContextText(input.locale, "/source_1070733ddf07a9293a9cfaa3", 'change story or runtime state'), sfContextText(input.locale, "/source_2d4cb468513695399b59d810", 'invent stable keys or field ownership'),
+        sfContextText(input.locale, "/source_85cf6b43112f63a05b6d013f", 'perform prompt-security classification'), sfContextText(input.locale, "/source_a4a249ff6bc370e4675e35d8", 'approve or publish the Build'),
       ],
     },
   }
@@ -1642,7 +1647,7 @@ export async function readTextAdventurePlaytestInputsV1(input: AssembleContextIn
   }
   const requiredKeys = ['runtime.package', 'quality.autoplay', 'quality.report']
   const { build, rows, payloadByKey } = await requiredContextArtifactsV1(input, {
-    label: '文字冒险试玩策略投影', requiredKeys,
+    label: new SfContextCopy("/source_25bf71009bafc5cd04fab6d0", '文字冒险试玩策略投影'), requiredKeys,
   })
   const runtimePackage = payloadByKey.get('runtime.package') ?? {}
   const narrative = contextRecord(runtimePackage.narrative)
@@ -1676,11 +1681,11 @@ export async function readTextAdventurePlaytestInputsV1(input: AssembleContextIn
     authorityBoundary: {
       deterministicEvidence: ['quality.autoplay', 'quality.report'],
       stillRequired: [
-        'real browser performance receipt', 'author-confirmed main route playthrough receipt',
-        'media runtime receipt when media exists', 'independent player timed playthrough',
-        'export/import/delete lifecycle E2E',
+        sfContextText(input.locale, "/source_9c22805b74ac92441819191a", 'real browser performance receipt'), sfContextText(input.locale, "/source_47e1e53a59b74396a8eb8bea", 'author-confirmed main route playthrough receipt'),
+        sfContextText(input.locale, "/source_9a90d6384d3f5503f21605fb", 'media runtime receipt when media exists'), sfContextText(input.locale, "/source_4922efbff018dc65986a5d89", 'independent player timed playthrough'),
+        sfContextText(input.locale, "/source_464db1db054999e82c85a14f", 'export/import/delete lifecycle E2E'),
       ],
-      prohibition: 'Playtest Director 不得把模型意见写成 release-ready，也不得伪造尚未执行的回执。',
+      prohibition: sfContextText(input.locale, "/source_6f85cf5829d563405e61eb0b", 'Playtest Director 不得把模型意见写成 release-ready，也不得伪造尚未执行的回执。'),
     },
   }
   const serialized = JSON.stringify(packet)
@@ -2132,8 +2137,8 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
       controlEpoch: review.controlEpoch,
     } : null,
     instruction: changedBaselineInputs.length > 0
-      ? '当前上游工件已改变，旧正文及基于旧正文的审查不能作为本次底稿。按当前冻结输入重新生成完整工件，并修复 lastTaskFailures 中本任务的协议错误；不得从历史版本恢复过期故事、角色或地点顺序。'
-      : 'blockingIssues 已按 repairTaskKeys 精确投影给 targetTaskKey；只修复当前任务实际拥有的字段和 lastTaskFailures 中同 taskKey 的协议错误。ownerArtifactKey 是对外聚合工件，repairTaskKeys 才是专业返修职责。baselineArtifact 是上一轮已验收的完整本任务工件。分场质量返修使用执行器声明的精确字段补丁协议，由规则层合并底稿；补丁协议错误仍继续提交补丁，只有正文体量、图结构、身份或结局覆盖等底稿结构错误才提交完整工件。两种模式都必须保持冻结 Brief、架构、稳定 key 与未受影响内容。',
+      ? sfContextText(input.locale, "/source_323abe7961067ffe7f07d72f", '当前上游工件已改变，旧正文及基于旧正文的审查不能作为本次底稿。按当前冻结输入重新生成完整工件，并修复 lastTaskFailures 中本任务的协议错误；不得从历史版本恢复过期故事、角色或地点顺序。')
+      : sfContextText(input.locale, "/source_24b9cbd328346201cf4511aa", 'blockingIssues 已按 repairTaskKeys 精确投影给 targetTaskKey；只修复当前任务实际拥有的字段和 lastTaskFailures 中同 taskKey 的协议错误。ownerArtifactKey 是对外聚合工件，repairTaskKeys 才是专业返修职责。baselineArtifact 是上一轮已验收的完整本任务工件。分场质量返修使用执行器声明的精确字段补丁协议，由规则层合并底稿；补丁协议错误仍继续提交补丁，只有正文体量、图结构、身份或结局覆盖等底稿结构错误才提交完整工件。两种模式都必须保持冻结 Brief、架构、稳定 key 与未受影响内容。'),
     ...(changedBaselineInputs.length > 0 ? { changedBaselineInputs } : {}),
     baselineArtifact: baselineArtifact == null ? null : {
       artifactKey: baselineArtifact.artifactKey,
