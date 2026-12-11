@@ -1,5 +1,5 @@
-/* global console, process */
-
+import console from 'node:console'
+import process from 'node:process'
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
@@ -84,6 +84,15 @@ const activeDocs = [
   'docs/roadmap/README.md',
   'docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md',
   'docs/roadmap/internationalization-work-matrix.json',
+  'docs/roadmap/internationalization-artifact-captions-manifest.json',
+  'docs/roadmap/internationalization-builtin-prompt-manifest.json',
+  'docs/roadmap/internationalization-novel-prompt-manifest.json',
+  'docs/roadmap/internationalization-player-error-manifest.json',
+  'docs/roadmap/internationalization-preview-catalog-manifest.json',
+  'docs/roadmap/internationalization-readme-manifest.json',
+  'docs/roadmap/internationalization-reference-plugin-manifest.json',
+  'docs/roadmap/internationalization-source-label-manifest.json',
+  'docs/roadmap/internationalization-world-rule-source-manifest.json',
   'docs/roadmap/internationalization-source-index/ai-context-governance.json',
   'docs/roadmap/internationalization-source-index/application.json',
   'docs/roadmap/internationalization-source-index/assets-examples-packages.json',

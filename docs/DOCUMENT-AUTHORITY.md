@@ -1,6 +1,6 @@
 # StoryForge 文档权威与归档规则
 
-> 版本：2.5.7 · 生效：2026-10-29
+> 版本：2.5.8 · 生效：2026-12-12
 > 本文回答“哪些文档仍可指导开发”。未列入现行清单的历史材料，不得作为设计或施工权威。
 
 ## 1. 裁决层级
@@ -102,6 +102,18 @@
 - `docs/audits/TEXT-OPEN-WORLD-PR134-STAGE-SUMMARY-20261026.md`：L4 开放世界 PR134 阶段交接；记录已合并能力、真实预览通关、待办和恢复入口，不改变产品契约或代替真人/Release验收。
 
 - `docs/AI-FUNCTIONS-MANUAL.generated.md`：代码生成，不手改。
+国际化生成清单从现行源码、唯一翻译总表和实际读取器派生，只提供来源、语言与资源检查证据，不创造产品契约，也不代表全项目国际化、发布或用户验收完成。原文或总表修改后由对应生成器更新：
+
+- `docs/roadmap/internationalization-artifact-captions-manifest.json`
+- `docs/roadmap/internationalization-builtin-prompt-manifest.json`
+- `docs/roadmap/internationalization-novel-prompt-manifest.json`
+- `docs/roadmap/internationalization-player-error-manifest.json`
+- `docs/roadmap/internationalization-preview-catalog-manifest.json`
+- `docs/roadmap/internationalization-readme-manifest.json`
+- `docs/roadmap/internationalization-reference-plugin-manifest.json`
+- `docs/roadmap/internationalization-source-label-manifest.json`
+- `docs/roadmap/internationalization-world-rule-source-manifest.json`
+
 - `docs/AI-FUNCTIONS-MANUAL.semantic.md`：生成清单的人工语义注解。
 - `docs/CONSISTENCY-COVERAGE-MAP.md`：Canon 一致性反例状态。
 - `docs/audits/NOVEL-PROMPT-CRAFT-20260927.md`：小说工坊提示词公开来源比较、原创内容设计与验证记录；不替代产品契约或模型质量认证。

@@ -15,9 +15,9 @@
     "newTableRows": 62260,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 23159,
+    "bindingReviewOccurrences": 22935,
     "boundTableLookupOccurrences": 45616,
-    "boundDocumentProjectionOccurrences": 5417,
+    "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 1972,
     "boundCanonicalPresentationOccurrences": 2426,
     "retainedHistoricalOriginalOccurrences": 1263,
@@ -600,6 +600,32 @@
           }
         ]
       }
+    },
+    "publicReadmes": {
+      "manifest": "docs/roadmap/internationalization-readme-manifest.json",
+      "manifestHash": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 1,
+      "canonicalBindings": 224,
+      "verifiedOrigins": 224,
+      "translatedPages": 5,
+      "validation": {
+        "script": "scripts/i18n/project-readmes.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactOrigins": true,
+        "wholeProjectAccepted": false
+      }
     }
   },
   "areas": [
@@ -623,12 +649,15 @@
     "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
   ],
   "latestIntegrationRefresh": {
-    "proof": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
-    "scope": "Two exact player UI sources and their pure command parser. Existing console responses and confirmation text use current-language table readers; original author/session/receipt data retained. Original full inventory header remains; this is an incremental source refresh.",
+    "proof": "tests/fixtures/i18n/public-readmes-20261212.json",
+    "scope": "One unchanged canonical README and five generated language editions; exact source positions and machine-command examples only. The original full-inventory header is retained.",
     "changedSourceFiles": [
-      "src/components/text-game/AdventureGamePlayer.tsx",
-      "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-      "src/lib/adventure/player-experience.ts"
+      "README.md",
+      "README.en.md",
+      "README.fr.md",
+      "README.de.md",
+      "README.it.md",
+      "README.es.md"
     ]
   }
 }

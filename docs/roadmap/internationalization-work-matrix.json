@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：六语言总表 78,033 行、468,198 格，缺译 0、运行词典差异 0；本批仅增加两条完整帮助框架的 12 格，原 468,186 格逐字保留。App/播放器为 54,850/30,248 key、510,588 个运行格，原生 1,044 格不变。原完整盘点加准确增量记录 79,855 个现行来源位置；直接读取 45,616、文档 5,417、原生模板定义 1,972、原生元数据 2,426，另两处协议 URL 模板保持原样。本批解决 100 处播放器文字并增加 7 个原生命令标签读取；仍有 23,159 个其它来源角色待核对，这不是缺译数或完成比例。44 项媒资、874 个语言规则标记及最终整体验收待办；62,899 来源行最终门仍阻断，外语 ready:false。",
+    "translationStatus": "2026-12-12 当前：六语言总表 78,033 行、468,198 格，缺译 0、运行词典差异 0；本批总表及应用运行资源逐字保持。App/播放器为 54,850/30,248 key、510,588 个运行格，原生 1,044 格不变。原完整盘点加准确增量记录 79,855 个现行来源位置；直接读取 45,616、文档 5,641、原生模板定义 1,972、原生元数据 2,426，另两处协议 URL 模板保持原样。本批把 README 的 224 处来源接到同表，完整生成五个目标外文版；仍有 22,935 个其它来源角色待核对，这不是缺译数或完成比例。44 项媒资、874 个语言规则标记及最终整体验收待办；62,899 来源行最终门仍阻断，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -14991,6 +14991,17 @@
       "remainingSourceRoleMarkers": 23159,
       "oldCellsRetained": 468186,
       "addedMasterCells": 12,
+      "mediaPending": 44,
+      "wholeProjectAccepted": false
+    },
+    "latestPublicReadmes": {
+      "proof": "tests/fixtures/i18n/public-readmes-20261212.json",
+      "status": "complete-within-recorded-batch-only",
+      "sourceRolesResolved": 224,
+      "nativeDocuments": 5,
+      "existingInternalLinksRetained": 59,
+      "masterChanged": false,
+      "remainingSourceRoleMarkers": 22935,
       "mediaPending": 44,
       "wholeProjectAccepted": false
     }

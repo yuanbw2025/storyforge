@@ -79,3 +79,55 @@ export function reconcileDocumentSourceBindings(root,indexed){
   for(const target of manifest.targets??[])if(target.targetHash!==sha(fs.readFileSync(path.join(root,target.target))))fail()
   return bindCheckedDocumentSources(indexed,manifest,sha(raw))
 }
+
+const readmeManifestFile='docs/roadmap/internationalization-readme-manifest.json'
+export function bindCheckedReadmeSources(indexed,manifest,manifestHash){
+  const validHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
+  if(manifest.schema!=='storyforge.i18n.readme-native-source.v1'
+    ||JSON.stringify(manifest.locales)!==JSON.stringify(locales)||!validHash(manifestHash)
+    ||manifest.source?.path!=='README.md'||!validHash(manifest.source.sha256)
+    ||!Array.isArray(manifest.origins)||!manifest.origins.length||!Array.isArray(manifest.targets)
+    ||JSON.stringify(manifest.targets.map(t=>t.path).sort())!==JSON.stringify(locales.slice(1).map(l=>'README.'+l+'.md').sort())
+    ||manifest.targets.some(t=>!validHash(t.sha256)))fail()
+  const positions=new Map()
+  for(const origin of manifest.origins){
+    if(!Number.isInteger(origin.start)||!Number.isInteger(origin.end)||origin.start<0||origin.end<=origin.start
+      ||!validHash(origin.textHash)||!Array.isArray(origin.references)||!origin.references.length
+      ||origin.references.some(r=>!Array.isArray(r)||r.length!==2||r.some(v=>typeof v!=='string'||!v))
+      ||JSON.stringify(Object.keys(origin.translations??{}).sort())!==JSON.stringify([...locales].sort())
+      ||Object.values(origin.translations).some(v=>!validHash(v)))fail()
+    const id=origin.start+':'+origin.end
+    if(positions.has(id))fail()
+    positions.set(id,origin)
+  }
+  let bindings=0,files=0
+  for(const file of indexed){
+    if(file.path!=='README.md')continue
+    if(file.sha256!==manifest.source.sha256)fail()
+    for(const occurrence of file.occurrences??[]){
+      const origin=positions.get(occurrence.start+':'+occurrence.end)
+      if(!origin)continue
+      if(occurrence.textHash!==origin.textHash||!/^requires-/.test(occurrence.binding)
+        &&!(occurrence.binding==='bound-document-projection'&&occurrence.canonicalProjection?.manifest===readmeManifestFile))fail()
+      occurrence.binding='bound-document-projection';occurrence.references=origin.references
+      occurrence.canonicalProjection={manifest:readmeManifestFile,manifestHash,source:'README.md',role:'native-readme'}
+      bindings++
+    }
+    if(bindings!==positions.size)fail()
+    files++
+  }
+  return{manifest:readmeManifestFile,manifestHash,locales,canonicalFiles:files,canonicalBindings:bindings,
+    verifiedOrigins:positions.size,translatedPages:manifest.targets.length,
+    validation:{script:'scripts/i18n/project-readmes.mjs',args:['--check']},scope:{exactOrigins:true,wholeProjectAccepted:false}}
+}
+
+export function reconcileReadmeSourceBindings(root,indexed){
+  execFileSync(process.execPath,[path.join(root,'scripts/i18n/project-readmes.mjs'),'--check'],{cwd:root,stdio:['ignore','pipe','pipe'],maxBuffer:2*1024*1024})
+  const bytes=fs.readFileSync(path.join(root,readmeManifestFile)),manifest=JSON.parse(bytes)
+  bindCheckedReadmeSources([],manifest,sha(bytes))
+  if(manifest.generator?.path!=='scripts/i18n/project-readmes.mjs'
+    ||manifest.generator.sha256!==sha(fs.readFileSync(path.join(root,manifest.generator.path)))
+    ||manifest.source?.path!=='README.md'||manifest.source.sha256!==sha(fs.readFileSync(path.join(root,'README.md')))
+    ||manifest.targets.some(target=>target.sha256!==sha(fs.readFileSync(path.join(root,target.path)))))fail()
+  return bindCheckedReadmeSources(indexed,manifest,sha(bytes))
+}

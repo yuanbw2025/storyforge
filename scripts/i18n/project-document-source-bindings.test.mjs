@@ -1,8 +1,25 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {bindCheckedDocumentSources} from './project-document-source-bindings.mjs'
+import {bindCheckedDocumentSources,bindCheckedReadmeSources} from './project-document-source-bindings.mjs'
 
 const source='website-docs/guide/example.md',hash='a'.repeat(64),proofHash='b'.repeat(64)
+
+test('binds only exact README origins after all five native documents have been checked',()=>{
+  const locales=['zh-CN','en','fr','de','it','es']
+  const manifest={schema:'storyforge.i18n.readme-native-source.v1',locales,source:{path:'README.md',sha256:hash},
+    origins:[{start:1,end:5,textHash:hash,references:[['domain:project-source','/source_000000000000000000000000']],translations:Object.fromEntries(locales.map(l=>[l,hash]))}],
+    targets:locales.slice(1).map(l=>({path:'README.'+l+'.md',sha256:hash}))}
+  const files=[{path:'README.md',sha256:hash,occurrences:[{start:1,end:5,textHash:hash,binding:'requires-owner-review'}]},
+    {path:'other.md',sha256:hash,occurrences:[{start:1,end:5,textHash:hash,binding:'requires-owner-review'}]}]
+  assert.equal(bindCheckedReadmeSources(files,manifest,proofHash).canonicalBindings,1)
+  assert.equal(files[0].occurrences[0].binding,'bound-document-projection')
+  assert.equal(files[1].occurrences[0].binding,'requires-owner-review')
+  assert.equal(bindCheckedReadmeSources(files,manifest,proofHash).canonicalBindings,1)
+  for(const change of [m=>{m.targets.pop()},m=>{m.targets[0].path='../README.en.md'},m=>{m.origins[0].textHash='f'.repeat(64)},m=>{m.source.sha256='f'.repeat(64)},m=>{m.origins.push(m.origins[0])}]){
+    const altered=structuredClone(manifest);change(altered)
+    assert.throws(()=>bindCheckedReadmeSources(structuredClone(files),altered,proofHash))
+  }
+})
 function fixture(){
   return{schema:'storyforge.i18n.documents.v1',locales:['zh-CN','en','fr','de','it','es'],generatorHash:'c'.repeat(64),
     sources:[{source,sourceHash:hash,historicalOriginal:false,bindings:[{start:4,end:9,references:[['domain:project-source','/source_000000000000000000000000']]}]}],

@@ -15,7 +15,7 @@ import { collectNativeText } from './collect-native-text.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
-import { reconcileDocumentSourceBindings } from './project-document-source-bindings.mjs'
+import { reconcileDocumentSourceBindings, reconcileReadmeSourceBindings } from './project-document-source-bindings.mjs'
 import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
 import { reconcileBuiltinPromptSourceBindings } from './project-builtin-prompt-source-bindings.mjs'
 import { reconcileCanonicalSourceBindings } from './project-canonical-source-bindings.mjs'
@@ -307,7 +307,8 @@ export function sourceDisposition(file, status) {
     || /^scripts\/(?:i18n\/|quality\/|quality-evals\/|(?:check-|evaluate-|benchmark-|probe-|audit-|measure-)[^/]+\.[cm]?[jt]s$)/.test(file)) return 'engineering-evidence-retained'
   if (/^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'website-docs/AGENTS.md' || file === 'i18n/README.md'
     || file === 'docs/guides/I18N.md' || /^\.(?:gitignore|gitattributes)$/.test(file)) return 'engineering-instructions-retained'
-  if (/^README\.(?:en|fr|de|it|es|ja|ko|pt)\.md$/.test(file)
+  if (/^README\.(?:en|fr|de|it|es)\.md$/.test(file)) return 'generated-language-document'
+  if (/^README\.(?:ja|ko|pt)\.md$/.test(file)
     || /^website-docs\/(?:en|fr|de|it|es)\//.test(file)
     || /(?:^|\/)locales\/(?:en|fr|de|it|es)(?:\/|\.(?:md|html|txt|fountain|fdx)$)/.test(file)) return 'existing-foreign-document-retained'
   if (file.startsWith('src/i18n/') && file.endsWith('.json')
@@ -1324,7 +1325,7 @@ function main() {
     return decoded.text
   } })
   const projectionProofs = {
-    ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed) } : {}),
+    ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed), publicReadmes: reconcileReadmeSourceBindings(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileCanonical ? { canonicalPresentations: reconcileCanonicalSourceBindings(root, result.indexed) } : {}),

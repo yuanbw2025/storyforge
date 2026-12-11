@@ -1,0 +1,171 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import process from 'node:process'
+import {createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+import {createMarkdownRenderer} from 'vitepress'
+import {collectRepositorySource} from './collect-source-text.mjs'
+import {findHan} from './inventory.mjs'
+import {resolveDocumentMessage} from './project-documents.mjs'
+
+export const README_LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+export const README_MANIFEST = 'docs/roadmap/internationalization-readme-manifest.json'
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const sha = value => createHash('sha256').update(value).digest('hex')
+const fail = code => { throw Error('I18N_README_' + code) }
+const identity = text => text.normalize('NFC').toLowerCase().replace(/[^\p{Letter}\p{Number}]/gu, '')
+
+export function plainCommandFence(value) {
+  const match = value.match(/^```bash\r?\n([\s\S]*?)\r?\n```$/)
+  return !!match && !/\p{Script=Han}|#/u.test(match[1])
+    && match[1].split(/\r?\n/).every(line => /^(?:git|cd|npm)\s+\S+(?:[^\r\n]*)$/.test(line))
+}
+
+function walkTokens(tokens, visitor) {
+  for (const token of tokens) { visitor(token); if (token.children) walkTokens(token.children, visitor) }
+}
+
+export function documentControls(md, text) {
+  const tokens = md.parse(text, {}), links = [], code = [], fences = []
+  walkTokens(tokens, token => {
+    if (token.type === 'link_open' && token.attrGet('class') !== 'header-anchor') links.push(token.attrGet('href'))
+    if (token.type === 'image') links.push(token.attrGet('src'))
+    if (token.type === 'code_inline' && !/\p{Script=Han}/u.test(token.content)) code.push(token.content)
+    if (token.type === 'fence') {
+      const control = token.info === 'mermaid'
+        ? token.content.replace(/"(?:[^"\\]|\\.)*"/g, '""')
+          .replace(/\[[^\]\r\n]*\]/g, '[]').replace(/\|[^|\r\n]*\|/g, '||').replace(/\s+/g, ' ').trim()
+        : token.content.split('\n').map(line => line.replace(/\s+#.*$/, '').trimEnd()).join('\n')
+      fences.push({info: token.info, control})
+    }
+    if (token.type === 'html_block' || token.type === 'html_inline') {
+      for (const match of token.content.matchAll(/\b(?:href|src)=["']([^"']*)["']/g)) links.push(match[1])
+    }
+  })
+  return {tokens, links, code, fences}
+}
+
+function headings(tokens) {
+  return tokens.flatMap((token, index) => token.type === 'heading_open'
+    ? [{level: token.tag, line: token.map[0], id: token.attrGet('id'), text: tokens[index + 1].content}]
+    : [])
+}
+
+/** Addresses only. No translated text is maintained outside translations.json. */
+export function stabilizeReadme(source, translated, locale, md, aliases, documentRoutes = new Set()) {
+  const sourceControl = documentControls(md, source), targetControl = documentControls(md, translated)
+  const original = headings(sourceControl.tokens), native = headings(targetControl.tokens)
+  if (original.length !== native.length || original.some((h, i) => h.level !== native[i].level)) fail('HEADING_STRUCTURE_CHANGED')
+  const addresses = new Map(), byName = new Map()
+  for (const [i, h] of original.entries()) {
+    const id = 'section-' + sha(h.text).slice(0, 16)
+    addresses.set(h.id, id); byName.set(identity(h.text), id)
+    native[i].canonicalId = id
+  }
+  if (Object.keys(aliases?.sections ?? {}).some(id => !addresses.has(id))) fail('ANCHOR_REVIEW_REQUIRED')
+  const localize = href => {
+    if (!href?.startsWith('#')) {
+      if (href?.startsWith('https://docs.storyforge-lab.com/')) {
+        const url = new URL(href), route = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/')
+        if (documentRoutes.has(route)) {url.pathname = '/' + locale + url.pathname; return url.href}
+      }
+      return href
+    }
+    let name
+    try { name = decodeURIComponent(href.slice(1)) } catch { fail('INVALID_FRAGMENT') }
+    const id = addresses.get(name) ?? byName.get(identity(name))
+    if (!id) fail('SOURCE_LINK_TARGET_MISSING:' + name)
+    return '#' + id
+  }
+  // All links and media paths must first be preserved by the translation.
+  if (JSON.stringify(sourceControl.links) !== JSON.stringify(targetControl.links)) fail('TRANSLATED_LINK_CHANGED:' + locale)
+  if (JSON.stringify(sourceControl.fences) !== JSON.stringify(targetControl.fences)) fail('CODE_OR_DIAGRAM_CONTROL_CHANGED:' + locale)
+  if (JSON.stringify(sourceControl.code) !== JSON.stringify(targetControl.code)) fail('INLINE_MACHINE_TOKEN_CHANGED:' + locale)
+  const lines = translated.split('\n'), fenced = new Set()
+  for (const token of targetControl.tokens.filter(t => t.type === 'fence' || t.type === 'code_block')) {
+    for (let i = token.map[0]; i < token.map[1]; i++) fenced.add(i)
+  }
+  const escape = value => md.utils.escapeHtml(value)
+  for (const [i, h] of native.entries()) {
+    const ids = new Set([h.canonicalId, ...(aliases?.sections?.[original[i].id] ?? [])])
+    const anchors = [...ids].map(id => '<a id="' + escape(id) + '"></a>').join('\n')
+    lines[h.line] = anchors + '\n\n' + lines[h.line]
+  }
+  for (let i = 0; i < lines.length; i++) {
+    if (fenced.has(i)) continue
+    lines[i] = lines[i].replace(/(\]\()([^\s)]*)(?=[\s)])/g, (_whole, prefix, href) => prefix + localize(href))
+      .replace(/(\bhref=["'])([^"']*)(["'])/g, (_whole, prefix, href, quote) => prefix + localize(href) + quote)
+  }
+  const rootAnchors = [...new Set(aliases?.root ?? [])].map(id => '<a id="' + escape(id) + '"></a>').join('\n')
+  const result = '<!-- Generated from README.md and i18n/translations.json; do not edit this language file directly. -->\n'
+    + (rootAnchors ? rootAnchors + '\n\n' : '') + lines.join('\n')
+  const final = documentControls(md, result)
+  if (JSON.stringify(final.links) !== JSON.stringify(sourceControl.links.map(localize))) fail('FINAL_LINK_CHANGED')
+  const rendered = md.render(result)
+  const attributes = [...rendered.matchAll(/\b(?:alt|title|aria-label)="([^"]*)"/g)].map(match => match[1]).join(' ')
+  const visible = md.utils.unescapeAll(rendered.replace(/<[^>]*>/g, '').replace(/https?:\/\/\S+/g, '') + ' ' + attributes)
+  if (/\p{Script=Han}/u.test(visible)) fail('VISIBLE_CHINESE:' + locale)
+  return {text:result, sections:original.map((h, i) => ({source:h.id,id:native[i].canonicalId})), links:final.links.length}
+}
+
+export async function projectReadmes(projectRoot = root) {
+  const sourceFile = 'README.md', source = fs.readFileSync(path.join(projectRoot, sourceFile), 'utf8')
+  const table = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8'))
+  const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
+  const aliasesFile = 'i18n/readme-anchor-identities.json', aliases = JSON.parse(fs.readFileSync(path.join(projectRoot, aliasesFile), 'utf8'))
+  if (aliases.schema !== 'storyforge.i18n.readme-anchor-identities.v1'
+    || JSON.stringify(Object.keys(aliases.locales).sort()) !== JSON.stringify(README_LOCALES.slice(1).sort())) fail('ANCHOR_REVIEW_REQUIRED')
+  const audit = collectRepositorySource({table, includeEnglish:true,
+    files:[{path:sourceFile,area:'root-and-other',status:'text-scanned',sha256:sha(source),han:findHan(source)}], readFile:() => source}).indexed[0]
+  if (audit.parseErrors || audit.uncollectedHanSpans.length) fail('UNCOLLECTED_SOURCE')
+  const retained = [], origins = [], outputs = [], referenced = new Set()
+  for (const entry of audit.occurrences) {
+    const original = source.slice(entry.start, entry.end)
+    if (plainCommandFence(original)) {retained.push({...entry,role:'machine-command-example'}); continue}
+    const translations = README_LOCALES.map(locale => resolveDocumentMessage(rows, entry, original, locale))
+    if (translations[README_LOCALES.indexOf(entry.sourceLanguage ?? 'zh-CN')].text !== original) fail('SOURCE_CHANGED')
+    for (const reference of entry.references) referenced.add(reference.join('\0'))
+    origins.push({start:entry.start,end:entry.end,textHash:entry.textHash,sourceLanguage:entry.sourceLanguage ?? 'zh-CN',references:entry.references,
+      translations:Object.fromEntries(README_LOCALES.map((locale,i) => [locale,sha(translations[i].text)]))})
+  }
+  const md = await createMarkdownRenderer(path.join(projectRoot, 'website-docs'))
+  const documentRoutes = new Set()
+  function documents(directory) {
+    for (const entry of fs.readdirSync(path.join(projectRoot,directory),{withFileTypes:true})) {
+      const file = directory + '/' + entry.name
+      if (entry.isDirectory() && !entry.name.startsWith('.') && !README_LOCALES.includes(entry.name)) documents(file)
+      else if (entry.isFile() && file.endsWith('.md') && !file.endsWith('/AGENTS.md')) {
+        const route = '/' + file.slice('website-docs/'.length).replace(/index\.md$/, '').replace(/\.md$/, '')
+        documentRoutes.add(route); documentRoutes.add(route.endsWith('/') ? route.slice(0,-1) : route + '/')
+      }
+    }
+  }
+  documents('website-docs')
+  for (const locale of README_LOCALES.slice(1)) {
+    let text = source
+    for (const entry of [...audit.occurrences].sort((a,b) => b.start - a.start)) {
+      const original = source.slice(entry.start, entry.end)
+      if (!plainCommandFence(original)) text = text.slice(0,entry.start) + resolveDocumentMessage(rows,entry,original,locale).text + text.slice(entry.end)
+    }
+    const result = stabilizeReadme(source,text,locale,md,aliases.locales[locale],documentRoutes)
+    outputs.push({path:'README.'+locale+'.md',...result})
+  }
+  const manifest = {schema:'storyforge.i18n.readme-native-source.v1',locales:README_LOCALES,
+    generator:{path:'scripts/i18n/project-readmes.mjs',sha256:sha(fs.readFileSync(path.join(projectRoot,'scripts/i18n/project-readmes.mjs')))},
+    source:{path:sourceFile,sha256:sha(source)},aliases:{path:aliasesFile,sha256:sha(fs.readFileSync(path.join(projectRoot,aliasesFile)))},
+    referencesHash:sha(JSON.stringify([...referenced].sort().map(id=>rows.get(id)))),
+    origins,retained:retained.map(({start,end,textHash,role})=>({start,end,textHash,role})),
+    targets:outputs.map(output=>({path:output.path,sha256:sha(output.text),links:output.links})),
+    scope:{machineCodeRetained:true,wholeProjectAccepted:false}}
+  return {outputs,manifest}
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const mode = process.argv[2]
+  if (!['--write','--check'].includes(mode) || process.argv.length !== 3) fail('CHECK_MODE')
+  const result = await projectReadmes(), outputs = [...result.outputs,{path:README_MANIFEST,text:JSON.stringify(result.manifest,null,2)+'\n'}]
+  const stale = outputs.filter(output=>!fs.existsSync(path.join(root,output.path)) || fs.readFileSync(path.join(root,output.path),'utf8')!==output.text)
+  if (mode === '--write') for (const output of stale) fs.writeFileSync(path.join(root,output.path),output.text)
+  console.log(JSON.stringify({documents:result.outputs.length,origins:result.manifest.origins.length,retainedCommands:result.manifest.retained.length,changed:stale.map(o=>o.path),wholeProjectAccepted:false}))
+  if (mode === '--check' && stale.length) process.exitCode = 1
+}

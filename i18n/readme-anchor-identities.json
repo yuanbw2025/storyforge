@@ -1,0 +1,530 @@
+{
+  "schema": "storyforge.i18n.readme-anchor-identities.v1",
+  "sourceHash": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d",
+  "locales": {
+    "en": {
+      "root": [
+        "storyforge-·-故事熔炉"
+      ],
+      "sections": {
+        "第一次使用-先选择下载方式-再让本地-ai-帮你安装": [
+          "first-time-here-choose-a-download-method-and-let-a-local-ai-help"
+        ],
+        "方式一-通过-git-下载项目仓库": [
+          "option-1-—-clone-the-repository-with-git"
+        ],
+        "方式二-下载官方-release-安装包或便携包": [
+          "option-2-—-download-an-official-release-package"
+        ],
+        "重要-项目仍在开发-请善用本地agent-如字节的trae或者腾讯的workbuddy-在对应官网下载即可-下载登录即有免费额度-排查问题和提交反馈": [
+          "important-—-use-local-agents-such-as-bytedance-s-trae-or-tencent-s-workbuddy-download-from-their-official-websites-and-sign-in-to-receive-a-free-allowance-to-investigate-problems-and-submit-feedback"
+        ],
+        "官网、体验与官方知识库": [
+          "official-website-preview-and-knowledge-base"
+        ],
+        "近期能力与使用方式": [
+          "recent-capabilities-and-how-to-use-them"
+        ],
+        "漫剧前期生产-从故事到逐镜交付包": [
+          "motion-drama-preproduction-story-to-shot-packages"
+        ],
+        "插件与创意工坊-按作品组合工具": [
+          "plugins-and-workshop-tools-chosen-per-work"
+        ],
+        "节点预览-拆解、连接、修订与恢复": [
+          "node-preview-connect-revise-and-recover"
+        ],
+        "本机-codex-与多模型任务配置": [
+          "local-codex-and-task-specific-model-configuration"
+        ],
+        "技术特色-每层解决什么问题": [
+          "technical-characteristics-what-each-layer-does"
+        ],
+        "先体验一个故事": [
+          "try-an-original-story"
+        ],
+        "《雾港-最后一盏灯》·-原创跑团社区预览": [
+          "fog-harbor-the-last-light-—-community-ttrpg-preview"
+        ],
+        "三款-3d-叙事游戏-·-在文字开放世界中体验": [
+          "three-3d-narrative-games-in-text-open-world"
+        ],
+        "为什么选择-storyforge": [
+          "why-storyforge"
+        ],
+        "快速开始": [
+          "quick-start"
+        ],
+        "从你的目标开始": [
+          "choose-your-starting-point"
+        ],
+        "第一次创作": [
+          "your-first-writing-session"
+        ],
+        "storyforge-为创作多做了什么": [
+          "what-the-architecture-does-for-your-work"
+        ],
+        "长篇与节点": [
+          "long-fiction-and-nodes"
+        ],
+        "短篇、剧本与漫画": [
+          "short-fiction-screenplays-and-comics"
+        ],
+        "短篇小说": [
+          "short-fiction-a-visible-route-to-completion"
+        ],
+        "小说转剧本": [
+          "screenplays-traceable-adaptation-structured-scenes"
+        ],
+        "小说转漫画": [
+          "comics-script-visual-assets-and-lettering-as-separate-layers"
+        ],
+        "世界与互动体验": [
+          "worlds-and-interactive-products"
+        ],
+        "共享技术底座": [
+          "shared-execution-and-data-architecture"
+        ],
+        "项目架构-独立产品-共享受治理的-ai-执行能力": [
+          "independent-products-shared-governed-ai-execution"
+        ],
+        "harness-如何维护长期一致性": [
+          "how-harness-maintains-long-term-consistency"
+        ],
+        "可以检查哪些证据": [
+          "evidence-you-can-inspect"
+        ],
+        "模型与费用": [
+          "models-storage-and-privacy"
+        ],
+        "交流与支持": [
+          "community-and-contributing"
+        ],
+        "收藏趋势": [
+          "star-history-and-support"
+        ]
+      },
+      "reviewedOriginalHash": "066076cefa30fb7b1ec0fc4dbed6e6126509164a186feb855ffb188dddd238ef"
+    },
+    "fr": {
+      "root": [
+        "storyforge-·-故事熔炉"
+      ],
+      "sections": {
+        "第一次使用-先选择下载方式-再让本地-ai-帮你安装": [
+          "premiere-utilisation-choisissez-le-telechargement-et-faites-vous-aider-par-une-ia-locale"
+        ],
+        "方式一-通过-git-下载项目仓库": [
+          "option-1-—-telecharger-le-depot-avec-git"
+        ],
+        "方式二-下载官方-release-安装包或便携包": [
+          "option-2-—-telecharger-un-programme-depuis-les-releases-officielles"
+        ],
+        "重要-项目仍在开发-请善用本地agent-如字节的trae或者腾讯的workbuddy-在对应官网下载即可-下载登录即有免费额度-排查问题和提交反馈": [
+          "important-—-utilisez-des-agents-locaux-comme-trae-de-bytedance-ou-workbuddy-de-tencent-telechargez-les-depuis-leur-site-officiel-et-connectez-vous-pour-beneficier-d-un-quota-gratuit-pour-diagnostiquer-et-signaler-les-problemes"
+        ],
+        "官网、体验与官方知识库": [
+          "site-officiel-demonstration-et-base-de-connaissances"
+        ],
+        "近期能力与使用方式": [
+          "nouvelles-capacites-et-utilisation"
+        ],
+        "漫剧前期生产-从故事到逐镜交付包": [
+          "preproduction-de-series-animees"
+        ],
+        "插件与创意工坊-按作品组合工具": [
+          "plugins-et-atelier-creatif"
+        ],
+        "节点预览-拆解、连接、修订与恢复": [
+          "nœuds-relier-reviser-reprendre"
+        ],
+        "本机-codex-与多模型任务配置": [
+          "codex-local-et-modeles-par-tache"
+        ],
+        "技术特色-每层解决什么问题": [
+          "caracteristiques-techniques"
+        ],
+        "先体验一个故事": [
+          "decouvrez-une-histoire-originale",
+          "try-a-story"
+        ],
+        "《雾港-最后一盏灯》·-原创跑团社区预览": [
+          "fog-harbor-the-last-light-—-preversion-communautaire-de-jeu-de-role"
+        ],
+        "为什么选择-storyforge": [
+          "pourquoi-storyforge"
+        ],
+        "快速开始": [
+          "demarrage-rapide",
+          "quick-start"
+        ],
+        "从你的目标开始": [
+          "choisissez-votre-point-de-depart",
+          "products"
+        ],
+        "第一次创作": [
+          "votre-premiere-session-d-ecriture",
+          "first-session"
+        ],
+        "storyforge-为创作多做了什么": [
+          "ce-que-chaque-produit-apporte-a-votre-travail"
+        ],
+        "长篇与节点": [
+          "roman-et-mode-nœuds"
+        ],
+        "短篇小说": [
+          "recit-court-un-chemin-explicite-vers-une-œuvre-terminee"
+        ],
+        "小说转剧本": [
+          "scenario-des-choix-d-adaptation-tracables"
+        ],
+        "小说转漫画": [
+          "bande-dessinee-narration-images-et-lettrage-separes"
+        ],
+        "世界与互动体验": [
+          "mondes-et-produits-interactifs",
+          "worlds"
+        ],
+        "共享技术底座": [
+          "architecture-partagee-et-coherence-a-long-terme",
+          "architecture"
+        ],
+        "harness-如何维护长期一致性": [
+          "comment-la-coherence-se-prolonge-d-un-chapitre-a-l-autre"
+        ],
+        "可以检查哪些证据": [
+          "des-preuves-consultables"
+        ],
+        "模型与费用": [
+          "modeles-stockage-et-confidentialite"
+        ],
+        "交流与支持": [
+          "communaute-et-contributions",
+          "community"
+        ],
+        "收藏趋势": [
+          "etoiles-soutien-et-licence"
+        ],
+        "备份与隐私": [
+          "privacy"
+        ]
+      },
+      "reviewedOriginalHash": "fe2698d2c1eea0224143679ce13ee31ea2ac2069754ff07c58c42be49a5bc2cd"
+    },
+    "de": {
+      "root": [
+        "storyforge-·-故事熔炉"
+      ],
+      "sections": {
+        "第一次使用-先选择下载方式-再让本地-ai-帮你安装": [
+          "zum-ersten-mal-hier-download-wahlen-und-lokale-ki-bei-der-installation-nutzen"
+        ],
+        "方式一-通过-git-下载项目仓库": [
+          "moglichkeit-1-—-repository-mit-git-herunterladen"
+        ],
+        "方式二-下载官方-release-安装包或便携包": [
+          "moglichkeit-2-—-offizielles-release-paket-herunterladen"
+        ],
+        "重要-项目仍在开发-请善用本地agent-如字节的trae或者腾讯的workbuddy-在对应官网下载即可-下载登录即有免费额度-排查问题和提交反馈": [
+          "wichtig-—-nutzen-sie-lokale-agenten-z-b-trae-von-bytedance-oder-workbuddy-von-tencent-auf-der-jeweiligen-offiziellen-website-herunterladen-und-anmelden-um-ein-kostenloses-kontingent-zu-erhalten-zur-fehlersuche-und-direkten-fehlermeldung"
+        ],
+        "官网、体验与官方知识库": [
+          "offizielle-website-vorschau-und-wissensdatenbank"
+        ],
+        "近期能力与使用方式": [
+          "neuere-funktionen-und-nutzung"
+        ],
+        "漫剧前期生产-从故事到逐镜交付包": [
+          "motion-drama-vorproduktion"
+        ],
+        "插件与创意工坊-按作品组合工具": [
+          "plugins-und-kreativer-workshop"
+        ],
+        "节点预览-拆解、连接、修订与恢复": [
+          "knoten-verbinden-und-wiederherstellen"
+        ],
+        "本机-codex-与多模型任务配置": [
+          "lokales-codex-und-aufgabenmodelle"
+        ],
+        "技术特色-每层解决什么问题": [
+          "technische-eigenschaften"
+        ],
+        "先体验一个故事": [
+          "eine-eigene-geschichte-erleben",
+          "try-a-story"
+        ],
+        "《雾港-最后一盏灯》·-原创跑团社区预览": [
+          "fog-harbor-the-last-light-—-community-vorschau-eines-rollenspiels"
+        ],
+        "为什么选择-storyforge": [
+          "warum-storyforge"
+        ],
+        "快速开始": [
+          "schnellstart",
+          "quick-start"
+        ],
+        "从你的目标开始": [
+          "wahle-deinen-einstieg",
+          "products"
+        ],
+        "第一次创作": [
+          "deine-erste-schreibsitzung",
+          "first-session"
+        ],
+        "storyforge-为创作多做了什么": [
+          "was-die-einzelnen-produkte-fur-dein-werk-leisten"
+        ],
+        "长篇与节点": [
+          "roman-und-knotenmodus"
+        ],
+        "短篇小说": [
+          "kurzroman-ein-sichtbarer-weg-zur-fertigstellung"
+        ],
+        "小说转剧本": [
+          "drehbuch-nachvollziehbare-adaption-und-strukturierte-szenen"
+        ],
+        "小说转漫画": [
+          "comic-erzahlung-bilder-und-lettering-als-eigene-ebenen"
+        ],
+        "世界与互动体验": [
+          "welten-und-interaktive-produkte",
+          "worlds"
+        ],
+        "共享技术底座": [
+          "gemeinsame-architektur-und-langfristige-konsistenz",
+          "architecture"
+        ],
+        "harness-如何维护长期一致性": [
+          "wie-konsistenz-von-kapitel-zu-kapitel-erhalten-bleibt"
+        ],
+        "可以检查哪些证据": [
+          "nachprufbare-belege"
+        ],
+        "模型与费用": [
+          "modelle-speicherung-und-datenschutz"
+        ],
+        "交流与支持": [
+          "community-und-mitarbeit",
+          "community"
+        ],
+        "收藏趋势": [
+          "sterne-unterstutzung-und-lizenz"
+        ],
+        "备份与隐私": [
+          "privacy"
+        ]
+      },
+      "reviewedOriginalHash": "13e3066340b0a9a8da5e34dd8d62ce70c036e13db076a276708d111a99b79b97"
+    },
+    "it": {
+      "root": [
+        "storyforge-·-故事熔炉"
+      ],
+      "sections": {
+        "第一次使用-先选择下载方式-再让本地-ai-帮你安装": [
+          "primo-utilizzo-scegli-il-download-e-fatti-aiutare-da-un-ia-locale"
+        ],
+        "方式一-通过-git-下载项目仓库": [
+          "opzione-1-—-scaricare-il-repository-con-git"
+        ],
+        "方式二-下载官方-release-安装包或便携包": [
+          "opzione-2-—-scaricare-un-pacchetto-release-ufficiale"
+        ],
+        "重要-项目仍在开发-请善用本地agent-如字节的trae或者腾讯的workbuddy-在对应官网下载即可-下载登录即有免费额度-排查问题和提交反馈": [
+          "importante-—-usa-agent-locali-come-trae-di-bytedance-o-workbuddy-di-tencent-scaricali-dai-rispettivi-siti-ufficiali-e-accedi-per-ricevere-una-quota-gratuita-per-diagnosticare-problemi-e-inviare-segnalazioni"
+        ],
+        "官网、体验与官方知识库": [
+          "sito-ufficiale-anteprima-e-documentazione"
+        ],
+        "近期能力与使用方式": [
+          "funzioni-recenti-e-utilizzo"
+        ],
+        "漫剧前期生产-从故事到逐镜交付包": [
+          "preproduzione-di-serie-animate"
+        ],
+        "插件与创意工坊-按作品组合工具": [
+          "plugin-e-laboratorio-creativo"
+        ],
+        "节点预览-拆解、连接、修订与恢复": [
+          "nodi-collegare-rivedere-e-riprendere"
+        ],
+        "本机-codex-与多模型任务配置": [
+          "codex-locale-e-modelli-per-attivita"
+        ],
+        "技术特色-每层解决什么问题": [
+          "caratteristiche-tecniche"
+        ],
+        "先体验一个故事": [
+          "prova-una-storia-originale",
+          "try-a-story"
+        ],
+        "《雾港-最后一盏灯》·-原创跑团社区预览": [
+          "fog-harbor-the-last-light-—-anteprima-comunitaria-di-gioco-di-ruolo"
+        ],
+        "为什么选择-storyforge": [
+          "perche-storyforge"
+        ],
+        "快速开始": [
+          "avvio-rapido",
+          "quick-start"
+        ],
+        "从你的目标开始": [
+          "scegli-da-dove-iniziare",
+          "products"
+        ],
+        "第一次创作": [
+          "la-tua-prima-sessione-di-scrittura",
+          "first-session"
+        ],
+        "storyforge-为创作多做了什么": [
+          "cosa-fa-ogni-prodotto-per-la-tua-opera"
+        ],
+        "长篇与节点": [
+          "romanzi-e-nodi"
+        ],
+        "短篇小说": [
+          "narrativa-breve-un-percorso-verificabile-fino-alla-conclusione"
+        ],
+        "小说转剧本": [
+          "sceneggiature-adattamenti-tracciabili-e-scene-strutturate"
+        ],
+        "小说转漫画": [
+          "fumetti-immagini-e-lettering-su-livelli-distinti"
+        ],
+        "世界与互动体验": [
+          "mondi-e-prodotti-interattivi",
+          "worlds"
+        ],
+        "共享技术底座": [
+          "architettura-condivisa-e-coerenza-nel-lungo-periodo",
+          "architecture"
+        ],
+        "harness-如何维护长期一致性": [
+          "come-mantenere-la-coerenza-tra-i-capitoli"
+        ],
+        "可以检查哪些证据": [
+          "evidenze-consultabili"
+        ],
+        "模型与费用": [
+          "modelli-archiviazione-e-privacy"
+        ],
+        "交流与支持": [
+          "comunita-e-contributi",
+          "community"
+        ],
+        "收藏趋势": [
+          "stelle-sostegno-e-licenza"
+        ],
+        "备份与隐私": [
+          "privacy"
+        ]
+      },
+      "reviewedOriginalHash": "e6883341509cd942ec041bcb6e2d1fc38c3139e2b8424ddb30e2ebe1cfe6e9c3"
+    },
+    "es": {
+      "root": [
+        "storyforge-·-故事熔炉"
+      ],
+      "sections": {
+        "第一次使用-先选择下载方式-再让本地-ai-帮你安装": [
+          "¿primera-vez-elige-como-descargar-y-pide-ayuda-a-una-ia-local"
+        ],
+        "方式一-通过-git-下载项目仓库": [
+          "opcion-1-—-descargar-el-repositorio-con-git"
+        ],
+        "方式二-下载官方-release-安装包或便携包": [
+          "opcion-2-—-descargar-un-paquete-release-oficial"
+        ],
+        "重要-项目仍在开发-请善用本地agent-如字节的trae或者腾讯的workbuddy-在对应官网下载即可-下载登录即有免费额度-排查问题和提交反馈": [
+          "importante-—-usa-agentes-locales-como-trae-de-bytedance-o-workbuddy-de-tencent-descargalos-desde-sus-sitios-oficiales-e-inicia-sesion-para-obtener-una-cuota-gratuita-para-investigar-problemas-y-enviar-informes"
+        ],
+        "官网、体验与官方知识库": [
+          "web-oficial-demostracion-y-documentacion"
+        ],
+        "近期能力与使用方式": [
+          "capacidades-recientes-y-uso"
+        ],
+        "漫剧前期生产-从故事到逐镜交付包": [
+          "preproduccion-de-series-animadas"
+        ],
+        "插件与创意工坊-按作品组合工具": [
+          "plugins-y-taller-creativo"
+        ],
+        "节点预览-拆解、连接、修订与恢复": [
+          "nodos-conectar-revisar-y-recuperar"
+        ],
+        "本机-codex-与多模型任务配置": [
+          "codex-local-y-modelos-por-tarea"
+        ],
+        "技术特色-每层解决什么问题": [
+          "caracteristicas-tecnicas"
+        ],
+        "先体验一个故事": [
+          "prueba-una-historia-original",
+          "try-a-story"
+        ],
+        "《雾港-最后一盏灯》·-原创跑团社区预览": [
+          "fog-harbor-the-last-light-—-aventura-de-rol-en-version-preliminar-comunitaria"
+        ],
+        "为什么选择-storyforge": [
+          "por-que-storyforge"
+        ],
+        "快速开始": [
+          "inicio-rapido",
+          "quick-start"
+        ],
+        "从你的目标开始": [
+          "elige-tu-punto-de-partida",
+          "products"
+        ],
+        "第一次创作": [
+          "tu-primera-sesion-de-escritura",
+          "first-session"
+        ],
+        "storyforge-为创作多做了什么": [
+          "que-hace-cada-producto-por-tu-obra"
+        ],
+        "长篇与节点": [
+          "novelas-y-nodos"
+        ],
+        "短篇小说": [
+          "narrativa-breve-un-camino-visible-hasta-terminar"
+        ],
+        "小说转剧本": [
+          "guiones-decisiones-de-adaptacion-trazables"
+        ],
+        "小说转漫画": [
+          "comics-imagenes-y-rotulacion-en-capas-independientes"
+        ],
+        "世界与互动体验": [
+          "mundos-y-productos-interactivos",
+          "worlds"
+        ],
+        "共享技术底座": [
+          "arquitectura-compartida-y-coherencia-a-largo-plazo",
+          "architecture"
+        ],
+        "harness-如何维护长期一致性": [
+          "como-se-mantiene-la-coherencia-entre-capitulos"
+        ],
+        "可以检查哪些证据": [
+          "evidencias-que-puedes-inspeccionar"
+        ],
+        "模型与费用": [
+          "modelos-almacenamiento-y-privacidad"
+        ],
+        "交流与支持": [
+          "comunidad-y-contribuciones",
+          "community"
+        ],
+        "收藏趋势": [
+          "estrellas-apoyo-y-licencia"
+        ],
+        "备份与隐私": [
+          "privacy"
+        ]
+      },
+      "reviewedOriginalHash": "b9abfc82eefd10cb0cca638e8e018fd5fd67d75dfbf95b8eaf373040db3d2d86"
+    }
+  }
+}

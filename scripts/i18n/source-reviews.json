@@ -20461,11 +20461,11 @@
       "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "A complete ASCII bash command example, without comments or human prose. The native README generator retains its executable bytes in all target languages and checks the exact source range.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
-          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
         }
       ]
     },
@@ -20475,11 +20475,11 @@
       "literalHash": "7fda62caf3a96731a125c62256b7b923e79782d77cbf66a62631ee289bc4aeab",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "A complete ASCII bash command example, without comments or human prose. The native README generator retains its executable bytes in all target languages and checks the exact source range.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
-          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
         }
       ]
     },
