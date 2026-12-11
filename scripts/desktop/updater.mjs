@@ -22,7 +22,7 @@ export function installUpdater({ app, window, ipcMain, dialog, origin, approveEx
   autoUpdater.on('error', () => set({ status: 'error', errorKey: 'updateNetwork' }))
   function trusted(event) {
     if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
-      || !event.senderFrame.url.startsWith(origin + '/storyforge/')) throw new Error('Untrusted update request')
+      || !event.senderFrame.url.startsWith(origin + '/storyforge/')) throw new Error(text('/source_513a27ef7935345da9476315'))
   }
   ipcMain.handle('client-update:state', event => { trusted(event); return visibleState() })
   ipcMain.handle('client-update:check', async event => {

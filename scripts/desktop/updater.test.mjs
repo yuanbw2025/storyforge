@@ -38,9 +38,11 @@ test('OS confirmation gates download and install; unavailable installs have no e
   await f.invoke('install'); assert.deepEqual(f.calls, ['check', 'download', 'approve-exit', 'install'])
 })
 test('foreign frames cannot invoke privileged updater', async () => {
-  const f = fixture()
-  assert.throws(() => f.invoke('state', { ...f.event, senderFrame: { url: 'http://localhost:17831/storyforge/' } }), /Untrusted/)
-  await assert.rejects(() => f.invoke('check', { ...f.event, sender: {} }), /Untrusted/)
+  const f = fixture('win32', 'en')
+  assert.throws(() => f.invoke('state', { ...f.event, senderFrame: { url: 'http://localhost:17831/storyforge/' } }), { message: nativeClientText('en', '/source_513a27ef7935345da9476315') })
+  f.setLocale('fr')
+  await assert.rejects(() => f.invoke('check', { ...f.event, sender: {} }), { message: nativeClientText('fr', '/source_513a27ef7935345da9476315') })
+  assert.deepEqual(f.calls, [])
 })
 test('network errors leave the old installation usable and expose no provider secrets', async () => {
   const f = fixture()

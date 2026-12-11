@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import ts from 'typescript'
 import { createHash } from 'node:crypto'
-import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
+import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
+import { DESKTOP_ENTRY_SOURCE_KEYS, desktopEntryFromMessages } from './translation-table.mjs'
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 
@@ -13,6 +14,36 @@ const table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de
 const scan = source => collectProjectCopyBindings(ts.createSourceFile('src/pages/Test.tsx', source, ts.ScriptTarget.Latest, true))
 const collect = source => collectRepositorySource({ table, includeEnglish: true,
   files: [{ path: 'src/pages/Test.tsx', area: 'application', status: 'text-scanned', sha256: sha(source), han: findHan(source) }], readFile: () => source })
+
+test('native host bindings require the actual default/factory imports and preserve lexical shadowing', () => {
+  const scanNative = (source,file='scripts/desktop/updater.mjs') => collectNativeProjectCopyBindings(ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true))
+  const prefix="import {nativeClientText} from './language.mjs';const sourceText=(key,params)=>nativeClientText('zh-CN',key,params);"
+  const source=prefix+`export function installUpdater({text=sourceText}){return text('${key}')}`
+  assert.equal(scanNative(source).length,1)
+  for(const invalid of [source.replace('./language.mjs','./other.mjs'),source.replace("'zh-CN',key,params","'zh-CN','fixed',params"),source.replace('const sourceText','let sourceText'),
+    prefix+`export function installUpdater({text=sourceText}){function inner(text){return text('${key}')}return inner(other)}`])assert.deepEqual(scanNative(invalid),[])
+  assert.deepEqual(scanNative(source,'scripts/other.mjs'),[])
+  assert.throws(()=>scanNative(source.replace(`text('${key}')`,`text('${key}',{})`)),/ARGUMENTS_INVALID/)
+  const main=`import {createDesktopLanguage} from './language.mjs';let language;language=createDesktopLanguage({app});const text=language.text;text('${key}')`
+  assert.equal(scanNative(main,'scripts/desktop/main.mjs').length,1)
+  assert.deepEqual(scanNative(main.replace('const text=','language=other;const text='),'scripts/desktop/main.mjs'),[])
+  assert.deepEqual(scanNative(main.replace('./language.mjs','./other.mjs'),'scripts/desktop/main.mjs'),[])
+})
+
+test('native desktop projection proves each actual displayed cell and rejects stale translations', () => {
+  const rows=[['domain:project-source',DESKTOP_ENTRY_SOURCE_KEYS.Name,'叙事熔炉','StoryForge','Nom','Name','Nome','Nombre'],
+    ['domain:project-source',DESKTOP_ENTRY_SOURCE_KEYS.Comment,'AI 写作工作区','AI writing workspace','Description','Beschreibung','Descrizione','Descripción']]
+  const locales=table.columns.slice(2),nativeTable={...table,rows}
+  const messages=Object.fromEntries(locales.map((locale,i)=>[locale,Object.fromEntries(rows.map(row=>[row[1],row[i+2]]))]))
+  const source=desktopEntryFromMessages('Name=StoryForge\nComment=AI writing workspace\nExec=storyforge %U\n',messages)
+  const scanEntry=text=>collectRepositorySource({table:nativeTable,includeEnglish:true,
+    files:[{path:'scripts/distribution/arch/storyforge.desktop',area:'native-clients',status:'text-scanned',sha256:sha(text),han:findHan(text)}],readFile:()=>text})
+  const result=scanEntry(source)
+  assert.equal(result.indexed[0].occurrences.length,14)
+  assert.ok(result.indexed[0].occurrences.every(item=>item.binding==='bound-table-lookup'))
+  assert.equal(result.indexed[0].uncollectedHanSpans.length,0)
+  assert.throws(()=>scanEntry(source.replace('Comment[fr]=Description','Comment[fr]=Changed')),/PROJECTION_CHANGED/)
+})
 
 test('explicit-locale translators prove real scalar bindings with the same symbol and parameter boundaries', () => {
   const prefix = `import {projectCopyTranslator as forLocale} from '../i18n/project-copy'; `

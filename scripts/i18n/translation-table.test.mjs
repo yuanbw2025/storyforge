@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {LOCALES,SOURCE_COLLECTION_CATALOG,tableFromCatalogs,catalogsFromTable,projectNativeClientResources,nativeClientSourceMessages,nativeClientSourceKeys} from './translation-table.mjs'
+import {LOCALES,SOURCE_COLLECTION_CATALOG,tableFromCatalogs,catalogsFromTable,projectNativeClientResources,nativeClientSourceMessages,nativeClientSourceKeys,DESKTOP_ENTRY_SOURCE_KEYS,desktopEntryFromMessages} from './translation-table.mjs'
 import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {join} from 'node:path'
@@ -11,6 +11,37 @@ const group=()=>({id:'core',values:Object.fromEntries(LOCALES.map(locale=>[local
   count:{$plural:locale==='zh-CN'?{other:'{count} 项'}:{one:'{count} item',other:'{count} items'}},
   empty:'', numeric:12,
 }]))})
+
+test('Linux launcher names and descriptions project all six master columns without changing invocation identities',()=>{
+  const source='[Desktop Entry]\nType=Application\nName=StoryForge\nName[zh_CN]=叙事熔炉\nComment=AI writing workspace\nExec=storyforge %U\nIcon=storyforge\nTerminal=false\nCategories=Office;\nStartupWMClass=StoryForge\n'
+  const rows=[
+    [SOURCE_COLLECTION_CATALOG,DESKTOP_ENTRY_SOURCE_KEYS.Name,'叙事熔炉','StoryForge','Nom français','Deutscher Name','Nome italiano','Nombre español'],
+    [SOURCE_COLLECTION_CATALOG,DESKTOP_ENTRY_SOURCE_KEYS.Comment,'AI 写作工作区','AI writing workspace','Description française','Deutsche Beschreibung','Descrizione italiana','Descripción española'],
+  ]
+  const table={version:1,columns:['catalog','key',...LOCALES],rows}
+  const messages=nativeClientSourceMessages(table,Object.values(DESKTOP_ENTRY_SOURCE_KEYS))
+  const output=desktopEntryFromMessages(source,messages)
+  for(const[i,locale]of LOCALES.entries())for(const[field,key]of Object.entries(DESKTOP_ENTRY_SOURCE_KEYS)){
+    assert.ok(output.includes(`${field}[${locale==='zh-CN'?'zh_CN':locale}]=${messages[locale][key]}\n`))
+    assert.equal(messages[locale][key],rows[field==='Name'?0:1][i+2])
+  }
+  const machine=value=>value.split('\n').filter(line=>!/^(?:Name|Comment)(?:\[[^\]]+\])?=/.test(line))
+  assert.deepEqual(machine(output),machine(source))
+  assert.equal(desktopEntryFromMessages(output,messages),output)
+  const invalid=structuredClone(messages);delete invalid.fr[DESKTOP_ENTRY_SOURCE_KEYS.Comment]
+  assert.throws(()=>desktopEntryFromMessages(source,invalid),/TRANSLATION_MISSING/)
+  assert.throws(()=>desktopEntryFromMessages(source.replace('Comment=AI writing workspace\n',''),messages),/FIELDS_MISSING/)
+  const root=mkdtempSync(join(tmpdir(),'storyforge-desktop-entry-'))
+  try{
+    mkdirSync(join(root,'scripts/distribution/arch'),{recursive:true});mkdirSync(join(root,'i18n'))
+    writeFileSync(join(root,'scripts/distribution/arch/storyforge.desktop'),source)
+    writeFileSync(join(root,'i18n/translations.json'),JSON.stringify(table))
+    assert.deepEqual(nativeClientSourceKeys(root),Object.values(DESKTOP_ENTRY_SOURCE_KEYS).sort())
+    assert.ok(projectNativeClientResources(root,Object.fromEntries(LOCALES.map(locale=>[locale,{title:'Core'}])),{},true).includes('scripts/distribution/arch/storyforge.desktop'))
+    assert.equal(readFileSync(join(root,'scripts/distribution/arch/storyforge.desktop'),'utf8'),output)
+    assert.deepEqual(projectNativeClientResources(root,Object.fromEntries(LOCALES.map(locale=>[locale,{title:'Core'}])),{}),[])
+  }finally{rmSync(root,{recursive:true,force:true})}
+})
 
 test('native source projection preserves six master cells and rejects missing, changed or malformed translations',()=>{
   const source='Invalid transfer {id}',key='/source_'+createHash('sha256').update(source).digest('hex').slice(0,24)

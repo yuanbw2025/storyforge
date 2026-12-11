@@ -12,7 +12,72 @@ export function createSourceSymbolChecker(tree) {
     getCanonicalFileName: name => name, useCaseSensitiveFileNames: () => true,
     getNewLine: () => '\n',
   }
-  return ts.createProgram([tree.fileName], { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve }, host).getTypeChecker()
+  return ts.createProgram([tree.fileName], { noLib: true, noResolve: true, allowJs: true, noEmit: true, jsx: ts.JsxEmit.Preserve }, host).getTypeChecker()
+}
+
+/** Native hosts inject their existing language reader. Only the reviewed host
+ * modules and actual imported factory/default symbols prove these bindings. */
+export function collectNativeProjectCopyBindings(tree) {
+  const profiles = new Map([
+    ['scripts/desktop/main.mjs', 'main'],
+    ['scripts/desktop/updater.mjs', 'installUpdater'],
+    ['scripts/desktop/http-transport.mjs', 'installHttpTransport'],
+  ])
+  const profile = profiles.get(tree.fileName)
+  if (!profile) return []
+  const checker = createSourceSymbolChecker(tree), bindings = []
+  function imported(node, name) {
+    return ts.isIdentifier(node) && checker.getSymbolAtLocation(node)?.declarations?.some(declaration => {
+      if (!ts.isImportSpecifier(declaration) || declaration.isTypeOnly || (declaration.propertyName ?? declaration.name).text !== name) return false
+      const statement = declaration.parent.parent.parent
+      return ts.isImportDeclaration(statement) && !statement.importClause.isTypeOnly && ts.isStringLiteral(statement.moduleSpecifier)
+        && statement.moduleSpecifier.text === './language.mjs'
+    })
+  }
+  function nativeDefault(node) {
+    if (ts.isIdentifier(node)) {
+      const declarations = checker.getSymbolAtLocation(node)?.declarations
+      return declarations?.length === 1 && ts.isVariableDeclaration(declarations[0])
+        && declarations[0].parent.flags & ts.NodeFlags.Const && declarations[0].initializer && nativeDefault(declarations[0].initializer)
+    }
+    return ts.isArrowFunction(node) && ts.isCallExpression(node.body) && imported(node.body.expression, 'nativeClientText')
+      && node.parameters.length >= 1 && node.parameters.length <= 2 && node.body.arguments.length === node.parameters.length + 1
+      && node.parameters.every((parameter, index) => ts.isIdentifier(parameter.name) && ts.isIdentifier(node.body.arguments[index + 1])
+        && checker.getSymbolAtLocation(parameter.name) === checker.getSymbolAtLocation(node.body.arguments[index + 1]))
+  }
+  function reader(node) {
+    if (!ts.isIdentifier(node)) return false
+    const declarations = checker.getSymbolAtLocation(node)?.declarations
+    if (declarations?.length !== 1) return false
+    const declaration = declarations[0]
+    if (ts.isBindingElement(declaration) && declaration.name.getText(tree) === 'text' && declaration.initializer && nativeDefault(declaration.initializer)) {
+      const parameter = declaration.parent.parent, owner = parameter.parent
+      return ts.isParameter(parameter) && ts.isFunctionDeclaration(owner) && owner.name?.text === profile
+    }
+    if (profile !== 'main' || !ts.isVariableDeclaration(declaration) || !(declaration.parent.flags & ts.NodeFlags.Const)
+      || !declaration.initializer || !ts.isPropertyAccessExpression(declaration.initializer) || declaration.initializer.name.text !== 'text'
+      || !ts.isIdentifier(declaration.initializer.expression)) return false
+    const symbol = checker.getSymbolAtLocation(declaration.initializer.expression), assignments = []
+    function find(current) {
+      if (ts.isBinaryExpression(current) && current.operatorToken.kind === ts.SyntaxKind.EqualsToken
+        && ts.isIdentifier(current.left) && checker.getSymbolAtLocation(current.left) === symbol) assignments.push(current.right)
+      ts.forEachChild(current, find)
+    }
+    find(tree)
+    return assignments.length === 1 && ts.isCallExpression(assignments[0]) && imported(assignments[0].expression, 'createDesktopLanguage')
+  }
+  function visit(node) {
+    if (ts.isCallExpression(node) && reader(node.expression) && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])
+      && /^\/source_[a-f0-9]{24}$/.test(node.arguments[0].text)) {
+      if (node.arguments.length !== 1 || node.questionDotToken) throw Error('I18N_NATIVE_BINDING_ARGUMENTS_INVALID')
+      const key = node.arguments[0]
+      bindings.push({ start: node.getStart(tree), end: node.end, line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
+        key: key.text, keyStart: key.getStart(tree), keyEnd: key.end, parameterNames: [], kind: 'native-project-copy', binding: 'bound-table-lookup' })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(tree)
+  return bindings
 }
 
 export function collectProjectCopyBindings(tree) {

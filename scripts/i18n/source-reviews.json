@@ -26360,6 +26360,28 @@
           "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
         }
       ]
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "contentHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+      "literalHash": "8225ef5378d221a15813795cc038af9beeefe8ddf2d5c9f44395b19091e3f520",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The exact Chinese Linux launcher Comment is a generated localized field from the same six-column master row. All fourteen displayed fields are verified, and the native assets check rejects stale or missing output; no other launcher content is exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-bridge-copy-20261212.json",
+          "sha256": "967671f36d9868e7e13096e3a51288ec6423ae27af485472fd39d6e611c3fc88"
+        },
+        {
+          "path": "scripts/i18n/translation-table.mjs",
+          "sha256": "216564d9d6c69ecf82602b1de1cafa6143ac41c944306b48b65cbec19fc18afb"
+        },
+        {
+          "path": "scripts/i18n/translation-table.test.mjs",
+          "sha256": "74aaae3428d0d34aa9350b7240720e75459628fa8f920d959789c4b67ffb6b19"
+        }
+      ]
     }
   ]
 }

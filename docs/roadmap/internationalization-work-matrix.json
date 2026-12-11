@@ -14826,6 +14826,108 @@
         "One original scenario privacy fallback and one compiler rules-default sentinel remain reviewed-role gaps. Other project defaults/full instructions/readers, clients/player,42 media items,874 language-rule markers and whole-project acceptance remain unfinished.",
         "Final source-row gate and foreign ready:false remain; no push, merge, deployment or release."
       ]
+    },
+    "latestNativeBridgeCopy": {
+      "id": "native-bridge-copy-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "proof": "tests/fixtures/i18n/native-bridge-copy-20261212.json",
+      "newlyLocalizedCalls": 6,
+      "launcherDisplayFields": 14,
+      "nativeAddedPhysicalCells": 72,
+      "masterChangedCells": 0,
+      "checks": {
+        "distinctNodeTests": 63,
+        "nativeProjectionLanguageUpdater": 21,
+        "sourceCollectionAndBinding": 41,
+        "affectedRoute": 1,
+        "pureSixLocaleResourceReads": 522,
+        "sourceTranslationControls": 30,
+        "nativeAssetsCheck": true,
+        "toolingLintWarnings": 0,
+        "appTypes": "Not rerun: no application TypeScript, dependency, database or schema changes.",
+        "nativePlatformAcceptance": "No Android build, installer launch, Electron foreground session or Linux desktop acceptance is claimed.",
+        "corrections": "Source tests initially required the old removed Android literal and did not mark checksum-verified desktop text spans as covered. Updated the source expectation to actual native read identities and covered only validated desktop spans; reran those two failed cases. Default-reader proof was refined for the real one-parameter HTTP reader and lexical shadowing; actual source collection proves all28 unchanged HTTP reads. Native behavior tests passed on the first run.",
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceIndex": {
+        "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "files": 26574,
+        "projectFilesWithOccurrences": 2689,
+        "occurrences": 79179,
+        "bound": 45072,
+        "pendingRoles": 24133,
+        "delta": [
+          {
+            "file": "scripts/desktop/main.mjs",
+            "beforeHash": "106a74af04986f1d9f81a876b7e4dd2b2eeda0c6aaf3d3480ec455fb1fa5f05b",
+            "afterHash": "c440be580acc434c47c778cf905998d73a0ae0908b3de54b9a62a1d47568bff9",
+            "beforeOccurrences": 6,
+            "afterOccurrences": 6,
+            "beforePending": 6,
+            "afterPending": 3,
+            "newlyBound": 3
+          },
+          {
+            "file": "scripts/desktop/updater.mjs",
+            "beforeHash": "c4706ac14de19a6923ad09d0892203fe921148e0ea1e5a3e5fa50ebb5b902d91",
+            "afterHash": "3fbfcd5b3133527169a7c2945d24157fc74b9eb9a4baa7787cdc2c04c8645b7a",
+            "beforeOccurrences": 6,
+            "afterOccurrences": 6,
+            "beforePending": 6,
+            "afterPending": 5,
+            "newlyBound": 1
+          },
+          {
+            "file": "scripts/desktop/http-transport.mjs",
+            "beforeHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+            "afterHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+            "beforeOccurrences": 8,
+            "afterOccurrences": 28,
+            "beforePending": 8,
+            "afterPending": 8,
+            "newlyBound": 20
+          },
+          {
+            "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+            "beforeHash": "371fc4c2d375f6d4b77f5bf40441ac1d167a1eaba5c6f9fe9c801a0904a9afa8",
+            "afterHash": "2f4d45ff1187fefdab9766ede4683a5fb37987f3be1153b537c4f2422bd470b2",
+            "beforeOccurrences": 2,
+            "afterOccurrences": 2,
+            "beforePending": 2,
+            "afterPending": 0,
+            "newlyBound": 2
+          },
+          {
+            "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+            "beforeHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+            "afterHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+            "beforeOccurrences": 0,
+            "afterOccurrences": 8,
+            "beforePending": 0,
+            "afterPending": 0,
+            "newlyBound": 8
+          },
+          {
+            "file": "scripts/distribution/arch/storyforge.desktop",
+            "beforeHash": "f6daf4e88c9d5536a883da858223716859453bc5c3cbc5181ab188e0d60223b2",
+            "afterHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+            "beforeOccurrences": 2,
+            "afterOccurrences": 14,
+            "beforePending": 2,
+            "afterPending": 0,
+            "newlyBound": 14
+          }
+        ],
+        "scope": "Exact six-file refresh. Six old natural-language errors become native reads; two old desktop source roles become14 verified actual labels. Existing20 Electron and8 Java HTTP reads are now recognized by exact imported/lexical reader contracts.40 additional known positions are recorded; no old source reference or unrelated file is removed."
+      },
+      "remaining": [
+        "Other native source roles include internal protocol/channel identifiers, bootstrap/parser diagnostics and test/tool originals; they are still explicit pending roles, not silently exempted.",
+        "Other project fixed/default/full-instruction readers, source roles, standalone players,42 media items,874 language-rule markers and whole-project acceptance remain unfinished.",
+        "Final62556 source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+      ]
     }
   }
 }

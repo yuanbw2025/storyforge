@@ -202,11 +202,23 @@ export function collectNativeText(file, source, { includeEnglish = false } = {})
   }
   const { tokens, retained } = lex(source, lineAt, error)
   annotate(tokens, error)
-  const records = []
+  const records = [], bindings = []
   for (const token of tokens) {
     if (token.type !== 'string' || !token.valid) continue
     const purpose = literalPurpose(token, tokens)
     const location = { start: token.start, end: token.end, line: token.line }
+    const call = token.contexts.at(-1)
+    const directReader = file === 'android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java'
+      && call?.callee === 'ClientLanguage.text' && call.argument === 1
+    const localReader = file === 'android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java'
+      && source.includes('private String text(String key) { return ClientLanguage.text(getContext(), key); }')
+      && (source.match(/\bString\s+text\s*\(/g)?.length ?? 0) === 1
+      && call?.callee === 'text' && call.argument === 0
+    if ((directReader || localReader) && /^\/source_[a-f0-9]{24}$/.test(token.text)) {
+      if (tokens[token.index + 1]?.text !== ')') throw Error('I18N_NATIVE_BINDING_ARGUMENTS_INVALID')
+      bindings.push({ ...location, key: token.text, parameterNames: [], kind: 'native-project-copy', binding: 'bound-table-lookup' })
+      continue
+    }
     if (purpose.retain) {
       retained.push({ ...location, kind: purpose.retain, ...((purpose.retain.endsWith('requires-review')) ? { binding: 'requires-native-owner-review' } : {}) })
       continue
@@ -226,5 +238,5 @@ export function collectNativeText(file, source, { includeEnglish = false } = {})
   }
   records.sort((a, b) => a.start - b.start)
   retained.sort((a, b) => a.start - b.start)
-  return { records, retained, parseErrors: diagnostics.length, diagnostics }
+  return { records, retained, bindings, parseErrors: diagnostics.length, diagnostics }
 }

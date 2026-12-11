@@ -188,8 +188,16 @@ export function catalogsFromTable(table, groups) {
  * These are shipped client sources, never tests, smoke scripts or author data. */
 export const NATIVE_PROJECT_SOURCE_FILES = Object.freeze([
   'scripts/desktop/http-transport.mjs',
+  'scripts/desktop/main.mjs',
+  'scripts/desktop/updater.mjs',
   'android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java',
+  'android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java',
 ])
+export const DESKTOP_ENTRY_SOURCE_KEYS = Object.freeze({
+  Name: '/source_3baed207bc6882f39a7fd89b',
+  Comment: '/source_cd38d6afe03562618cc53b0b',
+})
+const desktopEntryPath = 'scripts/distribution/arch/storyforge.desktop'
 export function nativeClientSourceKeys(root) {
   const keys = new Set()
   for (const relative of NATIVE_PROJECT_SOURCE_FILES) {
@@ -198,7 +206,29 @@ export function nativeClientSourceKeys(root) {
     if (fs.lstatSync(file).isSymbolicLink()) throw Error('I18N_NATIVE_SOURCE_SYMLINK')
     for (const match of fs.readFileSync(file, 'utf8').matchAll(/["'](\/source_[a-f0-9]{24})["']/g)) keys.add(match[1])
   }
+  if (fs.existsSync(path.join(root, desktopEntryPath))) {
+    if (fs.lstatSync(path.join(root, desktopEntryPath)).isSymbolicLink()) throw Error('I18N_NATIVE_SOURCE_SYMLINK')
+    for (const key of Object.values(DESKTOP_ENTRY_SOURCE_KEYS)) keys.add(key)
+  }
   return [...keys].sort()
+}
+
+/** Keep launcher identities and invocation bytes; only project registered display fields. */
+export const encodeDesktopEntryValue = value => value.replaceAll('\\', '\\\\').replaceAll('\n', '\\n').replaceAll('\r', '\\r').replaceAll('\t', '\\t')
+export function desktopEntryFromMessages(source, messages) {
+  const seen = new Set()
+  const lines = source.split('\n').flatMap(line => {
+    const match = /^(Name|Comment)(?:\[(?:zh_CN|en|fr|de|it|es)\])?=/.exec(line)
+    if (!match) return [line]
+    const field = match[1]
+    if (seen.has(field)) return []
+    seen.add(field)
+    const key = DESKTOP_ENTRY_SOURCE_KEYS[field]
+    if (LOCALES.some(locale => typeof messages[locale]?.[key] !== 'string' || !messages[locale][key].trim())) throw Error('I18N_DESKTOP_ENTRY_TRANSLATION_MISSING')
+    return [`${field}=${encodeDesktopEntryValue(messages.en[key])}`, ...LOCALES.map(locale => `${field}[${locale === 'zh-CN' ? 'zh_CN' : locale}]=${encodeDesktopEntryValue(messages[locale][key])}`)]
+  })
+  if (seen.size !== Object.keys(DESKTOP_ENTRY_SOURCE_KEYS).length) throw Error('I18N_DESKTOP_ENTRY_FIELDS_MISSING')
+  return lines.join('\n')
 }
 
 /** Project selected content-addressed rows; no second editable dictionary. */
@@ -246,6 +276,14 @@ export function projectNativeClientResources(root, messages, catalog, write = fa
     differences.push(relative)
     if (write) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content) }
   }
+  const desktopFile = path.join(root, desktopEntryPath)
+  if (fs.existsSync(desktopFile)) {
+    const before = fs.readFileSync(desktopFile, 'utf8'), after = desktopEntryFromMessages(before, projected)
+    if (before !== after) {
+      differences.push(desktopEntryPath)
+      if (write) fs.writeFileSync(desktopFile, after)
+    }
+  }
   return differences
 }
 
@@ -260,11 +298,12 @@ async function main() {
     console.log(`Translation table: ${table.rows.length} rows, six language columns`)
     return
   }
-  if (!['--check', '--write', '--write-native'].includes(mode)) throw Error('Use --extract, --refresh, --write, --write-native or --check')
+  if (!['--check', '--write', '--write-native', '--check-native'].includes(mode)) throw Error('Use --extract, --refresh, --write, --write-native, --check-native or --check')
   const { values, missing, unbound } = catalogsFromTable(read(file), groups)
-  if (mode === '--write-native') {
+  if (mode === '--write-native' || mode === '--check-native') {
     if (!values.has('domain:native-client') || missing.some(key => key.startsWith('domain:native-client/'))) throw Error('I18N_NATIVE_CLIENT_TRANSLATION_MISSING')
-    const differences = projectNativeClientResources(defaultRoot, values.get('domain:native-client'), read(path.join(defaultRoot, 'src/i18n/catalog.json')), true)
+    const differences = projectNativeClientResources(defaultRoot, values.get('domain:native-client'), read(path.join(defaultRoot, 'src/i18n/catalog.json')), mode === '--write-native')
+    if (mode === '--check-native' && differences.length) throw Error('I18N_NATIVE_CLIENT_ASSETS_STALE: ' + differences.join(', '))
     console.log(JSON.stringify({ scope: 'native-client-assets-only', files: differences, sourceKeys: nativeClientSourceKeys(defaultRoot).length,
       wholeProjectAccepted: false, unboundSourceRows: unbound.length }))
     return

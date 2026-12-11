@@ -44,14 +44,14 @@ public class ClientUpdatePlugin extends Plugin {
     private void changed(String next) { status = next; errorKey = null; notifyListeners("state", state()); }
     private void failed(String key) { status = "error"; errorKey = key; notifyListeners("state", state()); }
     @PluginMethod public void setLanguage(PluginCall call) {
-        if (call.getData().length() != 1) { call.reject("Invalid client locale"); return; }
+        if (call.getData().length() != 1) { call.reject(text("/source_7679de29c98a1ea9bc68e71b")); return; }
         getActivity().runOnUiThread(() -> {
             try {
                 String url = getBridge().getWebView().getUrl();
                 boolean preview = BuildConfig.DEBUG && url != null && "1".equals(Uri.parse(url).getQueryParameter("i18nPreview"));
                 ClientLanguage.setLocale(getContext(), call.getString("locale"), preview);
                 call.resolve();
-            } catch (Exception error) { call.reject("Unsupported client locale"); }
+            } catch (Exception error) { call.reject(text("/source_ead668629ee3c9cc6f0302af")); }
         });
     }
     @PluginMethod public void getState(PluginCall call) { call.resolve(state()); }

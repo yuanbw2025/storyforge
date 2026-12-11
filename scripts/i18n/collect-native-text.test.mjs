@@ -3,6 +3,19 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { collectNativeText } from './collect-native-text.mjs'
 
+test('native Java bindings distinguish the reviewed ClientLanguage readers from unrelated text methods', () => {
+  const key='/source_7679de29c98a1ea9bc68e71b'
+  const source=`class ClientUpdatePlugin { private String text(String key) { return ClientLanguage.text(getContext(), key); } void run() { call.reject(text("${key}")); } }`
+  const file='android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java'
+  assert.equal(collectNativeText(file,source,{includeEnglish:true}).bindings.length,1)
+  assert.equal(collectNativeText('other/ClientUpdatePlugin.java',source,{includeEnglish:true}).bindings.length,0)
+  assert.equal(collectNativeText(file,source.replace('ClientLanguage.text(getContext(), key)','other(key)'),{includeEnglish:true}).bindings.length,0)
+  assert.equal(collectNativeText(file,source.replace('void run()', 'String text(String other) {return other;} void run()'),{includeEnglish:true}).bindings.length,0)
+  assert.throws(()=>collectNativeText(file,source.replace(`text("${key}")`,`text("${key}", extra)`),{includeEnglish:true}),/ARGUMENTS_INVALID/)
+  const http='android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java'
+  assert.equal(collectNativeText(http,`class Http { void run() {call.reject(ClientLanguage.text(getContext(),"${key}"));} }`,{includeEnglish:true}).bindings.length,1)
+})
+
 test('extracts fixed native messages while preserving protocol, lookup, resource and format identities', () => {
   const source = String.raw`@CapacitorPlugin(name = "StoryForgeFiles")
 class NativeCopy {
@@ -71,11 +84,13 @@ test('surfaces unsupported native syntax and lexical failures without treating t
 
 test('inventories actual production Java English failures without executing application source', () => {
   const directory = new URL('../../android/app/src/main/java/com/storyforge/client/', import.meta.url)
-  const results = fs.readdirSync(directory).filter(file => file.endsWith('.java')).map(file => ({ file, ...collectNativeText(file, fs.readFileSync(new URL(file, directory), 'utf8'), { includeEnglish: true }) }))
+  const results = fs.readdirSync(directory).filter(file => file.endsWith('.java')).map(file => ({ file, ...collectNativeText('android/app/src/main/java/com/storyforge/client/' + file, fs.readFileSync(new URL(file, directory), 'utf8'), { includeEnglish: true }) }))
   assert.equal(results.length, 7)
   assert.ok(results.every(result => result.parseErrors === 0))
   const messages = results.flatMap(result => result.records.map(row => row.text))
-  for (const expected of ['Invalid client locale', 'Unsupported client locale', 'Client language resources unavailable', 'Invalid stable version']) assert.ok(messages.includes(expected), expected)
+  for (const expected of ['Unsupported client locale', 'Client language resources unavailable', 'Invalid stable version']) assert.ok(messages.includes(expected), expected)
+  assert.ok(!messages.includes('Invalid client locale'))
+  assert.deepEqual(results.find(result => result.file === 'ClientUpdatePlugin.java').bindings.map(binding => binding.key).sort(), ['/source_7679de29c98a1ea9bc68e71b', '/source_ead668629ee3c9cc6f0302af'])
   for (const localized of ['Invalid chunked transfer', 'Invalid chunk data', 'Invalid chunk size', 'Inconsistent chunked transfer', 'Invalid or busy transfer', 'Transfer closed']) assert.ok(!messages.includes(localized), localized)
   assert.ok(!messages.some(message => message === 'nativeNetworkFailed' || message === 'StoryForge-Android' || message === 'yyyy-MM-dd\'T\'HH:mm:ss.SSS\'Z\'' || message === '%02x'))
 })

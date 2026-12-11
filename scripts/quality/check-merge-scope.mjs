@@ -94,12 +94,17 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-builtin-prompt-projection.test.mjs')
     nodeTests.add('scripts/i18n/project-builtin-prompt-source-bindings.test.mjs')
   }
-  const nativeLanguage = paths.some(path => /^scripts\/desktop\/(?:language|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
+  const nativeLanguage = paths.some(path => path === 'scripts/distribution/arch/storyforge.desktop' || /^scripts\/desktop\/(?:language|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
     || /^android\/app\/src\/main\/(?:java\/com\/storyforge\/client\/(?:ClientLanguage|ClientUpdatePlugin|StoryForgeFilesPlugin|StoryForgeHttpPlugin)\.java|assets\/storyforge-native-locales\.json)$/.test(path)
     || /^src\/(?:i18n\/(?:native-client\.|domains\/native-client\/)|lib\/platform\/client-(?:updates|language)\.|components\/settings\/ClientUpdatePanel\.)/.test(path)
     || ['src/i18n/index.ts', 'src/i18n/state.ts', 'src/i18n/catalog.json', 'src/main.tsx'].includes(path))
   if (nativeLanguage) for (const file of ['scripts/desktop/language.test.mjs', 'scripts/desktop/updater.test.mjs',
     'scripts/desktop/file-system-permissions.test.mjs', 'scripts/desktop/http-transport.test.mjs', 'scripts/i18n/translation-table.test.mjs']) nodeTests.add(file)
+  if (nativeLanguage || paths.includes('i18n/translations.json') || paths.includes('scripts/i18n/translation-table.mjs')) scripts.add('check:i18n:native')
+  if (paths.some(path => ['scripts/i18n/project-copy-bindings.mjs', 'scripts/i18n/collect-native-text.mjs', 'scripts/i18n/collect-source-text.mjs'].includes(path)) || nativeLanguage) {
+    nodeTests.add('scripts/i18n/project-copy-bindings.test.mjs')
+    nodeTests.add('scripts/i18n/collect-native-text.test.mjs')
+  }
   if (paths.some(path => ['scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-reviews.json', 'scripts/i18n/inventory.mjs'].includes(path))) {
     nodeTests.add('scripts/i18n/check-changed-source.test.mjs')
   }

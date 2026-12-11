@@ -9,11 +9,11 @@ import postcss from 'postcss'
 import { parseDocument, isMap, isSeq, isScalar } from 'yaml'
 import { decodeText, findHan, areaFor } from './inventory.mjs'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
-import { LOCALES, SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
+import { LOCALES, SOURCE_COLLECTION_CATALOG, DESKTOP_ENTRY_SOURCE_KEYS, encodeDesktopEntryValue } from './translation-table.mjs'
 import { parseReviews } from './check-changed-source.mjs'
 import { collectNativeText } from './collect-native-text.mjs'
 import { createSourceCodeRoles } from './source-code-roles.mjs'
-import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
+import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
 import { reconcileDocumentSourceBindings } from './project-document-source-bindings.mjs'
 import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
@@ -331,7 +331,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const localBilingualHelpers = bilingualHelperNames(tree)
   const bilingual = new Set([...bilingualHelpers, ...localBilingualHelpers])
   const roles = createSourceCodeRoles(tree)
-  const bindings = collectProjectCopyBindings(tree)
+  const bindings = [...collectProjectCopyBindings(tree), ...collectNativeProjectCopyBindings(tree)]
   const bindingKeys = new Set(bindings.map(binding => binding.keyStart + ':' + binding.keyEnd))
   const legacyDiagnostics = new Map(bindings.filter(binding => ['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind))
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
@@ -765,9 +765,18 @@ function plainText(file, source, { includeEnglish = false } = {}) {
     return { records, retained, parseErrors: 0 }
   }
   if (file.endsWith('.desktop')) {
-    const records = [], retained = []; let offset = 0
+    const records = [], retained = [], bindings = []; let offset = 0
     for (const [index, line] of source.split('\n').entries()) {
       const match = line.match(/^([^#;=]+)=([\s\S]*)$/)
+      const field = match?.[1].match(/^(Name|Comment)(?:\[(zh_CN|en|fr|de|it|es)\])?$/)
+      if (file === 'scripts/distribution/arch/storyforge.desktop' && field) {
+        const locale = field[2] === 'zh_CN' ? 'zh-CN' : field[2] ?? 'en'
+        bindings.push({ start: offset + match[1].length + 1, end: offset + line.length, line: index + 1,
+          key: DESKTOP_ENTRY_SOURCE_KEYS[field[1]], parameterNames: [], kind: 'native-desktop-projection', binding: 'bound-table-lookup',
+          projectedLocale: locale, projectedText: match[2] })
+        offset += line.length + 1
+        continue
+      }
       if (findHan(line).length || includeEnglish && match && projectEnglish(match[2], { purpose: 'ui-text' }, 'jsx-text')) {
         const locale = match?.[1].match(/\[([\w@-]+)\]$/)?.[1].replace('_', '-')
         if (locale && !/^zh(?:-|$)|^en(?:-|$)/i.test(locale)) {
@@ -781,7 +790,7 @@ function plainText(file, source, { includeEnglish = false } = {}) {
       }
       offset += line.length + 1
     }
-    return { records, retained, parseErrors: 0 }
+    return { records, retained, bindings, parseErrors: 0 }
   }
   // Non-JS languages and markup stay queued for exact syntax-aware binding.
   const records = [], retained = []
@@ -1061,6 +1070,7 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
         const entry = sourceIdentities.get(binding.key)
         if (!entry) throw Error('I18N_PROJECT_BINDING_SOURCE_MISSING: ' + file.path + ':' + binding.key)
         if (JSON.stringify(messageParameters(entry.source).sort()) !== JSON.stringify(binding.parameterNames)) throw Error('I18N_PROJECT_BINDING_PARAMETERS_CHANGED: ' + file.path + ':' + binding.key)
+        if (binding.kind === 'native-desktop-projection' && binding.projectedText !== encodeDesktopEntryValue(entry.row[LOCALES.indexOf(binding.projectedLocale) + 2])) throw Error('I18N_NATIVE_PROJECTION_CHANGED: ' + file.path + ':' + binding.key)
         if (['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind)) {
           const slots = Object.fromEntries(binding.parameterNames.map(name => [name, '{' + name + '}']))
           if (entry.reference ? !['zh-CN', 'en'].some(locale => formatMessage(locale, entry.key, entry.row[LOCALES.indexOf(locale) + 2], slots) === binding.legacyText)
@@ -1082,6 +1092,10 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     // nor changed bodies receive an exemption.
     if (entry.path.endsWith('.md')) result.records = splitReviewedMarkdownTableHeaders(result.records, source, previousReviews, entry.sha256)
     const covered = new Set(), ranges = []
+    for (const binding of result.bindings ?? []) if (binding.kind === 'native-desktop-projection') {
+      ranges.push([binding.start, binding.end])
+      covered.add(binding.line)
+    }
     file.retainedTokens = result.retained ?? []
     for (const token of file.retainedTokens) if (token.start !== undefined) {
       ranges.push([token.start, token.end])

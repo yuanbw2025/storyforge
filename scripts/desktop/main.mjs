@@ -50,15 +50,15 @@ else {
     installFileSystemPermissions({ session: session.defaultSession, window: mainWindow, dialog, origin, text })
     installHttpTransport({ window: mainWindow, ipcMain, origin, fetch: net.fetch, text })
     ipcMain.handle('client-diagnostics:read', event => {
-      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
+      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error(text('/source_a1e406bc7e86b1522aa1d11e'))
       return diagnostics.read()
     })
     ipcMain.handle('client-diagnostics:context', (event, value) => {
-      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
+      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error(text('/source_a1e406bc7e86b1522aa1d11e'))
       return diagnostics.setContext(value)
     })
     ipcMain.handle('client-diagnostics:allowed', event => {
-      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
+      if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error(text('/source_a1e406bc7e86b1522aa1d11e'))
       return app.isPackaged && !process.env.STORYFORGE_TEST_USER_DATA
     })
     function openExternal(url) {
