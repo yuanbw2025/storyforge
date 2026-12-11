@@ -797,7 +797,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_finish_turn: '结束当前跑团轮次的原生授权',
   storyforge_ttrpg_open_safety_change: '确认跑团安全暂停或恢复及原因',
   storyforge_world_map_manual_change: '核对世界树或地图修改',
+  storyforge_world_map_recover: '核对中断的地图运行',
   storyforge_world_map_generate: '生成世界地图候选',
+  storyforge_world_map_candidate_read: '披露原生世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
   storyforge_world_map_export_native: '导出已保存的世界地图',
@@ -2445,6 +2447,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.before, null, 2)}</pre></div>}
       {approval.worldStructure.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.after, null, 2)}</pre></div>}
+    </div>}
+    {approval.worldMapRecovery && <div className="mt-2 space-y-1 break-words text-sm">
+      <p className="font-medium">{approval.worldMapRecovery.action === 'restore-candidate'
+        ? (zh ? '找回已保存的地图候选' : 'Restore the saved map candidate')
+        : (zh ? '放弃中断的地图运行' : 'Abandon the interrupted map run')} · {approval.worldMapRecovery.nodeName} #{approval.worldMapRecovery.runId}</p>
+      <p>{approval.worldMapRecovery.action === 'restore-candidate'
+        ? (zh ? '使用原检查点。正式地图仍需要另行确认采纳。' : 'Use the original checkpoint. Adopting the map still requires separate confirmation.')
+        : (zh ? '此次不会重发模型请求。此前可能已经发生的用量按原记录保留。' : 'This does not resend the model request. Any prior usage remains recorded.')}</p>
     </div>}
     {approval.worldMapManual && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{({

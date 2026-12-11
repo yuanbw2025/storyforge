@@ -604,7 +604,7 @@ export async function readRecoverableWorldMapConfigRunV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   worldNodeId: number
-}): Promise<{ snapshot: AgentRunSnapshotV1; safeToResume: boolean } | null> {
+}): Promise<{ snapshot: AgentRunSnapshotV1; safeToResume: boolean; candidateHash?: string } | null> {
   const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => (
       ['running', 'paused'].includes(row.status)
@@ -621,7 +621,7 @@ export async function readRecoverableWorldMapConfigRunV1(input: {
       if (checkpoint) {
         const state = await parseState(checkpoint.resumePayload)
         if (state.candidate.worldNodeId !== input.worldNodeId) continue
-        return { snapshot, safeToResume: true }
+        return { snapshot, safeToResume: true, candidateHash: state.candidate.candidateHash }
       }
     } catch {
       // Fall through to conservative unsafe result.
@@ -802,7 +802,7 @@ export async function readWorldMapConfigAdoptionV1(input: { scope: WorkspaceScop
 
 const mapRejectionReason = (operationId?: string) => 'author-rejected-world-map-config' + (operationId ? `:${operationId}` : '')
 
-function appendMapRejectionEvent<T extends 'confirmation.recorded' | 'run.cancelled'>(scope: WorkspaceScope,
+function appendMapAuthorEvent<T extends 'confirmation.recorded' | 'run.cancelled' | 'candidate.persisted'>(scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
   const event = parseAgentRunEventV1({ version: 1, runId: snapshot.run.id, projectId: snapshot.run.projectId,
     worldGroupId: snapshot.run.worldGroupId ?? null, generation: snapshot.projection.generation,
@@ -835,14 +835,14 @@ export async function rejectWorldMapConfigCandidateV1(input: {
     if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
     const step = current.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]
     if (current.projection.state === 'awaiting_confirmation') {
-      current = await appendMapRejectionEvent(scope, current, 'confirmation.recorded', {
+      current = await appendMapAuthorEvent(scope, current, 'confirmation.recorded', {
         stepId: WORLD_MAP_CONFIG_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject',
       })
     } else if (authority || current.projection.state !== 'running'
       || step?.confirmation !== 'reject' || step.candidateHash !== candidate.candidateHash) {
       throw new Error('世界地图候选不在等待确认状态。')
     }
-    const cancelled = await appendMapRejectionEvent(scope, current, 'run.cancelled', { reason: mapRejectionReason(authority?.operationId) })
+    const cancelled = await appendMapAuthorEvent(scope, current, 'run.cancelled', { reason: mapRejectionReason(authority?.operationId) })
     if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
     return cancelled
   }))
@@ -863,6 +863,82 @@ export async function readWorldMapConfigRejectionV1(input: {
   return { snapshot, candidateHash: decision.payload.candidateHash }
 }
 
+export type WorldMapConfigRecovery = { action: 'restore-candidate'; candidateHash: string } | { action: 'abandon-run' }
+type WorldMapRecoveryTarget = {
+  scope: WorkspaceScope
+  worldNodeId: number
+  worldGroupId: number | null
+  runId: number
+  expectedLastSequence: number
+  change: WorldMapConfigRecovery
+  operationId: string
+}
+
+function assertWorldMapRecoveryRun(snapshot: AgentRunSnapshotV1, target: WorldMapRecoveryTarget) {
+  if (!contractTargetsWorldNode(snapshot.run.contractJson, target.worldNodeId)
+    || !sameWorldGroup(snapshot.run.worldGroupId, target.worldGroupId)
+    || !snapshot.contract.executionBindings?.some(binding => binding.skillId === 'world-origin.map-config')) {
+    throw new Error('世界地图运行与当前地图或世界组不一致。')
+  }
+}
+
+const mapAbandonReason = (operationId?: string) => 'author-abandoned-world-map-config' + (operationId ? ':' + operationId : '')
+
+export async function applyWorldMapConfigRecoveryV1(input: WorldMapRecoveryTarget & {
+  assertMayCommit: (transaction: Transaction) => Promise<void>
+}) {
+  const { scope, runId, change } = input
+  return withAgentRunMutationLockV1(runId, async () => {
+    const verified = change.action === 'restore-candidate' ? await readLatestVerifiedAgentRunCheckpointV1(scope, runId) : null
+    const saved = verified ? await parseState(verified.resumePayload) : null
+    return db.transaction('rw', scopeTransactionTables(db.worldNodes, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async transaction => {
+      const snapshot = await readVerifiedAgentRunInTransactionV1(scope, runId)
+      assertWorldMapRecoveryRun(snapshot, input)
+      if (snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('世界地图运行已推进。')
+      await Dexie.waitFor(input.assertMayCommit(transaction))
+      let restored: AgentRunSnapshotV1
+      if (change.action === 'restore-candidate') {
+        const step = snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]
+        if (!saved || !verified || saved.intent || snapshot.projection.state !== 'running' || step?.status !== 'running'
+          || step.candidateHash || saved.candidate.worldNodeId !== input.worldNodeId || saved.candidate.candidateHash !== change.candidateHash) {
+          throw new Error('世界地图候选无法从原检查点恢复。')
+        }
+        assertCandidateTarget(scope, input.worldGroupId, snapshot, saved.candidate)
+        const latest = await db.agentRunCheckpoints.where('[runId+throughSequence]').between(
+          [runId, Dexie.minKey], [runId, Dexie.maxKey], true, true,
+        ).last()
+        if (!latest || latest.id !== verified.checkpoint.id || canonicalStringify(latest) !== canonicalStringify(verified.checkpoint)) {
+          throw new Error('世界地图检查点已更新。')
+        }
+        restored = await appendMapAuthorEvent(scope, snapshot, 'candidate.persisted', {
+          stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1, candidateHash: saved.candidate.candidateHash, requiresConfirmation: true,
+        })
+      } else {
+        if (!['running', 'paused'].includes(snapshot.projection.state)) throw new Error('世界地图运行不在可放弃状态。')
+        restored = await appendMapAuthorEvent(scope, snapshot, 'run.cancelled', { reason: mapAbandonReason(input.operationId) })
+      }
+      await Dexie.waitFor(input.assertMayCommit(transaction))
+      return { snapshot: restored, candidate: saved?.candidate ?? null }
+    })
+  })
+}
+
+export async function readWorldMapConfigRecoveryReceiptV1(input: WorldMapRecoveryTarget) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  assertWorldMapRecoveryRun(snapshot, input)
+  const actual = snapshot.events.find(event => event.sequence === input.expectedLastSequence + 1)
+  if (input.change.action === 'abandon-run') {
+    if (actual?.type !== 'run.cancelled' || actual.payload.reason !== mapAbandonReason(input.operationId)) return undefined
+    return { snapshot, candidate: null }
+  }
+  if (actual?.type !== 'candidate.persisted' || actual.payload.stepId !== WORLD_MAP_CONFIG_STEP_ID_V1
+    || actual.payload.candidateHash !== input.change.candidateHash) return undefined
+  const { candidate } = await latestState(input.scope, input.runId)
+  assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
+  if (candidate.worldNodeId !== input.worldNodeId || candidate.candidateHash !== input.change.candidateHash) return undefined
+  return { snapshot, candidate }
+}
+
 export async function abandonWorldMapConfigRunV1(input: {
   scope: WorkspaceScope
   runId: number
@@ -871,5 +947,5 @@ export async function abandonWorldMapConfigRunV1(input: {
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new Error('世界地图运行不在可放弃状态。')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-world-map-config' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: mapAbandonReason() })
 }

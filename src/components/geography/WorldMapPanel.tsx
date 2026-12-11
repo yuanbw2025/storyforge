@@ -22,6 +22,7 @@ import { resolveScopeLike } from '../../lib/workspace/scope'
 import { atlasViewOwnerKey } from '../../lib/authoring/atlas-view-cache'
 import type { Project, WorkspaceScope } from '../../lib/types'
 import { applyWorldNodeChange, readWorldMapConfiguration, type WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
+import type { MapGenConfig } from '../../lib/world-map/engine'
 import { indicateMapChanged, WORLD_MAP_CHANGED } from '../../lib/world-map/update-events'
 import WorldTreeSidebar from './WorldTreeSidebar'
 

@@ -1745,6 +1745,9 @@ export interface McpToolArguments {
     | (WorldNode & { action: 'remove-node' | 'regenerate' })
     | (WorldNode & { action: 'scale'; kmPerPixel: number }) }
   storyforge_world_map_generate: RequestKey & WorldNode & ExpectedRevision & { mode: 'voronoi' | 'atlas' }
+  storyforge_world_map_recover: RequestKey & WorldNode & { runId: number; expectedLastSequence: number;
+    change: { action: 'restore-candidate'; candidateHash: string } | { action: 'abandon-run' } }
+  storyforge_world_map_candidate_read: RequestKey & Candidate & { format: 'png' | 'json' }
   storyforge_world_map_adopt: RequestKey & Candidate
   storyforge_world_map_reject: RequestKey & Candidate
   storyforge_world_map_export_native: RequestKey & WorldNode & ExpectedRevision & { format: 'png' | 'json' }

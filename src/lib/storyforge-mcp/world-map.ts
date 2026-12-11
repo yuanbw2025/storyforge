@@ -1,3 +1,4 @@
+import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import type { Transaction } from 'dexie'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -56,6 +57,30 @@ export async function readNativeMapCandidate(owner: WorkspaceOwnershipResolution
   })
 }
 
+export async function requireMcpMapCandidate(owner: WorkspaceOwnershipResolution,
+  input: McpToolArguments['storyforge_world_map_candidate_read']) {
+  const node = await readMcpMapNode(owner, input.worldNodeId)
+  const pending = await readNativeMapCandidate(owner, node)
+  if (pending?.snapshot.run.id !== input.runId || pending.candidate.candidateHash !== input.candidateHash) {
+    throw new McpActionError('conflict', 'Read the exact pending map candidate before requesting its original content.')
+  }
+  return pending.candidate
+}
+
+export async function readMcpMapRecovery(owner: WorkspaceOwnershipResolution, node: Node) {
+  const native = await import('../agent/run/world-map-config-durable')
+  const run = await native.readRecoverableWorldMapConfigRunV1({
+    scope: owner.scope, worldGroupId: node.worldGroupId ?? null, worldNodeId: node.id,
+  })
+  if (!run) return null
+  const { snapshot, candidateHash } = run
+  const step = snapshot.projection.steps[native.WORLD_MAP_CONFIG_STEP_ID_V1]
+  const restorable = run.safeToResume && snapshot.projection.state === 'running'
+    && step?.status === 'running' && !step.candidateHash && candidateHash !== undefined
+  return { ...nativeMapRun(snapshot), expectedLastSequence: snapshot.projection.lastSequence,
+    ...(restorable ? { candidateHash, action: 'restore-candidate' as const } : { action: 'abandon-run' as const }) }
+}
+
 export async function readMcpMapTree(owner: WorkspaceOwnershipResolution, transaction?: Transaction) {
   assertMapProduct(owner)
   const projectTable = transaction?.table(db.projects.name) ?? db.projects
@@ -86,6 +111,7 @@ export async function readMcpMap(owner: WorkspaceOwnershipResolution, input: { w
         ...nativeMapRun(pending.snapshot), candidateHash: pending.candidate.candidateHash,
         contextManifestHash: pending.candidate.contextManifestHash, mapConfigHash: pending.candidate.mapConfigHash,
       } : null,
+      recovery: pending ? null : await readMcpMapRecovery(owner, node),
     }
   }
   const tree = await readMcpMapTree(owner)

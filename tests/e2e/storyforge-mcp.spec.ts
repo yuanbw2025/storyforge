@@ -21021,6 +21021,124 @@ test('MCP edits the native world tree and procedural map with scoped author appr
   } finally { await client.close() }
 })
 
+test('MCP resolves interrupted world map runs from the original native evidence', async ({ page }) => {
+  test.setTimeout(90_000)
+  const model = 'isolated-mcp-map-recovery'
+  const baseUrl = 'http://localhost:1234/v1'
+  await page.addInitScript(({ model, baseUrl }) => localStorage.setItem('storyforge-ai-config', JSON.stringify({
+    provider: 'ollama', apiKey: '', model, baseUrl, temperature: 0, maxTokens: 0,
+  })), { model, baseUrl })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl, model }, 64_000)
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls += 1
+    await route.abort('connectionreset')
+  })
+  await openHome(page)
+  const project = await createFixture(page, 'world-engine', '地图原生恢复世界')
+  const other = await createFixture(page, 'world-engine', '另一份世界')
+  await page.goto('./home/settings?project=' + project.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = () => invoke(client, 'world_map_get', { worldNodeId: project.worldNodeId })
+  try {
+    const starting = await view()
+    const generation = await invoke(client, 'world_map_generate', { requestKey: 'model-outcome-unknown-single-delivery',
+      worldNodeId: project.worldNodeId, expectedRevision: starting.result?.revision, mode: 'voronoi' })
+    expect(generation.state).toBe('awaiting_author')
+    expect(calls).toBe(0)
+    await approve()
+    await expect.poll(async () => ((await view()).result?.recovery as { action?: string; state?: string } | null)?.state).toBe('paused')
+    const unknown = (await view()).result?.recovery as { action: string; runId: number; expectedLastSequence: number }
+    expect(unknown.action).toBe('abandon-run')
+    expect(calls).toBe(1)
+    const abandonArgs = { worldNodeId: project.worldNodeId, runId: unknown.runId, expectedLastSequence: unknown.expectedLastSequence,
+      change: { action: 'abandon-run' }, requestKey: 'author-abandons-exact-unknown-map' }
+    expect((await invoke(client, 'world_map_recover', { ...abandonArgs, worldNodeId: other.worldNodeId, requestKey: 'foreign-map-recovery-denied' })).state).toBe('not_available')
+    const abandon = await invoke(client, 'world_map_recover', abandonArgs)
+    expect(abandon.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/放弃中断的地图运行/)).toBeVisible()
+    await approve()
+    const abandoned = await waitForOperation(client, abandon.operationId!, 'cancelled', 10_000)
+    expect(abandoned.result).toMatchObject({ runId: unknown.runId, lastSequence: unknown.expectedLastSequence + 1, state: 'cancelled' })
+    expect((await view()).result).toMatchObject({ hasSavedMap: false, recovery: null })
+
+    const interrupted = await page.evaluate(async ({ projectId, worldNodeId, nodeName }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const { generateWorldMapConfigCandidateV1 } = await load<typeof import('../../src/lib/agent/run/world-map-config-durable')>('/storyforge/src/lib/agent/run/world-map-config-durable.ts')
+      let runId = 0
+      try {
+        await generateWorldMapConfigCandidateV1({ scope: await resolveScopeLike(projectId), worldGroupId: null, worldNodeId,
+          runAI: async () => JSON.stringify({ seed: 'mcp-resume-original-map', mapName: nodeName, pointCount: 5000, landRatio: 0.66,
+            continentCount: 1, stateCount: 2, burgDensity: 0.2, temperatureShift: 0, precipitationFactor: 1,
+            heightmapTemplate: 'pangea', namingStyle: 'chinese', stateNames: ['起风之陆', '冷潮之陆'], burgNames: ['灯塔港', '听海城'], riverNames: ['溯湾河'],
+            spatialEntities: [], spatialRelations: [] }),
+          onDurableBoundary(boundary, snapshot) {
+            if (boundary === 'candidate.checkpoint') {
+              runId = snapshot.run.id
+              throw new Error('interrupt after durable map checkpoint')
+            }
+          },
+        })
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== 'interrupt after durable map checkpoint') throw error
+      }
+      if (!runId) throw new Error('The native map checkpoint fixture was not created.')
+      return runId
+    }, { projectId: project.projectId, worldNodeId: project.worldNodeId, nodeName: project.nodeName })
+    const original = await view()
+    const recoverable = original.result?.recovery as { action: string; runId: number; expectedLastSequence: number; candidateHash: string }
+    expect(original.result?.candidate).toBeNull()
+    expect(recoverable).toMatchObject({ action: 'restore-candidate', runId: interrupted, candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const restoreArgs = { worldNodeId: project.worldNodeId, runId: interrupted, expectedLastSequence: recoverable.expectedLastSequence,
+      change: { action: 'restore-candidate', candidateHash: recoverable.candidateHash }, requestKey: 'restore-exact-native-map-checkpoint' }
+    expect((await invoke(client, 'world_map_recover', { ...restoreArgs, expectedLastSequence: recoverable.expectedLastSequence + 1, requestKey: 'old-map-checkpoint-denied' })).state).toBe('conflict')
+    const restore = await invoke(client, 'world_map_recover', restoreArgs)
+    expect(restore.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/找回已保存的地图候选/)).toBeVisible()
+    expect((await view()).result?.candidate).toBeNull()
+    await approve()
+    const restored = await waitForOperation(client, restore.operationId!, 'candidate_ready', 10_000)
+    expect(restored.result).toMatchObject({ runId: interrupted, state: 'awaiting_confirmation', candidateHash: recoverable.candidateHash })
+    expect((await view()).result).toMatchObject({ hasSavedMap: false, recovery: null, candidate: { runId: interrupted, candidateHash: recoverable.candidateHash } })
+    const disclosure = { worldNodeId: project.worldNodeId, runId: interrupted, candidateHash: recoverable.candidateHash }
+    expect((await invoke(client, 'world_map_candidate_read', { ...disclosure, format: 'json',
+      candidateHash: '0'.repeat(64), requestKey: 'changed-map-candidate-digest-denied' })).state).toBe('conflict')
+    for (const format of ['json', 'png'] as const) {
+      const pending = await invoke(client, 'world_map_candidate_read', { ...disclosure, format, requestKey: 'disclose-recovered-map-' + format })
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      const artifact = await waitForOperation(client, pending.operationId!, 'completed', 10_000)
+      const attachment = artifact.result?.attachment as McpTestAttachment
+      const bytes = await readMcpAttachment(client, attachment)
+      if (format === 'json') {
+        expect(attachment.sha256).toBe(restored.result?.mapConfigHash)
+        expect(JSON.parse(bytes.toString())).toMatchObject({ seed: 'mcp-resume-original-map', mapName: project.nodeName })
+      } else {
+        expect(attachment.mimeType).toBe('image/png')
+        expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+      }
+    }
+    expect((await view()).result?.hasSavedMap).toBe(false)
+    const reject = await invoke(client, 'world_map_reject', { runId: interrupted, worldNodeId: project.worldNodeId,
+      candidateHash: recoverable.candidateHash, requestKey: 'finish-recovered-map-through-native-review' })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, reject.operationId!, 'cancelled', 10_000)
+    await simulateMcpReplyLoss(page, abandon.operationId!)
+    await simulateMcpReplyLoss(page, restore.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, abandon.operationId!, 'cancelled')).result).toEqual(abandoned.result)
+    expect((await waitForOperation(client, restore.operationId!, 'candidate_ready')).result).toEqual(restored.result)
+    expect((await view()).result).toMatchObject({ hasSavedMap: false, candidate: null, recovery: null })
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP recovers only the original native world map rejection after a lost reply', async ({ page }) => {
   test.setTimeout(65_000)
   await openHome(page)
