@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -83,6 +85,7 @@ export interface TextOpenWorldProgressionCatalogsModelExecutionV1 {
 }
 
 export type TextOpenWorldProgressionCatalogsModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -617,14 +620,14 @@ export async function rebuildTextOpenWorldProgressionCatalogsFromAuthorEditableD
   return validateTextOpenWorldProgressionCatalogsV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldProgressionCatalogsInputContextV1): string {
+function systemPrompt(context: TextOpenWorldProgressionCatalogsInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Progression与Skill Catalog Designer。你只设计技能与状态语义和有界战斗参数；20级经验曲线、自动属性成长、稳定键、需求归属以及Action/Effect/Condition/Quest绑定由代码生成。',
-    `skillDemands共有${context.skillDemands.length}项，必须按demandNumber精确覆盖一次。player-initial的title/description和全部机制必须与fixed字段一致；level-progression要形成无职业系统的长期成长；quest-requirement要兑现semanticBrief/requestedTraits。`,
-    'activation只能active/passive，kind只能attack/status/resource/recovery，target只能self/single-enemy/all-enemies，scalingAttribute只能power/vitality/agility/null。passive必须self、0消耗、0冷却；主动attack不能self；主动recovery/resource必须self；主动attack/recovery/resource应声明符合语义的scalingAttribute，status与passive使用null。主动attack必须填写完整combatPowerNumerator/Denominator/flatDamage，其他技能三个战斗公式字段必须全为null。',
-    'resourceCost为0到20整数，cooldownTurns为0到10整数，priority为0到1000整数；攻击倍率分子0到20、分母1到20、flatDamage 0到1000。不要输出Action、Effect、Condition、Quest、状态施加规则或任何目录键。',
-    '另设计1到6个状态词典项，只给title、description、polarity(beneficial/harmful/neutral)，用于后序技能/战斗选择，不代表已绑定Effect。技能和状态标题均不得重复。',
-    '只输出字段精确的JSON：',
+    sfProductionInstructionText(locale, "/source_66523a9d1dfc7da0ef374706", '你是StoryForge文字开放世界Progression与Skill Catalog Designer。你只设计技能与状态语义和有界战斗参数；20级经验曲线、自动属性成长、稳定键、需求归属以及Action/Effect/Condition/Quest绑定由代码生成。'),
+    ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_0864500fb3adb0c395da802e", `skillDemands共有${sfInstructionP0}项，必须按demandNumber精确覆盖一次。player-initial的title/description和全部机制必须与fixed字段一致；level-progression要形成无职业系统的长期成长；quest-requirement要兑现semanticBrief/requestedTraits。`, {p0:sfInstructionP0}))(`${(context.skillDemands.length)}`),
+    sfProductionInstructionText(locale, "/source_2620139a2d08d62fd79e9972", 'activation只能active/passive，kind只能attack/status/resource/recovery，target只能self/single-enemy/all-enemies，scalingAttribute只能power/vitality/agility/null。passive必须self、0消耗、0冷却；主动attack不能self；主动recovery/resource必须self；主动attack/recovery/resource应声明符合语义的scalingAttribute，status与passive使用null。主动attack必须填写完整combatPowerNumerator/Denominator/flatDamage，其他技能三个战斗公式字段必须全为null。'),
+    sfProductionInstructionText(locale, "/source_3a7217d0f6b7bd0244e69f68", 'resourceCost为0到20整数，cooldownTurns为0到10整数，priority为0到1000整数；攻击倍率分子0到20、分母1到20、flatDamage 0到1000。不要输出Action、Effect、Condition、Quest、状态施加规则或任何目录键。'),
+    sfProductionInstructionText(locale, "/source_6482b10c07236a26b652968e", '另设计1到6个状态词典项，只给title、description、polarity(beneficial/harmful/neutral)，用于后序技能/战斗选择，不代表已绑定Effect。技能和状态标题均不得重复。'),
+    sfProductionInstructionText(locale, "/source_0012c3f653d9164410da96cd", '只输出字段精确的JSON：'),
     '{"schema":"storyforge.text-open-world-progression-catalogs-draft","version":1,"skills":[{"demandNumber":1,"title":"...","description":"...","tags":["..."],"activation":"active","kind":"attack","target":"single-enemy","scalingAttribute":"power","priority":100,"resourceCost":0,"cooldownTurns":0,"combatPowerNumerator":1,"combatPowerDenominator":1,"flatDamage":0}],"statuses":[{"title":"...","description":"...","polarity":"beneficial"}]}',
   ].join('\n')
 }
@@ -636,7 +639,7 @@ async function defaultModelRunner(input: Parameters<TextOpenWorldProgressionCata
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
     messages: [
       { role: 'system', content: input.system },
-      { role: 'user', content: `以下是已登记并验签的成长目录输入：\n<progression-catalog-input>\n${input.contextText}\n</progression-catalog-input>` },
+      { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_6cfe8963548bbda6bc135af4", `以下是已登记并验签的成长目录输入：\n<progression-catalog-input>\n${sfInstructionP02}\n</progression-catalog-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) },
     ],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
@@ -663,9 +666,10 @@ export function createTextOpenWorldProgressionCatalogsExecutorV1(options: {
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_6c16f6e87a384605b251449c",'Progression Catalog缺少文本capability binding'))
     const context = await parseContext(execution.contextText)
-    const prompt = systemPrompt(context)
+    const prompt = systemPrompt(context, execution.instructionLocale)
     const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: prompt, contextText: execution.contextText,

@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -64,6 +66,7 @@ export interface TextOpenWorldEncounterCatalogModelExecutionV1 {
 }
 
 export type TextOpenWorldEncounterCatalogModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -520,21 +523,21 @@ export async function rebuildTextOpenWorldEncounterCatalogFromAuthorEditableDraf
   return validateTextOpenWorldEnemyEncounterCatalogV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldEncounterCatalogInputContextV1): string {
+function systemPrompt(context: TextOpenWorldEncounterCatalogInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Enemy与Encounter Catalog Designer。你为每项encounterDemand设计一个敌人和一个可玩的单组遭遇；代码负责稳定键、数值公式、技能策略、任务消费者、奖励/掉落预留和运行绑定。',
-    `encounterDemands共有${context.encounterDemands.length}项，必须按demandNumber顺序精确覆盖。语义必须服从需求的title/description/requestedTraits、regionKey和候选地点；locationNumber是一基candidateLocationKeys序号。`,
+    sfProductionInstructionText(locale, "/source_9542195641fa83091d306c9c", '你是StoryForge文字开放世界Enemy与Encounter Catalog Designer。你为每项encounterDemand设计一个敌人和一个可玩的单组遭遇；代码负责稳定键、数值公式、技能策略、任务消费者、奖励/掉落预留和运行绑定。'),
+    ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_9a23c9733d36f0ea25cbb0b2", `encounterDemands共有${sfInstructionP0}项，必须按demandNumber顺序精确覆盖。语义必须服从需求的title/description/requestedTraits、regionKey和候选地点；locationNumber是一基candidateLocationKeys序号。`, {p0:sfInstructionP0}))(`${(context.encounterDemands.length)}`),
     ...(context.version === 2 ? [
-      '跨地区需求的regionKey只是关联起始地区；敌人和遭遇的最终地区由所选地点的真实归属确定。locationNumber只能从本条需求的下列编号选取，不是全地图地点编号；不得把风沙、心理压力或友善居民编成可攻击敌人。',
+      sfProductionInstructionText(locale, "/source_df124913ece777d7e40cc27d", '跨地区需求的regionKey只是关联起始地区；敌人和遭遇的最终地区由所选地点的真实归属确定。locationNumber只能从本条需求的下列编号选取，不是全地图地点编号；不得把风沙、心理压力或友善居民编成可攻击敌人。'),
       JSON.stringify(context.encounterDemands.map(demand => ({ demandNumber: demand.demandNumber,
         locationOptions: demand.candidateLocationKeys.map((locationKey, index) => ({ locationNumber: index + 1, locationKey,
           regionKey: context.regionNarrativePacks.packs.find(pack => pack.locationPlans.some(plan => plan.locationKey === locationKey))!.regionKey,
         })),
       }))),
     ] : []),
-    `enemyArchetype只能balanced/brute/swift/armored；recommendedLevel为${context.gameplayRuleset.progression.acceptanceLevelRange.minimum}到${context.gameplayRuleset.progression.acceptanceLevelRange.maximum}；intensity只能ordinary/dangerous/boss；enemyCount为1到5。若多个敌人属于同一家族，在enemyTags中使用完全一致的enemy-family:家族名标记；代码只把该标记编译成共享familyKey，不允许模型直接写运行键。保护需求通常不能靠极端等级制造主线锁死，首版战斗失败始终可重试或无代价复活。`,
-    '只写敌人、遭遇的可见语义和开战/胜利/失败文本。不要输出属性数值、技能键、任务键、奖励、掉落、Action、Effect、Condition或媒资引用。敌人与遭遇标题分别不得重复。',
-    '只输出字段精确的JSON：',
+    ((sfInstructionP02,sfInstructionP1) => sfProductionInstructionText(locale, "/source_13f0182386c83e6a1ffe036b", `enemyArchetype只能balanced/brute/swift/armored；recommendedLevel为${sfInstructionP02}到${sfInstructionP1}；intensity只能ordinary/dangerous/boss；enemyCount为1到5。若多个敌人属于同一家族，在enemyTags中使用完全一致的enemy-family:家族名标记；代码只把该标记编译成共享familyKey，不允许模型直接写运行键。保护需求通常不能靠极端等级制造主线锁死，首版战斗失败始终可重试或无代价复活。`, {p0:sfInstructionP02,p1:sfInstructionP1}))(`${(context.gameplayRuleset.progression.acceptanceLevelRange.minimum)}`,`${(context.gameplayRuleset.progression.acceptanceLevelRange.maximum)}`),
+    sfProductionInstructionText(locale, "/source_17b98b3787c9710cad6e3d8f", '只写敌人、遭遇的可见语义和开战/胜利/失败文本。不要输出属性数值、技能键、任务键、奖励、掉落、Action、Effect、Condition或媒资引用。敌人与遭遇标题分别不得重复。'),
+    sfProductionInstructionText(locale, "/source_0012c3f653d9164410da96cd", '只输出字段精确的JSON：'),
     '{"schema":"storyforge.text-open-world-encounter-catalog-draft","version":1,"encounters":[{"demandNumber":1,"enemyTitle":"...","enemyDescription":"...","enemyTags":["..."],"enemyArchetype":"balanced","encounterTitle":"...","encounterDescription":"...","locationNumber":1,"recommendedLevel":1,"intensity":"ordinary","enemyCount":1,"openingText":"...","victoryText":"...","defeatText":"..."}]}',
   ].join('\n')
 }
@@ -544,7 +547,7 @@ async function defaultModelRunner(input: Parameters<TextOpenWorldEncounterCatalo
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `以下是已登记并验签的敌人与遭遇目录输入：\n<encounter-catalog-input>\n${input.contextText}\n</encounter-catalog-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP03) => sfProductionInstructionText(input.instructionLocale, "/source_fa66d7e0f5b6163c3f08a597", `以下是已登记并验签的敌人与遭遇目录输入：\n<encounter-catalog-input>\n${sfInstructionP03}\n</encounter-catalog-input>`, {p0:sfInstructionP03}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -566,8 +569,9 @@ export function createTextOpenWorldEncounterCatalogExecutorV1(options: {
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_81e0784f4039b09089bda1fe",'Encounter Catalog缺少文本capability binding'))
-    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context); const startedAt = performance.now()
+    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context, execution.instructionLocale); const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: prompt, contextText: execution.contextText,

@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -88,6 +90,7 @@ export interface TextOpenWorldQuestSkeletonsModelExecutionV1 {
 }
 
 export type TextOpenWorldQuestSkeletonsModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -951,16 +954,16 @@ export async function rebuildTextOpenWorldQuestSkeletonsFromAuthorEditableDraftV
   return validateTextOpenWorldQuestSkeletonArtifactsV1({ artifacts, context })
 }
 
-function systemPrompt(context: TextOpenWorldQuestSkeletonsInputContextV1): string {
+function systemPrompt(context: TextOpenWorldQuestSkeletonsInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Quest Architect。你把每个主线Stage、重要故事Stage、普通任务种子和地区任务模板各编译成一个任务骨架，只描述故事动机、玩家体验、阶段目的、Objective意图与所需内容，不生成正式Quest/Action/Condition/Effect/NPC/敌人/物品/奖励键。',
-    `questSources共有${context.questSources.length}项。必须按sourceKind分别使用一基sourceNumber并且每项精确覆盖一次；不能合并、遗漏或新增任务来源。mainline-stage/significant-stage固定无限等待、不可放弃或永久失败；ordinary-seed可放弃并重接，template-seed由地区导演实例化；后两类可选择waits或timed，timed必须给60到10080分钟。`,
-    '每个任务写1到4个Stage，每Stage写1到5个Objective且至少一个必做。Objective的playerIntent只能是dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact；combat必须提出enemy或encounter需求。',
-    '每个Objective必须提出1到8项内容需求。kind只能是actor/faction/enemy/encounter/item/equipment/material/skill/recipe/vendor/reward/action/location-interaction；用title、description、requestedTraits、minimumCount描述能力，不得写目录键或数值Effect。同kind同title若重复，定义必须完全一致，代码会合并消费者。若kind=item且物品必须在运行时作为可消耗道具使用，requestedTraits必须包含保留标记runtime-consumable；普通杂物不得使用该标记。',
-    '每个mainline-stage任务至少有一项protected需求，每个significant-stage至少有一项important或protected需求，确保关键角色、线索、战斗或访问路径能由后序目录明确保护。ordinary/template通常使用ordinary需求。',
-    '任务的标题、前提、故事动机和玩家体验必须与对应source一致，并将自然语言“目标”拆成玩家能完成的Objective，不要写成剧情摘要。抵达地点绝不是唯一启动条件；正式生命周期、奖励、条件、Action和目录绑定由代码与后序QuestFinalize完成。',
-    '只输出一个JSON对象，字段必须精确为：',
-    '{"schema":"storyforge.text-open-world-quest-skeletons-draft","version":1,"quests":[{"sourceKind":"mainline-stage","sourceNumber":1,"title":"...","premise":"...","storyMotivation":"...","intendedPlayerExperience":"...","timePolicy":"waits","expirationMinutes":null,"stages":[{"title":"...","purpose":"...","completionIntent":"...","objectives":[{"title":"...","playerIntent":"investigate","successDescription":"...","optional":false,"requirements":[{"kind":"actor","title":"...","description":"...","requestedTraits":["关键线索可重新获取"],"minimumCount":1,"criticality":"protected"}]}]}]}]}',
+    sfProductionInstructionText(locale, "/source_d6fe5fda3bbb7f7220136a19", '你是StoryForge文字开放世界Quest Architect。你把每个主线Stage、重要故事Stage、普通任务种子和地区任务模板各编译成一个任务骨架，只描述故事动机、玩家体验、阶段目的、Objective意图与所需内容，不生成正式Quest/Action/Condition/Effect/NPC/敌人/物品/奖励键。'),
+    ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_567695a1591e0df1a877da94", `questSources共有${sfInstructionP0}项。必须按sourceKind分别使用一基sourceNumber并且每项精确覆盖一次；不能合并、遗漏或新增任务来源。mainline-stage/significant-stage固定无限等待、不可放弃或永久失败；ordinary-seed可放弃并重接，template-seed由地区导演实例化；后两类可选择waits或timed，timed必须给60到10080分钟。`, {p0:sfInstructionP0}))(`${(context.questSources.length)}`),
+    sfProductionInstructionText(locale, "/source_ec1b3ddcb0ee57f70d020506", '每个任务写1到4个Stage，每Stage写1到5个Objective且至少一个必做。Objective的playerIntent只能是dialogue/investigate/explore/combat/collect/craft/trade/choice/travel/interact；combat必须提出enemy或encounter需求。'),
+    sfProductionInstructionText(locale, "/source_3e24313cdca779c9a0038181", '每个Objective必须提出1到8项内容需求。kind只能是actor/faction/enemy/encounter/item/equipment/material/skill/recipe/vendor/reward/action/location-interaction；用title、description、requestedTraits、minimumCount描述能力，不得写目录键或数值Effect。同kind同title若重复，定义必须完全一致，代码会合并消费者。若kind=item且物品必须在运行时作为可消耗道具使用，requestedTraits必须包含保留标记runtime-consumable；普通杂物不得使用该标记。'),
+    sfProductionInstructionText(locale, "/source_56f70c448b5c6e7589fa1e75", '每个mainline-stage任务至少有一项protected需求，每个significant-stage至少有一项important或protected需求，确保关键角色、线索、战斗或访问路径能由后序目录明确保护。ordinary/template通常使用ordinary需求。'),
+    sfProductionInstructionText(locale, "/source_bdf80f7af30a747fd73fb41b", '任务的标题、前提、故事动机和玩家体验必须与对应source一致，并将自然语言“目标”拆成玩家能完成的Objective，不要写成剧情摘要。抵达地点绝不是唯一启动条件；正式生命周期、奖励、条件、Action和目录绑定由代码与后序QuestFinalize完成。'),
+    sfProductionInstructionText(locale, "/source_25cf72b879fcb484b2b03bc0", '只输出一个JSON对象，字段必须精确为：'),
+    sfProductionInstructionText(locale, "/source_032fce7f9f6f36f767f0435a", '{"schema":"storyforge.text-open-world-quest-skeletons-draft","version":1,"quests":[{"sourceKind":"mainline-stage","sourceNumber":1,"title":"...","premise":"...","storyMotivation":"...","intendedPlayerExperience":"...","timePolicy":"waits","expirationMinutes":null,"stages":[{"title":"...","purpose":"...","completionIntent":"...","objectives":[{"title":"...","playerIntent":"investigate","successDescription":"...","optional":false,"requirements":[{"kind":"actor","title":"...","description":"...","requestedTraits":["关键线索可重新获取"],"minimumCount":1,"criticality":"protected"}]}]}]}]}'),
   ].join('\n')
 }
 
@@ -975,7 +978,7 @@ async function defaultModelRunner(
     category: input.category,
     messages: [
       { role: 'system', content: input.system },
-      { role: 'user', content: `以下是已登记并验签的任务骨架生产输入：\n<quest-skeletons-input>\n${input.contextText}\n</quest-skeletons-input>` },
+      { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_03fb51448a4afa78d377d905", `以下是已登记并验签的任务骨架生产输入：\n<quest-skeletons-input>\n${sfInstructionP02}\n</quest-skeletons-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) },
     ],
     maximumOutputTokens: input.maximumOutputTokens,
     signal: input.signal,
@@ -1006,9 +1009,10 @@ export function createTextOpenWorldQuestSkeletonsExecutorV1(options: {
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_6b03f1c148db65e2f8d91381",'QuestSkeleton缺少文本capability binding'))
     const context = await parseContext(execution.contextText)
-    const prompt = systemPrompt(context)
+    const prompt = systemPrompt(context, execution.instructionLocale)
     const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId,
       requirementKey,
       expectedCapabilityHash: binding.bindingHash,

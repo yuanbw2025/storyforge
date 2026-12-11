@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -291,6 +292,8 @@ export class ProductProductionResultUnknownErrorV1 extends Error {
 }
 
 export interface ProductProductionTaskExecutionInputV1 {
+  /** Language captured in the authorized Brief, never the current UI setting. */
+  instructionLocale?: import('../../i18n/catalog').LangCode
   scope: WorkspaceScope
   productionId: number
   buildId: number
@@ -5187,6 +5190,7 @@ async function runClaimedTaskCore(input: {
   if (sourceProduction?.productType === 'text-open-world') await assertTextOpenWorldBuildNewWorkV1({
     scope: input.scope, productionId: input.productionId, buildId: input.build.id, operation: '开始制作 attempt',
   })
+  if (input.instructionLocale !== undefined) await prepareProjectCopyLocale(input.instructionLocale)
   const previous = snapshot.projection.steps[input.task.taskKey]
   const attempt = previous?.status === 'failed' ? previous.attempt + 1 : 1
   if (!previous) snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: input.task.taskKey })
@@ -5811,6 +5815,7 @@ async function runClaimedTaskCore(input: {
     assertAttemptCatalogAdmission()
     result = authorizedDirectResult?.result ?? await Promise.race([
       input.executor({
+        instructionLocale: input.instructionLocale,
         scope: input.scope, productionId: input.productionId, buildId: input.build.id,
         buildNumber: input.build.buildNumber, controlEpoch: input.build.controlEpoch,
         planHash: input.build.planHash, task: input.task,

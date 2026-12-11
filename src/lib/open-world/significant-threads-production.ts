@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -70,6 +72,7 @@ export interface TextOpenWorldSignificantThreadsModelExecutionV1 {
 }
 
 export type TextOpenWorldSignificantThreadsModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -878,18 +881,18 @@ export async function rebuildTextOpenWorldSignificantThreadsFromAuthorEditableDr
   return validateTextOpenWorldSignificantThreadsV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldSignificantThreadsInputContextV1): string {
+function systemPrompt(context: TextOpenWorldSignificantThreadsInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Significant Story Designer。你设计角色个人长篇、势力纷争或地区命运线的结构，不生成QuestDefinition、Scene正文、NPC/Faction目录、Condition、Effect、Reward或Action键。',
-    `必须精确生成${context.gameBrief.scale.significantStorylineCount}条重要故事线，并至少覆盖character、faction、region中的两种ownerKind。character/faction只是后续目录需要兑现的语义主人；region以regionNumbers首项为主人。`,
-    '每条线必须来自已交付sourceClaimKeys或StoryArc的storyBeatNumbers，并落到有效地区和地点。sourceClaimKeys只能使用selectedClaims；全部编号均是一基数组编号。',
-    '每个Stage的regionNumbers/locationNumbers必须分别是所属thread声明集合的子集，且Stage所列每个地点的所属地区必须包含在该Stage.regionNumbers中。跨区阶段需要同时扩大父thread和该Stage的声明，不得按地区重新编号地点。',
-    `局部后果闭集：kind=${JSON.stringify(CONSEQUENCE_KINDS)}，direction=${JSON.stringify(CONSEQUENCE_DIRECTIONS)}，magnitude=${JSON.stringify(CONSEQUENCE_MAGNITUDES)}；gameplayFocus只能取${JSON.stringify(GAMEPLAY_FOCUS)}。`,
-    '重要故事不可放弃、过期或永久失败，在每一阶段前后都可无限安全等待；玩家不参与时不施压。availableAfterMainlineStageNumber只描述可揭示窗口，不得要求修改、阻断或重写主线，不得单独改变核心目标或决定结局。抵达地点绝不能成为唯一触发。',
-    '每条线写3到6个顺序阶段，整线必须包含dialogue以及investigation/exploration/choice至少一种。每阶段写可游玩的playerGoals和1到4项局部后果计划；后果只能属于morality、faction-affinity、regional-state、npc-attitude、resource，不能写主线进度。',
-    '势力和地区群像不能只靠一句概述：conflictSides必须有2到4方并分别声明目标、可调动资源和当前压力；escalationSteps描述事态升级，atmosphereSignals描述通过传闻、环境、功能NPC和地方事件如何持续营造氛围。',
-    'supportingPromiseNumbers可以为空，且只能作为主线NarrativePromise的辅助回响，不能成为唯一建立或回收位置。不要输出稳定key、运行条件、数值Effect或任何已实现目录引用。',
-    '只输出一个JSON对象，字段必须精确为：',
+    sfProductionInstructionText(locale, "/source_b6fe210ec5c86388ef5fb63f", '你是StoryForge文字开放世界Significant Story Designer。你设计角色个人长篇、势力纷争或地区命运线的结构，不生成QuestDefinition、Scene正文、NPC/Faction目录、Condition、Effect、Reward或Action键。'),
+    ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_fcee8325f69699e3b057fa53", `必须精确生成${sfInstructionP0}条重要故事线，并至少覆盖character、faction、region中的两种ownerKind。character/faction只是后续目录需要兑现的语义主人；region以regionNumbers首项为主人。`, {p0:sfInstructionP0}))(`${(context.gameBrief.scale.significantStorylineCount)}`),
+    sfProductionInstructionText(locale, "/source_5bcf23daa3431b1915876923", '每条线必须来自已交付sourceClaimKeys或StoryArc的storyBeatNumbers，并落到有效地区和地点。sourceClaimKeys只能使用selectedClaims；全部编号均是一基数组编号。'),
+    sfProductionInstructionText(locale, "/source_897abe9299f3f9a4659a30bd", '每个Stage的regionNumbers/locationNumbers必须分别是所属thread声明集合的子集，且Stage所列每个地点的所属地区必须包含在该Stage.regionNumbers中。跨区阶段需要同时扩大父thread和该Stage的声明，不得按地区重新编号地点。'),
+    ((sfInstructionP02,sfInstructionP1,sfInstructionP2,sfInstructionP3) => sfProductionInstructionText(locale, "/source_df06dd1b387ba1540ccbb5eb", `局部后果闭集：kind=${sfInstructionP02}，direction=${sfInstructionP1}，magnitude=${sfInstructionP2}；gameplayFocus只能取${sfInstructionP3}。`, {p0:sfInstructionP02,p1:sfInstructionP1,p2:sfInstructionP2,p3:sfInstructionP3}))(`${(JSON.stringify(CONSEQUENCE_KINDS))}`,`${(JSON.stringify(CONSEQUENCE_DIRECTIONS))}`,`${(JSON.stringify(CONSEQUENCE_MAGNITUDES))}`,`${(JSON.stringify(GAMEPLAY_FOCUS))}`),
+    sfProductionInstructionText(locale, "/source_2f7bbca8925355dfb2799f94", '重要故事不可放弃、过期或永久失败，在每一阶段前后都可无限安全等待；玩家不参与时不施压。availableAfterMainlineStageNumber只描述可揭示窗口，不得要求修改、阻断或重写主线，不得单独改变核心目标或决定结局。抵达地点绝不能成为唯一触发。'),
+    sfProductionInstructionText(locale, "/source_5bd0d707b728fdd012dc8a7a", '每条线写3到6个顺序阶段，整线必须包含dialogue以及investigation/exploration/choice至少一种。每阶段写可游玩的playerGoals和1到4项局部后果计划；后果只能属于morality、faction-affinity、regional-state、npc-attitude、resource，不能写主线进度。'),
+    sfProductionInstructionText(locale, "/source_ada7525537ea71039d33614b", '势力和地区群像不能只靠一句概述：conflictSides必须有2到4方并分别声明目标、可调动资源和当前压力；escalationSteps描述事态升级，atmosphereSignals描述通过传闻、环境、功能NPC和地方事件如何持续营造氛围。'),
+    sfProductionInstructionText(locale, "/source_306b74f222caadf6825ed9a9", 'supportingPromiseNumbers可以为空，且只能作为主线NarrativePromise的辅助回响，不能成为唯一建立或回收位置。不要输出稳定key、运行条件、数值Effect或任何已实现目录引用。'),
+    sfProductionInstructionText(locale, "/source_25cf72b879fcb484b2b03bc0", '只输出一个JSON对象，字段必须精确为：'),
     '{"schema":"storyforge.text-open-world-significant-threads-draft","version":1,"threads":[{"ownerKind":"character","ownerTitle":"...","title":"...","summary":"...","centralConflict":"...","theme":"...","sourceClaimKeys":["source.claim.00001"],"storyBeatNumbers":[1,2],"regionNumbers":[1],"locationNumbers":[1,2],"supportingPromiseNumbers":[1],"availableAfterMainlineStageNumber":1,"conflictSides":[{"name":"...","goal":"...","resource":"...","pressure":"..."},{"name":"...","goal":"...","resource":"...","pressure":"..."}],"escalationSteps":["...","..."],"atmosphereSignals":["...","..."],"stages":[{"title":"...","summary":"...","dramaticQuestion":"...","regionNumbers":[1],"locationNumbers":[1],"gameplayFocus":["dialogue","investigation"],"playerGoals":["..."],"stageOutcome":"...","durationWeight":2,"localConsequences":[{"kind":"npc-attitude","direction":"increase","magnitude":"minor","description":"..."}]}]}]}',
   ].join('\n')
 }
@@ -905,7 +908,7 @@ async function defaultModelRunner(
     category: input.category,
     messages: [
       { role: 'system', content: input.system },
-      { role: 'user', content: `以下是已登记并验签的重要故事生产输入：\n<significant-threads-input>\n${input.contextText}\n</significant-threads-input>` },
+      { role: 'user', content: ((sfInstructionP03) => sfProductionInstructionText(input.instructionLocale, "/source_e2de0405d7b1a4f54d0ae92c", `以下是已登记并验签的重要故事生产输入：\n<significant-threads-input>\n${sfInstructionP03}\n</significant-threads-input>`, {p0:sfInstructionP03}))(`${(input.contextText)}`) },
     ],
     maximumOutputTokens: input.maximumOutputTokens,
     signal: input.signal,
@@ -937,9 +940,10 @@ export function createTextOpenWorldSignificantThreadsExecutorV1(options: {
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_ab6f697e14b162aa6ea19a12",'SignificantThreads缺少文本capability binding'))
     const context = await parseContext(execution.contextText)
-    const prompt = systemPrompt(context)
+    const prompt = systemPrompt(context, execution.instructionLocale)
     const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId,
       requirementKey,
       expectedCapabilityHash: binding.bindingHash,

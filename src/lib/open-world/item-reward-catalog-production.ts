@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -105,6 +107,7 @@ export interface TextOpenWorldItemRewardCatalogModelExecutionV1 {
 }
 
 export type TextOpenWorldItemRewardCatalogModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -749,32 +752,32 @@ export async function rebuildTextOpenWorldItemRewardCatalogFromAuthorEditableDra
   return validateTextOpenWorldItemRewardCatalogV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldItemRewardCatalogInputContextV1): string {
+function systemPrompt(context: TextOpenWorldItemRewardCatalogInputContextV1, locale?: LangCode): string {
   const rewardDemands = unpackTextOpenWorldRewardDemandsV1(context.rewardDemands)
   if (context.itemSourceContract === ITEM_SOURCE_CONTRACT_V1) return [
-    '你是StoryForge文字开放世界物品与奖励设计者。消费需求不是奖励；物品必须按真实玩法显式安排来源。代码负责数值、保护、稳定键与运行绑定。',
-    `按序精确覆盖${context.itemDemands.length}个items和${rewardDemands.length}个rewards。保留全部fixedTitle/fixedDescription/fixedEquipmentSlotKey；equipment才填写equipmentSlotKey，其他为null。`,
-    ...(Array.isArray(context.rewardDemands) ? [] : ['rewardDemands.rows按columns逐列给出完整奖励需求；每行对应原demandNumber，语义、来源与强制技能不变。']),
-    ...(Array.isArray(context.itemSourceChoices) ? [] : ['itemSourceChoices是无损表格：rows各列由columns命名；eligibleSetNumber/requiredSetNumber从1开始引用demandNumberSets，分别就是该来源的eligibleItemDemandNumbers/requiredItemDemandNumbers。来源choiceNumber不变；不得忽略任何行或集合。']),
-    'items.sourceChoiceNumbers只能选itemSourceChoices中eligibleItemDemandNumbers包含本物品的choiceNumber，最多16项。requiredItemDemandNumbers包含本物品的固定来源由代码自动加入，不要重复选择。除固定来源外每件物品至少一个来源。',
-    '依据上游description和requestedTraits安排：需制作安装的组件选craft；商店商品选vendor；普通送件和物证选对应acquisition；明确的前置任务奖励才选reward。不要为了过门给制作产物、送件或唯一物证添不相干的奖励/库存。每个craft候选恰好分配一个产物；每个vendor候选分配1到12个商品；一个reward最多4种物品，acquisition最多8种。配方原料须有非craft且非acquisition的实际来源，不能循环自供。',
-    'rewards只写标题与描述，物品由上述显式来源选择编译，不再输出optionalItemDemandNumbers。来源计划暂不等于来源已实现；后续配方、库存与领取必须精确履约。',
-    ...(context.itemDispositionContract ? ['ordinaryDeliveryCandidates每行是[物品demandNumber,唯一领取sourceChoiceNumber,后续交付objectiveNumber]。普通包件/借用夹具可在deliveryOnlyItemDemandNumbers按升序选择；所选物品必须仅选择该领取来源，由代码设为可丢弃、不可售、零价格，P8F必须单件领取和后续原子交付。未选择的物品保留原规则；无此用途输出空数组。'] : []),
-    '不要输出价格、经验、数量、Action、Effect、Condition或媒资引用。items与rewards标题各自不得重复。只输出字段精确JSON：',
+    sfProductionInstructionText(locale, "/source_5c602644ba7b667c0c397b51", '你是StoryForge文字开放世界物品与奖励设计者。消费需求不是奖励；物品必须按真实玩法显式安排来源。代码负责数值、保护、稳定键与运行绑定。'),
+    ((sfInstructionP0,sfInstructionP1) => sfProductionInstructionText(locale, "/source_e89ac33f5e6133bc5796053c", `按序精确覆盖${sfInstructionP0}个items和${sfInstructionP1}个rewards。保留全部fixedTitle/fixedDescription/fixedEquipmentSlotKey；equipment才填写equipmentSlotKey，其他为null。`, {p0:sfInstructionP0,p1:sfInstructionP1}))(`${(context.itemDemands.length)}`,`${(rewardDemands.length)}`),
+    ...(Array.isArray(context.rewardDemands) ? [] : [sfProductionInstructionText(locale, "/source_5b6389025c639ddfdc7b47f2", 'rewardDemands.rows按columns逐列给出完整奖励需求；每行对应原demandNumber，语义、来源与强制技能不变。')]),
+    ...(Array.isArray(context.itemSourceChoices) ? [] : [sfProductionInstructionText(locale, "/source_436826ecb3a725c50cec970a", 'itemSourceChoices是无损表格：rows各列由columns命名；eligibleSetNumber/requiredSetNumber从1开始引用demandNumberSets，分别就是该来源的eligibleItemDemandNumbers/requiredItemDemandNumbers。来源choiceNumber不变；不得忽略任何行或集合。')]),
+    sfProductionInstructionText(locale, "/source_0232eae84c2062a506ac3c97", 'items.sourceChoiceNumbers只能选itemSourceChoices中eligibleItemDemandNumbers包含本物品的choiceNumber，最多16项。requiredItemDemandNumbers包含本物品的固定来源由代码自动加入，不要重复选择。除固定来源外每件物品至少一个来源。'),
+    sfProductionInstructionText(locale, "/source_f4ef1e75ee5e1692c43ba5d7", '依据上游description和requestedTraits安排：需制作安装的组件选craft；商店商品选vendor；普通送件和物证选对应acquisition；明确的前置任务奖励才选reward。不要为了过门给制作产物、送件或唯一物证添不相干的奖励/库存。每个craft候选恰好分配一个产物；每个vendor候选分配1到12个商品；一个reward最多4种物品，acquisition最多8种。配方原料须有非craft且非acquisition的实际来源，不能循环自供。'),
+    sfProductionInstructionText(locale, "/source_39e746177113f6ce9234b3f6", 'rewards只写标题与描述，物品由上述显式来源选择编译，不再输出optionalItemDemandNumbers。来源计划暂不等于来源已实现；后续配方、库存与领取必须精确履约。'),
+    ...(context.itemDispositionContract ? [sfProductionInstructionText(locale, "/source_daec05ddb81f873385af72b1", 'ordinaryDeliveryCandidates每行是[物品demandNumber,唯一领取sourceChoiceNumber,后续交付objectiveNumber]。普通包件/借用夹具可在deliveryOnlyItemDemandNumbers按升序选择；所选物品必须仅选择该领取来源，由代码设为可丢弃、不可售、零价格，P8F必须单件领取和后续原子交付。未选择的物品保留原规则；无此用途输出空数组。')] : []),
+    sfProductionInstructionText(locale, "/source_0e3971d127d80bec755650a0", '不要输出价格、经验、数量、Action、Effect、Condition或媒资引用。items与rewards标题各自不得重复。只输出字段精确JSON：'),
     `{"schema":"storyforge.text-open-world-item-reward-catalog-draft","version":${context.itemDispositionContract ? '3,"deliveryOnlyItemDemandNumbers":[]' : '2'},"items":[{"demandNumber":1,"title":"...","description":"...","tags":["..."],"equipmentSlotKey":"weapon","sourceChoiceNumbers":[]}],"rewards":[{"demandNumber":1,"title":"...","description":"..."}]}`,
   ].join('\n')
   return [
-    '你是StoryForge文字开放世界Item与Reward Catalog Designer。你设计物品和奖励的世界化语义；代码负责物品种类/保护、稳定键、装备数值、经验货币预算、强制任务物品/技能奖励、掉落来源和全部运行绑定。',
-    `itemDemands共${context.itemDemands.length}项，必须按demandNumber顺序精确覆盖。plannedKind由代码冻结；只有equipment填写equipmentSlotKey，其他必须null。fixedTitle/fixedDescription/fixedEquipmentSlotKey存在时不得改写。`,
-    `rewardDemands共${rewardDemands.length}项，必须按demandNumber顺序精确覆盖。optionalItemDemandNumbers最多3项，只能选择非player-initial物品需求；mandatoryItemDemandNumbers和mandatorySkillKeys由代码自动加入，不要重复考虑。`,
-    '不要输出价格、属性加成、经验、货币、数量、Action、Effect、Condition、QuestKey、DropTable或媒资引用。物品标题和奖励标题各自不得重复。',
-    '只输出字段精确的JSON：',
+    sfProductionInstructionText(locale, "/source_e97d5c0ec7f393b6b67e435d", '你是StoryForge文字开放世界Item与Reward Catalog Designer。你设计物品和奖励的世界化语义；代码负责物品种类/保护、稳定键、装备数值、经验货币预算、强制任务物品/技能奖励、掉落来源和全部运行绑定。'),
+    ((sfInstructionP02) => sfProductionInstructionText(locale, "/source_f14dd1da789d387d3fd9c69b", `itemDemands共${sfInstructionP02}项，必须按demandNumber顺序精确覆盖。plannedKind由代码冻结；只有equipment填写equipmentSlotKey，其他必须null。fixedTitle/fixedDescription/fixedEquipmentSlotKey存在时不得改写。`, {p0:sfInstructionP02}))(`${(context.itemDemands.length)}`),
+    ((sfInstructionP03) => sfProductionInstructionText(locale, "/source_d4fb8a12ece3a0f2d24c7223", `rewardDemands共${sfInstructionP03}项，必须按demandNumber顺序精确覆盖。optionalItemDemandNumbers最多3项，只能选择非player-initial物品需求；mandatoryItemDemandNumbers和mandatorySkillKeys由代码自动加入，不要重复考虑。`, {p0:sfInstructionP03}))(`${(rewardDemands.length)}`),
+    sfProductionInstructionText(locale, "/source_c103ba42262f512bd172eb86", '不要输出价格、属性加成、经验、货币、数量、Action、Effect、Condition、QuestKey、DropTable或媒资引用。物品标题和奖励标题各自不得重复。'),
+    sfProductionInstructionText(locale, "/source_0012c3f653d9164410da96cd", '只输出字段精确的JSON：'),
     '{"schema":"storyforge.text-open-world-item-reward-catalog-draft","version":1,"items":[{"demandNumber":1,"title":"...","description":"...","tags":["..."],"equipmentSlotKey":"weapon"}],"rewards":[{"demandNumber":1,"title":"...","description":"...","optionalItemDemandNumbers":[]}]}',
   ].join('\n')
 }
 
-function modelInput(contextText: string): string {
-  return `以下是已登记并验签的物品奖励目录输入：\n<item-reward-catalog-input>\n${contextText}\n</item-reward-catalog-input>`
+function modelInput(contextText: string, locale?: LangCode): string {
+  return ((sfInstructionP04) => sfProductionInstructionText(locale, "/source_7e8b3758def921f29af43dbd", `以下是已登记并验签的物品奖励目录输入：\n<item-reward-catalog-input>\n${sfInstructionP04}\n</item-reward-catalog-input>`, {p0:sfInstructionP04}))(`${(contextText)}`)
 }
 
 async function defaultModelRunner(input: Parameters<TextOpenWorldItemRewardCatalogModelRunnerV1>[0]): Promise<TextOpenWorldItemRewardCatalogModelExecutionV1> {
@@ -782,7 +785,7 @@ async function defaultModelRunner(input: Parameters<TextOpenWorldItemRewardCatal
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: modelInput(input.contextText) }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: modelInput(input.contextText, input.instructionLocale) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -803,8 +806,9 @@ export function createTextOpenWorldItemRewardCatalogExecutorV1(options: {
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_9ec45c542c53f3d1559c2ccc",'ItemReward Catalog需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!; const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_7ed80825d35967492ff47aa0",'ItemReward Catalog缺少文本capability binding'))
-    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context); const startedAt = performance.now()
+    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context, execution.instructionLocale); const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: prompt, contextText: execution.contextText,
@@ -825,7 +829,7 @@ export function createTextOpenWorldItemRewardCatalogExecutorV1(options: {
       }],
       passedGateIds: [...execution.task.acceptanceGateIds],
       usage: {
-        modelCalls: 1, inputTokens: response.usage?.inputTokens ?? estimateTokens(modelInput(execution.contextText) + prompt),
+        modelCalls: 1, inputTokens: response.usage?.inputTokens ?? estimateTokens(modelInput(execution.contextText, execution.instructionLocale) + prompt),
         outputTokens: response.usage?.outputTokens ?? estimateTokens(response.output), mediaCalls: 0, costUsd: null,
         durationMs: Math.max(0, Math.round(performance.now() - startedAt)), storageBytes: 0,
       },

@@ -3820,6 +3820,7 @@ export async function executeProductProductionCommand(input: {
     }
     const aiState = useAIConfigStore.getState()
     preparedCreatorStart = await createTextOpenWorldCreatorStartPreparationV1({
+      instructionLocale: command.instructionLocale,
       scope,
       productionId: input.productionId!,
       briefRevision: command.briefRevision,

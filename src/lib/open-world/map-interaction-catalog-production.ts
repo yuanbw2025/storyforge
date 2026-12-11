@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -71,6 +73,7 @@ export interface TextOpenWorldMapInteractionModelExecutionV1 {
 }
 
 export type TextOpenWorldMapInteractionModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -449,12 +452,12 @@ export async function rebuildTextOpenWorldMapInteractionCatalogFromAuthorEditabl
   return validateTextOpenWorldMapInteractionCatalogV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldMapInteractionInputContextV1): string {
+function systemPrompt(context: TextOpenWorldMapInteractionInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Map Interaction Catalog Designer。地图拓扑、地点、道路、旅行、快旅、SVG坐标、提前到达和任务触发安全全部由代码冻结；你只把每项需求写成与地点生活和任务语境一致的可点击交互。',
-    `interactions共${context.interactionDemands.length}项，必须按demandNumber顺序精确覆盖。kind和locationNumber只能从每项candidateKinds/candidateLocationKeys编号中选择。`,
-    'playerPrompt写成玩家界面可直接点击或理解的短动作。不得新增地区/地点/道路，不得声明到达自动接取/推进任务，不得输出Action、Effect、Condition、Scene、QuestKey、坐标或媒资引用。',
-    '只输出字段精确的JSON：',
+    sfProductionInstructionText(locale, "/source_4f939f34208f181eb0ee1b3e", '你是StoryForge文字开放世界Map Interaction Catalog Designer。地图拓扑、地点、道路、旅行、快旅、SVG坐标、提前到达和任务触发安全全部由代码冻结；你只把每项需求写成与地点生活和任务语境一致的可点击交互。'),
+    ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_299451a220ff0daaed4bc0a4", `interactions共${sfInstructionP0}项，必须按demandNumber顺序精确覆盖。kind和locationNumber只能从每项candidateKinds/candidateLocationKeys编号中选择。`, {p0:sfInstructionP0}))(`${(context.interactionDemands.length)}`),
+    sfProductionInstructionText(locale, "/source_4e98d33ccd8df347b9f146e1", 'playerPrompt写成玩家界面可直接点击或理解的短动作。不得新增地区/地点/道路，不得声明到达自动接取/推进任务，不得输出Action、Effect、Condition、Scene、QuestKey、坐标或媒资引用。'),
+    sfProductionInstructionText(locale, "/source_0012c3f653d9164410da96cd", '只输出字段精确的JSON：'),
     '{"schema":"storyforge.text-open-world-map-interaction-draft","version":1,"interactions":[{"demandNumber":1,"title":"...","description":"...","playerPrompt":"...","kind":"explore","locationNumber":1}]}',
   ].join('\n')
 }
@@ -464,7 +467,7 @@ async function defaultModelRunner(input: Parameters<TextOpenWorldMapInteractionM
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `以下是已登记并验签的地图交互目录输入：\n<map-interaction-input>\n${input.contextText}\n</map-interaction-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_8469552b963db0c0d080c388", `以下是已登记并验签的地图交互目录输入：\n<map-interaction-input>\n${sfInstructionP02}\n</map-interaction-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -485,8 +488,9 @@ export function createTextOpenWorldMapInteractionCatalogExecutorV1(options: {
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_951a9e4b6a33ead22becd5a9",'Map Interaction需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!; const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_b3ce51b1e153fbf79b792219",'Map Interaction缺少文本capability binding'))
-    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context); const startedAt = performance.now()
+    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context, execution.instructionLocale); const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: prompt, contextText: execution.contextText,

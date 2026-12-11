@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -84,6 +86,7 @@ export interface TextOpenWorldCraftingEconomyModelExecutionV1 {
 }
 
 export type TextOpenWorldCraftingEconomyModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -621,14 +624,14 @@ export async function rebuildTextOpenWorldCraftingEconomyCatalogFromAuthorEditab
   return validateTextOpenWorldCraftingEconomyCatalogV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldCraftingEconomyInputContextV1): string {
+function systemPrompt(context: TextOpenWorldCraftingEconomyInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界Crafting与Economy Catalog Designer。你只设计符合地区与任务语境的配方/商店语义，并从代码提供的候选地点和物品中选择；代码负责稳定键、数量、价格、库存、来源/消耗闭环、反套利与运行绑定。',
-    `recipes共${context.recipeDemands.length}项、vendors共${context.vendorDemands.length}项，必须按demandNumber顺序精确覆盖。候选编号均从1开始，不得越界。`,
+    sfProductionInstructionText(locale, "/source_fd62619269feef5784ff3da9", '你是StoryForge文字开放世界Crafting与Economy Catalog Designer。你只设计符合地区与任务语境的配方/商店语义，并从代码提供的候选地点和物品中选择；代码负责稳定键、数量、价格、库存、来源/消耗闭环、反套利与运行绑定。'),
+    ((sfInstructionP0,sfInstructionP1) => sfProductionInstructionText(locale, "/source_9a90cd6bae0e5527df43e4c6", `recipes共${sfInstructionP0}项、vendors共${sfInstructionP1}项，必须按demandNumber顺序精确覆盖。候选编号均从1开始，不得越界。`, {p0:sfInstructionP0,p1:sfInstructionP1}))(`${(context.recipeDemands.length)}`,`${(context.vendorDemands.length)}`),
     hasTextOpenWorldExplicitItemSourcesV1(context.itemRewardCatalog)
-      ? 'recipe的category必须匹配所选产物种类（misc对应tool），原料和产物不得是同一物品。配方必须使用已冻结的唯一产物候选；原料须有独立来源。商店inventoryItemNumbers必须精确覆盖itemSourcePlans中kind=vendor且sourceKey等于本店sourceDemandKey的1到12项商品，不得增减或补发制作专属产物。不得输出价格、数量、角色Key、Action、Effect、Condition、QuestKey、运行绑定或媒资。'
-      : 'recipe的category必须匹配所选产物种类（misc对应tool），原料和产物不得是同一物品。商店inventoryItemNumbers选择1到12项非关键物品；代码会补齐普通货物。不得输出价格、数量、角色Key、Action、Effect、Condition、QuestKey、运行绑定或媒资。',
-    '只输出字段精确的JSON：',
+      ? sfProductionInstructionText(locale, "/source_8ff8fbf7fda348c6145b1d66", 'recipe的category必须匹配所选产物种类（misc对应tool），原料和产物不得是同一物品。配方必须使用已冻结的唯一产物候选；原料须有独立来源。商店inventoryItemNumbers必须精确覆盖itemSourcePlans中kind=vendor且sourceKey等于本店sourceDemandKey的1到12项商品，不得增减或补发制作专属产物。不得输出价格、数量、角色Key、Action、Effect、Condition、QuestKey、运行绑定或媒资。')
+      : sfProductionInstructionText(locale, "/source_6b7e268c6c201d0b6a0fc80f", 'recipe的category必须匹配所选产物种类（misc对应tool），原料和产物不得是同一物品。商店inventoryItemNumbers选择1到12项非关键物品；代码会补齐普通货物。不得输出价格、数量、角色Key、Action、Effect、Condition、QuestKey、运行绑定或媒资。'),
+    sfProductionInstructionText(locale, "/source_0012c3f653d9164410da96cd", '只输出字段精确的JSON：'),
     '{"schema":"storyforge.text-open-world-crafting-economy-draft","version":1,"recipes":[{"demandNumber":1,"title":"...","description":"...","category":"consumable","stationLocationNumber":1,"ingredientItemNumber":1,"outputItemNumber":1}],"vendors":[{"demandNumber":1,"title":"...","description":"...","locationNumber":1,"inventoryItemNumbers":[1]}]}',
   ].join('\n')
 }
@@ -638,7 +641,7 @@ async function defaultModelRunner(input: Parameters<TextOpenWorldCraftingEconomy
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `以下是已登记并验签的配方经济目录输入：\n<crafting-economy-input>\n${input.contextText}\n</crafting-economy-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_61dfedf147cda5722ae176d4", `以下是已登记并验签的配方经济目录输入：\n<crafting-economy-input>\n${sfInstructionP02}\n</crafting-economy-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -659,8 +662,9 @@ export function createTextOpenWorldCraftingEconomyCatalogExecutorV1(options: {
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_b4c7fb0fd5ba39ae5f106395",'Crafting/Economy需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!; const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_d040da3f0043cd14dbec3b15",'Crafting/Economy缺少文本capability binding'))
-    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context); const startedAt = performance.now()
+    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context, execution.instructionLocale); const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: prompt, contextText: execution.contextText,

@@ -1,3 +1,4 @@
+import { formatProjectCopyText as sfProductionInstructionText } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import { assertWorldSourcePurposeCasV1, prepareWorldSourcePurposeCasV1, worldSourcePurposeTransactionTablesV1, type WorldSourcePurposeCasWitnessV1 } from '../world-engine/source-purpose-cas'
 import { assertTextOpenWorldNewSourceV1, assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
@@ -356,6 +357,7 @@ export async function parseTextOpenWorldCreatorProductionSourcePlanV1(
 
 /** Build the shared scheduler envelope without replacing the Creator Brief. */
 export async function createTextOpenWorldCreatorExecutionBriefV1(input: {
+  instructionLocale?: import('../../i18n/catalog').LangCode
   brief: TextOpenWorldCreatorBriefV1
   sourcePlan: TextOpenWorldCreatorProductionSourcePlanV1
   productionBudget: TextOpenWorldCreatorProductionPreflightV1['estimate']
@@ -395,6 +397,7 @@ export async function createTextOpenWorldCreatorExecutionBriefV1(input: {
   return parseProductProductionBriefV3({
     schema: 'storyforge.product-production-brief',
     version: 3,
+    ...(input.instructionLocale === undefined ? {} : { instructionLocale: input.instructionLocale }),
     source: {
       // Scheduler compatibility coordinate only. It must stay portable and
       // must never be interpreted as a local WorldRelease/Work locator. P0/P1
@@ -434,12 +437,12 @@ export async function createTextOpenWorldCreatorExecutionBriefV1(input: {
       forbiddenChanges: [...new Set([
         ...brief.draft.forbiddenChanges,
         ...(brief.productBoundary.criticalActorsProtected
-          ? ['关键角色不得被生产为可永久破坏的主线阻断点'] : []),
+          ? [sfProductionInstructionText(input.instructionLocale, '/source_b0aa9320f3d76e6c2d590a6f', '关键角色不得被生产为可永久破坏的主线阻断点')] : []),
         ...(brief.productBoundary.criticalItemsProtected
-          ? ['关键道具不得被生产为可永久丢失的主线阻断点'] : []),
+          ? [sfProductionInstructionText(input.instructionLocale, '/source_26e63c4e96d3db44dea6d556', '关键道具不得被生产为可永久丢失的主线阻断点')] : []),
       ])],
       contentBoundaries: [...new Set([
-        '内容分级：' + brief.draft.contentRating,
+        ((rating) => sfProductionInstructionText(input.instructionLocale, '/source_e70db49163e3f174bb27ccda', `内容分级：${rating}`, {p0: rating}))(`${brief.draft.contentRating}`),
         ...brief.draft.contentBoundaries,
       ])],
       tone: [...brief.draft.toneKeywords],
@@ -618,6 +621,7 @@ export interface TextOpenWorldCreatorStartPreparationV1 {
 }
 
 export async function createTextOpenWorldCreatorStartPreparationV1(input: {
+  instructionLocale?: import('../../i18n/catalog').LangCode
   scope: WorkspaceScope
   productionId: number
   briefRevision: number
@@ -696,6 +700,7 @@ export async function createTextOpenWorldCreatorStartPreparationV1(input: {
       })
     : null
   const executionBrief = await createTextOpenWorldCreatorExecutionBriefV1({
+    instructionLocale: input.instructionLocale,
     brief,
     sourcePlan,
     productionBudget: input.preflight.estimate,

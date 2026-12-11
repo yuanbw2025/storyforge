@@ -282,6 +282,11 @@ export function plan(paths, exists = existsSync) {
   if (readOnlyLanguage || paths.includes('i18n/translations.json')) scripts.add('check:i18n:agent-tools')
   if (readOnlyLanguage) units.push('tests/regression/R-I18N-readonly-instructions.test.ts')
   if (paths.includes('src/lib/agent/context-compression.ts')) units.push('tests/regression/R-I18N-context-compression.test.ts')
+  const openWorldInstructionLanguage = paths.some(path => /^src\/lib\/open-world\/(?:.+-production|experience-design|gameplay-ruleset|story-architecture|region-skeleton|player-build|presentation-profile|source-curation|production-executor|production-model-protocol)\.ts$/.test(path))
+  if (openWorldInstructionLanguage) units.push('tests/regression/R-I18N-open-world-production-wire.test.ts')
+  if (paths.some(path => ['src/components/text-game/TextOpenWorldCreatorProductionStart.tsx', 'src/lib/open-world/creator-production-start.ts', 'src/lib/product-production/scheduler.ts'].includes(path))) {
+    units.push('tests/regression/R-OPEN-WORLD5-creator-production-start.test.ts', 'tests/regression/R-OPEN-WORLD5-creator-production-start-ui.test.tsx')
+  }
   if (paths.includes('src/lib/registry/context-sources.ts')) units.push('tests/regression/R-I18N-runtime-context.test.ts')
   if (paths.some(path => ['src/lib/registry/context-sources.ts', 'src/lib/style/style-learning.ts', 'src/lib/agent/run/narrative-annotation-durable.ts', 'src/lib/world-engine/narrative-domain-candidate.ts'].includes(path))) units.push('tests/regression/R-I18N-shared-authoring-context.test.ts')
   if (paths.some(path => ['src/lib/fact-ledger/setting-assertions.ts', 'src/lib/agent/run/constitution-extraction-durable.ts', 'src/lib/registry/canon-assertion-source-registry.ts', 'src/i18n/constitution-source-labels.ts', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts'].includes(path))) units.push('tests/regression/R-I18N-constitution-extraction.test.ts')

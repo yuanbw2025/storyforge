@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -456,9 +457,10 @@ export function createTextOpenWorldProductionExecutorV1(
     'qa.release': createTextOpenWorldReleaseQaExecutorV1(),
   }
   return async execution => {
-    execution = captureTextOpenWorldTaskExecutionInputV1(execution)
+    execution = captureTextOpenWorldTaskExecutionInputV1({ ...execution, instructionLocale: options.brief.instructionLocale })
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
+    if (execution.instructionLocale !== undefined) await prepareProjectCopyLocale(execution.instructionLocale)
     if (execution.task.taskKey === 'media.visual' || execution.task.taskKey === 'media.audio') {
       const mediaOptions = {
         production: options.production, brief: options.brief,

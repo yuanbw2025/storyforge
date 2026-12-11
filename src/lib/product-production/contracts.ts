@@ -723,6 +723,7 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
   }
   if (type === 'authorize-text-open-world-creator-start') {
     const commandId = commandHeader(row, type, [
+      ...(Object.prototype.hasOwnProperty.call(row, 'instructionLocale') ? ['instructionLocale'] : []),
       'expectedStateRevision', 'briefRevision', 'briefHash', 'sourceLocator', 'preflight',
       'confirmation', 'rightsBasis', 'rightsNote', 'authorizationNonce', 'expectedPlanHash',
       'authorizedAt',
@@ -759,6 +760,8 @@ export function parseProductProductionCommandV1(value: unknown): ProductProducti
       authorizationNonce: stableKey(row.authorizationNonce, 'authorizationNonce'),
       expectedPlanHash: row.expectedPlanHash,
       authorizedAt: finite(row.authorizedAt, 'authorizedAt', Number.MAX_SAFE_INTEGER, true),
+      ...(Object.prototype.hasOwnProperty.call(row, 'instructionLocale')
+        ? { instructionLocale: parseProductInstructionLocaleV1(row.instructionLocale) } : {}),
     }
   }
   if (type === 'authorize-text-open-world-creator-repair') {

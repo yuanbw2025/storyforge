@@ -1836,3 +1836,15 @@ test('reference rule changes select full native rule fixtures and publication bo
   }
   assert.ok(!plan(['i18n/translations.json'],present).units.includes('tests/extensions/reference-rules-language.test.tsx'))
 })
+
+test('open-world producer instruction edits select the frozen transport and start checks without replaying production for translation-only edits', () => {
+  for (const file of ['src/lib/open-world/mainline-production.ts', 'src/lib/open-world/source-curation.ts', 'src/lib/open-world/production-model-protocol.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-open-world-production-wire.test.ts'), file)
+  }
+  for (const file of ['src/components/text-game/TextOpenWorldCreatorProductionStart.tsx', 'src/lib/open-world/creator-production-start.ts', 'src/lib/product-production/scheduler.ts']) {
+    const result = plan([file], present)
+    assert.ok(result.units.includes('tests/regression/R-OPEN-WORLD5-creator-production-start.test.ts'), file)
+    assert.ok(result.units.includes('tests/regression/R-OPEN-WORLD5-creator-production-start-ui.test.tsx'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-open-world-production-wire.test.ts'))
+})

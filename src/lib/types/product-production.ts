@@ -894,6 +894,7 @@ export type ProductProductionCommandV1 =
     }
   | {
       type: "authorize-text-open-world-creator-start";
+      instructionLocale?: import("../../i18n/catalog").LangCode;
       commandId: string;
       expectedStateRevision: number;
       briefRevision: number;

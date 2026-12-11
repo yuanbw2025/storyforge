@@ -990,6 +990,7 @@ function commandId(prefix: string): string {
 }
 
 export interface TextOpenWorldCreatorStartInputV1 {
+  instructionLocale?: import('../../i18n/catalog').LangCode
   scope: WorkspaceScope
   productionId: number
   briefRevision: number
@@ -1026,6 +1027,7 @@ export async function authorizeTextOpenWorldCreatorProductionStartV1(
     now: input.authorizedAt,
     command: {
       type: 'authorize-text-open-world-creator-start',
+      ...(input.instructionLocale === undefined ? {} : { instructionLocale: input.instructionLocale }),
       commandId: 'text-open-world.start.' + input.confirmation.confirmationHash.slice(0, 16)
         + '.' + input.expectedPlanHash.slice(0, 12),
       expectedStateRevision: input.expectedStateRevision,

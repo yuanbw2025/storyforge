@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { addTextOpenWorldTaskUsageV1, readTextOpenWorldObservedTokenPairV1 } from './production-usage'
@@ -263,6 +265,7 @@ export interface TextOpenWorldSceneScriptsModelExecutionV1 {
 }
 
 export type TextOpenWorldSceneScriptsModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -2296,7 +2299,7 @@ export async function rebuildTextOpenWorldSceneScriptsFromAuthorEditableDraftV1(
   return validateTextOpenWorldSceneScriptsArtifactsV1({ artifacts, context })
 }
 
-function prompts(context: TextOpenWorldSceneScriptsInputContextV1) {
+function prompts(context: TextOpenWorldSceneScriptsInputContextV1, locale?: LangCode) {
   if (governedKnowledge(context)) {
     const isolatedScene = context.sceneDemands.length === 1
       && context.actionLanguageDemands.length === 0
@@ -2318,27 +2321,27 @@ function prompts(context: TextOpenWorldSceneScriptsInputContextV1) {
         : null
       return {
         system: actionEvidence
-          ? "Use public input only, in its language; invent no hidden/future facts, rewards or resource changes."
-          : "Use only public input. Do not invent hidden/future facts, rewards or resource changes. Write in the input's language.",
+          ? sfProductionInstructionText(locale, "/source_6bbc5f3e3b39dd5e9681e1c6", "Use public input only, in its language; invent no hidden/future facts, rewards or resource changes.")
+          : sfProductionInstructionText(locale, "/source_67fa697bbc0d4cabeb7b7165", "Use only public input. Do not invent hidden/future facts, rewards or resource changes. Write in the input's language."),
         user: [
           actionEvidence
-            ? 'Full JSON, keeping schema/version. Char limits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText nonempty, never null, neutral if no new result. failureText nullable.'
-            : 'Return full JSON, keeping schema/version. Limits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText must be nonempty (never null); use neutral completion if no new result. failureText may be null.',
+            ? sfProductionInstructionText(locale, "/source_0e7cc4f0db15c8d849ac033e", 'Full JSON, keeping schema/version. Char limits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText nonempty, never null, neutral if no new result. failureText nullable.')
+            : sfProductionInstructionText(locale, "/source_6fe176cf5a85172457ff43f0", 'Return full JSON, keeping schema/version. Limits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText must be nonempty (never null); use neutral completion if no new result. failureText may be null.'),
           actionEvidence
-            ? `choiceLabels: ${demand.choiceCount} unique strings in actionKeys order, 1..100 chars, number duplicates. Required attitudeOpenings:${demand.sourceKind === 'actor-dialogue' ? 'bad/neutral/good, each 1..500 chars' : 'null'}. Omitted shared-demand arrays are empty.`
-            : `choiceLabels依actionKeys顺序共${demand.choiceCount}个唯一字符串（1..100字；同名编号）。attitudeOpenings必填：${demand.sourceKind === 'actor-dialogue' ? 'bad/neutral/good各1..500字' : 'null'}。`,
+            ? ((sfInstructionP0,sfInstructionP1) => sfProductionInstructionText(locale, "/source_421f2cc9270509b9feb56e75", `choiceLabels: ${sfInstructionP0} unique strings in actionKeys order, 1..100 chars, number duplicates. Required attitudeOpenings:${sfInstructionP1}. Omitted shared-demand arrays are empty.`, {p0:sfInstructionP0,p1:sfInstructionP1}))(`${(demand.choiceCount)}`,`${(demand.sourceKind === 'actor-dialogue' ? sfProductionInstructionText(locale, "/source_5135bf8453b65d273262ff12", 'bad/neutral/good, each 1..500 chars') : 'null')}`)
+            : ((sfInstructionP02,sfInstructionP12) => sfProductionInstructionText(locale, "/source_1d88357dbcbbd43075bead0e", `choiceLabels依actionKeys顺序共${sfInstructionP02}个唯一字符串（1..100字；同名编号）。attitudeOpenings必填：${sfInstructionP12}。`, {p0:sfInstructionP02,p1:sfInstructionP12}))(`${(demand.choiceCount)}`,`${(demand.sourceKind === 'actor-dialogue' ? sfProductionInstructionText(locale, "/source_3b1301761357dd62fb6eedba", 'bad/neutral/good各1..500字') : 'null')}`),
           ...(duplicateSafeChoices ? [
-            '同名行动的choiceLabels逐项原样采用示例编号文案。',
+            sfProductionInstructionText(locale, "/source_d5bc538bbe41ba311e4d6264", '同名行动的choiceLabels逐项原样采用示例编号文案。'),
           ] : []),
           JSON.stringify({
             schema: 'storyforge.text-open-world-scene-scripts-draft', version: 1,
             scenes: [{
-              sceneNumber: 1, title: '标题', openingText: '环境',
-              bodyText: '正文', successText: '成功', failureText: null,
+              sceneNumber: 1, title: sfProductionInstructionText(locale, "/source_ec979d0ea0239265c896b373", '标题'), openingText: sfProductionInstructionText(locale, "/source_cd1e549bb8042cacdad7696d", '环境'),
+              bodyText: sfProductionInstructionText(locale, "/source_b10ea2d00c320b52682d49c5", '正文'), successText: sfProductionInstructionText(locale, "/source_053461ce86d265729d98285c", '成功'), failureText: null,
               choiceLabels: duplicateSafeChoices
-                ?? Array.from({ length: demand.choiceCount }, (_, index) => `选项${index + 1}`),
+                ?? Array.from({ length: demand.choiceCount }, (_, index) => ((sfInstructionP03) => sfProductionInstructionText(locale, "/source_185952b4592f1494aef1248e", `选项${sfInstructionP03}`, {p0:sfInstructionP03}))(`${(index + 1)}`)),
               attitudeOpenings: demand.sourceKind === 'actor-dialogue'
-                ? { bad: '疏远', neutral: '中立', good: '友好' } : null,
+                ? { bad: sfProductionInstructionText(locale, "/source_6aa29838a09c48fe99237bf2", '疏远'), neutral: sfProductionInstructionText(locale, "/source_5ad8a6ce49fc5e3ca14713c8", '中立'), good: sfProductionInstructionText(locale, "/source_b09958f8d9bd99ee9baafffb", '友好') } : null,
             }],
             // This slice has no shared demands. Its existing strict normalizer
             // supplies only these empty collections; repeating them in every
@@ -2348,38 +2351,38 @@ function prompts(context: TextOpenWorldSceneScriptsInputContextV1) {
       }
     }
     const system = [
-      '你是StoryForge文字开放世界的场景、对话与交互表现设计师。只能返回JSON。',
-      '你收到的是governed-v3最小披露投影：只可使用其中公开标签与稳定引用，不得猜测被隐藏的世界真相、未来任务目标、人物私密背景或来源证据。',
-      '你只写可读叙事、对话语气、固定选项文案、自然语言示例以及Knowledge/成就的公开展示标题；稳定键、Action、Condition、Effect、奖励、任务状态、传闻事实和数值全由代码生成。',
-      '系统Action、固定Choice和自然语言只是同一已冻结Action的三种入口；不得新建解法、任务、地图、技能、状态结果、传闻或事实。',
-      '每个Scene只能使用该sceneDemand.currentObjective及其稳定引用在publicCatalogs中解析出的公开材料；不得借用其他Scene的目标材料。',
-      'Scene只能按knowledgeBoundaryKey引用当前可见Knowledge键；不得解释键背后的隐藏内容。战斗Action不提供自由语言映射。',
+      sfProductionInstructionText(locale, "/source_a1a74b9de70f70ffec069565", '你是StoryForge文字开放世界的场景、对话与交互表现设计师。只能返回JSON。'),
+      sfProductionInstructionText(locale, "/source_89e329bc5eba297165562b4f", '你收到的是governed-v3最小披露投影：只可使用其中公开标签与稳定引用，不得猜测被隐藏的世界真相、未来任务目标、人物私密背景或来源证据。'),
+      sfProductionInstructionText(locale, "/source_48df82194a37861ee36cbf65", '你只写可读叙事、对话语气、固定选项文案、自然语言示例以及Knowledge/成就的公开展示标题；稳定键、Action、Condition、Effect、奖励、任务状态、传闻事实和数值全由代码生成。'),
+      sfProductionInstructionText(locale, "/source_d02c244cef04810721bb47a6", '系统Action、固定Choice和自然语言只是同一已冻结Action的三种入口；不得新建解法、任务、地图、技能、状态结果、传闻或事实。'),
+      sfProductionInstructionText(locale, "/source_975f20464577ba5a710de2af", '每个Scene只能使用该sceneDemand.currentObjective及其稳定引用在publicCatalogs中解析出的公开材料；不得借用其他Scene的目标材料。'),
+      sfProductionInstructionText(locale, "/source_1f1e28937e688e69d67c6c5c", 'Scene只能按knowledgeBoundaryKey引用当前可见Knowledge键；不得解释键背后的隐藏内容。战斗Action不提供自由语言映射。'),
     ].join('\n')
     const user = [
-      `scenes按${context.sceneDemands.length}项需求顺序输出sceneNumber/title/openingText/bodyText/successText/failureText/choiceLabels/attitudeOpenings。choiceLabels数量必须等于choiceCount；仅actor-dialogue填写bad/neutral/good三档开场，其他填null。`,
-      `actionUtterances按${context.actionLanguageDemands.length}项可映射Action顺序输出actionNumber和精确2条不重复示例；按actionKey读取publicCatalogs.actions的label/description/target，不要输出actionKey或结果。`,
-      `templateVariants按${context.templateVariantDemands.length}项需求输出variantNumber/title/description；必须按sourceTemplateSeedKey读取publicCatalogs.taskTemplates中的storyFrame/variationAxes/eligibilitySummary/cooldownIntent，同一模板的3份文字必须明显不同。`,
-      `randomEvents按${context.randomEventPresentationDemands.length}项事件输出eventNumber/openingText/resolutionText/rumorText；rumorText一律填null，事实文本和可靠度由编译器从P8F复制。`,
-      `knowledgePresentations按${context.knowledgePresentationDemands?.length ?? 0}项需求输出knowledgeNumber/title/summary；title只可改写publicSubjectLabel，summary只写不新增事实的简短界面说明。`,
-      `achievementPresentations按${context.achievementPresentationDemands?.length ?? 0}项需求输出achievementNumber/title/description；只可依据publicSourceLabel和sourceKind写公开展示文案。`,
-      '不要输出任何键、引用、条件、效果、数值结算、隐藏事实或未要求字段。',
-      '返回：{"schema":"storyforge.text-open-world-scene-scripts-draft","version":1,"scenes":[...],"actionUtterances":[...],"templateVariants":[...],"randomEvents":[...],"knowledgePresentations":[...],"achievementPresentations":[...]}',
+      ((sfInstructionP04) => sfProductionInstructionText(locale, "/source_11937f4c36574db82beac4e9", `scenes按${sfInstructionP04}项需求顺序输出sceneNumber/title/openingText/bodyText/successText/failureText/choiceLabels/attitudeOpenings。choiceLabels数量必须等于choiceCount；仅actor-dialogue填写bad/neutral/good三档开场，其他填null。`, {p0:sfInstructionP04}))(`${(context.sceneDemands.length)}`),
+      ((sfInstructionP05) => sfProductionInstructionText(locale, "/source_8a1e0374162dfcb1f9df3efe", `actionUtterances按${sfInstructionP05}项可映射Action顺序输出actionNumber和精确2条不重复示例；按actionKey读取publicCatalogs.actions的label/description/target，不要输出actionKey或结果。`, {p0:sfInstructionP05}))(`${(context.actionLanguageDemands.length)}`),
+      ((sfInstructionP06) => sfProductionInstructionText(locale, "/source_9952e4153e9ac0a5bf5dbe2a", `templateVariants按${sfInstructionP06}项需求输出variantNumber/title/description；必须按sourceTemplateSeedKey读取publicCatalogs.taskTemplates中的storyFrame/variationAxes/eligibilitySummary/cooldownIntent，同一模板的3份文字必须明显不同。`, {p0:sfInstructionP06}))(`${(context.templateVariantDemands.length)}`),
+      ((sfInstructionP07) => sfProductionInstructionText(locale, "/source_54813bcd3a9d757084b269a7", `randomEvents按${sfInstructionP07}项事件输出eventNumber/openingText/resolutionText/rumorText；rumorText一律填null，事实文本和可靠度由编译器从P8F复制。`, {p0:sfInstructionP07}))(`${(context.randomEventPresentationDemands.length)}`),
+      ((sfInstructionP08) => sfProductionInstructionText(locale, "/source_c18f003c807524292898e17f", `knowledgePresentations按${sfInstructionP08}项需求输出knowledgeNumber/title/summary；title只可改写publicSubjectLabel，summary只写不新增事实的简短界面说明。`, {p0:sfInstructionP08}))(`${(context.knowledgePresentationDemands?.length ?? 0)}`),
+      ((sfInstructionP09) => sfProductionInstructionText(locale, "/source_29bbce7ff7f5d65fc0763b04", `achievementPresentations按${sfInstructionP09}项需求输出achievementNumber/title/description；只可依据publicSourceLabel和sourceKind写公开展示文案。`, {p0:sfInstructionP09}))(`${(context.achievementPresentationDemands?.length ?? 0)}`),
+      sfProductionInstructionText(locale, "/source_681523ac62d19becdb4a6495", '不要输出任何键、引用、条件、效果、数值结算、隐藏事实或未要求字段。'),
+      sfProductionInstructionText(locale, "/source_47df77c140d786a2de846b0e", '返回：{"schema":"storyforge.text-open-world-scene-scripts-draft","version":1,"scenes":[...],"actionUtterances":[...],"templateVariants":[...],"randomEvents":[...],"knowledgePresentations":[...],"achievementPresentations":[...]}'),
     ].join('\n')
     return { system, user }
   }
   const system = [
-    '你是StoryForge文字开放世界的场景、对话与交互表现设计师。只能返回JSON。',
-    '你只写可读叙事、对话语气、固定选项文案和自然语言示例；稳定键、Action、Condition、Effect、奖励、任务状态和数值全由代码生成。',
-    '系统Action、固定Choice和自然语言只是同一已冻结Action的三种入口；不得新建解法、任务、地图、技能或状态结果。',
-    '严格按SceneDemand.knowledgeBoundaryKey查阅knowledgeBoundaries，只使用允许知识且不剧透后续目标；战斗Action不提供自由语言映射。',
+    sfProductionInstructionText(locale, "/source_a1a74b9de70f70ffec069565", '你是StoryForge文字开放世界的场景、对话与交互表现设计师。只能返回JSON。'),
+    sfProductionInstructionText(locale, "/source_9e3fd3b536bbb613e75ae726", '你只写可读叙事、对话语气、固定选项文案和自然语言示例；稳定键、Action、Condition、Effect、奖励、任务状态和数值全由代码生成。'),
+    sfProductionInstructionText(locale, "/source_8bdfafe986beeb702a73ed15", '系统Action、固定Choice和自然语言只是同一已冻结Action的三种入口；不得新建解法、任务、地图、技能或状态结果。'),
+    sfProductionInstructionText(locale, "/source_80894effb513fc06d036de27", '严格按SceneDemand.knowledgeBoundaryKey查阅knowledgeBoundaries，只使用允许知识且不剧透后续目标；战斗Action不提供自由语言映射。'),
   ].join('\n')
   const user = [
-    `scenes按${context.sceneDemands.length}项需求顺序输出sceneNumber/title/openingText/bodyText/successText/failureText/choiceLabels/attitudeOpenings。choiceLabels数量必须等于choiceCount；仅actor-dialogue填写bad/neutral/good三档开场，其他填null。`,
-    `actionUtterances按${context.actionLanguageDemands.length}项可映射Action顺序输出actionNumber和精确2条不重复示例；不要输出actionKey或结果。`,
-    `templateVariants按${context.templateVariantDemands.length}项需求输出variantNumber/title/description，同一模板的3份文字必须明显不同。`,
-    `randomEvents按${context.randomEventPresentationDemands.length}项事件输出eventNumber/openingText/resolutionText/rumorText；只有rumorRequirementKey非null时填写不确定传闻，否则必须为null。`,
-    '不要输出任何键、引用、条件、效果、数值结算或未要求字段。',
-    '返回：{"schema":"storyforge.text-open-world-scene-scripts-draft","version":1,"scenes":[...],"actionUtterances":[...],"templateVariants":[...],"randomEvents":[...]}',
+    ((sfInstructionP010) => sfProductionInstructionText(locale, "/source_11937f4c36574db82beac4e9", `scenes按${sfInstructionP010}项需求顺序输出sceneNumber/title/openingText/bodyText/successText/failureText/choiceLabels/attitudeOpenings。choiceLabels数量必须等于choiceCount；仅actor-dialogue填写bad/neutral/good三档开场，其他填null。`, {p0:sfInstructionP010}))(`${(context.sceneDemands.length)}`),
+    ((sfInstructionP011) => sfProductionInstructionText(locale, "/source_2661bdca5fac676f7919800d", `actionUtterances按${sfInstructionP011}项可映射Action顺序输出actionNumber和精确2条不重复示例；不要输出actionKey或结果。`, {p0:sfInstructionP011}))(`${(context.actionLanguageDemands.length)}`),
+    ((sfInstructionP012) => sfProductionInstructionText(locale, "/source_462efec0ce9d748142a64239", `templateVariants按${sfInstructionP012}项需求输出variantNumber/title/description，同一模板的3份文字必须明显不同。`, {p0:sfInstructionP012}))(`${(context.templateVariantDemands.length)}`),
+    ((sfInstructionP013) => sfProductionInstructionText(locale, "/source_8cbd2e7743e694e9dea7fef9", `randomEvents按${sfInstructionP013}项事件输出eventNumber/openingText/resolutionText/rumorText；只有rumorRequirementKey非null时填写不确定传闻，否则必须为null。`, {p0:sfInstructionP013}))(`${(context.randomEventPresentationDemands.length)}`),
+    sfProductionInstructionText(locale, "/source_b403806bcc583d343676ecea", '不要输出任何键、引用、条件、效果、数值结算或未要求字段。'),
+    sfProductionInstructionText(locale, "/source_8985a5604962f1c52b1f7a60", '返回：{"schema":"storyforge.text-open-world-scene-scripts-draft","version":1,"scenes":[...],"actionUtterances":[...],"templateVariants":[...],"randomEvents":[...]}'),
   ].join('\n')
   return { system, user }
 }
@@ -2389,7 +2392,7 @@ async function defaultRunner(input: Parameters<TextOpenWorldSceneScriptsModelRun
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `以下是已验签的P9输入合同：\n<scene-scripts-input>\n${input.contextText}\n</scene-scripts-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP014) => sfProductionInstructionText(input.instructionLocale, "/source_95a997ee68bc9b2568ba0373", `以下是已验签的P9输入合同：\n<scene-scripts-input>\n${sfInstructionP014}\n</scene-scripts-input>`, {p0:sfInstructionP014}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -2487,6 +2490,7 @@ function allocateFragmentOutputBudgets(total: number, weights: number[], minimum
 }
 
 interface PreparedSceneScriptsFragmentV1 {
+  instructionLocale?: LangCode
   fragmentNumber: number
   slice: TextOpenWorldSceneScriptsModelContextSliceV1
   parsingContext: TextOpenWorldSceneScriptsInputContextV1
@@ -2514,7 +2518,7 @@ function estimatedFragmentInputTokens(fragment: PreparedSceneScriptsFragmentV1):
   // safe projection; otherwise 116 small calls systematically undercount.
   return estimateTokens([
     fragment.systemText,
-    '下一条user消息是本任务唯一权威的原子JSON上下文。',
+    sfProductionInstructionText(fragment.instructionLocale, '/source_952a8c5927990ddf1ed95232', '下一条user消息是本任务唯一权威的原子JSON上下文。'),
     fragment.contextText,
   ].join('\n')) + 32
 }
@@ -2830,6 +2834,7 @@ async function callFragmentModel(input: {
   let response: TextOpenWorldSceneScriptsModelExecutionV1
   try {
     response = await input.runModel({
+      instructionLocale: input.execution.instructionLocale,
       projectId: input.execution.scope.projectId,
       requirementKey: input.requirementKey,
       expectedCapabilityHash: input.bindingHash,
@@ -3112,8 +3117,9 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
       // Historical durable v1/v2 runs keep their exact single-call contract.
       const modelContext = await createTextOpenWorldSceneScriptsModelContextV1(context)
       const modelContextText = canonicalProductProductionJsonV2(modelContext)
-      const prompt = prompts(context)
+      const prompt = prompts(context, execution.instructionLocale)
       const model = await runModel({
+      instructionLocale: execution.instructionLocale,
         projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
         category: SKILL_ID,
         system: `${prompt.system}\n${prompt.user}`, contextText: modelContextText,
@@ -3137,9 +3143,10 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
         const parsingContext = draftParsingContext(context, slice)
         const modelContext = await createTextOpenWorldSceneScriptsModelContextV1(context, slice)
         const contextText = canonicalProductProductionJsonV2(modelContext)
-        const prompt = prompts(parsingContext)
+        const prompt = prompts(parsingContext, execution.instructionLocale)
         const weight = fragmentOutputWeight(parsingContext)
         return {
+          instructionLocale: execution.instructionLocale,
           fragmentNumber: index + 1,
           slice,
           parsingContext,

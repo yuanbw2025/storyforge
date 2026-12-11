@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -99,6 +101,7 @@ export interface TextOpenWorldNpcRuntimeModelExecutionV1 {
 }
 
 export type TextOpenWorldNpcRuntimeModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -719,16 +722,16 @@ export async function rebuildTextOpenWorldNpcRuntimeCatalogFromAuthorEditableDra
   return validateTextOpenWorldNpcRuntimeCatalogV1({ artifact, context })
 }
 
-function systemPrompt(context: TextOpenWorldNpcRuntimeInputContextV1): string {
+function systemPrompt(context: TextOpenWorldNpcRuntimeInputContextV1, locale?: LangCode): string {
   return [
-    '你是StoryForge文字开放世界NPC Runtime Catalog Designer。人物小传与演绎说明保持完整文本资产；代码负责角色层级、Agent/规则模式、保护、死亡、日程结构、服务替代、稳定键、关系阈值和运行绑定。',
-    `factions共${context.factionDemands.length}项、actors共${context.actorDemands.length}项，必须按demandNumber顺序精确覆盖。factionNumber为0表示无阵营，否则从1开始引用factions。`,
-    'agent-maintained角色的scheduleActivities必须为空；rule-driven角色必须依次填写清晨、白天、傍晚、夜晚四条简单活动。moralityMultiplier只能是-1、0、1，表示该势力如何看待玩家道德方向。',
-    '只写姓名、小传、演绎、日常活动、势力目标和三档招呼语气。不得输出Actor/Faction/Service/Schedule Key、保护/死亡策略、Action、Scene、Condition、Effect、Quest绑定或数值阈值。',
+    sfProductionInstructionText(locale, "/source_2df4e255e3850f841c87ee6a", '你是StoryForge文字开放世界NPC Runtime Catalog Designer。人物小传与演绎说明保持完整文本资产；代码负责角色层级、Agent/规则模式、保护、死亡、日程结构、服务替代、稳定键、关系阈值和运行绑定。'),
+    ((sfInstructionP0,sfInstructionP1) => sfProductionInstructionText(locale, "/source_bcb5537321d33f4fde6eabf6", `factions共${sfInstructionP0}项、actors共${sfInstructionP1}项，必须按demandNumber顺序精确覆盖。factionNumber为0表示无阵营，否则从1开始引用factions。`, {p0:sfInstructionP0,p1:sfInstructionP1}))(`${(context.factionDemands.length)}`,`${(context.actorDemands.length)}`),
+    sfProductionInstructionText(locale, "/source_9ff915caa3845b050bc967a1", 'agent-maintained角色的scheduleActivities必须为空；rule-driven角色必须依次填写清晨、白天、傍晚、夜晚四条简单活动。moralityMultiplier只能是-1、0、1，表示该势力如何看待玩家道德方向。'),
+    sfProductionInstructionText(locale, "/source_e5778b22d24d4c461dc4b91d", '只写姓名、小传、演绎、日常活动、势力目标和三档招呼语气。不得输出Actor/Faction/Service/Schedule Key、保护/死亡策略、Action、Scene、Condition、Effect、Quest绑定或数值阈值。'),
     context.vendorIdentityContract
-      ? '同一人物或势力必须显式复用：使用version:3，复用行仅含demandNumber及reuseActorDemandNumber（势力用reuseFactionDemandNumber），引用前面已有固定身份的内容需求。未预留的任务角色可复用；vendor-service商店岗位也可绑定同地区、同homeLocationKey的固定content-requirement角色，多家店可由一人经营。两个固定内容人物不能合并，不按姓名猜测，不得引用另一岗位、别名或不同地点人物。目标保留完整小传、演绎、阵营与家园，所有服务和任务来源汇总，采用最强保护；任一角色需求为agent-maintained时目标scheduleActivities必须[]。旧version:1/2仍有效但不允许商店岗位复用。'
-      : '若任务需求明确指向前面已经预留的同一人物或势力，使用version:2并将该需求行仅写为{"demandNumber":本项编号,"reuseActorDemandNumber":前面的角色需求编号}，或势力行的reuseFactionDemandNumber；目标必须已有fixedActorKey/fixedFactionKey，当前需求必须没有预留身份。不同人物不得因名字相近而合并，两个预留身份及商店岗位不能合并。同一人物只保留目标行的小传/演绎；若任一复用需求是agent-maintained，目标行scheduleActivities填[]，代码保留全部任务与最强保护。没有复用的旧version:1仍有效。',
-    '只输出字段精确的JSON：',
+      ? sfProductionInstructionText(locale, "/source_88094ce087149eababec050a", '同一人物或势力必须显式复用：使用version:3，复用行仅含demandNumber及reuseActorDemandNumber（势力用reuseFactionDemandNumber），引用前面已有固定身份的内容需求。未预留的任务角色可复用；vendor-service商店岗位也可绑定同地区、同homeLocationKey的固定content-requirement角色，多家店可由一人经营。两个固定内容人物不能合并，不按姓名猜测，不得引用另一岗位、别名或不同地点人物。目标保留完整小传、演绎、阵营与家园，所有服务和任务来源汇总，采用最强保护；任一角色需求为agent-maintained时目标scheduleActivities必须[]。旧version:1/2仍有效但不允许商店岗位复用。')
+      : sfProductionInstructionText(locale, "/source_712c126317379df61b6d8708", '若任务需求明确指向前面已经预留的同一人物或势力，使用version:2并将该需求行仅写为{"demandNumber":本项编号,"reuseActorDemandNumber":前面的角色需求编号}，或势力行的reuseFactionDemandNumber；目标必须已有fixedActorKey/fixedFactionKey，当前需求必须没有预留身份。不同人物不得因名字相近而合并，两个预留身份及商店岗位不能合并。同一人物只保留目标行的小传/演绎；若任一复用需求是agent-maintained，目标行scheduleActivities填[]，代码保留全部任务与最强保护。没有复用的旧version:1仍有效。'),
+    sfProductionInstructionText(locale, "/source_0012c3f653d9164410da96cd", '只输出字段精确的JSON：'),
     '{"schema":"storyforge.text-open-world-npc-runtime-draft","version":1,"factions":[{"demandNumber":1,"description":"...","publicGoal":"...","moralityMultiplier":0}],"actors":[{"demandNumber":1,"name":"...","biography":"...","portrayal":"...","factionNumber":0,"scheduleActivities":[]}],"attitudeBands":[{"attitude":"bad","label":"...","greetingTone":"..."},{"attitude":"neutral","label":"...","greetingTone":"..."},{"attitude":"good","label":"...","greetingTone":"..."}]}',
   ].join('\n')
 }
@@ -738,7 +741,7 @@ async function defaultModelRunner(input: Parameters<TextOpenWorldNpcRuntimeModel
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `以下是已登记并验签的NPC运行目录输入：\n<npc-runtime-input>\n${input.contextText}\n</npc-runtime-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_66c831ef06fcf8cefc2d89a3", `以下是已登记并验签的NPC运行目录输入：\n<npc-runtime-input>\n${sfInstructionP02}\n</npc-runtime-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -759,8 +762,9 @@ export function createTextOpenWorldNpcRuntimeCatalogExecutorV1(options: {
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_8e3ffb9704ac18c15268003e",'NPC Runtime需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!; const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey)
     if (!binding) fail(new SfProjectCopyText("/source_b8f6c371c11e1dbf2e418c98",'NPC Runtime缺少文本capability binding'))
-    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context); const startedAt = performance.now()
+    const context = await parseContext(execution.contextText); const prompt = systemPrompt(context, execution.instructionLocale); const startedAt = performance.now()
     const response = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: prompt, contextText: execution.contextText,

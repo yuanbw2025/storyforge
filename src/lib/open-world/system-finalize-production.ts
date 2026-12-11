@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -203,6 +205,7 @@ export interface TextOpenWorldSystemFinalizeModelExecutionV1 {
 }
 
 export type TextOpenWorldSystemFinalizeModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -859,16 +862,16 @@ export async function rebuildTextOpenWorldSystemFinalizeFromAuthorEditableDraftV
   return validateTextOpenWorldSystemFinalizeArtifactsV1({ artifacts, context })
 }
 
-function prompts(context: TextOpenWorldSystemFinalizeInputContextV1) {
+function prompts(context: TextOpenWorldSystemFinalizeInputContextV1, locale?: LangCode) {
   return {
     system: [
-      '你是StoryForge文字开放世界的媒资需求设计师。只能返回JSON。',
-      '系统配置、UI槽、内容时长、运行规则、引用和预算全部由代码生成；你只为已给出的媒资槽写可生产的创意简报。',
-      '不得增删槽、改变required/productionMode/fallback，也不得声称媒资生成成功。简报要忠于对应角色、地区或主题。',
+      sfProductionInstructionText(locale, "/source_31d656d38dcc29dba976f0e0", '你是StoryForge文字开放世界的媒资需求设计师。只能返回JSON。'),
+      sfProductionInstructionText(locale, "/source_68004bec3106c57e122ec087", '系统配置、UI槽、内容时长、运行规则、引用和预算全部由代码生成；你只为已给出的媒资槽写可生产的创意简报。'),
+      sfProductionInstructionText(locale, "/source_cc35149835a2d86471800e38", '不得增删槽、改变required/productionMode/fallback，也不得声称媒资生成成功。简报要忠于对应角色、地区或主题。'),
     ].join('\n'),
     user: [
-      `按mediaSlotDemands顺序输出${context.mediaSlotDemands.length}项mediaSlots，每项仅含slotNumber和creativeBrief。`,
-      '返回：{"schema":"storyforge.text-open-world-system-finalize-draft","version":1,"mediaSlots":[{"slotNumber":1,"creativeBrief":"..."}]}',
+      ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_5ec910ce259b86b5ff12cdd5", `按mediaSlotDemands顺序输出${sfInstructionP0}项mediaSlots，每项仅含slotNumber和creativeBrief。`, {p0:sfInstructionP0}))(`${(context.mediaSlotDemands.length)}`),
+      sfProductionInstructionText(locale, "/source_2f4a16e871a3abfa4f9d8c0e", '返回：{"schema":"storyforge.text-open-world-system-finalize-draft","version":1,"mediaSlots":[{"slotNumber":1,"creativeBrief":"..."}]}'),
     ].join('\n'),
   }
 }
@@ -878,7 +881,7 @@ async function defaultRunner(input: Parameters<TextOpenWorldSystemFinalizeModelR
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `<system-finalize-input>\n${input.contextText}\n</system-finalize-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP02) => sfProductionInstructionText(input.instructionLocale, "/source_82b4dfb966c4f4f3e28b1564", `<system-finalize-input>\n${sfInstructionP02}\n</system-finalize-input>`, {p0:sfInstructionP02}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -900,8 +903,9 @@ export function createTextOpenWorldSystemFinalizeExecutorV1(options: {
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_442e81d21413595d3f944058",'P10需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey) ?? fail(new SfProjectCopyText("/source_36e5bdf7fb066b58c8b0cb23",'P10缺少文本capability binding'))
-    const context = await parseContext(execution.contextText); const prompt = prompts(context); const started = performance.now()
+    const context = await parseContext(execution.contextText); const prompt = prompts(context, execution.instructionLocale); const started = performance.now()
     const model = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: `${prompt.system}\n${prompt.user}`, contextText: execution.contextText,

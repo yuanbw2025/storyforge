@@ -590695,22 +590695,22 @@
     [
       "domain:project-source",
       "/source_0e7cc4f0db15c8d849ac033e",
-      "提供完整 JSON，保留 schema 与 version。字符数限制：title 1..160；openingText/successText 1..2000；bodyText 1..4000。successText 不得为空，且不能为 null；若无新结果，使用中性表述。failureText 可取空值。",
+      "提供完整 JSON，保留 schema/version。字符数限制：title 1..160；openingText/successText 1..2000；bodyText 1..4000。successText 不得为空，且不能为 null；若无新结果，使用中性表述。failureText 可取空值。",
       "Full JSON, keeping schema/version. Char limits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText nonempty, never null, neutral if no new result. failureText nullable.",
-      "JSON complet, en conservant schema et version. Limites en caractères : title 1..160 ; openingText/successText 1..2000 ; bodyText 1..4000. successText doit être non vide, jamais null, et neutre en l’absence de nouveau résultat. failureText accepte une valeur nulle.",
-      "Vollständiges JSON, schema und version beibehalten. Zeichenlimits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText darf weder leer noch null sein und ist ohne neues Ergebnis neutral zu formulieren. failureText darf einen Nullwert enthalten.",
-      "JSON completo, mantenendo schema e version. Limiti di caratteri: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText non deve essere vuoto né null e deve avere una formulazione neutra se non c’è un nuovo esito. failureText ammette valori nulli.",
-      "JSON completo, conservando schema y version. Límites de caracteres: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText no debe estar vacío ni ser null, y debe usar una redacción neutra si no hay un resultado nuevo. failureText admite un valor nulo."
+      "JSON complet, en conservant schema/version. Limites en caractères : title 1..160 ; openingText/successText 1..2000 ; bodyText 1..4000. successText doit être non vide, jamais null, et neutre en l’absence de nouveau résultat. failureText accepte une valeur nulle.",
+      "Vollständiges JSON, schema/version beibehalten. Zeichenlimits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText darf weder leer noch null sein und ist ohne neues Ergebnis neutral zu formulieren. failureText darf einen Nullwert enthalten.",
+      "JSON completo, mantenendo schema/version. Limiti di caratteri: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText non deve essere vuoto né null e deve avere una formulazione neutra se non c’è un nuovo esito. failureText ammette valori nulli.",
+      "JSON completo, conservando schema/version. Límites de caracteres: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText no debe estar vacío ni ser null, y debe usar una redacción neutra si no hay un resultado nuevo. failureText admite un valor nulo."
     ],
     [
       "domain:project-source",
       "/source_6fe176cf5a85172457ff43f0",
-      "返回完整 JSON，保留 schema 和 version。限制：title 1..160；openingText 和 successText 1..2000；bodyText 1..4000。successText 不得为空（绝不能为 null）；若没有新结果，请使用中性的完成说明。failureText 可以为 null。",
+      "返回完整 JSON，保留 schema/version。限制：title 1..160；openingText 和 successText 1..2000；bodyText 1..4000。successText 不得为空（绝不能为 null）；若没有新结果，请使用中性的完成说明。failureText 可以为 null。",
       "Return full JSON, keeping schema/version. Limits: title 1..160; openingText/successText 1..2000; bodyText 1..4000. successText must be nonempty (never null); use neutral completion if no new result. failureText may be null.",
-      "Renvoyez le JSON complet, en conservant schema et version. Limites : title 1..160 ; openingText et successText 1..2000 ; bodyText 1..4000. successText ne doit pas être vide (jamais null) ; en l’absence de nouveau résultat, utilisez une formulation de clôture neutre. failureText peut être null.",
-      "Gib das vollständige JSON zurück und behalte schema und version bei. Grenzwerte: title 1..160; openingText und successText 1..2000; bodyText 1..4000. successText darf nicht leer und nie null sein; verwende einen neutralen Abschlusstext, wenn kein neues Ergebnis vorliegt. failureText darf null sein.",
-      "Restituisci il JSON completo, mantenendo schema e version. Limiti: title 1..160; openingText e successText 1..2000; bodyText 1..4000. successText non deve essere vuoto (mai null); se non c’è un nuovo risultato, usa una formula di chiusura neutra. failureText può essere null.",
-      "Devuelve el JSON completo y conserva schema y version. Límites: title 1..160; openingText y successText 1..2000; bodyText 1..4000. successText no puede estar vacío (nunca null); si no hay un resultado nuevo, usa un texto de cierre neutro. failureText puede ser null."
+      "Renvoyez le JSON complet, en conservant schema/version. Limites : title 1..160 ; openingText et successText 1..2000 ; bodyText 1..4000. successText ne doit pas être vide (jamais null) ; en l’absence de nouveau résultat, utilisez une formulation de clôture neutre. failureText peut être null.",
+      "Gib das vollständige JSON zurück und behalte schema/version bei. Grenzwerte: title 1..160; openingText und successText 1..2000; bodyText 1..4000. successText darf nicht leer und nie null sein; verwende einen neutralen Abschlusstext, wenn kein neues Ergebnis vorliegt. failureText darf null sein.",
+      "Restituisci il JSON completo, mantenendo schema/version. Limiti: title 1..160; openingText e successText 1..2000; bodyText 1..4000. successText non deve essere vuoto (mai null); se non c’è un nuovo risultato, usa una formula di chiusura neutra. failureText può essere null.",
+      "Devuelve el JSON completo y conserva schema/version. Límites: title 1..160; openingText y successText 1..2000; bodyText 1..4000. successText no puede estar vacío (nunca null); si no hay un resultado nuevo, usa un texto de cierre neutro. failureText puede ser null."
     ],
     [
       "domain:project-source",

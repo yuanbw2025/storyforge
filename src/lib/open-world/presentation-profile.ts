@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -38,6 +40,7 @@ export interface TextOpenWorldPresentationProfileModelExecutionV1 {
 }
 
 export type TextOpenWorldPresentationProfileModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -280,20 +283,20 @@ export async function rebuildTextOpenWorldPresentationProfileFromAuthorEditableD
   return validateTextOpenWorldPresentationProfileV1({ artifact, context })
 }
 
-function prompts(context: TextOpenWorldPresentationProfileInputContextV1) {
+function prompts(context: TextOpenWorldPresentationProfileInputContextV1, locale?: LangCode) {
   return {
     system: [
-      '你是StoryForge文字开放世界的界面表现设计师。只能返回JSON。',
-      '你只负责主题语义和文字降级文案；消费槽、交互模式、媒资级别和运行规则由代码冻结。',
-      '所有界面在没有图片、音频或运行期模型时也必须可理解、可操作。',
+      sfProductionInstructionText(locale, "/source_d676b2ad955f8b1c7bc077b2", '你是StoryForge文字开放世界的界面表现设计师。只能返回JSON。'),
+      sfProductionInstructionText(locale, "/source_27d01908c967b370ab903f64", '你只负责主题语义和文字降级文案；消费槽、交互模式、媒资级别和运行规则由代码冻结。'),
+      sfProductionInstructionText(locale, "/source_02fcdb5425831e1e262d0ba6", '所有界面在没有图片、音频或运行期模型时也必须可理解、可操作。'),
     ].join('\n'),
     user: [
-      `为${CONSUMER_DEFINITIONS.length}个消费槽按slotNumber顺序各写一条简短text，说明媒资/模型失败时如何以文字继续。`,
-      `消费槽编号与用途：${JSON.stringify(CONSUMER_DEFINITIONS.map(([key, surface, purpose], index) => ({ slotNumber: index + 1, key, surface, purpose })))}`,
-      '每条text只描述对应槽位的通用文字降级方式；不得虚构当前人物、地点、数值、奖励、任务进度或已发生的剧情，实际状态和选项由运行包提供。',
-      '给出title/designIntent/colorMood/typographyTone和一个BCP47 contentLanguage。',
-      '返回：{"schema":"storyforge.text-open-world-presentation-profile-draft","version":1,"title":"...","designIntent":"...","colorMood":"...","typographyTone":"...","contentLanguage":"zh-CN","fallbackTexts":[{"slotNumber":1,"text":"..."}]}',
-      `体验标题：${context.experienceContract.title}；调性：${context.experienceContract.toneGuide.join('、')}。`,
+      ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_d4a77e6481aab54dbbc59a02", `为${sfInstructionP0}个消费槽按slotNumber顺序各写一条简短text，说明媒资/模型失败时如何以文字继续。`, {p0:sfInstructionP0}))(`${(CONSUMER_DEFINITIONS.length)}`),
+      ((sfInstructionP02) => sfProductionInstructionText(locale, "/source_13dd33f6f873b321b8796dcb", `消费槽编号与用途：${sfInstructionP02}`, {p0:sfInstructionP02}))(`${(JSON.stringify(CONSUMER_DEFINITIONS.map(([key, surface, purpose], index) => ({ slotNumber: index + 1, key, surface, purpose }))))}`),
+      sfProductionInstructionText(locale, "/source_3bb4c4bc7812aeede6067292", '每条text只描述对应槽位的通用文字降级方式；不得虚构当前人物、地点、数值、奖励、任务进度或已发生的剧情，实际状态和选项由运行包提供。'),
+      sfProductionInstructionText(locale, "/source_eb4baef02655182b878a6667", '给出title/designIntent/colorMood/typographyTone和一个BCP47 contentLanguage。'),
+      sfProductionInstructionText(locale, "/source_94e2bc9c2aaca919067181b7", '返回：{"schema":"storyforge.text-open-world-presentation-profile-draft","version":1,"title":"...","designIntent":"...","colorMood":"...","typographyTone":"...","contentLanguage":"zh-CN","fallbackTexts":[{"slotNumber":1,"text":"..."}]}'),
+      ((sfInstructionP03,sfInstructionP1) => sfProductionInstructionText(locale, "/source_3fef0be1786588061dc62a60", `体验标题：${sfInstructionP03}；调性：${sfInstructionP1}。`, {p0:sfInstructionP03,p1:sfInstructionP1}))(`${(context.experienceContract.title)}`,`${(context.experienceContract.toneGuide.join('、'))}`),
     ].join('\n'),
   }
 }
@@ -303,7 +306,7 @@ async function defaultRunner(input: Parameters<TextOpenWorldPresentationProfileM
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `<presentation-input>\n${input.contextText}\n</presentation-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP04) => sfProductionInstructionText(input.instructionLocale, "/source_fb45efeb6f89da4bb604c39b", `<presentation-input>\n${sfInstructionP04}\n</presentation-input>`, {p0:sfInstructionP04}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -324,8 +327,9 @@ export function createTextOpenWorldPresentationProfileExecutorV1(options: {
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_6c3fd2243b7091307620b65f",'P2表现需要唯一文本capability binding'))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!
     const binding = execution.capabilityBindings.find(item => item.requirementKey === requirementKey) ?? fail(new SfProjectCopyText("/source_b3660e41648f52c7142ac9bd",'P2表现缺少文本capability binding'))
-    const context = await parseContext(execution.contextText); const prompt = prompts(context); const started = performance.now()
+    const context = await parseContext(execution.contextText); const prompt = prompts(context, execution.instructionLocale); const started = performance.now()
     const model = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: SKILL_ID,
       system: `${prompt.system}\n${prompt.user}`, contextText: execution.contextText,

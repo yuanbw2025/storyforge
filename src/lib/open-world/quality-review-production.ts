@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -81,6 +83,7 @@ export interface TextOpenWorldQualityReviewModelExecutionV1 {
 }
 
 export type TextOpenWorldQualityReviewModelRunnerV1 = (input: {
+  instructionLocale?: LangCode
   projectId: number
   requirementKey: string
   expectedCapabilityHash: string
@@ -650,20 +653,20 @@ export async function validateTextOpenWorldSemanticReviewV1(input: {
   return input.artifact
 }
 
-function prompts(context: TextOpenWorldBalanceReviewInputContextV1 | TextOpenWorldSemanticReviewInputContextV1, kind: 'balance' | 'semantic') {
+function prompts(context: TextOpenWorldBalanceReviewInputContextV1 | TextOpenWorldSemanticReviewInputContextV1, kind: 'balance' | 'semantic', locale?: LangCode) {
   return {
     system: [
-      `你是StoryForge文字开放世界的${kind === 'balance' ? '游戏平衡' : '叙事语义'}评审员。只能返回JSON。`,
-      '确定性预检已经完成；不得推翻代码证明、修改Artifact、虚构来源或把审美判断伪装成硬规则。',
-      '按全部metricDemands独立给0到100整数分。低于85分必须给可定位finding，高于等于85分不得制造finding。',
-      'finding只能引用该metricDemand.eligibleEntityKeys中的实体；代码将决定目标Artifact、修复任务和stale传播闭包。',
-      '低于70分意味着本次评审不通过并进入新Build局部修复；证据必须具体指出当前内容中的问题。',
+      ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_b8593a960b8861d59678699b", `你是StoryForge文字开放世界的${sfInstructionP0}评审员。只能返回JSON。`, {p0:sfInstructionP0}))(`${(kind === 'balance' ? sfProductionInstructionText(locale, "/source_c14d818b59a4f6920e084bb8", '游戏平衡') : sfProductionInstructionText(locale, "/source_dc79dbc04d71a226409b0a83", '叙事语义'))}`),
+      sfProductionInstructionText(locale, "/source_35307f6b32c9415a091ee013", '确定性预检已经完成；不得推翻代码证明、修改Artifact、虚构来源或把审美判断伪装成硬规则。'),
+      sfProductionInstructionText(locale, "/source_49d02891742a4c02e4fb4d39", '按全部metricDemands独立给0到100整数分。低于85分必须给可定位finding，高于等于85分不得制造finding。'),
+      sfProductionInstructionText(locale, "/source_91cad3a34455bc31f05bfbc3", 'finding只能引用该metricDemand.eligibleEntityKeys中的实体；代码将决定目标Artifact、修复任务和stale传播闭包。'),
+      sfProductionInstructionText(locale, "/source_770efc74c36c24a4c8ac3784", '低于70分意味着本次评审不通过并进入新Build局部修复；证据必须具体指出当前内容中的问题。'),
     ].join('\n'),
     user: [
-      ...(kind === 'semantic' && context.version === 2 ? ['scenes is a lossless table: each rows entry follows fields in order, retaining all scene text, attitudes and allowed Knowledge references.'] : []),
-      `按metricDemands输出${context.metricDemands.length}项scores：metricNumber/score/rationale。`,
-      'findings输出metricNumber/summary/evidence/targetEntityKeys/instruction，不要输出Artifact、task或stale清单。',
-      `返回：{"schema":"storyforge.text-open-world-${kind}-review-draft","version":1,"scores":[{"metricNumber":1,"score":88,"rationale":"..."}],"findings":[]}`,
+      ...(kind === 'semantic' && context.version === 2 ? [sfProductionInstructionText(locale, "/source_19d715591840aac95be372b9", 'scenes is a lossless table: each rows entry follows fields in order, retaining all scene text, attitudes and allowed Knowledge references.')] : []),
+      ((sfInstructionP02) => sfProductionInstructionText(locale, "/source_5348be846c7a94e986aaf20d", `按metricDemands输出${sfInstructionP02}项scores：metricNumber/score/rationale。`, {p0:sfInstructionP02}))(`${(context.metricDemands.length)}`),
+      sfProductionInstructionText(locale, "/source_81dacc263d121d619cbe813c", 'findings输出metricNumber/summary/evidence/targetEntityKeys/instruction，不要输出Artifact、task或stale清单。'),
+      ((sfInstructionP03) => sfProductionInstructionText(locale, "/source_8914161093b384caeccfe5c2", `返回：{"schema":"storyforge.text-open-world-${sfInstructionP03}-review-draft","version":1,"scores":[{"metricNumber":1,"score":88,"rationale":"..."}],"findings":[]}`, {p0:sfInstructionP03}))(`${(kind)}`),
     ].join('\n'),
   }
 }
@@ -673,7 +676,7 @@ async function defaultRunner(input: Parameters<TextOpenWorldQualityReviewModelRu
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, requirementKey: input.requirementKey,
     expectedCapabilityHash: input.expectedCapabilityHash, category: input.category,
-    messages: [{ role: 'system', content: input.system }, { role: 'user', content: `<quality-review-input>\n${input.contextText}\n</quality-review-input>` }],
+    messages: [{ role: 'system', content: input.system }, { role: 'user', content: ((sfInstructionP04) => sfProductionInstructionText(input.instructionLocale, "/source_2a3d14c7be26e30dd230a85b", `<quality-review-input>\n${sfInstructionP04}\n</quality-review-input>`, {p0:sfInstructionP04}))(`${(input.contextText)}`) }],
     maximumOutputTokens: input.maximumOutputTokens, signal: input.signal, result, responseFormat: 'json_object',
   })
   return { output: response.output, bindingReceipt: response.bindingReceipt, usage: result.usage ?? null }
@@ -696,12 +699,13 @@ function createReviewExecutor(kind: 'balance' | 'semantic', options: { runModel?
     const context = kind === 'balance'
       ? await parseContext<TextOpenWorldBalanceReviewInputContextV1>(execution.contextText, kind)
       : await parseContext<TextOpenWorldSemanticReviewInputContextV1>(execution.contextText, kind)
-    const prompt = prompts(context, kind); const started = performance.now()
+    const prompt = prompts(context, kind, execution.instructionLocale); const started = performance.now()
     const estimatedInput = context.version === 2
       ? estimateTokens(`${prompt.system}\n${prompt.user}` + `<quality-review-input>\n${execution.contextText}\n</quality-review-input>`)
       : estimateTokens(prompt.system + prompt.user + execution.contextText)
 
     const model = await runModel({
+      instructionLocale: execution.instructionLocale,
       projectId: execution.scope.projectId, requirementKey, expectedCapabilityHash: binding.bindingHash,
       category: skillId,
       system: `${prompt.system}\n${prompt.user}`, contextText: execution.contextText,

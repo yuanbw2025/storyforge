@@ -12880,6 +12880,41 @@
         "missingRows": []
       },
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "open-world-production-instructions-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "sourceFiles": 30,
+      "producerSources": 21,
+      "fixedBindings": 291,
+      "resourceKeys": 276,
+      "masterChangedCells": 10,
+      "runtimeChangedExistingCells": 20,
+      "runtimeAddedCells": 6,
+      "proof": "tests/fixtures/i18n/open-world-production-instructions-20261211.json",
+      "checks": {
+        "distinctVitest": 23,
+        "wireAndStartUi": 17,
+        "englishStartLegacyAndRejections": 4,
+        "actualLegacyDispatcherAndRepair": 2,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 1656,
+        "correctedCellsRechecked": 10,
+        "normalizedBusinessSources": 21,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceDeltaSummary": {
+        "files": 30,
+        "missing": 0,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      "remaining": "Other compiler defaults, complete instructions/context surfaces, source-role closure, clients/player/media/rules and whole-project acceptance remain unfinished."
     }
   ],
   "verificationPolicy": {
@@ -13034,7 +13069,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批总表、App/播放器及原生资源逐字不变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,615/30,237 key、509,112 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批对两条英文原文的其它五列保留准确 schema/version 字段写法，共修正 10 格。文字开放世界 21 份制作器及共享包装、默认指令新增 291 处读取、复用 276 key；30 份应用/类型源码单列增量。App/播放器现为 54,615/30,238 key、509,118 个运行格，原有运行格仅同步这 20 格，播放器另补同表 6 格；原生 972 格保持。全仓清单仍是已声明的 17d296e02 工作副本快照：26,567 文件/归档成员、79,139 处文案、25,463 个来源角色待审标记，并非当前完成比例。最终 62,556 来源行覆盖门、其它指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -14335,6 +14370,41 @@
       "id": "feedback-message-completion-20261211",
       "proof": "tests/fixtures/i18n/feedback-message-completion-20261211.json",
       "status": "verified-partial-integration"
+    },
+    "latestOpenWorldProductionInstructions": {
+      "id": "open-world-production-instructions-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "sourceFiles": 30,
+      "producerSources": 21,
+      "fixedBindings": 291,
+      "resourceKeys": 276,
+      "masterChangedCells": 10,
+      "runtimeChangedExistingCells": 20,
+      "runtimeAddedCells": 6,
+      "proof": "tests/fixtures/i18n/open-world-production-instructions-20261211.json",
+      "checks": {
+        "distinctVitest": 23,
+        "wireAndStartUi": 17,
+        "englishStartLegacyAndRejections": 4,
+        "actualLegacyDispatcherAndRepair": 2,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 1656,
+        "correctedCellsRechecked": 10,
+        "normalizedBusinessSources": 21,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceDeltaSummary": {
+        "files": 30,
+        "missing": 0,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      "remaining": "Other compiler defaults, complete instructions/context surfaces, source-role closure, clients/player/media/rules and whole-project acceptance remain unfinished."
     }
   }
 }

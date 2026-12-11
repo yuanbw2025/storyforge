@@ -97,6 +97,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
     try {
       const frozenAt = Date.now()
       const next = await previewTextOpenWorldCreatorProductionStartV1({
+        instructionLocale: getSfDisplayLocale(),
         scope: props.session.scope,
         productionId: props.session.production.id,
         briefRevision: brief.revision,
@@ -128,6 +129,7 @@ export function TextOpenWorldCreatorProductionStart(props: TextOpenWorldCreatorP
     setError('')
     try {
       await authorizeTextOpenWorldCreatorProductionStartV1({
+        instructionLocale: preparation.start.executionBrief.instructionLocale,
         scope: props.session.scope,
         productionId: props.session.production.id,
         briefRevision: brief.revision,

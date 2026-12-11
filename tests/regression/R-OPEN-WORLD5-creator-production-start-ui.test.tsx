@@ -2,6 +2,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { changeLanguage } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import ProductProductionStudio from '../../src/components/product/ProductProductionStudio'
 import { TextOpenWorldCreatorProductionStart } from '../../src/components/text-game/TextOpenWorldCreatorProductionStart'
 import type { TextOpenWorldCreatorBriefSessionV1 } from '../../src/lib/open-world/creator-brief'
@@ -129,7 +130,7 @@ const creatorSession = {
 const preparation = {
   buildNumber: 2,
   sourcePlan: { planHash: SOURCE_PLAN_HASH },
-  start: { productionPlanHash: PRODUCTION_PLAN_HASH },
+  start: { productionPlanHash: PRODUCTION_PLAN_HASH, executionBrief: {} },
   plan: {
     tasks: [
       {
@@ -475,9 +476,12 @@ describe('TOW-G5-04 · production start UI', () => {
     expect(onStarted).toHaveBeenCalledWith(42)
   })
 
-  it('reads fixed rights acknowledgements in English and preserves the entered note when switching language', async () => {
+  it('captures English at plan preview and retains that language and the entered note across a UI language change', async () => {
     const url = window.location.href
     window.history.replaceState(null, '', '/?i18nPreview=1')
+    serviceMocks.previewCreatorStart.mockResolvedValueOnce({ ...preparation, start: {
+      ...preparation.start, executionBrief: { ...preparation.start.executionBrief, instructionLocale: 'en' },
+    } })
     try {
       await act(async () => {
         await changeLanguage('en')
@@ -495,12 +499,16 @@ describe('TOW-G5-04 · production start UI', () => {
       }
       const authorNote = 'Author original / 用户原文 / français {keep}'
       await changeValue(note, authorNote)
+      await act(async () => { button(host, projectCopyTranslator('en').text('/source_73c32be887a55e5da0f5521d', {p0: ''}).trim()).click() })
+      await waitFor(() => expect(serviceMocks.previewCreatorStart).toHaveBeenCalledTimes(1))
+      expect(serviceMocks.previewCreatorStart).toHaveBeenCalledWith(expect.objectContaining({ instructionLocale: 'en', rightsNote: authorNote }))
       await act(async () => { await changeLanguage('de') })
       expect(host.querySelector('textarea')).toBe(note)
       expect(note.value).toBe(authorNote)
       expect(basis.value).toBe('public-domain')
-      expect(serviceMocks.previewCreatorStart).not.toHaveBeenCalled()
-      expect(serviceMocks.authorizeCreatorStart).not.toHaveBeenCalled()
+      await act(async () => { button(host, projectCopyTranslator('de').text('/source_b297cfa3fdb015b4532a7429', {p0: ''}).trim()).click() })
+      await waitFor(() => expect(serviceMocks.authorizeCreatorStart).toHaveBeenCalledTimes(1))
+      expect(serviceMocks.authorizeCreatorStart).toHaveBeenCalledWith(expect.objectContaining({ instructionLocale: 'en', rightsNote: authorNote }))
     } finally {
       await act(async () => { await changeLanguage('zh-CN') })
       window.history.replaceState(null, '', url)
