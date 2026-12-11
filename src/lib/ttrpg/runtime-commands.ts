@@ -5358,6 +5358,7 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
   sessionId: number;
   runId: number;
   candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'];
 }): Promise<ProductRuntimeEvent> {
   if (
     !Number.isInteger(input.runId) ||
@@ -5446,11 +5447,11 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
   if (!persisted || persisted.type !== "candidate.persisted")
     throw new Error("[ttrpg] AI 玩家候选没有持久化证据。");
   const hybrid = seat.controller === "hybrid";
-  if (persisted.payload.requiresConfirmation !== hybrid) {
+  if (persisted.payload.requiresConfirmation !== candidate.requiresHumanConfirmation || (hybrid && !persisted.payload.requiresConfirmation)) {
     throw new Error("[ttrpg] AI 玩家候选确认策略与席位控制权不一致。");
   }
   if (
-    hybrid &&
+    persisted.payload.requiresConfirmation &&
     !run.events.some(
       (event) =>
         event.type === "confirmation.recorded" &&
@@ -5458,7 +5459,7 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
         event.payload.decision === "adopt",
     )
   ) {
-    throw new Error("[ttrpg] 混合席位行动候选尚未获得真人确认。");
+    throw new Error("[ttrpg] 已登记为须确认的行动候选尚未获得真人确认。");
   }
   return resolveTtrpgRuleActionWithAuthority({
     sessionId: input.sessionId,
@@ -5473,6 +5474,7 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
         ? undefined
         : Number(candidate.defaultDifficulty),
     situationalModifier: 0,
+    assertCurrentCommit: input.assertCurrentCommit,
     actorAuthority: {
       source: hybrid ? "hybrid-confirmed" : "ai-player",
       viewerKey: String(candidate.viewerKey),
@@ -5495,6 +5497,7 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
   sessionId: number;
   runId: number;
   candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'];
 }): Promise<ProductRuntimeEvent> {
   if (
     !Number.isInteger(input.runId) ||
@@ -5580,11 +5583,11 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
     throw new Error("[ttrpg] AI KP 角色行动候选没有持久化证据。");
   }
   const hybrid = gmSeat.controller === "hybrid";
-  if (persisted.payload.requiresConfirmation !== hybrid) {
+  if (persisted.payload.requiresConfirmation !== candidate.requiresHumanConfirmation || (hybrid && !persisted.payload.requiresConfirmation)) {
     throw new Error("[ttrpg] AI KP 候选确认策略与 GM 控制权不一致。");
   }
   if (
-    hybrid &&
+    persisted.payload.requiresConfirmation &&
     !run.events.some(
       (event) =>
         event.type === "confirmation.recorded" &&
@@ -5592,7 +5595,7 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
         event.payload.decision === "adopt",
     )
   ) {
-    throw new Error("[ttrpg] 混合 GM 角色行动候选尚未获得真人确认。");
+    throw new Error("[ttrpg] 已登记为须确认的主持行动候选尚未获得真人确认。");
   }
   return resolveTtrpgRuleActionWithAuthority({
     sessionId: input.sessionId,
@@ -5607,6 +5610,7 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
         ? undefined
         : Number(candidate.defaultDifficulty),
     situationalModifier: 0,
+    assertCurrentCommit: input.assertCurrentCommit,
     actorAuthority: {
       source: hybrid ? "hybrid-gm-confirmed" : "ai-gm-npc",
       viewerKey: String(candidate.viewerKey),

@@ -53,7 +53,11 @@ export interface TtrpgDecisionProtocolV1<T, V> {
   commit(input: { scope: WorkspaceScope; candidate: TtrpgDecisionCandidateV1<T>;
     assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }): Promise<ProductRuntimeEvent>
 }
-export interface TtrpgDecisionInputV1 {
+export interface TtrpgCandidateAuthorityV1 {
+  requireHumanConfirmation?: boolean
+  assertModelAuthority?: (config: AIConfig, runId: number) => Promise<void>
+}
+export interface TtrpgDecisionInputV1 extends TtrpgCandidateAuthorityV1 {
   scope: WorkspaceScope
   productRuntimeSessionId: number
   actorKey?: string
@@ -62,15 +66,14 @@ export interface TtrpgDecisionInputV1 {
   runAI?: (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
-  requireHumanConfirmation?: boolean
-  assertModelAuthority?: (config: AIConfig, runId: number) => Promise<void>
 }
-type DecisionReview = { scope: WorkspaceScope; runId: number; expectedCandidate?: { hash: string; lastSequence: number };
+export type TtrpgCandidateReviewV1 = { scope: WorkspaceScope; runId: number; expectedCandidate?: { hash: string; lastSequence: number };
   assertRunCommit?: (transaction: Transaction) => Promise<void> }
-type DecisionAdoption = DecisionReview & { actorKey?: string; assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }
+export type TtrpgCandidateAdoptionV1 = TtrpgCandidateReviewV1 & { assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }
+type DecisionAdoption = TtrpgCandidateAdoptionV1 & { actorKey?: string }
 function fail(message: string): never { throw new Error(`[ttrpg-decision] ${message}`) }
 async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown,
-  assertCommitAuthority?: DecisionReview['assertRunCommit']) {
+  assertCommitAuthority?: TtrpgCandidateReviewV1['assertRunCommit']) {
   return appendAgentRunEventV1({ scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
     expectedLastSequence: snapshot.projection.lastSequence, type, payload, assertCommitAuthority } as Parameters<typeof appendAgentRunEventV1>[0])
 }
@@ -206,30 +209,35 @@ export async function readTtrpgDecisionCandidateV1<T>(input: { scope: WorkspaceS
   return { candidate, snapshot: saved.snapshot }
 }
 
-function assertReviewedDecision(saved: { candidate: TtrpgDecisionCandidateV1<unknown>; snapshot: AgentRunSnapshotV1 }, input: DecisionReview) {
+export function assertReviewedTtrpgCandidateV1(saved: { candidate: { candidateHash: string }; snapshot: AgentRunSnapshotV1 }, input: TtrpgCandidateReviewV1) {
   const reviewed = input.expectedCandidate
   if (reviewed && (saved.candidate.candidateHash !== reviewed.hash || saved.snapshot.projection.lastSequence !== reviewed.lastSequence))
     fail('主持候选确认期间已变化')
 }
 
-export async function rejectTtrpgDecisionV1(input: DecisionReview & { kind: string }) {
+export async function rejectTtrpgDecisionV1(input: TtrpgCandidateReviewV1 & { kind: string }) {
   const saved = await readTtrpgDecisionCandidateV1(input)
-  assertReviewedDecision(saved, input)
+  return rejectReviewedTtrpgCandidateV1(input, saved, stepId(input.kind), 'author-rejected-ttrpg-decision')
+}
+
+export async function rejectReviewedTtrpgCandidateV1(input: TtrpgCandidateReviewV1,
+  saved: { candidate: { candidateHash: string }; snapshot: AgentRunSnapshotV1 }, candidateStepId: string, reason: string) {
+  assertReviewedTtrpgCandidateV1(saved, input)
   let { snapshot } = saved
-  const step = snapshot.projection.steps[stepId(input.kind)]
+  const step = snapshot.projection.steps[candidateStepId]
   if (step?.confirmation !== 'reject') {
     if (step?.status !== 'awaiting_confirmation') fail('候选当前不等待确认')
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-      stepId: stepId(input.kind), candidateHash: saved.candidate.candidateHash, decision: 'reject',
+      stepId: candidateStepId, candidateHash: saved.candidate.candidateHash, decision: 'reject',
     }, input.assertRunCommit)
   }
   if (snapshot.projection.state === 'cancelled') return snapshot
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-ttrpg-decision' }, input.assertRunCommit)
+  return append(input.scope, snapshot, 'run.cancelled', { reason }, input.assertRunCommit)
 }
 
 export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocolV1<T, V>, input: DecisionAdoption) {
   const saved = await readTtrpgDecisionCandidateV1<T>({ ...input, kind: protocol.kind })
-  assertReviewedDecision(saved, input)
+  assertReviewedTtrpgCandidateV1(saved, input)
   const { candidate } = saved
   const { candidateHash } = candidate
   let snapshot = saved.snapshot

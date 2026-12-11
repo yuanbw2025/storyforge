@@ -3466,8 +3466,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'kp-original': ['披露指定模型原答', 'Disclose the selected original model response'],
         'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
         'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'],
-        'decision-generate': approval.ttrpgScripted.decisionKind === 'director' ? ['根据当前规则回执生成导演候选', 'Generate a director decision from the current rule receipt']
-          : ['为本人席位生成私密指引', 'Generate private guidance for this seat'],
+        'decision-generate': ({ director: ['根据当前规则回执生成导演候选', 'Generate a director decision from the current rule receipt'],
+          'private-guidance': ['为本人席位生成私密指引', 'Generate private guidance for this seat'],
+          'npc-action': ['为当前 NPC 生成行动候选', 'Generate an action candidate for the current NPC'],
+          'companion-action': ['为当前同伴生成行动候选', 'Generate an action candidate for the current companion'] })[approval.ttrpgScripted.decisionKind ?? 'director'],
         'decision-candidate': ['披露下列决策候选', 'Disclose the selected decision candidate'],
         'decision-original': ['披露指定决策的模型原答', 'Disclose the exact original decision response'],
         'decision-adopt': ['采用下列决策候选', 'Adopt the decision shown below'],

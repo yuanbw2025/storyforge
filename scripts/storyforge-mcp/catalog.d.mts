@@ -1620,7 +1620,7 @@ export interface McpToolArguments {
   storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
   storyforge_ttrpg_scripted_character_options: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; actorKey: string }
   storyforge_ttrpg_scripted_decision_generate: RequestKey & ScriptedTableHead & { seat: ScriptedSeat; objective: string;
-    task: { kind: 'director'; actionSequence: number } | { kind: 'private-guidance' } }
+    task: { kind: 'director'; actionSequence: number } | { kind: 'private-guidance' } | { kind: 'npc-action' | 'companion-action'; actorKey: string } }
   storyforge_ttrpg_scripted_decision_get: ScriptedDecisionRun
   storyforge_ttrpg_scripted_decision_read: RequestKey & ScriptedDecisionRun & { expectedLastSequence: number;
     artifact: { kind: 'candidate'; candidateHash: string } | { kind: 'original'; responseHash: string } }

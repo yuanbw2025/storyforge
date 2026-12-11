@@ -52,7 +52,7 @@ export type ScriptedTableReview = {
   detail?: string; text?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
   disposition?: Extract<PlayChange, { kind: 'intent-disposition' }>['disposition']
   narrationSource?: 'human' | 'rules'
-  decisionKind?: 'director' | 'private-guidance'
+  decisionKind?: McpToolArguments['storyforge_ttrpg_scripted_decision_generate']['task']['kind']
   inventoryAction?: Inventory['kind']
   tabletopOperation?: TtrpgTabletopOperationV1
   campaignMemory?: { summary: string; audience: 'party' | 'gm-only' | 'actor'; name?: string }
@@ -117,6 +117,7 @@ function projectTable(table: Table, state: ProductRuntimeState, seat?: Seat) {
     role: seat?.role === 'gm' ? 'gm' : seat ? 'player' : 'spectator', actorKey: seat?.actorKey ?? null,
     participantControllers: Object.fromEntries(table.rows.flatMap(row => row.actorKey ? [[row.actorKey, row.controller]] : [])) })
 }
+export { projectTable as projectMcpScriptedTable }
 
 function describe(table: Table, role: ScriptedTableReview['role'], action: ScriptedTableReview['action'], seat?: Seat): ScriptedTableReview {
   return { title: table.summary.title, sequence: table.summary.baseSequence, role, name: seat?.actorKey

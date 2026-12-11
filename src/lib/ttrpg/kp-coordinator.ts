@@ -115,6 +115,7 @@ export async function runTtrpgKpCycleV1(input: {
       if (actor.role === 'npc') {
         input.onPhase?.('npc')
         const old = await pendingRun(input.scope, sessionId, 'storyforge.ttrpg-gm-actor-action-candidate', version.sequence)
+        if (old?.requiresHumanConfirmation) return { status: 'confirmation', aiActions, pendingRunId: old.runId }
         const runId = old?.runId ?? (await generateTtrpgGmActorActionCandidateV1({ ...input,
           objective: '根据这个 NPC 自己知道的信息和目标，选择一个有意义的行动回应当前局势。行动描述只描述可见尝试，不解释秘密动机。spokenIntent 必须为 null，台词由公开叙述另行表达。' })).candidate.runId
         if (gm.controller === 'hybrid') return { status: 'confirmation', aiActions, pendingRunId: runId }

@@ -29302,6 +29302,160 @@ test('MCP reviews and adopts native scripted narration, director and private gui
   } finally { await client.close() }
 })
 
+test('MCP approves exact native scripted NPC and AI companion turns without replacing a human player', async ({ page }) => {
+  test.setTimeout(110_000)
+  const baseUrl = 'https://scripted-actor-mcp.invalid/v1'
+  const model = 'scripted-actor-fixture'
+  const humanGoal = '这项私人任务仅可由真人玩家本人看到。'
+  const originals = new Map<string, string>()
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'isolated-fixture', baseUrl, model, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const { messages } = route.request().postDataJSON() as { messages: { role: string; content: string }[] }
+    const marker = '{"schema":"storyforge.ttrpg-'
+    const text = messages.find(message => message.role === 'user' && message.content.includes(marker))!.content
+    expect(text).not.toContain(humanGoal)
+    const view = JSON.parse(text.slice(text.indexOf(marker)))
+    const npc = view.schema === 'storyforge.ttrpg-npc-decision-view'
+    if (!npc) expect(view.schema).toBe('storyforge.ttrpg-player-runtime-view')
+    const kind = npc ? 'npc-action' : 'companion-action'
+    const actor = npc ? view.activeTurn.actorKey : view.seat.actorKey
+    const options = (npc ? view.activeTurn.availableActions : view.projection.availableActions) as Array<{
+      actionKey: string; target: string; phase: string;
+    }>
+    const action = options.find(row => row.target === 'scene' || row.target === 'self') ?? options[0]
+    const targets = (npc ? view.activeTurn.visibleTargets : view.projection.actors) as Array<{ actorKey: string; role: string }>
+    const allyRole = npc ? 'npc' : 'player'
+    const targetKey = action.target === 'scene' ? null : action.target === 'self' ? actor
+      : targets.find(row => row.actorKey !== actor && (action.target === 'single-ally' ? row.role === allyRole : row.role !== allyRole))!.actorKey
+    const approach = npc ? '观察门边的痕迹，确认是否有人经过。' : '沿着石阶检查水线，并把观察结果记下来。'
+    const original = '\r\n' + JSON.stringify({ actionKey: action.actionKey, targetKey, approach, spokenIntent: null }) + '\n '
+    originals.set(kind, original)
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: original }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 180, completion_tokens: 100, total_tokens: 280 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async humanGoal => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [worlds, packages, builds, participants, runtime] = await Promise.all([
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
+      load<typeof import('../helpers/current-ttrpg-runtime-package')>('/storyforge/tests/helpers/current-ttrpg-runtime-package.ts'),
+      load<typeof import('../helpers/current-product-build')>('/storyforge/tests/helpers/current-product-build.ts'),
+      load<typeof import('../../src/lib/ttrpg/participants')>('/storyforge/src/lib/ttrpg/participants.ts'),
+      load<typeof import('../../src/lib/ttrpg/runtime-api')>('/storyforge/src/lib/ttrpg/runtime-api.ts'),
+    ])
+    const title = '剧本桌 NPC 与同伴权限验收'
+    const { scope, release } = await worlds.seedCurrentProductWorld(title)
+    const worldRelease = { ...release, id: release.id! }
+    const sourceCatalog = await worlds.loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'ttrpg' })
+    const runtimePackage = await packages.createCurrentTtrpgRuntimePackageFixture({ scope, worldRelease, sourceCatalog, title,
+      playerController: 'human', gmMode: 'ai', seats: ['human', 'ai'].map((controller, index) => ({ seatKey: `player.${index + 1}`,
+        label: index ? '顾遥' : '林舟', characterName: index ? '顾遥' : '林舟', role: 'player', characterMode: 'quick-card',
+        sourceCharacterResourceKey: null, rankTier: 'B', controller: controller as 'human' | 'ai', privateGoal: index ? '照看同伴。' : humanGoal,
+      })) })
+    const campaign = runtimePackage.ttrpg!.campaign
+    const [human, companion] = campaign.characterTemplates.filter(row => row.role === 'player')
+    const npc = campaign.characterTemplates.find(row => row.role === 'npc')!
+    const opening = campaign.scenes.find(row => row.sceneKey === campaign.openingSceneKey)!
+    opening.participantKeys = [human.characterKey, companion.characterKey, npc.characterKey]
+    const { session } = await builds.seedCurrentProductBuild({ scope, worldRelease, runtimePackage, title })
+    const sessionId = session.id!
+    const seats = await participants.readTtrpgSessionParticipantsV2(sessionId)
+    for (const seat of seats) await participants.configureTtrpgSessionParticipantV2({ sessionId, seatKey: seat.seatKey, expectedRevision: seat.revision,
+      requestedByViewerKey: 'viewer.gm', commandId: `native-actor-consent.${seat.seatKey}`, consent: { aiIdentityDisclosed: true } })
+    const envelope = async (commandId: string) => {
+      const version = await runtime.readProductRuntimeStateVersion(sessionId)
+      return { sessionId, commandId, baseSequence: version.sequence, baseStateHash: version.stateHash }
+    }
+    const state = await runtime.readProductRuntimeState(sessionId)
+    await runtime.completeTtrpgSessionZero({ ...await envelope('accept-cast-session-zero'), acceptedItemKeys: state.ttrpg!.product!.sessionZero.requiredItemKeys,
+      selectedCharacterKeys: [human.characterKey, companion.characterKey], completedBy: 'local-owner' })
+    await runtime.openTtrpgCampaignScene({ ...await envelope('open-cast-scene'), sceneKey: opening.sceneKey })
+    return { scope, sessionId, human: human.characterKey, companion: companion.characterKey, npc: npc.characterKey,
+      humanViewer: seats.find(row => row.actorKey === human.characterKey)!.viewerKey }
+  }, humanGoal)
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const owner = { role: 'owner' }
+  const player = { role: 'player', viewerKey: fixture.humanViewer }
+  const head = async () => {
+    const response = await invoke(client, 'ttrpg_scripted_table_catalog', { sessionId: fixture.sessionId })
+    expect(response.state, JSON.stringify(response)).toBe('available')
+    const { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash } = response.result!
+    return { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash }
+  }
+  const ownView = async (key: string) => {
+    const read = await approve(await invoke(client, 'ttrpg_scripted_table_read', { ...await head(), viewer: player, requestKey: key }), 'completed')
+    return (await readAndReleaseMcpJson(client, read.result!.attachment as McpTestAttachment)).view
+  }
+  const completed = new Set<string>()
+  try {
+    const initial = await head()
+    expect((await invoke(client, 'ttrpg_scripted_decision_generate', { ...initial, seat: owner, requestKey: 'refuse-replacement-of-real-human',
+      task: { kind: 'companion-action', actorKey: fixture.human }, objective: '替玩家行动。' })).state).toBe('not_available')
+    for (let turn = 0; turn < 3 && completed.size < 2; turn++) {
+      const view = await ownView('read-cast-turn-' + turn)
+      for (const pending of view.pendingHumanResponses) {
+        await approve(await invoke(client, 'ttrpg_scripted_table_change', { ...await head(), requestKey: `decline-${pending.actionSequence}`, seat: player,
+          change: { kind: 'respond', actionSequence: pending.actionSequence, actionReceiptKey: pending.actionReceiptKey, response: 'decline', audience: 'party' } }), 'committed')
+      }
+      const before = await head()
+      const actorKey = view.turn.activeActorKey
+      if (actorKey === fixture.human) {
+        const action = view.availableActions.find((row: { actionKey: string }) => row.actionKey === 'investigate')!
+        await approve(await invoke(client, 'ttrpg_scripted_table_change', { ...before, seat: player, requestKey: 'let-the-actual-human-move',
+          change: { kind: 'action', actorKey, actionKey: action.actionKey, targetKey: null, text: '本人探查当前现场。' } }), 'committed')
+        continue
+      }
+      const kind = actorKey === fixture.npc ? 'npc-action' : 'companion-action'
+      expect(actorKey).toBe(kind === 'npc-action' ? fixture.npc : fixture.companion)
+      const request = { ...before, seat: owner, task: { kind, actorKey }, objective: '在当前冻结规则内检查现场。' }
+      expect((await invoke(client, 'ttrpg_scripted_decision_generate', { ...request, seat: player, requestKey: `refuse-player-control-of-${kind}` })).state)
+        .toBe('not_available')
+      const start = await invoke(client, 'ttrpg_scripted_decision_generate', { ...request, requestKey: `native-candidate-${kind}` })
+      expect(originals.has(kind)).toBe(false)
+      const candidate = await approve(start, 'candidate_ready')
+      expect(await head()).toEqual(before)
+      const ref = { sessionId: fixture.sessionId, seat: owner, startOperationId: start.operationId!,
+        expectedLastSequence: candidate.result?.lastSequence }
+      const raw = await approve(await invoke(client, 'ttrpg_scripted_decision_read', { ...ref, requestKey: `read-native-raw-${kind}`,
+        artifact: { kind: 'original', responseHash: (candidate.result?.responseHashes as string[])[0] } }), 'completed')
+      expect((await readMcpAttachment(client, raw.result!.attachment as McpTestAttachment)).toString()).toBe(originals.get(kind))
+      const candidateHash = candidate.result?.candidateHash
+      const runId = candidate.result?.runId
+      const directNative = await page.evaluate(async ({ sessionId, runId, candidateHash, npc }) => {
+        const path = '/storyforge/src/lib/ttrpg/runtime-api.ts'
+        const runtime = await import(path) as typeof import('../../src/lib/ttrpg/runtime-api')
+        const commit = npc ? runtime.commitTtrpgGmActorActionFromHarnessV1 : runtime.commitTtrpgPlayerActionFromHarnessV1
+        try { await commit({ sessionId, runId, candidateHash }); return null }
+        catch (error) { return (error as Error).message }
+      }, { sessionId: fixture.sessionId, runId: Number(runId), candidateHash: String(candidateHash), npc: kind === 'npc-action' })
+      expect(directNative).toContain('尚未获得真人确认')
+      expect(await head()).toEqual(before)
+      const decisionRequest = await invoke(client, 'ttrpg_scripted_decision_decide', { ...before, ...ref, candidateHash,
+        decision: 'adopt', requestKey: `resolve-native-action-${kind}` })
+      const adopted = await approve(decisionRequest, 'committed')
+      expect(adopted.result).toMatchObject({ decision: 'adopt', kind, eventSequence: Number(before.baseSequence) + 1,
+        record: { actorKey, outcome: expect.any(String), actorAuthority: { runId, candidateHash,
+          source: kind === 'npc-action' ? 'ai-gm-npc' : 'ai-player' } } })
+      await simulateMcpReplyLoss(page, decisionRequest.operationId!)
+      expect((await waitForOperation(client, decisionRequest.operationId!, 'committed')).result).toEqual(adopted.result)
+      completed.add(kind)
+    }
+    expect([...completed].sort()).toEqual(['companion-action', 'npc-action'])
+    expect(originals.size).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP creates one exact native scripted continuation across immutable product releases', async ({ page }) => {
   test.setTimeout(110_000)
   await openHome(page)
