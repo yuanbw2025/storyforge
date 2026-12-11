@@ -71,6 +71,16 @@ function executableToolNames() {
 
 test('each discoverable fixed tool has an argument type and an application command route', () => {
   const names = new Set(MCP_GRANT_SCOPES.flatMap(scope => listMcpTools(scope).map(tool => tool.name)))
+  const declaration = parseSource('./catalog.mjs').statements.filter(ts.isVariableStatement)
+    .flatMap(statement => [...statement.declarationList.declarations])
+    .find(({ name }) => ts.isIdentifier(name) && name.text === 'registry')
+  assert.ok(declaration?.initializer && ts.isCallExpression(declaration.initializer))
+  const registry = declaration.initializer.arguments[0]
+  assert.ok(ts.isObjectLiteralExpression(registry))
+  const registered = registry.properties.filter(ts.isPropertyAssignment)
+    .map(({ name }) => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : '')
+  assert.deepEqual(registered.sort(), [...names].sort(), 'The registry contains tools outside the project scopes')
+
   const types = parseSource('./catalog.d.mts').statements.filter(ts.isInterfaceDeclaration)
     .find(node => node.name.text === 'McpToolArguments')
   assert.ok(types)
