@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
@@ -26,21 +27,24 @@ interface Props {
 }
 
 // ── 图层名称 ──
-const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
-  terrain: '地形',
-  coastlines: '海岸线',
-  rivers: '河流',
-  borders: '国界',
-  provinces: '省界',
-  roads: '道路',
-  stateLabels: '国名',
-  burgIcons: '城镇',
-  burgLabels: '地名',
-  scaleBar: '比例尺',
-  vignette: '暗角',
-}
+
 
 export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange, readOnly = false }: Props) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
+  terrain: sfDisplayCopy.text("/source_51695ad45a11d6030e6efb49"),
+  coastlines: sfDisplayCopy.text("/source_037369f94b5643be466b8d3a"),
+  rivers: sfDisplayCopy.text('/source_e28da30a4b861361688fae9c'),
+  borders: sfDisplayCopy.text("/source_0ed7a68bdf78f3137ebbb840"),
+  provinces: sfDisplayCopy.text("/source_d3f458378bfae5dae87e0fb1"),
+  roads: sfDisplayCopy.text("/source_a44c7ba211320a43e426a379"),
+  stateLabels: sfDisplayCopy.text("/source_1827f7e73c38bc16a3c2c0ba"),
+  burgIcons: sfDisplayCopy.text("/source_f8e6a6ef09fbb523502c1cde"),
+  burgLabels: sfDisplayCopy.text("/source_e47de72febe37374e86c0bbc"),
+  scaleBar: sfDisplayCopy.text("/source_3b308313144c1bbaf261e2ff"),
+  vignette: sfDisplayCopy.text("/source_da89443e202bc4778ed34de4"),
+}
+
   useSfHelperLocale()
 
   const containerRef = useRef<HTMLDivElement>(null)

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -19,6 +20,9 @@ export default function SourceSuggestions(props: {
   labels: Map<string, string>
   actors: Array<{key: string; label: string; knownFragmentKeys: string[] | null}>
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+
+
  const sfDisplayCopy=useSfDisplayCopy()
 const PURPOSES = {identity: sfDisplayCopy.text("/source_bb8e33ceca8669f6722b3c78"), motivation: sfDisplayCopy.text("/source_44c6403bd5098f1b7a6de1e5"), voice: sfDisplayCopy.text("/source_21f13f1f13095a238d1fe701"), knowledge: sfDisplayCopy.text("/source_3aac4eaba45be50e47d8c2c9")}
 const CAUTIONS = {ordinary: sfDisplayCopy.text("/source_f2338300334d681df431c8f6"), secret: sfDisplayCopy.text("/source_517165f30ac77c772753820a"), future: sfDisplayCopy.text("/source_6704995eb964a1e9ac9bb5e5"), uncertain: sfDisplayCopy.text("/source_4136e6e12a88b32e08815f3e")}
@@ -64,7 +68,7 @@ const CAUTIONS = {ordinary: sfDisplayCopy.text("/source_f2338300334d681df431c8f6
     </select>)}} /></label>
     {actorKey && <p><SfProjectMessage id="/source_89ca02b67b790b830470da48" /></p>}
     {actorUnavailable ? <p role="status"><SfProjectMessage id="/source_9f4986a2e86457a239c5ae70" /></p>
-      : unread.length > 0 && <p role="status"><SfProjectMessage id="/source_7edd323c69bdbd3097217f78" params={{p0: (unread.length), p1: (unread.map(key => props.labels.get(key) ?? '资料片段').join('、'))}} /></p>}
+      : unread.length > 0 && <p role="status"><SfProjectMessage id="/source_7edd323c69bdbd3097217f78" params={{p0: (unread.length), p1: (unread.map(key => props.labels.get(key) ?? sfDisplayCopy2.text("/source_ba754a1987ae73b487732930")).join('、'))}} /></p>}
     {!isAIConfigReady(config) && <p><SfProjectMessage id="/source_024d83bc190e52aad42d61e8" /></p>}
     <button type="button" className="lf-action" disabled={(props.disabled || busy || unfinished || actorUnavailable || unread.length > 0 || !isAIConfigReady(config) || !props.fragmentKeys.length || props.fragmentKeys.length > 12) || !catalogAllowsAuthoring}
       onClick={() => void act(() => generateChatSourceReviewSuggestionsV1({scope: props.scope, request: {draftRevision: props.revision, projectionHash: props.projectionHash, fragmentKeys: [...props.fragmentKeys], ...(actorKey ? {actorKey} : {})}, config}))}>

@@ -1601,6 +1601,18 @@ test('canonical source audits keep active consumer and exact-origin checks on re
   }
 })
 
+test('readonly display list changes select generator counterexamples and actual Creator caption consumers', () => {
+  const generator = plan(['scripts/i18n/bind-project-display-maps.mjs'], present)
+  assert.ok(generator.nodeTests.includes('scripts/i18n/bind-project-display-maps.test.mjs'))
+  assert.ok(generator.units.includes('tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx'))
+  for (const [source, test] of [
+    ['src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx', 'tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx'],
+    ['src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx', 'tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx'],
+    ['src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx', 'tests/regression/R-OPEN-WORLD5-production-readiness-ui.test.tsx'],
+  ]) assert.ok(plan([source], present).units.includes(test), source)
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx'))
+})
+
 test('player library and fixed dialog caption changes select language display without replaying business for translation-only edits', () => {
   for (const file of ['src/lib/open-world/player-library.ts', 'src/components/text-game/TextOpenWorldLauncher.tsx', 'src/components/outline/OutlinePanel.tsx', 'src/components/settings/CreativeReliabilityEvalPanel.tsx', 'src/components/settings/H86HumanReviewPanel.tsx', 'src/components/settings/H86StoryArcEvalPanel.tsx', 'src/components/settings/HarnessEvalPanel.tsx', 'src/components/settings/UsageStatsPage.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-player-library-copy.test.tsx'), file)

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -12,8 +13,11 @@ import {CHAT_EXPERIENCE_FILE_LIMIT, previewChatExperiencePackageV1, installChatE
 import {downloadTextFile} from '../../lib/export/text-export'
 import ExperienceInfo from './ExperienceInfo'
 
-const triggerNames: Record<string, string> = {'scene-start': '进入场景', 'player-response': '你说话以后', continue: '你点击继续', return: '你返回聊天', 'player-seed': '你提出新情景'}
+
 function Summary({value}: {value: ChatExperiencePackagePreviewV1['summary']}) {
+ const sfDisplayCopy=useSfDisplayCopy()
+const triggerNames: Record<string, string> = {'scene-start': sfDisplayCopy.text("/source_9b2631033e6eae6af658ebc9"), 'player-response': sfDisplayCopy.text("/source_e540078a7fb997ede0de4e3c"), continue: sfDisplayCopy.text("/source_0ac630d4047f61eb2317b03c"), return: sfDisplayCopy.text("/source_6e6032680b03ce50819b5bb8"), 'player-seed': sfDisplayCopy.text("/source_b4a03f195510e3999c34b369")}
+
   useSfHelperLocale()
 
   return <div className="space-y-2">

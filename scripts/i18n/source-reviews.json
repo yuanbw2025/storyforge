@@ -23419,7 +23419,7 @@
     },
     {
       "file": "src/pages/AphelionPage.tsx",
-      "contentHash": "d9b3c23d10ebb6cd4d217a9cc128709831d34fb4f47314676d0df57187debcba",
+      "contentHash": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
       "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
       "count": 1,
       "category": "machine-contract",
@@ -23448,6 +23448,10 @@
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
           "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
+        },
+        {
+          "path": "tests/fixtures/i18n/readonly-display-list-integration-20261211.json",
+          "sha256": "3245a161e1a730e3e8b5181d35a3c4359a2e96981ae5df0febd2f4aadd167369"
         }
       ]
     },

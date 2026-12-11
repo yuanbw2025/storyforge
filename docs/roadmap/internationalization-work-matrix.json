@@ -12492,6 +12492,206 @@
       },
       "remaining": "Full census retains the declared working-copy snapshot. Other fixed copy, instructions, source roles, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance remain.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "readonly-display-lists-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "f087b1450",
+      "lifecycle": "product-development;fixed-software-presentation-only",
+      "fixedOrigins": 90,
+      "resourceKeys": 88,
+      "sourceFiles": 15,
+      "scannedPendingReactSources": 205,
+      "masterChangedCells": 0,
+      "appAddedCells": 24,
+      "runtimeChangedExistingCells": 0,
+      "proof": "tests/fixtures/i18n/readonly-display-list-integration-20261211.json",
+      "checks": {
+        "distinctVitest": 25,
+        "affectedCreatorUi": 23,
+        "sharedNativeUi": 2,
+        "newActualLanguageSwitchCases": 1,
+        "nodeGenerator": 13,
+        "nodeAffectedRoute": 1,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "preservedEventAndValueAttributes": 1183,
+        "pureSixLocaleResourceReads": 528,
+        "realModels": 0,
+        "externalNetwork": 0,
+        "foregroundWindows": 0
+      },
+      "sourceDelta": {
+        "scope": "15 edited presentation sources only; full census remains prior snapshot",
+        "files": [
+          {
+            "path": "src/components/character-interaction/ExperiencePackages.tsx",
+            "sha256": "131f3af979b6f457116a84d4579fa186e7f120c3939097b0b45092cd4697a699",
+            "tableLookups": 47,
+            "pendingRoles": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/character-interaction/ReleaseUpgrade.tsx",
+            "sha256": "a603609bb2f0f7aca4daf85679990b59d2cfe1ddf77e55aba8886bc110c3f4e3",
+            "tableLookups": 31,
+            "pendingRoles": 1,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/character-interaction/SourceSuggestions.tsx",
+            "sha256": "58c92c71d73146e4549031c49ebd5697ea4e9dd69878fb5ba02885dd97844754",
+            "tableLookups": 38,
+            "pendingRoles": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/community/CommercialOperationsPanel.tsx",
+            "sha256": "00c2536e833d92b9df196a5fd70dba0ddc58cf8d2f3069d753fc6ba065b57aef",
+            "tableLookups": 46,
+            "pendingRoles": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/facts/NarrativeAnnotationPanel.tsx",
+            "sha256": "7ef5554ab27110cc238c0e338f6a1a514f89c5372e381165ab8f081fc71ecb48",
+            "tableLookups": 162,
+            "pendingRoles": 10,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/geography/WorldMapVoronoi.tsx",
+            "sha256": "1049c51a2ae65e186100452f6eaec550805ee61be461e48c209a3dbbc27a2271",
+            "tableLookups": 62,
+            "pendingRoles": 2,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+            "sha256": "865f10ceb89044dd517575de48c7d33312669733627e708bc37a0fdfd749604c",
+            "tableLookups": 94,
+            "pendingRoles": 5,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+            "sha256": "baa10ba8800d56012afff7834a6002633039c86c5f5aeb01b7ca2b13bc5eb745",
+            "tableLookups": 94,
+            "pendingRoles": 1,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+            "sha256": "fe50480b9a06e059c9cc12ffb8faa2e4928fc35f5e62c3cb027e30ef09503a27",
+            "tableLookups": 223,
+            "pendingRoles": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+            "sha256": "4bbe336f04218d58e6787529352d1336f192df0a6859359eb15c71262907453c",
+            "tableLookups": 484,
+            "pendingRoles": 51,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/ttrpg/TtrpgOpenMemoryPanel.tsx",
+            "sha256": "ace009fb24703770dcea14ff0c7d50f79d9fdbf9623b2606fa7a98f8312b3db9",
+            "tableLookups": 56,
+            "pendingRoles": 1,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+            "sha256": "075447eb330baa3b660c3237d19c3d63028d50e26b11d2b949198824b01e7146",
+            "tableLookups": 228,
+            "pendingRoles": 15,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+            "sha256": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5",
+            "tableLookups": 101,
+            "pendingRoles": 14,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/pages/AphelionPage.tsx",
+            "sha256": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
+            "tableLookups": 97,
+            "pendingRoles": 7,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/pages/WorkspacePage.tsx",
+            "sha256": "434e04beb2ecb2de479545a13d90d9fe2ab50f7510e8947c236740c19d765684",
+            "tableLookups": 51,
+            "pendingRoles": 23,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          }
+        ],
+        "missingRows": 0,
+        "renewedMachineReviews": [
+          {
+            "file": "src/pages/AphelionPage.tsx",
+            "contentHash": "d9b3c23d10ebb6cd4d217a9cc128709831d34fb4f47314676d0df57187debcba",
+            "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+            "count": 1,
+            "category": "machine-contract",
+            "reason": "Keyboard shortcut legend M for the existing map command; displayed key identity remains the same across locales.",
+            "evidence": [
+              {
+                "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+                "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+              },
+              {
+                "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+                "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
+              },
+              {
+                "path": "tests/fixtures/i18n/jsx-binding-retained-review-v2.json",
+                "sha256": "ec51d66f8e6e2386c1a1688d0ddeb7621ded9cdc1fa577f6022dd4b8026506fc"
+              },
+              {
+                "path": "tests/fixtures/i18n/project-display-map-retained-review-v1.json",
+                "sha256": "5543858b59959a023a1a48cb3ea45385703663c385b3c3e52199d01ad1408b5b"
+              },
+              {
+                "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
+                "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+              },
+              {
+                "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+                "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
+              }
+            ],
+            "afterContentHash": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
+            "uses": [
+              {
+                "start": 15052,
+                "end": 15053,
+                "line": 93
+              }
+            ]
+          }
+        ]
+      },
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12646,7 +12846,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批总表不变，App 增加 12 个既有资源运行格；原格和播放器不变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,611/30,237 key、509,088 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批总表不变，App 增加 24 个既有资源运行格；原格和播放器不变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,615/30,237 key、509,112 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -13937,6 +14137,11 @@
       },
       "remaining": "Full census retains the declared working-copy snapshot. Other fixed copy, instructions, source roles, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance remain.",
       "wholeProjectAccepted": false
+    },
+    "latestReadonlyDisplayLists": {
+      "id": "readonly-display-lists-20261211",
+      "proof": "tests/fixtures/i18n/readonly-display-list-integration-20261211.json",
+      "status": "verified-partial-integration"
     }
   }
 }

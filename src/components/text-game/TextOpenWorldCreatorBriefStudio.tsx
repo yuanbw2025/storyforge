@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -126,6 +127,9 @@ function compactHash(value: string): string {
 }
 
 export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBriefStudioProps) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -464,10 +468,10 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
       </dl>
       <div className="mt-5 space-y-2">
         {([
-          ['sourceIdentityReviewed', '我确认当前来源身份与 Hash'],
-          ['productBoundaryReviewed', '我理解首版是有边界的自由演绎，关键主线受保护'],
-          ['unresolvedItemsClosed', '我确认未决问题已经清空或转为接受的假设'],
-          ['directPublishWorkflowReviewed', '我理解通过质量门后直接发布，问题以新版本修复'],
+          ['sourceIdentityReviewed', sfDisplayCopy.text("/source_c5882e2e777c542f04260076")],
+          ['productBoundaryReviewed', sfDisplayCopy.text("/source_c0e21e708540c40417f00081")],
+          ['unresolvedItemsClosed', sfDisplayCopy.text("/source_110d01f2540410013693a48c")],
+          ['directPublishWorkflowReviewed', sfDisplayCopy.text("/source_31aaf6ea780954b746510ca8")],
         ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2 text-xs leading-5">
           <input type="checkbox" className="mt-1" checked={acknowledgements[key]}
             onChange={event => setAcknowledgements(current => ({ ...current, [key]: event.target.checked }))} />

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
@@ -210,11 +211,14 @@ export default function TtrpgCampaignGuide(props: {
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null;
   onOnlineHandoffConsumed?: () => void;
 }) {
+ const sfDisplayCopy3=useSfDisplayCopy3()
+
+
  const sfDisplayCopy2=useSfDisplayCopy2()
 const OUTCOME_LABELS: Record<string, string> = {
   automatic: sfDisplayCopy2.text("/source_68a8fe38d8798ed05f64c4a6"),
   "critical-failure": sfDisplayCopy2.text("/source_f9eea85a778a1e56c7bd8c4e"),
-  failure: "失败",
+  failure: sfDisplayCopy2.text('/source_772d834db49ccda1adb7a8b4'),
   "partial-success": sfDisplayCopy2.text("/source_553dc98d899f39dd3c1c6153"),
   success: sfDisplayCopy2.text("/source_053461ce86d265729d98285c"),
   "hard-success": sfDisplayCopy2.text("/source_3839f4e647558410772bfde9"),
@@ -5408,8 +5412,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                         <div className="flex gap-1">
                           {(
                             [
-                              ["approved-for-world-review", "批准复审"],
-                              ["rejected", "拒绝"],
+                              ["approved-for-world-review", sfDisplayCopy3.text("/source_bc2cd5d246af05fbe8f93178")],
+                              ["rejected", sfDisplayCopy3.text('/source_94019b7718aff05139b06dcb')],
                             ] as const
                           ).map(([status, label]) => (
                             <button

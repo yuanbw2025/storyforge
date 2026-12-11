@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -19,6 +20,9 @@ type Submission = Parameters<typeof recordTtrpgOpenDeskMemoryV1>[0]
 export default function TtrpgOpenMemoryPanel(props: {
   input: TtrpgOpenTableInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void>
 }) {
+ const sfDisplayCopy3=useSfDisplayCopy3()
+
+
  const sfDisplayCopy2=useSfDisplayCopy2()
 const audienceLabels = { public: sfDisplayCopy2.text("/source_7a73baf0ce9abe54e3b5011d"), party: sfDisplayCopy2.text("/source_bf2a3a827a295fce11c9c870"), private: sfDisplayCopy2.text("/source_237ee2bfd4076bf61d7a0c4d"), 'gm-only': sfDisplayCopy2.text("/source_9ab8b5dd3c9df866756d2b86") }
 
@@ -77,7 +81,7 @@ const reliabilityLabels = { observed: sfDisplayCopy.text("/source_33ea79dfda2aca
         <p><SfProjectMessage id="/source_15094d7d4602df07851526f4" params={{p0: (<strong>{reliabilityLabels[entry.reliability]}</strong>), p1: (entry.origin === 'model-reviewed' ? getSfHelperCopy().text("/source_6e27d13b8841b1ce33da256a") : getSfHelperCopy().text("/source_92a559de300fd4defb87b14e")), p2: (audienceLabels[entry.audience]), p3: (entry.recordedAtWorldTurn), p4: (entry.historical ? getSfHelperCopy().text("/source_f02c27321d65d1a757fcf5e4") : '')}} /></p>
         <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{entry.summary}</p>
         <p><SfProjectMessage id="/source_d1560c35d8c334aee2b9af82" params={{p0: (entry.observerKey === null ? getSfHelperCopy().text("/source_69cc419c5f2e23dd3382a428") : entry.observerKey === 'gm' ? getSfHelperCopy().text("/source_1561e3b8c8fd136785b0c1a3") : page.actors.find(actor => actor.key === entry.observerKey)?.name ?? getSfHelperCopy().text("/source_83c30ad0bef60150cfa8be22")), p1: (entry.fromEventSequence), p2: (entry.toEventSequence)}} /></p>
-        {entry.audience === 'private' && <p><SfProjectMessage id="/source_282e891c47074af8bbb72739" params={{p0: (entry.knownBy.map(key => key === 'gm' ? '主持' : page.actors.find(actor => actor.key === key)?.name ?? '原接收角色').join('、'))}} /></p>}
+        {entry.audience === 'private' && <p><SfProjectMessage id="/source_282e891c47074af8bbb72739" params={{p0: (entry.knownBy.map(key => key === 'gm' ? sfDisplayCopy3.text("/source_1561e3b8c8fd136785b0c1a3") : page.actors.find(actor => actor.key === key)?.name ?? sfDisplayCopy3.text("/source_c27b77a43264f93caecf9032")).join('、'))}} /></p>}
       </article>)}
     </section>}
     {page && <fieldset disabled={props.busy || attempted || !page.canRecord}><legend><SfProjectMessage id="/source_6f9b38e1a0c1734d2ac89f20" /></legend>

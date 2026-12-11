@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
@@ -83,6 +84,9 @@ function cost(value: number | null): string {
 export function TextOpenWorldCreatorProductionReadiness(
   props: TextOpenWorldCreatorProductionReadinessProps,
 ) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const aiConfig = useAIConfigStore(state => state.config)
@@ -351,10 +355,10 @@ export function TextOpenWorldCreatorProductionReadiness(
         <h2 className="flex items-center gap-2 text-base font-semibold"><SfProjectMessage id="/source_ba76902159ba14965c698adb" params={{p0: (<Database className="h-4 w-4 text-accent" />)}} /></h2>
         <div className="mt-4 space-y-2">
           {([
-            ['credentialPolicyReviewed', '我理解 Key 只由全局凭证设置持有，不进入 Prompt、Artifact、日志、项目备份或本检查快照'],
-            ['providerAndModelReviewed', '我确认当前提供商、模型、安全端点域名和凭证存储方式'],
-            ['priceAndBudgetReviewed', '我已核对价格来源，并理解调用、token 和费用均为单 Build 上限'],
-            ['mediaCostBoundaryReviewed', '我理解本次金额只覆盖文本模型；实际媒资排产必须另行报价确认'],
+            ['credentialPolicyReviewed', sfDisplayCopy.text("/source_5c52ead32dc6c073dc7a529f")],
+            ['providerAndModelReviewed', sfDisplayCopy.text("/source_d225dd55274a019a51699f35")],
+            ['priceAndBudgetReviewed', sfDisplayCopy.text("/source_0e26cf4f1a9b1f7158c5f180")],
+            ['mediaCostBoundaryReviewed', sfDisplayCopy.text("/source_04b01935f49207864cb5c13d")],
           ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2 text-xs leading-5">
             <input type="checkbox" className="mt-1" checked={acknowledgement[key]}
               onChange={event => setAcknowledgement(current => ({ ...current, [key]: event.target.checked }))} />

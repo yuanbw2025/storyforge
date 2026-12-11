@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
@@ -24,6 +25,9 @@ type Rejection=Awaited<ReturnType<typeof api.readTtrpgOpenVoiceCandidateRejectio
 type Generation={controller:AbortController;key:string;phase:'checking'|'reserving'|'preparing'|'running';stopRequested:boolean;voice:TtrpgNarratorVoiceV1}
 const jobLabels:Record<string,string>={'not-found':'本机尚未发现任务','waiting-for-slot':'等待本机资源','launch-recorded':'启动已记账','running':'正在生成','running-observed':'观察到原任务仍在运行','unknown':'结果未知，需核对原任务','generated':'原结果已生成','failed':'原任务失败','cancelled-before-start':'启动前已取消','cancelled-before-spawn':'进程创建前已取消','cancelled-confirmed':'已确认停止','stop-requested-without-job':'已阻止后续启动，未确认进程关闭'}
 export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDeskInputV1;view:api.TtrpgOpenAudioDeskV1;enabled:boolean;busy:boolean;sequence:number;registerStop:(stop:(()=>void)|null)=>void;onChanged:()=>Promise<void>}) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy = useSfProjectCopy()
 
   const narratorVoice=useTtrpgNarratorVoiceV1()
@@ -154,7 +158,7 @@ export default function TtrpgOpenVoiceStudio(props:{input:api.TtrpgOpenAudioDesk
         {overrides.map((o,i)=><p key={i}>{partText.slice(o.textOffset,o.textOffset+o.textLength)} → {o.spokenText}<button onClick={()=>{setOverrides(rows=>rows.filter((_,n)=>n!==i));setReading(null);setAgreed(false)}}><SfProjectMessage id="/source_a367e54eb9645dc9e41e3422" /></button></p>)}</>}
       <button disabled={!cause||audience==='private'&&!actor||!!part&&part.textLength>2000} onClick={()=>void perform(preview)}><SfProjectMessage id="/source_15f2222a7d3eccd5f386875d" /></button>
       {reading&&<><p aria-label={sfProjectCopy.text("/source_ecc585746c13eed6118cac27")}>{reading.preview.normalizedText??reading.preview.readingText}</p>{reading.preview.issues.map((issue,i)=><p key={i}><SfProjectMessage id="/source_e32a819fdde2f0b77568da8b" params={{p0: (reading.preview.readingText.slice(issue.textOffset,issue.textOffset+issue.textLength))}} /></p>)}
-        <p><SfProjectMessage id="/source_a4548061052de410076fdd32" params={{p0: (source?.script.scope.recipients.map(r=>r.role==='gm'?'主持':props.view.players.find(p=>p.actorKey===r.actorKey)?.name??'原接收角色').join('、'))}} /></p>
+        <p><SfProjectMessage id="/source_a4548061052de410076fdd32" params={{p0: (source?.script.scope.recipients.map(r=>r.role==='gm'?sfDisplayCopy.text("/source_1561e3b8c8fd136785b0c1a3"):props.view.players.find(p=>p.actorKey===r.actorKey)?.name??sfDisplayCopy.text("/source_c27b77a43264f93caecf9032")).join('、'))}} /></p>
         <label><SfProjectMessage id="/source_1ac212dbe0e670f585b52e7a" params={{p0: (<input type="checkbox" aria-label={sfProjectCopy.text("/source_86a559ffe17a7213e592f806")} checked={agreed} onChange={e=>setAgreed(e.target.checked)}/>)}} /></label><button disabled={!agreed||reading.preview.status!=='ready-for-reading-review'} onClick={()=>void generate()}><SfProjectMessage id="/source_110bc46aad7cd889829db391" /></button></>}
     </fieldset>
     {desk?.budget&&<p><SfProjectMessage id="/source_099f0b2745bfc2f01c239ed3" params={{p0: (desk.budget.requests), p1: (desk.budget.characters)}} /></p>}

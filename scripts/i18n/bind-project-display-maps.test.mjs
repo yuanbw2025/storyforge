@@ -19,6 +19,38 @@ function transform(source) {
   return bindProjectDisplayMaps('src/pages/Card.tsx', source, occurrences)
 }
 
+test('binds inline readonly checkbox and record captions while preserving selected machine keys', () => {
+  const source = `export function Card({value,change}){return <>
+{([['checked','本人已检查'],['reviewed','问题已登记']] as const).map(([key,label])=><label><input type="checkbox" checked={value[key]} onChange={e=>change(key,e.target.checked)}/>{label}</label>)}
+{([{id:'main',label:'主线'}] as const).map(row=><button onClick={()=>change(row.id)}>{row.label}</button>)}
+</>}`
+  const result = transform(source)
+  assert.equal(result.bindings.length, 3)
+  assert.match(result.source, /checked=\{value\[key\]\} onChange=\{e=>change\(key,e.target.checked\)\}/)
+  assert.match(result.source, /onClick=\{\(\)=>change\(row.id\)\}/)
+  assert.equal(transform(result.source).bindings.length, 0)
+  const unsafe = `export function Card({change}){return <>{([['key','标题']] as const).map(([key,label])=><button onClick={()=>change(label)}>{label}</button>)}</>}`
+  assert.equal(transform(unsafe).source, unsafe)
+})
+
+test('binds joined display-only caption lookups and rejects stored, side-effect and mixed consumers', () => {
+  const source = `const LABELS={ready:'就绪',done:'完成'};export function Card({keys}){return <p>{keys.map(key=>LABELS[key]).join('、')}</p>}`
+  const result = transform(source)
+  assert.equal(result.bindings.length, 2)
+  assert.match(result.source, /keys.map\(key=>LABELS\[key\]\).join\('、'\)/)
+  assert.equal(collectProjectCopyBindings(ts.createSourceFile('src/pages/Card.tsx', result.source, ts.ScriptTarget.Latest, true)).length, 2)
+  for (const read of [
+    '<input value={keys.map(key=>LABELS[key]).join(",")}/>',
+    '<p>{keys.map(key=>save(LABELS[key])).join(",")}</p>',
+    '<p>{keys.map(async key=>LABELS[key]).join(",")}</p>',
+    '<p>{keys.map(key=>LABELS[key]).join(separator)}</p>',
+    '<><p>{keys.map(key=>LABELS[key]).join(",")}</p><input value={LABELS.ready}/></>',
+  ]) {
+    const unsafe = `const LABELS={ready:'就绪'};export function Card({keys,separator}){return ${read}}`
+    assert.equal(transform(unsafe).source, unsafe, read)
+  }
+})
+
 test('binds only directly displayed parameters of closed local render helpers', () => {
   const result = transform(`export function Card({value,change}){
  const field=(id:string,label:string,min:number)=><label key={id}>{label}<input value={value[id]} min={min} onChange={e=>change(id,e.target.value)}/></label>;

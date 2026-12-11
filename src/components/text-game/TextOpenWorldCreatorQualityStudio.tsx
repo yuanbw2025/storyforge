@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -43,14 +44,7 @@ import {
   type TextOpenWorldCreatorCalibrationOutputFailureV1,
 } from '../../lib/open-world/creator-quality-calibration'
 
-const COVERAGE_LABELS: Record<typeof TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1[number], string> = {
-  'mainline-ending': '完成一条主线结局',
-  'governed-action': '受治理Action与结果事件',
-  'world-exploration': '地区移动与探索',
-  combat: '至少一场确定性战斗',
-  'growth-or-economy': '成长、物品、制作或交易',
-  'checkpoint-replay': '有效检查点与事件重放',
-}
+
 
 
 
@@ -119,12 +113,22 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   onPreview: () => void
   onChanged: () => void | Promise<void>
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const COVERAGE_LABELS: Record<typeof TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1[number], string> = {
+  'mainline-ending': sfDisplayCopy2.text("/source_57dfd6b89667e24cd2966483"),
+  'governed-action': sfDisplayCopy2.text("/source_1ce5aba32434e7a7b7b5f1a0"),
+  'world-exploration': sfDisplayCopy2.text("/source_f80df9701aa84b9b05ba5f75"),
+  combat: sfDisplayCopy2.text("/source_f9616bb8e160655ee5aabd3e"),
+  'growth-or-economy': sfDisplayCopy2.text("/source_cf8a6d3a4c1e11dfd2801336"),
+  'checkpoint-replay': sfDisplayCopy2.text("/source_feed473ef80176509603c780"),
+}
+
  const sfDisplayCopy=useSfDisplayCopy()
 const CATEGORY_LABELS: Record<TextOpenWorldCreatorIssueCategoryV1, string> = {
-  narrative: sfDisplayCopy.text("/source_b6f6de54af8c87e25574f405"), quest: '任务', gameplay: sfDisplayCopy.text("/source_082b252db9b1f4680bac0133"), balance: sfDisplayCopy.text("/source_df544e46aa4d5c1744534304"),
+  narrative: sfDisplayCopy.text("/source_b6f6de54af8c87e25574f405"), quest: sfDisplayCopy.text('/source_f63fecd6a525b4704b917704'), gameplay: sfDisplayCopy.text("/source_082b252db9b1f4680bac0133"), balance: sfDisplayCopy.text("/source_df544e46aa4d5c1744534304"),
   'ui-accessibility': sfDisplayCopy.text("/source_61b22dee5170d50de16dbff5"), media: sfDisplayCopy.text("/source_9d777fa46b1f24f9d930bd04"), performance: sfDisplayCopy.text("/source_3b1ef565e60927b80c2c997d"),
   'cost-wait': sfDisplayCopy.text("/source_9513857af7953e0da4b34973"), 'save-recovery': sfDisplayCopy.text("/source_ed1d47df2ff9b58279ffede5"),
-  'data-integrity': sfDisplayCopy.text("/source_ea8820f18a7f64c7ed7185b6"), other: '其他',
+  'data-integrity': sfDisplayCopy.text("/source_ea8820f18a7f64c7ed7185b6"), other: sfDisplayCopy.text('/source_2092027f2285e7b62e6a6d31'),
 }
 const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterionV1, string> = {
   'action-clarity': sfDisplayCopy.text("/source_66aef430234cc02cecbbfed9"),
@@ -510,11 +514,11 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1.map(key => <span key={key} className={`rounded border p-2 text-[10px] ${selectedCoverage.has(key) ? 'border-success/30 text-success' : 'border-border text-text-muted'}`}>{selectedCoverage.has(key) ? <SfProjectMessage2 id="/source_0a1b6f1b57f5198eac45f94f" /> : <SfProjectMessage2 id="/source_597b1d654d9c2371ec5cadf1" />} · {COVERAGE_LABELS[key]}</span>)}</div>
         {!workspace.grayboxReceipt && <>
           <fieldset className="mt-3 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_f08058e6b94ed03ad1b3e387" /></legend>{([
-            ['refreshedAndRecovered', '我已刷新/重开并确认事件回放与恢复结果一致'],
-            ['guidanceWasUnderstandable', '我能理解当前目标、失败原因和可用操作'],
-            ['narrativeExperienceReviewed', '我已检查主线、支线、地区与对话的实际游玩体验'],
-            ['mediaAndFallbacksReviewed', '我已检查头像、背景、程序地图及静音/文字降级'],
-            ['allObservedProblemsReported', '试玩中观察到的问题都已登记为问题回执'],
+            ['refreshedAndRecovered', sfDisplayCopy2.text("/source_4c86a5175b7ffe927968b1b6")],
+            ['guidanceWasUnderstandable', sfDisplayCopy2.text("/source_8138b584f1dbee834f783bde")],
+            ['narrativeExperienceReviewed', sfDisplayCopy2.text("/source_e3effb8c2d64088b1371d3ae")],
+            ['mediaAndFallbacksReviewed', sfDisplayCopy2.text("/source_8cca2e65ccd5a85d064c12a7")],
+            ['allObservedProblemsReported', sfDisplayCopy2.text("/source_4fc6ece1747bb1067eba3307")],
           ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={grayboxChecks[key]} onChange={event => setGrayboxChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
           <textarea aria-label={sfProjectCopy.text("/source_9866cf679dcfffa545ab3bf6")} value={grayboxNote} onChange={event => setGrayboxNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_992a9b64bcc9d1751872190e")} />
           <button type="button" disabled={disabled || !allCoverage || !allGrayboxChecks || selectedSessionIds.length === 0} onClick={() => void confirmGraybox()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_07305b61192844f2308561b0" /></button>
@@ -581,10 +585,10 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
             <textarea aria-label={sfProjectCopy.text("/source_f08daa1c05fe1c0a47115f67")} value={playtestCostNote} onChange={event => setPlaytestCostNote(event.target.value)} maxLength={2000} className="min-h-16 w-full rounded border border-border bg-bg-elevated p-2" placeholder={sfProjectCopy.text("/source_adb50a45790892c9298ab03b")} />
           </fieldset>
           <fieldset className="mt-4 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_0bc83dc8a26906d15d50e2ca" /></legend>{([
-            ['personallyPlayedAllRoutes', '以上所选路线均由我本人实际操作并分别完成'],
-            ['noAutomationOrModelProxy', '没有使用自动脚本、fixture或模型代替真人体验判断'],
-            ['freeInputActuallyTested', '我在所选路线中实际使用过自由输入/运行时AI能力'],
-            ['allObservedProblemsReported', '试玩中观察到的问题已全部登记为问题回执'],
+            ['personallyPlayedAllRoutes', sfDisplayCopy2.text("/source_a4f5b597a4d043ea5f8e3c12")],
+            ['noAutomationOrModelProxy', sfDisplayCopy2.text("/source_2877584a2fbb63af0ee6a4be")],
+            ['freeInputActuallyTested', sfDisplayCopy2.text("/source_4c2771eeca2682dc857dbacb")],
+            ['allObservedProblemsReported', sfDisplayCopy2.text("/source_24a02f2b7d74d3fb2e8224fa")],
           ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={playtestChecks[key]} onChange={event => setPlaytestChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
           <textarea aria-label={sfProjectCopy.text("/source_720defb2d75c8ae7185ac4f3")} value={playtestNote} onChange={event => setPlaytestNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_513bed854f0a3f5edde4aff8")} />
           <button type="button" disabled={disabled || workspace.calibrationReceipt?.status !== 'passed' || selectedEndingCount < 2 || !allPlaytestMinutes || !allPlaytestChecks || !allPlaytestAssessments || !playtestCostValid} onClick={() => void confirmFullPlaytest()} className="mt-3 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_2ea5cec7fa9cb95a171a1f76" /></button>
@@ -623,10 +627,10 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
             {updateSaveMode === 'explicit-migration-child' && <label className="text-text-muted"><SfProjectMessage id="/source_ca38891c1e4eb1cc115466c0" params={{p0: (<select aria-label={sfProjectCopy.text("/source_49aa18d33b0dff6763acc15e")} value={updateMigratedSessionId ?? ''} onChange={event => setUpdateMigratedSessionId(event.target.value ? Number(event.target.value) : null)} className="mt-1 block w-full rounded border border-border bg-bg-elevated p-2 text-text-main"><option value=""><SfProjectMessage4 id="/source_fee1e44469747a3414d3adcc" /></option>{updateSourceMigrations.map(candidate => <option key={candidate.sessionId} value={candidate.sessionId}>{candidate.title}</option>)}</select>)}} /></label>}
           </fieldset>
           <fieldset className="mt-4 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_0bc83dc8a26906d15d50e2ca" /></legend>{([
-            ['repairedBehaviorRetested', '我已在修复Release中重新执行并观察所有上述问题与低分项'],
-            ['oldVersionStillAvailable', '我已确认源Release保持不可变且旧版本仍可继续使用'],
-            ['savePolicyActuallyVerified', '我已实际打开旧档，或实际验证了所选显式迁移子存档'],
-            ['noAutomationOrModelProxy', '没有使用自动脚本、fixture或模型代替真人更新判断'],
+            ['repairedBehaviorRetested', sfDisplayCopy2.text("/source_0f3e8a356322837f339bbc1d")],
+            ['oldVersionStillAvailable', sfDisplayCopy2.text("/source_56664afeb3e933e40b5ac9e8")],
+            ['savePolicyActuallyVerified', sfDisplayCopy2.text("/source_4ae769f917223661ca3c74ae")],
+            ['noAutomationOrModelProxy', sfDisplayCopy2.text("/source_9ac056a792710ee66466f4bb")],
           ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={updateChecks[key]} onChange={event => setUpdateChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
           <textarea aria-label={sfProjectCopy.text("/source_959347321b5d25af5c8bc09d")} value={updateNote} onChange={event => setUpdateNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_0e742dfbf825ac0aa68c37a9")} />
           <button type="button" disabled={disabled || !workspace.updateVerificationReadiness.ready || !allUpdateNotes || !allUpdateChecks || !updateSaveSelectionReady || (updateSaveMode === 'explicit-migration-child' && !updateSourceMigrations.some(candidate => candidate.sessionId === updateMigratedSessionId))} onClick={() => void confirmUpdateVerification()} className="mt-3 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_97878a2915a434005cd4c8c7" /></button>
@@ -637,11 +641,11 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       {!workspace.releaseQualityReady && workspace.buildStatus !== 'released' && <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-final-quality-title">
         <h3 id="creator-final-quality-title" className="text-xs font-semibold"><SfProjectMessage id="/source_d34ad3d943ee243f55daa793" params={{p0: (workspace.updateVerificationReadiness.required ? '8' : '7')}} /></h3>
         <fieldset className="mt-3 grid gap-2 text-[10px] text-text-muted"><legend className="font-semibold text-text-main"><SfProjectMessage id="/source_a2d8ea6756f8154bb8f9370e" /></legend>{([
-          ['narrativeAndGuidanceReviewed', '我已抽检主线叙事、目标引导和失败说明'],
-          ['regionalAndQuestVarietyReviewed', '我已抽检地区身份、重要支线与小任务差异'],
-          ['dialogueAndKnowledgeReviewed', '我已抽检角色对话、关系态度和知识边界'],
-          ['mediaAndAccessibilityReviewed', '我已抽检头像/背景/地图、文字降级与可访问性'],
-          ['issueListComplete', '我确认当前已知问题清单完整，阻断项均已清除'],
+          ['narrativeAndGuidanceReviewed', sfDisplayCopy2.text("/source_e1a6b5b084a6901e605ed3a5")],
+          ['regionalAndQuestVarietyReviewed', sfDisplayCopy2.text("/source_43025d054a08aa130bfb7381")],
+          ['dialogueAndKnowledgeReviewed', sfDisplayCopy2.text("/source_6739edfa0ddf3bde4096ad4e")],
+          ['mediaAndAccessibilityReviewed', sfDisplayCopy2.text("/source_339e716ee8ee524981a005bf")],
+          ['issueListComplete', sfDisplayCopy2.text("/source_44ec21b43a585bf55f4f5839")],
         ] as const).map(([key, label]) => <label key={key} className="flex gap-2"><input type="checkbox" checked={qualityChecks[key]} onChange={event => setQualityChecks(current => ({ ...current, [key]: event.target.checked }))} />{label}</label>)}</fieldset>
         <textarea aria-label={sfProjectCopy.text("/source_e7f0680b40a8f5832d0aa08c")} value={qualityNote} onChange={event => setQualityNote(event.target.value)} maxLength={4000} className="mt-3 min-h-20 w-full rounded border border-border bg-bg-elevated p-3 text-xs" placeholder={sfProjectCopy.text("/source_daaf86497a80ffee39b2696f")} />
         <button type="button" disabled={disabled || !workspace.hardGatesPassed || workspace.calibrationReceipt?.status !== 'passed' || !workspace.grayboxReceipt || !allQualityChecks || !allFindingWaiversComplete || workspace.issues.some(issue => issue.blocksRelease)} onClick={() => void finalizeQuality()} className="mt-3 rounded bg-success px-4 py-2 text-xs text-white disabled:opacity-40"><SfProjectMessage id="/source_8f6f1583bf7633db20d7a26e" /></button>

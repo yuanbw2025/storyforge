@@ -64,6 +64,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
+  if (paths.some(path => /^scripts\/i18n\/bind-project-display-maps(?:\.test)?\.mjs$/.test(path))) nodeTests.add('scripts/i18n/bind-project-display-maps.test.mjs')
   if (paths.some(path => path === 'i18n/translations.json' || /^tools\/plugin-sdk\/(?:kit-localization|build-developer-kit)\./.test(path)
     || /^scripts\/i18n\/(?:collect-source-text|project-documents)\./.test(path))) nodeTests.add('tools/plugin-sdk/kit-localization.test.mjs')
   if (paths.some(path => path === 'i18n/translations.json' || path === 'scripts/i18n/project-documents.mjs'
@@ -163,6 +164,9 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['scripts/i18n/bind-project-display-maps.mjs', 'src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx'].includes(path))) units.push('tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx')
+  if (paths.includes('src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx')) units.push('tests/regression/R-OPEN-WORLD5-creator-brief-ui.test.tsx')
+  if (paths.includes('src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx')) units.push('tests/regression/R-OPEN-WORLD5-production-readiness-ui.test.tsx')
   if (paths.some(path => ['src/lib/open-world/player-library.ts', 'src/components/text-game/TextOpenWorldLauncher.tsx',
     'src/components/outline/OutlinePanel.tsx', 'src/components/settings/CreativeReliabilityEvalPanel.tsx',
     'src/components/settings/H86HumanReviewPanel.tsx', 'src/components/settings/H86StoryArcEvalPanel.tsx',

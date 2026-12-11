@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -10,7 +11,7 @@ import {copyChatSaveToReleaseV1} from '../../lib/character-interaction/release-u
 import ExperienceInfo from './ExperienceInfo'
 
 
-const changes = {title: '作品名称', description: '作品介绍', pictures: '图片', 'release-metadata': '版本说明'}
+
 
 export default function ReleaseUpgrade({scope, sessionId, disabled, releases, rollback, onCopied, onRollback}: {
   scope: WorkspaceScope; sessionId: number; disabled: boolean
@@ -19,6 +20,9 @@ export default function ReleaseUpgrade({scope, sessionId, disabled, releases, ro
   onCopied: (sessionId: number) => Promise<void>
   onRollback: (sessionId: number) => Promise<void>
 }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+const changes = {title: sfDisplayCopy2.text('/source_03b2675193cf688cbf3ca4c1'), description: sfDisplayCopy2.text("/source_b66187bd2219397228023ae1"), pictures: sfDisplayCopy2.text("/source_a1d81c26fbe314ea724c9dd9"), 'release-metadata': sfDisplayCopy2.text("/source_a596c619e4b803472668dcba")}
+
  const sfDisplayCopy=useSfDisplayCopy()
 const blockers: Record<ChatReleaseUpgradePlanV1['blockers'][number], string> = {
   'closed-save': sfDisplayCopy.text("/source_3bac7f344a8c18ed2a7eeaa5"),

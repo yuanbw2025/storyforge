@@ -1,0 +1,2134 @@
+{
+  "schema": "storyforge.i18n.readonly-display-lists.v1",
+  "date": "2026-12-11",
+  "baseCommit": "f087b1450",
+  "product": "Shared product interfaces: text-open-world, TTRPG, character interaction, map, community and workspace",
+  "lifecycle": "product-development;fixed-software-presentation-only",
+  "scope": "Readonly captions and existing UI feedback; no AI source/write permissions, schema, owner, Work content, media, state-machine or persistence changes.",
+  "fixedOrigins": 90,
+  "autoOrigins": 76,
+  "reviewedContextCaptions": 7,
+  "existingFeedbackCaptions": 7,
+  "autoReviewedSources": [
+    {
+      "path": "src/components/character-interaction/ExperiencePackages.tsx",
+      "before": "1bf51f21da52ab15435e8a8168a0495f3c9c99a7213ece010b93d08749ab0198",
+      "generatedStageHash": "131f3af979b6f457116a84d4579fa186e7f120c3939097b0b45092cd4697a699",
+      "bindings": [
+        {
+          "key": "/source_b4a03f195510e3999c34b369",
+          "line": 15,
+          "name": "triggerNames"
+        },
+        {
+          "key": "/source_6e6032680b03ce50819b5bb8",
+          "line": 15,
+          "name": "triggerNames"
+        },
+        {
+          "key": "/source_0ac630d4047f61eb2317b03c",
+          "line": 15,
+          "name": "triggerNames"
+        },
+        {
+          "key": "/source_e540078a7fb997ede0de4e3c",
+          "line": 15,
+          "name": "triggerNames"
+        },
+        {
+          "key": "/source_9b2631033e6eae6af658ebc9",
+          "line": 15,
+          "name": "triggerNames"
+        }
+      ]
+    },
+    {
+      "path": "src/components/character-interaction/ReleaseUpgrade.tsx",
+      "before": "4c8044931245a30697056cf1449a5d261cd9967274b48346c4d25fb57f25e23e",
+      "generatedStageHash": "807ca5e0111665ca8a556ca58ba85eebce6b04cd6ceed598665dc7b5e4d2b4da",
+      "bindings": [
+        {
+          "key": "/source_a596c619e4b803472668dcba",
+          "line": 13,
+          "name": "changes"
+        },
+        {
+          "key": "/source_a1d81c26fbe314ea724c9dd9",
+          "line": 13,
+          "name": "changes"
+        },
+        {
+          "key": "/source_b66187bd2219397228023ae1",
+          "line": 13,
+          "name": "changes"
+        }
+      ]
+    },
+    {
+      "path": "src/components/character-interaction/SourceSuggestions.tsx",
+      "before": "e5aa8c4412163562d5350f21e6a82d2f1d5a46951168b699a61040263a12cc67",
+      "generatedStageHash": "58c92c71d73146e4549031c49ebd5697ea4e9dd69878fb5ba02885dd97844754",
+      "bindings": [
+        {
+          "key": "/source_ba754a1987ae73b487732930",
+          "line": 67,
+          "name": "inline-display-scalar"
+        }
+      ]
+    },
+    {
+      "path": "src/components/community/CommercialOperationsPanel.tsx",
+      "before": "dc5e32c7dd73d858ca1b9234a4d1c4ee72736757ed2ecc69fc4c8e27adc99836",
+      "generatedStageHash": "00c2536e833d92b9df196a5fd70dba0ddc58cf8d2f3069d753fc6ba065b57aef",
+      "bindings": [
+        {
+          "key": "/source_ebdc835e8f877509f4267f34",
+          "line": 100,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_cedca982055a855d9c624578",
+          "line": 100,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_73c20614bb204536aa65cf72",
+          "line": 100,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_e8a4f7c09d1604eb4e6c4780",
+          "line": 100,
+          "name": "inline-display-tuples"
+        }
+      ]
+    },
+    {
+      "path": "src/components/facts/NarrativeAnnotationPanel.tsx",
+      "before": "9175c08eb9e7679b103351a730c3718325e0569f076cb31d1d9c7e31401e72eb",
+      "generatedStageHash": "7ef5554ab27110cc238c0e338f6a1a514f89c5372e381165ab8f081fc71ecb48",
+      "bindings": [
+        {
+          "key": "/source_508bf3307053298f697c510b",
+          "line": 210,
+          "name": "inline-display-scalar"
+        }
+      ]
+    },
+    {
+      "path": "src/components/geography/WorldMapVoronoi.tsx",
+      "before": "6522c260cfda255cece263d496b2cf2d8f3ae5e2c7a1a09a0aa7f5b933bba0dd",
+      "generatedStageHash": "1af863b6ee11a5ceaee11cf8011eb39a52024f71e2298e7047bd097f6d7274cd",
+      "bindings": [
+        {
+          "key": "/source_da89443e202bc4778ed34de4",
+          "line": 40,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_3b308313144c1bbaf261e2ff",
+          "line": 39,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_e47de72febe37374e86c0bbc",
+          "line": 38,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_f8e6a6ef09fbb523502c1cde",
+          "line": 37,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_1827f7e73c38bc16a3c2c0ba",
+          "line": 36,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_a44c7ba211320a43e426a379",
+          "line": 35,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_d3f458378bfae5dae87e0fb1",
+          "line": 34,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_0ed7a68bdf78f3137ebbb840",
+          "line": 33,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_037369f94b5643be466b8d3a",
+          "line": 31,
+          "name": "LAYER_LABELS"
+        },
+        {
+          "key": "/source_51695ad45a11d6030e6efb49",
+          "line": 30,
+          "name": "LAYER_LABELS"
+        }
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+      "before": "93d67e8e586e01b64c12141b94b8236bd52fa0c4770a98ba7dd7972be68370f3",
+      "generatedStageHash": "865f10ceb89044dd517575de48c7d33312669733627e708bc37a0fdfd749604c",
+      "bindings": [
+        {
+          "key": "/source_31aaf6ea780954b746510ca8",
+          "line": 470,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_110d01f2540410013693a48c",
+          "line": 469,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_c0e21e708540c40417f00081",
+          "line": 468,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_c5882e2e777c542f04260076",
+          "line": 467,
+          "name": "inline-display-tuples"
+        }
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+      "before": "59a617ab62b10fc797d3ec29b134d64155ff9044c904585ab9d35ea7271c72e1",
+      "generatedStageHash": "baa10ba8800d56012afff7834a6002633039c86c5f5aeb01b7ca2b13bc5eb745",
+      "bindings": [
+        {
+          "key": "/source_04b01935f49207864cb5c13d",
+          "line": 357,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_0e26cf4f1a9b1f7158c5f180",
+          "line": 356,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_d225dd55274a019a51699f35",
+          "line": 355,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_5c52ead32dc6c073dc7a529f",
+          "line": 354,
+          "name": "inline-display-tuples"
+        }
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+      "before": "b84989873a449d49d2f1db98c5a6fc719f8dc27d536c0de09d7a1ad809469cc7",
+      "generatedStageHash": "4cfacc8d6ad44172e5436c161edd46c2e2a4ec0cc9d7d29988a1c0b615a6c3e2",
+      "bindings": [
+        {
+          "key": "/source_feed473ef80176509603c780",
+          "line": 52,
+          "name": "COVERAGE_LABELS"
+        },
+        {
+          "key": "/source_cf8a6d3a4c1e11dfd2801336",
+          "line": 51,
+          "name": "COVERAGE_LABELS"
+        },
+        {
+          "key": "/source_f9616bb8e160655ee5aabd3e",
+          "line": 50,
+          "name": "COVERAGE_LABELS"
+        },
+        {
+          "key": "/source_f80df9701aa84b9b05ba5f75",
+          "line": 49,
+          "name": "COVERAGE_LABELS"
+        },
+        {
+          "key": "/source_1ce5aba32434e7a7b7b5f1a0",
+          "line": 48,
+          "name": "COVERAGE_LABELS"
+        },
+        {
+          "key": "/source_57dfd6b89667e24cd2966483",
+          "line": 47,
+          "name": "COVERAGE_LABELS"
+        },
+        {
+          "key": "/source_4fc6ece1747bb1067eba3307",
+          "line": 517,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_8cca2e65ccd5a85d064c12a7",
+          "line": 516,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_e3effb8c2d64088b1371d3ae",
+          "line": 515,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_8138b584f1dbee834f783bde",
+          "line": 514,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_4c86a5175b7ffe927968b1b6",
+          "line": 513,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_24a02f2b7d74d3fb2e8224fa",
+          "line": 587,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_4c2771eeca2682dc857dbacb",
+          "line": 586,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_2877584a2fbb63af0ee6a4be",
+          "line": 585,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_a4f5b597a4d043ea5f8e3c12",
+          "line": 584,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_9ac056a792710ee66466f4bb",
+          "line": 629,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_4ae769f917223661ca3c74ae",
+          "line": 628,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_56664afeb3e933e40b5ac9e8",
+          "line": 627,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_0f3e8a356322837f339bbc1d",
+          "line": 626,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_44ec21b43a585bf55f4f5839",
+          "line": 644,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_339e716ee8ee524981a005bf",
+          "line": 643,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_6739edfa0ddf3bde4096ad4e",
+          "line": 642,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_43025d054a08aa130bfb7381",
+          "line": 641,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_e1a6b5b084a6901e605ed3a5",
+          "line": 640,
+          "name": "inline-display-tuples"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+      "before": "74b2bf4a5415126356b37bbeca9174232581eec4e812167b3b63023245b58f3a",
+      "generatedStageHash": "ee3207dbc7c117a7898ee2cd1d00a383fe5d99f33838a0a97917aa0c93b5f2b4",
+      "bindings": [
+        {
+          "key": "/source_bc2cd5d246af05fbe8f93178",
+          "line": 5411,
+          "name": "inline-display-tuples"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenMemoryPanel.tsx",
+      "before": "8842d05d2f1d8f08c719984fc0068850c5676a19c90caea8abfff18fb9daa2c3",
+      "generatedStageHash": "ace009fb24703770dcea14ff0c7d50f79d9fdbf9623b2606fa7a98f8312b3db9",
+      "bindings": [
+        {
+          "key": "/source_1561e3b8c8fd136785b0c1a3",
+          "line": 80,
+          "name": "inline-display-scalar"
+        },
+        {
+          "key": "/source_c27b77a43264f93caecf9032",
+          "line": 80,
+          "name": "inline-display-scalar"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "before": "ce02b857b93b7fa26e2f00cdfcd22570360606a448048639b9ee7b5bf7d94706",
+      "generatedStageHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "bindings": [
+        {
+          "key": "/source_9a6dbcd5859149446567fd83",
+          "line": 212,
+          "name": "inline-display-scalar"
+        },
+        {
+          "key": "/source_aec31f3df30bb82cc8a6b537",
+          "line": 213,
+          "name": "inline-display-scalar"
+        },
+        {
+          "key": "/source_77f8082952b8cff314e8c4c1",
+          "line": 213,
+          "name": "inline-display-scalar"
+        },
+        {
+          "key": "/source_138b830b1409dc5000037ff0",
+          "line": 215,
+          "name": "inline-display-scalar"
+        },
+        {
+          "key": "/source_3c18306d3addedc7a4cae0d9",
+          "line": 215,
+          "name": "inline-display-scalar"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+      "before": "3a3af83a58ccee99d90c27bc065e2885828e981b0be92c6e42e18de5a3837ad7",
+      "generatedStageHash": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5",
+      "bindings": [
+        {
+          "key": "/source_1561e3b8c8fd136785b0c1a3",
+          "line": 157,
+          "name": "inline-display-scalar"
+        },
+        {
+          "key": "/source_c27b77a43264f93caecf9032",
+          "line": 157,
+          "name": "inline-display-scalar"
+        }
+      ]
+    },
+    {
+      "path": "src/pages/AphelionPage.tsx",
+      "before": "d9b3c23d10ebb6cd4d217a9cc128709831d34fb4f47314676d0df57187debcba",
+      "generatedStageHash": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
+      "bindings": [
+        {
+          "key": "/source_545abb273d86c38ceb3d93ef",
+          "line": 98,
+          "name": "inline-display-records"
+        },
+        {
+          "key": "/source_248cd2ff64ad6d8d024be44f",
+          "line": 98,
+          "name": "inline-display-records"
+        },
+        {
+          "key": "/source_a779cfe45f2d4c63cf438e2a",
+          "line": 98,
+          "name": "inline-display-records"
+        },
+        {
+          "key": "/source_feecf3459f71908050bb9642",
+          "line": 98,
+          "name": "inline-display-records"
+        },
+        {
+          "key": "/source_2c2f4b192c647b6f89f6b4e6",
+          "line": 98,
+          "name": "inline-display-records"
+        },
+        {
+          "key": "/source_c50ac350550cb3c410b74422",
+          "line": 98,
+          "name": "inline-display-records"
+        }
+      ]
+    },
+    {
+      "path": "src/pages/WorkspacePage.tsx",
+      "before": "7d793d53d1b9af0a86e5ef8e8b2e874e2825e6015c3cfd3f0c2d0a6427fe7980",
+      "generatedStageHash": "434e04beb2ecb2de479545a13d90d9fe2ab50f7510e8947c236740c19d765684",
+      "bindings": [
+        {
+          "key": "/source_e5627a760b0f1da180375ba2",
+          "line": 754,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_bb58d709f19dedbfee7df2da",
+          "line": 754,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_baa3fd6cfa2e66de2206a6d0",
+          "line": 756,
+          "name": "inline-display-tuples"
+        },
+        {
+          "key": "/source_6f0841bfad97cb0b2b72b8ba",
+          "line": 756,
+          "name": "inline-display-tuples"
+        }
+      ]
+    }
+  ],
+  "manualOrigins": [
+    {
+      "path": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_e28da30a4b861361688fae9c",
+      "beforeHash": "1af863b6ee11a5ceaee11cf8011eb39a52024f71e2298e7047bd097f6d7274cd",
+      "role": "reviewed display-only metadata caption",
+      "context": "rivers: '河流'"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "beforeHash": "4cfacc8d6ad44172e5436c161edd46c2e2a4ec0cc9d7d29988a1c0b615a6c3e2",
+      "role": "reviewed display-only metadata caption",
+      "context": "quest: '任务'"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+      "key": "/source_2092027f2285e7b62e6a6d31",
+      "beforeHash": "4cfacc8d6ad44172e5436c161edd46c2e2a4ec0cc9d7d29988a1c0b615a6c3e2",
+      "role": "reviewed display-only metadata caption",
+      "context": "other: '其他'"
+    },
+    {
+      "path": "src/components/character-interaction/ReleaseUpgrade.tsx",
+      "key": "/source_03b2675193cf688cbf3ca4c1",
+      "beforeHash": "807ca5e0111665ca8a556ca58ba85eebce6b04cd6ceed598665dc7b5e4d2b4da",
+      "role": "reviewed display-only metadata caption",
+      "context": "title: '作品名称'"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+      "key": "/source_772d834db49ccda1adb7a8b4",
+      "beforeHash": "ee3207dbc7c117a7898ee2cd1d00a383fe5d99f33838a0a97917aa0c93b5f2b4",
+      "role": "reviewed display-only metadata caption",
+      "context": "failure: \"失败\""
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+      "key": "/source_94019b7718aff05139b06dcb",
+      "beforeHash": "ee3207dbc7c117a7898ee2cd1d00a383fe5d99f33838a0a97917aa0c93b5f2b4",
+      "role": "reviewed display-only metadata caption",
+      "context": "[\"rejected\", \"拒绝\"]"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_6612384e8d72d02cfc541920",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "reviewed display-only metadata caption",
+      "context": "effect: '行动后果'"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_742b88b357d3bd0bacfd6e95",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "existing notice-only wait caption",
+      "context": "waits.'awaiting-choice'",
+      "textHash": "742b88b357d3bd0bacfd6e95b65b4b84705388a9f39513a186efcbda8c9fe51e"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_605170a6fd7ba0d624177bb8",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "existing notice-only wait caption",
+      "context": "waits.'awaiting-consequence'",
+      "textHash": "605170a6fd7ba0d624177bb8317b38428154df32b5a2c0c0b75b0287168e27f9"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_80fdcb894741416e7acc589c",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "existing notice-only wait caption",
+      "context": "waits.'awaiting-stage-consequence'",
+      "textHash": "80fdcb894741416e7acc589cbcbfabc457c7a22f464daff32157122d787e48db"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_a031e824e3bbd7fb40346e28",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "existing notice-only wait caption",
+      "context": "waits.'awaiting-stage-closure'",
+      "textHash": "a031e824e3bbd7fb40346e2822e9667fe1b160e66b2a5a3f86a8c66d36bec46e"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_863447d7b21df8b39eb7f11b",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "existing notice-only wait caption",
+      "context": "waits.'awaiting-gate-recovery'",
+      "textHash": "863447d7b21df8b39eb7f11b4e343afd2d4666fb281ad904fc04f27c07330813"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_2c0886cd40e622c74ee09532",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "existing notice-only wait caption",
+      "context": "waits.'awaiting-human-response'",
+      "textHash": "2c0886cd40e622c74ee095328356b2426692650e00affd7fbcc00fbc5f0946e7"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "key": "/source_d2436e8893b7a24a15024643",
+      "beforeHash": "75805c8c63456c53529e4849af6505fe2138fae1ab5ddb9038f49be6f8b06b9b",
+      "role": "existing notice-only wait caption",
+      "context": "waits.completed",
+      "textHash": "d2436e8893b7a24a1502464361ca6e24d32e1852cd6bfb419703daa32190b09c"
+    }
+  ],
+  "sourceDelta": {
+    "scope": "15 edited presentation sources only; full census remains prior snapshot",
+    "files": [
+      {
+        "path": "src/components/character-interaction/ExperiencePackages.tsx",
+        "sha256": "131f3af979b6f457116a84d4579fa186e7f120c3939097b0b45092cd4697a699",
+        "tableLookups": 47,
+        "pendingRoles": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/character-interaction/ReleaseUpgrade.tsx",
+        "sha256": "a603609bb2f0f7aca4daf85679990b59d2cfe1ddf77e55aba8886bc110c3f4e3",
+        "tableLookups": 31,
+        "pendingRoles": 1,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/character-interaction/SourceSuggestions.tsx",
+        "sha256": "58c92c71d73146e4549031c49ebd5697ea4e9dd69878fb5ba02885dd97844754",
+        "tableLookups": 38,
+        "pendingRoles": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/community/CommercialOperationsPanel.tsx",
+        "sha256": "00c2536e833d92b9df196a5fd70dba0ddc58cf8d2f3069d753fc6ba065b57aef",
+        "tableLookups": 46,
+        "pendingRoles": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/facts/NarrativeAnnotationPanel.tsx",
+        "sha256": "7ef5554ab27110cc238c0e338f6a1a514f89c5372e381165ab8f081fc71ecb48",
+        "tableLookups": 162,
+        "pendingRoles": 10,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/geography/WorldMapVoronoi.tsx",
+        "sha256": "1049c51a2ae65e186100452f6eaec550805ee61be461e48c209a3dbbc27a2271",
+        "tableLookups": 62,
+        "pendingRoles": 2,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+        "sha256": "865f10ceb89044dd517575de48c7d33312669733627e708bc37a0fdfd749604c",
+        "tableLookups": 94,
+        "pendingRoles": 5,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+        "sha256": "baa10ba8800d56012afff7834a6002633039c86c5f5aeb01b7ca2b13bc5eb745",
+        "tableLookups": 94,
+        "pendingRoles": 1,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+        "sha256": "fe50480b9a06e059c9cc12ffb8faa2e4928fc35f5e62c3cb027e30ef09503a27",
+        "tableLookups": 223,
+        "pendingRoles": 0,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+        "sha256": "4bbe336f04218d58e6787529352d1336f192df0a6859359eb15c71262907453c",
+        "tableLookups": 484,
+        "pendingRoles": 51,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenMemoryPanel.tsx",
+        "sha256": "ace009fb24703770dcea14ff0c7d50f79d9fdbf9623b2606fa7a98f8312b3db9",
+        "tableLookups": 56,
+        "pendingRoles": 1,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+        "sha256": "075447eb330baa3b660c3237d19c3d63028d50e26b11d2b949198824b01e7146",
+        "tableLookups": 228,
+        "pendingRoles": 15,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+        "sha256": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5",
+        "tableLookups": 101,
+        "pendingRoles": 14,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/pages/AphelionPage.tsx",
+        "sha256": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
+        "tableLookups": 97,
+        "pendingRoles": 7,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/pages/WorkspacePage.tsx",
+        "sha256": "434e04beb2ecb2de479545a13d90d9fe2ab50f7510e8947c236740c19d765684",
+        "tableLookups": 51,
+        "pendingRoles": 23,
+        "uncollectedSpans": 0,
+        "parseErrors": 0
+      }
+    ],
+    "missingRows": 0,
+    "renewedMachineReviews": [
+      {
+        "file": "src/pages/AphelionPage.tsx",
+        "contentHash": "d9b3c23d10ebb6cd4d217a9cc128709831d34fb4f47314676d0df57187debcba",
+        "literalHash": "08f271887ce94707da822d5263bae19d5519cb3614e0daedc4c7ce5dab7473f1",
+        "count": 1,
+        "category": "machine-contract",
+        "reason": "Keyboard shortcut legend M for the existing map command; displayed key identity remains the same across locales.",
+        "evidence": [
+          {
+            "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
+            "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+          },
+          {
+            "path": "tests/fixtures/i18n/jsx-binding-retained-review-v1.json",
+            "sha256": "99db6698aec57d7f84a405629c42ab34936a689ea798a142c52f059eadd33e53"
+          },
+          {
+            "path": "tests/fixtures/i18n/jsx-binding-retained-review-v2.json",
+            "sha256": "ec51d66f8e6e2386c1a1688d0ddeb7621ded9cdc1fa577f6022dd4b8026506fc"
+          },
+          {
+            "path": "tests/fixtures/i18n/project-display-map-retained-review-v1.json",
+            "sha256": "5543858b59959a023a1a48cb3ea45385703663c385b3c3e52199d01ad1408b5b"
+          },
+          {
+            "path": "tests/fixtures/i18n/source-token-revalidation-20261205-ui-integration.json",
+            "sha256": "41a9338c3ba62010b880e3b8fc30d18ecf269763861a73bf1f66c3c42c7576f2"
+          },
+          {
+            "path": "tests/fixtures/i18n/source-token-revalidation-20261205-display-functions.json",
+            "sha256": "bc30cde92eb60a55b504a54001aab2d93e01fc30e09156c01fc1b09c91bb1e43"
+          }
+        ],
+        "afterContentHash": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
+        "uses": [
+          {
+            "start": 15052,
+            "end": 15053,
+            "line": 93
+          }
+        ]
+      }
+    ]
+  },
+  "resourceChecks": {
+    "fixedOrigins": 90,
+    "uniqueKeys": 88,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "pureResourceReads": 528,
+    "authorParametersPreserved": true,
+    "preservation": [
+      {
+        "path": "src/components/character-interaction/ExperiencePackages.tsx",
+        "preservedEventAndValueAttributes": 20,
+        "sha256": "131f3af979b6f457116a84d4579fa186e7f120c3939097b0b45092cd4697a699"
+      },
+      {
+        "path": "src/components/character-interaction/ReleaseUpgrade.tsx",
+        "preservedEventAndValueAttributes": 18,
+        "sha256": "a603609bb2f0f7aca4daf85679990b59d2cfe1ddf77e55aba8886bc110c3f4e3"
+      },
+      {
+        "path": "src/components/character-interaction/SourceSuggestions.tsx",
+        "preservedEventAndValueAttributes": 17,
+        "sha256": "58c92c71d73146e4549031c49ebd5697ea4e9dd69878fb5ba02885dd97844754"
+      },
+      {
+        "path": "src/components/community/CommercialOperationsPanel.tsx",
+        "preservedEventAndValueAttributes": 42,
+        "sha256": "00c2536e833d92b9df196a5fd70dba0ddc58cf8d2f3069d753fc6ba065b57aef"
+      },
+      {
+        "path": "src/components/facts/NarrativeAnnotationPanel.tsx",
+        "preservedEventAndValueAttributes": 75,
+        "sha256": "7ef5554ab27110cc238c0e338f6a1a514f89c5372e381165ab8f081fc71ecb48"
+      },
+      {
+        "path": "src/components/geography/WorldMapVoronoi.tsx",
+        "preservedEventAndValueAttributes": 27,
+        "sha256": "1049c51a2ae65e186100452f6eaec550805ee61be461e48c209a3dbbc27a2271"
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+        "preservedEventAndValueAttributes": 101,
+        "sha256": "865f10ceb89044dd517575de48c7d33312669733627e708bc37a0fdfd749604c"
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+        "preservedEventAndValueAttributes": 32,
+        "sha256": "baa10ba8800d56012afff7834a6002633039c86c5f5aeb01b7ca2b13bc5eb745"
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+        "preservedEventAndValueAttributes": 138,
+        "sha256": "fe50480b9a06e059c9cc12ffb8faa2e4928fc35f5e62c3cb027e30ef09503a27"
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+        "preservedEventAndValueAttributes": 331,
+        "sha256": "4bbe336f04218d58e6787529352d1336f192df0a6859359eb15c71262907453c"
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenMemoryPanel.tsx",
+        "preservedEventAndValueAttributes": 33,
+        "sha256": "ace009fb24703770dcea14ff0c7d50f79d9fdbf9623b2606fa7a98f8312b3db9"
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+        "preservedEventAndValueAttributes": 160,
+        "sha256": "075447eb330baa3b660c3237d19c3d63028d50e26b11d2b949198824b01e7146"
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+        "preservedEventAndValueAttributes": 84,
+        "sha256": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5"
+      },
+      {
+        "path": "src/pages/AphelionPage.tsx",
+        "preservedEventAndValueAttributes": 71,
+        "sha256": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1"
+      },
+      {
+        "path": "src/pages/WorkspacePage.tsx",
+        "preservedEventAndValueAttributes": 34,
+        "sha256": "434e04beb2ecb2de479545a13d90d9fe2ab50f7510e8947c236740c19d765684"
+      }
+    ],
+    "preservedAttributes": 1183,
+    "masterChanged": false,
+    "wholeProjectAccepted": false
+  },
+  "resources": {
+    "masterSha256": "f32414c29075590a263a3c6989046a5c7e7dc4a88c3abd090ea34da8d06164c5",
+    "masterChangedCells": 0,
+    "appAddedKeys": [
+      "/source_03b2675193cf688cbf3ca4c1",
+      "/source_6612384e8d72d02cfc541920",
+      "/source_94019b7718aff05139b06dcb",
+      "/source_e28da30a4b861361688fae9c"
+    ],
+    "appAddedCells": 24,
+    "existingChangedOrRemovedCells": 0,
+    "playerChangedCells": 0
+  },
+  "currentBindingPositions": [
+    {
+      "path": "src/components/character-interaction/ExperiencePackages.tsx",
+      "sha256": "131f3af979b6f457116a84d4579fa186e7f120c3939097b0b45092cd4697a699",
+      "bindings": [
+        {
+          "start": 1388,
+          "end": 1442,
+          "line": 19,
+          "key": "/source_9b2631033e6eae6af658ebc9",
+          "keyStart": 1407,
+          "keyEnd": 1441,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1463,
+          "end": 1517,
+          "line": 19,
+          "key": "/source_e540078a7fb997ede0de4e3c",
+          "keyStart": 1482,
+          "keyEnd": 1516,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1529,
+          "end": 1583,
+          "line": 19,
+          "key": "/source_0ac630d4047f61eb2317b03c",
+          "keyStart": 1548,
+          "keyEnd": 1582,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1593,
+          "end": 1647,
+          "line": 19,
+          "key": "/source_6e6032680b03ce50819b5bb8",
+          "keyStart": 1612,
+          "keyEnd": 1646,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1664,
+          "end": 1718,
+          "line": 19,
+          "key": "/source_b4a03f195510e3999c34b369",
+          "keyStart": 1683,
+          "keyEnd": 1717,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/character-interaction/ReleaseUpgrade.tsx",
+      "sha256": "a603609bb2f0f7aca4daf85679990b59d2cfe1ddf77e55aba8886bc110c3f4e3",
+      "bindings": [
+        {
+          "start": 1458,
+          "end": 1513,
+          "line": 24,
+          "key": "/source_03b2675193cf688cbf3ca4c1",
+          "keyStart": 1478,
+          "keyEnd": 1512,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1528,
+          "end": 1583,
+          "line": 24,
+          "key": "/source_b66187bd2219397228023ae1",
+          "keyStart": 1548,
+          "keyEnd": 1582,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1595,
+          "end": 1650,
+          "line": 24,
+          "key": "/source_a1d81c26fbe314ea724c9dd9",
+          "keyStart": 1615,
+          "keyEnd": 1649,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1672,
+          "end": 1727,
+          "line": 24,
+          "key": "/source_a596c619e4b803472668dcba",
+          "keyStart": 1692,
+          "keyEnd": 1726,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/character-interaction/SourceSuggestions.tsx",
+      "sha256": "58c92c71d73146e4549031c49ebd5697ea4e9dd69878fb5ba02885dd97844754",
+      "bindings": [
+        {
+          "start": 5504,
+          "end": 5559,
+          "line": 71,
+          "key": "/source_ba754a1987ae73b487732930",
+          "keyStart": 5524,
+          "keyEnd": 5558,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/community/CommercialOperationsPanel.tsx",
+      "sha256": "00c2536e833d92b9df196a5fd70dba0ddc58cf8d2f3069d753fc6ba065b57aef",
+      "bindings": [
+        {
+          "start": 7704,
+          "end": 7758,
+          "line": 104,
+          "key": "/source_e8a4f7c09d1604eb4e6c4780",
+          "keyStart": 7723,
+          "keyEnd": 7757,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 7773,
+          "end": 7827,
+          "line": 104,
+          "key": "/source_73c20614bb204536aa65cf72",
+          "keyStart": 7792,
+          "keyEnd": 7826,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 7845,
+          "end": 7899,
+          "line": 104,
+          "key": "/source_cedca982055a855d9c624578",
+          "keyStart": 7864,
+          "keyEnd": 7898,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 7914,
+          "end": 7968,
+          "line": 104,
+          "key": "/source_ebdc835e8f877509f4267f34",
+          "keyStart": 7933,
+          "keyEnd": 7967,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/facts/NarrativeAnnotationPanel.tsx",
+      "sha256": "7ef5554ab27110cc238c0e338f6a1a514f89c5372e381165ab8f081fc71ecb48",
+      "bindings": [
+        {
+          "start": 22471,
+          "end": 22526,
+          "line": 214,
+          "key": "/source_508bf3307053298f697c510b",
+          "keyStart": 22491,
+          "keyEnd": 22525,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/geography/WorldMapVoronoi.tsx",
+      "sha256": "1049c51a2ae65e186100452f6eaec550805ee61be461e48c209a3dbbc27a2271",
+      "bindings": [
+        {
+          "start": 1689,
+          "end": 1743,
+          "line": 35,
+          "key": "/source_51695ad45a11d6030e6efb49",
+          "keyStart": 1708,
+          "keyEnd": 1742,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1759,
+          "end": 1813,
+          "line": 36,
+          "key": "/source_037369f94b5643be466b8d3a",
+          "keyStart": 1778,
+          "keyEnd": 1812,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1825,
+          "end": 1879,
+          "line": 37,
+          "key": "/source_e28da30a4b861361688fae9c",
+          "keyStart": 1844,
+          "keyEnd": 1878,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1892,
+          "end": 1946,
+          "line": 38,
+          "key": "/source_0ed7a68bdf78f3137ebbb840",
+          "keyStart": 1911,
+          "keyEnd": 1945,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 1961,
+          "end": 2015,
+          "line": 39,
+          "key": "/source_d3f458378bfae5dae87e0fb1",
+          "keyStart": 1980,
+          "keyEnd": 2014,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 2026,
+          "end": 2080,
+          "line": 40,
+          "key": "/source_a44c7ba211320a43e426a379",
+          "keyStart": 2045,
+          "keyEnd": 2079,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 2097,
+          "end": 2151,
+          "line": 41,
+          "key": "/source_1827f7e73c38bc16a3c2c0ba",
+          "keyStart": 2116,
+          "keyEnd": 2150,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 2166,
+          "end": 2220,
+          "line": 42,
+          "key": "/source_f8e6a6ef09fbb523502c1cde",
+          "keyStart": 2185,
+          "keyEnd": 2219,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 2236,
+          "end": 2290,
+          "line": 43,
+          "key": "/source_e47de72febe37374e86c0bbc",
+          "keyStart": 2255,
+          "keyEnd": 2289,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 2304,
+          "end": 2358,
+          "line": 44,
+          "key": "/source_3b308313144c1bbaf261e2ff",
+          "keyStart": 2323,
+          "keyEnd": 2357,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 2372,
+          "end": 2426,
+          "line": 45,
+          "key": "/source_da89443e202bc4778ed34de4",
+          "keyStart": 2391,
+          "keyEnd": 2425,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 22343,
+          "end": 22401,
+          "line": 482,
+          "key": "/source_3b308313144c1bbaf261e2ff",
+          "keyStart": 22364,
+          "keyEnd": 22398,
+          "parameterNames": [],
+          "kind": "project-copy-react-node",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 26468,
+          "end": 26522,
+          "line": 560,
+          "key": "/source_f8e6a6ef09fbb523502c1cde",
+          "keyStart": 26487,
+          "keyEnd": 26521,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 26820,
+          "end": 26874,
+          "line": 563,
+          "key": "/source_d3f458378bfae5dae87e0fb1",
+          "keyStart": 26839,
+          "keyEnd": 26873,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+      "sha256": "865f10ceb89044dd517575de48c7d33312669733627e708bc37a0fdfd749604c",
+      "bindings": [
+        {
+          "start": 33210,
+          "end": 33264,
+          "line": 471,
+          "key": "/source_c5882e2e777c542f04260076",
+          "keyStart": 33229,
+          "keyEnd": 33263,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 33305,
+          "end": 33359,
+          "line": 472,
+          "key": "/source_c0e21e708540c40417f00081",
+          "keyStart": 33324,
+          "keyEnd": 33358,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 33398,
+          "end": 33452,
+          "line": 473,
+          "key": "/source_110d01f2540410013693a48c",
+          "keyStart": 33417,
+          "keyEnd": 33451,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 33499,
+          "end": 33553,
+          "line": 474,
+          "key": "/source_31aaf6ea780954b746510ca8",
+          "keyStart": 33518,
+          "keyEnd": 33552,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx",
+      "sha256": "baa10ba8800d56012afff7834a6002633039c86c5f5aeb01b7ca2b13bc5eb745",
+      "bindings": [
+        {
+          "start": 28894,
+          "end": 28948,
+          "line": 358,
+          "key": "/source_5c52ead32dc6c073dc7a529f",
+          "keyStart": 28913,
+          "keyEnd": 28947,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 28992,
+          "end": 29046,
+          "line": 359,
+          "key": "/source_d225dd55274a019a51699f35",
+          "keyStart": 29011,
+          "keyEnd": 29045,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 29088,
+          "end": 29142,
+          "line": 360,
+          "key": "/source_0e26cf4f1a9b1f7158c5f180",
+          "keyStart": 29107,
+          "keyEnd": 29141,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 29187,
+          "end": 29241,
+          "line": 361,
+          "key": "/source_04b01935f49207864cb5c13d",
+          "keyStart": 29206,
+          "keyEnd": 29240,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
+      "sha256": "fe50480b9a06e059c9cc12ffb8faa2e4928fc35f5e62c3cb027e30ef09503a27",
+      "bindings": [
+        {
+          "start": 4885,
+          "end": 4940,
+          "line": 118,
+          "key": "/source_57dfd6b89667e24cd2966483",
+          "keyStart": 4905,
+          "keyEnd": 4939,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 4963,
+          "end": 5018,
+          "line": 119,
+          "key": "/source_1ce5aba32434e7a7b7b5f1a0",
+          "keyStart": 4983,
+          "keyEnd": 5017,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 5043,
+          "end": 5098,
+          "line": 120,
+          "key": "/source_f80df9701aa84b9b05ba5f75",
+          "keyStart": 5063,
+          "keyEnd": 5097,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 5110,
+          "end": 5165,
+          "line": 121,
+          "key": "/source_f9616bb8e160655ee5aabd3e",
+          "keyStart": 5130,
+          "keyEnd": 5164,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 5190,
+          "end": 5245,
+          "line": 122,
+          "key": "/source_cf8a6d3a4c1e11dfd2801336",
+          "keyStart": 5210,
+          "keyEnd": 5244,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 5270,
+          "end": 5325,
+          "line": 123,
+          "key": "/source_feed473ef80176509603c780",
+          "keyStart": 5290,
+          "keyEnd": 5324,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 5525,
+          "end": 5579,
+          "line": 128,
+          "key": "/source_f63fecd6a525b4704b917704",
+          "keyStart": 5544,
+          "keyEnd": 5578,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 6149,
+          "end": 6203,
+          "line": 131,
+          "key": "/source_2092027f2285e7b62e6a6d31",
+          "keyStart": 6168,
+          "keyEnd": 6202,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 37124,
+          "end": 37179,
+          "line": 517,
+          "key": "/source_4c86a5175b7ffe927968b1b6",
+          "keyStart": 37144,
+          "keyEnd": 37178,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 37224,
+          "end": 37279,
+          "line": 518,
+          "key": "/source_8138b584f1dbee834f783bde",
+          "keyStart": 37244,
+          "keyEnd": 37278,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 37326,
+          "end": 37381,
+          "line": 519,
+          "key": "/source_e3effb8c2d64088b1371d3ae",
+          "keyStart": 37346,
+          "keyEnd": 37380,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 37426,
+          "end": 37481,
+          "line": 520,
+          "key": "/source_8cca2e65ccd5a85d064c12a7",
+          "keyStart": 37446,
+          "keyEnd": 37480,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 37528,
+          "end": 37583,
+          "line": 521,
+          "key": "/source_4fc6ece1747bb1067eba3307",
+          "keyStart": 37548,
+          "keyEnd": 37582,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 53966,
+          "end": 54021,
+          "line": 588,
+          "key": "/source_a4f5b597a4d043ea5f8e3c12",
+          "keyStart": 53986,
+          "keyEnd": 54020,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 54065,
+          "end": 54120,
+          "line": 589,
+          "key": "/source_2877584a2fbb63af0ee6a4be",
+          "keyStart": 54085,
+          "keyEnd": 54119,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 54163,
+          "end": 54218,
+          "line": 590,
+          "key": "/source_4c2771eeca2682dc857dbacb",
+          "keyStart": 54183,
+          "keyEnd": 54217,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 54265,
+          "end": 54320,
+          "line": 591,
+          "key": "/source_24a02f2b7d74d3fb2e8224fa",
+          "keyStart": 54285,
+          "keyEnd": 54319,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 63633,
+          "end": 63688,
+          "line": 630,
+          "key": "/source_0f3e8a356322837f339bbc1d",
+          "keyStart": 63653,
+          "keyEnd": 63687,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 63732,
+          "end": 63787,
+          "line": 631,
+          "key": "/source_56664afeb3e933e40b5ac9e8",
+          "keyStart": 63752,
+          "keyEnd": 63786,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 63833,
+          "end": 63888,
+          "line": 632,
+          "key": "/source_4ae769f917223661ca3c74ae",
+          "keyStart": 63853,
+          "keyEnd": 63887,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 63932,
+          "end": 63987,
+          "line": 633,
+          "key": "/source_9ac056a792710ee66466f4bb",
+          "keyStart": 63952,
+          "keyEnd": 63986,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 66579,
+          "end": 66634,
+          "line": 644,
+          "key": "/source_e1a6b5b084a6901e605ed3a5",
+          "keyStart": 66599,
+          "keyEnd": 66633,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 66683,
+          "end": 66738,
+          "line": 645,
+          "key": "/source_43025d054a08aa130bfb7381",
+          "keyStart": 66703,
+          "keyEnd": 66737,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 66784,
+          "end": 66839,
+          "line": 646,
+          "key": "/source_6739edfa0ddf3bde4096ad4e",
+          "keyStart": 66804,
+          "keyEnd": 66838,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 66886,
+          "end": 66941,
+          "line": 647,
+          "key": "/source_339e716ee8ee524981a005bf",
+          "keyStart": 66906,
+          "keyEnd": 66940,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 66976,
+          "end": 67031,
+          "line": 648,
+          "key": "/source_44ec21b43a585bf55f4f5839",
+          "keyStart": 66996,
+          "keyEnd": 67030,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+      "sha256": "4bbe336f04218d58e6787529352d1336f192df0a6859359eb15c71262907453c",
+      "bindings": [
+        {
+          "start": 7557,
+          "end": 7612,
+          "line": 221,
+          "key": "/source_772d834db49ccda1adb7a8b4",
+          "keyStart": 7577,
+          "keyEnd": 7611,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 286639,
+          "end": 286694,
+          "line": 5415,
+          "key": "/source_bc2cd5d246af05fbe8f93178",
+          "keyStart": 286659,
+          "keyEnd": 286693,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 286740,
+          "end": 286795,
+          "line": 5416,
+          "key": "/source_94019b7718aff05139b06dcb",
+          "keyStart": 286760,
+          "keyEnd": 286794,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenMemoryPanel.tsx",
+      "sha256": "ace009fb24703770dcea14ff0c7d50f79d9fdbf9623b2606fa7a98f8312b3db9",
+      "bindings": [
+        {
+          "start": 7007,
+          "end": 7065,
+          "line": 83,
+          "key": "/source_1561e3b8c8fd136785b0c1a3",
+          "keyStart": 7030,
+          "keyEnd": 7064,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 7419,
+          "end": 7474,
+          "line": 84,
+          "key": "/source_1561e3b8c8fd136785b0c1a3",
+          "keyStart": 7439,
+          "keyEnd": 7473,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 7531,
+          "end": 7586,
+          "line": 84,
+          "key": "/source_c27b77a43264f93caecf9032",
+          "keyStart": 7551,
+          "keyEnd": 7585,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "sha256": "075447eb330baa3b660c3237d19c3d63028d50e26b11d2b949198824b01e7146",
+      "bindings": [
+        {
+          "start": 4352,
+          "end": 4424,
+          "line": 50,
+          "key": "/source_742b88b357d3bd0bacfd6e95",
+          "keyStart": 4371,
+          "keyEnd": 4405,
+          "parameterNames": [],
+          "kind": "project-copy-value",
+          "binding": "bound-table-lookup",
+          "legacyStart": 4407,
+          "legacyEnd": 4423,
+          "legacySource": "请先确认本次行动的后果选项。",
+          "legacyText": "请先确认本次行动的后果选项。"
+        },
+        {
+          "start": 4450,
+          "end": 4525,
+          "line": 50,
+          "key": "/source_605170a6fd7ba0d624177bb8",
+          "keyStart": 4469,
+          "keyEnd": 4503,
+          "parameterNames": [],
+          "kind": "project-copy-value",
+          "binding": "bound-table-lookup",
+          "legacyStart": 4505,
+          "legacyEnd": 4524,
+          "legacySource": "本次后果需要主持或受影响玩家确认。",
+          "legacyText": "本次后果需要主持或受影响玩家确认。"
+        },
+        {
+          "start": 4557,
+          "end": 4628,
+          "line": 50,
+          "key": "/source_80fdcb894741416e7acc589c",
+          "keyStart": 4576,
+          "keyEnd": 4610,
+          "parameterNames": [],
+          "kind": "project-copy-value",
+          "binding": "bound-table-lookup",
+          "legacyStart": 4612,
+          "legacyEnd": 4627,
+          "legacySource": "阶段后果需要相关玩家确认。",
+          "legacyText": "阶段后果需要相关玩家确认。"
+        },
+        {
+          "start": 4656,
+          "end": 4732,
+          "line": 50,
+          "key": "/source_a031e824e3bbd7fb40346e28",
+          "keyStart": 4675,
+          "keyEnd": 4709,
+          "parameterNames": [],
+          "kind": "project-copy-value",
+          "binding": "bound-table-lookup",
+          "legacyStart": 4711,
+          "legacyEnd": 4731,
+          "legacySource": "当前阶段可以收束，请先确认阶段总结。",
+          "legacyText": "当前阶段可以收束，请先确认阶段总结。"
+        },
+        {
+          "start": 4760,
+          "end": 4844,
+          "line": 50,
+          "key": "/source_863447d7b21df8b39eb7f11b",
+          "keyStart": 4779,
+          "keyEnd": 4813,
+          "parameterNames": [],
+          "kind": "project-copy-value",
+          "binding": "bound-table-lookup",
+          "legacyStart": 4815,
+          "legacyEnd": 4843,
+          "legacySource": "当前仍有继续冒险的条件需要修复，已完成的行动已保存。",
+          "legacyText": "当前仍有继续冒险的条件需要修复，已完成的行动已保存。"
+        },
+        {
+          "start": 4873,
+          "end": 4940,
+          "line": 50,
+          "key": "/source_2c0886cd40e622c74ee09532",
+          "keyStart": 4892,
+          "keyEnd": 4926,
+          "parameterNames": [],
+          "kind": "project-copy-value",
+          "binding": "bound-table-lookup",
+          "legacyStart": 4928,
+          "legacyEnd": 4939,
+          "legacySource": "正在等待真人回应。",
+          "legacyText": "正在等待真人回应。"
+        },
+        {
+          "start": 4953,
+          "end": 5024,
+          "line": 50,
+          "key": "/source_d2436e8893b7a24a15024643",
+          "keyStart": 4972,
+          "keyEnd": 5006,
+          "parameterNames": [],
+          "kind": "project-copy-value",
+          "binding": "bound-table-lookup",
+          "legacyStart": 5008,
+          "legacyEnd": 5023,
+          "legacySource": "本次行动与主持结果已保存。",
+          "legacyText": "本次行动与主持结果已保存。"
+        },
+        {
+          "start": 5431,
+          "end": 5486,
+          "line": 56,
+          "key": "/source_6612384e8d72d02cfc541920",
+          "keyStart": 5451,
+          "keyEnd": 5485,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 28318,
+          "end": 28373,
+          "line": 216,
+          "key": "/source_9a6dbcd5859149446567fd83",
+          "keyStart": 28338,
+          "keyEnd": 28372,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 28545,
+          "end": 28784,
+          "line": 217,
+          "key": "/source_aec31f3df30bb82cc8a6b537",
+          "keyStart": 28565,
+          "keyEnd": 28599,
+          "parameterNames": [
+            "p0",
+            "p1",
+            "p2"
+          ],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 28689,
+          "end": 28778,
+          "line": 217,
+          "key": "/source_77f8082952b8cff314e8c4c1",
+          "keyStart": 28709,
+          "keyEnd": 28743,
+          "parameterNames": [
+            "p0"
+          ],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 29492,
+          "end": 29573,
+          "line": 219,
+          "key": "/source_138b830b1409dc5000037ff0",
+          "keyStart": 29512,
+          "keyEnd": 29546,
+          "parameterNames": [
+            "p0"
+          ],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 29605,
+          "end": 29689,
+          "line": 219,
+          "key": "/source_3c18306d3addedc7a4cae0d9",
+          "keyStart": 29625,
+          "keyEnd": 29659,
+          "parameterNames": [
+            "p0"
+          ],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
+      "sha256": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5",
+      "bindings": [
+        {
+          "start": 21920,
+          "end": 21974,
+          "line": 161,
+          "key": "/source_1561e3b8c8fd136785b0c1a3",
+          "keyStart": 21939,
+          "keyEnd": 21973,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 22034,
+          "end": 22088,
+          "line": 161,
+          "key": "/source_c27b77a43264f93caecf9032",
+          "keyStart": 22053,
+          "keyEnd": 22087,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/pages/AphelionPage.tsx",
+      "sha256": "fe1a2b0aa401d47feabce7b709d0de29c038af4bb8d1cec90585b92d9633c2b1",
+      "bindings": [
+        {
+          "start": 16060,
+          "end": 16118,
+          "line": 95,
+          "key": "/source_feecf3459f71908050bb9642",
+          "keyStart": 16081,
+          "keyEnd": 16115,
+          "parameterNames": [],
+          "kind": "project-copy-react-node",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 21886,
+          "end": 21941,
+          "line": 102,
+          "key": "/source_c50ac350550cb3c410b74422",
+          "keyStart": 21906,
+          "keyEnd": 21940,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 21947,
+          "end": 22002,
+          "line": 102,
+          "key": "/source_2c2f4b192c647b6f89f6b4e6",
+          "keyStart": 21967,
+          "keyEnd": 22001,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 22026,
+          "end": 22081,
+          "line": 102,
+          "key": "/source_feecf3459f71908050bb9642",
+          "keyStart": 22046,
+          "keyEnd": 22080,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 22087,
+          "end": 22142,
+          "line": 102,
+          "key": "/source_a779cfe45f2d4c63cf438e2a",
+          "keyStart": 22107,
+          "keyEnd": 22141,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 22166,
+          "end": 22221,
+          "line": 102,
+          "key": "/source_248cd2ff64ad6d8d024be44f",
+          "keyStart": 22186,
+          "keyEnd": 22220,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 22227,
+          "end": 22282,
+          "line": 102,
+          "key": "/source_545abb273d86c38ceb3d93ef",
+          "keyStart": 22247,
+          "keyEnd": 22281,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    },
+    {
+      "path": "src/pages/WorkspacePage.tsx",
+      "sha256": "434e04beb2ecb2de479545a13d90d9fe2ab50f7510e8947c236740c19d765684",
+      "bindings": [
+        {
+          "start": 42813,
+          "end": 42867,
+          "line": 758,
+          "key": "/source_bb58d709f19dedbfee7df2da",
+          "keyStart": 42832,
+          "keyEnd": 42866,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 42881,
+          "end": 42935,
+          "line": 758,
+          "key": "/source_e5627a760b0f1da180375ba2",
+          "keyStart": 42900,
+          "keyEnd": 42934,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 43339,
+          "end": 43393,
+          "line": 760,
+          "key": "/source_6f0841bfad97cb0b2b72b8ba",
+          "keyStart": 43358,
+          "keyEnd": 43392,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 43411,
+          "end": 43465,
+          "line": 760,
+          "key": "/source_6f0841bfad97cb0b2b72b8ba",
+          "keyStart": 43430,
+          "keyEnd": 43464,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        },
+        {
+          "start": 43484,
+          "end": 43538,
+          "line": 760,
+          "key": "/source_baa3fd6cfa2e66de2206a6d0",
+          "keyStart": 43503,
+          "keyEnd": 43537,
+          "parameterNames": [],
+          "kind": "project-copy-text",
+          "binding": "bound-table-lookup"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "distinctVitest": 25,
+    "affectedCreatorUi": 23,
+    "sharedNativeUi": 2,
+    "newActualLanguageSwitchCases": 1,
+    "nodeGenerator": 13,
+    "nodeAffectedRoute": 1,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "preservedEventAndValueAttributes": 1183,
+    "pureSixLocaleResourceReads": 528,
+    "realModels": 0,
+    "externalNetwork": 0,
+    "foregroundWindows": 0
+  },
+  "sources": [
+    {
+      "path": "scripts/i18n/bind-project-display-maps.mjs",
+      "sha256": "6d88bb85799fcd2bc90af27a954ef442daae8815331cc74b9b438e2baa651f0d"
+    },
+    {
+      "path": "scripts/i18n/bind-project-display-maps.test.mjs",
+      "sha256": "475245fbd67ec4b9e6622b80c32b325e9c5a0bfeeeb0d5e55c5781c437b2110c"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "f06d4a2c4aea07a2ee6e98d24293cdfc8d3c763fd1c92b9f5b35406e8c83432a"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "22b96bc36f0848bc77585e86db2af7250cd37ce6320d66375ad91e18a3d3404d"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD5-creator-quality-ui.test.tsx",
+      "sha256": "7f96658bab8d8bd2fa3602ab1b049a643928dc265af42bc57aba0f9fd27c354f"
+    }
+  ],
+  "acceptedLogs": [
+    {
+      "name": "ui-tests.log",
+      "sha256": "6020002ba6f38cca990aa50e02ae7f082d809d09a8ba2783c1b12581205f0c6a"
+    },
+    {
+      "name": "shared-caption-tests.log",
+      "sha256": "7d296ea0ed76eb76fa64662d6efd31bd5fab29a8ac178697abdba203255b131c"
+    },
+    {
+      "name": "types-accepted.json",
+      "sha256": "570045beca039f46cd60cbcd91e09008e031de2168f95e240f0c8b672b5e8dd4"
+    },
+    {
+      "name": "projection-accepted.log",
+      "sha256": "1994d22217394a6b6a58e7800b532c6f28b568d29896084d4ab78b42660bc6a1"
+    }
+  ],
+  "correctedFindings": [
+    "Existing affected test used an undeclared React act flag and inferred null/never types for a mutable update-readiness fixture; the flag now uses Reflect and the fixture uses its actual public type. Runtime fixture values and accepted UI behavior are unchanged."
+  ],
+  "scopeLimits": [
+    "Only exact display-only list/tuple/scalar paths and the existing notice map are integrated. Unknown, mixed, escaped, stored and callback values remain rejected by the tool.",
+    "One immutable M keyboard legend review is renewed at its unchanged actual occurrence; other literals are not exempted.",
+    "The full census remains its declared earlier working-copy snapshot; sourceDelta tracks these 15 files separately.",
+    "The final collected-source gate, other project copy/instructions, clients/player/media/rule review and whole-project acceptance remain incomplete."
+  ],
+  "wholeProjectAccepted": false
+}

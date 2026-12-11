@@ -51,6 +51,16 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
     let current = node
     for (let p = current.parent; p; current = p, p = p.parent) {
       if (ts.isParenthesizedExpression(p) || ts.isNonNullExpression(p)) continue
+      // A pure list of captions may be rendered as one joined text node.
+      // The final consumer must still be display, never a stored value.
+      if (ts.isPropertyAccessExpression(p) && p.expression === current && p.name.text === 'join'
+        && ts.isCallExpression(p.parent) && p.parent.expression === p && p.parent.arguments.length <= 1
+        && p.parent.arguments.every(ts.isStringLiteralLike)) { current = p.parent; p = current; continue }
+      if (ts.isArrowFunction(p) && p.body === current && !p.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
+        && ts.isCallExpression(p.parent) && p.parent.arguments[0] === p && p.parent.arguments.length === 1
+        && ts.isPropertyAccessExpression(p.parent.expression) && p.parent.expression.name.text === 'map') {
+        current = p.parent; p = current; continue
+      }
       if (ts.isConditionalExpression(p) && p.condition !== current) continue
       if (ts.isBinaryExpression(p) && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.AmpersandAmpersandToken].includes(p.operatorToken.kind)) continue
       if (ts.isTemplateSpan(p) || ts.isTemplateExpression(p)) continue
@@ -115,6 +125,7 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
     return callback
   }
   function recordMapRead(reference) {
+    while (transparent(reference.parent)) reference = reference.parent
     const property = reference.parent, call = property.parent
     if (!ts.isPropertyAccessExpression(property) || property.expression !== reference || property.name.text !== 'map'
       || !ts.isCallExpression(call) || call.expression !== property || !displayed(call)) return undefined
@@ -160,6 +171,7 @@ export function bindProjectDisplayMaps(file, source, occurrences) {
       .map(p => translatable(p.initializer)).filter(Boolean))
   }
   function mapOwner(reference) {
+    while (transparent(reference.parent)) reference = reference.parent
     const property = reference.parent, call = property.parent
     if (!ts.isPropertyAccessExpression(property) || property.expression !== reference || property.name.text !== 'map'
       || !ts.isCallExpression(call) || call.expression !== property || !displayed(call)) return undefined

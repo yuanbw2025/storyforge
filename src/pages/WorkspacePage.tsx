@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
@@ -104,6 +105,9 @@ import { LONGFORM_SECTIONS, sectionForModule, type LongformSection, type Longfor
 const LongformWorlds = lazy(() => import('../components/longform/LongformWorlds'))
 
 export default function WorkspacePage({ embeddedProjectId, embeddedModule, embeddedToolsTarget }: { embeddedProjectId?: number; embeddedModule?: SidebarModule; embeddedToolsTarget?: HTMLElement | null } = {}) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -751,9 +755,9 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         <div className={`workspace-module-body min-h-0 flex-1 overflow-y-auto ${isImmersiveModule ? '' : 'p-3'} ${compactWorldSettings ? 'lf-world-settings' : ''}`}>
           {/* Phase 3.5: 懒加载面板(地图类)加载时显示 fallback */}
           <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm"><SfProjectMessage3 id="/source_8e69e1b3f0af3bc912c28038" /></div>}>
-            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label={sfProjectCopy2.text("/source_51b1e19fed424461901480af")}>{([['version-history', '版本历史'], ['export', '导出与备份']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label={sfProjectCopy2.text("/source_51b1e19fed424461901480af")}>{([['version-history', sfDisplayCopy.text("/source_bb58d709f19dedbfee7df2da")], ['export', sfDisplayCopy.text("/source_e5627a760b0f1da180375ba2")]] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             {isLongform && longSection === 'versions' && <><LongformCompletion project={project}/><ShortNovelHistory project={project}/></>}
-            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label={sfProjectCopy.text("/source_6f0841bfad97cb0b2b72b8ba")}>{([['settings', '通用设置'], ['usage-stats', '用量统计']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label={sfProjectCopy.text("/source_6f0841bfad97cb0b2b72b8ba")}>{([['settings', sfDisplayCopy.text("/source_6f0841bfad97cb0b2b72b8ba")], ['usage-stats', sfDisplayCopy.text("/source_baa3fd6cfa2e66de2206a6d0")]] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>
             <WorldSettingsLayoutProvider value={compactWorldSettings ? { tools: copilotButton } : null}>
             <ExtensionSurface projectId={project.id!} owner={activeModule === 'history' || project.workspacePurpose === 'world-engine' && activeModule !== 'story-timeline' ? 'world' : 'work'} workId={activeWork?.id} target={activeModule}>

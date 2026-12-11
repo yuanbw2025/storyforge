@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy2 } from "../../i18n/project-copy-react"
 import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -104,6 +105,9 @@ function ProposalValue({ value, name, path, names, disabled, readOnly = false, c
 }
 
 export default function NarrativeAnnotationPanel({ project, onBack }: { project: Project; onBack: () => void }) {
+ const sfDisplayCopy2=useSfDisplayCopy2()
+
+
   const { lang } = useTranslation()
   const LABELS=getNarrativeLabels()
 
@@ -207,7 +211,7 @@ export default function NarrativeAnnotationPanel({ project, onBack }: { project:
           change={next => setDraft({ ...draft, annotations: { ...draft.annotations, [field]: next } })}/>
         <button className="text-xs text-rose-400" disabled={busy || !reviewable} onClick={() => { const annotations = { ...draft.annotations }; delete annotations[field]; setDraft({ ...draft, annotations }) }}><SfProjectMessage id="/source_3050245c53e86ebfccf078ed" /></button>
       </div>)}
-      {draft.clearFields.length > 0 && <p className="text-sm text-amber-300"><SfProjectMessage id="/source_2b9c9c9db9b7750736c770bf" params={{p0: (draft.clearFields.map(field => LABELS[field] ?? '注释').join('、'))}} /></p>}
+      {draft.clearFields.length > 0 && <p className="text-sm text-amber-300"><SfProjectMessage id="/source_2b9c9c9db9b7750736c770bf" params={{p0: (draft.clearFields.map(field => LABELS[field] ?? sfDisplayCopy2.text("/source_508bf3307053298f697c510b")).join('、'))}} /></p>}
       </div>}
       {run.candidate?.artifact.issues.map((issue, index) => <p key={index} className="text-sm text-amber-300">{issue.message}</p>)}
       <details><summary className="cursor-pointer text-sm"><SfProjectMessage id="/source_b95ef07806d7b391398e0d3d" /></summary><p className="py-2 text-xs text-text-muted"><SfProjectMessage id="/source_e54a9e87b923046a57038b62" params={{p0: (run.state.model.model), p1: (run.state.calls.length), p2: (run.state.context.catalogReadRestarts ?? 0)}} /></p>
