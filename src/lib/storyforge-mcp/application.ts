@@ -610,7 +610,7 @@ export interface McpApproval {
   model?: { model: string; provider: string; destination: string }
   mapMode?: 'voronoi' | 'atlas'
   candidate?: { runId: number; hash: string }
-  creation?: { product: string; description?: string; targetWordCount?: number; chatMode?: 'classic' | 'story-preview' }
+  creation?: { product: string; description?: string; targetWordCount?: number }
   worldRevision?: { hash: string; sections?: string[] }
   format?: string
   view?: string
@@ -1132,7 +1132,6 @@ export class McpApplication {
       candidate: 'candidateHash' in command.args && 'runId' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
       creation: command.name === 'storyforge_workspace_create' ? {
         product: command.args.product, description: command.args.description, targetWordCount: command.args.targetWordCount,
-        chatMode: command.args.product === 'character-interaction' ? command.args.chatMode ?? 'classic' : undefined,
       } : undefined,
       worldRevision: 'revisionHash' in command.args ? {
         hash: command.args.revisionHash, sections: 'sections' in command.args ? command.args.sections : undefined,
@@ -5061,15 +5060,6 @@ export class McpApplication {
         const actual = await recoverMcpMotionCreation(row.nativeWorkspaceUid, row.nativeAdaptationWorkCode).catch(() => undefined)
         if (actual) return { state: 'committed', operationId: row.id, result: actual }
       }
-    } else if (row.nativeWorkspaceUid && row.name === 'storyforge_workspace_create') {
-      const generic = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
-      if (generic) {
-        const actual = generic.work.kind === 'avg' ? await (await import('./avg-authoring')).recoverMcpAvgCreation(row.nativeWorkspaceUid).catch(() => undefined)
-          : generic.work.kind === 'ai-town' ? await (await import('./town-authoring')).recoverMcpTownCreation(row.nativeWorkspaceUid).catch(() => undefined)
-            : generic.work.kind === 'character-interaction' ? await (await import('./chat-authoring')).recoverMcpChatCreation(row.nativeWorkspaceUid).catch(() => undefined)
-              : { workspace: generic, path: '/home/data?project=' + generic.projectId }
-        if (actual) return { state: 'committed', operationId: row.id, result: actual }
-      }
     } else if (row.nativeWorkspaceUid) {
       const workspace = await readMcpWorkspaceByUid(row.nativeWorkspaceUid).catch(() => undefined)
       if (workspace) return { state: 'committed', operationId: row.id, result: {
@@ -5633,12 +5623,6 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_workspace_create') {
       pending.target = command.args.title
-      if (command.args.chatMode !== undefined && command.args.product !== 'character-interaction') {
-        throw new McpActionError('invalid_input', 'Character chat mode applies only to a character chat workspace.')
-      }
-      if (command.args.product === 'character-interaction') (await import('./chat-authoring')).checkMcpChatCreation(command.args)
-      if (command.args.product === 'ai-town') (await import('./town-authoring')).checkMcpTownCreation(command.args)
-      if (command.args.product === 'avg') (await import('./avg-authoring')).checkMcpAvgCreation(command.args)
     }
     if (command.name === 'storyforge_workspace_create_motion_drama' || command.name === 'storyforge_workspace_create_motion_drama_from_file') {
       const { checkMotionCreationTarget, checkMotionCreationSource } = await import('./motion-create')
@@ -9539,18 +9523,6 @@ export class McpApplication {
       return { state: 'committed', result: await createMcpMotionWorkspace(this.auth, command.args, source, row.nativeWorkspaceUid, row.nativeAdaptationWorkCode) }
     }
     if (command.name === 'storyforge_workspace_create') {
-      if (command.args.product === 'character-interaction') {
-        const { createMcpChatWorkspace } = await import('./chat-authoring')
-        return { state: 'committed', result: await createMcpChatWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
-      }
-      if (command.args.product === 'ai-town') {
-        const { createMcpTownWorkspace } = await import('./town-authoring')
-        return { state: 'committed', result: await createMcpTownWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
-      }
-      if (command.args.product === 'avg') {
-        const { createMcpAvgWorkspace } = await import('./avg-authoring')
-        return { state: 'committed', result: await createMcpAvgWorkspace(command.args, this.auth, row.nativeWorkspaceUid!) }
-      }
       const { createMcpWorkspace } = await import('./workspace')
       return { state: 'committed', result: await createMcpWorkspace(this.auth, row.nativeWorkspaceUid!, command.args) }
     }

@@ -6,7 +6,7 @@ import type { WorldWorkSelectionReceiptV1 } from '../types/project'
 import type { Work } from '../types/world-ownership'
 import { scopeTransactionTables } from '../workspace/scope'
 import { listWorldWorks, selectWorldWork, type WorldWorkSelectionV1 } from '../workspace/works'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction,
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, isMcpProjectWork,
   McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
 
 function requireWorldGrant(auth: McpAuthorization) {
@@ -26,8 +26,8 @@ async function captureWorldWorks(auth: McpAuthorization, transaction: Transactio
   await assertWorkspaceCommitAuthority(auth, transaction)
   const [project, world, active] = await Promise.all([db.projects.get(projectId), db.worlds.get(worldId), db.works.get(workId)])
   if (project?.workspacePurpose !== 'world-engine' || world?.projectId !== projectId || world.identityKind !== 'world-draft'
-    || active?.projectId !== projectId || active.worldId !== worldId) throw mcpUnavailable()
-  const works = (await listWorldWorks(projectId, worldId)).map(projectWork)
+    || active?.projectId !== projectId || active.worldId !== worldId || !isMcpProjectWork(active)) throw mcpUnavailable()
+  const works = (await listWorldWorks(projectId, worldId)).filter(isMcpProjectWork).map(projectWork)
   const state = { projectId, workspaceUid: project.workspaceUid, worldId, worldCode: world.code, worldName: world.name,
     activeWorkId: workId, works }
   const revision = await Dexie.waitFor(hashCanonicalValue({ state, projectUpdatedAt: project.updatedAt,

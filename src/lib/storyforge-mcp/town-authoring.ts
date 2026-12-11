@@ -3,17 +3,16 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { parseAiTownSettings, settingsFromAiTownDraft, type AiTownAuthoringDraftV1, type AiTownAuthoringSettingsV1 } from '../ai-town/authoring-contract'
-import { checkAiTownSourceSelectionV1, createAiTownDraft, prepareAiTownBrief, previewAiTownBriefV1, readAiTownDraft, saveAiTownDraft, saveAiTownSourceSelection,
+import { checkAiTownSourceSelectionV1, prepareAiTownBrief, previewAiTownBriefV1, readAiTownDraft, saveAiTownDraft, saveAiTownSourceSelection,
   selectAiTownWorld, type AiTownDraftCommitAuthorityV1 } from '../ai-town/authoring-service'
 import { db } from '../db/schema'
-import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type { SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
-import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorldSourcePurposeCasV1, freezeWorldSourcePurposeV1, prepareWorldSourcePurposeCasV1, readWorldSourcePurposeDeclarationV1,
   revalidateWorldSourcePurposeV1, worldSourcePurposeTransactionTablesV1 } from '../world-engine/source-purpose'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError,
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError,
   mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 
@@ -36,31 +35,6 @@ export interface TownAuthoringConsent {
 }
 
 const changed = () => new McpActionError('conflict', 'Read the current native town title and draft before confirming this change.')
-
-export function checkMcpTownCreation(input: McpToolArguments['storyforge_workspace_create']) {
-  if (!evaluateCurrentProductEntryV1('upper.ai-town').enterable) throw mcpUnavailable()
-  if (input.description !== undefined || input.targetWordCount !== undefined || input.title.length > 200) {
-    throw new McpActionError('invalid_input', 'Create a native town with its title, then save its own author settings.')
-  }
-}
-
-export async function recoverMcpTownCreation(workspaceUid: string) {
-  const project = await db.projects.where('workspaceUid').equals(workspaceUid).first()
-  if (!project?.id) return undefined
-  const owner = await resolveWorkspaceOwnership(project.id)
-  if (owner.work.kind !== 'ai-town') return undefined
-  const draft = await readAiTownDraft(owner.scope)
-  return { workspace: describeMcpWorkspace(owner), path: workPath(owner), draftId: draft.id }
-}
-
-export async function createMcpTownWorkspace(input: McpToolArguments['storyforge_workspace_create'], auth: McpAuthorization, workspaceUid: string) {
-  checkMcpTownCreation(input)
-  const result = await createAiTownDraft(input.title, undefined, { workspaceUid, assertCurrent: () => assertMcpAuthorization(auth) })
-  assertMcpAuthorization(auth)
-  const actual = await recoverMcpTownCreation(workspaceUid)
-  if (!actual || actual.workspace.projectId !== result.scope.projectId) throw Error('The native town draft and work could not be verified.')
-  return actual
-}
 
 async function summarizeDraft(draft: AiTownAuthoringDraftV1, title: string, transaction?: Transaction): Promise<Summary> {
   const { id, worldReleaseId, revision, suggestionKey, productionId, preparedRevision } = draft

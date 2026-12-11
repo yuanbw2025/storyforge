@@ -1,12 +1,11 @@
-import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { isMcpProjectProduct, type McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
-import type { ProductRuntimeSession, Project } from '../types'
+import type { ProductRuntimeSession, Project, Work } from '../types'
 import { db } from '../db/schema'
 import { readClientAccount } from '../account/client-account'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { resolveScope } from '../workspace/scope'
 import { productCatalogIdForWorkV1, type StoryForgeProductIdV1 } from '../product/product-catalog'
-import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
 import { worldNarrativePreviewEnabled } from '../world-engine/narrative-preview'
 
 type AuthorizedWorkspace = {
@@ -77,10 +76,13 @@ export function describeMcpWorkspace(owner: WorkspaceOwnershipResolution) {
   }
 }
 
+export function isMcpProjectWork(work: Pick<Work, 'kind' | 'novelProfile'>): boolean {
+  return isMcpProjectProduct(productCatalogIdForWorkV1(work))
+}
+
 function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForgeProductIdV1 {
-  if (owner.project.workspacePurpose === 'world-engine') return 'world-engine'
-  const kind = effectiveWorkKind(owner.work)
-  return productCatalogIdForWorkV1({ kind, novelProfile: kind === 'novel' ? effectiveNovelProfile(owner.work) : null })
+  const product = productCatalogIdForWorkV1(owner.work)
+  return owner.project.workspacePurpose === 'world-engine' && isMcpProjectProduct(product) ? 'world-engine' : product
 }
 
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
@@ -96,17 +98,19 @@ export async function prepareMcpGrant(capability: McpGrantScope, projectId?: num
   }
   if (!projectId) throw mcpUnavailable()
   const owner = await resolveWorkspaceOwnership(projectId)
+  const product = workspaceProduct(owner)
+  if (!isMcpProjectProduct(product)) throw mcpUnavailable()
   const workspace: AuthorizedWorkspace = {
     ...owner.scope,
     workspaceUid: owner.project.workspaceUid,
     title: owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title,
   }
   if (capability === 'workspace-lifecycle') {
-    return { capability, workspace, scopeKey: [capability, account.id, workspace.workspaceUid, workspace.projectId].join(':'), accountSession: account.session }
+    return { capability, workspace, product, scopeKey: [capability, account.id, workspace.workspaceUid, workspace.projectId].join(':'), accountSession: account.session }
   }
   const narrativePreview = worldNarrativePreviewEnabled()
   return {
-    capability, workspace, narrativePreview, product: workspaceProduct(owner),
+    capability, workspace, narrativePreview, product,
     scopeKey: [capability, account.id, workspace.workspaceUid, workspace.worldId, workspace.workId,
       ...(narrativePreview ? ['narrative-preview'] : [])].join(':'),
     accountSession: account.session,
@@ -145,11 +149,11 @@ export async function readAuthorizedWorkspace(auth: McpAuthorization, access?: '
   if (!auth.workspace) throw mcpUnavailable()
   const owner = await resolveWorkspaceOwnership(auth.workspace.projectId).catch(() => { throw mcpUnavailable() })
   assertMcpAuthorization(auth)
-  const product = auth.product ? workspaceProduct(owner) : undefined
+  const product = workspaceProduct(owner)
   const transitioned = access === 'short-novel-expansion-receipt' && auth.product === 'independent.shortform' && product === 'independent.longform'
   if (owner.project.workspaceUid !== auth.workspace.workspaceUid
     || owner.scope.worldId !== auth.workspace.worldId || owner.scope.workId !== auth.workspace.workId
-    || (auth.product && product !== auth.product && !transitioned)) throw mcpUnavailable()
+    || !isMcpProjectProduct(product) || (auth.product && product !== auth.product && !transitioned)) throw mcpUnavailable()
   return owner
 }
 

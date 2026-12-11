@@ -182,6 +182,8 @@ On the home page, open the top-right model/settings button (`模型与本地设�
 
 StoryForge MCP gives clients access to authoring projects. Open **Settings → StoryForge MCP** in the local development, desktop or portable app. Use general settings to authorize library access, workspace creation or import. For a specific project, open its settings and authorize that workspace. Copy the configuration for Codex, VS Code or another stdio MCP client into the client's user settings. In VS Code, use **MCP: Open User Configuration**.
 
+The MCP library lists novel, screenplay, comic, and motion-drama projects along with independent world drafts. General workspace creation supports long novels, short novels, and independent worlds. Use the StoryForge interface to develop or play interactive products.
+
 For **Copilot Global** in VS Code, use **Copy Copilot Global config** and merge `mcpServers.storyforge` into your Copilot user `mcp-config.json`. The default directory is `~/.copilot/`. [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 
 Keep the authorizing window open. The copied local credential expires after one hour. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.

@@ -182,7 +182,26 @@ const productBriefRequest = {
   requiredFacts: z.array(productionText).max(100).optional(), forbiddenChanges: z.array(productionText).max(100).optional(),
   contentBoundaries: z.array(productionText).max(100).optional(),
 }
-const libraryKind = z.enum(['world', 'longform', 'short-novel', 'screenplay', 'comic', 'motion-drama', 'ttrpg', 'character-interaction', 'ai-town', 'avg'])
+const projectLibraryKinds = {
+  'world-engine': 'world',
+  'independent.longform': 'longform',
+  'independent.shortform': 'short-novel',
+  'independent.screenplay': 'screenplay',
+  'independent.comic': 'comic',
+  'independent.motion-drama': 'motion-drama',
+}
+const libraryKind = z.enum(Object.values(projectLibraryKinds))
+
+/** @param {unknown} product */
+export function mcpProjectLibraryKind(product) {
+  if (typeof product !== 'string' || !Object.hasOwn(projectLibraryKinds, product)) return undefined
+  return projectLibraryKinds[/** @type {keyof typeof projectLibraryKinds} */ (product)]
+}
+
+/** @param {unknown} product */
+export function isMcpProjectProduct(product) {
+  return mcpProjectLibraryKind(product) !== undefined
+}
 const worldPackageUses = z.strictObject(Object.fromEntries(['world-remix', ...productType.options].map(use => [use, z.boolean()])))
   .refine(uses => Object.values(uses).some(Boolean))
 const worldPackageLicense = z.enum(['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC-BY-NC-4.0', 'ALL-RIGHTS-RESERVED'])
@@ -1568,12 +1587,11 @@ const registry = Object.freeze({
     { requestKey, expectedUpdatedAt: id, title: z.string().trim().min(1).max(200), description: z.string().trim().max(20_000) },
     { destructiveHint: true }),
   storyforge_workspace_create: tool(creation, 'Create a StoryForge workspace',
-    'Ask the author to create a long novel, short novel, World Engine draft, character chat draft, AI town draft or AVG draft. Returns the real committed native workspace.',
+    'Ask the author to create a long novel, short novel, or editable World Engine draft. Returns the real committed native workspace.',
     {
-      requestKey, product: z.enum(['longform', 'short-novel', 'world-engine', 'character-interaction', 'ai-town', 'avg']), title: z.string().trim().min(1),
+      requestKey, product: z.enum(['longform', 'short-novel', 'world-engine']), title: z.string().trim().min(1),
       description: z.string().trim().optional(),
       targetWordCount: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
-      chatMode: z.enum(['classic', 'story-preview']).optional(),
     }),
   storyforge_workspace_create_motion_drama: tool(creation, 'Create a motion-drama workspace from a premise or original manuscript',
     'After the author approves the exact source and target settings, create a native short novel to own the source and a separate motion-drama work that freezes it. A premise starts with an outline and needs authored prose before production can begin.',
@@ -5030,7 +5048,8 @@ export function isProjectMcpTool(name) {
 
 /** @param {string} scope @param {string} name @param {string[]} toolScopes @param {string | undefined} product */
 function canUseProjectTool(scope, name, toolScopes, product) {
-  return MCP_GRANT_SCOPES.includes(scope) && toolScopes.includes(scope) && isProjectMcpTool(name) && toolAppliesToProduct(name, product)
+  return MCP_GRANT_SCOPES.includes(scope) && toolScopes.includes(scope) && isProjectMcpTool(name)
+    && (product === undefined || isMcpProjectProduct(product)) && toolAppliesToProduct(name, product)
 }
 
 /** @param {string} scope @param {string} [product] */

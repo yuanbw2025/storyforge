@@ -22,6 +22,14 @@ test('the broker does not grant MCP access to product play or recruitment', t =>
     assert.throws(() => broker.open('project-window', scope, product))
     assert.deepEqual(listMcpTools(scope, product), [])
   }
+  for (const scope of ['workspace-read', 'workspace-author', 'workspace-lifecycle']) {
+    assert.throws(() => broker.open('project-window', scope))
+    for (const product of ['upper.ttrpg', 'upper.avg', 'upper.character-interaction', 'upper.ai-town', 'upper.text-adventure', 'upper.text-open-world']) {
+      assert.throws(() => broker.open('project-window', scope, product))
+      assert.deepEqual(listMcpTools(scope, product), [])
+    }
+    assert.ok(broker.open('project-window', scope, 'independent.longform').accessToken)
+  }
 })
 
 test('public community relay uses its native catalog without account credentials and gates both sides of the request', { timeout: 10_000 }, async t => {
@@ -193,6 +201,18 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
 
 test('project scopes keep project import and maps and reject direct product calls', () => {
   assert.ok(listMcpTools('project-import').some(tool => tool.name === 'storyforge_project_import_backup'))
+  const create = listMcpTools('project-create').find(tool => tool.name === 'storyforge_workspace_create')
+  const library = listMcpTools('library').find(tool => tool.name === 'storyforge_library_list')
+  assert.deepEqual(create.inputSchema.properties.product.enum, ['longform', 'short-novel', 'world-engine'])
+  assert.deepEqual(library.inputSchema.properties.kind.enum, ['world', 'longform', 'short-novel', 'screenplay', 'comic', 'motion-drama'])
+  const creation = { requestKey: 'create-fixture-project', title: 'Example project' }
+  for (const kind of ['ttrpg', 'character-interaction', 'ai-town', 'avg']) {
+    assert.equal(parseMcpTool('project-create', create.name, { ...creation, product: kind }).state, 'invalid_input')
+    assert.equal(parseMcpTool('library', library.name, { kind }).state, 'invalid_input')
+  }
+  for (const product of create.inputSchema.properties.product.enum) {
+    assert.equal(parseMcpTool('project-create', create.name, { ...creation, product }).ok, true)
+  }
   for (const product of ['world-engine', 'independent.longform']) {
     assert.ok(listMcpTools('workspace-author', product).some(tool => tool.name === 'storyforge_world_map_generate'))
   }

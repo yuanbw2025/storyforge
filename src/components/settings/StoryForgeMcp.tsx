@@ -824,8 +824,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_source_attach: '保存只读世界来源',
   storyforge_world_source_export: '导出所选的原始世界来源包',
 }
-const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界',
-  'character-interaction': '角色聊天', 'ai-town': 'AI 小镇', avg: 'AVG' }
+const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图', geography: '地理设定' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
 const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
@@ -2062,8 +2061,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.longformCandidate && <LongformCandidateApproval review={approval.longformCandidate} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
-      {approval.creation.chatMode && <p>{approval.creation.chatMode === 'story-preview'
-        ? (zh ? '单角色故事（技术预览）' : 'Single-character story (technical preview)') : (zh ? '经典角色聊天' : 'Classic character chat')}</p>}
       {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
       {approval.creation.description && <p>{approval.creation.description}</p>}
     </div>}
@@ -4904,8 +4901,17 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
   const accountWindow = useContext(ClientAccountWindowContext)
   const [copied, setCopied] = useState('')
   const [clientUpdatesAvailable, setClientUpdatesAvailable] = useState(false)
+  const [pairableProjectId, setPairableProjectId] = useState<number | null>(null)
+  const projectId = project?.id
+  const connectionAvailable = context !== null
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
+  useEffect(() => {
+    if (projectId == null || accountOnly || !connectionAvailable) return
+    const watch = liveQuery(() => prepareMcpGrant('workspace-read', projectId).then(() => projectId, () => null))
+      .subscribe(setPairableProjectId)
+    return () => watch.unsubscribe()
+  }, [projectId, accountOnly, connectionAvailable])
   useEffect(() => {
     const bridge = window.storyforgeClient
     if (accountOnly || !bridge?.updateReceipt) return
@@ -4973,14 +4979,14 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('library') }}>
           {zh ? '授权浏览本机作品列表' : 'Authorize local library access'}
         </button>
-        {project?.id && <>
-          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-read', project.id) }}>
+        {projectId != null && pairableProjectId === projectId && <>
+          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-read', projectId) }}>
             {zh ? '授权读取当前工作区' : 'Authorize workspace reads'}
           </button>
-          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-author', project.id) }}>
+          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-author', projectId) }}>
             {zh ? '授权操作当前工作区' : 'Authorize workspace actions'}
           </button>
-          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-lifecycle', project.id) }}>
+          <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-lifecycle', projectId) }}>
             {zh ? '授权删除当前工作区或其中作品' : 'Authorize deletion in this workspace'}
           </button>
         </>}

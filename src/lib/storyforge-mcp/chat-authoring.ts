@@ -2,17 +2,16 @@ import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
-import { DEFAULT_CHAT_SETTINGS_V2, DEFAULT_CHAT_SETTINGS_V3, parseChatAuthoringSettings,
+import { parseChatAuthoringSettings,
   type ChatAuthoringDraftV1, type ChatAuthoringSettings } from '../character-interaction/authoring-contract'
 import { loadChatBackgroundOptionsV1 } from '../character-interaction/background-source'
 import { CHAT_CARD_FILE_LIMIT, confirmChatCharacterCardPreviewV1, previewChatCharacterCardV2,
   type ChatCharacterCardPreviewV1 } from '../character-interaction/character-card'
 import type { ChatPrivateCharacterV1 } from '../character-interaction/private-character'
-import { confirmChatSourceReviewV1, createChatDraftV1, loadChatSourceProjectionV1, prepareChatDraftSettingsV1,
+import { confirmChatSourceReviewV1, loadChatSourceProjectionV1, prepareChatDraftSettingsV1,
   readChatDraftV1, saveChatDraftV1, selectChatWorldV1, type ChatDraftCommitAuthorityV1 } from '../character-interaction/draft-service'
 import { chatProjectionResourcesV1, parseChatSourceReviewV1, readChatSourceProjectionViewV1, type ChatSourceReviewV1 } from '../character-interaction/source-projection'
 import { db } from '../db/schema'
-import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { loadProductProductionConsultationSourceV2 } from '../product-production/world-source'
 import type { SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
@@ -21,7 +20,7 @@ import { listLocalWorldReferenceChoicesV1 } from '../world-engine/reference-cach
 import { assertWorldSourcePurposeCasV1, freezeWorldSourcePurposeV1, prepareWorldSourcePurposeCasV1, readWorldSourcePurposeDeclarationV1,
   revalidateWorldSourcePurposeV1, worldSourcePurposeTransactionTablesV1 } from '../world-engine/source-purpose'
 import { createWorldReference } from '../world-engine/world-reference-v2'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError,
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError,
   mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 
@@ -54,32 +53,6 @@ export interface PreparedMcpChatCard {
 
 const product = 'character-interaction' as const
 const changed = () => new McpActionError('conflict', 'Read the current character chat draft and source before approving this operation.')
-
-export function checkMcpChatCreation(input: McpToolArguments['storyforge_workspace_create']) {
-  if (!evaluateCurrentProductEntryV1('upper.character-interaction').enterable) throw mcpUnavailable()
-  if (input.description !== undefined || input.targetWordCount !== undefined || input.title.length > 200) {
-    throw new McpActionError('invalid_input', 'Create a native character chat draft with its title and authoring mode.')
-  }
-}
-
-export async function recoverMcpChatCreation(workspaceUid: string) {
-  const project = await db.projects.where('workspaceUid').equals(workspaceUid).first()
-  if (!project?.id) return undefined
-  const owner = await resolveWorkspaceOwnership(project.id)
-  if (owner.work.kind !== product) return undefined
-  const draft = await readChatDraftV1(owner.scope)
-  return { workspace: describeMcpWorkspace(owner), path: workPath(owner), draftId: draft.id }
-}
-
-export async function createMcpChatWorkspace(input: McpToolArguments['storyforge_workspace_create'], auth: McpAuthorization, workspaceUid: string) {
-  checkMcpChatCreation(input)
-  const settings = input.chatMode === 'story-preview' ? DEFAULT_CHAT_SETTINGS_V3 : DEFAULT_CHAT_SETTINGS_V2
-  const created = await createChatDraftV1(input.title, settings, { workspaceUid, assertCurrent: () => assertMcpAuthorization(auth) })
-  assertMcpAuthorization(auth)
-  const actual = await recoverMcpChatCreation(workspaceUid)
-  if (!actual || actual.workspace.projectId !== created.scope.projectId) throw Error('The native character chat draft could not be verified.')
-  return actual
-}
 
 async function summarize(draft: ChatAuthoringDraftV1, title: string, transaction?: Transaction): Promise<Summary> {
   const { id: draftId, revision, worldReleaseId, sourcePurpose, productionId, settingsJson, conversationJson, roleProfilesJson, sourceUnitsJson } = draft

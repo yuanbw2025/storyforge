@@ -242,6 +242,8 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 StoryForge MCP 面向创作项目。在源码开发版、桌面安装版或便携版的 **设置 → StoryForge MCP** 中，为本机客户端授权。从通用设置可授权浏览作品列表、请求创建工作区或导入备份。要读取正文或操作某个已有项目，请在该工作区的设置授权。
 
+MCP 作品库列出小说、剧本、漫画、漫剧素材等创作项目及独立世界；通用新建支持长篇、短篇和独立世界。运行型作品的制作和游玩使用 StoryForge 原生界面。
+
 - **Codex** 使用 **复制 Codex 配置**，将它粘贴到用户的 Codex 配置。
 - **VS Code** 使用 **复制 VS Code 配置**，通过命令面板的 **MCP: Open User Configuration** 写入用户配置。已有配置可合并其中的 `storyforge` 条目。
 - **VS Code 中的 Copilot Global** 使用 **复制 Copilot Global 配置**，将 `mcpServers.storyforge` 合并到 Copilot 的个人 `mcp-config.json`。默认目录是 `~/.copilot/`。 [VS Code 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)

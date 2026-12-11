@@ -7,21 +7,20 @@ import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from '../avg/aut
 import { addAvgAuthorWorkspaceMediaV1, removeAvgAuthorWorkspaceMediaV1 } from '../avg/author-workspace-media'
 import { parseAvgAuthoringSettingsV1, type AvgAuthoringDraftV1, type AvgAuthoringSettingsV1 } from '../avg/authoring-contract'
 import { createAvgAuthoringPresetV1 } from '../avg/authoring-presets'
-import { createAvgDraftV1, readAvgDraftV1, saveAvgDraftV1, selectAvgWorldV1, type AvgDraftCommitAuthorityV1 } from '../avg/draft-service'
+import { readAvgDraftV1, saveAvgDraftV1, selectAvgWorldV1, type AvgDraftCommitAuthorityV1 } from '../avg/draft-service'
 import { readAvgDraftMediaAssetByKeyV1, saveAvgAuthorWorkspaceV1 } from '../avg/editor-service'
 import type { AvgAudioProductionProcessingPlan } from '../avg/audio-production-contract'
 import type { AvgSoundPlanningDraftInputV1, AvgSoundProductionDraftV1 } from '../avg/sound-draft-contract'
 import type { AvgVoiceProductionDeclarationV1 } from '../avg/voice-assembly-contract'
 import { db } from '../db/schema'
-import { workPath } from '../home/catalog'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildRecordV1, ProductProductionRecordV1, SnapshotAuthorEditReceiptV1, Work, WorldRelease } from '../types'
-import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
+import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { listLocalWorldReferenceChoicesV1 } from '../world-engine/reference-cache'
 import { freezeWorldSourcePurposeV1, readWorldSourcePurposeDeclarationV1 } from '../world-engine/source-purpose'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError,
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError,
   mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
@@ -68,31 +67,6 @@ export interface AvgAuthoringConsent {
 }
 
 const changed = () => new McpActionError('conflict', 'Read the current native AVG draft or frozen world selection before confirming.')
-
-export function checkMcpAvgCreation(input: McpToolArguments['storyforge_workspace_create']) {
-  if (!evaluateCurrentProductEntryV1('upper.avg').enterable) throw mcpUnavailable()
-  if (input.description !== undefined || input.targetWordCount !== undefined || input.title.length > 200) {
-    throw new McpActionError('invalid_input', 'Create the native AVG Work with its title, then save its own planning form.')
-  }
-}
-
-export async function recoverMcpAvgCreation(workspaceUid: string) {
-  const project = await db.projects.where('workspaceUid').equals(workspaceUid).first()
-  if (project?.id == null) return undefined
-  const owner = await resolveWorkspaceOwnership(project.id)
-  if (owner.work.kind !== 'avg') return undefined
-  const draft = await readAvgDraftV1(owner.scope)
-  return { workspace: describeMcpWorkspace(owner), path: workPath(owner), draftId: draft.id }
-}
-
-export async function createMcpAvgWorkspace(input: McpToolArguments['storyforge_workspace_create'], auth: McpAuthorization, workspaceUid: string) {
-  checkMcpAvgCreation(input)
-  const result = await createAvgDraftV1(input.title, undefined, { workspaceUid, assertCurrent: () => assertMcpAuthorization(auth) })
-  assertMcpAuthorization(auth)
-  const actual = await recoverMcpAvgCreation(workspaceUid)
-  if (!actual || actual.workspace.projectId !== result.scope.projectId) throw new Error('The original AVG Work and draft could not be verified.')
-  return actual
-}
 
 async function summarizeDraft(draft: AvgAuthoringDraftV1, title: string, transaction?: Transaction): Promise<Summary> {
   const { id: draftId, worldReleaseId, revision, productionId } = draft

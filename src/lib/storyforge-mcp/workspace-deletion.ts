@@ -9,9 +9,8 @@ import type { Project, WorkspaceDeletionBackupV1, WorkspaceDeletionReceiptV1, Wo
 import { deleteWork, deleteWorkspace } from '../workspace/lifecycle'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
-import { assertMcpAuthorization, guardMcpTransaction, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, guardMcpTransaction, isMcpProjectWork, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
 
-const independentWorkDeletionKinds = new Set(['novel', 'screenplay', 'comic', 'motion-drama', 'avg', 'ttrpg'])
 const stale = () => new McpActionError('conflict', 'The workspace changed since the deletion preview. Review its current state again.')
 
 async function captureDeletion(auth: McpAuthorization, target: WorkspaceDeletionTargetV1, transaction: Transaction) {
@@ -23,11 +22,13 @@ async function captureDeletion(auth: McpAuthorization, target: WorkspaceDeletion
   const scope = { projectId: bound.projectId, worldId: project.activeWorldId, workId: project.activeWorkId }
   await resolveHistoryWorkAuthorScopeV1(scope, transaction).catch(() => { throw mcpUnavailable() })
   const works = await db.works.where('projectId').equals(bound.projectId).toArray()
+  const active = works.find(candidate => candidate.id === scope.workId)
+  if (!active || !isMcpProjectWork(active)) throw mcpUnavailable()
   const world = await db.worlds.get(scope.worldId)
   if (!world) throw mcpUnavailable()
   const work = target.kind === 'work' ? works.find(candidate => candidate.id === target.workId) : undefined
   if (target.kind === 'work') {
-    if (!work?.id || (project.workspacePurpose === 'world-engine' ? work.worldId !== scope.worldId : !independentWorkDeletionKinds.has(work.kind))) {
+    if (!work?.id || !isMcpProjectWork(work) || (project.workspacePurpose === 'world-engine' && work.worldId !== scope.worldId)) {
       throw mcpUnavailable()
     }
     await resolveHistoryWorkAuthorScopeV1({ ...scope, workId: work.id, worldId: work.worldId }, transaction).catch(() => { throw mcpUnavailable() })
@@ -37,6 +38,7 @@ async function captureDeletion(auth: McpAuthorization, target: WorkspaceDeletion
   }
   const deleted = target.kind === 'workspace' || (project.workspacePurpose === 'independent-work' && work?.kind === 'novel' && works.length === 1)
     ? 'workspace' : 'work'
+  if (deleted === 'workspace' && works.some(candidate => !isMcpProjectWork(candidate))) throw mcpUnavailable()
   const affectedWorlds = deleted === 'workspace' ? await db.worlds.where('projectId').equals(bound.projectId).count() : 0
   const affectedWorks = deleted === 'workspace' ? works.length : 1
   const title = work?.title ?? (project.workspacePurpose === 'world-engine' ? world.name : project.name)

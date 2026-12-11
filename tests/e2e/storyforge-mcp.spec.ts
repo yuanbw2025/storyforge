@@ -988,15 +988,22 @@ test('MCP library grants find native works and can open a selected work only aft
   await openHome(page)
   const original = await createFixture(page, 'independent-work', '东港作品')
   await createFixture(page, 'world-engine', '东港世界')
-  const secondary = await page.evaluate(async projectId => {
-    const url = '/storyforge/src/lib/workspace/works.ts'
-    const { createWorldWork } = await import(url) as typeof import('../../src/lib/workspace/works')
-    return createWorldWork(projectId, { title: '东港续作', kind: 'novel', novelProfile: 'long', status: 'paused', description: '埋入旧钟的信' })
+  const { secondary, excluded, productScope } = await page.evaluate(async projectId => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const worksPath = '/storyforge/src/lib/workspace/works.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+    const secondary = await createWorldWork(projectId, { title: '东港续作', kind: 'novel', novelProfile: 'long', status: 'paused', description: '埋入旧钟的信' })
+    const excluded = await createWorldWork(projectId, { title: '东港的既有成品', kind: 'avg' })
+    const product = await createWorkspace({ name: '东港另一成品', description: '', genres: [], targetWordCount: 0, status: 'drafting' },
+      { purpose: 'independent-work', kind: 'ttrpg' })
+    return { secondary, excluded, productScope: product.scope }
   }, original.projectId)
-  const client = await connect(page, '授权浏览本机作品列表')
+  let client = await connect(page, '授权浏览本机作品列表')
   try {
     expect((await client.listTools()).tools.map(tool => tool.name)).toEqual([
-      'storyforge_library_list', 'storyforge_library_open', 'storyforge_operation_get', 'storyforge_operation_cancel',
+      'storyforge_library_list', 'storyforge_library_open', 'storyforge_workspace_deletion_receipt',
+      'storyforge_operation_get', 'storyforge_operation_cancel',
     ])
     const found = await invoke(client, 'library_list', { query: '东港', order: 'title' })
     const items = found.result?.items as {
@@ -1012,6 +1019,9 @@ test('MCP library grants find native works and can open a selected work only aft
     const args = { itemType: item.itemType, itemId: item.itemId, workspaceUid: item.workspaceUid, expectedUpdatedAt: item.updatedAt }
     const conflict = await invoke(client, 'library_open', { ...args, expectedUpdatedAt: 1, requestKey: 'open-stale-library-item' })
     expect(conflict.state).toBe('conflict')
+    expect((await invoke(client, 'library_list', { kind: 'avg' })).state).toBe('invalid_input')
+    expect((await invoke(client, 'library_open', { ...args, itemId: excluded.id, expectedUpdatedAt: excluded.updatedAt,
+      requestKey: 'open-existing-product-through-library' })).state).toBe('not_available')
     const request = await invoke(client, 'library_open', { ...args, requestKey: 'open-native-library-item' })
     expect(request.state).toBe('awaiting_author')
     await expect(page).toHaveURL(/\/home\/settings$/)
@@ -1028,6 +1038,26 @@ test('MCP library grants find native works and can open a selected work only aft
     }, original.projectId)
     expect(activeWorkId).toBe(secondary.id)
     expect((await invoke(client, 'work_chapter_list')).state).toBe('not_available')
+
+    await client.close()
+    await page.goto('./home/settings?project=' + original.projectId)
+    client = await connect(page, '授权删除当前工作区或其中作品')
+    expect((await invoke(client, 'workspace_deletion_preview', { target: { kind: 'work', workId: secondary.id } })).state).toBe('available')
+    expect((await invoke(client, 'workspace_deletion_preview', { target: { kind: 'work', workId: excluded.id } })).state).toBe('not_available')
+    expect((await invoke(client, 'workspace_deletion_preview', { target: { kind: 'workspace' } })).state).toBe('not_available')
+    await client.close()
+
+    await page.goto('./home/settings?project=' + productScope.projectId)
+    await expect(page.getByRole('button', { name: '授权浏览本机作品列表', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '授权操作当前工作区', exact: true })).toHaveCount(0)
+    const denied = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/storyforge-mcp/authorization.ts'
+      const { prepareMcpGrant } = await import(path) as typeof import('../../src/lib/storyforge-mcp/authorization')
+      return Promise.all(['workspace-read', 'workspace-author', 'workspace-lifecycle'].map(scope =>
+        prepareMcpGrant(scope as 'workspace-read' | 'workspace-author' | 'workspace-lifecycle', projectId)
+          .then(() => 'opened', error => error.state)))
+    }, productScope.projectId)
+    expect(denied).toEqual(['not_available', 'not_available', 'not_available'])
   } finally {
     await client.close()
   }
@@ -2558,6 +2588,11 @@ test('MCP creates and switches native works in one world with a recoverable auth
   await manager.getByRole('button', { name: '创建并切换', exact: true }).click()
   await expect(activeWork('原生界面创建的叙事')).toBeVisible()
 
+  const excludedWork = await page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/workspace/works.ts'
+    const { createWorldWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+    return createWorldWork(projectId, { title: '此世界的既有成品', kind: 'avg' })
+  }, source.projectId)
   const foreignWorkId = await page.evaluate(async projectId => {
     const path = '/storyforge/src/lib/db/schema.ts'
     const { db } = await import(path) as typeof import('../../src/lib/db/schema')
@@ -2578,6 +2613,7 @@ test('MCP creates and switches native works in one world with a recoverable auth
       requestKey, expectedRevision: original.revision, selection: { kind: 'activate', workId },
     })
     expect(await select(foreignWorkId!, 'select-foreign-world-work')).toEqual(await select(999999, 'select-missing-world-work'))
+    expect((await select(excludedWork.id!, 'select-excluded-world-work')).state).toBe('not_available')
     const cancelled = await select(original.works[0].id, 'select-review-declined')
     expect(cancelled.state).toBe('awaiting_author')
     await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
@@ -2634,6 +2670,7 @@ test('MCP creates and switches native works in one world with a recoverable auth
       return JSON.stringify(await exportProjectJSON(projectId))
     }, source.projectId)
     expect(backup).toContain('由 MCP 创建的叙事')
+    expect(backup).toContain(excludedWork.title)
     expect(backup).not.toContain(requested.operationId!)
     expect(backup).not.toContain(switchBack.operationId!)
 
@@ -4757,6 +4794,10 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
   await openHome(page)
   let client = await connect(page, '授权创建新工作区')
   try {
+    for (const product of ['character-interaction', 'ai-town', 'avg']) {
+      expect((await invoke(client, 'workspace_create', { requestKey: 'excluded-create-' + product,
+        product, title: '已有产品类型的未授权入口' })).state).toBe('invalid_input')
+    }
     const args = { requestKey: 'create-short-fiction-1', product: 'short-novel', title: 'MCP 落日短篇', targetWordCount: 8000 }
     const created = await invoke(client, 'workspace_create', args)
     expect(created.state).toBe('awaiting_author')

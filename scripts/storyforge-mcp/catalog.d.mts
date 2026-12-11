@@ -288,7 +288,7 @@ type ProductBriefRequest = SelectedProductSource & Pick<ProductProductionBriefDr
     sourceSelection: NonNullable<ProductProductionBriefDraftInputV3['sourceSelection']>
     setup: NativeProductSetup
   }
-type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic' | 'motion-drama' | 'ttrpg' | 'character-interaction' | 'ai-town' | 'avg'
+type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic' | 'motion-drama'
 export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
   | { setting: 'theme'; value: string }
   | { setting: 'workspaceOpacity'; value: number | null }
@@ -506,11 +506,10 @@ export interface McpToolArguments {
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
   storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
   storyforge_workspace_create: RequestKey & {
-    product: 'longform' | 'short-novel' | 'world-engine' | 'character-interaction' | 'ai-town' | 'avg'
+    product: 'longform' | 'short-novel' | 'world-engine'
     title: string
     description?: string
     targetWordCount?: number
-    chatMode?: 'classic' | 'story-preview'
   }
   storyforge_workspace_create_motion_drama: RequestKey & { title: string; target?: MotionTargetSettings; source: { mode: 'premise' | 'manuscript'; text: string } }
   storyforge_workspace_create_motion_drama_from_file: RequestKey & { title: string; target?: MotionTargetSettings }
@@ -1806,6 +1805,8 @@ export type ParsedMcpTool = {
 }[keyof McpToolArguments]
 export type McpToolIssue = { ok: false; state: 'not_available' | 'invalid_input'; message: string }
 
+export function mcpProjectLibraryKind(product: unknown): LibraryKind | undefined
+export function isMcpProjectProduct(product: unknown): boolean
 // eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
 export function isProjectMcpTool(name: string): boolean
 export function parseMcpTool(scope: McpGrantScope, name: string, input: unknown, product?: string): ParsedMcpTool | McpToolIssue

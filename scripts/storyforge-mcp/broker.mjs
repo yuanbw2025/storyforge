@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { MCP_GRANT_SCOPES } from './catalog.mjs'
+import { isMcpProjectProduct, MCP_GRANT_SCOPES } from './catalog.mjs'
 import { allowsMcpWorkshopTools, parseMcpWorkshopToolChunk, WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
 export const MCP_GRANT_DURATION_MS = 60 * 60 * 1000
@@ -95,13 +95,10 @@ export function createStoryForgeMcpBroker({ now = Date.now } = {}) {
       if (invocationsPaused) throw new McpHostError(503, 'StoryForge is preparing to restart.')
       const selected = MCP_GRANT_SCOPES.find(candidate => candidate === scope)
       if (!selected) throw new McpHostError(400, 'Invalid authorization scope.')
-      const workspaceScope = selected === 'workspace-author' || selected === 'workspace-read'
-      const recruitmentScope = selected === 'community-lfg-discovery' || selected === 'community-lfg-account'
-      const recruitmentProduct = recruitmentScope && (product === 'platform.marketplace' ||
-        selected === 'community-lfg-account' && product === 'upper.ttrpg')
-      const onlineScope = selected === 'workspace-ttrpg-online'
-      if (product === undefined ? recruitmentScope || onlineScope : typeof product !== 'string' || !/^[a-z][a-z0-9.-]{0,59}$/.test(product)
-        || !workspaceScope && !recruitmentProduct && !(onlineScope && product === 'upper.ttrpg')) throw new McpHostError(400, 'Invalid authorization product scope.')
+      const workspaceScope = selected === 'workspace-author' || selected === 'workspace-read' || selected === 'workspace-lifecycle'
+      if (workspaceScope ? !isMcpProjectProduct(product) : product !== undefined) {
+        throw new McpHostError(400, 'Invalid authorization product scope.')
+      }
       if (sessions.size >= MAX_SESSIONS) throw new McpHostError(429, 'Too many active StoryForge connections.')
       /** @type {Session} */
       const session = {
