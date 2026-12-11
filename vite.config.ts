@@ -212,7 +212,8 @@ export default defineConfig(({ mode }) => {
     VitePWA({
       disable: showcase || mode === 'android',
       injectRegister: null,
-      registerType: 'autoUpdate',
+      // Keep the current precache until every controlled author window closes.
+      registerType: 'prompt',
       base: '/storyforge/',
       scope: '/storyforge/',
       manifest: {
@@ -245,6 +246,7 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         globIgnores: ['ui-preview/**', 'assets/ui-preview-*', 'demo-assets/last-letter/**'],
         navigateFallback: '/storyforge/index.html',
