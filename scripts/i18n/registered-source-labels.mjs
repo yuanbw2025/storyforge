@@ -27,14 +27,31 @@ export function registeredSourceLabelPlan(source, reader, table) {
   if(!render?.body)throw Error('I18N_SOURCE_LABEL_READER_MISSING')
   const switches=render.body.statements.filter(ts.isSwitchStatement)
   if(switches.length!==1)throw Error('I18N_SOURCE_LABEL_READER_SHAPE')
-  const handled=new Set()
+  const handled=new Map()
   for(const clause of switches[0].caseBlock.clauses)if(ts.isCaseClause(clause)){
     if(!ts.isStringLiteralLike(clause.expression)||handled.has(clause.expression.text)
       ||clause.statements.length!==1||!ts.isReturnStatement(clause.statements[0]))throw Error('I18N_SOURCE_LABEL_READER_SHAPE')
-    handled.add(clause.expression.text)
+    const value=clause.statements[0].expression
+    let reference,resourceKey
+    if(ts.isCallExpression(value)&&value.arguments.length===1&&ts.isStringLiteralLike(value.arguments[0])){
+      const name=value.arguments[0].text,callee=value.expression
+      if(ts.isIdentifier(callee)&&callee.text==='t')reference=['domain:registered-context','/'+name]
+      else if(ts.isCallExpression(callee)&&ts.isIdentifier(callee.expression)&&callee.expression.text==='outlineRulesGenerationTranslator')reference=['domain:outline-rules-generation','/'+name]
+      else if(ts.isPropertyAccessExpression(callee)&&callee.name.text==='text'&&ts.isCallExpression(callee.expression)
+        &&ts.isIdentifier(callee.expression.expression)&&callee.expression.expression.text==='projectCopyTranslator')resourceKey=name
+    }
+    if(!reference&&!resourceKey)throw Error('I18N_SOURCE_LABEL_READER_SHAPE')
+    handled.set(clause.expression.text,{reference,resourceKey})
   }
   const rowsByText=new Map(),entries=[],ids=new Set()
-  for(const row of projectResourceRows(table)){
+  const resourceRows=projectResourceRows(table)
+  const assertTranslation=(row,key)=>{
+    if(!row)throw Error('I18N_SOURCE_LABEL_READER_RESOURCE_MISSING:'+key)
+    for(const[i,locale]of locales.entries())if(typeof row.row[i+2]!=='string'||!row.row[i+2].trim()||messageParameters(row.row[i+2]).length
+      ||locale!=='zh-CN'&&(!validateSourceTranslation(row.source,row.row[i+2],{targetLocale:locale}).valid||/\p{Script=Han}/u.test(row.row[i+2])))throw Error('I18N_SOURCE_LABEL_TRANSLATION_INVALID:'+key)
+    return row
+  }
+  for(const row of resourceRows){
     try{
       if(messageParameters(row.source).length)continue
       const text=formatMessage('zh-CN',row.key,row.row[2],{})
@@ -47,7 +64,14 @@ export function registeredSourceLabelPlan(source, reader, table) {
     const property=name=>{const found=object.properties.filter(p=>ts.isPropertyAssignment(p)&&p.name.getText(tree).replace(/^["']|["']$/g,'')===name);if(found.length!==1||!ts.isStringLiteralLike(found[0].initializer)||!found[0].initializer.text.trim())throw Error('I18N_SOURCE_LABEL_REGISTRY_SHAPE');return found[0].initializer}
     const key=property('key'),label=property('label');if(ids.has(key.text))throw Error('I18N_SOURCE_LABEL_DUPLICATE');ids.add(key.text)
     const entry={sourceKey:key.text,sourceHash:messageCatalogSourceHash(label.text),origin:{start:label.getStart(tree),end:label.end,line:tree.getLineAndCharacterOfPosition(label.getStart(tree)).line+1,textHash:sha(label.text)}}
-    if(handled.has(key.text))entry.existingReader=true
+    if(handled.has(key.text)){
+      const current=handled.get(key.text)
+      const row=assertTranslation(resourceRows.find(r=>current.reference?JSON.stringify(r.reference)===JSON.stringify(current.reference):r.key===current.resourceKey),key.text)
+      entry.existingReader=true
+      entry.resourceKey=row.key
+      entry.reference=row.reference??['domain:project-source',row.key]
+      entry.resourceSourceHash=messageCatalogSourceHash(row.source)
+    }
     else{
       const choices=rowsByText.get(label.text)??[]
       const variants=new Set(choices.map(r=>JSON.stringify(r.row.slice(2))))
@@ -62,7 +86,7 @@ export function registeredSourceLabelPlan(source, reader, table) {
     }
     entries.push(entry)
   }
-  if([...handled].some(id=>!ids.has(id)))throw Error('I18N_SOURCE_LABEL_OBSOLETE_READER')
+  if([...handled.keys()].some(id=>!ids.has(id)))throw Error('I18N_SOURCE_LABEL_OBSOLETE_READER')
   return entries
 }
 

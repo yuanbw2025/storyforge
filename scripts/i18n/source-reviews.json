@@ -23911,7 +23911,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-production-prompts.ts",
-      "contentHash": "83efaa1eda5271ec245464b59b09bc4aee14e0dd61ecdce6803c84b265b0af58",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
       "literalHash": "c1927f66ef8b13ac2db2f170214d368843e86d7be07c1d8a3b8a298c5ed901e4",
       "count": 1,
       "reason": "TypeScript interface used as exact schema/type documentation in a model contract; code tokens are not localized prose.",
@@ -23920,12 +23920,16 @@
         {
           "path": "tests/fixtures/i18n/remaining-machine-source-review-v1.json",
           "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
+        },
+        {
+          "path": "tests/fixtures/i18n/canonical-source-machine-revalidation-20261211.json",
+          "sha256": "1266f29bb01d834224c6e53bd2a18348e521ae5b90424fc65e78d4c192e4d24b"
         }
       ]
     },
     {
       "file": "src/lib/ttrpg/open-production-prompts.ts",
-      "contentHash": "83efaa1eda5271ec245464b59b09bc4aee14e0dd61ecdce6803c84b265b0af58",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
       "literalHash": "3553ff293b2211aec9b36fac44b1a4aa9246607d4a5e1beb733b3b551106eee5",
       "count": 1,
       "reason": "Exact TypeScript field declaration used for source-type slicing and contract documentation; not a caption.",
@@ -23934,6 +23938,10 @@
         {
           "path": "tests/fixtures/i18n/remaining-machine-source-review-v1.json",
           "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
+        },
+        {
+          "path": "tests/fixtures/i18n/canonical-source-machine-revalidation-20261211.json",
+          "sha256": "1266f29bb01d834224c6e53bd2a18348e521ae5b90424fc65e78d4c192e4d24b"
         }
       ]
     },

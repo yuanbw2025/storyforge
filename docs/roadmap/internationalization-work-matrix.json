@@ -12324,6 +12324,66 @@
         "The global source index is still the declared prior working-copy snapshot; this exact delta does not claim a new whole-project census."
       ],
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "canonical-source-reconciliation-20261211",
+      "status": "verified-source-role-reconciliation",
+      "baseCommit": "17d296e02",
+      "lifecycle": "product-development;source-audit-tooling-only",
+      "canonicalOrigins": 1048,
+      "canonicalGroups": {
+        "preview": 715,
+        "sourceLabels": 181,
+        "artifactCaptions": 152
+      },
+      "historicalOriginalFiles": 5,
+      "retainedHistoricalOccurrences": 1263,
+      "renewedUnchangedMachineLiterals": 2,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "sourceSummary": {
+        "files": 26567,
+        "chineseFiles": 14674,
+        "projectFilesWithOccurrences": 2688,
+        "occurrences": 79139,
+        "newTableRows": 61920,
+        "reusedOccurrences": 49975,
+        "parseErrorFiles": 0,
+        "bindingReviewOccurrences": 25463,
+        "boundTableLookupOccurrences": 44046,
+        "boundDocumentProjectionOccurrences": 5347,
+        "boundNativePromptProjectionOccurrences": 1972,
+        "boundCanonicalPresentationOccurrences": 1048,
+        "retainedHistoricalOriginalOccurrences": 1263,
+        "sourceRowsNotInMaster": 0,
+        "sourceRowsMissingTranslationCells": 0,
+        "englishSourceOccurrences": 5858,
+        "retainedCodeTokens": 81733,
+        "localeRuleReviewTokens": 874,
+        "uncollectedHanLines": 0,
+        "uncollectedHanSpans": 0,
+        "archiveMembers": 5041,
+        "offlineOcrImages": 158,
+        "offlineOcrImagesWithHan": 61,
+        "classifiedMediaFiles": 188,
+        "mediaRequiringLocalizedResources": 42,
+        "unclassifiedMediaFiles": 0,
+        "reusedSourceReviewFiles": 177,
+        "mediaOrArchiveReviewFiles": 215
+      },
+      "proof": "tests/fixtures/i18n/canonical-source-reconciliation-20261211.json",
+      "tests": {
+        "nodeDistinct": 41,
+        "pureLabelResourceCases": 1,
+        "actualSixLocaleLabelReads": 1086,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "modelCalls": 0,
+        "network": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Actual unresolved source roles and project copy, full source-row gate, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance. Source-role counts are not defect counts or percentages.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12333,15 +12393,134 @@
     "otherLocales": "Check translation completeness, parameters/controls, loading and display. Repeat a product/platform/model flow only for an observed language-specific defect. Earlier batch test counts do not prescribe future repetitions."
   },
   "latestDiscovery": {
-    "commit": "c777a79d81bad98561797cef71b497e2ada8265e",
-    "files": 21405,
-    "hanFiles": 13519,
-    "hanLines": 427046,
-    "manualReviewFiles": 639,
+    "head": "17d296e029e8dbf110b69559ba92e1e11c49dac5",
+    "files": 21538,
+    "hanFiles": 13558,
+    "hanLines": 428086,
+    "localeFiles": 1186,
+    "pathHanFiles": 138,
+    "manualReviewFiles": 652,
     "readErrors": 0,
-    "semanticReview": "consumer-review-pending",
-    "compressedSHA256": "76cd3cf47a7763232a20e32f3528234082ec9c29879dad5bf2e4d977980afd6d",
-    "artifactId": "coverage-c777a79d8-20261211"
+    "areas": {
+      "root-and-other": {
+        "files": 48,
+        "hanFiles": 26,
+        "hanLines": 84448,
+        "localeFiles": 5,
+        "reviewFiles": 0
+      },
+      "github-and-distribution": {
+        "files": 27,
+        "hanFiles": 19,
+        "hanLines": 380,
+        "localeFiles": 0,
+        "reviewFiles": 0
+      },
+      "native-clients": {
+        "files": 125,
+        "hanFiles": 16,
+        "hanLines": 201,
+        "localeFiles": 13,
+        "reviewFiles": 28
+      },
+      "engineering-documents": {
+        "files": 117,
+        "hanFiles": 98,
+        "hanLines": 29129,
+        "localeFiles": 22,
+        "reviewFiles": 6
+      },
+      "assets-examples-packages": {
+        "files": 154,
+        "hanFiles": 41,
+        "hanLines": 847,
+        "localeFiles": 9,
+        "reviewFiles": 88
+      },
+      "tooling-services": {
+        "files": 307,
+        "hanFiles": 125,
+        "hanLines": 2142,
+        "localeFiles": 85,
+        "reviewFiles": 0
+      },
+      "website-and-preview": {
+        "files": 233,
+        "hanFiles": 64,
+        "hanLines": 2812,
+        "localeFiles": 5,
+        "reviewFiles": 55
+      },
+      "application": {
+        "files": 2619,
+        "hanFiles": 1917,
+        "hanLines": 38029,
+        "localeFiles": 202,
+        "reviewFiles": 19
+      },
+      "language-resources": {
+        "files": 983,
+        "hanFiles": 150,
+        "hanLines": 17361,
+        "localeFiles": 191,
+        "reviewFiles": 0
+      },
+      "ai-context-governance": {
+        "files": 388,
+        "hanFiles": 300,
+        "hanLines": 14522,
+        "localeFiles": 99,
+        "reviewFiles": 0
+      },
+      "tests-and-fixtures": {
+        "files": 15599,
+        "hanFiles": 10002,
+        "hanLines": 221289,
+        "localeFiles": 546,
+        "reviewFiles": 373
+      },
+      "public-knowledge-base": {
+        "files": 938,
+        "hanFiles": 800,
+        "hanLines": 16926,
+        "localeFiles": 9,
+        "reviewFiles": 83
+      }
+    },
+    "inventorySHA256": "ee6f25a50650d862f996411aff0cd55e894e17fa1b97cd346e9734d330e87cee",
+    "semanticReview": "remaining-source-roles-pending",
+    "sourceIndexSummary": {
+      "files": 26567,
+      "chineseFiles": 14674,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 49975,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 25463,
+      "boundTableLookupOccurrences": 44046,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1048,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5858,
+      "retainedCodeTokens": 81733,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "sourceState": "working-copy-content-hashes",
+    "scope": "Base inventory refreshed by collector with added/modified source bytes; follow-up engineering docs recorded after snapshot."
   },
   "currentExecution": {
     "date": "2026-12-11",
@@ -12359,7 +12538,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；原 77,686 行逐字保留，补入“上一阶段”的六语言显示词。全仓来源索引仍为 b678763a9 提交所含工作副本快照：26,542 文件/归档成员、78,914 处文案、43,617 处直接读取、5,347 处文档及 1,972 处模板原定义证明；当时漏归表和未收集汉字片段均为 0。27,978 个旧待审标记是来源角色队列，不是缺陷数或完成比例，后续实际增量单列。App/播放器现为 54,609/30,237 key、509,076 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、875 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本轮总表和 App/播放器资源逐字未变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,609/30,237 key、509,076 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -13481,6 +13660,66 @@
         "Full source-role reconciliation and its final binding gate; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
         "The global source index is still the declared prior working-copy snapshot; this exact delta does not claim a new whole-project census."
       ],
+      "wholeProjectAccepted": false
+    },
+    "latestCanonicalSourceReconciliation": {
+      "id": "canonical-source-reconciliation-20261211",
+      "status": "verified-source-role-reconciliation",
+      "baseCommit": "17d296e02",
+      "lifecycle": "product-development;source-audit-tooling-only",
+      "canonicalOrigins": 1048,
+      "canonicalGroups": {
+        "preview": 715,
+        "sourceLabels": 181,
+        "artifactCaptions": 152
+      },
+      "historicalOriginalFiles": 5,
+      "retainedHistoricalOccurrences": 1263,
+      "renewedUnchangedMachineLiterals": 2,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "sourceSummary": {
+        "files": 26567,
+        "chineseFiles": 14674,
+        "projectFilesWithOccurrences": 2688,
+        "occurrences": 79139,
+        "newTableRows": 61920,
+        "reusedOccurrences": 49975,
+        "parseErrorFiles": 0,
+        "bindingReviewOccurrences": 25463,
+        "boundTableLookupOccurrences": 44046,
+        "boundDocumentProjectionOccurrences": 5347,
+        "boundNativePromptProjectionOccurrences": 1972,
+        "boundCanonicalPresentationOccurrences": 1048,
+        "retainedHistoricalOriginalOccurrences": 1263,
+        "sourceRowsNotInMaster": 0,
+        "sourceRowsMissingTranslationCells": 0,
+        "englishSourceOccurrences": 5858,
+        "retainedCodeTokens": 81733,
+        "localeRuleReviewTokens": 874,
+        "uncollectedHanLines": 0,
+        "uncollectedHanSpans": 0,
+        "archiveMembers": 5041,
+        "offlineOcrImages": 158,
+        "offlineOcrImagesWithHan": 61,
+        "classifiedMediaFiles": 188,
+        "mediaRequiringLocalizedResources": 42,
+        "unclassifiedMediaFiles": 0,
+        "reusedSourceReviewFiles": 177,
+        "mediaOrArchiveReviewFiles": 215
+      },
+      "proof": "tests/fixtures/i18n/canonical-source-reconciliation-20261211.json",
+      "tests": {
+        "nodeDistinct": 41,
+        "pureLabelResourceCases": 1,
+        "actualSixLocaleLabelReads": 1086,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "modelCalls": 0,
+        "network": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Actual unresolved source roles and project copy, full source-row gate, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance. Source-role counts are not defect counts or percentages.",
       "wholeProjectAccepted": false
     }
   }

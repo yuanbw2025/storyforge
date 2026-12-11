@@ -10,7 +10,7 @@
       "sha256": "bec9a01d8681ab2c304638b2d60f2a29bb7e952712263345dcdb025d22258d2b"
     }
   ],
-  "generatorHash": "80e2e699e392cc09558874a47861f6ac43adba47e5ea82c059acd2d9b4edf0e5",
+  "generatorHash": "4f3db8e45adee8a6ed93b2565173abd6ad79457d00e26486220459f25269ac81",
   "runtime": {
     "path": "src/i18n/registered-source-labels.generated.ts",
     "sha256": "fc1e2808f904694ef3ce4cbb964e40cc8da1cea6ce4ad0f0909a8c67f7168859"
@@ -535,7 +535,13 @@
         "line": 2381,
         "textHash": "fc984ee57c0ee6844113a198b55b573074d046002699846ab87b513225b5955b"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_4300cd78658438fe4e58e0a4",
+      "reference": [
+        "domain:registered-context",
+        "/labelAvgAuthoring"
+      ],
+      "resourceSourceHash": "399ad52dc6c5a882746587e057a140ae9d2aaf647bcd88328e8e37f51d663161"
     },
     {
       "sourceKey": "chat.runtime-visuals",
@@ -651,7 +657,13 @@
         "line": 2466,
         "textHash": "92712d91886c421b9dd5286f4670e829ff2148f57b61313e8f593835280062bc"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_d60c3b0e9acf45a714b663e3",
+      "reference": [
+        "domain:registered-context",
+        "/labelProductionBrief"
+      ],
+      "resourceSourceHash": "cc13b94480d1f2c60816546f03440d2beb3701a3d01391bd203a36a64c1aa6fa"
     },
     {
       "sourceKey": "product-production.avg-task-inputs",
@@ -752,7 +764,13 @@
         "line": 2543,
         "textHash": "4c5130bd7f04765315e77df505cb72d54dc1c3b721badb81a278b07645f45451"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_f02f4393d0957798a0a1c1ca",
+      "reference": [
+        "domain:registered-context",
+        "/labelProductionArtifacts"
+      ],
+      "resourceSourceHash": "45171fb5fce949a3686c3f82dedef216a09f0dda75049c20d4a78f3a6bae0658"
     },
     {
       "sourceKey": "product-production.chat-opening-review-inputs",
@@ -1243,7 +1261,13 @@
         "line": 2957,
         "textHash": "52ddf035f8bdb85451b65c4fb7b3c108104f0036bb6e800bf28734a832d9b0c7"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_b0f07ff4a31a2110f11abb43",
+      "reference": [
+        "domain:registered-context",
+        "/labelProductionRepair"
+      ],
+      "resourceSourceHash": "302b0abf848a20b35b0008b1d2fec622da1f92940f5b1f03f01b68974088a8a7"
     },
     {
       "sourceKey": "product-production.evolution-base",
@@ -1704,7 +1728,13 @@
         "line": 3258,
         "textHash": "b5adc4d5e2852095d4aec3a63ced4e3e01daef04df6b5b3e2cbc5fc86aff4677"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_d5a0f55c3923a81f638910a0",
+      "reference": [
+        "domain:registered-context",
+        "/labelWorkStatus"
+      ],
+      "resourceSourceHash": "13161c4338b5f95a2f50dfe4561ee960065f99c114acbeb367e5000f3d22b0a0"
     },
     {
       "sourceKey": "worldGroups",
@@ -1715,7 +1745,13 @@
         "line": 3268,
         "textHash": "f76e54f85f9f2d7de9668dbdc0e212c5cf84bbf82cc2c1244cb687c2a3c27868"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_82d02aefbd47f7ae06895b34",
+      "reference": [
+        "domain:registered-context",
+        "/labelWorldGroups"
+      ],
+      "resourceSourceHash": "14f88781fd51c4f8e56ebf6b95045421436d8e0e38c8a24eee0dec5aa0361c16"
     },
     {
       "sourceKey": "outlineTree",
@@ -1756,7 +1792,13 @@
         "line": 3300,
         "textHash": "38c6f5d2657543f5a58385027b6e4d1486a902592b40cba76d67d41a9fec0dc3"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_8ddaa78f264bec2e46cbda24",
+      "reference": [
+        "domain:registered-context",
+        "/labelWorkIntent"
+      ],
+      "resourceSourceHash": "4a7ec9dd0e866f1651784437618c76d07ee679fca5097432040616a3185bcdae"
     },
     {
       "sourceKey": "ragSelection",
@@ -1767,7 +1809,13 @@
         "line": 3316,
         "textHash": "e5e06b94feb632aef1ec68951a6cf2754d6c3ac9f2b2b9d9e67a622ba6043a9f"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_c7ac993f8d072a6d7f1141f0",
+      "reference": [
+        "domain:registered-context",
+        "/labelRagSelection"
+      ],
+      "resourceSourceHash": "1ee2ff9bb59118cf38202d6ee4153f5a4fd0b33a925ec02c64757c3034d9cc29"
     },
     {
       "sourceKey": "manualText",
@@ -1778,7 +1826,13 @@
         "line": 3340,
         "textHash": "43ea5ff6566bf0b03095f24300e6ad10d930247192fec749221f5ebd7a430bfe"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_db999b251d46e7a50406c220",
+      "reference": [
+        "domain:outline-rules-generation",
+        "/sourceLabelManual"
+      ],
+      "resourceSourceHash": "c2f38c851ad57a36ea1d53c8ba638f3b6b0f72aeda8c2b7341270a5ac7dcee06"
     },
     {
       "sourceKey": "documentImportCodexCategories",
@@ -1834,7 +1888,13 @@
         "line": 3404,
         "textHash": "ba4f22303eb3cfe5441ecbb254db90e7aa76ec3cbf8cd0086a6c80ee9bed7c9f"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_c35f61db40b9fdf62bb26473",
+      "reference": [
+        "domain:registered-context",
+        "/labelHistoryAgentBaseline"
+      ],
+      "resourceSourceHash": "68bd119553a00b459dcf775c4bbfd3098fd3cc43ed05a80c95c85a9a3b7a32cd"
     },
     {
       "sourceKey": "referenceAnalysisPrivateChunk",
@@ -1875,7 +1935,13 @@
         "line": 3467,
         "textHash": "5712c21141b9a167306cc37936b2c6632443f039629bb57780f97a7f95d7958f"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_50b3c0264262758b8f577cdf",
+      "reference": [
+        "domain:node-workspace",
+        "/source_styleLearningBaseline"
+      ],
+      "resourceSourceHash": "6db616f0f11867202fe93cc906a95ca5b7ee3862a4a0645765308208e9945aac"
     },
     {
       "sourceKey": "priorOutlineCandidate",
@@ -1946,7 +2012,13 @@
         "line": 3532,
         "textHash": "6b904d49b3e1b99aa2fe823dcecede3d68bcb116ef92e275a34b9d5a62d8db0a"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_d5e471ed86271c4eb849c077",
+      "reference": [
+        "domain:registered-context",
+        "/labelChapterOutline"
+      ],
+      "resourceSourceHash": "7ede9feafc4d7dd8a0e296facc4ebb78c97086e63cc56c10b82e871e799d9ce7"
     },
     {
       "sourceKey": "adjacentChapterOutlines",
@@ -1957,7 +2029,13 @@
         "line": 3543,
         "textHash": "314c05b2091d8f0eaf172bf02c441e087acb34647b91f3027d6535176f7556ea"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_b841645ca406051c5d8ccfbe",
+      "reference": [
+        "domain:registered-context",
+        "/labelAdjacentOutline"
+      ],
+      "resourceSourceHash": "78596b4a7c3794fea454d40bc12b2e608d8d8d5babb4bdeffdb2a5f106863241"
     },
     {
       "sourceKey": "existingVolumeOutlines",
@@ -1968,7 +2046,13 @@
         "line": 3554,
         "textHash": "621851f86e18162d5f7d929087041049b81bcef32adddb2c91b77a3d9d5ae397"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_a017b374813058092c9c019d",
+      "reference": [
+        "domain:registered-context",
+        "/labelVolumeOutline"
+      ],
+      "resourceSourceHash": "a47acfbd00ff8b66f16e7d7f6f30814d6f86673a049c4a7a92e72284cff0d8be"
     },
     {
       "sourceKey": "outlineSummaries",
@@ -1979,7 +2063,13 @@
         "line": 3563,
         "textHash": "e133a644b30ba3074abfcd018a06338b1913558cdbd75addbcbc6dba500b499c"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_64c3ed70ef370995618271c6",
+      "reference": [
+        "domain:registered-context",
+        "/labelOutlineAnalysis"
+      ],
+      "resourceSourceHash": "c89022e7855d4c1f391e51918e9977ec899579ea5dfea464687b9cb6199c015a"
     },
     {
       "sourceKey": "writtenChapters",
@@ -1990,7 +2080,13 @@
         "line": 3573,
         "textHash": "d9dc25d749b82c52c9f77d8b66a872672e07e2ee16619ee306cdadbef27cbc4b"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_8b7dbbcdbe7b5ff1f8817db7",
+      "reference": [
+        "domain:registered-context",
+        "/labelWrittenAnalysis"
+      ],
+      "resourceSourceHash": "5beb49375c3cb8aa9b8a13443d9edd61987d257024dd0f5f4dc9990afd6ce088"
     },
     {
       "sourceKey": "writtenChapterProgress",
@@ -2001,7 +2097,13 @@
         "line": 3583,
         "textHash": "aee0d6fd59035df4c833becc1927d0fd7c92e79afa5a0a6576bcb075829c6d81"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_ef0ce95a5f977af35e4a079a",
+      "reference": [
+        "domain:registered-context",
+        "/labelWrittenProgress"
+      ],
+      "resourceSourceHash": "27839f1744423dec6b454898e8bb5e3130cbac0058b0c4bbb7f75433abf33160"
     },
     {
       "sourceKey": "currentFacts",
@@ -2012,7 +2114,13 @@
         "line": 3594,
         "textHash": "1da3a6700386fdc835329b7ca2026534e4a04eb61708495f3814b04c07d6dc43"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_3312c520277493696def7d78",
+      "reference": [
+        "domain:registered-context",
+        "/labelCurrentFacts"
+      ],
+      "resourceSourceHash": "216fbde1123a08892d748e9efd2e1030a9574a672833269f6ab07d685201feca"
     },
     {
       "sourceKey": "canonAssertions",
@@ -2023,7 +2131,13 @@
         "line": 3604,
         "textHash": "34496d5a89ea4ca4d4bd9352eaffae5f7df438661e4e7f9072053188f2f94879"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_18a05d732ff242f297645298",
+      "reference": [
+        "domain:registered-context",
+        "/labelCanon"
+      ],
+      "resourceSourceHash": "73b183bf730340cede197be4a626777a429800e12ca34ed39979a9a231ebd2a6"
     },
     {
       "sourceKey": "constitutionScanSources",
@@ -2034,7 +2148,13 @@
         "line": 3633,
         "textHash": "8940e92fe9887152cb71a15a273611817a0f323d7fd66327eda1c440d18ca67f"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_f38d1aaecc3609076a201ca0",
+      "reference": [
+        "domain:node-workspace",
+        "/source_constitutionScanSources"
+      ],
+      "resourceSourceHash": "f6eb03d93426f8c5c796d596f80fa9e2e2213f5befc65a6d4e863411083a104f"
     },
     {
       "sourceKey": "characterKnowledge",
@@ -2045,7 +2165,13 @@
         "line": 3643,
         "textHash": "1ded6f7908c11a6adb15c0cd823c263c13587dc085074e44827369f0b8a6eae9"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_44a127a7da02f7cd946a164f",
+      "reference": [
+        "domain:registered-context",
+        "/labelKnowledge"
+      ],
+      "resourceSourceHash": "1d67ce394aff536ca943088d3bf5e8975e00c48e263cf271a8595e2a53db84bb"
     },
     {
       "sourceKey": "retrievedPassages",
@@ -2056,7 +2182,13 @@
         "line": 3662,
         "textHash": "2ac44cc818e4129851e6eef972d22b7da60d68bca402251ba7ca5fb07026c14f"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_fbbfdeabe7c95bfcd1034f2f",
+      "reference": [
+        "domain:registered-context",
+        "/labelRetrieved"
+      ],
+      "resourceSourceHash": "4d8409718175cb555928f8ad46a910c6d7911d0cb62299abf29b4d749f7970ee"
     },
     {
       "sourceKey": "consistencyReport",
@@ -2082,7 +2214,13 @@
         "line": 3686,
         "textHash": "26846777a1fe0388c6a91fb870af09bd6221aea44913018f1ce40ecc724a6658"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_956e7437a07afcf0600d9e9c",
+      "reference": [
+        "domain:registered-context",
+        "/labelDossier"
+      ],
+      "resourceSourceHash": "601fd00ed6f677c9726d6f2ccc0b48fec444cd1e744acc59173116430315fb2a"
     },
     {
       "sourceKey": "detailedOutline",
@@ -2093,7 +2231,13 @@
         "line": 3710,
         "textHash": "963bab8180006387f54a93cf39e3c0b702e673563d98c15a8e9deff474162c4b"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_5b0655ca4c97ae9783060947",
+      "reference": [
+        "domain:registered-context",
+        "/labelDetailedOutline"
+      ],
+      "resourceSourceHash": "0f781a423caef4443f5a82451537c537b97539d62e9943bef04828326928ac04"
     },
     {
       "sourceKey": "previousChapterEnding",
@@ -2104,7 +2248,13 @@
         "line": 3720,
         "textHash": "a45f6bff66953cbe13a589b0db4e1259328f535b76cae9c53c6361440c8e05f2"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_7d598e8a435233540e2e61cf",
+      "reference": [
+        "domain:registered-context",
+        "/labelPreviousEnding"
+      ],
+      "resourceSourceHash": "206ea09ae11e2c84011ef2a0d574b37361a7824285f107e51a195f6343a05344"
     },
     {
       "sourceKey": "chapterContinuityHandoff",
@@ -2115,7 +2265,13 @@
         "line": 3732,
         "textHash": "18c876e8da3484dd25fc3fb97234117cd1ed83d471cd50b62d420657fdeb5d3c"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_f65ea10d4990a406852befce",
+      "reference": [
+        "domain:registered-context",
+        "/labelContinuityHandoff"
+      ],
+      "resourceSourceHash": "976e186bb1f24f1e50fb7fa8e4d8360d6aaf210210e4d80503fe6764b1cd82b5"
     },
     {
       "sourceKey": "previousPlanReconciliation",
@@ -2126,7 +2282,13 @@
         "line": 3744,
         "textHash": "ddfd207f88d2b798804ab1f457ff81ad10e97e22c603cd1697c63b685ced6acd"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_02d2f90f545bc84743ce759f",
+      "reference": [
+        "domain:registered-context",
+        "/labelPlanReconciliation"
+      ],
+      "resourceSourceHash": "7d047accafb239df819f8a4860dd5b0d34c0fc0d251b84501df99b2cefbe786d"
     },
     {
       "sourceKey": "recentChapterSummaries",
@@ -2137,7 +2299,13 @@
         "line": 3756,
         "textHash": "7a158e283a414899948ec0f7561f40c8c2b4f33347db6fc6f52bbf5c9189125f"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_6141a5cdaa69d39086e5d2b8",
+      "reference": [
+        "domain:registered-context",
+        "/labelRecentSummaries"
+      ],
+      "resourceSourceHash": "36ea898c5719ddd5986414aaaafb4cd7915713f31233fd4e256cc1e8e2653d85"
     },
     {
       "sourceKey": "worldviewFieldBaselineV2",
@@ -2178,7 +2346,13 @@
         "line": 3786,
         "textHash": "dc08b79120fa142b6a1757c6dc74efc1a1d7c93bd60b61fc9b77bd7429696af2"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_25860a0b6de5164ee502cc2e",
+      "reference": [
+        "domain:registered-context",
+        "/labelWorldview"
+      ],
+      "resourceSourceHash": "565e3e832dfde1f73c327b7080cd8e0ae1d468e4abf058ede784826f3a262465"
     },
     {
       "sourceKey": "geography",
@@ -2204,7 +2378,13 @@
         "line": 3809,
         "textHash": "957e90891e5db711160f572b3a00281b7d159f94f77590224ee701014669ee96"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_d5124a577ff1903df456d0aa",
+      "reference": [
+        "domain:registered-context",
+        "/labelStoryCore"
+      ],
+      "resourceSourceHash": "b580bd2e6e3e3ccc3a9a9c35f876e23b61dfb193087d595df50180fe494593dc"
     },
     {
       "sourceKey": "activeNarrativeBlueprint",
@@ -2215,7 +2395,13 @@
         "line": 3821,
         "textHash": "9d428d06b81960b0cdc421d9c2ac91b79b72710bf785946696f4281fbba54550"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_b99db674d9e524f8ce6a512e",
+      "reference": [
+        "domain:registered-context",
+        "/labelStateBlueprint"
+      ],
+      "resourceSourceHash": "140f824c17eef669e466c4aab170a641b6aece20f5d15a0d5703b5586a914d74"
     },
     {
       "sourceKey": "characterDrivenPlan",
@@ -2226,7 +2412,13 @@
         "line": 3831,
         "textHash": "fb97f92b999f1e3b1a025cf8c914a5735b730654cf737b185683e5976cde73d6"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_4dbf23e8195795fc8b66f148",
+      "reference": [
+        "domain:outline-rules-generation",
+        "/sourceLabelPlan"
+      ],
+      "resourceSourceHash": "8a9d45e0515a52da41fb6dae31ef804dc15f160bf0f10fd100afde63d22d3920"
     },
     {
       "sourceKey": "powerSystem",
@@ -2237,7 +2429,13 @@
         "line": 3846,
         "textHash": "2f2dad053ee251e006425be5c35c80d93705cd6dc9005492401e6c3341d9becd"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_60e8ff64710635dace1ea904",
+      "reference": [
+        "domain:registered-context",
+        "/labelStatePower"
+      ],
+      "resourceSourceHash": "424d20a2de702e73441efb0ba7b09071ded4fb9aca28c58f76456996eb84adbe"
     },
     {
       "sourceKey": "codex",
@@ -2263,7 +2461,13 @@
         "line": 3874,
         "textHash": "e9589f55a2908aaced631e4df544251c1b0926b982f547ce60b1be72d9b6e6b5"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_967ffedf5ad58ba75ee305bb",
+      "reference": [
+        "domain:outline-rules-generation",
+        "/sourceLabelCharacters"
+      ],
+      "resourceSourceHash": "cccd4b7b4272f6adf68494d24bdad40e2c615fdd6cf154631db07a52ebe21d00"
     },
     {
       "sourceKey": "targetCharacter",
@@ -2274,7 +2478,13 @@
         "line": 3884,
         "textHash": "825991a3415ce2072f32dd90accd8c3605ab60fdeaa21338520c298ad2ec5a9f"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_fbe5d5972a03f194a66ee943",
+      "reference": [
+        "domain:outline-rules-generation",
+        "/sourceLabelTarget"
+      ],
+      "resourceSourceHash": "5f06713b08ba9df8aff633d7612d0beb642e66dbea46ebde194699a2c79de518"
     },
     {
       "sourceKey": "creativeRules",
@@ -2285,7 +2495,13 @@
         "line": 3896,
         "textHash": "5b85b669808a9a24fb09902975fe75e5f8b136b93f8ad607ab050aa85461dc37"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_95b3161239e368019b7962f2",
+      "reference": [
+        "domain:outline-rules-generation",
+        "/sourceLabelRules"
+      ],
+      "resourceSourceHash": "13c0fdf92e5ddf4701c7ddcc303c7576d66abf9f45d7f70a7f247684bdadd445"
     },
     {
       "sourceKey": "worldRules",
@@ -2296,7 +2512,13 @@
         "line": 3905,
         "textHash": "5cda22f1a3e36a994c0ad86068e11da4ca254ede9fc462be47d081ae2a171054"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_6939db83be9657342ab61feb",
+      "reference": [
+        "domain:registered-context",
+        "/labelWorldRules"
+      ],
+      "resourceSourceHash": "3242baae02bf71b5f6b9533057a5dbbea6a95014e059412cff2be40a910739a1"
     },
     {
       "sourceKey": "historical",
@@ -2307,7 +2529,13 @@
         "line": 3918,
         "textHash": "8f127c3b9b1686140f3b59f67deec615a9e41f5b3c0adcaaf65f5c3bb39745da"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_6b40cae60fa5be110f9a59f0",
+      "reference": [
+        "domain:registered-context",
+        "/labelStateHistorical"
+      ],
+      "resourceSourceHash": "c79efcf732b2e470ca9b829c767d69c15d5de73818d99ee465099a7fbeaab51c"
     },
     {
       "sourceKey": "locations",
@@ -2318,7 +2546,13 @@
         "line": 3928,
         "textHash": "9a5fdc6b9fe3ae757ad510ac830b723e8f58e3cb8b671ac80da7dc0d3b9883a2"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_4ff2895fad3bb5fb451f9a23",
+      "reference": [
+        "domain:registered-context",
+        "/labelStateLocations"
+      ],
+      "resourceSourceHash": "5906d1fca9b921999a55b071ae6bb07c8f181982ac4bf2ec43e654f4e6db3e02"
     },
     {
       "sourceKey": "foreshadows",
@@ -2329,7 +2563,13 @@
         "line": 3937,
         "textHash": "7c31661bc0ee847053262770aa8b38b922ce5289fdb9cb213f402d726214cade"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_732304a9118bf1b4259592f2",
+      "reference": [
+        "domain:registered-context",
+        "/labelForeshadows"
+      ],
+      "resourceSourceHash": "a652298938c5aeaeae18b83ceed82804d0e4f7b8b96485fa30e7d90fc42de03d"
     },
     {
       "sourceKey": "foreshadowSuggestionBaseline",
@@ -2355,7 +2595,13 @@
         "line": 3959,
         "textHash": "51c2247145c16c1033f8305cc26d15b8eb13804f1ee78bc5ecde7f01992ded15"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_346e8c29ab55902d2596f066",
+      "reference": [
+        "domain:registered-context",
+        "/labelStoryArcs"
+      ],
+      "resourceSourceHash": "34392246624beed9fbf94103e1580da8ddc6df1305ae180888f3c04e23fc7024"
     },
     {
       "sourceKey": "storylineProgress",
@@ -2366,7 +2612,13 @@
         "line": 3968,
         "textHash": "76aa1df31e2d5bba610098791de24105eaa92952b675c2206af0abd89496a23d"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_b5fb22406ba11d7125b689ea",
+      "reference": [
+        "domain:registered-context",
+        "/labelStoryProgress"
+      ],
+      "resourceSourceHash": "d10cdfb6b5d9ced239e65ea0d6c433ec74a0552cf1d44f8a5043899726cb4601"
     },
     {
       "sourceKey": "cultivationProgress",
@@ -2377,7 +2629,13 @@
         "line": 3978,
         "textHash": "3eaf55bbc762e21cdd3987eee4d2a5982a00487d627bb7090f1d48c547a1cb79"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_21f2eddd6f33a706edeff17a",
+      "reference": [
+        "domain:registered-context",
+        "/labelStateProgress"
+      ],
+      "resourceSourceHash": "610ea89f16f1289ba324376b690f58df52c1d1feed6500082a9acdb316ddbc06"
     },
     {
       "sourceKey": "emotionBeats",
@@ -2418,7 +2676,13 @@
         "line": 4015,
         "textHash": "c782fbc1ae69866362be54251d2b583883409cf3b91ee0786d6d284cceb9d7b6"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_982195c2555c2b65eb38fe9e",
+      "reference": [
+        "domain:registered-context",
+        "/labelLedger"
+      ],
+      "resourceSourceHash": "b5ec9991a1582532c6b12a55c467fc6e3e069e0ffd591983cf81a2d272a83f80"
     },
     {
       "sourceKey": "heldItems",
@@ -2429,7 +2693,13 @@
         "line": 4024,
         "textHash": "7e7d3542fa84e63ec14548d1f575196b2f6182eef03def8722f1a7c7782dc905"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_5954c08c52b270b2371fba2b",
+      "reference": [
+        "domain:registered-context",
+        "/labelHeld"
+      ],
+      "resourceSourceHash": "f1c88d3dbc3d646a327a3046332b0671da1f36bdd7f18e53c5b56e48a9070c64"
     },
     {
       "sourceKey": "storyTimeline",
@@ -2440,7 +2710,13 @@
         "line": 4044,
         "textHash": "3b2c3e4a3fd3cd4347dd18a4da61e63ec59de731656c62d30083105a85dadbeb"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_4c8f789137856df59e3bbffa",
+      "reference": [
+        "domain:registered-context",
+        "/labelStoryTimeline"
+      ],
+      "resourceSourceHash": "17450d0a66ab022eaffc88dfe9ac0063beb604814909cbd415b17c0997ff941a"
     },
     {
       "sourceKey": "storyTimelineTarget",
@@ -2451,7 +2727,13 @@
         "line": 4053,
         "textHash": "6b888bf963a4940d4d76b5680ad79966f96522414e616ea12a3608d3b4b7025e"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_ea9f9d339441bea04c7c0bda",
+      "reference": [
+        "domain:registered-context",
+        "/labelTimelineTarget"
+      ],
+      "resourceSourceHash": "3d345ca259d9a2634c0fe276565da34fdf95e49705a77e777c73334277bdf1e7"
     },
     {
       "sourceKey": "characterRelations",
@@ -2462,7 +2744,13 @@
         "line": 4064,
         "textHash": "302e27a62121acc450d16a41f19f99dbfbba1e3e4dd2eca16ee765a83c0c7af5"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_d2e234f6b5c35621e789a2da",
+      "reference": [
+        "domain:registered-context",
+        "/labelRelations"
+      ],
+      "resourceSourceHash": "9b38de813c3ee1e0845ae20570222e995962cf83cd486893c2ac7f0a0b011a24"
     },
     {
       "sourceKey": "references",
@@ -2503,7 +2791,13 @@
         "line": 4095,
         "textHash": "82e96b3d396f8858e85033082c1ec6864b209178326186948ed2184a9ffdee11"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_f1df7f86aed31543ce7900db",
+      "reference": [
+        "domain:registered-context",
+        "/labelInspirationWorkspace"
+      ],
+      "resourceSourceHash": "0bc4fbec4dd49fef00e4fdd531daceee4559358ba6009c5834d6716ef434a359"
     },
     {
       "sourceKey": "characterFacts",
@@ -2514,7 +2808,13 @@
         "line": 4113,
         "textHash": "c5d16c3e933bc4c89d44be443f9a0e00ed16439ce76bdcda419d142756281c53"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_6b93ba045a49dfb2de347fad",
+      "reference": [
+        "domain:registered-context",
+        "/labelCharacterFacts"
+      ],
+      "resourceSourceHash": "b43941f72fcae1fa866c18baa3a6725dafd04eccedfac287b362cb82608b9b13"
     },
     {
       "sourceKey": "characterPassages",
@@ -2525,7 +2825,13 @@
         "line": 4124,
         "textHash": "a6291c8705795bc0fa8cf3e2202a4ba63083a788cc44cda430a397530a02b7f8"
       },
-      "existingReader": true
+      "existingReader": true,
+      "resourceKey": "/source_5ef5fb434959cbb716350396",
+      "reference": [
+        "domain:registered-context",
+        "/labelCharacterPassages"
+      ],
+      "resourceSourceHash": "75cd0b87bd6c5fb743db6de74d581083859a733af67df5c4c5bb3737e6ef5df2"
     }
   ],
   "locales": [

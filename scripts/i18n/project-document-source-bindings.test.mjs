@@ -36,10 +36,21 @@ test('does not claim a stale source, missing language, duplicate locale or path 
   }
 })
 
-test('historical originals, application files and already-bound readers are not reclassified',()=>{
-  const m=fixture();m.sources[0].historicalOriginal=true
-  const files=input();assert.equal(bindCheckedDocumentSources(files,m,proofHash).canonicalBindings,0)
-  assert.equal(files[0].occurrences[0].binding,'requires-owner-review')
+test('only checked historical originals with all five localized notice targets retain their canonical source role',()=>{
+  const m=fixture(),archived='website-docs/archive/legacy.md';m.sources[0]={...m.sources[0],source:archived,historicalOriginal:true,bindings:[]}
+  for(const target of m.targets){target.source=archived;target.target=`website-docs/${target.locale}/archive/legacy.md`}
+  const files=input();files[0].path=archived
+  const result=bindCheckedDocumentSources(files,m,proofHash)
+  assert.equal(result.canonicalBindings,0);assert.equal(result.retainedHistoricalOccurrences,2)
+  assert.equal(files[0].occurrences[0].binding,'retained-historical-original')
+  assert.equal(files[0].historicalOriginal.localizedNotices.length,5)
+  const missing=structuredClone(m);missing.targets.pop()
+  assert.throws(()=>bindCheckedDocumentSources(files,missing,proofHash),/PROOF_INVALID/)
+  const active=fixture();active.sources[0].historicalOriginal=true
+  assert.throws(()=>bindCheckedDocumentSources(input(),active,proofHash),/PROOF_INVALID/)
+})
+
+test('application files and already-bound readers are not reclassified',()=>{
   const app=input();app[0].path='src/components/Example.tsx'
   assert.equal(bindCheckedDocumentSources(app,fixture(),proofHash).canonicalBindings,0)
   const bound=input();bound[0].occurrences[0].binding='bound-table-lookup'

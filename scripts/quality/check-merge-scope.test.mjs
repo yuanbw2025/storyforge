@@ -1592,6 +1592,15 @@ test('Creator diagnostic changes select readonly projection and snapshot checks 
   assert.ok(!resources.units.includes('tests/regression/R-OPEN-WORLD5-governance-snapshot-cas.test.ts'))
 })
 
+test('canonical source audits keep active consumer and exact-origin checks on real diffs', () => {
+  for (const file of ['scripts/i18n/collect-source-text.mjs', 'scripts/i18n/project-canonical-source-bindings.mjs', 'scripts/i18n/registered-source-labels.mjs', 'src/lib/registry/assemble-context.ts', 'ui-preview/src/catalog-localized.ts', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx', 'i18n/translations.json']) {
+    const checks=plan([file],present)
+    assert.ok(checks.scripts.includes('check:i18n:canonical-bindings'),file)
+    assert.ok(checks.nodeTests.includes('scripts/i18n/project-canonical-source-bindings.test.mjs'),file)
+    assert.ok(checks.nodeTests.includes('scripts/i18n/project-document-source-bindings.test.mjs'),file)
+  }
+})
+
 test('render helper caption changes select their actual form display check', () => {
   for (const file of ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))

@@ -1,0 +1,52 @@
+{
+  "schema": "storyforge.i18n.exact-machine-review-renewal.v1",
+  "baseCommit": "17d296e02",
+  "scope": "Two pre-existing TypeScript schema literals unchanged; surrounding instructions were localized. Only exact original schema and field-slicing code tokens remain retained, not nearby prose.",
+  "groups": [
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "previousContentHash": "83efaa1eda5271ec245464b59b09bc4aee14e0dd61ecdce6803c84b265b0af58",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "c1927f66ef8b13ac2db2f170214d368843e86d7be07c1d8a3b8a298c5ed901e4",
+      "count": 1,
+      "reason": "TypeScript interface used as exact schema/type documentation in a model contract; code tokens are not localized prose.",
+      "uses": [
+        {
+          "line": 59,
+          "start": 3693,
+          "end": 3878,
+          "context": "ArrayLiteralExpression"
+        }
+      ],
+      "previousEvidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-machine-source-review-v1.json",
+          "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "previousContentHash": "83efaa1eda5271ec245464b59b09bc4aee14e0dd61ecdce6803c84b265b0af58",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "3553ff293b2211aec9b36fac44b1a4aa9246607d4a5e1beb733b3b551106eee5",
+      "count": 1,
+      "reason": "Exact TypeScript field declaration used for source-type slicing and contract documentation; not a caption.",
+      "uses": [
+        {
+          "line": 74,
+          "start": 5332,
+          "end": 5414,
+          "context": "factField"
+        }
+      ],
+      "previousEvidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-machine-source-review-v1.json",
+          "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
+        }
+      ]
+    }
+  ],
+  "wholeProjectAccepted": false
+}

@@ -1,29 +1,31 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "312ce8c1f03856a7f97b9741f54ecd2f4c11d30a",
+  "head": "17d296e029e8dbf110b69559ba92e1e11c49dac5",
   "sourceState": "working-copy-content-hashes",
-  "inventoryBaseHead": "c777a79d81bad98561797cef71b497e2ada8265e",
+  "inventoryBaseHead": "17d296e029e8dbf110b69559ba92e1e11c49dac5",
   "phase": "binding-unbound-source-table",
   "table": "i18n/translations.json",
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26542,
-    "chineseFiles": 14661,
-    "projectFilesWithOccurrences": 2685,
-    "occurrences": 78914,
-    "newTableRows": 61919,
-    "reusedOccurrences": 49546,
+    "files": 26567,
+    "chineseFiles": 14674,
+    "projectFilesWithOccurrences": 2688,
+    "occurrences": 79139,
+    "newTableRows": 61920,
+    "reusedOccurrences": 49975,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 27978,
-    "boundTableLookupOccurrences": 43617,
+    "bindingReviewOccurrences": 25463,
+    "boundTableLookupOccurrences": 44046,
     "boundDocumentProjectionOccurrences": 5347,
     "boundNativePromptProjectionOccurrences": 1972,
+    "boundCanonicalPresentationOccurrences": 1048,
+    "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5858,
-    "retainedCodeTokens": 81098,
-    "localeRuleReviewTokens": 875,
+    "retainedCodeTokens": 81733,
+    "localeRuleReviewTokens": 874,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
     "archiveMembers": 5041,
@@ -32,7 +34,7 @@
     "classifiedMediaFiles": 188,
     "mediaRequiringLocalizedResources": 42,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 176,
+    "reusedSourceReviewFiles": 177,
     "mediaOrArchiveReviewFiles": 215
   },
   "projectionProofs": {
@@ -50,6 +52,8 @@
       ],
       "canonicalFiles": 131,
       "canonicalBindings": 5347,
+      "historicalOriginalFiles": 5,
+      "retainedHistoricalOccurrences": 1263,
       "sourcePages": 136,
       "translatedPages": 680,
       "validation": {
@@ -68,7 +72,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "6779d2b8b403ee9eda39ad82660c28b945c0b9e1cd347775b7db76ee53241e10",
+      "manifestHash": "3e883ff7ca2833ffc64b344aa842edf7a35b2edee5ffd7e0be274b940048471b",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -95,7 +99,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "9a9ea4caf6a3663b507bcd575643909404a5e3510abe3b6fd690817549c682b7",
+      "manifestHash": "a5d4cb897766e58c5491dbceec1b55a0bf8f743dd5e83b27a5871fec436799db",
       "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
       "locales": [
         "zh-CN",
@@ -119,6 +123,160 @@
         "exactBuiltinPromptDefinitions": true,
         "unrelatedSourcesAccepted": false,
         "wholeProjectAccepted": false
+      }
+    },
+    "canonicalPresentations": {
+      "preview": {
+        "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
+        "manifestHash": "7a8c9cd35d78552129d237e4bd906d2d359ca97bfe5eaec64bc50fb98b722b45",
+        "runtime": {
+          "path": "ui-preview/src/catalog.generated.ts",
+          "sha256": "a7950367c4b06316d2bdfe410e9d2617f9276edf09dd9ac92fa1d51a25bc2664",
+          "readers": 718
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 715,
+        "canonicalFiles": 1,
+        "canonicalBindings": 715,
+        "validation": {
+          "script": "scripts/i18n/project-preview-catalog.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "ui-preview/src/catalog-localized.ts",
+            "sha256": "b6ff3f56807b35929fdfee619c045b9303b832602ba048917cb2e4dfbee9176d"
+          },
+          {
+            "path": "ui-preview/src/PreviewApp.tsx",
+            "sha256": "e35730f22da8bca28fdf5996418fee252f5c6bc853f5b7c06fbb934a5130f591"
+          },
+          {
+            "path": "ui-preview/src/main.tsx",
+            "sha256": "68c5f9200f7df6a61b768295a0d9e573f41e005adab04d7895a5ba8ea4920c22"
+          },
+          {
+            "path": "ui-preview/src/modal.tsx",
+            "sha256": "c2d77a9a495159ee2bf8162b5dc2246db31e698ba5a51c90835f84e46d97ee70"
+          },
+          {
+            "path": "ui-preview/src/views.tsx",
+            "sha256": "49f381473717d8010c5a404686c522a23785e7add0feb2daac9435c6a3345fd8"
+          },
+          {
+            "path": "ui-preview/src/players.tsx",
+            "sha256": "55c239a202a58a0cf852d901e0890443f4d2e519ebc028644d89a85895fff858"
+          },
+          {
+            "path": "ui-preview/src/workspaces.tsx",
+            "sha256": "911e362c7c295e486bd5122bacb44dd918fde733e884ea727994106f82b50ed5"
+          }
+        ]
+      },
+      "sourceLabels": {
+        "manifest": "docs/roadmap/internationalization-source-label-manifest.json",
+        "manifestHash": "32379f29efb7c82382713a23ece33637e316ee1185384d98c29aff5ea243a1c4",
+        "runtime": {
+          "path": "src/i18n/registered-source-labels.generated.ts",
+          "sha256": "fc1e2808f904694ef3ce4cbb964e40cc8da1cea6ce4ad0f0909a8c67f7168859"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 181,
+        "canonicalFiles": 1,
+        "canonicalBindings": 181,
+        "validation": {
+          "script": "scripts/i18n/registered-source-labels.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/registered-context.ts",
+            "sha256": "bec9a01d8681ab2c304638b2d60f2a29bb7e952712263345dcdb025d22258d2b"
+          },
+          {
+            "path": "src/lib/registry/assemble-context.ts",
+            "sha256": "4b7a0d184453750c3a1506595e78bfe42cb45f730edff6f923570ea0bdc532a3"
+          },
+          {
+            "path": "src/lib/agent/context-gateway-input.ts",
+            "sha256": "9403860309de5a15b13e5f75e3e33dc52577c212d3d91a4974c5747aeabb9647"
+          },
+          {
+            "path": "src/lib/agent/run/history-agent-durable.ts",
+            "sha256": "956cd39988bae1fdd8c1b14e138c9609f6bcd7b0bac23fe24438d3eedd551577"
+          }
+        ]
+      },
+      "artifactCaptions": {
+        "manifest": "docs/roadmap/internationalization-artifact-captions-manifest.json",
+        "manifestHash": "53b6cc4073589aa634813e8e5d7175a2633dae88b277e0a539e048beccf98baa",
+        "runtime": {
+          "path": "src/i18n/creator-artifact-captions.generated.ts",
+          "sha256": "10424c81890b559253dbaaeda31be565c3bc728c14d68ec6e3e17c106366191d"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 152,
+        "canonicalFiles": 1,
+        "canonicalBindings": 152,
+        "validation": {
+          "script": "scripts/i18n/project-artifact-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+            "sha256": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e"
+          },
+          {
+            "path": "src/lib/open-world/creator-artifact-governance.ts",
+            "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
+          }
+        ]
       }
     }
   },

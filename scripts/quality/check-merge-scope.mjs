@@ -156,6 +156,12 @@ export function plan(paths, exists = existsSync) {
     scripts.add('check:i18n:artifact-captions')
     nodeTests.add('scripts/i18n/project-artifact-captions.test.mjs')
   }
+  const canonicalSourceBindings = paths.some(path => ['scripts/i18n/project-canonical-source-bindings.mjs', 'scripts/i18n/project-canonical-source-bindings.test.mjs', 'scripts/i18n/registered-source-labels.mjs', 'scripts/i18n/collect-source-text.mjs', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/agent/context-gateway-input.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx', 'src/lib/open-world/creator-artifact-governance.ts'].includes(path) || /^ui-preview\/src\/.*\.[jt]sx?$/.test(path))
+  if (canonicalSourceBindings || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:canonical-bindings')
+    nodeTests.add('scripts/i18n/project-canonical-source-bindings.test.mjs')
+    nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
+  }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => /^src\/lib\/extensions\/(?:publication|reference-copy)\.ts$/.test(path)
     || path==='src/components/extensions/PluginPublicationReview.tsx'

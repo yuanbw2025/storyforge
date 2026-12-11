@@ -15,7 +15,7 @@ const fail=()=>{throw Error('I18N_DOCUMENT_PROJECTION_PROOF_INVALID')}
 export function bindCheckedDocumentSources(indexed,manifest,manifestHash){
   if(manifest.schema!=='storyforge.i18n.documents.v1'||JSON.stringify(manifest.locales)!==JSON.stringify(locales)
     ||!Array.isArray(manifest.sources)||!Array.isArray(manifest.targets)||!/^[a-f0-9]{64}$/.test(manifestHash))fail()
-  const sources=new Map(),targets=new Map();let bindings=0,files=0
+  const sources=new Map(),targets=new Map();let bindings=0,files=0,historicalFiles=0,historicalOccurrences=0
   for(const source of manifest.sources){
     if(sources.has(source.source)||!/^website-docs\/(?!en\/|fr\/|de\/|it\/|es\/).+\.md$/.test(source.source)
       ||source.source.includes('..')||typeof source.historicalOriginal!=='boolean'||!Array.isArray(source.bindings))fail()
@@ -28,8 +28,21 @@ export function bindCheckedDocumentSources(indexed,manifest,manifestHash){
     const id=target.source+'\0'+target.locale;if(targets.has(id))fail();targets.set(id,target)
   }
   for(const file of indexed){
-    const source=sources.get(file.path);if(!source||source.historicalOriginal)continue
+    const source=sources.get(file.path);if(!source)continue
     if(source.sourceHash!==file.sha256||locales.slice(1).some(locale=>!targets.has(file.path+'\0'+locale)))fail()
+    if(source.historicalOriginal){
+      if(!(file.path.startsWith('website-docs/archive/')&&!file.path.endsWith('/index.md')||file.path==='website-docs/updates/historical-feature-updates.md')||source.bindings.length)fail()
+      let count=0
+      for(const occurrence of file.occurrences??[])if(/^requires-/.test(occurrence.binding)){
+        occurrence.binding='retained-historical-original'
+        count++;historicalOccurrences++
+      }
+      file.historicalOriginal={manifest:manifestFile,manifestHash,sourceHash:source.sourceHash,
+        localizedNotices:locales.slice(1).map(locale=>targets.get(file.path+'\0'+locale)),
+        policy:'website-docs/AGENTS.md: retain historical Chinese records; foreign notices explicitly link the Chinese original'}
+      if(count)historicalFiles++
+      continue
+    }
     const positions=new Map()
     for(const binding of source.bindings){
       if(!Number.isInteger(binding.start)||!Number.isInteger(binding.end)||binding.end<=binding.start
@@ -48,7 +61,7 @@ export function bindCheckedDocumentSources(indexed,manifest,manifestHash){
     if(count)files++
   }
   return{manifest:manifestFile,manifestHash,generatorHash:manifest.generatorHash,locales,canonicalFiles:files,
-    canonicalBindings:bindings,sourcePages:manifest.sources.length,translatedPages:manifest.targets.length,
+    canonicalBindings:bindings,historicalOriginalFiles:historicalFiles,retainedHistoricalOccurrences:historicalOccurrences,sourcePages:manifest.sources.length,translatedPages:manifest.targets.length,
     validation:{script:'scripts/i18n/project-documents.mjs',args:['--check']},
     scope:{host:'documentation',applicationAccepted:false,clientsAccepted:false,playersAccepted:false,wholeProjectAccepted:false}}
 }

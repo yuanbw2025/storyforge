@@ -5,7 +5,8 @@ import { registeredSourceLabelPlan, registeredSourceLabelModule } from './regist
 const registry = `export const CONTEXT_SOURCES = [{key:'new',label:'资料'}, {key:'old',label:'原标签'}]`
 const reader = `export function registeredContextSourceLabel(key) { switch(key) { case 'old': return t('oldLabel'); default: return fallback } }`
 const row = ['domain:example', '/label', '资料', 'Material', 'Documents', 'Material', 'Materiale', 'Material']
-const table = rows => ({version:1,columns:['catalog','key','zh-CN','en','fr','de','it','es'],rows})
+const oldRow = ['domain:registered-context','/oldLabel','原标签','Old label','Ancien libellé','Alte Bezeichnung','Etichetta precedente','Etiqueta anterior']
+const table = rows => ({version:1,columns:['catalog','key','zh-CN','en','fr','de','it','es'],rows:[...rows,oldRow]})
 
 test('binds only canonical registry labels to existing master rows and preserves existing readers', () => {
   const entries = registeredSourceLabelPlan(registry, reader, table([row]))

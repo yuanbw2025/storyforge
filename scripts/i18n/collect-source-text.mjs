@@ -18,6 +18,7 @@ import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurren
 import { reconcileDocumentSourceBindings } from './project-document-source-bindings.mjs'
 import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
 import { reconcileBuiltinPromptSourceBindings } from './project-builtin-prompt-source-bindings.mjs'
+import { reconcileCanonicalSourceBindings } from './project-canonical-source-bindings.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -1139,9 +1140,11 @@ function main() {
   const reconcileDocuments = args.includes('--reconcile-documents')
   const reconcileNovelPrompts = args.includes('--reconcile-novel-prompts')
   const reconcileBuiltinPrompts = args.includes('--reconcile-builtin-prompts')
+  const reconcileCanonical = args.includes('--reconcile-canonical-presentations')
   if (reconcileDocuments && !writeIndex) throw new Error('I18N_DOCUMENT_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (reconcileNovelPrompts && !writeIndex) throw new Error('I18N_NOVEL_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (reconcileBuiltinPrompts && !writeIndex) throw new Error('I18N_BUILTIN_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
+  if (reconcileCanonical && !writeIndex) throw new Error('I18N_CANONICAL_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (write && writeIndex) throw new Error('I18N_COLLECTION_WRITE_MODE_CONFLICT')
   const pendingReportArg = args.indexOf('--pending-report')
   const pendingReport = pendingReportArg < 0 ? undefined : args[pendingReportArg + 1]
@@ -1277,6 +1280,7 @@ function main() {
     ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),
+    ...(reconcileCanonical ? { canonicalPresentations: reconcileCanonicalSourceBindings(root, result.indexed) } : {}),
   }
   const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
   const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))
@@ -1298,6 +1302,8 @@ function main() {
     boundTableLookupOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-table-lookup').length, 0),
     boundDocumentProjectionOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-document-projection').length, 0),
     boundNativePromptProjectionOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-native-prompt-projection').length, 0),
+    boundCanonicalPresentationOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'bound-native-metadata-projection').length, 0),
+    retainedHistoricalOriginalOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.binding === 'retained-historical-original').length, 0),
     sourceRowsNotInMaster: missingSourceRows.length,
     sourceRowsMissingTranslationCells: result.rows.reduce((n, row) => n + row.slice(2).filter(value => value === null).length, 0),
     englishSourceOccurrences: result.indexed.reduce((n, file) => n + file.occurrences.filter(row => row.sourceLanguage === 'en').length, 0),

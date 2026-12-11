@@ -1,4 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { changeLanguage, setLang } from '../../src/i18n'
 import { prepareRegisteredContextLocale, registeredContextSourceLabel } from '../../src/i18n/registered-context'
@@ -14,6 +16,8 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(
 
 it('reads all 181 registered labels in six locales while keeping registry metadata and unknown author labels intact', async () => {
   const before = CONTEXT_SOURCES.map(s => ({key:s.key,label:s.label,read:s.read}))
+  const table = JSON.parse(readFileSync('i18n/translations.json','utf8')) as { rows: unknown[][] }
+  const rows = new Map(table.rows.map(row => [String(row[0])+'\0'+String(row[1]),row]))
   expect(proof.entries).toHaveLength(CONTEXT_SOURCES.length)
   for (const locale of SUPPORTED_LOCALES) {
     await Promise.all([prepareRegisteredContextLocale(locale), prepareOutlineRulesGenerationLocale(locale)])
@@ -23,6 +27,9 @@ it('reads all 181 registered labels in six locales while keeping registry metada
       if (locale !== 'zh-CN') expect(label).not.toMatch(/\p{Script=Han}/u)
       const entry = proof.entries.find(e => e.sourceKey === source.key)!
       if ('key' in entry) expect(label).toBe(projectCopyTranslator(locale).text(entry.key as `/source_${string}`))
+      const row = rows.get(entry.reference.join('\0'))!
+      expect(row).toBeDefined()
+      expect(label).toBe(formatMessage(locale,entry.reference[1],row[SUPPORTED_LOCALES.indexOf(locale)+2],{}))
     }
     expect(registeredContextSourceLabel('extension.custom', locale, '作者内容 Français {x}')).toBe('作者内容 Français {x}')
   }
