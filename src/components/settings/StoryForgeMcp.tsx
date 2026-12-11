@@ -3447,6 +3447,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           attune: ['绑定物品', 'Attune to the item'], repair: ['修理一点耐久', 'Repair one point of durability'],
           damage: ['扣除一点耐久', 'Remove one point of durability'], remove: ['移除整组物品', 'Remove the full stack'] })[approval.ttrpgScripted.inventoryAction]
           : ['更新指定物品', 'Update the selected item'],
+        tabletop: ['更新当前棋盘', 'Update the current tabletop'],
         safety: approval.ttrpgScripted.detail === 'paused' ? ['使用安全暂停', 'Pause the tabletop'] : ['从安全暂停恢复', 'Resume the tabletop'],
         ending: ['采用可达结局', 'Complete the available ending'],
         'kp-generate': ['根据原生规则结果生成主持候选', 'Generate a narration candidate from the native rule result'],
@@ -3457,6 +3458,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'continuation-preview': ['披露续团迁移计划', 'Disclose the continuation plan'],
         'continuation-create': ['确认迁移计划并创建独立存档', 'Confirm the plan and create an independent save'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
       {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
+      {approval.ttrpgScripted.tabletopOperation && <p>{(() => {
+        const operation = approval.ttrpgScripted.tabletopOperation
+        switch (operation.kind) {
+          case 'move-token': return zh ? `移动棋子至 ${operation.x}, ${operation.y}` : `Move token to ${operation.x}, ${operation.y}`
+          case 'set-token-hidden': return operation.hidden ? (zh ? '隐藏棋子' : 'Hide token') : (zh ? '公开棋子' : 'Reveal token')
+          case 'set-fog': return operation.revealed ? (zh ? '揭开迷雾' : 'Reveal fogged area') : (zh ? '恢复迷雾' : 'Restore fog')
+          case 'set-layer': return operation.visible ? (zh ? '显示图层' : 'Show layer') : (zh ? '隐藏图层' : 'Hide layer')
+        }
+      })()}</p>}
       {approval.ttrpgScripted.action === 'gm-campaign-start' && <p>{approval.ttrpgScripted.characters?.join('、')}</p>}
       {approval.ttrpgScripted.audience && <p>{({ 'gm-only': ['仅自己与主持可见', 'Visible only to you and the host'],
         'clue-recipient': ['仅指定玩家和主持可见', 'Visible to the selected player and the host'],

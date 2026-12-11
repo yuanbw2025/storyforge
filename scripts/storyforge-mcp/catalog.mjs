@@ -545,6 +545,12 @@ const scriptedTableChange = z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('transfer'), instanceId: tabletopCoordinate, recipient: tabletopCoordinate }),
     z.strictObject({ kind: z.enum(['use', 'equip', 'unequip', 'attune', 'repair', 'damage', 'remove']), instanceId: tabletopCoordinate }),
   ]) }),
+  z.strictObject({ kind: z.literal('tabletop'), operation: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('move-token'), tokenKey: tabletopCoordinate, x: z.number().int().min(0).max(100), y: z.number().int().min(0).max(100) }),
+    z.strictObject({ kind: z.literal('set-token-hidden'), tokenKey: tabletopCoordinate, hidden: z.boolean() }),
+    z.strictObject({ kind: z.literal('set-fog'), fogKey: tabletopCoordinate, revealed: z.boolean() }),
+    z.strictObject({ kind: z.literal('set-layer'), layerKey: tabletopCoordinate, visible: z.boolean() }),
+  ]) }),
   z.strictObject({ kind: z.literal('safety'), status: z.enum(['active', 'paused']), reason: z.string().trim().max(2000).optional() }),
   z.strictObject({ kind: z.literal('ending'), endingKey: tabletopCoordinate }),
 ])
@@ -4369,7 +4375,7 @@ const registry = Object.freeze({
     'After author confirmation, read the native projection for the author’s host panel, selected human seat, or public spectator. Includes applicable actions and route choices at the exact saved revision.',
     { requestKey, ...scriptedTableHead, viewer: z.union([scriptedHumanSeat, z.strictObject({ role: z.enum(['owner', 'spectator']) })]) }, { readOnlyHint: true }),
   storyforge_ttrpg_scripted_table_change: tool(author, 'Perform a native scripted tabletop operation',
-    'Ask for an exact table setup, human seat decision, or native host panel operation such as narration, clues, inventory, rests, and campaign sessions. Returns the native commit receipt and seat-visible outcome.',
+    'Ask for an exact table setup, human seat decision, or native host panel operation such as campaign sessions, inventory, and tactical tabletop controls. Returns the native commit receipt and seat-visible outcome.',
     { requestKey, ...scriptedTableHead, seat: z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('owner') })]),
       change: scriptedTableChange }, { destructiveHint: false }),
   storyforge_ttrpg_scripted_kp_generate: tool(author, 'Request one native scripted KP narration candidate',

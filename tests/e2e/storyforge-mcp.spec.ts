@@ -28595,7 +28595,7 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     const worldRelease = { ...savedRelease, id: savedRelease.id! }
     const sourceCatalog = await worlds.loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'ttrpg' })
     const runtimePackage = await packages.createCurrentTtrpgRuntimePackageFixture({ scope, worldRelease, sourceCatalog,
-      title, playerController: 'human', gmMode: 'human', seats: ['林舟', '顾遥'].map((name, index) => ({
+      title, playerController: 'human', gmMode: 'human', tabletopMaps: true, seats: ['林舟', '顾遥'].map((name, index) => ({
         seatKey: `player.${index + 1}`, label: name, role: 'player', controller: 'human', characterMode: 'quick-card',
         characterName: name, sourceCharacterResourceKey: null, rankTier: 'B', privateGoal: index ? privateGoal : '找出失踪船队。',
       })) })
@@ -28690,6 +28690,41 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     const active = table.seats.find(row => row.actorKey === hostView.view.turn.activeActorKey)!
     const other = table.seats.find(row => row.role === 'player' && row.actorKey !== active.actorKey)!
     const authorHostView = await read('disclose-native-author-host-controls', owner)
+    const tabletop = (key: string, by: Change['seat'], operation: Extract<Change['change'], { kind: 'tabletop' }>['operation']) =>
+      change(key, by, { kind: 'tabletop', operation })
+    const token = authorHostView.view.tabletop.tokens.find((row: { entityKey: string }) => row.entityKey === active.actorKey)
+    const fog = authorHostView.view.tabletop.fog[0]
+    const secretLayer = authorHostView.view.tabletop.layers.find((layer: { gmOnly: boolean }) => layer.gmOnly)
+    const move = { kind: 'move-token', tokenKey: token.tokenKey, x: 41, y: 39 } as const
+    expect((await tabletop('other-player-cannot-move-foreign-token', playAs(other), move)).state).toBe('not_available')
+    const moveRequest = await tabletop('move-native-controlled-token', playAs(active), move)
+    const tokenMoved = await approve(moveRequest)
+    expect(tokenMoved.result).toMatchObject({ eventType: 'ttrpg.tabletop.updated', operation: move, tabletop: {
+      tokens: expect.arrayContaining([expect.objectContaining({ tokenKey: token.tokenKey, x: 41, y: 39 })]) } })
+    table = await loadTable()
+    const hidden = await approve(await tabletop('host-hides-exact-native-token', owner, { kind: 'set-token-hidden', tokenKey: token.tokenKey, hidden: true }))
+    expect(hidden.result).toMatchObject({ tabletop: { tokens: expect.arrayContaining([expect.objectContaining({ tokenKey: token.tokenKey, hidden: true })]) } })
+    table = await loadTable()
+    expect((await tabletop('owner-of-hidden-token-cannot-move-it', playAs(active), move)).state).toBe('not_available')
+    expect((await read('hide-native-token-from-observer-tabletop', playAs(other))).view.tabletop.tokens)
+      .not.toContainEqual(expect.objectContaining({ tokenKey: token.tokenKey }))
+    await approve(await tabletop('host-reveals-exact-native-token', host, { kind: 'set-token-hidden', tokenKey: token.tokenKey, hidden: false }))
+    table = await loadTable()
+    const revealFog = { kind: 'set-fog', fogKey: fog.fogKey, revealed: true } as const
+    expect((await tabletop('player-cannot-reveal-native-fog', playAs(active), revealFog)).state).toBe('not_available')
+    const revealedFog = await approve(await tabletop('host-reveals-one-frozen-fog-area', host, revealFog))
+    expect(revealedFog.result).toMatchObject({ tabletop: { fog: [expect.objectContaining({ fogKey: fog.fogKey, revealed: true })] } })
+    table = await loadTable()
+    const layerOff = await approve(await tabletop('host-changes-exact-frozen-layer-visibility', host,
+      { kind: 'set-layer', layerKey: secretLayer.layerKey, visible: false }))
+    expect(layerOff.result).toMatchObject({ tabletop: { layers: expect.arrayContaining([expect.objectContaining({ layerKey: secretLayer.layerKey, visible: false })]) } })
+    table = await loadTable()
+    expect((await read('host-only-tabletop-layer-remains-private', playAs(other))).view.tabletop.layers)
+      .not.toContainEqual(expect.objectContaining({ layerKey: secretLayer.layerKey }))
+    await simulateMcpReplyLoss(page, moveRequest.operationId!)
+    expect((await waitForOperation(client, moveRequest.operationId!, 'committed')).result).toMatchObject({
+      eventSequence: tokenMoved.result?.eventSequence, tabletop: tokenMoved.result?.tabletop, operation: move, head: table.head,
+    })
     const clue = authorHostView.hostOptions.clues.find((row: { visibility: string[] }) => row.visibility.includes('private'))
     expect(clue).toBeDefined()
     const discloseClue = { kind: 'gm-clue', clueKey: clue.clueKey, actorKey: active.actorKey, visibility: 'private' } as const
@@ -28923,6 +28958,7 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       granted: granted.result, transferred: transferred.result, removed: removed.result,
       campaignStarted: campaignStarted.result, completed: completed.result, rotated: rotated.result, nextSession: nextSession.result, reinstated: reinstated.result,
       supplement: supplement.result, worldCandidate: proposal.result, worldReview: reviewedProposal.result, transitionPlan: continuation.result, worldAfter,
+      tokenMoved: tokenMoved.result, hidden: hidden.result, revealedFog: revealedFog.result, layerOff: layerOff.result,
     }) })
   } finally { await client.close() }
 })

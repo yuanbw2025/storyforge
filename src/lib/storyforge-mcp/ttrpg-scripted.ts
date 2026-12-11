@@ -12,9 +12,10 @@ import {
   commitTtrpgHumanGmNarrationV1, commitTtrpgItemCommandV2,
   completeTtrpgCampaignEnding, completeTtrpgCampaignSessionV2, completeTtrpgRestV2, completeTtrpgSessionZero, discoverTtrpgClue, openTtrpgCampaignScene,
   recordTtrpgHumanResponseV2, recordTtrpgVersionTransitionV2, recordTtrpgWorldEvolutionV2, resolveTtrpgEffectChoiceV2,
-  startTtrpgCampaignSessionV2, submitTtrpgActionIntentV2, type FormalTtrpgCommandEnvelope,
+  startTtrpgCampaignSessionV2, submitTtrpgActionIntentV2, updateTtrpgTabletopV1, type FormalTtrpgCommandEnvelope,
 } from '../ttrpg/runtime-api'
 import { loadTtrpgRuntimeContentV1 } from '../ttrpg/runtime-content'
+import { applyTtrpgTabletopOperationV1, parseTtrpgTabletopOperationV1, type TtrpgTabletopOperationV1 } from '../ttrpg/runtime-state'
 import { createTtrpgViewerProjectionV1, planTtrpgSessionRecapCommitV2 } from '../ttrpg/viewer-projection'
 import type { ProductRuntimeSession, ProductRuntimeState, TtrpgSessionParticipantRecordV2 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -29,7 +30,7 @@ type CampaignChange = Extract<Change['change'], { kind: `gm-campaign-${string}` 
 type HostChange = Extract<Change['change'], { kind: 'gm-narration' | 'gm-clue' | 'gm-rest' }> | CampaignChange
 type Inventory = Extract<Change['change'], { kind: 'inventory' }>['operation']
 type ItemPlan = { [Kind in TtrpgItemCommandV2['kind']]: Omit<Extract<TtrpgItemCommandV2, { kind: Kind }>, 'commandId'> }[TtrpgItemCommandV2['kind']]
-type PlayChange = Exclude<Change['change'], { kind: 'session-zero' | 'configure-seat' | 'inventory' } | HostChange>
+type PlayChange = Exclude<Change['change'], { kind: 'session-zero' | 'configure-seat' | 'inventory' | 'tabletop' } | HostChange>
 type Seat = TtrpgSessionParticipantRecordV2
 type ConfigurableConsent = keyof NonNullable<ConfigureSeat['settings']['consent']>
 type Agreement = Awaited<ReturnType<typeof loadTtrpgRuntimeContentV1>>['campaign']['sessionZero']
@@ -41,6 +42,7 @@ export type ScriptedTableReview = {
   detail?: string; text?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
   narrationSource?: 'human' | 'rules'
   inventoryAction?: Inventory['kind']
+  tabletopOperation?: TtrpgTabletopOperationV1
   campaignMemory?: { summary: string; audience: 'party' | 'gm-only' | 'actor'; name?: string }
   agreement?: Agreement; characters?: string[]
 }
@@ -364,6 +366,26 @@ function inventoryCommand(table: Table, seat: Seat, change: Inventory) {
     run: (envelope: FormalTtrpgCommandEnvelope) => execute(plan, envelope) }
 }
 
+function tabletopCommand(table: Table, seat: Seat, operation: TtrpgTabletopOperationV1) {
+  if (table.product.safety.status !== 'active' || table.product.ending
+    || table.state.ttrpg?.scene?.status !== 'active' || !table.product.tabletop) throw changed()
+  const view = projectTable(table, table.state, seat).tabletop
+  if (!view) throw mcpUnavailable()
+  const role = seat.role === 'gm' ? 'gm' as const : 'player' as const
+  const actorKey = role === 'gm' ? seat.viewerKey : seat.actorKey!
+  try {
+    applyTtrpgTabletopOperationV1({ tabletop: structuredClone(table.product.tabletop), role, actorKey, operation,
+      sequence: table.summary.baseSequence + 1 })
+  } catch { throw mcpUnavailable() }
+  const token = 'tokenKey' in operation ? view.tokens.find(item => item.tokenKey === operation.tokenKey) : undefined
+  const fog = operation.kind === 'set-fog' ? view.fog.find(item => item.fogKey === operation.fogKey) : undefined
+  const layer = operation.kind === 'set-layer' ? view.layers.find(item => item.layerKey === operation.layerKey) : undefined
+  const name = token ? table.characterNames.get(token.entityKey) ?? token.tokenKey : fog?.title ?? fog?.fogKey ?? layer?.title ?? layer?.layerKey
+  if (!name) throw mcpUnavailable()
+  return { detail: name, tabletopOperation: operation,
+    run: (envelope: FormalTtrpgCommandEnvelope) => updateTtrpgTabletopV1({ ...envelope, role, actorKey, operation }) }
+}
+
 function playerCommand(table: Table, seat: Seat, change: PlayChange) {
   const view = projectTable(table, table.state, seat)
   if (table.product.ending || (table.product.safety.status === 'paused' && change.kind !== 'safety')) throw changed()
@@ -436,7 +458,8 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
   const setup = change.kind === 'configure-seat' || change.kind === 'session-zero'
   if (setup === table.product.sessionZero.completed) throw changed()
   const nativeHost = change.kind === 'gm-narration' || change.kind === 'gm-clue' || change.kind === 'gm-rest' || isCampaignChange(change)
-  const seat = input.seat.role === 'owner' ? (nativeHost || change.kind === 'inventory' ? ownerGmSeat(table) : undefined) : humanSeat(table, input.seat, setup)
+  const authorPanel = nativeHost || change.kind === 'inventory' || change.kind === 'tabletop'
+  const seat = input.seat.role === 'owner' ? (authorPanel ? ownerGmSeat(table) : undefined) : humanSeat(table, input.seat, setup)
   const review = describe(table, input.seat.role, change.kind, seat)
   const witness: ScriptedTableWitness = { seat: input.seat, kind: change.kind, runtimeSourceHash: input.runtimeSourceHash,
     baseSequence: input.baseSequence, baseStateHash: input.baseStateHash }
@@ -467,6 +490,10 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
     const { run, ...reviewed } = inventoryCommand(table, seat, change.operation)
     return { table, review: { ...review, ...reviewed }, witness, run, checkpointName: undefined }
   }
+  if (change.kind === 'tabletop') {
+    const { run, ...reviewed } = tabletopCommand(table, seat, change.operation)
+    return { table, review: { ...review, ...reviewed }, witness, run, checkpointName: undefined }
+  }
   const { run, checkpointName, ...reviewed } = playerCommand(table, seat, change)
   if (checkpointName) witness.checkpointCommandId = `mcp-scripted-checkpoint.${await hashProductProductionValueV2({
     sessionId: input.sessionId, baseStateHash: input.baseStateHash, change,
@@ -483,7 +510,7 @@ const eventTypes = { 'session-zero': ['ttrpg.session-zero.completed'], 'scene-op
   'gm-campaign-supplement': ['ttrpg.campaign.supplement.activated'], 'gm-campaign-world-candidate': ['ttrpg.campaign.world-evolution.recorded'],
   'gm-campaign-world-decision': ['ttrpg.campaign.world-evolution.recorded'],
   'gm-campaign-version-plan': ['ttrpg.campaign.version-transition.recorded'],
-  inventory: ['ttrpg.item.changed'], safety: ['ttrpg.safety.changed'], ending: ['ttrpg.campaign.ended'] }
+  inventory: ['ttrpg.item.changed'], tabletop: ['ttrpg.tabletop.updated'], safety: ['ttrpg.safety.changed'], ending: ['ttrpg.campaign.ended'] }
 
 export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: number, operationId: string, witness: ScriptedTableWitness) {
   const table = await readTable(owner, sessionId)
@@ -502,7 +529,7 @@ export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: num
     || event.baseStateHash !== witness.baseStateHash) return undefined
   const state = await readProductRuntimeState(sessionId, event.sequence)
   if (state.lastSequence !== event.sequence) throw changed()
-  const authorPanel = witness.kind.startsWith('gm-') || witness.kind === 'inventory'
+  const authorPanel = witness.kind.startsWith('gm-') || witness.kind === 'inventory' || witness.kind === 'tabletop'
   const seat = witness.seat.role === 'owner' ? (authorPanel ? ownerGmSeat(table) : undefined) : humanSeat(table, witness.seat)
   const view = projectTable(table, state, seat)
   const checkpoint = witness.checkpointCommandId ? await recoverMcpRuntimeCheckpoint(table.session, witness.checkpointCommandId) : undefined
@@ -517,6 +544,11 @@ export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: num
       action: command.kind, instanceId: command.instanceId, removed: !item, ownerRef: item?.ownerRef ?? null,
       item: view.inventory.find(row => row.itemInstanceId === command.instanceId) ?? null,
     } }
+  }
+  if (witness.kind === 'tabletop') {
+    const operation = parseTtrpgTabletopOperationV1(JSON.parse(event.payloadJson).operation)
+    if (!view.tabletop) throw changed()
+    return { commandId, eventSequence: event.sequence, eventType: event.type, head: table.summary, operation, tabletop: view.tabletop }
   }
   if (witness.kind === 'gm-campaign-start' || witness.kind === 'gm-campaign-complete') {
     const campaign = state.ttrpg?.campaign

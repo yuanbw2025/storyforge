@@ -93,6 +93,7 @@ type ScriptedTableChange =
   | { kind: 'inventory'; operation: { kind: 'grant'; definitionRef: string; recipient: string }
     | { kind: 'transfer'; instanceId: string; recipient: string }
     | { kind: 'use' | 'equip' | 'unequip' | 'attune' | 'repair' | 'damage' | 'remove'; instanceId: string } }
+  | { kind: 'tabletop'; operation: import('../../src/lib/ttrpg/runtime-state').TtrpgTabletopOperationV1 }
   | { kind: 'safety'; status: 'active' | 'paused'; reason?: string }
   | { kind: 'ending'; endingKey: string }
 type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }
