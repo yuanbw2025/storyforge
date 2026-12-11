@@ -1,4 +1,7 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import {getLang, subscribeLanguage} from '../../i18n'
+import {projectCopyTranslator} from '../../i18n/project-copy'
+import {createExtensionLanguageBridgeV1} from './language'
 import { readBoundedResponse } from './response'
 import * as react from 'react'
 import * as jsxRuntime from 'react/jsx-runtime'
@@ -61,6 +64,10 @@ export async function startExtensions(scope: ExtensionScope, onReview: (request:
       assertLive()
       const context: ExtensionContext = {
         scope: Object.freeze(scopeOf(profile)), manifest: Object.freeze(structuredClone(pkg.manifest)), signal: controller.signal,
+        i18n: createExtensionLanguageBridgeV1({getLocale: getLang, subscribe: subscribeLanguage,
+          getTranslator: projectCopyTranslator, assertLive,
+          onDispose: cleanup => {localCleanups.push(cleanup)},
+        }),
         ui: { registerView(id, component: ComponentType) {
           assertLive()
           const declaration = pkg.manifest.views.find(view => view.id === id)
@@ -79,9 +86,9 @@ export async function startExtensions(scope: ExtensionScope, onReview: (request:
         domain: { history: { list() { permit('history.read'); return listHistory(profile) }, create(input) { permit('history.write'); return createHistory(profile, input) } } },
         ai: { propose(taskId, recordKey, instruction = '') { permit('ai.tasks'); if (!pkg.manifest.aiTasks?.some(task => task.id === taskId) || !/^[a-zA-Z0-9_-]{1,100}$/.test(recordKey) || typeof instruction !== 'string' || instruction.length > 8000) throw new SfProjectCopyError("/source_4107987964d90527bfd01158", 'AI 任务或目标无效'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, kind: 'task', taskId, recordKey, instruction, profileId: profile.id }) }, openReview(kind, instruction) { if (kind !== 'history' && kind !== 'timeline') throw new SfProjectCopyError("/source_15f6d735d6a7d03334d829bc", '未知 AI 入口'); permit(kind === 'history' ? 'ai.history' : 'ai.timeline'); if (typeof instruction !== 'string' || instruction.length > 8000 || (kind === 'history' ? !scope.worldId : !scope.workId)) throw new SfProjectCopyError("/source_53cc7975df29d686f0ca04f7", 'AI 请求作用域或说明无效'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, kind, instruction }) } },
         flows: { open(id) { permit('flows'); const flow = pkg.manifest.flows?.find(flow => flow.id === id); if (!flow) throw new SfProjectCopyError("/source_a7ac659b18d35817d9d779be", '流程未声明'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, kind: 'workflow', instruction: flow.name, flowId: id, profileId: profile.id }) } },
-        world: { publish(semanticId, recordKeys) { permit('world.publish'); if (!pkg.manifest.worldSemantics?.some(item => item.id === semanticId) || !Array.isArray(recordKeys) || recordKeys.length < 1 || recordKeys.length > 100 || recordKeys.some(key => typeof key !== 'string')) throw new SfProjectCopyError("/source_25b720c1d758ebef039c1222", '世界语义投影或记录选择无效'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, kind: 'world-semantics', semanticId, recordKeys, profileId: profile.id, instruction: '确认后复制所选语义字段到世界词条；插件界面、运行数据和未选择字段不会进入世界封存。' }) } },
-        rules: { install(ruleId) { permit('product.rules'); if (!pkg.manifest.rulePacks?.some(item=>item.id===ruleId)) throw new SfProjectCopyError("/source_f9bce86424952423b0a45e2f", '规则包未声明'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, kind: 'rule-pack', ruleId, profileId: profile.id, instruction: '导入当前跑团作品的规则库；在作品制作中选择后，规则内容随正式发布冻结。' }) } },
-        tools: { open(connectorId, tool, input) { permit('mcp'); assertJson(input); if (!pkg.manifest.connectors?.find(item => item.id === connectorId)?.tools.includes(tool) || !input || Array.isArray(input) || typeof input !== 'object') throw new SfProjectCopyError("/source_f2f91d99239c09717b3f0570", 'MCP 工具未声明或参数无效'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, profileId: profile.id, kind: 'tool', connectorId, tool, toolInput: structuredClone(input), instruction: '检查工具、发送内容和服务地址后再执行。' }) } },
+        world: { publish(semanticId, recordKeys) { permit('world.publish'); if (!pkg.manifest.worldSemantics?.some(item => item.id === semanticId) || !Array.isArray(recordKeys) || recordKeys.length < 1 || recordKeys.length > 100 || recordKeys.some(key => typeof key !== 'string')) throw new SfProjectCopyError("/source_25b720c1d758ebef039c1222", '世界语义投影或记录选择无效'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, kind: 'world-semantics', semanticId, recordKeys, profileId: profile.id, instruction: projectCopyTranslator(getLang()).text('/source_eaba5bb918f78201073102d6') }) } },
+        rules: { install(ruleId) { permit('product.rules'); if (!pkg.manifest.rulePacks?.some(item=>item.id===ruleId)) throw new SfProjectCopyError("/source_f9bce86424952423b0a45e2f", '规则包未声明'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, kind: 'rule-pack', ruleId, profileId: profile.id, instruction: projectCopyTranslator(getLang()).text('/source_4a924bfa282cb4ec9154f6f6') }) } },
+        tools: { open(connectorId, tool, input) { permit('mcp'); assertJson(input); if (!pkg.manifest.connectors?.find(item => item.id === connectorId)?.tools.includes(tool) || !input || Array.isArray(input) || typeof input !== 'object') throw new SfProjectCopyError("/source_f2f91d99239c09717b3f0570", 'MCP 工具未声明或参数无效'); onReview({ scope: scopeOf(profile), pluginId: pkg.pluginId, digest: pkg.digest, profileId: profile.id, kind: 'tool', connectorId, tool, toolInput: structuredClone(input), instruction: projectCopyTranslator(getLang()).text('/source_25a6c0071b698353e21f9cc2') }) } },
         network: { async fetch(address, options) {
           permit('network'); const url = new URL(address)
           if (options?.method !== undefined && !['GET', 'POST'].includes(options.method)) throw new SfProjectCopyError("/source_3ef3fd23b812380792a5bf57", '连接只支持 GET/POST')

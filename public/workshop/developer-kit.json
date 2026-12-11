@@ -4,11 +4,12 @@
   "sdk": "0.1.0",
   "status": "development-preview",
   "generator": "tools/plugin-sdk/build-developer-kit.mjs",
-  "generatorSha256": "327d485c7b291406739c26102bdc4f32b7fcdc00c20d2e885b60a85ee4cd5ea6",
+  "generatorSha256": "03bbe0a49fc21c074ced1893163018060acede6221bf95db4eaf364d2c10d630",
   "hostContract": {
-    "src/lib/extensions/types.ts": "7c7730ab70c7601849f4c301a24730c83831e6a6232dbab13e4a111d3eafd0fc",
+    "src/lib/extensions/types.ts": "4c260444b8c611a4a4bf5bb97e50d61375e4913253899f20db3be7de219279ac",
     "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
-    "src/lib/extensions/runtime.ts": "062f7037a8ed07483fb61af4c0c15535f3ff027dd94816ca12a368ed46694615",
+    "src/lib/extensions/runtime.ts": "d92d37ff4ab0d28dd789be6669ccb9f6a04e24d58c694b86c35a59489a84e124",
+    "src/lib/extensions/language.ts": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56",
     "tools/plugin-sdk/cli.mjs": "a951f3d92f24d8b1ed9adfc9d1db264ca5ffcacf27863f375e3b9cc15ca56730"
   },
   "sources": {
@@ -42,7 +43,7 @@
     },
     "references/index.d.ts": {
       "source": "tools/plugin-sdk/index.d.ts",
-      "sha256": "7c7730ab70c7601849f4c301a24730c83831e6a6232dbab13e4a111d3eafd0fc"
+      "sha256": "4c260444b8c611a4a4bf5bb97e50d61375e4913253899f20db3be7de219279ac"
     },
     "LICENSE": {
       "source": "LICENSE",

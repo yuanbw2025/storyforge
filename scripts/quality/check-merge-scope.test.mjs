@@ -1647,6 +1647,21 @@ test('media failure identities and captured provider wrappers keep translation-o
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-CHAT-07-runtime-visuals.test.ts'))
 })
 
+test('extension language contract changes select readonly subscription and existing ownership boundaries', () => {
+  for (const file of ['src/lib/extensions/language.ts', 'src/lib/extensions/runtime.ts', 'src/lib/extensions/types.ts', 'tools/plugin-sdk/index.d.ts']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/extensions/language.test.tsx'))
+    assert.ok(selected.units.includes('tests/extensions/plugin-lifecycle.test.ts'))
+    assert.ok(selected.units.includes('tests/regression/R-EXTENSION1-durable-ai.test.ts'))
+    assert.ok(selected.scripts.includes('plugins:check-kit'))
+  }
+  for (const file of ['tools/plugin-sdk/build-developer-kit.mjs', 'tools/plugin-sdk/kit-localization.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('plugins:check-kit'))
+    assert.ok(!selected.units.includes('tests/extensions/plugin-lifecycle.test.ts'))
+  }
+})
+
 test('constitution extraction changes select saved-locale recovery and keep translation-only changes on resource checks', () => {
   for (const file of ['src/lib/fact-ledger/setting-assertions.ts', 'src/lib/agent/run/constitution-extraction-durable.ts', 'src/lib/registry/canon-assertion-source-registry.ts', 'src/i18n/constitution-source-labels.ts', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'), file)

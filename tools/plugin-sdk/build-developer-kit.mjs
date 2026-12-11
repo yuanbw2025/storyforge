@@ -45,7 +45,7 @@ const metadata = {
   generatorSha256: digest(await fs.readFile(fileURLToPath(import.meta.url))),
   hostContract: Object.fromEntries(await Promise.all([
     'src/lib/extensions/types.ts', 'src/lib/extensions/package.ts',
-    'src/lib/extensions/runtime.ts', 'tools/plugin-sdk/cli.mjs',
+    'src/lib/extensions/runtime.ts', 'src/lib/extensions/language.ts', 'tools/plugin-sdk/cli.mjs',
   ].map(async filename => [filename, digest(await fs.readFile(path.join(root, filename)))]))),
   sources,
 }

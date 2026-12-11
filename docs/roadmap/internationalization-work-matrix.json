@@ -195,6 +195,11 @@
           "batch": "media-failure-presentation-20261211",
           "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
           "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
+        },
+        {
+          "batch": "extension-language-foundation-20261211",
+          "proof": "tests/fixtures/i18n/extension-language-foundation-20261211.json",
+          "result": "Sharedread-onlylanguageAPIand3hosthandoffs accepted;referenceviews/packages/fullproductremainpending."
         }
       ],
       "openIssues": []
@@ -344,6 +349,11 @@
           "batch": "media-failure-presentation-20261211",
           "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
           "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
+        },
+        {
+          "batch": "extension-language-foundation-20261211",
+          "proof": "tests/fixtures/i18n/extension-language-foundation-20261211.json",
+          "result": "Sharedread-onlylanguageAPIand3hosthandoffs accepted;referenceviews/packages/fullproductremainpending."
         }
       ],
       "openIssues": [
@@ -934,7 +944,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "batch": "extension-language-foundation-20261211",
+          "proof": "tests/fixtures/i18n/extension-language-foundation-20261211.json",
+          "result": "Sharedread-onlylanguageAPIand3hosthandoffs accepted;referenceviews/packages/fullproductremainpending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -11975,6 +11991,28 @@
         "Base49e861bd9source snapshot plus714origin reconciliation retains28387raw markers;laternative/technical/14request andthis22key delta remain separatelyproved,notcompletion percentages.",
         "Other projectdefaults,clients/players,42media,875snapshot language-rule markers andwhole-project/platform acceptance remain;foreignLocalesReady:false."
       ]
+    },
+    {
+      "id": "extension-language-foundation-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "e756cf143",
+      "status": "read-only-host-language-contract-and3handoffs-integrated;example-UI-pending",
+      "scope": [
+        "Readonlycurrentlocale/subscriptions/projecttext;no newsettings orauthor-databehavior. SameReactview/inputretained;subscriptions scoped toactivation.",
+        "Host/publicSDKtypesequal;7developer kiteditions atboth deliveryroots regeneratedandhelperhashbound. Referenceinstallpackagesandmaster/hosttranslationsunchanged."
+      ],
+      "evidence": [
+        {
+          "command": "27Vitest,156Node,strictApp/newtests,lint,3key18read/15control checks",
+          "result": "Passed. ExistingIR21inputhashes unchanged;no rerun12cases. Zero actualmodel/network/window/Appbuild."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/extension-language-foundation-20261211.json",
+      "remaining": [
+        "Reference plugin source views still need toadopt this bridge;this foundation isnot whole-plugin localization. Their manifests,AI task instructions andcurrentinstall packages remainpending.",
+        "Only three concrete fixedhandoffs areaccepted here;genericdynamic text access isnot counted assource binding coverage.",
+        "Other full instructions,defaults,historical recovery,client/player surfaces,42media/875snapshot locale-rule markers andwhole-project acceptance remain. Full62554source-row gate andforeign readiness remainunaccepted."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -12777,6 +12815,16 @@
       "playerKeys": 30217,
       "currentHostCells": 508248,
       "sourceIndexOtherwiseRefreshed": false,
+      "wholeProjectAccepted": false
+    },
+    "latestExtensionLanguageFoundation": {
+      "proof": "tests/fixtures/i18n/extension-language-foundation-20261211.json",
+      "methods": 3,
+      "fixedHandoffs": 3,
+      "exampleViewsLocalized": false,
+      "installedPackagesChanged": false,
+      "masterChangedCells": 0,
+      "hostChangedCells": 0,
       "wholeProjectAccepted": false
     }
   }

@@ -59,6 +59,7 @@ export function plan(paths, exists = existsSync) {
   const nodeSources = paths.filter(path => tooling.test(path) && !nodeTest.test(path))
   /** @type {Set<string>} */
   const scripts = new Set()
+  if (paths.some(path => /^tools\/plugin-sdk\/(?:kit-localization|build-developer-kit)\.mjs$/.test(path))) scripts.add('plugins:check-kit')
   if (paths.some(path => /^(?:src\/lib\/db(?:\/|\.ts$)|src\/lib\/registry\/project-tables\.ts$)/.test(path))) scripts.add('check:required-tables')
   if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
   if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
@@ -146,6 +147,11 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/lib\/extensions\/(?:language|runtime|types)\.ts$/.test(path)
+    || path === 'tools/plugin-sdk/index.d.ts')) {
+    scripts.add('plugins:check-kit')
+    units.push('tests/extensions/language.test.tsx', 'tests/extensions/plugin-lifecycle.test.ts', 'tests/regression/R-EXTENSION1-durable-ai.test.ts')
+  }
   if (paths.some(path => /^src\/lib\/agent\/(?:longform-start-plan|orchestrator)\.ts$/.test(path)))
     units.push('tests/regression/R-I18N-longform-start-plan.test.ts')
   if (paths.some(path => /^src\/lib\/character-interaction\/runtime-visual(?:s|-context)\.ts$/.test(path)
