@@ -645,7 +645,7 @@ test('changed tests, deleted modules and schema changes have scoped checks', () 
   const checks = plan([deleted, 'src/lib/db/schema.ts', 'tests/db/schema.test.ts'], path => path !== deleted)
   assert.deepEqual(checks.units, ['tests/db/schema.test.ts', 'tests/registry/project-tables.test.ts'])
   assert.ok(checks.typeConfigs.includes('tsconfig.json'))
-  assert.deepEqual(checks.scripts, ['check:required-tables'])
+  assert.deepEqual(checks.scripts, ['check:required-tables', 'check:i18n:novel-projection', 'check:i18n:builtin-projection'])
   assert.equal(checks.npm, true)
 })
 
@@ -1613,6 +1613,16 @@ test('shared authoring source and annotation changes select the captured-languag
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-shared-authoring-context.test.ts'), file)
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-shared-authoring-context.test.ts'))
+})
+
+test('builtin prompt origin coverage follows raw importers and selects narrow tooling tests', () => {
+  for (const file of ['src/new-consumer.ts', 'src/stores/prompt.ts', 'i18n/translations.json', 'scripts/i18n/project-builtin-prompt-projection.mjs', 'docs/roadmap/internationalization-builtin-prompt-manifest.json'])
+    assert.ok(plan([file], present).scripts.includes('check:i18n:builtin-projection'), file)
+  for (const file of ['scripts/i18n/project-builtin-prompt-source-bindings.mjs', 'scripts/i18n/collect-source-text.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-builtin-prompt-projection.test.mjs'))
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-builtin-prompt-source-bindings.test.mjs'))
+  }
 })
 
 test('constitution extraction changes select saved-locale recovery and keep translation-only changes on resource checks', () => {

@@ -82,6 +82,14 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-novel-prompt-projection.test.mjs')
     nodeTests.add('scripts/i18n/project-novel-prompt-source-bindings.test.mjs')
   }
+  if (paths.some(path => /^src\/.*\.(?:ts|tsx)$/.test(path) || path === 'i18n/translations.json'
+    || /^scripts\/i18n\/(?:project-builtin-prompt-(?:projection|source-bindings)|collect-source-text)\./.test(path)
+    || path === 'docs/roadmap/internationalization-builtin-prompt-manifest.json'
+    || /^src\/i18n\/(?:prompts\/|.*signature\.mjs$|prompt-contract\.mjs$)/.test(path))) scripts.add('check:i18n:builtin-projection')
+  if (paths.some(path => /^scripts\/i18n\/(?:project-builtin-prompt-(?:projection|source-bindings)|collect-source-text)\./.test(path))) {
+    nodeTests.add('scripts/i18n/project-builtin-prompt-projection.test.mjs')
+    nodeTests.add('scripts/i18n/project-builtin-prompt-source-bindings.test.mjs')
+  }
   const nativeLanguage = paths.some(path => /^scripts\/desktop\/(?:language|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
     || /^android\/app\/src\/main\/(?:java\/com\/storyforge\/client\/(?:ClientLanguage|ClientUpdatePlugin|StoryForgeFilesPlugin|StoryForgeHttpPlugin)\.java|assets\/storyforge-native-locales\.json)$/.test(path)
     || /^src\/(?:i18n\/(?:native-client\.|domains\/native-client\/)|lib\/platform\/client-(?:updates|language)\.|components\/settings\/ClientUpdatePanel\.)/.test(path)

@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { bindCheckedBuiltinPromptSources } from './project-builtin-prompt-source-bindings.mjs'
+
+const files = ['core', 'tools', 'genre-packs', 'genre-packs-extended', 'preparation'].map(name => `src/lib/ai/prompt-seeds-${name}.ts`)
+const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es'], hash = 'a'.repeat(64), textHash = 'b'.repeat(64), proofHash = 'c'.repeat(64)
+function fixture() {
+  return { schema: 'storyforge.i18n.builtin-prompt-origins.v1', locales, assets: ['SF.TEST'], generatorHash: 'd'.repeat(64), verifiedTemplates: 1,
+    sources: files.map(source => ({ source, sourceHash: hash, bindings: [{ start: 4, end: 9, textHash,
+      references: [['prompts', '/SF.TEST']], projections: [{ assetId: 'SF.TEST', property: '/name', valueRole: 'native-field',
+        localeValueHashes: Object.fromEntries(locales.map(locale => [locale, hash])) }] }] })) }
+}
+function input() {
+  return [{ path: files[0], sha256: hash, occurrences: [
+    { start: 4, end: 9, textHash, lookupKey: 'source_existing', binding: 'requires-owner-review', references: [['old', '/old']] },
+    { start: 12, end: 20, textHash, binding: 'requires-owner-review', references: [] },
+  ] }]
+}
+
+test('binds only hashed origins while retaining unrelated source and existing availability key', () => {
+  const indexed = input(), result = bindCheckedBuiltinPromptSources(indexed, fixture(), proofHash)
+  assert.equal(result.canonicalBindings, 1)
+  assert.equal(indexed[0].occurrences[0].binding, 'bound-native-prompt-projection')
+  assert.equal(indexed[0].occurrences[0].lookupKey, 'source_existing')
+  assert.equal(indexed[0].occurrences[1].binding, 'requires-owner-review')
+  assert.equal(result.scope.wholeProjectAccepted, false)
+})
+
+test('rejects stale source, spans, missing languages, wrong references and unsupported value roles', () => {
+  for (const change of [
+    m => { m.sources[0].sourceHash = 'e'.repeat(64) },
+    m => { m.sources[0].bindings.push({ ...m.sources[0].bindings[0] }) },
+    m => { delete m.sources[0].bindings[0].projections[0].localeValueHashes.es },
+    m => { m.sources[0].bindings[0].references = [['prompts', '/UNREVIEWED']] },
+    m => { m.sources[0].bindings[0].projections[0].property = '/invalid~escape' },
+    m => { m.sources[0].bindings[0].projections[0].valueRole = 'stable-select-identity' },
+    m => { m.sources[1].source = 'src/unrelated.ts' },
+  ]) {
+    const manifest = fixture(); change(manifest)
+    assert.throws(() => bindCheckedBuiltinPromptSources(input(), manifest, proofHash), /PROOF_INVALID/)
+  }
+  const changed = input(); changed[0].occurrences[0].textHash = 'f'.repeat(64)
+  assert.throws(() => bindCheckedBuiltinPromptSources(changed, fixture(), proofHash), /PROOF_INVALID/)
+})
+
+test('existing readers and origins outside reviewed definitions are not reclassified', () => {
+  const indexed = input(); indexed[0].occurrences[0].binding = 'bound-table-lookup'
+  assert.equal(bindCheckedBuiltinPromptSources(indexed, fixture(), proofHash).canonicalBindings, 0)
+  const unrelated = input(); unrelated[0].path = 'src/unrelated.ts'
+  assert.equal(bindCheckedBuiltinPromptSources(unrelated, fixture(), proofHash).canonicalBindings, 0)
+})

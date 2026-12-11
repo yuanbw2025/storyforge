@@ -17,6 +17,7 @@ import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
 import { reconcileDocumentSourceBindings } from './project-document-source-bindings.mjs'
 import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
+import { reconcileBuiltinPromptSourceBindings } from './project-builtin-prompt-source-bindings.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
@@ -1137,8 +1138,10 @@ function main() {
   const writeIndex = args.includes('--write-index')
   const reconcileDocuments = args.includes('--reconcile-documents')
   const reconcileNovelPrompts = args.includes('--reconcile-novel-prompts')
+  const reconcileBuiltinPrompts = args.includes('--reconcile-builtin-prompts')
   if (reconcileDocuments && !writeIndex) throw new Error('I18N_DOCUMENT_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (reconcileNovelPrompts && !writeIndex) throw new Error('I18N_NOVEL_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
+  if (reconcileBuiltinPrompts && !writeIndex) throw new Error('I18N_BUILTIN_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (write && writeIndex) throw new Error('I18N_COLLECTION_WRITE_MODE_CONFLICT')
   const pendingReportArg = args.indexOf('--pending-report')
   const pendingReport = pendingReportArg < 0 ? undefined : args[pendingReportArg + 1]
@@ -1273,6 +1276,7 @@ function main() {
   const projectionProofs = {
     ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
+    ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),
   }
   const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
   const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))
