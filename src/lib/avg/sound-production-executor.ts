@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
@@ -88,10 +89,10 @@ export async function executeAvgSoundProductionTaskV1(input: ProductProductionTa
     if (error instanceof ProductProductionResultUnknownErrorV1) throw error
     if (error instanceof AvgSoundTransportErrorV1) {
       if (error.disposition === 'result-unknown') throw new ProductProductionResultUnknownErrorV1()
-      if (error.disposition === 'not-dispatched') throw new ProductProductionDraftRejectedErrorV1(error.message, usage(0))
+      if (error.disposition === 'not-dispatched') throw new ProductProductionDraftRejectedErrorV1((projectCopyErrorMessage(error) ?? error.message), usage(0))
       knownResponse = true
     }
     if (dispatched && !knownResponse) throw new ProductProductionResultUnknownErrorV1()
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : new SfForwardedCopy("/source_60fa4d0d42b93c039b64ee38",'[avg-sound] 原音频生产未通过'), usage(generated && knownResponse ? 1 : 0))
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : new SfForwardedCopy("/source_60fa4d0d42b93c039b64ee38",'[avg-sound] 原音频生产未通过'), usage(generated && knownResponse ? 1 : 0))
   }
 }

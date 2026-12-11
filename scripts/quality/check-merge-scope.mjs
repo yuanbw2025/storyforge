@@ -284,6 +284,9 @@ export function plan(paths, exists = existsSync) {
   if (paths.includes('src/lib/agent/context-compression.ts')) units.push('tests/regression/R-I18N-context-compression.test.ts')
   const openWorldInstructionLanguage = paths.some(path => /^src\/lib\/open-world\/(?:.+-production|experience-design|gameplay-ruleset|story-architecture|region-skeleton|player-build|presentation-profile|source-curation|production-executor|production-model-protocol)\.ts$/.test(path))
   if (openWorldInstructionLanguage) units.push('tests/regression/R-I18N-open-world-production-wire.test.ts')
+  if (paths.some(path => /^src\/lib\/(?:avg\/.+(?:executor|processing|revalidation).*|open-world\/(?:source-curation|scene-scripts-production|production-model-protocol)|product-production\/(?:scheduler|production-executor))\.ts$/.test(path))) {
+    units.push('tests/regression/R-OPEN-WORLD3-production-model-protocol.test.ts')
+  }
   if (paths.includes('src/lib/open-world/scene-scripts-production.ts')) units.push('tests/regression/R-OPEN-WORLD-G4-11A-scene-model-disclosure.test.ts')
   const worldRuleCanonical = paths.some(path => ['src/lib/types/world-rules.ts', 'src/i18n/world-rules-ui.ts', 'src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-rules-manifest.ts', 'src/components/worldview/WorldRulesPanel.tsx', 'scripts/i18n/project-world-rule-sources.mjs', 'scripts/i18n/project-canonical-source-bindings.mjs'].includes(path))
   if (worldRuleCanonical || paths.includes('i18n/translations.json')) scripts.add('check:i18n:canonical-bindings')

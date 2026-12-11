@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -48,5 +49,5 @@ export async function executeAvgImageProcessingTaskV1(input:ProductProductionTas
       quality:{processingReceiptHash:result.receipt.receiptHash,rawProducerReceiptHash:raw.row.producerReceiptHash,noProviderRequest:true,decoderVerified:true},
       rights:{origin:'local-processing',sourceContentHash:raw.row.contentHash,sourceLicense:raw.asset.license,declaration:entry.recipe.declaration}}],
       passedGateIds:[...task.acceptanceGateIds],usage:usage(output.byteSize+new TextEncoder().encode(canonicalProductProductionJsonV2(payload)).byteLength)}
-  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:new SfForwardedCopy("/source_1663aa7fc79350e9195bf646",'[avg-process] 本地加工失败'),usage())}
+  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?(projectCopyErrorMessage(error) ?? error.message):new SfForwardedCopy("/source_1663aa7fc79350e9195bf646",'[avg-process] 本地加工失败'),usage())}
 }

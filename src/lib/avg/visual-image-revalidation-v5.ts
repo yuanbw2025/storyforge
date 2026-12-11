@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildArtifactRecordV1,ProductProductionBriefV3,WorkspaceScope } from '../types'
@@ -83,5 +84,5 @@ export async function executeAvgVisualRawReuseTaskV5(input:ProductProductionTask
       buildNumber:compiled.build.buildNumber,sourceWorldContentHash:compiled.brief.source.worldContentHash,requirement})
     if(input.signal.aborted)throw new SfProjectCopyError("/source_e78437e0c7930e4bdf05fd47", '[avg-visual-raw-reuse] V5 本地复验已停止')
     return {artifacts:[artifact],passedGateIds:[...input.task.acceptanceGateIds],usage:usage(new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength)}
-  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:new SfForwardedCopy("/source_c9a871a595a5ed00e8b9efb6",'V5 原图复验失败'),usage())}
+  }catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?(projectCopyErrorMessage(error) ?? error.message):new SfForwardedCopy("/source_c9a871a595a5ed00e8b9efb6",'V5 原图复验失败'),usage())}
 }

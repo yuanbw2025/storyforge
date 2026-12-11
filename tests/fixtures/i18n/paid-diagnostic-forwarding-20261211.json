@@ -1,0 +1,571 @@
+{
+  "schema": "storyforge.i18n.paid-diagnostic-forwarding.v1",
+  "date": "2026-12-11",
+  "baseCommit": "0bd567667b8cb683c6924d994b9c05ae9633af80",
+  "scope": {
+    "product": "shared production and text-open-world / AVG production capability development",
+    "stage": "S3 production diagnostic presentation; no new production authorization",
+    "input": "Known typed project validation errors and existing immutable raw responses",
+    "output": "Existing diagnostic identity reaches native error wrappers; P1 repair feedback renders the frozen execution instructionLocale",
+    "owner": "Original source, Work, world versions, artifacts, candidate/adoption, permissions, media and table lifecycles remain unchanged",
+    "boundaries": "Unknown diagnostics and author text stay raw. No language detection, language setting for Works, input restrictions, data migration or model call is added."
+  },
+  "preservation": {
+    "sourceFiles": 19,
+    "forwardedMessages": 42,
+    "constructorIdentity": "TypeScript resolved declarations in the existing scheduler, not constructor name matching",
+    "equivalence": "Every other source byte is restored exactly from the declared message edits and one pure helper import. source-curation has the separately declared feedback rendering change.",
+    "rawMessagesAndUsageUnchanged": true,
+    "unknownOutcomesAndRetryPolicyUnchanged": true
+  },
+  "feedback": {
+    "file": "src/lib/open-world/source-curation.ts",
+    "function": "previousBatchValidationFeedback",
+    "source": "Existing SourceCurationEvidenceError / ProjectCopyDiagnosticError metadata",
+    "locale": "Existing frozen execution.instructionLocale; omitted metadata retains old bytes",
+    "exact": "Response hash, rejectedEvidence quote, source content, truncation limits, call budgets and evidence records are preserved"
+  },
+  "translations": {
+    "masterFile": "i18n/translations.json",
+    "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+    "masterChangedCells": 0,
+    "runtimeChangedCells": 0,
+    "runtimeFilesVerifiedUnchanged": 194,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "validation": "Existing complete translated resources reused; core/product/prompt resource validation and all canonical source projections pass. No redundant translation/model request."
+  },
+  "sources": [
+    {
+      "file": "src/lib/avg/visual-image-revalidation-v5.ts",
+      "baseHash": "e989040d9bfb2fbebba5c780a41c918fb0d48da1df9db1e5b369c77c18724271",
+      "intermediateBeforeHash": "e989040d9bfb2fbebba5c780a41c918fb0d48da1df9db1e5b369c77c18724271",
+      "afterHash": "66fd44f4902d2c7834f4851b1432f95ac33641ded67ff58b8c997896ee6a7618",
+      "changes": [
+        {
+          "start": 8868,
+          "end": 8881,
+          "line": 86,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/visual-image-revalidation.ts",
+      "baseHash": "96b9e4a75e0e5517658ca064e351f783919fa1f535e8cb8e778e42fe0db7d120",
+      "intermediateBeforeHash": "96b9e4a75e0e5517658ca064e351f783919fa1f535e8cb8e778e42fe0db7d120",
+      "afterHash": "3167c934c8028c2743c6b4e326ae2a3e4d4cb2152a5f3da349fb6a15f302353b",
+      "changes": [
+        {
+          "start": 8290,
+          "end": 8303,
+          "line": 88,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/visual-image-processing.ts",
+      "baseHash": "2683d844f419ff7c928ac930bf45d4c3f226d3e3f730e0fe72dabb09999165e3",
+      "intermediateBeforeHash": "2683d844f419ff7c928ac930bf45d4c3f226d3e3f730e0fe72dabb09999165e3",
+      "afterHash": "61bdd56aad9e66f42331f8ef8600b91610e07dbfc482e8becc8d4e97a8d51fbd",
+      "changes": [
+        {
+          "start": 6887,
+          "end": 6900,
+          "line": 72,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/visual-image-processing-v5.ts",
+      "baseHash": "bb79a254c288ffb48fb63e4fb29c986ee6bfc554afd5f157c2949ab8b1159de3",
+      "intermediateBeforeHash": "bb79a254c288ffb48fb63e4fb29c986ee6bfc554afd5f157c2949ab8b1159de3",
+      "afterHash": "fc1cbcd3bfe29a2bf418500ba44e702f5f3b50979fb9eaf32b623fb45ca96adf",
+      "changes": [
+        {
+          "start": 6449,
+          "end": 6462,
+          "line": 67,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/media-recovery-executor.ts",
+      "baseHash": "d6347abaea7e64f8a960c214457831baf5325dd2be86e5e4b4eb66bd8418b700",
+      "intermediateBeforeHash": "d6347abaea7e64f8a960c214457831baf5325dd2be86e5e4b4eb66bd8418b700",
+      "afterHash": "27a2643b9339e23f26a509b8ff85135447c33e7349f8117dd5ffae2c64255da4",
+      "changes": [
+        {
+          "start": 3312,
+          "end": 3325,
+          "line": 32,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/image-processing-executor.ts",
+      "baseHash": "f4e0efcf0480309f850c08c14a32b9111bf75cb85e77c34b80ae590fe5a9c225",
+      "intermediateBeforeHash": "f4e0efcf0480309f850c08c14a32b9111bf75cb85e77c34b80ae590fe5a9c225",
+      "afterHash": "c1f7028d744095693f6c0fcd5675c08942d400a19e6347a2ba559f722b2132da",
+      "changes": [
+        {
+          "start": 6244,
+          "end": 6257,
+          "line": 51,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-production-executor.ts",
+      "baseHash": "3ec7603bbd2efe9bb54079ce879d41fba9b50a572bcbb65435f3c7eb5a766f17",
+      "intermediateBeforeHash": "3ec7603bbd2efe9bb54079ce879d41fba9b50a572bcbb65435f3c7eb5a766f17",
+      "afterHash": "2bc110f2b10ba5c12f47a76114bbe0c0292f978b9c96e229ba04baedb64b0963",
+      "changes": [
+        {
+          "start": 10658,
+          "end": 10671,
+          "line": 120,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-recovery-executor.ts",
+      "baseHash": "d04a49c1137b2efac251f4e769b5bc8c59f97cd3ea9257e9e1fe72e542c9181c",
+      "intermediateBeforeHash": "d04a49c1137b2efac251f4e769b5bc8c59f97cd3ea9257e9e1fe72e542c9181c",
+      "afterHash": "7ed5351b1f9279b3a13770adc9c45fff2cc560a36dae401f2b80cba4d04d6654",
+      "changes": [
+        {
+          "start": 3247,
+          "end": 3260,
+          "line": 36,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/audio-processing-execution-kernel.ts",
+      "baseHash": "8fcbbac77a7338a02c6c9c79175e62dd2969cc51c339b92e71c5ff7d92e036bb",
+      "intermediateBeforeHash": "8fcbbac77a7338a02c6c9c79175e62dd2969cc51c339b92e71c5ff7d92e036bb",
+      "afterHash": "8994134bffe0c4c17ee9ba8d3ee50b466b891c51d7b4f2315b9a7d736ff1687b",
+      "changes": [
+        {
+          "start": 10385,
+          "end": 10398,
+          "line": 132,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/audio-processing-executor.ts",
+      "baseHash": "868994028dfe6204c0dd78ebacf19185fba178471ae220eb6b2c20c0668d8af2",
+      "intermediateBeforeHash": "868994028dfe6204c0dd78ebacf19185fba178471ae220eb6b2c20c0668d8af2",
+      "afterHash": "c915968ba283a6939a7829bcfe2d03d8c616242cd28aa8e4c35d7b1d2f92d966",
+      "changes": [
+        {
+          "start": 2632,
+          "end": 2645,
+          "line": 36,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/sound-production-executor.ts",
+      "baseHash": "64581af01304bb42fdaeb1f31dcfbcc47a18a941b46198bb6691d3172f78e74e",
+      "intermediateBeforeHash": "64581af01304bb42fdaeb1f31dcfbcc47a18a941b46198bb6691d3172f78e74e",
+      "afterHash": "27c911eec2592aeaf602f8ae2106fd3374c2dd5bdae135bc2690081f182fcf01",
+      "changes": [
+        {
+          "start": 8330,
+          "end": 8343,
+          "line": 91,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 8553,
+          "end": 8566,
+          "line": 95,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/sound-reuse-executor.ts",
+      "baseHash": "033cee006c526450057c02946efe6ccfcca7fd607fb492bd6bfd6bccbf7255ec",
+      "intermediateBeforeHash": "033cee006c526450057c02946efe6ccfcca7fd607fb492bd6bfd6bccbf7255ec",
+      "afterHash": "a073a7f6986fdc5a30ec5de0a99b678f3fbd4e188b4b7d9de9db047a7598b0cc",
+      "changes": [
+        {
+          "start": 4177,
+          "end": 4190,
+          "line": 47,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/sound-planning-executor.ts",
+      "baseHash": "dbd723040ad34f73943e33bbf778cfed8cbc7a5adbe89f48facf4a6da0ad03e2",
+      "intermediateBeforeHash": "dbd723040ad34f73943e33bbf778cfed8cbc7a5adbe89f48facf4a6da0ad03e2",
+      "afterHash": "be542334c03302f5ce4e3bba3f2ceb4777e912691eb4450346969e064b7ffc43",
+      "changes": [
+        {
+          "start": 4102,
+          "end": 4115,
+          "line": 47,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 7186,
+          "end": 7199,
+          "line": 77,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 9877,
+          "end": 9890,
+          "line": 102,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/visual-planning-executor-v5.ts",
+      "baseHash": "c2ea29278485327b4cab213c6ebe0e58d14fff42e1b22053679c37c552b180ad",
+      "intermediateBeforeHash": "c2ea29278485327b4cab213c6ebe0e58d14fff42e1b22053679c37c552b180ad",
+      "afterHash": "c6b1189c599396ba605b8d1255bc8592538054a2a2859736928f94a75b88f338",
+      "changes": [
+        {
+          "start": 4675,
+          "end": 4688,
+          "line": 57,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 5012,
+          "end": 5025,
+          "line": 60,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 7290,
+          "end": 7303,
+          "line": 84,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 10069,
+          "end": 10082,
+          "line": 111,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/visual-planning-executor.ts",
+      "baseHash": "4f83d5311eba250bf3ef5065e3eeaf0d9ae7cd26006e504c49e6fa95c1364cee",
+      "intermediateBeforeHash": "4f83d5311eba250bf3ef5065e3eeaf0d9ae7cd26006e504c49e6fa95c1364cee",
+      "afterHash": "f5c3940d54fd0dbbf7e6c5c419319fb1ad9c86cd192865614cd4eacb371b3709",
+      "changes": [
+        {
+          "start": 4700,
+          "end": 4713,
+          "line": 57,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 5045,
+          "end": 5058,
+          "line": 60,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 7323,
+          "end": 7336,
+          "line": 84,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 9880,
+          "end": 9893,
+          "line": 108,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "baseHash": "27f9f999bf2c480534c1dbfc837b580abbb21c7084351d3451e89c6e4a63cbfd",
+      "intermediateBeforeHash": "27f9f999bf2c480534c1dbfc837b580abbb21c7084351d3451e89c6e4a63cbfd",
+      "afterHash": "5de262cce813f3fa8bdcf820691f1c2dfd67498fa2eb90d2bfec717e551c4dd2",
+      "changes": [
+        {
+          "start": 358843,
+          "end": 358856,
+          "line": 7023,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 364710,
+          "end": 364723,
+          "line": 7063,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 367262,
+          "end": 367275,
+          "line": 7096,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 407372,
+          "end": 407391,
+          "line": 7833,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "repairError.message",
+          "after": "(projectCopyErrorMessage(repairError) ?? repairError.message)"
+        },
+        {
+          "start": 407720,
+          "end": 407739,
+          "line": 7837,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "recordError.message",
+          "after": "(projectCopyErrorMessage(recordError) ?? recordError.message)"
+        },
+        {
+          "start": 407845,
+          "end": 407860,
+          "line": 7839,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "failure.message",
+          "after": "(projectCopyErrorMessage(failure) ?? failure.message)"
+        },
+        {
+          "start": 408266,
+          "end": 408281,
+          "line": 7846,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "failure.message",
+          "after": "(projectCopyErrorMessage(failure) ?? failure.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/source-curation.ts",
+      "baseHash": "28e94ed7b360ae8dd786994584488b58c973171e32c5a428d6dcc52f10f46131",
+      "intermediateBeforeHash": "cbed2aafcd5e4d3bd8081d5238694a8b721aeddc24ecb7d65af75b429581df2f",
+      "afterHash": "1d9527531f39c680bb4eb5fdfe86de0c9f57dee09d116a85361a37f1c278f895",
+      "changes": [
+        {
+          "start": 47321,
+          "end": 47334,
+          "line": 894,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 82222,
+          "end": 82235,
+          "line": 1594,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 85159,
+          "end": 85172,
+          "line": 1650,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 85374,
+          "end": 85387,
+          "line": 1656,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 85585,
+          "end": 85598,
+          "line": 1662,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/scene-scripts-production.ts",
+      "baseHash": "402763f7f1f31d919383dc04a56b811f9d913c85203beaaf9bbc3faa8f668f1c",
+      "intermediateBeforeHash": "402763f7f1f31d919383dc04a56b811f9d913c85203beaaf9bbc3faa8f668f1c",
+      "afterHash": "615e1d8b75d86dfb70c32ddd0eea402ae50e110b984ebd5740175ba3ef39a1bc",
+      "changes": [
+        {
+          "start": 193693,
+          "end": 193706,
+          "line": 2867,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 202712,
+          "end": 202725,
+          "line": 3058,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 212464,
+          "end": 212477,
+          "line": 3227,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 212805,
+          "end": 212818,
+          "line": 3233,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/production-model-protocol.ts",
+      "baseHash": "4c2468dc7fdf5f7a417d11546c1aac79e53b5dc100134047acb1b495941628f1",
+      "intermediateBeforeHash": "4c2468dc7fdf5f7a417d11546c1aac79e53b5dc100134047acb1b495941628f1",
+      "afterHash": "c0586dc7fdd995633f5fa31fff61de15a6a90ee0227948e35ccd3580d07e5ae4",
+      "changes": [
+        {
+          "start": 23255,
+          "end": 23268,
+          "line": 533,
+          "constructor": "ProductProductionRetryableExecutionErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        },
+        {
+          "start": 23417,
+          "end": 23430,
+          "line": 538,
+          "constructor": "ProductProductionDraftRejectedErrorV1",
+          "before": "error.message",
+          "after": "(projectCopyErrorMessage(error) ?? error.message)"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "distinctVitest": 11,
+    "englishAndLegacyP1Repair": 2,
+    "paidNativeWrapper": 2,
+    "existingPaidResponseUnknownAbortAndStale": 7,
+    "affectedRouteNode": 1,
+    "strictAppAndAffectedTestRootFiles": 3118,
+    "typeDiagnostics": 0,
+    "lintWarnings": 0,
+    "sourceGateUnreviewedAddedLiterals": 0,
+    "resourcesPassed": true,
+    "canonicalProfilesPassed": 4,
+    "externalRequests": 0,
+    "realModelCalls": 0,
+    "foregroundWindows": 0,
+    "method": "One shared English request and omitted-locale compatibility. Only targeted actual paid/recovery protocols exercised; no per-language business repetition."
+  },
+  "logs": {
+    "privateDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261211-curation-feedback-v1",
+    "files": [
+      "repair-tests.log",
+      "forwarding-tests.log",
+      "typecheck.log",
+      "lint.log",
+      "tooling-lint.log",
+      "source-delta.log",
+      "resources.log",
+      "canonical.log",
+      "route.log"
+    ]
+  },
+  "remaining": [
+    "Existing stored raw errors are immutable evidence and are not rewritten by this patch. Other durable/read-only diagnostic presentation surfaces still require review.",
+    "The source-index census is not refreshed here; exact current source hashes are in this proof. No source-role marker is silently removed.",
+    "Whole-project fixed copy/defaults/prompts, canonical source roles, client/player/media, language rules and final acceptance remain unfinished.",
+    "Final source-row gate and ready:false remain. No push, merge, deployment or release."
+  ]
+}

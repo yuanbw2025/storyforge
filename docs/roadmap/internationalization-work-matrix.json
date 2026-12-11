@@ -14587,6 +14587,39 @@
         "Other fixed copy, complete instructions/defaults, canonical source roles, clients/player, 42 media items, 874 rule markers and final acceptance remain unfinished.",
         "No push, merge, deployment or release."
       ]
+    },
+    "latestPaidDiagnosticForwarding": {
+      "id": "paid-diagnostic-forwarding-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "sourceFiles": 19,
+      "forwardedMessages": 42,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "proof": "tests/fixtures/i18n/paid-diagnostic-forwarding-20261211.json",
+      "tests": {
+        "distinctVitest": 11,
+        "englishAndLegacyP1Repair": 2,
+        "paidNativeWrapper": 2,
+        "existingPaidResponseUnknownAbortAndStale": 7,
+        "affectedRouteNode": 1,
+        "strictAppAndAffectedTestRootFiles": 3118,
+        "typeDiagnostics": 0,
+        "lintWarnings": 0,
+        "sourceGateUnreviewedAddedLiterals": 0,
+        "resourcesPassed": true,
+        "canonicalProfilesPassed": 4,
+        "externalRequests": 0,
+        "realModelCalls": 0,
+        "foregroundWindows": 0,
+        "method": "One shared English request and omitted-locale compatibility. Only targeted actual paid/recovery protocols exercised; no per-language business repetition."
+      },
+      "remaining": [
+        "Existing stored raw errors are immutable evidence and are not rewritten by this patch. Other durable/read-only diagnostic presentation surfaces still require review.",
+        "The source-index census is not refreshed here; exact current source hashes are in this proof. No source-role marker is silently removed.",
+        "Whole-project fixed copy/defaults/prompts, canonical source roles, client/player/media, language rules and final acceptance remain unfinished.",
+        "Final source-row gate and ready:false remain. No push, merge, deployment or release."
+      ]
     }
   }
 }

@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
 import type { ProductProductionBriefV3 } from '../types'
@@ -44,7 +45,7 @@ export function createAvgSoundPlanningExecutorV1(options: { brief: ProductProduc
       if (!['avg-sound-plan-propose', 'avg-sound-requirements-compile'].includes(input.task.kind)) throw new Error(pt('avgPlanning72'))
       source = await readAvgSoundPlanningExecutionSourcesV1(input, brief)
       if (source.planning.version !== 1) throw new Error(pt('avgPlanning73'))
-    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : pt('avgPlanning74'), zero()) }
+    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : pt('avgPlanning74'), zero()) }
     if (source.planning.version !== 1) throw new Error(pt('avgPlanning75'))
     if (input.task.kind === 'avg-sound-requirements-compile') {
       if (input.capabilityBindings.length || input.attempt !== 1 || input.authorDraftJson) throw new ProductProductionDraftRejectedErrorV1(pt('avgPlanning76'), zero())
@@ -74,7 +75,7 @@ export function createAvgSoundPlanningExecutorV1(options: { brief: ProductProduc
       await recordAgentRunArtifactV1({ scope: input.scope, runId: input.taskRunId!, stepId: input.task.taskKey, attempt: 1,
         artifactKind: 'source-snapshot', content: snapshot, expectedLastSequence: current.projection.lastSequence })
       await readAvgSoundPlanningExecutionSourcesV1(input, brief)
-    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : pt('avgPlanning78'), zero()) }
+    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : pt('avgPlanning78'), zero()) }
     const response = await options.runText({ ...(brief.instructionLocale ? { instructionLocale: brief.instructionLocale } : {}), projectId: input.scope.projectId, requirementKey: binding.requirementKey, category: 'product-production',
       expectedCapabilityHash: binding.bindingHash, system, contextText: input.contextText, maximumOutputTokens: input.task.budgetReservation.outputTokens, signal: input.signal })
     const usage: ProductProductionTaskUsageV1 = { modelCalls: 1, mediaCalls: 0, inputTokens: response.usage?.inputTokens ?? inputTokens,
@@ -99,6 +100,6 @@ export function createAvgSoundPlanningExecutorV1(options: { brief: ProductProduc
       usage.storageBytes += new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength
       usage.durationMs = Date.now() - started
       return { artifacts: [artifact], passedGateIds: [...input.task.acceptanceGateIds], usage }
-    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : pt('avgPlanning82'), usage) }
+    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : pt('avgPlanning82'), usage) }
   }
 }

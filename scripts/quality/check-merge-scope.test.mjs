@@ -8,6 +8,16 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('paid diagnostic forwarding retains native-message and usage protocol checks without repeating production for translation-only edits', () => {
+  for (const file of ['src/lib/open-world/source-curation.ts', 'src/lib/open-world/production-model-protocol.ts',
+    'src/lib/open-world/scene-scripts-production.ts', 'src/lib/product-production/production-executor.ts',
+    'src/lib/product-production/scheduler.ts', 'src/lib/avg/visual-planning-executor.ts',
+    'src/lib/avg/visual-image-processing-v5.ts', 'src/lib/avg/audio-processing-execution-kernel.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-OPEN-WORLD3-production-model-protocol.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-OPEN-WORLD3-production-model-protocol.test.ts'))
+})
+
 test('the separate preview entry keeps scoped language, cold recovery and shared projection checks', () => {
   const entry = plan(['ui-preview/src/main.tsx'], present)
   assert.ok(entry.typeConfigs.includes('ui-preview/tsconfig.json'))

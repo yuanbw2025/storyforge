@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -2864,7 +2865,7 @@ async function callFragmentModel(input: {
     if (error instanceof AIError) {
       if ([408, 409, 425, 429].includes(error.status) || error.status >= 500) {
         throw new ProductProductionRetryableExecutionErrorV1(
-          error.message,
+          (projectCopyErrorMessage(error) ?? error.message),
           zeroTaskUsage(Math.max(0, Math.round(performance.now() - startedAt))),
         )
       }
@@ -3055,7 +3056,7 @@ async function runGovernedFragment(input: {
       // single schema repair is therefore safe: retry this fragment only,
       // while every already accepted fragment is restored from its evidence.
       throw new ProductProductionRetryableExecutionErrorV1(
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error),
         usage,
       )
     }
@@ -3224,13 +3225,13 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
           || (error instanceof Error && error.name === 'ProductProductionResultUnknownErrorV1')) throw error
         if (error instanceof ProductProductionRetryableExecutionErrorV1) {
           throw new ProductProductionRetryableExecutionErrorV1(
-            error.message,
+            (projectCopyErrorMessage(error) ?? error.message),
             { ...paidUsage, durationMs: Math.max(0, Math.round(performance.now() - started)) },
           )
         }
         if (error instanceof DOMException && error.name === 'AbortError' && paidUsage.modelCalls === 0) throw error
         throw new ProductProductionDraftRejectedErrorV1(
-          error instanceof Error ? error.message : String(error),
+          error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error),
           { ...paidUsage, durationMs: Math.max(0, Math.round(performance.now() - started)) },
         )
       }

@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
@@ -33,7 +34,7 @@ export async function executeAvgAudioProcessingTaskV1(input: ProductProductionTa
       } })
   } catch (error) {
     if (error instanceof ProductProductionDraftRejectedErrorV1) throw error
-    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : new SfForwardedCopy("/source_1873b261c2a300c802236f07",'[avg-audio-process] 加工来源无效'),
+    throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : new SfForwardedCopy("/source_1873b261c2a300c802236f07",'[avg-audio-process] 加工来源无效'),
       { modelCalls: 0, mediaCalls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0,
         durationMs: Date.now() - started, storageBytes: 0 })
   }

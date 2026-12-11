@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { projectCopyErrorMessage } from '../../src/i18n/project-copy-value'
+import { objectV1, textV1 } from '../../src/lib/narrative-domain/json'
 import * as configuredCapabilities from '../../src/lib/product-production/capabilities'
 import { hashProductProductionValueV2 } from '../../src/lib/product-production/hash'
 import {
@@ -450,6 +453,42 @@ describe('R-OPEN-WORLD3 · shared production model protocol', () => {
     }).catch(value => value)
     expectUsage(error, { modelCalls: 1, inputTokens: 41, outputTokens: 13 })
     expect(error).toHaveProperty('message', expect.stringContaining(message))
+    if (message === '领域字段无效') expect(error.formatNative('en')).toBe(message)
+  })
+
+  it.each(['rejected', 'retryable'] as const)('preserves tagged diagnostics through the paid %s wrapper without translating raw evidence', async kind => {
+    await prepareProjectCopyLocale('en')
+    const receipt = await bindingReceipt()
+    let original: Error | undefined
+    try { objectV1({ value: textV1 })({ extra: 'Author 原文 {keep} 😀' }, 'payload') }
+    catch (error) { original = error as Error }
+    const message = projectCopyErrorMessage(original)!
+    expect(message).toBeDefined()
+    const raw = original!.message, originalJson = JSON.stringify(original)
+    const response = modelResponse(receipt), transport = vi.fn(async () => response)
+    const received: string[] = []
+    const error = await executeTextOpenWorldProductionModelProtocolV1({
+      execution: execution({ receipt, onModelOutput: async output => { received.push(output) } }),
+      factory: domainFactory({ afterModel: () => {
+        if (kind === 'rejected') throw original
+        throw new ProductProductionRetryableExecutionErrorV1(message, {
+          modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0,
+          costUsd: 0, durationMs: 0, storageBytes: 0,
+        })
+      } }),
+      modelTransport: transport,
+    }).catch(value => value)
+    expect(error).toBeInstanceOf(kind === 'rejected' ? ProductProductionDraftRejectedErrorV1 : ProductProductionRetryableExecutionErrorV1)
+    expect(error.message).toBe(raw)
+    expect(error.formatNative('en')).toBe(message.formatNative('en'))
+    expect(error.formatNative('en')).not.toMatch(/\p{Script=Han}/u)
+    expect(error.usage).toMatchObject({ modelCalls: 1, inputTokens: 41, outputTokens: 13 })
+    expect(error.productProductionUsage).toBe(error.usage)
+    expect(Object.keys(error)).not.toContain('productProductionUsage')
+    expect(transport).toHaveBeenCalledOnce()
+    expect(received).toEqual([response.output])
+    expect(original!.message).toBe(raw)
+    expect(JSON.stringify(original)).toBe(originalJson)
   })
 
   it('transport 已返回但 output 形状非法时仍记录一次模型调用', async () => {

@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
@@ -117,7 +118,7 @@ export async function executeAvgVoiceTaskV3(input: ProductProductionTaskExecutio
     if (error instanceof ProductProductionResultUnknownErrorV1) throw error
     if (error instanceof AvgVoiceTransportErrorV1) {
       if (error.disposition === 'result-unknown') throw new ProductProductionResultUnknownErrorV1()
-      if (error.disposition === 'not-dispatched') throw new ProductProductionDraftRejectedErrorV1(error.message, usage(0))
+      if (error.disposition === 'not-dispatched') throw new ProductProductionDraftRejectedErrorV1((projectCopyErrorMessage(error) ?? error.message), usage(0))
       if (!error.response) throw new ProductProductionResultUnknownErrorV1()
       response = error.response
     } else if (attemptedRequest && !response) throw new ProductProductionResultUnknownErrorV1()

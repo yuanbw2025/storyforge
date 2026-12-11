@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { formatProjectCopyText as sfDefaultSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfImageSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfVisionSourceText } from "../../i18n/project-copy-value"
@@ -7020,7 +7021,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
   let chatOpeningCatalog: Awaited<ReturnType<typeof requireChatOpeningFactCatalogV1>> | null = null
   if (chatOpeningVersion?.sourceReferences) {
     try {chatOpeningCatalog = await requireChatOpeningFactCatalogV1(input)} catch (error) {
-      throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : String(error), zeroUsage(elapsed(startedAt)))
+      throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error), zeroUsage(elapsed(startedAt)))
     }
   }
   const planOpeningRepair = (raw: string, error: string): Promise<ChatOpeningRepairPlanV5 | null> => chatOpeningVersion?.sourceReferences
@@ -7060,7 +7061,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
     const source = chatProductionSourceV1(input)
     const candidates = parseChatSituationCandidatesV1(chatProductionArtifactPayloadV1(input, 'content.chat-candidates'), source)
     try {assertChatOpeningReviewReferencesDeliveredV1(input, source, candidates)} catch (error) {
-      throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : String(error), zeroUsage(elapsed(startedAt)))
+      throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error), zeroUsage(elapsed(startedAt)))
     }
     // v11 preserves its inline schema. v12 declares every field in its prompt
     // and uses shared schema definitions without also copying them inline.
@@ -7093,7 +7094,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
       else if (input.attempt !== 1) throw new SfProjectCopyError("/source_5f80f7b14856d9bb3ae4c4ab", '[chat-opening-repair] 自动修复次数已用尽')
       input.signal.throwIfAborted()
     } catch (error) {
-      throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : String(error), zeroUsage(elapsed(startedAt)))
+      throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error), zeroUsage(elapsed(startedAt)))
     }
   }
   const openOutputLimit = openV2 ? Math.min(productProductionProviderOutputLimitV1(input.task, input.contextText),
@@ -7830,20 +7831,20 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
       const remaining = input.attemptBudgetReservation!
       let repair: ChatOpeningRepairPlanV5 | null
       try {repair = await planOpeningRepair(output, failure.message)} catch (repairError) {
-        throw new ProductProductionDraftRejectedErrorV1(repairError instanceof Error ? repairError.message : String(repairError), paidUsage)
+        throw new ProductProductionDraftRejectedErrorV1(repairError instanceof Error ? (projectCopyErrorMessage(repairError) ?? repairError.message) : String(repairError), paidUsage)
       }
       if (repair && remaining.modelCalls > paidUsage.modelCalls && remaining.durationMs > paidUsage.durationMs) {
         try {await recordChatOpeningRepairV1(input, repair)} catch (recordError) {
-          throw new ProductProductionDraftRejectedErrorV1(recordError instanceof Error ? recordError.message : String(recordError), paidUsage)
+          throw new ProductProductionDraftRejectedErrorV1(recordError instanceof Error ? (projectCopyErrorMessage(recordError) ?? recordError.message) : String(recordError), paidUsage)
         }
-        throw new ProductProductionRetryableExecutionErrorV1(failure.message, paidUsage)
+        throw new ProductProductionRetryableExecutionErrorV1((projectCopyErrorMessage(failure) ?? failure.message), paidUsage)
       }
     }
     if (input.authorDraftJson || completeOpenModelDraft || (options.brief.characterChat?.version === 3
       && input.task.taskKey === 'content.product-module')) {
       // Legacy one-call contracts, unrepairable drafts and a rejected second
       // attempt stop with paid evidence. Only a frozen repair contract can retry.
-      throw new ProductProductionDraftRejectedErrorV1(failure.message, paidUsage)
+      throw new ProductProductionDraftRejectedErrorV1((projectCopyErrorMessage(failure) ?? failure.message), paidUsage)
     }
     Object.defineProperty(failure, 'productProductionUsage', {
       value: paidUsage, enumerable: false, configurable: false, writable: false,

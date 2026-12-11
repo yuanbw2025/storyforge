@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
 import type { ProductProductionBriefV3 } from '../types'
@@ -54,10 +55,10 @@ export function createAvgVisualPlanningExecutorV4(options: { brief: ProductProdu
       }
       if (input.task.executionMode !== 'model' && input.task.kind !== 'avg-v4-visual-requirements-compile'&&!isAvgVisualReuseTaskV4(input.task)) throw new Error(pt('avgPlanning45'))
       source = await readAvgVisualPlanningExecutionSourcesV4(input, brief)
-    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : pt('avgPlanning46'), zero()) }
+    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : pt('avgPlanning46'), zero()) }
     if (input.task.kind === 'avg-v4-visual-requirements-compile') return compileTask(input, source, started)
     if(isAvgVisualReuseTaskV4(input.task)){
-      try{return await reuseTask(input,source,brief,started)}catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?error.message:pt('avgPlanning47'),zero())}
+      try{return await reuseTask(input,source,brief,started)}catch(error){throw new ProductProductionDraftRejectedErrorV1(error instanceof Error?(projectCopyErrorMessage(error) ?? error.message):pt('avgPlanning47'),zero())}
     }
     const role = AVG_VISUAL_PLANNING_ROLES_V1.find(r => r.skillId === input.task.skillId)!
     const binding = input.capabilityBindings[0], targetArtifactKey = avgVisualRoleTargetV4(input.task, source.planning.scope)
@@ -81,7 +82,7 @@ export function createAvgVisualPlanningExecutorV4(options: { brief: ProductProdu
       // A source/command change during snapshot persistence must stop before
       // the single external request, while retaining the actual input proof.
       await readAvgVisualPlanningExecutionSourcesV4(input, brief)
-    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : pt('avgPlanning49'), zero()) }
+    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : pt('avgPlanning49'), zero()) }
     // Transport failures retain the established scheduler's authorization,
     // nonretryable-4xx and result-unknown classification. No local retry.
     const response = await options.runText({ ...(brief.instructionLocale ? { instructionLocale: brief.instructionLocale } : {}), projectId: input.scope.projectId, requirementKey: binding.requirementKey,
@@ -105,7 +106,7 @@ export function createAvgVisualPlanningExecutorV4(options: { brief: ProductProdu
       usage.storageBytes += new TextEncoder().encode(canonicalProductProductionJsonV2(artifact)).byteLength
       usage.durationMs = Date.now() - started
       return { artifacts: [artifact], passedGateIds: [...input.task.acceptanceGateIds], usage }
-    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? error.message : pt('avgPlanning53'), usage) }
+    } catch (error) { throw new ProductProductionDraftRejectedErrorV1(error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : pt('avgPlanning53'), usage) }
   }
 }
 

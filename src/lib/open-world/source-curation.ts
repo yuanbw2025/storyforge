@@ -1,4 +1,5 @@
 import type { LangCode } from "../../i18n/catalog"
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
@@ -768,7 +769,10 @@ async function previousBatchValidationFeedback(input: {
   } catch (error) {
     // Recompute from immutable response and deterministic validation. Never
     // alter the rejected candidate or send arbitrary provider commentary.
-    const diagnostic = `${outputHash}: ${(error instanceof Error ? error.message : String(error)).slice(0, 2_000)}`
+    const legacy = error instanceof Error ? error.message : String(error)
+    const locale = input.execution.instructionLocale
+    const message = locale === undefined ? legacy : projectCopyErrorMessage(error)?.formatNative(locale) ?? legacy
+    const diagnostic = `${outputHash}: ${message.slice(0, 2_000)}`
     // Only the first failed anchor is included, after the existing stable-key
     // and 800-character quote limits. No guessed replacement or extra source
     // read is introduced; the full rejected response remains immutable.
@@ -887,7 +891,7 @@ function knownPaidCurationFailure(
     || error instanceof ProductProductionRetryableExecutionErrorV1
     || error instanceof ProductProductionDraftRejectedErrorV1) return error
   return new ProductProductionRetryableExecutionErrorV1(
-    error instanceof Error ? error.message : String(error),
+    error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error),
     usage,
   )
 }
@@ -1587,7 +1591,7 @@ async function executeCuration(input: {
         })
       } catch (error) {
         throw new ProductProductionDraftRejectedErrorV1(
-          error instanceof Error ? error.message : String(error), zeroUsage(),
+          error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error), zeroUsage(),
         )
       }
       if (feedback) systems.set(batch.batchKey, systemPrompt(batch, feedback, input.execution.instructionLocale))
@@ -1643,19 +1647,19 @@ async function executeCuration(input: {
     if (error instanceof ProductProductionResultUnknownErrorV1) throw error
     if (error instanceof ProductProductionRetryableExecutionErrorV1) {
       throw new ProductProductionRetryableExecutionErrorV1(
-        error.message,
+        (projectCopyErrorMessage(error) ?? error.message),
         addTextOpenWorldTaskUsageV1(usage, error.usage),
       )
     }
     if (error instanceof ProductProductionDraftRejectedErrorV1) {
       throw new ProductProductionDraftRejectedErrorV1(
-        error.message,
+        (projectCopyErrorMessage(error) ?? error.message),
         addTextOpenWorldTaskUsageV1(usage, error.usage),
       )
     }
     if (usage.modelCalls > 0) {
       throw new ProductProductionRetryableExecutionErrorV1(
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error),
         usage,
       )
     }

@@ -1,3 +1,4 @@
+import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { formatProjectCopyText as sfProductionInstructionText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -530,12 +531,12 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
     }
     if (error instanceof ProductProductionRetryableExecutionErrorV1) {
       throw new ProductProductionRetryableExecutionErrorV1(
-        error.message,
+        (projectCopyErrorMessage(error) ?? error.message),
         usageForDraft(rejectedDraft, startedAt),
       )
     }
     throw new ProductProductionDraftRejectedErrorV1(
-      error instanceof Error ? error.message : String(error),
+      error instanceof Error ? (projectCopyErrorMessage(error) ?? error.message) : String(error),
       usageForDraft(rejectedDraft, startedAt),
     )
   }
