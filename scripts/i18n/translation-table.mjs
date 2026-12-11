@@ -3,7 +3,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { build } from 'esbuild'
-import { validateMessageCatalogs } from '../../src/i18n/message-contract.mjs'
+import { validateMessageCatalogs, messageParameters } from '../../src/i18n/message-contract.mjs'
+import { createHash } from 'node:crypto'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
 
 export const LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
@@ -183,10 +184,60 @@ export function catalogsFromTable(table, groups) {
   return { values, missing, unbound }
 }
 
+/** Availability only; exact native consumers are checked at their call sites.
+ * These are shipped client sources, never tests, smoke scripts or author data. */
+export const NATIVE_PROJECT_SOURCE_FILES = Object.freeze([
+  'scripts/desktop/http-transport.mjs',
+  'android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java',
+])
+export function nativeClientSourceKeys(root) {
+  const keys = new Set()
+  for (const relative of NATIVE_PROJECT_SOURCE_FILES) {
+    const file = path.join(root, relative)
+    if (!fs.existsSync(file)) continue
+    if (fs.lstatSync(file).isSymbolicLink()) throw Error('I18N_NATIVE_SOURCE_SYMLINK')
+    for (const match of fs.readFileSync(file, 'utf8').matchAll(/["'](\/source_[a-f0-9]{24})["']/g)) keys.add(match[1])
+  }
+  return [...keys].sort()
+}
+
+/** Project selected content-addressed rows; no second editable dictionary. */
+export function nativeClientSourceMessages(table, keys) {
+  if (table.version !== 1 || !same(table.columns, columns) || !Array.isArray(table.rows)
+    || new Set(keys).size !== keys.length) throw Error('I18N_NATIVE_SOURCE_TABLE_INVALID')
+  const selected = new Set(keys), rows = new Map()
+  for (const row of table.rows) if (row[0] === SOURCE_COLLECTION_CATALOG && selected.has(row[1])) {
+    if (rows.has(row[1])) throw Error('I18N_NATIVE_SOURCE_DUPLICATE')
+    rows.set(row[1], row)
+  }
+  const values = Object.fromEntries(LOCALES.map(locale => [locale, {}]))
+  for (const key of keys) {
+    const row = rows.get(key)
+    if (!/^\/source_[a-f0-9]{24}$/.test(key) || !row || row.length !== columns.length) throw Error('I18N_NATIVE_SOURCE_MISSING')
+    const originals = [row[2], row[3]].filter(value => typeof value === 'string'
+      && '/source_' + createHash('sha256').update(value).digest('hex').slice(0, 24) === key)
+    if (!originals.length) throw Error('I18N_NATIVE_SOURCE_IDENTITY_CHANGED')
+    const parameters = messageParameters(originals[0])
+    for (const [index, locale] of LOCALES.entries()) {
+      const value = row[index + 2]
+      if (typeof value !== 'string' || !value.trim()) throw Error('I18N_NATIVE_SOURCE_TRANSLATION_MISSING')
+      if (!same(messageParameters(value), parameters)) throw Error('I18N_NATIVE_SOURCE_PARAMETERS_CHANGED')
+      Object.defineProperty(values[locale], key, { value, enumerable: true })
+    }
+  }
+  return values
+}
+
 /** Native processes read generated assets, without loading the web application. */
 export function projectNativeClientResources(root, messages, catalog, write = false) {
   for (const values of Object.values(messages)) if (Object.values(values).some(value => typeof value !== 'string')) throw Error('Native client messages must be plain string entries')
-  const content = JSON.stringify({ version: 1, catalog, messages }, null, 2) + '\n'
+  const keys = nativeClientSourceKeys(root)
+  const sources = keys.length ? nativeClientSourceMessages(read(path.join(root, 'i18n/translations.json')), keys) : undefined
+  const projected = sources ? Object.fromEntries(LOCALES.map(locale => {
+    if (!messages[locale] || keys.some(key => Object.hasOwn(messages[locale], key))) throw Error('I18N_NATIVE_SOURCE_COLLISION')
+    return [locale, { ...messages[locale], ...sources[locale] }]
+  })) : messages
+  const content = JSON.stringify({ version: 1, catalog, messages: projected }, null, 2) + '\n'
   const targets = ['scripts/desktop/locales.json', 'android/app/src/main/assets/storyforge-native-locales.json']
   const differences = []
   for (const relative of targets) {
@@ -209,8 +260,15 @@ async function main() {
     console.log(`Translation table: ${table.rows.length} rows, six language columns`)
     return
   }
-  if (!['--check', '--write'].includes(mode)) throw Error('Use --extract, --refresh, --write or --check')
+  if (!['--check', '--write', '--write-native'].includes(mode)) throw Error('Use --extract, --refresh, --write, --write-native or --check')
   const { values, missing, unbound } = catalogsFromTable(read(file), groups)
+  if (mode === '--write-native') {
+    if (!values.has('domain:native-client') || missing.some(key => key.startsWith('domain:native-client/'))) throw Error('I18N_NATIVE_CLIENT_TRANSLATION_MISSING')
+    const differences = projectNativeClientResources(defaultRoot, values.get('domain:native-client'), read(path.join(defaultRoot, 'src/i18n/catalog.json')), true)
+    console.log(JSON.stringify({ scope: 'native-client-assets-only', files: differences, sourceKeys: nativeClientSourceKeys(defaultRoot).length,
+      wholeProjectAccepted: false, unboundSourceRows: unbound.length }))
+    return
+  }
   if (mode === '--write' && unbound.length) throw Error(`Complete collection, translation and runtime binding before generating resources: ${unbound.length} unbound source rows`)
   const differences = []
   for (const group of groups) {

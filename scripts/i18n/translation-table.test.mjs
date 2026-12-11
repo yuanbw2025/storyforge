@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {LOCALES,SOURCE_COLLECTION_CATALOG,tableFromCatalogs,catalogsFromTable,projectNativeClientResources} from './translation-table.mjs'
-import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
+import {LOCALES,SOURCE_COLLECTION_CATALOG,tableFromCatalogs,catalogsFromTable,projectNativeClientResources,nativeClientSourceMessages,nativeClientSourceKeys} from './translation-table.mjs'
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 
@@ -10,6 +11,37 @@ const group=()=>({id:'core',values:Object.fromEntries(LOCALES.map(locale=>[local
   count:{$plural:locale==='zh-CN'?{other:'{count} 项'}:{one:'{count} item',other:'{count} items'}},
   empty:'', numeric:12,
 }]))})
+
+test('native source projection preserves six master cells and rejects missing, changed or malformed translations',()=>{
+  const source='Invalid transfer {id}',key='/source_'+createHash('sha256').update(source).digest('hex').slice(0,24)
+  const row=[SOURCE_COLLECTION_CATALOG,key,'传输无效 {id}',source,'Transfert invalide {id}','Ungültige Übertragung {id}','Trasferimento non valido {id}','Transferencia no válida {id}']
+  const table={version:1,columns:['catalog','key',...LOCALES],rows:[row]}
+  const values=nativeClientSourceMessages(table,[key])
+  for(const[i,locale]of LOCALES.entries())assert.equal(values[locale][key],row[i+2])
+  for(const mutation of [t=>{t.rows[0][5]=null},t=>{t.rows[0][6]='Missing parameter'},t=>{t.rows[0][3]='Changed original'}]) {
+    const invalid=structuredClone(table);mutation(invalid);assert.throws(()=>nativeClientSourceMessages(invalid,[key]))
+  }
+  assert.throws(()=>nativeClientSourceMessages(table,[key,key]))
+  assert.throws(()=>nativeClientSourceMessages({...table,rows:[]},[key]))
+})
+
+test('native availability reads shipped source addresses and keeps core messages intact in both assets',()=>{
+  const root=mkdtempSync(join(tmpdir(),'storyforge-native-sources-'))
+  try{
+    const source='Invalid transfer',key='/source_'+createHash('sha256').update(source).digest('hex').slice(0,24)
+    mkdirSync(join(root,'scripts/desktop'),{recursive:true});mkdirSync(join(root,'i18n'))
+    writeFileSync(join(root,'scripts/desktop/http-transport.mjs'),`text('${key}');text('${key}')`)
+    writeFileSync(join(root,'i18n/translations.json'),JSON.stringify({version:1,columns:['catalog','key',...LOCALES],rows:[[SOURCE_COLLECTION_CATALOG,key,...LOCALES.map(locale=>locale==='en'?source:'Message '+locale)]]}))
+    const messages=Object.fromEntries(LOCALES.map(locale=>[locale,{title:'Core '+locale}]))
+    assert.deepEqual(nativeClientSourceKeys(root),[key]);projectNativeClientResources(root,messages,{},true)
+    for(const file of ['scripts/desktop/locales.json','android/app/src/main/assets/storyforge-native-locales.json']) {
+      const output=JSON.parse(readFileSync(join(root,file),'utf8'))
+      for(const locale of LOCALES){assert.equal(output.messages[locale].title,messages[locale].title);assert.ok(output.messages[locale][key])}
+    }
+    assert.deepEqual(projectNativeClientResources(root,messages,{}),[])
+    assert.throws(()=>projectNativeClientResources(root,Object.fromEntries(LOCALES.map(locale=>[locale,{[key]:'collision'}])),{}),/COLLISION/)
+  }finally{rmSync(root,{recursive:true,force:true})}
+})
 
 test('native build assets are projected from the same columns and stale or missing copies are detected',()=>{
   const root=mkdtempSync(join(tmpdir(),'storyforge-native-i18n-'))
