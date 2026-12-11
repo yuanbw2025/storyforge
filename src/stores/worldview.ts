@@ -78,7 +78,7 @@ function requireWritten(result: AdoptResult, fields: string[]) {
   }
 }
 
-function mergeAuthorWorldviewObjects(current: Worldview | undefined, patch: Record<string, unknown>) {
+export function mergeAuthorWorldviewObjects(current: Worldview | undefined, patch: Record<string, unknown>) {
   for (const [field, defaults] of [['divineDesign', EMPTY_DIVINE_DESIGN], ['naturalResources', EMPTY_NATURAL_RESOURCES]] as const) {
     const delta = patch[field]
     if (delta === undefined) continue
@@ -269,11 +269,11 @@ function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: Worksp
     const transaction = Dexie.currentTransaction!, owned = { transaction }
     return Dexie.Promise.resolve(Dexie.waitFor(resolveScope({ projectId: scope.projectId, scope })))
       .then(() => proof?.assertCommitAuthority())
-      .then(() => transaction.table('projects').get(scope.projectId)).then(project => {
-        if (project?.workspacePurpose !== 'independent-work') throw new Error('本机保存确认仅开放独立长篇。')
-        return transaction.table('works').get(scope.workId)
-      }).then(work => {
-        if (work?.kind !== 'novel' || work.novelProfile !== 'long') throw new Error('本机保存确认仅开放独立长篇。')
+      .then(() => Dexie.Promise.all([transaction.table('projects').get(scope.projectId), transaction.table('works').get(scope.workId)]))
+      .then(([project, work]) => {
+        const supported = project?.workspacePurpose === 'independent-work' && work?.novelProfile === 'long'
+          || project?.workspacePurpose === 'world-engine' && proof != null
+        if (!supported || work?.kind !== 'novel') throw new Error('故事核心保存需要独立长篇或已确认的世界叙事作品。')
         return Dexie.waitFor(readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }))
       }).then(rows => {
         if (rows.length > 1) throw new Error('故事核心记录不唯一，已保留草稿。')

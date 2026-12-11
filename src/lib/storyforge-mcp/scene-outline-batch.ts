@@ -28,7 +28,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
-import { assertMcpNovelOutlineOwner } from './chapters'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { outlineMcpAuthority, readMcpOutlineTree } from './outline'
 import type { McpResult } from './receipts'
 
@@ -89,7 +89,7 @@ async function listNativeRuns(owner: Owner) {
 }
 
 async function requireRun(owner: Owner, runId: number) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const snapshot = await readAgentRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const nodeIds = snapshot.contract.scope.outlineNodeIds ?? []
   const conversation = await db.agentConversations.get(snapshot.run.conversationId ?? 0)
@@ -125,7 +125,7 @@ async function describe(owner: Owner, original: Awaited<ReturnType<typeof requir
 }
 
 export async function getMcpSceneOutlineBatch(owner: Owner, runId?: number) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const current = runId ?? active.get(owner.scope.workId)?.runId ?? (await listNativeRuns(owner)).ids[0]
   return current === undefined ? { run: null } : describe(owner, await requireRun(owner, current))
 }

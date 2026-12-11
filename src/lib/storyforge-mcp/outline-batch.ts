@@ -22,7 +22,7 @@ import { parseAgentEventPayload } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
-import { assertMcpNovelOutlineOwner } from './chapters'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { outlineMcpAuthority, readMcpOutlineTree } from './outline'
 import type { McpResult } from './receipts'
 
@@ -46,7 +46,7 @@ export type McpOutlineBatchReview = {
 }
 
 async function readBatch(owner: Owner, batchGroupId?: string) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const active = activeOutlineBatchV1(owner.scope)
   const members = await listOutlineBatchMembersV1(owner.scope, batchGroupId)
   const group = batchGroupId ?? active ?? members[0]?.batch.batchGroupId

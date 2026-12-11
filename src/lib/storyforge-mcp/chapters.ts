@@ -21,7 +21,7 @@ export function isMcpIndependentShortNovel(owner: WorkspaceOwnershipResolution) 
   return owner.project.workspacePurpose === 'independent-work' && effectiveNovelProfile(owner.work) === 'short'
 }
 
-export function assertMcpNovelOutlineOwner(owner: WorkspaceOwnershipResolution) {
+export function assertMcpNarrativeWorkbenchOwner(owner: WorkspaceOwnershipResolution) {
   assertMcpNovelOwner(owner)
   if (owner.project.workspacePurpose === 'independent-work' && effectiveNovelProfile(owner.work) !== 'long') throw mcpUnavailable()
 }

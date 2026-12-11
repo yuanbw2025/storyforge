@@ -9366,6 +9366,161 @@ test('MCP uses the native longform worldview source, candidate revisions and ado
   }
 })
 
+test('MCP edits the independent World fields and keeps its story core in the original Work', async ({ page }) => {
+  test.setTimeout(110_000)
+  const baseUrl = 'https://mcp-worldview-owner.invalid/v1'
+  const model = 'worldview-owner-fixture'
+  const authorOrigin = '  作者先写下海图的来历。\n\n保留空白。  '
+  const raw = JSON.stringify({ field: 'worldOrigin', value: '旧海图出自南归的船队。' })
+  const revised = '旧海图由南归船队的幸存者共同绘制。'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'worldview-owner-fixture',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON()
+    expect(request).toMatchObject({ model })
+    expect(JSON.stringify(request)).toContain('海图的来历')
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 90, completion_tokens: 34 } } })
+  })
+  await openHome(page)
+  const world = await createFixture(page, 'world-engine', '有两部叙事作品的世界')
+  const fixture = await page.evaluate(async projectId => {
+    const worksPath = '/storyforge/src/lib/workspace/works.ts'
+    const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const groupsPath = '/storyforge/src/stores/world-group.ts'
+    const { createWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+    const { resolveScopeLike } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { useWorldGroupStore } = await import(groupsPath) as typeof import('../../src/stores/world-group')
+    const scope = await resolveScopeLike(projectId)
+    const groups = useWorldGroupStore.getState()
+    await groups.enableMultiWorld(scope, { async assertCurrent() {}, async record() {} })
+    const first = await groups.ensurePrimaryGroup(scope)
+    const second = await groups.createGroup({ projectId, name: '外海世界组', description: '', type: 'parallel', order: 1 }, scope)
+    const sibling = await createWorldWork(projectId, { title: '同世界的另一部叙事作品' })
+    return { scope, first, second, sibling: sibling.id! }
+  }, world.projectId)
+  const settings = './home/settings?project=' + world.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const settle = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const group = { worldGroupId: fixture.first }
+  const view = async (worldGroupId: number) => (await invoke(client, 'worldview_fields', { worldGroupId })).result!
+  const save = (requestKey: string, field: string, expectedRevision: unknown, value: unknown) =>
+    invoke(client, 'worldview_field_save', { ...group, field, expectedRevision, requestKey, value })
+  const reveal = async (field: string, worldGroupId: number, requestKey: string) => {
+    const response = await settle(await invoke(client, 'worldview_field_read', {
+      field, worldGroupId, sourceHash: (await view(worldGroupId)).sourceHash, requestKey,
+    }), 'completed')
+    return readAndReleaseMcpJson(client, response.result!.attachment as McpTestAttachment)
+  }
+  const core = async () => ((await invoke(client, 'story_core_fields')).result?.fields as
+    { field: string; recordId: number | null; expectedRevision: string }[]).find(item => item.field === 'logline')!
+  try {
+    expect((await invoke(client, 'worldview_fields')).result).toMatchObject({ requiresGroup: true, recordRevision: null })
+    const start = await view(fixture.first)
+    expect((await invoke(client, 'worldview_field_save', {
+      worldGroupId: 999999, field: 'worldOrigin', expectedRevision: start.recordRevision, requestKey: 'world-fields-foreign-group', value: '越界',
+    })).state).toBe('not_available')
+    expect((await save('world-fields-invalid-subfield', 'divineDesign', start.recordRevision, { divineRank: true })).state).toBe('invalid_input')
+    const original = await settle(await save('world-fields-create-origin', 'worldOrigin', start.recordRevision, authorOrigin), 'committed')
+    expect((await reveal('worldOrigin', fixture.first, 'world-fields-origin-exact')).value).toBe(authorOrigin)
+    expect((await reveal('worldOrigin', fixture.second, 'world-fields-other-group')).value).toBe('')
+    expect((await save('world-fields-stale-record', 'worldOrigin', start.recordRevision, '无效旧确认')).state).toBe('conflict')
+    const waiting = await save('world-fields-stale-confirmation', 'worldOrigin', original.result?.recordRevision, '不该覆盖的旧输入')
+    await page.evaluate(async ({ scope, worldGroupId }) => {
+      const path = '/storyforge/src/stores/worldview.ts'
+      const { useWorldviewStore } = await import(path) as typeof import('../../src/stores/worldview')
+      await useWorldviewStore.getState().saveWorldview({ projectId: scope.projectId, worldGroupId, worldStructure: '作者刚保存的海岸。' }, scope)
+    }, { scope: fixture.scope, worldGroupId: fixture.first })
+    await settle(waiting, 'conflict')
+
+    const firstDivinity = { hasDivinity: true, divineRank: '初潮一阶', divineNames: '灯塔北哨' }
+    await settle(await save('world-fields-set-divinity', 'divineDesign', (await view(fixture.first)).recordRevision, firstDivinity), 'committed')
+    const deityRules = '不得跨过旧潮门。\n'
+    const partial = await save('world-fields-update-divinity', 'divineDesign', (await view(fixture.first)).recordRevision, { divineRules: deityRules })
+    await expect(dialog.getByText(/"hasDivinity": true/).first()).toBeVisible()
+    const updated = await settle(partial, 'committed')
+    expect((await reveal('divineDesign', fixture.first, 'world-fields-read-divinity')).value)
+      .toEqual({ ...firstDivinity, divineRules: deityRules })
+    await simulateMcpReplyLoss(page, updated.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: updated.operationId })).toEqual(updated)
+    const atomic = await save('world-fields-fail-receipt', 'divineDesign', updated.result?.recordRevision, { hasDivinity: false })
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: { authorEditReceipt?: unknown }) => {
+        if (!(changes.authorEditReceipt as { worldviewFieldChange?: unknown } | undefined)?.worldviewFieldChange) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        sessionStorage.setItem('worldview-receipt-fault', 'reached')
+        throw new Error('Injected native worldview snapshot receipt failure')
+      }
+      db.snapshots.hook('updating', fail)
+    })
+    await settle(atomic, 'needs_verification')
+    expect(await page.evaluate(() => sessionStorage.getItem('worldview-receipt-fault'))).toBe('reached')
+    expect((await view(fixture.first)).recordRevision).toBe(updated.result?.recordRevision)
+    await settle(await save('world-fields-retry-author-save', 'divineDesign', updated.result?.recordRevision, { hasDivinity: false }), 'committed')
+    expect((await reveal('divineDesign', fixture.first, 'world-fields-read-retried')).value)
+      .toEqual({ ...firstDivinity, divineRules: deityRules, hasDivinity: false })
+
+    const field = await core()
+    expect(field.recordId).toBeNull()
+    const storyText = '  守灯人的来信。\n\n保留原稿空白。  '
+    await settle(await invoke(client, 'story_core_field_save', {
+      requestKey: 'world-fields-story-core', field: field.field, expectedRevision: field.expectedRevision, value: storyText,
+    }), 'committed')
+    const story = await settle(await invoke(client, 'story_core_field_read', {
+      requestKey: 'world-fields-story-core-original', field: field.field, expectedRevision: (await core()).expectedRevision,
+    }), 'completed')
+    expect((await readMcpAttachment(client, story.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(storyText)
+
+    const request = await invoke(client, 'worldview_field_generate', { ...group, field: 'worldOrigin',
+      sourceHash: (await view(fixture.first)).sourceHash, mode: 'rewrite', requestKey: 'world-fields-start-generation', authorInstruction: '完善海图的来历' })
+    expect(calls).toBe(0)
+    const generated = await settle(request, 'candidate_ready')
+    const ref = { runId: generated.result?.runId, candidateHash: generated.result?.candidateHash }
+    expect((await reveal('worldOrigin', fixture.first, 'world-fields-prior-to-adoption')).value).toBe(authorOrigin)
+    const revisedCandidate = await settle(await invoke(client, 'worldview_candidate_revise', { ...ref, requestKey: 'world-fields-revise-candidate',
+      draft: JSON.stringify({ field: 'worldOrigin', value: revised }) }), 'candidate_ready')
+    expect((await invoke(client, 'worldview_candidate_adopt', { ...ref, requestKey: 'world-fields-old-candidate' })).state).toBe('conflict')
+    const current = await invoke(client, 'worldview_candidate_get', { runId: ref.runId })
+    const reply = await settle(await invoke(client, 'worldview_run_received_read', { runId: ref.runId,
+      expectedLastSequence: current.result?.lastSequence, requestKey: 'world-fields-original-response' }), 'completed')
+    expect((await readMcpAttachment(client, reply.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const adopted = await settle(await invoke(client, 'worldview_candidate_adopt', { ...ref, requestKey: 'world-fields-adopt-candidate',
+      candidateHash: revisedCandidate.result?.revisedCandidateHash }), 'committed')
+    expect((await reveal('worldOrigin', fixture.first, 'world-fields-read-adopted')).value).toBe(revised)
+    expect(calls).toBe(1)
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: adopted.operationId })).toEqual(adopted)
+
+    await page.evaluate(async ({ scope, sibling }) => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { selectWorldWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await selectWorldWork(scope, { kind: 'activate', workId: sibling })
+    }, { scope: fixture.scope, sibling: fixture.sibling })
+    expect((await invoke(client, 'worldview_fields', group)).state).toBe('not_available')
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权读取当前工作区')
+    expect((await core()).recordId).toBeNull()
+    expect((await invoke(client, 'worldview_candidate_get', { runId: ref.runId })).state).toBe('not_available')
+    expect((await reveal('worldOrigin', fixture.first, 'world-fields-shared-with-sibling')).value).toBe(revised)
+    expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_worldview_field_save')
+  } finally { await client.close() }
+})
+
 test('MCP confirms native short-novel forms, resolves review issues and reopens the saved draft', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
@@ -15726,7 +15881,12 @@ test('MCP saves the exact longform story core text through the original author e
   } finally { await client.close() }
 })
 
-test('MCP generates native story core candidates with original replies and exact author adoption', async ({ page }) => {
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP generates native story core candidates with original replies and exact author adoption in ' + purpose,
+    async ({ page }) => checkMcpStoryCoreGeneration(page, purpose))
+}
+
+async function checkMcpStoryCoreGeneration(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(150_000)
   const baseUrl = 'https://story-core-mcp.invalid/v1'
   const model = 'story-core-fixture-model'
@@ -15748,12 +15908,12 @@ test('MCP generates native story core candidates with original replies and exact
       usage: { prompt_tokens: 55, completion_tokens: 40, total_tokens: 95 } } })
   })
   await openHome(page)
-  const scope = await page.evaluate(async () => {
+  const scope = await page.evaluate(async purpose => {
     const path = '/storyforge/src/lib/workspace/create-workspace.ts'
     const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
     return (await createWorkspace({ name: '潮门的下一个早晨', description: '守灯人换班之后，发现原计划返航的船没有出现。', genres: ['fantasy'],
-      status: 'drafting', targetWordCount: 30_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })).scope
-  })
+      status: 'drafting', targetWordCount: 30_000 }, { purpose, kind: 'novel', novelProfile: 'long' })).scope
+  }, purpose)
   await page.goto('./home/settings?project=' + scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   try {
@@ -15848,7 +16008,7 @@ test('MCP generates native story core candidates with original replies and exact
     expect(nav.result?.path).toBe('/home/tasks?run=' + runId)
     await expect(page.getByRole('region', { name: '任务详情' })).toBeVisible()
   } finally { await client.close() }
-})
+}
 
 test('MCP uses the native Character Agent and saves the approved new character in the selected World group', async ({ page }) => {
   test.setTimeout(80_000)

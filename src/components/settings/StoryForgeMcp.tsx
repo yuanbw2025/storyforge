@@ -503,6 +503,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_adaptation_source_read: '读取选定的改编原作材料',
   storyforge_adaptation_source_sync: '确认备份与同步改编原著',
   storyforge_worldview_field_read: '披露选定的已保存世界观字段',
+  storyforge_worldview_field_save: '保存作者确认的世界观字段',
   storyforge_worldview_field_generate: '生成长篇世界观字段候选',
   storyforge_worldview_candidate_read: '披露选定的世界观候选',
   storyforge_worldview_candidate_revise: '保存修改后的世界观候选',
@@ -2212,6 +2213,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{[approval.worldview.field, approval.worldview.worldGroupName, approval.worldview.mode].filter(Boolean).join(' · ')}</p>
       {approval.worldview.instruction && <p>{approval.worldview.instruction}</p>}
       {approval.worldview.sourceHash && <p className="break-all">{zh ? '来源校验' : 'Source hash'} <code>{approval.worldview.sourceHash}</code></p>}
+      {approval.worldview.authorEdit && <>
+        <p>{zh ? '当前字段内容' : 'Current field value'}<br />{approval.worldview.authorEdit.before}</p>
+        <p>{zh ? '拟保存的字段内容' : 'Proposed field value'}<br />{approval.worldview.authorEdit.after}</p>
+      </>}
       {approval.worldview.draft && <p>{zh ? '当前候选' : 'Current candidate'}<br />{approval.worldview.draft}</p>}
       {approval.worldview.revisedDraft && <p>{zh ? '修改后的候选' : 'Revised candidate'}<br />{approval.worldview.revisedDraft}</p>}
     </div>}

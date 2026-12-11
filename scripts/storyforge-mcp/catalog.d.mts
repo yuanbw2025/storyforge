@@ -1083,6 +1083,7 @@ export interface McpToolArguments {
   storyforge_work_release_list: { beforeVersion?: number }
   storyforge_worldview_fields: { worldGroupId?: number }
   storyforge_worldview_field_read: RequestKey & WorldviewField & { sourceHash: string }
+  storyforge_worldview_field_save: RequestKey & WorldviewField & { expectedRevision: string; value: string | Record<string, string | boolean> }
   storyforge_worldview_field_generate: RequestKey & WorldviewField & { sourceHash: string; mode: 'expand' | 'rewrite' | 'polish'; authorInstruction?: string }
   storyforge_worldview_candidate_get: { runId: number }
   storyforge_worldview_run_received_read: RequestKey & { runId: number; expectedLastSequence: number }

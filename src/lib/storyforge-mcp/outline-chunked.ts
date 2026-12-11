@@ -18,7 +18,7 @@ import { readOutlineGenerationRunStateV1 } from '../outline/harness'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpNovelOutlineOwner } from './chapters'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { outlineMcpAuthority, readMcpOutlineTree } from './outline'
 import type { McpResult } from './receipts'
 
@@ -67,7 +67,7 @@ function requireChoice(session: ChunkedOutlineSession, choiceId: string) {
 }
 
 async function readSession(owner: Owner, input: Pick<Read, 'volumeId' | 'sessionId' | 'expectedLastSequence'>) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const session = await readChunkedOutlineSession(owner.scope, { volumeId: input.volumeId, sessionId: input.sessionId, includeTerminal: true })
   if (!session) throw mcpUnavailable()
   if (session.sequence !== input.expectedLastSequence) throw conflict()
@@ -193,7 +193,7 @@ async function recordedResult(session: ChunkedOutlineSession, operation: Operati
 }
 
 export async function recoverMcpChunkedOutline(owner: Owner, operationId: string): Promise<McpResult | undefined> {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const session = await readChunkedOutlineOperation(owner.scope, await fingerprint(operationId))
   if (!session?.operation) return undefined
   if (!session.operation.outcome) return { state: 'needs_verification', result: await describe(session) }

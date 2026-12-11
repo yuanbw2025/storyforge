@@ -27,7 +27,7 @@ import { parseAgentEventPayload, type AgentConversation, type OutlineNode } from
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpNovelOutlineOwner } from './chapters'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import { outlineMcpAuthority, readMcpOutlineTree } from './outline'
 import type { McpResult } from './receipts'
@@ -159,7 +159,7 @@ export async function startMcpOutlineGeneration(owner: Owner, auth: McpAuthoriza
 }
 
 async function requireRun(owner: Owner, runId: number) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const original = await readOutlineGenerationRunStateV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const { snapshot, candidate } = original
   const [binding, ...other] = snapshot.contract.executionBindings ?? []
@@ -202,7 +202,7 @@ function originalStartResult(run: Run): McpResult {
 }
 
 export async function getMcpOutlineGeneration(owner: Owner, runId?: number) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const id = runId ?? activeRuns.get(owner.scope.workId)?.runId ?? (await restoreLatestOutlineGenerationCandidateV1(owner.scope))?.runId
   return id == null ? { run: null } : describe(await requireRun(owner, id))
 }

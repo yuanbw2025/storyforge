@@ -15,9 +15,9 @@ import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { MCP_MASTER_CONVERSATION, readMcpMasterAuthoringRun, readMcpMasterAuthoringSource } from './master-authoring'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
 import { readMcpStoryCoreField } from './story-core'
 
 const SKILL = 'world-origin.story-core' as const
@@ -29,7 +29,7 @@ type Revise = McpToolArguments['storyforge_story_core_candidate_revise']
 type Decide = McpToolArguments['storyforge_story_core_candidate_decide']
 
 export async function getMcpStoryCoreSource(owner: Owner, requested?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   return readMcpMasterAuthoringSource(owner, SKILL, requested)
 }
 
@@ -78,7 +78,7 @@ export async function generateMcpStoryCore(owner: Owner, auth: McpAuthorization,
 }
 
 export async function getMcpStoryCoreRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const run = await readMcpMasterAuthoringRun(owner, SKILL, runId, expectedLastSequence)
   return { ...run, summary: { ...run.summary, field: resolveStoryCoreFieldV1(run.task.instruction) } }
 }

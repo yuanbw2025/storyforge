@@ -1,10 +1,13 @@
+import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useBackupStore } from '../../stores/backup'
+import { mergeAuthorWorldviewObjects, useWorldviewStore } from '../../stores/worldview'
 import { resolveAuthorLengthIntentV1 } from '../ai/author-length-intent'
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
 import { createMasterAgentPlan } from '../agent/orchestrator'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import {
   adoptWorldviewMasterCandidateV2, endWorldviewMasterRunV2, findEndableWorldviewRunV2, readWorldviewReceivedContentV2,
   rejectWorldviewMasterCandidateV2, restoreWorldviewFieldMasterV2,
@@ -15,28 +18,28 @@ import { WORLDVIEW_FIELD_SKILL_V2, WORLDVIEW_FULL_SOURCE_KEYS_V2, worldviewTarge
 import { readWorldviewCandidateV2 } from '../agent/worldview-expansion-runtime'
 import { captureRegisteredContextSourceV2 } from '../registry/assemble-context'
 import { WORLDVIEW_GENERATABLE_FIELD_SPECS } from '../registry/field-registry'
-import { parseAgentEventPayload, type WorldGroup } from '../types'
+import { parseAgentEventPayload, type WorldGroup, type Worldview } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { readOwnedRows } from '../workspace/scope'
+import { assertWorkContentRevisionRowInTransactionV1, readOwnedRows, readWorkContentRevisionRowsInTransactionV1 } from '../workspace/scope'
+import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import {
-  assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization,
+  assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization,
 } from './authorization'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+import { applyMcpWorkEditWithReceipt } from './work-edit-receipts'
 
 const CONVERSATION = 'master-authoring'
 
 type Owner = WorkspaceOwnershipResolution
 type FieldRequest = McpToolArguments['storyforge_worldview_field_read']
+type FieldSave = McpToolArguments['storyforge_worldview_field_save']
 type Generate = McpToolArguments['storyforge_worldview_field_generate']
 type CandidateRef = Pick<McpToolArguments['storyforge_worldview_candidate_read'], 'runId' | 'candidateHash'>
 type RunRef = Pick<McpToolArguments['storyforge_worldview_run_received_read'], 'runId' | 'expectedLastSequence'>
 
-function assertLongform({ project, work }: Owner) {
-  if (project.workspacePurpose !== 'independent-work' || work.kind !== 'novel' || work.novelProfile === 'short') throw mcpUnavailable()
-}
-
 async function selectGroup(owner: Owner, requestedId?: number) {
-  assertLongform(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const groups = owner.project.enableMultiWorld
     ? (await readOwnedRows<WorldGroup>(owner.scope, 'worldGroups', { owner: 'world' }))
       .map(({ id, name }) => ({ id, name }))
@@ -56,9 +59,24 @@ async function readSources(owner: Owner, worldGroupId: number | null) {
   }
 }
 
+async function readWorldviewRecord(owner: Owner, worldGroupId: number | null, transaction?: Transaction) {
+  const rows = transaction
+    ? await readWorkContentRevisionRowsInTransactionV1<Worldview>(transaction, owner.scope, 'worldviews', { owner: 'world' })
+    : await readOwnedRows<Worldview>(owner.scope, 'worldviews', { owner: 'world' })
+  const records = rows.filter(row => (row.worldGroupId ?? null) === worldGroupId)
+  if (records.length > 1) throw new McpActionError('conflict', 'Resolve the duplicate native worldview records before editing this World.')
+  return records[0]
+}
+
+function worldviewRecordRevision(owner: Owner, worldGroupId: number | null, record: Worldview | undefined) {
+  return hashCanonicalValueInTransactionV1({ worldId: owner.scope.worldId, worldGroupId, record: record ?? null })
+}
+
 export async function listMcpWorldviewFields(owner: Owner, args: McpToolArguments['storyforge_worldview_fields']) {
   const { groups, selected, needsGroup } = await selectGroup(owner, args.worldGroupId)
   const source = needsGroup ? null : await readSources(owner, args.worldGroupId ?? null)
+  const worldGroupId = selected?.id ?? null
+  const recordRevision = needsGroup ? null : worldviewRecordRevision(owner, worldGroupId, await readWorldviewRecord(owner, worldGroupId))
   const conversation = needsGroup ? null : await readActiveAgentConversationV1(owner.scope, CONVERSATION, args.worldGroupId ?? null)
   const activeRun = conversation?.id == null ? null : await findEndableWorldviewRunV2({ scope: owner.scope, conversationId: conversation.id })
   const activity = conversation?.id == null ? [] : await readAgentEvents(conversation.id, owner.scope)
@@ -69,7 +87,7 @@ export async function listMcpWorldviewFields(owner: Owner, args: McpToolArgument
   const pendingCandidate = pendingEvent?.durableRunId == null ? null
     : (await getMcpWorldviewCandidate(owner, pendingEvent.durableRunId)).status
   return {
-    owner: owner.scope, groups, worldGroupId: selected?.id ?? null, requiresGroup: needsGroup,
+    owner: owner.scope, groups, worldGroupId, requiresGroup: needsGroup, recordRevision,
     sourceHash: source?.sourceHash ?? null, activeRunId: activeRun?.runId ?? null, pendingCandidate,
     fields: WORLDVIEW_GENERATABLE_FIELD_SPECS.map(({ field, aiGeneration }) => ({
       field, ...aiGeneration, hasValue: source ? Boolean(worldviewTargetTextV2(source.baseline.values[field]).trim()) : null,
@@ -86,6 +104,80 @@ export async function readMcpWorldviewField(owner: Owner, input: FieldRequest) {
   const { baseline, sourceHash } = await readSources(owner, worldGroupId)
   if (sourceHash !== input.sourceHash) throw new McpActionError('conflict', 'The worldview sources changed. Read them again.')
   return { spec, sourceHash, worldGroupId, worldGroupName: selected?.name, value: baseline.values[spec.field] }
+}
+
+export async function previewMcpWorldviewSave(owner: Owner, input: FieldSave) {
+  const { selected, needsGroup } = await selectGroup(owner, input.worldGroupId)
+  if (needsGroup) throw new McpActionError('invalid_input', 'Choose a group from the authorized World before editing.')
+  const spec = WORLDVIEW_GENERATABLE_FIELD_SPECS.find(item => item.field === input.field)
+  if (!spec || (spec.aiGeneration.kind === 'text') !== (typeof input.value === 'string')) {
+    throw new McpActionError('invalid_input', 'Supply the author value for the registered worldview field.')
+  }
+  const worldGroupId = selected?.id ?? null
+  const row = await readWorldviewRecord(owner, worldGroupId)
+  if (input.expectedRevision !== worldviewRecordRevision(owner, worldGroupId, row)) {
+    throw new McpActionError('conflict', 'The saved World record changed. Read its current record revision.')
+  }
+  const { field } = spec
+  const before = row?.[field]
+  let after: NonNullable<Worldview[typeof field]>
+  try {
+    after = mergeAuthorWorldviewObjects(row, { [field]: input.value })[field] as typeof after
+  } catch (error) {
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The worldview field value is invalid.')
+  }
+  const valueHash = hashCanonicalValueInTransactionV1(after)
+  return { field, label: spec.aiGeneration.label, worldGroupId, worldGroupName: selected?.name, row, valueHash,
+    beforeText: typeof before === 'string' ? before : JSON.stringify(before, null, 2) ?? '',
+    afterText: typeof after === 'string' ? after : JSON.stringify(after, null, 2),
+    changed: valueHash !== hashCanonicalValueInTransactionV1(before ?? '') }
+}
+
+export async function recoverMcpWorldviewSave(owner: Owner, operationId: string) {
+  const proof = await readMcpSnapshotAuthorProof(owner, operationId)
+  if (!proof?.receipt.worldviewFieldChange) return undefined
+  return { ...proof.receipt.worldviewFieldChange, snapshotId: proof.snapshotId,
+    recordRevision: proof.receipt.postStateHash, changed: true }
+}
+
+export async function saveMcpWorldviewField(owner: Owner, auth: McpAuthorization, input: FieldSave, operationId: string) {
+  const { field, label, row, worldGroupId, valueHash, changed } = await previewMcpWorldviewSave(owner, input)
+  if (!changed) return { changed, field, worldGroupId, recordId: row?.id ?? null, recordRevision: input.expectedRevision, valueHash }
+  const { scope, project } = owner
+  return applyMcpWorkEditWithReceipt(() => recoverMcpWorldviewSave(owner, operationId), async () => {
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改「' + label + '」前', 'manual', project.workspaceUid,
+      { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+    await useWorldviewStore.getState().saveWorldview({ id: row?.id, projectId: scope.projectId, worldGroupId, [field]: input.value }, scope, undefined, {
+      async assertCurrent(transaction) {
+        guardMcpTransaction(auth, transaction)
+        await assertWorkspaceCommitAuthority(auth, transaction)
+        const currentProject = await transaction.table('projects').get(scope.projectId)
+        if (Boolean(currentProject?.enableMultiWorld) !== (worldGroupId !== null)) {
+          throw new McpActionError('conflict', 'The World’s group settings changed during author review.')
+        }
+        if (worldGroupId !== null) {
+          const group = await transaction.table('worldGroups').get(worldGroupId)
+          if (!group || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'worldGroups', group, { owner: 'world' })) {
+            throw mcpUnavailable()
+          }
+        }
+        const actual = await readWorldviewRecord(owner, worldGroupId, transaction)
+        if (worldviewRecordRevision(owner, worldGroupId, actual) !== input.expectedRevision) {
+          throw new McpActionError('conflict', 'The saved World record changed during author review.')
+        }
+      },
+      async record(recordId, transaction) {
+        const saved = await readWorldviewRecord(owner, worldGroupId, transaction)
+        if (saved?.id !== recordId || hashCanonicalValueInTransactionV1(saved[field]) !== valueHash) {
+          throw new Error('The exact saved worldview field could not be verified.')
+        }
+        await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
+          operationId, changedRecords: 1, changeCount: 1, postStateHash: worldviewRecordRevision(owner, worldGroupId, saved),
+          worldviewFieldChange: { field, worldGroupId, recordId, valueHash },
+        }, transaction)
+      },
+    })
+  })
 }
 
 export async function prepareMcpWorldviewGeneration(owner: Owner, input: Generate) {
@@ -139,7 +231,7 @@ export async function generateMcpWorldviewCandidate(
 }
 
 export async function getMcpWorldviewCandidate(owner: Owner, runId: number) {
-  assertLongform(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const run = await restoreWorldviewFieldMasterV2(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const [candidate] = run.candidates
   const candidateEvidence = candidate?.payload.worldviewFieldV2

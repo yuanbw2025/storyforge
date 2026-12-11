@@ -119,6 +119,7 @@ export interface SnapshotAuthorEditReceiptV1 {
     itemIds: number[]; modeEnabled?: boolean; migratedWorldCount?: number; migratedRecordCount?: number;
     affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
+  worldviewFieldChange?: { field: string; worldGroupId: number | null; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }
   detailedOutlineDecision?: { outlineNodeId: number; runId: number; candidateHash: string; action: 'adopt' | 'reject'; receiptHash: string | null }

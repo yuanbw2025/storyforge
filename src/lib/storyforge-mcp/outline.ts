@@ -13,7 +13,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpEditableNovel, assertMcpNovelOutlineOwner } from './chapters'
+import { assertMcpEditableNovel, assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type ReadOutline = McpToolArguments['storyforge_work_outline_read']
@@ -54,7 +54,7 @@ function readTransaction<T>(read: () => Promise<T>) {
 }
 
 export async function readMcpOutlineTree(owner: Owner) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const rows = (await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' }))
     .map(normalizeOutlineNode).sort((a, b) => a.id! - b.id!)
   const expectedRevision = hashCanonicalValueInTransactionV1(rows.map(row => ({

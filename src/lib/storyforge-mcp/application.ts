@@ -177,6 +177,7 @@ type WorldviewConsent = {
   instruction?: string
   draft?: string
   revisedDraft?: string
+  authorEdit?: { before: string; after: string }
 }
 const worldviewDecisions = {
   storyforge_worldview_candidate_revise: 'revise',
@@ -3118,6 +3119,11 @@ export class McpApplication {
       const result = await recoverMcpStoryCoreSave(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
+    if (row.name === 'storyforge_worldview_field_save') {
+      const { recoverMcpWorldviewSave } = await import('./worldview')
+      const result = await recoverMcpWorldviewSave(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_work_chapter_save' || row.name === 'storyforge_work_text_replace_apply'
       || row.name === 'storyforge_work_manuscript_replace_apply') {
       if (this.executing.has(row.id)) return result
@@ -5697,6 +5703,12 @@ export class McpApplication {
       else pending.screenplay = selection
       pending.adaptationAuthorReviewHash = reviewHash
     }
+    if (command.name === 'storyforge_worldview_field_save') {
+      const { previewMcpWorldviewSave } = await import('./worldview')
+      const review = await previewMcpWorldviewSave(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.worldview = { field: review.label, worldGroupName: review.worldGroupName,
+        authorEdit: { before: review.beforeText, after: review.afterText } }
+    }
     if (command.name === 'storyforge_worldview_field_read' || command.name === 'storyforge_worldview_field_generate') {
       const api = await import('./worldview')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6370,6 +6382,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
         || command.name === 'storyforge_story_core_field_save'
+        || command.name === 'storyforge_worldview_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'
         || command.name === 'storyforge_work_outline_write'
         || command.name === 'storyforge_work_scene_outline_write'
@@ -8824,6 +8837,11 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify({ field: spec.field, value, sourceHash, worldGroupId }, null, 2)], { type: 'application/json' })
       return { state: 'completed', result: { field: spec.field, sourceHash, worldGroupId,
         attachment: await this.attachments.add(blob, 'worldview-' + spec.field + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_worldview_field_save') {
+      const { saveMcpWorldviewField } = await import('./worldview')
+      const result = await saveMcpWorldviewField(owner, this.auth, command.args, row.id)
+      return { state: result.changed ? 'committed' : 'completed', result }
     }
     if (command.name === 'storyforge_worldview_field_generate') {
       if (!pending.worldviewGeneration) throw mcpUnavailable()

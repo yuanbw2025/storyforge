@@ -12,7 +12,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpEditableNovel, assertMcpNovelOutlineOwner } from './chapters'
+import { assertMcpEditableNovel, assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type WriteScene = McpToolArguments['storyforge_work_scene_outline_write']
@@ -32,7 +32,7 @@ function sceneHash(node: OutlineNode, detail: DetailedOutline | undefined) {
 }
 
 async function loadSceneOutline(owner: Owner, nodeId: number) {
-  assertMcpNovelOutlineOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const node = await db.outlineNodes.get(nodeId)
   if (node?.type !== 'chapter' || !await assertRecordInScope(owner.scope, 'outlineNodes', node, { owner: 'work' })) throw mcpUnavailable()
   const rows = await db.detailedOutlines.where('outlineNodeId').equals(nodeId).toArray()
