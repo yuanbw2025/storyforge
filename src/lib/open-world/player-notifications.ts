@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfNotificationText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
@@ -243,6 +245,7 @@ function effectDetail(
   effect: TextOpenWorldEffectDefinitionV1,
   modules: TextOpenWorldParsedModulesV1,
   disclosure: PlayerDisclosureScope,
+  locale?: LangCode,
 ): string | null {
   const itemTitle = (key: string) => modules.items.items.find(item => item.key === key)?.title ?? null
   const skillTitle = (key: string) => modules.progression.skills.find(skill => skill.key === key)?.title ?? null
@@ -259,60 +262,60 @@ function effectDetail(
     : null
   switch (effect.operation) {
     case 'change-player-resource': {
-      const resource = effect.payload.resource === 'health' ? '生命' : '技能资源'
-      return `${resource}${effect.payload.amount >= 0 ? '恢复' : '消耗'}${Math.abs(effect.payload.amount)}点`
+      const resource = effect.payload.resource === 'health' ? sfNotificationText(locale,"/source_45bc77bc1c58d0449b9b35c5",'生命') : sfNotificationText(locale,"/source_a9a673140eec8b10119ffc8f",'技能资源')
+      return ((sfNoticeP0,sfNoticeP1)=>effect.payload.amount >= 0 ? sfNotificationText(locale,"/source_46057270600e173d9b0e3a06",`${sfNoticeP0}恢复${sfNoticeP1}点`,{p0:sfNoticeP0,p1:sfNoticeP1}) : sfNotificationText(locale,"/source_2c84b2ee6f17300560667ddd",`${sfNoticeP0}消耗${sfNoticeP1}点`,{p0:sfNoticeP0,p1:sfNoticeP1}))(`${(resource)}`,`${(Math.abs(effect.payload.amount))}`)
     }
-    case 'grant-experience': return `获得${effect.payload.amount}点经验`
-    case 'apply-status': return statusTitle(effect.payload.statusKey) ? `获得状态：${statusTitle(effect.payload.statusKey)}` : '角色状态发生变化'
-    case 'remove-status': return statusTitle(effect.payload.statusKey) ? `移除状态：${statusTitle(effect.payload.statusKey)}` : '角色状态发生变化'
+    case 'grant-experience': return ((sfNoticeP0)=>sfNotificationText(locale,"/source_2d27f53aa937a15004e7ae6f",`获得${sfNoticeP0}点经验`,{p0:sfNoticeP0}))(`${(effect.payload.amount)}`)
+    case 'apply-status': return statusTitle(effect.payload.statusKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_748be870000a11442e3a4867",`获得状态：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(statusTitle(effect.payload.statusKey))}`) : sfNotificationText(locale,"/source_7f8052ce7552bf8166e888ef",'角色状态发生变化')
+    case 'remove-status': return statusTitle(effect.payload.statusKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_a72d8e80d8d2087d1e4f605c",`移除状态：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(statusTitle(effect.payload.statusKey))}`) : sfNotificationText(locale,"/source_7f8052ce7552bf8166e888ef",'角色状态发生变化')
     case 'grant-item': return effect.payload.ifAbsent
-      ? itemTitle(effect.payload.itemKey) ? `已持有：${itemTitle(effect.payload.itemKey)}` : '已持有相关物品'
-      : itemTitle(effect.payload.itemKey) ? `获得${itemTitle(effect.payload.itemKey)} × ${effect.payload.quantity}` : '获得物品'
-    case 'remove-item': return itemTitle(effect.payload.itemKey) ? `失去${itemTitle(effect.payload.itemKey)} × ${effect.payload.quantity}` : '物品数量发生变化'
-    case 'equip-item': return itemTitle(effect.payload.itemKey) ? `已装备：${itemTitle(effect.payload.itemKey)}` : '装备已更新'
-    case 'unequip-item': return itemTitle(effect.payload.itemKey) ? `已卸下：${itemTitle(effect.payload.itemKey)}` : '装备已更新'
-    case 'learn-skill': return skillTitle(effect.payload.skillKey) ? `学会技能：${skillTitle(effect.payload.skillKey)}` : '学会新技能'
-    case 'learn-recipe': return recipeTitle(effect.payload.recipeKey) ? `学会配方：${recipeTitle(effect.payload.recipeKey)}` : '学会新配方'
-    case 'change-currency': return `${effect.payload.amount >= 0 ? '获得' : '花费'}${Math.abs(effect.payload.amount)}${modules.economy.currency.label}`
-    case 'change-morality': return `道德评价${effect.payload.amount >= 0 ? '提高' : '降低'}${Math.abs(effect.payload.amount)}`
+      ? itemTitle(effect.payload.itemKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_33212392fe18ba84041e6e97",`已持有：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(itemTitle(effect.payload.itemKey))}`) : sfNotificationText(locale,"/source_fb4dbba713e3be6f8152b3c0",'已持有相关物品')
+      : itemTitle(effect.payload.itemKey) ? ((sfNoticeP0,sfNoticeP1)=>sfNotificationText(locale,"/source_c974e74f0e5d5972844e20ec",`获得${sfNoticeP0} × ${sfNoticeP1}`,{p0:sfNoticeP0,p1:sfNoticeP1}))(`${(itemTitle(effect.payload.itemKey))}`,`${(effect.payload.quantity)}`) : sfNotificationText(locale,"/source_67f449f00d9c6ea6f4db2839",'获得物品')
+    case 'remove-item': return itemTitle(effect.payload.itemKey) ? ((sfNoticeP0,sfNoticeP1)=>sfNotificationText(locale,"/source_de8cb1e1b0d851cff204140b",`失去${sfNoticeP0} × ${sfNoticeP1}`,{p0:sfNoticeP0,p1:sfNoticeP1}))(`${(itemTitle(effect.payload.itemKey))}`,`${(effect.payload.quantity)}`) : sfNotificationText(locale,"/source_48b307590c9f1cd2b0d53bd5",'物品数量发生变化')
+    case 'equip-item': return itemTitle(effect.payload.itemKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_f6654b692bdd70c61caaa3d4",`已装备：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(itemTitle(effect.payload.itemKey))}`) : sfNotificationText(locale,"/source_c4d90816cfbec6e2bcd28f2b",'装备已更新')
+    case 'unequip-item': return itemTitle(effect.payload.itemKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_d0d7e5ba2f6795c798303bb1",`已卸下：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(itemTitle(effect.payload.itemKey))}`) : sfNotificationText(locale,"/source_c4d90816cfbec6e2bcd28f2b",'装备已更新')
+    case 'learn-skill': return skillTitle(effect.payload.skillKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_533d15164b48f0f97f76bbd0",`学会技能：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(skillTitle(effect.payload.skillKey))}`) : sfNotificationText(locale,"/source_642cbb94d8a03bc9b256a6cd",'学会新技能')
+    case 'learn-recipe': return recipeTitle(effect.payload.recipeKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_927a2df788d262c1e7d4654f",`学会配方：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(recipeTitle(effect.payload.recipeKey))}`) : sfNotificationText(locale,"/source_64107c6dd3f2fc6624788987",'学会新配方')
+    case 'change-currency': return ((sfNoticeP0,sfNoticeP1)=>effect.payload.amount >= 0 ? sfNotificationText(locale,"/source_74f62b506a3218c5b626af03",`获得${sfNoticeP0}${sfNoticeP1}`,{p0:sfNoticeP0,p1:sfNoticeP1}) : sfNotificationText(locale,"/source_d00d1a34adcc36c6da94b951",`花费${sfNoticeP0}${sfNoticeP1}`,{p0:sfNoticeP0,p1:sfNoticeP1}))(`${(Math.abs(effect.payload.amount))}`,`${(modules.economy.currency.label)}`)
+    case 'change-morality': return ((sfNoticeP0)=>effect.payload.amount >= 0 ? sfNotificationText(locale,"/source_0a42abb5bd6193bce7ed0d34",`道德评价提高${sfNoticeP0}`,{p0:sfNoticeP0}) : sfNotificationText(locale,"/source_bfef9e08f31a591bd26d7286",`道德评价降低${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(Math.abs(effect.payload.amount))}`)
     case 'change-faction-affinity': return factionTitle(effect.payload.factionKey)
-      ? `${factionTitle(effect.payload.factionKey)}亲合度${effect.payload.amount >= 0 ? '提高' : '降低'}${Math.abs(effect.payload.amount)}`
-      : '阵营态度发生变化'
-    case 'set-story-modifier': return actorName(effect.payload.actorKey) ? `${actorName(effect.payload.actorKey)}对你的态度发生变化` : '角色态度发生变化'
+      ? ((sfNoticeP0,sfNoticeP1)=>effect.payload.amount >= 0 ? sfNotificationText(locale,"/source_ec0d8ec24f46200819b43298",`${sfNoticeP0}亲合度提高${sfNoticeP1}`,{p0:sfNoticeP0,p1:sfNoticeP1}) : sfNotificationText(locale,"/source_6c99ff06ca7f7c28e4d3a3c0",`${sfNoticeP0}亲合度降低${sfNoticeP1}`,{p0:sfNoticeP0,p1:sfNoticeP1}))(`${(factionTitle(effect.payload.factionKey))}`,`${(Math.abs(effect.payload.amount))}`)
+      : sfNotificationText(locale,"/source_dc67765114201e6d3865fdea",'阵营态度发生变化')
+    case 'set-story-modifier': return actorName(effect.payload.actorKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_5a7bcdff52035998228e5c92",`${sfNoticeP0}对你的态度发生变化`,{p0:sfNoticeP0}))(`${(actorName(effect.payload.actorKey))}`) : sfNotificationText(locale,"/source_784a168b56f18b8999bd958f",'角色态度发生变化')
     case 'reveal-knowledge': {
-      if (effect.payload.visibility !== 'known') return '获得一条新线索'
+      if (effect.payload.visibility !== 'known') return sfNotificationText(locale,"/source_c46f54b7a886783520ebb710",'获得一条新线索')
       const title = modules.knowledge.entries.find(entry => entry.key === effect.payload.knowledgeKey)?.title
-      return title ? `确认线索：${title}` : '确认一条新线索'
+      return title ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_26743963aeb8c98c0f36f1fe",`确认线索：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(title)}`) : sfNotificationText(locale,"/source_fea78504b5cbf499daa0520a",'确认一条新线索')
     }
-    case 'reveal-location': return locationTitle(effect.payload.locationKey) ? `发现地点：${locationTitle(effect.payload.locationKey)}` : '发现新地点'
+    case 'reveal-location': return locationTitle(effect.payload.locationKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_ea67421a0735dd45b6de6553",`发现地点：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(locationTitle(effect.payload.locationKey))}`) : sfNotificationText(locale,"/source_4609b4f43ba3bfd1608428a8",'发现新地点')
     case 'unlock-fast-travel': {
       const point = modules.world.fastTravelPoints.find(candidate => candidate.key === effect.payload.fastTravelPointKey)
-      return point && locationTitle(point.locationKey) ? `解锁快速旅行：${locationTitle(point.locationKey)}` : '解锁快速旅行点'
+      return point && locationTitle(point.locationKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_93b6c0a5f16b62eeb17cc6a7",`解锁快速旅行：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(locationTitle(point.locationKey))}`) : sfNotificationText(locale,"/source_653da73e384d5f3d56da0536",'解锁快速旅行点')
     }
-    case 'enter-location': return locationTitle(effect.payload.locationKey) ? `抵达：${locationTitle(effect.payload.locationKey)}` : '抵达新地点'
-    case 'start-travel': return locationTitle(effect.payload.destinationLocationKey) ? `启程前往：${locationTitle(effect.payload.destinationLocationKey)}` : '开始旅行'
+    case 'enter-location': return locationTitle(effect.payload.locationKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_a9fec01b7da0d6c9062518d0",`抵达：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(locationTitle(effect.payload.locationKey))}`) : sfNotificationText(locale,"/source_7ebbe1460080b26aacf6a8c9",'抵达新地点')
+    case 'start-travel': return locationTitle(effect.payload.destinationLocationKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_5d98681d2ec62f124eb9fe9b",`启程前往：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(locationTitle(effect.payload.destinationLocationKey))}`) : sfNotificationText(locale,"/source_c13e2f50070b0f35e2c4758e",'开始旅行')
     case 'start-combat': return modules.combat.encounters.find(encounter => encounter.key === effect.payload.encounterKey)?.title
-      ? `遭遇战斗：${modules.combat.encounters.find(encounter => encounter.key === effect.payload.encounterKey)!.title}`
-      : '战斗开始'
-    case 'resolve-combat': return effect.payload.outcome === 'victory' ? '战斗胜利' : effect.payload.outcome === 'defeat' ? '战斗失败' : '已经脱离战斗'
-    case 'rest': return '休整完成'
-    case 'respawn': return '已在安全地点复苏'
-    case 'change-actor-state': return actorName(effect.payload.actorKey) ? `${actorName(effect.payload.actorKey)}的状态发生重要变化` : '一名角色的状态发生重要变化'
+      ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_b12212259e6b2eb0c02c6383",`遭遇战斗：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(modules.combat.encounters.find(encounter => encounter.key === effect.payload.encounterKey)!.title)}`)
+      : sfNotificationText(locale,"/source_318d757c4236206e3ba3cdf3",'战斗开始')
+    case 'resolve-combat': return effect.payload.outcome === 'victory' ? sfNotificationText(locale,"/source_7c4828c731a3085a7c193bf6",'战斗胜利') : effect.payload.outcome === 'defeat' ? sfNotificationText(locale,"/source_1715161c2e757e05232bbd05",'战斗失败') : sfNotificationText(locale,"/source_ad334257d6e578b5af02286e",'已经脱离战斗')
+    case 'rest': return sfNotificationText(locale,"/source_fc40d92d2d76a498b7b6678c",'休整完成')
+    case 'respawn': return sfNotificationText(locale,"/source_1f5fb34b714e6955573ade02",'已在安全地点复苏')
+    case 'change-actor-state': return actorName(effect.payload.actorKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_36a790cb45fc07640331927c",`${sfNoticeP0}的状态发生重要变化`,{p0:sfNoticeP0}))(`${(actorName(effect.payload.actorKey))}`) : sfNotificationText(locale,"/source_af8cbd8113f39416cd3284f1",'一名角色的状态发生重要变化')
     case 'change-region-state': return disclosure.regionKeys.has(effect.payload.regionKey)
       && modules.world.regions.find(region => region.key === effect.payload.regionKey)?.title
-      ? `${modules.world.regions.find(region => region.key === effect.payload.regionKey)!.title}的局势发生变化`
-      : '地区局势发生变化'
-    case 'set-world-flag': return '世界状态发生变化'
+      ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_5f5240bd49128efdd3371e7b",`${sfNoticeP0}的局势发生变化`,{p0:sfNoticeP0}))(`${(modules.world.regions.find(region => region.key === effect.payload.regionKey)!.title)}`)
+      : sfNotificationText(locale,"/source_cdb7be8a896d95172941b5e4",'地区局势发生变化')
+    case 'set-world-flag': return sfNotificationText(locale,"/source_a44031578866d043e04b39ca",'世界状态发生变化')
     case 'earn-achievement': return modules.knowledge.achievements.find(achievement => achievement.key === effect.payload.achievementKey)?.title
-      ? `获得成就：${modules.knowledge.achievements.find(achievement => achievement.key === effect.payload.achievementKey)!.title}`
-      : '获得新成就'
+      ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_e01f4d62ceb26da1efe8f143",`获得成就：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(modules.knowledge.achievements.find(achievement => achievement.key === effect.payload.achievementKey)!.title)}`)
+      : sfNotificationText(locale,"/source_1fdfbe2b4815fbadf985ed5e",'获得新成就')
     case 'unlock-ending': return modules.narrative.endings.find(ending => ending.key === effect.payload.endingKey)?.title
-      ? `解锁结局：${modules.narrative.endings.find(ending => ending.key === effect.payload.endingKey)!.title}`
-      : '解锁新结局'
+      ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_c070434e3d997cb57deb897a",`解锁结局：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(modules.narrative.endings.find(ending => ending.key === effect.payload.endingKey)!.title)}`)
+      : sfNotificationText(locale,"/source_f74becd0986778b8d2b4fa32",'解锁新结局')
     case 'reach-ending': return modules.narrative.endings.find(ending => ending.key === effect.payload.endingKey)?.title
-      ? `抵达结局：${modules.narrative.endings.find(ending => ending.key === effect.payload.endingKey)!.title}`
-      : '故事抵达结局'
-    case 'perform-crafting': return recipeTitle(effect.payload.recipeKey) ? `完成制作：${recipeTitle(effect.payload.recipeKey)}` : '制作完成'
+      ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_d8b47afee83800f3643f9668",`抵达结局：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(modules.narrative.endings.find(ending => ending.key === effect.payload.endingKey)!.title)}`)
+      : sfNotificationText(locale,"/source_a7efc1230529d985c62bc0c5",'故事抵达结局')
+    case 'perform-crafting': return recipeTitle(effect.payload.recipeKey) ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_d81bcb90ee01748e156582c0",`完成制作：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(recipeTitle(effect.payload.recipeKey))}`) : sfNotificationText(locale,"/source_b7b1c75dd57ad2b8b5efbdf5",'制作完成')
     case 'transition-quest':
     case 'complete-objective':
     case 'claim-quest-reward':
@@ -332,11 +335,12 @@ function effectDetail(
 }
 
 function resolvedRandomEvent(input: {
+  locale?: LangCode
   authorization: TextOpenWorldDirectorSettlementAuthorizationV1
   payload: TextOpenWorldEffectsAppliedEventPayloadV1
   modules: TextOpenWorldParsedModulesV1
 }): { headline: string; details: string[] } | null {
-  const { authorization, payload, modules } = input
+  const { authorization, payload, modules, locale } = input
   const selection = authorization.selection
   if (selection.outcomeKind !== 'random-event' || payload.outcome === 'failure' || authorization.randomRequests.length < 1) return null
   const event = modules.director.randomEvents.find(candidate => candidate.key === selection.sourceKey)
@@ -351,21 +355,22 @@ function resolvedRandomEvent(input: {
   const presentations = modules.narrative.randomEventPresentations.filter(candidate => candidate.randomEventKey === event.key)
   if (presentations.length !== 1 || presentations[0].rumorKey !== event.rumorKey) return null
   return {
-    headline: `随机事件已发生：${event.title}`,
+    headline: ((sfNoticeP0)=>sfNotificationText(locale,"/source_e2e9009d784240c9710adb7d",`随机事件已发生：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(event.title)}`),
     details: uniqueDetails([presentations[0].resolutionText]),
   }
 }
 
 function authorizationPresentation(input: {
+  locale?: LangCode
   authorization: NonNullable<TextOpenWorldEffectsAppliedEventPayloadV1['plan']['authorization']>
   payload: TextOpenWorldEffectsAppliedEventPayloadV1
   modules: TextOpenWorldParsedModulesV1
   projection: TextOpenWorldSessionProjectionV1
   disclosure: PlayerDisclosureScope
 }): { category: TextOpenWorldPlayerNotificationCategoryV1; headline: string; details: string[]; priority: 'normal' | 'important' | 'critical'; worldMinute: number | null } | null {
-  const { authorization, payload, modules, projection, disclosure } = input
+  const { authorization, payload, modules, projection, disclosure, locale } = input
   if (authorization.kind === 'director-settlement') {
-    const random = resolvedRandomEvent({ authorization, payload, modules })
+    const random = resolvedRandomEvent({ authorization, payload, modules, locale })
     if (authorization.selection.outcomeKind === 'random-event') return random ? {
       category: 'random-event', headline: random.headline, details: random.details, priority: 'important', worldMinute: authorization.worldMinute,
     } : null
@@ -379,7 +384,7 @@ function authorizationPresentation(input: {
       const variant = modules.presentation.taskTextVariants.find(candidate => candidate.key === authorization.selection.variantTextKey)
       if (!quest) return null
       return {
-        category: 'quest', headline: '新的地区任务已经出现', details: uniqueDetails([variant?.title ?? quest.title]),
+        category: 'quest', headline: sfNotificationText(locale,"/source_57bde6780856fb1129d7b400",'新的地区任务已经出现'), details: uniqueDetails([variant?.title ?? quest.title]),
         priority: 'important', worldMinute: authorization.worldMinute,
       }
     }
@@ -388,7 +393,7 @@ function authorizationPresentation(input: {
       : null)
     if (!regions.some(Boolean)) return null
     return {
-      category: 'world', headline: '地区局势已经演化', details: uniqueDetails(regions.map(title => title ? `${title}出现了新的变化` : null)),
+      category: 'world', headline: sfNotificationText(locale,"/source_94eb3ab07365083bc653047f",'地区局势已经演化'), details: uniqueDetails(regions.map(title => title ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_bb011a3b960b8e1bf72dd7fb",`${sfNoticeP0}出现了新的变化`,{p0:sfNoticeP0}))(`${(title)}`) : null)),
       priority: 'normal', worldMinute: authorization.worldMinute,
     }
   }
@@ -400,31 +405,31 @@ function authorizationPresentation(input: {
     if (!quest) return null
     const finalStatus = authorization.transitions[authorization.transitions.length - 1]?.toStatus
     const statusLabel: Record<string, string> = {
-      available: '已经开放', revealed: '已经揭示', accepted: '已经接受', active: '正在进行', suspended: '已经暂停',
-      completed: '已经完成', failed: '已经失败', expired: '已经过期', abandoned: '已经放弃', withdrawn: '已经撤回',
+      available: sfNotificationText(locale,"/source_1e00a8c6758b0c78c744281e",'已经开放'), revealed: sfNotificationText(locale,"/source_5b12467c0fc7b92c85e10910",'已经揭示'), accepted: sfNotificationText(locale,"/source_e74c8fa05ad38eade87dc740",'已经接受'), active: sfNotificationText(locale,"/source_055da4d50c7e652466572e71",'正在进行'), suspended: sfNotificationText(locale,"/source_7accc34240db483794863217",'已经暂停'),
+      completed: sfNotificationText(locale,"/source_7bc40dc3cf5751221af753d9",'已经完成'), failed: sfNotificationText(locale,"/source_03f40682f4e5cedd9c6b881f",'已经失败'), expired: sfNotificationText(locale,"/source_176b7bc8c991fb9f4d5850ff",'已经过期'), abandoned: sfNotificationText(locale,"/source_a2c4370ba46133b445fe050c",'已经放弃'), withdrawn: sfNotificationText(locale,"/source_f9b824eb9e3fe82ea6d6d2e2",'已经撤回'),
     }
     return {
-      category: 'quest', headline: `任务更新：${quest.title}`, details: uniqueDetails([statusLabel[finalStatus] ?? '任务状态已经更新']),
+      category: 'quest', headline: ((sfNoticeP0)=>sfNotificationText(locale,"/source_82e83c8da564f17f1e32815f",`任务更新：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(quest.title)}`), details: uniqueDetails([statusLabel[finalStatus] ?? sfNotificationText(locale,"/source_29ba62f2a1d1fcddd0bb040f",'任务状态已经更新')]),
       priority: ['completed', 'failed', 'expired'].includes(finalStatus) ? 'important' : 'normal', worldMinute: authorization.worldMinute,
     }
   }
   if (authorization.kind === 'quest-objective') {
     const objective = modules.quests.objectives.find(candidate => candidate.key === authorization.objectiveKey)
     return objective ? {
-      category: 'quest', headline: '任务目标已完成', details: uniqueDetails([objective.title]), priority: 'important', worldMinute: authorization.worldMinute,
+      category: 'quest', headline: sfNotificationText(locale,"/source_aa952c9a077c5abf367823a9",'任务目标已完成'), details: uniqueDetails([objective.title]), priority: 'important', worldMinute: authorization.worldMinute,
     } : null
   }
   if (authorization.kind === 'quest-tracking') {
     const quest = modules.quests.quests.find(candidate => candidate.key === authorization.definitionKey)
     return quest ? {
-      category: 'quest', headline: authorization.operation === 'track' ? '任务已加入追踪' : '任务已取消追踪',
+      category: 'quest', headline: authorization.operation === 'track' ? sfNotificationText(locale,"/source_0333e35901daf7a39c8b29ce",'任务已加入追踪') : sfNotificationText(locale,"/source_19821b5168b4a857d8d76954",'任务已取消追踪'),
       details: uniqueDetails([quest.title]), priority: 'normal', worldMinute: authorization.worldMinute,
     } : null
   }
   if (authorization.kind === 'reward') {
     const reward = modules.items.rewardContracts.find(candidate => candidate.key === authorization.rewardKey)
     return reward ? {
-      category: 'inventory', headline: '奖励已经领取', details: uniqueDetails([reward.title]), priority: 'important', worldMinute: null,
+      category: 'inventory', headline: sfNotificationText(locale,"/source_5ba0992af6735318d0f4c526",'奖励已经领取'), details: uniqueDetails([reward.title]), priority: 'important', worldMinute: null,
     } : null
   }
   if (authorization.kind === 'fast-travel') {
@@ -432,7 +437,7 @@ function authorizationPresentation(input: {
       ? modules.world.locations.find(candidate => candidate.key === authorization.destinationLocationKey)
       : null
     return destination ? {
-      category: 'world', headline: `已抵达：${destination.title}`, details: [], priority: 'normal',
+      category: 'world', headline: ((sfNoticeP0)=>sfNotificationText(locale,"/source_101a85eaeb2831634d84888d",`已抵达：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(destination.title)}`), details: [], priority: 'normal',
       worldMinute: authorization.baseWorldMinute + authorization.travelMinutes,
     } : null
   }
@@ -442,10 +447,10 @@ function authorizationPresentation(input: {
         ? modules.world.regions.find(candidate => candidate.key === change.regionKey)
         : null
       const weather = modules['time-weather'].weather.find(candidate => candidate.key === change.toWeatherKey)
-      return region && weather ? `${region.title}转为${weather.label}` : null
+      return region && weather ? ((sfNoticeP0,sfNoticeP1)=>sfNotificationText(locale,"/source_591e922d0c1cd98be26df706",`${sfNoticeP0}转为${sfNoticeP1}`,{p0:sfNoticeP0,p1:sfNoticeP1}))(`${(region.title)}`,`${(weather.label)}`) : null
     })
     return changes.some(Boolean) ? {
-      category: 'world', headline: '天气发生变化', details: uniqueDetails(changes), priority: 'normal', worldMinute: authorization.worldMinute,
+      category: 'world', headline: sfNotificationText(locale,"/source_6501b2e8c4e906cca5054db2",'天气发生变化'), details: uniqueDetails(changes), priority: 'normal', worldMinute: authorization.worldMinute,
     } : null
   }
   if (authorization.kind === 'actor-schedule-settlement') return null
@@ -454,28 +459,28 @@ function authorizationPresentation(input: {
       ? modules.actors.actors.find(candidate => candidate.key === authorization.targetActorKey)
       : null
     return {
-      category: 'relationship', headline: authorization.outcome === 'success' ? '行动后果已经结算' : '行动没有成功',
-      details: uniqueDetails([actor ? `${actor.name}及附近目击者可能改变对你的态度` : '附近人物可能改变对你的态度']),
+      category: 'relationship', headline: authorization.outcome === 'success' ? sfNotificationText(locale,"/source_670d839c5762c6e591ff75ed",'行动后果已经结算') : sfNotificationText(locale,"/source_a4e6f2ed98c6d8c79640c8e9",'行动没有成功'),
+      details: uniqueDetails([actor ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_11caae94f3ebc77cca0787c0",`${sfNoticeP0}及附近目击者可能改变对你的态度`,{p0:sfNoticeP0}))(`${(actor.name)}`) : sfNotificationText(locale,"/source_3fba6288019ef9578d694ab4",'附近人物可能改变对你的态度')]),
       priority: 'important', worldMinute: authorization.worldMinute,
     }
   }
   if (authorization.kind === 'combat-transition') {
     if (!authorization.intent.startsWith('finish-')) return null
-    const headline = authorization.afterStatus === 'victory' ? '战斗胜利' : authorization.afterStatus === 'defeat' ? '战斗失败' : '已经脱离战斗'
+    const headline = authorization.afterStatus === 'victory' ? sfNotificationText(locale,"/source_7c4828c731a3085a7c193bf6",'战斗胜利') : authorization.afterStatus === 'defeat' ? sfNotificationText(locale,"/source_1715161c2e757e05232bbd05",'战斗失败') : sfNotificationText(locale,"/source_ad334257d6e578b5af02286e",'已经脱离战斗')
     return { category: 'combat', headline, details: [], priority: 'critical', worldMinute: null }
   }
   if (authorization.kind === 'combat-action') return null
   if (authorization.kind === 'crafting') {
     const recipe = modules.crafting.recipes.find(candidate => candidate.key === authorization.recipeKey)
     return recipe ? {
-      category: 'inventory', headline: '制作完成', details: uniqueDetails([`${recipe.title} × ${authorization.quantity}`]),
+      category: 'inventory', headline: sfNotificationText(locale,"/source_b7b1c75dd57ad2b8b5efbdf5",'制作完成'), details: uniqueDetails([`${recipe.title} × ${authorization.quantity}`]),
       priority: 'normal', worldMinute: authorization.baseWorldMinute + authorization.timeCostMinutes,
     } : null
   }
   if (authorization.kind === 'transaction') {
     const item = modules.items.items.find(candidate => candidate.key === authorization.itemKey)
     return item ? {
-      category: 'inventory', headline: authorization.transactionKind === 'buy' ? '购买完成' : '出售完成',
+      category: 'inventory', headline: authorization.transactionKind === 'buy' ? sfNotificationText(locale,"/source_18529c3533b2d5b148e4db35",'购买完成') : sfNotificationText(locale,"/source_62558042a77f32f5f3ebf774",'出售完成'),
       details: uniqueDetails([`${item.title} × ${authorization.quantity}`]), priority: 'normal', worldMinute: authorization.worldMinute,
     } : null
   }
@@ -497,19 +502,20 @@ function notificationFor(
   projection: TextOpenWorldSessionProjectionV1,
   disclosure: PlayerDisclosureScope,
   sessionId: number,
+  locale?: LangCode,
 ): TextOpenWorldPlayerNotificationV1 | null {
   const authorization = terminal.payload.plan.authorization
   const authored = authorization
-    ? authorizationPresentation({ authorization, payload: terminal.payload, modules, projection, disclosure })
+    ? authorizationPresentation({ authorization, payload: terminal.payload, modules, projection, disclosure, locale })
     : null
   if (authorization?.kind === 'director-settlement' && authorization.selection.outcomeKind === 'random-event' && !authored) return null
-  const details = authored?.details ?? uniqueDetails(terminal.payload.plan.effects.map(effect => effectDetail(effect, modules, disclosure)))
+  const details = authored?.details ?? uniqueDetails(terminal.payload.plan.effects.map(effect => effectDetail(effect, modules, disclosure, locale)))
   if (!authored && (terminal.payload.outcome === 'failure' || details.length === 0)) return null
   const arrival = terminal.payload.plan.effects.find(effect => effect.operation === 'enter-location')
   const arrivalTitle = arrival?.operation === 'enter-location' && disclosure.locationKeys.has(arrival.payload.locationKey)
     ? modules.world.locations.find(location => location.key === arrival.payload.locationKey)?.title
     : null
-  const headline = authored?.headline ?? (arrival ? arrivalTitle ? `已抵达：${arrivalTitle}` : '已抵达新地点' : `${terminal.actionLabel}已结算`)
+  const headline = authored?.headline ?? (arrival ? arrivalTitle ? ((sfNoticeP0)=>sfNotificationText(locale,"/source_101a85eaeb2831634d84888d",`已抵达：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(arrivalTitle)}`) : sfNotificationText(locale,"/source_756fc0d035e6fa5860fb6c2a",'已抵达新地点') : ((sfNoticeP0)=>sfNotificationText(locale,"/source_1ec92cae061081555c86da3a",`${sfNoticeP0}已结算`,{p0:sfNoticeP0}))(`${(terminal.actionLabel)}`))
   return {
     id: `text-open-world-notification:${sessionId}:${terminal.event.sequence}`,
     sessionId,
@@ -532,6 +538,7 @@ function notificationFor(
  * as current/random-event presentation evidence.
  */
 export function projectTextOpenWorldPlayerNotificationsV1(input: {
+  locale?: LangCode
   sessionId: number
   projection: TextOpenWorldSessionProjectionV1 | unknown
   events: readonly ProductRuntimeEvent[]
@@ -544,7 +551,7 @@ export function projectTextOpenWorldPlayerNotificationsV1(input: {
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   const disclosure = playerDisclosureScope(projection, modules)
   const notifications = terminalEvidence({ sessionId: input.sessionId, projection, modules, events: input.events })
-    .map(terminal => notificationFor(terminal, modules, projection, disclosure, input.sessionId))
+    .map(terminal => notificationFor(terminal, modules, projection, disclosure, input.sessionId, input.locale))
     .filter((notification): notification is TextOpenWorldPlayerNotificationV1 => notification != null)
   return notifications.slice(-limit)
 }
@@ -553,6 +560,7 @@ export function projectTextOpenWorldPlayerNotificationsV1(input: {
 export function projectTextOpenWorldPlayerFeedbackV1(
   feedback: TextOpenWorldFeedbackReceiptV1,
   notifications: readonly TextOpenWorldPlayerNotificationV1[],
+  locale?: LangCode,
 ): TextOpenWorldFeedbackReceiptV1['presentation'] {
   if (!feedback.outcomeCommitted || !feedback.presentation.mayNarrateSuccess
     || !['succeeded', 'degraded'].includes(feedback.status)) return feedback.presentation
@@ -560,9 +568,9 @@ export function projectTextOpenWorldPlayerFeedbackV1(
     && item.effectsEventSequence === feedback.resultingSequence
     && feedback.evidenceEventSequences.includes(item.effectsEventSequence))
   return {
-    headline: notification?.headline ?? '行动已结算',
+    headline: notification?.headline ?? sfNotificationText(locale,"/source_bd2547ddd9f18bb749d38462",'行动已结算'),
     details: [...(notification?.details ?? []), ...(feedback.degradation
-      ? [`降级原因：${feedback.degradation.message}`, `替代表现：${feedback.degradation.fallback}`] : [])],
+      ? [((sfNoticeP0)=>sfNotificationText(locale,"/source_cbeb6e9b624e2dddda6cbfa6",`降级原因：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(feedback.degradation.message)}`), ((sfNoticeP0)=>sfNotificationText(locale,"/source_bc1cd14c98516ad618667002",`替代表现：${sfNoticeP0}`,{p0:sfNoticeP0}))(`${(feedback.degradation.fallback)}`)] : [])],
     mayNarrateSuccess: true,
   }
 }

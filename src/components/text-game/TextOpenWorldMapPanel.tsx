@@ -1,3 +1,4 @@
+import { useTranslation as useNotificationLanguage } from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
@@ -176,6 +177,8 @@ export default function TextOpenWorldMapPanel(props: {
   focusedLocationRequestId?: number | null
   onTravel(request: TextOpenWorldMapTravelRequestV1): TextOpenWorldMapTravelResultV1
 }) {
+  const notificationLocale = useNotificationLanguage().lang
+
  const sfDisplayCopy4=useSfDisplayCopy3()
 
 
@@ -342,7 +345,7 @@ const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> 
     ? mapOutcome
     : null
   const mapFeedback = visibleOutcome?.feedback ?? null
-  const mapPresentation = mapFeedback ? projectTextOpenWorldPlayerFeedbackV1(mapFeedback, props.notifications ?? []) : null
+  const mapPresentation = mapFeedback ? projectTextOpenWorldPlayerFeedbackV1(mapFeedback, props.notifications ?? [], notificationLocale) : null
   const mapError = visibleOutcome?.error?.trim() || null
   const travelBusy = props.busy || submittingRequest != null
   const highlightedRouteKeys = new Set([

@@ -1946,3 +1946,11 @@ test('native world-rule definitions retain exact source-role proof checks and pu
  assert.ok(resource.scripts.includes('check:i18n:canonical-bindings'))
  assert.ok(!resource.units.includes('tests/regression/R-I18N-world-rules-presentation.test.ts'))
 })
+
+test('notification language readers retain their terminal evidence and shared display checks', () => {
+  for (const file of ['src/lib/open-world/player-notifications.ts', 'src/components/text-game/TextOpenWorldVNextPlayer.tsx', 'src/components/text-game/TextOpenWorldMapPanel.tsx', 'src/components/text-game/TextOpenWorldScenePanel.tsx', 'src/components/text-game/TextOpenWorldResultExpressionPanel.tsx']) {
+    const result = plan([file], present)
+    for (const unit of ['tests/regression/R-OPEN-WORLD4-player-notifications.test.ts', 'tests/regression/R-OPEN-WORLD4-player-hud-notifications-ui.test.tsx', 'tests/regression/R-OPEN-WORLD4-player-map-ui.test.tsx']) assert.ok(result.units.includes(unit), file)
+  }
+  assert.ok(!plan(['docs/products/WORLD-ENGINE.md'], present).units.includes('tests/regression/R-OPEN-WORLD4-player-notifications.test.ts'))
+})

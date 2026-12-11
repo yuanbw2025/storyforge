@@ -1,3 +1,4 @@
+import { useTranslation as useNotificationLanguage } from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -23,6 +24,8 @@ export interface TextOpenWorldResultExpressionPanelProps {
 export default function TextOpenWorldResultExpressionPanel(
   props: TextOpenWorldResultExpressionPanelProps,
 ) {
+  const notificationLocale = useNotificationLanguage().lang
+
  const sfDisplayCopy=useSfDisplayCopy()
 const KIND_LABELS: Record<TextOpenWorldRuntimeExpressionPresentationV1['kind'], string> = {
   scene: sfDisplayCopy.text("/source_0f03d205b94f59ddeca0a4e4"),
@@ -37,7 +40,7 @@ const KIND_LABELS: Record<TextOpenWorldRuntimeExpressionPresentationV1['kind'], 
     ? props.feedback
     : null
   if (!terminal) return null
-  const feedbackPresentation = projectTextOpenWorldPlayerFeedbackV1(terminal, props.notifications ?? [])
+  const feedbackPresentation = projectTextOpenWorldPlayerFeedbackV1(terminal, props.notifications ?? [], notificationLocale)
   const presentation = props.presentation?.receiptHash === terminal.receiptHash
     && props.presentation.commandId === terminal.commandId
     ? props.presentation

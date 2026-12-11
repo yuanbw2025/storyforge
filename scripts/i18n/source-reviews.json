@@ -26432,6 +26432,76 @@
           "sha256": "a5ab55972d7a29edb08e638dca990aaef0ee816b1a8c369c934d2feec2f4fd04"
         }
       ]
+    },
+    {
+      "file": "src/lib/open-world/player-notifications.ts",
+      "contentHash": "42abad574ab28ba7d4c3ed75a705aed7b126893408fb13fdc987152c156b006d",
+      "literalHash": "08dddeac1319d6e86030da25fdd0bdb54b81e3a0edf3b5a02a4f0af7e514057c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original-language template segment retained only inside the checked formatProjectCopyText reader. Eight full result messages read all six master columns; the saved event/receipt and author parameters remain verbatim. No file-wide or unrelated text exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-notification-copy-20261212.json",
+          "sha256": "d92dd0b6ecfd1d8385404fa7fe4db02d01f7d2f132edd54561baef60ec88df92"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-notifications.ts",
+      "contentHash": "42abad574ab28ba7d4c3ed75a705aed7b126893408fb13fdc987152c156b006d",
+      "literalHash": "6d12f4bc4b519c85f41561f5b92d313761c3ba761b873657742b18e2e5ec23e6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original-language template segment retained only inside the checked formatProjectCopyText reader. Eight full result messages read all six master columns; the saved event/receipt and author parameters remain verbatim. No file-wide or unrelated text exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-notification-copy-20261212.json",
+          "sha256": "d92dd0b6ecfd1d8385404fa7fe4db02d01f7d2f132edd54561baef60ec88df92"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-notifications.ts",
+      "contentHash": "42abad574ab28ba7d4c3ed75a705aed7b126893408fb13fdc987152c156b006d",
+      "literalHash": "27724e515861ebb41933d69817743813c524239669c644c65da9ed50acb1b5c0",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original-language template segment retained only inside the checked formatProjectCopyText reader. Eight full result messages read all six master columns; the saved event/receipt and author parameters remain verbatim. No file-wide or unrelated text exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-notification-copy-20261212.json",
+          "sha256": "d92dd0b6ecfd1d8385404fa7fe4db02d01f7d2f132edd54561baef60ec88df92"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-notifications.ts",
+      "contentHash": "42abad574ab28ba7d4c3ed75a705aed7b126893408fb13fdc987152c156b006d",
+      "literalHash": "210256b8ea5012ae932647c224ac64e0472b9b3bb19fb10f61cebfd82413811e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original-language template segment retained only inside the checked formatProjectCopyText reader. Eight full result messages read all six master columns; the saved event/receipt and author parameters remain verbatim. No file-wide or unrelated text exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-notification-copy-20261212.json",
+          "sha256": "d92dd0b6ecfd1d8385404fa7fe4db02d01f7d2f132edd54561baef60ec88df92"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-notifications.ts",
+      "contentHash": "42abad574ab28ba7d4c3ed75a705aed7b126893408fb13fdc987152c156b006d",
+      "literalHash": "03f481e8d32d517372e6a26617e7e3154534be5f97c10e1c866526d9a5ab9765",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original-language template segment retained only inside the checked formatProjectCopyText reader. Eight full result messages read all six master columns; the saved event/receipt and author parameters remain verbatim. No file-wide or unrelated text exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-notification-copy-20261212.json",
+          "sha256": "d92dd0b6ecfd1d8385404fa7fe4db02d01f7d2f132edd54561baef60ec88df92"
+        }
+      ]
     }
   ]
 }

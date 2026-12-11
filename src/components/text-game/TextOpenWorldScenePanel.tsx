@@ -1,3 +1,4 @@
+import { useTranslation as useNotificationLanguage } from "../../i18n"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -145,10 +146,12 @@ function SystemReceipt({ feedback, notifications }: {
   feedback: TextOpenWorldFeedbackReceiptV1 | null
   notifications: readonly TextOpenWorldPlayerNotificationV1[]
 }) {
+  const notificationLocale = useNotificationLanguage().lang
+
   const sfProjectCopy = useSfProjectCopy()
 
   if (!feedback) return null
-  const presentation = projectTextOpenWorldPlayerFeedbackV1(feedback, notifications)
+  const presentation = projectTextOpenWorldPlayerFeedbackV1(feedback, notifications, notificationLocale)
   return <section
     className={`open-world-scene-receipt ${feedback.presentation.mayNarrateSuccess ? 'is-success' : 'is-warning'}`}
     data-testid="text-open-world-feedback"

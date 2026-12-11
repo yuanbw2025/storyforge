@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：合入主干 128faf66b 的工作副本补漏。总表 78,023 行、468,138 格，六列缺译 0、运行词典差异 0；保留全部旧行，旧行只按主干更新两条账号提示。App/播放器为 54,840/30,247 key、510,522 个运行格，原生 1,044 格不变。合并后完整扫描及四文件准确增量记录 26,618 文件/归档成员、79,789 个来源位置；直接读取 45,303、文档 5,417、原生模板定义 1,972、原生元数据证明 2,367，另保留两处经逐字验证的协议 URL 模板、历史原件 1,263。漏归表、缺译、解析错误、未收集汉字片段均为 0；仍有 23,465 个来源角色待审标记，这不是缺译数或完成比例。44 项媒资仍需本地化，874 个语言规则标记与最终整体验收待办；62,889 来源行最终门仍阻断，外语 ready:false。",
+    "translationStatus": "2026-12-12 当前：六语言总表 78,031 行、468,186 格，缺译 0、运行词典差异 0。App/播放器为 54,848/30,247 key、510,570 个运行格，原生 1,044 格不变。完整主干合并盘点及准确增量保留 26,618 文件/归档成员、79,786 个现行来源位置；直接读取 45,405、文档 5,417、原生模板定义 1,972、原生元数据 2,367，另两处协议 URL 模板保持原样。开放世界通知模块 105 个原待审文字角色已全部接表；仍有 23,360 个其它来源角色待核对，这不是缺译数或完成比例。44 项媒资、874 个语言规则标记及最终整体验收待办；62,897 来源行最终门仍阻断，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -14961,6 +14961,16 @@
       "status": "complete-within-recorded-batch-only",
       "newlyResolvedSourceRoles": 976,
       "remainingSourceRoleMarkers": 23465,
+      "mediaPending": 44,
+      "wholeProjectAccepted": false
+    },
+    "latestPlayerNotificationIntegration": {
+      "proof": "tests/fixtures/i18n/player-notification-copy-20261212.json",
+      "status": "complete-within-recorded-batch-only",
+      "masterRows": 78031,
+      "newDirectReads": 102,
+      "resolvedSourceRoles": 105,
+      "remainingSourceRoleMarkers": 23360,
       "mediaPending": 44,
       "wholeProjectAccepted": false
     }

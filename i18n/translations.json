@@ -849451,6 +849451,86 @@
       "Generierungsreferenz: Commit `fa5bfef9d`\n",
       "Riferimento di generazione: commit `fa5bfef9d`\n",
       "Referencia de generación: commit `fa5bfef9d`\n"
+    ],
+    [
+      "domain:project-source",
+      "/source_46057270600e173d9b0e3a06",
+      "{p0}恢复{p1}点",
+      "{p0}: restored {p1} points",
+      "{p0} : {p1} points restaurés",
+      "{p0}: {p1} Punkte wiederhergestellt",
+      "{p0}: ripristinati {p1} punti",
+      "{p0}: se restauraron {p1} puntos"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c84b2ee6f17300560667ddd",
+      "{p0}消耗{p1}点",
+      "{p0}: spent {p1} points",
+      "{p0} : {p1} points dépensés",
+      "{p0}: {p1} Punkte verbraucht",
+      "{p0}: spesi {p1} punti",
+      "{p0}: se gastaron {p1} puntos"
+    ],
+    [
+      "domain:project-source",
+      "/source_74f62b506a3218c5b626af03",
+      "获得{p0}{p1}",
+      "Gained {p0} {p1}",
+      "Gain de {p0} {p1}",
+      "{p0} {p1} erhalten",
+      "Ottenuti {p0} {p1}",
+      "Se obtuvieron {p0} {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_d00d1a34adcc36c6da94b951",
+      "花费{p0}{p1}",
+      "Spent {p0} {p1}",
+      "Dépense de {p0} {p1}",
+      "{p0} {p1} ausgegeben",
+      "Spesi {p0} {p1}",
+      "Se gastaron {p0} {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_0a42abb5bd6193bce7ed0d34",
+      "道德评价提高{p0}",
+      "Moral standing increased by {p0}",
+      "La réputation morale augmente de {p0}",
+      "Moralischer Ruf um {p0} gestiegen",
+      "Reputazione morale aumentata di {p0}",
+      "La reputación moral aumentó en {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_bfef9e08f31a591bd26d7286",
+      "道德评价降低{p0}",
+      "Moral standing decreased by {p0}",
+      "La réputation morale diminue de {p0}",
+      "Moralischer Ruf um {p0} gesunken",
+      "Reputazione morale diminuita di {p0}",
+      "La reputación moral disminuyó en {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_ec0d8ec24f46200819b43298",
+      "{p0}亲合度提高{p1}",
+      "Affinity with {p0} increased by {p1}",
+      "L’affinité avec {p0} augmente de {p1}",
+      "Affinität zu {p0} um {p1} gestiegen",
+      "Affinità con {p0} aumentata di {p1}",
+      "La afinidad con {p0} aumentó en {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_6c99ff06ca7f7c28e4d3a3c0",
+      "{p0}亲合度降低{p1}",
+      "Affinity with {p0} decreased by {p1}",
+      "L’affinité avec {p0} diminue de {p1}",
+      "Affinität zu {p0} um {p1} gesunken",
+      "Affinità con {p0} diminuita di {p1}",
+      "La afinidad con {p0} disminuyó en {p1}"
     ]
   ]
 }

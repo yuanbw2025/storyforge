@@ -11,12 +11,12 @@
     "files": 26618,
     "chineseFiles": 14698,
     "projectFilesWithOccurrences": 2702,
-    "occurrences": 79789,
+    "occurrences": 79786,
     "newTableRows": 62260,
-    "reusedOccurrences": 51390,
+    "reusedOccurrences": 51489,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 23465,
-    "boundTableLookupOccurrences": 45303,
+    "bindingReviewOccurrences": 23360,
+    "boundTableLookupOccurrences": 45405,
     "boundDocumentProjectionOccurrences": 5417,
     "boundNativePromptProjectionOccurrences": 1972,
     "boundCanonicalPresentationOccurrences": 2367,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5828,
-    "retainedCodeTokens": 85289,
+    "retainedCodeTokens": 85493,
     "localeRuleReviewTokens": 874,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -128,7 +128,7 @@
     "canonicalPresentations": {
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "6904b3280b17b328910b081e293a728753f75f2594d9a6dd6bd1cd5826c1cab9",
+        "manifestHash": "d5298d5d024537e5126ca4d115e76774b90ac7ab4e823a29e4d3116f0a11dda4",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -517,13 +517,14 @@
     "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
   ],
   "latestIntegrationRefresh": {
-    "proof": "tests/fixtures/i18n/main-sync-source-refresh-20261212.json",
-    "scope": "Exact four late longform instruction/default/diagnostic sources after the full merged scan. Two separately inspected project UI screenshots remain pending localized assets.",
+    "proof": "tests/fixtures/i18n/player-notification-copy-20261212.json",
+    "scope": "Exact five notification projector and display sources; canonical runtime/events/author content stay untouched.",
     "changedSourceFiles": [
-      "src/lib/agent/run/longform-book-durable.ts",
-      "src/lib/agent/run/longform-book-runner.ts",
-      "src/lib/agent/run/longform-draft-durable.ts",
-      "src/lib/agent/run/longform-draft-writing.ts"
+      "src/components/text-game/TextOpenWorldMapPanel.tsx",
+      "src/components/text-game/TextOpenWorldResultExpressionPanel.tsx",
+      "src/components/text-game/TextOpenWorldScenePanel.tsx",
+      "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
+      "src/lib/open-world/player-notifications.ts"
     ]
   }
 }

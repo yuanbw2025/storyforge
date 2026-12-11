@@ -1,3 +1,4 @@
+import { useTranslation as useNotificationLanguage } from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -96,6 +97,8 @@ async function resolveRuntimeAIFailure(error: unknown): Promise<TextOpenWorldRun
 }
 
 export default function TextOpenWorldVNextPlayer() {
+  const notificationLocale = useNotificationLanguage().lang
+
  const sfDisplayCopy=useSfDisplayCopy()
 const QUEST_STATUS_LABELS = {
   revealed: sfDisplayCopy.text("/source_ae47da87f93440fc473b609b"),
@@ -149,7 +152,6 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
   const [liveAnnouncement, setLiveAnnouncement] = useState<{
     sessionId: number
     notificationId: string
-    text: string
   } | null>(null)
   const notificationCursor = useRef<{ sessionId: number; throughSequence: number } | null>(null)
   const questMapRequestCounter = useRef(0)
@@ -380,6 +382,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
           sessionId: selectedSessionId,
           projection,
           events: store.events,
+          locale: notificationLocale,
         }),
       }
     } catch {
@@ -388,7 +391,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       // instead of crashing or guessing a partial notification.
       return { ready: false, entries: [] }
     }
-  }, [projection, projectionSequence, selectedSessionId, store.events])
+  }, [projection, projectionSequence, selectedSessionId, store.events, notificationLocale])
   const notificationsReady = notificationProjection.ready
   const notifications = notificationProjection.entries
   const worldRecordProjectionResult = useMemo(() => {
@@ -585,9 +588,6 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       setLiveAnnouncement({
         sessionId: selectedSessionId,
         notificationId: fresh.map(notification => notification.id).join('|'),
-        text: fresh.map(notification => (
-          `${notification.headline}${notification.details[0] ? `：${notification.details[0]}` : ''}`
-        )).join('；'),
       })
     }
   }, [notifications, notificationsReady, projectionSequence, selectedSessionId])
@@ -1283,7 +1283,9 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
     >{store.recoveryNotice
         ? <span key={`recovery:${projection.lastEventSequence}`}>{store.recoveryNotice}</span>
         : liveAnnouncement?.sessionId === selectedSessionId
-          ? <span key={liveAnnouncement.notificationId}>{liveAnnouncement.text}</span>
+          ? <span key={liveAnnouncement.notificationId}>{notifications.filter(notification => liveAnnouncement.notificationId.split('|').includes(notification.id)).map(notification => (
+              `${notification.headline}${notification.details[0] ? `：${notification.details[0]}` : ''}`
+            )).join('；')}</span>
           : null}</div>
     <TextOpenWorldGameShell
       sessionKey={sessionKey}

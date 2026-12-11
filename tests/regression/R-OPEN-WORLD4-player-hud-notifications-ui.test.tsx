@@ -1,3 +1,5 @@
+import { changeLanguage, setLang } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { StrictMode, act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -21,7 +23,7 @@ import { useTextOpenWorldPlayerStore } from '../../src/stores/text-open-world-pl
 import { createTextOpenWorldProductRuntimePackageFixtureV1 } from '../helpers/text-open-world-product-session'
 import { createTextOpenWorldVNextP9Fixture } from '../helpers/text-open-world-vnext-fixture'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const HASH_A = 'a'.repeat(64)
 const HASH_B = 'b'.repeat(64)
@@ -217,6 +219,7 @@ describe('Text Open World G4-04 · HUD与通知UI边界', () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     host.remove()
+    setLang('zh-CN')
   })
 
   it('explicit primary为空时只把pin显示为钉选，不回退成主任务', async () => {
@@ -269,6 +272,30 @@ describe('Text Open World G4-04 · HUD与通知UI边界', () => {
     expect(history?.querySelector('[data-random-event-status="resolved"]')).toBeTruthy()
     expect(host.querySelectorAll('[data-testid="text-open-world-important-change-announcement"]')).toHaveLength(1)
     expect(host.querySelector('[data-testid="text-open-world-important-change-announcement"]')?.textContent).toBe('')
+  })
+
+  it('switches the same recent notification with the software language while retaining authored event text and canonical evidence', async () => {
+    const oldUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      const runtimePackage = createTextOpenWorldVNextP9Fixture()
+      const batch = await randomEventDirectorBatch(runtimePackage, 65)
+      putSession({ sessionId: 65, runtimePackage, projection: createInitialTextOpenWorldSessionProjectionV1(runtimePackage), events: [] })
+      await act(async () => { await changeLanguage('en'); root.render(createElement(TextOpenWorldVNextPlayer)) })
+      await act(async () => { useTextOpenWorldPlayerStore.setState({ runtimeState: { ...structuredClone(EMPTY_PRODUCT_RUNTIME_STATE), textOpenWorld: structuredClone(batch.finalProjection) }, events: batch.events }) })
+      const before = JSON.stringify({ projection: useTextOpenWorldPlayerStore.getState().runtimeState, events: useTextOpenWorldPlayerStore.getState().events })
+      const recent = () => host.querySelector('[data-testid="text-open-world-important-changes"]')
+      expect(recent()?.textContent).toContain(projectCopyTranslator('en').text('/source_e2e9009d784240c9710adb7d', { p0: '渠边传闻' }))
+      expect(recent()?.textContent).toContain('传闻没有被当成事实，只作为可调查方向保留。')
+      await act(async () => { await changeLanguage('de') })
+      expect(recent()?.textContent).toContain(projectCopyTranslator('de').text('/source_e2e9009d784240c9710adb7d', { p0: '渠边传闻' }))
+      expect(recent()?.textContent).not.toContain('随机事件已发生')
+      expect(JSON.stringify({ projection: useTextOpenWorldPlayerStore.getState().runtimeState, events: useTextOpenWorldPlayerStore.getState().events })).toBe(before)
+      expect(host.querySelector('[data-testid="text-open-world-important-change-announcement"]')?.textContent).toContain(projectCopyTranslator('de').text('/source_e2e9009d784240c9710adb7d', { p0: '渠边传闻' }))
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', oldUrl)
+    }
   })
 
   it('临时未覆盖Projection head时不推进cursor，补齐后同Session只播一次，切Session不串旧播报', async () => {
