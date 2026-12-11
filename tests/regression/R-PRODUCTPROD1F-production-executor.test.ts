@@ -3591,8 +3591,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     expect(playerVisualAnchor.hardConstraints).not.toContain('只属于玩家立绘的测试姿势')
     expect(playerVisualAnchor.hardConstraints).not.toContain('只属于第一位 NPC 的测试道具')
     expect(playerVisualAnchor.hardConstraints).toEqual(expect.arrayContaining([
-      expect.stringContaining('角色身份：'),
-      expect.stringContaining('视觉锚点：'),
+      expect.stringContaining('Character identity:'),
+      expect.stringContaining('Visual anchor:'),
     ]))
     const visualBibleArtifact = await artifact('media.visual-bible', 'visual-bible', visualBiblePayload)
     const preflightExecution = {
@@ -4598,6 +4598,10 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     const runText: ProductionTextRunnerV1 = async request => {
       const taskKey = Object.keys(outputs).find(key => request.system.includes(productProductionText('en', 'executor441', { p0: key }))) as keyof typeof outputs
       if (!taskKey) throw new Error('unknown formal model task')
+      if (taskKey === 'media.requirements') {
+        expect(request.system).toContain(textAdventureVisualBlueprintsV1(2, 'en')[0].prompt)
+        expect(request.system).not.toContain(textAdventureVisualBlueprintsV1(2)[0].prompt)
+      }
       return {
         output: JSON.stringify(outputs[taskKey]), usage: { inputTokens: 100, outputTokens: 100 },
         bindingReceipt: {

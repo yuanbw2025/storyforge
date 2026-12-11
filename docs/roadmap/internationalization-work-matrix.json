@@ -299,6 +299,11 @@
           "batch": "image-instructions-20261211",
           "proof": "tests/fixtures/i18n/image-instructions-integration-20261211.json",
           "result": "84fixed image/provider/repair readers,77existing keys;462native reads,385controls,39legacy cases,14distinct Vitest and1route pass.24separator availability cells added;allmaster/old runtime cells,135other functions and1623conditions preserved.English relay retains author/frozen values.21IR inputs unchanged and reused;canonical blueprints,semantic rules and whole-project acceptance remain pending."
+        },
+        {
+          "batch": "visual-defaults-20261211",
+          "proof": "tests/fixtures/i18n/visual-defaults-integration-20261211.json",
+          "result": "67readers/65existing keys cover37visual job frames,6visual bible frames andfixed quality/model defaults.390native reads,325controls,11legacy cases,8distinct Vitest,strict types/lint/source gate pass.12separator availability cells added;master/old runtime cells,136other functions and1623conditions retained.English provider/compiler paths preserve author/frozen data;unchanged routing and21IR inputs reused.Candidate normalization,anatomy/semantic rules andwhole project remain pending."
         }
       ],
       "openIssues": [

@@ -1,3 +1,4 @@
+import { formatProjectCopyText as sfDefaultSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfImageSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfVisionSourceText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -2737,83 +2738,83 @@ interface TextAdventureVisualBlueprintV1 {
  * repeating the cover, protagonist, map or first turning point. Extra rich-art
  * slots also receive stable unique roles instead of wrapping this baseline.
  */
-export function textAdventureVisualBlueprintsV1(count: number): TextAdventureVisualBlueprintV1[] {
+export function textAdventureVisualBlueprintsV1(count: number, locale?: LangCode): TextAdventureVisualBlueprintV1[] {
   if (!Number.isSafeInteger(count) || count < 0 || count > 10_000) fail(new SfProjectCopyText("/source_dba8418b9fbf9e88d342b273",'文字冒险图片数量无效'))
   const baseline: TextAdventureVisualBlueprintV1[] = [
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[0], beatKey: 'opening-beat-key',
-      prompt: '封面兼开场的无人物环境主视觉，建立大区域、主目标与倒计时冲突',
-      altText: '游戏封面与开场大区域主视觉', width: 1280, height: 720, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_267884bad715a3bd4088375c",'封面兼开场的无人物环境主视觉，建立大区域、主目标与倒计时冲突'),
+      altText: sfDefaultSourceText(locale,"/source_7489f795a1f5abb513a50fb6",'游戏封面与开场大区域主视觉'), width: 1280, height: 720, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[1], beatKey: 'first-character-beat-key',
-      prompt: '主要角色透明背景三分之二身视觉锚点立绘；头部、双手与身份物件必须完整清晰，脸部细节可辨',
-      altText: '主要角色三分之二身视觉锚点图', width: 720, height: 1080, characterOrdinal: 0,
+      prompt: sfDefaultSourceText(locale,"/source_75fc3a068ec9d75894c2bfaf",'主要角色透明背景三分之二身视觉锚点立绘；头部、双手与身份物件必须完整清晰，脸部细节可辨'),
+      altText: sfDefaultSourceText(locale,"/source_7c57bf8024707fe55aceea8e",'主要角色三分之二身视觉锚点图'), width: 720, height: 1080, characterOrdinal: 0,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[2], beatKey: 'opening-beat-key',
-      prompt: '清晰表达大区域、区域、地点、核心地标和可行动路线关系的无文字示意地图',
-      altText: '大区域与地点关系地图', width: 1280, height: 720, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_989dbb8506ecd7562f2c7c16",'清晰表达大区域、区域、地点、核心地标和可行动路线关系的无文字示意地图'),
+      altText: sfDefaultSourceText(locale,"/source_8d45a7f7f957f9d3496b58ec",'大区域与地点关系地图'), width: 1280, height: 720, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[3], beatKey: 'act-1-turn-beat-key',
-      prompt: '第一幕不可逆转折的原创叙事插图，准确表现当幕行动与直接后果',
-      altText: '第一幕关键转折场面', width: 1280, height: 720, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_05f79fa0ffa178c559c96cb6",'第一幕不可逆转折的原创叙事插图，准确表现当幕行动与直接后果'),
+      altText: sfDefaultSourceText(locale,"/source_635edb11d78eb237142a4a9d",'第一幕关键转折场面'), width: 1280, height: 720, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[4], beatKey: 'act-2-location-beat-key',
-      prompt: '第二个大区域的无人物环境锚点图；与开场区域在地貌、光线和核心地标上明显不同',
-      altText: '第二个大区域环境锚点图', width: 1280, height: 720, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_31e8aece8fe6f2cbe744bd0b",'第二个大区域的无人物环境锚点图；与开场区域在地貌、光线和核心地标上明显不同'),
+      altText: sfDefaultSourceText(locale,"/source_4609269716c009990ba2ade1",'第二个大区域环境锚点图'), width: 1280, height: 720, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[5], beatKey: 'item-primary-beat-key',
-      prompt: '第一件关键物品的原创叙事特写，准确表现材质、使用痕迹和剧情功能，不含品牌与文字',
-      altText: '第一件关键物品特写', width: 1024, height: 1024, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_4e1e4f99d5e078a899a38e42",'第一件关键物品的原创叙事特写，准确表现材质、使用痕迹和剧情功能，不含品牌与文字'),
+      altText: sfDefaultSourceText(locale,"/source_e19a2482ec331ba5dd2b3fa4",'第一件关键物品特写'), width: 1024, height: 1024, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[6], beatKey: 'major-character-beat-key',
-      prompt: '第一位主要 NPC 的透明背景三分之二身视觉锚点立绘；脸部、双手和身份物件清晰可辨',
-      altText: '主要 NPC 视觉锚点图', width: 720, height: 1080, characterOrdinal: 1,
+      prompt: sfDefaultSourceText(locale,"/source_7c14065d430779b7f66032e4",'第一位主要 NPC 的透明背景三分之二身视觉锚点立绘；脸部、双手和身份物件清晰可辨'),
+      altText: sfDefaultSourceText(locale,"/source_0dfe3c56a62d3690a870c82e",'主要 NPC 视觉锚点图'), width: 720, height: 1080, characterOrdinal: 1,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[7], beatKey: 'act-2-turn-beat-key',
-      prompt: '第二幕危机升级或真相揭露的原创叙事插图，必须与第一幕转折形成不同构图和事件',
-      altText: '第二幕关键转折场面', width: 1280, height: 720, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_54e5e288afc49750644e73da",'第二幕危机升级或真相揭露的原创叙事插图，必须与第一幕转折形成不同构图和事件'),
+      altText: sfDefaultSourceText(locale,"/source_20dc4f269affbfb6952d44c0",'第二幕关键转折场面'), width: 1280, height: 720, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[8], beatKey: 'supporting-character-beat-key',
-      prompt: '第二位关键 NPC 的透明背景三分之二身视觉锚点立绘；脸部、双手和身份物件清晰可辨',
-      altText: '关键 NPC 视觉锚点图', width: 720, height: 1080, characterOrdinal: 2,
+      prompt: sfDefaultSourceText(locale,"/source_e8ddfada03e875ffd5375750",'第二位关键 NPC 的透明背景三分之二身视觉锚点立绘；脸部、双手和身份物件清晰可辨'),
+      altText: sfDefaultSourceText(locale,"/source_709024ca96cbbe38f4fcea23",'关键 NPC 视觉锚点图'), width: 720, height: 1080, characterOrdinal: 2,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[9], beatKey: 'act-3-turn-beat-key',
-      prompt: '第三幕高潮决定的原创叙事插图，表现玩家面对最终代价时的行动瞬间',
-      altText: '第三幕高潮决定场面', width: 1280, height: 720, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_693fbc13a7a7068b43894c51",'第三幕高潮决定的原创叙事插图，表现玩家面对最终代价时的行动瞬间'),
+      altText: sfDefaultSourceText(locale,"/source_3b631266b8558b7e54b6d993",'第三幕高潮决定场面'), width: 1280, height: 720, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[10], beatKey: 'item-secondary-beat-key',
-      prompt: '第二件关键物品的原创叙事特写；外形、材质和用途必须与第一件关键物品显著不同，不含品牌与文字',
-      altText: '第二件关键物品特写', width: 1024, height: 1024, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_4cc60e268e599f833728d3c2",'第二件关键物品的原创叙事特写；外形、材质和用途必须与第一件关键物品显著不同，不含品牌与文字'),
+      altText: sfDefaultSourceText(locale,"/source_3ade261873f97cf5a58cc503",'第二件关键物品特写'), width: 1024, height: 1024, characterOrdinal: null,
     },
     {
       ...TEXT_ADVENTURE_COMMERCIAL_VISUAL_BASELINE_V1[11], beatKey: 'ending-beat-key',
-      prompt: '回应玩家行动链和持久状态的结局后果插图，不提前泄露其他结局',
-      altText: '结局后果场面', width: 1280, height: 720, characterOrdinal: null,
+      prompt: sfDefaultSourceText(locale,"/source_a3bd5b185ce89f15d7cf414f",'回应玩家行动链和持久状态的结局后果插图，不提前泄露其他结局'),
+      altText: sfDefaultSourceText(locale,"/source_861c5fb73f44c094b018fb0c",'结局后果场面'), width: 1280, height: 720, characterOrdinal: null,
     },
   ]
   const richRoles = [
-    ['cg', 'side-quest-turn-1', '支线一的关键行动与后果插图'],
-    ['cg', 'side-quest-turn-2', '支线二的关键行动与后果插图'],
-    ['cg', 'ambient-event-1', '第一个区域事件的新局面插图'],
-    ['cg', 'ambient-event-2', '第二个区域事件的新局面插图'],
-    ['background', 'location-detail-1', '第一处重要地点的无人物环境细节图'],
-    ['background', 'location-detail-2', '第二处重要地点的无人物环境细节图'],
-    ['cg', 'important-item-tertiary', '第三件重要物品的原创叙事特写'],
-    ['character-expression', 'major-character-expression', '主要 NPC 的关键情绪透明背景锚点图'],
-    ['character-expression', 'protagonist-expression', '主要角色的关键情绪透明背景锚点图'],
-    ['cg', 'decision-consequence-1', '第一项持久决定在后续场景中的回响插图'],
-    ['cg', 'decision-consequence-2', '第二项持久决定在后续场景中的回响插图'],
-    ['cg', 'alternate-ending-consequence', '另一条结局行动链的后果插图'],
+    ['cg', 'side-quest-turn-1', sfDefaultSourceText(locale,"/source_538b6f3b10f4ef99b0298af3",'支线一的关键行动与后果插图')],
+    ['cg', 'side-quest-turn-2', sfDefaultSourceText(locale,"/source_98bfdce08e55f616e47d853d",'支线二的关键行动与后果插图')],
+    ['cg', 'ambient-event-1', sfDefaultSourceText(locale,"/source_5b4ee7f9c8b17556ddf7bcc9",'第一个区域事件的新局面插图')],
+    ['cg', 'ambient-event-2', sfDefaultSourceText(locale,"/source_98b7f70d0f50054f35fb4f84",'第二个区域事件的新局面插图')],
+    ['background', 'location-detail-1', sfDefaultSourceText(locale,"/source_74c62410ba7752edf9c2d8c2",'第一处重要地点的无人物环境细节图')],
+    ['background', 'location-detail-2', sfDefaultSourceText(locale,"/source_65bb37604ff6a29bc090c078",'第二处重要地点的无人物环境细节图')],
+    ['cg', 'important-item-tertiary', sfDefaultSourceText(locale,"/source_8916879824528633660b3c2e",'第三件重要物品的原创叙事特写')],
+    ['character-expression', 'major-character-expression', sfDefaultSourceText(locale,"/source_df1c4c029d3c951c7f5461dc",'主要 NPC 的关键情绪透明背景锚点图')],
+    ['character-expression', 'protagonist-expression', sfDefaultSourceText(locale,"/source_e84843c096a56a7d81a17689",'主要角色的关键情绪透明背景锚点图')],
+    ['cg', 'decision-consequence-1', sfDefaultSourceText(locale,"/source_83f17ddda8b85f0ab5792b12",'第一项持久决定在后续场景中的回响插图')],
+    ['cg', 'decision-consequence-2', sfDefaultSourceText(locale,"/source_cdbd2e04d490334ef42f6ff9",'第二项持久决定在后续场景中的回响插图')],
+    ['cg', 'alternate-ending-consequence', sfDefaultSourceText(locale,"/source_2fa8582248cc75847a5eeca9",'另一条结局行动链的后果插图')],
   ] as const
   const all = [...baseline]
   for (let index = baseline.length; index < count; index += 1) {
@@ -2822,7 +2823,7 @@ export function textAdventureVisualBlueprintsV1(count: number): TextAdventureVis
     const ordinal = index + 1
     const kind = role?.[0] ?? 'cg'
     const tag = role?.[1] ?? `supplemental-story-moment-${String(ordinal).padStart(3, '0')}`
-    const prompt = role?.[2] ?? `第 ${ordinal} 项补充叙事时刻插图；不得复述其他图片已经承担的事件、地点或物品`
+    const prompt = role?.[2] ?? ((sfImageP023)=>sfDefaultSourceText(locale,"/source_6a7b93b8857b3b3e708904d6",`第 ${sfImageP023} 项补充叙事时刻插图；不得复述其他图片已经承担的事件、地点或物品`,{p0:sfImageP023}))(`${(ordinal)}`)
     const characterOrdinal = tag === 'major-character-expression' ? 1
       : tag === 'protagonist-expression' ? 0 : null
     all.push({
@@ -3442,7 +3443,7 @@ function compileTextAdventureVisualBibleV1(input: {
   architecture: ReturnType<typeof parseTextAdventureArchitectureArtifactV1>
   cast: TextAdventureCastBibleArtifactV1
   mediaRequirements: MediaRequirementsArtifactV1
-}): TextAdventureVisualBibleArtifactV1 {
+}, locale?: LangCode): TextAdventureVisualBibleArtifactV1 {
   const requirementKeys = input.mediaRequirements.visual.map(item => item.artifactKey)
   const mediaPalette = [...new Set(input.mediaRequirements.visual.flatMap(requirement => requirement.palette))]
   const architecturePalette = input.architecture.visualBible.palette
@@ -3455,9 +3456,9 @@ function compileTextAdventureVisualBibleV1(input: {
     palette: globalPalette,
     compositionRules: input.architecture.visualBible.compositionRules,
     continuityRules: [
-      '同一角色跨场景保持身份、年龄段、体型、面部结构、服装层级与标志物一致。',
-      '地点的时代、材质、气候与光照必须服从冻结世界和场景发生时刻。',
-      '关键物品的形状、尺度、颜色和损伤状态随已结算事件连续变化。',
+      sfDefaultSourceText(locale,"/source_dabfcd23e2875c35032c567c",'同一角色跨场景保持身份、年龄段、体型、面部结构、服装层级与标志物一致。'),
+      sfDefaultSourceText(locale,"/source_5c7ce34a0ee3953bd9340e9b",'地点的时代、材质、气候与光照必须服从冻结世界和场景发生时刻。'),
+      sfDefaultSourceText(locale,"/source_0d30082827768e0f26bda331",'关键物品的形状、尺度、颜色和损伤状态随已结算事件连续变化。'),
     ],
     characterAnchors: input.cast.characters.map(character => {
       const matchingRequirements = input.mediaRequirements.visual.filter(requirement => (
@@ -3470,9 +3471,9 @@ function compileTextAdventureVisualBibleV1(input: {
       // Copying them into a reusable character anchor makes every scene-specific
       // prop or pose follow the character into unrelated assets.
       const hardConstraints = [...new Set([
-        '保持角色身份、年龄段与核心视觉特征',
-        `角色身份：${character.name} · ${character.role} · ${character.publicIdentity}`,
-        `视觉锚点：${character.visualAnchor}`,
+        sfDefaultSourceText(locale,"/source_1b1e43a10217a42482821b4f",'保持角色身份、年龄段与核心视觉特征'),
+        ((sfImageP024,sfImageP113,sfImageP210)=>sfDefaultSourceText(locale,"/source_cc04d11bd31fd2e63f9ca409",`角色身份：${sfImageP024} · ${sfImageP113} · ${sfImageP210}`,{p0:sfImageP024,p1:sfImageP113,p2:sfImageP210}))(`${(character.name)}`,`${(character.role)}`,`${(character.publicIdentity)}`),
+        ((sfImageP025)=>sfDefaultSourceText(locale,"/source_99735b628df40060c7490b8e",`视觉锚点：${sfImageP025}`,{p0:sfImageP025}))(`${(character.visualAnchor)}`),
       ])].sort()
       return {
         characterKey: character.key,
@@ -5795,8 +5796,8 @@ export function productProductionTaskSystemV1(
   }
   const fixedTownVisual = new Map(fixedAiTownVisualContractsV1(brief).map(item => [item.artifactKey, item]))
   const adventureVisualBlueprints = brief.intent.productType === 'text-adventure'
-    ? textAdventureVisualBlueprintsV1(brief.media.imageCount)
-    : textAdventureVisualBlueprintsV1(Math.max(2, brief.media.imageCount))
+    ? textAdventureVisualBlueprintsV1(brief.media.imageCount, brief.instructionLocale)
+    : textAdventureVisualBlueprintsV1(Math.max(2, brief.media.imageCount), brief.instructionLocale)
   const visual = expectedVisualKeys(brief).map((artifactKey, index) => {
     const fixedTown = fixedTownVisual.get(artifactKey)
     const blueprint = brief.intent.productType === 'text-adventure'
@@ -6309,7 +6310,7 @@ function qualityScoreV1(
 }
 
 export function textAdventureDuplicateBeatIssuesV1(
-  value: unknown,
+  value: unknown, locale?: LangCode,
 ): TextAdventureQualityReviewIssueV1[] {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return []
   const beats = Array.isArray((value as JsonRecord).beats)
@@ -6355,8 +6356,8 @@ export function textAdventureDuplicateBeatIssuesV1(
     .map(group => ({
       severity: 'blocking' as const,
       artifactKey: 'content.narrative' as const,
-      detail: `[owningKey=${group.nodeKey}] 同一场景的玩家可见 beat 文本逐字重复:${group.beatKeys.join('、')}`,
-      recommendation: '保留稳定 beat key 与叙事职责，删除冗余重复或将后一个 beat 改写为能够推进人物反应、信息或行动的新内容。',
+      detail: ((sfImageP026,sfImageP114)=>sfDefaultSourceText(locale,"/source_1bb5c557d81c9ef1cc0d1dfd",`[owningKey=${sfImageP026}] 同一场景的玩家可见 beat 文本逐字重复:${sfImageP114}`,{p0:sfImageP026,p1:sfImageP114}))(`${(group.nodeKey)}`,`${(group.beatKeys.join(sfDefaultSourceText(locale,"/source_9341296c7b92b6a860d539cf",'、')))}`),
+      recommendation: sfDefaultSourceText(locale,"/source_e1961979d4c686e173d78c47",'保留稳定 beat key 与叙事职责，删除冗余重复或将后一个 beat 改写为能够推进人物反应、信息或行动的新内容。'),
     }))
   const copiedAcrossSpeakers = new Set<string>()
   const bigramDice = (left: string, right: string): number => {
@@ -6407,8 +6408,8 @@ export function textAdventureDuplicateBeatIssuesV1(
       issues.push({
         severity: 'blocking',
         artifactKey,
-        detail: `[owningKey=${right.nodeKey}] 不同角色复用了${containsCopy ? '包含关系' : '高度近似'}的对白文本:${left.beatKey}(${left.speakerKey})、${right.beatKey}(${right.speakerKey})`,
-        recommendation: '保留稳定 beat key 与 speakerKey；依据角色圣经的身份、声音和知识边界，重写误复制给另一角色的对白，不得把 speakerKey 改给原台词角色。',
+        detail: ((sfImageP027,sfImageP115,sfImageP211,sfImageP37,sfImageP44,sfImageP52)=>sfDefaultSourceText(locale,"/source_6ee76b81780b068b8d8ea4c8",`[owningKey=${sfImageP027}] 不同角色复用了${sfImageP115}的对白文本:${sfImageP211}(${sfImageP37})、${sfImageP44}(${sfImageP52})`,{p0:sfImageP027,p1:sfImageP115,p2:sfImageP211,p3:sfImageP37,p4:sfImageP44,p5:sfImageP52}))(`${(right.nodeKey)}`,`${(containsCopy ? sfDefaultSourceText(locale,"/source_bb4225e97716e92cbe9c8d9e",'包含关系') : sfDefaultSourceText(locale,"/source_34b324c9c036a645869a8ae4",'高度近似'))}`,`${(left.beatKey)}`,`${(left.speakerKey)}`,`${(right.beatKey)}`,`${(right.speakerKey)}`),
+        recommendation: sfDefaultSourceText(locale,"/source_a046e1540648ffeb02b0a63a",'保留稳定 beat key 与 speakerKey；依据角色圣经的身份、声音和知识边界，重写误复制给另一角色的对白，不得把 speakerKey 改给原台词角色。'),
       })
       if (issues.length >= 20) return issues
     }
@@ -6452,7 +6453,7 @@ function executeTextAdventureQualityReviewAssemblyTask(
 
 
   textAdventureDuplicateBeatIssuesV1(
-    artifactPayload(input, 'content.narrative'),
+    artifactPayload(input, 'content.narrative'), _locale,
   ).forEach(issue => {
     issueByEvidence.set(
       `${issue.artifactKey}\n${issue.detail}\n${issue.recommendation}`,
@@ -6568,6 +6569,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
   category: string
   runText: ProductionTextRunnerV1
 }): Promise<ProductProductionTaskExecutionResultV1> {
+  const instructionLocale = options.brief.instructionLocale
   const requirementKey = input.task.capabilityRequirementKeys[0]
   const binding = input.capabilityBindings.find(item => item.requirementKey === requirementKey)
   if (!requirementKey || !binding) fail(((sfDetailP051)=>new SfProjectCopyText("/source_5ad849d9e1f7f09c270167d8",`${sfDetailP051} 缺少已冻结文本 capability binding`,{p0:sfDetailP051}))(sfCopyParameter(input.task.taskKey)))
@@ -6620,7 +6622,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
     : 0
   const textAdventureLocationTitles = architectureLocationTitles.length > 0
     ? architectureLocationTitles
-    : Array.from({ length: inheritedArcLocationCount }, (_, index) => `地点编号 ${index + 1}`)
+    : Array.from({ length: inheritedArcLocationCount }, (_, index) => ((sfImageP028)=>sfDefaultSourceText(instructionLocale,"/source_48a319c4a9c7dda520e1e522",`地点编号 ${sfImageP028}`,{p0:sfImageP028}))(`${(index + 1)}`))
   const textAdventureCastCharacters = options.brief.textAdventure
     && input.inputArtifacts.some(artifact => artifact.artifactKey === 'content.cast-bible')
     ? parseTextAdventureCastBibleArtifactV1({
@@ -6962,14 +6964,14 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
           const targetScene = sceneCopyByKey.get(edge.targetNodeKey)
           const targetLocationTitle = locationTitleBySceneKey.get(edge.targetNodeKey)
           const transitionContract = targetScene && targetLocationTitle
-            ? `选择后立即进入「${targetScene.text}」（${targetLocationTitle}）：${targetScene.description}`
+            ? ((sfImageP029,sfImageP116,sfImageP212)=>sfDefaultSourceText(instructionLocale,"/source_f5c798b236f2ce8b824a4cb8",`选择后立即进入「${sfImageP029}」（${sfImageP116}）：${sfImageP212}`,{p0:sfImageP029,p1:sfImageP116,p2:sfImageP212}))(`${(targetScene.text)}`,`${(targetLocationTitle)}`,`${(targetScene.description)}`)
             : ''
           return [{
             choiceKey: edge.choiceKey,
             sourceNodeKey: edge.sourceNodeKey,
             targetNodeKey: edge.targetNodeKey,
             text: copy.text,
-            description: [copy.description, transitionContract].filter(Boolean).join('。'),
+            description: [copy.description, transitionContract].filter(Boolean).join(sfDefaultSourceText(instructionLocale,"/source_a8f201488f735f247b288afb",'。')),
             unavailableReason: '',
             order: edge.order,
           }]
@@ -7353,8 +7355,8 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
       version: 1 as const,
       bundleKind: 'main' as const,
       quests: [{
-        key: 'quest.supplemental-placeholder', title: '补充任务脚本边界',
-        description: '仅用于验证支线与区域事件脚本，本 Run 不拥有主线目标。',
+        key: 'quest.supplemental-placeholder', title: sfDefaultSourceText(instructionLocale,"/source_47f4ee8475059eac09d2a272",'补充任务脚本边界'),
+        description: sfDefaultSourceText(instructionLocale,"/source_1f10046bcbfc8c5e4427d713",'仅用于验证支线与区域事件脚本，本 Run 不拥有主线目标。'),
         characterKeys: [], stages: [], objectives: [],
       }],
     }
@@ -7750,17 +7752,17 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
       )),
     })
     if (referenceViolations.length > 0) {
-      fail(((sfDetailP053)=>new SfProjectCopyText("/source_e3974e1ccefaf0702e2d44bb",`叙事质量审查错误引用冻结身份:${sfDetailP053}`,{p0:sfDetailP053}))(sfCopyParameter(referenceViolations.join('；'))))
+      fail(((sfDetailP053)=>new SfProjectCopyText("/source_e3974e1ccefaf0702e2d44bb",`叙事质量审查错误引用冻结身份:${sfDetailP053}`,{p0:sfDetailP053}))(sfCopyParameter(referenceViolations.join(sfDefaultSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))))
     }
     const scopeViolations = textAdventureQualityReviewScopeViolationsV1(review.issues)
     if (scopeViolations.length > 0) {
-      fail(((sfDetailP054)=>new SfProjectCopyText("/source_7a90331d77c794097d8a6216",`叙事质量审查越出内容质量边界:${sfDetailP054}`,{p0:sfDetailP054}))(sfCopyParameter([...new Set(scopeViolations)].join('；'))))
+      fail(((sfDetailP054)=>new SfProjectCopyText("/source_7a90331d77c794097d8a6216",`叙事质量审查越出内容质量边界:${sfDetailP054}`,{p0:sfDetailP054}))(sfCopyParameter([...new Set(scopeViolations)].join(sfDefaultSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))))
     }
     const authorityViolations = textAdventureQualityReviewAuthorityViolationsV1(
       review.issues, textAdventureLocationTitles.length,
     )
     if (authorityViolations.length > 0) {
-      fail(((sfDetailP055)=>new SfProjectCopyText("/source_4cb760e073a6e0ceb7e3c5b7",`叙事质量审查越过地点字段权威:${sfDetailP055}`,{p0:sfDetailP055}))(sfCopyParameter([...new Set(authorityViolations)].join('；'))))
+      fail(((sfDetailP055)=>new SfProjectCopyText("/source_4cb760e073a6e0ceb7e3c5b7",`叙事质量审查越过地点字段权威:${sfDetailP055}`,{p0:sfDetailP055}))(sfCopyParameter([...new Set(authorityViolations)].join(sfDefaultSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))))
     }
 
     const augmentedReview = parseTextAdventureQualityReviewArtifactV1({
@@ -10343,6 +10345,7 @@ async function executeIntegrationTask(input: ProductProductionTaskExecutionInput
 async function executeQualityTask(input: ProductProductionTaskExecutionInputV1, options: {
   brief: ProductProductionBriefV3
 }): Promise<ProductProductionTaskExecutionResultV1> {
+  const instructionLocale = options.brief.instructionLocale
   const startedAt = performance.now()
   const runtimePackage = parseProductRuntimePackageV1(artifactPayload(input, 'runtime.package'))
   if (runtimePackage.productType === 'ttrpg') {
@@ -10368,7 +10371,7 @@ async function executeQualityTask(input: ProductProductionTaskExecutionInputV1, 
   const chatNarrative = runtimePackage.productType === 'character-interaction' ? runtimePackage.interaction?.chatNarrative : null
   const graph = chatNarrative ? {
     valid: isChatNarrativeShellV1(runtimePackage.narrative, chatNarrative),
-    entryKey: runtimePackage.narrative.entryNodeKey, reachableEndingKeys: [], errors: ['开放情境导航不匹配'],
+    entryKey: runtimePackage.narrative.entryNodeKey, reachableEndingKeys: [], errors: [sfDefaultSourceText(instructionLocale,"/source_f4fa481b477c024b81e6b511",'开放情境导航不匹配')],
   } : validateNarrativeContentGraph({
     entryNodeKey: runtimePackage.narrative.entryNodeKey,
     nodes: runtimePackage.narrative.nodes, beats: runtimePackage.narrative.beats,
@@ -10396,7 +10399,7 @@ async function executeQualityTask(input: ProductProductionTaskExecutionInputV1, 
   const hardEvidence: Record<string, { passed: boolean; evidence: string[] }> = {
     'runtime.package.valid': { passed: true, evidence: [packageHash] },
     'runtime.playable': { passed: graph.valid, evidence: graph.valid ? [graph.entryKey!] : graph.errors },
-    'narrative.graph.valid': { passed: graph.valid, evidence: graph.valid ? chatNarrative ? ['validated-initial-situation; no-prewritten-outcomes'] : graph.reachableEndingKeys : graph.errors },
+    'narrative.graph.valid': { passed: graph.valid, evidence: graph.valid ? chatNarrative ? [sfDefaultSourceText(instructionLocale,"/source_50777d7afd1792ec67960131",'validated-initial-situation; no-prewritten-outcomes')] : graph.reachableEndingKeys : graph.errors },
     'rights.complete': {
       passed: rightsComplete,
       evidence: assets.length
@@ -10456,15 +10459,15 @@ async function executeQualityTask(input: ProductProductionTaskExecutionInputV1, 
   const releaseReady = mediaCoverage >= options.brief.completionContract.minimumMediaCoverage
   const warnings = [
     ...(runtimePackage.narrative.nodes.filter(node => node.kind === 'ending').length < options.brief.scale.targetEndingCount
-      ? ['实际结局数低于 Brief 目标。'] : []),
-    ...(!releaseReady ? [`媒资覆盖 ${mediaCoverage.toFixed(2)} 低于 ${options.brief.completionContract.minimumMediaCoverage.toFixed(2)}。`] : []),
-    ...(options.brief.qualityProfile === 'prototype' ? ['当前为 prototype 质量档，正式商业发布前应升级质量档并复验。'] : []),
-    ...(!commercialMediaValid ? ['商业候选不得使用程序化占位素材，且必须绑定可追溯权利策略。'] : []),
-    ...(!commercialAdapterValid ? ['当前产品 adapter 仅达到内部基线，不能作为商业候选发布。'] : []),
-    ...(autoplay && !autoplay.passed ? ['确定性自动游玩存在失败；prototype 可预览，但不得进入社区推荐验收。'] : []),
+      ? [sfDefaultSourceText(instructionLocale,"/source_ee8c54237cc9b8f2c2cdb8ac",'实际结局数低于 Brief 目标。')] : []),
+    ...(!releaseReady ? [((sfImageP030,sfImageP117)=>sfDefaultSourceText(instructionLocale,"/source_5e16ab2f4e92caee074a61fd",`媒资覆盖 ${sfImageP030} 低于 ${sfImageP117}。`,{p0:sfImageP030,p1:sfImageP117}))(`${(mediaCoverage.toFixed(2))}`,`${(options.brief.completionContract.minimumMediaCoverage.toFixed(2))}`)] : []),
+    ...(options.brief.qualityProfile === 'prototype' ? [sfDefaultSourceText(instructionLocale,"/source_06ba06588ca01079f252d862",'当前为 prototype 质量档，正式商业发布前应升级质量档并复验。')] : []),
+    ...(!commercialMediaValid ? [sfDefaultSourceText(instructionLocale,"/source_016f79fb4982fd6732f0d83a",'商业候选不得使用程序化占位素材，且必须绑定可追溯权利策略。')] : []),
+    ...(!commercialAdapterValid ? [sfDefaultSourceText(instructionLocale,"/source_195c9a77e68f7957d46eb366",'当前产品 adapter 仅达到内部基线，不能作为商业候选发布。')] : []),
+    ...(autoplay && !autoplay.passed ? [sfDefaultSourceText(instructionLocale,"/source_8456f8ece2f1496133d6f9fc",'确定性自动游玩存在失败；prototype 可预览，但不得进入社区推荐验收。')] : []),
     ...(runtimePackage.productType === 'text-adventure'
       && runtimePackage.definition.initialVariables.visualQualityReviewStatus === 'human-review-required'
-      ? ['图片尚未完成独立多模态审查；必须完成人工逐图确认后才能作为社区推荐候选。'] : []),
+      ? [sfDefaultSourceText(instructionLocale,"/source_3519921cca669992761e3895",'图片尚未完成独立多模态审查；必须完成人工逐图确认后才能作为社区推荐候选。')] : []),
     ...(options.brief.qualityProfile === 'commercial-candidate' ? [] : productQuality.warnings),
   ]
   const quality: ProductBuildQualityReportV1 = {
@@ -10725,7 +10728,7 @@ async function executeTextAdventureVisualBibleTask(
   const requirements = parseProductMediaRequirementsArtifactV2(
     artifactPayload(input, 'media.requirements'), brief, textAdventureCharacterAnchors(cast), null, 'frozen',
   )
-  const visualBible = compileTextAdventureVisualBibleV1({ architecture, cast, mediaRequirements: requirements })
+  const visualBible = compileTextAdventureVisualBibleV1({ architecture, cast, mediaRequirements: requirements }, brief.instructionLocale)
   return {
     artifacts: [{
       artifactKey: 'media.visual-bible', kind: 'visual-bible', payload: visualBible,
