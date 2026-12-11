@@ -280,7 +280,7 @@ export async function updateWorkspace(projectId: number, data: WorkspacePatch): 
 /** Update author-selected Work metadata; queued callers freeze scope before admission. */
 export async function updateActiveWork(
   projectId: number, data: ActiveWorkPatch, frozenScope?: WorkspaceScope,
-  assertCommitAuthority?: (work: Work) => Promise<void>,
+  assertCommitAuthority?: (work: Work, transaction: Transaction) => Promise<void>,
   evidence?: { tables: Table[]; record: (work: Work, transaction: Transaction) => Promise<void> },
 ): Promise<Work> {
   const scope = await resolveScope({ projectId, scope: frozenScope })
@@ -317,7 +317,7 @@ export async function updateActiveWork(
       workPatch.currentWordCount = actualWordCount
     }
     if (!Object.keys(workPatch).length) return work
-    if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(work))
+    if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(work, transaction))
     const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
     if (await works.update(work.id!, { ...workPatch, updatedAt }) !== 1) throw new Error('[works] 原作品设置未保存')
     const saved = await works.get(work.id!)

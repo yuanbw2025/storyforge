@@ -11,6 +11,7 @@ import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { openLongformLeaf } from './helpers/longform-navigation'
+import { enterWorkDescriptionEditorV1, expectWorkDescriptionSourceV1 } from './helpers/markdown-source'
 import { launchIsolatedVsCode } from './helpers/vscode-display'
 import { createStoryForgeOAuthFixture } from './helpers/storyforge-remote-oauth'
 import type { ClientUpdateAction, ClientUpdateReceipt, ClientUpdateRequest, ClientUpdateState } from '../../src/lib/platform/client-updates'
@@ -1368,6 +1369,128 @@ test('MCP discovers and opens native project sections for all six creation works
     } finally { await client.close() }
   }
 })
+
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP preserves the native Work information and author revisions for ' + purpose, async ({ page }) => {
+    test.setTimeout(80_000)
+    await openHome(page)
+    const fixture = await createFixture(page, purpose, '银礁的航线')
+    const settings = './home/settings?project=' + fixture.projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const pureDescription = '  航路入口。\n\n领航人的秘密尚未公开。\n'
+    type WorkInfo = {
+      workId: number; title: string; genres: string[]; targetWordCount: number; expectedUpdatedAt: number; hasDescription: boolean
+    }
+    const info = async () => {
+      const result = await invoke(client, 'work_info_get')
+      expect(result.state).toBe('available')
+      expect(result.result?.work).not.toHaveProperty('description')
+      expect(JSON.stringify(result.result)).not.toContain('领航人的秘密尚未公开')
+      return result.result?.work as WorkInfo
+    }
+    const request = (requestKey: string, revision: number, patch: Record<string, unknown>) =>
+      invoke(client, 'work_info_update', { requestKey, expectedUpdatedAt: revision, patch })
+    const settle = async (pending: ToolResponse, state = 'committed') => {
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, pending.operationId!, state, 10_000)
+    }
+
+    try {
+      const original = await info()
+      expect(original).toMatchObject({ title: '银礁的航线', genres: ['fantasy'], targetWordCount: 10_000 })
+      const before = await invoke(client, 'workspace_get')
+      await settle(await invoke(client, 'workspace_section_open', { requestKey: 'open-native-work-info', sectionId: 'info' }), 'completed')
+      const title = page.getByRole('textbox', { name: '作品名称', exact: true })
+      const target = page.getByRole('slider', { name: '目标字数', exact: true })
+      await expect(title).toHaveValue(original.title)
+      await (await enterWorkDescriptionEditorV1(page)).fill(pureDescription)
+      await page.getByRole('button', { name: '保存', exact: true }).click()
+      await expect.poll(async () => (await info()).hasDescription).toBe(true)
+      let current = await info()
+
+      const disclosure = await invoke(client, 'work_info_description_read', {
+        requestKey: 'disclose-exact-work-description', expectedUpdatedAt: current.expectedUpdatedAt,
+      })
+      expect(disclosure.result).toBeUndefined()
+      const disclosed = await settle(disclosure, 'completed')
+      const attachment = disclosed.result?.attachment as McpTestAttachment
+      expect(disclosed.result?.workId).toBe(original.workId)
+      expect((await readMcpAttachment(client, attachment)).toString('utf8')).toBe(pureDescription)
+      expect((await invoke(client, 'attachment_release', { attachmentId: attachment.id })).state).toBe('completed')
+
+      if (purpose === 'independent-work') {
+        for (const [key, patch] of Object.entries({
+          'unlisted-genre': { genres: ['fiction-without-a-native-option'] },
+          'misaligned-word-target': { targetWordCount: 150_000 },
+          'empty-change': {},
+        })) expect((await request(key, current.expectedUpdatedAt, patch)).state).toBe('invalid_input')
+
+        const stale = await request('work-author-edited-during-review', current.expectedUpdatedAt, { targetWordCount: 200_000 })
+        expect(stale.state).toBe('awaiting_author')
+        await page.evaluate(async projectId => {
+          const path = '/storyforge/src/lib/workspace/works.ts'
+          const { updateActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+          await updateActiveWork(projectId, { title: '作者另存的银礁航线' })
+        }, fixture.projectId)
+        await settle(stale, 'conflict')
+        current = await info()
+        expect(current.title).toBe('作者另存的银礁航线')
+        expect(current.targetWordCount).toBe(10_000)
+
+        await page.evaluate(async () => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          const fail = () => { throw new DOMException('isolated Work receipt failure', 'QuotaExceededError') }
+          db.workNoteOperationReceipts.hook('creating', fail)
+          Object.assign(window, { restoreWorkInfoReceipt: () => db.workNoteOperationReceipts.hook('creating').unsubscribe(fail) })
+        })
+        try {
+          await settle(await request('work-info-write-rollback', current.expectedUpdatedAt, {
+            title: '未能提交的标题', genres: [], targetWordCount: 300_000,
+          }), 'needs_verification')
+        } finally {
+          await page.evaluate(() => (window as Window & { restoreWorkInfoReceipt: () => void }).restoreWorkInfoReceipt())
+        }
+        expect(await info()).toEqual(current)
+      }
+
+      const patch = { genres: ['fantasy', 'kehuan'], targetWordCount: 400_000,
+        ...(purpose === 'world-engine' ? { title: '世界里的银礁叙事', description: '新叙事入口\n\n仍归当前作品。\n' } : {}) }
+      const revision = current.expectedUpdatedAt
+      const key = 'save-native-work-information'
+      const pending = await request(key, revision, patch)
+      expect(pending.state).toBe('awaiting_author')
+      await expect(dialog.getByText('流派', { exact: true })).toBeVisible()
+      await expect(dialog.getByText('400000', { exact: true })).toBeVisible()
+      const saved = await settle(pending)
+      expect(saved.result).toMatchObject({ change: 'set-work-info', written: patch, work: {
+        workId: original.workId, title: patch.title ?? current.title, genres: patch.genres, targetWordCount: patch.targetWordCount,
+      } })
+      await expect(title).toHaveValue(patch.title ?? current.title)
+      await expectWorkDescriptionSourceV1(page, patch.description ?? pureDescription)
+      await expect(target).toHaveValue('400000')
+      await expect(page.getByText('fantasy · 科幻', { exact: true })).toBeVisible()
+      expect((await invoke(client, 'workspace_get')).result?.world).toEqual(before.result?.world)
+
+      if (purpose === 'independent-work') {
+        await title.fill('作者后来保存的银礁作品')
+        await page.getByRole('button', { name: '保存', exact: true }).click()
+        await expect.poll(async () => (await info()).title).toBe('作者后来保存的银礁作品')
+        await simulateMcpReplyLoss(page, pending.operationId!)
+        await client.close()
+        await page.goto(settings)
+        client = await connect(page, '授权操作当前工作区')
+        expect(await waitForOperation(client, pending.operationId!, 'committed', 10_000)).toEqual(saved)
+        expect(await request(key, revision, patch)).toEqual(saved)
+        expect((await info()).title).toBe('作者后来保存的银礁作品')
+      }
+    } finally { await client.close() }
+  })
+}
 
 test('MCP writes and reads back the native snapshot in the author-bound folder', async ({ page }) => {
   test.setTimeout(100_000)

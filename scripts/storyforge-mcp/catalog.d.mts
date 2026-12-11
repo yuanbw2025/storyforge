@@ -409,6 +409,10 @@ export interface McpToolArguments {
   storyforge_workspace_section_open: RequestKey & { sectionId: string }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
   storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
+  storyforge_work_info_get: Record<string, never>
+  storyforge_work_info_description_read: RequestKey & { expectedUpdatedAt: number }
+  storyforge_work_info_update: RequestKey & { expectedUpdatedAt: number;
+    patch: { title?: string; description?: string; genres?: string[]; targetWordCount?: number } }
   storyforge_workspace_create: RequestKey & {
     product: 'longform' | 'short-novel' | 'world-engine'
     title: string

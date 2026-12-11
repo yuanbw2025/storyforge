@@ -125,6 +125,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_workspace_section_open: '打开指定的创作项目页面',
   storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
   storyforge_workspace_update_metadata: '修改作品或世界资料',
+  storyforge_work_info_description_read: '共享原作品简介',
+  storyforge_work_info_update: '核对并保存作品基本信息',
   storyforge_project_import_backup: '导入完整项目备份',
   storyforge_project_import_workspace_package: '从工作区包恢复原工作区',
   storyforge_project_import_original: '将原文导入为独立长篇',
@@ -744,17 +746,18 @@ function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<Mcp
 const STORY_GENERATION_MODE = { expand: ['扩展', 'Expand'], rewrite: ['重写', 'Rewrite'], polish: ['润色', 'Polish'] } as const
 
 function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorText']>; zh: boolean }) {
+  const fields = edit.field ? [edit.field] : edit.fields ?? []
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-    {edit.field && <div>
-      <p className="font-medium">{edit.field.label}</p>
+    {fields.map(field => <div key={field.label}>
+      <p className="font-medium">{field.label}</p>
       <p>{zh ? '已保存内容' : 'Saved text'}</p>
-      <pre className="whitespace-pre-wrap">{edit.field.value ?? (zh ? '尚未填写' : 'Empty')}</pre>
-      {edit.field.remove && <p>{zh ? '确认后删除这条便签。' : 'Confirm to delete this sticky note.'}</p>}
-      {edit.field.proposed !== undefined && <div>
+      <pre className="whitespace-pre-wrap">{field.value ?? (zh ? '尚未填写' : 'Empty')}</pre>
+      {field.remove && <p>{zh ? '确认后删除这条便签。' : 'Confirm to delete this sticky note.'}</p>}
+      {field.proposed !== undefined && <div>
         <p>{zh ? '拟保存内容' : 'Proposed text'}</p>
-        <pre className="whitespace-pre-wrap">{edit.field.proposed || (zh ? '清空' : 'Clear')}</pre>
+        <pre className="whitespace-pre-wrap">{field.proposed || (zh ? '清空' : 'Clear')}</pre>
       </div>}
-    </div>}
+    </div>)}
     {edit.generation && <div>
       <p>{STORY_GENERATION_MODE[edit.generation.mode][zh ? 0 : 1]}</p>
       {edit.generation.instruction && <pre className="whitespace-pre-wrap">{edit.generation.instruction}</pre>}

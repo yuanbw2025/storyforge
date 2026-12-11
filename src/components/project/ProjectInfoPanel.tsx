@@ -9,6 +9,7 @@ import { GENRE_OPTIONS } from '../../lib/types'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
+import { WORK_INFO_WORD_TARGET, type WorkInfoFields } from '../../lib/authoring/work-info'
 import { db } from '../../lib/db/schema'
 import { communityClientConfig } from '../../lib/community-works/client'
 import NovelSharePanel from '../community-works/NovelSharePanel'
@@ -30,9 +31,9 @@ interface ProjectInfoPanelProps {
 export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanelProps) {
   const { updateWorkspace, updateActiveWork } = useProjectStore()
   const activeWork = useActiveWork(project)
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<WorkInfoFields>({
     title: '',
-    genres: [] as string[],
+    genres: [],
     description: '',
     targetWordCount: 500_000,
   })
@@ -307,9 +308,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
           <input
             aria-label="目标字数"
             type="range"
-            min={100000}
-            max={5000000}
-            step={100000}
+            {...WORK_INFO_WORD_TARGET}
             value={form.targetWordCount}
             onChange={(e) => changeForm({ ...formRef.current, targetWordCount: Number(e.target.value) })}
             className="w-full accent-accent"

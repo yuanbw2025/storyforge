@@ -6,9 +6,10 @@ import type { ChapterStatus } from '../types/outline'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, mcpUnavailable, type McpAuthorization } from './authorization'
 import type { describeMcpChapter } from './chapters'
 import type { McpLongformCompletionResult } from './longform-completion'
+import type { McpWorkInfoResult } from './work-info'
 
 export type McpChapterStatusResult = { change: 'set-chapter-status'; previousStatus: ChapterStatus; chapter: ReturnType<typeof describeMcpChapter> }
-type WorkEditResult = WorkNoteOperationResultV1 | McpChapterStatusResult | McpLongformCompletionResult
+type WorkEditResult = WorkNoteOperationResultV1 | McpChapterStatusResult | McpLongformCompletionResult | McpWorkInfoResult
 
 export interface WorkEditOperationReceiptV1 {
   operationId: string

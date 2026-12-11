@@ -202,6 +202,7 @@ type DocumentConsent = {
   candidateResult?: object
   characterMatches?: { id: number; name: string }[]
 }
+type AuthorTextFieldConsent = { label: string; value?: string; proposed?: string; remove?: true }
 type AuthorTextConsent = {
   query?: string
   replacement?: string
@@ -213,7 +214,8 @@ type AuthorTextConsent = {
   protectedNames?: string[]
   unchanged?: boolean
   comparePolish?: { warnings: { quote: string; reason: string }[] }
-  field?: { label: string; value?: string; proposed?: string; remove?: true }
+  field?: AuthorTextFieldConsent
+  fields?: AuthorTextFieldConsent[]
   generation?: Pick<McpToolArguments['storyforge_story_core_generate'], 'mode'> & { instruction?: string }
   candidateDecision?: McpToolArguments['storyforge_story_core_candidate_decide']['decision']
 }
@@ -1193,6 +1195,11 @@ export class McpApplication {
           break
         }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
+        case 'storyforge_work_info_get': {
+          const { getMcpWorkInfo } = await import('./work-info')
+          result = { state: 'available', result: getMcpWorkInfo(owner!) }
+          break
+        }
         case 'storyforge_workspace_section_list': {
           const { listMcpProjectSections } = await import('./project-sections')
           result = { state: 'available', result: listMcpProjectSections(owner!) }
@@ -2133,14 +2140,16 @@ export class McpApplication {
     const editsNotes = row.name === 'storyforge_work_note_change'
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
     const completesLongform = row.name === 'storyforge_longform_completion_commit'
-    if ((editsNotes || changesChapterStatus || completesLongform) && ['running', 'needs_verification', 'failed'].includes(row.state)) {
+    const updatesWorkInfo = row.name === 'storyforge_work_info_update'
+    if ((editsNotes || changesChapterStatus || completesLongform || updatesWorkInfo) && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
       const { recoverMcpWorkEdit } = await import('./work-edit-receipts')
       const edit = await recoverMcpWorkEdit(this.auth, row.id)
       if (edit && ((editsNotes && 'note' in edit)
         || (changesChapterStatus && edit.change === 'set-chapter-status')
-        || (completesLongform && edit.change === 'complete-longform'))) {
+        || (completesLongform && edit.change === 'complete-longform')
+        || (updatesWorkInfo && edit.change === 'set-work-info'))) {
         const committed = { state: 'committed' as const, result: edit, message: undefined }
         await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
         return { ...committed, operationId: row.id }
@@ -3868,6 +3877,14 @@ export class McpApplication {
       const owner = await readAuthorizedWorkspace(this.auth)
       assertMcpWorkspaceMetadataRevision(owner, command.args.expectedUpdatedAt)
       pending.target = owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title
+    }
+    if (command.name === 'storyforge_work_info_update' || command.name === 'storyforge_work_info_description_read') {
+      const { prepareMcpWorkInfoUpdate, readMcpWorkInfoDescription } = await import('./work-info')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.target = owner.work.title
+      pending.authorText = command.name === 'storyforge_work_info_update'
+        ? { fields: prepareMcpWorkInfoUpdate(owner, command.args) }
+        : { field: { label: '作品简介', value: readMcpWorkInfoDescription(owner, command.args.expectedUpdatedAt) } }
     }
     if (command.name === 'storyforge_workspace_create') {
       pending.target = command.args.title
@@ -6266,6 +6283,7 @@ export class McpApplication {
         || command.name === 'storyforge_world_map_paint_mode_change'
         || command.name === 'storyforge_short_novel_release_publish'
         || command.name === 'storyforge_longform_completion_commit'
+        || command.name === 'storyforge_work_info_update'
         || command.name === 'storyforge_short_novel_authoring_write'
         || command.name === 'storyforge_short_novel_expand'
         || command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || command.name === 'storyforge_device_usage_clear'
@@ -8781,6 +8799,24 @@ export class McpApplication {
     if (command.name === 'storyforge_workspace_update_metadata') {
       const { updateMcpWorkspaceMetadata } = await import('./workspace')
       return { state: 'committed', result: await updateMcpWorkspaceMetadata(this.auth, owner, command.args) }
+    }
+    if (command.name === 'storyforge_work_info_update') {
+      const { commitMcpWorkInfo } = await import('./work-info')
+      return { state: 'committed', result: await commitMcpWorkInfo(this.auth, owner, command.args, row) }
+    }
+    if (command.name === 'storyforge_work_info_description_read') {
+      const { readMcpWorkInfoDescription } = await import('./work-info')
+      const { expectedUpdatedAt } = command.args
+      const text = readMcpWorkInfoDescription(owner, expectedUpdatedAt)
+      const attachment = await this.attachments.add(new Blob([text], { type: 'text/markdown;charset=utf-8' }),
+        `storyforge-work-${owner.scope.workId}-description.md`, this.auth.signal)
+      try {
+        readMcpWorkInfoDescription(await readAuthorizedWorkspace(this.auth), expectedUpdatedAt)
+        return { state: 'completed', result: { workId: owner.scope.workId, expectedUpdatedAt, attachment } }
+      } catch (error) {
+        this.attachments.release(attachment.id)
+        throw error
+      }
     }
     if (command.name === 'storyforge_workspace_search') {
       const { searchHomeWorkspace } = await import('../home/search')
