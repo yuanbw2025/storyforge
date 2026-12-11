@@ -175,6 +175,11 @@
           "batch": "inline-diagnostic-labels-20261211",
           "proof": "tests/fixtures/i18n/inline-diagnostic-labels-integration-20261211.json",
           "result": "742fixed diagnostic labels,621existing keys,53source files,158diagnostic parameters and28machine paths. Master/runtime cells and5748conditions unchanged.25distinct Vitest,19Node,1routing,strict types/lint/source gate;unknown/imported consumers and whole-project acceptance remain pending."
+        },
+        {
+          "batch": "builtin-prompt-source-reconciliation-20261211",
+          "proof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
+          "result": "714exact builtin origins reconciled,251templates validated;full product acceptance remains pending."
         }
       ],
       "openIssues": []
@@ -309,6 +314,11 @@
           "batch": "visual-defaults-20261211",
           "proof": "tests/fixtures/i18n/visual-defaults-integration-20261211.json",
           "result": "67readers/65existing keys cover37visual job frames,6visual bible frames andfixed quality/model defaults.390native reads,325controls,11legacy cases,8distinct Vitest,strict types/lint/source gate pass.12separator availability cells added;master/old runtime cells,136other functions and1623conditions retained.English provider/compiler paths preserve author/frozen data;unchanged routing and21IR inputs reused.Candidate normalization,anatomy/semantic rules andwhole project remain pending."
+        },
+        {
+          "batch": "builtin-prompt-source-reconciliation-20261211",
+          "proof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
+          "result": "714exact builtin origins reconciled,251templates validated;full product acceptance remains pending."
         }
       ],
       "openIssues": [
@@ -11844,6 +11854,29 @@
         "Full snapshot2856a8b29;667later bindings separately proved;final62553source-row gate remains strict."
       ],
       "foundationCommit": "d4dc84a9f"
+    },
+    {
+      "id": "builtin-prompt-source-reconciliation-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "d738b231e",
+      "foundationCommit": "a7fdd4101",
+      "status": "714-exact-origins-reconciled;whole-project-incomplete",
+      "scope": [
+        "105assets/5unchanged source files linked to existing atomic six-language resources;all251compiled templates validated. Stable select identities/display labels recorded separately;author edits preserved.",
+        "No new translations/runtime/business changes. Master466104cells and App/player508230cells unchanged. Remaining85positions not accepted."
+      ],
+      "evidence": [
+        {
+          "command": "Exact origin generator,187distinct Node checks,7pure resource/render/author checks,tooling lint andsource gate",
+          "result": "Passed;no model/network/UI windows/builds. Reused unchanged source/resource/type evidence."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
+      "remaining": [
+        "85 original positions in the five reviewed sources remain outside this exact proof;craft/content-methods/writing-style and other instruction definitions still require consumer reconciliation.",
+        "Other complete instructions,defaults,historical exact-evidence recovery,client/player surfaces,42media and875snapshot locale-rule markers remain in scope.",
+        "Full62553source-row acceptance gate remains unchanged;foreign locales ready:false;no whole-project/platform or release acceptance."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11879,7 +11912,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,sixcolumns complete,missing0. Snapshot2856a8b29:26428files/members,78894occurrences,39553direct readers,5347document origins,1258native novel origins,32736rawreviewmarkers. Prior527deltas included;later43+40+10+557+17=667bindings separately proved. App54493/player30220keys. Master466104cells andoldhost508266cells retained;12new separator availability cells. Counts are not remaining defects/completion percentage. Other instructions/diagnostic/client/42media/875snapshot rules and full acceptance remain;foreignLocalesReady:false. Final62553source-row gate unchanged.",
+    "translationStatus": "Master77684rows,all6columns complete,missing0. Base49e861bd9:26466files/members,78929positions,43223direct readers,5347docs;exact714builtin origins reconcile to1972native prompt origins and28387raw review markers. Later28native readers/5technical classifications separately proved. App54489/player30216keys,508230cells and master466104cells unchanged. Markers are not defect counts/completion percent;42media/875rules and full project acceptance remain;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12337,27 +12370,30 @@
       }
     },
     "latestSourceReconciliation": {
-      "sourceBaselineCommit": "2856a8b29",
-      "mode": "index-only-working-copy-content-hashes-before-final-audit-proof-and-status-updates",
-      "sourceIndexReplaced": true,
-      "filesIncludingArchiveMembers": 26428,
-      "occurrences": 78894,
+      "sourceBaselineCommit": "49e861bd92e4ca6bcef7b94ad439b87019bcedb8",
+      "mode": "base-snapshot-with-exact-source-hashed-builtin-prompt-reconciliation",
+      "sourceIndexReplaced": false,
+      "filesIncludingArchiveMembers": 26466,
+      "occurrences": 78929,
       "parseErrorFiles": 0,
       "uncollectedHanLines": 0,
       "uncollectedHanSpans": 0,
-      "technicalReaderOccurrences": 39553,
-      "priorDirectReaderDeltasReconciled": 527,
+      "technicalReaderOccurrences": 43223,
+      "priorDirectReaderDeltasReconciled": 3670,
       "boundDocumentProjectionOccurrences": 5347,
-      "boundNativePromptProjectionOccurrences": 1258,
-      "rawBindingReviewOccurrences": 32736,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "rawBindingReviewOccurrences": 28387,
       "rawCountIsActualRemainingAcceptance": false,
       "sourceProposalsNotInMaster": 0,
       "sourceRowsMissingTranslationCells": 0,
       "masterChangedByRefresh": false,
       "masterHistoricalRowsRetained": true,
-      "remainingProof": "Other canonical definitions need actual native consumer reconciliation;other project chains/platform/media/rules and whole-project acceptance remain.",
+      "remainingProof": "Other exact definitions/consumers,project chains,client/player/media/rules and whole-project acceptance remain. The 28native reader/5technical classifications after the base snapshot are separately proved.",
       "proof": "tests/fixtures/i18n/novel-prompt-source-reconciliation-20261211.json",
-      "revalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261211-novel.json"
+      "currentProof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
+      "exactFiveSourceReconciliation": true,
+      "postSnapshotNativeAndTechnicalDeltasRemainSeparate": true,
+      "earlierRevalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261211-novel.json"
     },
     "previewCatalogProjection": {
       "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
@@ -12609,6 +12645,20 @@
         "Full snapshot2856a8b29;667later bindings separately proved;final62553source-row gate remains strict."
       ],
       "foundationCommit": "d4dc84a9f"
+    },
+    "latestBuiltinPromptSourceBatch": {
+      "sourceBaselineCommit": "49e861bd92e4ca6bcef7b94ad439b87019bcedb8",
+      "mode": "base-snapshot-with-exact-source-hashed-builtin-prompt-reconciliation",
+      "exactOriginsReconciled": 714,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "rawReviewMarkers": 28387,
+      "otherSnapshotSourcesRefreshed": false,
+      "rawMarkersAreDefectCount": false,
+      "postSnapshotNativeAndTechnicalDeltasRemainSeparate": true,
+      "proof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
+      "foundationCommit": "a7fdd4101",
+      "assets": 105,
+      "compiledTemplates": 251
     }
   }
 }

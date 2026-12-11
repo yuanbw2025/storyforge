@@ -1,0 +1,150 @@
+{
+  "schema": "storyforge.i18n.builtin-prompt-source-reconciliation.v1",
+  "date": "2026-12-11",
+  "baseCommit": "d738b231e",
+  "foundationCommit": "a7fdd4101",
+  "scope": {
+    "lifecycle": "product-development",
+    "product": "shared-built-in-prompt-library",
+    "stage": "existing read-only template selection/rendering",
+    "dataOwner": "Existing system template definitions and master translations only",
+    "worldReferencesChanged": false,
+    "mediaOwnerChanged": false,
+    "contextSourcesChanged": false,
+    "fieldRegistryChanged": false,
+    "projectTablesChanged": false,
+    "userWorksChanged": false
+  },
+  "master": {
+    "rows": 77684,
+    "cells": 466104,
+    "sha256": "04ea84388a90670026c5d65dc334b8cf3dc9dfc136effaaa50899d5bd58a9c44",
+    "changedCells": 0,
+    "missingCells": 0
+  },
+  "manifest": {
+    "path": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+    "sha256": "87a4d064e9bfe0490a3758d23d31e6f33242156325eea54d8fe457824ae123e3",
+    "assetsWithExactOrigins": 105,
+    "verifiedCompiledTemplates": 251,
+    "sources": [
+      {
+        "path": "src/lib/ai/prompt-seeds-core.ts",
+        "sha256": "9bdea981f118ac7c1f860b04c0836f4d349a980a2d571566347e621e8bf3550f",
+        "exactBindings": 234,
+        "remaining": 5
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-tools.ts",
+        "sha256": "c7a1be3b73f002f7a068854c79b6314b0d77e4b325e4372142d27d45b97f951b",
+        "exactBindings": 82,
+        "remaining": 12
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-genre-packs.ts",
+        "sha256": "cda28188857bf7906f33b85350b8dea8a35c7232cf005644fee446a297e21303",
+        "exactBindings": 183,
+        "remaining": 62
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+        "sha256": "76679116a4865595ea33768256f92c2a72f60616419eaa7711b9a5b122c1d895",
+        "exactBindings": 200,
+        "remaining": 0
+      },
+      {
+        "path": "src/lib/ai/prompt-seeds-preparation.ts",
+        "sha256": "fb2f0466f5f95fe0ef5f3e75a1bade28454165f73cead986165aaa51562717c2",
+        "exactBindings": 15,
+        "remaining": 6
+      }
+    ],
+    "nativeConsumer": "src/i18n/builtin-prompts.ts:resolveBuiltinPrompt",
+    "literalImporters": {
+      "src/lib/ai/prompt-seeds-core.ts": [
+        "src/lib/ai/prompt-seeds.ts"
+      ],
+      "src/lib/ai/prompt-seeds-tools.ts": [
+        "src/lib/ai/prompt-seeds.ts"
+      ],
+      "src/lib/ai/prompt-seeds-genre-packs.ts": [
+        "src/components/settings/prompt/PromptManagerPanel.tsx",
+        "src/lib/ai/prompt-seeds.ts"
+      ],
+      "src/lib/ai/prompt-seeds-genre-packs-extended.ts": [
+        "src/lib/ai/prompt-seeds-genre-packs.ts"
+      ],
+      "src/lib/ai/prompt-seeds-preparation.ts": [
+        "src/lib/ai/prompt-seeds.ts"
+      ],
+      "src/lib/ai/prompt-seeds-craft.ts": [
+        "src/i18n/builtin-prompts.ts",
+        "src/stores/prompt.ts"
+      ],
+      "src/lib/ai/prompt-seeds.ts": [
+        "src/i18n/builtin-prompts.ts",
+        "src/lib/agent/world-field-template.ts",
+        "src/lib/inspiration/prompt-selection-locale.ts",
+        "src/stores/prompt.ts"
+      ]
+    }
+  },
+  "index": {
+    "sourceBaselineCommit": "49e861bd92e4ca6bcef7b94ad439b87019bcedb8",
+    "mode": "base-snapshot-with-exact-source-hashed-builtin-prompt-reconciliation",
+    "exactOriginsReconciled": 714,
+    "boundNativePromptProjectionOccurrences": 1972,
+    "rawReviewMarkers": 28387,
+    "otherSnapshotSourcesRefreshed": false,
+    "rawMarkersAreDefectCount": false,
+    "postSnapshotNativeAndTechnicalDeltasRemainSeparate": true
+  },
+  "resources": [
+    {
+      "host": "app",
+      "sourceKeys": 54489,
+      "retainedCells": 326934,
+      "changedCells": 0
+    },
+    {
+      "host": "player",
+      "sourceKeys": 30216,
+      "retainedCells": 181296,
+      "changedCells": 0
+    }
+  ],
+  "boundaries": {
+    "selects": "Canonical options/default values stay exact. Complete optionLabels supply both display and rendered request text; stable-select origins record canonical and display hashes separately.",
+    "origins": "Only explicit declared arrays and closed private string constants map to exact atomic fields. Equal unrelated text, composed/overwritten source fields and unproved consumers remain pending.",
+    "authors": "Original user templates and modifications remain unchanged. No user language detection, translation, forced language rule, Work defaults or persistence changes.",
+    "maintenance": "One editable master table. Manifest and runtime files are generated, not translation entry points."
+  },
+  "verification": {
+    "distinctNodeTests": 187,
+    "pureTemplateResourceAndRenderCases": 6,
+    "authorPreservationCase": 1,
+    "compiledTemplatesPerLocale": 251,
+    "nodeDetails": "41 projection/source-collector tests plus 146 routing tests. One stale schema-routing expectation corrected for existing novel/new builtin import checks; only failed routing suite rerun.",
+    "toolingLint": true,
+    "strictAppTypeReusedBecauseSourceUnchanged": true,
+    "sourceGate": true,
+    "wholeProjectGateAccepted": false,
+    "networkCalls": 0,
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "remaining": [
+    "85 original positions in the five reviewed sources remain outside this exact proof;craft/content-methods/writing-style and other instruction definitions still require consumer reconciliation.",
+    "Other complete instructions,defaults,historical exact-evidence recovery,client/player surfaces,42media and875snapshot locale-rule markers remain in scope.",
+    "Full62553source-row acceptance gate remains unchanged;foreign locales ready:false;no whole-project/platform or release acceptance."
+  ],
+  "delivery": {
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

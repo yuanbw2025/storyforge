@@ -1,7 +1,7 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
   "head": "49e861bd92e4ca6bcef7b94ad439b87019bcedb8",
-  "sourceState": "working-copy-content-hashes-before-derived-resource-and-final-status-updates",
+  "sourceState": "base-snapshot-with-exact-source-hashed-builtin-prompt-reconciliation",
   "inventoryBaseHead": "c777a79d81bad98561797cef71b497e2ada8265e",
   "phase": "binding-unbound-source-table",
   "table": "i18n/translations.json",
@@ -15,10 +15,10 @@
     "newTableRows": 61942,
     "reusedOccurrences": 49161,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 29101,
+    "bindingReviewOccurrences": 28387,
     "boundTableLookupOccurrences": 43223,
     "boundDocumentProjectionOccurrences": 5347,
-    "boundNativePromptProjectionOccurrences": 1258,
+    "boundNativePromptProjectionOccurrences": 1972,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5889,
@@ -92,6 +92,34 @@
         "unrelatedSourcesAccepted": false,
         "wholeProjectAccepted": false
       }
+    },
+    "builtinPrompts": {
+      "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+      "manifestHash": "87a4d064e9bfe0490a3758d23d31e6f33242156325eea54d8fe457824ae123e3",
+      "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 5,
+      "canonicalBindings": 714,
+      "assets": 105,
+      "verifiedTemplates": 251,
+      "validation": {
+        "script": "scripts/i18n/project-builtin-prompt-projection.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactBuiltinPromptDefinitions": true,
+        "unrelatedSourcesAccepted": false,
+        "wholeProjectAccepted": false
+      }
     }
   },
   "areas": [
@@ -113,5 +141,15 @@
     "Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.",
     "Collected candidates require syntax/ownership binding review before integration; missing translations stay null.",
     "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
+  ],
+  "incrementalReconciliations": [
+    {
+      "atHead": "a7fdd4101",
+      "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+      "manifestHash": "87a4d064e9bfe0490a3758d23d31e6f33242156325eea54d8fe457824ae123e3",
+      "files": 5,
+      "bindings": 714,
+      "boundary": "Only the five unchanged source files reconciled; other sources retain the recorded base snapshot."
+    }
   ]
 }
