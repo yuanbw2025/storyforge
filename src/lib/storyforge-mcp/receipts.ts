@@ -77,6 +77,7 @@ export interface McpReceipt {
   nativeScreenplayRecoveryOperationId?: string
   nativeMotionRecoveryOperationId?: string
   nativeComicRecoveryOperationId?: string
+  nativeCandidateDraft?: import('./candidate-draft-save').McpCandidateDraftReceipt
   nativeComicImageRequest?: { hash: string; count: number }
   nativeChapterOpening?: import('./chapter-opening').McpChapterOpeningIntent
   // Retain the persisted key for existing undo/redo receipts.
@@ -164,7 +165,7 @@ type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | '
   'nativeInventorySelection' | 'nativeEmotionDecision' | 'nativeSceneVerificationGroupId' |
   'nativeSceneVerificationReportId' | 'nativeImpactAuthorReview' | 'nativeImpactHandoff' | 'nativeImpactPatchDecision' |
   'nativeImpactRegenerationDecision' | 'nativeChapterMemoryDecision' | 'nativeScreenplayRecoveryOperationId' |
-  'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeComicImageRequest' | 'nativeChapterOpening' |
+  'nativeMotionRecoveryOperationId' | 'nativeComicRecoveryOperationId' | 'nativeCandidateDraft' | 'nativeComicImageRequest' | 'nativeChapterOpening' |
   'nativeEditorHistory' | 'nativeEditorSelection' | 'nativeProseChapterId' | 'nativeParentRunId' | 'nativeRunId' |
   'nativeNodeRunControl' | 'nativeHistoryDraftGroupId' | 'nativeHistoryRunChange' | 'nativeWorldOriginRunChange' |
   'nativeGeographyConcept' | 'nativeOutlineBatch' | 'nativeNodeId' | 'nativeLayoutHash' | 'nativeAdaptationWorkCode' |

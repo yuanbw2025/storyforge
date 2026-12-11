@@ -276,7 +276,7 @@ export async function closeMcpScreenplayTask(owner: Owner, auth: McpAuthorizatio
   return result
 }
 
-async function requireMcpScreenplayCandidate(owner: Owner, args: CandidateReference) {
+export async function requireMcpScreenplayCandidate(owner: Owner, args: CandidateReference) {
   const current = await nativeScreenplayRun(owner, args.runId)
   if (current.metadata.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'The screenplay candidate identity changed.')
   return current

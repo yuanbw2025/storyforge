@@ -2,6 +2,7 @@ import { isProjectMcpTool, listMcpTools, parseMcpTool, type McpToolArguments, ty
 import type { ClientAccountWindow } from '../account/client-account'
 import type { McpAccountReview } from './account'
 import type { McpClientUpdateReview } from './client-update'
+import type { CandidateDraftSaveCommand, CandidateDraftSaveTool, McpCandidateDraftSaveReview, prepareMcpCandidateDraftSave } from './candidate-draft-save'
 import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
 import type { McpVoiceTranscript } from './longform-voice'
 import type { observeMcpVoice } from './native-voice'
@@ -85,6 +86,19 @@ import type { McpChapterOpeningIntent, McpChapterOpeningReview } from './chapter
 import type { McpSelectionEditReview } from './selection-edit'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
+
+const candidateDraftSaveTools: readonly CandidateDraftSaveTool[] = [
+  'storyforge_short_novel_candidate_draft_save', 'storyforge_screenplay_candidate_draft_save',
+  'storyforge_comic_candidate_draft_save', 'storyforge_motion_candidate_draft_save',
+]
+
+function isCandidateDraftSaveTool(name: string): name is CandidateDraftSaveTool {
+  return candidateDraftSaveTools.some(tool => tool === name)
+}
+
+function isCandidateDraftSaveCommand(command: RequestedCommand): command is CandidateDraftSaveCommand {
+  return isCandidateDraftSaveTool(command.name)
+}
 type WorldOriginRunAction = 'start' | 'read' | 'change'
 type WorldOriginRunName<Action extends WorldOriginRunAction | 'status'> =
   `storyforge_history_${Exclude<WorldOriginRunKind, 'power'>}_run_${Action}` | `storyforge_world_power_run_${Action}`
@@ -281,6 +295,7 @@ function requiresAuthorFile(command: RequestedCommand) {
 }
 
 interface PendingRequest {
+  candidateDraftSave?: Pick<Awaited<ReturnType<typeof prepareMcpCandidateDraftSave>>, 'native' | 'review' | 'reviewHash'>
   command: RequestedCommand
   receipt: McpReceipt
   title: string
@@ -475,6 +490,7 @@ export interface McpApproval {
   model?: { model: string; provider: string; destination: string }
   mapMode?: 'voronoi' | 'atlas'
   candidate?: { runId: number; hash: string }
+  candidateDraftSave?: McpCandidateDraftSaveReview
   creation?: { product: string; description?: string; targetWordCount?: number }
   worldRevision?: { hash: string; sections?: string[] }
   format?: string
@@ -777,11 +793,12 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: modelPreview(model ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
       candidate: 'candidateHash' in command.args && 'runId' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
+      candidateDraftSave: candidateDraftSave?.review,
       creation: command.name === 'storyforge_workspace_create' ? {
         product: command.args.product, description: command.args.description, targetWordCount: command.args.targetWordCount,
       } : undefined,
@@ -3052,6 +3069,12 @@ export class McpApplication {
       const actual = await recoverMcpSceneRevision(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'candidate_ready', operationId: row.id, result: actual }
     }
+    if (isCandidateDraftSaveTool(row.name) && row.nativeCandidateDraft) {
+      const { recoverMcpCandidateDraftSave } = await import('./candidate-draft-save')
+      const actual = await recoverMcpCandidateDraftSave(await readAuthorizedWorkspace(this.auth), row.id, row.nativeCandidateDraft)
+      await readAuthorizedWorkspace(this.auth)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_screenplay_candidate_decide' && row.nativeRunId) {
       const { recoverMcpScreenplayDecision } = await import('./screenplay')
       const actual = await recoverMcpScreenplayDecision(await readAuthorizedWorkspace(this.auth), row.nativeRunId,
@@ -4991,6 +5014,12 @@ export class McpApplication {
   }
 
   private async prepareProductionReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
+    if (isCandidateDraftSaveCommand(command)) {
+      const { prepareMcpCandidateDraftSave } = await import('./candidate-draft-save')
+      const { native, review, reviewHash } = await prepareMcpCandidateDraftSave(await readAuthorizedWorkspace(this.auth), command)
+      pending.candidateDraftSave = { native, review, reviewHash }
+      return
+    }
     if (command.name === 'storyforge_work_chapter_after_candidate_read') {
       const { readMcpChapterAfterCandidate } = await import('./chapter-after')
       const candidate = await readMcpChapterAfterCandidate(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5723,6 +5752,7 @@ export class McpApplication {
     if (command.name === 'storyforge_device_cloud_backup_control' && command.args.change.kind === 'connect' && !githubConnectionDraft?.token.trim()) return
     if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
     const identify = {
+      ...(pending.candidateDraftSave ? { nativeCandidateDraft: pending.candidateDraftSave.native } : {}),
       ...(pending.outlineBatchRecovery ? { nativeOutlineBatch: pending.outlineBatchRecovery } : {}),
       ...(pending.chapterOpeningIntent ? { nativeChapterOpening: pending.chapterOpeningIntent } : {}),
       ...(command.name === 'storyforge_extension_change' || command.name === 'storyforge_extension_ai_start'
@@ -6467,6 +6497,11 @@ export class McpApplication {
       return { state: 'committed', result }
     }
     const owner = await readAuthorizedWorkspace(this.auth)
+    if (isCandidateDraftSaveCommand(command)) {
+      if (!pending.candidateDraftSave || !row.nativeCandidateDraft) throw mcpUnavailable()
+      const { saveMcpCandidateDraft } = await import('./candidate-draft-save')
+      return { state: 'committed', result: await saveMcpCandidateDraft(owner, this.auth, command, row.id, pending.candidateDraftSave.reviewHash) }
+    }
     if (command.name === 'storyforge_longform_candidate_change') {
       if (!pending.longformCandidate) throw mcpUnavailable()
       const { executeMcpLongformCandidate } = await import('./longform-candidates')

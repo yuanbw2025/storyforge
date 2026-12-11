@@ -225,7 +225,7 @@ export async function recoverMcpMotionGeneration(owner: Owner, runId: number) {
   return { state: 'needs_verification' as const, result }
 }
 
-async function requireMcpMotionCandidate(owner: Owner, args: Pick<Candidate, 'runId' | 'candidateHash'>) {
+export async function requireMcpMotionCandidate(owner: Owner, args: Pick<Candidate, 'runId' | 'candidateHash'>) {
   const detail = await nativeMotionTask(owner, args.runId)
   const candidate = detail.candidate
   if (!candidate) throw mcpUnavailable()

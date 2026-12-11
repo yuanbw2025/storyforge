@@ -431,6 +431,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_scene_edit: '核对并确认剧本场次编辑',
   storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
+  storyforge_screenplay_candidate_draft_save: '保存剧本候选草稿',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
   storyforge_screenplay_task_close: '结束选定的剧本任务',
   storyforge_comic_media_generate: '为选定漫画目标生成图片候选',
@@ -449,6 +450,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_comic_task_stop_waiting: '停止等待选定的漫画任务',
   storyforge_comic_task_recover: '从原检查点恢复漫画候选',
   storyforge_comic_candidate_read: '披露漫画制作候选',
+  storyforge_comic_candidate_draft_save: '保存漫画候选草稿',
   storyforge_comic_response_read: '披露漫画制作的模型原答',
   storyforge_comic_candidate_decide: '处理选定的漫画制作候选',
   storyforge_motion_episode_set: '选择漫剧制作集',
@@ -468,6 +470,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
   storyforge_motion_task_recover: '从原检查点恢复漫剧候选',
   storyforge_motion_candidate_read: '披露漫剧制作候选',
+  storyforge_motion_candidate_draft_save: '保存漫剧候选草稿',
   storyforge_motion_response_read: '披露漫剧制作的模型原答',
   storyforge_motion_candidate_decide: '处理选定的漫剧制作候选',
   storyforge_motion_prompt_pack_compile: '编译选定工具的漫剧制作包',
@@ -500,6 +503,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_short_novel_authoring_write: '确认短篇创作修改',
   storyforge_short_novel_candidate_generate: '生成短篇创作候选',
   storyforge_short_novel_candidate_read: '读取选定的短篇创作候选',
+  storyforge_short_novel_candidate_draft_save: '保存短篇候选草稿',
   storyforge_short_novel_candidate_adopt: '采纳选定的短篇创作候选',
   storyforge_short_novel_candidate_reject: '放弃选定的短篇创作候选',
   storyforge_short_novel_task_change: '处理原短篇创作任务',
@@ -2043,6 +2047,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.prose.action && <p>{approval.prose.action === 'adopt' ? (zh ? '采纳下列候选' : 'Adopt this draft')
         : approval.prose.action === 'revise' ? (zh ? '保存下列候选修改' : 'Save the edited draft') : (zh ? '拒绝下列候选' : 'Reject this draft')}</p>}
       {approval.prose.draft && <pre className="whitespace-pre-wrap">{approval.prose.draft}</pre>}
+    </div>}
+    {approval.candidateDraftSave && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
+      <p>{zh ? '保存到作者工作台，正式采纳需要另行确认。' : 'Save to the author workbench. Adoption needs separate confirmation.'}</p>
+      <p>{approval.candidateDraftSave.stage} · #{approval.candidateDraftSave.runId}</p>
+      <p>{zh ? '当前草稿校验值' : 'Current draft hash'} · {approval.candidateDraftSave.previousHash ?? (zh ? '首次保存' : 'First save')}</p>
+      {approval.candidateDraftSave.selectedKeys && <p>{zh ? '勾选条目' : 'Checked items'} · {approval.candidateDraftSave.selectedKeys.join('，') || '–'}</p>}
+      <pre className="whitespace-pre-wrap">{approval.candidateDraftSave.text}</pre>
     </div>}
     {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {zh ? '集号' : 'Episode'} {productionReview.episodeNumber}</>}

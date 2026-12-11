@@ -8,7 +8,7 @@ import {
   readShortNovelTaskV1, rejectShortNovelCandidateV1, resumeShortNovelAdoptionV1, shortNovelModelCategoryV1,
   ShortNovelRunConflictError, type ShortNovelStructuredCandidateV1,
 } from '../agent/run/short-novel-durable'
-import { readShortAuthorDraft } from '../short-novel/author-drafts'
+import { readShortAuthorDraft, shortNovelCandidateDraftKeyV1 } from '../short-novel/author-drafts'
 import {
   buildShortNovelManuscriptSnapshotV1, inspectShortNovelCompletionV1, listShortNovelReleasesV1, publishShortNovelReleaseV1,
   readShortNovelProductionV1, shortNovelPlanHashV1, ShortNovelCandidateConflictError, ShortNovelPublicationConflictError,
@@ -134,7 +134,7 @@ export async function checkMcpShortNovelCandidate(owner: WorkspaceOwnershipResol
 }
 
 async function readWorkingCandidateDraft(owner: WorkspaceOwnershipResolution, candidate: ShortNovelStructuredCandidateV1) {
-  const key = 'candidate:' + candidate.modelOutputHash + ':' + candidate.productionRevision
+  const key = shortNovelCandidateDraftKeyV1(candidate)
   const text = await readShortAuthorDraft(owner.scope, key, true)
   return text === null ? null : { text, draftHash: hashCanonicalValueInTransactionV1(text) }
 }

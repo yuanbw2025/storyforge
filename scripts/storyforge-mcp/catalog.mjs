@@ -451,6 +451,8 @@ const screenplayStage = z.enum(['source-analysis', 'causal-graph', 'adaptation-b
   'scene-card', 'scene-draft', 'grounding-review', 'dramaturgy-review', 'targeted-rewrite'])
 const screenplayKeys = z.array(z.string().min(1).max(180)).min(1).max(200).optional()
 const screenplayCandidate = { runId: id, candidateHash: hash }
+const candidateDraftSave = { requestKey, ...screenplayCandidate, expectedDraftHash: hash.nullable(), text: z.string().max(700_000) }
+const candidateDraftSelection = z.array(z.string().min(1).max(200)).max(1000).optional()
 const screenplaySceneReference = { sceneId: id, revision: id }
 const screenplayBlockId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/)
 const screenplayBlock = z.discriminatedUnion('type', [
@@ -2696,6 +2698,9 @@ const registry = Object.freeze({
   storyforge_screenplay_candidate_read: tool(workspace, 'Read the selected native screenplay candidate',
     'After author approval, read the original candidate, original model reply, saved workbench draft with item selections, or frozen author payload.',
     { requestKey, ...screenplayCandidate, format: z.enum(['candidate', 'model-response', 'working-draft', 'frozen-author-payload']) }, { readOnlyHint: true }),
+  storyforge_screenplay_candidate_draft_save: tool(author, 'Save a screenplay candidate draft to its workbench',
+    'Confirm the editor text and item selections in StoryForge. Use the current working draft hash or null for the first save. Adoption is a separate author action.',
+    { ...candidateDraftSave, selectedKeys: candidateDraftSelection }),
   storyforge_screenplay_candidate_decide: tool(author, 'Review and decide the exact screenplay candidate',
     'Approve the original, a JSON proposal, or a saved working draft by hash. The working draft includes the author’s item selections. Downstream replacement requires explicit author consent.',
     { requestKey, ...screenplayCandidate, decision: z.enum(['adopt', 'reject']), authorPayload: z.string().min(1).max(700_000).optional(),
@@ -2763,6 +2768,9 @@ const registry = Object.freeze({
   storyforge_comic_candidate_read: tool(workspace, 'Disclose one native comic candidate',
     'After author approval, export the verified candidate and any frozen author payload. Explicitly request the saved workbench draft to include its item selections.',
     { requestKey, ...screenplayCandidate, includeWorkingDraft: z.literal(true).optional() }, { readOnlyHint: true }),
+  storyforge_comic_candidate_draft_save: tool(author, 'Save a comic candidate draft to its workbench',
+    'Confirm the editor text and item selections in StoryForge. Use the current working draft hash or null for the first save. Visual inspection and adoption require their own author confirmation.',
+    { ...candidateDraftSave, selectedKeys: candidateDraftSelection }),
   storyforge_comic_response_read: tool(workspace, 'Disclose the exact original comic model answer',
     'After separate author approval, read the original retained answer for this native task attempt and sequence.',
     { requestKey, runId: id, expectedLastSequence: id, attempt: id }, { readOnlyHint: true }),
@@ -2827,6 +2835,9 @@ const registry = Object.freeze({
   storyforge_motion_candidate_read: tool(workspace, 'Read the selected native motion-drama candidate',
     'Ask the author to disclose the exact validated stage candidate or the frozen edited payload from its original native run. Include the saved workbench draft only when explicitly requested.',
     { requestKey, ...screenplayCandidate, includeWorkingDraft: z.literal(true).optional() }, { readOnlyHint: true }),
+  storyforge_motion_candidate_draft_save: tool(author, 'Save a motion-drama candidate draft to its workbench',
+    'Confirm the editor text in StoryForge. Use the current working draft hash or null for the first save. The native workbench keeps the draft for a separate adoption decision.',
+    candidateDraftSave),
   storyforge_motion_response_read: tool(workspace, 'Read the original motion-drama model reply',
     'After author approval, return exact received bytes attached to the selected motion-drama attempt, including an invalid answer retained as evidence.',
     { requestKey, runId: id, expectedLastSequence: id, attempt: id }, { readOnlyHint: true }),
@@ -2929,6 +2940,9 @@ const registry = Object.freeze({
   storyforge_short_novel_candidate_read: tool(workspace, 'Read the exact short-novel candidate',
     'After author approval, disclose the original native structured candidate as JSON. Set includeWorkingDraft to also request the exact saved Work draft as a separate attachment with its draft hash.',
     { requestKey, ...shortNovelCandidate, includeWorkingDraft: z.literal(true).optional() }, { readOnlyHint: true }),
+  storyforge_short_novel_candidate_draft_save: tool(author, 'Save a short-novel candidate draft to its workbench',
+    'Confirm the editor text in StoryForge. Use the current working draft hash or null for the first save. The native workbench keeps the draft for a separate adoption decision.',
+    candidateDraftSave),
   storyforge_short_novel_candidate_adopt: tool(author, 'Adopt a reviewed short-novel candidate',
     'Ask the author to review and adopt an unchanged candidate, a proposed edited value, or the saved workbench draft identified by draftHash. The original native candidate and the author payload are recorded separately.',
     { requestKey, ...shortNovelCandidate, edit: z.discriminatedUnion('source', [

@@ -279,7 +279,7 @@ export async function recoverMcpComicGeneration(owner: Owner, runId: number) {
   return { state: 'needs_verification' as const, result }
 }
 
-async function requireMcpComicCandidate(owner: Owner, args: Pick<Candidate, 'runId' | 'candidateHash'>) {
+export async function requireMcpComicCandidate(owner: Owner, args: Pick<Candidate, 'runId' | 'candidateHash'>) {
   const detail = await comicTask(owner, args.runId)
   if (!detail.candidate) throw mcpUnavailable()
   if (detail.candidate.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'Read the current native comic candidate identity.')

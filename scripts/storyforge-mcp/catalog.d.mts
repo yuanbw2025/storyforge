@@ -50,6 +50,8 @@ export type McpGrantScope =
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
+type CandidateDraftSave = RequestKey & { runId: number; candidateHash: string; expectedDraftHash: string | null; text: string }
+type SelectedCandidateDraftSave = CandidateDraftSave & { selectedKeys?: string[] }
 type ScreenplaySceneReference = { sceneId: number; revision: number }
 type ScreenplaySceneEdit = { kind: 'create-from-card'; cardKey: string }
   | (ScreenplaySceneReference & { kind: 'save'; patch: Partial<Pick<ScreenplayScene, 'planSectionKey' | 'episodeNumber' | 'sceneNumber'
@@ -985,6 +987,7 @@ export interface McpToolArguments {
   storyforge_screenplay_task_get: { runId: number }
   storyforge_screenplay_task_close: RequestKey & { runId: number; generation: number; lastSequence: number }
   storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' | 'working-draft' | 'frozen-author-payload' }
+  storyforge_screenplay_candidate_draft_save: SelectedCandidateDraftSave
   storyforge_screenplay_candidate_decide: RequestKey & { runId: number; candidateHash: string; decision: 'adopt' | 'reject';
     authorPayload?: string; workingDraftHash?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
   storyforge_comic_media_generate: RequestKey & { target: ComicMediaTarget; rights: ComicMediaRights; imageModel?: string;
@@ -1009,6 +1012,7 @@ export interface McpToolArguments {
   storyforge_comic_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
   storyforge_comic_task_recover: RequestKey & { runId: number; generation: number; lastSequence: number; candidateHash: string }
   storyforge_comic_candidate_read: RequestKey & { runId: number; candidateHash: string; includeWorkingDraft?: true }
+  storyforge_comic_candidate_draft_save: SelectedCandidateDraftSave
   storyforge_comic_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
   storyforge_comic_candidate_decide: Omit<McpToolArguments['storyforge_comic_candidate_read'], 'includeWorkingDraft'> & {
     decision: 'adopt' | 'reject'; authorPayload?: string; workingDraftHash?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
@@ -1034,6 +1038,7 @@ export interface McpToolArguments {
   storyforge_motion_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
   storyforge_motion_task_recover: RequestKey & { runId: number; generation: number; lastSequence: number; candidateHash: string }
   storyforge_motion_candidate_read: RequestKey & { runId: number; candidateHash: string; includeWorkingDraft?: true }
+  storyforge_motion_candidate_draft_save: CandidateDraftSave
   storyforge_motion_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
   storyforge_motion_candidate_decide: Omit<McpToolArguments['storyforge_motion_candidate_read'], 'includeWorkingDraft'> & {
     decision: 'adopt' | 'reject'; authorPayload?: string; workingDraftHash?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string
@@ -1070,6 +1075,7 @@ export interface McpToolArguments {
     stage: ShortNovelArtifactKindV1; sourceHash: string; authorInstruction?: string; chapterKey?: string; issueKey?: string
   }
   storyforge_short_novel_candidate_read: RequestKey & { runId: number; candidateHash: string; includeWorkingDraft?: true }
+  storyforge_short_novel_candidate_draft_save: CandidateDraftSave
   storyforge_short_novel_candidate_adopt: RequestKey & { runId: number; candidateHash: string;
     edit?: { source: 'proposal'; value: Json } | { source: 'workbench'; draftHash: string } }
   storyforge_short_novel_candidate_reject: RequestKey & { runId: number; candidateHash: string }

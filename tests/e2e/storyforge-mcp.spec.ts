@@ -383,6 +383,18 @@ async function waitForOperation(client: Client, operationId: string, state: stri
   return result!
 }
 
+async function saveCandidateWorkingDraft(client: Client, page: Page, tool: string, args: Record<string, unknown>) {
+  const request = await invoke(client, tool, args)
+  expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  await expect(dialog.getByText('正式采纳需要另行确认', { exact: false })).toBeVisible()
+  await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const saved = await waitForOperation(client, request.operationId!, 'committed')
+  expect(saved.result).toMatchObject({ runId: args.runId, candidateHash: args.candidateHash,
+    draftHash: expect.stringMatching(/^[a-f0-9]+$/), draftEventId: expect.any(Number), draftSequence: expect.any(Number) })
+  return saved
+}
+
 async function changeMcpReceiptFixture(page: Page, operationId: string, patch: Record<string, unknown>) {
   await page.evaluate(async ({ operationId, patch }) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -5993,7 +6005,14 @@ test('MCP reads and adopts only the checked items from saved screenplay and comi
         }
         return String(result.workingDraftHash)
       }
-      await writeDraft('作者第一稿保留拾票动作。')
+      const selected = keys.slice(0, 1)
+      const draftText = JSON.stringify([{ ...original[0], statement: '作者第一稿保留拾票动作。' }, original[1]], null, 2)
+      const saveArgs = { ...target, requestKey: medium + '-workbench-save', expectedDraftHash: null, text: draftText, selectedKeys: selected }
+      const firstSave = await saveCandidateWorkingDraft(client, page, medium + '_candidate_draft_save', saveArgs)
+      const firstRaw = medium === 'screenplay' ? JSON.stringify({ text: draftText, keys: selected })
+        : JSON.stringify({ comicAuthorCandidate: 1, text: draftText, accepted: selected, visualConfirmed: false })
+      expect(await discloseDraft(medium + '-workbench-first-read', firstRaw)).toBe(firstSave.result?.draftHash)
+      expect((await invoke(client, medium + '_candidate_draft_save', { ...saveArgs, requestKey: medium + '-workbench-missing-draft-revision' })).state).toBe('conflict')
       const originalRequest = await read(medium + '-workbench-original', false)
       expect(originalRequest.state).toBe('awaiting_author')
       await approve()
@@ -6014,6 +6033,9 @@ test('MCP reads and adopts only the checked items from saved screenplay and comi
       const second = await writeDraft('作者第二稿明确票在雨里。')
       await approve()
       await waitForOperation(client, staleRead.operationId!, 'conflict')
+      await simulateMcpReplyLoss(page, firstSave.operationId!)
+      expect((await waitForOperation(client, firstSave.operationId!, 'committed')).result).toEqual(firstSave.result)
+      expect(await invoke(client, medium + '_candidate_draft_save', saveArgs)).toMatchObject({ state: 'committed', operationId: firstSave.operationId, result: firstSave.result })
       const workingDraftHash = await discloseDraft(medium + '-workbench-read', second)
       const decide = (requestKey: string, draftHash?: string) => invoke(client, medium + '_candidate_decide', {
         ...target, requestKey, decision: 'adopt', workingDraftHash: draftHash,
@@ -7285,7 +7307,11 @@ test('MCP adopts the exact motion-drama working draft with author approval and a
       await drafts.saveMotionAuthorDraft(scope, drafts.motionCandidateDraftKeyV1(runId), raw)
       return raw
     }, { scope: fixture.scope, runId, value: { ...original, title } })
-    await writeDraft('作者第一次修改')
+    const partial = '{\n  "title": "作者第一次修改",\n'
+    const firstSave = await saveCandidateWorkingDraft(client, page, 'motion_candidate_draft_save', {
+      ...target, requestKey: 'motion-working-draft-save-partial', expectedDraftHash: null, text: partial,
+    })
+    expect((await invoke(client, 'motion_status')).result).toMatchObject({ productionRevision: before.productionRevision })
     const readOriginal = await invoke(client, 'motion_candidate_read', { ...target, requestKey: 'motion-working-draft-original' })
     await approve()
     const disclosedOriginal = await waitForOperation(client, readOriginal.operationId!, 'completed')
@@ -7299,6 +7325,8 @@ test('MCP adopts the exact motion-drama working draft with author approval and a
     const second = await writeDraft('作者第二次修改')
     await approve()
     await waitForOperation(client, staleDisclosure.operationId!, 'conflict')
+    await simulateMcpReplyLoss(page, firstSave.operationId!)
+    expect((await waitForOperation(client, firstSave.operationId!, 'committed')).result).toEqual(firstSave.result)
     const disclose = async (requestKey: string, expectedText: string) => {
       const request = await invoke(client, 'motion_candidate_read', { ...target, requestKey, includeWorkingDraft: true })
       expect(request.state).toBe('awaiting_author')
@@ -7310,12 +7338,27 @@ test('MCP adopts the exact motion-drama working draft with author approval and a
       return file.workingDraft.draftHash as string
     }
     const secondHash = await disclose('motion-working-draft-second-read', second)
+    const staleSave = await invoke(client, 'motion_candidate_draft_save', {
+      ...target, requestKey: 'motion-working-draft-stale-save', expectedDraftHash: secondHash, text: partial,
+    })
+    expect(staleSave.state).toBe('awaiting_author')
+    const latest = await writeDraft('作者第三次修改留在工作台')
+    await approve()
+    await waitForOperation(client, staleSave.operationId!, 'conflict')
+    const latestHash = await disclose('motion-working-draft-third-read', latest)
+    const updatedText = JSON.stringify({ ...original, title: 'MCP 保存的第四稿' }, null, 2)
+    const update = await saveCandidateWorkingDraft(client, page, 'motion_candidate_draft_save', {
+      ...target, requestKey: 'motion-working-draft-update', expectedDraftHash: latestHash, text: updatedText,
+    })
+    const updatedHash = await disclose('motion-working-draft-fourth-read', updatedText)
+    expect(updatedHash).toBe(update.result?.draftHash)
+    expect((await invoke(client, 'motion_status')).result).toMatchObject({ productionRevision: before.productionRevision })
     const decide = (requestKey: string, fields: Record<string, unknown>) => invoke(client, 'motion_candidate_decide', {
       ...target, requestKey, decision: 'adopt', ...fields,
     })
-    expect((await decide('motion-working-draft-missing-rebuild', { workingDraftHash: secondHash })).state).toBe('conflict')
+    expect((await decide('motion-working-draft-missing-rebuild', { workingDraftHash: updatedHash })).state).toBe('conflict')
     expect((await decide('motion-working-draft-missing-hash', { allowReplaceDownstream: true })).state).toBe('conflict')
-    const staleAdoption = await decide('motion-working-draft-stale-adoption', { allowReplaceDownstream: true, workingDraftHash: secondHash })
+    const staleAdoption = await decide('motion-working-draft-stale-adoption', { allowReplaceDownstream: true, workingDraftHash: updatedHash })
     expect(staleAdoption.state).toBe('awaiting_author')
     const finalTitle = '作者最终确认的新章'
     const final = await writeDraft(finalTitle)
@@ -8528,6 +8571,38 @@ test('MCP short-novel candidates require separate author approval for the model,
     const original = JSON.parse(bytes.toString()) as { modelOutputHash: string; productionRevision: number; payload: typeof brief }
     expect(original.payload).toEqual(brief)
 
+    const saveArgs = { ...candidate, requestKey: 'short-save-working-brief', expectedDraftHash: null, text: JSON.stringify(brief) }
+    const interruptedSave = await invoke(client, 'short_novel_candidate_draft_save', { ...saveArgs, requestKey: 'short-save-working-brief-interrupted' })
+    expect(interruptedSave.state).toBe('awaiting_author')
+    await page.evaluate(async expectedText => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const interrupt = (_id: unknown, row: { content: string; payload: string }) => {
+        if (row.content !== expectedText || !row.payload.includes('"authorDraftOrigin"')) return
+        db.agentEvents.hook('creating').unsubscribe(interrupt)
+        throw Error('Fixture interrupted the native candidate draft save.')
+      }
+      db.agentEvents.hook('creating').subscribe(interrupt)
+    }, saveArgs.text)
+    await approve()
+    await waitForOperation(client, interruptedSave.operationId!, 'needs_verification')
+    const noDraftChannel = await page.evaluate(async ({ scope, original }) => {
+      const paths = { drafts: '/storyforge/src/lib/short-novel/author-drafts.ts', channel: '/storyforge/src/lib/agent/conversation-channel.ts' }
+      const { shortNovelCandidateDraftKeyV1, shortNovelAuthorDraftChannelV1 } = await import(paths.drafts) as typeof import('../../src/lib/short-novel/author-drafts')
+      const { readActiveAgentConversationV1 } = await import(paths.channel) as typeof import('../../src/lib/agent/conversation-channel')
+      const draft = shortNovelAuthorDraftChannelV1(shortNovelCandidateDraftKeyV1(original))
+      return (await readActiveAgentConversationV1(scope, draft.purpose, null)) == null
+    }, { scope, original })
+    expect(noDraftChannel).toBe(true)
+    const savedDraft = await saveCandidateWorkingDraft(client, page, 'short_novel_candidate_draft_save', saveArgs)
+    const draftRead = await invoke(client, 'short_novel_candidate_read', { ...candidate, requestKey: 'short-read-saved-brief', includeWorkingDraft: true })
+    expect(draftRead.state).toBe('awaiting_author')
+    await approve()
+    const draftDisclosed = await waitForOperation(client, draftRead.operationId!, 'completed')
+    const working = draftDisclosed.result?.workingDraft as { draftHash: string; attachment: McpTestAttachment }
+    expect(working.draftHash).toBe(savedDraft.result?.draftHash)
+    expect((await readMcpAttachment(client, working.attachment)).toString()).toBe(saveArgs.text)
+
     const pendingAdopt = await invoke(client, 'short_novel_candidate_adopt', { ...candidate, requestKey: 'short-stale-author-edit' })
     const draftKey = 'candidate:' + original.modelOutputHash + ':' + original.productionRevision
     const writeDraft = (content: object) => page.evaluate(async ({ scope, draftKey, content }) => {
@@ -8539,6 +8614,8 @@ test('MCP short-novel candidates require separate author approval for the model,
     await approve()
     await waitForOperation(client, pendingAdopt.operationId!, 'conflict')
     expect((await invoke(client, 'short_novel_get')).result).toMatchObject({ briefConfirmed: false })
+    await simulateMcpReplyLoss(page, savedDraft.operationId!)
+    expect((await waitForOperation(client, savedDraft.operationId!, 'committed')).result).toEqual(savedDraft.result)
     await writeDraft(brief)
     const adoption = await invoke(client, 'short_novel_candidate_adopt', { ...candidate, requestKey: 'short-adopt-exact-brief' })
     await approve()
