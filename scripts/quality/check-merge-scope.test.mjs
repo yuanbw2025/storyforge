@@ -1950,7 +1950,16 @@ test('native world-rule definitions retain exact source-role proof checks and pu
 test('notification language readers retain their terminal evidence and shared display checks', () => {
   for (const file of ['src/lib/open-world/player-notifications.ts', 'src/components/text-game/TextOpenWorldVNextPlayer.tsx', 'src/components/text-game/TextOpenWorldMapPanel.tsx', 'src/components/text-game/TextOpenWorldScenePanel.tsx', 'src/components/text-game/TextOpenWorldResultExpressionPanel.tsx']) {
     const result = plan([file], present)
-    for (const unit of ['tests/regression/R-OPEN-WORLD4-player-notifications.test.ts', 'tests/regression/R-OPEN-WORLD4-player-hud-notifications-ui.test.tsx', 'tests/regression/R-OPEN-WORLD4-player-map-ui.test.tsx']) assert.ok(result.units.includes(unit), file)
+    for (const unit of ['tests/regression/R-OPEN-WORLD4-player-notifications.test.ts', 'tests/regression/R-OPEN-WORLD4-player-hud-notifications-ui.test.tsx', 'tests/regression/R-OPEN-WORLD4-player-map-ui.test.tsx', 'tests/regression/R-I18N-open-world-player-surfaces.test.tsx']) assert.ok(result.units.includes(unit), file)
   }
   assert.ok(!plan(['docs/products/WORLD-ENGINE.md'], present).units.includes('tests/regression/R-OPEN-WORLD4-player-notifications.test.ts'))
+})
+
+test('player failure captions follow their untouched classifiers, native reader and real display consumers', () => {
+  for (const file of ['scripts/i18n/project-player-error-copy.mjs', 'src/i18n/open-world-player-errors.generated.ts', 'src/lib/open-world/player-resilience.ts', 'src/lib/open-world/runtime-ai-resilience.ts', 'src/components/text-game/TextOpenWorldPlayerStateNotice.tsx', 'src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx', 'src/components/text-game/TextOpenWorldScenePanel.tsx', 'src/components/text-game/TextOpenWorldMapPanel.tsx', 'src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx']) {
+    const result = plan([file], present)
+    assert.ok(result.scripts.includes('check:i18n:canonical-bindings'), file)
+    assert.ok(result.units.includes('tests/regression/R-I18N-open-world-player-errors.test.tsx'), file)
+  }
+  assert.ok(!plan(['docs/products/AVG.md'], present).units.includes('tests/regression/R-I18N-open-world-player-errors.test.tsx'))
 })

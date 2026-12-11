@@ -1,3 +1,6 @@
+import { textOpenWorldRuntimeFailureFieldCopyV1 } from '../../i18n/open-world-player-errors.generated'
+import { ProjectCopyText as SfSurfaceText, captureProjectCopyParameter as sfSurfaceParameter, type ProjectCopyFragment as SurfaceCopyFragment } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSurfaceCopy } from "../../i18n/project-message-state"
 import { useTranslation as useNotificationLanguage } from "../../i18n"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
@@ -96,7 +99,7 @@ export interface TextOpenWorldSceneNaturalInputResolutionV1 extends TextOpenWorl
 
 type InteractionNotice = {
   tone: 'mapped' | 'boundary'
-  message: string
+  message: string | SurfaceCopyFragment
 } | null
 
 interface PendingIntentOption {
@@ -129,17 +132,17 @@ function normalizeUtterance(value: string): string {
 
 function targetForAction(action: TextOpenWorldActionAvailabilityV1): {
   targetKey: string | null
-  error: string | null
+  error: string | SurfaceCopyFragment | null
 } {
   if (action.targetScope === 'none') return { targetKey: null, error: null }
   if (action.validTargetKeys.length === 1) return { targetKey: action.validTargetKeys[0]!, error: null }
   if (action.validTargetKeys.length > 1) {
     return {
       targetKey: null,
-      error: `“${action.action.label}”当前有多个合法目标，请使用对应的正式功能页选择目标。`,
+      error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_a19effe16d810ba4783cae25", `“${sfSurfaceP0}”当前有多个合法目标，请使用对应的正式功能页选择目标。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)),
     }
   }
-  return { targetKey: null, error: `“${action.action.label}”当前没有合法目标，未执行任何行动。` }
+  return { targetKey: null, error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_4c228bf7fd5520c1f28931c3", `“${sfSurfaceP0}”当前没有合法目标，未执行任何行动。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)) }
 }
 
 function SystemReceipt({ feedback, notifications }: {
@@ -243,7 +246,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
   const [dialogueTurns, setDialogueTurns] = useState<PresentedDialogueTurn[]>([])
   const dialogueWindow = useMemo(() => selectTextOpenWorldRuntimeDialogueWindowV1(dialogueTurns), [dialogueTurns])
   const [memoryBusy, setMemoryBusy] = useState(false)
-  const [memoryNotice, setMemoryNotice] = useState<string | null>(null)
+  const [memoryNotice, setMemoryNotice] = useState<string | SurfaceCopyFragment | null>(null)
   const [runtimeAIFailure, setRuntimeAIFailure] = useState<{
     failure: TextOpenWorldRuntimeAIFailureV1
     operation: 'natural-input' | 'memory'
@@ -326,17 +329,17 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
     },
   ) => {
     if (!action?.available) {
-      setNotice({ tone: 'boundary', message: '该行动已经不在当前合法投影中，未写入任何状态。' })
+      setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_72bef6b11f54a1f50edd8fdb", '该行动已经不在当前合法投影中，未写入任何状态。') })
       return
     }
     const target = governed
       ? action.targetScope === 'none'
         ? governed.targetKey == null
           ? { targetKey: null, error: null }
-          : { targetKey: null, error: `“${action.action.label}”不接受目标，未执行任何行动。` }
+          : { targetKey: null, error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_5eac7a1d24f743a3625b3345", `“${sfSurfaceP0}”不接受目标，未执行任何行动。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)) }
         : governed.targetKey != null && action.validTargetKeys.includes(governed.targetKey)
           ? { targetKey: governed.targetKey, error: null }
-          : { targetKey: null, error: `“${action.action.label}”的目标已经不在当前合法投影中。` }
+          : { targetKey: null, error: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_4ffb28a89f238cf317e7e614", `“${sfSurfaceP0}”的目标已经不在当前合法投影中。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)) }
       : targetForAction(action)
     if (target.error) {
       setNotice({ tone: 'boundary', message: target.error })
@@ -345,10 +348,10 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
     setNotice({
       tone: 'mapped',
       message: source === 'mapped-intent'
-        ? `已把这句话映射为“${action.action.label}”；实际结果仍由正式规则结算。`
+        ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_114243b87441d7a6dc3d819e", `已把这句话映射为“${sfSurfaceP0}”；实际结果仍由正式规则结算。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label))
         : source === 'fixed-choice'
-          ? `已选择“${action.action.label}”；实际结果仍由正式规则结算。`
-          : `已提交系统行动“${action.action.label}”。`,
+          ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_7e20560a68451e5de232e09f", `已选择“${sfSurfaceP0}”；实际结果仍由正式规则结算。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label))
+          : ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_452dc0e7a6dac855109a5a98", `已提交系统行动“${sfSurfaceP0}”。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(action.action.label)),
     })
     onExecute(action.action.key, target.targetKey, source, governed == null ? undefined : {
       expectedBaseSequence: governed.expectedBaseSequence,
@@ -384,7 +387,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
       })
       if (options.length) {
         setPendingIntentOptions(options)
-        setNotice({ tone: 'boundary', message: '这句话对应多个当前可执行行动，请明确选择一个；选择前不会改变世界状态。' })
+        setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_ef08c2cd7b180cff32b281dd", '这句话对应多个当前可执行行动，请明确选择一个；选择前不会改变世界状态。') })
         setNaturalInput('')
         return
       }
@@ -393,14 +396,14 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
       const alternatives = sceneActions.slice(0, 3).map(action => `“${action.action.label}”`).join('、')
       setNotice({
         tone: 'boundary',
-        message: `这句话暂时不能映射为当前场景的唯一行动，因此没有改变世界状态。${alternatives ? `你可以改用 ${alternatives}。` : ''}`,
+        message: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_3e915f16c2a57a0a6d5ab4d8", `这句话暂时不能映射为当前场景的唯一行动，因此没有改变世界状态。${sfSurfaceP0}`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_ca3d9ac301cf3687d7c30465", `你可以改用 ${sfSurfaceP0}。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives)) : '')),
       })
       return
     }
     const requestRevision = ++interpretationRevision.current
     setPendingIntentOptions([])
     setInterpreting(true)
-    setNotice({ tone: 'boundary', message: 'AI正在按当前场景理解这句话；完成前没有改变世界状态，你仍可使用系统行动。' })
+    setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_0a79ab87eb5bc7c77f2f5332", 'AI正在按当前场景理解这句话；完成前没有改变世界状态，你仍可使用系统行动。') })
     try {
       const resolution = await onInterpretNaturalInput({
         utterance: naturalInput.normalize('NFC').trim(),
@@ -432,7 +435,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
           expectedBaseSequence: resolution.baseSequence,
           runtimeIntentAuthorization: option.authorization,
         })))
-        setNotice({ tone: 'boundary', message: 'AI找到了多个合法解释，请明确选择一个；选择前不会改变世界状态。' })
+        setNotice({ tone: 'boundary', message: new SfSurfaceText("/source_89972b9753567db823424f0a", 'AI找到了多个合法解释，请明确选择一个；选择前不会改变世界状态。') })
         setNaturalInput('')
         return
       }
@@ -460,7 +463,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
         setNotice({
           tone: 'boundary',
           message: dialogue.source === 'ai-candidate'
-            ? 'NPC已按当前人格、态度和可说知识回应；这段对白没有直接改变游戏状态。'
+            ? new SfSurfaceText("/source_c35470e69b00899e7e8f24ac", 'NPC已按当前人格、态度和可说知识回应；这段对白没有直接改变游戏状态。')
             : dialogue.boundaryExplanation,
         })
         if (resolution.runtimeAIFailure) {
@@ -473,10 +476,10 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
         return
       }
       const alternatives = sceneActions.slice(0, 3).map(action => `“${action.action.label}”`).join('、')
-      const safeReply = resolution.replyText || resolution.boundaryExplanation || '这句话暂时不能映射为当前行动。'
+      const safeReply = resolution.replyText || resolution.boundaryExplanation || new SfSurfaceText("/source_4f05f6a7d13a4fc3c6f6132f", '这句话暂时不能映射为当前行动。')
       setNotice({
         tone: 'boundary',
-        message: `${safeReply} 当前没有改变世界状态。${alternatives ? `你可以改用 ${alternatives}。` : ''}`,
+        message: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>,sfSurfaceP1: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_9984ff240204d9cd7bc70ab8", `${sfSurfaceP0} 当前没有改变世界状态。${sfSurfaceP1}`, {p0:sfSurfaceP0,p1:sfSurfaceP1}))(sfSurfaceParameter(safeReply),sfSurfaceParameter(alternatives ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_ca3d9ac301cf3687d7c30465", `你可以改用 ${sfSurfaceP0}。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives)) : '')),
       })
     } catch (error) {
       if (interpretationRevision.current !== requestRevision) return
@@ -485,7 +488,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
       const alternatives = sceneActions.slice(0, 3).map(action => `“${action.action.label}”`).join('、')
       setNotice({
         tone: 'boundary',
-        message: `${failure?.message ?? 'AI理解当前不可用'}，因此没有改变世界状态。${alternatives ? `你仍可改用 ${alternatives}，或输入发布时给出的示例。` : ''}`,
+        message: ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>,sfSurfaceP1: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_0cef055fad9a9bcac7fdb3a1", `${sfSurfaceP0}，因此没有改变世界状态。${sfSurfaceP1}`, {p0:sfSurfaceP0,p1:sfSurfaceP1}))(sfSurfaceParameter(failure ? textOpenWorldRuntimeFailureFieldCopyV1(failure, 'message') : new SfSurfaceText("/source_ff3ed2f4740f519892fbf0af", 'AI理解当前不可用')),sfSurfaceParameter(alternatives ? ((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_5a4ff6793a7571d253ca2e4b", `你仍可改用 ${sfSurfaceP0}，或输入发布时给出的示例。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(alternatives)) : '')),
       })
     } finally {
       if (interpretationRevision.current === requestRevision) setInterpreting(false)
@@ -499,7 +502,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
     const mayPublish = () => memoryView.current === view && memoryRevision.current === requestRevision
     setRuntimeAIFailure(null)
     setMemoryBusy(true)
-    setMemoryNotice('正在把本场景对白压缩为最小长期记忆；完成前不会改变游戏状态。')
+    setMemoryNotice(new SfSurfaceText("/source_cf8c8a72bfead41c89b90082", '正在把本场景对白压缩为最小长期记忆；完成前不会改变游戏状态。'))
     try {
       const result = await onCommitMemory({
         selectedSceneKey: scene.key,
@@ -521,12 +524,12 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
       })
       if (!mayPublish()) return
       setDialogueTurns([])
-      setMemoryNotice(`已写入长期记忆：${result.summary}`)
+      setMemoryNotice(((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_b4781ac8847cbb305d69964c", `已写入长期记忆：${sfSurfaceP0}`, {p0:sfSurfaceP0}))(sfSurfaceParameter(result.summary)))
     } catch (error) {
       if (!mayPublish()) return
       const failure = textOpenWorldRuntimeAIPlayerFailureV1(error)
       if (failure) setRuntimeAIFailure({ failure, operation: 'memory' })
-      setMemoryNotice(`${failure?.message ?? '长期记忆整理失败'}；临时对白和确定性玩法不受影响。`)
+      setMemoryNotice(((sfSurfaceP0: ReturnType<typeof sfSurfaceParameter>) => new SfSurfaceText("/source_6b4f2e5cc827cd545b2ed0f0", `${sfSurfaceP0}；临时对白和确定性玩法不受影响。`, {p0:sfSurfaceP0}))(sfSurfaceParameter(failure ? textOpenWorldRuntimeFailureFieldCopyV1(failure, 'message') : new SfSurfaceText("/source_0aafca79f27e3636c02248c4", '长期记忆整理失败'))))
     } finally {
       if (mayPublish()) setMemoryBusy(false)
     }
@@ -632,12 +635,12 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
     </section>}
 
     {memoryNotice && <div className="open-world-scene-notice is-boundary" role="status" aria-live="polite" data-testid="text-open-world-memory-notice">
-      {memoryNotice}
+      {renderSurfaceCopy(memoryNotice)()}
     </div>}
     {runtimeAIFailure && <TextOpenWorldRuntimeAIFailureNotice
       failure={runtimeAIFailure.failure}
       busy={interpreting || memoryBusy}
-      retryLabel={runtimeAIFailure.operation === 'memory' ? '明确重试记忆整理' : '明确重试这句话'}
+      retryLabel={runtimeAIFailure.operation === 'memory' ? getSfHelperCopy().text("/source_f7b59c88adc09f3246a2686c") : getSfHelperCopy().text("/source_6bbd3879c9d1954251706ab2")}
       onRetry={runtimeAIFailure.operation === 'memory'
         ? () => void commitDialogueMemory()
         : () => void submitNaturalInput()}
@@ -741,7 +744,7 @@ const ATTITUDE_LABELS = { bad: sfDisplayCopy2.text("/source_84c78f283a94ffd3b6ea
       hidden={!notice}
       data-testid="text-open-world-input-notice"
     >
-      {notice?.message}
+      {notice && renderSurfaceCopy(notice.message)()}
     </div>
   </div>
 }

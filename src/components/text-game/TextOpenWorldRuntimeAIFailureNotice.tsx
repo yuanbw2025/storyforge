@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { textOpenWorldRuntimeFailureFieldTextV1 } from '../../i18n/open-world-player-errors.generated'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { AlertTriangle, RefreshCcw } from 'lucide-react'
@@ -13,14 +15,15 @@ export interface TextOpenWorldRuntimeAIFailureNoticeProps {
 export default function TextOpenWorldRuntimeAIFailureNotice(
   props: TextOpenWorldRuntimeAIFailureNoticeProps,
 ) {
+  const { lang } = useTranslation()
   return <aside
     className="open-world-runtime-ai-failure"
     role="status"
     data-testid="text-open-world-runtime-ai-failure"
     data-failure-kind={props.failure.kind}
   >
-    <header><AlertTriangle aria-hidden="true" /><strong>{props.failure.message}</strong></header>
-    <p>{props.failure.recovery}</p>
+    <header><AlertTriangle aria-hidden="true" /><strong>{textOpenWorldRuntimeFailureFieldTextV1(lang, props.failure, 'message')}</strong></header>
+    <p>{textOpenWorldRuntimeFailureFieldTextV1(lang, props.failure, 'recovery')}</p>
     {props.failure.possibleCharge && <small>
       <SfProjectMessage id="/source_ce4611f8bee3c420018f22f9" /></small>}
     {props.failure.unknownResult && <small>

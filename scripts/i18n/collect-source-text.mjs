@@ -337,7 +337,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   function retain(node, kind, extra = {}) {
-    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
+    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value', 'project-field-selector-identity'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
   }
   function add(node, text, kind, params = [], extra = {}) {
     const existingLocale = inlineLocaleMessage(node, tree)

@@ -40,6 +40,21 @@ test('rejects stale sources, changed literal content, duplicate spans, missing l
   f=>{f.manifest.entries[0].key='/unregistered'},
  ]){const f=fixture('artifactCaptions');alter(f);assert.throws(()=>bindCheckedCanonicalSources(f.files,'artifactCaptions',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)}
 })
+
+test('player error profiles bind only their own exact fields from a shared native manifest',()=>{
+ const paths=['src/lib/open-world/player-resilience.ts','src/lib/open-world/runtime-ai-resilience.ts']
+ const manifest={schema:'storyforge.i18n.player-error-native-source.v1',locales:['zh-CN','en','fr','de','it','es'],
+  runtime:{path:'src/i18n/open-world-player-errors.generated.ts',sha256:hash},
+  sources:paths.map(path=>({path,sha256:hash})),
+  entries:paths.map(path=>({path,resourceKey:key,reference:['domain:example','/message'],origin:{start:4,end:12,textHash}}))}
+ const files=paths.map(path=>({path,sha256:hash,occurrences:[{start:4,end:12,textHash,binding:'requires-review'}]}))
+ assert.equal(bindCheckedCanonicalSources(files,'playerIssues',manifest,proofHash).canonicalBindings,1)
+ assert.equal(files[1].occurrences[0].binding,'requires-review')
+ assert.equal(bindCheckedCanonicalSources(files,'runtimeAIFailures',manifest,proofHash).canonicalBindings,1)
+ const escaped=structuredClone(manifest)
+ escaped.entries[1].path='unreviewed-source.ts'
+ assert.throws(()=>bindCheckedCanonicalSources(files,'playerIssues',escaped,proofHash),/I18N_CANONICAL_SOURCE_BINDING_INVALID/)
+})
 test('does not reclassify unrelated files or already-bound readers',()=>{
  const f=fixture('preview');f.files[0].path='src/Other.ts'
  assert.equal(bindCheckedCanonicalSources(f.files,'preview',f.manifest,proofHash).canonicalBindings,0)

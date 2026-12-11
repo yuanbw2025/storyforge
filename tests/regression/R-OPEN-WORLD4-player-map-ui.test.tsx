@@ -1,6 +1,8 @@
+import { changeLanguage, prepareLocale } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import TextOpenWorldMapPanel from '../../src/components/text-game/TextOpenWorldMapPanel'
 import { createInitialTextOpenWorldSessionProjectionV1 } from '../../src/lib/open-world/session-projection'
 import type {
@@ -9,7 +11,7 @@ import type {
 } from '../../src/lib/types'
 import { createTextOpenWorldVNextFixture } from '../helpers/text-open-world-vnext-fixture'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 function createProjection(): TextOpenWorldSessionProjectionV1 {
   const runtime = createTextOpenWorldVNextFixture()
@@ -78,6 +80,10 @@ function feedback(
 describe('Text Open World G4-06 · 玩家 SVG 地图与确定性旅行 UI', () => {
   let host: HTMLDivElement
   let root: ReturnType<typeof createRoot>
+
+  beforeAll(async () => {
+    for (const locale of ['zh-CN', 'en', 'fr'] as const) await prepareLocale(locale)
+  }, 20_000)
 
   beforeEach(() => {
     host = document.createElement('div')
@@ -335,5 +341,19 @@ describe('Text Open World G4-06 · 玩家 SVG 地图与确定性旅行 UI', () =
     expect(host.querySelector('[data-testid="text-open-world-map-feedback"]')?.textContent)
       .toContain('旅行结果与本次请求不一致')
     expect(host.textContent).not.toContain('错误基线的成功回执')
+    const oldUrl = location.href, snapshot = JSON.stringify(projection)
+    history.replaceState(null, '', '/?i18nPreview=1')
+    try {
+      for (const locale of ['en', 'fr'] as const) {
+        await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
+        expect(host.querySelector('[data-testid="text-open-world-map-feedback"]')?.textContent)
+          .toContain(projectCopyTranslator(locale).text('/source_e7475b2fe30396eaa759ca01'))
+        expect(onTravel).toHaveBeenCalledTimes(2)
+        expect(JSON.stringify(projection)).toBe(snapshot)
+      }
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', oldUrl)
+    }
   })
 })

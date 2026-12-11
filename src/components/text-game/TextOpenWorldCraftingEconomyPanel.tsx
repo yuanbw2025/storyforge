@@ -1,3 +1,6 @@
+import { textOpenWorldPlayerIssueFieldCopyV1 } from '../../i18n/open-world-player-errors.generated'
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { renderProjectUiMessage } from '../../i18n/project-message-state'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -62,7 +65,7 @@ interface RequestOutcome {
   sessionKey: string | number
   request: TextOpenWorldPlayerCraftingEconomyExecuteRequestV1
   receipt: TextOpenWorldPlayerCraftingEconomyReceiptV1 | null
-  error: string | null
+  error: string | ProjectCopyFragment | null
 }
 
 interface LastRequest {
@@ -100,14 +103,14 @@ function requestsEqual(
     && ('itemKey' in left ? left.itemKey : null) === ('itemKey' in right ? right.itemKey : null)
 }
 
-function publicError(error: unknown): string {
+function publicError(error: unknown): string | ProjectCopyFragment {
   const issue = classifyTextOpenWorldPlayerIssueV1({
     error,
     surface: 'runtime-operation',
   })
   if (issue?.code === 'TOW-PLAYER-STALE') return '交易状态已变化，请重新确认。'
   if (issue?.code === 'TOW-PLAYER-UNKNOWN-RESULT') return '上一项交易结果尚未确认，请先核对当前存档。'
-  if (issue?.state === 'blocking-error') return issue.message
+  if (issue?.state === 'blocking-error') return textOpenWorldPlayerIssueFieldCopyV1(issue, 'message')
   return '请求未能完成，请确认当前状态后重试。'
 }
 
@@ -630,7 +633,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
       aria-live={feedbackFailure ? 'assertive' : 'polite'}
       aria-atomic="true"
     >
-      {visibleError && <p className="m-0"><strong><SfProjectMessage id="/source_2b749830e7b6a0fa9333df43" /></strong>{visibleError}</p>}
+      {visibleError && <p className="m-0"><strong><SfProjectMessage id="/source_2b749830e7b6a0fa9333df43" /></strong>{renderProjectUiMessage(visibleError)()}</p>}
       {visibleReceipt && <div>
         <strong className={receiptSuccessful ? 'text-success' : receiptPending ? 'text-warning' : 'text-danger'}>
           {visibleReceipt.title}

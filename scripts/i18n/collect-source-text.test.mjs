@@ -6,6 +6,17 @@ import { createHash } from 'node:crypto'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 import { inspectSourceMessage } from './translation-controls.mjs'
 
+test('native failure field selectors retain exact machine roles without hiding neighboring display text', () => {
+  const result = collectCodeText('src/Card.tsx', `
+    import { textOpenWorldRuntimeFailureFieldTextV1 as text } from '@/i18n/open-world-player-errors.generated';
+    export function Card() { return <><p>{text(lang, failure, 'message')}</p><p>{text(lang, failure, 'Human fallback message')}</p><p>项目固定说明</p></> }
+  `, { includeEnglish: true })
+  assert.ok(result.retained.some(row => row.kind === 'project-field-selector-identity'))
+  assert.ok(!result.records.some(row => row.text === 'message'))
+  assert.ok(result.records.some(row => row.text === 'Human fallback message'))
+  assert.ok(result.records.some(row => row.text === '项目固定说明'))
+})
+
 test('excluded website contributor instructions are engineering text while public guides and authoring instructions remain project sources', () => {
   assert.equal(sourceDisposition('website-docs/AGENTS.md', 'text-scanned'), 'engineering-instructions-retained')
   assert.equal(sourceDisposition('website-docs/workshop/ai.md', 'text-scanned'), 'project-source')

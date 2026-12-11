@@ -1,4 +1,5 @@
 import ts from 'typescript'
+import path from 'node:path'
 
 /** @typedef {ts.CallExpression | ts.NewExpression} Call */
 
@@ -69,6 +70,26 @@ function validArgument(call, argumentIndex) {
 export function createSourceCodeRoles(tree) {
   const candidates = new Set()
   const regexOperands = new Set()
+  const fieldReaderExports = new Map([
+    ['textOpenWorldPlayerIssueFieldCopyV1', { index: 1, fields: ['title', 'message', 'guidance'] }],
+    ['textOpenWorldPlayerIssueFieldTextV1', { index: 2, fields: ['title', 'message', 'guidance'] }],
+    ['textOpenWorldRuntimeFailureFieldCopyV1', { index: 1, fields: ['message', 'recovery'] }],
+    ['textOpenWorldRuntimeFailureFieldTextV1', { index: 2, fields: ['message', 'recovery'] }],
+  ])
+  const fieldReaderImports = new Map()
+  for (const statement of tree.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)
+      || !statement.importClause || statement.importClause.isTypeOnly
+      || !statement.importClause.namedBindings || !ts.isNamedImports(statement.importClause.namedBindings)) continue
+    const specifier = statement.moduleSpecifier.text
+    const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+      : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(tree.fileName), specifier)) : ''
+    if (resolved.replace(/\.tsx?$/, '') !== 'src/i18n/open-world-player-errors.generated') continue
+    for (const element of statement.importClause.namedBindings.elements) {
+      const spec = fieldReaderExports.get((element.propertyName ?? element.name).text)
+      if (spec && !element.isTypeOnly) fieldReaderImports.set(element.name.text, { ...spec, declaration: element })
+    }
+  }
   /** @param {ts.Node} node */
   function findCandidates(node) {
     if ((ts.isCallExpression(node) || ts.isNewExpression(node)) && ts.isIdentifier(node.expression)
@@ -232,6 +253,15 @@ export function createSourceCodeRoles(tree) {
       const expression = unwrapped(call.expression)
       if (!expression || !ts.isIdentifier(expression)) return
       const name = expression.text
+      const fieldReader = fieldReaderImports.get(name)
+      if (fieldReader && ts.isCallExpression(call) && !call.questionDotToken && argumentIndex === fieldReader.index) {
+        const argument = call.arguments[argumentIndex]
+        const { checker, mutated } = bind()
+        const symbol = checker.getSymbolAtLocation(expression)
+        if (symbol && !mutated.has(symbol) && symbol.declarations?.length === 1
+          && symbol.declarations[0] === fieldReader.declaration && ts.isStringLiteralLike(argument)
+          && fieldReader.fields.includes(argument.text)) return 'project-field-selector-identity'
+      }
       if (argumentIndex === 0 && globalEvents.has(name)) {
         const { checker } = bind()
         if (!checker.getSymbolAtLocation(expression)) return 'event-identity'

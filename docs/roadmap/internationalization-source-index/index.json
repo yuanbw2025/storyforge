@@ -10,21 +10,21 @@
   "summary": {
     "files": 26618,
     "chineseFiles": 14698,
-    "projectFilesWithOccurrences": 2702,
-    "occurrences": 79786,
+    "projectFilesWithOccurrences": 2703,
+    "occurrences": 79848,
     "newTableRows": 62260,
-    "reusedOccurrences": 51489,
+    "reusedOccurrences": 51586,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 23360,
-    "boundTableLookupOccurrences": 45405,
+    "bindingReviewOccurrences": 23259,
+    "boundTableLookupOccurrences": 45509,
     "boundDocumentProjectionOccurrences": 5417,
     "boundNativePromptProjectionOccurrences": 1972,
-    "boundCanonicalPresentationOccurrences": 2367,
+    "boundCanonicalPresentationOccurrences": 2426,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5828,
-    "retainedCodeTokens": 85493,
+    "retainedCodeTokens": 85632,
     "localeRuleReviewTokens": 874,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -126,6 +126,112 @@
       }
     },
     "canonicalPresentations": {
+      "playerIssues": {
+        "manifest": "docs/roadmap/internationalization-player-error-manifest.json",
+        "manifestHash": "4594e0fe8a3561b63b768361dfdc3acf39a3000b5391b658487f69ea95422f8e",
+        "runtime": {
+          "path": "src/i18n/open-world-player-errors.generated.ts",
+          "sha256": "20eede2aec194c0699d733c2b831534804e94f42ca3519d02d05a865ec7a983c"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 29,
+        "canonicalFiles": 1,
+        "canonicalBindings": 29,
+        "validation": {
+          "script": "scripts/i18n/project-player-error-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+            "sha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
+            "sha256": "8eac02b5d93ec56124425ee74d5101ad81396df1be19fdd1c6e909bf33efa895"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+            "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+            "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+            "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+          }
+        ]
+      },
+      "runtimeAIFailures": {
+        "manifest": "docs/roadmap/internationalization-player-error-manifest.json",
+        "manifestHash": "4594e0fe8a3561b63b768361dfdc3acf39a3000b5391b658487f69ea95422f8e",
+        "runtime": {
+          "path": "src/i18n/open-world-player-errors.generated.ts",
+          "sha256": "20eede2aec194c0699d733c2b831534804e94f42ca3519d02d05a865ec7a983c"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 30,
+        "canonicalFiles": 1,
+        "canonicalBindings": 30,
+        "validation": {
+          "script": "scripts/i18n/project-player-error-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+            "sha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
+            "sha256": "8eac02b5d93ec56124425ee74d5101ad81396df1be19fdd1c6e909bf33efa895"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+            "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+            "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+            "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+          }
+        ]
+      },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
         "manifestHash": "d5298d5d024537e5126ca4d115e76774b90ac7ab4e823a29e4d3116f0a11dda4",
@@ -517,14 +623,16 @@
     "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
   ],
   "latestIntegrationRefresh": {
-    "proof": "tests/fixtures/i18n/player-notification-copy-20261212.json",
-    "scope": "Exact five notification projector and display sources; canonical runtime/events/author content stay untouched.",
+    "proof": "tests/fixtures/i18n/player-surface-copy-20261212.json",
+    "scope": "Seven exact player presentation sources, including one generated field reader. Classifier decision bytes and author/session/receipt data retained. Original full inventory header remains; this is an incremental source refresh.",
     "changedSourceFiles": [
+      "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
       "src/components/text-game/TextOpenWorldMapPanel.tsx",
-      "src/components/text-game/TextOpenWorldResultExpressionPanel.tsx",
+      "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+      "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
       "src/components/text-game/TextOpenWorldScenePanel.tsx",
       "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
-      "src/lib/open-world/player-notifications.ts"
+      "src/i18n/open-world-player-errors.generated.ts"
     ]
   }
 }

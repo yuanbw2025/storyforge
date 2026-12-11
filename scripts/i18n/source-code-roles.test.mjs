@@ -167,3 +167,25 @@ test('local regex factories retain only transparent pattern operands of an unsha
   assert.deepEqual(found.filter(item => item.role).map(item => item.text), ['不得超过\\s*(\\d+)字', '匹配规则'])
   assert.ok(found.filter(item => /human/.test(item.text)).every(item => item.role === undefined))
 })
+
+test('native player field readers retain only imported selectors at their exact contract positions', () => {
+  const found = argumentsIn(`
+    import { textOpenWorldRuntimeFailureFieldTextV1 as text, textOpenWorldPlayerIssueFieldCopyV1 as copy } from '@/i18n/open-world-player-errors.generated';
+    text('en', failure, 'message');
+    text('en', failure, 'recovery');
+    copy(issue, 'guidance');
+    text('message', failure, 'Display this sentence');
+    text(...args, failure, 'message');
+    text?.('en', failure, 'message');
+    function nested(text) { text('en', failure, 'message') }
+  `)
+  assert.deepEqual(found.filter(item => item.role === 'project-field-selector-identity').map(item => item.text), ['message', 'recovery', 'guidance'])
+  assert.ok(found.filter(item => item.text === 'Display this sentence').every(item => item.role === undefined))
+})
+
+test('an unrelated or type-only player reader import cannot exempt a field-looking word', () => {
+  for (const declaration of [
+    "import { textOpenWorldRuntimeFailureFieldTextV1 as text } from './unrelated'",
+    "import type { textOpenWorldRuntimeFailureFieldTextV1 as text } from '@/i18n/open-world-player-errors.generated'",
+  ]) assert.equal(argumentsIn(declaration + "; text('en', failure, 'message')").filter(item => item.role).length, 0)
+})

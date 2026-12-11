@@ -1,3 +1,6 @@
+import { textOpenWorldPlayerIssueFieldCopyV1 } from '../../i18n/open-world-player-errors.generated'
+import { ProjectCopyText as SfSurfaceText, type ProjectCopyFragment as SurfaceCopyFragment } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSurfaceCopy } from "../../i18n/project-message-state"
 import { useTranslation as useNotificationLanguage } from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
@@ -66,7 +69,7 @@ interface MapActionOutcome {
   destinationLocationKey: string
   baseSequence: number
   feedback: TextOpenWorldFeedbackReceiptV1 | null
-  error: string | null
+  error: string | SurfaceCopyFragment | null
 }
 
 function requestMatchesReceipt(
@@ -80,11 +83,9 @@ function requestMatchesReceipt(
     && receipt.baseSequence === request.expectedBaseSequence
 }
 
-function errorMessage(error: unknown): string {
-  return classifyTextOpenWorldPlayerIssueV1({
-    error,
-    surface: 'runtime-operation',
-  })?.message ?? '地图操作未能完成。'
+function errorMessage(error: unknown): string | SurfaceCopyFragment {
+  const issue = classifyTextOpenWorldPlayerIssueV1({ error, surface: 'runtime-operation' })
+  return issue ? textOpenWorldPlayerIssueFieldCopyV1(issue, 'message') : new SfSurfaceText("/source_6db29e21faed0210d1f14676", '地图操作未能完成。')
 }
 
 function firstReason(
@@ -189,7 +190,7 @@ const KIND_LABELS = {
 
  const sfDisplayCopy=useSfDisplayCopy()
 const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> = {
-  narrative: '故事', service: sfDisplayCopy.text("/source_ec309ab207ef7fa31b139a74"), exploration: sfDisplayCopy.text("/source_98ceb57fd8c4192a9a808808"), combat: sfDisplayCopy.text("/source_a642a31e11820a4e919881ad"), crafting: sfDisplayCopy.text("/source_da2dadcd3ff9c5bc455a1fb2"), travel: sfDisplayCopy.text("/source_57f78ba1f93fa313830fcf5a"),
+  narrative: getSfHelperCopy().text("/source_42388957830be762a64b9761"), service: sfDisplayCopy.text("/source_ec309ab207ef7fa31b139a74"), exploration: sfDisplayCopy.text("/source_98ceb57fd8c4192a9a808808"), combat: sfDisplayCopy.text("/source_a642a31e11820a4e919881ad"), crafting: sfDisplayCopy.text("/source_da2dadcd3ff9c5bc455a1fb2"), travel: sfDisplayCopy.text("/source_57f78ba1f93fa313830fcf5a"),
 }
 
   const sfProjectCopy4 = useSfProjectCopy2()
@@ -321,7 +322,7 @@ const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> 
           feedback: requestMatchesReceipt(request, feedback) ? feedback : null,
           error: requestMatchesReceipt(request, feedback)
             ? null
-            : '旅行结果与本次请求不一致，已停止显示该结果。',
+            : new SfSurfaceText("/source_e7475b2fe30396eaa759ca01", '旅行结果与本次请求不一致，已停止显示该结果。'),
         })
       })
       .catch(error => {
@@ -346,14 +347,14 @@ const FUNCTION_LABELS: Record<TextOpenWorldPlayerMapLocationFunctionV1, string> 
     : null
   const mapFeedback = visibleOutcome?.feedback ?? null
   const mapPresentation = mapFeedback ? projectTextOpenWorldPlayerFeedbackV1(mapFeedback, props.notifications ?? [], notificationLocale) : null
-  const mapError = visibleOutcome?.error?.trim() || null
+  const mapError = visibleOutcome?.error ? renderSurfaceCopy(visibleOutcome.error)().trim() || null : null
   const travelBusy = props.busy || submittingRequest != null
   const highlightedRouteKeys = new Set([
     ...selectedLocation.ordinaryTravelOptions.map(option => option.edgeKey),
     ...(selectedLocation.fastTravelOption?.routeEdgeKeys ?? []),
   ].filter(edgeKey => map.routes.some(route => route.edgeKey === edgeKey)))
   const blockedReason = selectionStale
-    ? '地图状态已经变化，请重新选择地点后再出发。'
+    ? getSfHelperCopy().text("/source_eed92be1bef887487276aabb")
     : null
 
   return <article

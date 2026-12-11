@@ -12,6 +12,50 @@ const hash=value=>createHash('sha256').update(value).digest('hex')
 const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
 const reviewedConsumers={
+  playerIssues: [
+  {
+    "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+    "sha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
+    "sha256": "8eac02b5d93ec56124425ee74d5101ad81396df1be19fdd1c6e909bf33efa895"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+    "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+    "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+    "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+  }
+],
+  runtimeAIFailures: [
+  {
+    "path": "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
+    "sha256": "9b8d501bac3352544ae7821bd61d21b6ae782ecf8849e36cedffde2f656288b9"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
+    "sha256": "8eac02b5d93ec56124425ee74d5101ad81396df1be19fdd1c6e909bf33efa895"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldMapPanel.tsx",
+    "sha256": "6caa56ec2bc7873aeaf86a172c4288a30b0ce9634646bda1c0d95f00d5c674cf"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
+    "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+  },
+  {
+    "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+    "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+  }
+],
   "preview": [
     {
       "path": "ui-preview/src/catalog-localized.ts",
@@ -94,6 +138,8 @@ const reviewedConsumers={
   ]
 }
 const profiles={
+ playerIssues:{manifest:'docs/roadmap/internationalization-player-error-manifest.json',script:'scripts/i18n/project-player-error-copy.mjs',schema:'storyforge.i18n.player-error-native-source.v1',source:'src/lib/open-world/player-resilience.ts',runtime:'src/i18n/open-world-player-errors.generated.ts'},
+ runtimeAIFailures:{manifest:'docs/roadmap/internationalization-player-error-manifest.json',script:'scripts/i18n/project-player-error-copy.mjs',schema:'storyforge.i18n.player-error-native-source.v1',source:'src/lib/open-world/runtime-ai-resilience.ts',runtime:'src/i18n/open-world-player-errors.generated.ts'},
  worldRules:{manifest:'docs/roadmap/internationalization-world-rule-source-manifest.json',script:'scripts/i18n/project-world-rule-sources.mjs',schema:'storyforge.i18n.world-rule-native-source.v1',source:'src/lib/types/world-rules.ts',runtime:'src/i18n/world-rules-ui.ts'},
  preview:{manifest:'docs/roadmap/internationalization-preview-catalog-manifest.json',script:'scripts/i18n/project-preview-catalog.mjs',schema:'storyforge.i18n.preview-catalog.v1',source:'ui-preview/src/catalog.ts',runtime:'ui-preview/src/catalog.generated.ts'},
  sourceLabels:{manifest:'docs/roadmap/internationalization-source-label-manifest.json',script:'scripts/i18n/registered-source-labels.mjs',schema:'storyforge.i18n.registered-source-labels.v1',source:'src/lib/registry/context-sources.ts',runtime:'src/i18n/registered-source-labels.generated.ts'},
@@ -106,10 +152,13 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
  const profile=profiles[profileName]
  if(!profile||manifest.schema!==profile.schema||JSON.stringify(manifest.locales)!==JSON.stringify(locales)
    ||!isHash(manifestHash)||manifest.runtime?.path!==profile.runtime||!isHash(manifest.runtime?.sha256))fail()
- const source=profileName==='sourceLabels'?manifest.sources?.find(s=>s.path===profile.source):manifest.source
+ const source=profileName==='preview'?manifest.source:manifest.sources?.find(s=>s.path===profile.source)??manifest.source
  if(source?.path!==profile.source||!isHash(source.sha256))fail()
- const origins=profileName==='preview'?manifest.sources:manifest.entries
- if(!Array.isArray(origins)||!origins.length)fail()
+ const declaredOrigins=profileName==='preview'?manifest.sources:manifest.entries
+ if(!Array.isArray(declaredOrigins)||!declaredOrigins.length)fail()
+ if(profileName!=='preview'&&declaredOrigins.some(entry=>entry.path!==undefined&&!manifest.sources?.some(source=>source.path===entry.path)))fail()
+ const origins=declaredOrigins.filter(entry=>profileName==='preview'||entry.path===undefined||entry.path===profile.source)
+ if(!origins.length)fail()
  const positions=new Map()
  for(const entry of origins){
   const origin=profileName==='preview'?entry:entry.origin
@@ -147,12 +196,15 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
 }
 
 export function reconcileCanonicalSourceBindings(root,indexed) {
- const result={}
+ const result={},checkedScripts=new Set()
  for(const[name,profile]of Object.entries(profiles)){
   assertReviewedCanonicalConsumers(root,name)
   // Check the actual proof generator, translations and reviewed native reader before
   // allowing any original span to change from unresolved to projected.
-  execFileSync(process.execPath,[path.join(root,profile.script),'--check'],{cwd:root,stdio:['ignore','pipe','pipe'],maxBuffer:2*1024*1024})
+  if(!checkedScripts.has(profile.script)){
+   execFileSync(process.execPath,[path.join(root,profile.script),'--check'],{cwd:root,stdio:['ignore','pipe','pipe'],maxBuffer:2*1024*1024})
+   checkedScripts.add(profile.script)
+  }
   const bytes=fs.readFileSync(path.join(root,profile.manifest)),manifest=JSON.parse(bytes)
   if(manifest.runtime.sha256!==hash(fs.readFileSync(path.join(root,profile.runtime))))fail()
   if(name!=='preview'&&manifest.generatorHash!==hash(fs.readFileSync(path.join(root,profile.script))))fail()

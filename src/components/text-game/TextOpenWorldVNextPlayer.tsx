@@ -105,14 +105,14 @@ const QUEST_STATUS_LABELS = {
   accepted: sfDisplayCopy.text("/source_019d506e3b96ed1df188c17b"),
   active: sfDisplayCopy.text("/source_dc9591e56d502b436c29bdd2"),
   suspended: sfDisplayCopy.text("/source_c5bb8da78675fc78188d42c5"),
-  completed: '已完成',
+  completed: sfDisplayCopy.text("/source_33d8af75535e9295398dd96d"),
   failed: sfDisplayCopy.text("/source_7e9ef4d39655399e914a443b"),
   expired: sfDisplayCopy.text("/source_2fe0e3339ac4d1bb337b06c5"),
   abandoned: sfDisplayCopy.text("/source_b6719689189554a458cc745a"),
   withdrawn: sfDisplayCopy.text("/source_7c50995dd29c50a32d736c8f"),
 } as const
 const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCategoryV1, string> = {
-  player: '角色', inventory: '物品', quest: '任务', world: '世界', relationship: '关系',
+  player: sfDisplayCopy.text("/source_1be1b87e201a88ce09544aef"), inventory: sfDisplayCopy.text("/source_ab42f07de8c8c114c5faf0ea"), quest: sfDisplayCopy.text("/source_f63fecd6a525b4704b917704"), world: sfDisplayCopy.text("/source_924a5634fba4c68fd3077293"), relationship: sfDisplayCopy.text("/source_e29c6b2a2801e659afab62a6"),
   combat: sfDisplayCopy.text("/source_a642a31e11820a4e919881ad"), achievement: sfDisplayCopy.text("/source_100ce3f2ec074c8328e9b438"), 'random-event': sfDisplayCopy.text("/source_f8b3819f8bab0ca828c674cd"),
 }
 
@@ -597,10 +597,10 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
   const release = session?.productReleaseId == null
     ? null
     : store.releases.find(item => item.release.id === session.productReleaseId)?.release ?? null
-  const runtimeSourceEvidence = session?.runtimeSourceHash?.slice(0, 12) || '证据缺失'
+  const runtimeSourceEvidence = session?.runtimeSourceHash?.slice(0, 12) || sfDisplayCopy.text("/source_36af67f2345a6ea258da4097")
   const sourceLabel = store.selectedSessionSource === 'build-preview'
-    ? `TEXT-OPEN-WORLD vNEXT · BUILD PREVIEW · 非正式发布 · Build ID #${session?.productBuildId ?? '?'} · 包 ${runtimeSourceEvidence}`
-    : `TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v${release?.version ?? '?'} · 已固定 · 包 ${runtimeSourceEvidence}`
+    ? sfDisplayCopy.text("/source_8c134b1aeb7f2dea0c7204e7", {p0:(session?.productBuildId ?? '?'),p1:(runtimeSourceEvidence)})
+    : sfDisplayCopy.text("/source_e02c33ff3b7e81e5c60b6457", {p0:(release?.version ?? '?'),p1:(runtimeSourceEvidence)})
   const state = projection.state
   const location = modules.world.locations.find(item => item.key === state.map.currentLocationKey)
   const region = modules.world.regions.find(item => item.key === location?.regionKey)
@@ -1078,9 +1078,9 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       notifications={notifications}
       busy={gameplayLocked}
       fallback={{
-        regionTitle: region?.title ?? '未知区域',
+        regionTitle: region?.title ?? sfDisplayCopy.text("/source_2644d8929be766bae8255c03"),
         locationTitle: location?.title ?? state.map.currentLocationKey,
-        description: location?.description || location?.earlyArrivalDescription || '这里的场景信息仍在展开。',
+        description: location?.description || location?.earlyArrivalDescription || sfDisplayCopy.text("/source_396d1959870b66d01b96d775"),
         playerName: modules.actors.player.identity.name,
       }}
       background={playerMedia?.currentLocationBackground}
@@ -1296,7 +1296,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
         view: 'map',
       } : null}
       gameTitle={runtimePackage.metadata.title}
-      locationTitle={`${region?.title ?? '未知区域'} · ${location?.title ?? state.map.currentLocationKey}`}
+      locationTitle={`${region?.title ?? sfDisplayCopy.text("/source_2644d8929be766bae8255c03")} · ${location?.title ?? state.map.currentLocationKey}`}
       sourceLabel={sourceLabel}
       tutorial={!endingReached && tutorialAvailabilityReady ? {
         productionKey,

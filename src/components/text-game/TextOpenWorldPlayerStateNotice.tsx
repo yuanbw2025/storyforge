@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { textOpenWorldPlayerIssueFieldTextV1 } from '../../i18n/open-world-player-errors.generated'
 import type { ReactNode } from 'react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
@@ -17,6 +19,7 @@ export interface TextOpenWorldPlayerStateNoticeProps {
 export default function TextOpenWorldPlayerStateNotice(
   props: TextOpenWorldPlayerStateNoticeProps,
 ) {
+  const { lang } = useTranslation()
   const titleId = useId()
   const Icon = props.issue.state === 'blocking-error'
     ? ShieldAlert
@@ -31,9 +34,9 @@ export default function TextOpenWorldPlayerStateNotice(
   >
     <Icon aria-hidden="true" />
     <div>
-      <strong id={titleId}>{props.issue.title}</strong>
-      <p>{props.issue.message}</p>
-      <small><SfProjectMessage id="/source_72922c6cb8a03961f785b174" params={{p0: (props.issue.guidance), p1: (props.issue.code)}} /></small>
+      <strong id={titleId}>{textOpenWorldPlayerIssueFieldTextV1(lang, props.issue, 'title')}</strong>
+      <p>{textOpenWorldPlayerIssueFieldTextV1(lang, props.issue, 'message')}</p>
+      <small><SfProjectMessage id="/source_72922c6cb8a03961f785b174" params={{p0: (textOpenWorldPlayerIssueFieldTextV1(lang, props.issue, 'guidance')), p1: (props.issue.code)}} /></small>
       {(props.onPrimary || props.onSecondary) && <span className="open-world-player-state-actions">
         {props.onPrimary && <button type="button" onClick={props.onPrimary}>
           <RefreshCcw aria-hidden="true" />{props.primaryLabel ?? <SfProjectMessage2 id="/source_710b1958f2ab42a69a3bb3cd" />}
