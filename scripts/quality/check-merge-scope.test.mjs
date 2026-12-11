@@ -9,7 +9,7 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 const present = () => true
 
 test('runtime module copy changes retain author and settlement checks without replaying production for translation-only edits', () => {
-  for (const file of ['src/lib/product-production/product-module-compilers.ts', 'src/lib/ttrpg/production-compiler.ts', 'src/lib/product-production/production-executor.ts']) {
+  for (const file of ['src/lib/product-production/product-module-compilers.ts', 'src/lib/ttrpg/production-compiler.ts', 'src/lib/product-production/production-executor.ts', 'src/lib/ttrpg/character-sheet.ts', 'src/lib/ttrpg/scenario-authoring.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-runtime-module-copy.test.ts'), file)
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-runtime-module-copy.test.ts'))

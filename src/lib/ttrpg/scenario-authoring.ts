@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText as sfRuntimeText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { RulePackV1, TtrpgCampaignContentV1, TtrpgCharacterTemplateV1, TtrpgProductionBriefV2 } from '../types'
@@ -99,7 +101,7 @@ export function parseTtrpgAuthoredScenarioV1(value: unknown): TtrpgAuthoredScena
 }
 
 /** Replace compiler scaffolding with reviewed model-authored content; mechanics stay deterministic. */
-export function applyTtrpgAuthoredScenarioV1(base: TtrpgCampaignContentV1, value: TtrpgAuthoredScenarioV1, rulePack: RulePackV1, brief: TtrpgProductionBriefV2): TtrpgCampaignContentV1 {
+export function applyTtrpgAuthoredScenarioV1(base: TtrpgCampaignContentV1, value: TtrpgAuthoredScenarioV1, rulePack: RulePackV1, brief: TtrpgProductionBriefV2, locale?: LangCode): TtrpgCampaignContentV1 {
   const scenario = parseTtrpgAuthoredScenarioV1(value), campaign = structuredClone(base)
   const selectedSeats = brief.table.seats.map(seat => seat.seatKey).sort()
   const authoredSeats = scenario.characters.flatMap(actor => actor.seatKey == null ? [] : [actor.seatKey]).sort()
@@ -133,13 +135,13 @@ export function applyTtrpgAuthoredScenarioV1(base: TtrpgCampaignContentV1, value
     const template: Omit<TtrpgCharacterTemplateV1, 'characterSheet'> = { ...original, characterKey, name: actor.name, description: actor.description,
       attributes, sourceRefs, portraitAssetKey: null,
       attributeMappings: Object.fromEntries(rulePack.attributes.map(attribute => [attribute.key, { value: attributes[attribute.key],
-        derivationRule: `依据角色已确认的强项 ${strength.name} 与弱项 ${weakness.name}，在冻结 RulePack 边界内等额调整。`, sourceRefs, authorConfirmed: brief.confirmations.numericMappings }])),
+        derivationRule: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(locale, "/source_519bf452755c6c7434846364", `依据角色已确认的强项 ${sfRuntimeP0} 与弱项 ${sfRuntimeP1}，在冻结 RulePack 边界内等额调整。`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(strength.name)}`,`${(weakness.name)}`), sourceRefs, authorConfirmed: brief.confirmations.numericMappings }])),
       resources: Object.fromEntries(rulePack.resources.map(resource => [resource.key, resource.initialMode === 'maximum' ? evaluateRuleNumberExpressionV1(resource.maximumFormula, attributes) : resource.minimum])),
       playerProfile: actor.seatKey == null ? null : { privateGoal: actor.goal, secret: actor.secret, portrayal: actor.portrayal },
       gmProfile: actor.seatKey == null ? { objective: actor.goal, secret: actor.secret, portrayal: actor.portrayal, leverage: actor.leverage,
-        escalation: '只依据已知事实采取行动；不改骰、不夺走真人玩家选择、不越过冻结揭示路径。' } : null,
+        escalation: sfRuntimeText(locale, "/source_232b8ce99e543e838235cf3d", '只依据已知事实采取行动；不改骰、不夺走真人玩家选择、不越过冻结揭示路径。') } : null,
     }
-    return { ...template, characterSheet: createCompleteTtrpgCharacterSheetV2({ template, rulePack, authoringMode: 'ai',
+    return { ...template, characterSheet: createCompleteTtrpgCharacterSheetV2({ locale, template, rulePack, authoringMode: 'ai',
       identity: { name: actor.name, appearance: actor.appearance, background: actor.background, shortTermGoal: actor.goal, desires: [actor.goal] },
       progression }) }
   })
@@ -159,15 +161,15 @@ export function applyTtrpgAuthoredScenarioV1(base: TtrpgCampaignContentV1, value
       clueKeys: campaign.clues.filter(clue => clue.discoveryPaths.some(path => path.sceneKey === scene.sceneKey)).map(clue => clue.clueKey) }
   })
   campaign.quests = scenario.quests.map(quest => ({ questKey: quest.key, title: quest.title, objective: quest.objective,
-    requiredConclusionKeys: quest.requiredConclusionKeys, failureForward: '失败保留证据，通过冻结的其他发现路径继续调查。' }))
+    requiredConclusionKeys: quest.requiredConclusionKeys, failureForward: sfRuntimeText(locale, "/source_9616e5d5fec69146f8ede25a", '失败保留证据，通过冻结的其他发现路径继续调查。') }))
   campaign.endings = scenario.endings.map((ending, index) => ({ endingKey: `ending.authored.${index + 1}`, title: ending.title,
-    requirements: [`玩家到达 ${ending.nodeKey} 并满足证据条件`], epilogue: ending.epilogue,
+    requirements: [((sfRuntimeP0) => sfRuntimeText(locale, "/source_1335c142300f8fc1e644d2af", `玩家到达 ${sfRuntimeP0} 并满足证据条件`, {p0:sfRuntimeP0}))(`${(ending.nodeKey)}`)], epilogue: ending.epilogue,
     trigger: { sceneKey: ending.nodeKey, requiredConclusionKeys: ending.requiredConclusionKeys, forbiddenConclusionKeys: ending.forbiddenConclusionKeys } }))
   const terminals = base.scenes.filter(scene => scene.nextSceneKeys.length === 0).map(scene => scene.sceneKey).sort()
   if (JSON.stringify(terminals) !== JSON.stringify(scenario.endings.map(ending => ending.nodeKey).sort())) fail(new SfProjectCopyText("/source_f717e570a1cd6585183673a0",'每个叙事终点必须有且只有一个可结算结局'))
   campaign.handouts = campaign.clues.map(clue => ({ handoutKey: `handout.${clue.clueKey}`, title: clue.title, body: clue.description,
     fallbackText: clue.description, revealClueKey: clue.clueKey, assetKey: null }))
-  campaign.advancementMilestones = campaign.quests.map((quest, index) => ({ milestoneKey: `milestone.${index + 1}`, title: `完成：${quest.title}`, award: rulePack.advancement.awardPerMilestone }))
+  campaign.advancementMilestones = campaign.quests.map((quest, index) => ({ milestoneKey: `milestone.${index + 1}`, title: ((sfRuntimeP0) => sfRuntimeText(locale, "/source_081599b5ab4fb6c323d7fbca", `完成：${sfRuntimeP0}`, {p0:sfRuntimeP0}))(`${(quest.title)}`), award: rulePack.advancement.awardPerMilestone }))
   // Secrets are tied to actual model-authored evidence, never an unrelated generic clue.
   campaign.secrets = campaign.secrets.map((secret, index) => ({ ...secret,
     holderKeys: characters.filter(actor => actor.role === 'npc').map(actor => actor.characterKey),
@@ -179,15 +181,15 @@ export function applyTtrpgAuthoredScenarioV1(base: TtrpgCampaignContentV1, value
   }
   if (campaign.visualBible) campaign.visualBible.characters = characters.map(actor => ({
     characterKey: actor.characterKey, identityPrompt: `${actor.name}。${actor.characterSheet!.identity.appearance}`,
-    silhouette: actor.characterSheet!.identity.appearance, attire: actor.characterSheet!.identity.occupation || '符合角色身份的服装',
-    markers: [], colorPalette: ['#23313b', '#d8bc83', '#8ca3ac'], expressionBaselines: [{ expressionKey: 'neutral', prompt: '自然专注' }], referenceAssetKeys: [],
+    silhouette: actor.characterSheet!.identity.appearance, attire: actor.characterSheet!.identity.occupation || sfRuntimeText(locale, "/source_b615d7bdf73c2ecb534950eb", '符合角色身份的服装'),
+    markers: [], colorPalette: ['#23313b', '#d8bc83', '#8ca3ac'], expressionBaselines: [{ expressionKey: 'neutral', prompt: sfRuntimeText(locale, "/source_b4e7cc743adf8b093a2897de", '自然专注') }], referenceAssetKeys: [],
   }))
   if (campaign.mediaManifest) {
     const originalSlots = base.mediaManifest!.slots
     const changedKinds = new Set(['character-portrait', 'character-expression', 'token', 'handout'])
     const slots = originalSlots.filter(slot => !changedKinds.has(slot.kind)).map(slot => {
       const scene = campaign.scenes.find(scene => slot.kind === 'scene' && scene.sceneKey === slot.targetRef)
-      return scene ? { ...slot, assetKey: null, fallbackText: scene.description, promptTemplate: `场景：${scene.title}。${scene.description}` } : slot
+      return scene ? { ...slot, assetKey: null, fallbackText: scene.description, promptTemplate: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(locale, "/source_188736745f033475ad4de8c1", `场景：${sfRuntimeP0}。${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(scene.title)}`,`${(scene.description)}`) } : slot
     })
     for (const actor of characters) {
       for (const kind of ['character-portrait', 'character-expression', 'token'] as const) {
@@ -196,13 +198,13 @@ export function applyTtrpgAuthoredScenarioV1(base: TtrpgCampaignContentV1, value
         const appearance = actor.characterSheet!.identity.appearance
         slots.push({ ...template, slotKey: `${kind}.${actor.characterKey}`, targetRef: actor.characterKey, assetKey: null,
           fallbackText: kind === 'token' ? actor.name : appearance, altText: `${actor.name}：${appearance}`,
-          promptTemplate: `${actor.name}。${appearance}。${kind === 'token' ? '透明背景的桌面角色标记' : '自然专注的角色肖像'}` })
+          promptTemplate: `${actor.name}。${appearance}。${kind === 'token' ? sfRuntimeText(locale, "/source_43bc8ce7546a7b6394c7123c", '透明背景的桌面角色标记') : sfRuntimeText(locale, "/source_3a8ae3e7b2db74c97cded251", '自然专注的角色肖像')}` })
       }
     }
     const handoutTemplate = originalSlots.find(slot => slot.kind === 'handout')
     if (handoutTemplate) for (const handout of campaign.handouts) slots.push({ ...handoutTemplate,
       slotKey: `handout.${handout.handoutKey}`, targetRef: handout.handoutKey, assetKey: null,
-      fallbackText: handout.fallbackText, altText: handout.title, promptTemplate: `调查手记：${handout.title}。${handout.body}` })
+      fallbackText: handout.fallbackText, altText: handout.title, promptTemplate: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(locale, "/source_24fd50dde332e04a3cff39c0", `调查手记：${sfRuntimeP0}。${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(handout.title)}`,`${(handout.body)}`) })
     campaign.mediaManifest.slots = slots
   }
   campaign.tags = [...new Set([...campaign.tags, 'model-authored-scenario-v1'])]

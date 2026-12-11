@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText as sfRuntimeText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -87,6 +89,7 @@ export function resolveTtrpgCharacterProgressionV2(input: {
 }
 
 export function createCompleteTtrpgCharacterSheetV2(input: {
+  locale?: LangCode
   template: CharacterSheetTemplateV2
   rulePack: RulePackV1
   authoringMode?: TtrpgCharacterAuthoringModeV2
@@ -94,34 +97,34 @@ export function createCompleteTtrpgCharacterSheetV2(input: {
   progression?: TtrpgCharacterSheetV2['rules']['progression']
 }): TtrpgCharacterSheetV2 {
   const template = input.template
-  const privateGoal = template.playerProfile?.privateGoal ?? template.gmProfile?.objective ?? '在当前战役中完成自己的目标。'
-  const secret = template.playerProfile?.secret ?? template.gmProfile?.secret ?? '由主持人在满足揭示条件后公开的角色秘密。'
-  const portrayal = template.playerProfile?.portrayal ?? template.gmProfile?.portrayal ?? '依据角色目标、知识边界和当前处境一致行动。'
+  const privateGoal = template.playerProfile?.privateGoal ?? template.gmProfile?.objective ?? sfRuntimeText(input.locale, "/source_4d5958f40fb2be437e4b7e18", '在当前战役中完成自己的目标。')
+  const secret = template.playerProfile?.secret ?? template.gmProfile?.secret ?? sfRuntimeText(input.locale, "/source_12fc23ee915b38c759d13e02", '由主持人在满足揭示条件后公开的角色秘密。')
+  const portrayal = template.playerProfile?.portrayal ?? template.gmProfile?.portrayal ?? sfRuntimeText(input.locale, "/source_bc91058a08f4abc4b60bfa01", '依据角色目标、知识边界和当前处境一致行动。')
   const sourceGrounded = template.sourceRefs.some(ref => ref.startsWith('character:') || ref.startsWith('release-character:'))
   const defaults: TtrpgCharacterSheetV2['identity'] = {
     name: template.name,
-    pronouns: '由玩家在 Session Zero 确认',
-    gender: '由玩家在 Session Zero 确认',
-    age: '由玩家在 Session Zero 确认',
-    ancestry: sourceGrounded ? '继承冻结世界角色设定' : '由玩家在 Session Zero 确认',
-    occupation: template.role === 'npc' ? '战役关键人物' : '调查与行动成员',
-    appearance: sourceGrounded ? '外观遵循冻结世界角色资料，由玩家与主持人在 Session Zero 确认。' : '外观由玩家在 Session Zero 确认。',
-    origin: sourceGrounded ? '冻结世界资料' : '本战役原创',
+    pronouns: sfRuntimeText(input.locale, "/source_0d123df06149eaf920979ad2", '由玩家在 Session Zero 确认'),
+    gender: sfRuntimeText(input.locale, "/source_0d123df06149eaf920979ad2", '由玩家在 Session Zero 确认'),
+    age: sfRuntimeText(input.locale, "/source_0d123df06149eaf920979ad2", '由玩家在 Session Zero 确认'),
+    ancestry: sourceGrounded ? sfRuntimeText(input.locale, "/source_f01ddcb13cfdfc7eb2879b30", '继承冻结世界角色设定') : sfRuntimeText(input.locale, "/source_0d123df06149eaf920979ad2", '由玩家在 Session Zero 确认'),
+    occupation: template.role === 'npc' ? sfRuntimeText(input.locale, "/source_165c09faeaf50fb8f6dd0df3", '战役关键人物') : sfRuntimeText(input.locale, "/source_4b067bc9e34c3f45e03b98be", '调查与行动成员'),
+    appearance: sourceGrounded ? sfRuntimeText(input.locale, "/source_c65a19dc0dd6b8db3f19aceb", '外观遵循冻结世界角色资料，由玩家与主持人在 Session Zero 确认。') : sfRuntimeText(input.locale, "/source_d6425480fd9fc86f68c27a36", '外观由玩家在 Session Zero 确认。'),
+    origin: sourceGrounded ? sfRuntimeText(input.locale, "/source_63b2be6c6314266b5d9eafea", '冻结世界资料') : sfRuntimeText(input.locale, "/source_276202cbe747d907732c4620", '本战役原创'),
     background: template.description,
-    personalityTraits: ['会依据既定动机和当前处境作出选择'],
-    beliefs: ['行动应当产生真实后果，且不替其他玩家角色作决定'],
-    flaws: ['在压力下会暴露自身局限'],
-    fears: ['失去重要的人、关系或目标'],
+    personalityTraits: [sfRuntimeText(input.locale, "/source_2a98b5d3d707a3867cba357f", '会依据既定动机和当前处境作出选择')],
+    beliefs: [sfRuntimeText(input.locale, "/source_1f3d140f1a76b7bae3d2c2b3", '行动应当产生真实后果，且不替其他玩家角色作决定')],
+    flaws: [sfRuntimeText(input.locale, "/source_53b7c915c4a9f33b805cab33", '在压力下会暴露自身局限')],
+    fears: [sfRuntimeText(input.locale, "/source_8d65431cc0de660ce366f8cd", '失去重要的人、关系或目标')],
     desires: [privateGoal],
-    boundaries: ['服从 Session Zero 已确认的边界、帷幕和暂停信号'],
+    boundaries: [sfRuntimeText(input.locale, "/source_a4f3f5df2e0290d5b0465e9b", '服从 Session Zero 已确认的边界、帷幕和暂停信号')],
     shortTermGoal: privateGoal,
-    longTermGoal: '让角色在战役推进、关系变化和代价选择中完成可追踪的成长弧线。',
-    publicKnowledge: [`${template.name} 是当前战役中的${template.role === 'player' ? '玩家角色' : '非玩家角色'}。`],
+    longTermGoal: sfRuntimeText(input.locale, "/source_3aab15ef7f61fa1a93514915", '让角色在战役推进、关系变化和代价选择中完成可追踪的成长弧线。'),
+    publicKnowledge: [((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_e86ffb35e871519f51a52255", `${sfRuntimeP0} 是当前战役中的${sfRuntimeP1}。`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(template.name)}`,`${(template.role === 'player' ? sfRuntimeText(input.locale, "/source_4d9fb9f3e16c900b96f9aa86", '玩家角色') : sfRuntimeText(input.locale, "/source_4316a9648dd13024f61b111e", '非玩家角色'))}`)],
     privateKnowledge: [secret],
-    safetyNotes: ['不得用角色秘密绕过玩家同意或安全工具。'],
+    safetyNotes: [sfRuntimeText(input.locale, "/source_27c62ceaed9420bd4ccb5fac", '不得用角色秘密绕过玩家同意或安全工具。')],
     portrayal,
-    voice: '用符合角色背景、关系和情绪状态的语言表达，不泄露角色未知信息。',
-    sampleLines: ['我先确认现场，再决定要付出什么代价。'],
+    voice: sfRuntimeText(input.locale, "/source_4178691a64cf98f5452fcd55", '用符合角色背景、关系和情绪状态的语言表达，不泄露角色未知信息。'),
+    sampleLines: [sfRuntimeText(input.locale, "/source_8ee0c3a1cedaf180437d51d4", '我先确认现场，再决定要付出什么代价。')],
     relationships: [],
     worldBindings: template.sourceRefs.map((ref, index) => ({
       kind: ref.startsWith('character:') || ref.startsWith('release-character:') ? 'character' : 'custom',
@@ -151,8 +154,8 @@ export function createCompleteTtrpgCharacterSheetV2(input: {
     authoring: {
       mode: input.authoringMode ?? (sourceGrounded ? 'world-conversion' : 'guided'),
       rationale: sourceGrounded
-        ? '叙事身份由冻结世界资料约束；数值、能力和物品由冻结 RulePack 单独校验。'
-        : '以战役席位需求和冻结 RulePack 创建，任何数值权限均来自规则层。',
+        ? sfRuntimeText(input.locale, "/source_ffac2d6fe59314bc6d561280", '叙事身份由冻结世界资料约束；数值、能力和物品由冻结 RulePack 单独校验。')
+        : sfRuntimeText(input.locale, "/source_a5a57f5e6b7f51aa8cacfebc", '以战役席位需求和冻结 RulePack 创建，任何数值权限均来自规则层。'),
       sourceRefs: [...template.sourceRefs],
       license: input.rulePack.license.name,
       lockedFields: ['characterKey', 'rules.resourceKeys', 'rules.defenseKeys'],

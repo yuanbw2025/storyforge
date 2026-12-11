@@ -1,0 +1,607 @@
+{
+  "schema": "storyforge.i18n.ttrpg-sheet-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "528d09564a0172efa8951aba884219d44872c0c5",
+  "scope": {
+    "product": "ttrpg",
+    "lifecycle": "product-development",
+    "stage": "S3 fresh deterministic production character sheets and adopted scenario compilation",
+    "entry": "Existing captured production locale forwards into the character-sheet constructor and optional scenario-compilation parameter.",
+    "fixed": "Character software defaults, Session Zero explanations, identity/portrayal/safety/sample-line fallbacks, authoring rationale, scenario mapping/quest/end frames, clothing/expression and media prompt notes.",
+    "owner": "Existing source/Work/candidate/adoption/runtime/media ownership, fields, rule authority, table/schema, budgets, retries and permissions remain.",
+    "author": "Identity override spread remains authoritative. Author background, description, goal, secret, voice, lines, name and all typed content pass unchanged. No input-language policy, Work language field, rewriting, translation or rename of persisted user data."
+  },
+  "fixedReads": 39,
+  "resourceKeys": 36,
+  "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+  "masterChangedCells": 0,
+  "runtimeChangedCells": 0,
+  "origins": [
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 6856,
+      "end": 6872,
+      "line": 97,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_4d5958f40fb2be437e4b7e18",
+      "reference": [
+        "domain:project-source",
+        "/source_4d5958f40fb2be437e4b7e18"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 6954,
+      "end": 6976,
+      "line": 98,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_12fc23ee915b38c759d13e02",
+      "reference": [
+        "domain:project-source",
+        "/source_12fc23ee915b38c759d13e02"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7067,
+      "end": 7090,
+      "line": 99,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_bc91058a08f4abc4b60bfa01",
+      "reference": [
+        "domain:project-source",
+        "/source_bc91058a08f4abc4b60bfa01"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7313,
+      "end": 7335,
+      "line": 103,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_0d123df06149eaf920979ad2",
+      "reference": [
+        "domain:project-source",
+        "/source_0d123df06149eaf920979ad2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7349,
+      "end": 7371,
+      "line": 104,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_0d123df06149eaf920979ad2",
+      "reference": [
+        "domain:project-source",
+        "/source_0d123df06149eaf920979ad2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7382,
+      "end": 7404,
+      "line": 105,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_0d123df06149eaf920979ad2",
+      "reference": [
+        "domain:project-source",
+        "/source_0d123df06149eaf920979ad2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7437,
+      "end": 7449,
+      "line": 106,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_f01ddcb13cfdfc7eb2879b30",
+      "reference": [
+        "domain:project-source",
+        "/source_f01ddcb13cfdfc7eb2879b30"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7452,
+      "end": 7474,
+      "line": 106,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_0d123df06149eaf920979ad2",
+      "reference": [
+        "domain:project-source",
+        "/source_0d123df06149eaf920979ad2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7518,
+      "end": 7526,
+      "line": 107,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_165c09faeaf50fb8f6dd0df3",
+      "reference": [
+        "domain:project-source",
+        "/source_165c09faeaf50fb8f6dd0df3"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7529,
+      "end": 7538,
+      "line": 107,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_4b067bc9e34c3f45e03b98be",
+      "reference": [
+        "domain:project-source",
+        "/source_4b067bc9e34c3f45e03b98be"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7573,
+      "end": 7613,
+      "line": 108,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_c65a19dc0dd6b8db3f19aceb",
+      "reference": [
+        "domain:project-source",
+        "/source_c65a19dc0dd6b8db3f19aceb"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7616,
+      "end": 7641,
+      "line": 108,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_d6425480fd9fc86f68c27a36",
+      "reference": [
+        "domain:project-source",
+        "/source_d6425480fd9fc86f68c27a36"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7672,
+      "end": 7680,
+      "line": 109,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_63b2be6c6314266b5d9eafea",
+      "reference": [
+        "domain:project-source",
+        "/source_63b2be6c6314266b5d9eafea"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7683,
+      "end": 7690,
+      "line": 109,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_276202cbe747d907732c4620",
+      "reference": [
+        "domain:project-source",
+        "/source_276202cbe747d907732c4620"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7754,
+      "end": 7772,
+      "line": 111,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_2a98b5d3d707a3867cba357f",
+      "reference": [
+        "domain:project-source",
+        "/source_2a98b5d3d707a3867cba357f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7789,
+      "end": 7814,
+      "line": 112,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_1f3d140f1a76b7bae3d2c2b3",
+      "reference": [
+        "domain:project-source",
+        "/source_1f3d140f1a76b7bae3d2c2b3"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7829,
+      "end": 7842,
+      "line": 113,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_53b7c915c4a9f33b805cab33",
+      "reference": [
+        "domain:project-source",
+        "/source_53b7c915c4a9f33b805cab33"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7857,
+      "end": 7871,
+      "line": 114,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_8d65431cc0de660ce366f8cd",
+      "reference": [
+        "domain:project-source",
+        "/source_8d65431cc0de660ce366f8cd"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 7919,
+      "end": 7951,
+      "line": 116,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_a4f3f5df2e0290d5b0465e9b",
+      "reference": [
+        "domain:project-source",
+        "/source_a4f3f5df2e0290d5b0465e9b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 8004,
+      "end": 8036,
+      "line": 118,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_3aab15ef7f61fa1a93514915",
+      "reference": [
+        "domain:project-source",
+        "/source_3aab15ef7f61fa1a93514915"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 8060,
+      "end": 8135,
+      "line": 119,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_e86ffb35e871519f51a52255",
+      "reference": [
+        "domain:project-source",
+        "/source_e86ffb35e871519f51a52255"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 8116,
+      "end": 8122,
+      "line": 119,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_4d9fb9f3e16c900b96f9aa86",
+      "reference": [
+        "domain:project-source",
+        "/source_4d9fb9f3e16c900b96f9aa86"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 8125,
+      "end": 8132,
+      "line": 119,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_4316a9648dd13024f61b111e",
+      "reference": [
+        "domain:project-source",
+        "/source_4316a9648dd13024f61b111e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 8188,
+      "end": 8209,
+      "line": 121,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_27c62ceaed9420bd4ccb5fac",
+      "reference": [
+        "domain:project-source",
+        "/source_27c62ceaed9420bd4ccb5fac"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 8238,
+      "end": 8271,
+      "line": 123,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_4178691a64cf98f5452fcd55",
+      "reference": [
+        "domain:project-source",
+        "/source_4178691a64cf98f5452fcd55"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 8291,
+      "end": 8311,
+      "line": 124,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_8ee0c3a1cedaf180437d51d4",
+      "reference": [
+        "domain:project-source",
+        "/source_8ee0c3a1cedaf180437d51d4"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 9573,
+      "end": 9615,
+      "line": 154,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_ffac2d6fe59314bc6d561280",
+      "reference": [
+        "domain:project-source",
+        "/source_ffac2d6fe59314bc6d561280"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "start": 9626,
+      "end": 9664,
+      "line": 155,
+      "scope": "createCompleteTtrpgCharacterSheetV2",
+      "key": "/source_a5a57f5e6b7f51aa8cacfebc",
+      "reference": [
+        "domain:project-source",
+        "/source_a5a57f5e6b7f51aa8cacfebc"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 13959,
+      "end": 14031,
+      "line": 136,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_519bf452755c6c7434846364",
+      "reference": [
+        "domain:project-source",
+        "/source_519bf452755c6c7434846364"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 14611,
+      "end": 14649,
+      "line": 140,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_232b8ce99e543e838235cf3d",
+      "reference": [
+        "domain:project-source",
+        "/source_232b8ce99e543e838235cf3d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 16796,
+      "end": 16821,
+      "line": 162,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_9616e5d5fec69146f8ede25a",
+      "reference": [
+        "domain:project-source",
+        "/source_9616e5d5fec69146f8ede25a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 16973,
+      "end": 17005,
+      "line": 164,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_1335c142300f8fc1e644d2af",
+      "reference": [
+        "domain:project-source",
+        "/source_1335c142300f8fc1e644d2af"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 17845,
+      "end": 17864,
+      "line": 170,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_081599b5ab4fb6c323d7fbca",
+      "reference": [
+        "domain:project-source",
+        "/source_081599b5ab4fb6c323d7fbca"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 18982,
+      "end": 18993,
+      "line": 182,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_b615d7bdf73c2ecb534950eb",
+      "reference": [
+        "domain:project-source",
+        "/source_b615d7bdf73c2ecb534950eb"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 19119,
+      "end": 19125,
+      "line": 183,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_b4e7cc743adf8b093a2897de",
+      "reference": [
+        "domain:project-source",
+        "/source_b4e7cc743adf8b093a2897de"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 19643,
+      "end": 19683,
+      "line": 190,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_188736745f033475ad4de8c1",
+      "reference": [
+        "domain:project-source",
+        "/source_188736745f033475ad4de8c1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 20311,
+      "end": 20324,
+      "line": 199,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_43bc8ce7546a7b6394c7123c",
+      "reference": [
+        "domain:project-source",
+        "/source_43bc8ce7546a7b6394c7123c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 20327,
+      "end": 20338,
+      "line": 199,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_3a8ae3e7b2db74c97cded251",
+      "reference": [
+        "domain:project-source",
+        "/source_3a8ae3e7b2db74c97cded251"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "start": 20714,
+      "end": 20753,
+      "line": 205,
+      "scope": "applyTtrpgAuthoredScenarioV1",
+      "key": "/source_24fd50dde332e04a3cff39c0",
+      "reference": [
+        "domain:project-source",
+        "/source_24fd50dde332e04a3cff39c0"
+      ],
+      "sourceLocale": "zh-CN"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "src/lib/ttrpg/character-sheet.ts",
+      "beforeHash": "31f9f7fa4ba70fde8062359945d3b630206ae8609127fdf3507406e81327b436",
+      "afterHash": "f6484a0284d5ce2ffd2d78bba809439e3be002cf8f7d4129745c76ced558a504"
+    },
+    {
+      "file": "src/lib/ttrpg/scenario-authoring.ts",
+      "beforeHash": "eef6d32175626698f6d2c768475a76e71e22a8b2657db06b933c2fbd940d17cd",
+      "afterHash": "b8f7aa4bedcf50c091e43439821c64b613be1713f12ade32aeaee9a35be4e365"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "beforeHash": "af7231db52fd831dbe2cdc09ae5a22117b1720999d6c984a8e9418a0595554af",
+      "afterHash": "644d00d601ab07333ec872fd99b97fe26bd6ebf1e98efc41f2e2f01913de9ed5"
+    }
+  ],
+  "programmaticInverse": "All three actual current source files restore byte-for-byte to HEAD when only declared wrappers/imports/optional locale forwarding are removed.",
+  "checks": {
+    "distinctVitest": 2,
+    "actualEnglishProductionPreviewAtomicPublication": 1,
+    "authorOverridesAndRuleAuthority": 1,
+    "nodeAffectedRoute": 1,
+    "pureSixLocaleResourceReads": 216,
+    "translationControls": 195,
+    "strictAppTypeDiagnostics": 0,
+    "newTestSourceTypeDiagnostics": 0,
+    "lintWarnings": 0,
+    "sourceUnreviewedAddedLiterals": 0,
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0,
+    "evidence": "One existing actual English formal TTRPG fixture after the changed downstream chain, plus one pure character-sheet constructor comparison. The pure check preserves every author override, template name/background, private knowledge, world binding, all rules and gates. The formal check verifies native defaults/public-knowledge wrappers, raw authored character background, and unchanged authority/publication/runtime behavior.",
+    "correction": "The first formal assertion mistakenly equated two distinct authored fields: background and description. It was corrected to the fixture original background, and only that failed formal case was rerun. No product change or readiness assertion was needed.",
+    "reuse": "App/player projections changedFiles=[], master and runtime cells unchanged. Prior canonical-profile evidence retained because none of its 18 consumer sources or resource definitions changed. No per-language production replay."
+  },
+  "sourceIndex": {
+    "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+    "occurrences": 79139,
+    "beforePending": 24180,
+    "pending": 24141,
+    "beforeBound": 44985,
+    "bound": 45024,
+    "delta": [
+      {
+        "file": "src/lib/ttrpg/character-sheet.ts",
+        "beforeHash": "31f9f7fa4ba70fde8062359945d3b630206ae8609127fdf3507406e81327b436",
+        "afterHash": "f6484a0284d5ce2ffd2d78bba809439e3be002cf8f7d4129745c76ced558a504",
+        "occurrences": 67,
+        "beforePending": 28,
+        "afterPending": 0,
+        "newlyBound": 28
+      },
+      {
+        "file": "src/lib/ttrpg/scenario-authoring.ts",
+        "beforeHash": "eef6d32175626698f6d2c768475a76e71e22a8b2657db06b933c2fbd940d17cd",
+        "afterHash": "b8f7aa4bedcf50c091e43439821c64b613be1713f12ade32aeaee9a35be4e365",
+        "occurrences": 48,
+        "beforePending": 12,
+        "afterPending": 1,
+        "newlyBound": 11
+      },
+      {
+        "file": "src/lib/ttrpg/production-compiler.ts",
+        "beforeHash": "af7231db52fd831dbe2cdc09ae5a22117b1720999d6c984a8e9418a0595554af",
+        "afterHash": "644d00d601ab07333ec872fd99b97fe26bd6ebf1e98efc41f2e2f01913de9ed5",
+        "occurrences": 109,
+        "beforePending": 1,
+        "afterPending": 1,
+        "newlyBound": 0
+      }
+    ],
+    "scope": "Exact three-file incremental refresh; all 224 original source occurrences and reference multisets remain, unrelated file records are untouched. This is not a new full census."
+  },
+  "remaining": [
+    "The sheet has no unbound fixed-copy occurrence; legacy calls that omit locale retain original bytes. Runtime customization/viewer fallback callers have not gained captured locale in this batch and still need their own boundary audit.",
+    "One original scenario privacy fallback and one compiler rules-default sentinel remain reviewed-role gaps. Other project defaults/full instructions/readers, clients/player,42 media items,874 language-rule markers and whole-project acceptance remain unfinished.",
+    "Final source-row gate and foreign ready:false remain; no push, merge, deployment or release."
+  ]
+}

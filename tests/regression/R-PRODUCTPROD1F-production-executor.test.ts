@@ -8940,6 +8940,15 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       expect(runtimePackage.ttrpg!.campaign.bible.canonInvariants.slice(0, 2).join(' ')).not.toMatch(/\p{Script=Han}/u)
       expect(runtimePackage.ttrpg!.campaign.visualBible!.style.medium).not.toMatch(/\p{Script=Han}/u)
       expect(runtimePackage.ttrpg!.campaign.visualBible!.style.medium).toContain('tabletop')
+      for (const actor of runtimePackage.ttrpg!.campaign.characterTemplates) {
+        const identity = actor.characterSheet!.identity
+        expect([identity.pronouns, identity.gender, identity.age, identity.occupation, identity.longTermGoal, identity.voice, ...identity.sampleLines].join(' ')).not.toMatch(/\p{Script=Han}/u)
+        expect(identity.publicKnowledge.every(text => !/\p{Script=Han}/u.test(text.split(actor.name).join('')))).toBe(true)
+        expect(identity.name).toBe(actor.name)
+        expect(identity.background).toBe('曾在港口修理船只，如今寻找失踪的家人。')
+        expect(actor.characterSheet!.gates.ruleLegal).toBe(true)
+      }
+      expect(runtimePackage.ttrpg!.campaign.quests.every(quest => !/\p{Script=Han}/u.test(quest.failureForward))).toBe(true)
       expect(await db.productBuildArtifacts
         .where('[buildId+artifactKey]').equals([build.id!, 'ttrpg.rule-pack']).count()).toBe(1)
       expect(await db.productBuildArtifacts

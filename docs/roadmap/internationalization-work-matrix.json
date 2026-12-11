@@ -14787,6 +14787,45 @@
         "Whole-project source-role review, other fixed/default/full-instruction readers, clients/player,42 media items,874 language-rule markers and overall acceptance remain unfinished.",
         "Master source-row gate and foreign ready:false remain; no push, merge, deployment or release."
       ]
+    },
+    "latestTtrpgSheetCopy": {
+      "id": "ttrpg-sheet-copy-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "proof": "tests/fixtures/i18n/ttrpg-sheet-copy-20261212.json",
+      "fixedReads": 39,
+      "resourceKeys": 36,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "checks": {
+        "distinctVitest": 2,
+        "actualEnglishProductionPreviewAtomicPublication": 1,
+        "authorOverridesAndRuleAuthority": 1,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 216,
+        "translationControls": 195,
+        "strictAppTypeDiagnostics": 0,
+        "newTestSourceTypeDiagnostics": 0,
+        "lintWarnings": 0,
+        "sourceUnreviewedAddedLiterals": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0,
+        "evidence": "One existing actual English formal TTRPG fixture after the changed downstream chain, plus one pure character-sheet constructor comparison. The pure check preserves every author override, template name/background, private knowledge, world binding, all rules and gates. The formal check verifies native defaults/public-knowledge wrappers, raw authored character background, and unchanged authority/publication/runtime behavior.",
+        "correction": "The first formal assertion mistakenly equated two distinct authored fields: background and description. It was corrected to the fixture original background, and only that failed formal case was rerun. No product change or readiness assertion was needed.",
+        "reuse": "App/player projections changedFiles=[], master and runtime cells unchanged. Prior canonical-profile evidence retained because none of its 18 consumer sources or resource definitions changed. No per-language production replay."
+      },
+      "sourceIndex": {
+        "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "occurrences": 79139,
+        "bound": 45024,
+        "pendingRoles": 24141
+      },
+      "remaining": [
+        "The sheet has no unbound fixed-copy occurrence; legacy calls that omit locale retain original bytes. Runtime customization/viewer fallback callers have not gained captured locale in this batch and still need their own boundary audit.",
+        "One original scenario privacy fallback and one compiler rules-default sentinel remain reviewed-role gaps. Other project defaults/full instructions/readers, clients/player,42 media items,874 language-rule markers and whole-project acceptance remain unfinished.",
+        "Final source-row gate and foreign ready:false remain; no push, merge, deployment or release."
+      ]
     }
   }
 }

@@ -171,6 +171,7 @@ function characterFromSeat(input: {
     ...template,
     characterSheet: createCompleteTtrpgCharacterSheetV2({
       template,
+      locale: input.locale,
       rulePack: input.rulePack,
       authoringMode: source ? 'world-conversion'
         : input.seat.characterMode === 'manual' ? 'manual'
@@ -229,6 +230,7 @@ function npcTemplate(input: {
     ...template,
     characterSheet: createCompleteTtrpgCharacterSheetV2({
       template,
+      locale: input.locale,
       rulePack: input.rulePack,
       authoringMode: input.source ? 'world-conversion' : 'guided',
       identity: {
@@ -580,7 +582,7 @@ export function compileProductionTtrpgCampaignV2(input: {
     visualBible, mediaManifest,
     sourceWorld: { contentHash: input.worldContentHash, bundleHash: input.worldSourceBundleHash },
   }
-  const authored = input.authoredScenario ? applyTtrpgAuthoredScenarioV1(campaign, input.authoredScenario, rulePack, brief) : campaign
+  const authored = input.authoredScenario ? applyTtrpgAuthoredScenarioV1(campaign, input.authoredScenario, rulePack, brief, input.locale) : campaign
   const parsed = parseTtrpgCampaignContentV1(authored, rulePack)
   const report = validateTtrpgCampaignForPublicationV1(parsed, rulePack)
   if (!report.valid) fail(((sfDetailP04)=>new SfProjectCopyText("/source_db210fb9e774d7edd821a876",`CampaignPack 发布预检失败:${sfDetailP04}`,{p0:sfDetailP04}))(sfCopyParameter(report.errors.join('；'))))
