@@ -1810,7 +1810,7 @@ test('MCP restores the original workspace from a selected native recovery folder
     const workspace = restored.result?.workspace as { projectId: number; workspaceUid: string; work: { title: string } }
     expect(workspace).toMatchObject({ workspaceUid: original.workspaceUid, work: { title: '来自原生目录的作品' } })
     expect(workspace.projectId).not.toBe(fixture.projectId)
-    expect(restored.result).toMatchObject({ cleanDocuments: original.documentCount, sourceSha256: preview.result?.sourceSha256 })
+    expect(restored.result).toMatchObject({ cleanDocuments: original.documentCount, sourceSha256: preview.result?.sourceSha256, boundDuringRestore: true })
     await simulateMcpReplyLoss(page, restored.operationId!)
     expect((await waitForOperation(client, restored.operationId!, 'committed')).result).toEqual(restored.result)
     await client.close()
@@ -1819,6 +1819,170 @@ test('MCP restores the original workspace from a selected native recovery folder
     client = await connect(page, '授权操作当前工作区')
     expect((await invoke(client, 'project_folder_snapshot_get')).result?.bound).toBe(true)
     expect((await invoke(client, 'project_folder_check')).result).toMatchObject({ summary: { clean: original.documentCount, missing: 0, conflict: 0 } })
+  } finally { await client.close() }
+})
+
+test('MCP resumes the exact native folder restore through database and directory binding interruptions', async ({ page }) => {
+  test.setTimeout(100_000)
+  const sourceDir = '原恢复目录'
+  const copyDir = '同字节的另一目录'
+  await page.addInitScript(defaultName => {
+    const fixture = window as Window & { fixtureRestoreDirectory?: string }
+    Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: async () =>
+      (await navigator.storage.getDirectory()).getDirectoryHandle(fixture.fixtureRestoreDirectory ?? defaultName) })
+  }, sourceDir)
+  await openHome(page)
+  const source = await page.evaluate(async ({ sourceDir, copyDir }) => {
+    const paths = { workspace: '/storyforge/src/lib/workspace/create-workspace.ts', projection: '/storyforge/src/lib/memory/workspace-projection.ts',
+      lifecycle: '/storyforge/src/lib/workspace/lifecycle.ts' }
+    const { createWorkspace } = await import(paths.workspace) as typeof import('../../src/lib/workspace/create-workspace')
+    const { buildWorkspaceSelfCheckReportV1, exportWorkspacePackageV1, synchronizeProjectChangesToFolderV1 } =
+      await import(paths.projection) as typeof import('../../src/lib/memory/workspace-projection')
+    const { deleteWorkspace } = await import(paths.lifecycle) as typeof import('../../src/lib/workspace/lifecycle')
+    const created = await createWorkspace({ name: '河灯恢复项目', description: '', targetWordCount: 300_000, genres: [], status: 'drafting' },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 河灯\n原稿中的灯船写着同一个名字。' })
+    const base = await navigator.storage.getDirectory()
+    const root = await base.getDirectoryHandle(sourceDir, { create: true })
+    const copy = await base.getDirectoryHandle(copyDir, { create: true })
+    const projectId = created.scope.projectId
+    const report = await buildWorkspaceSelfCheckReportV1(projectId, root)
+    await synchronizeProjectChangesToFolderV1({ projectId, root, expectedPlanHash: report.plan.planHash })
+    const pkg = await exportWorkspacePackageV1(projectId, root)
+    for (const entry of pkg.files) {
+      const parts = entry.relativePath.split('/')
+      const name = parts.pop()!
+      let dir = copy
+      for (const part of parts) dir = await dir.getDirectoryHandle(part, { create: true })
+      const stream = await (await dir.getFileHandle(name, { create: true })).createWritable()
+      await stream.write(entry.text)
+      await stream.close()
+    }
+    await deleteWorkspace(projectId)
+    return { workspaceUid: pkg.workspaceUid, packageHash: pkg.packageHash, projectId }
+  }, { sourceDir, copyDir })
+  const setBindingFault = (enabled: boolean) => page.evaluate(({ enabled, workspaceUid }) => {
+    const fixture = window as Window & { restoreFolderPut?: typeof IDBObjectStore.prototype.put }
+    if (!enabled) {
+      if (fixture.restoreFolderPut) IDBObjectStore.prototype.put = fixture.restoreFolderPut
+      delete fixture.restoreFolderPut
+      return
+    }
+    const put = IDBObjectStore.prototype.put
+    fixture.restoreFolderPut = put
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (this.transaction.db.name === 'storyforge-fsa' && key === 'restored-binding-workspace-' + workspaceUid) {
+        throw new DOMException('isolated folder binding receipt failure', 'QuotaExceededError')
+      }
+      return put.call(this, value, key)
+    }
+  }, { enabled, workspaceUid: source.workspaceUid })
+  const readNative = () => page.evaluate(async workspaceUid => {
+    const dbPath = '/storyforge/src/lib/db/schema.ts'
+    const folderPath = '/storyforge/src/lib/storage/folder-handle-store.ts'
+    const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+    const { loadProjectFolderHandle, readProjectRestoredFolderBinding } = await import(folderPath) as typeof import('../../src/lib/storage/folder-handle-store')
+    const projects = await db.projects.where('workspaceUid').equals(workspaceUid).toArray()
+    const project = projects[0]
+    if (!project?.id) throw Error('Missing native restored project')
+    const [chapters, handle, receipt] = await Promise.all([db.chapters.where('projectId').equals(project.id).toArray(),
+      loadProjectFolderHandle(project), readProjectRestoredFolderBinding(workspaceUid)])
+    return { ids: projects.map(project => project.id), chapter: chapters[0]?.content, folderName: handle?.name ?? null, receipt }
+  }, source.workspaceUid)
+  let client = await connect(page, '授权导入新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = dialog.getByRole('button', { name: '确认执行', exact: true })
+  const pick = async (name: string) => {
+    await page.evaluate(name => { (window as Window & { fixtureRestoreDirectory?: string }).fixtureRestoreDirectory = name }, name)
+    await dialog.getByRole('button', { name: '选择 MCP 工作区文件夹', exact: true }).click()
+  }
+  try {
+    const original = await invoke(client, 'project_import_folder', { requestKey: 'start-native-folder-recovery-proof' })
+    expect(original.state).toBe('awaiting_author')
+    await pick(sourceDir)
+    await expect(confirm).toBeEnabled()
+    const reviewed = await invoke(client, 'operation_get', { operationId: original.operationId })
+    expect(reviewed.result).toMatchObject({ workspaceUid: source.workspaceUid, packageHash: source.packageHash,
+      sourceSha256: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await setBindingFault(true)
+    try {
+      await confirm.click()
+      const partial = await waitForOperation(client, original.operationId!, 'needs_verification')
+      expect(partial.result).toMatchObject({ phase: 'directory-binding', recoverOperationId: original.operationId })
+    } finally { await setBindingFault(false) }
+    const originalRows = await readNative()
+    expect(originalRows).toMatchObject({ ids: [expect.any(Number)], chapter: expect.stringContaining('原稿中的灯船'), folderName: null, receipt: null })
+    expect(originalRows.ids).not.toEqual([source.projectId])
+    const restoredId = originalRows.ids[0]!
+
+    // Reconstruct the durable point left by closing the window before native binding verification finished.
+    await page.evaluate(async ({ restoredId, originalId }) => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.transaction('rw', db.workspaceDocuments, async () => {
+        const bindings = await db.workspaceDocuments.where('projectId').equals(restoredId).toArray()
+        const recovery = bindings.find(binding => binding.restoreReceipt?.operationId === originalId)!
+        const chapter = bindings.find(binding => binding.tableName === 'chapters')!
+        const { operationId, packageHash, sourceSha256 } = recovery.restoreReceipt!
+        await db.workspaceDocuments.update(recovery.id!, { restoreReceipt: undefined,
+          restorePending: { operationId, packageHash, sourceSha256, startedAt: recovery.createdAt } })
+        await db.workspaceDocuments.delete(chapter.id!)
+      })
+    }, { restoredId, originalId: original.operationId })
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权导入新工作区')
+    expect((await invoke(client, 'operation_get', { operationId: original.operationId })).result).toMatchObject({ phase: 'restoring-database' })
+    const resume = (requestKey: string) => invoke(client, 'project_import_folder', { requestKey, recoverOperationId: original.operationId })
+    const database = await resume('resume-native-folder-database')
+    expect(database.state).toBe('awaiting_author')
+    await pick(copyDir)
+    await expect(dialog.getByRole('alert')).toContainText('does not match the original workspace restore')
+    await expect(confirm).toBeDisabled()
+    await pick(sourceDir)
+    await expect(dialog.getByText('从上次核对的原目录继续恢复浏览器项目。')).toBeVisible()
+    await setBindingFault(true)
+    try {
+      await confirm.click()
+      expect((await waitForOperation(client, database.operationId!, 'needs_verification')).result).toMatchObject({ phase: 'directory-binding' })
+    } finally { await setBindingFault(false) }
+    expect(await readNative()).toEqual(originalRows)
+
+    const staleBinding = await resume('resume-native-folder-stale-binding')
+    expect(staleBinding.state).toBe('awaiting_author')
+    await pick(sourceDir)
+    await expect(confirm).toBeEnabled()
+    await page.evaluate(async ({ restoredId, copyDir }) => {
+      const path = '/storyforge/src/lib/storage/project-storage-workspace.ts'
+      const { bindCreatedProjectStorageWorkspace } = await import(path) as typeof import('../../src/lib/storage/project-storage-workspace')
+      await bindCreatedProjectStorageWorkspace(restoredId, await (await navigator.storage.getDirectory()).getDirectoryHandle(copyDir))
+    }, { restoredId, copyDir })
+    await confirm.click()
+    expect((await waitForOperation(client, staleBinding.operationId!, 'conflict', 8_000)).message).toContain('directory binding changed')
+    expect((await invoke(client, 'operation_get', { operationId: original.operationId })).result).toMatchObject({ phase: 'directory-binding' })
+    expect(await readNative()).toMatchObject({ ...originalRows, folderName: copyDir })
+
+    const binding = await resume('resume-native-folder-final-binding')
+    expect(binding.state).toBe('awaiting_author')
+    await pick(sourceDir)
+    await expect(dialog.getByText('浏览器项目已恢复。确认后完成原目录绑定。')).toBeVisible()
+    await expect(dialog.getByText('当前目录 · ' + copyDir, { exact: true })).toBeVisible()
+    await confirm.click()
+    const done = await waitForOperation(client, binding.operationId!, 'committed')
+    expect(done.result).toMatchObject({ workspace: { projectId: restoredId, workspaceUid: source.workspaceUid }, boundDuringRestore: true,
+      packageHash: source.packageHash, sourceSha256: reviewed.result?.sourceSha256 })
+    expect(await readNative()).toMatchObject({ ...originalRows, folderName: sourceDir, receipt: {
+      originalOperationId: original.operationId, completionOperationId: binding.operationId,
+    } })
+    await simulateMcpReplyLoss(page, binding.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权导入新工作区')
+    expect(await invoke(client, 'operation_get', { operationId: original.operationId })).toEqual({ ...done, operationId: original.operationId })
+    expect(await invoke(client, 'operation_get', { operationId: binding.operationId })).toEqual(done)
+    expect(await invoke(client, 'operation_get', { operationId: database.operationId })).toMatchObject({
+      state: 'conflict', result: { completionOperationId: binding.operationId },
+    })
+    expect((await resume('reject-finished-native-folder')).state).toBe('not_available')
   } finally { await client.close() }
 })
 

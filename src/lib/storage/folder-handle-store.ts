@@ -36,6 +36,20 @@ export const workspaceFolderKey = (workspaceUid: string) => `workspace-${workspa
 /** 最近一次绑定的文件夹（首页「从本地文件夹恢复」用，跨项目/库已空时也能找回） */
 export const LAST_FOLDER_KEY = 'last'
 
+export interface RestoredFolderBindingV1 {
+  originalOperationId: string
+  completionOperationId: string
+}
+
+export interface ReviewRestoredFolderBindingV1 extends RestoredFolderBindingV1 {
+  expectedRevision: string | null
+}
+
+export class FolderBindingChangedError extends Error {}
+
+const bindingRevisionKey = (workspaceKey: string) => `binding-revision-${workspaceKey}`
+const restoredBindingKey = (workspaceKey: string) => `restored-binding-${workspaceKey}`
+
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1)
@@ -48,7 +62,11 @@ function openDB(): Promise<IDBDatabase> {
   })
 }
 
-async function updateFolderHandles(changes: ReadonlyMap<string, FileSystemDirectoryHandle | null>, signal?: AbortSignal): Promise<void> {
+async function updateFolderHandles(
+  changes: ReadonlyMap<string, FileSystemDirectoryHandle | null>,
+  signal?: AbortSignal,
+  restoration?: { workspaceKey: string; review: ReviewRestoredFolderBindingV1 },
+): Promise<void> {
   signal?.throwIfAborted()
   const db = await openDB()
   try {
@@ -59,14 +77,39 @@ async function updateFolderHandles(changes: ReadonlyMap<string, FileSystemDirect
         try { tx.abort() } catch { /* The transaction is already finished. */ }
       }
       const store = tx.objectStore(STORE)
-      for (const [key, handle] of changes) {
-        if (handle) store.put(handle, key)
-        else store.delete(key)
+      let failure: unknown
+      const write = () => {
+        try {
+          for (const [key, handle] of changes) {
+            if (handle) store.put(handle, key)
+            else store.delete(key)
+            if (key.startsWith('workspace-')) store.put(crypto.randomUUID(), bindingRevisionKey(key))
+          }
+          if (restoration) {
+            const { originalOperationId, completionOperationId } = restoration.review
+            store.put({ originalOperationId, completionOperationId }, restoredBindingKey(restoration.workspaceKey))
+          }
+        } catch (error) {
+          failure = error
+          tx.abort()
+        }
       }
       tx.oncomplete = () => { signal?.removeEventListener('abort', stop); resolve() }
-      tx.onabort = () => { signal?.removeEventListener('abort', stop); reject(signal?.reason ?? tx.error ?? new Error('Folder binding aborted.')) }
-      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => {
+        signal?.removeEventListener('abort', stop)
+        reject(signal?.reason ?? failure ?? tx.error ?? new Error('Folder binding aborted.'))
+      }
       signal?.addEventListener('abort', stop, { once: true })
+      if (restoration) {
+        const checking = store.get(bindingRevisionKey(restoration.workspaceKey))
+        checking.onsuccess = () => {
+          if ((checking.result ?? null) === restoration.review.expectedRevision) write()
+          else {
+            failure = new FolderBindingChangedError('The native directory binding changed after review.')
+            tx.abort()
+          }
+        }
+      } else write()
     })
     for (const [key, handle] of changes) {
       if (handle) liveHandles.set(key, handle)
@@ -85,16 +128,20 @@ export async function saveFolderHandle(key: string, handle: FileSystemDirectoryH
 export async function loadFolderHandle(key: string): Promise<FileSystemDirectoryHandle | null> {
   const live = liveHandles.get(key)
   if (live) return live
+  const handle = await readFolderEntry<FileSystemDirectoryHandle>(key)
+  if (handle) liveHandles.set(key, handle)
+  return handle
+}
+
+async function readFolderEntry<Value>(key: string): Promise<Value | null> {
   const db = await openDB()
   try {
-    const handle = await new Promise<FileSystemDirectoryHandle | null>((resolve, reject) => {
+    return await new Promise<Value | null>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readonly')
       const r = tx.objectStore(STORE).get(key)
-      r.onsuccess = () => resolve((r.result as FileSystemDirectoryHandle) ?? null)
+      r.onsuccess = () => resolve((r.result as Value) ?? null)
       r.onerror = () => reject(r.error)
     })
-    if (handle) liveHandles.set(key, handle)
-    return handle
   } finally {
     db.close()
   }
@@ -123,8 +170,18 @@ export async function loadProjectFolderHandle(
 }
 
 export async function saveProjectFolderBinding(project: Pick<Project, 'workspaceUid'>,
-  handle: FileSystemDirectoryHandle, signal?: AbortSignal) {
-  await updateFolderHandles(new Map([[stableProjectFolderKey(project), handle], [LAST_FOLDER_KEY, handle]]), signal)
+  handle: FileSystemDirectoryHandle, signal?: AbortSignal, review?: ReviewRestoredFolderBindingV1) {
+  const workspaceKey = stableProjectFolderKey(project)
+  await updateFolderHandles(new Map([[workspaceKey, handle], [LAST_FOLDER_KEY, handle]]), signal,
+    review && { workspaceKey, review })
+}
+
+export function readProjectFolderBindingRevision(workspaceUid: string) {
+  return readFolderEntry<string>(bindingRevisionKey(workspaceFolderKey(workspaceUid)))
+}
+
+export function readProjectRestoredFolderBinding(workspaceUid: string) {
+  return readFolderEntry<RestoredFolderBindingV1>(restoredBindingKey(workspaceFolderKey(workspaceUid)))
 }
 
 export async function clearProjectFolderHandle(project: Pick<Project, 'workspaceUid'>, signal?: AbortSignal): Promise<void> {

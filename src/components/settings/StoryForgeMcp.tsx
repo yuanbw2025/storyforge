@@ -1292,7 +1292,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.folderRestore && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.folderRestore.projectName} · {approval.folderRestore.fileCount} {zh ? '个已核对文件' : 'verified files'}</p>
       <p className="break-all">{zh ? '原工作区' : 'Original workspace'} · <code>{approval.folderRestore.workspaceUid}</code></p>
-      {approval.folderRestore.alreadyExists && <p role="status">{zh ? '此工作区已存在，可从原生作品库打开。' : 'This workspace is already available in the native library.'}</p>}
+      {approval.folderRestore.resumePhase === 'directory-binding' && <p role="status">{zh
+        ? '浏览器项目已恢复。确认后完成原目录绑定。' : 'The browser workspace was restored. Confirm to finish binding the original directory.'}</p>}
+      {approval.folderRestore.resumePhase === 'restoring-database' && <p role="status">{zh
+        ? '从上次核对的原目录继续恢复浏览器项目。' : 'Continue restoring the browser workspace from the previously reviewed directory.'}</p>}
+      {approval.folderRestore.alreadyExists && !approval.folderRestore.resumePhase && <p role="status">{zh ? '此工作区已存在，可从原生作品库打开。' : 'This workspace is already available in the native library.'}</p>}
     </div>}
     {approval.workCoverImage && <img className="mt-2 max-h-48 w-full object-contain" src={approval.workCoverImage}
       alt={zh ? '当前已保存的封面' : 'Current saved cover'} />}
@@ -2733,7 +2737,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (approval.feedbackReport && (feedbackImages.length !== approval.feedbackReport.screenshotCount ||
           approval.feedbackReport.followup && !feedbackFollowupConfirmed)) ||
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
-        (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists)) ||
+        (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists && !approval.folderRestore.resumePhase)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
         (modelConnectionDraft?.provider !== 'codex' && Boolean(modelConnectionDraft &&
           (!modelConnectionDraft.baseUrl.trim() || !modelConnectionDraft.model.trim() ||

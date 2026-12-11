@@ -1885,8 +1885,8 @@ export async function restoreWorkspaceFromFolderV1(
     const { pkg } = await inspectWorkspaceFolderRestoreV1(root)
     if (pkg.packageHash !== options.expectedPackageHash) throw new Error('[memory-workspace] 已选择的恢复目录在确认后变化')
     options.authority.assertCommitAuthority()
-    return restoreWorkspaceFromSourceV1(root, true, { workspaceUid: pkg.workspaceUid,
-      packageHash: pkg.packageHash, authority: options.authority })
+    return restoreWorkspaceFromSourceV1(packageDirectoryHandleV1(pkg), true, { workspaceUid: pkg.workspaceUid,
+      packageHash: pkg.packageHash, authority: options.authority }, root)
   }
   return restoreWorkspaceFromSourceV1(root, true)
 }
@@ -1945,10 +1945,11 @@ export async function readPendingWorkspacePackageRestoreV1(workspaceUid: string,
 }
 
 async function restoreWorkspaceFromSourceV1(
-  root: FileSystemDirectoryHandle, commitHarnessRebindToDirectory: boolean,
+  sourceRoot: FileSystemDirectoryHandle, commitHarnessRebindToDirectory: boolean,
   options?: { packageHash: string; workspaceUid: string; authority?: WorkspacePackageCommitV1 },
+  root = sourceRoot,
 ): Promise<RestoredWorkspaceV1> {
-  const { backup, workspaceUid, manifest, portableBindings } = await prepareWorkspaceRestoreSourceV1(root, options?.workspaceUid)
+  const { backup, workspaceUid, manifest, portableBindings } = await prepareWorkspaceRestoreSourceV1(sourceRoot, options?.workspaceUid)
   const authority = options?.authority
   const identity = options && authority ? {
     operationId: authority.recoverOperationId ?? authority.operationId, sourceSha256: authority.sourceSha256, packageHash: options.packageHash,
@@ -1992,7 +1993,7 @@ async function restoreWorkspaceFromSourceV1(
     const restoredBindings: WorkspaceDocumentBindingV1[] = []
     for (const binding of portableBindings) {
       const recordId = await restoredRecordIdForBindingV1({
-        projectId, root, binding, worldsByCode, worksByCode,
+        projectId, root: sourceRoot, binding, worldsByCode, worksByCode,
       })
       restoredBindings.push(buildBinding(projectId, binding, recordId))
     }

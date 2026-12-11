@@ -77,7 +77,7 @@ import type { McpLongformDraftCommand, McpLongformDraftPreparation } from './lon
 import type { McpLongformBookCommand, McpLongformBookPreparation } from './longform-book'
 import type { McpLongformConversationCommand, McpLongformConversationPreparation } from './longform-conversation'
 import type { McpLongformCandidatePreparation } from './longform-candidates'
-import type { PreparedMcpFolderRestore } from './folder-restore'
+import type { McpFolderRestoreOrigin, PreparedMcpFolderRestore } from './folder-restore'
 import type { WorldOriginRunKind } from './world-origin-runs'
 import type { McpOutlineBatchReview, OutlineBatchChangeReview, OutlineBatchRecovery, OutlineBatchStartReview } from './outline-batch'
 import type { McpOutlineGenerationReview, OutlineGenerationStartReview } from './outline-generation'
@@ -475,6 +475,7 @@ interface PendingRequest {
   folderReviewPaths?: string[]
   folderProposedText?: string
   folderRestore?: PreparedMcpFolderRestore
+  folderRestoreOrigin?: McpFolderRestoreOrigin
   cloudBackupRestore?: import('./cloud-backup').PreparedMcpCloudBackupRestore
   cloudBackupUpload?: import('./cloud-backup-upload').PreparedMcpCloudBackupUpload
   cloudBackupControl?: PreparedMcpDeviceCloudBackupControl
@@ -2445,7 +2446,7 @@ export class McpApplication {
       const pending = this.pending.get(row.id)
       const file = pending?.file
       if (file) result.result = { ...file.preview, sha256: file.digest, size: file.byteSize }
-      if (pending?.folderRestore) result.result = { ...pending.folderRestore.preview, sourceSha256: pending.folderRestore.sourceSha256 }
+      if (pending?.folderRestore) result.result = { ...pending.folderRestore.preview, sourceSha256: pending.folderRestore.selected.sourceSha256 }
       if (row.createdAt + APPROVAL_TIME_MS <= Date.now()) {
         return { ...result, state: 'cancelled', message: 'The author confirmation has expired.' }
       }
@@ -3339,7 +3340,14 @@ export class McpApplication {
       const native = await recoverMcpWorldviewEnd(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
       if (native) return { ...native, operationId: row.id }
     }
-    if (row.name === 'storyforge_project_import_workspace_package' || row.name === 'storyforge_project_import_folder') {
+    if (row.name === 'storyforge_project_import_folder') {
+      if (this.executing.has(row.id) || row.state === 'committed' && !row.nativeFolderRestore) return result
+      const { mcpFolderRestoreOrigin, readMcpFolderRestoreCheckpoint } = await import('./folder-restore')
+      const origin = mcpFolderRestoreOrigin(row)
+      if (row.state === 'conflict' && origin?.operationId !== row.id) return result
+      const actual = origin && await readMcpFolderRestoreCheckpoint(this.auth, origin, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+    } else if (row.name === 'storyforge_project_import_workspace_package') {
       if (row.nativeWorkspaceUid && row.nativeWorkspacePackageHash && row.nativeSourceSha256) {
         const { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } = await import('./workspace-package')
         const actual = await readMcpWorkspacePackageImport(row.nativeWorkspaceUid, row.nativeWorkspacePackageHash,
@@ -3710,7 +3718,21 @@ export class McpApplication {
       pending.folderBinding = { current: await previewMcpFolderBinding(owner,
         command.name === 'storyforge_project_folder_bind' ? command.args.expectedBound : true) }
     }
-    if (command.name === 'storyforge_project_import_folder') pending.folderBinding = { current: null }
+    if (command.name === 'storyforge_project_import_folder') {
+      const originalId = command.args.recoverOperationId
+      if (originalId) {
+        const row = await this.findOperation(originalId)
+        if (!row || !supportsMcpReceipt(row) || this.executing.has(row.id)
+          || row.state === 'awaiting_author' || row.state === 'cancelled') throw mcpUnavailable()
+        const { mcpFolderRestoreOrigin, readMcpFolderRestoreCheckpoint } = await import('./folder-restore')
+        const origin = mcpFolderRestoreOrigin(row)
+        if (origin?.operationId !== originalId) throw mcpUnavailable()
+        const actual = await readMcpFolderRestoreCheckpoint(this.auth, origin)
+        if (actual?.state !== 'needs_verification') throw mcpUnavailable()
+        pending.folderRestoreOrigin = origin
+      }
+      pending.folderBinding = { current: null }
+    }
     if (command.name === 'storyforge_project_folder_check_read' || command.name === 'storyforge_project_folder_sync' ||
       command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_candidates' ||
       command.name === 'storyforge_project_folder_file_adopt') {
@@ -5748,13 +5770,15 @@ export class McpApplication {
     if (pending.command.name === 'storyforge_project_import_folder') {
       const selection = Symbol()
       pending.folderBinding.selected = undefined
+      pending.folderBinding.current = null
       pending.folderRestore = undefined
       pending.fileSelection = selection
       this.publishApprovals()
       const { prepareMcpFolderRestore } = await import('./folder-restore')
-      const restore = await prepareMcpFolderRestore(this.auth, selected)
+      const restore = await prepareMcpFolderRestore(this.auth, selected, pending.folderRestoreOrigin)
       if (this.pending.get(id) !== pending || pending.fileSelection !== selection) return
       pending.folderRestore = restore
+      pending.folderBinding.current = restore.previousBinding
     }
     pending.folderBinding.selected = selected
     this.publishApprovals()
@@ -5834,10 +5858,12 @@ export class McpApplication {
       || pending.feedbackReport.followup && !feedbackFollowupConfirmed)) return
     if (command.name === 'storyforge_project_folder_bind' && !pending.folderBinding?.selected) return
     if (command.name === 'storyforge_project_import_folder' &&
-      (!pending.folderRestore || pending.folderRestore.preview.alreadyExists)) return
+      (!pending.folderRestore || pending.folderRestore.preview.alreadyExists && !pending.folderRestore.preview.resumePhase)) return
     if (command.name === 'storyforge_device_model_connection_edit' && !modelConnectionDraft) return
     if (command.name === 'storyforge_device_cloud_backup_control' && command.args.change.kind === 'connect' && !githubConnectionDraft?.token.trim()) return
     if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
+    const folderRestore = pending.folderRestore
+    const folderIdentity = folderRestore?.origin ?? folderRestore?.selected
     const identify = {
       ...(pending.libraryOpen ? { nativeLibraryOpen: true as const } : {}),
       ...(pending.candidateDraftSave ? { nativeCandidateDraft: pending.candidateDraftSave.native } : {}),
@@ -5868,8 +5894,10 @@ export class McpApplication {
       ...(file?.kind === 'workspace-package' ? {
         nativeWorkspaceUid: file.preview.workspaceUid, nativeWorkspacePackageHash: file.preview.packageHash,
       } : {}),
-      ...(pending.folderRestore ? { nativeWorkspaceUid: pending.folderRestore.preview.workspaceUid,
-        nativeWorkspacePackageHash: pending.folderRestore.preview.packageHash, nativeSourceSha256: pending.folderRestore.sourceSha256 } : {}),
+      ...(folderRestore && folderIdentity ? { nativeWorkspaceUid: folderIdentity.workspaceUid,
+        nativeWorkspacePackageHash: folderIdentity.packageHash, nativeSourceSha256: folderIdentity.sourceSha256,
+        nativeFolderRestore: { originalOperationId: folderRestore.origin?.operationId ?? id, handle: folderRestore.handle },
+      } : {}),
       ...(pending.cloudBackupRestore ? { nativeCloudBackupRevision: pending.cloudBackupRestore.review.revision,
         nativeSourceSha256: pending.cloudBackupRestore.review.sourceSha256 } : {}),
       ...(pending.cloudBackupUpload ? { nativeSourceSha256: pending.cloudBackupUpload.review.sourceSha256 } : {}),
