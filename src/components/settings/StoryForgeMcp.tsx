@@ -122,6 +122,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_device_model_metadata_refresh: '读取当前模型连接的服务元数据',
   storyforge_workspace_create: '创建工作区',
   storyforge_workspace_open: '打开工作区页面',
+  storyforge_workspace_section_open: '打开指定的创作项目页面',
   storyforge_workspace_search: '搜索并披露当前工作区的匹配内容',
   storyforge_workspace_update_metadata: '修改作品或世界资料',
   storyforge_project_import_backup: '导入完整项目备份',

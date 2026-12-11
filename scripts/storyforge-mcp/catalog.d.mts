@@ -405,6 +405,8 @@ export interface McpToolArguments {
   storyforge_workspace_delete: RequestKey & { target: WorkspaceDeletionTargetV1; expectedRevision: string }
   storyforge_workspace_deletion_receipt: { operationId: string }
   storyforge_workspace_open: RequestKey & { page: 'workbench' | 'settings' | 'versions' | 'backups' | 'map' | 'geography' }
+  storyforge_workspace_section_list: Record<string, never>
+  storyforge_workspace_section_open: RequestKey & { sectionId: string }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
   storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
   storyforge_workspace_create: RequestKey & {

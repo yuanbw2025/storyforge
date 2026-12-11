@@ -1193,6 +1193,11 @@ export class McpApplication {
           break
         }
         case 'storyforge_workspace_get': result = { state: 'available', result: describeMcpWorkspace(owner!) }; break
+        case 'storyforge_workspace_section_list': {
+          const { listMcpProjectSections } = await import('./project-sections')
+          result = { state: 'available', result: listMcpProjectSections(owner!) }
+          break
+        }
         case 'storyforge_world_work_list': {
           const { listMcpWorldWorks } = await import('./world-works')
           result = { state: 'available', result: await listMcpWorldWorks(this.auth, command.args.offset ?? 0) }
@@ -3853,6 +3858,10 @@ export class McpApplication {
     if (command.name === 'storyforge_workspace_open') {
       const { mcpWorkspaceView } = await import('./workspace')
       mcpWorkspaceView(await readAuthorizedWorkspace(this.auth), command.args.page)
+    }
+    if (command.name === 'storyforge_workspace_section_open') {
+      const { resolveMcpProjectSection } = await import('./project-sections')
+      pending.target = resolveMcpProjectSection(await readAuthorizedWorkspace(this.auth), command.args.sectionId).label
     }
     if (command.name === 'storyforge_workspace_update_metadata') {
       const { assertMcpWorkspaceMetadataRevision } = await import('./workspace')
@@ -8758,6 +8767,16 @@ export class McpApplication {
       const path = mcpWorkspaceView(owner, command.args.page)
       await this.navigateToNativeView(path)
       return { state: 'completed', result: { path, projectId: owner.scope.projectId } }
+    }
+    if (command.name === 'storyforge_workspace_section_open') {
+      const { resolveMcpProjectSection, verifyMcpProjectSection } = await import('./project-sections')
+      const section = resolveMcpProjectSection(owner, command.args.sectionId)
+      if (section.label !== pending.target) {
+        throw new McpActionError('conflict', 'The requested project section changed. Request a new author review.')
+      }
+      await readAuthorizedWorkspace(this.auth)
+      await this.navigateToNativeView(section.path)
+      return verifyMcpProjectSection(this.auth, owner, section, () => this.isNativeViewOpen(section.path))
     }
     if (command.name === 'storyforge_workspace_update_metadata') {
       const { updateMcpWorkspaceMetadata } = await import('./workspace')

@@ -14,7 +14,8 @@ import { useWorldGroupStore } from '../stores/world-group'
 import { useProjectStore } from '../stores/project'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { useDialog } from '../components/shared/Dialog'
-import { WORLD_PAGES, WORLD_CONTENT_PAGES, WORLD_PRIMARY_PAGES, worldPrimaryPage, worldModulePath } from '../components/world-engine/navigation'
+import { WORLD_PAGES, WORLD_CONTENT_PAGES, WORLD_PRIMARY_PAGES, worldPrimaryPage, worldModulePath, worldPagePath } from '../components/world-engine/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
 import WorldWorkManager from '../components/world-engine/WorldWorkManager'
 import { useAutoBackup } from '../hooks/useAutoBackup'
@@ -42,6 +43,8 @@ export default function WorldEnginePage(){
  const [contentMenu,setContentMenu]=useState(false)
  const visibleRows=rows.filter(r=>`${r.world.name} ${r.world.code} ${r.world.description}`.toLowerCase().includes(search.toLowerCase()))
  const row=rows.find(r=>r.project.id===projectId)
+ useMountedProjectSection(!loading && row && projectId != null && row.world.id != null && row.work.id != null
+   ? { projectId, worldId: row.world.id, workId: row.work.id } : null, definition.id === 'worlds' ? null : module ?? definition.id)
  useEffect(()=>{contentRef.current?.scrollTo(0,0)},[definition.id,module,projectId])
  useAutoBackup(row?.project.id??null);useGistAutoBackup(row?.project.id??null)
  useEffect(()=>{const sub=liveQuery(async()=>{
@@ -52,7 +55,7 @@ export default function WorldEnginePage(){
    return world&&work?[{project,world,work}]:[]
   })
  }).subscribe({next:value=>{setRows(value);setLoading(false)},error:c=>{setError(String(c));setLoading(false)}});return()=>sub.unsubscribe()},[])
- const path=(id:string,pid:number|null=projectId)=>`/world/${id}${pid?`?project=${pid}`:''}`
+ const path = (id: string, pid = projectId) => worldPagePath(id, pid)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setChoosing(false);setMenu(false);setContentMenu(false);setError('');navigate(url)}catch(c){setError(String(c))}}
  const refresh=async()=>{await useProjectStore.getState().loadProjects();setRevision(value=>value+1)}
  const create=async()=>{if(busy||!title.trim())return;setBusy(true);setError('');try{

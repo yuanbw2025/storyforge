@@ -22,7 +22,8 @@ import { downloadJSON, exportProjectJSON } from '../lib/export/json-export'
 import '../components/longform/longform.css'
 import '../components/comic/comic-pages.css'
 import '../components/comic/comic-layout-compact.css'
-import { COMIC_PAGES, COMIC_GROUPS, COMIC_CONTENT_GROUPS, comicPageDescription } from '../components/comic/navigation'
+import { COMIC_PAGES, COMIC_GROUPS, COMIC_CONTENT_GROUPS, comicPageDescription, comicPagePath } from '../components/comic/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import ComicTargetFields from '../components/comic/ComicTargetFields'
 const Studio=lazy(()=>import('../components/comic/ComicStudio'))
 const Settings=lazy(()=>import('../components/settings/SettingsPage'))
@@ -44,10 +45,11 @@ export default function ComicPage(){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  const scope=useMemo(()=>work?{projectId:work.projectId,workId:work.id!,worldId:work.worldId}:null,[work?.id,work?.projectId,work?.worldId])
  const project=useAdaptationActiveProject(work,setError)
+ useMountedProjectSection(project ? scope : null, current === 'library' ? null : current)
  useAutoBackup(work?.projectId??null);useGistAutoBackup(work?.projectId??null)
  useEffect(()=>{const sub=liveQuery(()=>db.works.toArray()).subscribe({next:rows=>{setWorks(rows);setLoading(false)},error:c=>{setError(String(c));setLoading(false)}});return()=>sub.unsubscribe()},[])
  const {chapters,selection,setSelection}=useAdaptationSourceChapters(sourceId,sources,setError)
- const path=(id:string,selected:number|null=workId)=>`/comic/${id}${selected?`?work=${selected}`:''}`
+ const path = (id: string, selected = workId) => comicPagePath(id, selected)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setMenu(false);navigate(url)}catch(c){setError(String(c))}}
  const choose=async(w:Work,id=current==='library'?'source':current)=>{try{await flushPendingEditsV1();await switchActiveWork(w.projectId,w.id!);setCreating(false);await go(path(id,w.id!))}catch(c){setError(String(c))}}
  const create=async()=>{if(busy)return;setBusy(true);setError('');try{

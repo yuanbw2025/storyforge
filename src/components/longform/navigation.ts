@@ -6,6 +6,9 @@ export const LONGFORM_SECTIONS = [
 ] as const
 export type LongformSection = typeof LONGFORM_SECTIONS[number][0]
 export type LongformMode = 'steps' | 'nodes' | 'agent'
+export const LONGFORM_VERSIONS = [['version-history', '版本历史'], ['export', '导出与备份']] as const
+export const LONGFORM_SETTINGS = [['settings', '通用设置'], ['usage-stats', '用量统计']] as const
+export const LONGFORM_MODES = [['steps', '分步骤模式'], ['nodes', '节点创作'], ['agent', 'Agent']] as const
 export const LONGFORM_STEPS: { label: string; modules: [SidebarModule, string][]; auxiliary?: boolean }[] = [
   { label: '作品概况', modules: [['info', '基本信息'], ['world-overview', '多世界设置']] },
   { label: '灵感与参考', modules: [['inspiration', '灵感与定位'], ['references', '项目参考与分析']] },
@@ -36,4 +39,13 @@ export function sectionForModule(module: SidebarModule): LongformSection {
   if (module === 'import-doc') return 'import'
   if (['settings', 'usage-stats'].includes(module)) return 'settings'
   return 'workbench'
+}
+
+export function longformWorkspacePath(projectId: number | string, module: SidebarModule,
+  options?: { section: LongformSection } | { mode: LongformMode }) {
+  const query = new URLSearchParams()
+  if (options && 'section' in options) query.set('section', options.section)
+  query.set('module', module)
+  if (options && 'mode' in options) query.set('mode', options.mode)
+  return `/workspace/${projectId}?${query}`
 }

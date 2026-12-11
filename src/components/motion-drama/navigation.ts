@@ -4,6 +4,10 @@ export const MOTION_PAGES = [
   ['frames', '参考帧'], ['image', '画面提示词'], ['video', '运动提示词'],
   ['pack', '工具适配包'], ['review', '质量审查'], ['versions', '版本与交付'], ['prompts', '提示词设置'], ['settings', '通用设置'],
 ] as const
+export function motionPagePath(page: string, workId?: number | null) {
+  return `/motion/${page}${workId == null ? '' : `?work=${workId}`}`
+}
+
 export const MOTION_CONTENT_GROUPS = [
   {id:'library',label:'作品库',pages:['library']}, {id:'source',label:'小说来源',pages:['source']},
   {id:'series',label:'系列设定',pages:['series','episodes']}, {id:'assets',label:'物料库',pages:['assets']},

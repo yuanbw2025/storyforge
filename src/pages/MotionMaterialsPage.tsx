@@ -23,7 +23,8 @@ import { downloadJSON, exportProjectJSON } from '../lib/export/json-export'
 import '../components/longform/longform.css'
 import '../components/motion-drama/motion-materials.css'
 import '../components/motion-drama/motion-layout-compact.css'
-import { MOTION_PAGES, MOTION_GROUPS, MOTION_CONTENT_GROUPS, motionDescription } from '../components/motion-drama/navigation'
+import { MOTION_PAGES, MOTION_GROUPS, MOTION_CONTENT_GROUPS, motionDescription, motionPagePath } from '../components/motion-drama/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 const Studio=lazy(()=>import('../components/motion-drama/MotionDramaStudio'))
 const Settings=lazy(()=>import('../components/settings/SettingsPage'))
 const Data=lazy(()=>import('../components/data/DataManagementPanel'))
@@ -45,10 +46,11 @@ export default function MotionMaterialsPage(){
  const scope=useMemo(()=>work?{projectId:work.projectId,workId:work.id!,worldId:work.worldId}:null,[work?.id,work?.projectId,work?.worldId])
  const [releasedWorks,setReleasedWorks]=useState<number[]>([])
  const project=useAdaptationActiveProject(work,setError)
+ useMountedProjectSection(project ? scope : null, current === 'library' ? null : current)
  useAutoBackup(work?.projectId??null);useGistAutoBackup(work?.projectId??null)
  useEffect(()=>{const sub=liveQuery(async()=>({works:await db.works.toArray(),releases:await db.creationReleases.filter(row=>row.productKind==='motion-drama').toArray()})).subscribe({next:value=>{setWorks(value.works);setReleasedWorks(value.releases.map(r=>r.workId));setLoading(false)},error:c=>{setError(String(c));setLoading(false)}});return()=>sub.unsubscribe()},[])
  const {chapters,selection,setSelection}=useAdaptationSourceChapters(sourceId,sources,setError)
- const path=(id:string,selected:number|null=workId)=>`/motion/${id}${selected?`?work=${selected}`:''}`
+ const path = (id: string, selected = workId) => motionPagePath(id, selected)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setMenu(false);navigate(url)}catch(c){setError(String(c))}}
  const choose=async(w:Work,id=current==='library'?'source':current)=>{try{await flushPendingEditsV1();await switchActiveWork(w.projectId,w.id!);setCreating(false);await go(path(id,w.id!))}catch(c){setError(String(c))}}
  const create=async()=>{if(busy)return;setBusy(true);setError('');try{

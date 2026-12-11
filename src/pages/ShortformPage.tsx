@@ -18,6 +18,8 @@ import { downloadAndExpandShortNovelV1 } from '../lib/short-novel/expansion'
 import { useProjectStore } from '../stores/project'
 import { useDialog } from '../components/shared/Dialog'
 import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
+import { SHORTFORM_PAGES as pages, shortformPagePath } from '../components/short-novel/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import type { Stage } from '../components/short-novel/ShortNovelStudio'
 import '../components/longform/longform.css'
@@ -27,7 +29,6 @@ const Studio = lazy(() => import('../components/short-novel/ShortNovelStudio'))
 const Worlds = lazy(() => import('../components/longform/LongformWorlds'))
 const DataManagement = lazy(() => import('../components/data/DataManagementPanel'))
 const Settings = lazy(() => import('../components/settings/SettingsPage'))
-const pages = [['library','作品库'],['intent','创作意图'],['story','故事设计'],['chapters','章节卡'],['editor','正文'],['review','全篇审校'],['versions','版本与导出'],['derive','扩展与派生'],['community','社区与发行'],['settings','通用设置']] as const
 const stages: Record<string,Stage> = {intent:'brief',story:'design',chapters:'plan',editor:'draft',review:'review',versions:'release'}
 const descriptions: Record<string,string> = {
   intent:'填写故事前提、核心变化、主导情绪、读者与叙事承诺，确认这篇故事的创作方向。',
@@ -69,6 +70,7 @@ export default function ShortformPage() {
   const selectedWorkId = row?.work.id
   const selectedWorldId = row?.work.worldId
   const scope = useMemo(()=>projectId && selectedWorkId && selectedWorldId ? {projectId,workId:selectedWorkId,worldId:selectedWorldId} : null,[projectId,selectedWorkId,selectedWorldId])
+  useMountedProjectSection(!loading && readyWorkId === selectedWorkId ? scope : null, current === 'library' ? null : current)
   useEffect(()=>{
     const subscription = liveQuery(async()=>{
       const projects = await db.projects.toArray()
@@ -91,9 +93,12 @@ export default function ShortformPage() {
     try { await flushPendingEditsV1();setChoosing(false);setMenu(false);setError('');navigate(path) }
     catch(cause){setError(String(cause))}
   },[navigate])
-  const workQuery = requestedWorkId===null ? '' : `&work=${requestedWorkId}`
-  const pagePath = (id:string, targetProject:number|null=projectId)=>`/short/${id}${targetProject?`?project=${targetProject}${targetProject===projectId?workQuery:''}`:''}`
-  const onStageChange = useCallback((stage:Stage)=>{ const id=Object.keys(stages).find(key=>stages[key]===stage)!;navigate(`/short/${id}?project=${projectId}${workQuery}`) },[navigate,projectId,workQuery])
+  const pagePath = (id: string, targetProject = projectId) =>
+    shortformPagePath(id, targetProject, targetProject === projectId ? requestedWorkId : null)
+  const onStageChange = useCallback((stage: Stage) => {
+    const id = Object.keys(stages).find(key => stages[key] === stage)!
+    navigate(shortformPagePath(id, projectId, requestedWorkId))
+  }, [navigate, projectId, requestedWorkId])
   const create = async()=>{
     if(busy||!title.trim())return
     setBusy(true);setError('')

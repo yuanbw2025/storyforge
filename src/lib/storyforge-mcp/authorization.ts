@@ -75,7 +75,7 @@ export function isMcpProjectWork(work: Pick<Work, 'kind' | 'novelProfile'>): boo
   return isMcpProjectProduct(productCatalogIdForWorkV1(work))
 }
 
-function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForgeProductIdV1 {
+export function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForgeProductIdV1 {
   const product = productCatalogIdForWorkV1(owner.work)
   return owner.project.workspacePurpose === 'world-engine' && isMcpProjectProduct(product) ? 'world-engine' : product
 }

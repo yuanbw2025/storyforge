@@ -15,6 +15,8 @@ import { createAdaptation } from '../lib/adaptation/source-manifest'
 import { defaultScreenplayTargetSpec } from '../lib/adaptation/target-defaults'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
+import { SCREENPLAY_PAGES as pages, screenplayPagePath } from '../components/screenplay/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import { useDialog } from '../components/shared/Dialog'
 import { useAutoBackup } from '../hooks/useAutoBackup'
 import { useGistAutoBackup } from '../hooks/useGistAutoBackup'
@@ -25,7 +27,6 @@ import '../components/screenplay/screenplay-layout.css'
 const Studio=lazy(()=>import('../components/screenplay/ScreenplayStudio'))
 const Settings=lazy(()=>import('../components/settings/SettingsPage'))
 const Data=lazy(()=>import('../components/data/DataManagementPanel'))
-const pages=[['library','我的剧本'],['source','原作与来源'],['brief','改编目标'],['structure','结构与节拍'],['scenes','场次目录'],['editor','剧本编辑'],['grounding','原作一致性'],['review','戏剧性审校'],['versions','版本与导出'],['settings','通用设置']] as const
 const descriptions:Record<string,string>={source:'选择原文范围，查看证据，确认事实与因果关系。',brief:'确定类型、时长、观众与改编取舍。',structure:'安排幕、集与节拍，让每次转折都有原因。',scenes:'确认场次卡，再进入逐场写作。',editor:'编排动作、角色、对白与转场，逐场保存和审定。',grounding:'对照原作，检查事实、来源与连续性。',review:'检查冲突、行动、对白与节奏，修订后重新审查。',versions:'完成作者审定，固定版本，导出 Fountain、FDX 或打印。'}
 export { defaultScreenplayTargetSpec } from '../lib/adaptation/target-defaults'
 export default function ScreenplayPage(){
@@ -40,10 +41,11 @@ export default function ScreenplayPage(){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  const scope=useMemo(()=>work?{projectId:work.projectId,workId:work.id!,worldId:work.worldId}:null,[work?.id,work?.projectId,work?.worldId])
  const project=useAdaptationActiveProject(work,setError)
+ useMountedProjectSection(project ? scope : null, current === 'library' ? null : current)
  useAutoBackup(work?.projectId??null);useGistAutoBackup(work?.projectId??null)
  useEffect(()=>{const sub=liveQuery(()=>db.works.toArray()).subscribe({next:rows=>{setWorks(rows);setLoading(false)},error:c=>{setError(String(c));setLoading(false)}});return()=>sub.unsubscribe()},[])
  const {chapters,selection,setSelection}=useAdaptationSourceChapters(sourceId,sources,setError)
- const path=(id:string,selected:number|null=workId)=>`/script/${id}${selected?`?work=${selected}`:''}`
+ const path = (id: string, selected = workId) => screenplayPagePath(id, selected)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setMenu(false);navigate(url)}catch(c){setError(String(c))}}
  const choose=async(w:Work,id=current==='library'?'source':current)=>{try{await flushPendingEditsV1();await switchActiveWork(w.projectId,w.id!);setCreating(false);await go(path(id,w.id!))}catch(c){setError(String(c))}}
  const create=async()=>{if(busy)return;setBusy(true);setError('');try{

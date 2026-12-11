@@ -1199,10 +1199,8 @@ test('MCP library grants find native works and can open a selected work only aft
   }
 })
 
-test('MCP library opens each authorized creation workbench and requires a fresh project grant', async ({ page }) => {
-  test.setTimeout(120_000)
-  await openHome(page)
-  const targets = await page.evaluate(async () => {
+async function createNativeProjectFixtures(page: Page) {
+  return page.evaluate(async () => {
     const files = { workspace: '/storyforge/src/lib/workspace/create-workspace.ts', works: '/storyforge/src/lib/workspace/works.ts',
       adaptation: '/storyforge/src/lib/adaptation/source-manifest.ts', targets: '/storyforge/src/lib/adaptation/target-defaults.ts',
       short: '/storyforge/src/lib/short-novel/service.ts' }
@@ -1231,8 +1229,14 @@ test('MCP library opens each authorized creation workbench and requires a fresh 
       { title: '石桥漫画', kind: 'comic', scope: comic.scope, tool: 'comic_status' },
       { title: '石桥漫剧', kind: 'motion-drama', scope: motion.scope, tool: 'motion_status' },
       { title: '石桥世界', kind: 'world', scope: world.scope, tool: 'world_work_list' },
-    ]
+    ] as const
   })
+}
+
+test('MCP library opens each authorized creation workbench and requires a fresh project grant', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const targets = await createNativeProjectFixtures(page)
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   for (const target of targets) {
@@ -1277,6 +1281,91 @@ test('MCP library opens each authorized creation workbench and requires a fresh 
       } })
       expect((await invoke(project, target.tool)).state).toBe('available')
     } finally { await project.close() }
+  }
+})
+
+test('MCP discovers and opens native project sections for all six creation workspaces', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const fixtures = await createNativeProjectFixtures(page)
+  const targetIds = {
+    longform: 'worldview-natural', 'short-novel': 'review', screenplay: 'scenes',
+    comic: 'lettering', 'motion-drama': 'shots', world: 'geography',
+  } as const
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  type Section = { id: string; label: string; path: string }
+  for (const fixture of fixtures) {
+    const { projectId, workId } = fixture.scope
+    await page.evaluate(async ({ projectId, workId }) => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await switchActiveWork(projectId, workId)
+    }, { projectId, workId })
+    await page.goto('./home/settings?project=' + projectId)
+    const sectionId = targetIds[fixture.kind]
+    if (fixture.kind === 'longform') {
+      const reader = await connect(page, '授权读取当前工作区')
+      try {
+        const result = await invoke(reader, 'workspace_section_list')
+        expect(result).toMatchObject({ state: 'available', result: { activeSection: null } })
+        expect((await invoke(reader, 'workspace_section_open', { requestKey: 'read-only-navigation', sectionId })).state).toBe('not_available')
+      } finally { await reader.close() }
+      await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    }
+    const client = await connect(page, '授权操作当前工作区')
+    const catalog = () => invoke(client, 'workspace_section_list')
+    const open = (requestKey: string, id: string = sectionId) =>
+      invoke(client, 'workspace_section_open', { requestKey, sectionId: id })
+    try {
+      const listed = await catalog()
+      expect(listed).toMatchObject({ state: 'available', result: { activeSection: null } })
+      const sections = listed.result?.sections as Section[]
+      expect(new Set(sections.map(section => section.id)).size).toBe(sections.length)
+      const section = sections.find(entry => entry.id === sectionId)!
+      expect(section, fixture.kind + ' must list ' + sectionId).toBeDefined()
+      expect(sections.every(entry => !/\/(?:ttrpg|chat|town|adventure|avg|openworld)\//.test(entry.path))).toBe(true)
+      if (fixture.kind === 'longform') {
+        expect(sections.some(entry => entry.id === 'world-overview')).toBe(false)
+        expect((await open('reject-another-product-section', 'shots')).state).toBe('not_available')
+        expect((await open('reject-arbitrary-section-address', '/comic/source')).state).toBe('invalid_input')
+        const cancelled = await open('cancel-native-section')
+        expect(cancelled.state).toBe('awaiting_author')
+        expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+        await expect(page).toHaveURL(/\/home\/settings/)
+        const failing = await open('section-blocked-by-native-save')
+        expect(failing.state).toBe('awaiting_author')
+        const setSaveFault = (enabled: boolean) => page.evaluate(async enabled => {
+          const path = '/storyforge/src/lib/agent/dev-fault-injection.ts'
+          const { configureHarnessFaultInjectionV1 } = await import(path) as typeof import('../../src/lib/agent/dev-fault-injection')
+          configureHarnessFaultInjectionV1(enabled ? ['save.before-flush'] : [])
+        }, enabled)
+        await setSaveFault(true)
+        try {
+          await approve()
+          await waitForOperation(client, failing.operationId!, 'failed', 8_000)
+          await expect(page).toHaveURL(/\/home\/settings/)
+        } finally { await setSaveFault(false) }
+      }
+
+      const key = 'open-native-section-' + fixture.kind
+      const pending = await open(key)
+      expect(pending.state).toBe('awaiting_author')
+      await expect(dialog.getByText(section.label, { exact: true })).toBeVisible()
+      await approve()
+      const completed = await waitForOperation(client, pending.operationId!, 'completed', 15_000)
+      expect(completed.result).toMatchObject({ ...section, projectId, sectionOpened: true })
+      expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + section.path)
+      await expect(page.getByRole('button', { name: section.label, exact: true }).and(page.locator('button[aria-current="page"]'))).toBeVisible()
+      await expect(page.locator('.lf-current')).toContainText(fixture.title)
+      expect((await catalog()).result?.activeSection).toEqual(section)
+      if (fixture.kind === 'longform') {
+        await page.getByRole('button', { name: '关系网络', exact: true }).click()
+        await expect.poll(async () => (await catalog()).result?.activeSection).toMatchObject({ id: 'relations' })
+        expect(await open(key)).toEqual(completed)
+        expect((await catalog()).result?.activeSection).toMatchObject({ id: 'relations' })
+      }
+    } finally { await client.close() }
   }
 })
 

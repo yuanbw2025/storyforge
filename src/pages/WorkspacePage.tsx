@@ -94,7 +94,8 @@ import { WorldSettingsLayoutProvider } from '../components/longform/WorldSetting
 import { effectiveNovelProfile, effectiveWorkKind } from '../lib/workspace/work-kind'
 
 import LongformLayout from '../components/longform/LongformLayout'
-import { LONGFORM_SECTIONS, sectionForModule, type LongformSection, type LongformMode } from '../components/longform/navigation'
+import { LONGFORM_SECTIONS, LONGFORM_SETTINGS, LONGFORM_VERSIONS, longformWorkspacePath, sectionForModule, type LongformSection, type LongformMode } from '../components/longform/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 const LongformWorlds = lazy(() => import('../components/longform/LongformWorlds'))
 
 export default function WorkspacePage({ embeddedProjectId, embeddedModule, embeddedToolsTarget }: { embeddedProjectId?: number; embeddedModule?: SidebarModule; embeddedToolsTarget?: HTMLElement | null } = {}) {
@@ -155,7 +156,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       setImpactHandoffTarget(null)
       setActiveModule(module)
       if (module !== 'editor') setEditorNodeId(null)
-      navigate(`/workspace/${projectId}?module=${module}`)
+      navigate(longformWorkspacePath(String(projectId), module))
     }, '当前编辑未能保存，已阻止切换页面')
   }, [afterPendingEdits, navigate, projectId])
 
@@ -166,6 +167,11 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   }, [projects, currentProjectId])
   const activeWork = useActiveWork(project)
   const isLongform = !embeddedProjectId && project?.workspacePurpose === 'independent-work' && activeWork != null && effectiveWorkKind(activeWork) === 'novel' && effectiveNovelProfile(activeWork) === 'long'
+  const viewedSection = longSection === 'derive' || longSection === 'community' ? longSection
+    : longMode === 'agent' ? 'agent' : activeModule
+  useMountedProjectSection(!loading && isLongform && project.id === Number(projectId) && activeWork.id != null
+    && (!initialSidebarModule || initialSidebarModule === activeModule)
+    ? { projectId: project.id, worldId: activeWork.worldId, workId: activeWork.id } : null, viewedSection)
   // Product admission also covers StoryCore and node-side settings. The compact
   // five-module layout below is a separate visual choice, not this permission.
   const resizableInputs = isLongform && activeWork.id === project?.activeWorkId && activeWork.projectId === project.id
@@ -174,13 +180,13 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     const module = section === 'versions' ? 'version-history' : section === 'import' ? 'import-doc' : section === 'settings' ? 'settings' : 'info'
     setActiveModule(module)
     setShowCopilot(false)
-    navigate(`/workspace/${projectId}?section=${section}&module=${module}`)
+    navigate(longformWorkspacePath(String(projectId), module, { section }))
   }, '当前编辑未能保存，已阻止切换页面')
   const changeLongMode = (mode: LongformMode) => afterPendingEdits(() => {
     const module = mode === 'nodes' ? 'visual-workflows' : 'info'
     setActiveModule(module)
     setShowCopilot(false)
-    navigate(`/workspace/${projectId}?module=${module}&mode=${mode}`)
+    navigate(longformWorkspacePath(String(projectId), module, { mode }))
   }, '当前编辑未能保存，已阻止切换模式')
 
   // 侧栏隐藏模块（多世界关闭时隐藏世界总览）。必须在所有提前 return 之前调用，
@@ -742,9 +748,9 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         <div className={`workspace-module-body min-h-0 flex-1 overflow-y-auto ${isImmersiveModule ? '' : 'p-3'} ${compactWorldSettings ? 'lf-world-settings' : ''}`}>
           {/* Phase 3.5: 懒加载面板(地图类)加载时显示 fallback */}
           <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm">面板加载中…</div>}>
-            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label="版本与导出">{([['version-history', '版本历史'], ['export', '导出与备份']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+            {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label="版本与导出">{LONGFORM_VERSIONS.map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             {isLongform && longSection === 'versions' && <><LongformCompletion project={project}/><ShortNovelHistory project={project}/></>}
-            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label="通用设置">{([['settings', '通用设置'], ['usage-stats', '用量统计']] as const).map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
+            {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label="通用设置">{LONGFORM_SETTINGS.map(([id, label]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{label}</button>)}</nav>}
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>
             <WorldSettingsLayoutProvider value={compactWorldSettings ? { tools: copilotButton } : null}>
             <ExtensionSurface projectId={project.id!} owner={activeModule === 'history' || project.workspacePurpose === 'world-engine' && activeModule !== 'story-timeline' ? 'world' : 'work'} workId={activeWork?.id} target={activeModule}>
