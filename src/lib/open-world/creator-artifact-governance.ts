@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { creatorArtifactLabel } from '../../i18n/creator-artifact-captions.generated'
 import Dexie from 'dexie'
 import { readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { agentRunUtf8ByteLengthV1 } from '../agent/run/checkpoint-contract'
@@ -2870,6 +2872,7 @@ export async function projectTextOpenWorldArtifactGovernanceV1(
  */
 export function pageTextOpenWorldArtifactGovernanceV1(input: {
   projection: TextOpenWorldArtifactGovernanceProjectionV1
+  locale?: LangCode
   expectedSnapshotHash?: string
   mode: TextOpenWorldArtifactBrowserModeV1
   query?: string
@@ -2906,7 +2909,7 @@ export function pageTextOpenWorldArtifactGovernanceV1(input: {
       return diagnostic
         && (!input.kind || input.kind === 'all' || item.group === input.kind || item.kind === input.kind)
         && (!input.health || input.health === 'all' || item.health === input.health)
-        && (!query || [item.artifactKey, item.kind, item.label, item.ownerTaskKey ?? '']
+        && (!query || [item.artifactKey, item.kind, item.label, input.locale ? creatorArtifactLabel(input.locale, item.kind, item.label) : item.label, item.ownerTaskKey ?? '']
           .some(value => value.toLocaleLowerCase().includes(query)))
     })
   }

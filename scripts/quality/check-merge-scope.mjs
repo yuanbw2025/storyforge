@@ -151,6 +151,11 @@ export function plan(paths, exists = existsSync) {
     scripts.add('check:i18n:source-labels')
     nodeTests.add('scripts/i18n/registered-source-labels.test.mjs')
   }
+  const artifactCaptions = paths.some(path => ['src/lib/open-world/creator-artifact-governance.ts', 'src/i18n/creator-artifact-captions.generated.ts', 'scripts/i18n/project-artifact-captions.mjs', 'scripts/i18n/project-artifact-captions.test.mjs', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx'].includes(path))
+  if (artifactCaptions || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:artifact-captions')
+    nodeTests.add('scripts/i18n/project-artifact-captions.test.mjs')
+  }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => /^src\/lib\/extensions\/(?:publication|reference-copy)\.ts$/.test(path)
     || path==='src/components/extensions/PluginPublicationReview.tsx'
@@ -229,6 +234,8 @@ export function plan(paths, exists = existsSync) {
     || /^src\/lib\/narrative-domain\//.test(path) || /^src\/lib\/world-engine\/narrative-/.test(path)
     || path === 'src/lib/consistency/world-impact.ts')) units.push('tests/regression/R-I18N-forwarded-diagnostics.test.ts')
   if (sourceLabels || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-source-labels.test.ts')
+  if (artifactCaptions || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-creator-artifact-captions.test.ts')
+  if (artifactCaptions) units.push('tests/regression/R-OPEN-WORLD5-artifact-browser-ui.test.tsx')
   if (paths.some(path => ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts', 'i18n/translations.json'].includes(path))) units.push('tests/regression/R-I18N-production-protocol-defaults.test.ts')
   if (registryCaptionSource || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-field-captions.test.ts')
   if (paths.some(path => ['src/i18n/registered-field-captions.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts', 'src/i18n/editor-ui.ts'].includes(path))) units.push('tests/regression/R-I18N-registry-caption-surfaces.test.tsx')

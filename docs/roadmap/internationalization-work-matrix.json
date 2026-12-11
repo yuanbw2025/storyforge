@@ -12251,6 +12251,41 @@
       },
       "remaining": "Full source index is still the declared earlier working-copy snapshot. Other instructions/defaults, source roles, clients/player, 42 media and 875 language-rule markers remain.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "creator-artifact-captions-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "7b305d4d2",
+      "product": "text-open-world",
+      "lifecycle": "product-development;S3-readonly-artifact-browser-presentation",
+      "origins": 152,
+      "captions": 92,
+      "keys": 89,
+      "locales": 6,
+      "newMasterRows": 1,
+      "masterChangedExistingCells": 0,
+      "runtimeAddedCells": 72,
+      "runtimeChangedExistingCells": 0,
+      "snapshotAndAuthorDataUnchanged": true,
+      "proof": "tests/fixtures/i18n/creator-artifact-captions-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 13,
+        "existingUi": 10,
+        "newUi": 1,
+        "pureResource": 2,
+        "nodeGenerator": 2,
+        "nodeAffectedRoute": 1,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": [
+        "Default entity titles, human display of field/status/kind metadata and diagnostic messages in this browser still need their actual caller closure.",
+        "Other fixed instructions/defaults, full source-role reconciliation, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
+        "The full source index remains the declared prior working-copy snapshot; this exact delta is not a new full-project census."
+      ],
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12286,7 +12321,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,686 行、466,116 格、六列缺译 0；原 77,685 行逐字保留，只补“运动”技能的六语言准确译名。当前源码复核为 26,542 文件/归档成员、78,914 处文案、43,617 处直接读取、5,347 处文档及 1,972 处模板原定义证明，漏归表和未收集汉字片段均为 0。27,978 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,599/30,219 key、508,908 个运行格，原生 972 格保持。最终 62,555 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、875 个规则标记及整体验收仍未完成，外语 ready:false。 开放跑团本批90key/91read单列，十种运行用途和设计完整指令已接入；总表及运行格不变，不将来源快照伪报为最新全仓。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；原 77,686 行逐字保留，补入“上一阶段”的六语言显示词。全仓来源索引仍为 b678763a9 提交所含工作副本快照：26,542 文件/归档成员、78,914 处文案、43,617 处直接读取、5,347 处文档及 1,972 处模板原定义证明；当时漏归表和未收集汉字片段均为 0。27,978 个旧待审标记是来源角色队列，不是缺陷数或完成比例，后续实际增量单列。App/播放器现为 54,609/30,237 key、509,076 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、875 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -13335,6 +13370,41 @@
         "foregroundWindows": 0
       },
       "remaining": "Full source index is still the declared earlier working-copy snapshot. Other instructions/defaults, source roles, clients/player, 42 media and 875 language-rule markers remain.",
+      "wholeProjectAccepted": false
+    },
+    "latestCreatorArtifactCaptions": {
+      "id": "creator-artifact-captions-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "7b305d4d2",
+      "product": "text-open-world",
+      "lifecycle": "product-development;S3-readonly-artifact-browser-presentation",
+      "origins": 152,
+      "captions": 92,
+      "keys": 89,
+      "locales": 6,
+      "newMasterRows": 1,
+      "masterChangedExistingCells": 0,
+      "runtimeAddedCells": 72,
+      "runtimeChangedExistingCells": 0,
+      "snapshotAndAuthorDataUnchanged": true,
+      "proof": "tests/fixtures/i18n/creator-artifact-captions-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 13,
+        "existingUi": 10,
+        "newUi": 1,
+        "pureResource": 2,
+        "nodeGenerator": 2,
+        "nodeAffectedRoute": 1,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": [
+        "Default entity titles, human display of field/status/kind metadata and diagnostic messages in this browser still need their actual caller closure.",
+        "Other fixed instructions/defaults, full source-role reconciliation, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
+        "The full source index remains the declared prior working-copy snapshot; this exact delta is not a new full-project census."
+      ],
       "wholeProjectAccepted": false
     }
   }

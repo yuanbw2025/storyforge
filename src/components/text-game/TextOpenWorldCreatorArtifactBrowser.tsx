@@ -1,6 +1,7 @@
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
+import { creatorArtifactLabel, creatorReferenceFieldLabel } from '../../i18n/creator-artifact-captions.generated'
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -120,6 +121,7 @@ function EvidenceList(props: {
 }
 
 function EntityDetail(props: { entity: TextOpenWorldGovernedEntityV1 }) {
+  const { lang } = useSfFormatLocale()
   const { entity } = props
   return <article data-testid="text-open-world-creator-entity-detail">
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -168,7 +170,7 @@ function EntityDetail(props: { entity: TextOpenWorldGovernedEntityV1 }) {
           className="rounded border border-border bg-bg-base p-3 text-xs"
           data-open-world-artifact-locator={`entity:${reference.targetIdentity}`}
         >
-          <span className="text-text-muted">{reference.field} · {reference.targetKind} · {reference.status}</span>
+          <span className="text-text-muted">{creatorReferenceFieldLabel(lang, reference.targetKind, reference.field)} · {reference.targetKind} · {reference.status}</span>
           <code className="mt-1 block break-all">{reference.targetIdentity}</code>
         </li>)}
       </ul> : <p className="text-xs text-text-muted"><SfProjectMessage id="/source_a0a7ba4df17d2350dcaae461" /></p>}
@@ -187,14 +189,14 @@ function EntityDetail(props: { entity: TextOpenWorldGovernedEntityV1 }) {
 }
 
 function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
-  useSfFormatLocale()
+  const { lang } = useSfFormatLocale()
 
   const { artifact } = props
   return <article data-testid="text-open-world-creator-artifact-detail">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">{artifact.group}</p>
-        <h3 className="mt-1 break-words text-lg font-semibold">{artifact.label}</h3>
+        <h3 className="mt-1 break-words text-lg font-semibold">{creatorArtifactLabel(lang, artifact.kind, artifact.label)}</h3>
         <code className="mt-1 block break-all text-[10px] text-text-muted">{artifact.artifactKey}</code>
       </div>
       <div className="flex flex-wrap justify-end gap-1.5">
@@ -260,6 +262,7 @@ function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
 export function TextOpenWorldCreatorArtifactBrowser(
   props: TextOpenWorldCreatorArtifactBrowserProps,
 ) {
+  const { lang } = useSfFormatLocale()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -344,6 +347,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
 
   const page = useMemo(() => projection ? pageTextOpenWorldArtifactGovernanceV1({
     projection,
+    locale: lang,
     expectedSnapshotHash: projection?.snapshotHash,
     mode,
     query,
@@ -354,7 +358,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
     health: mode === 'content' ? 'all' : status as TextOpenWorldGovernedArtifactHealthV1 | 'all',
     page: pageNumber,
     pageSize,
-  }) : null, [kind, mode, pageNumber, pageSize, projection, query, status])
+  }) : null, [kind, lang, mode, pageNumber, pageSize, projection, query, status])
 
   const rows = useMemo(() => page
     ? mode === 'content'
@@ -601,7 +605,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
             </div>
             {rows.length ? <ul className="space-y-2" aria-label={mode === 'content' ? sfProjectCopy2.text("/source_bc776b722ab12c4a2b4b2144") : sfProjectCopy2.text("/source_5f870c84ef2b242b281b23a5")}>
               {rows.map(row => {
-                const title = row.type === 'entity' ? row.item.title : row.item.label
+                const title = row.type === 'entity' ? row.item.title : creatorArtifactLabel(lang, row.item.kind, row.item.label)
                 const subtitle = row.type === 'entity'
                   ? `${row.item.kind} · ${ENTITY_STATUS_LABELS[row.item.status]}`
                   : `${row.item.kind} · v${row.item.version} · ${HEALTH_LABELS[row.item.health]} · ${PRODUCTION_VALIDATION_LABELS[row.item.productionValidation]}`

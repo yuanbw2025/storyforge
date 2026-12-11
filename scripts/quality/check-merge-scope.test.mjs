@@ -1569,6 +1569,19 @@ test('production defaults use one shared resource and protocol check', () => {
   }
 })
 
+test('Creator fixed metadata selects native caption checks while table-only edits avoid repeating browser business', () => {
+  for (const file of ['src/lib/open-world/creator-artifact-governance.ts', 'src/i18n/creator-artifact-captions.generated.ts', 'scripts/i18n/project-artifact-captions.mjs', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:artifact-captions'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-artifact-captions.test.mjs'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-creator-artifact-captions.test.ts'), file)
+    assert.ok(selected.units.includes('tests/regression/R-OPEN-WORLD5-artifact-browser-ui.test.tsx'), file)
+  }
+  const resources = plan(['i18n/translations.json'], present)
+  assert.ok(resources.scripts.includes('check:i18n:artifact-captions'))
+  assert.ok(resources.units.includes('tests/regression/R-I18N-creator-artifact-captions.test.ts'))
+})
+
 test('render helper caption changes select their actual form display check', () => {
   for (const file of ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))

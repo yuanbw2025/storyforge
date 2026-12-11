@@ -1,0 +1,2455 @@
+{
+  "schema": "storyforge.i18n.artifact-captions.v1",
+  "source": {
+    "path": "src/lib/open-world/creator-artifact-governance.ts",
+    "sha256": "f84160cacd0df62a6249acf650d3ed113a643ccb0ac02bda1ce8e79dc7fc613f"
+  },
+  "generatorHash": "5caadd64873e77a0c6c6cb477a6167be0a72d3690b04f1a7d95dab8442551770",
+  "runtime": {
+    "path": "src/i18n/creator-artifact-captions.generated.ts",
+    "sha256": "10424c81890b559253dbaaeda31be565c3bc728c14d68ec6e3e17c106366191d"
+  },
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "entries": [
+    {
+      "role": "artifact",
+      "id": "text-open-world.source-pin",
+      "key": "/source_da28ec208e6fe32d4d2abd55",
+      "sourceHash": "e0de5064edd36becba836974672b6cfb56b30bc0200821cc8b636a03a3326f45",
+      "reference": [
+        "domain:project-source",
+        "/source_da28ec208e6fe32d4d2abd55"
+      ],
+      "origin": {
+        "start": 17899,
+        "end": 17905,
+        "line": 516,
+        "textHash": "da28ec208e6fe32d4d2abd551cc1d31901f0ce7c48375c450eea8115f155279f"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.source-pin-unit",
+      "key": "/source_ca060432ed73def23b4009e8",
+      "sourceHash": "2b75ca117b3ec8de05a8bbf9186c320dc130f4850532f6977f33005c93da941a",
+      "reference": [
+        "domain:project-source",
+        "/source_ca060432ed73def23b4009e8"
+      ],
+      "origin": {
+        "start": 17972,
+        "end": 17980,
+        "line": 517,
+        "textHash": "ca060432ed73def23b4009e8f9ae2552d3b3155b06eb69c67bbb6529087f6e49"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.source-manifest",
+      "key": "/source_766841a2ee58ab0de49dda5e",
+      "sourceHash": "acd8926ce539835b45ec22fbcebd9beadd2f23713f43d89a2e14f0d6d61715d4",
+      "reference": [
+        "domain:project-source",
+        "/source_766841a2ee58ab0de49dda5e"
+      ],
+      "origin": {
+        "start": 18047,
+        "end": 18055,
+        "line": 518,
+        "textHash": "766841a2ee58ab0de49dda5e03a9ad4a7633e8f8b68c21ea006c929a94ba709b"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.source-ledger",
+      "key": "/source_ab1ee91ec9648c417699f5c9",
+      "sourceHash": "fe987e2e3ed0a5458bc522002605398315b33531af08a883c070bf4d2f87c54e",
+      "reference": [
+        "domain:project-source",
+        "/source_ab1ee91ec9648c417699f5c9"
+      ],
+      "origin": {
+        "start": 18120,
+        "end": 18128,
+        "line": 519,
+        "textHash": "ab1ee91ec9648c417699f5c9a5b283d8def2befe0ae2d767ba0d685abcf1e9b7"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.source-gap-report",
+      "key": "/source_9a24118aaf53652449b8840e",
+      "sourceHash": "a2a370880b4af5ad84386c34585d9052c78d11929528a630a241040bd6c406be",
+      "reference": [
+        "domain:project-source",
+        "/source_9a24118aaf53652449b8840e"
+      ],
+      "origin": {
+        "start": 18197,
+        "end": 18205,
+        "line": 520,
+        "textHash": "9a24118aaf53652449b8840eceac6162bd9153ae81c00d1ae5a1bd962083388f"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.game-brief",
+      "key": "/source_7217eb801aa6fe1bbc35b3e5",
+      "sourceHash": "e12d18ecc115a12207237acf2a5d64faa2c3e91a2b4ce7c2220a889eb217a298",
+      "reference": [
+        "domain:project-source",
+        "/source_7217eb801aa6fe1bbc35b3e5"
+      ],
+      "origin": {
+        "start": 18267,
+        "end": 18277,
+        "line": 521,
+        "textHash": "7217eb801aa6fe1bbc35b3e54ee0fa764acd8dd9606f9564864d83367e666139"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.experience-contract",
+      "key": "/source_9d7245f5597802fa1f24d338",
+      "sourceHash": "7026a99a28a5f8b4ab5ec29b35fe9f8cc8dcf29575b5df66967e44587e8b78cc",
+      "reference": [
+        "domain:project-source",
+        "/source_9d7245f5597802fa1f24d338"
+      ],
+      "origin": {
+        "start": 18348,
+        "end": 18354,
+        "line": 522,
+        "textHash": "9d7245f5597802fa1f24d3387527a183c6c5257014fa059f3ab5450399044df8"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.protagonist-asset",
+      "key": "/source_b1ce1b3bddb73bfb3352d111",
+      "sourceHash": "938ffc031481cf35122e101c32064781f6bd00855a0cd9ea735a82a16ee6ce4c",
+      "reference": [
+        "domain:project-source",
+        "/source_b1ce1b3bddb73bfb3352d111"
+      ],
+      "origin": {
+        "start": 18423,
+        "end": 18431,
+        "line": 523,
+        "textHash": "b1ce1b3bddb73bfb3352d1119261c1cfd49f592542cb57be4a864ac32ad6bcf2"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.gameplay-ruleset-skeleton",
+      "key": "/source_d9f916607dc8b9b3a8c7787e",
+      "sourceHash": "65aae0c343cb7f049875dec4bc687513533da6067a33c7481440234d72f6327e",
+      "reference": [
+        "domain:project-source",
+        "/source_d9f916607dc8b9b3a8c7787e"
+      ],
+      "origin": {
+        "start": 18508,
+        "end": 18516,
+        "line": 524,
+        "textHash": "d9f916607dc8b9b3a8c7787e80cfcd097e03af8e68254a7a04ad00fefbddf2ef"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.presentation-profile",
+      "key": "/source_b278af5d7d002b3d9490f0de",
+      "sourceHash": "d40545a3746161b1e693840f513cff9728c1293226936b01b0b5e30275342676",
+      "reference": [
+        "domain:project-source",
+        "/source_b278af5d7d002b3d9490f0de"
+      ],
+      "origin": {
+        "start": 18590,
+        "end": 18596,
+        "line": 525,
+        "textHash": "b278af5d7d002b3d9490f0de9376581c44dd594ba5a6e07be199174ea2ec1d6d"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.story-arc",
+      "key": "/source_0d302654d32807ce215f3f69",
+      "sourceHash": "7963c7858f5b72b8f6d73a9dd8f9b5446eb3895e0dd96b63902ef586d846eafa",
+      "reference": [
+        "domain:project-source",
+        "/source_0d302654d32807ce215f3f69"
+      ],
+      "origin": {
+        "start": 18663,
+        "end": 18668,
+        "line": 526,
+        "textHash": "0d302654d32807ce215f3f69a978e394f08e4bdf0d494f3c8fede4da92aa68b4"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.ending-contracts",
+      "key": "/source_44d21b391a74aed7fedc3725",
+      "sourceHash": "53f3d901cc29aa8545eba3d462dc5d35c2389dff6e0a351acc3926f121778b7f",
+      "reference": [
+        "domain:project-source",
+        "/source_44d21b391a74aed7fedc3725"
+      ],
+      "origin": {
+        "start": 18739,
+        "end": 18745,
+        "line": 527,
+        "textHash": "44d21b391a74aed7fedc37257dcf6a53d95482b54224a20c678f071fc3974d4a"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.narrative-promises",
+      "key": "/source_a1814906db3aa2d5879735b9",
+      "sourceHash": "2b5b2d74429d84cd1f6c6c6f4c5db063bdb51bb7d73177136ac0047f92981cc1",
+      "reference": [
+        "domain:project-source",
+        "/source_a1814906db3aa2d5879735b9"
+      ],
+      "origin": {
+        "start": 18818,
+        "end": 18824,
+        "line": 528,
+        "textHash": "a1814906db3aa2d5879735b99a6913cbf9a6984deca66d5fa112ce9412127fbf"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.region-skeleton",
+      "key": "/source_de21d471777266acac40aa4e",
+      "sourceHash": "1104b29d12a95cca2ed38a97be6f08565c3e4b12bc8d4faef203f8a84b49447b",
+      "reference": [
+        "domain:project-source",
+        "/source_de21d471777266acac40aa4e"
+      ],
+      "origin": {
+        "start": 18894,
+        "end": 18903,
+        "line": 529,
+        "textHash": "de21d471777266acac40aa4e751417ca81476a9d36020c256ff10a2424a0bbc7"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.player-build",
+      "key": "/source_49f9dbb6f06e6f94e218259d",
+      "sourceHash": "a78b02e89a397336cfcdc5e5b78f02a35dbb8e71059d006e5bf3f1ffe5bb1099",
+      "reference": [
+        "domain:project-source",
+        "/source_49f9dbb6f06e6f94e218259d"
+      ],
+      "origin": {
+        "start": 18966,
+        "end": 18974,
+        "line": 530,
+        "textHash": "49f9dbb6f06e6f94e218259d09271db245a46bfff50899d0f3086170a4ec6a36"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.mainline-thread",
+      "key": "/source_ae422daa235ca7deb5b3a3e0",
+      "sourceHash": "08e1637cdaf32932a83c8887f3c47eac164d309b6c45dbb9e7aac9a41ebff56d",
+      "reference": [
+        "domain:project-source",
+        "/source_ae422daa235ca7deb5b3a3e0"
+      ],
+      "origin": {
+        "start": 19043,
+        "end": 19049,
+        "line": 531,
+        "textHash": "ae422daa235ca7deb5b3a3e05f437bdd865be7c6abfedf6692e2c501acf7aefb"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.significant-threads",
+      "key": "/source_8bd6ea677c29c7e84938db95",
+      "sourceHash": "3d2b6177a7b9b4b2eb106fd92da2d49693a0d517e4cd2dbef142b13f712c0266",
+      "reference": [
+        "domain:project-source",
+        "/source_8bd6ea677c29c7e84938db95"
+      ],
+      "origin": {
+        "start": 19123,
+        "end": 19130,
+        "line": 532,
+        "textHash": "8bd6ea677c29c7e84938db9557e0fce7ee71471bab73e3cfe8e8e573ec9c23e5"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.region-narrative-packs",
+      "key": "/source_96d571da8d92a19d56628cc5",
+      "sourceHash": "4f5dcb555f7d41bb570ca42d6a76764a45b9b2ac7bcf61343060fbd89b989374",
+      "reference": [
+        "domain:project-source",
+        "/source_96d571da8d92a19d56628cc5"
+      ],
+      "origin": {
+        "start": 19207,
+        "end": 19215,
+        "line": 533,
+        "textHash": "96d571da8d92a19d56628cc5a95b310d4a998bad29f4806f6811d56b2c80dfc7"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.quest-skeletons",
+      "key": "/source_3da2e3c62136cc6a78731f8b",
+      "sourceHash": "cfd500b13abdfdadb668e6d0e2fd1fefda88f45ea0bed1a196aefbf93d1d547b",
+      "reference": [
+        "domain:project-source",
+        "/source_3da2e3c62136cc6a78731f8b"
+      ],
+      "origin": {
+        "start": 19285,
+        "end": 19291,
+        "line": 534,
+        "textHash": "3da2e3c62136cc6a78731f8be57f2232d659bcd7fef96dea10a4b0a9978857af"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.content-requirement-manifest",
+      "key": "/source_f1ba44b149bdc60d566de602",
+      "sourceHash": "21e10b1523987decc84eaa6d05ad1ab9eb57512d5b253d1673f9cafbb5a70156",
+      "reference": [
+        "domain:project-source",
+        "/source_f1ba44b149bdc60d566de602"
+      ],
+      "origin": {
+        "start": 19371,
+        "end": 19379,
+        "line": 535,
+        "textHash": "f1ba44b149bdc60d566de6021085a7a8f575a977c3fb3dbdff7e8a4d67c36704"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.progression-catalogs",
+      "key": "/source_5e3c2f3a93b203f0b20ce9a6",
+      "sourceHash": "d06b7067bbf5cc89af55da2a49e680b999e4963b758d1ba179b27046343db589",
+      "reference": [
+        "domain:project-source",
+        "/source_5e3c2f3a93b203f0b20ce9a6"
+      ],
+      "origin": {
+        "start": 19455,
+        "end": 19464,
+        "line": 536,
+        "textHash": "5e3c2f3a93b203f0b20ce9a68d754f39183a3dafe9f4543254e7b1b4bb6bd851"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.enemy-encounter-catalog",
+      "key": "/source_d170490cc35fd70a33d32e85",
+      "sourceHash": "da627007eb4207b52680398f07c361745779dde0c8c12d7b03da3d762bc5348b",
+      "reference": [
+        "domain:project-source",
+        "/source_d170490cc35fd70a33d32e85"
+      ],
+      "origin": {
+        "start": 19541,
+        "end": 19550,
+        "line": 537,
+        "textHash": "d170490cc35fd70a33d32e857697205a6b866dec24a7e40b32468e8e036ba652"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.item-reward-catalog",
+      "key": "/source_85f323f075e1c42bf12d2308",
+      "sourceHash": "3c003401abb4b9c690b15a4ac78c4670a096945536c5dc52de9af942009270d5",
+      "reference": [
+        "domain:project-source",
+        "/source_85f323f075e1c42bf12d2308"
+      ],
+      "origin": {
+        "start": 19623,
+        "end": 19632,
+        "line": 538,
+        "textHash": "85f323f075e1c42bf12d23085bb78152abb9853aeb0921951ad5eb579851e8ac"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.crafting-economy-catalog",
+      "key": "/source_239bba7749a8ccbcad626637",
+      "sourceHash": "ae8d0c52e1653229fadefabc472405c21b0486456d47ba8f933786eac41d7e06",
+      "reference": [
+        "domain:project-source",
+        "/source_239bba7749a8ccbcad626637"
+      ],
+      "origin": {
+        "start": 19710,
+        "end": 19719,
+        "line": 539,
+        "textHash": "239bba7749a8ccbcad6266374c77149622389b2612347d268efc42b78c0e93de"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.npc-runtime-catalog",
+      "key": "/source_780c228b7f2e5718bd7efd0f",
+      "sourceHash": "95c6fc7cd51dcb3fb2e6c6b89f3494f9befc5800f1dde2e092164321cf25405b",
+      "reference": [
+        "domain:project-source",
+        "/source_780c228b7f2e5718bd7efd0f"
+      ],
+      "origin": {
+        "start": 19792,
+        "end": 19801,
+        "line": 540,
+        "textHash": "780c228b7f2e5718bd7efd0f3eb947ac7f331c9e4d0a5684f7dc9e81d410445b"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.map-interaction-catalog",
+      "key": "/source_c1ec6ca4efa6300c925e0c52",
+      "sourceHash": "3368e764181c3cc1636a1ee401c182ddbae0446e047cd5eb691e95ec4f4d9501",
+      "reference": [
+        "domain:project-source",
+        "/source_c1ec6ca4efa6300c925e0c52"
+      ],
+      "origin": {
+        "start": 19875,
+        "end": 19884,
+        "line": 541,
+        "textHash": "c1ec6ca4efa6300c925e0c52cff0e32a9116a84250d40818f0588ef117551805"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.quest-design-documents",
+      "key": "/source_c6535b9aa3c48257553e9ff0",
+      "sourceHash": "e93a91fe1e299fc216d4a8a94a0d23d6fdeb74918b38aa89bc7b8a2838411e58",
+      "reference": [
+        "domain:project-source",
+        "/source_c6535b9aa3c48257553e9ff0"
+      ],
+      "origin": {
+        "start": 19957,
+        "end": 19966,
+        "line": 542,
+        "textHash": "c6535b9aa3c48257553e9ff05323f74f54c81610762a299f82c4b061e229f2fb"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.director-decks",
+      "key": "/source_34c87a6f4fe2fcc7d1e2d204",
+      "sourceHash": "5a222923c1a5ba3db2a8981dedb69ab14736968d67edb9165c5b025a139753c0",
+      "reference": [
+        "domain:project-source",
+        "/source_34c87a6f4fe2fcc7d1e2d204"
+      ],
+      "origin": {
+        "start": 20032,
+        "end": 20040,
+        "line": 543,
+        "textHash": "34c87a6f4fe2fcc7d1e2d204fa4aecc74de87135e3c173f24189cc0757ecb66b"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.scene-scripts",
+      "key": "/source_df9f3d3853b42a06f716fb6f",
+      "sourceHash": "9c5115263108c3c747358797b3cbb2456f6303e5cac442e2ae4a35c5f5e35e9e",
+      "reference": [
+        "domain:project-source",
+        "/source_df9f3d3853b42a06f716fb6f"
+      ],
+      "origin": {
+        "start": 20105,
+        "end": 20111,
+        "line": 544,
+        "textHash": "df9f3d3853b42a06f716fb6fbb9a3fee61d21b38e715d8b073c5570d8249d7fb"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.choice-contracts",
+      "key": "/source_06703549108d2ef28f01f5c6",
+      "sourceHash": "6b609faf9a8212b7a12fcb4ba3737338eb86c834ada7f79fd0a47de11107a298",
+      "reference": [
+        "domain:project-source",
+        "/source_06703549108d2ef28f01f5c6"
+      ],
+      "origin": {
+        "start": 20185,
+        "end": 20193,
+        "line": 545,
+        "textHash": "06703549108d2ef28f01f5c62b575b132205ee8e10e919786c69a5c449318020"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.action-bindings",
+      "key": "/source_1857a2949f64f8085c0cd6a3",
+      "sourceHash": "7ae857cde5c602a7f75b6e943f278707514ead5804b69c6c37be935e98a018a1",
+      "reference": [
+        "domain:project-source",
+        "/source_1857a2949f64f8085c0cd6a3"
+      ],
+      "origin": {
+        "start": 20266,
+        "end": 20283,
+        "line": 546,
+        "textHash": "1857a2949f64f8085c0cd6a34ed00c2e01f5ae630d12cd84b7a677aa2c874f5f"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.system-configs",
+      "key": "/source_3eb621eb41cca699b27d6f34",
+      "sourceHash": "22de71ca23871123e0e56bba6ab8b488b7c3c77c6ae78096a4bd7c2d5ab3d2a6",
+      "reference": [
+        "domain:project-source",
+        "/source_3eb621eb41cca699b27d6f34"
+      ],
+      "origin": {
+        "start": 20355,
+        "end": 20361,
+        "line": 547,
+        "textHash": "3eb621eb41cca699b27d6f34e14dc4a1895462e544eec66868584947d1e2b3df"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.media-requirements",
+      "key": "/source_037761cf0c0b5dc0a1e47668",
+      "sourceHash": "0ddc42227c7cbe3ee37971020ad0ef2401206bed1ef1073139bfa3de8bae441c",
+      "reference": [
+        "domain:project-source",
+        "/source_037761cf0c0b5dc0a1e47668"
+      ],
+      "origin": {
+        "start": 20433,
+        "end": 20439,
+        "line": 548,
+        "textHash": "037761cf0c0b5dc0a1e476689255b7413883ef74ad8dc9e5fcab4a5929ceb2ef"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.content-budget",
+      "key": "/source_3fa6fa229e2aa0e8fa1fb57f",
+      "sourceHash": "3d804037d92e1f47b255e83d929a9798b15f6d35fc919e29b467732db953514b",
+      "reference": [
+        "domain:project-source",
+        "/source_3fa6fa229e2aa0e8fa1fb57f"
+      ],
+      "origin": {
+        "start": 20504,
+        "end": 20513,
+        "line": 549,
+        "textHash": "3fa6fa229e2aa0e8fa1fb57fb73ed303dfee7be10315a48825c1668270923c7b"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.deterministic-preflight",
+      "key": "/source_124ddfdc43f94343dd351e85",
+      "sourceHash": "41c4fbd19bd8637b06dd18e5ea696123e1d9948aa2aadbd3d27456d886f23ae1",
+      "reference": [
+        "domain:project-source",
+        "/source_124ddfdc43f94343dd351e85"
+      ],
+      "origin": {
+        "start": 20592,
+        "end": 20599,
+        "line": 550,
+        "textHash": "124ddfdc43f94343dd351e852f42be8f84d647a253335b80bc1cebd3cc54d966"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.balance-review",
+      "key": "/source_67e67b747a66b4acdf35d2a6",
+      "sourceHash": "9aac493692e1b0f1a96668c12cf7995af64104f1bf57498bff9101ca09c619c5",
+      "reference": [
+        "domain:project-source",
+        "/source_67e67b747a66b4acdf35d2a6"
+      ],
+      "origin": {
+        "start": 20669,
+        "end": 20675,
+        "line": 551,
+        "textHash": "67e67b747a66b4acdf35d2a63dac0c948c39ec3ae23025b7682fc29e21651fc3"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.semantic-review",
+      "key": "/source_32005250feccf9482915c6ef",
+      "sourceHash": "f0fd0ec63dbf5bdf333b33ea2ad0a80281cdb865f05e23226b156454e8b6fad8",
+      "reference": [
+        "domain:project-source",
+        "/source_32005250feccf9482915c6ef"
+      ],
+      "origin": {
+        "start": 20746,
+        "end": 20754,
+        "line": 552,
+        "textHash": "32005250feccf9482915c6eff0d4d02c825af1a6984ff44b79655107f23b8a33"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.runtime-package",
+      "key": "/source_1cfcdaa84bee0b58608dd919",
+      "sourceHash": "76f2455d5f00504cb6201f352b8a51c50f85a3ae68c36cb722e6780386dbfded",
+      "reference": [
+        "domain:project-source",
+        "/source_1cfcdaa84bee0b58608dd919"
+      ],
+      "origin": {
+        "start": 20825,
+        "end": 20830,
+        "line": 553,
+        "textHash": "1cfcdaa84bee0b58608dd919033e87a972c7903042b44e886cc12d822a5f0a5d"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.integration-report",
+      "key": "/source_6e5a2e287b3833407427ca96",
+      "sourceHash": "67499ad5afe79bec98c317115c10c191887a8c6dfe4b69d9b11ef61475d38b65",
+      "reference": [
+        "domain:project-source",
+        "/source_6e5a2e287b3833407427ca96"
+      ],
+      "origin": {
+        "start": 20904,
+        "end": 20910,
+        "line": 554,
+        "textHash": "6e5a2e287b3833407427ca96e2992388d8b2a9c1ca39d8408fa221647b2eb2d5"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "text-open-world.quality-report",
+      "key": "/source_829477c1398a1ee3054f8c16",
+      "sourceHash": "d27920dd9d165db727afc9cce8069de1508b3c37ddd83f89c332ee36047d9e49",
+      "reference": [
+        "domain:project-source",
+        "/source_829477c1398a1ee3054f8c16"
+      ],
+      "origin": {
+        "start": 20980,
+        "end": 20988,
+        "line": 555,
+        "textHash": "829477c1398a1ee3054f8c1688032126b4c6e0ee794e511bb4a48eeefc18691c"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "promise\u0000承诺设置",
+      "key": "/source_3b8d0fdf18e89fe1d47fba13",
+      "sourceHash": "3c3302f821a6c250288e2630dfb30cf9e4ae91479ea137350f107b26b19f0600",
+      "reference": [
+        "domain:project-source",
+        "/source_3b8d0fdf18e89fe1d47fba13"
+      ],
+      "origin": {
+        "start": 21954,
+        "end": 21960,
+        "line": 576,
+        "textHash": "3b8d0fdf18e89fe1d47fba1309bba161380f2355c5eae481276bacc40a7e8e5b"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "promise\u0000承诺回调",
+      "key": "/source_2de764efce0e7e21b63d7bd2",
+      "sourceHash": "26d20742c62f3fe8de0875a8034b11a391d2e41d15cfe41116b46c3262c015f4",
+      "reference": [
+        "domain:project-source",
+        "/source_2de764efce0e7e21b63d7bd2"
+      ],
+      "origin": {
+        "start": 22044,
+        "end": 22050,
+        "line": 577,
+        "textHash": "2de764efce0e7e21b63d7bd258931a7953214433baade7c69ce11243118b00d1"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "promise\u0000承诺兑现",
+      "key": "/source_ae219546cd3f76226c0e0d9c",
+      "sourceHash": "85457c8bfec9c51dac03ae7760ae18fca3e1c551e26868d61b804f120196661f",
+      "reference": [
+        "domain:short-novel",
+        "/enum_promise_payoff"
+      ],
+      "origin": {
+        "start": 22137,
+        "end": 22143,
+        "line": 578,
+        "textHash": "1e277a9eb06094a2d3aa4ceb935a5f886aef33b9cdafa39cbdb81bece167ea1d"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-beat\u0000设置节拍",
+      "key": "/source_e97239232ba15fd69f65a02a",
+      "sourceHash": "dbf24fa4f329dbab3d90008ac018ad99d98a6788bbd3cca6de68421f4e1b8ec0",
+      "reference": [
+        "domain:project-source",
+        "/source_e97239232ba15fd69f65a02a"
+      ],
+      "origin": {
+        "start": 22449,
+        "end": 22455,
+        "line": 586,
+        "textHash": "e97239232ba15fd69f65a02ab358bf473c6ae7411f75a686fd5c346c90685eee"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-beat\u0000回调节拍",
+      "key": "/source_5409a2692948c8f73b3678f9",
+      "sourceHash": "00800138bc064eafe9812506d36a7ac28a8af8e6ee8cefd3a944a54d805e257d",
+      "reference": [
+        "domain:project-source",
+        "/source_5409a2692948c8f73b3678f9"
+      ],
+      "origin": {
+        "start": 22533,
+        "end": 22539,
+        "line": 587,
+        "textHash": "5409a2692948c8f73b3678f95c52154cfed5e8ccfb00ad10cd2bd861283ce6e6"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-beat\u0000兑现节拍",
+      "key": "/source_c5d3d4281f10add5ebe8790c",
+      "sourceHash": "1c0c1fb9d0bcedd06add26b2cb5ff8c4dc7fbce70bd064b3bdaa69074e86c7f8",
+      "reference": [
+        "domain:project-source",
+        "/source_c5d3d4281f10add5ebe8790c"
+      ],
+      "origin": {
+        "start": 22626,
+        "end": 22632,
+        "line": 588,
+        "textHash": "c5d3d4281f10add5ebe8790cecc30f5a7bb60a9ca842e446dcd40ae900526e46"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "ending\u0000关联结局",
+      "key": "/source_506ef92bd35cbd9b3128d044",
+      "sourceHash": "7d991470badd58b483cd29e9b13b7fc5f6afa33ae627f2f484c8c676f12c0fe7",
+      "reference": [
+        "domain:project-source",
+        "/source_506ef92bd35cbd9b3128d044"
+      ],
+      "origin": {
+        "start": 22711,
+        "end": 22717,
+        "line": 589,
+        "textHash": "506ef92bd35cbd9b3128d0443905683aed0fd1907aef65488f43e44b35d550b8"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-stage\u0000阶段",
+      "key": "/source_59eb8d03efea005720fdae40",
+      "sourceHash": "1c7f250cbfe6108626e7aad86420bbb7a335138e35ef266f24eb25317a19d892",
+      "reference": [
+        "domain:project-source",
+        "/source_59eb8d03efea005720fdae40"
+      ],
+      "origin": {
+        "start": 22922,
+        "end": 22926,
+        "line": 594,
+        "textHash": "59eb8d03efea005720fdae40892c6af870d97447c154cea57be5dc99a5e69f0a"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "ending\u0000结局",
+      "key": "/source_6027805e45610d31237e5689",
+      "sourceHash": "a659c3d682022cfb7e3fab82670d54594c31b3cea6c051cf40c0a59f6095ca9b",
+      "reference": [
+        "domain:character-ui",
+        "/endingShort"
+      ],
+      "origin": {
+        "start": 23004,
+        "end": 23008,
+        "line": 595,
+        "textHash": "7fc75ed74b81af81a983b948b2f5b5ca1d77929a54cef56d413f6f7af95cbc38"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-stage\u0000上一阶段",
+      "key": "/source_638d92009aa8d350fffd8544",
+      "sourceHash": "519e672527b8aa80989077bdac5ef64184d9c2e30dfcecd083fc55cd54583923",
+      "reference": [
+        "domain:project-source",
+        "/source_638d92009aa8d350fffd8544"
+      ],
+      "origin": {
+        "start": 23161,
+        "end": 23167,
+        "line": 598,
+        "textHash": "638d92009aa8d350fffd8544502b47a02fc34f8fd33263aa833a76cabf2940d9"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-stage\u0000下一阶段",
+      "key": "/source_bf6d85b276eb6baa9e6968c4",
+      "sourceHash": "2e43307474fe20497b78cca38f2e14d55076dd63e3e5928b61420bdd5a57cbf1",
+      "reference": [
+        "domain:project-source",
+        "/source_bf6d85b276eb6baa9e6968c4"
+      ],
+      "origin": {
+        "start": 23252,
+        "end": 23258,
+        "line": 599,
+        "textHash": "bf6d85b276eb6baa9e6968c45d966bf552e6296405870b636997ba36897b44e0"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-beat\u0000故事节拍",
+      "key": "/source_3fd081b983ce6afe3c9f36e2",
+      "sourceHash": "5afbbdd333e220e18cf0c5238e39fbdf5492064d631e852b23fe7d4808f53784",
+      "reference": [
+        "domain:project-source",
+        "/source_3fd081b983ce6afe3c9f36e2"
+      ],
+      "origin": {
+        "start": 23339,
+        "end": 23345,
+        "line": 600,
+        "textHash": "3fd081b983ce6afe3c9f36e2964803542ebd2a07411c356cac2c8decc69ffec3"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 23419,
+        "end": 23423,
+        "line": 601,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 23478,
+        "end": 23482,
+        "line": 602,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-beat\u0000故事节拍",
+      "key": "/source_3fd081b983ce6afe3c9f36e2",
+      "sourceHash": "5afbbdd333e220e18cf0c5238e39fbdf5492064d631e852b23fe7d4808f53784",
+      "reference": [
+        "domain:project-source",
+        "/source_3fd081b983ce6afe3c9f36e2"
+      ],
+      "origin": {
+        "start": 23666,
+        "end": 23672,
+        "line": 607,
+        "textHash": "3fd081b983ce6afe3c9f36e2964803542ebd2a07411c356cac2c8decc69ffec3"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 23747,
+        "end": 23751,
+        "line": 608,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 23806,
+        "end": 23810,
+        "line": 609,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "promise\u0000叙事承诺",
+      "key": "/source_a1814906db3aa2d5879735b9",
+      "sourceHash": "2b5b2d74429d84cd1f6c6c6f4c5db063bdb51bb7d73177136ac0047f92981cc1",
+      "reference": [
+        "domain:project-source",
+        "/source_a1814906db3aa2d5879735b9"
+      ],
+      "origin": {
+        "start": 23869,
+        "end": 23875,
+        "line": 610,
+        "textHash": "a1814906db3aa2d5879735b99a6913cbf9a6984deca66d5fa112ce9412127fbf"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-stage\u0000阶段",
+      "key": "/source_59eb8d03efea005720fdae40",
+      "sourceHash": "1c7f250cbfe6108626e7aad86420bbb7a335138e35ef266f24eb25317a19d892",
+      "reference": [
+        "domain:project-source",
+        "/source_59eb8d03efea005720fdae40"
+      ],
+      "origin": {
+        "start": 23964,
+        "end": 23968,
+        "line": 611,
+        "textHash": "59eb8d03efea005720fdae40892c6af870d97447c154cea57be5dc99a5e69f0a"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "storyline\u0000故事线",
+      "key": "/source_9bc35b320053bcfc4c3d7b84",
+      "sourceHash": "34392246624beed9fbf94103e1580da8ddc6df1305ae180888f3c04e23fc7024",
+      "reference": [
+        "domain:editor-ui",
+        "/RegisteredTextReplacePanel_51c22471"
+      ],
+      "origin": {
+        "start": 24128,
+        "end": 24133,
+        "line": 614,
+        "textHash": "51c2247145c16c1033f8305cc26d15b8eb13804f1ee78bc5ecde7f01992ded15"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-stage\u0000上一阶段",
+      "key": "/source_638d92009aa8d350fffd8544",
+      "sourceHash": "519e672527b8aa80989077bdac5ef64184d9c2e30dfcecd083fc55cd54583923",
+      "reference": [
+        "domain:project-source",
+        "/source_638d92009aa8d350fffd8544"
+      ],
+      "origin": {
+        "start": 24213,
+        "end": 24219,
+        "line": 615,
+        "textHash": "638d92009aa8d350fffd8544502b47a02fc34f8fd33263aa833a76cabf2940d9"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "story-stage\u0000下一阶段",
+      "key": "/source_bf6d85b276eb6baa9e6968c4",
+      "sourceHash": "2e43307474fe20497b78cca38f2e14d55076dd63e3e5928b61420bdd5a57cbf1",
+      "reference": [
+        "domain:project-source",
+        "/source_bf6d85b276eb6baa9e6968c4"
+      ],
+      "origin": {
+        "start": 24308,
+        "end": 24314,
+        "line": 616,
+        "textHash": "bf6d85b276eb6baa9e6968c45d966bf552e6296405870b636997ba36897b44e0"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 24399,
+        "end": 24403,
+        "line": 617,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 24458,
+        "end": 24462,
+        "line": 618,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 24639,
+        "end": 24643,
+        "line": 623,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "fast-travel-point\u0000快速旅行点",
+      "key": "/source_348e66ffd24899d1d9687bf7",
+      "sourceHash": "846b4bb73c6ac2977bb783507f43ea5ff9a5046b6c2559b8a81aa5b14e636ff7",
+      "reference": [
+        "domain:project-source",
+        "/source_348e66ffd24899d1d9687bf7"
+      ],
+      "origin": {
+        "start": 24702,
+        "end": 24709,
+        "line": 624,
+        "textHash": "348e66ffd24899d1d9687bf786c4fd9515a9c67c2203d73d3cc9d06b1a4a648b"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 24880,
+        "end": 24884,
+        "line": 627,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000起点",
+      "key": "/source_5491701e1c3a8cfd9553d76c",
+      "sourceHash": "fffefb7c293779104d08cc401050382b84a2048009c105641be5bf1628046441",
+      "reference": [
+        "domain:project-source",
+        "/source_5491701e1c3a8cfd9553d76c"
+      ],
+      "origin": {
+        "start": 25009,
+        "end": 25013,
+        "line": 630,
+        "textHash": "5491701e1c3a8cfd9553d76c787e62fcb3987bc98a4f41adf17ce1d9fda79df8"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000终点",
+      "key": "/source_129b7f6241e038ccb5cde2c8",
+      "sourceHash": "e9c6bee5d8081d979b94d32ddec7d0ac9a3aa75f7466e07d7fb6628466338974",
+      "reference": [
+        "domain:project-source",
+        "/source_129b7f6241e038ccb5cde2c8"
+      ],
+      "origin": {
+        "start": 25075,
+        "end": 25079,
+        "line": 631,
+        "textHash": "129b7f6241e038ccb5cde2c89026ea36606e7866db21df363743a222a2477aa2"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 25233,
+        "end": 25237,
+        "line": 634,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 25291,
+        "end": 25295,
+        "line": 635,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 25475,
+        "end": 25479,
+        "line": 640,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 25636,
+        "end": 25640,
+        "line": 643,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 25801,
+        "end": 25805,
+        "line": 646,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 25960,
+        "end": 25964,
+        "line": 649,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "storyline\u0000故事线",
+      "key": "/source_9bc35b320053bcfc4c3d7b84",
+      "sourceHash": "34392246624beed9fbf94103e1580da8ddc6df1305ae180888f3c04e23fc7024",
+      "reference": [
+        "domain:editor-ui",
+        "/RegisteredTextReplacePanel_51c22471"
+      ],
+      "origin": {
+        "start": 26139,
+        "end": 26144,
+        "line": 654,
+        "textHash": "51c2247145c16c1033f8305cc26d15b8eb13804f1ee78bc5ecde7f01992ded15"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 26262,
+        "end": 26266,
+        "line": 655,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 26321,
+        "end": 26325,
+        "line": 656,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-stage\u0000任务阶段",
+      "key": "/source_d2f2242680dadaaf3f86c0fe",
+      "sourceHash": "958c1eb613448ac742a0dba189d987296d127cc25b219aa568e969a658418f31",
+      "reference": [
+        "domain:project-source",
+        "/source_d2f2242680dadaaf3f86c0fe"
+      ],
+      "origin": {
+        "start": 26384,
+        "end": 26390,
+        "line": 657,
+        "textHash": "d2f2242680dadaaf3f86c0feee4ce08afbd982e441dd3984df8f75e12bbe439f"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 26526,
+        "end": 26530,
+        "line": 660,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-stage\u0000上一阶段",
+      "key": "/source_638d92009aa8d350fffd8544",
+      "sourceHash": "519e672527b8aa80989077bdac5ef64184d9c2e30dfcecd083fc55cd54583923",
+      "reference": [
+        "domain:project-source",
+        "/source_638d92009aa8d350fffd8544"
+      ],
+      "origin": {
+        "start": 26581,
+        "end": 26587,
+        "line": 661,
+        "textHash": "638d92009aa8d350fffd8544502b47a02fc34f8fd33263aa833a76cabf2940d9"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-stage\u0000下一阶段",
+      "key": "/source_bf6d85b276eb6baa9e6968c4",
+      "sourceHash": "2e43307474fe20497b78cca38f2e14d55076dd63e3e5928b61420bdd5a57cbf1",
+      "reference": [
+        "domain:project-source",
+        "/source_bf6d85b276eb6baa9e6968c4"
+      ],
+      "origin": {
+        "start": 26652,
+        "end": 26658,
+        "line": 662,
+        "textHash": "bf6d85b276eb6baa9e6968c45d966bf552e6296405870b636997ba36897b44e0"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-objective\u0000目标",
+      "key": "/source_5ff3eb2b714fce20590d97d4",
+      "sourceHash": "ccaca9c09e067d0f55dc2fd88a1a1b98185b17ca65d42ca12c01ee1efd978869",
+      "reference": [
+        "domain:short-novel",
+        "/cardGoal"
+      ],
+      "origin": {
+        "start": 26719,
+        "end": 26723,
+        "line": 663,
+        "textHash": "57060c88a36bf3d073db72f91153d060b56ca2ee56d1b0291c8e2794cc998865"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 26875,
+        "end": 26879,
+        "line": 666,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-stage\u0000任务阶段",
+      "key": "/source_d2f2242680dadaaf3f86c0fe",
+      "sourceHash": "958c1eb613448ac742a0dba189d987296d127cc25b219aa568e969a658418f31",
+      "reference": [
+        "domain:project-source",
+        "/source_d2f2242680dadaaf3f86c0fe"
+      ],
+      "origin": {
+        "start": 26930,
+        "end": 26936,
+        "line": 667,
+        "textHash": "d2f2242680dadaaf3f86c0feee4ce08afbd982e441dd3984df8f75e12bbe439f"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "requirement\u0000内容需求",
+      "key": "/source_b15ed2f1bf018603ded5222b",
+      "sourceHash": "b0e524c74688a8d90c4e3a0ba374ee6dd3f781e5c42109818767667397c543a5",
+      "reference": [
+        "domain:product-production",
+        "/production588"
+      ],
+      "origin": {
+        "start": 26993,
+        "end": 26999,
+        "line": 668,
+        "textHash": "f8e86c956a3b06cb2c5dc4dd2412f36fc920335c0de849a8cd88f6ca968b42dc"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "storyline\u0000故事线",
+      "key": "/source_9bc35b320053bcfc4c3d7b84",
+      "sourceHash": "34392246624beed9fbf94103e1580da8ddc6df1305ae180888f3c04e23fc7024",
+      "reference": [
+        "domain:editor-ui",
+        "/RegisteredTextReplacePanel_51c22471"
+      ],
+      "origin": {
+        "start": 27339,
+        "end": 27344,
+        "line": 676,
+        "textHash": "51c2247145c16c1033f8305cc26d15b8eb13804f1ee78bc5ecde7f01992ded15"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 27462,
+        "end": 27466,
+        "line": 677,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-stage\u0000任务阶段",
+      "key": "/source_d2f2242680dadaaf3f86c0fe",
+      "sourceHash": "958c1eb613448ac742a0dba189d987296d127cc25b219aa568e969a658418f31",
+      "reference": [
+        "domain:project-source",
+        "/source_d2f2242680dadaaf3f86c0fe"
+      ],
+      "origin": {
+        "start": 27521,
+        "end": 27527,
+        "line": 678,
+        "textHash": "d2f2242680dadaaf3f86c0feee4ce08afbd982e441dd3984df8f75e12bbe439f"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "reward\u0000奖励",
+      "key": "/source_821431cd7e851c15d41b5826",
+      "sourceHash": "357193fa80c86ab82130dec06e53c1a2348ff81621bfa067e1edc069dcbeb9d5",
+      "reference": [
+        "domain:product-production",
+        "/production586"
+      ],
+      "origin": {
+        "start": 27612,
+        "end": 27616,
+        "line": 679,
+        "textHash": "a2191178067236f3c40da085e3b9eb8e5da7818b2c29cbc3a235a7bb036659e6"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "condition\u0000前置条件",
+      "key": "/source_03c2827b3f016d3d97e142a1",
+      "sourceHash": "1c1897f8c007d2063c599dcb56023ae94671c506fd1ad6de1b51c55a765d2496",
+      "reference": [
+        "domain:project-source",
+        "/source_03c2827b3f016d3d97e142a1"
+      ],
+      "origin": {
+        "start": 27701,
+        "end": 27707,
+        "line": 680,
+        "textHash": "03c2827b3f016d3d97e142a1fcc498528135c635563ccd3c25a0c6db13b0f9df"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "effect\u0000奖励效果",
+      "key": "/source_3de3ad110ac3589d9e020c83",
+      "sourceHash": "5a45d29d6449c7f8ae9f9f9a02974cf900384e1c7c5744f049c4081e8e97c9c9",
+      "reference": [
+        "domain:project-source",
+        "/source_3de3ad110ac3589d9e020c83"
+      ],
+      "origin": {
+        "start": 27787,
+        "end": 27793,
+        "line": 681,
+        "textHash": "3de3ad110ac3589d9e020c83e975676848ecffd34021596fe7da8c9db8c3d5a0"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "action\u0000领取动作",
+      "key": "/source_4659a9eac56871204096a33d",
+      "sourceHash": "2e5dab26cda7bd7d350431abb1a73f596319b607308cdbddc580bef06257b9e7",
+      "reference": [
+        "domain:project-source",
+        "/source_4659a9eac56871204096a33d"
+      ],
+      "origin": {
+        "start": 27861,
+        "end": 27867,
+        "line": 682,
+        "textHash": "4659a9eac56871204096a33d7f129840b4e9c157e80e3a9345e4338bed6277c2"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "action\u0000接受动作",
+      "key": "/source_844201023ce56a8e791037b9",
+      "sourceHash": "29207392726104d75c4558006d23a57808e8ea9aa9e3d9aa49c8eaa12a56750b",
+      "reference": [
+        "domain:project-source",
+        "/source_844201023ce56a8e791037b9"
+      ],
+      "origin": {
+        "start": 27933,
+        "end": 27939,
+        "line": 683,
+        "textHash": "844201023ce56a8e791037b926f8a367ad8fabc3ef35001a3974caa9928d90c4"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "action\u0000放弃动作",
+      "key": "/source_da8cf987f7d4b9819a22a5fd",
+      "sourceHash": "07fbcbcad5fb5649e61ba65c8fecbe08ccda85891e4ab376e7220b0c12fd85e5",
+      "reference": [
+        "domain:project-source",
+        "/source_da8cf987f7d4b9819a22a5fd"
+      ],
+      "origin": {
+        "start": 28006,
+        "end": 28012,
+        "line": 684,
+        "textHash": "da8cf987f7d4b9819a22a5fda6a6d06d17a7d6b1f9f8c66c057989449d9f0c76"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "action\u0000过期动作",
+      "key": "/source_d76ef46001d7dc14c1462562",
+      "sourceHash": "1ace36b07f25e915e75b41b6decda434328d774a3820ae9301d43986d4d4b74d",
+      "reference": [
+        "domain:project-source",
+        "/source_d76ef46001d7dc14c1462562"
+      ],
+      "origin": {
+        "start": 28080,
+        "end": 28086,
+        "line": 685,
+        "textHash": "d76ef46001d7dc14c1462562194f175e1fbe8279825a22aaeb33658150520503"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 28236,
+        "end": 28240,
+        "line": 688,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-objective\u0000目标",
+      "key": "/source_5ff3eb2b714fce20590d97d4",
+      "sourceHash": "ccaca9c09e067d0f55dc2fd88a1a1b98185b17ca65d42ca12c01ee1efd978869",
+      "reference": [
+        "domain:short-novel",
+        "/cardGoal"
+      ],
+      "origin": {
+        "start": 28318,
+        "end": 28322,
+        "line": 689,
+        "textHash": "57060c88a36bf3d073db72f91153d060b56ca2ee56d1b0291c8e2794cc998865"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "condition\u0000完成条件",
+      "key": "/source_a15ac5fba81cdeab33a195d7",
+      "sourceHash": "2881483d44c0470f7b336d37d50277a9591acfe0ca56842f1dbe92c950ff372b",
+      "reference": [
+        "domain:project-source",
+        "/source_a15ac5fba81cdeab33a195d7"
+      ],
+      "origin": {
+        "start": 28415,
+        "end": 28421,
+        "line": 690,
+        "textHash": "a15ac5fba81cdeab33a195d7fa7a4f982e631b01b7c07e48f7f9087ee6d37154"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "action\u0000完成动作",
+      "key": "/source_1d763651207f7c48330b5f0c",
+      "sourceHash": "be1aee0526e724aa29a2c921a17b4bb19696631f1d75f15441e2855bf5632ab8",
+      "reference": [
+        "domain:project-source",
+        "/source_1d763651207f7c48330b5f0c"
+      ],
+      "origin": {
+        "start": 28499,
+        "end": 28505,
+        "line": 691,
+        "textHash": "1d763651207f7c48330b5f0ca98e43ddcc9c7d08509ae44c4dbd61e792415db4"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 28662,
+        "end": 28666,
+        "line": 694,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-stage\u0000任务阶段",
+      "key": "/source_d2f2242680dadaaf3f86c0fe",
+      "sourceHash": "958c1eb613448ac742a0dba189d987296d127cc25b219aa568e969a658418f31",
+      "reference": [
+        "domain:project-source",
+        "/source_d2f2242680dadaaf3f86c0fe"
+      ],
+      "origin": {
+        "start": 28744,
+        "end": 28750,
+        "line": 695,
+        "textHash": "d2f2242680dadaaf3f86c0feee4ce08afbd982e441dd3984df8f75e12bbe439f"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "requirement\u0000内容需求",
+      "key": "/source_b15ed2f1bf018603ded5222b",
+      "sourceHash": "b0e524c74688a8d90c4e3a0ba374ee6dd3f781e5c42109818767667397c543a5",
+      "reference": [
+        "domain:product-production",
+        "/production588"
+      ],
+      "origin": {
+        "start": 28834,
+        "end": 28840,
+        "line": 696,
+        "textHash": "f8e86c956a3b06cb2c5dc4dd2412f36fc920335c0de849a8cd88f6ca968b42dc"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "action\u0000支持动作",
+      "key": "/source_fd4bdf6e7cc61e2d4363a222",
+      "sourceHash": "69811a0029fa8770d8c097c5548c05da73a0d5bb2ced68b1f390f4153533d401",
+      "reference": [
+        "domain:project-source",
+        "/source_fd4bdf6e7cc61e2d4363a222"
+      ],
+      "origin": {
+        "start": 28937,
+        "end": 28943,
+        "line": 697,
+        "textHash": "fd4bdf6e7cc61e2d4363a2227efa7466f557f2649c3e48743af055ac536bdcb1"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "condition\u0000完成条件",
+      "key": "/source_a15ac5fba81cdeab33a195d7",
+      "sourceHash": "2881483d44c0470f7b336d37d50277a9591acfe0ca56842f1dbe92c950ff372b",
+      "reference": [
+        "domain:project-source",
+        "/source_a15ac5fba81cdeab33a195d7"
+      ],
+      "origin": {
+        "start": 29012,
+        "end": 29018,
+        "line": 698,
+        "textHash": "a15ac5fba81cdeab33a195d7fa7a4f982e631b01b7c07e48f7f9087ee6d37154"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "action\u0000完成动作",
+      "key": "/source_1d763651207f7c48330b5f0c",
+      "sourceHash": "be1aee0526e724aa29a2c921a17b4bb19696631f1d75f15441e2855bf5632ab8",
+      "reference": [
+        "domain:project-source",
+        "/source_1d763651207f7c48330b5f0c"
+      ],
+      "origin": {
+        "start": 29096,
+        "end": 29102,
+        "line": 699,
+        "textHash": "1d763651207f7c48330b5f0ca98e43ddcc9c7d08509ae44c4dbd61e792415db4"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 29563,
+        "end": 29567,
+        "line": 710,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000常驻地点",
+      "key": "/source_fc1919a07b3ebcfec55e204c",
+      "sourceHash": "98cea6850fccc5f63df0530898e153f3934bd94910ded197013e18550f31ec81",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_location"
+      ],
+      "origin": {
+        "start": 29621,
+        "end": 29627,
+        "line": 711,
+        "textHash": "1e302bb60d3c7eb7964102c380d9f95cbbe9e465cceb5836ac5a8a27f8079362"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "skill\u0000技能",
+      "key": "/source_99aea2f9131ad6dad0e5f8ee",
+      "sourceHash": "b9760b49a97cdbcd1c1c38128b8e21d2b79223d1a480229c796094e71901ae38",
+      "reference": [
+        "domain:project-source",
+        "/source_99aea2f9131ad6dad0e5f8ee"
+      ],
+      "origin": {
+        "start": 29689,
+        "end": 29693,
+        "line": 712,
+        "textHash": "99aea2f9131ad6dad0e5f8eeea0746886e0de673cb2c9cae977e7e39f1889d54"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 29850,
+        "end": 29854,
+        "line": 715,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 29908,
+        "end": 29912,
+        "line": 716,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-objective\u0000任务目标",
+      "key": "/source_f617beed33b049918b00a621",
+      "sourceHash": "d057f2b4c77ae54bd4c0d3fa1d3beec8c548c5628af08c3cca8e912e80bfea76",
+      "reference": [
+        "domain:project-source",
+        "/source_f617beed33b049918b00a621"
+      ],
+      "origin": {
+        "start": 29970,
+        "end": 29976,
+        "line": 717,
+        "textHash": "f617beed33b049918b00a621c3a22285257710d0ea581ea43f0d80d13a3e6d55"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "enemy\u0000敌人",
+      "key": "/source_40a2cbbccefbaab34741d4d2",
+      "sourceHash": "900ee6dd3f5c8f7f3263ea2392af405bf380a07c3812852bd7078d52d1f9dba7",
+      "reference": [
+        "domain:project-source",
+        "/source_40a2cbbccefbaab34741d4d2"
+      ],
+      "origin": {
+        "start": 30047,
+        "end": 30051,
+        "line": 718,
+        "textHash": "40a2cbbccefbaab34741d4d21bd5f924180e800104c50537b43c30efbdc41c23"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "item\u0000物品",
+      "key": "/source_64c7ae4a491326c7da0d5fc0",
+      "sourceHash": "b6b43fc2e91a027e4e8d853efe2a180688030885b8f5ff8cbf68efc28d46670c",
+      "reference": [
+        "domain:state-card",
+        "/categoryItem"
+      ],
+      "origin": {
+        "start": 30329,
+        "end": 30333,
+        "line": 724,
+        "textHash": "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "skill\u0000技能",
+      "key": "/source_99aea2f9131ad6dad0e5f8ee",
+      "sourceHash": "b9760b49a97cdbcd1c1c38128b8e21d2b79223d1a480229c796094e71901ae38",
+      "reference": [
+        "domain:project-source",
+        "/source_99aea2f9131ad6dad0e5f8ee"
+      ],
+      "origin": {
+        "start": 30430,
+        "end": 30434,
+        "line": 725,
+        "textHash": "99aea2f9131ad6dad0e5f8eeea0746886e0de673cb2c9cae977e7e39f1889d54"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "enemy\u0000敌人",
+      "key": "/source_40a2cbbccefbaab34741d4d2",
+      "sourceHash": "900ee6dd3f5c8f7f3263ea2392af405bf380a07c3812852bd7078d52d1f9dba7",
+      "reference": [
+        "domain:project-source",
+        "/source_40a2cbbccefbaab34741d4d2"
+      ],
+      "origin": {
+        "start": 30602,
+        "end": 30606,
+        "line": 728,
+        "textHash": "40a2cbbccefbaab34741d4d21bd5f924180e800104c50537b43c30efbdc41c23"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "item\u0000物品",
+      "key": "/source_64c7ae4a491326c7da0d5fc0",
+      "sourceHash": "b6b43fc2e91a027e4e8d853efe2a180688030885b8f5ff8cbf68efc28d46670c",
+      "reference": [
+        "domain:state-card",
+        "/categoryItem"
+      ],
+      "origin": {
+        "start": 30691,
+        "end": 30695,
+        "line": 729,
+        "textHash": "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 30911,
+        "end": 30915,
+        "line": 734,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000制作地点",
+      "key": "/source_eadf0d6e496565ce215ebe22",
+      "sourceHash": "2bbcd2ed42ef351f8f089161da69797900e97b99c870d276913d82ca9ba3631b",
+      "reference": [
+        "domain:project-source",
+        "/source_eadf0d6e496565ce215ebe22"
+      ],
+      "origin": {
+        "start": 30969,
+        "end": 30975,
+        "line": 735,
+        "textHash": "eadf0d6e496565ce215ebe227bf0a4b48a02b9b86f0990f665c9c32bd6547fa4"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "item\u0000材料",
+      "key": "/source_52bb423ed41a2837b89c1286",
+      "sourceHash": "d7106d71faaaf6cc006d7ad61481d97b538f698bdfb822c04309358c76080b64",
+      "reference": [
+        "domain:codex-fields",
+        "/field_artifact_type_option_6"
+      ],
+      "origin": {
+        "start": 31041,
+        "end": 31045,
+        "line": 736,
+        "textHash": "e140c977bfb9051c1efa53ba15be72ff8cc7cef32bd12ddad2861a0d258a25e0"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "item\u0000产物",
+      "key": "/source_faa3e87e26be0348bfee8000",
+      "sourceHash": "b7fc6449d018681c86c2645cf9d4ada952d1ebddd2ae81225f021c995ea4546a",
+      "reference": [
+        "domain:project-source",
+        "/source_faa3e87e26be0348bfee8000"
+      ],
+      "origin": {
+        "start": 31138,
+        "end": 31142,
+        "line": 737,
+        "textHash": "faa3e87e26be0348bfee800094598664c1c44e6230dc6baa751eec28d87187c7"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 31305,
+        "end": 31309,
+        "line": 740,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 31363,
+        "end": 31367,
+        "line": 741,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "item\u0000商品",
+      "key": "/source_58fdb0941f368f2b6f95d66b",
+      "sourceHash": "823851430e258bf0e6c8624fe0568616cc59cc325e0b442cd71334ed76888af6",
+      "reference": [
+        "domain:project-source",
+        "/source_58fdb0941f368f2b6f95d66b"
+      ],
+      "origin": {
+        "start": 31425,
+        "end": 31429,
+        "line": 742,
+        "textHash": "58fdb0941f368f2b6f95d66bae4b511c60942396e92303a195eabc5cf5278a96"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "faction\u0000势力",
+      "key": "/source_9de2cb2bda6773cfb41a3056",
+      "sourceHash": "bc5c482964289ce9891e1b5f9cb501f4f86f02324b5c6079cf32b3591b5e3a9b",
+      "reference": [
+        "domain:state-card",
+        "/categoryFaction"
+      ],
+      "origin": {
+        "start": 31706,
+        "end": 31710,
+        "line": 748,
+        "textHash": "289ae58790a76428e4441010bf9f078c5b93274e6738efd77aa1669198cc1fc5"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000常驻地点",
+      "key": "/source_fc1919a07b3ebcfec55e204c",
+      "sourceHash": "98cea6850fccc5f63df0530898e153f3934bd94910ded197013e18550f31ec81",
+      "reference": [
+        "domain:canon-context",
+        "/field_characters_location"
+      ],
+      "origin": {
+        "start": 31789,
+        "end": 31795,
+        "line": 749,
+        "textHash": "1e302bb60d3c7eb7964102c380d9f95cbbe9e465cceb5836ac5a8a27f8079362"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 31857,
+        "end": 31861,
+        "line": 750,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 31915,
+        "end": 31919,
+        "line": 751,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "character\u0000角色",
+      "key": "/source_1be1b87e201a88ce09544aef",
+      "sourceHash": "0e1257720d615f4ab8eb53f875b3e42fa9508c3503819dafe087ecf63daae64b",
+      "reference": [
+        "domain:canon-context",
+        "/table_characters"
+      ],
+      "origin": {
+        "start": 32057,
+        "end": 32061,
+        "line": 754,
+        "textHash": "c47b54e84e79d77fcdfe73e00633b201671bffd0700ef8052faae4a19bfaae77"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 32140,
+        "end": 32144,
+        "line": 755,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 32344,
+        "end": 32348,
+        "line": 760,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "fast-travel-point\u0000快速旅行点",
+      "key": "/source_348e66ffd24899d1d9687bf7",
+      "sourceHash": "846b4bb73c6ac2977bb783507f43ea5ff9a5046b6c2559b8a81aa5b14e636ff7",
+      "reference": [
+        "domain:project-source",
+        "/source_348e66ffd24899d1d9687bf7"
+      ],
+      "origin": {
+        "start": 32434,
+        "end": 32441,
+        "line": 761,
+        "textHash": "348e66ffd24899d1d9687bf786c4fd9515a9c67c2203d73d3cc9d06b1a4a648b"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 32620,
+        "end": 32624,
+        "line": 764,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 32789,
+        "end": 32793,
+        "line": 767,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 32847,
+        "end": 32851,
+        "line": 768,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 32909,
+        "end": 32913,
+        "line": 769,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 33096,
+        "end": 33100,
+        "line": 774,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 33178,
+        "end": 33182,
+        "line": 775,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 33315,
+        "end": 33319,
+        "line": 778,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 33374,
+        "end": 33378,
+        "line": 779,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-seed\u0000升级模板",
+      "key": "/source_53a1a9281566a3b9e672b5be",
+      "sourceHash": "b43ff56501ec05108518c79eb621d065a360d9ef96b139a53d3c2897ffe562fc",
+      "reference": [
+        "domain:project-source",
+        "/source_53a1a9281566a3b9e672b5be"
+      ],
+      "origin": {
+        "start": 33437,
+        "end": 33443,
+        "line": 780,
+        "textHash": "53a1a9281566a3b9e672b5be7b243210496dc22616be698f8414b2834fc48d8a"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "region\u0000地区",
+      "key": "/source_0fa6dd0ad1b959316d864893",
+      "sourceHash": "1dc93e8381fbc9c7e4b36de48f480b0b5436ffc763d4681618b881da3530ca33",
+      "reference": [
+        "domain:product-production",
+        "/production603"
+      ],
+      "origin": {
+        "start": 33642,
+        "end": 33646,
+        "line": 785,
+        "textHash": "0b5daa927681e86358f4cd3b74e55df326f598e68980e27f282662529e309c40"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "location\u0000地点",
+      "key": "/source_71546465045041b61ccc8cdc",
+      "sourceHash": "5f3e2f71dc5caec190d72d9e7e377771f92c19f0ee964d255fdc46e25da49179",
+      "reference": [
+        "domain:detail-ui",
+        "/fieldLocation"
+      ],
+      "origin": {
+        "start": 33700,
+        "end": 33704,
+        "line": 786,
+        "textHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest\u0000任务",
+      "key": "/source_f63fecd6a525b4704b917704",
+      "sourceHash": "dfea10df85124117f7289c4247d7291457df122c5a4ee62dfc7200b4cdcb7523",
+      "reference": [
+        "domain:product-production",
+        "/production599"
+      ],
+      "origin": {
+        "start": 33762,
+        "end": 33766,
+        "line": 787,
+        "textHash": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-stage\u0000任务阶段",
+      "key": "/source_d2f2242680dadaaf3f86c0fe",
+      "sourceHash": "958c1eb613448ac742a0dba189d987296d127cc25b219aa568e969a658418f31",
+      "reference": [
+        "domain:project-source",
+        "/source_d2f2242680dadaaf3f86c0fe"
+      ],
+      "origin": {
+        "start": 33844,
+        "end": 33850,
+        "line": 788,
+        "textHash": "d2f2242680dadaaf3f86c0feee4ce08afbd982e441dd3984df8f75e12bbe439f"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "quest-objective\u0000任务目标",
+      "key": "/source_f617beed33b049918b00a621",
+      "sourceHash": "d057f2b4c77ae54bd4c0d3fa1d3beec8c548c5628af08c3cca8e912e80bfea76",
+      "reference": [
+        "domain:project-source",
+        "/source_f617beed33b049918b00a621"
+      ],
+      "origin": {
+        "start": 33934,
+        "end": 33940,
+        "line": 789,
+        "textHash": "f617beed33b049918b00a621c3a22285257710d0ea581ea43f0d80d13a3e6d55"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "character\u0000角色",
+      "key": "/source_1be1b87e201a88ce09544aef",
+      "sourceHash": "0e1257720d615f4ab8eb53f875b3e42fa9508c3503819dafe087ecf63daae64b",
+      "reference": [
+        "domain:canon-context",
+        "/table_characters"
+      ],
+      "origin": {
+        "start": 34032,
+        "end": 34036,
+        "line": 790,
+        "textHash": "c47b54e84e79d77fcdfe73e00633b201671bffd0700ef8052faae4a19bfaae77"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "character\u0000参与角色",
+      "key": "/source_e54a28a40776c31764b5740c",
+      "sourceHash": "3f51533acd0b202a0fd8604eb6949b2cb1675647f819e648b09c60d48b08a61e",
+      "reference": [
+        "domain:project-source",
+        "/source_e54a28a40776c31764b5740c"
+      ],
+      "origin": {
+        "start": 34115,
+        "end": 34121,
+        "line": 791,
+        "textHash": "e54a28a40776c31764b5740c2e96057f6ef244f2a2e25ad63bb564fee6a4c85f"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "interaction\u0000地图交互",
+      "key": "/source_d418d2d5da77287d384cdcdc",
+      "sourceHash": "e1deb417f4f11516e03f46a841ce2d6fefbee746cdd7c3a18e526fe2a4d67f94",
+      "reference": [
+        "domain:product-production",
+        "/production591"
+      ],
+      "origin": {
+        "start": 34207,
+        "end": 34213,
+        "line": 792,
+        "textHash": "b8077ac81684017272f83273bc6f05c7f85c186c2fd8a37fbd052b957c5ebae9"
+      }
+    },
+    {
+      "role": "reference",
+      "id": "event\u0000随机事件",
+      "key": "/source_f8b3819f8bab0ca828c674cd",
+      "sourceHash": "59786fbe77c113d39ae507d10225abd99c2a67e08466454ffbba1dc38b1580d8",
+      "reference": [
+        "domain:project-source",
+        "/source_f8b3819f8bab0ca828c674cd"
+      ],
+      "origin": {
+        "start": 34304,
+        "end": 34310,
+        "line": 793,
+        "textHash": "f8b3819f8bab0ca828c674cd1de8151cf92cd9a7d5b5bb6eae67b732029d3f90"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "image",
+      "key": "/source_cafca8fd070613c841d4741f",
+      "sourceHash": "52493f60bfe8fdf38816d67583bf404cd0382261cacefe3062b481c080ff8496",
+      "reference": [
+        "domain:project-source",
+        "/source_cafca8fd070613c841d4741f"
+      ],
+      "origin": {
+        "start": 34567,
+        "end": 34573,
+        "line": 800,
+        "textHash": "cafca8fd070613c841d4741f07b40e7d9521bf629a39c8d4938541f60be9e4de"
+      }
+    },
+    {
+      "role": "artifact",
+      "id": "audio",
+      "key": "/source_24ca46b6534a49a46d60d667",
+      "sourceHash": "8c422d1f5a567295f71a89fb20dd731a2abff4371d14867587fecd3156dcb34a",
+      "reference": [
+        "domain:project-source",
+        "/source_24ca46b6534a49a46d60d667"
+      ],
+      "origin": {
+        "start": 34576,
+        "end": 34582,
+        "line": 800,
+        "textHash": "24ca46b6534a49a46d60d66755789cc4998be4f56f364416a195c6e9e994dfdd"
+      }
+    }
+  ],
+  "wholeProjectAccepted": false
+}
