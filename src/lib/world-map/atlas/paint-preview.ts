@@ -109,6 +109,7 @@ export async function generateAtlasPaintPreview(input: {
   height: number
   signal?: AbortSignal
   assertBeforeDispatch?: () => Promise<void>
+  onRequestStart?: () => void
 }): Promise<AtlasPaintPackageV2> {
   const geometry = parseAtlasReference(structuredClone(input.geometry))
   if (geometry.width / geometry.height < 1 / 3 || geometry.width / geometry.height > 6) throw Error('此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。')
@@ -130,16 +131,17 @@ export async function generateAtlasPaintPreview(input: {
     async () => {
       if (input.assertBeforeDispatch) await input.assertBeforeDispatch()
       input.signal?.throwIfAborted()
+      const transport = { signal: input.signal, onRequestStart: input.onRequestStart }
       if (binding.provider === 'gemini') {
-        return requestGeminiReferenceImageV1({ binding, prompt, reference, ratio: frame.ratio, signal: input.signal })
+        return requestGeminiReferenceImageV1({ binding, prompt, reference, ratio: frame.ratio, ...transport })
       }
       if (binding.provider === 'agnes') {
         return requestAgnesReferenceImageV1({ binding, prompt: prompt
           + ' Preserve the entire reference frame, including narrow sea padding at the edges. Do not crop or zoom.',
-          reference, ratio: frame.ratio, signal: input.signal })
+          reference, ratio: frame.ratio, ...transport })
       }
       return requestOpenAICompatibleImageEditV1({ binding, prompt,
-        reference, width: frame.width, height: frame.height, signal: input.signal })
+        reference, width: frame.width, height: frame.height, ...transport })
     },
     { category: 'geography.world-map-paint' }, input.signal)
   input.signal?.throwIfAborted()

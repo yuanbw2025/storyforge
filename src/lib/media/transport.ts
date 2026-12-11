@@ -62,6 +62,7 @@ export async function requestOpenAICompatibleImageEditV1(input: {
   width: number
   height: number
   signal?: AbortSignal
+  onRequestStart?: () => void
 }): Promise<ArrayBuffer> {
   assertGenerationAvailable()
   if (input.reference.type !== 'image/png' || !input.reference.size || input.reference.size > MAX_BYTES
@@ -74,6 +75,8 @@ export async function requestOpenAICompatibleImageEditV1(input: {
   body.append('n', '1')
   body.append('size', `${input.width}x${input.height}`)
   body.append('image', input.reference, 'map-reference.png')
+  input.signal?.throwIfAborted()
+  input.onRequestStart?.()
   const response = await fetch(`${input.binding.baseUrl}/images/edits`, {
     method: 'POST', body, signal: input.signal,
     headers: { Authorization: `Bearer ${input.binding.apiKey}` },
@@ -89,6 +92,7 @@ export async function requestAgnesReferenceImageV1(input: {
   reference: Blob
   ratio: string
   signal?: AbortSignal
+  onRequestStart?: () => void
 }): Promise<ArrayBuffer> {
   assertGenerationAvailable()
   if (input.reference.type !== 'image/png' || !input.reference.size || input.reference.size > MAX_BYTES
@@ -99,6 +103,7 @@ export async function requestAgnesReferenceImageV1(input: {
   let binary = ''
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
   input.signal?.throwIfAborted()
+  input.onRequestStart?.()
   const response = await fetch(`${input.binding.baseUrl}/images/generations`, {
     method: 'POST', signal: input.signal, credentials: 'omit',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.binding.apiKey}` },
@@ -114,6 +119,7 @@ export async function requestAgnesReferenceImageV1(input: {
 export async function requestGeminiReferenceImageV1(input: {
   binding: { baseUrl: string; apiKey: string; model: string }
   prompt: string; reference: Blob; ratio: string; signal?: AbortSignal
+  onRequestStart?: () => void
 }): Promise<ArrayBuffer> {
   assertGenerationAvailable()
   if (input.reference.type !== 'image/png' || !input.reference.size || input.reference.size > MAX_BYTES
@@ -127,6 +133,7 @@ export async function requestGeminiReferenceImageV1(input: {
   let binary = ''
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
   input.signal?.throwIfAborted()
+  input.onRequestStart?.()
   const response = await fetch(url, { method: 'POST', credentials: 'omit', signal: input.signal,
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': input.binding.apiKey, 'Api-Revision': '2026-05-20' },
     body: JSON.stringify({ model: input.binding.model, input: [{ type: 'text', text: input.prompt },

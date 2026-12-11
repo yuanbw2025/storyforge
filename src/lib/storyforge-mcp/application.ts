@@ -880,6 +880,7 @@ export class McpApplication {
   private readonly productMediaScans = new Map<string, { controller: AbortController; done: Promise<McpResult>;
     progress: { completed: number; total: number } }>()
   private readonly attachments = new McpAttachments()
+  private readonly atlasPaintRequests = new Map<string, { controller: AbortController; settled: Promise<void> }>()
   private readonly coverImageRequests = new Map<number, { controller: AbortController; settled: Promise<void> }>()
   private proseStreamActive = false
   private chapterAfterActive = false
@@ -1031,6 +1032,7 @@ export class McpApplication {
     this.pending.clear()
     this.creatorCalibrationFailures.clear()
     this.attachments.clear()
+    for (const request of this.atlasPaintRequests.values()) request.controller.abort()
     this.atlasPaintCandidates?.clear()
     this.styleCalibrationDrafts?.clear()
     this.publishApprovals()
@@ -3383,6 +3385,7 @@ export class McpApplication {
       }
       return result
     }
+    if (row.name === 'storyforge_world_map_paint_generate' && row.state === 'needs_verification' && row.result) return result
     if (row.state === 'candidate_ready' && (row.name === 'storyforge_world_map_paint_generate' || row.name === 'storyforge_world_map_paint_import')
       && !this.atlasPaintCandidates?.has(row.id)) {
       return { state: 'not_available', operationId: row.id, message: 'The authoring session’s map art candidate is unavailable.' }
@@ -8685,6 +8688,13 @@ export class McpApplication {
     assertMcpAuthorization(this.auth)
     const target = await this.findOperation(id)
     if (!target) throw mcpUnavailable()
+    const paint = this.atlasPaintRequests.get(id)
+    if (paint) {
+      await readAuthorizedWorkspace(this.auth)
+      paint.controller.abort()
+      await paint.settled
+      return this.getOperation(id)
+    }
     const voice = this.voiceActivities.get(id)
     if (voice) {
       await readAuthorizedWorkspace(this.auth)
@@ -9033,6 +9043,12 @@ export class McpApplication {
     let geographyClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
     let clipboardWritten = false
     let voiceStarted = false
+    const paintController = command.name === 'storyforge_world_map_paint_generate' ? new AbortController() : undefined
+    let settlePaint = () => {}
+    if (paintController) {
+      const settled = new Promise<void>(resolve => { settlePaint = resolve })
+      this.atlasPaintRequests.set(id, { controller: paintController, settled })
+    }
     try {
       // Start the browser permission check on the author's click. Supply the exact bytes after validating the saved revision.
       if (command.name === 'storyforge_geography_image_prompt_copy') geographyClipboard = beginNativeClipboardTextWrite()
@@ -9252,7 +9268,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_document_reference_derived_start'
         || command.name === 'storyforge_open_world_player_model_start'
-        || command.name === 'storyforge_work_cover_image_generate'
+        || command.name === 'storyforge_work_cover_image_generate' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
         || command.name === 'storyforge_longform_book_start' || command.name === 'storyforge_longform_book_continue'
         || command.name === 'storyforge_longform_conversation_send' || command.name === 'storyforge_longform_conversation_start'
@@ -9447,6 +9463,10 @@ export class McpApplication {
     } finally {
       geographyClipboard?.cancel()
       this.executing.delete(id)
+      if (paintController) {
+        this.atlasPaintRequests.delete(id)
+        settlePaint()
+      }
     }
   }
 
@@ -9910,8 +9930,9 @@ export class McpApplication {
         if (file?.kind !== 'atlas-paint') throw mcpUnavailable()
         return { state: 'candidate_ready', result: await session.import(this.auth, owner, target, row.id, file) }
       }
-      if (pending.atlasPaint?.oldArtHash === undefined) throw mcpUnavailable()
-      return { state: 'candidate_ready', result: await session.generate(this.auth, owner, target, row.id, pending.atlasPaint.oldArtHash, pending.model) }
+      const signal = this.atlasPaintRequests.get(row.id)?.controller.signal
+      if (!signal || pending.atlasPaint?.oldArtHash === undefined) throw mcpUnavailable()
+      return session.generate(this.auth, owner, target, row.id, pending.atlasPaint.oldArtHash, pending.model, signal)
     }
     if (command.name === 'storyforge_world_map_paint_read') {
       const { describeMcpPaintCandidate, exportMcpAtlasPaintCandidate } = await import('./atlas-paint')

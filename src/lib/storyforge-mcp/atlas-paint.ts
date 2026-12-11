@@ -8,6 +8,7 @@ import { generateAtlasPaintPreview, type AtlasPaintPreview, readAtlasPaintFileFo
 import { loadAtlasSymbols } from '../world-map/atlas/symbols'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
+import type { McpResult } from './receipts'
 import { readMcpAtlas } from './atlas'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
@@ -121,7 +122,7 @@ export class McpAtlasPaintCandidates {
   }
 
   private async stage(auth: McpAuthorization, owner: Owner, target: AtlasTarget, candidateId: string,
-    art: AtlasPaintPreview, oldArtHash: string | null, options: { sourceSha256?: string; preserveReturnedImage?: boolean }) {
+    art: AtlasPaintPreview, oldArtHash: string | null, options: { sourceSha256?: string; preserveReturnedImage?: boolean; signal?: AbortSignal }) {
     const { sourceSha256, preserveReturnedImage } = options
     let staleAtReceipt: boolean | undefined
     try {
@@ -132,6 +133,7 @@ export class McpAtlasPaintCandidates {
     }
     const candidateHash = await hashCanonicalValue({ target, art, oldArtHash, sourceSha256 })
     await readAuthorizedWorkspace(auth)
+    options.signal?.throwIfAborted()
     this.assertRoom()
     const candidate = { candidateId, candidateHash, expiresAt: Date.now() + CANDIDATE_AGE_MS,
       target, art, oldArtHash, sourceSha256, staleAtReceipt }
@@ -143,28 +145,44 @@ export class McpAtlasPaintCandidates {
     return this.stage(auth, owner, target, candidateId, file.art, file.oldArtHash, { sourceSha256: file.digest })
   }
 
-  async generate(auth: McpAuthorization, owner: Owner, target: AtlasTarget, candidateId: string, oldArtHash: string | null, model?: PaintModel) {
-    this.assertRoom()
-    const { view } = await checkMcpPaintBasis(owner, target, oldArtHash)
-    const assertBeforeDispatch = async () => {
-      assertMcpAuthorization(auth)
-      if (!model || model.hash !== (await captureMcpAtlasImageModel()).hash) {
-        throw new McpActionError('conflict', 'The selected atlas image connection changed. Request approval again.')
+  async generate(auth: McpAuthorization, owner: Owner, target: AtlasTarget, candidateId: string,
+    oldArtHash: string | null, model: PaintModel | undefined, stopSignal: AbortSignal): Promise<McpResult> {
+    const signal = AbortSignal.any([stopSignal, auth.signal, AbortSignal.timeout(90_000)])
+    let requestStarted = false
+    try {
+      signal.throwIfAborted()
+      this.assertRoom()
+      const { view } = await checkMcpPaintBasis(owner, target, oldArtHash)
+      const assertBeforeDispatch = async () => {
+        assertMcpAuthorization(auth)
+        if (!model || model.hash !== (await captureMcpAtlasImageModel()).hash) {
+          throw new McpActionError('conflict', 'The selected atlas image connection changed. Request approval again.')
+        }
+        await checkMcpPaintBasis(await readAuthorizedWorkspace(auth), target, oldArtHash)
       }
-      await checkMcpPaintBasis(await readAuthorizedWorkspace(auth), target, oldArtHash)
+      await assertBeforeDispatch()
+      const captured = await readAtlasImageModel()
+      if (!model || captured.model.hash !== model.hash) throw new McpActionError('conflict', 'The selected atlas image connection changed.')
+      const { connection, native } = captured
+      const sheet = target.style === 'sketch' ? undefined : await loadAtlasSymbols(target.symbols).catch(() => undefined)
+      signal.throwIfAborted()
+      const frame = await renderAtlasPaintReferenceV1({ geometry: view.geometry, seed: view.seed, style: target.style, sheet })
+      const art = await generateAtlasPaintPreview({ geometry: view.geometry, seed: view.seed,
+        ...frame, style: target.style, symbols: target.symbols, aiConfig: native,
+        protocol: connection.protocol, imageModel: connection.model, signal, assertBeforeDispatch,
+        onRequestStart: () => { requestStarted = true },
+      })
+      const result = await this.stage(auth, owner, target, candidateId, art, oldArtHash, { preserveReturnedImage: true, signal })
+      return { state: 'candidate_ready', result }
+    } catch (error) {
+      if (!signal.aborted) throw error
+      return requestStarted
+        ? { state: 'needs_verification',
+          message: 'Stopped waiting for the atlas image. The request may have reached the provider. Check the result before retrying.',
+          result: { stoppedWaiting: true, providerRequestStarted: true } }
+        : { state: 'cancelled', message: 'Stopped the atlas image request before contacting the provider.',
+          result: { stoppedWaiting: true, providerRequestStarted: false } }
     }
-    await assertBeforeDispatch()
-    const captured = await readAtlasImageModel()
-    if (!model || captured.model.hash !== model.hash) throw new McpActionError('conflict', 'The selected atlas image connection changed.')
-    const { connection, native } = captured
-    const sheet = target.style === 'sketch' ? undefined : await loadAtlasSymbols(target.symbols).catch(() => undefined)
-    const frame = await renderAtlasPaintReferenceV1({ geometry: view.geometry, seed: view.seed, style: target.style, sheet })
-    const signal = AbortSignal.any([auth.signal, AbortSignal.timeout(90_000)])
-    const art = await generateAtlasPaintPreview({ geometry: view.geometry, seed: view.seed,
-      ...frame, style: target.style, symbols: target.symbols, aiConfig: native,
-      protocol: connection.protocol, imageModel: connection.model, signal, assertBeforeDispatch,
-    })
-    return this.stage(auth, owner, target, candidateId, art, oldArtHash, { preserveReturnedImage: true })
   }
 
   get(input: CandidateIdentity) {

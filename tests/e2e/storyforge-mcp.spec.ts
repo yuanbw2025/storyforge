@@ -21521,12 +21521,21 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
     return canvas.toDataURL('image/png').split(',')[1]
   }, [long.worldNodeId, world.worldNodeId])
   let requests = 0
+  let holdImageResponse: Promise<void> | undefined
+  let delayedImageReplied = false
   await page.route(baseUrl + '/images/edits', async route => {
     requests++
     const sent = route.request().postDataBuffer()
     expect(sent?.includes('map-reference.png')).toBe(true)
     expect(sent?.includes(model)).toBe(true)
-    await route.fulfill({ json: { data: [{ b64_json: upload }] } })
+    const wait = holdImageResponse
+    if (wait) await wait
+    const reply = route.fulfill({ json: { data: [{ b64_json: upload }] } })
+    if (!wait) await reply
+    else {
+      await reply.catch(() => undefined)
+      delayedImageReplied = true
+    }
   })
   for (const [index, source] of [long, world].entries()) {
     await page.goto('./home/settings?project=' + source.projectId)
@@ -21576,7 +21585,7 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
         operationId = request.operationId!
       }
       const generated = await waitForOperation(client, operationId, 'candidate_ready')
-      expect(requests).toBe(1)
+      expect(requests).toBe(index === 0 ? 1 : 2)
       expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject({ artwork: 'unavailable' })
       const candidate = { candidateId: generated.result?.candidateId, candidateHash: generated.result?.candidateHash }
       const read = await invoke(client, 'world_map_paint_read', { ...candidate, requestKey: 'atlas-candidate-disclosure' })
@@ -21595,9 +21604,40 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
       await simulateMcpReplyLoss(page, adopt.operationId!)
       expect(await invoke(client, 'operation_get', { operationId: adopt.operationId })).toMatchObject({ state: 'committed', result: adopted.result })
       expect((await invoke(client, 'operation_get', { operationId })).state).toBe('not_available')
+      let stopped: ToolResponse | undefined
+      if (index === 0) {
+        const withdrawn = await invoke(client, 'world_map_paint_generate', { ...target, requestKey: 'atlas-withdraw-pending-approval' })
+        expect(withdrawn.state).toBe('awaiting_author')
+        expect((await invoke(client, 'operation_cancel', { operationId: withdrawn.operationId })).state).toBe('cancelled')
+        expect(requests).toBe(1)
+
+        let releaseImageResponse = () => {}
+        holdImageResponse = new Promise<void>(resolve => { releaseImageResponse = resolve })
+        const interrupted = { ...target, requestKey: 'atlas-stop-after-image-dispatch' }
+        try {
+          const running = await invoke(client, 'world_map_paint_generate', interrupted)
+          expect(running.state).toBe('awaiting_author')
+          await approve()
+          await expect.poll(() => requests).toBe(2)
+          stopped = await invoke(client, 'operation_cancel', { operationId: running.operationId })
+          expect(stopped).toMatchObject({
+            state: 'needs_verification', operationId: running.operationId,
+            result: { stoppedWaiting: true, providerRequestStarted: true },
+          })
+          expect(await invoke(client, 'world_map_paint_generate', interrupted)).toEqual(stopped)
+          expect(requests).toBe(2)
+        } finally {
+          holdImageResponse = undefined
+          releaseImageResponse()
+        }
+        await expect.poll(() => delayedImageReplied).toBe(true)
+        expect(await invoke(client, 'operation_get', { operationId: stopped.operationId })).toEqual(stopped)
+        expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject(adopted.result!)
+      }
       await client.close()
       await page.reload()
       client = await connect(page, '授权操作当前工作区')
+      if (stopped) expect(await invoke(client, 'operation_get', { operationId: stopped.operationId })).toEqual(stopped)
       expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject(adopted.result!)
       const exportCommand = await invoke(client, 'world_map_basemap_export', { ...target, artHash: adopted.result?.artHash, requestKey: 'atlas-verified-adopted-package' })
       await approve()
