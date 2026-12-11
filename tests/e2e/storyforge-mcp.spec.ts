@@ -23079,7 +23079,7 @@ async function checkNativeAtlasExports(page: Page, purpose: 'independent-work' |
     return { ownerKey, art }
   }, { projectId: source.projectId, worldNodeId: source.worldNodeId })
   await page.goto('./home/settings?project=' + source.projectId)
-  const client = await connect(page, '授权读取当前工作区')
+  let client = await connect(page, '授权操作当前工作区')
   try {
     const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
     const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
@@ -23191,6 +23191,68 @@ async function checkNativeAtlasExports(page: Page, purpose: 'independent-work' |
     expect((await waitForOperation(client, pending.operationId!, 'conflict')).result?.attachment).toBeUndefined()
     const changed = await invoke(client, 'world_map_atlas_describe', { ...args, geometry: 'saved-reference' })
     expect(changed.result).toMatchObject({ artwork: { state: 'stale', source: { createdAt: 2 } } })
+
+    const modeState = (view: Record<string, unknown> = args) => invoke(client, 'world_map_paint_state', view)
+    const requestMode = (requestKey: string, mode: 'procedural' | 'artwork', expectedModeRevision: unknown, overrides: Record<string, unknown> = {}) =>
+      invoke(client, 'world_map_paint_mode_change', { ...args, ...overrides, requestKey, mode, expectedModeRevision })
+    const staleMode = await modeState({ ...args, geometry: 'saved-reference' })
+    expect(staleMode.result).toMatchObject({ artwork: 'stale', displayMode: 'procedural' })
+    expect((await requestMode('mode-stale-artwork', 'artwork', staleMode.result?.modeRevision, { geometry: 'saved-reference' })).state)
+      .toBe('conflict')
+    const opening = await invoke(client, 'workspace_open', { page: 'map', requestKey: 'open-live-atlas-mode-controls' })
+    expect(opening.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, opening.operationId!, 'completed')
+    const openAtlas = async () => {
+      await page.getByRole('button', { name: '地图图集', exact: true }).click()
+      await page.getByLabel('选择地图', { exact: true }).selectOption(String(source.worldNodeId))
+    }
+    await openAtlas()
+    const modeSelect = page.getByLabel('地图制作方式', { exact: true })
+    await expect(modeSelect).toHaveValue('ai')
+    const beforeMode = await modeState()
+    const preservedHash = beforeMode.result?.artHash
+    expect(beforeMode.result).toMatchObject({ artwork: 'adopted', displayMode: 'artwork', modeRevision: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await requestMode('mode-wrong-map-owner', 'procedural', beforeMode.result?.modeRevision, { worldNodeId: wrong.worldNodeId })).state)
+      .toBe('not_available')
+    const stalePreference = await requestMode('mode-author-changes-preference', 'procedural', beforeMode.result?.modeRevision)
+    expect(stalePreference.state).toBe('awaiting_author')
+    await expect(dialog.getByText('已保存的增强底图 → 程序绘制', { exact: true })).toBeVisible()
+    await expect(modeSelect).toHaveValue('ai')
+    await page.evaluate(async ({ ownerKey, art }) => {
+      const path = '/storyforge/src/lib/authoring/atlas-view-cache.ts'
+      const { rememberAtlasViewMode } = await import(path) as typeof import('../../src/lib/authoring/atlas-view-cache')
+      rememberAtlasViewMode(ownerKey, art.style, art.symbols, false)
+    }, native)
+    await approve()
+    await waitForOperation(client, stalePreference.operationId!, 'conflict')
+    await expect(modeSelect).toHaveValue('native')
+
+    const restoreMode = await requestMode('mode-show-saved-map-art', 'artwork', (await modeState()).result?.modeRevision)
+    expect(restoreMode.state).toBe('awaiting_author')
+    await approve()
+    const restoredMode = await waitForOperation(client, restoreMode.operationId!, 'committed')
+    expect(restoredMode.result).toMatchObject({ displayMode: 'artwork', artHash: preservedHash })
+    await expect(modeSelect).toHaveValue('ai')
+    await expect(page.getByText('当前显示：AI 增强（地貌范围约束）', { exact: true })).toBeVisible()
+    const disable = { ...args, requestKey: 'mode-show-procedural-map', mode: 'procedural', expectedModeRevision: restoredMode.result?.modeRevision }
+    const hideArtwork = await invoke(client, 'world_map_paint_mode_change', disable)
+    expect(hideArtwork.state).toBe('awaiting_author')
+    await approve()
+    const savedMode = await waitForOperation(client, hideArtwork.operationId!, 'committed')
+    expect(savedMode.result).toMatchObject({ displayMode: 'procedural', artwork: 'adopted', artHash: preservedHash })
+    await expect(modeSelect).toHaveValue('native')
+    await expect(page.getByText('当前显示：程序绘制', { exact: true })).toBeVisible()
+    expect((await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })).result?.revision).toBe(args.expectedRevision)
+    await client.close()
+    await page.reload()
+    await openAtlas()
+    await expect(modeSelect).toBeEnabled()
+    await expect(modeSelect).toHaveValue('native')
+    await page.goto('./home/settings?project=' + source.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'world_map_paint_mode_change', disable)).toEqual(savedMode)
+    expect((await modeState()).result).toMatchObject({ displayMode: 'procedural', artHash: preservedHash, modeRevision: savedMode.result?.modeRevision })
   } finally {
     await client.close()
   }

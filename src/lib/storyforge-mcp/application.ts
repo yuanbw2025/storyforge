@@ -230,6 +230,7 @@ type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & 
   oldArtHash?: string | null
   candidateHash?: string
   image?: string
+  modeChange?: { from: 'procedural' | 'artwork'; to: McpToolArguments['storyforge_world_map_paint_mode_change']['mode'] }
 }
 type FactConsent = {
   subject: string; predicate: string; value: string; quote?: string;
@@ -5385,6 +5386,13 @@ export class McpApplication {
       pending.target = [pending.target, view.nodeName].filter(Boolean).join(' / ')
       pending.mapPath = view.path
     }
+    if (command.name === 'storyforge_world_map_paint_mode_change') {
+      const { mcpPaintTarget, prepareMcpPaintMode } = await import('./atlas-paint')
+      const { current, status } = await prepareMcpPaintMode(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, current.view.nodeName].filter(Boolean).join(' / ')
+      pending.mapPath = current.view.path
+      pending.atlasPaint = { ...mcpPaintTarget(command.args), modeChange: { from: status.displayMode, to: command.args.mode } }
+    }
     if (command.name === 'storyforge_world_map_paint_import' || command.name === 'storyforge_world_map_paint_generate'
       || command.name === 'storyforge_world_map_paint_remove') {
       const api = await import('./atlas-paint')
@@ -6236,6 +6244,7 @@ export class McpApplication {
         || command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_adopt'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
+        || command.name === 'storyforge_world_map_paint_mode_change'
         || command.name === 'storyforge_short_novel_release_publish'
         || command.name === 'storyforge_longform_completion_commit'
         || command.name === 'storyforge_short_novel_authoring_write'
@@ -6699,6 +6708,10 @@ export class McpApplication {
     if (command.name === 'storyforge_world_map_paint_remove') {
       const { removeMcpAtlasPaint } = await import('./atlas-paint')
       return { state: 'committed', result: await removeMcpAtlasPaint(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_world_map_paint_mode_change') {
+      const { applyMcpPaintMode } = await import('./atlas-paint')
+      return { state: 'committed', result: await applyMcpPaintMode(owner, this.auth, command.args) }
     }
     if (command.name === 'storyforge_work_append_original') {
       if (file?.kind !== 'original' || !row.nativeVolumeUid) throw mcpUnavailable()

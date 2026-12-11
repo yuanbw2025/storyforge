@@ -22,8 +22,27 @@ export function atlasViewModeKey(owner: string | undefined, style: AtlasViewStyl
   return 'storyforge-atlas-view-mode:' + owner + ':' + style + ':' + symbols
 }
 
+export const ATLAS_VIEW_MODE_CHANGED = 'storyforge-atlas-view-mode-changed-v1'
+export type AtlasViewMode = 'procedural' | 'artwork'
+
+export function readAtlasViewMode(owner: string | undefined, style: AtlasViewStyle, symbols: AtlasSymbolStyle): AtlasViewMode | null {
+  try {
+    const mode = localStorage.getItem(atlasViewModeKey(owner, style, symbols))
+    if (mode === 'native') return 'procedural'
+    if (mode === 'ai') return 'artwork'
+  } catch { /* Restore the default in the map viewer if the preference is unavailable. */ }
+  return null
+}
+
 export function rememberAtlasViewMode(owner: string | undefined, style: AtlasViewStyle, symbols: AtlasSymbolStyle, enhanced: boolean) {
-  try { localStorage.setItem(atlasViewModeKey(owner, style, symbols), enhanced ? 'ai' : 'native') } catch { /* The image cache has its own error state. */ }
+  const key = atlasViewModeKey(owner, style, symbols)
+  const value = enhanced ? 'ai' : 'native'
+  try {
+    if (localStorage.getItem(key) === value) return true
+    localStorage.setItem(key, value)
+  } catch { return false }
+  window.dispatchEvent(new CustomEvent(ATLAS_VIEW_MODE_CHANGED, { detail: key }))
+  return true
 }
 
 function cacheKey(owner: string, style: AtlasViewStyle, symbols: AtlasSymbolStyle) {

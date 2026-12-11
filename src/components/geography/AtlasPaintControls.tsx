@@ -9,7 +9,7 @@ import { generateAtlasPaintPreview, readAtlasPaintFile, readAtlasPaintFileForSty
 import { atlasTerrainHash, createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../../lib/world-map/atlas/paint-package'
 import { atlasImageConfig, atlasImageConnectionProblem, defaultAtlasImageConnection, readAtlasImageConnection,
   resolveAtlasImagePresetV1, saveAtlasImageConnection, type AtlasImageConnection } from '../../lib/world-map/atlas/image-connection'
-import { atlasViewModeKey, readAtlasView, rememberAtlasViewMode, removeAtlasView, saveAtlasView } from '../../lib/authoring/atlas-view-cache'
+import { ATLAS_VIEW_MODE_CHANGED, atlasViewModeKey, readAtlasView, readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView } from '../../lib/authoring/atlas-view-cache'
 import type { AtlasViewStyle } from '../../lib/world-map/atlas/view-style'
 import type { AtlasSymbolStyle } from '../../lib/world-map/atlas/symbols'
 
@@ -66,14 +66,30 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
         const image = new Image(); image.src = art.image; await image.decode()
         if (epoch.current !== ticket) return
         setAccepted({ art, image, key }); setSaved(!entry.error)
-        let active = true
-        try { active = localStorage.getItem(modeKey) !== 'native' } catch { /* Restore adopted image by default. */ }
+        const active = readAtlasViewMode(ownerKey, style, symbols) !== 'procedural'
         setEnabled(active); if (active) onChange(image, art)
       } catch (cause) { if (epoch.current === ticket) setError(cause instanceof Error ? cause.message : String(cause)) }
       finally { if (epoch.current === ticket) setRestoring(false) }
     })()
     return invalidate
-  }, [key, ownerKey, geometry, seed, style, symbols, onChange, invalidate, modeKey])
+  }, [key, ownerKey, geometry, seed, style, symbols, onChange, invalidate])
+
+  useEffect(() => {
+    if (!ownerKey || !accepted || !saved) return
+    const syncMode = (event: Event) => {
+      const changedKey = event instanceof StorageEvent ? event.key : (event as CustomEvent<string>).detail
+      if (changedKey !== modeKey) return
+      const showArtwork = readAtlasViewMode(ownerKey, style, symbols) !== 'procedural'
+      setEnabled(showArtwork)
+      onChange(showArtwork ? accepted.image : undefined, showArtwork ? accepted.art : undefined)
+    }
+    window.addEventListener(ATLAS_VIEW_MODE_CHANGED, syncMode)
+    window.addEventListener('storage', syncMode)
+    return () => {
+      window.removeEventListener(ATLAS_VIEW_MODE_CHANGED, syncMode)
+      window.removeEventListener('storage', syncMode)
+    }
+  }, [ownerKey, accepted, saved, modeKey, onChange, style, symbols])
 
   const changeConnection = (next: AtlasImageConnection) => {
     setConnection(next)

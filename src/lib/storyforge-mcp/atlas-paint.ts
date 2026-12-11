@@ -1,7 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
-import { readAtlasView, rememberAtlasViewMode, removeAtlasView, saveAtlasView } from '../authoring/atlas-view-cache'
+import { readAtlasView, readAtlasViewMode, rememberAtlasViewMode, removeAtlasView, saveAtlasView, type AtlasViewMode } from '../authoring/atlas-view-cache'
 import { atlasImageConfig, atlasImageConnectionProblem, readAtlasImageConnection, resolveAtlasImagePresetV1 } from '../world-map/atlas/image-connection'
 import { createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../world-map/atlas/paint-package'
 import { generateAtlasPaintPreview, type AtlasPaintPreview, readAtlasPaintFileForStyleV1, renderAtlasPaintReferenceV1 } from '../world-map/atlas/paint-preview'
@@ -11,10 +11,11 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import type { McpResult } from './receipts'
 import { readMcpAtlas } from './atlas'
 import { hashMcpFile } from './attachments'
-import { assertMcpAuthorization, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
 type AtlasTarget = McpToolArguments['storyforge_world_map_paint_state']
+type PaintModeChange = McpToolArguments['storyforge_world_map_paint_mode_change']
 type CandidateIdentity = Pick<McpToolArguments['storyforge_world_map_paint_adopt'], 'candidateId' | 'candidateHash'>
 type PaintState = Awaited<ReturnType<typeof readAtlasPaintState>>
 
@@ -53,24 +54,64 @@ async function readAtlasPaintState(owner: Owner, target: AtlasTarget) {
   const entry = await readAtlasView(view.ownerKey, target.style, target.symbols, { persistedOnly: true })
   const oldArt = entry?.art
   return { view, oldArt, oldArtHash: oldArt ? await hashCanonicalValue(oldArt) : null,
-    committedOperationId: entry?.operationId }
+    committedOperationId: entry?.operationId,
+    modePreference: readAtlasViewMode(view.ownerKey, target.style, target.symbols) }
 }
 
 function describePaintState(target: AtlasTarget, state: PaintState) {
   const { view, oldArt, oldArtHash } = state
+  const artwork = oldArt ? (oldArt.geometryHash === view.terrainHash ? 'adopted' : 'stale') : 'unavailable'
   return {
     worldNodeId: target.worldNodeId, expectedRevision: target.expectedRevision, geometry: target.geometry ?? 'automatic',
     style: target.style, symbols: target.symbols, terrainHash: view.terrainHash, artHash: oldArtHash,
-    artwork: oldArt ? (oldArt.geometryHash === view.terrainHash ? 'adopted' : 'stale') : 'unavailable', source: oldArt?.source,
+    artwork, source: oldArt?.source,
     path: view.path,
   }
+}
+
+async function describePaintMode(target: AtlasTarget, state: PaintState) {
+  const { expectedRevision, style, symbols, geometry = 'automatic' } = target
+  const modeRevision = await hashCanonicalValue({ owner: state.view.ownerKey, expectedRevision, style, symbols, geometry,
+    artHash: state.oldArtHash, modePreference: state.modePreference })
+  const cached = describePaintState(target, state)
+  const displayMode: AtlasViewMode = cached.artwork === 'adopted' && state.modePreference !== 'procedural' ? 'artwork' : 'procedural'
+  return { ...cached, displayMode, modeRevision }
 }
 
 export async function describeMcpPaintState(owner: Owner, target: AtlasTarget) {
   const current = await readAtlasPaintState(owner, target)
   const { connection, problem } = getAtlasImagePreset()
-  return { ...describePaintState(target, current),
+  return { ...await describePaintMode(target, current),
     imageConnection: { available: !problem, protocol: connection.protocol, model: connection.model, reason: problem || undefined } }
+}
+
+function paintModeConflict() {
+  return new McpActionError('conflict', 'The atlas artwork or display mode changed. Read the current view and request confirmation again.')
+}
+
+export async function prepareMcpPaintMode(owner: Owner, input: PaintModeChange) {
+  const current = await readAtlasPaintState(owner, input)
+  const status = await describePaintMode(input, current)
+  if (status.modeRevision !== input.expectedModeRevision) throw paintModeConflict()
+  if (input.mode === 'artwork' && status.artwork !== 'adopted') {
+    throw new McpActionError('conflict', 'The selected terrain has no current saved artwork.')
+  }
+  return { current, status }
+}
+
+export async function applyMcpPaintMode(owner: Owner, auth: McpAuthorization, input: PaintModeChange) {
+  const { current } = await prepareMcpPaintMode(owner, input)
+  await assertWorkspaceCommitAuthority(auth)
+  const key = current.view.ownerKey
+  const { style, symbols, mode } = input
+  if (readAtlasViewMode(key, style, symbols) !== current.modePreference) throw paintModeConflict()
+  assertMcpAuthorization(auth)
+  if (!rememberAtlasViewMode(key, style, symbols, mode === 'artwork')) {
+    throw new McpActionError('not_available', 'StoryForge could not save the native atlas display preference in this browser.')
+  }
+  const modePreference = readAtlasViewMode(key, style, symbols)
+  if (modePreference !== mode) throw paintModeConflict()
+  return describePaintMode(input, { ...current, modePreference })
 }
 
 export async function checkMcpPaintBasis(owner: Owner, target: AtlasTarget, expectedArtHash: string | null) {

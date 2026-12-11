@@ -521,6 +521,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_paint_import: '选择地图美术底图或底图包',
   storyforge_world_map_paint_read: '向连接的客户端披露地图美术候选',
   storyforge_world_map_paint_adopt: '采纳选定的地图底图',
+  storyforge_world_map_paint_mode_change: '切换地图图集的显示方式',
   storyforge_world_map_paint_reject: '丢弃选定的地图底图候选',
   storyforge_world_map_paint_remove: '移除已保存的本机地图底图',
   storyforge_world_map_reference_import: '导入地图参考布局',
@@ -540,6 +541,7 @@ const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
 }
 const ATLAS_STYLES = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
 const ATLAS_SYMBOL_STYLES = { watercolor: '水彩图标', ink: '墨线图标' }
+const ATLAS_DISPLAY_MODES = { procedural: { zh: '程序绘制', en: 'Procedural rendering' }, artwork: { zh: '已保存的增强底图', en: 'Saved artwork' } }
 const SHORT_NOVEL_STAGES = {
   brief: '创作意图', 'story-design': '故事设计', 'scene-plan': '章节卡', 'chapter-draft': '章节正文',
   'continuity-review': '连续性审校', 'targeted-rewrite': '按审校问题重写',
@@ -2585,6 +2587,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {approval.atlasPaint && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{zh ? ATLAS_STYLES[approval.atlasPaint.style] : approval.atlasPaint.style} · {zh ? ATLAS_SYMBOL_STYLES[approval.atlasPaint.symbols] : approval.atlasPaint.symbols}
         {' · '}{approval.atlasPaint.geometry === 'saved-reference' ? (zh ? '已保存的参考布局' : 'Saved reference') : (zh ? '程序地图布局' : 'Procedural layout')}</p>
+      {approval.atlasPaint.modeChange && <p>{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.from][zh ? 'zh' : 'en']}
+        {' → '}{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.to][zh ? 'zh' : 'en']}</p>}
       {approval.atlasPaint.candidateHash && <p className="break-all">{zh ? '候选校验' : 'Candidate hash'} <code>{approval.atlasPaint.candidateHash}</code></p>}
       {approval.name === 'storyforge_world_map_paint_generate' && <p>{zh
         ? '应用会向所列图片连接发送一张由选定布局渲染的地形参考图，可能产生费用。结果等待作者核对。'
