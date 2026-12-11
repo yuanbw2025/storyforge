@@ -1783,6 +1783,7 @@ export type ParsedMcpTool = {
 export type McpToolIssue = { ok: false; state: 'not_available' | 'invalid_input'; message: string }
 
 // eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
+export function isProjectMcpTool(name: string): boolean
 export function parseMcpTool(scope: McpGrantScope, name: string, input: unknown, product?: string): ParsedMcpTool | McpToolIssue
 // eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
 export function listMcpTools(scope: McpGrantScope, product?: string): {

@@ -21,7 +21,7 @@ const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
 const examples = ['device-example-play']
 const workshop = ['device-workshop']
-export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...communityRecruitment, ...onlineTabletop, ...feedback, ...promptAssets, ...examples, ...workshop])
+export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...feedback, ...promptAssets, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
 const usageClearTarget = z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('device') }),
   z.strictObject({ kind: z.literal('project'), projectId: id })])
@@ -4955,10 +4955,32 @@ function toolAppliesToProduct(name, product) {
   return required === undefined || /** @type {readonly string[]} */ (required).includes(product)
 }
 
+const derivedProductTools = [
+  'storyforge_adventure_',
+  'storyforge_avg_',
+  'storyforge_chat_',
+  'storyforge_community_lfg_',
+  'storyforge_device_example',
+  'storyforge_open_world_',
+  'storyforge_product_',
+  'storyforge_town_',
+  'storyforge_ttrpg_',
+]
+
+/** @param {string} name */
+export function isProjectMcpTool(name) {
+  return name !== 'storyforge_world_release_open_product' && !derivedProductTools.some(prefix => name.startsWith(prefix))
+}
+
+/** @param {string} scope @param {string} name @param {string[]} toolScopes @param {string | undefined} product */
+function canUseProjectTool(scope, name, toolScopes, product) {
+  return MCP_GRANT_SCOPES.includes(scope) && toolScopes.includes(scope) && isProjectMcpTool(name) && toolAppliesToProduct(name, product)
+}
+
 /** @param {string} scope @param {string} [product] */
 export function listMcpTools(scope, product) {
   return Object.entries(registry).flatMap(([name, tool]) => {
-    if (!tool.scopes.includes(scope) || !toolAppliesToProduct(name, product)) return []
+    if (!canUseProjectTool(scope, name, tool.scopes, product)) return []
     const { title, description, inputSchema, annotations } = tool
     return [{ name, title, description, inputSchema, annotations }]
   })
@@ -4967,7 +4989,7 @@ export function listMcpTools(scope, product) {
 /** @param {string} scope @param {string} name @param {unknown} input @param {string} [product] */
 export function parseMcpTool(scope, name, input, product) {
   const registered = Object.hasOwn(registry, name) ? registry[/** @type {keyof typeof registry} */ (name)] : undefined
-  if (!registered?.scopes.includes(scope) || !toolAppliesToProduct(name, product)) {
+  if (!registered || !canUseProjectTool(scope, name, registered.scopes, product)) {
     return /** @type {const} */ ({ ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' })
   }
   const parsed = registered.schema.safeParse(input)

@@ -30,7 +30,6 @@ import {
 } from '../../lib/types'
 import type { OnlineRoomJoinHandoffV1 } from '../../lib/online/http-transport'
 import { communityCatalogDecision } from '../../lib/community/catalog-access'
-import { StoryForgeMcpRecruitment } from '../settings/StoryForgeMcp'
 import LfgCenterPanel from './LfgCenterPanel'
 import CommunityReviewPanel from './CommunityReviewPanel'
 import CommunitySafetyPanel from './CommunitySafetyPanel'
@@ -499,8 +498,6 @@ export default function MarketplacePanel(props: {
       </div>}
       {reviewListingId && (() => { const listing = listings.find(item => item.listingId === reviewListingId); return listing ? <div className="mt-5"><CommunityReviewPanel client={communityClient} accessToken={accessToken} subjectType="release" releaseHash={listing.releaseHash} heading={`《${listing.title}》评价`} /></div> : null })()}
     </section> : mode === 'groups' ? <>
-      {canCreate && catalogDecision.enabled && communityClient && <StoryForgeMcpRecruitment baseUrl={communityClient.baseUrl}
-        accessToken={accessToken} scope={props.scope} worldGroupId={props.recruitmentWorldGroupId ?? null} />}
       <LfgCenterPanel
       client={communityClient}
       accessToken={accessToken}

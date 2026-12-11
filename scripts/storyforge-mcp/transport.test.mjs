@@ -6,33 +6,22 @@ import { fileURLToPath } from 'node:url'
 import { Client, SUBSCRIPTION_ID_META_KEY } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createStoryForgeMcpBroker } from './broker.mjs'
-import { listMcpTools } from './catalog.mjs'
+import { listMcpTools, parseMcpTool } from './catalog.mjs'
 import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
 import { WORKSHOP_TOOL_CHUNK_SIZE } from './workshop-tools.mjs'
 
-test('community and mounted tabletop grants expose only their exact authorized scopes', t => {
+test('the broker does not grant MCP access to product play or recruitment', t => {
   const broker = createStoryForgeMcpBroker()
   t.after(() => broker.close())
-  const owner = 'community-test-window'
-  assert.throws(() => broker.open(owner, 'community-lfg-discovery', 'upper.ttrpg'))
-  assert.throws(() => broker.open(owner, 'community-lfg-account', 'upper.avg'))
-  assert.throws(() => broker.open(owner, 'community-lfg-account'))
-  const publicGrant = broker.open(owner, 'community-lfg-discovery', 'platform.marketplace')
-  assert.ok(publicGrant.accessToken)
-  const account = broker.open(owner, 'community-lfg-account', 'platform.marketplace')
-  const selected = broker.open(owner, 'community-lfg-account', 'upper.ttrpg')
-  assert.ok(account.accessToken && selected.accessToken)
-  const names = (scope, product) => listMcpTools(scope, product).filter(tool => tool.name.startsWith('storyforge_community_lfg_')).map(tool => tool.name)
-  assert.deepEqual(names('community-lfg-discovery', 'platform.marketplace'), ['storyforge_community_lfg_discover'])
-  assert.ok(!names('community-lfg-account', 'platform.marketplace').includes('storyforge_community_lfg_prepare_room'))
-  assert.ok(names('community-lfg-account', 'upper.ttrpg').includes('storyforge_community_lfg_prepare_room'))
-  assert.deepEqual(names('workspace-author', 'upper.ttrpg'), [])
-  assert.throws(() => broker.open(owner, 'workspace-ttrpg-online', 'platform.marketplace'))
-  assert.throws(() => broker.open(owner, 'workspace-ttrpg-online'))
-  assert.ok(broker.open(owner, 'workspace-ttrpg-online', 'upper.ttrpg').accessToken)
-  const mounted = listMcpTools('workspace-ttrpg-online', 'upper.ttrpg').map(tool => tool.name)
-  assert.equal(mounted.filter(name => name.startsWith('storyforge_ttrpg_online_room_')).length, 7)
-  assert.ok(!mounted.includes('storyforge_community_lfg_change'))
+  for (const [scope, product] of [
+    ['community-lfg-discovery', 'platform.marketplace'],
+    ['community-lfg-account', 'upper.ttrpg'],
+    ['workspace-ttrpg-online', 'upper.ttrpg'],
+    ['device-example-play', undefined],
+  ]) {
+    assert.throws(() => broker.open('project-window', scope, product))
+    assert.deepEqual(listMcpTools(scope, product), [])
+  }
 })
 
 test('public community relay uses its native catalog without account credentials and gates both sides of the request', { timeout: 10_000 }, async t => {
@@ -152,7 +141,9 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.ok(!tools.some(tool => tool.name === 'storyforge_project_import_backup'))
   assert.ok(tools.some(tool => tool.name === 'storyforge_story_core_generate'))
   assert.ok(tools.some(tool => tool.name === 'storyforge_world_map_get'))
-  assert.ok(tools.some(tool => tool.name === 'storyforge_avg_player_view'))
+  assert.ok(!tools.some(tool => tool.name === 'storyforge_avg_player_view'))
+  const playerCall = await client.callTool({ name: 'storyforge_avg_player_view', arguments: { sessionId: 1 } })
+  assert.equal(playerCall.structuredContent?.state, 'not_available')
   assert.ok(!tools.some(tool => tool.name === 'storyforge_comic_status'))
   assert.ok(!tools.some(tool => tool.name === 'storyforge_short_novel_get'))
   assert.equal((await client.callTool({ name: 'storyforge_comic_status', arguments: {} })).structuredContent?.state, 'not_available')
@@ -200,10 +191,24 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.equal(structured.state, 'application_unavailable')
 })
 
-test('a World can expose playback of a native AVG session it owns', () => {
-  const tools = new Set(listMcpTools('workspace-author', 'world-engine').map(tool => tool.name))
-  assert.ok(tools.has('storyforge_avg_player_view'))
-  assert.ok(tools.has('storyforge_avg_player_action'))
+test('project scopes keep project import and maps and reject direct product calls', () => {
+  assert.ok(listMcpTools('project-import').some(tool => tool.name === 'storyforge_project_import_backup'))
+  for (const product of ['world-engine', 'independent.longform']) {
+    assert.ok(listMcpTools('workspace-author', product).some(tool => tool.name === 'storyforge_world_map_generate'))
+  }
+  for (const [product, name] of [
+    ['world-engine', 'storyforge_product_runtime_create'],
+    ['world-engine', 'storyforge_world_release_open_product'],
+    ['world-engine', 'storyforge_adventure_package_export'],
+    ['upper.ttrpg', 'storyforge_ttrpg_scripted_table_change'],
+    ['upper.avg', 'storyforge_avg_player_view'],
+    ['upper.character-interaction', 'storyforge_chat_player_send'],
+    ['upper.ai-town', 'storyforge_town_player_view'],
+    ['upper.text-open-world', 'storyforge_open_world_player_action'],
+  ]) {
+    assert.ok(!listMcpTools('workspace-author', product).some(tool => tool.name === name))
+    assert.equal(parseMcpTool('workspace-author', name, {}, product).state, 'not_available')
+  }
 })
 
 test('modern and legacy stdio clients receive the authorized Workshop tool changes', { timeout: 12_000 }, async t => {

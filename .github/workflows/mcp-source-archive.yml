@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - 'feat/storyforge-external-mcp-*'
+      - 'feat/storyforge-project-mcp-*'
     paths:
       - '.github/workflows/mcp-source-archive.yml'
 

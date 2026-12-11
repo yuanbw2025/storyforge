@@ -32,7 +32,6 @@ import { parseOnlineTtrpgRoomProjectionV1 } from "../../lib/online/ttrpg-project
 import { hashCanonicalValueInTransactionV1 } from '../../lib/agent/run/hash';
 import { registerMountedOnlineRoom, type MountedOnlineRoom, type OnlineRoomSetupMode, type OnlineRoomSetupReview } from '../../lib/online/mounted-room';
 import type { WorkspaceScope } from '../../lib/types';
-import { StoryForgeMcpOnlineRoom } from '../settings/StoryForgeMcp';
 import {
   currentProductPlatformEnvironmentV1,
   evaluateProductPlatformCapabilityV1,
@@ -700,7 +699,6 @@ export default function TtrpgOnlineRoomPanel(props: {
           {snapshot ? ` · #${snapshot.cursor}` : ""}
         </span>
       </div>
-      {mayRegister && props.sessionId && props.workspaceScope && <StoryForgeMcpOnlineRoom bindingKey={onlineBindingKey} roomId={roomId.trim()} />}
 
       {!member && props.initialHandoff?.releaseHash === props.releaseHash && (
         <p

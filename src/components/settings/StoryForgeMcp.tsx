@@ -22,7 +22,6 @@ import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/op
 import type { McpAvgAudioObservation, McpAvgAudition } from '../../lib/storyforge-mcp/avg-media-stage'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
 import type { McpGitHubConnectionDraft } from '../../lib/storyforge-mcp/device-cloud-backup'
-import type { CommunityRecruitmentDraft } from '../../lib/storyforge-mcp/community-recruitment'
 import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQualityChecks } from '../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { isMcpProductPlaytestConfirmed } from '../../lib/storyforge-mcp/production-playtest-attestation'
 import { createTextAdventurePlaytestAssessmentDraft, prepareTextAdventurePlaytestAssessment } from '../../lib/product-production/playtest-assessment'
@@ -4851,55 +4850,6 @@ function McpRemotePairingFields({ pairing, disabled, zh }: { pairing: ReturnType
   </div>
 }
 
-export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGroupId }: CommunityRecruitmentDraft) {
-  const context = useContext(McpContext)
-  const pairing = useMcpPairingControls(context)
-  const { lang } = useTranslation()
-  const zh = lang === 'zh-CN'
-  const connection = context?.connection?.app.auth.communityRecruitment
-  const disconnect = context?.disconnect
-  const bound = connection?.workspace?.scope
-  const browserEndpoint = baseUrl.trim().replace(/\/+$/, '')
-  const ownerChanged = Boolean(bound && (!scope || bound.projectId !== scope.projectId || bound.worldId !== scope.worldId || bound.workId !== scope.workId
-    || connection?.workspace?.worldGroupId !== worldGroupId))
-  useEffect(() => {
-    if (connection && (connection.baseUrl !== browserEndpoint || ownerChanged ||
-      connection.accessToken !== undefined && connection.accessToken !== accessToken?.trim())) disconnect?.()
-  }, [connection, browserEndpoint, ownerChanged, accessToken, disconnect])
-  if (!context) return null
-  if (connection) return <StoryForgeMcpSettings />
-  const draft = { baseUrl, accessToken, scope, worldGroupId }
-  return <section aria-label={zh ? '社区招募 MCP' : 'Community recruitment MCP'} className="mb-3 flex flex-wrap gap-2 text-sm">
-    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} zh={zh} />}
-    <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || Boolean(context.connection)}
-      onClick={() => pairing.open('community-lfg-discovery', undefined, draft)}>
-      {zh ? '授权浏览社区招募' : 'Authorize public recruitment'}
-    </button>
-    <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || Boolean(context.connection) || !accessToken?.trim()}
-      onClick={() => pairing.open('community-lfg-account', undefined, draft)}>
-      {zh ? '授权管理本账号招募和在线席位' : 'Authorize this account’s recruitment and seats'}
-    </button>
-    {context.notice && <p role="status">{context.notice}</p>}
-  </section>
-}
-
-export function StoryForgeMcpOnlineRoom({ bindingKey, roomId }: { bindingKey: string; roomId: string }) {
-  const context = useContext(McpContext)
-  const pairing = useMcpPairingControls(context)
-  const { lang } = useTranslation()
-  const zh = lang === 'zh-CN'
-  if (!context) return null
-  if (context.connection) return <StoryForgeMcpSettings />
-  return <section className="mt-3 text-sm" aria-label={zh ? '在线跑团 MCP' : 'Online tabletop MCP'}>
-    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} zh={zh} />}
-    <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || !roomId}
-      onClick={() => pairing.open('workspace-ttrpg-online', undefined, undefined, bindingKey)}>
-      {zh ? '授权操作当前在线房间' : 'Authorize this online room'}
-    </button>
-    {context.notice && <p role="status">{context.notice}</p>}
-  </section>
-}
-
 export function StoryForgeMcpSettings({ project, accountOnly = false }: { project?: Project | null; accountOnly?: boolean }) {
   const context = useContext(McpContext)
   const pairing = useMcpPairingControls(context)
@@ -5023,9 +4973,6 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-workshop') }}>
           {zh ? '授权管理本机工坊插件包' : 'Authorize local Workshop packages'}
-        </button>
-        <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-example-play') }}>
-          {zh ? '授权游玩内置作品' : 'Authorize built-in game play'}
         </button>
         </>}
       </div>

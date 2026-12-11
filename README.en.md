@@ -180,7 +180,7 @@ On the home page, open the top-right model/settings button (`模型与本地设�
 
 ### Connect Codex or an IDE to StoryForge
 
-Open **Settings → StoryForge MCP** in the local development, desktop or portable app. Use general settings to authorize library access, workspace creation or import. For a specific project, open its settings and authorize that workspace. Copy the configuration for Codex, VS Code or another stdio MCP client into the client's user settings. In VS Code, use **MCP: Open User Configuration**.
+StoryForge MCP gives clients access to authoring projects. Open **Settings → StoryForge MCP** in the local development, desktop or portable app. Use general settings to authorize library access, workspace creation or import. For a specific project, open its settings and authorize that workspace. Copy the configuration for Codex, VS Code or another stdio MCP client into the client's user settings. In VS Code, use **MCP: Open User Configuration**.
 
 For **Copilot Global** in VS Code, use **Copy Copilot Global config** and merge `mcpServers.storyforge` into your Copilot user `mcp-config.json`. The default directory is `~/.copilot/`. [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 
@@ -195,18 +195,6 @@ Relationship extraction uses the workspace's native model task. Select a group i
 New-character generation uses StoryForge's native Prompt and dimension selection. The author can revise the candidate and approve adding the new character to the selected World group. For character supplementation, choose the dimensions and whether to include existing narrative evidence. StoryForge saves the reviewed fields on the selected character after confirmation.
 
 Manuscript consistency checks use the chapter editor's Fast Guard and Deep Audit. Authors can read the original report with verified citations and the verbatim model reply. If report saving is interrupted, resume from the original run's checkpoint. Historical reports remain readable after the manuscript changes.
-
-Use `storyforge_product_production_task_evidence` to list the current production task's saved evidence, then ask the author to disclose the selected original. To resume the same Build, review the original in-flight requests and their usage before approving in StoryForge. The tabletop workbench also supports querying an existing local model request and loading its original response for revision after usage is booked.
-
-Use `storyforge_product_production_quality` to inspect the Build's quality gates, receipt states, and completed preview playthroughs. The author can then approve disclosing the original JSON for a selected receipt.
-
-Use `storyforge_product_production_preview_open` in the shared workbench to request a separate preview save for the selected Build. Use `storyforge_product_production_playtest_confirm` to select a completed preview session. The person who played it confirms their role in StoryForge. For commercial Text Adventure, the author and independent player use separate sessions and enter their own ratings and feedback in the app.
-
-Use `storyforge_product_production_performance_start` to start the native 30-minute browser performance lab in the authorized window. Check the actual sampling progress with the original operation ID, or stop the lab in StoryForge or the client. The completed measurement receipt appears in the same Build's quality workbench.
-
-Use `storyforge_product_production_media_verify` to decode the complete frozen catalog for a Text Adventure or AVG commercial candidate in the authorized window. It returns the native gate status and receipt hash. Ask the author to disclose the original with `storyforge_product_production_quality_read`.
-
-The open-world Creator quality workbench can export the native issue reproduction receipt with author approval. If a calibration response fails to parse, use the original operation ID and output hash in the authorized connection to request the original response and usage. Publishing still requires StoryForge's independent calibration and human review.
 
 Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.
 
@@ -231,18 +219,6 @@ Choose **Authorize public community reading** to search the public catalog, read
 Choose **Authorize feedback in this browser** to prepare a bug report or feature suggestion and view the local feedback inbox. The author reviews the text, selects screenshots and confirms submission in StoryForge. With follow-up enabled, the same feedback receipt can be checked, marked as read or withdrawn from follow-up. Keep the original operation ID if the outcome of a submission is uncertain.
 
 The client can also request a redacted failure summary. Review the preview in StoryForge to share its JSON as a temporary attachment with the authorized client. View launcher details locally in the app.
-
-After opting into the experimental marketplace in a local development build, open **Community Marketplace → Group Center** to authorize public recruitment discovery or manage applications and seats for the current account. To prepare an accepted online seat, select the local tabletop Work with the matching published release. StoryForge opens that Work’s room page for the player to review and confirm joining. Account and invitation credentials stay in browser memory.
-
-When a hosted tabletop service is configured, choose **Authorize this online room** on the tabletop room page. The client can request entry with the details already entered in StoryForge, read the current seat’s projection and events, and submit author-approved room commands. Review the new cursor if the room advances. If a reply is lost, use the original request ID to recover the room receipt.
-
-The current GM can list members, issue one-use invitations, and propose or cancel a GM handover. Copy the invitation credentials in the tabletop room. The designated player confirms with their own seat and grant. Authorize the seat again in StoryForge after a role change. MCP room management requires a hosted service version that supports reviewed cursors.
-
-If an invitation reply is interrupted, check the original operation ID. The issuing GM can copy the credentials again in the tabletop room until the invitation is used, expires, or is revoked.
-
-After a browser reload, resume the same room seat in the original workspace and authorize it again. Use the original operation ID to read command and management receipts recorded under that seat.
-
-If the room creation or join reply is interrupted, use the native room form to resume the account’s seat. Authorize it again and check the original operation ID to confirm whether the hosted service accepted that connection.
 
 #### Connect from another device
 

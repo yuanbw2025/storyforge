@@ -1,4 +1,4 @@
-import { listMcpTools, parseMcpTool, type McpToolArguments, type ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { isProjectMcpTool, listMcpTools, parseMcpTool, type McpToolArguments, type ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { ClientAccountWindow } from '../account/client-account'
 import type { McpAccountReview } from './account'
 import type { McpClientUpdateReview } from './client-update'
@@ -3024,11 +3024,13 @@ export class McpApplication {
 
   private async findOperation(id: string) {
     const inWindow = await readMcpReceipt(this.auth.scopeKey, id)
+    if (inWindow && !isProjectMcpTool(inWindow.name)) return undefined
     if (!this.auth.onlineRoom || (inWindow?.name === 'storyforge_ttrpg_online_room_connection' &&
       inWindow.state === 'completed' && (inWindow.result as { state?: string } | undefined)?.state === 'left')) return inWindow
     const { isMcpRoomAcceptance, readMcpOnlineRoomJournalScope } = await import('./online-room')
     const seatKey = inWindow ? undefined : await readMcpOnlineRoomJournalScope(this.auth, undefined, true)
     const row = inWindow ?? (seatKey ? await readMcpReceipt(seatKey, id) : undefined)
+    if (row && !isProjectMcpTool(row.name)) return undefined
     if (row) await readMcpOnlineRoomJournalScope(this.auth, undefined, isMcpRoomAcceptance(row.nativeOnlineRoom))
     return row
   }
