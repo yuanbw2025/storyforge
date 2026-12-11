@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { Client, StreamableHTTPClientTransport, type ClientOptions } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createHash, randomBytes } from 'node:crypto'
@@ -20,6 +20,51 @@ interface ToolResponse {
   message?: string
   operationId?: string
   result?: Record<string, unknown>
+}
+
+interface McpActionEvent {
+  tool: string
+  state: string
+  operation?: number
+  originTool?: string
+}
+
+const mcpActionCoverage = process.env.STORYFORGE_MCP_CAPTURE_COVERAGE === '1'
+const actionEvidence = new WeakMap<TestInfo, {
+  events: McpActionEvent[]
+  operations: Map<string, { ordinal: number; tool: string }>
+}>()
+
+if (mcpActionCoverage) {
+  test.afterEach(async ({}, info) => {
+    const coverage = actionEvidence.get(info)
+    actionEvidence.delete(info)
+    if (!coverage) return
+    await info.attach('storyforge-mcp-action-events', {
+      body: JSON.stringify(coverage.events), contentType: 'application/json',
+    })
+  })
+}
+
+function recordMcpAction(tool: string, state: string, operationId?: string) {
+  const info = test.info()
+  let coverage = actionEvidence.get(info)
+  if (!coverage) {
+    coverage = { events: [], operations: new Map() }
+    actionEvidence.set(info, coverage)
+  }
+  if (!operationId) {
+    coverage.events.push({ tool, state })
+    return
+  }
+  // Reports contain only per-test ordinals, never request arguments or native IDs.
+  const isFollowUp = tool === 'storyforge_operation_get' || tool === 'storyforge_operation_cancel'
+  let operation = coverage.operations.get(operationId)
+  if (!operation && !isFollowUp) {
+    operation = { ordinal: coverage.operations.size + 1, tool }
+    coverage.operations.set(operationId, operation)
+  }
+  coverage.events.push({ tool, state, operation: operation?.ordinal, originTool: isFollowUp ? operation?.tool : undefined })
 }
 
 test('MCP reads public community works with native section links and revision-bound continuations', async ({ page }) => {
@@ -342,8 +387,17 @@ async function connect(page: Page, authorization: string, options?: ClientOption
 }
 
 async function invoke(client: Client, name: string, args: Record<string, unknown> = {}): Promise<ToolResponse> {
-  const response = await client.callTool({ name: 'storyforge_' + name, arguments: args })
-  return response.structuredContent as unknown as ToolResponse
+  const tool = 'storyforge_' + name
+  const call = client.callTool({ name: tool, arguments: args })
+  if (!mcpActionCoverage) return (await call).structuredContent as unknown as ToolResponse
+  const response = await call.catch((error: unknown) => {
+    recordMcpAction(tool, 'transport_error')
+    throw error
+  })
+  const value = response.structuredContent as unknown as ToolResponse
+  const operationId = value?.operationId ?? (typeof args.operationId === 'string' ? args.operationId : undefined)
+  recordMcpAction(tool, value?.state ?? (response.isError ? 'protocol_error' : 'unstructured'), operationId)
+  return value
 }
 
 interface McpTestAttachment { id: string; size: number; sha256: string; mimeType: string }
