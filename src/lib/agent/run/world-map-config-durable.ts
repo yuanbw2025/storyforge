@@ -1,6 +1,7 @@
 import Dexie, { type Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
-import { chat, resolveRequestConfig } from '../../ai/client'
+import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../../ai/client'
+import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from '../../ai/codex-transport'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../../ai/model-capacity'
 import {
   buildVoronoiMapPromptFromRegisteredContextV1,
@@ -427,9 +428,12 @@ export async function generateWorldMapConfigCandidateV1(input: {
   atlasDraft?: boolean
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authorizeModelDispatch?: (config: AIConfig) => Promise<void>
   onDurableBoundary?: (boundary: WorldMapConfigBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1 }> {
   if (!input.runAI && !input.aiConfig) throw new Error('世界地图生成缺少 AI 配置。')
+  if (input.authorizeModelDispatch && input.runAI) throw new Error('授权的世界地图生成需要可核验的模型连接。')
   const node = await readTargetNode(input.scope, input.worldGroupId, input.worldNodeId)
   const inputBudgetTokens = await worldMapInputBudgetV1({
     aiConfig: input.aiConfig,
@@ -467,20 +471,28 @@ export async function generateWorldMapConfigCandidateV1(input: {
     bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
   })
   let raw: string
+  let dispatch: ChatResult | undefined
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
     const aiConfig = input.aiConfig && input.atlasDraft
       ? worldMapDraftDispatchConfigV1(input.aiConfig, snapshot.contract.budget.maxOutputTokens)
       : input.aiConfig
+    const meta: AICallMeta = {
+      category: 'geography.world-map', projectId: input.scope.projectId,
+      contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
+    }
+    const authorize = input.authorizeModelDispatch
+    const resolution = authorize && aiConfig ? resolveRequestConfig(aiConfig, meta) : undefined
+    if (authorize && resolution) dispatch = { beforeModelDispatch: () => authorize(resolution.config) }
     raw = await (input.runAI
       ? input.runAI(prompt.messages)
-      : chat(prompt.messages, aiConfig!, {
-          category: 'geography.world-map',
-          projectId: input.scope.projectId,
-          contextOverflowPolicy: 'reject',
-          transportRetryPolicy: 'none',
-        }, undefined, undefined, input.atlasDraft ? { responseFormat: 'json_object' } : undefined))
+      : chat(prompt.messages, aiConfig!, meta, input.signal, dispatch,
+        input.atlasDraft ? { responseFormat: 'json_object' } : undefined, resolution))
   } catch (error) {
+    if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch)) {
+      await append(input.scope, snapshot, 'run.cancelled', { reason: 'world-map-model-dispatch-prevented' })
+      throw error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
+    }
     await pauseUnsafeRun(input.scope, snapshot, 'world-map-model-outcome-unknown')
     throw error
   }

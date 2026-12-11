@@ -21753,6 +21753,40 @@ test('MCP resolves interrupted world map runs from the original native evidence'
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   const view = () => invoke(client, 'world_map_get', { worldNodeId: project.worldNodeId })
   try {
+    for (const changed of ['model', 'map'] as const) {
+      const before = await view()
+      const blocked = await invoke(client, 'world_map_generate', { requestKey: 'map-pre-dispatch-change-' + changed,
+        worldNodeId: project.worldNodeId, expectedRevision: before.result?.revision, mode: 'voronoi' })
+      expect(blocked.state).toBe('awaiting_author')
+      await page.evaluate(async ({ changed, worldNodeId, model }) => {
+        const dbPath = '/storyforge/src/lib/db/schema.ts', aiPath = '/storyforge/src/stores/ai-config.ts'
+        const [{ db }, { useAIConfigStore }] = await Promise.all([import(dbPath), import(aiPath)]) as
+          [typeof import('../../src/lib/db/schema'), typeof import('../../src/stores/ai-config')]
+        const node = (await db.worldNodes.get(worldNodeId))!
+        const changeBeforeDispatch = (_id: unknown, row: { type: string }, transaction: import('dexie').Transaction) => {
+          if (row.type !== 'model.requested') return
+          db.agentRunEvents.hook('creating').unsubscribe(changeBeforeDispatch)
+          if (changed === 'model') useAIConfigStore.getState().setConfig({ model: model + '-unconfirmed' })
+          else transaction.on('complete', () => {
+            void db.transaction('rw!', db.worldNodes, () => db.worldNodes.update(worldNodeId, { updatedAt: node.updatedAt + 1 }))
+          })
+        }
+        db.agentRunEvents.hook('creating', changeBeforeDispatch)
+      }, { changed, worldNodeId: project.worldNodeId, model })
+      await approve()
+      const refused = await waitForOperation(client, blocked.operationId!, 'conflict', 10_000)
+      expect(refused.message).toContain(changed === 'model' ? 'The model connection changed' : 'The saved map changed')
+      expect(calls).toBe(0)
+      await simulateMcpReplyLoss(page, blocked.operationId!)
+      const recovered = await waitForOperation(client, blocked.operationId!, 'cancelled', 10_000)
+      expect(recovered.result).toMatchObject({ runId: expect.any(Number), state: 'cancelled' })
+      expect((await view()).result).toMatchObject({ hasSavedMap: false, recovery: null, candidate: null })
+      if (changed === 'model') await page.evaluate(async model => {
+        const path = '/storyforge/src/stores/ai-config.ts'
+        const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+        useAIConfigStore.getState().setConfig({ model })
+      }, model)
+    }
     const starting = await view()
     const generation = await invoke(client, 'world_map_generate', { requestKey: 'model-outcome-unknown-single-delivery',
       worldNodeId: project.worldNodeId, expectedRevision: starting.result?.revision, mode: 'voronoi' })

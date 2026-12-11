@@ -6,7 +6,6 @@ import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
 import type { McpVoiceTranscript } from './longform-voice'
 import type { observeMcpVoice } from './native-voice'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
-import { useAIConfigStore } from '../../stores/ai-config'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { createProjectJSONBlob } from '../export/json-file'
@@ -48,7 +47,7 @@ import {
 import { hashMcpFile, McpAttachments } from './attachments'
 import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type PreparedMcpBackup } from './backup'
 import type { PreparedMcpDocument } from './document-import'
-import { assertMcpModelUnchanged, captureMcpModel } from './model'
+import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig } from './model'
 import type { PreparedMcpOriginal } from './original-import'
 import type { OutlineReview } from './outline'
 import type { DetailedSceneReview } from './scene-outline'
@@ -7129,10 +7128,10 @@ export class McpApplication {
         }
         if (command.name === 'storyforge_world_map_adopt') pending.mapAdoptionOrigin = current.adoptionOperationId ?? pending.receipt.id
       }
+      if (command.name === 'storyforge_world_map_generate') pending.model = await captureMcpModel('geography.world-map', owner.scope.projectId)
       pending.target = [pending.target, node.name].filter(Boolean).join(' / ')
       pending.mapPath = worldMapMcpPath(owner)
     }
-    if (command.name === 'storyforge_world_map_generate') pending.model = await captureMcpModel('geography.world-map')
     if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
       const { checkMcpAtlasArtifact } = await import('./atlas')
       await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.args)
@@ -13718,19 +13717,22 @@ export class McpApplication {
       if (current) throw new McpActionError('conflict', 'Resolve the existing map candidate in StoryForge first.')
       const recoverable = await run.readRecoverableWorldMapConfigRunV1(target)
       if (recoverable) throw new McpActionError('conflict', 'Review the existing map run in StoryForge before starting another.')
-      const assertModelConfirmed = async () => {
-        await assertMcpModelUnchanged(pending.model)
-        await assertWorkspaceCommitAuthority(this.auth)
-      }
-      await assertModelConfirmed()
+      const { expectedRevision, mode } = command.args
+      const aiConfig = await readMcpConfirmedModelConfig([pending.model], 'Configure the confirmed StoryForge model for map generation.')
+      await assertWorkspaceCommitAuthority(this.auth)
       const generated = await run.generateWorldMapConfigCandidateV1({
-        ...target, atlasDraft: command.args.mode === 'atlas', aiConfig: useAIConfigStore.getState().config,
+        ...target, atlasDraft: mode === 'atlas', aiConfig, signal: this.auth.signal,
+        authorizeModelDispatch: async config => {
+          await assertMcpActualModel([pending.model], config, 'geography.world-map')
+          const currentOwner = await readAuthorizedWorkspace(this.auth)
+          await ensureMapRevision(await readMcpMapNode(currentOwner, node.id), expectedRevision)
+          await assertWorkspaceCommitAuthority(this.auth)
+        },
         onDurableBoundary: async (boundary, snapshot) => {
           if (boundary !== 'model.requested') return
           await updateMcpReceipt({
             id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId: snapshot.run.id },
           })
-          await assertModelConfirmed()
         },
       })
       indicateMapChanged(owner.scope.projectId)
