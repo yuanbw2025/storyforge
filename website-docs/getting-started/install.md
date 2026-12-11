@@ -102,7 +102,7 @@ macOS 若阻止双击启动，可在解压目录的终端运行 `bash Start-Stor
 
 ## 开发者或其他架构：使用源码
 
-使用与项目 CI 一致的 Node.js 24 和 npm：
+当前主干使用 **Node.js 24.15.0或更高的24.x补丁版本**和 npm。先运行 `node --version` 核对；仅满足“24”主版本但补丁过旧仍可能不符合构建依赖要求。更新Node后重新打开终端，再在源码目录运行 `npm ci`：
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git
