@@ -1619,6 +1619,11 @@ export interface McpToolArguments {
   storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'owner' } | { role: 'spectator' } }
   storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
   storyforge_ttrpg_scripted_character_options: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; actorKey: string }
+  storyforge_ttrpg_scripted_media_list: RequestKey & ScriptedTableHead & { seat: ScriptedSeat }
+  storyforge_ttrpg_scripted_media_read: RequestKey & ScriptedTableHead & { seat: ScriptedSeat; slotKey: string; contentHash: string }
+  storyforge_ttrpg_scripted_media_change: RequestKey & ScriptedTableHead & { seat: ScriptedSeat;
+    change: { kind: 'generate'; slotKey: string; promptAddition?: string; maximumCostUsd: number }
+      | { kind: 'resume' | 'retry' | 'cancel'; requestId: number; expectedRevision: number } }
   storyforge_ttrpg_scripted_decision_generate: RequestKey & ScriptedTableHead & { seat: ScriptedSeat; objective: string;
     task: { kind: 'director'; actionSequence: number } | { kind: 'private-guidance' } | { kind: 'npc-action' | 'companion-action'; actorKey: string } }
   storyforge_ttrpg_scripted_decision_get: ScriptedDecisionRun

@@ -48,8 +48,9 @@ export type ScriptedTableReview = {
   title: string; sequence: number; role: Read['viewer']['role'] | 'owner'; name: string
   action: Change['change']['kind'] | 'read' | 'kp-generate' | 'kp-candidate' | 'kp-original' | 'kp-adopt' | 'kp-reject'
     | 'decision-generate' | 'decision-candidate' | 'decision-original' | 'decision-adopt' | 'decision-reject'
-    | 'continuation-preview' | 'continuation-create' | 'character-options'
-  detail?: string; text?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
+    | 'continuation-preview' | 'continuation-create' | 'character-options' | 'media-list' | 'media-read'
+    | 'media-generate' | 'media-resume' | 'media-retry' | 'media-cancel'
+  detail?: string; text?: string; evidenceHash?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
   disposition?: Extract<PlayChange, { kind: 'intent-disposition' }>['disposition']
   narrationSource?: 'human' | 'rules'
   decisionKind?: McpToolArguments['storyforge_ttrpg_scripted_decision_generate']['task']['kind']

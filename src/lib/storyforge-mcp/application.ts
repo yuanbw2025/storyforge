@@ -4797,6 +4797,12 @@ export class McpApplication {
       const native = await recoverMcpScriptedDecision(await readAuthorizedWorkspace(this.auth), this.auth, row.nativeRunId, row.nativeScriptedDecision)
       if (native) return { ...native, operationId: row.id }
     }
+    if (row.nativeScriptedMedia && row.name === 'storyforge_ttrpg_scripted_media_change'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedMediaChange } = await import('./ttrpg-scripted-media')
+      const result = await recoverMcpScriptedMediaChange(await readAuthorizedWorkspace(this.auth), row.id, row.nativeScriptedMedia)
+      if (result) return { state: 'committed', result, operationId: row.id }
+    }
     if (row.nativeRuntimeSessionId && row.nativeScriptedContinuation && row.name === 'storyforge_ttrpg_scripted_continuation_create'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
       const { recoverMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
@@ -7456,6 +7462,16 @@ export class McpApplication {
       const { prepareMcpScriptedCharacterOptions } = await import('./ttrpg-scripted')
       pending.ttrpgScripted = (await prepareMcpScriptedCharacterOptions(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
+    if (command.name === 'storyforge_ttrpg_scripted_media_list' || command.name === 'storyforge_ttrpg_scripted_media_read') {
+      const native = await import('./ttrpg-scripted-media')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      pending.ttrpgScripted = (command.name === 'storyforge_ttrpg_scripted_media_list'
+        ? await native.prepareMcpScriptedMediaList(owner, command.args) : await native.prepareMcpScriptedMediaRead(owner, command.args)).review
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_media_change') {
+      const { prepareMcpScriptedMediaChange } = await import('./ttrpg-scripted-media')
+      pending.ttrpgScripted = (await prepareMcpScriptedMediaChange(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_read'
       || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
       const native = await import('./ttrpg-scripted-kp')
@@ -9190,6 +9206,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         || command.name === 'storyforge_work_inspiration_start'
         || command.name === 'storyforge_work_creative_rules_run_start'
+        || (command.name === 'storyforge_ttrpg_scripted_media_change' && command.args.change.kind !== 'cancel')
         || isWorldOriginRunCommand(command, 'start')
         || (isWorldOriginRunCommand(command, 'change') && command.args.change.kind === 'resume')
         || ((command.name === 'storyforge_codex_production_start' || command.name === 'storyforge_codex_production_control')
@@ -13071,6 +13088,37 @@ export class McpApplication {
       const attachment = await this.attachments.add(new Blob([JSON.stringify(build)], { type: 'application/json' }),
         'storyforge-scripted-character-builder.json', this.auth.signal)
       return { state: 'completed', result: { sessionId: command.args.sessionId, actorKey: build.actorKey, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_media_list' || command.name === 'storyforge_ttrpg_scripted_media_read') {
+      const native = await import('./ttrpg-scripted-media')
+      const approved = pending.ttrpgScripted
+      if (!approved) throw mcpUnavailable()
+      if (command.name === 'storyforge_ttrpg_scripted_media_list') {
+        const checked = await native.prepareMcpScriptedMediaList(owner, command.args)
+        if (canonicalStringify(checked.review) !== canonicalStringify(approved))
+          throw new McpActionError('conflict', 'The selected tabletop media listing changed after author review.')
+        await readAuthorizedWorkspace(this.auth)
+        const attachment = await this.attachments.add(new Blob([JSON.stringify(checked.listing)], { type: 'application/json' }),
+          'storyforge-scripted-tabletop-media.json', this.auth.signal)
+        return { state: 'completed', result: { sessionId: command.args.sessionId, baseSequence: command.args.baseSequence, attachment } }
+      }
+      const { blob, filename, asset } = await native.readMcpScriptedMedia(owner, this.auth, command.args, approved)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal)
+      if (attachment.sha256 !== asset.contentHash) {
+        this.attachments.release(attachment.id)
+        throw new McpActionError('conflict', 'The original tabletop image content hash changed.')
+      }
+      return { state: 'completed', result: { sessionId: command.args.sessionId, asset, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_media_change') {
+      const { executeMcpScriptedMediaChange } = await import('./ttrpg-scripted-media')
+      const approved = pending.ttrpgScripted
+      if (!approved) throw mcpUnavailable()
+      return executeMcpScriptedMediaChange(owner, this.auth, command.args, row.id, approved, async nativeScriptedMedia => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRuntimeSessionId: command.args.sessionId, nativeScriptedMedia } })
+        if (!saved) throw mcpUnavailable()
+      })
     }
     if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
       const { executeMcpScriptedKpStart, executeMcpScriptedKpDecision } = await import('./ttrpg-scripted-kp')

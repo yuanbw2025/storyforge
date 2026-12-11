@@ -29456,6 +29456,106 @@ test('MCP approves exact native scripted NPC and AI companion turns without repl
   } finally { await client.close() }
 })
 
+test('MCP governs native scripted tabletop media requests and reads original image bytes', async ({ page }) => {
+  test.setTimeout(105_000)
+  const baseUrl = 'https://scripted-media-mcp.invalid/v1'
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gL+X8WgWQAAAABJRU5ErkJggg==', 'base64')
+  const contentHash = createHash('sha256').update(png).digest('hex')
+  let calls = 0
+  await page.addInitScript(baseUrl => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'agnes', apiKey: 'isolated-visual-fixture', baseUrl,
+      model: 'agnes-text-fixture', temperature: 0, maxTokens: 4096 }))
+  }, baseUrl)
+  await page.route(baseUrl + '/images/generations', async route => {
+    calls++
+    expect(route.request().postDataJSON()).toMatchObject({ model: 'agnes-image-2.1-flash', return_base64: true })
+    await route.fulfill({ json: { task_id: `scripted-media-fixture-${calls}`, data: [{ b64_json: png.toString('base64') }] } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [fixtures, native, adapters] = await Promise.all([
+      load<typeof import('../helpers/current-ttrpg-runtime-media-attempt')>('/storyforge/tests/helpers/current-ttrpg-runtime-media-attempt.ts'),
+      load<typeof import('../../src/lib/ttrpg/runtime-media')>('/storyforge/src/lib/ttrpg/runtime-media.ts'),
+      load<typeof import('../../src/lib/product-production/media-adapters')>('/storyforge/src/lib/product-production/media-adapters.ts'),
+    ])
+    const seeded = await fixtures.seedTtrpgRuntimeMediaAttemptFixtureV1([{ slotKey: 'scene.resume', audience: 'party' },
+      { slotKey: 'scene.retry', audience: 'gm-only' }])
+    const adapter = adapters.agnesImage21FlashAdapterV1
+    const enqueue = (slotKey: string) => native.enqueueTtrpgRuntimeAssetRequestV1({ sessionId: seeded.sessionId, viewerKey: fixtures.GM,
+      slotKey, requestKey: `original.${slotKey}`, maximumRequestCostUsd: 1, adapter, adapterId: adapter.capability.adapterId })
+    const resumable = await enqueue('scene.resume')
+    const retry = await enqueue('scene.retry')
+    const failed = await native.processTtrpgRuntimeAssetRequestV1({ requestId: retry.id!, adapter, networkClass: 'offline',
+      transport: { executionLocation: 'browser-direct', async request() { throw new Error('The pre-dispatch failure must not contact a provider') } } })
+    return { sessionId: seeded.sessionId, projectId: seeded.scope.projectId, initialId: seeded.row.id!, resumeId: resumable.id!, retryId: failed.id! }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const owner = { role: 'owner' }
+  const player = { role: 'player', viewerKey: 'viewer.player.1' }
+  const approve = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const head = async () => {
+    const response = await invoke(client, 'ttrpg_scripted_table_catalog', { sessionId: fixture.sessionId })
+    expect(response.state, JSON.stringify(response)).toBe('available')
+    const { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash } = response.result!
+    return { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash }
+  }
+  const list = async (key: string, seat = owner) => {
+    const approved = await approve(await invoke(client, 'ttrpg_scripted_media_list', { ...await head(), requestKey: key, seat }), 'completed')
+    return readAndReleaseMcpJson(client, approved.result!.attachment as McpTestAttachment)
+  }
+  type Change = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_ttrpg_scripted_media_change']['change']
+  const change = async (key: string, change: Change, seat = owner) => invoke(client, 'ttrpg_scripted_media_change', { ...await head(), requestKey: key, seat, change })
+  try {
+    const available = await list('list-exact-scripted-visual-job-revisions')
+    const initial = available.requests.find((row: { id: number }) => row.id === fixture.initialId)
+    const resumable = available.requests.find((row: { id: number }) => row.id === fixture.resumeId)
+    const retryable = available.requests.find((row: { id: number }) => row.id === fixture.retryId)
+    expect(initial.status).toBe('queued')
+    expect(resumable).toMatchObject({ status: 'queued', canResume: true })
+    expect(retryable).toMatchObject({ status: 'failed', canRetry: true, lastErrorCode: 'network-policy-blocked' })
+    expect(JSON.stringify(await list('hide-host-only-visual-job-from-player', player))).not.toContain('scene.retry')
+    expect((await change('cannot-retry-another-seat-visual-job', { kind: 'retry', requestId: fixture.retryId, expectedRevision: retryable.revision }, player)).state)
+      .toBe('not_available')
+    expect((await change('refuse-stale-native-queue-revision', { kind: 'cancel', requestId: initial.id, expectedRevision: initial.revision + 1 })).state)
+      .toBe('conflict')
+    const cancelled = await approve(await change('cancel-original-native-queue-entry', { kind: 'cancel', requestId: initial.id, expectedRevision: initial.revision }), 'committed')
+    expect(cancelled.result).toMatchObject({ request: { id: initial.id, status: 'cancelled', attemptCount: 0 } })
+    const start = await change('generate-exact-scripted-scene-original', { kind: 'generate', slotKey: 'scene.opening', maximumCostUsd: 1,
+      promptAddition: '强调安静的夜色。' })
+    expect(calls).toBe(0)
+    const generated = await approve(start, 'committed')
+    expect(generated.result).toMatchObject({ request: { slotKey: 'scene.opening', status: 'available', contentHash, attemptCount: 1 } })
+    await simulateMcpReplyLoss(page, start.operationId!)
+    expect((await waitForOperation(client, start.operationId!, 'committed')).result).toEqual(generated.result)
+    const resumed = await approve(await change('resume-exact-existing-native-request', { kind: 'resume', requestId: resumable.id,
+      expectedRevision: resumable.revision }), 'committed')
+    expect(resumed.result).toMatchObject({ request: { id: resumable.id, status: 'available', contentHash, attemptCount: 1 } })
+    const retryRequest = await change('retry-exact-host-only-failed-request', { kind: 'retry', requestId: retryable.id, expectedRevision: retryable.revision })
+    const retried = await approve(retryRequest, 'committed')
+    expect(retried.result).toMatchObject({ request: { id: retryable.id, status: 'available', contentHash, attemptCount: 2 } })
+    await simulateMcpReplyLoss(page, retryRequest.operationId!)
+    expect((await waitForOperation(client, retryRequest.operationId!, 'committed')).result).toEqual(retried.result)
+    const current = await head()
+    const selection = { ...current, seat: player, slotKey: 'scene.opening', contentHash }
+    expect((await invoke(client, 'ttrpg_scripted_media_read', { ...selection, requestKey: 'refuse-fake-media-content-hash', contentHash: '0'.repeat(64) })).state)
+      .toBe('conflict')
+    expect((await invoke(client, 'ttrpg_scripted_media_read', { ...selection, requestKey: 'refuse-private-tabletop-media-bytes', slotKey: 'scene.retry' })).state)
+      .toBe('not_available')
+    const original = await approve(await invoke(client, 'ttrpg_scripted_media_read', { ...selection, requestKey: 'share-actual-scene-image-original' }), 'completed')
+    expect(original.result).toMatchObject({ asset: { source: 'runtime', contentHash, mimeType: 'image/png' } })
+    expect(await readMcpAttachment(client, original.result!.attachment as McpTestAttachment)).toEqual(png)
+    expect(calls).toBe(3)
+  } finally { await client.close() }
+})
+
 test('MCP creates one exact native scripted continuation across immutable product releases', async ({ page }) => {
   test.setTimeout(110_000)
   await openHome(page)
