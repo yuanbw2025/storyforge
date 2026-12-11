@@ -102,7 +102,7 @@ The release attachment `SHA256SUMS.txt` lets you verify ZIP integrity. The inclu
 
 ## Developers or other architectures: run the source
 
-Use Node.js 24 and npm, matching project CI:
+Current mainline uses **Node.js 24.15.0 or a later 24.x patch** and npm. Check `node --version` first: an older Node 24 patch may not satisfy build dependencies. Reopen your terminal after updating Node, then run `npm ci` in the source directory:
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git

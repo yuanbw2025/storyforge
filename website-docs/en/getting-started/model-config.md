@@ -68,6 +68,22 @@ Isolation is checked by default. If the error explicitly identifies existing Cod
 
 This permits only the matching single Codex global instruction source, not arbitrary project instructions. Browser/request parameters cannot enable it. Actual model, provider and unexpected instruction sources are still checked independently; failures preserve the error rather than switch to paid APIs. Based on [#937](https://github.com/yuanbw2025/storyforge/pull/937).
 
+## Qwen retirement plan: verify before switching {#qwen-retirement-plan}
+
+Current mainline shows a retirement plan for **`qwen-max` on the official Qwen connection** under General settings → AI model configuration. At verification, [Alibaba Cloud’s official notice](https://help.aliyun.com/zh/model-studio/model-depreciation) lists **December 30, 2026 for stopping new purchases and March 1, 2027 for ending service**, subject to actual official changes. These are different milestones. The advisory does not disable the model early or change saved configurations.
+
+![Actual settings: qwen-max retirement plan for the official Qwen connection](/images/tutorials/settings/qwen-retirement-plan.png)
+
+The screenshot shows the actual Chinese settings page at mainline `b21280a5` in a separate empty browser, without entering a key or calling a model.
+
+1. Open AI model configuration (AI 模型配置) and check the provider, Base URL and model ID. A matching name does not establish that a private relay is the official service.
+2. When the official retirement plan (官方下线计划) appears, open the official notice (官方说明) and check your region, service and latest dates. Ask custom-relay operators about their own arrangements; an absent notice does not prove availability.
+3. Keep the original preset and save a separate replacement connection. Enter an ID your account supports, explicitly test the connection, then try a small non-private sample in the intended task. Testing consumes service usage.
+4. Once the result fits the task, change the global configuration and any task routes you intend to update. Saving a preset alone does not replace every task connection; check the actual model used.
+5. Preserve errors and run records when an existing task fails. Check service status before deciding how to continue, rather than repeatedly resending or deleting works.
+
+The advisory landed through [#978](https://github.com/yuanbw2025/storyforge/pull/978). See [version compatibility](/en/updates/compatibility) for package coverage.
+
 ## Local and custom services
 
 A local model or custom OpenAI-compatible service requires a running endpoint and an available model. Try the settings page's model-list lookup; if it fails, enter the name provided by the service.

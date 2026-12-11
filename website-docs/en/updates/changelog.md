@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-11 · Qwen advisory and source environment
+
+- **Model settings**: an actual `qwen-max` retirement-plan screenshot and steps for checking official dates, keeping the original preset, validating a replacement and switching task routes. The advisory does not replace author settings. See [instructions](/en/getting-started/model-config#qwen-retirement-plan) and mainline [#978](https://github.com/yuanbw2025/storyforge/pull/978).
+- **Source installation**: after the build-dependency fix, specify Node 24.15.0 or a later 24.x patch and explain version checking/reinstalling dependencies. Installers/portable packages still launch directly. See [installation](/en/getting-started/install) and build fix [#982](https://github.com/yuanbw2025/storyforge/pull/982).
+- **Development status**: [records](/en/updates/development-status) now cover town implementation, the project-MCP split and i18n/seated-companion follow-ups, distinguishing pushed, unpushed, uncommitted and shared history. Mainline synchronization and equivalent/zero-net changes are not counted again as features.
+
+See [version compatibility](/en/updates/compatibility) for package coverage.
+
 ## 2026-12-07 · Updated branch development status
 
 [Development status](/en/updates/development-status) records expanded external-MCP adapters for nodes, editors, character chat, adaptations and local/community operations, now marked pushed, clean and unmerged. It also records six uncommitted AI-town contract/routing drafts. Old commits, mainline synchronization, equivalent patches and uncommitted observations remain distinct rather than become newly released features. Mainline has only traffic archival changes this round; existing operating guides and release facts remain unchanged.
