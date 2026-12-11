@@ -3,9 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { AvgPresentationCue, FrozenRuntimeMediaAssetV2, ProductMediaKind, WorkspaceScope } from '../../lib/types'
 import { PRODUCT_MEDIA_KINDS } from '../../lib/types'
 import { AVG_AUTHORING_PRESETS_V1, createAvgAuthoringPresetV1 } from '../../lib/avg/authoring-presets'
-import { resolveAvgAuthorMediaFileTypeV1 } from '../../lib/avg/media-import-contract'
 import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from '../../lib/avg/author-workspace-contract'
-import { addAvgAuthorWorkspaceMediaV1, removeAvgAuthorWorkspaceMediaV1 } from '../../lib/avg/author-workspace-media'
 import { saveAvgAuthorWorkspaceV1, importAvgMediaForAssemblyV1, listAvgDraftMediaV1 } from '../../lib/avg/editor-service'
 import { readAvgAssemblyWorkspaceV1, prepareAvgAssemblyBriefV1, startAvgAssemblyV1, stageAvgWorkspaceInputV1, confirmAvgWorkspaceInputV1, runAvgAssemblyV1, restartAvgAssemblyFromDraftV1, saveAvgVisualBatchDraftV1, clearAvgVisualBatchDraftV1, keepAvgGeneratedSoundStageDraftV1 } from '../../lib/avg/assembly-service'
 import { startProductProductionPreviewV1, stopProductProductionV1, recoverImportedProductProductionProofsV1 } from '../../lib/product-production/service'
@@ -203,15 +201,36 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
   const importFile=async()=>{
     if(!file||!view)throw new Error('请先选择文件')
     if(file.size<1||file.size>32*1024*1024)throw new Error('单个素材需为 1 字节～32 MiB')
-    const asset=await importAvgMediaForAssemblyV1({scope,data:await file.arrayBuffer(),mimeType:resolveAvgAuthorMediaFileTypeV1(file),name:mediaName||file.name,
+    const aliases:Record<string,string>={'audio/x-wav':'audio/wav','audio/wave':'audio/wav','audio/x-m4a':'audio/mp4','audio/mp3':'audio/mpeg'}
+    const extension=file.name.split('.').pop()?.toLowerCase()??''
+    const byExtension:Record<string,string>={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4'}
+    const asset=await importAvgMediaForAssemblyV1({scope,data:await file.arrayBuffer(),mimeType:(aliases[file.type]??file.type)||byExtension[extension]||'',name:mediaName||file.name,
       kind:mediaKind,license,altText:alt||mediaName||file.name,characterTag:character})
     if(!alive.current)return
-    const replaced=assets.find(row=>row.assetKey===replaceAssetKey&&row.kind===asset.kind)
-    const beatKey=script?.lines[0]?.lineKey??lines[0]?.lineKey
-    edit(next=>addAvgAuthorWorkspaceMediaV1(next,asset,replaced?{kind:'replace',assetKey:replaced.assetKey}
-      : itemTarget&&next.systemPlan.version===2&&['ui','cg'].includes(asset.kind)?{kind:'item',itemKey:itemTarget}
-      : autoConfigure&&beatKey?{kind:'stage',cueKey:`cue.${crypto.randomUUID()}`,beatKey,characterKey:character}:undefined))
-    setSelectedAsset(asset);setReplaceAssetKey('')
+    edit(next=>{
+      const replaced=next.presentation.stage.assets.find(row=>row.assetKey===replaceAssetKey&&row.kind===asset.kind)
+      if(replaced){
+        next.presentation.stage.assets=next.presentation.stage.assets.map(row=>row.assetKey===replaced.assetKey?asset:row)
+        if(next.presentation.inheritedImages)next.presentation.inheritedImages=next.presentation.inheritedImages.filter(row=>row.assetKey!==replaced.assetKey)
+        for(const cue of next.presentation.stage.cues)if(cue.assetKey===replaced.assetKey)cue.assetKey=asset.assetKey
+        for(const voice of next.presentation.reading?.voices??[])if(voice.assetKey===replaced.assetKey)voice.assetKey=asset.assetKey
+        if(next.systemPlan.version===2)for(const item of next.systemPlan.inventory.items)for(const variant of [item,...item.variants]){
+          if(variant.iconAssetKey===replaced.assetKey)variant.iconAssetKey=asset.assetKey
+          if(variant.detailAssetKey===replaced.assetKey)variant.detailAssetKey=asset.assetKey
+        }
+      }else next.presentation.stage.assets.push(asset)
+      if(replaced){ /* Keep existing timing/line bindings; stale text still requires explicit rebinding. */ }
+      else if(itemTarget&&next.systemPlan.version===2&&['ui','cg'].includes(asset.kind)){
+        const item=next.systemPlan.inventory.items.find(item=>item.key===itemTarget)
+        if(item)for(const variant of [item,...item.variants])variant[asset.kind==='ui'?'iconAssetKey':'detailAssetKey']=asset.assetKey
+      }else if(autoConfigure&&(script?.lines[0]?.lineKey??lines[0]?.lineKey)&&['background','character-pose','character-expression','cg','bgm','ambience','sfx'].includes(asset.kind)){
+        const type=asset.kind==='background'?'set-background':asset.kind.startsWith('character-')?'show-actor':asset.kind==='cg'?'show-cg':'play-audio'
+        next.presentation.stage.cues.push({cueKey:`cue.${crypto.randomUUID()}`,beatKey:script?.lines[0]?.lineKey??lines[0].lineKey,type,phase:'before',durationMs:0,
+          easing:'linear',order:next.presentation.stage.cues.length,assetKey:asset.assetKey,
+          ...(type==='show-actor'?{actorKey:character,x:0.65,y:1,scale:1,layer:'actor-front' as const}:{}),
+          ...(type==='play-audio'?{volume:0.8,loop:asset.kind==='bgm'||asset.kind==='ambience'}:{})})
+      }
+    });setSelectedAsset(asset);setReplaceAssetKey('')
     const media=await listAvgDraftMediaV1(scope)
     if(alive.current){setView(current=>current?{...current,media}:current);setNotice('实际文件已解码并保留在导入历史。请保存草稿，再确认演出采用。')}
   }
@@ -352,12 +371,17 @@ export default function AssemblyWorkbench({scope,productionId,page,onSource,onPr
         </fieldset>
         <h4>已选媒资</h4>{assets.length===0&&<p>尚未选用媒资，仍可验证文字与规则。</p>}
         {assets.map(asset=><div className="avg-assembly-media-row" key={asset.assetKey}><button className="lf-action" onClick={()=>setSelectedAsset(asset)}>{asset.name} · {MEDIA_NAMES[asset.kind]}</button><span>{asset.license}</span><button className="lf-action" disabled={busy||mediaPending||!canEditMediaDomain||jsonPending} onClick={()=>{
-          edit(next=>removeAvgAuthorWorkspaceMediaV1(next,asset))
+          edit(next=>{
+            next.presentation.stage.assets=next.presentation.stage.assets.filter(row=>row.assetKey!==asset.assetKey)
+            if(next.presentation.inheritedImages)next.presentation.inheritedImages=next.presentation.inheritedImages.filter(row=>row.assetKey!==asset.assetKey)
+            if(next.presentation.inheritedVoices)next.presentation.inheritedVoices=next.presentation.inheritedVoices.filter(row=>row.assetKey!==asset.assetKey)
+            if(asset.kind==='voice'&&next.presentation.reading)next.presentation.reading.voices=next.presentation.reading.voices.filter(row=>row.assetKey!==asset.assetKey)
+          })
           if(selectedAsset?.assetKey===asset.assetKey)setSelectedAsset(null)
         }}>移出本次组装</button></div>)}
         {selectedAsset&&<MediaPreview key={`${scope.workId}:${selectedAsset.assetKey}:${selectedAsset.blobContentHash}`} scope={scope} asset={selectedAsset} productionId={details?.production.id} generatedSource={selectedRaw?undefined:selectedInherited?.source} generatedVoiceSource={selectedInheritedVoice?.source} rawSound={selectedSoundRaw?{artifactKey:selectedSoundRaw.artifactKey,version:selectedSoundRaw.version,contentHash:selectedSoundRaw.contentHash}:undefined} raw={selectedRequirement&&selectedRaw?{requirementKey:selectedRequirement.requirementKey,version:selectedRaw.version,contentHash:selectedRaw.contentHash}:undefined}/>}
         {model.systemPlan.version===2&&<><h4>物件图标与详情图</h4><fieldset disabled={busy||jsonPending||mediaPending}>{model.systemPlan.inventory.items.flatMap((item,itemIndex)=>[item,...item.variants].map((variant,variantIndex)=><div className="avg-assembly-row" key={`${item.key}:${variantIndex}`}><strong>{variant.name}</strong>{(['iconAssetKey','detailAssetKey'] as const).map(field=><label key={field}>{field==='iconAssetKey'?'图标':'详情图'}<select value={variant[field]??''} onChange={event=>edit(next=>{if(next.systemPlan.version!==2)return;const target=variantIndex===0?next.systemPlan.inventory.items[itemIndex]:next.systemPlan.inventory.items[itemIndex].variants[variantIndex-1];target[field]=event.target.value||null})}><option value="">无</option>{assets.filter(asset=>field==='iconAssetKey'?asset.kind==='ui':['ui','cg'].includes(asset.kind)).map(asset=><option key={asset.assetKey} value={asset.assetKey}>{asset.name}</option>)}</select></label>)}</div>))}</fieldset></>}
-        <details><summary>导入历史与刷新恢复</summary><p>导入成功的文件留在作品中，可恢复到尚未开始的组装草稿。</p>{view.media.items.map(({asset})=><div className="avg-assembly-media-row" key={asset.assetKey}><button className="lf-action" onClick={()=>setSelectedAsset(asset)}>{asset.name}</button><button className="lf-action" disabled={busy||mediaPending||!canEditMediaDomain||jsonPending||assets.some(row=>row.assetKey===asset.assetKey)} onClick={()=>edit(next=>addAvgAuthorWorkspaceMediaV1(next,asset))}>加入本次组装</button></div>)}{view.media.nextCursor&&<button className="lf-action" disabled={busy} onClick={()=>void run(async()=>{const media=await listAvgDraftMediaV1(scope,view.media.nextCursor!);if(alive.current)setView({...view,media})})}>读取更早导入</button>}</details>
+        <details><summary>导入历史与刷新恢复</summary><p>导入成功的文件留在作品中，可恢复到尚未开始的组装草稿。</p>{view.media.items.map(({asset})=><div className="avg-assembly-media-row" key={asset.assetKey}><button className="lf-action" onClick={()=>setSelectedAsset(asset)}>{asset.name}</button><button className="lf-action" disabled={busy||mediaPending||!canEditMediaDomain||jsonPending||assets.some(row=>row.assetKey===asset.assetKey)} onClick={()=>edit(next=>next.presentation.stage.assets.push(asset))}>加入本次组装</button></div>)}{view.media.nextCursor&&<button className="lf-action" disabled={busy} onClick={()=>void run(async()=>{const media=await listAvgDraftMediaV1(scope,view.media.nextCursor!);if(alive.current)setView({...view,media})})}>读取更早导入</button>}</details>
       </section>}
       {section==='production'&&<section className="lf-paper"><h4>制作与联合预览</h4>
         <ol><li>保存编辑草稿，核对冻结世界与场景/媒资清单。</li><li>准备制作方案并明确开始，逐项查看、确认候选。</li><li>执行组装，检查实际舞台；修订生成新 Build，旧预览和存档保留。</li></ol>

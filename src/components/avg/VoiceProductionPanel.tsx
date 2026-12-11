@@ -4,10 +4,11 @@ import type { AvgAuthorWorkspaceV1 } from '../../lib/avg/author-workspace-contra
 import { avgVoiceProductionEnabledV3 } from '../../lib/avg/assembly-contract'
 import { avgRawVoiceArtifactKeyV1, avgVoiceChoiceArtifactKeyV1, avgVoiceReviewArtifactKeyV1 } from '../../lib/avg/voice-assembly-contract'
 import { parseAvgStoredAssemblyBriefV3 } from '../../lib/avg/voice-assembly-storage'
-import { readAvgVoiceDraftV1 } from '../../lib/avg/voice-draft-contract'
-import { buildAvgVoiceDraftInputV1, clearAvgVoiceProductionDraftV1, saveAvgVoiceProductionDraftV1, saveAvgVoiceProcessingDraftV1,
-  type AvgVoiceDraftSelectionV1 } from '../../lib/avg/voice-draft-service'
-import { AVG_LOCAL_VOICE_PROVIDER_V1, AVG_LOCAL_VOICE_MODEL_V1, AVG_LOCAL_VOICE_IDS_V1, AVG_LOCAL_VOICE_RIGHTS_REFERENCE_V1 } from '../../lib/avg/voice-local-profile'
+import { readAvgVoiceDraftV1, type AvgVoiceDraftLineV1 } from '../../lib/avg/voice-draft-contract'
+import { clearAvgVoiceProductionDraftV1, saveAvgVoiceProductionDraftV1, saveAvgVoiceProcessingDraftV1 } from '../../lib/avg/voice-draft-service'
+import { hashAvgSpeechProtocolV1, parseAvgSpeechProtocolV1 } from '../../lib/avg/voice-request-contract'
+import { AVG_LOCAL_VOICE_PROVIDER_V1, AVG_LOCAL_VOICE_MODEL_V1, AVG_LOCAL_VOICE_IDS_V1, AVG_LOCAL_VOICE_RIGHTS_REFERENCE_V1, avgLocalVoiceProtocolV1 } from '../../lib/avg/voice-local-profile'
+import { readConfiguredAvgVoiceDraftRouteV1 } from '../../lib/avg/media-capability'
 import { configureAvgChosenVoiceDraftV3, keepAvgGeneratedVoiceStageDraftV1, type readAvgAssemblyWorkspaceV1 } from '../../lib/avg/assembly-service'
 import VoiceReviewPanel from './VoiceReviewPanel'
 import VoiceRecoveryPanel from './VoiceRecoveryPanel'
@@ -19,7 +20,7 @@ import { avgProcessedAudioArtifactKeyV1 } from '../../lib/avg/audio-production-c
 import VoiceLocalRepairPanel from './VoiceLocalRepairPanel'
 
 type View = Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
-type DraftLine = AvgVoiceDraftSelectionV1
+type DraftLine = AvgVoiceDraftLineV1 & { voiceId: string; rightsDeclaration: string; rightsReference: string; presetRevision: number }
 type PanelProps = {
   scope: WorkspaceScope; view: View; workspace: AvgAuthorWorkspaceV1; disabled: boolean; canEdit: boolean
   canAdopt: boolean; sourcesReady: boolean; declaration: string; visible: boolean; generating: boolean
@@ -60,11 +61,20 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
   const lineOptions = workspace.scripts.flatMap(script => script.lines.map((line, index) => ({ sceneKey: script.sceneKey, line,
     label: `${workspace.systemPlan.scenes.find(s => s.key === script.sceneKey)?.title ?? '场景'} · 第 ${index + 1} 句` })))
   const save = async () => {
-    const input = await buildAvgVoiceDraftInputV1(scope.projectId, local ? { kind: 'local' } : {
-      kind: 'compatible', model, maximumInputCharacters: inputLimit, supportsInstructions: instructions,
-      maximumInstructionsCharacters: instructionLimit, speedRange: speed ? { minimum: minimumSpeed, maximum: maximumSpeed } : null,
-    }, rows)
-    await saveAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: view.draft.revision, ...input })
+    const route = local ? undefined : await readConfiguredAvgVoiceDraftRouteV1({ projectId: scope.projectId, model })
+    const protocol = local ? await avgLocalVoiceProtocolV1() : parseAvgSpeechProtocolV1({ schema: 'storyforge.avg.speech-protocol', version: 1,
+      adapterId: 'storyforge.avg.compatible-speech.v1', provider: 'agnes', model, ...route,
+      voices: [...new Set(rows.map(r => r.voiceId))].map(voiceId => ({ voiceId, locales: ['zh-CN'] })), outputFormat: 'wav',
+      maximumInputCharacters: inputLimit, supportsInstructions: instructions,
+      maximumInstructionsCharacters: instructions ? instructionLimit : 0,
+      speedRange: speed ? { minimum: minimumSpeed, maximum: maximumSpeed } : null })
+    const capabilityHash = await hashAvgSpeechProtocolV1(protocol)
+    await saveAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: view.draft.revision, protocol,
+      presets: [...new Map(rows.map(r => [r.presetKey, r])).values()].map(r => ({ presetKey: r.presetKey, revision: r.presetRevision,
+        adapterId: protocol.adapterId, provider: protocol.provider, model: protocol.model, voiceId: r.voiceId,
+        locale: 'zh-CN', endpointRouteHash: protocol.endpointRouteHash, capabilityHash,
+        rights: { basis: 'provider-preset', declaration: r.rightsDeclaration, reference: r.rightsReference } })),
+      lines: rows.map(({ voiceId: _voiceId, rightsDeclaration: _declaration, rightsReference: _reference, presetRevision: _revision, ...line }) => line) })
     setPending(false); await onReload(); onNotice('准确配音需求已保存，没有调用服务。请核对制作方案后另行明确开始。')
   }
   return <section aria-label="逐句配音需求草稿"><h4>逐句配音需求 <small>实验</small></h4>
