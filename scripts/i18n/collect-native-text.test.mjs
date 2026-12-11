@@ -75,6 +75,7 @@ test('inventories actual production Java English failures without executing appl
   assert.equal(results.length, 7)
   assert.ok(results.every(result => result.parseErrors === 0))
   const messages = results.flatMap(result => result.records.map(row => row.text))
-  for (const expected of ['Invalid chunked transfer', 'Invalid chunk data', 'Invalid chunk size', 'Inconsistent chunked transfer', 'Invalid or busy transfer', 'Transfer closed', 'Invalid client locale', 'Unsupported client locale', 'Client language resources unavailable', 'Invalid stable version']) assert.ok(messages.includes(expected), expected)
+  for (const expected of ['Invalid client locale', 'Unsupported client locale', 'Client language resources unavailable', 'Invalid stable version']) assert.ok(messages.includes(expected), expected)
+  for (const localized of ['Invalid chunked transfer', 'Invalid chunk data', 'Invalid chunk size', 'Inconsistent chunked transfer', 'Invalid or busy transfer', 'Transfer closed']) assert.ok(!messages.includes(localized), localized)
   assert.ok(!messages.some(message => message === 'nativeNetworkFailed' || message === 'StoryForge-Android' || message === 'yyyy-MM-dd\'T\'HH:mm:ss.SSS\'Z\'' || message === '%02x'))
 })

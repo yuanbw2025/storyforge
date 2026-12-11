@@ -1,0 +1,401 @@
+{
+  "schema": "storyforge.i18n.native-network-integration.v1",
+  "baseCommit": "5ef8a87ea",
+  "sharedFoundationCommit": "0b236eaf3",
+  "masterRows": 77684,
+  "masterHash": "04ea84388a90670026c5d65dc334b8cf3dc9dfc136effaaa50899d5bd58a9c44",
+  "masterChangedCells": 0,
+  "retainedMasterCells": 466104,
+  "nativeReaders": 28,
+  "keys": 19,
+  "sixLocaleReads": 114,
+  "translationControls": 95,
+  "sourceFiles": [
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "before": "6f86d95b5fc8c40709a6c1610a3834c11b31cc3178350e1c1eec3e752eff794d",
+      "sha256": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "edits": [
+        {
+          "start": 1958,
+          "end": 1984,
+          "key": "/source_ebfc78458abdd80c8a5270ad",
+          "source": "Untrusted network caller",
+          "value": "text(\"/source_ebfc78458abdd80c8a5270ad\")"
+        },
+        {
+          "start": 2125,
+          "end": 2153,
+          "key": "/source_7accaea7b235b6faf1ee7ebc",
+          "source": "Invalid network request ID",
+          "value": "text(\"/source_7accaea7b235b6faf1ee7ebc\")"
+        },
+        {
+          "start": 4234,
+          "end": 4261,
+          "key": "/source_3a33ad034a3209ba7d15456f",
+          "source": "Unsupported model request",
+          "value": "text(\"/source_3a33ad034a3209ba7d15456f\")"
+        },
+        {
+          "start": 4324,
+          "end": 4356,
+          "key": "/source_b05678f5d64a4c74d004d92b",
+          "source": "Too many active model requests",
+          "value": "text(\"/source_b05678f5d64a4c74d004d92b\")"
+        },
+        {
+          "start": 4537,
+          "end": 4565,
+          "key": "/source_9fbe32cde0fdd56c5d034251",
+          "source": "Invalid model request body",
+          "value": "text(\"/source_9fbe32cde0fdd56c5d034251\")"
+        },
+        {
+          "start": 4938,
+          "end": 4966,
+          "key": "/source_9fbe32cde0fdd56c5d034251",
+          "source": "Invalid model request body",
+          "value": "text(\"/source_9fbe32cde0fdd56c5d034251\")"
+        },
+        {
+          "start": 5095,
+          "end": 5124,
+          "key": "/source_91b3fc73f715398c6ac2bf5e",
+          "source": "Invalid cover image request",
+          "value": "text(\"/source_91b3fc73f715398c6ac2bf5e\")"
+        },
+        {
+          "start": 5476,
+          "end": 5505,
+          "key": "/source_91b3fc73f715398c6ac2bf5e",
+          "source": "Invalid cover image request",
+          "value": "text(\"/source_91b3fc73f715398c6ac2bf5e\")"
+        },
+        {
+          "start": 7109,
+          "end": 7144,
+          "key": "/source_f129587763012ea59c1a4658",
+          "source": "Cancelled or active model request",
+          "value": "text(\"/source_f129587763012ea59c1a4658\")"
+        },
+        {
+          "start": 7559,
+          "end": 7588,
+          "key": "/source_fda7fb734ce4fd76417653c3",
+          "source": "Invalid model request chunk",
+          "value": "text(\"/source_fda7fb734ce4fd76417653c3\")"
+        },
+        {
+          "start": 7708,
+          "end": 7737,
+          "key": "/source_fda7fb734ce4fd76417653c3",
+          "source": "Invalid model request chunk",
+          "value": "text(\"/source_fda7fb734ce4fd76417653c3\")"
+        },
+        {
+          "start": 8121,
+          "end": 8148,
+          "key": "/source_3a33ad034a3209ba7d15456f",
+          "source": "Unsupported model request",
+          "value": "text(\"/source_3a33ad034a3209ba7d15456f\")"
+        },
+        {
+          "start": 8213,
+          "end": 8245,
+          "key": "/source_b05678f5d64a4c74d004d92b",
+          "source": "Too many active model requests",
+          "value": "text(\"/source_b05678f5d64a4c74d004d92b\")"
+        },
+        {
+          "start": 8654,
+          "end": 8693,
+          "key": "/source_ebe1f0398ff91700285c4281",
+          "source": "Too many pending model request bodies",
+          "value": "text(\"/source_ebe1f0398ff91700285c4281\")"
+        },
+        {
+          "start": 9689,
+          "end": 9723,
+          "key": "/source_533d840e4f882fbbf700b770",
+          "source": "Inconsistent model request chunk",
+          "value": "text(\"/source_533d840e4f882fbbf700b770\")"
+        },
+        {
+          "start": 10102,
+          "end": 10133,
+          "key": "/source_19480da25023907ce5e7f6a6",
+          "source": "Incomplete model request body",
+          "value": "text(\"/source_19480da25023907ce5e7f6a6\")"
+        },
+        {
+          "start": 10355,
+          "end": 10389,
+          "key": "/source_fb2b542a1714194a4c232fba",
+          "source": "Model request body hash mismatch",
+          "value": "text(\"/source_fb2b542a1714194a4c232fba\")"
+        },
+        {
+          "start": 10442,
+          "end": 10470,
+          "key": "/source_9fbe32cde0fdd56c5d034251",
+          "source": "Invalid model request body",
+          "value": "text(\"/source_9fbe32cde0fdd56c5d034251\")"
+        },
+        {
+          "start": 10533,
+          "end": 10565,
+          "key": "/source_b05678f5d64a4c74d004d92b",
+          "source": "Too many active model requests",
+          "value": "text(\"/source_b05678f5d64a4c74d004d92b\")"
+        },
+        {
+          "start": 11625,
+          "end": 11653,
+          "key": "/source_13fa0831aeb6f87b554ced69",
+          "source": "Network stream unavailable",
+          "value": "text(\"/source_13fa0831aeb6f87b554ced69\")"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "before": "3a394bc1cf45ac5053d02b5fcc5622d6232eefacc049df14aa4cbd7340ba1391",
+      "sha256": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "edits": [
+        {
+          "start": 2782,
+          "end": 2808,
+          "key": "/source_f0f261dc52f676e433dc0411",
+          "source": "Invalid chunked transfer",
+          "value": "ClientLanguage.text(getContext(), \"/source_f0f261dc52f676e433dc0411\")"
+        },
+        {
+          "start": 2950,
+          "end": 2970,
+          "key": "/source_6e5a95024e9dd02fe8b2d058",
+          "source": "Invalid chunk data",
+          "value": "ClientLanguage.text(getContext(), \"/source_6e5a95024e9dd02fe8b2d058\")"
+        },
+        {
+          "start": 3062,
+          "end": 3082,
+          "key": "/source_a84f14d1d6129a4d0e442b7b",
+          "source": "Invalid chunk size",
+          "value": "ClientLanguage.text(getContext(), \"/source_a84f14d1d6129a4d0e442b7b\")"
+        },
+        {
+          "start": 3458,
+          "end": 3484,
+          "key": "/source_f0f261dc52f676e433dc0411",
+          "source": "Invalid chunked transfer",
+          "value": "ClientLanguage.text(getContext(), \"/source_f0f261dc52f676e433dc0411\")"
+        },
+        {
+          "start": 3722,
+          "end": 3748,
+          "key": "/source_f0f261dc52f676e433dc0411",
+          "source": "Invalid chunked transfer",
+          "value": "ClientLanguage.text(getContext(), \"/source_f0f261dc52f676e433dc0411\")"
+        },
+        {
+          "start": 4224,
+          "end": 4255,
+          "key": "/source_cc8f1703e934f31d3e428809",
+          "source": "Inconsistent chunked transfer",
+          "value": "ClientLanguage.text(getContext(), \"/source_cc8f1703e934f31d3e428809\")"
+        },
+        {
+          "start": 8263,
+          "end": 8289,
+          "key": "/source_3c2d108b8367747dd42fcb83",
+          "source": "Invalid or busy transfer",
+          "value": "ClientLanguage.text(getContext(), \"/source_3c2d108b8367747dd42fcb83\")"
+        },
+        {
+          "start": 11375,
+          "end": 11392,
+          "key": "/source_8507e80e5a9ee6f1bfeaf688",
+          "source": "Transfer closed",
+          "value": "ClientLanguage.text(getContext(), \"/source_8507e80e5a9ee6f1bfeaf688\")"
+        }
+      ]
+    }
+  ],
+  "nativeResourceDelta": [
+    {
+      "file": "scripts/desktop/locales.json",
+      "retainedCells": 372,
+      "addedCells": 114,
+      "sha256": "16dea0c758f40243b93fd52a8f9d5d4347d78c0d1450292dbd09d80871c679d0"
+    },
+    {
+      "file": "android/app/src/main/assets/storyforge-native-locales.json",
+      "retainedCells": 372,
+      "addedCells": 114,
+      "sha256": "16dea0c758f40243b93fd52a8f9d5d4347d78c0d1450292dbd09d80871c679d0"
+    }
+  ],
+  "nativeCurrentCells": 972,
+  "webAndPlayerRetainedCells": 508230,
+  "internalCancellationMarkersPreserved": 3,
+  "technicalUiDispositions": [
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "count": 1,
+      "key": "/source_559aead08264d5795d390971",
+      "values": [
+        "A",
+        "A",
+        "A",
+        "A",
+        "A",
+        "A"
+      ],
+      "kind": "closed-A-or-B-comparison-identity",
+      "line": 550
+    },
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "count": 1,
+      "key": "/source_df7e70e5021544f4834bbee6",
+      "values": [
+        "B",
+        "B",
+        "B",
+        "B",
+        "B",
+        "B"
+      ],
+      "kind": "closed-A-or-B-comparison-identity",
+      "line": 551
+    },
+    {
+      "file": "src/components/settings/H86HumanReviewPanel.tsx",
+      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "count": 1,
+      "key": "/source_559aead08264d5795d390971",
+      "values": [
+        "A",
+        "A",
+        "A",
+        "A",
+        "A",
+        "A"
+      ],
+      "kind": "closed-A-or-B-comparison-identity",
+      "line": 272
+    },
+    {
+      "file": "src/components/settings/H86HumanReviewPanel.tsx",
+      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "count": 1,
+      "key": "/source_df7e70e5021544f4834bbee6",
+      "values": [
+        "B",
+        "B",
+        "B",
+        "B",
+        "B",
+        "B"
+      ],
+      "kind": "closed-A-or-B-comparison-identity",
+      "line": 273
+    },
+    {
+      "file": "src/components/system/import/ImportConfirmModal.tsx",
+      "contentHash": "39fb0c24bbe9929d57f9cda12aafe0e1e72613a0b8ea4c18a3b234c69164031d",
+      "literalHash": "7be83ffa64de2260a705e4d73f4ad435b26a44a86992ceaf26d502be21a787ba",
+      "count": 1,
+      "key": "/source_7be83ffa64de2260a705e4d7",
+      "values": [
+        "{p0}K",
+        "{p0}K",
+        "{p0}K",
+        "{p0}K",
+        "{p0}K",
+        "{p0}K"
+      ],
+      "kind": "existing-1000-token-display-unit",
+      "line": 198
+    }
+  ],
+  "protectedFiles": [
+    {
+      "path": "src/lib/db/schema.ts",
+      "sha256": "7aee99fc4e025cd078d39babe8d622a7b66f74570e5e3915c5b54c2112626d23"
+    },
+    {
+      "path": "src/lib/registry/field-registry.ts",
+      "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c"
+    },
+    {
+      "path": "src/lib/registry/project-tables.ts",
+      "sha256": "93ddda77ed91b6592b8dd01fa87e3e9e6e53da1b093748b59a299a58bde72b90"
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "5430a99d557e80b80a8e1a44ade541a4736fbd8d83ca4ac336467077a325c53b"
+    },
+    {
+      "path": "scripts/desktop/main.mjs",
+      "sha256": "106a74af04986f1d9f81a876b7e4dd2b2eeda0c6aaf3d3480ec455fb1fa5f05b"
+    },
+    {
+      "path": "scripts/desktop/language.mjs",
+      "sha256": "7e804407430fa50aa81da4181ccdffc901817d42df3dad508e5cb434bd404512"
+    },
+    {
+      "path": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "sha256": "1e896a18e9b6b6aeb9b3b413c5d872237e3019de8b45f4ceae6eaed78075573d"
+    },
+    {
+      "path": "src/lib/platform/android-fetch.ts",
+      "sha256": "269af54ef883773651e2ff2ab93ddbd25888b0f069b58376910d1c8d5686fa5e"
+    }
+  ],
+  "boundaries": {
+    "nativeErrorText": "Only20desktop Error literals and8Android rejection literals use existing selected-language native readers. All request guards,body/header handling,limits,hash verification,cancellation,dispatch and replay boundaries retained byte-for-byte outside the recorded literal edits.",
+    "cancellation": "Three internal Cancelled markers stay exact;each is caught by the existing networkFailed/streamInterrupted native-text boundary before reaching the renderer.",
+    "technicalUi": "Four A/B literals are closed comparison identities;the K suffix retains the existing numeric display contract. Allfive have identical six-column values,source roles and exact counts;the related components remain unchanged.",
+    "userContent": "No user input,author Works,provider payloads,stored preferences or data owner changes.",
+    "availability": "Selected native source addresses project existing master rows into generated client assets;availability scanning does not by itself assert binding. The exact actual28consumer replacements and source hashes are recorded here."
+  },
+  "verification": {
+    "distinctNodeTests": 63,
+    "foundationAndProjection": 11,
+    "httpLanguageAndNativeLexing": 18,
+    "adjacentNativeCallers": 15,
+    "strictApp": true,
+    "sourceAndToolingLint": true,
+    "incrementalSourceGate": true,
+    "nativeProjectionDifferences": 0,
+    "realModelOrExternalNetworkCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "androidDeviceAcceptance": false,
+    "androidChecks": "Actual source lexing,exact literal-only reconstruction,registered ClientLanguage.text API and shared resource checks;no available localJDK/device execution claimed.",
+    "nativeNodeTests": 44,
+    "sourceReviewGateTests": 19,
+    "translationMeaningReview": "All19selected six-column message rows read against their actual failure branches;transfer/body/chunk/cancel/permission meanings retained without edits."
+  },
+  "remaining": [
+    "Whole-source snapshot remains49e861bd9;this28native reader/5technical-disposition delta is separately proved,not a whole-project completion percentage.",
+    "Other native bootstrap/installer/runtime messages,installed example plugins,media,complete instructions,semantic rules and final project/platform acceptance remain pending.",
+    "Global62553source-row reconciliation remains strict;foreign readiness and whole-project acceptance remainfalse."
+  ],
+  "delivery": {
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

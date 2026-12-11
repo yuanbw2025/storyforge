@@ -855,7 +855,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "batch": "native-network-20261211",
+          "proof": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "result": "28desktop/Android network failure readers use19existing master keys;114six-locale reads/95controls,63distinct Node tests(44native+19source review),lints/types/source gate pass.Master/Web/Player/core native cells unchanged;228native availability cells added.Readiness/permissions/body/hash/cancel/no-replay preserved;5technical UI identities classified without component changes.Android source/resource checks only;device andwhole-project acceptance remain pending."
+        }
+      ],
       "openIssues": []
     },
     {

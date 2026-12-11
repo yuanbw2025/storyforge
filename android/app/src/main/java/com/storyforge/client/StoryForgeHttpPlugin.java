@@ -65,26 +65,26 @@ public class StoryForgeHttpPlugin extends Plugin {
             || chunkIndex == null || total == null || total < 1
             || chunkIndex < 0 || chunkIndex >= total
             || !hash.matches("[a-f0-9]{64}") || body == null || body.isEmpty()
-            || active.containsKey(id)) { call.reject("Invalid chunked transfer"); return; }
+            || active.containsKey(id)) { call.reject(ClientLanguage.text(getContext(), "/source_f0f261dc52f676e433dc0411")); return; }
         final byte[] chunk;
-        try { chunk = Base64.decode(body, Base64.DEFAULT); } catch (Exception ignored) { call.reject("Invalid chunk data"); return; }
-        if (chunk.length == 0 || chunk.length > 4 * 1024 * 1024) { call.reject("Invalid chunk size"); return; }
+        try { chunk = Base64.decode(body, Base64.DEFAULT); } catch (Exception ignored) { call.reject(ClientLanguage.text(getContext(), "/source_6e5a95024e9dd02fe8b2d058")); return; }
+        if (chunk.length == 0 || chunk.length > 4 * 1024 * 1024) { call.reject(ClientLanguage.text(getContext(), "/source_a84f14d1d6129a4d0e442b7b")); return; }
         Pending state = pending.get(id);
         if (state == null) {
             String urlValue = call.getString("url", "");
             String method = call.getString("method", "GET");
             JSObject headers = call.getObject("headers", new JSObject());
-            if (!method.equals("POST") || pending.size() >= 16 || active.size() >= 16) { call.reject("Invalid chunked transfer"); return; }
+            if (!method.equals("POST") || pending.size() >= 16 || active.size() >= 16) { call.reject(ClientLanguage.text(getContext(), "/source_f0f261dc52f676e433dc0411")); return; }
             try {
                 URL url = new URL(urlValue);
                 if (!url.getProtocol().equals("https") || url.getUserInfo() != null) throw new Exception();
-            } catch (Exception ignored) { call.reject("Invalid chunked transfer"); return; }
+            } catch (Exception ignored) { call.reject(ClientLanguage.text(getContext(), "/source_f0f261dc52f676e433dc0411")); return; }
             state = new Pending(total, hash, urlValue, method, headers);
             pending.put(id, state);
         } else if (!state.hash.equals(hash) || !state.url.equals(call.getString("url", ""))
             || !state.method.equals(call.getString("method", "GET")) || !state.headers.toString().equals(call.getObject("headers", new JSObject()).toString())
             || state.chunks.containsKey(chunkIndex)
-            || state.total != total) { call.reject("Inconsistent chunked transfer"); return; }
+            || state.total != total) { call.reject(ClientLanguage.text(getContext(), "/source_cc8f1703e934f31d3e428809")); return; }
         state.chunks.put(chunkIndex, chunk); state.received++;
         if (state.received != state.total) {
             JSObject pendingResult = new JSObject();
@@ -152,7 +152,7 @@ public class StoryForgeHttpPlugin extends Plugin {
     @PluginMethod public void open(PluginCall call) {
         String id = call.getString("id", "");
         cancelled.remove(id);
-        if (!id.matches("[a-f0-9-]{36}") || active.size() >= 16 || active.containsKey(id)) { call.reject("Invalid or busy transfer"); return; }
+        if (!id.matches("[a-f0-9-]{36}") || active.size() >= 16 || active.containsKey(id)) { call.reject(ClientLanguage.text(getContext(), "/source_3c2d108b8367747dd42fcb83")); return; }
         Transfer transfer = new Transfer();
         active.put(id, transfer);
         workers.execute(() -> {
@@ -202,7 +202,7 @@ public class StoryForgeHttpPlugin extends Plugin {
     @PluginMethod public void read(PluginCall call) {
         String id = call.getString("id", "");
         Transfer transfer = active.get(id);
-        if (transfer == null) { call.reject("Transfer closed"); return; }
+        if (transfer == null) { call.reject(ClientLanguage.text(getContext(), "/source_8507e80e5a9ee6f1bfeaf688")); return; }
         workers.execute(() -> {
             try {
                 byte[] buffer = new byte[32768];

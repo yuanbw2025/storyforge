@@ -3,9 +3,11 @@ import { createHash } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import test from 'node:test'
 import { installHttpTransport } from './http-transport.mjs'
+import { nativeClientText } from './language.mjs'
 
-/** @param {import("./http-transport.mjs").RelayFetch} fetch */
-function fixture(fetch = async () => new Response('data: 中文\n\n')) {
+/** @param {import("./http-transport.mjs").RelayFetch} fetch
+ * @param {()=>string} [locale] */
+function fixture(fetch = async () => new Response('data: 中文\n\n'), locale = () => 'en') {
   const handlers = new Map()
   /** @type {Parameters<import("./http-transport.mjs").RelayFetch>[]} */
   const calls = []
@@ -13,7 +15,8 @@ function fixture(fetch = async () => new Response('data: 中文\n\n')) {
   const window = { webContents: contents }
   const event = { sender: contents, senderFrame: contents.mainFrame }
   const clear = installHttpTransport({ window, ipcMain: { handle: (key, value) => handlers.set(key, value) },
-    origin: 'http://localhost:17831', fetch: (...args) => { calls.push(args); return fetch(...args) } })
+    origin: 'http://localhost:17831', fetch: (...args) => { calls.push(args); return fetch(...args) },
+    text: key => nativeClientText(locale(), key) })
   const options = { id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', url: 'https://relay.example/v1/chat/completions', method: 'POST', headers: { authorization: 'Bearer synthetic-only', cookie: 'session=never-forward', origin: 'forged', 'content-type': 'application/json' }, body: Buffer.from('{}').toString('base64') }
   return { clear, calls, event, contents, options, call: (/** @type {string} */ name, /** @type {{id:string} & Partial<import("./http-transport.mjs").OpenOptions>} */ value, /** @type {import("./http-transport.mjs").Caller} */ caller = event) => handlers.get('client-http:' + name)(caller, value) }
 }
@@ -47,6 +50,17 @@ test('non-model URLs, URL credentials, invalid bodies and methods cannot dispatc
     await assert.rejects(f.call('open', { ...f.options, ...change }))
   }
   assert.equal(f.calls.length, 0)
+})
+test('network validation uses the selected client language and never dispatches rejected input', async () => {
+  let locale = 'en'
+  const f = fixture(undefined, () => locale)
+  try {
+    await assert.rejects(f.call('open', { ...f.options, id: 'invalid' }), { message: 'Invalid network request ID' })
+    locale = 'fr'
+    await assert.rejects(f.call('open', { ...f.options, id: 'invalid' }), { message: nativeClientText('fr', '/source_' + createHash('sha256').update('Invalid network request ID').digest('hex').slice(0, 24)) })
+    assert.equal(f.calls.length, 0)
+    assert.equal(f.options.body, Buffer.from('{}').toString('base64'))
+  } finally { f.clear() }
 })
 test('pulls bounded chunks without corrupting long UTF-8 responses and clears on EOF', async () => {
   const text = '中文'.repeat(50000), f = fixture(async () => new Response(text))

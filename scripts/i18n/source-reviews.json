@@ -24732,6 +24732,76 @@
           "sha256": "18bce9f886dd2b3380526d2f3bda7aa7b0c1a8870db6713838f3ebf87fdb0894"
         }
       ]
+    },
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/H86HumanReviewPanel.tsx",
+      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/H86HumanReviewPanel.tsx",
+      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Closed A/B comparison identity passed to the typed review label and stored verdict selection;all six master columns retain the same ASCII identity. The surrounding candidate heading is already localized;this exact occurrence is not prose.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ]
+    },
+    {
+      "file": "src/components/system/import/ImportConfirmModal.tsx",
+      "contentHash": "39fb0c24bbe9929d57f9cda12aafe0e1e72613a0b8ea4c18a3b234c69164031d",
+      "literalHash": "7be83ffa64de2260a705e4d73f4ad435b26a44a86992ceaf26d502be21a787ba",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Existing numeric estimate display contract: Math.round(token count /1000) plus the K suffix. The complete {p0}K frame has identical six-column values;no prose,author input or language-dependent unit conversion is exempt.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
+          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        }
+      ]
     }
   ]
 }

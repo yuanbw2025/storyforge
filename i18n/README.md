@@ -21,6 +21,14 @@ npm run check:i18n
 
 客户端的 `domain:native-client` 同时生成桌面与 Android 的原生 JSON，副本禁止单独编辑。总表检查会拦截缺失或过期副本；修改公开语言就绪状态后也须重新生成。原生格式当前支持完整字符串与命名参数；新增结构类型须先实现对应原生解析与检查。
 
+原生客户端也可直接使用已收录的 `/source_…` key：在 `NATIVE_PROJECT_SOURCE_FILES` 中登记真实发布的来源文件，通过已有 `text(key)` / `ClientLanguage.text(context,key)` 读取。投影只补充实际字面地址的可用资源，不单独证明调用绑定；须核对实际 reader、字段角色和原逻辑。缺译、参数或来源身份不符时拒绝生成，禁止复制译文到原生代码。
+
+```sh
+node scripts/i18n/translation-table.mjs --write-native
+```
+
+该命令只更新两份原生派生资源，保持总表、其它运行资源及语言就绪标记；它明确报告完整项目未验收。完整 `--write` / `--check` 的未接入来源门继续保持，不能用专项生成代替全项目覆盖检查。
+
 
 当前按“完整盘点与归表 → 集中翻译 → 统一接入 → 集中检查”执行。总表中的 `domain:project-source` 为未接入候选，缺译明确为 `null`，不得当作应用可用资源或用中文兜底。当前阶段不运行总表投影来制造不完整运行资源；归表脚本不会替换源码或触碰作品数据。位置、用途、复用关系及尚待核对的项由 `docs/roadmap/internationalization-source-index/` 记录。
 
