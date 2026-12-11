@@ -1776,6 +1776,198 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
   } finally { await client.close() }
 })
 
+test('MCP deletes the reviewed missing chapter files with native archives and resumes only the directory sync', async ({ page }) => {
+  test.setTimeout(105_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
+    const { createWorldWork } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+    const { stampNewRecord } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+    const { bindCreatedProjectStorageWorkspace } = await load<typeof import('../../src/lib/storage/project-storage-workspace')>('/storyforge/src/lib/storage/project-storage-workspace.ts')
+    const { buildWorkspaceSelfCheckReportV1, synchronizeProjectChangesToFolderV1 } =
+      await load<typeof import('../../src/lib/memory/workspace-projection')>('/storyforge/src/lib/memory/workspace-projection.ts')
+    const made = await createWorkspace({ name: '港湾长篇', description: '', genres: [], status: 'drafting', targetWordCount: 80_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const sibling = await createWorldWork(made.scope.projectId, { title: '港湾的另一本作品', kind: 'novel', novelProfile: 'long' })
+    const siblingScope = { ...made.scope, workId: sibling.id! }
+    const now = Date.now()
+    const seed = async (scope: typeof made.scope, title: string, content: string, order: number) => {
+      const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId: scope.projectId,
+        parentId: null, type: 'chapter' as const, title, summary: '', order, createdAt: now, updatedAt: now }, { owner: 'work' }))
+      const chapterId = await db.chapters.add(stampNewRecord(scope, 'chapters', { projectId: scope.projectId, outlineNodeId,
+        title, content, wordCount: 10, status: 'draft' as const, order, notes: title + '作者笔记', createdAt: now, updatedAt: now }, { owner: 'work' }))
+      const noteId = await db.notes.add(stampNewRecord(scope, 'notes', { projectId: scope.projectId, chapterId,
+        content: title + '关联便签', color: 'yellow' as const, pinned: false, createdAt: now, updatedAt: now }))
+      return { chapterId, noteId }
+    }
+    const first = await seed(made.scope, '灯船旧章', '<p>原始灯船 e\u0301🌙</p>', 0)
+    const remaining = await seed(made.scope, '港湾保留章', '<p>仍留在原作品里的章节。</p>', 1)
+    const second = await seed(siblingScope, '旧码头旧章', '<p>原始码头 e\u0301🌊</p>', 0)
+    const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('港湾项目目录', { create: true })
+    const projectId = made.scope.projectId
+    await bindCreatedProjectStorageWorkspace(projectId, root)
+    const report = await buildWorkspaceSelfCheckReportV1(projectId, root)
+    await synchronizeProjectChangesToFolderV1({ projectId, root, expectedPlanHash: report.plan.planHash })
+    const bindings = await db.workspaceDocuments.where('projectId').equals(projectId).toArray()
+    const removed = await Promise.all([first, second].map(async target => {
+      const binding = bindings.find(row => row.tableName === 'chapters' && row.recordId === target.chapterId)!
+      const parts = binding.relativePath.split('/')
+      const filename = parts.pop()!
+      let directory = root
+      for (const part of parts) directory = await directory.getDirectoryHandle(part)
+      const original = await (await (await directory.getFileHandle(filename)).getFile()).text()
+      await directory.removeEntry(filename)
+      return { ...target, relativePath: binding.relativePath, original }
+    }))
+    return { projectId, removed, remaining, workIds: [made.scope.workId, siblingScope.workId] }
+  })
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  const tool = 'project_folder_missing_chapters_delete'
+  const lesser = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invoke(lesser, tool, { requestKey: 'deletion-requires-lifecycle', expectedPlanHash: '0'.repeat(64) })).state).toBe('not_available')
+  } finally { await lesser.close() }
+  await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+  const readNative = () => page.evaluate(async fixture => {
+    const source = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(source) as typeof import('../../src/lib/db/schema')
+    const projectId = fixture.projectId
+    const [chapters, notes, works] = await Promise.all([
+      db.chapters.where('projectId').equals(projectId).toArray(), db.notes.where('projectId').equals(projectId).toArray(),
+      db.works.where('projectId').equals(projectId).toArray(),
+    ])
+    return { chapters, notes, workIds: works.map(row => row.id) }
+  }, fixture)
+  const writeOriginal = (restore: boolean) => page.evaluate(async ({ row, restore }) => {
+    const parts = row.relativePath.split('/')
+    const name = parts.pop()!
+    let parent = await (await navigator.storage.getDirectory()).getDirectoryHandle('港湾项目目录')
+    for (const part of parts) parent = await parent.getDirectoryHandle(part)
+    if (!restore) await parent.removeEntry(name)
+    else {
+      const stream = await (await parent.getFileHandle(name, { create: true })).createWritable()
+      await stream.write(row.original)
+      await stream.close()
+    }
+  }, { row: fixture.removed[0]!, restore })
+  const setFault = (target: 'database' | 'manifest' | null) => page.evaluate(async target => {
+    const fixture = window as Window & { removeChapterDeletionFault?: () => void; folderDeletionManifestFaultHits?: number }
+    fixture.removeChapterDeletionFault?.()
+    delete fixture.removeChapterDeletionFault
+    if (target === 'database') {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = () => { throw new DOMException('isolated chapter receipt fault', 'QuotaExceededError') }
+      db.workNoteOperationReceipts.hook('creating').subscribe(fail)
+      fixture.removeChapterDeletionFault = () => db.workNoteOperationReceipts.hook('creating').unsubscribe(fail)
+    } else if (target === 'manifest') {
+      const prototype = FileSystemFileHandle.prototype
+      const open = prototype.createWritable
+      fixture.folderDeletionManifestFaultHits = 0
+      prototype.createWritable = function (options) {
+        if (this.name !== 'manifest.json') return open.call(this, options)
+        fixture.folderDeletionManifestFaultHits = (fixture.folderDeletionManifestFaultHits ?? 0) + 1
+        return Promise.reject(new DOMException('isolated native manifest fault', 'QuotaExceededError'))
+      }
+      fixture.removeChapterDeletionFault = () => { prototype.createWritable = open }
+    }
+  }, target)
+  const readArchive = (relativePath: string) => page.evaluate(async relativePath => {
+    const parts = relativePath.split('/')
+    const name = parts.pop()!
+    let parent = await (await navigator.storage.getDirectory()).getDirectoryHandle('港湾项目目录')
+    for (const part of parts) parent = await parent.getDirectoryHandle(part)
+    return (await (await parent.getFileHandle(name)).getFile()).text()
+  }, relativePath)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  let client = await connect(page, '授权删除当前工作区或其中作品')
+  const check = () => invoke(client, 'project_folder_check')
+  const ask = (requestKey: string, expectedPlanHash: unknown, recoverOperationId?: string) =>
+    invoke(client, tool, { requestKey, expectedPlanHash, ...(recoverOperationId && { recoverOperationId }) })
+  try {
+    const before = await readNative()
+    const missing = await check()
+    expect(missing.result).toMatchObject({ summary: { missing: 2, conflict: 0 } })
+    const planHash = missing.result?.planHash
+    expect((await ask('reject-unrelated-folder-plan', '0'.repeat(64))).state).toBe('conflict')
+    const cancelled = await ask('cancel-chapter-folder-deletion', planHash)
+    expect(cancelled.state).toBe('awaiting_author')
+    await expect(dialog.getByText('港湾长篇 · 灯船旧章', { exact: true })).toBeVisible()
+    await expect(dialog.getByText('港湾的另一本作品 · 旧码头旧章', { exact: true })).toBeVisible()
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+
+    const outdated = await ask('chapter-file-returned-during-review', planHash)
+    expect(outdated.state).toBe('awaiting_author')
+    await writeOriginal(true)
+    await approve()
+    await waitForOperation(client, outdated.operationId!, 'conflict', 8_000)
+    expect(await readNative()).toEqual(before)
+    await writeOriginal(false)
+    const currentPlan = (await check()).result?.planHash
+
+    await setFault('database')
+    try {
+      const rollback = await ask('folder-deletion-receipt-rollback', currentPlan)
+      expect(rollback.state).toBe('awaiting_author')
+      await approve()
+      const failed = await waitForOperation(client, rollback.operationId!, 'needs_verification', 10_000)
+      expect(failed.result).toBeUndefined()
+      expect(await readNative()).toEqual(before)
+    } finally { await setFault(null) }
+
+    const original = await ask('apply-chapter-folder-deletion', currentPlan)
+    expect(original.state).toBe('awaiting_author')
+    await setFault('manifest')
+    let pending: ToolResponse
+    try {
+      await approve()
+      pending = await waitForOperation(client, original.operationId!, 'needs_verification', 10_000)
+    } finally { await setFault(null) }
+    expect(pending.result).toMatchObject({ phase: 'directory-sync', recoverOperationId: original.operationId, deletion: { planHash: currentPlan } })
+    expect(await page.evaluate(() => (window as Window & { folderDeletionManifestFaultHits?: number }).folderDeletionManifestFaultHits)).toBe(1)
+    const checkpoint = pending.result?.deletion as { chapters: Array<{ chapterId: number; archivePath: string; archiveByteHash: string }> }
+    expect(checkpoint.chapters).toHaveLength(2)
+    for (const target of fixture.removed) {
+      const proof = checkpoint.chapters.find(chapter => chapter.chapterId === target.chapterId)!
+      const archive = await readArchive(proof.archivePath)
+      expect(archive).toBe(target.original)
+      expect(createHash('sha256').update(archive).digest('hex')).toBe(proof.archiveByteHash)
+    }
+    const deleted = await readNative()
+    expect(deleted.workIds).toEqual(fixture.workIds)
+    expect(deleted.chapters).toEqual(before.chapters.filter(row => row.id === fixture.remaining.chapterId))
+    expect(deleted.notes).toHaveLength(before.notes.length)
+    for (const note of before.notes) {
+      const saved = deleted.notes.find(row => row.id === note.id)
+      expect(saved).toEqual(note.id === fixture.remaining.noteId ? note : { ...note, chapterId: null, updatedAt: expect.any(Number) })
+    }
+
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权删除当前工作区或其中作品')
+    expect(await invoke(client, 'operation_get', { operationId: original.operationId })).toEqual(pending)
+    const recovery = await ask('finish-original-chapter-folder-sync', (await check()).result?.planHash, original.operationId)
+    expect(recovery.state).toBe('awaiting_author')
+    await expect(dialog.getByText('章节删除已保存。本次核对原回收副本，并完成目录同步。')).toBeVisible()
+    await approve()
+    const committed = await waitForOperation(client, recovery.operationId!, 'committed', 12_000)
+    expect(committed.result).toMatchObject({ deletion: checkpoint, manifestHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect((await check()).result).toMatchObject({ summary: { missing: 0, extra: 0, invalid: 0, conflict: 0 } })
+    expect(await readNative()).toEqual(deleted)
+
+    await simulateMcpReplyLoss(page, recovery.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权删除当前工作区或其中作品')
+    expect(await invoke(client, 'operation_get', { operationId: recovery.operationId })).toEqual(committed)
+    expect(await invoke(client, 'operation_get', { operationId: original.operationId })).toEqual({ ...committed, operationId: original.operationId })
+  } finally { await client.close() }
+})
+
 test('MCP restores the original workspace from a selected native recovery folder', async ({ page }) => {
   test.setTimeout(95_000)
   await openHome(page)

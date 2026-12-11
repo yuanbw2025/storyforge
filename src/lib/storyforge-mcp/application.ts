@@ -78,6 +78,7 @@ import type { McpLongformBookCommand, McpLongformBookPreparation } from './longf
 import type { McpLongformConversationCommand, McpLongformConversationPreparation } from './longform-conversation'
 import type { McpLongformCandidatePreparation } from './longform-candidates'
 import type { McpFolderRestoreOrigin, PreparedMcpFolderRestore } from './folder-restore'
+import type { McpFolderChapterDeletionOrigin, ReviewedMcpFolderChapterDeletion } from './folder-chapter-deletion'
 import type { WorldOriginRunKind } from './world-origin-runs'
 import type { McpOutlineBatchReview, OutlineBatchChangeReview, OutlineBatchRecovery, OutlineBatchStartReview } from './outline-batch'
 import type { McpOutlineGenerationReview, OutlineGenerationStartReview } from './outline-generation'
@@ -474,6 +475,7 @@ interface PendingRequest {
   folderBinding?: { current: FileSystemDirectoryHandle | null; selected?: FileSystemDirectoryHandle }
   folderReviewPaths?: string[]
   folderProposedText?: string
+  folderChapterDeletion?: ReviewedMcpFolderChapterDeletion
   folderRestore?: PreparedMcpFolderRestore
   folderRestoreOrigin?: McpFolderRestoreOrigin
   cloudBackupRestore?: import('./cloud-backup').PreparedMcpCloudBackupRestore
@@ -606,6 +608,7 @@ export interface McpApproval {
   folderBinding?: { currentName?: string; selectedName?: string }
   folderReviewPaths?: string[]
   folderProposedText?: string
+  folderChapterDeletion?: ReviewedMcpFolderChapterDeletion['review']
   folderRestore?: PreparedMcpFolderRestore['preview']
   cloudBackupRestore?: import('./cloud-backup').PreparedMcpCloudBackupRestore['review']
   cloudBackupUpload?: import('./cloud-backup-upload').PreparedMcpCloudBackupUpload['review']
@@ -801,7 +804,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       libraryOpen: libraryOpen?.item.itemType === 'world' ? { activeWorkTitle: libraryOpen.row.work.title } : undefined,
       model: modelPreview(model ?? comicImageReview?.model),
@@ -922,6 +925,7 @@ export class McpApplication {
       folderBinding: folderBinding && { currentName: folderBinding.current?.name, selectedName: folderBinding.selected?.name },
       folderReviewPaths,
       folderProposedText,
+      folderChapterDeletion: folderChapterDeletion?.review,
       folderRestore: folderRestore?.preview,
       cloudBackupRestore: cloudBackupRestore?.review,
       cloudBackupUpload: cloudBackupUpload?.review,
@@ -1137,7 +1141,8 @@ export class McpApplication {
         }
         case 'storyforge_project_folder_check': {
           const { readMcpWorkspaceFolderCheck } = await import('./folder-sync')
-          result = { state: 'available', result: (await readMcpWorkspaceFolderCheck(owner!, this.auth)).status }
+          const folderOwner = owner ?? await readAuthorizedWorkspace(this.auth)
+          result = { state: 'available', result: (await readMcpWorkspaceFolderCheck(folderOwner, this.auth)).status }
           break
         }
         case 'storyforge_device_appearance_get': {
@@ -2413,6 +2418,15 @@ export class McpApplication {
       }
       return result
     }
+    if (row.name === 'storyforge_project_folder_missing_chapters_delete' && row.nativeFolderChapterDeletion) {
+      if (this.executing.has(row.id)) return result
+      await readAuthorizedWorkspace(this.auth)
+      const { readMcpFolderChapterDeletion } = await import('./folder-chapter-deletion')
+      const originalId = row.nativeFolderChapterDeletion.originalOperationId
+      if (row.state === 'conflict' && originalId !== row.id) return result
+      const actual = await readMcpFolderChapterDeletion(this.auth, originalId, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+    }
     if (row.name === 'storyforge_library_open' && row.nativeLibraryOpen && row.state !== 'awaiting_author') {
       if (row.state === 'running' && this.executing.has(row.id)) return result
       const { recoverMcpLibraryOpen } = await import('./library')
@@ -3644,6 +3658,22 @@ export class McpApplication {
       const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
       pending.workspaceDeletion = workspaceDeletion ?? await inspectMcpWorkspaceDeletion(this.auth, command.args.target, command.args.expectedRevision)
       pending.target = pending.workspaceDeletion.title
+    }
+    if (command.name === 'storyforge_project_folder_missing_chapters_delete') {
+      const { recoverOperationId, expectedPlanHash } = command.args
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { reviewMcpFolderChapterDeletion } = await import('./folder-chapter-deletion')
+      let origin: McpFolderChapterDeletionOrigin | undefined
+      if (recoverOperationId) {
+        const original = await this.findOperation(recoverOperationId)
+        if (!original || original.name !== command.name || !supportsMcpReceipt(original)
+          || this.executing.has(recoverOperationId) || original.nativeFolderChapterDeletion?.originalOperationId !== recoverOperationId) {
+          throw mcpUnavailable()
+        }
+        origin = original.nativeFolderChapterDeletion
+      }
+      pending.folderChapterDeletion = await reviewMcpFolderChapterDeletion(owner, this.auth, expectedPlanHash, origin)
+      pending.target = owner.project.name + ' · ' + pending.folderChapterDeletion.handle.name
     }
     if (command.name === 'storyforge_world_work_select') {
       const { prepareMcpWorldWorkSelection } = await import('./world-works')
@@ -5898,6 +5928,10 @@ export class McpApplication {
         nativeWorkspacePackageHash: folderIdentity.packageHash, nativeSourceSha256: folderIdentity.sourceSha256,
         nativeFolderRestore: { originalOperationId: folderRestore.origin?.operationId ?? id, handle: folderRestore.handle },
       } : {}),
+      ...(pending.folderChapterDeletion ? { nativeFolderChapterDeletion: {
+        originalOperationId: pending.folderChapterDeletion.origin?.originalOperationId ?? id,
+        handle: pending.folderChapterDeletion.handle,
+      } } : {}),
       ...(pending.cloudBackupRestore ? { nativeCloudBackupRevision: pending.cloudBackupRestore.review.revision,
         nativeSourceSha256: pending.cloudBackupRestore.review.sourceSha256 } : {}),
       ...(pending.cloudBackupUpload ? { nativeSourceSha256: pending.cloudBackupUpload.review.sourceSha256 } : {}),
@@ -6313,6 +6347,7 @@ export class McpApplication {
         || command.name === 'storyforge_project_folder_snapshot_save'
         || command.name === 'storyforge_project_folder_sync'
         || command.name === 'storyforge_project_folder_resolve_project' || command.name === 'storyforge_project_folder_file_adopt'
+        || command.name === 'storyforge_project_folder_missing_chapters_delete'
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_world_map_paint_mode_change'
@@ -6595,6 +6630,13 @@ export class McpApplication {
     if (command.name === 'storyforge_device_codex_control') {
       const { controlMcpCodexConnection } = await import('./model-settings')
       return controlMcpCodexConnection(this.auth, command.args)
+    }
+    if (command.name === 'storyforge_project_folder_missing_chapters_delete') {
+      if (!pending.folderChapterDeletion) throw mcpUnavailable()
+      const { commitMcpFolderChapterDeletion } = await import('./folder-chapter-deletion')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      return { state: 'committed', result: await commitMcpFolderChapterDeletion(owner, this.auth,
+        command.args.expectedPlanHash, pending.folderChapterDeletion, row) }
     }
     if (command.name === 'storyforge_workspace_delete') {
       if (!pending.workspaceDeletion) throw mcpUnavailable()

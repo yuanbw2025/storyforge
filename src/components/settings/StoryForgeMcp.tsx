@@ -82,6 +82,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_folder_resolve_project: '保留文件历史并用项目内容解决已核对的冲突',
   storyforge_project_folder_file_candidates: '披露工作区文件的原生改动候选',
   storyforge_project_folder_file_adopt: '采纳已核对的本地文件改动',
+  storyforge_project_folder_missing_chapters_delete: '确认删除目录中缺失的章节',
   storyforge_character_lifecycle_generate: '核对证据并生成角色状态候选',
   storyforge_character_lifecycle_candidate_read: '披露已保存的角色状态候选',
   storyforge_character_lifecycle_response_read: '披露角色状态模型原答',
@@ -1266,6 +1267,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     <h2 className="text-lg font-semibold">{title}</h2>
     {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
     {approval.libraryOpen && <p className="mt-2 break-words text-sm">{zh ? '当前活动作品' : 'Active work'} · {approval.libraryOpen.activeWorkTitle}</p>}
+    {approval.folderChapterDeletion && <div className="mt-2 max-h-60 space-y-2 overflow-auto break-words text-sm">
+      <p>{approval.folderChapterDeletion.resuming
+        ? (zh ? '章节删除已保存。本次核对原回收副本，并完成目录同步。' : 'The chapter deletion was saved. Review the original archive and finish syncing this directory.')
+        : (zh ? '确认后先保存下列章节的回收副本，再执行应用的章节删除与目录同步。' : 'StoryForge saves trash copies of these chapters before applying its native chapter deletion and syncing the directory.')}</p>
+      <ul>{approval.folderChapterDeletion.chapters.map(chapter => <li key={chapter.relativePath} className="mt-1">
+        <span className="font-medium">{chapter.workTitle} · {chapter.title}</span><br />
+        <span className="text-text-muted">{chapter.relativePath}</span>
+      </li>)}</ul>
+      {!!approval.folderChapterDeletion.syncPaths.length && <details>
+        <summary>{zh ? '一并核对和同步的其他文件' : 'Other files to verify and sync'}</summary>
+        <ul>{approval.folderChapterDeletion.syncPaths.map(path => <li key={path}>{path}</li>)}</ul>
+      </details>}
+    </div>}
     {approval.folderReviewPaths && <div className="mt-2 max-h-48 overflow-auto break-words text-sm">
       <p>{zh ? '本次涉及的文档数' : 'Documents in this review'} · {approval.folderReviewPaths.length}</p>
       <ul>{approval.folderReviewPaths.map(path => <li key={path}>{path}</li>)}</ul>
