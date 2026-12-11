@@ -10,8 +10,8 @@
     "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
     "src/lib/extensions/runtime.ts": "0ab8505054350b2dc428e7ea99f0adc28e80947f08a2e4cc29c139f1d8f3d863",
     "src/lib/extensions/language.ts": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56",
-    "src/lib/extensions/reference-copy.ts": "17677544af130541f0c4ae600b860c03910b75370e4e2d2fe3e268955c188dda",
-    "src/i18n/reference-plugin-copy.json": "3ef6ea39f853ae7f61da0690433432ac5dd558da3e3f6bf5d99aa449260211b1",
+    "src/lib/extensions/reference-copy.ts": "13459d48fd4d665e15fc54389f50648b2e9c3c744247b6c48e54ee9878d32b34",
+    "src/i18n/reference-plugin-copy.json": "f992197989e171c656ff0311296154cbb31d9074d2e03352bac8e4abb6c01522",
     "tools/plugin-sdk/cli.mjs": "a951f3d92f24d8b1ed9adfc9d1db264ca5ffcacf27863f375e3b9cc15ca56730"
   },
   "sources": {
@@ -1190,8 +1190,8 @@
     },
     "examples/harbor-rules/assets/rules.json": {
       "source": "examples/plugins/harbor-rules/assets/rules.json",
-      "sha256": "2b5b6cbe353ebf53d95f0819399fce981e45c103924ad1a8a69997a2819eba77",
-      "sourceSha256": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "sha256": "0fdf6420e3685ce23b5bffe4c1c141a38d611f47b0ddccfbf4dde95d91ba45f9",
+      "sourceSha256": "9c775a631840c1a179fb39da681562fa4deb8d6e381e96dc7a28da105494a5c5",
       "bindings": [
         {
           "pointer": "/title",
@@ -1711,8 +1711,8 @@
     },
     "examples/harbor-rules/manifest.json": {
       "source": "examples/plugins/harbor-rules/manifest.json",
-      "sha256": "f66a3325a7e9b0ed4b2d5680e8c3ca88162f4f67d00c72c84d3bf3ca38c29944",
-      "sourceSha256": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
+      "sha256": "d409ab8bb4f0e8394ec774e80d51e8dee9312662bf906d7a894203b7a42b1b36",
+      "sourceSha256": "80dd52af51971eba945957575d4c165d5ff105e1f97f29b13c4e98c75410de2d",
       "bindings": [
         {
           "pointer": "/name",

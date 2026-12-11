@@ -9,20 +9,31 @@ import {ProjectCopyFragment, readPreparedProjectCopy} from '../../i18n/project-c
 type Reader = Pick<ExtensionContext['i18n'], 'text'>
 type Key = Parameters<Reader['text']>[0]
 
+function projectFields<T>(original: T, fields: Readonly<Record<string,string|undefined>>, copy: Reader): T {
+  const native=structuredClone(original)
+  for(const[pointer,key]of Object.entries(fields)) {
+    if(typeof key!=='string')throw Error('I18N_REFERENCE_FIELD_INVALID')
+    const names=pointer.split('/').slice(1).map(name=>name.replace(/~1/g,'/').replace(/~0/g,'~'))
+    let parent=native as unknown as Record<string,unknown>
+    for(const name of names.slice(0,-1))parent=parent[name] as Record<string,unknown>
+    parent[names[names.length-1]]=copy.text(key as Key)
+  }
+  return native
+}
+
 /** A presentation/request projection of an exact shipped source. Frozen raw
  * manifests remain the authority for validation, scope, hashes and adoption. */
 export function localizeReferenceManifest<T extends ExtensionManifest>(manifest: T, copy: Reader): T {
   const identity = messageCatalogSourceHash(manifest)
   const source = bindings.manifests.find(entry=>entry.manifestHash===identity)
   if (!source) return manifest
-  const native = structuredClone(manifest)
-  for (const [pointer,key] of Object.entries({...source.fields,...source.defaults})) {
-    const names = pointer.split('/').slice(1).map(name=>name.replace(/~1/g,'/').replace(/~0/g,'~'))
-    let parent = native as unknown as Record<string, unknown>
-    for (const name of names.slice(0,-1)) parent=parent[name] as Record<string,unknown>
-    parent[names[names.length-1]]=copy.text(key as Key)
-  }
-  return native
+  return projectFields(manifest,{...source.fields,...source.defaults},copy)
+}
+
+export function localizeReferenceRuleAsset<T>(value: T, identity: {pluginId:string;digest:string;asset:string}, copy: Reader): T {
+  const source=bindings.ruleAssets.find(entry=>entry.pluginId===identity.pluginId && entry.digest===identity.digest
+    && entry.asset===identity.asset && entry.sourceHash===messageCatalogSourceHash(value))
+  return source ? projectFields(value,source.fields,copy) : value
 }
 
 /** Display changes never replace the catalog entry used by installation. URL

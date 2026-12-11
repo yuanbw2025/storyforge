@@ -16,14 +16,14 @@
     },
     {
       "id": "storyforge.harbor-rules",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "name": "雾港跑团规则",
       "description": "独立规则包示例。导入跑团规则库后由现有确定性规则引擎执行，正式发布冻结规则，升级插件不更换旧存档规则。",
       "author": "StoryForge",
       "kind": "feature",
       "owner": "work",
-      "url": "packages/storyforge.harbor-rules-1.0.1.sfplugin",
-      "digest": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "url": "packages/storyforge.harbor-rules-1.0.2.sfplugin",
+      "digest": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
       "dependencies": {}
     },
     {

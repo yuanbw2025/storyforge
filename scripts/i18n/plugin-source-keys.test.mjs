@@ -76,6 +76,11 @@ test('new reference packages retain exact metadata/data authority and bind their
     assert.equal(sha(Buffer.from(JSON.stringify(expected,null,2)+'\n')),source.sha256)
     assert.deepEqual(manifest,expected)
     const entry = catalog.entries.find(entry=>entry.id===pkg.id&&entry.version===pkg.version)
+    if(!entry){
+      const retired=JSON.parse(read('tools/plugin-sdk/reference-retirements.json')).entries
+      assert.ok(retired.some(item=>item.id===pkg.id&&item.version===pkg.version&&item.digest===pkg.sha256),'Unlisted archive must have an exact retirement record')
+      continue
+    }
     assert.equal(entry.digest,pkg.sha256); assert.equal(entry.name,manifest.name); assert.equal(entry.description,manifest.description)
     assert.deepEqual(entry.dependencies,manifest.dependencies)
     for (const member of pkg.members) assert.equal(sha(await zip.file(member.name).async('nodebuffer')),member.sha256)

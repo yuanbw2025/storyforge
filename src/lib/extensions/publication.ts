@@ -1,4 +1,7 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type {LangCode} from '../../i18n/catalog'
+import {prepareProjectCopyLocale, projectCopyTranslator} from '../../i18n/project-copy'
+import {localizeReferenceRuleAsset} from './reference-copy'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -71,7 +74,8 @@ export async function publishWorldSemantics(request: ExtensionReviewRequest, exp
     return ids
   })
 }
-export async function previewExtensionRulePack(request: ExtensionReviewRequest): Promise<{rulePack:RulePackV1;hash:string;scope:Awaited<ReturnType<typeof domainScope>>}> {
+export async function previewExtensionRulePack(request: ExtensionReviewRequest, locale?: LangCode): Promise<{rulePack:RulePackV1;hash:string;scope:Awaited<ReturnType<typeof domainScope>>;locale?:LangCode}> {
+  if(locale)await prepareProjectCopyLocale(locale)
   const {profile,manifest,scope}=await declaration(request)
   const spec=manifest.rulePacks?.find(item=>item.id===request.ruleId), work=await db.works.get(scope.workId)
   if(request.kind!=='rule-pack'||!spec||!profile.workId||!manifest.permissions.includes('product.rules')||work?.kind!=='ttrpg')throw new SfProjectCopyError("/source_644bf6ec0d0f1e204335c530", '此规则贡献只适用于当前跑团作品')
@@ -80,12 +84,14 @@ export async function previewExtensionRulePack(request: ExtensionReviewRequest):
   const verified=await verifyInstalledPackage(pkg), text=await verified.zip.file(spec.asset)!.async('string')
   if(text.length>1000000)throw new SfProjectCopyError("/source_789c397e14374514c69f2b88", '规则包超过 1 MB')
   const {parseRulePackV1,runRulePackFixturesV1}=await import('../ttrpg/rule-pack')
-  const rulePack=parseRulePackV1(JSON.parse(text));runRulePackFixturesV1(rulePack)
-  if(rulePack.ruleSystemId!==`${manifest.id}.${spec.id}`||rulePack.ruleSystemVersion!==manifest.version)throw new SfProjectCopyError("/source_f644529f250848fd4111617b", '规则身份必须为插件命名空间.规则 id，版本必须与插件一致')
-  return {rulePack,hash:await hashProductProductionValueV2(rulePack),scope}
+  const original=JSON.parse(text),raw=parseRulePackV1(original)
+  if(raw.ruleSystemId!==`${manifest.id}.${spec.id}`||raw.ruleSystemVersion!==manifest.version)throw new SfProjectCopyError("/source_f644529f250848fd4111617b", '规则身份必须为插件命名空间.规则 id，版本必须与插件一致')
+  const rulePack=parseRulePackV1(locale?localizeReferenceRuleAsset(original,{pluginId:manifest.id,digest:pkg.digest,asset:spec.asset},projectCopyTranslator(locale)):original)
+  runRulePackFixturesV1(rulePack)
+  return {rulePack,hash:await hashProductProductionValueV2(rulePack),scope,locale}
 }
-export async function installExtensionRulePack(request: ExtensionReviewRequest, expectedHash:string): Promise<number> {
-  const preview=await previewExtensionRulePack(request)
+export async function installExtensionRulePack(request: ExtensionReviewRequest, expectedHash:string, locale?:LangCode): Promise<number> {
+  const preview=await previewExtensionRulePack(request,locale)
   if(preview.hash!==expectedHash)throw new SfProjectCopyError("/source_abf5a1570640d176e20f2329", '规则预览已经变化')
   const {saveTtrpgRulePackV1}=await import('../ttrpg/rule-pack-library')
   // The RulePack service hashes before its own write transaction; here an exact

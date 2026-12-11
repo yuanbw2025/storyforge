@@ -18,6 +18,14 @@ const locales = ['zh-CN','en','fr','de','it','es']
 const sha = value => createHash('sha256').update(value).digest('hex')
 const schemaSource=path.resolve(import.meta.dirname,'../../src/lib/extensions/schema.ts')
 let schemaModule
+let ruleModule
+async function originalRuleValidator() {
+  if (!ruleModule) {
+    const result=await build({entryPoints:[path.resolve(import.meta.dirname,'../../src/lib/ttrpg/rule-pack.ts')],bundle:true,write:false,platform:'node',format:'esm'})
+    ruleModule=import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'))
+  }
+  return ruleModule
+}
 async function originalSchemaValidator() {
   if (!schemaModule) {
     const result=await build({entryPoints:[schemaSource],bundle:true,write:false,platform:'node',format:'esm'})
@@ -28,6 +36,11 @@ async function originalSchemaValidator() {
 const displayField = pointer => /^\/(?:name|description)$/.test(pointer)
   || /^\/(?:views\/\d+\/title|aiTasks\/\d+\/(?:title|instruction)|flows\/\d+\/name|worldSemantics\/\d+\/title|rulePacks\/\d+\/title|connectors\/\d+\/title)$/.test(pointer)
   || /^\/schemas\/[^/]+\/schema\/(?:.*\/)?description$/.test(pointer)
+const ruleTextField = pointer => /^\/(?:title|description|license\/(?:name|attribution)|advancement\/currencyName)$/.test(pointer)
+  || /^\/(?:attributes|derivedStats|resources|conditions|actions|items)\/\d+\/(?:name|description)$/.test(pointer)
+  || /^\/(?:diceModels|checks)\/\d+\/name$/.test(pointer)
+  || /^\/characterSheetUi\/sections\/\d+\/title$/.test(pointer)
+  || /^\/compendium\/\d+\/(?:title|body)$/.test(pointer)
 
 export function referencePluginCopyKeys(root) {
   const file = path.join(root, output)
@@ -42,26 +55,55 @@ export function referencePluginCopyKeys(root) {
 export async function projectReferencePlugins(root, write = false) {
   const table = JSON.parse(fs.readFileSync(path.join(root,'i18n/translations.json'),'utf8'))
   const resources = new Map(projectResourceRows(table).map(entry => [entry.key,entry]))
+  function bind(occurrence, original) {
+    const names=occurrence.pointer.split('/').slice(1).map(name=>name.replace(/~1/g,'/').replace(/~0/g,'~'))
+    let text=original;for(const name of names)text=text[name]
+    const candidates=[occurrence.lookupKey,...occurrence.references.filter(([catalog])=>catalog==='domain:project-source').map(([,key])=>key),
+      '/source_'+sha(text.replaceAll('{','{{').replaceAll('}','}}')).slice(0,24)]
+    const sourceLocale=occurrence.sourceLanguage??'zh-CN',column=locales.indexOf(sourceLocale)+2
+    for (const key of candidates) {
+      const entry=resources.get(key)
+      if (!entry || messageParameters(entry.source).length || sha(formatMessage(sourceLocale,key,entry.row[column],{}))!==occurrence.textHash) continue
+      for (const [index,locale] of locales.entries()) if (messageParameters(entry.row[index+2]).length
+        || locale!==entry.sourceLocale && !validateSourceTranslation(entry.source,entry.row[index+2],{targetLocale:locale}).valid) throw Error('I18N_REFERENCE_PLUGIN_TRANSLATION_CHANGED')
+      return key
+    }
+    throw Error('I18N_REFERENCE_PLUGIN_RESOURCE_MISSING:'+occurrence.pointer)
+  }
   const catalog = JSON.parse(fs.readFileSync(path.join(root,'public/workshop/catalog.json'),'utf8'))
-  const sources = [], inputs = [], texts = new Map(), knownIds = new Set()
+  const retiredFile=path.join(root,'tools/plugin-sdk/reference-retirements.json')
+  const retired=fs.existsSync(retiredFile)?JSON.parse(fs.readFileSync(retiredFile,'utf8')).entries:[]
+  const archived=retired.map(entry=>({...entry,url:`packages/${entry.id}-${entry.version}.sfplugin`,archived:true}))
+  const sources = [], inputs = [], texts = new Map(), knownIds = new Set(), assetInputs=[], assetTexts=new Map()
   for (const folder of fs.readdirSync(path.join(root,'examples/plugins'),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name,'en'))) {
     if (folder.isSymbolicLink()) throw Error('I18N_REFERENCE_PLUGIN_SOURCE_UNSAFE')
     if (!folder.isDirectory()) continue
     const file = `examples/plugins/${folder.name}/manifest.json`, text = fs.readFileSync(path.join(root,file),'utf8')
     const manifest = JSON.parse(text)
     knownIds.add(manifest.id); texts.set(file,text); sources.push({path:file,sha256:sha(text)})
+    for(const rule of manifest.rulePacks??[]){
+      if(!/^assets\/[a-zA-Z0-9./_-]+\.json$/.test(rule.asset)||rule.asset.split('/').includes('..'))throw Error('I18N_REFERENCE_PLUGIN_PACKAGE_UNSAFE')
+      const assetFile=`examples/plugins/${folder.name}/${rule.asset}`,assetText=fs.readFileSync(path.join(root,assetFile),'utf8')
+      assetTexts.set(assetFile,assetText);assetInputs.push({path:assetFile,status:'text-scanned',area:'reference-rule-assets',sha256:sha(assetText),han:findHan(assetText),entry:{id:manifest.id,version:manifest.version},rule})
+      sources.push({path:assetFile,sha256:sha(assetText)})
+    }
   }
   const packages = [], bundleKeys = new Set()
-  for (const entry of catalog.entries.filter(entry=>knownIds.has(entry.id))) {
+  for (const entry of [...catalog.entries.filter(entry=>knownIds.has(entry.id)),...archived]) {
     if (!/^packages\/[a-zA-Z0-9.-]+\.sfplugin$/.test(entry.url)) throw Error('I18N_REFERENCE_PLUGIN_PACKAGE_UNSAFE')
     const file = 'public/workshop/'+entry.url, bytes = fs.readFileSync(path.join(root,file))
     if (sha(bytes)!==entry.digest) throw Error('I18N_REFERENCE_PLUGIN_PACKAGE_CHANGED')
     const zip = await JSZip.loadAsync(bytes), text = await zip.file('manifest.json').async('string'), manifest = JSON.parse(text)
-    if (manifest.id!==entry.id || manifest.version!==entry.version || manifest.name!==entry.name || manifest.description!==entry.description
-      || messageCatalogSourceHash(manifest.dependencies)!==messageCatalogSourceHash(entry.dependencies)) throw Error('I18N_REFERENCE_PLUGIN_CATALOG_CHANGED')
+    if (manifest.id!==entry.id || manifest.version!==entry.version || !entry.archived && (manifest.name!==entry.name || manifest.description!==entry.description
+      || messageCatalogSourceHash(manifest.dependencies)!==messageCatalogSourceHash(entry.dependencies))) throw Error('I18N_REFERENCE_PLUGIN_CATALOG_CHANGED')
     texts.set(file+'!/manifest.json',text)
     sources.push({path:file,sha256:sha(bytes),member:'manifest.json',memberSha256:sha(text)})
     packages.push({entry,manifest})
+    if (!entry.archived) for (const rule of manifest.rulePacks??[]) {
+      const text=await zip.file(rule.asset).async('string'),file='public/workshop/'+entry.url+'!/'+rule.asset
+      assetTexts.set(file,text);assetInputs.push({path:file,status:'text-scanned',area:'reference-rule-assets',sha256:sha(text),han:findHan(text),entry,rule})
+      sources.push({path:'public/workshop/'+entry.url,sha256:entry.digest,member:rule.asset,memberSha256:sha(text)})
+    }
     if (manifest.entry) {
       const code = await zip.file(manifest.entry).async('string')
       const tree = ts.createSourceFile(manifest.entry,code,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS)
@@ -77,12 +119,7 @@ export async function projectReferencePlugins(root, write = false) {
     if (file.parseErrors || file.uncollectedHanSpans.length) throw Error('I18N_REFERENCE_PLUGIN_SOURCE_INCOMPLETE')
     const original = JSON.parse(texts.get(file.path)), fields = {}, defaults = {}
     for (const occurrence of file.occurrences.filter(occurrence=>displayField(occurrence.pointer??'') || /^\/content\/\d+\/payload\//.test(occurrence.pointer??''))) {
-      const key = occurrence.lookupKey ?? occurrence.references.find(([catalog])=>catalog==='domain:project-source')?.[1]
-      const entry = resources.get(key)
-      if (!entry || messageParameters(entry.source).length || sha(formatMessage('zh-CN',key,entry.source,{}))!==occurrence.textHash) throw Error('I18N_REFERENCE_PLUGIN_RESOURCE_MISSING:'+file.path+':'+occurrence.pointer)
-      for (const [index,locale] of locales.entries()) {
-        if (messageParameters(entry.row[index+2]).length || index && !validateSourceTranslation(entry.source,entry.row[index+2],{targetLocale:locale}).valid) throw Error('I18N_REFERENCE_PLUGIN_TRANSLATION_CHANGED')
-      }
+      const key = bind(occurrence,original)
       const target=displayField(occurrence.pointer) ? fields : defaults
       target[occurrence.pointer]=key; keys.add(key)
       origins.push({path:file.path,pointer:occurrence.pointer,textHash:occurrence.textHash,key})
@@ -95,7 +132,25 @@ export async function projectReferencePlugins(root, write = false) {
     manifests.set(manifestHash,value)
     originals.set(manifestHash,original)
   }
-  const entries = packages.map(({entry,manifest})=>({pluginId:entry.id,digest:entry.digest,identityHash:messageCatalogSourceHash({...entry,url:undefined}),
+  const ruleAssets=[], ruleOrigins=[]
+  if (assetInputs.length) {
+    const audit=collectRepositorySource({table,files:assetInputs,includeEnglish:true,readFile:file=>assetTexts.get(file)})
+    const {parseRulePackV1,runRulePackFixturesV1}=await originalRuleValidator()
+    for (const file of audit.indexed) {
+      if(file.parseErrors||file.uncollectedHanSpans.length)throw Error('I18N_REFERENCE_RULE_SOURCE_INCOMPLETE')
+      const input=assetInputs.find(input=>input.path===file.path),raw=JSON.parse(assetTexts.get(file.path)),rulePack=parseRulePackV1(raw)
+      if(rulePack.ruleSystemId!==input.entry.id+'.'+input.rule.id||rulePack.ruleSystemVersion!==input.entry.version)throw Error('I18N_REFERENCE_RULE_VERSION_MISMATCH')
+      const fields={}
+      for(const occurrence of file.occurrences){if(!ruleTextField(occurrence.pointer))throw Error('I18N_REFERENCE_RULE_TEXT_UNCLASSIFIED');const key=bind(occurrence,raw);fields[occurrence.pointer]=key;keys.add(key);ruleOrigins.push({path:file.path,pointer:occurrence.pointer,textHash:occurrence.textHash,key})}
+      for(const[index,locale]of locales.entries()){
+        const native=structuredClone(raw)
+        for(const[pointer,key]of Object.entries(fields)){const names=pointer.split('/').slice(1).map(name=>name.replace(/~1/g,'/').replace(/~0/g,'~'));let parent=native;for(const name of names.slice(0,-1))parent=parent[name];parent[names[names.length-1]]=formatMessage(locale,key,resources.get(key).row[index+2],{})}
+        runRulePackFixturesV1(parseRulePackV1(native))
+      }
+      if(input.entry.digest)ruleAssets.push({pluginId:input.entry.id,digest:input.entry.digest,asset:input.rule.asset,sourceHash:messageCatalogSourceHash(raw),fields})
+    }
+  }
+  const entries = packages.filter(({entry})=>!entry.archived).map(({entry,manifest})=>({pluginId:entry.id,digest:entry.digest,identityHash:messageCatalogSourceHash({...entry,url:undefined}),
     manifestHash:messageCatalogSourceHash(manifest)})).sort((a,b)=>a.identityHash.localeCompare(b.identityHash,'en'))
   // Keep resource availability for retained reference versions even after a
   // current example changes its copy. This does not claim bundle source coverage.
@@ -110,7 +165,7 @@ export async function projectReferencePlugins(root, write = false) {
         || index && !validateSourceTranslation(entry.source,value,{targetLocale:locale}).valid) throw Error('I18N_REFERENCE_PLUGIN_BUNDLE_TRANSLATION_CHANGED')
     }
   }
-  const data = {schema:'storyforge.i18n.reference-plugin-copy.v1',manifests:[...manifests.values()].sort((a,b)=>a.manifestHash.localeCompare(b.manifestHash,'en')),catalogEntries:entries,resourceKeys}
+  const data = {schema:'storyforge.i18n.reference-plugin-copy.v1',manifests:[...manifests.values()].sort((a,b)=>a.manifestHash.localeCompare(b.manifestHash,'en')),catalogEntries:entries,ruleAssets,resourceKeys}
   const {validateData}=await originalSchemaValidator()
   let seedPayloadChecks=0
   for (const source of data.manifests) for (const [index,locale] of locales.entries()) {
@@ -127,6 +182,7 @@ export async function projectReferencePlugins(root, write = false) {
     generatorSha256:sha(fs.readFileSync(fileURLToPath(import.meta.url))),sources,origins,
     resourceHash:messageCatalogSourceHash(resourceKeys.map(key=>resources.get(key).row)),
     keys:[...keys].sort(),bundleResourceKeys:[...bundleKeys].sort(),allLocalesValidated:true,authorContentInspected:false,
+    ruleOrigins,retiredReferenceVersions:retired,
     seedPayloadValidation:{source:'src/lib/extensions/schema.ts',sha256:sha(fs.readFileSync(schemaSource)),checks:seedPayloadChecks},
     excluded:['Existing authored records and rule assets;machine fields,ids,permissions,URLs and enum values.'],wholeProjectAccepted:false}
   const changes = []

@@ -1746,3 +1746,13 @@ test('reference default and date formatting changes select initialization and ex
   }
   assert.ok(!plan(['i18n/translations.json'],present).units.includes('tests/extensions/reference-defaults-language.test.tsx'))
 })
+
+test('reference rule changes select full native rule fixtures and publication boundaries without repeating imports for translation-only edits',()=>{
+  for(const file of ['src/lib/extensions/publication.ts','src/lib/extensions/reference-copy.ts','src/components/extensions/PluginPublicationReview.tsx','tools/plugin-sdk/reference-retirements.json','examples/plugins/harbor-rules/assets/rules.json']) {
+    const result=plan([file],present)
+    assert.ok(result.units.includes('tests/extensions/reference-rules-language.test.tsx'),file)
+    assert.ok(result.units.includes('tests/extensions/publication.test.ts'),file)
+    assert.ok(result.scripts.includes('check:i18n:reference-plugins'),file)
+  }
+  assert.ok(!plan(['i18n/translations.json'],present).units.includes('tests/extensions/reference-rules-language.test.tsx'))
+})

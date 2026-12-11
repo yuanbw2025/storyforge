@@ -12102,6 +12102,41 @@
       },
       "remaining": "Rule assets,historical diagnostics,other instructions/defaults,semantic rules,source reconciliation,clients/player,media and full-project acceptance.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "reference-plugin-rules-20261211",
+      "status": "verified",
+      "product": "reference-rule-projection-and-S2-confirmation",
+      "baseCommit": "b82ac7eda",
+      "ruleKeys": 57,
+      "liveConfirmationReaders": 3,
+      "keys": 60,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 6,
+      "appKeys": 54599,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508896,
+      "ruleSourceOrigins": 171,
+      "metadataAndDefaultOrigins": 147,
+      "activeCatalogVersions": 24,
+      "knownManifests": 25,
+      "retiredVersion": "storyforge.harbor-rules@1.0.1",
+      "correctedVersion": "storyforge.harbor-rules@1.0.2",
+      "retiredArchiveAndUserRecordsRetained": true,
+      "existingWorkOrRuleRewriting": false,
+      "proof": "tests/fixtures/i18n/reference-plugin-rules-20261211.json",
+      "tests": {
+        "vitest": 9,
+        "node": 169,
+        "latestPackageImportedOnce": true,
+        "actualStalePreview": true,
+        "oldFrozenRuntimeUnchanged": true,
+        "modelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Other builtin rule factories,world semantic defaults,history diagnostics,full instructions/source reconciliation,clients/player,media,semantic rules and full-project acceptance.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -13003,6 +13038,41 @@
         "foregroundWindows": 0
       },
       "remaining": "Rule assets,historical diagnostics,other instructions/defaults,semantic rules,source reconciliation,clients/player,media and full-project acceptance.",
+      "wholeProjectAccepted": false
+    },
+    "latestReferencePluginRules": {
+      "id": "reference-plugin-rules-20261211",
+      "status": "verified",
+      "product": "reference-rule-projection-and-S2-confirmation",
+      "baseCommit": "b82ac7eda",
+      "ruleKeys": 57,
+      "liveConfirmationReaders": 3,
+      "keys": 60,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 6,
+      "appKeys": 54599,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508896,
+      "ruleSourceOrigins": 171,
+      "metadataAndDefaultOrigins": 147,
+      "activeCatalogVersions": 24,
+      "knownManifests": 25,
+      "retiredVersion": "storyforge.harbor-rules@1.0.1",
+      "correctedVersion": "storyforge.harbor-rules@1.0.2",
+      "retiredArchiveAndUserRecordsRetained": true,
+      "existingWorkOrRuleRewriting": false,
+      "proof": "tests/fixtures/i18n/reference-plugin-rules-20261211.json",
+      "tests": {
+        "vitest": 9,
+        "node": 169,
+        "latestPackageImportedOnce": true,
+        "actualStalePreview": true,
+        "oldFrozenRuntimeUnchanged": true,
+        "modelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Other builtin rule factories,world semantic defaults,history diagnostics,full instructions/source reconciliation,clients/player,media,semantic rules and full-project acceptance.",
       "wholeProjectAccepted": false
     }
   }

@@ -1,0 +1,316 @@
+{
+  "schema": "storyforge.i18n.reference-plugin-rules.v1",
+  "date": "2026-12-11",
+  "baseCommit": "b82ac7eda",
+  "scope": {
+    "product": "reference-rule-assets-and-confirmation-display",
+    "lifecycle": "product-development",
+    "stage": "Explicit S2 library import only;existing S3 frozen runtime unchanged.",
+    "newLanguageSetting": false,
+    "authorLanguageDetection": false,
+    "forcedOutputLanguageRuleAdded": false,
+    "existingWorkOrRulesRewritten": false,
+    "newTablesPermissionsOrWriteTargets": false
+  },
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/reference-copy.ts",
+      "sha256": "13459d48fd4d665e15fc54389f50648b2e9c3c744247b6c48e54ee9878d32b34"
+    },
+    {
+      "path": "src/lib/extensions/publication.ts",
+      "sha256": "9c25fcf99ddbf74c248986067a8e07ca1f26eddac1d7d1d20bd87f54bd90b958"
+    },
+    {
+      "path": "src/components/extensions/ExtensionSurface.tsx",
+      "sha256": "eddb91fcac1d38206cc917215b2f5f4d4f8f40d815333597178df8b0a8166edb"
+    },
+    {
+      "path": "src/components/extensions/PluginPublicationReview.tsx",
+      "sha256": "3fa4fbd9a6dfd587049884a4f3c0861026531e9834720e002b350f511e60512c"
+    },
+    {
+      "path": "scripts/i18n/project-reference-plugins.mjs",
+      "sha256": "d09af5aa2cf954e9d180562ba129ddc39be41e8d6a653624167afda11cd1a039"
+    },
+    {
+      "path": "scripts/i18n/project-reference-plugins.test.mjs",
+      "sha256": "da6d753d655507b38e040de39494cd2a1ca14f236e955da2e7583e6c506383a2"
+    },
+    {
+      "path": "scripts/i18n/plugin-source-keys.test.mjs",
+      "sha256": "fcfa3706625668fb58933f969480c00c7be612b4557adee871f13010593727a5"
+    },
+    {
+      "path": "tools/plugin-sdk/build-examples.mjs",
+      "sha256": "2d273151331f0867c84cb0eb42fdb415e5a9cedf307283232bc3f2014e3f7c4e"
+    },
+    {
+      "path": "tools/plugin-sdk/reference-retirements.json",
+      "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+    },
+    {
+      "path": "tests/extensions/reference-rules-language.test.tsx",
+      "sha256": "3a22d113f620e40a908e66a334d0485c662a21f266f23c339d7688d83486729d"
+    }
+  ],
+  "resources": {
+    "keys": [
+      "/source_00a2cc61b72e2e73ec7383c9",
+      "/source_0193949ff79c32482f531446",
+      "/source_085b20fe3071e30e85fa51bf",
+      "/source_0976843617f6f776556e613a",
+      "/source_122435c2c864470c53c576cc",
+      "/source_132b67180020ddfe9c180a62",
+      "/source_16be9451d6124192ce29aec0",
+      "/source_191c44ed154b1c5acabf6fd5",
+      "/source_25a6c0071b698353e21f9cc2",
+      "/source_25cf6ae88a4ec8886e4ef3a9",
+      "/source_26594e5a6385e10997bbd82b",
+      "/source_31436cb4b034f168fb6ba233",
+      "/source_31749906b77af8e1d10bda56",
+      "/source_32f96983ddd6ffdbc189cf58",
+      "/source_3aa71153cb3d0ca83117f559",
+      "/source_3fa9e355f96351a884075649",
+      "/source_41d42ade41e87ef578050949",
+      "/source_4a924bfa282cb4ec9154f6f6",
+      "/source_4db50e4c96593db5aa0b4a09",
+      "/source_4e326f220111f07fd1eaf7e6",
+      "/source_52f1e7d3699516479b5bae18",
+      "/source_59dde6608d1a47174c65a6f3",
+      "/source_5f9727eea22a2d18134581e7",
+      "/source_67710d32d590a121c97d89d0",
+      "/source_67cbf2377909f865ee97e443",
+      "/source_7012d74bb768ba0fbea3392a",
+      "/source_740f2cb6b7203d275b5febbf",
+      "/source_75ba7a572706c98eaf57aab1",
+      "/source_8226ca02ff365b0793dc16f8",
+      "/source_8664524f8fd2355bfa126e6f",
+      "/source_86de52d178203799951d818b",
+      "/source_919926a3e8cfd9d6cd79ea6c",
+      "/source_96b6a8445aaf713c7761ddf6",
+      "/source_973ea026221e6205651a333b",
+      "/source_9e39f8203630f7204f9ea7e7",
+      "/source_9eb3f961a70512510d26856e",
+      "/source_a7dc7aa99881f437341ab363",
+      "/source_ab75e3b9c6db62f88ec894a5",
+      "/source_ac498cfc20c760683c0663f8",
+      "/source_ade827f7e9e0c5b564a5906d",
+      "/source_bd62e5a93e0a4020630ce4f6",
+      "/source_c0eaf653a35b14a6e1539ea9",
+      "/source_c32cc81bb69bee6ee98901c8",
+      "/source_c9c58623e1a73c873309323a",
+      "/source_cb204ac5f98d595caf31bee8",
+      "/source_cd69d24f7b529097dc1a1d19",
+      "/source_da9ca39b6780040d6e8c939d",
+      "/source_daa6d02a55bc3de909f27179",
+      "/source_dea000a03396a67cd6e21aa5",
+      "/source_dfdcd4e5e7bb21697af2dd78",
+      "/source_e08574120d3b42a0ce54472f",
+      "/source_e258d08cc4cec808dcbecb83",
+      "/source_e7f1a46d0f8ad1da406fc3c4",
+      "/source_eaba5bb918f78201073102d6",
+      "/source_eb082d10c344d38c404e5e4d",
+      "/source_edc919b4fbc920659c199874",
+      "/source_f5e0a3147eb5bb4aa26912bf",
+      "/source_f7ec876ac95f6f54a28fa7c9",
+      "/source_fabc500a3000736a0e94e9f2",
+      "/source_ff9479e775a76a427cea7d45"
+    ],
+    "ruleKeys": [
+      "/source_00a2cc61b72e2e73ec7383c9",
+      "/source_0193949ff79c32482f531446",
+      "/source_085b20fe3071e30e85fa51bf",
+      "/source_0976843617f6f776556e613a",
+      "/source_122435c2c864470c53c576cc",
+      "/source_132b67180020ddfe9c180a62",
+      "/source_16be9451d6124192ce29aec0",
+      "/source_191c44ed154b1c5acabf6fd5",
+      "/source_25cf6ae88a4ec8886e4ef3a9",
+      "/source_26594e5a6385e10997bbd82b",
+      "/source_31436cb4b034f168fb6ba233",
+      "/source_31749906b77af8e1d10bda56",
+      "/source_32f96983ddd6ffdbc189cf58",
+      "/source_3aa71153cb3d0ca83117f559",
+      "/source_3fa9e355f96351a884075649",
+      "/source_41d42ade41e87ef578050949",
+      "/source_4db50e4c96593db5aa0b4a09",
+      "/source_4e326f220111f07fd1eaf7e6",
+      "/source_52f1e7d3699516479b5bae18",
+      "/source_59dde6608d1a47174c65a6f3",
+      "/source_5f9727eea22a2d18134581e7",
+      "/source_67710d32d590a121c97d89d0",
+      "/source_67cbf2377909f865ee97e443",
+      "/source_7012d74bb768ba0fbea3392a",
+      "/source_740f2cb6b7203d275b5febbf",
+      "/source_75ba7a572706c98eaf57aab1",
+      "/source_8226ca02ff365b0793dc16f8",
+      "/source_8664524f8fd2355bfa126e6f",
+      "/source_86de52d178203799951d818b",
+      "/source_919926a3e8cfd9d6cd79ea6c",
+      "/source_96b6a8445aaf713c7761ddf6",
+      "/source_973ea026221e6205651a333b",
+      "/source_9e39f8203630f7204f9ea7e7",
+      "/source_9eb3f961a70512510d26856e",
+      "/source_a7dc7aa99881f437341ab363",
+      "/source_ab75e3b9c6db62f88ec894a5",
+      "/source_ac498cfc20c760683c0663f8",
+      "/source_ade827f7e9e0c5b564a5906d",
+      "/source_bd62e5a93e0a4020630ce4f6",
+      "/source_c0eaf653a35b14a6e1539ea9",
+      "/source_c32cc81bb69bee6ee98901c8",
+      "/source_c9c58623e1a73c873309323a",
+      "/source_cb204ac5f98d595caf31bee8",
+      "/source_cd69d24f7b529097dc1a1d19",
+      "/source_da9ca39b6780040d6e8c939d",
+      "/source_daa6d02a55bc3de909f27179",
+      "/source_dea000a03396a67cd6e21aa5",
+      "/source_dfdcd4e5e7bb21697af2dd78",
+      "/source_e08574120d3b42a0ce54472f",
+      "/source_e258d08cc4cec808dcbecb83",
+      "/source_e7f1a46d0f8ad1da406fc3c4",
+      "/source_eb082d10c344d38c404e5e4d",
+      "/source_edc919b4fbc920659c199874",
+      "/source_f5e0a3147eb5bb4aa26912bf",
+      "/source_f7ec876ac95f6f54a28fa7c9",
+      "/source_fabc500a3000736a0e94e9f2",
+      "/source_ff9479e775a76a427cea7d45"
+    ],
+    "liveConfirmationKeys": [
+      "/source_4a924bfa282cb4ec9154f6f6",
+      "/source_eaba5bb918f78201073102d6",
+      "/source_25a6c0071b698353e21f9cc2"
+    ],
+    "sixLanguageReads": 360,
+    "translationControls": 300,
+    "masterRows": 77685,
+    "masterCells": 466110,
+    "masterSha256": "5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91",
+    "masterChangedCells": 0,
+    "appKeys": 54599,
+    "playerKeys": 30217,
+    "addedAppCells": 6,
+    "oldRuntimeCellsChanged": 0,
+    "hostRuntimeCells": 508896
+  },
+  "projection": {
+    "manifest": "docs/roadmap/internationalization-reference-plugin-manifest.json",
+    "manifestSha256": "295274c4acbc277ec6ad4bd8e346324310d1b5bf32cd5caa68dc2faa2b8cc9e3",
+    "runtimeSha256": "f992197989e171c656ff0311296154cbb31d9074d2e03352bac8e4abb6c01522",
+    "knownManifests": 25,
+    "activeCatalogEntries": 24,
+    "metadataAndDefaultOrigins": 147,
+    "ruleOrigins": 171,
+    "ruleTemplates": 2,
+    "ruleFieldsPerTemplate": 57,
+    "manifestAndRuleKeys": 99,
+    "totalResourceDependencies": 166,
+    "onlyWhitelistedNaturalLanguageFields": true,
+    "exactArchiveDigestAssetPathAndSourceHashRequired": true,
+    "mechanicalFieldsPreserved": true,
+    "originalParserAndFixturesValidatedForAllLocales": true,
+    "bundleDependenciesAreSourceCoverage": false
+  },
+  "versionFix": {
+    "path": "public/workshop/packages/storyforge.harbor-rules-1.0.2.sfplugin",
+    "sha256": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+    "sourceRuleSha256": "9c775a631840c1a179fb39da681562fa4deb8d6e381e96dc7a28da105494a5c5",
+    "version": "1.0.2",
+    "oldRuleVersion": "1.0.0",
+    "oldManifestVersion": "1.0.1",
+    "onlySourceAssetChange": "ruleSystemVersion matches new package version;all other raw fields unchanged.",
+    "withdrawn": [
+      {
+        "id": "storyforge.harbor-rules",
+        "version": "1.0.1",
+        "digest": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+        "reasonCode": "PACKAGE_RULE_VERSION_MISMATCH"
+      }
+    ],
+    "archivedBytesRetained": true,
+    "otherCatalogEntriesUnchanged": true,
+    "automaticInstalledUpgrade": false
+  },
+  "languageContract": {
+    "preview": "Current UI locale reads full fixed title,descriptions,names,license text,currency name,character-sheet labels and compendium prose from the master.",
+    "identity": "Every machine key,number,formula,dice rule,permission and version remains raw and passes the original fixtures.",
+    "confirmation": "The preview hash and locale bind the explicit import;an obsolete async preview cannot replace the new locale. Known world/rules/tool host descriptions repaint using their fixed source identities;authored instructions pass through.",
+    "adoption": "Explicit library import uses its current preview locale and existing immutable same-identity guard. Saved work/rule content is never translated on language changes.",
+    "legacy": "Calls omitting locale keep original raw rule bytes/semantics for existing fixtures and frozen references."
+  },
+  "kits": [
+    {
+      "locale": "original",
+      "metadataSha256": "0d08114e9496c592a4428b5783a45e8dd8637302d5998f04df7f23bcd654024f",
+      "archiveSha256": "2698c67852f596236e0e7e7dc3daa2408547476d51a7d91d67bbc44c02580a60"
+    },
+    {
+      "locale": "zh-CN",
+      "metadataSha256": "5442abd327b4a077d9f89a3847281c836b7f456b97c952be53ea3987a42b2fd6",
+      "archiveSha256": "4c6e7dcd13d7a1e0e832980e3bfad1e28ff83a5f2dc6d98cc3e8791937f6634e"
+    },
+    {
+      "locale": "en",
+      "metadataSha256": "7ed205c9e528525c9483adda3823552b3ce37a2f7cb37d55e8f75a2966d1aaa4",
+      "archiveSha256": "9882c2c5deef28bdf95387ddbbfde2daa4a636496be7ee4ad4508fdb05bda7e8"
+    },
+    {
+      "locale": "fr",
+      "metadataSha256": "b215e15d81e3ef8d3f0660147ac35a711acfc71fa896a1dc5c75ab0153952c7d",
+      "archiveSha256": "4f643e6460e8f2210a4979fdca6f1a95bd7906be01bb99af1f6ba565e5bd8b5c"
+    },
+    {
+      "locale": "de",
+      "metadataSha256": "774c13edb13a43cd9191c1018ababe8822a07f50d1d64c999109e1ab15745a53",
+      "archiveSha256": "b798cae22c63d439d722ba61ea8645385180d4c78c63d72c375aa0d10c19fba4"
+    },
+    {
+      "locale": "it",
+      "metadataSha256": "608aad24082672bc2c65b27c79096c2fb4a5efcfb6edc1a5d2aafbe6e02bfb24",
+      "archiveSha256": "3b30464cdc1f3da17734d8b53a9c34798fcf9c148b7e0bfa7bd70cf62f4e6046"
+    },
+    {
+      "locale": "es",
+      "metadataSha256": "e3b9eb2b66d292ab941c858f4a0226d49d2db5c39b178fd21bab2a7e43e01869",
+      "archiveSha256": "d4e8ab293ae263e2a2e168abc59d74508953092849be5d9588c9d4739ed56e3c"
+    }
+  ],
+  "verification": {
+    "distinctVitest": 9,
+    "newCases": 2,
+    "publicationCases": 3,
+    "sharedProjectionCases": 4,
+    "distinctNode": 169,
+    "strictApp": true,
+    "strictNewTests": true,
+    "lint": true,
+    "sourceGate": true,
+    "latestPackageImportedOnce": true,
+    "englishPreviewThenGermanImportAndFrenchDisplay": true,
+    "obsoletePreviewIgnored": true,
+    "oldFrozenRuntimeAndAuthorWorkUnchanged": true,
+    "perLocaleLibraryImports": false,
+    "realModelCalls": 0,
+    "externalNetworkCalls": 0,
+    "foregroundWindows": 0,
+    "newAppOrPlayerBuilds": 0
+  },
+  "remaining": [
+    "Other built-in rule factories,world semantic default labels and canonical identities,historical diagnostic presentation and remaining full instructions.",
+    "Whole-source reconciliation,semantic locale rules,clients/player,42media,875raw locale-rule markers and full-project acceptance."
+  ],
+  "wholeProjectAccepted": false,
+  "sourceIndexRefreshed": false,
+  "fullSourceRowGateChanged": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "released": false,
+  "retainedPackagingOrigins": [
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.2.sfplugin",
+      "literalHash": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "kind": "binary-or-encoding-review"
+    }
+  ]
+}

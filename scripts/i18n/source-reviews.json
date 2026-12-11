@@ -25576,6 +25576,20 @@
           "sha256": "afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8"
         }
       ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.2.sfplugin",
+      "contentHash": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "literalHash": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Canonical manifest and rule asset remain in the independently versioned archive. The exact package version is consistent;all fixed rule prose is projected from the master with the same deterministic mechanics and author-confirmed import boundary.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-rules-20261211.json",
+          "sha256": "85e5cda427d09c049526612737be22f1ae51ba9936cfc6220a08a67bd1524ac3"
+        }
+      ]
     }
   ]
 }

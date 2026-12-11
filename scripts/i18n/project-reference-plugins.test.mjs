@@ -8,8 +8,22 @@ import {projectReferencePlugins, referencePluginCopyKeys} from './project-refere
 test('the current reference projection exactly matches shipped manifests, catalog digests and six source columns', async () => {
   const report=await projectReferencePlugins(path.resolve(import.meta.dirname,'../..'))
   assert.deepEqual(report.changedFiles,[])
-  assert.equal(report.manifests,24); assert.equal(report.catalogEntries,24)
-  assert.equal(report.keys,42); assert.equal(report.origins,143)
+  assert.equal(report.manifests,25); assert.equal(report.catalogEntries,24)
+  assert.equal(report.keys,99); assert.equal(report.origins,147)
+})
+
+test('a reference rule asset cannot advertise a package version different from its rule identity',async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'storyforge-rule-version-'))
+  const write=(file,value)=>{fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),JSON.stringify(value))}
+  try{
+    const repository=path.resolve(import.meta.dirname,'../..')
+    const manifest=JSON.parse(fs.readFileSync(path.join(repository,'examples/plugins/harbor-rules/manifest.json')))
+    const rules=JSON.parse(fs.readFileSync(path.join(repository,'examples/plugins/harbor-rules/assets/rules.json')))
+    fs.mkdirSync(path.join(root,'i18n'),{recursive:true});fs.copyFileSync(path.join(repository,'i18n/translations.json'),path.join(root,'i18n/translations.json'))
+    write('public/workshop/catalog.json',{entries:[]});write('examples/plugins/harbor-rules/manifest.json',manifest)
+    write('examples/plugins/harbor-rules/assets/rules.json',{...rules,ruleSystemVersion:'0.0.0'})
+    await assert.rejects(projectReferencePlugins(root),/I18N_REFERENCE_RULE_VERSION_MISMATCH/)
+  }finally{fs.rmSync(root,{recursive:true,force:true})}
 })
 
 test('missing translations, schema-invalid native seeds and unsafe package origins cannot produce a successful reference projection', async () => {

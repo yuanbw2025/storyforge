@@ -147,6 +147,15 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/lib\/extensions\/(?:publication|reference-copy)\.ts$/.test(path)
+    || path==='src/components/extensions/PluginPublicationReview.tsx'
+    || path==='tools/plugin-sdk/reference-retirements.json'
+    || /^examples\/plugins\/harbor-rules\/(?:assets\/rules\.json|manifest\.json)$/.test(path))) {
+    units.push('tests/extensions/reference-rules-language.test.tsx','tests/extensions/publication.test.ts')
+    scripts.add('check:i18n:reference-plugins')
+    scripts.add('plugins:check-kit')
+    nodeTests.add('scripts/i18n/project-reference-plugins.test.mjs')
+  }
   if (paths.some(path => /^src\/lib\/extensions\/(?:store|examples|reference-copy)\.ts$/.test(path)
     || /^examples\/plugins\/(?:calendar-service|world-timeline)\/(?:src\/index\.tsx|manifest\.json)$/.test(path)
     || path === 'src/i18n/reference-plugin-copy.json')) {
