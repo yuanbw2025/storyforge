@@ -1,5 +1,5 @@
 import { useDialog } from '../shared/Dialog'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CalendarDays,
   Check,
@@ -28,19 +28,9 @@ import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import type { FrozenRuntimeMediaAssetV2, ProductMediaResolverV1, Project, WorkspaceScope } from '../../lib/types'
 import type { AiTownPlayerActionKindV1 } from '../../lib/ai-town/runtime-api'
 import { aiTownMajorChangeEligibilityV1, availableAiTownEventSeedsV1 } from '../../lib/ai-town/runtime'
-import { projectAiTownObservableRelationshipsV1 } from '../../lib/ai-town/runtime-view'
 import { productRuntimeSourceForSessionV1, resolveProductRuntimeSource } from '../../lib/product-production/preview-source'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useAiTownPlayerStore } from '../../stores/ai-town-player'
-import { useBeforeUnload } from '../../hooks/useBeforeUnload'
-
-const emptyTownMedia = { assets: [] as FrozenRuntimeMediaAssetV2[], urls: {} as Record<string, string>,
-  failures: [] as Array<{ assetKey: string; reason: string }> }
-
-function ownsTownPlayerView(state: ReturnType<typeof useAiTownPlayerStore.getState>, scope: WorkspaceScope | undefined, groupId: number | null) {
-  return scope != null && state.scope?.projectId === scope.projectId && state.scope.worldId === scope.worldId
-    && state.scope.workId === scope.workId && state.worldGroupId === groupId
-}
 
 const SLOT_LABELS = {
   morning: '早上',
@@ -80,16 +70,9 @@ export default function AiTownPanel(props: {
   const [checkpointName, setCheckpointName] = useState('')
   const [branchName, setBranchName] = useState('')
   const [localError, setLocalError] = useState('')
-  const [media, setMedia] = useState<(typeof emptyTownMedia & { sessionId: number }) | null>(null)
-  const mounted = useRef(false)
-  const viewKey = `${props.workspaceScope?.projectId}:${props.workspaceScope?.worldId}:${props.workspaceScope?.workId}:${props.worldGroupId}:${props.initialSessionId}`
-  const latestView = useRef(viewKey)
-  latestView.current = viewKey
-  useBeforeUnload(Boolean(message.trim() || actionNote.trim()))
-  useEffect(() => {
-    mounted.current = true
-    return () => { mounted.current = false }
-  }, [])
+  const [mediaAssets, setMediaAssets] = useState<FrozenRuntimeMediaAssetV2[]>([])
+  const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({})
+  const [mediaFailures, setMediaFailures] = useState<Array<{ assetKey: string; reason: string }>>([])
 
   useEffect(() => {
     if (props.workspaceScope) void store.load(props.workspaceScope, props.worldGroupId, props.initialSessionId)
@@ -97,10 +80,9 @@ export default function AiTownPanel(props: {
   }, [props.workspaceScope?.projectId, props.workspaceScope?.worldId, props.workspaceScope?.workId, props.worldGroupId, props.initialSessionId])
 
 
-  const ownsView = ownsTownPlayerView(store, props.workspaceScope, props.worldGroupId)
-  const selectedSession = ownsView && !store.loading ? store.sessions.find(session => session.id === store.selectedSessionId) ?? null : null
-  const town = selectedSession ? store.runtimeState.town : null
-  const interaction = selectedSession ? store.runtimeState.interaction : null
+  const selectedSession = store.sessions.find(session => session.id === store.selectedSessionId) ?? null
+  const town = store.runtimeState.town
+  const interaction = store.runtimeState.interaction
   const currentResidents = useMemo(() => town ? Object.values(town.residents)
     .filter(resident => resident.residencyStatus === 'resident' && resident.locationKey === town.player.locationKey) : [], [town])
   const selectedResident = selectedResidentKey && town ? town.content.residents.find(resident => resident.residentKey === selectedResidentKey) ?? null : null
@@ -121,12 +103,11 @@ export default function AiTownPanel(props: {
   const mediaWorldId = props.workspaceScope?.worldId
   const mediaWorkId = props.workspaceScope?.workId
   const mediaSessionId = selectedSession?.id
-  const { assets: mediaAssets, urls: mediaUrls, failures: mediaFailures } = media && media.sessionId === mediaSessionId ? media : emptyTownMedia
 
   useEffect(() => {
     let cancelled = false
     let resolver: ProductMediaResolverV1 | null = null
-    setMedia(null)
+    setMediaAssets([]); setMediaUrls({}); setMediaFailures([])
     if (mediaProjectId == null || mediaWorldId == null || mediaWorkId == null || mediaSessionId == null) return () => undefined
     const session = useAiTownPlayerStore.getState().sessions.find(item => item.id === mediaSessionId)
     if (!session) return () => undefined
@@ -143,10 +124,9 @@ export default function AiTownPanel(props: {
         maximumBytes: Math.min(128 * 1024 * 1024, assets.reduce((sum, asset) => sum + asset.byteSize, 0)),
       })
       if (cancelled) { resolver.dispose(); return }
-      setMedia({ sessionId: mediaSessionId, assets, urls: catalog.urls, failures: catalog.failures })
+      setMediaAssets(assets); setMediaUrls(catalog.urls); setMediaFailures(catalog.failures)
     })().catch(reason => {
-      if (!cancelled) setMedia({ ...emptyTownMedia, sessionId: mediaSessionId,
-        failures: [{ assetKey: 'town.presentation', reason: reason instanceof Error ? reason.message : String(reason) }] })
+      if (!cancelled) setMediaFailures([{ assetKey: 'town.presentation', reason: reason instanceof Error ? reason.message : String(reason) }])
     })
     return () => { cancelled = true; resolver?.dispose() }
   }, [mediaProjectId, mediaSessionId, mediaWorkId, mediaWorldId])
@@ -173,20 +153,11 @@ export default function AiTownPanel(props: {
 
   const run = async (operation: () => Promise<void>) => {
     setLocalError('')
-    const isCurrent = () => mounted.current && latestView.current === viewKey
-      && ownsTownPlayerView(useAiTownPlayerStore.getState(), props.workspaceScope, props.worldGroupId)
-    try {
-      await operation()
-      if (!isCurrent()) return
-      const id = useAiTownPlayerStore.getState().selectedSessionId
-      if (id != null && id !== props.initialSessionId) props.onSessionSelected?.(id)
-    } catch (reason) {
-      if (isCurrent()) setLocalError(reason instanceof Error ? reason.message : String(reason))
-    }
+    try { await operation(); const id=useAiTownPlayerStore.getState().selectedSessionId; if(id!=null && id!==props.initialSessionId)props.onSessionSelected?.(id) }
+    catch (reason) { setLocalError(reason instanceof Error ? reason.message : String(reason)) }
   }
 
   if (!props.workspaceScope) return <div className="product-runtime-empty"><ShieldCheck className="h-8 w-8" /><h2>工作区归属未就绪</h2><p>先建立 World/Work 并发布一个后日谈 AI 小镇。</p></div>
-  if (!ownsView || store.loading) return <div className="product-runtime-empty" role="status"><Loader2 className="h-8 w-8 animate-spin" /><p>正在读取当前小镇存档…</p></div>
 
   return <div className="flex min-h-[46rem] flex-col bg-bg-base xl:flex-row" data-testid="ai-town-player">
     <aside className="w-full shrink-0 border-b border-border bg-bg-surface p-4 xl:w-72 xl:border-b-0 xl:border-r">
@@ -228,14 +199,7 @@ export default function AiTownPanel(props: {
         {selectedResident && <section hidden={!!props.view && props.view!=="play"} className="rounded-lg border border-border bg-bg-surface"><div className="flex items-center gap-3 border-b border-border px-4 py-3">{selectedResidentArtwork && mediaUrls[selectedResidentArtwork.assetKey] && <img src={mediaUrls[selectedResidentArtwork.assetKey]} alt={selectedResidentArtwork.altText || selectedResident.name} className="h-12 w-12 shrink-0 rounded-full object-cover" />}<div><h2 className="text-sm font-semibold">和 {selectedResident.name} 说话</h2><p className="mt-1 text-[10px] text-text-muted">{selectedResident.summary} · {selectedResidentState?.activity}</p></div></div><div className="max-h-72 space-y-2 overflow-y-auto p-4">{messages.map(item => <div key={item.eventSequence} className={`flex ${item.role === 'player' ? 'justify-end' : 'justify-start'}`}><article className={`max-w-[85%] rounded-lg px-3 py-2 text-xs ${item.role === 'player' ? 'bg-accent/15' : 'bg-bg-base'}`}><span className="mb-1 block text-[9px] text-text-muted">{item.role === 'player' ? '你' : interaction?.profiles.find(profile => profile.participantKey === item.speakerKey)?.name ?? item.speakerKey} · #{item.eventSequence}</span><p className="whitespace-pre-wrap">{item.text}</p></article></div>)}{store.generatingRunId != null && <p className="flex items-center gap-2 text-xs text-text-muted"><Loader2 className="h-3 w-3 animate-spin" />正在等待居民回复…</p>}</div><div className="border-t border-border p-3"><textarea rows={2} value={message} onChange={event => setMessage(event.target.value)} placeholder={`对${selectedResident.name}说……`} className="w-full rounded border border-border bg-bg-base px-3 py-2 text-sm" /><div className="mt-2 flex items-center justify-between gap-2"><span className="text-[10px] text-text-muted">{aiReady ? '居民依据自己知道的事情回应；每天的关系收益有上限' : 'AI 未就绪时只保存玩家消息，不伪造回复；同一居民每日关系收益有上限'}</span><button disabled={!message.trim() || store.busy} onClick={() => void run(async () => { const value = message.trim(); setMessage(''); await store.sendMessage(value, selectedResident.residentKey, aiReady ? resolvedAi.config : undefined) })} className="flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"><Send className="h-3 w-3" />{aiReady ? '发送并生成' : '仅保存'}</button></div></div></section>}
 
         <section hidden={props.view==="play"} className="grid gap-4 town-history-grid"><article hidden={props.view==="relationships"} className="rounded border border-border bg-bg-surface p-4"><h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="h-4 w-4 text-accent" />每日回顾</h2><div className="space-y-2">{town.dailyDigests.slice(-5).reverse().map(digest => <details key={`${digest.day}:${digest.throughSequence}`} className="rounded bg-bg-base p-2 text-xs"><summary>第 {digest.day} 日</summary><ul className="mt-2 list-disc space-y-1 pl-4 text-text-muted">{digest.publicSummary.map((line, index) => <li key={index}>{line}</li>)}</ul></details>)}{!town.dailyDigests.length && <p className="text-xs text-text-muted">完成第一日后出现只含公开事实的回顾。</p>}</div>{town.content.offline.enabled ? <div className="mt-3 flex gap-2"><button disabled={store.busy} onClick={() => void run(async () => { await store.offline(1) })} className="rounded border border-border px-2 py-1 text-[10px]">离线推进 1 日</button>{town.content.offline.maximumDays > 1 && <button disabled={store.busy} onClick={() => void run(async () => { await store.offline(town.content.offline.maximumDays) })} className="rounded border border-border px-2 py-1 text-[10px]">离线推进 {town.content.offline.maximumDays} 日</button>}</div> : <p className="mt-3 text-[10px] text-text-muted">本小镇未启用离线演化。</p>}</article>
-          <article hidden={props.view === 'history'} className="rounded border border-border bg-bg-surface p-4">
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><HeartHandshake className="h-4 w-4 text-accent" />可观察关系</h2>
-            <div className="space-y-2">{projectAiTownObservableRelationshipsV1(town).map(edge => <div key={edge.key} className="rounded bg-bg-base p-2 text-xs">
-              <strong>{edge.name}</strong>
-              <p className="mt-1 text-[10px] text-text-muted">信任 {edge.trust} · 亲近 {edge.intimacy} · 戒备 {edge.wariness}</p>
-              {edge.evidenceSequences.length > 0 && <span className="text-[9px] text-text-muted">证据 #{edge.evidenceSequences.join('、#')}</span>}
-            </div>)}</div>
-          </article>
+          <article hidden={props.view==="history"} className="rounded border border-border bg-bg-surface p-4"><h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><HeartHandshake className="h-4 w-4 text-accent" />可观察关系</h2><div className="space-y-2">{Object.values(town.relationships).filter(edge => edge.toResidentKey === 'player').map(edge => { const resident = town.content.residents.find(item => item.residentKey === edge.fromResidentKey); return <div key={edge.key} className="rounded bg-bg-base p-2 text-xs"><strong>{resident?.name ?? edge.fromResidentKey}</strong><p className="mt-1 text-[10px] text-text-muted">信任 {edge.trust >= 60 ? '上升' : edge.trust < 35 ? '谨慎' : '尚在建立'} · 亲近 {edge.intimacy >= 50 ? '熟悉' : '初识'} · 戒备 {edge.wariness >= 50 ? '明显' : '平稳'}</p>{edge.evidenceSequences.length > 0 && <span className="text-[9px] text-text-muted">证据 #{edge.evidenceSequences.slice(-3).join('、#')}</span>}</div>})}</div></article>
           <article hidden={props.view==="relationships"} className="rounded border border-border bg-bg-surface p-4"><h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Save className="h-4 w-4 text-accent" />检查点与分支</h2><div className="flex gap-2"><input value={checkpointName} onChange={event => setCheckpointName(event.target.value)} placeholder="检查点名称" className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-xs" /><button disabled={!checkpointName.trim()} onClick={() => void run(async () => { await store.saveCheckpoint(checkpointName); setCheckpointName('') })} className="rounded border border-border px-2 text-[10px]"><Save className="h-3 w-3" /></button></div><div className="mt-2 space-y-1">{store.checkpoints.slice(0, 4).map(item => <button key={item.id} onClick={() => void run(async () => { await store.forkCheckpoint(item.id!) })} className="block w-full rounded bg-bg-base px-2 py-1 text-left text-[10px] text-text-muted">{item.name} · #{item.throughSequence}</button>)}</div><div className="mt-3 flex gap-2"><input value={branchName} onChange={event => setBranchName(event.target.value)} placeholder="分支名称" className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-xs" /><button disabled={!branchName.trim()} onClick={() => void run(async () => { await store.forkCurrent(branchName); setBranchName('') })} className="rounded border border-border px-2 text-[10px]"><GitBranch className="h-3 w-3" /></button></div></article>
         </section>
 

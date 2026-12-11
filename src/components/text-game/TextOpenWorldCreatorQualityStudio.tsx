@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
 import { AlertTriangle, CheckCircle2, Download, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 import type { WorkspaceScope } from '../../lib/types'
-import { captureTextOpenWorldCreatorBrowserEnvironment } from '../../lib/open-world/creator-quality-environment'
 import {
   finalizeTextOpenWorldCreatorQualityV1,
   portableTextOpenWorldCreatorIssueJsonV1,
@@ -30,7 +29,6 @@ import {
 } from '../../lib/open-world/creator-quality-contract'
 import { downloadTextFile } from '../../lib/export/text-export'
 import {
-  serializeTextOpenWorldCreatorCalibrationFailuresV1,
   TextOpenWorldCreatorCalibrationOutputErrorV1,
   type TextOpenWorldCreatorCalibrationOutputFailureV1,
 } from '../../lib/open-world/creator-quality-calibration'
@@ -104,6 +102,18 @@ function compactHash(value: string): string {
 
 function lines(value: string): string[] {
   return [...new Set(value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))]
+}
+
+function browserEnvironment() {
+  const clientHints = (navigator as Navigator & {
+    userAgentData?: { brands?: Array<{ brand: string }>; platform?: string }
+  }).userAgentData
+  return {
+    browserName: clientHints?.brands?.map(brand => brand.brand).join(', ') || 'browser',
+    browserVersion: navigator.userAgent,
+    platform: clientHints?.platform || navigator.platform || 'unknown',
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+  }
 }
 
 export default function TextOpenWorldCreatorQualityStudio(props: {
@@ -277,7 +287,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
   const confirmGraybox = () => run(async () => {
     await recordTextOpenWorldCreatorGrayboxV1({
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
-      sessionIds: selectedSessionIds, environment: captureTextOpenWorldCreatorBrowserEnvironment(),
+      sessionIds: selectedSessionIds, environment: browserEnvironment(),
       humanChecks: grayboxChecks as TextOpenWorldCreatorGrayboxHumanChecksV1,
       authorNote: grayboxNote,
     })
@@ -289,7 +299,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
       routes: playtestSessionIds.map(sessionId => ({
         sessionId, reportedActiveMinutes: Number(playtestMinutes[sessionId]),
       })),
-      environment: captureTextOpenWorldCreatorBrowserEnvironment(),
+      environment: browserEnvironment(),
       humanChecks: playtestChecks as TextOpenWorldCreatorFullPlaytestHumanChecksV1,
       assessments: TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1.map(criterionKey => ({
         criterionKey, rating: playtestAssessments[criterionKey].rating,
@@ -434,7 +444,7 @@ export default function TextOpenWorldCreatorQualityStudio(props: {
         {calibrationFailures.length > 0 && <div className="mt-3 rounded border border-error/30 p-3 text-xs">
           <p>本次页面保留了 {calibrationFailures.length} 次未通过解析的模型响应。这些是失败诊断，不是校准回执；离开前可保存原文与真实用量。</p>
           <button type="button" disabled={disabled} className="mt-2 rounded border border-border px-3 py-2" onClick={() => void run(async () => {
-            await downloadTextFile(serializeTextOpenWorldCreatorCalibrationFailuresV1(calibrationFailures), 'text-open-world-calibration-failures.json', 'application/json')
+            await downloadTextFile(JSON.stringify(calibrationFailures, null, 2), 'text-open-world-calibration-failures.json', 'application/json')
           }, '校准失败响应已导出。')}>导出校准失败响应</button>
           {calibrationFailures.map((failure, index) => <details key={`${index}:${failure.outputHash}`} className="mt-2">
             <summary>失败响应 {index + 1} · {failure.provider}/{failure.model} · {failure.inputTokens ?? '未知'}/{failure.outputTokens ?? '未知'} tokens</summary>

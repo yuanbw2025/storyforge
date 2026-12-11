@@ -23,15 +23,11 @@ import { readTtrpgOpenHostTableV1,startTtrpgOpenTableV1,changeTtrpgOpenTableSafe
   type TtrpgOpenHostTableViewV1 } from '../../lib/ttrpg/open-table-service'
 import TtrpgOpenConsequencePanel from './TtrpgOpenConsequencePanel'
 import { readTtrpgOpenSettledViewV1 } from '../../lib/ttrpg/open-read-conflict'
-import { useMountedTtrpgTable } from '../../lib/ttrpg/local-table-navigation'
-import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 
 const steps: Record<string,string> = { rule: '规则裁定',mechanics: '规则后果',effect: '行动后果',time: '世界时间',knowledge: '线索发现',pressure: '威胁推进',situations: '局势变化',terminal: '阶段检查',gates: '继续冒险的条件',narration: '主持叙述',handoff: '下一位行动者' }
 export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { viewerKey: string; onExit: () => void }) {
   const [view,setView] = useState<TtrpgOpenHostTableViewV1 | null>(null),[error,setError] = useState(''),[notice,setNotice] = useState(''),[busy,setBusy] = useState(false)
   const [accepted,setAccepted] = useState(false),[draft,setDraft] = useState('')
-  useMountedTtrpgTable(props.scope, props.session, view?.sequence ?? null)
-  useBeforeUnload(Boolean(draft.trim()))
   const live = useRef(true),generation = useRef(0),locked = useRef(false)
   const { projectId,worldId,workId } = props.scope,sessionId = props.session.id!,viewerKey = props.viewerKey
   const authorityKey = JSON.stringify([props.session.runtimeSourceHash, props.state.ttrpg && 'authorization' in props.state.ttrpg ? props.state.ttrpg.authorization : null])

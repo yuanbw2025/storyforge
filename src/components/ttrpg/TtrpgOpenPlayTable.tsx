@@ -28,8 +28,6 @@ import { readTtrpgOpenTableV1, consentTtrpgOpenTableSeatV1, startTtrpgOpenTableV
 import './ttrpg-open-play.css'
 import TtrpgOpenConsequencePanel from './TtrpgOpenConsequencePanel'
 import TtrpgOpenHostTable from './TtrpgOpenHostTable'
-import { useMountedTtrpgTable } from '../../lib/ttrpg/local-table-navigation'
-import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { consentTtrpgOpenHostSeatV1 } from '../../lib/ttrpg/open-table-service'
 import { readTtrpgOpenSettledViewV1 } from '../../lib/ttrpg/open-read-conflict'
 export interface TtrpgPlayTablePropsV1 {
@@ -46,8 +44,6 @@ export default function TtrpgOpenPlayTable(props: TtrpgPlayTablePropsV1) {
   const [draft, setDraft] = useState(''), [costLimit, setCostLimit] = useState('0.10'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const [hostingAccepted, setHostingAccepted] = useState(false), [hostingStopping, setHostingStopping] = useState(false)
   const [contextTrace, setContextTrace] = useState<TtrpgOpenTableContextTraceV1>(null)
-  useMountedTtrpgTable(props.scope, props.session, hostViewer ? null : view?.sequence ?? null)
-  useBeforeUnload(Boolean(draft.trim() || manualDraft.trim()))
   useEffect(() => { setContextTrace(null) }, [viewerKey, props.session.id, props.state.lastSequence])
   const hostingSignal = useRef<AbortSignal | null>(null)
   const activeViewer = useRef(''), revision = useRef(0), controller = useRef<AbortController | null>(null), live = useRef(true)

@@ -1,7 +1,28 @@
 import {useEffect, useState} from 'react'
 import type {ProductBuildRecordV1, WorkspaceScope} from '../../lib/types'
 import {readCurrentChatMediaReviewV1} from '../../lib/product-production/chat-media-authority'
-import {suggestChatMediaBindingsV1, type ChatMediaProductionDecisionV1} from '../../lib/character-interaction/media-selection'
+import {parseChatMediaBindingsV1} from '../../lib/character-interaction/media-contract'
+import type {ChatMediaProductionDecisionV1, ChatMediaReviewSourceV1} from '../../lib/character-interaction/media-selection'
+
+/** Suggestions are presentation bindings only; a successful explicit command
+ * is still required before any package may use them. */
+function suggestedBindings(source: ChatMediaReviewSourceV1) {
+  return parseChatMediaBindingsV1({schema: 'storyforge.chat-media', version: 1,
+    participants: source.interaction.profiles.flatMap(profile => {
+      const assets = source.assets.filter(asset => ['character-pose', 'character-expression'].includes(asset.kind)
+        && [profile.characterKey, profile.participantKey].includes(asset.characterTag))
+      if (!assets.length) return []
+      if (assets.length !== 1) throw new Error('同一角色有多张图片，需要重新检查当前制作')
+      return [{participantKey: profile.participantKey, avatarAssetKey: assets[0].assetKey, portraitAssetKey: assets[0].assetKey}]
+    }),
+    scenes: source.interaction.sceneTemplates.flatMap(scene => {
+      const assets = source.assets.filter(asset => asset.kind === 'background' && asset.sceneTag === scene.sceneKey)
+      if (!assets.length) return []
+      if (assets.length !== 1) throw new Error('同一场景有多张背景，需要重新检查当前制作')
+      return [{sceneKey: scene.sceneKey, location: scene.location, backgroundAssetKey: assets[0].assetKey}]
+    }),
+  }, source.interaction, source.assets)
+}
 
 export default function MediaSelection({scope, build, disabled, onConfirm}: {
   scope: WorkspaceScope; build: ProductBuildRecordV1; disabled: boolean
@@ -18,7 +39,7 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
     void (async () => {
       const review = await readCurrentChatMediaReviewV1({scope, build})
       if (!active) return
-      const decision = {buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, sourceHash: review.sourceHash, bindings: suggestChatMediaBindingsV1(review.source)}
+      const decision = {buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, sourceHash: review.sourceHash, bindings: suggestedBindings(review.source)}
       const byAsset: Record<string, string> = {}
       for (const image of review.images) {
         const url = URL.createObjectURL(new Blob([image.bytes], {type: image.asset.mimeType}))

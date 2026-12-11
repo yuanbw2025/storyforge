@@ -12,8 +12,6 @@ import { changeTtrpgSafetyStatus, completeTtrpgCampaignEnding, completeTtrpgSess
   recordTtrpgHumanResponseV2, resolveTtrpgEffectChoiceV2, readProductRuntimeStateVersion, submitTtrpgActionIntentV2 } from '../../lib/ttrpg/runtime-api'
 import { runTtrpgKpCycleV1, type TtrpgKpPhaseV1 } from '../../lib/ttrpg/kp-coordinator'
 import { useTtrpgMediaUrls } from './useTtrpgMediaUrls'
-import { localTtrpgTablePath, useMountedTtrpgTable } from '../../lib/ttrpg/local-table-navigation'
-import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import './ttrpg-play.css'
 
 const phaseLabels: Record<TtrpgKpPhaseV1, string> = { opening: '灯亮了，故事即将开始', directing: 'KP 正在回应你的行动', narrating: '故事正在发生', npc: '场景中的人物正在行动', companion: '你的 AI 同伴正在行动' }
@@ -75,8 +73,6 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
     state: props.state, campaign: content.campaign, rulePack: content.rulePack, role: product.sessionZero.completed && hasHumanSeat ? 'player' : 'spectator', actorKey: product.sessionZero.completed && hasHumanSeat ? heroKey : null,
     participantControllers: Object.fromEntries(seats.filter(seat => seat.actorKey).map(seat => [seat.actorKey!, seat.controller])),
   }), [content, props.state, heroKey, seats, product.sessionZero.completed, hasHumanSeat])
-  useMountedTtrpgTable(props.scope, props.session, content && projection ? props.state.lastSequence : null)
-  useBeforeUnload(Boolean(draft.trim() || privateQuestion.trim() || responseText.trim()))
   const actions = projection?.availableActions.filter(action => action.phase !== 'reaction') ?? []
   const action = actions.find(item => item.actionKey === actionKey) ?? actions[0]
   const hero = projection?.actors.find(actor => actor.actorKey === heroKey)
@@ -295,6 +291,6 @@ function ScriptedTtrpgPlayTable(props: TtrpgPlayTablePropsV1) {
     </>}
     {busy && <div className="sf-ttrpg-progress" role="status"><span className="sf-ttrpg-spinner" />{phase || '正在保存'}<button onClick={() => controller.current?.abort()} aria-label="停止主持"><X size={16} /></button></div>}
     {notice && !privacyGate && <p className="sf-ttrpg-notice" role="status">{notice}</p>}
-    {error && !privacyGate && <div className="sf-ttrpg-error" role="alert"><strong>主持暂时停在这里</strong><p>{error}</p><span>已完成的行动会保留。处理后点击继续主持即可从当前进度恢复。</span><a href={`${import.meta.env.BASE_URL}settings?returnTo=${encodeURIComponent(localTtrpgTablePath(sessionId))}`}>API 设置</a>{product.sessionZero.completed && product.safety.status === 'active' && <button disabled={busy} onClick={() => void perform(signal => coordinate(signal))}>从当前进度继续主持</button>}</div>}
+    {error && !privacyGate && <div className="sf-ttrpg-error" role="alert"><strong>主持暂时停在这里</strong><p>{error}</p><span>已完成的行动会保留。处理后点击继续主持即可从当前进度恢复。</span><a href={`${import.meta.env.BASE_URL}settings?returnTo=${encodeURIComponent(`/play/session/${sessionId}`)}`}>API 设置</a>{product.sessionZero.completed && product.safety.status === 'active' && <button disabled={busy} onClick={() => void perform(signal => coordinate(signal))}>从当前进度继续主持</button>}</div>}
   </section>
 }

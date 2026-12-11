@@ -7,7 +7,6 @@ import { findInstalledTidemark, installTidemark } from '../lib/tidemark/producti
 import { CAST, CHAPTERS, CLUES, ENDINGS, PLACES, SCENES, type PlaceKey } from '../lib/tidemark/definition'
 import { openTidemarkPlayer, tidemarkSessions } from '../lib/tidemark/player'
 import { readTidemarkPreferences, saveTidemarkPreferences } from '../lib/tidemark/preferences'
-import { matchesTidemarkCircuitNotes, TIDEMARK_CIRCUIT_CLUE, TIDEMARK_CIRCUIT_PROMPT } from '../lib/tidemark/circuit'
 import { speakerName } from '../lib/tidemark/compiler'
 import { createTidemarkScene, type TidemarkScene } from '../lib/tidemark/scene'
 import '../components/text-game/tidemark.css'
@@ -136,18 +135,6 @@ export default function TidemarkPage() {
   }
   const go=(place:PlaceKey)=>{if(finished){setPanel('journal');return}setPanel(null);if(place===currentPlace.key&&atQuest){interact();return}setStory(false);if(fallback)void run(()=>store.act(`move.${currentPlace.key}.${place}`));else{api.current?.travel(place);setToast(`正在前往${PLACES.find(item=>item.key===place)?.title}`)}}
   const collect=async(key:string)=>{await run(async()=>{await store.act(`inspect.${key}`);setToast(`已收录：${CLUES.find(clue=>clue.key===key)?.title}`)})}
-  const playCircuitNote = (note: number) => {
-    const next = [...notes, note]
-    setNotes(next)
-    if (next.length < 3) return
-    if (matchesTidemarkCircuitNotes(next)) {
-      setPuzzle(false)
-      void collect(TIDEMARK_CIRCUIT_CLUE)
-    } else {
-      setPuzzleMessage('铜舌没有咬合。循着刻字的顺序，再试一次。')
-      setNotes([])
-    }
-  }
   const choose=(choiceKey:string)=>void run(async()=>{await store.choose(choiceKey);const next=useAdventureGamePlayerStore.getState().runtimeState.narrative;setReading(0);const nextScene=SCENES.find(scene=>scene.key===next?.currentNodeKey);setStory(Boolean(next?.completed)||nextScene?.place===currentPlace.key)})
   useEffect(()=>{if(dialogueRef.current){dialogueRef.current.scrollTop=0;const script=dialogueRef.current.querySelector('.tm-script');if(script)script.scrollTop=0}},[narrative?.currentNodeKey])
   const sceneFailure=useCallback((message:string)=>{setError(message);setFallback(true)},[])
@@ -173,17 +160,7 @@ export default function TidemarkPage() {
       {panel==='saves'&&<><p className="tm-panel-intro">每次调查和剧情选择都会保存。检查点可开启另一条时间线，原来的旅程会保留。</p><button className="tm-primary" disabled={!playing||busy} onClick={()=>void run(async()=>{await store.saveCheckpoint(`${currentScene.title} · ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`);setToast('检查点已保存')})}><Save size={16}/>保存检查点</button><button className="tm-setting-button" onClick={()=>setShowAutomatic(value=>!value)}>{showAutomatic?'收起':'查看'}自动恢复点（{store.checkpoints.filter(item=>item.name.startsWith('自动 · ')).length}）</button>{store.checkpoints.filter(checkpoint=>showAutomatic||!checkpoint.name.startsWith('自动 · ')).map(checkpoint=><article className="tm-save-row" key={checkpoint.id}><div><strong>{PLACES.reduce((name,place)=>name.replace(` · ${place.key} · `,` · ${place.title} · `),checkpoint.name)}</strong><small>{new Date(checkpoint.createdAt).toLocaleString('zh-CN')}</small></div><button disabled={busy} onClick={()=>void run(async()=>{await store.forkCheckpoint(checkpoint.id!);setPanel(null);setStory(false);setReading(0);setNearby(null)})}><RotateCcw size={15}/>从这里重走</button></article>)}<h3>我的旅程</h3>{tidemarkSessions(store.sessions,releaseId??-1).map(session=><button className="tm-session-row" key={session.id} disabled={busy||session.id===store.selectedSessionId} onClick={()=>void run(async()=>{await store.select(session.id!);setPlaying(true);setStory(false);setPanel(null);setReading(0)})}><span>{session.title}<small>{new Date(session.updatedAt).toLocaleString('zh-CN')}</small></span>{session.id===store.selectedSessionId?<Check size={16}/>:<Play size={16}/>}</button>)}</>}
       {panel==='settings'&&<><p className="tm-panel-intro">这段旅程没有倒计时。你可以慢慢读，也可以随时停下。</p><label className="tm-toggle"><span>轻量画面<small>降低分辨率，关闭实时阴影</small></span><input type="checkbox" checked={low} onChange={event=>setLow(event.target.checked)}/></label><label className="tm-toggle"><span>文字探索<small>以地点列表和完整对话继续游玩</small></span><input type="checkbox" checked={fallback} onChange={event=>{setFallback(event.target.checked);setNearby(null)}}/></label><label className="tm-toggle"><span>展开本幕对话<small>一次阅读整幕，关闭后逐句前进</small></span><input type="checkbox" checked={fullText} onChange={event=>setFullText(event.target.checked)}/></label><button className="tm-setting-button" onClick={sound.toggle}>{sound.enabled?<VolumeX size={18}/>:<Headphones size={18}/>} {sound.enabled?'关闭':'开启'}环境音乐</button><p className="tm-panel-intro">WASD / 方向键移动，Shift 快走，E 交谈。点击地面行走；右键拖动转动视角，滚轮调整距离。地图可引导你走到目的地。</p>{playing&&<button className="tm-secondary" onClick={()=>{setPlaying(false);setStory(false);setPanel(null)}}><Pause size={16}/>回到标题画面</button>}<p className="tm-credits">原创剧本与程序化场景 · StoryForge<br/>3D 显示：Three.js（MIT）<br/>主线无需 API，不包含配音。游戏进度存于本浏览器，可通过项目备份导出。</p></>}
     </Modal>}
-    {puzzle && <Modal title={TIDEMARK_CIRCUIT_PROMPT.title} onClose={() => setPuzzle(false)}>
-      <p className="tm-panel-intro">{TIDEMARK_CIRCUIT_PROMPT.instructions}</p>
-      <p className="tm-puzzle-hint">{TIDEMARK_CIRCUIT_PROMPT.hint}</p>
-      <div className="tm-bells">{TIDEMARK_CIRCUIT_PROMPT.notes.map(({ value, label }) => (
-        <button key={value} onClick={() => playCircuitNote(value)}>{label}<small>{value}</small></button>
-      ))}</div>
-      <div className="tm-note-sequence">{[0, 1, 2].map(index => (
-        <i key={index}>{TIDEMARK_CIRCUIT_PROMPT.notes.find(note => note.value === notes[index])?.label ?? '·'}</i>
-      ))}</div>
-      <p role="status">{puzzleMessage}</p>
-    </Modal>}
+    {puzzle&&<Modal title="三枚铜舌" onClose={()=>setPuzzle(false)}><p className="tm-panel-intro">赫生在齿轮盒上刻了三行小字：先让船底听见，再让塔顶回答，最后把声音交还岸上的人。</p><p className="tm-puzzle-hint">船底 · 低音 / 塔顶 · 高音 / 岸上 · 中音</p><div className="tm-bells">{[1,2,3].map(note=><button key={note} onClick={()=>{const next=[...notes,note];setNotes(next);if(next.length===3){if(next.join(',')==='1,3,2'){setPuzzle(false);void collect('circuit')}else{setPuzzleMessage('铜舌没有咬合。循着刻字的顺序，再试一次。');setNotes([])}}}}>{['低','中','高'][note-1]}<small>{note}</small></button>)}</div><div className="tm-note-sequence">{[0,1,2].map(index=><i key={index}>{notes[index]?['低','中','高'][notes[index]-1]:'·'}</i>)}</div><p role="status">{puzzleMessage}</p></Modal>}
     {!playing&&<footer className="tm-title-footer"><span>献给那些终于可以说“不”的人</span><span>白礁镇 · 暴潮前夜</span></footer>}
   </main>
 }

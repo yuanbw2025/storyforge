@@ -7,7 +7,6 @@ import type { ProductRuntimeCheckpoint, ProductRuntimeSession, ProductRuntimeSta
 import { branchProductRuntimeSession, verifyProductRuntimeCheckpoint, readProductRuntimeState, createProductRuntimeCheckpoint } from '../lib/ttrpg/runtime-api'
 import { resolveScope } from '../lib/workspace/scope'
 import TtrpgPlayTable from '../components/ttrpg/TtrpgPlayTable'
-import { localTtrpgTablePath } from '../lib/ttrpg/local-table-navigation'
 import './ttrpg-community.css'
 
 export default function TtrpgSessionPage() {
@@ -63,7 +62,7 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
     }
   }
   return <div className={`sf-community sf-community-playing${embedded ? " sf-community-embedded" : ""}`}>
-    <header className="sf-community-nav"><Link to="/ttrpg/library"><ArrowLeft size={16} />我的冒险</Link><Link to={`/home/settings?returnTo=${encodeURIComponent(localTtrpgTablePath(sessionId))}`}><Settings size={16} />API 设置</Link></header>
+    <header className="sf-community-nav"><Link to="/ttrpg/library"><ArrowLeft size={16} />我的冒险</Link><Link to={`/home/settings?returnTo=${encodeURIComponent(`/play/session/${sessionId}`)}`}><Settings size={16} />API 设置</Link></header>
     <main className="sf-community-table">
       {loaded && checkpoints.length > 0 && <details className="sf-community-checkpoints"><summary>读取存档 · {checkpoints.length}</summary>
         <p>读取时会另建一条冒险记录，保留现在的进度。</p>

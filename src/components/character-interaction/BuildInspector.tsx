@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { WorkspaceScope, ProductRuntimePackageV1 } from '../../lib/types';
-import { readChatAuthorBuildV1 } from '../../lib/character-interaction/author-build';
+import { readProductProductionDetailsV1 } from '../../lib/product-production/service';
+import { verifyProductRuntimeSource } from '../../lib/product-production/preview-source';
 import BuildMediaInspector from './BuildMediaInspector';
 export default function BuildInspector({ scope, productionId, page, onProduction }: {
     scope: WorkspaceScope | null;
@@ -17,9 +18,18 @@ export default function BuildInspector({ scope, productionId, page, onProduction
         if (!scope || !productionId) return;
         let active = true;
         void (async () => {
-            const { preview } = await readChatAuthorBuildV1(scope, productionId);
+            const details = await readProductProductionDetailsV1(scope, productionId, ['character-interaction']);
             if (!active) return;
-            setLoaded({identity, pkg: preview?.package ?? null, buildId: preview?.buildId ?? null, previewHash: preview?.previewHash ?? '', error: ''});
+            const build = details.build;
+            if (!build?.previewManifestJson || !build.previewHash) {
+                setLoaded({identity, pkg: null, buildId: null, previewHash: '', error: ''});
+                return;
+            }
+            const resolved = await verifyProductRuntimeSource({scope, source: {kind: 'build', productBuildId: build.id!, expectedPreviewHash: build.previewHash}});
+            if (resolved.runtimePackage.version !== 1 || resolved.runtimePackage.productType !== 'character-interaction') {
+                throw new Error('当前版本不属于角色聊天作品。');
+            }
+            if (active) setLoaded({identity, pkg: resolved.runtimePackage, buildId: build.id!, previewHash: build.previewHash, error: ''});
         })().catch(cause => {if (active) setLoaded({identity, pkg: null, buildId: null, previewHash: '', error: String(cause)});});
         return () => {active = false;};
     }, [identity]); // eslint-disable-line react-hooks/exhaustive-deps -- identity freezes the selected scope and production

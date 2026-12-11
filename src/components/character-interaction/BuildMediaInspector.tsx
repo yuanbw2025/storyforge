@@ -3,7 +3,6 @@ import type {ProductRuntimePackageV1, WorkspaceScope} from '../../lib/types'
 import {resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
 import {ChatImage} from './ChatMedia'
 import {createChatMediaReviewSourceV1} from '../../lib/character-interaction/media-selection'
-import {describeChatBuildMediaV1} from '../../lib/character-interaction/author-build'
 
 /** Author-only inspection of the selected Build. Looking at an image does not
  * confirm it, publish it or grant a character/player new knowledge. */
@@ -13,7 +12,7 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
   const identity = JSON.stringify({scope, buildId, previewHash})
   const [loaded, setLoaded] = useState<{identity: string; urls: Record<string, string>; failures: Record<string, string>; error: string} | null>(null)
   const current = loaded?.identity === identity ? loaded : null
-  const {assets, bindings} = useMemo(() => describeChatBuildMediaV1(pkg), [pkg])
+  const assets = pkg.presentation?.assets ?? [], bindings = pkg.interaction?.chatMedia
   const metadataIssue = useMemo(() => {
     if (!pkg.interaction?.chatMedia || !pkg.presentation?.assets.length) return ''
     try {createChatMediaReviewSourceV1(pkg.interaction, pkg.presentation.assets); return ''}
@@ -36,10 +35,16 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
     <p>查看当前生成版本的图片、用途与许可。此处查看不会确认或发布素材。</p>
     {metadataIssue && <p role="alert">图片信息不完整：{metadataIssue}</p>}
     {current?.error && <p role="alert">图片暂不可用：{current.error}</p>}
-    <div className="grid gap-4 sm:grid-cols-2">{assets.map(({asset, uses}) => {
-      const labels = {avatar: '头像', portrait: '在场立绘', background: '场景背景'}
+    <div className="grid gap-4 sm:grid-cols-2">{assets.map(asset => {
+      const uses = [
+        ...bindings.participants.flatMap(binding => {
+          const name = pkg.interaction!.profiles.find(profile => profile.participantKey === binding.participantKey)!.name
+          return [...(binding.avatarAssetKey === asset.assetKey ? [`${name} · 头像`] : []), ...(binding.portraitAssetKey === asset.assetKey ? [`${name} · 在场立绘`] : [])]
+        }),
+        ...bindings.scenes.filter(scene => scene.backgroundAssetKey === asset.assetKey).map(scene => `${scene.location} · 场景背景`),
+      ]
       return <article key={asset.assetKey} className="min-w-0 rounded border border-border p-3">
-        <h4>{asset.name}</h4><p>{uses.map(use => `${use.subject} · ${labels[use.kind]}`).join('；')}</p>
+        <h4>{asset.name}</h4><p>{uses.join('；')}</p>
         <ChatImage image={current?.urls[asset.assetKey] ? {url: current.urls[asset.assetKey], alt: asset.altText} : null}
           className="max-h-72 w-full object-contain" fallback={<p>{!current ? '正在校验图片…' : '图片暂不可用，文字内容仍可查看。'}</p>}/>
         {current?.failures[asset.assetKey] && <p role="status">{current.failures[asset.assetKey]}</p>}
