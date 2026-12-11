@@ -13523,6 +13523,124 @@ test('MCP saves native character relationships and binds confirmation to both Wo
   } finally { await client.close() }
 })
 
+test('MCP binds native longform relationship extraction to the saved manuscript and approved model', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://longform-relationships.invalid/v1', model = 'longform-relationships-fixture'
+  const added = '雁客和渡星约定共同保护旧渡口。', outside = '只属于另一份原稿的标记。'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'longform-relationship-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+    let holdAutosave = false
+    Object.defineProperty(window, 'holdRelationshipAutosave', { set: (hold: boolean) => { holdAutosave = hold } })
+    const schedule = window.setTimeout.bind(window)
+    window.setTimeout = (handler, delay, ...args) => schedule(handler, holdAutosave && delay === 1_500 ? 120_000 : delay, ...args)
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const raw = '\r\n ' + JSON.stringify([{ char1: '雁客', char2: '渡星', type: 'ally', label: '共同守渡',
+    description: added, bidirectional: false }], null, 2) + '\r\n '
+  let requests = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    requests += 1
+    const { model: actualModel, messages } = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    const input = messages.map(message => message.content).join('\n')
+    expect(actualModel).toBe(model)
+    expect(input).toContain(added)
+    expect(input).not.toContain(outside)
+    await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 90, completion_tokens: 60, total_tokens: 150 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async outside => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', database = '/storyforge/src/lib/db/schema.ts'
+    const characterPath = '/storyforge/src/stores/character.ts'
+    const [{ createWorkspace }, { db }, { useCharacterStore }] = await Promise.all([import(workspacePath), import(database), import(characterPath)]) as
+      [typeof import('../../src/lib/workspace/create-workspace'), typeof import('../../src/lib/db/schema'), typeof import('../../src/stores/character')]
+    const make = (name: string, text: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting',
+      targetWordCount: 60_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 渡口\n' + text })
+    const { scope } = await make('长篇原生人物关系', '旧渡口的水位正缓缓上涨。')
+    await make('另一份长篇原稿', outside)
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
+    const add = (name: string) => useCharacterStore.getState().addCharacter({ projectId: scope.projectId, name, roleWeight: 'main',
+      moralAxis: 'good', orderAxis: 'neutral', shortDescription: '', appearance: '', personality: '', background: '', motivation: '',
+      abilities: '', relationships: '', arc: '' })
+    return { projectId: scope.projectId, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, from: await add('雁客'), to: await add('渡星') }
+  }, outside)
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const setModel = (model: string) => page.evaluate(async model => {
+    const path = '/storyforge/src/stores/ai-config.ts'
+    const { useAIConfigStore } = await import(path) as typeof import('../../src/stores/ai-config')
+    useAIConfigStore.getState().setConfig({ model })
+  }, model)
+  const savedChapter = () => page.evaluate(async chapterId => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return (await db.chapters.get(chapterId))?.content
+  }, fixture.chapterId)
+  const source = async () => (await invoke(client, 'character_relation_extract_source')).result!
+  const start = (requestKey: string, expectedRevision: unknown) => invoke(client, 'character_relation_extract_start', { requestKey, expectedRevision })
+  try {
+    await approve(await invoke(client, 'work_chapter_open', { requestKey: 'open-relationship-source-chapter', outlineNodeId: fixture.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true }), 'completed')
+    const before = await source()
+    const graphBefore = (await invoke(client, 'character_relation_graph_source')).result!
+    const stale = await start('relationship-author-edits-during-review', before.expectedRevision)
+    await page.evaluate(() => { (window as Window & { holdRelationshipAutosave: boolean }).holdRelationshipAutosave = true })
+    await page.locator('.tiptap-editor').evaluate((element, added) => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, added)
+    }, added)
+    expect(await savedChapter()).not.toContain(added)
+    await approve(stale, 'conflict')
+    expect(await savedChapter()).toContain(added)
+    expect(requests).toBe(0)
+    await page.evaluate(() => { (window as Window & { holdRelationshipAutosave: boolean }).holdRelationshipAutosave = false })
+
+    const revision = (await source()).expectedRevision
+    const wrongModel = await start('relationship-model-changed-during-review', revision)
+    await setModel('unapproved-relationship-model')
+    await approve(wrongModel, 'conflict')
+    expect(requests).toBe(0)
+    await setModel(model)
+
+    const generated = await approve(await start('relationship-approved-saved-context', revision), 'candidate_ready')
+    expect(requests).toBe(1)
+    expect((await invoke(client, 'character_relation_list')).result?.relations).toEqual([])
+    const { runId, candidateHash, lastSequence, originalResponses } = generated.result!
+    const [{ responseHash }] = originalResponses as { responseHash: string }[]
+    const response = await approve(await invoke(client, 'character_relation_extract_read', { requestKey: 'longform-relationship-original-response',
+      runId, expectedLastSequence: lastSequence, part: { kind: 'response', responseHash } }), 'completed')
+    expect((await readMcpAttachment(client, response.result!.attachment as McpTestAttachment)).toString('utf8')).toBe(raw)
+    const adopted = await approve(await invoke(client, 'character_relation_extract_change', { requestKey: 'longform-relationship-adopt',
+      runId, candidateHash, expectedLastSequence: lastSequence, decision: { kind: 'adopt', indexes: [0] } }), 'committed')
+    expect(adopted.result).toMatchObject({ selectedIndexes: [0], relations: [{ fromCharacterId: fixture.from, toCharacterId: fixture.to,
+      label: '共同守渡', isBidirectional: false }] })
+    expect((await invoke(client, 'character_relation_graph_read', { requestKey: 'longform-relationship-stale-graph',
+      expectedRevision: graphBefore.expectedRevision })).state).toBe('conflict')
+    const graph = await invoke(client, 'character_relation_graph_source')
+    expect(graph.result).toMatchObject({ nodeCount: 2, linkCount: 1 })
+    const graphFile = await approve(await invoke(client, 'character_relation_graph_read', { requestKey: 'longform-relationship-graph',
+      expectedRevision: graph.result?.expectedRevision }), 'completed')
+    expect(JSON.parse((await readMcpAttachment(client, graphFile.result!.attachment as McpTestAttachment)).toString('utf8'))).toMatchObject({
+      links: [{ source: String(fixture.from), target: String(fixture.to), label: '共同守渡', bidirectional: false }],
+    })
+    await simulateMcpReplyLoss(page, adopted.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, adopted.operationId!, 'committed')).toEqual(adopted)
+    expect(requests).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP extracts native relationships from an authorized World group and resumes the exact selection', async ({ page }) => {
   test.setTimeout(80_000)
   const baseUrl = 'https://relationships-mcp.invalid/v1'

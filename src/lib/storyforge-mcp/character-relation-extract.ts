@@ -1,5 +1,4 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { useAIConfigStore } from '../../stores/ai-config'
 import { useCharacterStore } from '../../stores/character'
 import { useCharacterRelationStore } from '../../stores/character-relation'
 import {
@@ -10,13 +9,14 @@ import {
 } from '../agent/run/character-relationship-durable'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { workPath } from '../home/catalog'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertCharacterOwner, type CharacterReview } from './characters'
 import { readMcpRelationWorldGroup } from './character-relations'
 import { readMcpOriginalResponses } from './master-authoring'
-import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+import { assertMcpActualModel, readMcpConfirmedModelConfig, type McpCapturedModel } from './model'
 
 export const characterRelationModelCategory = CHARACTER_RELATIONSHIP_MODEL_CATEGORY_V1
 type Owner = WorkspaceOwnershipResolution
@@ -45,6 +45,7 @@ export function describeMcpRelationExtractionSource(owner: Owner, worldGroupId?:
 }
 
 export async function previewMcpRelationExtractionStart(owner: Owner, input: Start) {
+  await flushPendingEditsV1()
   const source = await sourceFor(owner, input.worldGroupId)
   if (source.requiresGroup || (source.characterCount ?? 0) < 2) throw invalid('Select the native World group when required and provide at least two owned characters.')
   if (source.expectedRevision !== input.expectedRevision || source.pendingRunId) throw changed()
@@ -81,17 +82,22 @@ export async function recoverMcpRelationExtraction(owner: Owner, runId: number, 
 }
 
 export async function startMcpRelationExtraction(owner: Owner, auth: McpAuthorization, input: Start,
-  model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunPrepared: (runId: number) => Promise<void>) {
+  model: McpCapturedModel | undefined, onRunPrepared: (runId: number) => Promise<void>) {
   const { worldGroupId } = await previewMcpRelationExtractionStart(owner, input)
+  const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure the confirmed StoryForge model for relationship extraction.')
+  await readAuthorizedWorkspace(auth)
   const assertBeforeDispatch = async () => {
     const current = await previewMcpRelationExtractionStart(await readAuthorizedWorkspace(auth), input)
     if (current.worldGroupId !== worldGroupId) throw changed()
-    await assertMcpModelUnchanged(model)
-    await readAuthorizedWorkspace(auth)
   }
-  await assertBeforeDispatch()
-  const native = await generateCharacterRelationshipCandidateV1({ scope: owner.scope, worldGroupId, authorRequest: input.authorInstruction,
-    aiConfig: useAIConfigStore.getState().config, assertBeforeDispatch, onRunPrepared, signal: auth.signal })
+  const native = await generateCharacterRelationshipCandidateV1({
+    scope: owner.scope, worldGroupId, authorRequest: input.authorInstruction, aiConfig, assertBeforeDispatch,
+    async authorizeModelDispatch(config) {
+      await assertMcpActualModel([model], config, characterRelationModelCategory)
+      await readAuthorizedWorkspace(auth)
+    },
+    onRunPrepared, signal: auth.signal,
+  })
   const result = await recoverMcpRelationExtraction(owner, native.snapshot.run.id)
   if (!result) throw mcpUnavailable()
   return result
