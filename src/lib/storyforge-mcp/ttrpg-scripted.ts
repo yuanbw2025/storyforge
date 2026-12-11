@@ -8,9 +8,11 @@ import { ttrpgCampaignNavigationV1 } from '../ttrpg/campaign-navigation'
 import { parseTtrpgItemCommandV2, type TtrpgItemCommandV2 } from '../ttrpg/item-ledger'
 import { configureTtrpgSessionParticipantV2, readTtrpgSessionParticipantsV2 } from '../ttrpg/participants'
 import {
-  changeTtrpgCampaignRosterV2, changeTtrpgSafetyStatus, commitTtrpgDeterministicFallbackV1, commitTtrpgHumanGmNarrationV1, commitTtrpgItemCommandV2,
+  activateTtrpgCampaignSupplementV2, changeTtrpgCampaignRosterV2, changeTtrpgSafetyStatus, commitTtrpgDeterministicFallbackV1,
+  commitTtrpgHumanGmNarrationV1, commitTtrpgItemCommandV2,
   completeTtrpgCampaignEnding, completeTtrpgCampaignSessionV2, completeTtrpgRestV2, completeTtrpgSessionZero, discoverTtrpgClue, openTtrpgCampaignScene,
-  recordTtrpgHumanResponseV2, resolveTtrpgEffectChoiceV2, startTtrpgCampaignSessionV2, submitTtrpgActionIntentV2, type FormalTtrpgCommandEnvelope,
+  recordTtrpgHumanResponseV2, recordTtrpgVersionTransitionV2, recordTtrpgWorldEvolutionV2, resolveTtrpgEffectChoiceV2,
+  startTtrpgCampaignSessionV2, submitTtrpgActionIntentV2, type FormalTtrpgCommandEnvelope,
 } from '../ttrpg/runtime-api'
 import { loadTtrpgRuntimeContentV1 } from '../ttrpg/runtime-content'
 import { createTtrpgViewerProjectionV1, planTtrpgSessionRecapCommitV2 } from '../ttrpg/viewer-projection'
@@ -23,7 +25,7 @@ type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_ttrpg_scripted_table_read']
 type Change = McpToolArguments['storyforge_ttrpg_scripted_table_change']
 type ConfigureSeat = Extract<Change['change'], { kind: 'configure-seat' }>
-type CampaignChange = Extract<Change['change'], { kind: 'gm-campaign-start' | 'gm-campaign-complete' | 'gm-campaign-roster' }>
+type CampaignChange = Extract<Change['change'], { kind: `gm-campaign-${string}` }>
 type HostChange = Extract<Change['change'], { kind: 'gm-narration' | 'gm-clue' | 'gm-rest' }> | CampaignChange
 type Inventory = Extract<Change['change'], { kind: 'inventory' }>['operation']
 type ItemPlan = { [Kind in TtrpgItemCommandV2['kind']]: Omit<Extract<TtrpgItemCommandV2, { kind: Kind }>, 'commandId'> }[TtrpgItemCommandV2['kind']]
@@ -185,9 +187,7 @@ function scriptedHostOptions(table: Table) {
 
 function hostCommand(table: Table, seat: Seat, change: HostChange) {
   if (seat.role !== 'gm') throw mcpUnavailable()
-  if (change.kind === 'gm-campaign-start' || change.kind === 'gm-campaign-complete' || change.kind === 'gm-campaign-roster') {
-    return campaignCommand(table, seat.viewerKey, change)
-  }
+  if (isCampaignChange(change)) return campaignCommand(table, seat.viewerKey, change)
   const options = scriptedHostOptions(table)
   switch (change.kind) {
     case 'gm-narration': {
@@ -219,6 +219,10 @@ function hostCommand(table: Table, seat: Seat, change: HostChange) {
   }
 }
 
+function isCampaignChange(change: Change['change']): change is CampaignChange {
+  return change.kind.startsWith('gm-campaign-')
+}
+
 function campaignCommand(table: Table, gmKey: string, change: CampaignChange) {
   const continuity = table.state.ttrpg?.campaign
   if (!continuity || table.product.safety.status !== 'active') throw changed()
@@ -236,7 +240,39 @@ function campaignCommand(table: Table, gmKey: string, change: CampaignChange) {
       name: memory.audience === 'actor' ? table.characterNames.get(memory.actorKey) ?? memory.actorKey : undefined },
       run: (envelope: FormalTtrpgCommandEnvelope) => completeTtrpgCampaignSessionV2({ ...envelope, ...recap, sessionKey: session.sessionKey, gmKey }) }
   }
-  if (continuity.activeSessionKey || table.product.ending) throw changed()
+  if (continuity.activeSessionKey) throw changed()
+  if (change.kind === 'gm-campaign-supplement') {
+    const contentHash = change.contentHash ?? table.product.rulePackContentHash
+    return { detail: `${change.title} · ${change.sourceRef}`, text: contentHash,
+      run: (envelope: FormalTtrpgCommandEnvelope) => activateTtrpgCampaignSupplementV2({ ...envelope,
+        supplementKey: `supplement.${envelope.baseSequence + 1}`, title: change.title, contentHash, sourceRef: change.sourceRef,
+        gmKey, compatibility: 'same-release' }) }
+  }
+  if (change.kind === 'gm-campaign-world-candidate') {
+    const last = [...continuity.playSessions].reverse().find(row => row.status === 'completed')
+    if (!last) throw changed()
+    const categories = { character: '角色', location: '地点', faction: '势力', artifact: '物品', event: '事件', lore: '设定' }
+    return { detail: `${last.title} · ${categories[change.category]}`, text: change.summary,
+      run: (envelope: FormalTtrpgCommandEnvelope) => recordTtrpgWorldEvolutionV2({ ...envelope, status: 'proposed',
+        candidateKey: `world-evolution.${envelope.baseSequence + 1}`, sourceSessionKey: last.sessionKey,
+        category: change.category, summary: change.summary, gmKey }) }
+  }
+  if (change.kind === 'gm-campaign-world-decision') {
+    const candidate = continuity.worldEvolution.find(row => row.candidateKey === change.candidateKey)
+    if (!candidate || candidate.status !== 'proposed') throw changed()
+    const status = change.status === 'approved-for-world-review' ? '批准复审' : '拒绝'
+    return { detail: `${status} · ${candidate.sourceSessionKey} · ${candidate.candidateKey}`, text: candidate.summary,
+      run: (envelope: FormalTtrpgCommandEnvelope) => recordTtrpgWorldEvolutionV2({ ...envelope, candidateKey: candidate.candidateKey,
+        category: candidate.category, summary: candidate.summary, sourceSessionKey: candidate.sourceSessionKey,
+        status: change.status, targetWorldRef: candidate.targetWorldRef, gmKey }) }
+  }
+  if (change.kind === 'gm-campaign-version-plan') {
+    return { detail: `${change.campaignKey} · ${change.rulePackContentHash}`, text: change.notes,
+      run: (envelope: FormalTtrpgCommandEnvelope) => recordTtrpgVersionTransitionV2({ ...envelope,
+        transitionKey: `transition.${envelope.baseSequence + 1}`, toRulePackContentHash: change.rulePackContentHash, toCampaignKey: change.campaignKey,
+        compatibility: 'manual-migration', status: 'planned', notes: change.notes, gmKey }) }
+  }
+  if (table.product.ending) throw changed()
   const active = continuity.roster.filter(row => row.status === 'active')
   if (change.kind === 'gm-campaign-start') {
     if (!active.length) throw changed()
@@ -389,8 +425,7 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
   const { change } = input
   const setup = change.kind === 'configure-seat' || change.kind === 'session-zero'
   if (setup === table.product.sessionZero.completed) throw changed()
-  const nativeHost = change.kind === 'gm-narration' || change.kind === 'gm-clue' || change.kind === 'gm-rest'
-    || change.kind === 'gm-campaign-start' || change.kind === 'gm-campaign-complete' || change.kind === 'gm-campaign-roster'
+  const nativeHost = change.kind === 'gm-narration' || change.kind === 'gm-clue' || change.kind === 'gm-rest' || isCampaignChange(change)
   const seat = input.seat.role === 'owner' ? (nativeHost || change.kind === 'inventory' ? ownerGmSeat(table) : undefined) : humanSeat(table, input.seat, setup)
   const review = describe(table, input.seat.role, change.kind, seat)
   const witness: ScriptedTableWitness = { seat: input.seat, kind: change.kind, runtimeSourceHash: input.runtimeSourceHash,
@@ -435,6 +470,9 @@ const eventTypes = { 'session-zero': ['ttrpg.session-zero.completed'], 'scene-op
   'choose-consequence': ['ttrpg.effects.applied'], 'gm-narration': ['ttrpg.gm.response.recorded'], 'gm-clue': ['ttrpg.clue.discovered'],
   'gm-rest': ['ttrpg.rest.completed'], 'gm-campaign-start': ['ttrpg.campaign.session.started'],
   'gm-campaign-complete': ['ttrpg.campaign.session.completed'], 'gm-campaign-roster': ['ttrpg.campaign.roster.changed'],
+  'gm-campaign-supplement': ['ttrpg.campaign.supplement.activated'], 'gm-campaign-world-candidate': ['ttrpg.campaign.world-evolution.recorded'],
+  'gm-campaign-world-decision': ['ttrpg.campaign.world-evolution.recorded'],
+  'gm-campaign-version-plan': ['ttrpg.campaign.version-transition.recorded'],
   inventory: ['ttrpg.item.changed'], safety: ['ttrpg.safety.changed'], ending: ['ttrpg.campaign.ended'] }
 
 export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: number, operationId: string, witness: ScriptedTableWitness) {
@@ -461,6 +499,7 @@ export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: num
   const ownOutcome = [...view.recentActions, ...view.recentIntentReceipts, ...view.humanResponses, ...view.effectReceipts,
     ...view.recentNarrations, ...view.recentRests].filter(item => item.eventSequence === event.sequence)
   const clue = witness.kind === 'gm-clue' ? view.visibleClues.find(item => item.clueKey === event.targetKey) : undefined
+  if (witness.kind === 'gm-clue' && !clue) throw changed()
   if (witness.kind === 'inventory') {
     const command = parseTtrpgItemCommandV2(JSON.parse(event.payloadJson).command)
     const item = state.ttrpg?.product?.inventory?.items[command.instanceId]
@@ -484,6 +523,15 @@ export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: num
     const entry = view.continuity.roster.find(item => item.characterKey === event.targetKey)
     if (!entry) throw changed()
     return { commandId, eventSequence: event.sequence, eventType: event.type, head: table.summary, roster: entry }
+  }
+  if (witness.kind === 'gm-campaign-supplement' || witness.kind === 'gm-campaign-world-candidate'
+    || witness.kind === 'gm-campaign-world-decision' || witness.kind === 'gm-campaign-version-plan') {
+    const campaign = state.ttrpg?.campaign
+    const campaignRecord = witness.kind === 'gm-campaign-supplement' ? campaign?.supplements.find(row => row.supplementKey === event.targetKey)
+      : witness.kind === 'gm-campaign-version-plan' ? campaign?.versionTransitions.find(row => row.transitionKey === event.targetKey)
+        : campaign?.worldEvolution.find(row => row.candidateKey === event.targetKey)
+    if (!campaignRecord || campaignRecord.updatedSequence !== event.sequence) throw changed()
+    return { commandId, eventSequence: event.sequence, eventType: event.type, head: table.summary, campaignRecord }
   }
   return { commandId, eventSequence: event.sequence, eventType: event.type, head: table.summary,
     outcome: clue ? [clue] : ownOutcome, scene: view.scenes.find(item => item.status === 'current') ?? null,

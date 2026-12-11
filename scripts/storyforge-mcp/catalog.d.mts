@@ -84,6 +84,10 @@ type ScriptedTableChange =
   | { kind: 'gm-campaign-complete'; sessionKey: string; publicSupplement?: string;
     memory?: { audience: 'party' | 'gm-only'; summary: string } | { audience: 'actor'; actorKey: string; summary: string } }
   | { kind: 'gm-campaign-roster'; actorKey: string; status: 'active' | 'reserve' | 'retired'; reason: string }
+  | { kind: 'gm-campaign-supplement'; title: string; sourceRef: string; contentHash?: string }
+  | { kind: 'gm-campaign-world-candidate'; category: 'character' | 'location' | 'faction' | 'artifact' | 'event' | 'lore'; summary: string }
+  | { kind: 'gm-campaign-world-decision'; candidateKey: string; status: 'approved-for-world-review' | 'rejected' }
+  | { kind: 'gm-campaign-version-plan'; rulePackContentHash: string; campaignKey: string; notes: string }
   | { kind: 'inventory'; operation: { kind: 'grant'; definitionRef: string; recipient: string }
     | { kind: 'transfer'; instanceId: string; recipient: string }
     | { kind: 'use' | 'equip' | 'unequip' | 'attune' | 'repair' | 'damage' | 'remove'; instanceId: string } }

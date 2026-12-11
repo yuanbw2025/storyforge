@@ -28583,11 +28583,12 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
   const secret = '这条回应只给主持人。'
   const fixture = await page.evaluate(async privateGoal => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
-    const [worlds, packages, builds, hashes] = await Promise.all([
+    const [worlds, packages, builds, hashes, storage] = await Promise.all([
       load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
       load<typeof import('../helpers/current-ttrpg-runtime-package')>('/storyforge/tests/helpers/current-ttrpg-runtime-package.ts'),
       load<typeof import('../helpers/current-product-build')>('/storyforge/tests/helpers/current-product-build.ts'),
       load<typeof import('../../src/lib/product-production/hash')>('/storyforge/src/lib/product-production/hash.ts'),
+      load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts'),
     ])
     const title = '原生剧本跑团双真人验收'
     const { scope, release: savedRelease } = await worlds.seedCurrentProductWorld(title)
@@ -28609,7 +28610,10 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     reachableEnding.trigger.requiredConclusionKeys = []
     reachableEnding.trigger.forbiddenConclusionKeys = []
     const { session } = await builds.seedCurrentProductBuild({ scope, worldRelease, runtimePackage, title })
-    return { sessionId: session.id!, projectId: scope.projectId, characters }
+    return { sessionId: session.id!, projectId: scope.projectId, characters, rulePackHash: rulePack.contentHash,
+      world: { id: scope.worldId, releaseId: worldRelease.id, contentHash: worldRelease.contentHash,
+        revisions: await storage.db.worldRevisions.filter(item => item.worldId === scope.worldId).count(),
+        releases: await storage.db.worldReleases.filter(item => item.worldId === scope.worldId).count() } }
   }, privateGoal)
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -28865,6 +28869,39 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     const reinstated = await approve(await change('rejoin-originally-confirmed-player', host, { ...reserve, status: 'active' }))
     expect(reinstated.result).toMatchObject({ roster: { characterKey: other.actorKey, status: 'active' } })
     table = await loadTable()
+    const supplement = await approve(await change('activate-current-release-supplement', host,
+      { kind: 'gm-campaign-supplement', title: '潮门补充资料', sourceRef: 'campaign.supplement.tide' }))
+    expect(supplement.result).toMatchObject({ eventType: 'ttrpg.campaign.supplement.activated',
+      campaignRecord: { title: '潮门补充资料', sourceRef: 'campaign.supplement.tide', contentHash: fixture.rulePackHash,
+        compatibility: 'same-release', activatedSessionKey: 'session.2' } })
+    table = await loadTable()
+    const proposal = await approve(await change('record-world-review-candidate-in-campaign', owner,
+      { kind: 'gm-campaign-world-candidate', category: 'location', summary: '候选设定：灯塔下的旧潮位表可留给后续调查。' }))
+    expect(proposal.result).toMatchObject({ eventType: 'ttrpg.campaign.world-evolution.recorded', campaignRecord: {
+      category: 'location', sourceSessionKey: 'session.2', status: 'proposed', reviewedBy: null, targetWorldRef: null } })
+    table = await loadTable()
+    const candidateKey = (proposal.result?.campaignRecord as { candidateKey: string }).candidateKey
+    const forward = { kind: 'gm-campaign-world-decision', candidateKey, status: 'approved-for-world-review' } as const
+    const reviewedProposal = await approve(await change('review-exact-private-world-candidate', host, forward))
+    expect(reviewedProposal.result).toMatchObject({ campaignRecord: { candidateKey, status: 'approved-for-world-review',
+      category: 'location', sourceSessionKey: 'session.2', reviewedBy: host.viewerKey } })
+    table = await loadTable()
+    expect((await change('cannot-rewrite-the-reviewed-world-candidate', owner, { ...forward, status: 'rejected' })).state).toBe('conflict')
+    const proposedRules = 'b'.repeat(64)
+    const continuation = await approve(await change('plan-migration-without-changing-runtime-binding', host,
+      { kind: 'gm-campaign-version-plan', rulePackContentHash: proposedRules, campaignKey: 'future.campaign', notes: '下次由主持核对旧角色和持有物。' }))
+    expect(continuation.result).toMatchObject({ eventType: 'ttrpg.campaign.version-transition.recorded', head: { runtimeSourceHash: table.head.runtimeSourceHash },
+      campaignRecord: { status: 'planned', compatibility: 'manual-migration', fromRulePackContentHash: fixture.rulePackHash,
+        toRulePackContentHash: proposedRules, toCampaignKey: 'future.campaign' } })
+    const worldAfter = await page.evaluate(async world => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const release = await db.worldReleases.get(world.releaseId)
+      return { contentHash: release?.contentHash, revisions: await db.worldRevisions.filter(row => row.worldId === world.id).count(),
+        releases: await db.worldReleases.filter(row => row.worldId === world.id).count() }
+    }, fixture.world)
+    expect(worldAfter).toMatchObject({ contentHash: fixture.world.contentHash, revisions: fixture.world.revisions, releases: fixture.world.releases })
+    table = await loadTable()
     const moved = await approve(await change('move-to-next-scripted-scene', host, { kind: 'scene-open', sceneKey: 'crossroads' }))
     expect(moved.result).toMatchObject({ eventType: 'ttrpg.scene.opened', scene: { sceneKey: 'crossroads' },
       checkpoint: { throughSequence: table.head.baseSequence, checkpointHash: table.head.baseStateHash } })
@@ -28885,6 +28922,7 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       narrated: narrated.result, fallback: fallback.result,
       granted: granted.result, transferred: transferred.result, removed: removed.result,
       campaignStarted: campaignStarted.result, completed: completed.result, rotated: rotated.result, nextSession: nextSession.result, reinstated: reinstated.result,
+      supplement: supplement.result, worldCandidate: proposal.result, worldReview: reviewedProposal.result, transitionPlan: continuation.result, worldAfter,
     }) })
   } finally { await client.close() }
 })
