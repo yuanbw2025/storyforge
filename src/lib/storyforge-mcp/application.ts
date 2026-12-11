@@ -7380,6 +7380,11 @@ export class McpApplication {
       pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_compile'
         ? (await native.previewMcpAvgAssemblyCompile(owner, command.args)).review : (await native.readMcpAvgAssemblyPreview(owner, command.args)).review
     }
+    if (command.name === 'storyforge_open_world_player_open') {
+      const { prepareMcpOpenWorldPlayerOpen } = await import('./open-world-player')
+      const { runtime } = await prepareMcpOpenWorldPlayerOpen(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+    }
     if (command.name === 'storyforge_open_world_player_action') {
       const { checkMcpOpenWorldAction } = await import('./open-world-player')
       const { runtime, review } = await checkMcpOpenWorldAction(await readAuthorizedWorkspace(this.auth), command.args)
@@ -11990,6 +11995,18 @@ export class McpApplication {
     if (command.name === 'storyforge_avg_authoring_prototype_media_verify') {
       const { verifyMcpAvgPrototypeMedia } = await import('./avg-prototype')
       return verifyMcpAvgPrototypeMedia(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_open_world_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { prepareMcpOpenWorldPlayerOpen, readMcpOpenedOpenWorldPlayer } = await import('./open-world-player')
+      await flushPendingEditsV1()
+      const reviewedOwner = await readAuthorizedWorkspace(this.auth)
+      const approved = await prepareMcpOpenWorldPlayerOpen(reviewedOwner, command.args)
+      await this.navigateToNativeView(approved.path)
+      const result = await readMcpOpenedOpenWorldPlayer(reviewedOwner, approved,
+        () => !this.auth.signal.aborted && this.isNativeViewOpen(approved.path))
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
     }
     if (command.name === 'storyforge_open_world_player_action' || command.name === 'storyforge_open_world_player_model_apply') {
       const director = command.args.consultDirector ? { model: pending.model, onRunCreated: async (nativeRunId: number) => {

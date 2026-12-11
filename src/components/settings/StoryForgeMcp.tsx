@@ -544,6 +544,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_product_production_publish: '发布核对通过的本机产品版本',
   storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
   storyforge_avg_player_action: '执行此 AVG 玩家操作',
+  storyforge_open_world_player_open: '在当前窗口打开此文字开放世界存档',
   storyforge_open_world_player_action: '执行此文字开放世界玩家操作',
   storyforge_open_world_player_media_read: '披露文字开放世界玩家画面的原始图片',
   storyforge_open_world_player_resume: '续接此文字开放世界原命令',

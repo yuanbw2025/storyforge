@@ -1240,6 +1240,7 @@ export interface McpToolArguments {
   storyforge_avg_player_save_delete_preview: { sessionId: number }
   storyforge_avg_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
   storyforge_open_world_player_view: { sessionId: number; view?: 'scene' | 'map' | 'quests' | 'character' | 'inventory' | 'economy' | 'combat' | 'world-record' | 'notifications' | 'versions' }
+  storyforge_open_world_player_open: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
   storyforge_open_world_player_media_list: { sessionId: number }
   storyforge_open_world_player_media_read: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; slotKey: string; assetHash: string }
   storyforge_open_world_player_experience: { sessionId: number }

@@ -1199,6 +1199,71 @@ test('MCP reports and follows up through the native StoryForge support inbox', a
   } finally { await client.close() }
 })
 
+test('MCP opens the approved existing open world save in the connected window', async ({ page }) => {
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const sessionPath = '/storyforge/tests/helpers/text-open-world-product-session.ts'
+    const packagePath = '/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'
+    const { createGovernedTextOpenWorldSessionFixtureV1 } = await import(sessionPath) as typeof import('../helpers/text-open-world-product-session')
+    const { createTextOpenWorldVNextFixture } = await import(packagePath) as typeof import('../helpers/text-open-world-vnext-fixture')
+    const own = await createGovernedTextOpenWorldSessionFixtureV1({
+      name: '打开指定存档', textOpenWorldVNext: createTextOpenWorldVNextFixture(),
+    })
+    const foreign = await createGovernedTextOpenWorldSessionFixtureV1({
+      name: '另一作品的存档', textOpenWorldVNext: createTextOpenWorldVNextFixture(),
+    })
+    return { ...own.scope, sessionId: own.session.id!, releaseId: own.release.id!, foreignId: foreign.session.id! }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const settingsUrl = page.url()
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const view = async () => (await invoke(client, 'open_world_player_view', { sessionId: fixture.sessionId })).result!
+  const head = (view: Record<string, unknown>) => ({ sessionId: fixture.sessionId, baseSequence: view.baseSequence,
+    baseStateHash: view.baseStateHash, runtimeSourceHash: view.runtimeSourceHash })
+  const open = (view: Record<string, unknown>, requestKey: string, sessionId = fixture.sessionId) =>
+    invoke(client, 'open_world_player_open', { ...head(view), sessionId, requestKey })
+  try {
+    const original = await view()
+    expect((await open(original, 'foreign-existing-save', fixture.foreignId)).state).toBe('not_available')
+    expect((await open({ ...original, runtimeSourceHash: '0'.repeat(64) }, 'wrong-frozen-open-world-source')).state).toBe('conflict')
+    const cancelled = await open(original, 'decline-opening-this-save')
+    expect(cancelled.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('在当前窗口打开此文字开放世界存档')
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, cancelled.operationId!, 'cancelled')
+    await expect(page).toHaveURL(settingsUrl)
+
+    const stale = await open(original, 'save-advanced-after-opening-review')
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/open-world/action-executor.ts'
+      const { executeTextOpenWorldActionV1 } = await import(path) as typeof import('../../src/lib/open-world/action-executor')
+      await executeTextOpenWorldActionV1({ sessionId, actionKey: 'action.travel-port-ridge', targetKey: 'location.ridge-channel', confirmed: true })
+    }, fixture.sessionId)
+    await confirm()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    await expect(page).toHaveURL(settingsUrl)
+
+    const current = await view()
+    expect(Number(current.baseSequence)).toBeGreaterThan(Number(original.baseSequence))
+    const opening = await open(current, 'open-reviewed-existing-save')
+    expect(opening.state).toBe('awaiting_author')
+    await expect(page).toHaveURL(settingsUrl)
+    await confirm()
+    const opened = await waitForOperation(client, opening.operationId!, 'completed')
+    const path = `/openworld/runtime?project=${fixture.projectId}&work=${fixture.workId}&session=${fixture.sessionId}&mode=play`
+    expect(opened.result).toMatchObject({ path, source: 'release', runtime: { ...head(current), releaseId: fixture.releaseId } })
+    await expect(page.getByTestId('text-open-world-runtime-source')).toContainText('PRODUCT RELEASE v1 · 已固定')
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + path)
+    expect(page.context().pages()).toEqual([page])
+    expect(await view()).toEqual(current)
+    expect(await open(current, 'open-reviewed-existing-save')).toMatchObject({ state: 'completed', operationId: opening.operationId, result: opened.result })
+    await test.info().attach('Native opened release save', { contentType: 'application/json', body: JSON.stringify(opened.result) })
+  } finally { await client.close() }
+})
+
 test('MCP reads the formal open world player and executes scoped native moves and transactions', async ({ page }) => {
   test.setTimeout(180_000)
   await openHome(page)
@@ -2130,7 +2195,6 @@ test('MCP reads an original image from a governed open world Creator Build befor
   await page.goto('./home/settings?project=' + target.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
-  const player = await page.context().newPage()
   try {
     const { productionId, buildId } = target
     const build = { productionId, buildId }
@@ -2168,13 +2232,18 @@ test('MCP reads an original image from a governed open world Creator Build befor
     type Visual = { slotKey: string; kind: string; altText: string; asset: { assetKey: string; assetHash: string } | null }
     const background = (view.result?.visuals as Visual[]).find(visual => visual.kind === 'background')
     expect(background?.asset).toBeTruthy()
-    await player.goto(`./openworld/runtime?project=${target.projectId}&work=${target.workId}&session=${sessionId}&mode=play`)
-    await expect(player.getByTestId('text-open-world-runtime-source')).toContainText('BUILD PREVIEW', { timeout: 30_000 })
-    const image = player.getByTestId('text-open-world-main-view').getByRole('img', { name: background!.altText, exact: true })
+    const opening = await invoke(client, 'open_world_player_open', { sessionId, requestKey: 'open-governed-creator-preview-in-connected-window',
+      runtimeSourceHash: view.result?.runtimeSourceHash, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash })
+    expect(opening.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const opened = await waitForOperation(client, opening.operationId!, 'completed', 30_000)
+    expect(opened.result).toMatchObject({ source: 'build-preview', runtime: { sessionId, buildId, releaseId: null,
+      baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash, runtimeSourceHash: preview.result?.packageHash } })
+    await expect(page.getByTestId('text-open-world-runtime-source')).toContainText('BUILD PREVIEW', { timeout: 30_000 })
+    const image = page.getByTestId('text-open-world-main-view').getByRole('img', { name: background!.altText, exact: true })
     await expect(image).toBeVisible({ timeout: 20_000 })
     const original = await image.evaluate(async (element: HTMLImageElement) =>
       Array.from(new Uint8Array(await (await fetch(element.src)).arrayBuffer())))
-    await player.close()
     const disclosure = await invoke(client, 'open_world_player_media_read', { sessionId, requestKey: 'disclose-governed-creator-background',
       runtimeSourceHash: view.result?.runtimeSourceHash, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash,
       slotKey: background!.slotKey, assetHash: background!.asset!.assetHash })
@@ -2189,9 +2258,8 @@ test('MCP reads an original image from a governed open world Creator Build befor
     await test.info().attach('Native Build preview media identity', { contentType: 'application/json',
       body: JSON.stringify({ buildId, packageHash: preview.result?.packageHash, previewHash: preview.result?.previewHash,
         slotKey: background!.slotKey, sha256: file.sha256, qualityGateReady: false,
-        questRewardSkillCycles: snapshot.questRewardSkillCycles }) })
+        questRewardSkillCycles: snapshot.questRewardSkillCycles, opened: opened.result }) })
   } finally {
-    await player.close()
     await client.close()
   }
 })

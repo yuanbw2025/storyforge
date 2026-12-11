@@ -28,6 +28,7 @@ import {
   type TextOpenWorldSettingsReturnV1,
 } from '../lib/open-world/creator-settings-navigation'
 import type { TextOpenWorldCreatorBriefResumeTargetV1 } from '../lib/open-world/creator-brief'
+import { textOpenWorldPlayerPath } from '../lib/open-world/player-navigation'
 
 const AdventureGamePlayer = lazy(() => import('../components/text-game/AdventureGamePlayer'))
 const TextOpenWorldPlayer = lazy(() => import('../components/text-game/TextOpenWorldPlayer'))
@@ -189,7 +190,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   const navigation = openWorld
     ? [
-        { label: '玩家', path: workspacePath('runtime', { mode: 'play' }), active: mode === 'play' },
+        { label: '玩家', path: textOpenWorldPlayerPath({ projectId, workId, sessionId: session }), active: mode === 'play' },
         { label: '制作', path: workspacePath('runtime', { mode: 'production' }), active: mode === 'production' },
         { label: '通用设置', path: '/settings' },
       ]
@@ -212,11 +213,11 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   }
 
   const openPlayer = (nextSession: number | null, playerScope?: WorkspaceScope) => {
-    navigate(workspacePath(openWorld ? 'runtime' : 'play', {
-      session: nextSession,
-      mode: 'play',
-      scope: playerScope,
-    }))
+    navigate(openWorld ? textOpenWorldPlayerPath({
+      projectId: playerScope?.projectId ?? projectId,
+      workId: playerScope?.workId ?? workId,
+      sessionId: nextSession,
+    }) : workspacePath('play', { session: nextSession, scope: playerScope }))
   }
 
   const openCreatorSettings = (target: TextOpenWorldCreatorBriefResumeTargetV1) => {

@@ -1,4 +1,5 @@
 import type { McpBuiltinExampleId, McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { useWorldGroupStore } from '../../stores/world-group'
 import { db } from '../db/schema'
 import { executeTextOpenWorldActionV1, recoverTextOpenWorldPendingCommandV1 } from '../open-world/action-executor'
 import { createTextOpenWorldActionRegistryV1 } from '../open-world/action-registry'
@@ -12,6 +13,7 @@ import { projectTextOpenWorldPlayerHudV1 } from '../open-world/player-hud'
 import { projectTextOpenWorldPlayerInventoryV1 } from '../open-world/player-inventory'
 import { projectTextOpenWorldPlayerMapScreenV1 } from '../open-world/player-map'
 import { projectTextOpenWorldPlayerFeedbackV1, projectTextOpenWorldPlayerNotificationsV1 } from '../open-world/player-notifications'
+import { textOpenWorldPlayerPath } from '../open-world/player-navigation'
 import { projectTextOpenWorldPlayerQuestLogV1, selectTextOpenWorldQuestLogActionsV1 } from '../open-world/player-quest-log'
 import { projectTextOpenWorldPlayerVersionCompatibilityV1 } from '../open-world/player-version-compatibility'
 import { projectTextOpenWorldPlayerWorldRecordV1 } from '../open-world/player-world-record'
@@ -28,6 +30,7 @@ import type { McpCapturedModel } from './model'
 
 type Owner = WorkspaceOwnershipResolution
 type PlayerView = McpToolArguments['storyforge_open_world_player_view']
+type OpenPlayer = McpToolArguments['storyforge_open_world_player_open']
 type Action = McpToolArguments['storyforge_open_world_player_action']
 type Resume = McpToolArguments['storyforge_open_world_player_resume']
 export type McpOpenWorldDirectorExecution = { model: McpCapturedModel | undefined; onRunCreated: (runId: number) => Promise<void> }
@@ -53,6 +56,45 @@ export async function readOpenWorldSession(owner: Owner, sessionId: number) {
     buildId: session.productBuildId, runtimeSourceHash: session.runtimeSourceHash,
     baseSequence: head.sequence, baseStateHash: head.stateHash }
   return { session, projection, runtime, binding, legacy: head.state.openWorld }
+}
+
+function playerOpenConflict() {
+  return new McpActionError('conflict', 'Read the player’s current save head and open that exact save again.')
+}
+
+export async function prepareMcpOpenWorldPlayerOpen(owner: Owner, input: OpenPlayer) {
+  const { session, runtime, binding } = await readOpenWorldSession(owner, input.sessionId)
+  const groupId = owner.project.enableMultiWorld ? useWorldGroupStore.getState().activeGroupId : null
+  if (owner.project.activeWorldId !== owner.scope.worldId || (session.worldGroupId ?? null) !== groupId) throw mcpUnavailable()
+  if (runtime.baseSequence !== input.baseSequence || runtime.baseStateHash !== input.baseStateHash
+    || runtime.runtimeSourceHash !== input.runtimeSourceHash) throw playerOpenConflict()
+  if (!binding) await verifyProductRuntimeSessionSourceV1({ scope: owner.scope, session })
+  return { path: textOpenWorldPlayerPath({ ...owner.scope, sessionId: input.sessionId }), runtime, groupId }
+}
+
+export async function readMcpOpenedOpenWorldPlayer(owner: Owner, approved: Awaited<ReturnType<typeof prepareMcpOpenWorldPlayerOpen>>,
+  isCurrent: () => boolean) {
+  const { useTextOpenWorldPlayerStore } = await import('../../stores/text-open-world-player')
+  const { runtime: expected, path, groupId } = approved
+  const deadline = performance.now() + 12_000
+  while (isCurrent()) {
+    const state = useTextOpenWorldPlayerStore.getState()
+    if (state.scope?.projectId === owner.scope.projectId && state.scope.worldId === owner.scope.worldId
+      && state.scope.workId === owner.scope.workId && state.worldGroupId === groupId && !state.loading && !state.error
+      && state.selectedSessionId === expected.sessionId && state.selectedSession?.runtimeSourceHash === expected.runtimeSourceHash
+      && state.selectedManifest) {
+      const { session, runtime } = await readOpenWorldSession(owner, expected.sessionId)
+      if (isCurrent() && runtime.releaseId === expected.releaseId && runtime.buildId === expected.buildId
+        && runtime.runtimeSourceHash === expected.runtimeSourceHash && (session.worldGroupId ?? null) === groupId
+        && runtime.baseSequence === state.runtimeState.lastSequence) {
+        return { path, runtime, source: state.selectedSessionSource }
+      }
+      throw playerOpenConflict()
+    }
+    if (performance.now() >= deadline) break
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+  throw new McpActionError('conflict', 'The connected StoryForge player did not load the selected save.')
 }
 
 export function projectActionAvailability(projection: TextOpenWorldSessionProjectionV1) {
