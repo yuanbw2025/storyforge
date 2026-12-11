@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { getLang } from '../../i18n'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -111,14 +114,20 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
   })
 }
 
-export async function installBuiltInTtrpgRulePacksV1(scope: WorkspaceScope): Promise<TtrpgRulePackRecordV1[]> {
-  const packs = [
-    createStoryForgeRulePackV1(),
-    createRankLiteRulePackV1(),
-    createD20FantasyRulePackV1(),
-    createD100InvestigationRulePackV1(),
-  ]
-  return Promise.all(packs.map(rulePack => saveTtrpgRulePackV1({ scope, rulePack, status: 'validated' })))
+export async function installBuiltInTtrpgRulePacksV1(scopeInput: WorkspaceScope, locale: LangCode = getLang()): Promise<TtrpgRulePackRecordV1[]> {
+  await prepareProjectCopyLocale(locale)
+  const scope = await resolveScope({ scope: scopeInput })
+  const factories = [createStoryForgeRulePackV1, createRankLiteRulePackV1, createD20FantasyRulePackV1, createD100InvestigationRulePackV1]
+  return Promise.all(factories.map(async create => {
+    const canonical = create()
+    const existing = await db.ttrpgRulePacks.where('[workId+ruleSystemId+ruleSystemVersion]')
+      .equals([scope.workId, canonical.ruleSystemId, canonical.ruleSystemVersion]).first()
+    if (existing?.status === 'validated') {
+      await verifyRulePackRow(scope, existing)
+      return existing
+    }
+    return saveTtrpgRulePackV1({ scope, rulePack: create(locale), status: 'validated' })
+  }))
 }
 
 export async function listValidatedTtrpgRulePacksV1(scopeInput: WorkspaceScope): Promise<TtrpgRulePackRecordV1[]> {

@@ -1,0 +1,52 @@
+{
+  "schema": "storyforge.i18n.source-technical-review.v1",
+  "head": "312ce8c1f",
+  "scope": "Five exact nonlinguistic candidates from the current whole-repository census; no whole-file exemption.",
+  "classifications": [
+    {
+      "file": "src/components/extensions/ExtensionSurface.tsx",
+      "contentHash": "eddb91fcac1d38206cc917215b2f5f4d4f8f40d815333597178df8b0a8166edb",
+      "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
+      "count": 1,
+      "source": "react",
+      "category": "machine-contract",
+      "reason": "Runtime diagnostic source enum passed as the second argument to recordRuntimeDiagnosticError; it selects diagnostic origin and is not shown as UI text."
+    },
+    {
+      "file": "src/components/extensions/PluginPublicationReview.tsx",
+      "contentHash": "3fa4fbd9a6dfd587049884a4f3c0861026531e9834720e002b350f511e60512c",
+      "literalHash": "ca65e0b683a0f444327cee509b398fce240e10397edb4c662776bcd2285fb96c",
+      "count": 1,
+      "source": "/world/worlds?project={p0}",
+      "category": "machine-contract",
+      "reason": "Application navigation URL with a project identity parameter; route/query protocol must remain unchanged in every locale."
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "f637dbf3d90a38888435294ce484b314dae698b0428d51c91987795a31ed1a6d",
+      "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
+      "count": 1,
+      "source": "white",
+      "category": "machine-contract",
+      "reason": "Synthetic image-preflight palette identifier paired with RGB 255/255/255; used in provider color-recognition fixtures, not a user-facing display label."
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "contentHash": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69",
+      "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
+      "count": 2,
+      "source": "/world/history?project={p0}",
+      "category": "machine-contract",
+      "reason": "Application navigation URL with a project identity parameter; route/query protocol must remain unchanged in every locale."
+    },
+    {
+      "file": "src/pages/WorkshopPage.tsx",
+      "contentHash": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69",
+      "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
+      "count": 1,
+      "source": "/workshop/workbench?project={p0}&owner=work",
+      "category": "machine-contract",
+      "reason": "Application navigation URL with project identity and owner query values; these are route/protocol identifiers rather than natural-language copy."
+    }
+  ]
+}

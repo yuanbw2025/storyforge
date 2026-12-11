@@ -1,39 +1,39 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "49e861bd92e4ca6bcef7b94ad439b87019bcedb8",
-  "sourceState": "base-snapshot-with-exact-source-hashed-builtin-prompt-reconciliation",
+  "head": "312ce8c1f03856a7f97b9741f54ecd2f4c11d30a",
+  "sourceState": "working-copy-content-hashes",
   "inventoryBaseHead": "c777a79d81bad98561797cef71b497e2ada8265e",
   "phase": "binding-unbound-source-table",
   "table": "i18n/translations.json",
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26466,
-    "chineseFiles": 14681,
+    "files": 26542,
+    "chineseFiles": 14661,
     "projectFilesWithOccurrences": 2685,
-    "occurrences": 78929,
-    "newTableRows": 61942,
-    "reusedOccurrences": 49161,
+    "occurrences": 78914,
+    "newTableRows": 61919,
+    "reusedOccurrences": 49546,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 28387,
-    "boundTableLookupOccurrences": 43223,
+    "bindingReviewOccurrences": 27978,
+    "boundTableLookupOccurrences": 43617,
     "boundDocumentProjectionOccurrences": 5347,
     "boundNativePromptProjectionOccurrences": 1972,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 5889,
-    "retainedCodeTokens": 80026,
+    "englishSourceOccurrences": 5858,
+    "retainedCodeTokens": 81098,
     "localeRuleReviewTokens": 875,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
-    "archiveMembers": 5014,
+    "archiveMembers": 5041,
     "offlineOcrImages": 158,
     "offlineOcrImagesWithHan": 61,
     "classifiedMediaFiles": 188,
     "mediaRequiringLocalizedResources": 42,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 171,
-    "mediaOrArchiveReviewFiles": 202
+    "reusedSourceReviewFiles": 176,
+    "mediaOrArchiveReviewFiles": 215
   },
   "projectionProofs": {
     "documents": {
@@ -68,7 +68,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "40b7526d6cc29dd543a84a805953cad142849dcb0af139d76547e17005bec1fe",
+      "manifestHash": "6779d2b8b403ee9eda39ad82660c28b945c0b9e1cd347775b7db76ee53241e10",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -95,7 +95,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "e4a9daf0548bee487cf2d1ee082c7ee6127e2af6b0f4b22233bf022714e4e483",
+      "manifestHash": "9a9ea4caf6a3663b507bcd575643909404a5e3510abe3b6fd690817549c682b7",
       "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
       "locales": [
         "zh-CN",
@@ -141,21 +141,5 @@
     "Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.",
     "Collected candidates require syntax/ownership binding review before integration; missing translations stay null.",
     "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
-  ],
-  "incrementalReconciliations": [
-    {
-      "atHead": "a7fdd4101",
-      "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "87a4d064e9bfe0490a3758d23d31e6f33242156325eea54d8fe457824ae123e3",
-      "files": 5,
-      "bindings": 714,
-      "boundary": "Only the five unchanged source files reconciled; other sources retain the recorded base snapshot."
-    },
-    {
-      "atHead": "54e26a963",
-      "kind": "unchanged-origins-master-evidence-hash-refresh",
-      "bindings": 1972,
-      "reason": "One unrelated six-column classification label added;prompt definitions,translations,consumers andallprojectionfields unchanged. No neworigins accepted."
-    }
   ]
 }

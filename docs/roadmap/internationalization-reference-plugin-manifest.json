@@ -1,7 +1,7 @@
 {
   "schema": "storyforge.i18n.reference-plugin-origins.v1",
   "generator": "scripts/i18n/project-reference-plugins.mjs",
-  "generatorSha256": "d09af5aa2cf954e9d180562ba129ddc39be41e8d6a653624167afda11cd1a039",
+  "generatorSha256": "3352cc1c67eff1282a726a88780f5620352dcd2ac83c8ac778446b103b875982",
   "sources": [
     {
       "path": "examples/plugins/calendar-service/manifest.json",
@@ -2317,7 +2317,7 @@
     "checks": 24
   },
   "excluded": [
-    "Existing authored records and rule assets;machine fields,ids,permissions,URLs and enum values."
+    "Existing authored records;machine fields,ids,permissions,URLs and enum values."
   ],
   "wholeProjectAccepted": false
 }

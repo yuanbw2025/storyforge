@@ -184,7 +184,7 @@ export async function projectReferencePlugins(root, write = false) {
     keys:[...keys].sort(),bundleResourceKeys:[...bundleKeys].sort(),allLocalesValidated:true,authorContentInspected:false,
     ruleOrigins,retiredReferenceVersions:retired,
     seedPayloadValidation:{source:'src/lib/extensions/schema.ts',sha256:sha(fs.readFileSync(schemaSource)),checks:seedPayloadChecks},
-    excluded:['Existing authored records and rule assets;machine fields,ids,permissions,URLs and enum values.'],wholeProjectAccepted:false}
+    excluded:['Existing authored records;machine fields,ids,permissions,URLs and enum values.'],wholeProjectAccepted:false}
   const changes = []
   for (const [file,value] of [[output,data],[manifestPath,proof]]) {
     const bytes = JSON.stringify(value,null,2)+'\n', absolute = path.join(root,file)

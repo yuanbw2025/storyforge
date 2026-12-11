@@ -3,21 +3,27 @@ import {translate} from './core'
 import {LocalizedDomainError} from './domain-error'
 import {LocalizedMessageError} from './message-error'
 import {ProjectCopyFragment, ProjectCopyText, projectCopyErrorMessage} from './project-copy-value'
-import {HARNESS_FAILURE_LABELS_V1, type HarnessFailureClassV1} from '../lib/agent/run/harness-failure'
+import {type HarnessFailureClassV1} from '../lib/agent/run/harness-failure'
 
-const failureKeys = {
-  save: '/source_e4892fe2cdf12bbf8c624130', scope: '/source_4be2433f9a485e65de94fbfe',
-  context: '/source_6e10d01e699206b505cd2b64', budget: '/source_61647679a411b048536eb197',
-  provider: '/source_43de42b3b4b7260e666905ca', parse: '/source_32c191fccda2b058b1e4440d',
-  schema: '/source_06491e90eb6bbe553678701f', gate: '/source_08fcd9f0316e59b30d4ce198',
-  candidate: '/source_ddc21923aa8f96304fe2c123', stale: '/source_68a320dbbe739cd4d9ccd9db',
-  adoption: '/source_ea662601be98ece3e8b2da75', terminal: '/source_551962c53f26231ed02565b3',
-} as const satisfies Record<HarnessFailureClassV1, `/source_${string}`>
+const failureLabels = {
+  save: new ProjectCopyText('/source_e4892fe2cdf12bbf8c624130', '作者内容保存'),
+  scope: new ProjectCopyText('/source_4be2433f9a485e65de94fbfe', '项目/世界作用域'),
+  context: new ProjectCopyText('/source_6e10d01e699206b505cd2b64', '上下文装配'),
+  budget: new ProjectCopyText('/source_61647679a411b048536eb197', '上下文或调用预算'),
+  provider: new ProjectCopyText('/source_43de42b3b4b7260e666905ca', '模型服务'),
+  parse: new ProjectCopyText('/source_32c191fccda2b058b1e4440d', '模型输出解析'),
+  schema: new ProjectCopyText('/source_06491e90eb6bbe553678701f', '结构化字段校验'),
+  gate: new ProjectCopyText('/source_08fcd9f0316e59b30d4ce198', '确定性门禁'),
+  candidate: new ProjectCopyText('/source_ddc21923aa8f96304fe2c123', '候选持久化/同步'),
+  stale: new ProjectCopyText('/source_68a320dbbe739cd4d9ccd9db', '候选已过期'),
+  adoption: new ProjectCopyText('/source_ea662601be98ece3e8b2da75', '正式采纳'),
+  terminal: new ProjectCopyText('/source_551962c53f26231ed02565b3', '终态验证'),
+} as const satisfies Record<HarnessFailureClassV1, ProjectCopyText>
 
 /** Original diagnostic bytes are retained in checkpoints. Only a proven
  * project failure identity is formatted for display; no text is searched. */
 export function chatRuntimeVisualFailureCopyV1(failureClass: HarnessFailureClassV1, unknown: boolean, status?: number): ProjectCopyFragment {
-  const label = new ProjectCopyText(failureKeys[failureClass], HARNESS_FAILURE_LABELS_V1[failureClass])
+  const label = failureLabels[failureClass]
   const http = status ? `（HTTP ${status}）` : ''
   const lead = unknown
     ? new ProjectCopyText('/source_d71af8e30831ff80b5f15ed0', '图片请求结果尚未确认')

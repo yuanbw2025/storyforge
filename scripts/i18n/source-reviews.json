@@ -21937,11 +21937,11 @@
     },
     {
       "file": "src/components/extensions/PluginPublicationReview.tsx",
-      "contentHash": "c21def097b1c798d590cc6669e311821767247c939ca8131ac5d2e17440fe277",
+      "contentHash": "3fa4fbd9a6dfd587049884a4f3c0861026531e9834720e002b350f511e60512c",
       "literalHash": "ca65e0b683a0f444327cee509b398fce240e10397edb4c662776bcd2285fb96c",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Application navigation URL with a project identity parameter; route/query protocol must remain unchanged in every locale.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -21958,6 +21958,10 @@
         {
           "path": "tests/fixtures/i18n/project-feedback-state-retained-review-v1.json",
           "sha256": "c5f7e9fe72ac43c150a28a15975b14aaff02485ef1ee9db8a388b1ae1b453b7e"
+        },
+        {
+          "path": "tests/fixtures/i18n/current-source-technical-review-20261211.json",
+          "sha256": "e7597c731c0b0a22835f21205912efffc78912e9ef602d8c4e2779fef6e8574a"
         }
       ]
     },
@@ -22809,11 +22813,11 @@
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "9584e9accdfafa1fbcb8ed81e88f892937911d1afa653fb450ff814f88c3e155",
+      "contentHash": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69",
       "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
       "count": 2,
       "category": "machine-contract",
-      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
+      "reason": "Application navigation URL with a project identity parameter; route/query protocol must remain unchanged in every locale.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22850,16 +22854,20 @@
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
           "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tests/fixtures/i18n/current-source-technical-review-20261211.json",
+          "sha256": "e7597c731c0b0a22835f21205912efffc78912e9ef602d8c4e2779fef6e8574a"
         }
       ]
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "9584e9accdfafa1fbcb8ed81e88f892937911d1afa653fb450ff814f88c3e155",
+      "contentHash": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69",
       "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
+      "reason": "Application navigation URL with project identity and owner query values; these are route/protocol identifiers rather than natural-language copy.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22896,6 +22904,10 @@
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
           "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tests/fixtures/i18n/current-source-technical-review-20261211.json",
+          "sha256": "e7597c731c0b0a22835f21205912efffc78912e9ef602d8c4e2779fef6e8574a"
         }
       ]
     },
@@ -23011,11 +23023,11 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "1b05bbacc93d7313c208d78b38c4d8dafbfd321de2bdaacc62bfc775264f413a",
+      "contentHash": "f637dbf3d90a38888435294ce484b314dae698b0428d51c91987795a31ed1a6d",
       "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Vision preflight color response identity; compared against expectedQuadrants from the exact RGB fixture, not a UI color label.",
+      "reason": "Synthetic image-preflight palette identifier paired with RGB 255/255/255; used in provider color-recognition fixtures, not a user-facing display label.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
@@ -23024,16 +23036,20 @@
         {
           "path": "tests/fixtures/i18n/project-error-bulk-retained-review-v1.json",
           "sha256": "5601b4c1e76e048e7c3b376e1e63e3e76ffac3818309201b8059a5b16fd8fc7b"
+        },
+        {
+          "path": "tests/fixtures/i18n/current-source-technical-review-20261211.json",
+          "sha256": "e7597c731c0b0a22835f21205912efffc78912e9ef602d8c4e2779fef6e8574a"
         }
       ]
     },
     {
       "file": "src/components/extensions/ExtensionSurface.tsx",
-      "contentHash": "f963782925e401d94f9d3112d80703773f03c423a5e27fa58f31fbbb7d58c848",
+      "contentHash": "eddb91fcac1d38206cc917215b2f5f4d4f8f40d815333597178df8b0a8166edb",
       "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
       "count": 1,
       "category": "machine-contract",
-      "reason": "FailureEvent source identity for React errors; user-facing error copy remains separately translatable.",
+      "reason": "Runtime diagnostic source enum passed as the second argument to recordRuntimeDiagnosticError; it selects diagnostic origin and is not shown as UI text.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
@@ -23046,6 +23062,10 @@
         {
           "path": "tests/fixtures/i18n/project-feedback-state-retained-review-v1.json",
           "sha256": "c5f7e9fe72ac43c150a28a15975b14aaff02485ef1ee9db8a388b1ae1b453b7e"
+        },
+        {
+          "path": "tests/fixtures/i18n/current-source-technical-review-20261211.json",
+          "sha256": "e7597c731c0b0a22835f21205912efffc78912e9ef602d8c4e2779fef6e8574a"
         }
       ]
     },
@@ -25588,6 +25608,174 @@
         {
           "path": "tests/fixtures/i18n/reference-plugin-rules-20261211.json",
           "sha256": "85e5cda427d09c049526612737be22f1ae51ba9936cfc6220a08a67bd1524ac3"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "e4892fe2cdf12bbf8c624130d9bdef207263e13db839aa99e652d2bceb114413",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "4be2433f9a485e65de94fbfe12e70754258a68d54bc60ffa802eea59dcdf6688",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "6e10d01e699206b505cd2b64d6c308e6d6ecd99522da6bd1f4f8676dd79cc1f8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "61647679a411b048536eb197068bb07c22a554bfaccdc3957da123f80a73d6f9",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "43de42b3b4b7260e666905cacbd7daf46b55da06b78f13ecc42935da64b541e9",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "32c191fccda2b058b1e4440d648a2eb6fefcb1ba3b0c4d641724244e5727a57d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "06491e90eb6bbe553678701f9aee3edf39708d69d8133b7f19b4570d80636da8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "08fcd9f0316e59b30d4ce19825925c184fbb50e541d723c68f29afb7be43b020",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "ddc21923aa8f96304fe2c1235323ec7e674819b385eb6bf63a5303f0ace72d9c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "68a320dbbe739cd4d9ccd9db88396db5726a56a118b2be7655927978bf0235bb",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "ea662601be98ece3e8b2da75d0033a25f1605138ac56994da4308151e48b5d81",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+      "literalHash": "551962c53f26231ed02565b37f08fb943d10d684eae2b5dc7ba4ebed21f40487",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original Harness failure label retained as the diagnostic witness of one literal-key ProjectCopyText. The imported native reader supplies all six displays; original checkpoint identities and stored evidence remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+          "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
         }
       ]
     }

@@ -1,0 +1,2169 @@
+{
+  "schema": "storyforge.i18n.builtin-rule-integration.v1",
+  "canonicalFactoryJsonHashes": {
+    "createD100InvestigationRulePackV1": "2794f98de08f7e51c8cee090a07979899cd422deb9d95044b9120545427e86b1",
+    "createD20FantasyRulePackV1": "92f1a2c2d9c1913408a7c1a049f2d744c6a5c09c3792685c41b8ef31801cba5d",
+    "createRankLiteQuickCardsV2": "e7ad4355daf44027a5d8cd559e1b596b8e612ef37b035c520f51b45805259e6b",
+    "createRankLiteRulePackV1": "cb4c170029daa95616323d1f11f45e8195e56fec779c6e342ef5a33c7197af85",
+    "createStoryForgeOpenRulePackV2": "e42202e22c9dbf38baef10705b0084c13e99bfaaea1e835950a32450da27239c",
+    "createStoryForgeRulePackV1": "79ba4175efac42305280e20698c0f9bf44fca7929a4e17bffcad7acd2e477954"
+  },
+  "originalHead": "312ce8c1f",
+  "originBindings": [
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 46,
+      "key": "/source_2c9db908ca2e850dc4a6d1e9",
+      "textHash": "2c9db908ca2e850dc4a6d1e9d2099987668e5fdc979b2c20fcdd365156518f9a"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 48,
+      "key": "/source_132b67180020ddfe9c180a62",
+      "textHash": "132b67180020ddfe9c180a624110d7882e60b19d86b9793f451fbb4d344ca149"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 51,
+      "key": "/source_ade827f7e9e0c5b564a5906d",
+      "textHash": "ade827f7e9e0c5b564a5906da03af23a0d48d41b40c65155b734b9147b9ccfc4"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 53,
+      "key": "/source_16be9451d6124192ce29aec0",
+      "textHash": "16be9451d6124192ce29aec014fe888d444e2d4b828426a259144a3f5308e031"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 61,
+      "key": "/source_5f9727eea22a2d18134581e7",
+      "textHash": "5f9727eea22a2d18134581e799f2d695f6b64a775f72ce93457bbec368ae7581"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 62,
+      "key": "/source_67710d32d590a121c97d89d0",
+      "textHash": "67710d32d590a121c97d89d07d9056bba29e04f04426372f1c7b021c92e78843"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 69,
+      "key": "/source_ac498cfc20c760683c0663f8",
+      "textHash": "ac498cfc20c760683c0663f848ea03fb11c9e6c3072a5247ed7406282aa5cdc2"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 70,
+      "key": "/source_4e326f220111f07fd1eaf7e6",
+      "textHash": "4e326f220111f07fd1eaf7e6d0a1737c7391a23616ebe987664ad2206f8dec78"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 77,
+      "key": "/source_9e39f8203630f7204f9ea7e7",
+      "textHash": "9e39f8203630f7204f9ea7e77c7e4cd86423de7308cc73613eec9e9489bf05f9"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 78,
+      "key": "/source_ff9479e775a76a427cea7d45",
+      "textHash": "ff9479e775a76a427cea7d45bb3f59de62e9b855f59a12a834e0028015c49d75"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 87,
+      "key": "/source_75ba7a572706c98eaf57aab1",
+      "textHash": "75ba7a572706c98eaf57aab152664e4b3f6d6bbc0430a2d469155aa95d463466"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 88,
+      "key": "/source_3fa9e355f96351a884075649",
+      "textHash": "3fa9e355f96351a88407564984c6bf19d41149f25d17770d7e31f61f1877a29e"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 95,
+      "key": "/source_26594e5a6385e10997bbd82b",
+      "textHash": "26594e5a6385e10997bbd82b7e196e920a9c2447423b4d33d78f55f4f1ee9c3c"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 96,
+      "key": "/source_a7dc7aa99881f437341ab363",
+      "textHash": "a7dc7aa99881f437341ab3631fd0ffea31861e4c8451df2b0bed0451e8cf3281"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 103,
+      "key": "/source_31436cb4b034f168fb6ba233",
+      "textHash": "31436cb4b034f168fb6ba233337fd9cd56850c264839d119320aecae19ad0faf"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 104,
+      "key": "/source_da9ca39b6780040d6e8c939d",
+      "textHash": "da9ca39b6780040d6e8c939d6d0fef639d6246ff03c08cebbbb2956ea6e85f03"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 109,
+      "key": "/source_9eb3f961a70512510d26856e",
+      "textHash": "9eb3f961a70512510d26856eac81028e11c77fd59934b0bf242488a5761286ee"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 124,
+      "key": "/source_59dde6608d1a47174c65a6f3",
+      "textHash": "59dde6608d1a47174c65a6f3f0b8ef23f3a8a56a692f42ec9259b17e79ada898"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 125,
+      "key": "/source_085b20fe3071e30e85fa51bf",
+      "textHash": "085b20fe3071e30e85fa51bf4bc00f744f231dbf860e7d6bd525aefa05a9d44f"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 135,
+      "key": "/source_41d42ade41e87ef578050949",
+      "textHash": "41d42ade41e87ef578050949897bd9bf8210fc56a35d6ec120bd5600265ba7dd"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 136,
+      "key": "/source_52f1e7d3699516479b5bae18",
+      "textHash": "52f1e7d3699516479b5bae188a303f2d5548128548a42d4a78440835da30c3be"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 145,
+      "key": "/source_973ea026221e6205651a333b",
+      "textHash": "973ea026221e6205651a333b0c90faa4af0b76a9829909a2bd6bc4fa0202f2f7"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 146,
+      "key": "/source_cb204ac5f98d595caf31bee8",
+      "textHash": "cb204ac5f98d595caf31bee8a58c6329820623c74513f59a4c9895d923ece7c7"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 154,
+      "key": "/source_7012d74bb768ba0fbea3392a",
+      "textHash": "7012d74bb768ba0fbea3392a167fd862574ad0d585bfb5c2a98105af236da008"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 155,
+      "key": "/source_8664524f8fd2355bfa126e6f",
+      "textHash": "8664524f8fd2355bfa126e6f56c40adde3a914307b8939e918462138bfb69a03"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 163,
+      "key": "/source_67cbf2377909f865ee97e443",
+      "textHash": "67cbf2377909f865ee97e4435be325b3a8f5ecfb281c031d083b7e63ed202fea"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 164,
+      "key": "/source_4db50e4c96593db5aa0b4a09",
+      "textHash": "4db50e4c96593db5aa0b4a0990e6af187e56d0589fef715d834c636bd1017e95"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 174,
+      "key": "/source_cd69d24f7b529097dc1a1d19",
+      "textHash": "cd69d24f7b529097dc1a1d19feed4807fdbca0847b29bc0439bef7ae876be0ec"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 176,
+      "key": "/source_191c44ed154b1c5acabf6fd5",
+      "textHash": "191c44ed154b1c5acabf6fd5b1c5bbb1f6a55f5708dde068f280a89ea5347f88"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 202,
+      "key": "/source_dfdcd4e5e7bb21697af2dd78",
+      "textHash": "dfdcd4e5e7bb21697af2dd781e8d2ba43e734b2100eb7e8f74f4061a1051d90c"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 203,
+      "key": "/source_c0eaf653a35b14a6e1539ea9",
+      "textHash": "c0eaf653a35b14a6e1539ea9aa30b135d5e885dd88027e2b2c828fde8b610f7d"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 229,
+      "key": "/source_f5e0a3147eb5bb4aa26912bf",
+      "textHash": "f5e0a3147eb5bb4aa26912bfe862f79f53f21bde199f847480ab844810ecca95"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 230,
+      "key": "/source_bd62e5a93e0a4020630ce4f6",
+      "textHash": "bd62e5a93e0a4020630ce4f6744085becd52ca1452a9f54480071516b4316ec4"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 256,
+      "key": "/source_8226ca02ff365b0793dc16f8",
+      "textHash": "8226ca02ff365b0793dc16f871b206dd15f7aed081c2f82a37ab950fd1409a33"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 257,
+      "key": "/source_32f96983ddd6ffdbc189cf58",
+      "textHash": "32f96983ddd6ffdbc189cf58ca397261dfe16743f3b037814b9e2c823de67e9b"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 289,
+      "key": "/source_25cf6ae88a4ec8886e4ef3a9",
+      "textHash": "25cf6ae88a4ec8886e4ef3a93663fbe156fdbe8291d43f818c834618ddaec8c6"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 290,
+      "key": "/source_fabc500a3000736a0e94e9f2",
+      "textHash": "fabc500a3000736a0e94e9f24e6eaf27b452f6f0827b8ab6d421a656f1062d17"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 308,
+      "key": "/source_96b6a8445aaf713c7761ddf6",
+      "textHash": "96b6a8445aaf713c7761ddf656fa5ac57262f2b0cd59b78f9d56d808685f55ad"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 309,
+      "key": "/source_31749906b77af8e1d10bda56",
+      "textHash": "31749906b77af8e1d10bda567a68654d4ddf897236bd3c67504c16361c2d9744"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 319,
+      "key": "/source_e08574120d3b42a0ce54472f",
+      "textHash": "e08574120d3b42a0ce54472fb0df1f2c6f664e25c8ada45233c192682417239b"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 320,
+      "key": "/source_e258d08cc4cec808dcbecb83",
+      "textHash": "e258d08cc4cec808dcbecb83642d3ca7ad3d94710989da0e18c6be5d431daaea"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 347,
+      "key": "/source_ab75e3b9c6db62f88ec894a5",
+      "textHash": "ab75e3b9c6db62f88ec894a560e7eea5106d6beea58e4fce8adb0d1e0dec2eab"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 348,
+      "key": "/source_919926a3e8cfd9d6cd79ea6c",
+      "textHash": "919926a3e8cfd9d6cd79ea6c25124c9567c12f6165e83ea23a6bb6afeb73d9c6"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 355,
+      "key": "/source_c9c58623e1a73c873309323a",
+      "textHash": "c9c58623e1a73c873309323a7232fc454a1ab83247a6b4e4b624d34a1f7d3828"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 356,
+      "key": "/source_122435c2c864470c53c576cc",
+      "textHash": "122435c2c864470c53c576cc1bc76f0eff7697e3ad730499db8c7984cb1aa806"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 364,
+      "key": "/source_00a2cc61b72e2e73ec7383c9",
+      "textHash": "00a2cc61b72e2e73ec7383c98efef57c63d2cdfda76402570b184bdab9b9f42c"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 380,
+      "key": "/source_86de52d178203799951d818b",
+      "textHash": "86de52d178203799951d818b1d3af85f13288de66bf2b0373cc21f53b1e42ff4"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 383,
+      "key": "/source_0193949ff79c32482f531446",
+      "textHash": "0193949ff79c32482f531446d4f21cdcaefbf63dc683a3ac7659e2d32804ef6f"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 384,
+      "key": "/source_daa6d02a55bc3de909f27179",
+      "textHash": "daa6d02a55bc3de909f27179de0248107b3722b78a5ce7b1d32427bd50662fb2"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 390,
+      "key": "/source_c32cc81bb69bee6ee98901c8",
+      "textHash": "c32cc81bb69bee6ee98901c8282b8f4f0495bce0f57c35d9a8ad54e1e4a8dfb1"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 392,
+      "key": "/source_f7ec876ac95f6f54a28fa7c9",
+      "textHash": "f7ec876ac95f6f54a28fa7c9adbe0f583df5d754bb2b9cbb93061b8e0d2bc636"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 397,
+      "key": "/source_dea000a03396a67cd6e21aa5",
+      "textHash": "dea000a03396a67cd6e21aa52907fec902b954ec54088dc92934f8eb5dff7682"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 399,
+      "key": "/source_e7f1a46d0f8ad1da406fc3c4",
+      "textHash": "e7f1a46d0f8ad1da406fc3c46b932f8edb491c0523dbc114d1d894d72097ec12"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 404,
+      "key": "/source_0976843617f6f776556e613a",
+      "textHash": "0976843617f6f776556e613ab0486acf7e34cbf9d99b7bf069d2dd8d92e2fbb3"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 406,
+      "key": "/source_eb082d10c344d38c404e5e4d",
+      "textHash": "eb082d10c344d38c404e5e4d5097c483ea32ddda36af36e0dfe4b204fcd64e19"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 411,
+      "key": "/source_edc919b4fbc920659c199874",
+      "textHash": "edc919b4fbc920659c199874b3a85067fcb832e0f5e688e1d137749dc2a76a3c"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-rule-pack.ts",
+      "line": 413,
+      "key": "/source_3aa71153cb3d0ca83117f559",
+      "textHash": "3aa71153cb3d0ca83117f559cbb49e378c369614a8f3ac82c66077598f2f24dc"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 33,
+      "key": "/source_09981982799b14c35c957c3b",
+      "textHash": "09981982799b14c35c957c3b26899fdf1c1ad1afe796e069e51bfa9b19017865"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 34,
+      "key": "/source_590b637774751c25868c4e68",
+      "textHash": "590b637774751c25868c4e682d2818059cf54152de52d0a60d68ec6c13695879"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 36,
+      "key": "/source_94d72032423d47d4d1d77907",
+      "textHash": "94d72032423d47d4d1d779077ea5ee936970ffaa558cdc6f3a84200cda984839"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 37,
+      "key": "/source_db8b53fb66b60f3a24fd1298",
+      "textHash": "db8b53fb66b60f3a24fd1298008d4cea0a240c1d21fe3b5ece19bc5dc25b8418"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 41,
+      "key": "/source_0c5d342f9054d4c9dcf8ddc5",
+      "textHash": "0c5d342f9054d4c9dcf8ddc5cab8dd9b31cc15b2c3f30d6d02e94426c5baf681"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 41,
+      "key": "/source_f2c6f8bf88d0f97c290720f6",
+      "textHash": "f2c6f8bf88d0f97c290720f69d64e70df5dea995173daaec37c52becfaf03df8"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 42,
+      "key": "/source_5f9727eea22a2d18134581e7",
+      "textHash": "5f9727eea22a2d18134581e799f2d695f6b64a775f72ce93457bbec368ae7581"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 42,
+      "key": "/source_9e3c2f5a4047cefc47112e40",
+      "textHash": "9e3c2f5a4047cefc47112e40bed9b7c61dda097a70f98cc88667af70abfcd51e"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 43,
+      "key": "/source_ac498cfc20c760683c0663f8",
+      "textHash": "ac498cfc20c760683c0663f848ea03fb11c9e6c3072a5247ed7406282aa5cdc2"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 43,
+      "key": "/source_bd919e06acfe33a1f5d46a3b",
+      "textHash": "bd919e06acfe33a1f5d46a3b4a85e6494489202946e5376c6e8d41bf57079966"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 44,
+      "key": "/source_9e39f8203630f7204f9ea7e7",
+      "textHash": "9e39f8203630f7204f9ea7e77c7e4cd86423de7308cc73613eec9e9489bf05f9"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 44,
+      "key": "/source_4191b9181515134bcfe2b132",
+      "textHash": "4191b9181515134bcfe2b132e6ad64d2f0f5a9180e96787ba57a92f9efa1c63e"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 47,
+      "key": "/source_75ba7a572706c98eaf57aab1",
+      "textHash": "75ba7a572706c98eaf57aab152664e4b3f6d6bbc0430a2d469155aa95d463466"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 47,
+      "key": "/source_716a28bc5deb49d9ffca1850",
+      "textHash": "716a28bc5deb49d9ffca1850e9e29bde854d19951c61082720f84af0472de299"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 48,
+      "key": "/source_26594e5a6385e10997bbd82b",
+      "textHash": "26594e5a6385e10997bbd82b7e196e920a9c2447423b4d33d78f55f4f1ee9c3c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 48,
+      "key": "/source_463b56041254cc17fdbfee11",
+      "textHash": "463b56041254cc17fdbfee11a426ef1cd7a8a574f6afa40280da5c32110c50d9"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 51,
+      "key": "/source_ccf40860cc07e8bc037693c3",
+      "textHash": "ccf40860cc07e8bc037693c3afb56b60cfba8b4284db2d9f4dfdcad0972c8c16"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 52,
+      "key": "/source_da9ca39b6780040d6e8c939d",
+      "textHash": "da9ca39b6780040d6e8c939d6d0fef639d6246ff03c08cebbbb2956ea6e85f03"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 55,
+      "key": "/source_9eb3f961a70512510d26856e",
+      "textHash": "9eb3f961a70512510d26856eac81028e11c77fd59934b0bf242488a5761286ee"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 58,
+      "key": "/source_5ad0c596f2dc3f506247683f",
+      "textHash": "5ad0c596f2dc3f506247683fcaa591b916815854d51d5f379704aa98666cae9c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 58,
+      "key": "/source_fef72077b5638bef3bf9a17f",
+      "textHash": "fef72077b5638bef3bf9a17f6b3af2e02f2d9bc4cd0eb8627360f64a67866404"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 59,
+      "key": "/source_b44ba0c03b215df51cb1b3ff",
+      "textHash": "b44ba0c03b215df51cb1b3ff55f28313e3fb9c9525dbfd29014e9f5bfd91a5f3"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 59,
+      "key": "/source_3eb7313b70f2bac533133673",
+      "textHash": "3eb7313b70f2bac533133673b3ba81e6907c6e39f06bce404036732fa0c4fa6c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 62,
+      "key": "/source_973ea026221e6205651a333b",
+      "textHash": "973ea026221e6205651a333b0c90faa4af0b76a9829909a2bd6bc4fa0202f2f7"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 62,
+      "key": "/source_0568f6e03f7621eb12bb7d01",
+      "textHash": "0568f6e03f7621eb12bb7d018e749d2333cd88c9b60bdbc1fcf5b67c1d3137c3"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 63,
+      "key": "/source_bea3d4d1b63bf9ee98093aae",
+      "textHash": "bea3d4d1b63bf9ee98093aae28519caea8fd2c0ca469c64c61ab9cf6ef7f074a"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 63,
+      "key": "/source_70aa71c30293c17bf9136195",
+      "textHash": "70aa71c30293c17bf91361950f142a3e387f3ae5294c72937a6c1676d16a1f5c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 64,
+      "key": "/source_5566cea6bae2a5998b2ba4f8",
+      "textHash": "5566cea6bae2a5998b2ba4f8bbda050faafdd8597431e69926ec8a3a00455ced"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 64,
+      "key": "/source_9139068da6cbbfaea7293982",
+      "textHash": "9139068da6cbbfaea7293982def4681f39cae9f1b0921cca72a2a8bbaa009de2"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 67,
+      "key": "/source_cd69d24f7b529097dc1a1d19",
+      "textHash": "cd69d24f7b529097dc1a1d19feed4807fdbca0847b29bc0439bef7ae876be0ec"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 67,
+      "key": "/source_cb8047f7c50b5d547c9d0379",
+      "textHash": "cb8047f7c50b5d547c9d0379001c547f7486521970d12d7f2d98f5e3b5ee47bb"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 68,
+      "key": "/source_985b61f771ba16f1b5a9c4ff",
+      "textHash": "985b61f771ba16f1b5a9c4ff14f9e1dd08fd3864659609d81cb1e358ab5e94ac"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 68,
+      "key": "/source_276a6ca99de5554a872912a9",
+      "textHash": "276a6ca99de5554a872912a94f27300c32166fcd771a7d06c7c7f73671199964"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 69,
+      "key": "/source_61191b616cdbf6e3a6308fac",
+      "textHash": "61191b616cdbf6e3a6308facb9643801c9141c6227aac7d9aa445475bb5ae7f4"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 69,
+      "key": "/source_34ee67be4d15e75f074f9449",
+      "textHash": "34ee67be4d15e75f074f94496a6b2cdfa5bf02eeddbb29117535f95d400e9fe6"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 70,
+      "key": "/source_8226ca02ff365b0793dc16f8",
+      "textHash": "8226ca02ff365b0793dc16f871b206dd15f7aed081c2f82a37ab950fd1409a33"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 70,
+      "key": "/source_e27b8dc60fdd7e4a02a74ed5",
+      "textHash": "e27b8dc60fdd7e4a02a74ed5f04dd26fbf42c309d1eb736a0ce6b9a98151ac03"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 71,
+      "key": "/source_25cf6ae88a4ec8886e4ef3a9",
+      "textHash": "25cf6ae88a4ec8886e4ef3a93663fbe156fdbe8291d43f818c834618ddaec8c6"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 71,
+      "key": "/source_91a8d24ba94c7c9079d85731",
+      "textHash": "91a8d24ba94c7c9079d85731117bb88c475b76665b4b67841e1b263cf7b2bbd3"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 72,
+      "key": "/source_41ae3af021f943875ddc869e",
+      "textHash": "41ae3af021f943875ddc869e2979c8685e6eb62c750a8ff2f3b4125e784cf98d"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 72,
+      "key": "/source_3e736cc466acb033d8847d22",
+      "textHash": "3e736cc466acb033d8847d22b6bf043b947018feb48e9a3776ca8789b3f19e84"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 73,
+      "key": "/source_8aa923a27f805a8300699ac3",
+      "textHash": "8aa923a27f805a8300699ac32ff46dc0377ff7b46cc8b3f77fc0761f042b34a7"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 73,
+      "key": "/source_e3502d226f72ed74d5846778",
+      "textHash": "e3502d226f72ed74d584677876957636f890f09ccf558231e1fc3197e5413d1c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 74,
+      "key": "/source_e08574120d3b42a0ce54472f",
+      "textHash": "e08574120d3b42a0ce54472fb0df1f2c6f664e25c8ada45233c192682417239b"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 74,
+      "key": "/source_78e80fb8be0d1b8cf421a140",
+      "textHash": "78e80fb8be0d1b8cf421a140d8beec44313dba5a014587a4385da54449087ed5"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 78,
+      "key": "/source_b7a1325c5273bcaedb4221a4",
+      "textHash": "b7a1325c5273bcaedb4221a4bc80488f01a9f60e362d41dc4a23164d424303a0"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 78,
+      "key": "/source_a26f186b3daea54135fbf366",
+      "textHash": "a26f186b3daea54135fbf36644f955f1b8ada9281d705a4ad92a5e9c75f4b3e8"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 79,
+      "key": "/source_2c94dcb779dfa85b2e021be3",
+      "textHash": "2c94dcb779dfa85b2e021be35738be9c6a758671b79cc439991e4da91de3d298"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 79,
+      "key": "/source_06dc4cd6536a8ee39de200ad",
+      "textHash": "06dc4cd6536a8ee39de200ad93ecb1bcae0d223955193742cfcc64fc9f9b72df"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 80,
+      "key": "/source_46b41b32381e66f96b6051ca",
+      "textHash": "46b41b32381e66f96b6051cadb4d955a78e90378d816633666932078ca5525a6"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 80,
+      "key": "/source_60643bc96275b610a5ac8251",
+      "textHash": "60643bc96275b610a5ac8251610640e285f7dd0305271f6b6f93bb124a4dcaea"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 83,
+      "key": "/source_00a2cc61b72e2e73ec7383c9",
+      "textHash": "00a2cc61b72e2e73ec7383c98efef57c63d2cdfda76402570b184bdab9b9f42c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 89,
+      "key": "/source_7faf3a251ab731d46bab43fe",
+      "textHash": "7faf3a251ab731d46bab43fe6a6b4d0d7a1c418997da75cef36671f1fb5b1e88"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 90,
+      "key": "/source_0193949ff79c32482f531446",
+      "textHash": "0193949ff79c32482f531446d4f21cdcaefbf63dc683a3ac7659e2d32804ef6f"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 91,
+      "key": "/source_daa6d02a55bc3de909f27179",
+      "textHash": "daa6d02a55bc3de909f27179de0248107b3722b78a5ce7b1d32427bd50662fb2"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 94,
+      "key": "/source_c0b079bb94479213bf0ccc3f",
+      "textHash": "c0b079bb94479213bf0ccc3fed6ac7eb092914a990957ab27401304940c381bf"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 94,
+      "key": "/source_fff7e49cf03c0e3717b27cf6",
+      "textHash": "fff7e49cf03c0e3717b27cf66a963533130d7e65858a217344da7ece7196bccc"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 95,
+      "key": "/source_13ac6eac7e9c0b96eae47088",
+      "textHash": "13ac6eac7e9c0b96eae47088c9a27a9dad6b625ead03439c7752f9ee6127115c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 95,
+      "key": "/source_2fd32b093ad027cd417b6528",
+      "textHash": "2fd32b093ad027cd417b652824b3ce65198e4c1c8f10185740ebe748373def2f"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 96,
+      "key": "/source_c638d37e607601a24fd4f861",
+      "textHash": "c638d37e607601a24fd4f861325032f27d6af18f15adb61da3a3206f718bf162"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 96,
+      "key": "/source_3fc4779e37c8daa7e0efc7e7",
+      "textHash": "3fc4779e37c8daa7e0efc7e74f0713443ea67be768602020732275073ab37fb4"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 97,
+      "key": "/source_edc919b4fbc920659c199874",
+      "textHash": "edc919b4fbc920659c199874b3a85067fcb832e0f5e688e1d137749dc2a76a3c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 97,
+      "key": "/source_1ca158d8ce865e9d5968f790",
+      "textHash": "1ca158d8ce865e9d5968f790d68346a0d82d25de4e6ca49abc7afdd0de4609ab"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 114,
+      "key": "/source_89746324d46ba3f26296e3bc",
+      "textHash": "89746324d46ba3f26296e3bc4a5f3790739b901ee6796649c3c34528389acc1d"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 114,
+      "key": "/source_42c3639e9e05abb7ce3ca59c",
+      "textHash": "42c3639e9e05abb7ce3ca59cf5f1089e5d7e7afd1b7c631dbeaef1fcd8fc3035"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 114,
+      "key": "/source_f262badacb76ab43faaefdb3",
+      "textHash": "f262badacb76ab43faaefdb3e467895abd4c7cabb39b8d14f3482890333dbfc5"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 114,
+      "key": "/source_1801730da3f73a3a7fddb64f",
+      "textHash": "1801730da3f73a3a7fddb64fa898b175b8607a13394091baf953edf4442958bb"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 115,
+      "key": "/source_9f389d7add9c97b89305c37e",
+      "textHash": "9f389d7add9c97b89305c37ef33de0d047f9fe64f8f3063eb187e65505e6663e"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 115,
+      "key": "/source_e272596de417e40a325e7603",
+      "textHash": "e272596de417e40a325e76033b4602b6e6c5d9b7e6af311c3b9d4945d5a6e3c2"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 115,
+      "key": "/source_cd69d24f7b529097dc1a1d19",
+      "textHash": "cd69d24f7b529097dc1a1d19feed4807fdbca0847b29bc0439bef7ae876be0ec"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 115,
+      "key": "/source_2ce2847cbc4743b660109125",
+      "textHash": "2ce2847cbc4743b6601091255b5d4aaf2d3c96c933e4ecbe8bb2b56bd72e83a8"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 116,
+      "key": "/source_1f4dc9387421dd79ed86041a",
+      "textHash": "1f4dc9387421dd79ed86041a7e70de9d364bf23a4f8a4cebd1864fb08c0ddd4e"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 116,
+      "key": "/source_91c8adb87e0d0014163544c4",
+      "textHash": "91c8adb87e0d0014163544c4c7c21e0d4bd53749c8edc1df53b2b708e3874b2c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 116,
+      "key": "/source_6efa526f558bed42abaf79bb",
+      "textHash": "6efa526f558bed42abaf79bbb50c2fb9dd03064307881b3807d620575cd7e2b5"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 116,
+      "key": "/source_a9d130d79595672c8023969d",
+      "textHash": "a9d130d79595672c8023969df955d00f6aa499262c2819c86e4053ec17a1794f"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 117,
+      "key": "/source_25b7e31bc205c9097527f5c8",
+      "textHash": "25b7e31bc205c9097527f5c89f41d3179a221e88f2b6c88eae0191584aef9d8c"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 117,
+      "key": "/source_1bccb4c4169ba6a92d420ae0",
+      "textHash": "1bccb4c4169ba6a92d420ae0a3160cd2a01a1014a66764b1ff4576c7713fba1d"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 117,
+      "key": "/source_815334824018f9a3dd1aca33",
+      "textHash": "815334824018f9a3dd1aca3364598dabfe9a0422cdd018e990de4d70550d0e7b"
+    },
+    {
+      "path": "src/lib/ttrpg/rank-lite-rule-pack.ts",
+      "line": 117,
+      "key": "/source_9d7407c8a36aac6cdd769c1f",
+      "textHash": "9d7407c8a36aac6cdd769c1fcc5fa9bd0fbda6aedff9509a982491862042499d"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 51,
+      "key": "/source_f2e3568c8377f47c48dab84d",
+      "textHash": "f2e3568c8377f47c48dab84d64d1fc08aed723f0efabcb8a26e91c761cb59171"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 93,
+      "key": "/source_7862324fdc7b069a516e82ca",
+      "textHash": "7862324fdc7b069a516e82ca1c389770410a8f9ba687537f43bf61616b368b83"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 95,
+      "key": "/source_aa0db041b8809e9c70423322",
+      "textHash": "aa0db041b8809e9c704233228c0dd972fb73c19ef873a44d45d58435ee39e3f9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 98,
+      "key": "/source_19cffa11242c97171a27c593",
+      "textHash": "19cffa11242c97171a27c59322ac47ad17a32bc67ad2857ba563cdb865ded0df"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 107,
+      "key": "/source_337717173807004592120874",
+      "textHash": "3377171738070045921208746e4f4b731bd73a6c051bd71e91ff1577486f5687"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 108,
+      "key": "/source_0a13b24b2fdd261dee508cf3",
+      "textHash": "0a13b24b2fdd261dee508cf3423e2acecbb6158319d1ad39c4102837ec4f0a01"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 115,
+      "key": "/source_16b7568de4799d09bbbb19f5",
+      "textHash": "16b7568de4799d09bbbb19f5204861c39fbcde3d70e28eb355db830db91fe450"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 116,
+      "key": "/source_558b17a4871d5fa078c57c5a",
+      "textHash": "558b17a4871d5fa078c57c5a9e8d110f2fe041fa8399f415e36a65cc168decac"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 123,
+      "key": "/source_2409e883cbc1a3df9b127191",
+      "textHash": "2409e883cbc1a3df9b127191304341f437486e0d0b531e8494ee9a802876df67"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 124,
+      "key": "/source_a35ce5f2c575b6cea9061919",
+      "textHash": "a35ce5f2c575b6cea9061919c77b5f0ba2134d670e51ce916335e1a63e0227f7"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 131,
+      "key": "/source_4c8ce55a0f83ce65983ec255",
+      "textHash": "4c8ce55a0f83ce65983ec25578b3afffa6cf8e5b7f7df5ffa7a7986f8744f518"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 132,
+      "key": "/source_4b4a305fd6de4824096727f5",
+      "textHash": "4b4a305fd6de4824096727f5dc838857e52d74d0d4eed4f2e96fd7893a77bbde"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 139,
+      "key": "/source_d789646eda8f037953ed6a8b",
+      "textHash": "d789646eda8f037953ed6a8b92f712db576b46d82fb37735c48ece5e1b495359"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 140,
+      "key": "/source_f1570ac4c5ee21697b49e88f",
+      "textHash": "f1570ac4c5ee21697b49e88fc282f1473ae8a39c0223f0a336d6f56ebf0241eb"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 147,
+      "key": "/source_f389c007c430285e1ad4413d",
+      "textHash": "f389c007c430285e1ad4413dda75f73577f26644c79da87aee53f79ae6843f0b"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 148,
+      "key": "/source_2b88be35863d02904a25415d",
+      "textHash": "2b88be35863d02904a25415d8f0fb35b4f1f20c2c8242406013ce925292e9b64"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 155,
+      "key": "/source_6cc19adb24ccad35dbe73085",
+      "textHash": "6cc19adb24ccad35dbe730859481378169f0d14c3303b5b94d56fca77b1719fe"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 156,
+      "key": "/source_f320ca5fb082bc08344a3926",
+      "textHash": "f320ca5fb082bc08344a3926d19c9c57b4611a7bd553ddfe39869a5f0422b54d"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 165,
+      "key": "/source_1385e723423773274cb61767",
+      "textHash": "1385e723423773274cb61767714d74d24d6b808e902ea5e9f737d92cbe585a24"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 166,
+      "key": "/source_97f7b0514db0e666614eb58a",
+      "textHash": "97f7b0514db0e666614eb58a67eaf4473fa87bf1509de3dd5da989476704a70b"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 173,
+      "key": "/source_473d611bc8f3bd359cd075a4",
+      "textHash": "473d611bc8f3bd359cd075a4ee45f1e6485dfd471489a3369b3656c5ac50cf50"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 174,
+      "key": "/source_af77c739b7cd29a85301f66c",
+      "textHash": "af77c739b7cd29a85301f66cbaad163f2ec9128c7ea4fff188e1aa397edf6efe"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 181,
+      "key": "/source_0b96282337655052a496e9b1",
+      "textHash": "0b96282337655052a496e9b1615200e5291e22384f3c50160211d8f72ecce2e9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 182,
+      "key": "/source_cd850a9d3066f9baa8cd2cab",
+      "textHash": "cd850a9d3066f9baa8cd2cab259047278db7b8a1f5dfb4869b1ca296b5098244"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 183,
+      "key": "/source_b48033ba63f1f2d0a9209d75",
+      "textHash": "b48033ba63f1f2d0a9209d75f952afaf0bd972c9dd44608fe06b9c7654b633ab"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 184,
+      "key": "/source_cacec7d9f8ea516b4afd203e",
+      "textHash": "cacec7d9f8ea516b4afd203e13ccad91bf151748cc5e87da6cf614d9f255e5df"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 185,
+      "key": "/source_204d0659e92c8557fae8edc8",
+      "textHash": "204d0659e92c8557fae8edc8470967e11bbd00311ddc90fd1022f2aa0bf806fb"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 186,
+      "key": "/source_803256a2d75b4e3d80b6c555",
+      "textHash": "803256a2d75b4e3d80b6c55597c43da84f88c2e80142cd488e50a8fd27ab94c8"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 191,
+      "key": "/source_f33960531a64cf77ace7c0a6",
+      "textHash": "f33960531a64cf77ace7c0a66487ae876b4abea77404bd2dcc76ae84014e9351"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 198,
+      "key": "/source_bdc3e37c00ac0099b9484e5a",
+      "textHash": "bdc3e37c00ac0099b9484e5aed000a1eff28faf98075f21f5a65c415d55b408c"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 199,
+      "key": "/source_09800d80589515fcbf975f6c",
+      "textHash": "09800d80589515fcbf975f6c3180dd77e75da4e0e9e7844deded399bb81dd084"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 206,
+      "key": "/source_75ba7a572706c98eaf57aab1",
+      "textHash": "75ba7a572706c98eaf57aab152664e4b3f6d6bbc0430a2d469155aa95d463466"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 207,
+      "key": "/source_fb5c22637abb025e94953585",
+      "textHash": "fb5c22637abb025e94953585142810c5c0a087cb841e39cc005234546eb5ffb9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 214,
+      "key": "/source_de5d80f837fe4cd7a18de28b",
+      "textHash": "de5d80f837fe4cd7a18de28bd366d215f79f7c8bdb6a7ea8ced2a08499180361"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 215,
+      "key": "/source_75ca9a220d91cc78d34d3f39",
+      "textHash": "75ca9a220d91cc78d34d3f39ea1bb8b0dd53b1a68a429fcbaf341083416bfed7"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 222,
+      "key": "/source_53ee14622490b9d5244afc4a",
+      "textHash": "53ee14622490b9d5244afc4a386428ea0004ddb283b2a088bd4a387d664cf67b"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 225,
+      "key": "/source_d1ae6c170bd6ccaacb459f67",
+      "textHash": "d1ae6c170bd6ccaacb459f678205b277b329cbfc3ac4d49357f499766198f3cf"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 232,
+      "key": "/source_166821f118f02072841b8bdf",
+      "textHash": "166821f118f02072841b8bdf20f9cf5dafe90df147947553fbacf2d28a10724d"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 237,
+      "key": "/source_442652d3ebc06e821cc05e9a",
+      "textHash": "442652d3ebc06e821cc05e9a7a1dc48457e811384267d478315830f4304f8c3c"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 242,
+      "key": "/source_4f5bc86e1b5439aa6dfe42db",
+      "textHash": "4f5bc86e1b5439aa6dfe42db7a32c95db4b3c12a830a3ad78edce26e038a78fd"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 249,
+      "key": "/source_1df08ab487d010c8453b0c42",
+      "textHash": "1df08ab487d010c8453b0c421692d18cad6e486701950ea7676d541c2560f578"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 256,
+      "key": "/source_3289912487c702b17e905b88",
+      "textHash": "3289912487c702b17e905b880b0447dbb29948a58083fe950e342787cd9ba245"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 263,
+      "key": "/source_bf4080955db5fcbbfb8290c3",
+      "textHash": "bf4080955db5fcbbfb8290c3d0b7bd36241c66c50bd64b9c1a189a5eb2242628"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 272,
+      "key": "/source_45bc77bc1c58d0449b9b35c5",
+      "textHash": "45bc77bc1c58d0449b9b35c54ff8883e3b1389eee3e04e4dd1300a5632ec46ca"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 273,
+      "key": "/source_b0d0196c2c4ab2405dd2b3ac",
+      "textHash": "b0d0196c2c4ab2405dd2b3ac7d3292696ef6bd3c6f7814200d4490bbaf8ddb4e"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 284,
+      "key": "/source_64717990bc1c5ec8ce052f55",
+      "textHash": "64717990bc1c5ec8ce052f55426bccb214bf87b94a9c6a02f40b959e3982ba1f"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 285,
+      "key": "/source_1a302f72e3c91ad1aa308e93",
+      "textHash": "1a302f72e3c91ad1aa308e93210b11389e2acc423c04211f56b11c87bd0102ff"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 294,
+      "key": "/source_e3895a9eede0e9f5c82b19ed",
+      "textHash": "e3895a9eede0e9f5c82b19ed5a7f32207eaff5eb53bb5bc49603e12a7aeddafe"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 295,
+      "key": "/source_5a990ad9871ff66dfa75f5bb",
+      "textHash": "5a990ad9871ff66dfa75f5bb11af38cf025aaa9274c219f9df7e4de5399131b9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 303,
+      "key": "/source_973ea026221e6205651a333b",
+      "textHash": "973ea026221e6205651a333b0c90faa4af0b76a9829909a2bd6bc4fa0202f2f7"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 304,
+      "key": "/source_111c9fc80617b6c5b2045159",
+      "textHash": "111c9fc80617b6c5b204515909695d5b66252a2e8b5ef75b71680dee5a1ef026"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 312,
+      "key": "/source_bea3d4d1b63bf9ee98093aae",
+      "textHash": "bea3d4d1b63bf9ee98093aae28519caea8fd2c0ca469c64c61ab9cf6ef7f074a"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 313,
+      "key": "/source_f15e2cbef8e32cf9f3a3379c",
+      "textHash": "f15e2cbef8e32cf9f3a3379c2e97b3fa24552848415c0eacf415963a36be9237"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 323,
+      "key": "/source_4ff0f1dda80ff5936c46b3f6",
+      "textHash": "4ff0f1dda80ff5936c46b3f6eeb6b617256662d903325f665793d5a01ece5aee"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 324,
+      "key": "/source_f9f1cc7ace5b5921d194e18e",
+      "textHash": "f9f1cc7ace5b5921d194e18ed9f21918f2a0a397de250cdfb8253bd3ca0f54a9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 340,
+      "key": "/source_f262badacb76ab43faaefdb3",
+      "textHash": "f262badacb76ab43faaefdb3e467895abd4c7cabb39b8d14f3482890333dbfc5"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 341,
+      "key": "/source_ee1216349acbe387c940331f",
+      "textHash": "ee1216349acbe387c940331ff03a8165ce55495abd5b41b617044ab9e8d895db"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 353,
+      "key": "/source_985b61f771ba16f1b5a9c4ff",
+      "textHash": "985b61f771ba16f1b5a9c4ff14f9e1dd08fd3864659609d81cb1e358ab5e94ac"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 354,
+      "key": "/source_7fc8aa201a6a4a49741a439c",
+      "textHash": "7fc8aa201a6a4a49741a439c5916459c9f973b3b9210d3032c4b1b59164b591a"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 366,
+      "key": "/source_71832bd575c9a372366ae03e",
+      "textHash": "71832bd575c9a372366ae03e5070c48248f44f14d83b4585d4399e80c278a750"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 367,
+      "key": "/source_55ba4c5c2b9221d0a20d596a",
+      "textHash": "55ba4c5c2b9221d0a20d596a92653221c70c743305a2ad14de4b6f56db02f809"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 379,
+      "key": "/source_1d74f04644cd2d02528f1588",
+      "textHash": "1d74f04644cd2d02528f1588419ce2130d4b9131d5929cadbfdf2de536624cab"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 380,
+      "key": "/source_dc685b2a84c21bb4a4b685a6",
+      "textHash": "dc685b2a84c21bb4a4b685a63faf4c1d452da9bedf7f32f93d5c5ef0f30d7461"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 392,
+      "key": "/source_0d40173188b3d7964a645ba3",
+      "textHash": "0d40173188b3d7964a645ba3238a63921bae8eb30956180a56ad6eb82e076aa5"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 393,
+      "key": "/source_bf508d26592988fc9fe748c2",
+      "textHash": "bf508d26592988fc9fe748c222f27f5e240487318225719d2c9f6f7a475cd87f"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 409,
+      "key": "/source_8226ca02ff365b0793dc16f8",
+      "textHash": "8226ca02ff365b0793dc16f871b206dd15f7aed081c2f82a37ab950fd1409a33"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 410,
+      "key": "/source_012a053b5b4640ae1bde9730",
+      "textHash": "012a053b5b4640ae1bde973063f5f1af5f03324c6fe089b3978976d1c41c0e73"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 428,
+      "key": "/source_398fb8a82f169078640a7e45",
+      "textHash": "398fb8a82f169078640a7e4521d5b0ae507d489a66c5bb0a8acf9eb9dbf4e876"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 429,
+      "key": "/source_fe7707277d3a1f1d54a6f576",
+      "textHash": "fe7707277d3a1f1d54a6f576bc72eb4e030b2ae2bace90b6be12017082e3b4e6"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 451,
+      "key": "/source_092026494cb7a31b16ed2a11",
+      "textHash": "092026494cb7a31b16ed2a118402952b22f8aedb74114ed42754cc7aa684c2a9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 452,
+      "key": "/source_1f3cafc1773d60806c524ade",
+      "textHash": "1f3cafc1773d60806c524ade4c840766608b9a6d56618d98710d0b2524159055"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 474,
+      "key": "/source_3d5551b5fc78d295759de9a9",
+      "textHash": "3d5551b5fc78d295759de9a9e60468e304584a41b1124a8a167fa6db51b1626d"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 475,
+      "key": "/source_f6ccf7360f8dc0db93a86328",
+      "textHash": "f6ccf7360f8dc0db93a86328dbf2fbc728adb9ca9db4f634daf7651d3d40d99d"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 491,
+      "key": "/source_25cf6ae88a4ec8886e4ef3a9",
+      "textHash": "25cf6ae88a4ec8886e4ef3a93663fbe156fdbe8291d43f818c834618ddaec8c6"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 492,
+      "key": "/source_b8cd6ccf7ee07434092986f4",
+      "textHash": "b8cd6ccf7ee07434092986f406d4f226bb6737d5611552e6f254bc875f5aedf0"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 510,
+      "key": "/source_41ae3af021f943875ddc869e",
+      "textHash": "41ae3af021f943875ddc869e2979c8685e6eb62c750a8ff2f3b4125e784cf98d"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 511,
+      "key": "/source_518bb673f0e4e2180675b3cb",
+      "textHash": "518bb673f0e4e2180675b3cbca4c4a40b816beacf60a50239df6bccb6f630f1b"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 521,
+      "key": "/source_62891ff9be7a0b46bb685c06",
+      "textHash": "62891ff9be7a0b46bb685c0692477a998a8bc1a0a9febffe5ca187c96c7f31f4"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 523,
+      "key": "/source_cbafc39a214e754000fe3cc8",
+      "textHash": "cbafc39a214e754000fe3cc8fb89e4606a029ac3a8c2f18a472a7b47a3912bca"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 554,
+      "key": "/source_1d21e376ad280d00ac1c3d5a",
+      "textHash": "1d21e376ad280d00ac1c3d5a09c7b940afbd70522a365bc0898db593f6591bb7"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 555,
+      "key": "/source_260e8ed6e58136e83b8717b9",
+      "textHash": "260e8ed6e58136e83b8717b9b8439c683ead93855f1e9dcc7c836279ad531cb9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 582,
+      "key": "/source_5e93017d048384738a9377ee",
+      "textHash": "5e93017d048384738a9377eec7a30a0f243796cb59eade9c9bb64ac7d0a703d8"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 583,
+      "key": "/source_2b731959b36d4f5a11ed123b",
+      "textHash": "2b731959b36d4f5a11ed123b90c314a708d5b8a6d65765e0e23cec5ccbd62634"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 590,
+      "key": "/source_bba5754a3b868b8de1f3da45",
+      "textHash": "bba5754a3b868b8de1f3da458dd7bb1572049f8a8864898ec13b84c9aae4186f"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 591,
+      "key": "/source_6b47ba72b4b36f385a0172ad",
+      "textHash": "6b47ba72b4b36f385a0172ad5722b7fccedf7cb37ed3625ee2b23c05436c1f08"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 603,
+      "key": "/source_b8ae5a4a083cfa887801c2c3",
+      "textHash": "b8ae5a4a083cfa887801c2c3078296ddd851a23103a0a0bd7d3dadbb07daab3f"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 604,
+      "key": "/source_7da0235b87c2aae26f04aa35",
+      "textHash": "7da0235b87c2aae26f04aa3570372ac95373ea004dfe5fe7134075f36be27756"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 612,
+      "key": "/source_3d2343c45d457536c9a3246e",
+      "textHash": "3d2343c45d457536c9a3246ed6de5d68f33bd8f87010329df56bb61f65947f71"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 628,
+      "key": "/source_960488827bf3a4dc3f59c71f",
+      "textHash": "960488827bf3a4dc3f59c71f0e27eaa1d828e645de19ad54cdf06cb8b969f27f"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 641,
+      "key": "/source_8e40e499b8269be8d351ed69",
+      "textHash": "8e40e499b8269be8d351ed6928a48feed396decc5d7ab5a6c5c3408948b38662"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 651,
+      "key": "/source_daa6d02a55bc3de909f27179",
+      "textHash": "daa6d02a55bc3de909f27179de0248107b3722b78a5ce7b1d32427bd50662fb2"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 657,
+      "key": "/source_50ad2dc5d17a377d23e1d404",
+      "textHash": "50ad2dc5d17a377d23e1d40469e547a10dd583d44004a76625ef7a4000ed0d6f"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 659,
+      "key": "/source_578f647948e2862274c459df",
+      "textHash": "578f647948e2862274c459dfdbcb0086120b0789d9c08744024e2b95a72cb844"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 664,
+      "key": "/source_8e8cc068b693a0606639aa62",
+      "textHash": "8e8cc068b693a0606639aa628aa8383ca5272945a408d299b38b89576584d5c9"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 666,
+      "key": "/source_806eeeb3aee62245aa93aa78",
+      "textHash": "806eeeb3aee62245aa93aa78c4a3648a31653b9f46e34a622446b43912664de3"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 671,
+      "key": "/source_b6ab8f2f5a09f5a3697add50",
+      "textHash": "b6ab8f2f5a09f5a3697add506012e6037e7be2cf361867e1850888429e753bb7"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 673,
+      "key": "/source_6d25a3b32d6bd2dae841bf12",
+      "textHash": "6d25a3b32d6bd2dae841bf1261b3d3ce972f783e833545481e82707e3e2c02aa"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 678,
+      "key": "/source_fb1e8410afc4790e25dabb3d",
+      "textHash": "fb1e8410afc4790e25dabb3dcec65e2410b9dff0ebf3cf609e641bcdbb02abbe"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 680,
+      "key": "/source_e375cf9a34a68081bcf48a15",
+      "textHash": "e375cf9a34a68081bcf48a15779d3b53b8af5ebd910fcd0fd4d07b748014c8ed"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 685,
+      "key": "/source_2aaf0e3679641e4aa7b60a4a",
+      "textHash": "2aaf0e3679641e4aa7b60a4a2fbb12ef73261feb1417175112a322092e6b855a"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 687,
+      "key": "/source_ae0e7f926fcefd7175c68da0",
+      "textHash": "ae0e7f926fcefd7175c68da08283d3541246b9ede860e18214fe5e56ac5ab265"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 692,
+      "key": "/source_036dc4e0df75a88a1c2b994e",
+      "textHash": "036dc4e0df75a88a1c2b994e5b6caf4ef691eb1a64e136d966a7c80aafa27a0d"
+    },
+    {
+      "path": "src/lib/ttrpg/d20-fantasy-rule-pack.ts",
+      "line": 694,
+      "key": "/source_324d39ede2547c882f80dfe3",
+      "textHash": "324d39ede2547c882f80dfe33284e3289445c03b90b4ee8415abcddb77f7ea30"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 55,
+      "key": "/source_e150a114c28c021f7c99e4dc",
+      "textHash": "e150a114c28c021f7c99e4dcdc85538753cf55f2da1aca224a7b9264855a1ecd"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 57,
+      "key": "/source_ceac3c8e0b7157c2b5141f10",
+      "textHash": "ceac3c8e0b7157c2b5141f10894c01d6cba1868d13a76fb487d5d6cdd4025e98"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 60,
+      "key": "/source_7865f7fa831aebdd2b417c16",
+      "textHash": "7865f7fa831aebdd2b417c16c9d425448d2f7e53bb8f2eb75a0b914956bdce44"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 62,
+      "key": "/source_7630b1c4688a44c8f6604256",
+      "textHash": "7630b1c4688a44c8f66042563e7fef514ce21342a5c5906313f67c279d7e60ea"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 70,
+      "key": "/source_cd69d24f7b529097dc1a1d19",
+      "textHash": "cd69d24f7b529097dc1a1d19feed4807fdbca0847b29bc0439bef7ae876be0ec"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 71,
+      "key": "/source_2239ec6efbc13a4314e44610",
+      "textHash": "2239ec6efbc13a4314e4461041c25fa450d0bbca77e3846f36f9ef2c2773fd07"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 78,
+      "key": "/source_f262badacb76ab43faaefdb3",
+      "textHash": "f262badacb76ab43faaefdb3e467895abd4c7cabb39b8d14f3482890333dbfc5"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 79,
+      "key": "/source_5ca10429078b642b12fb853a",
+      "textHash": "5ca10429078b642b12fb853a89cf782351f41a651f863367e273c37bfd04aed6"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 86,
+      "key": "/source_dfdcd4e5e7bb21697af2dd78",
+      "textHash": "dfdcd4e5e7bb21697af2dd781e8d2ba43e734b2100eb7e8f74f4061a1051d90c"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 87,
+      "key": "/source_db2be4946488728f68953108",
+      "textHash": "db2be4946488728f68953108b8809ea73bb3b0d55119c15ecbeec4ac5b055b84"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 94,
+      "key": "/source_ff1d8cb95582c06ebf6b8ba4",
+      "textHash": "ff1d8cb95582c06ebf6b8ba460b947fb71ac94fbfddba1d4f41e88ea55d1f7df"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 95,
+      "key": "/source_60e05238cbe0af88caffa93a",
+      "textHash": "60e05238cbe0af88caffa93a490131fa14b73ed19765c5231008a49ba5d9cbef"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 102,
+      "key": "/source_5f9727eea22a2d18134581e7",
+      "textHash": "5f9727eea22a2d18134581e799f2d695f6b64a775f72ce93457bbec368ae7581"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 103,
+      "key": "/source_e7dee00af4d33a10480e38b5",
+      "textHash": "e7dee00af4d33a10480e38b5914312592392bef82a2ff654cccc086333256fb0"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 110,
+      "key": "/source_70b6b26c920c0aaa57cacff1",
+      "textHash": "70b6b26c920c0aaa57cacff120041f6e256a756ac41added975247baf4cc6f54"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 111,
+      "key": "/source_369648a32ae1c5e5ad7226bf",
+      "textHash": "369648a32ae1c5e5ad7226bf0ce84041ffd601f59b87a226b694044e7aca6ea2"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 120,
+      "key": "/source_0e5a2dde7e94b6a951bbe338",
+      "textHash": "0e5a2dde7e94b6a951bbe338d420cb8269c3eb768b9491c022a472ebb0b56873"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 121,
+      "key": "/source_27e8af9c3e6b7a0281b9a6c4",
+      "textHash": "27e8af9c3e6b7a0281b9a6c4546f3b1c75d16449758200254bdded8aec412242"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 128,
+      "key": "/source_92d50bd5dfcc72a2b4ed9ec5",
+      "textHash": "92d50bd5dfcc72a2b4ed9ec5ab8df12fe3a02c8d407332754a39ae3fdb637a66"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 129,
+      "key": "/source_26f082c7ecf24add63a9206e",
+      "textHash": "26f082c7ecf24add63a9206e729c352df48c71b7cb05910c868e0ebc0633a47a"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 136,
+      "key": "/source_de5d80f837fe4cd7a18de28b",
+      "textHash": "de5d80f837fe4cd7a18de28bd366d215f79f7c8bdb6a7ea8ced2a08499180361"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 137,
+      "key": "/source_75ca9a220d91cc78d34d3f39",
+      "textHash": "75ca9a220d91cc78d34d3f39ea1bb8b0dd53b1a68a429fcbaf341083416bfed7"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 146,
+      "key": "/source_5c9b852af1c688c2b8a6235c",
+      "textHash": "5c9b852af1c688c2b8a6235cd17358d3679658e3848f1383b3e659db66995480"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 151,
+      "key": "/source_da9ca39b6780040d6e8c939d",
+      "textHash": "da9ca39b6780040d6e8c939d6d0fef639d6246ff03c08cebbbb2956ea6e85f03"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 156,
+      "key": "/source_ce03d45913ed850a83e4443e",
+      "textHash": "ce03d45913ed850a83e4443e1a400094dc69ed728ffeec7da1f8c3e6d60957bd"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 172,
+      "key": "/source_d6d2aa99fd698da376bfe5da",
+      "textHash": "d6d2aa99fd698da376bfe5da1e585e816e6b042d1b03afa35d1458322f31f85d"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 173,
+      "key": "/source_ff1565bf5f8267247f7d69b4",
+      "textHash": "ff1565bf5f8267247f7d69b4f2c803ee3c39735579cdfc2249e941da47b77a62"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 180,
+      "key": "/source_3845b6f882b0e8d3be618fc2",
+      "textHash": "3845b6f882b0e8d3be618fc29cbd95aadd653d9930b35c4279cc891dc00804d0"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 181,
+      "key": "/source_3ff9d8a875595cbf3c50374b",
+      "textHash": "3ff9d8a875595cbf3c50374b8209b6ac1edf28b6ab82bd8b56d99f9c084d0488"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 188,
+      "key": "/source_640a6dc6010c95c9be22bad2",
+      "textHash": "640a6dc6010c95c9be22bad2995d50b7ddd163fa8a379ca081d29650f1adcd6d"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 189,
+      "key": "/source_c534609d03399dfb9765c126",
+      "textHash": "c534609d03399dfb9765c126e5988c8808f3be8322e841ac548d4b6ea29bed9f"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 201,
+      "key": "/source_412ce5ff45e7ac360e7f8a4e",
+      "textHash": "412ce5ff45e7ac360e7f8a4e4551bba2e3bcf8f9fb6cff5a140b61a8d3c4f736"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 202,
+      "key": "/source_3e0bd9af5daffe8ec617308c",
+      "textHash": "3e0bd9af5daffe8ec617308c24ec4818c772ae0eb80297d34b9d37c29ad85131"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 210,
+      "key": "/source_062a4aa494000648df0ad48f",
+      "textHash": "062a4aa494000648df0ad48fe7d597d7ee2339bc48320ea72aa55aff4beb9b52"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 211,
+      "key": "/source_3cb2e23da6fbd4b8147aae67",
+      "textHash": "3cb2e23da6fbd4b8147aae679a4fb6d505e29675bd6f6012f465c35c935ff2c7"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 219,
+      "key": "/source_190f1146d8f4fda220f0b58e",
+      "textHash": "190f1146d8f4fda220f0b58e13d3cee4da342e2c74e0b0db433948ba349f464a"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 220,
+      "key": "/source_e5bd8e5a8afe3f09fdd6b968",
+      "textHash": "e5bd8e5a8afe3f09fdd6b968b01d979e8b2f9b1a667e193888229d1248400210"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 230,
+      "key": "/source_df1dbe3e2716486ba56fbb21",
+      "textHash": "df1dbe3e2716486ba56fbb21ca3e718c76c5d314a71e835b7687d01ba23d24ba"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 231,
+      "key": "/source_d4fc575cbd96e092bcaa98e3",
+      "textHash": "d4fc575cbd96e092bcaa98e331166667371ad0d6b28013a48d8bcc943f040062"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 247,
+      "key": "/source_69e246e305f4019e3d3a4a43",
+      "textHash": "69e246e305f4019e3d3a4a43fba3502d9f55dcbc422ea78c469cf08fb67dd843"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 248,
+      "key": "/source_79f3dc40f359495d5ca2a410",
+      "textHash": "79f3dc40f359495d5ca2a410e95d10f83b386fb3cd6a05e6fcf93a806d1e69f5"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 264,
+      "key": "/source_001d60fa15205589e4e3d60e",
+      "textHash": "001d60fa15205589e4e3d60e5496923af053958503d5e8e022f886d2b2e5f731"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 265,
+      "key": "/source_3671b01f4c6341b5bb4142ab",
+      "textHash": "3671b01f4c6341b5bb4142abdef303d50c2bd84e720eee7dcdd64068f0e1605f"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 277,
+      "key": "/source_202d7d40c55c5c1017f82660",
+      "textHash": "202d7d40c55c5c1017f826608a6a9f4a338100dc0be3d3d52bf50276940ec9ba"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 278,
+      "key": "/source_7c288996e67e6944c98a55f8",
+      "textHash": "7c288996e67e6944c98a55f8ac79a8c3acd8569e2af5a554105e8951dbd29076"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 290,
+      "key": "/source_71832bd575c9a372366ae03e",
+      "textHash": "71832bd575c9a372366ae03e5070c48248f44f14d83b4585d4399e80c278a750"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 291,
+      "key": "/source_e65d57a371d49ab654a99418",
+      "textHash": "e65d57a371d49ab654a99418035c35aa8acaabdd5d944e6dc5f314f6c31af473"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 303,
+      "key": "/source_bbeb31059fbf2e8451f70e9f",
+      "textHash": "bbeb31059fbf2e8451f70e9f9d22cde87bcdc5b4b35e5193a68ab6635bfad722"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 304,
+      "key": "/source_c15eda0a44a29d15cbf7b2a0",
+      "textHash": "c15eda0a44a29d15cbf7b2a0bda695ec25590c767d9d032256a6be066b6c723e"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 316,
+      "key": "/source_1d1b6876064af89d2540c216",
+      "textHash": "1d1b6876064af89d2540c21615290d19a32a20ca40d8ea02444caccc0f3e8ede"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 317,
+      "key": "/source_b72edff8c1bb8ccd71dca95f",
+      "textHash": "b72edff8c1bb8ccd71dca95fb754d944e2afe97dd54e831c88633e263173c01d"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 335,
+      "key": "/source_76e5ee88e0c4dfe59c2c5e79",
+      "textHash": "76e5ee88e0c4dfe59c2c5e796ec07a532c930a3466c8a840c68df614755aadea"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 336,
+      "key": "/source_ffc8190e5d5ca9ca763365c0",
+      "textHash": "ffc8190e5d5ca9ca763365c01cffbf3ca9d4a0d07dc2b12ea7909dcda9bb62e1"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 354,
+      "key": "/source_0efef853a8e796faf68ea8b4",
+      "textHash": "0efef853a8e796faf68ea8b4b524599604727cb004fe7dd009b9272e9fdd7ac6"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 355,
+      "key": "/source_555a466d8629a65c11387272",
+      "textHash": "555a466d8629a65c1138727263958ad462263588867f2ef03b845150ee160410"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 365,
+      "key": "/source_7a9bcfa23c5348c11c7b5942",
+      "textHash": "7a9bcfa23c5348c11c7b59420f914e117976637fbd4e21c8a11186cf7362995d"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 366,
+      "key": "/source_59519928c34b5b9fc6d6916a",
+      "textHash": "59519928c34b5b9fc6d6916ad44f63e72840b312bcfb986c33409ea4527f2133"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 376,
+      "key": "/source_d42f35c3009e6d6470288733",
+      "textHash": "d42f35c3009e6d6470288733d1cfe9d2854861f558441a69e4c9e52b3ded5ef0"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 377,
+      "key": "/source_2a761731ab28d86d38e05d5e",
+      "textHash": "2a761731ab28d86d38e05d5e1c952cf201584e16a0eca03d0a4e7f777e15ef30"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 407,
+      "key": "/source_9d623df2fa58223dafd2e35f",
+      "textHash": "9d623df2fa58223dafd2e35fcd675e360deb908c5a9d35049d59b0a44d14c604"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 408,
+      "key": "/source_21d01de4fea63d3fc23f5fda",
+      "textHash": "21d01de4fea63d3fc23f5fda0e97830dc04abb07c21ae802c49b6a8b1747ac0d"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 415,
+      "key": "/source_48a1b465e83f0bfb9b8dc339",
+      "textHash": "48a1b465e83f0bfb9b8dc339225557e2f94ea756c0faf24cabf384ee963b14b9"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 416,
+      "key": "/source_29bc59f27795903a6b3d030f",
+      "textHash": "29bc59f27795903a6b3d030f2c73e9b743f57e94756febc5355d5b97cd223528"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 423,
+      "key": "/source_c9c58623e1a73c873309323a",
+      "textHash": "c9c58623e1a73c873309323a7232fc454a1ab83247a6b4e4b624d34a1f7d3828"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 424,
+      "key": "/source_0327c8634f3019f504b76ed0",
+      "textHash": "0327c8634f3019f504b76ed0e81a3a0d867dda8a533ba83a6a5437f2ffa3dc36"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 432,
+      "key": "/source_00a2cc61b72e2e73ec7383c9",
+      "textHash": "00a2cc61b72e2e73ec7383c98efef57c63d2cdfda76402570b184bdab9b9f42c"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 446,
+      "key": "/source_13ee6b212ff6adcdc32a98fe",
+      "textHash": "13ee6b212ff6adcdc32a98fe8c504c0beb169f5e58088d651b85130866e269b6"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 449,
+      "key": "/source_0193949ff79c32482f531446",
+      "textHash": "0193949ff79c32482f531446d4f21cdcaefbf63dc683a3ac7659e2d32804ef6f"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 454,
+      "key": "/source_daa6d02a55bc3de909f27179",
+      "textHash": "daa6d02a55bc3de909f27179de0248107b3722b78a5ce7b1d32427bd50662fb2"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 462,
+      "key": "/source_fe992366b88c6a27b0f568ca",
+      "textHash": "fe992366b88c6a27b0f568ca3d804307ddcad45c9e0b0aa5201addc05d4080ca"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 464,
+      "key": "/source_0abe21c26c4f6bea1b0d2caa",
+      "textHash": "0abe21c26c4f6bea1b0d2caa4f4ba5daf3dc091ce390648c90a6955aabefeb7d"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 469,
+      "key": "/source_1fb01dd9677e6336a08cbd1f",
+      "textHash": "1fb01dd9677e6336a08cbd1ff73cfb607350289800aa037be7b4c3fa99584aca"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 471,
+      "key": "/source_b872c411986ac2860d807700",
+      "textHash": "b872c411986ac2860d8077006e7be3d64f7d08ac24e939da0f17a757b896cc21"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 476,
+      "key": "/source_9ebe45ef4eaee95f183b7e93",
+      "textHash": "9ebe45ef4eaee95f183b7e93e4677d490c0f827505aa3180acd83338e60d19e0"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 478,
+      "key": "/source_40b9c161ef6c3c6ca07b0cd5",
+      "textHash": "40b9c161ef6c3c6ca07b0cd5a34d72f4b91c54756a84a93c4d32ba216b2aa595"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 483,
+      "key": "/source_5648541005be9460e707017d",
+      "textHash": "5648541005be9460e707017de4dca7db4c0ccbe663d184d7985345f433386412"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 485,
+      "key": "/source_a2905ea517eef9415ee2de5c",
+      "textHash": "a2905ea517eef9415ee2de5c1bb049f37113e9eb8099998abb797fb95b174061"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 490,
+      "key": "/source_fa8ace29c09bb10ace08afdf",
+      "textHash": "fa8ace29c09bb10ace08afdf6b2a77d80702efa79758ad2b444590c07c5692dc"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 492,
+      "key": "/source_6156f67e94e5d83dcdce6b97",
+      "textHash": "6156f67e94e5d83dcdce6b97d35edc9514e7425d807d0bea04a42507407cc04e"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 497,
+      "key": "/source_81277af5969a7aad9842d74b",
+      "textHash": "81277af5969a7aad9842d74b0036ab168f5edfa7826ca7d55d9bd69ccaf338f8"
+    },
+    {
+      "path": "src/lib/ttrpg/d100-investigation-rule-pack.ts",
+      "line": 499,
+      "key": "/source_7c0f5db705c3022eaa8b92b9",
+      "textHash": "7c0f5db705c3022eaa8b92b984ba8ca2318f4afecedde6f0910163aed9156783"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 12,
+      "key": "/source_003fc95a16d5eb8f91b250a2",
+      "textHash": "003fc95a16d5eb8f91b250a277b32e2d8f38ff1c56d7f65349a537d8cd0d0945"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 14,
+      "key": "/source_003fc95a16d5eb8f91b250a2",
+      "textHash": "003fc95a16d5eb8f91b250a277b32e2d8f38ff1c56d7f65349a537d8cd0d0945"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 28,
+      "key": "/source_be84a2f94de888ea9fc8f5bd",
+      "textHash": "be84a2f94de888ea9fc8f5bd2096a87a72f900e943e9a7653a3c1a796e4f3095"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 29,
+      "key": "/source_918035bf9bb4572eff755741",
+      "textHash": "918035bf9bb4572eff7557418e36f0714361600890170d2d723f3bde79b725f2"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 31,
+      "key": "/source_8db78c1255115858f0be8018",
+      "textHash": "8db78c1255115858f0be8018be9ab3ca754d851273f2b3d6f127fc7d24a23687"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 32,
+      "key": "/source_317c5bce5ea3e482e4a646db",
+      "textHash": "317c5bce5ea3e482e4a646dbececc839cd68322161be0250566d97d9c4d61244"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 34,
+      "key": "/source_b0a9c2719a5104aa40ff357f",
+      "textHash": "b0a9c2719a5104aa40ff357fa86d53bb933f49f7d0d9a9fb276a050c4235e8b7"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 35,
+      "key": "/source_ee3240c843c1d65be6fe5383",
+      "textHash": "ee3240c843c1d65be6fe53834bc8fc9b324259f0d59686fda61952d6203a6962"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 43,
+      "key": "/source_26c10ccb3c7fc653cc8f7c90",
+      "textHash": "26c10ccb3c7fc653cc8f7c9044244c0cffcc18f20dcae1e6ca3df0c79820e4f0"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 45,
+      "key": "/source_3f56aac65870c28285fb2f89",
+      "textHash": "3f56aac65870c28285fb2f89c4298a19353f567d6cefbc56ed2c1134c2eeb68e"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 46,
+      "key": "/source_a856362b34d2988dbb3d2017",
+      "textHash": "a856362b34d2988dbb3d2017ff8e6cafc16e540aec89075e690ad34f7fc437cc"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 47,
+      "key": "/source_217285d4763cfdc22af8eb29",
+      "textHash": "217285d4763cfdc22af8eb29dba61fe86cfd49a9e7744f4ba9ebc23d8245c7da"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 48,
+      "key": "/source_08bc4d96a206178309c3a90d",
+      "textHash": "08bc4d96a206178309c3a90d0f992da2eaf8565852b7e7795c7041d93599838a"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 48,
+      "key": "/source_c99be6dd24acc677f5689283",
+      "textHash": "c99be6dd24acc677f5689283491df81568e67cb46e19414b5168e3d676f4c0bf"
+    },
+    {
+      "path": "src/lib/ttrpg/storyforge-open-rule-pack.ts",
+      "line": 48,
+      "key": "/source_a6b811a1d619ab43e0cb8825",
+      "textHash": "a6b811a1d619ab43e0cb882577217111fd51faaeb99a16453a74d1f6f31ed128"
+    }
+  ],
+  "status": "verified-partial-integration",
+  "boundaries": [
+    "Optional locale selects only project-owned fixed template text. Canonical factories without locale preserve frozen Brief identities.",
+    "Author-uploaded files and saved Work/rule records are not translated or rewritten.",
+    "The frozen production Brief resolver and other remaining whole-project sources are not claimed complete."
+  ],
+  "chatFailureLabels": {
+    "path": "src/i18n/chat-runtime-media.ts",
+    "sha256": "7ff97f8a2b1eff5d836ce96eb0773102872c54a30cacab707790c3e3300b6900",
+    "bindings": [
+      {
+        "key": "/source_e4892fe2cdf12bbf8c624130",
+        "line": 9,
+        "originalHash": "e4892fe2cdf12bbf8c624130d9bdef207263e13db839aa99e652d2bceb114413",
+        "count": 1
+      },
+      {
+        "key": "/source_4be2433f9a485e65de94fbfe",
+        "line": 10,
+        "originalHash": "4be2433f9a485e65de94fbfe12e70754258a68d54bc60ffa802eea59dcdf6688",
+        "count": 1
+      },
+      {
+        "key": "/source_6e10d01e699206b505cd2b64",
+        "line": 11,
+        "originalHash": "6e10d01e699206b505cd2b64d6c308e6d6ecd99522da6bd1f4f8676dd79cc1f8",
+        "count": 1
+      },
+      {
+        "key": "/source_61647679a411b048536eb197",
+        "line": 12,
+        "originalHash": "61647679a411b048536eb197068bb07c22a554bfaccdc3957da123f80a73d6f9",
+        "count": 1
+      },
+      {
+        "key": "/source_43de42b3b4b7260e666905ca",
+        "line": 13,
+        "originalHash": "43de42b3b4b7260e666905cacbd7daf46b55da06b78f13ecc42935da64b541e9",
+        "count": 1
+      },
+      {
+        "key": "/source_32c191fccda2b058b1e4440d",
+        "line": 14,
+        "originalHash": "32c191fccda2b058b1e4440d648a2eb6fefcb1ba3b0c4d641724244e5727a57d",
+        "count": 1
+      },
+      {
+        "key": "/source_06491e90eb6bbe553678701f",
+        "line": 15,
+        "originalHash": "06491e90eb6bbe553678701f9aee3edf39708d69d8133b7f19b4570d80636da8",
+        "count": 1
+      },
+      {
+        "key": "/source_08fcd9f0316e59b30d4ce198",
+        "line": 16,
+        "originalHash": "08fcd9f0316e59b30d4ce19825925c184fbb50e541d723c68f29afb7be43b020",
+        "count": 1
+      },
+      {
+        "key": "/source_ddc21923aa8f96304fe2c123",
+        "line": 17,
+        "originalHash": "ddc21923aa8f96304fe2c1235323ec7e674819b385eb6bf63a5303f0ace72d9c",
+        "count": 1
+      },
+      {
+        "key": "/source_68a320dbbe739cd4d9ccd9db",
+        "line": 18,
+        "originalHash": "68a320dbbe739cd4d9ccd9db88396db5726a56a118b2be7655927978bf0235bb",
+        "count": 1
+      },
+      {
+        "key": "/source_ea662601be98ece3e8b2da75",
+        "line": 19,
+        "originalHash": "ea662601be98ece3e8b2da75d0033a25f1605138ac56994da4308151e48b5d81",
+        "count": 1
+      },
+      {
+        "key": "/source_551962c53f26231ed02565b3",
+        "line": 20,
+        "originalHash": "551962c53f26231ed02565b37f08fb943d10d684eae2b5dc7ba4ebed21f40487",
+        "count": 1
+      }
+    ],
+    "originalLabelRegistry": {
+      "path": "src/lib/agent/run/harness-failure.ts",
+      "sha256": "74b1e417eebc3d2935a7e4eedcf9fd17ca061fc2d082668cd309055fd5e6ad5c"
+    }
+  },
+  "currentSourceCensus": {
+    "files": 26542,
+    "chineseFiles": 14661,
+    "projectFilesWithOccurrences": 2685,
+    "occurrences": 78914,
+    "newTableRows": 61919,
+    "reusedOccurrences": 49546,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 27978,
+    "boundTableLookupOccurrences": 43617,
+    "boundDocumentProjectionOccurrences": 5347,
+    "boundNativePromptProjectionOccurrences": 1972,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 5858,
+    "retainedCodeTokens": 81098,
+    "localeRuleReviewTokens": 875,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5041,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 188,
+    "mediaRequiringLocalizedResources": 42,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 176,
+    "mediaOrArchiveReviewFiles": 215
+  },
+  "resources": {
+    "masterRows": 77686,
+    "masterCells": 466116,
+    "masterSha256": "17bf1573fa2ec613a86c043317279b71e84983ed9423dbad28fbd58f8b0bd9cb",
+    "appKeys": 54599,
+    "playerKeys": 30219,
+    "runtimeCells": 508908,
+    "nativeCells": 972,
+    "removedAvailability": {
+      "key": "/source_7be83ffa64de2260a705e4d7",
+      "cells": 6,
+      "reason": "The fresh census retains the unchanged {p0}K compact numeric frame as a machine display contract. No reader or retained reference bundle addresses this key; the master row is preserved."
+    }
+  },
+  "verification": {
+    "status": "passed",
+    "vitestDistinctCases": 19,
+    "nodeContractCases": 26,
+    "canonicalFactoryHashes": "six originals exactly preserved",
+    "allSixResources": "mechanics, complete text and deterministic fixtures passed",
+    "ui": "English project preview -> German -> uploaded author file -> French -> one explicit import",
+    "savedRecords": "English initialization and German repeat preserve exact rule and Work rows",
+    "sdkKits": "seven existing kits verified without rebuilding",
+    "windows": 0,
+    "models": 0,
+    "network": 0,
+    "builds": 0,
+    "fullProductComplete": false
+  }
+}

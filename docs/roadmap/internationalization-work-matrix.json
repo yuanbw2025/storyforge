@@ -12137,6 +12137,34 @@
       },
       "remaining": "Other builtin rule factories,world semantic defaults,history diagnostics,full instructions/source reconciliation,clients/player,media,semantic rules and full-project acceptance.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "builtin-rules-and-current-source-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "312ce8c1f",
+      "sourceOrigins": 335,
+      "keys": 296,
+      "locales": 6,
+      "masterRows": 77686,
+      "masterCells": 466116,
+      "masterAddedCells": 6,
+      "oldRowsPreserved": 77685,
+      "appKeys": 54599,
+      "playerKeys": 30219,
+      "hostRuntimeCells": 508908,
+      "addedAvailabilityCells": 18,
+      "retiredUnusedTechnicalAvailabilityCells": 6,
+      "canonicalFactoryHashesPreserved": 6,
+      "existingWorkOrRuleRewriting": false,
+      "proof": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 19,
+        "node": 26,
+        "modelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Frozen production Brief native presentation/request projection, world semantic defaults, history diagnostics, source role reconciliation, other instructions/defaults, clients/player, media and full acceptance.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12172,7 +12200,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77685rows/466110cells,all6columns complete,missing0. One fixed schema label added;old77684rows unchanged. App54491/player30217keys/508248cells;old508230cells retained,+18availabilitycells. Native972cells unchanged. Base49e861bd9and714origin reconciliation keep28387raw markers/1972native origins;later28native/5technical/14request/22key deltas separatelyproved. Counts are notdefects/completionpercentages. Full62554source-row gate,42media/875rules andwholeproject acceptance remain;foreignLocalesReady:false.",
+    "translationStatus": "2026-12-11 当前：总表 77,686 行、466,116 格、六列缺译 0；原 77,685 行逐字保留，只补“运动”技能的六语言准确译名。当前源码复核为 26,542 文件/归档成员、78,914 处文案、43,617 处直接读取、5,347 处文档及 1,972 处模板原定义证明，漏归表和未收集汉字片段均为 0。27,978 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,599/30,219 key、508,908 个运行格，原生 972 格保持。最终 62,555 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、875 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -13073,6 +13101,68 @@
         "foregroundWindows": 0
       },
       "remaining": "Other builtin rule factories,world semantic defaults,history diagnostics,full instructions/source reconciliation,clients/player,media,semantic rules and full-project acceptance.",
+      "wholeProjectAccepted": false
+    },
+    "latestBuiltinRules": {
+      "id": "builtin-rules-and-current-source-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "312ce8c1f",
+      "sourceOrigins": 335,
+      "keys": 296,
+      "locales": 6,
+      "masterRows": 77686,
+      "masterCells": 466116,
+      "masterAddedCells": 6,
+      "oldRowsPreserved": 77685,
+      "appKeys": 54599,
+      "playerKeys": 30219,
+      "hostRuntimeCells": 508908,
+      "addedAvailabilityCells": 18,
+      "retiredUnusedTechnicalAvailabilityCells": 6,
+      "canonicalFactoryHashesPreserved": 6,
+      "existingWorkOrRuleRewriting": false,
+      "proof": "tests/fixtures/i18n/builtin-rule-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 19,
+        "node": 26,
+        "modelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Frozen production Brief native presentation/request projection, world semantic defaults, history diagnostics, source role reconciliation, other instructions/defaults, clients/player, media and full acceptance.",
+      "wholeProjectAccepted": false
+    },
+    "latestSourceRecheck": {
+      "baseCommit": "312ce8c1f",
+      "sourceState": "working-copy-content-hashes",
+      "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
+      "summary": {
+        "files": 26542,
+        "chineseFiles": 14661,
+        "projectFilesWithOccurrences": 2685,
+        "occurrences": 78914,
+        "newTableRows": 61919,
+        "reusedOccurrences": 49546,
+        "parseErrorFiles": 0,
+        "bindingReviewOccurrences": 27978,
+        "boundTableLookupOccurrences": 43617,
+        "boundDocumentProjectionOccurrences": 5347,
+        "boundNativePromptProjectionOccurrences": 1972,
+        "sourceRowsNotInMaster": 0,
+        "sourceRowsMissingTranslationCells": 0,
+        "englishSourceOccurrences": 5858,
+        "retainedCodeTokens": 81098,
+        "localeRuleReviewTokens": 875,
+        "uncollectedHanLines": 0,
+        "uncollectedHanSpans": 0,
+        "archiveMembers": 5041,
+        "offlineOcrImages": 158,
+        "offlineOcrImagesWithHan": 61,
+        "classifiedMediaFiles": 188,
+        "mediaRequiringLocalizedResources": 42,
+        "unclassifiedMediaFiles": 0,
+        "reusedSourceReviewFiles": 176,
+        "mediaOrArchiveReviewFiles": 215
+      },
       "wholeProjectAccepted": false
     }
   }
