@@ -44,6 +44,7 @@ import { validateTextOpenWorldKnowledgeProductionClosureV1 } from './knowledge-p
 import {
   buildTextOpenWorldObjectiveFulfillmentDemandsV1,
   compileTextOpenWorldObjectiveFulfillmentV1,
+  findTextOpenWorldQuestRewardSkillCyclesV1,
   parseTextOpenWorldQuestFulfillmentSelectionsV1,
   projectTextOpenWorldObjectiveFulfillmentTableV1,
 } from './objective-fulfillment-production'
@@ -3253,6 +3254,17 @@ export async function projectTextOpenWorldQuestFinalizeAuthorEditableDraftV1(inp
   return structuredClone(draftFromArtifacts(artifacts, context))
 }
 
+function assertReachableQuestRewardSkills(
+  artifacts: TextOpenWorldQuestFinalizeArtifactsV1,
+  context: TextOpenWorldQuestFinalizeInputContextV1,
+) {
+  const cycles = findTextOpenWorldQuestRewardSkillCyclesV1(artifacts.questDesignDocuments, context.progressionCatalogs)
+  if (cycles.length) {
+    fail(`目标要求的技能只能在领取本任务奖励后获得。请配置任务完成前的习得途径或调整目标。${cycles
+      .map(cycle => `${cycle.objectiveKey} · ${cycle.skillKeys.join('、')}`).join('，')}`)
+  }
+}
+
 /** Rebuilds QuestDesignDocuments and DirectorDecks as one atomic sibling group. */
 export async function rebuildTextOpenWorldQuestFinalizeFromAuthorEditableDraftV1(input: {
   baseArtifacts: TextOpenWorldQuestFinalizeArtifactsV1
@@ -3272,6 +3284,7 @@ export async function rebuildTextOpenWorldQuestFinalizeFromAuthorEditableDraftV1
     knowledgeProgressContract: context.knowledgeProgressContract ?? 'legacy',
     storyOutcomeContract: context.storyOutcomeContract ?? 'legacy',
   })
+  assertReachableQuestRewardSkills(artifacts, context)
   return validateTextOpenWorldQuestFinalizeArtifactsV1({ artifacts, context })
 }
 
@@ -3430,6 +3443,7 @@ export function createTextOpenWorldQuestFinalizeExecutorV1(options: {
       knowledgeProgressContract: context.knowledgeProgressContract ?? 'legacy',
       storyOutcomeContract: context.storyOutcomeContract ?? 'legacy',
     })
+    assertReachableQuestRewardSkills(artifacts, context)
     await validateTextOpenWorldQuestFinalizeArtifactsV1({ artifacts, context })
     const durationMs = Math.max(0, Math.round(performance.now() - started))
     const result: ProductProductionTaskExecutionResultV1 = {

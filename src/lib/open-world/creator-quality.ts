@@ -29,6 +29,8 @@ import type {
   TextOpenWorldContentBudgetV1,
   TextOpenWorldDirectorDecksV1,
   TextOpenWorldMainlineThreadV1,
+  TextOpenWorldProgressionCatalogsV1,
+  TextOpenWorldQuestDesignDocumentsV1,
   TextOpenWorldQuestSkeletonsV1,
   TextOpenWorldRegionNarrativePacksV1,
   TextOpenWorldSceneScriptsV1,
@@ -62,6 +64,7 @@ import {
   inspectTextOpenWorldRuntimeHeadV1,
 } from './checkpoints'
 import { readTextOpenWorldArtifactGovernanceV1 } from './creator-artifact-governance'
+import { findTextOpenWorldQuestRewardSkillCyclesV1 } from './objective-fulfillment-production'
 import { assertTextOpenWorldCreatorDraftForNewWorkV1, readTextOpenWorldCreatorDerivedBuildAuthorityV1 } from './creator-derived-authority'
 import {
   assertTextOpenWorldCalibrationLineageUnchangedV1,
@@ -225,6 +228,7 @@ export interface TextOpenWorldCreatorQualityWorkspaceV1 {
   governanceSnapshotHash: string
   hardChecks: TextOpenWorldCreatorHardGateCheckV1[]
   hardGatesPassed: boolean
+  questRewardSkillCycles: ReturnType<typeof findTextOpenWorldQuestRewardSkillCyclesV1>
   reviews: TextOpenWorldCreatorReviewSummaryV1[]
   modelFindings: TextOpenWorldCreatorReviewFindingV1[]
   calibrationReadiness: TextOpenWorldCreatorCalibrationReadinessV1
@@ -314,6 +318,17 @@ function calibrationArtifacts(authority: BuildAuthorityV1) {
     contentBudget: acceptedArtifactPayload<TextOpenWorldContentBudgetV1>(authority, 'text-open-world.content-budget'),
     semanticReview: acceptedArtifactPayload<TextOpenWorldSemanticReviewV1>(authority, 'text-open-world.semantic-review'),
   }
+}
+
+function readQuestRewardSkillCycles(authority: BuildAuthorityV1) {
+  const quests = 'text-open-world.quest-design-documents'
+  const progression = 'text-open-world.progression-catalogs'
+  if (authority.build.status === 'released' ||
+    ![quests, progression].every(key => authority.artifacts.some(row => row.artifactKey === key))) return []
+  return findTextOpenWorldQuestRewardSkillCyclesV1(
+    acceptedArtifactPayload<TextOpenWorldQuestDesignDocumentsV1>(authority, quests),
+    acceptedArtifactPayload<TextOpenWorldProgressionCatalogsV1>(authority, progression),
+  )
 }
 
 async function verifyReusedCalibrationReview(
@@ -1719,9 +1734,13 @@ async function readQualityWorkspaceWithAuthority(authority: BuildAuthorityV1): P
     authority, hardReceipt, calibrationReceipt, semanticReceipt, grayboxReceipt, issueSet, visual,
   })
   const modelFindings = authority.reviews.flatMap(review => review.findings)
+  const questRewardSkillCycles = readQuestRewardSkillCycles(authority)
   const blockers: string[] = []
   if (visual.required && visual.receipt?.status !== 'passed') blockers.push('当前 Build 的逐图人工确认尚未通过，请在媒资审查中处理')
   if (authority.hardChecks.some(check => !check.passed)) blockers.push('存在未通过且不可豁免的代码硬门')
+  for (const cycle of questRewardSkillCycles) {
+    blockers.push(`任务目标 ${cycle.objectiveKey} 依赖只能在领取本任务奖励后获得的技能 ${cycle.skillKeys.join('、')}`)
+  }
   if (authority.reviews.some(review => review.verdict !== 'pass')) blockers.push('平衡或叙事模型评审仍要求新Build修复')
   if (!calibrationReceipt) blockers.push(calibrationState.readiness.ready
     ? '尚未运行当前Build的独立叙事、重复度、时长与成本校准'
@@ -1745,7 +1764,8 @@ async function readQualityWorkspaceWithAuthority(authority: BuildAuthorityV1): P
       build: authority.buildBinding, buildStatus: authority.build.status,
       governanceSnapshotHash: authority.governanceSnapshotHash,
       hardChecks: structuredClone(authority.hardChecks),
-      hardGatesPassed: authority.hardChecks.every(check => check.passed),
+      hardGatesPassed: questRewardSkillCycles.length === 0 && authority.hardChecks.every(check => check.passed),
+      questRewardSkillCycles,
       reviews: structuredClone(authority.reviews), modelFindings: structuredClone(modelFindings),
       calibrationReadiness: structuredClone(calibrationState.readiness),
       calibrationReceipt: publicReceipt(calibrationReceipt),
@@ -1760,7 +1780,7 @@ async function readQualityWorkspaceWithAuthority(authority: BuildAuthorityV1): P
       })),
       semanticDecisionReceipt: publicReceipt(semanticReceipt),
       releaseQualityReceipt: publicReceipt(releaseReceipt),
-      releaseQualityReady: releaseReceipt != null,
+      releaseQualityReady: questRewardSkillCycles.length === 0 && releaseReceipt != null,
       blockers,
     },
     internal: {
@@ -2613,6 +2633,7 @@ export async function finalizeTextOpenWorldCreatorQualityV1(input: {
   if (authority.reviews.some(review => review.verdict !== 'pass'
     || review.findings.some(finding => finding.severity === 'blocking'))) fail('模型评审仍有阻断项，必须创建新Build修复')
   const before = await readQualityWorkspaceWithAuthority(authority)
+  if (before.workspace.questRewardSkillCycles.length) fail('必须先修复仅能通过本任务奖励获得的目标前置技能')
   if (before.internal.visual.required && before.internal.visual.receipt?.status !== 'passed') {
     fail('必须先完成当前 Build 全部图片的人工确认')
   }

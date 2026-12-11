@@ -29,6 +29,7 @@ export async function readMcpOpenWorldCreatorQuality(owner: Owner, input: Build 
     productionId: input.productionId, buildId: input.buildId, snapshotHash,
     buildNumber: workspace.build.buildNumber, buildStatus: workspace.buildStatus,
     governanceSnapshotHash: workspace.governanceSnapshotHash, hardGatesPassed: workspace.hardGatesPassed,
+    questRewardSkillCycles: workspace.questRewardSkillCycles,
     gateBlockerCount: workspace.blockers.length, modelFindingCount: workspace.modelFindings.length, issueCount: workspace.issues.length,
     grayboxCandidateCount: workspace.grayboxCandidates.length, calibrationReceiptHash: workspace.calibrationReceipt?.receiptHash ?? null,
     calibration: { ready: workspace.calibrationReadiness.ready, grader: workspace.calibrationReadiness.grader,

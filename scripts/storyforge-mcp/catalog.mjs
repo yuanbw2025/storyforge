@@ -3637,7 +3637,7 @@ const registry = Object.freeze({
     { requestKey, productionId: id, buildId: id, taskKey: openWorldActionKey, index: z.number().int().nonnegative(), evidenceHash: hash },
     { readOnlyHint: true }),
   storyforge_open_world_creator_quality: tool(workspace, 'Inspect the native open world Creator quality gates',
-    'Read the assembly-bound gate status and evidence hashes for the selected Build.',
+    'Read the assembly-bound gate status, task progression blockers and evidence hashes for the selected Build.',
     { productionId: id, buildId: id }, { readOnlyHint: true }),
   storyforge_open_world_creator_quality_read: tool(workspace, 'Disclose the current open world Creator quality workbench',
     'Ask the author to disclose the verified quality workbench snapshot, including its native assessments and receipts.',

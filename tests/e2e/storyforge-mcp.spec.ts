@@ -2136,9 +2136,26 @@ test('MCP reads an original image from a governed open world Creator Build befor
     const build = { productionId, buildId }
     const preview = await invoke(client, 'open_world_creator_play_preview', build)
     expect(preview.state, JSON.stringify(preview)).toBe('available')
-    expect(await invoke(client, 'open_world_creator_quality', build)).toMatchObject({
-      state: 'available', result: { hardGatesPassed: true, releaseQualityReady: false },
+    const quality = await invoke(client, 'open_world_creator_quality', build)
+    const cycle = { questKey: 'quest.mainline.002', objectiveKey: 'quest.mainline.002.stage.001.objective.001',
+      skillKeys: ['skill.requirement.001'] }
+    expect(quality).toMatchObject({
+      state: 'available', result: { hardGatesPassed: false, releaseQualityReady: false, questRewardSkillCycles: expect.arrayContaining([cycle]) },
     })
+    const qualityRead = await invoke(client, 'open_world_creator_quality_read', { ...build, snapshotHash: quality.result?.snapshotHash,
+      requestKey: 'read-native-creator-quest-progression-blocker' })
+    expect(qualityRead.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const qualityResult = await waitForOperation(client, qualityRead.operationId!, 'completed')
+    const snapshot = await readAndReleaseMcpJson(client, qualityResult.result?.attachment as McpTestAttachment)
+    expect(snapshot.questRewardSkillCycles).toEqual(quality.result?.questRewardSkillCycles)
+    const semanticWaivers = snapshot.modelFindings.map((finding: { findingKey: string }) => ({
+      findingKey: finding.findingKey, reason: '隔离验收中已逐项复核此项建议，保留原始任务不通的证据。',
+    }))
+    expect((await invoke(client, 'open_world_creator_quality_change', { ...build, snapshotHash: quality.result?.snapshotHash,
+      requestKey: 'refuse-creator-final-quality-for-own-reward-cycle',
+      change: { kind: 'finalize', authorNote: '须先核查原生任务路径', semanticWaivers },
+    })).state).toBe('conflict')
     expect((await invoke(client, 'open_world_creator_release_preview', build)).state).toBe('conflict')
     const play = await invoke(client, 'open_world_creator_play', { ...build, requestKey: 'play-governed-creator-media-preview',
       previewHash: preview.result?.previewHash, expectedPackageHash: preview.result?.packageHash })
@@ -2171,7 +2188,8 @@ test('MCP reads an original image from a governed open world Creator Build befor
     expect((await invoke(client, 'product_release_list', { productType: 'text-open-world' })).result?.releases).toEqual([])
     await test.info().attach('Native Build preview media identity', { contentType: 'application/json',
       body: JSON.stringify({ buildId, packageHash: preview.result?.packageHash, previewHash: preview.result?.previewHash,
-        slotKey: background!.slotKey, sha256: file.sha256, qualityGateReady: false }) })
+        slotKey: background!.slotKey, sha256: file.sha256, qualityGateReady: false,
+        questRewardSkillCycles: snapshot.questRewardSkillCycles }) })
   } finally {
     await player.close()
     await client.close()
