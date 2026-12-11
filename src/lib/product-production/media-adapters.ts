@@ -1,5 +1,7 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import {readPreparedProjectCopy} from '../../i18n/project-copy-value'
+import {isLangCode, type LangCode} from '../../i18n/catalog'
 import type { ProductMediaKind } from '../types'
 import { AIError } from '../types'
 import { assertExactRunArtifactBodySafeV1 } from '../memory/evidence-policy'
@@ -30,6 +32,8 @@ export interface ProductMediaRequestV1 {
   artifactKey: string
   prompt: string
   negativePrompt: string
+  /** Captured for new requests; absent historical requests retain their bytes. */
+  instructionLocale?: LangCode
   count: number
   width: number | null
   height: number | null
@@ -161,12 +165,21 @@ function assertRequest(request: ProductMediaRequestV1, capability: ProductMediaP
   if (request.schema !== 'storyforge.product-media-request' || request.version !== 1
     || request.adapterId !== capability.adapterId || !KEY.test(request.requestId)
     || !KEY.test(request.requirementKey) || !KEY.test(request.artifactKey)
-    || !HASH.test(request.inputHash) || !request.prompt.trim() || !Number.isInteger(request.count) || request.count < 1 || request.count > capability.maximumOutputsPerRequest || !capability.mediaClasses.includes(request.mediaClass) || request.allowedDataClasses.some(item => !KEY.test(item)) || !KEY.test(request.rightsPolicyVersion)) fail(new SfProjectCopyText("/source_a93dc1b7fe61d28657ac8a51",'媒体请求不符合 adapter capability'))
+    || !HASH.test(request.inputHash) || !request.prompt.trim() || request.instructionLocale !== undefined && !isLangCode(request.instructionLocale) || !Number.isInteger(request.count) || request.count < 1 || request.count > capability.maximumOutputsPerRequest || !capability.mediaClasses.includes(request.mediaClass) || request.allowedDataClasses.some(item => !KEY.test(item)) || !KEY.test(request.rightsPolicyVersion)) fail(new SfProjectCopyText("/source_a93dc1b7fe61d28657ac8a51",'媒体请求不符合 adapter capability'))
   if (request.mediaClass === 'image' && !['background', 'character-pose', 'character-expression', 'cg', 'ui'].includes(request.mediaKind)) {
     fail(new SfProjectCopyText("/source_b7e3ab8c17a7befc96258a1d",'图片请求的 mediaKind 无效'))
   }
   if (request.mediaClass === 'music' && request.mediaKind !== 'bgm') fail(new SfProjectCopyText("/source_68cdd4470414c47085a4eb31",'音乐请求必须使用 bgm'))
   if (request.mediaClass === 'sfx' && !['sfx', 'ambience'].includes(request.mediaKind)) fail(new SfProjectCopyText("/source_2aa03ee831a8c13ded527a6e",'音效请求 mediaKind 无效'))
+}
+
+/** Author prompts are opaque parameters. The adapter adds only its fixed
+ * negative-instruction wrapper in the request's captured language. */
+export function productMediaProviderPromptV1(request: Pick<ProductMediaRequestV1, 'prompt' | 'negativePrompt' | 'instructionLocale'>): string {
+  if (!request.negativePrompt.trim()) return request.prompt
+  const negative = request.instructionLocale === undefined ? `Avoid: ${request.negativePrompt}`
+    : readPreparedProjectCopy(request.instructionLocale).text('/source_ae35c3febbf3dc223095cb0e', {p0: request.negativePrompt})
+  return `${request.prompt}\n${negative}`
 }
 
 function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -382,9 +395,7 @@ function createAgnesImageAdapterV1(model:'agnes-image-2.1-flash'|'agnes-image-2.
         fail(new SfProjectCopyText("/source_36b972e2e19e5d5e80a824aa",'Agnes 图片 transport 位置未授权'))
       }
       const ratio = agnesImageRatio(request.width, request.height)
-      const prompt = request.negativePrompt.trim()
-        ? `${request.prompt}\nAvoid: ${request.negativePrompt}`
-        : request.prompt
+      const prompt = productMediaProviderPromptV1(request)
       const requiresAlpha = request.mediaKind === 'character-pose' || request.mediaKind === 'character-expression'
       const response = await transport.request({
         adapterId: capability.adapterId, requestId: request.requestId, method: 'POST',

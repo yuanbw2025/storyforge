@@ -8077,11 +8077,12 @@ async function generateProviderMedia(input: {
   })
   const request: ProductMediaRequestV1 = {
     schema: 'storyforge.product-media-request', version: 1, requestId,
+    ...(input.options.brief.instructionLocale ? {instructionLocale: input.options.brief.instructionLocale} : {}),
     adapterId: resolved.adapter.capability.adapterId, mediaClass: input.mediaClass,
     mediaKind: input.mediaKind, requirementKey: input.requirement.requirementKey,
     artifactKey: input.artifactKey, prompt: input.prompt,
     negativePrompt: input.negativePrompt
-      ?? '第三方角色、商标、水印、签名、在世艺术家风格',
+      ?? sfDefaultSourceText(input.options.brief.instructionLocale, '/source_8f52c492d026a3539ceb62e7', '第三方角色、商标、水印、签名、在世艺术家风格'),
     count: 1,
     width: input.width, height: input.height, durationMs: input.durationMs, inputHash,
     qualityProfile: input.options.brief.qualityProfile, environment: runtimeEnvironment(),

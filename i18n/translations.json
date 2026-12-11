@@ -846061,6 +846061,16 @@
       "Gegenstände",
       "Oggetti",
       "Objetos"
+    ],
+    [
+      "domain:project-source",
+      "/source_06491e90eb6bbe553678701f",
+      "结构化字段校验",
+      "Structured field validation",
+      "Validation des champs structurés",
+      "Prüfung strukturierter Felder",
+      "Convalida dei campi strutturati",
+      "Validación de campos estructurados"
     ]
   ]
 }

@@ -1,0 +1,237 @@
+{
+  "schema": "storyforge.i18n.media-failure-presentation.v1",
+  "date": "2026-12-11",
+  "baseCommit": "54e26a963",
+  "scope": {
+    "lifecycle": "product-development",
+    "products": [
+      "character-interaction-runtime-media",
+      "shared-media-adapters"
+    ],
+    "dataOwners": "Existing runtime media and durable evidence owners;read-only failure/UI projections. No author Work/World/caption/input rewriting.",
+    "newWorkLanguageSetting": false,
+    "newInputLanguageDetection": false,
+    "newOutputLanguageConstraint": false,
+    "newTables": false,
+    "schemaMigration": false,
+    "requestMetadata": "Optional captured instructionLocale on existing v1media requests;strict supported-locale guard. New producers pass existing setting/frozenBrief locale. Missing historical metadata retains exact English wrapper;no provider field/schema changes."
+  },
+  "sources": [
+    {
+      "path": "src/i18n/chat-runtime-media.ts",
+      "sha256": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524"
+    },
+    {
+      "path": "src/components/character-interaction/useChatMedia.ts",
+      "sha256": "c8a1cde13aa59d7e0d96fabbe054b1761c54de36fb3e5cba9f504debc881f39d"
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-visuals.ts",
+      "sha256": "9d99dcd21fe6d3d5be26279eb3b0d9dece415d215521927e0483df75f8898360"
+    },
+    {
+      "path": "src/lib/product-production/media-adapters.ts",
+      "sha256": "929fde1a4a66def7c9f951809330aa19eb322e247701402dc8fdae2e74bf118c"
+    },
+    {
+      "path": "src/lib/product-production/production-executor.ts",
+      "sha256": "f637dbf3d90a38888435294ce484b314dae698b0428d51c91987795a31ed1a6d"
+    }
+  ],
+  "unchangedClassificationSource": {
+    "path": "src/lib/agent/run/harness-failure.ts",
+    "sha256": "74b1e417eebc3d2935a7e4eedcf9fd17ca061fc2d082668cd309055fd5e6ad5c"
+  },
+  "master": {
+    "rows": 77685,
+    "cells": 466110,
+    "sha256": "5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91",
+    "retainedRows": 77684,
+    "retainedCells": 466104,
+    "changedOldCells": 0,
+    "newCells": 6,
+    "sourceRows": 62554,
+    "newRow": [
+      "domain:project-source",
+      "/source_06491e90eb6bbe553678701f"
+    ],
+    "newLabelMeaning": "Structured field validation;one missing project-owned classification label completed in all6columns."
+  },
+  "resources": {
+    "keys": [
+      "/source_06491e90eb6bbe553678701f",
+      "/source_08fcd9f0316e59b30d4ce198",
+      "/source_32c191fccda2b058b1e4440d",
+      "/source_43de42b3b4b7260e666905ca",
+      "/source_4be2433f9a485e65de94fbfe",
+      "/source_4fa17bbf8a43c06a3d0c052d",
+      "/source_551962c53f26231ed02565b3",
+      "/source_61647679a411b048536eb197",
+      "/source_68a320dbbe739cd4d9ccd9db",
+      "/source_6e10d01e699206b505cd2b64",
+      "/source_78c1401f07be90477ca70875",
+      "/source_8f52c492d026a3539ceb62e7",
+      "/source_9101b63d6ae7b292f3eab845",
+      "/source_92a91a936f859302946d5e14",
+      "/source_93be4e38d44dc355dd0be717",
+      "/source_ae35c3febbf3dc223095cb0e",
+      "/source_b45137bbca1b0d9e64b89eb4",
+      "/source_b5ce6b28d449febff7ba929d",
+      "/source_d71af8e30831ff80b5f15ed0",
+      "/source_ddc21923aa8f96304fe2c123",
+      "/source_e4892fe2cdf12bbf8c624130",
+      "/source_ea662601be98ece3e8b2da75"
+    ],
+    "localeReads": 132,
+    "translationControls": 110,
+    "issues": 0,
+    "hosts": [
+      {
+        "host": "app",
+        "sourceKeys": 54491,
+        "retainedCells": 326934,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [
+          "/source_06491e90eb6bbe553678701f",
+          "/source_ae35c3febbf3dc223095cb0e"
+        ],
+        "newCells": 12
+      },
+      {
+        "host": "player",
+        "sourceKeys": 30217,
+        "retainedCells": 181296,
+        "changedRetainedCells": 0,
+        "removedAvailabilityCells": 0,
+        "removedAvailabilityKeys": [],
+        "addedAvailabilityKeys": [
+          "/source_ae35c3febbf3dc223095cb0e"
+        ],
+        "newCells": 6
+      }
+    ],
+    "retainedHostCells": 508230,
+    "newHostCells": 18,
+    "currentHostCells": 508248,
+    "nativeClientCellsUnchanged": 972
+  },
+  "canonicalIdentityReviews": [
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "d71af8e30831ff80b5f15ed09e0c87a2441ee9ef9e6ffa4c78eba107213fefe9",
+      "count": 1,
+      "key": "/source_d71af8e30831ff80b5f15ed0",
+      "line": 23
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "d24c10d37db0feea7bd73498118e280e6b33ca93f53f34d5e1cca1ba3e83730d",
+      "count": 1,
+      "key": "/source_93be4e38d44dc355dd0be717",
+      "line": 24
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "6707de42c29ddf4e778897f923f1aa645ac2859141345ce375df6baa39f42c72",
+      "count": 1,
+      "key": "/source_93be4e38d44dc355dd0be717",
+      "line": 24
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "ba2368f90cd51179cf509c93cba198e51df42bc77b7154919809fea22e7ed324",
+      "count": 1,
+      "key": "/source_b45137bbca1b0d9e64b89eb4",
+      "line": 25
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "9101b63d6ae7b292f3eab8457ccc1709b288c31141579b71c7acaa8dd7a6e45a",
+      "count": 1,
+      "key": "/source_9101b63d6ae7b292f3eab845",
+      "line": 33
+    }
+  ],
+  "boundaries": {
+    "rawIdentity": "Five exact original string/fragment positions are key-bound ProjectCopyText identities for unchanged checkpoint bytes andknown failure matching. All12classes/bothoutcomes are rendered with6locale resources;Chinese native text is byte-equal tooriginal. These are not display fallbacks.",
+    "recoveredFailures": "This run/generation/step/attempt andrequest key must match an exact retained tool-result after its model.requested event. Original classification label,validcode/retryability/fingerprint,outcome/status andfull legacy issue must agree;ambiguous ormissing exact evidence uses only a native generic display. Status/checkpoints/retry authority never change.",
+    "uiErrors": "Fixed project/domain/core errors retain their identities across language changes. Unknown external error messages are captured once andstayexact;non-error fallback andpending notice are native.",
+    "providerWrapper": "Only the fixed Avoid wrapper is localized. Positive/negative author prompts are unchanged parameters;empty-negative andmetadata-free historical requests retain original bytes. The currentsetting is not reread during provider dispatch.",
+    "governance": "Registered Skill/Context Gateway,durable request/response hashes,unknown-outcome handling,bounded explicitretry,receipt/media ownership andauthor adoption are retained."
+  },
+  "proofRefresh": {
+    "unchangedNativePromptOrigins": 1972,
+    "newOriginsAccepted": 0,
+    "manifests": [
+      {
+        "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+        "before": "5453d6c2b70a9ef87764f2fa1d25efd5ff2a3e99bd2a9046863ec16c52ed48d5",
+        "after": "40b7526d6cc29dd543a84a805953cad142849dcb0af139d76547e17005bec1fe",
+        "bindings": 1258
+      },
+      {
+        "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+        "before": "87a4d064e9bfe0490a3758d23d31e6f33242156325eea54d8fe457824ae123e3",
+        "after": "e4a9daf0548bee487cf2d1ee082c7ee6127e2af6b0f4b22233bf022714e4e483",
+        "bindings": 714
+      }
+    ],
+    "documentProjectionBytesUnchanged": true,
+    "sourceIndexOtherwiseRefreshed": false
+  },
+  "verification": {
+    "distinctVitestCases": 29,
+    "breakdown": {
+      "failureAndIssuePure": 2,
+      "providerWrapperPure": 2,
+      "existingProviderAdapters": 11,
+      "runtimeVisuals": 9,
+      "actualMediaHook": 5
+    },
+    "reuse": "Initial27passing cases retained;only the resource-loading timeout andchangedfailure/UI/Chinese-parity cases rerun. Pure six-resource test allows20sforfirst local shard loading;no assertion weakened.",
+    "nodeRoutingCases": 149,
+    "strictApp": true,
+    "strictAffectedTests": true,
+    "zeroWarningLint": true,
+    "sourceReviewGateExpectedExactCanonicalPositions": 5,
+    "actualFailureCases": "Shared English confirmed503 andunknown-outcome paths;German reread preserves checkpoint bytes andadds0providercalls. Missing exact failure fixture keeps status/rawcheckpoints andshowsnativegeneric text. ActualReact error switching keeps fixed identities andunknown messagegetter reads1.",
+    "irReceipt": {
+      "path": "tests/acceptance/narrative-world/ir-contract-20261211-inline-labels-v1.json",
+      "sha256": "202f0e888e18ee09f05b1c4dde5c63b2b4a61335f814298862192c15c7cb2929",
+      "inputHashesVerified": 21,
+      "rerunCases": 0
+    },
+    "modelCalls": 0,
+    "externalNetworkCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "fullTableGate": {
+    "rows": 77685,
+    "missingTranslations": 0,
+    "unboundSourceRows": 62554,
+    "catalogDifferences": 0,
+    "passed": false,
+    "reason": "Unchanged whole-source acceptance gate;the existing62554source rows stillrequirefullreconciliation."
+  },
+  "remaining": [
+    "Thisbatch closes fixed chatvisual failure/UI messages andone sharedprovider wrapper;other full generation/review/repair prompts andhistorical source recovery remain.",
+    "Base49e861bd9source snapshot plus714origin reconciliation retains28387raw markers;laternative/technical/14request andthis22key delta remain separatelyproved,notcompletion percentages.",
+    "Other projectdefaults,clients/players,42media,875snapshot language-rule markers andwhole-project/platform acceptance remain;foreignLocalesReady:false."
+  ],
+  "delivery": {
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

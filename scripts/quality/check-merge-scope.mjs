@@ -149,9 +149,17 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => /^src\/lib\/agent\/(?:longform-start-plan|orchestrator)\.ts$/.test(path)))
     units.push('tests/regression/R-I18N-longform-start-plan.test.ts')
   if (paths.some(path => /^src\/lib\/character-interaction\/runtime-visual(?:s|-context)\.ts$/.test(path)
-    || path === 'src/components/character-interaction/useChatMedia.ts' || path === 'src/lib/registry/context-sources.ts')) {
+    || path === 'src/components/character-interaction/useChatMedia.ts' || path === 'src/lib/registry/context-sources.ts'
+    || path === 'src/i18n/chat-runtime-media.ts')) {
     units.push('tests/regression/R-CHAT-07-runtime-visuals.test.ts')
     units.push('tests/regression/R-CHAT-07-media-player.test.tsx')
+  }
+  if (paths.some(path => ['i18n/translations.json', 'src/i18n/chat-runtime-media.ts', 'src/i18n/project-copy-value.ts',
+    'src/lib/agent/run/harness-failure.ts'].includes(path))) units.push('tests/regression/R-I18N-chat-runtime-media.test.ts')
+  if (paths.some(path => ['i18n/translations.json', 'src/lib/product-production/media-adapters.ts',
+    'src/lib/product-production/production-executor.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-media-request-language.test.ts')
+    if (!paths.includes('i18n/translations.json')) units.push('tests/regression/R-PRODUCTPROD1E-media-adapters.test.ts')
   }
   if (paths.some(path => ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts',
     'i18n/translations.json'].includes(path) || /^src\/i18n\/project-copy\/.*\.json$/.test(path))) {

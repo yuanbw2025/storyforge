@@ -68,7 +68,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "5453d6c2b70a9ef87764f2fa1d25efd5ff2a3e99bd2a9046863ec16c52ed48d5",
+      "manifestHash": "40b7526d6cc29dd543a84a805953cad142849dcb0af139d76547e17005bec1fe",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -95,7 +95,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "87a4d064e9bfe0490a3758d23d31e6f33242156325eea54d8fe457824ae123e3",
+      "manifestHash": "e4a9daf0548bee487cf2d1ee082c7ee6127e2af6b0f4b22233bf022714e4e483",
       "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
       "locales": [
         "zh-CN",
@@ -150,6 +150,12 @@
       "files": 5,
       "bindings": 714,
       "boundary": "Only the five unchanged source files reconciled; other sources retain the recorded base snapshot."
+    },
+    {
+      "atHead": "54e26a963",
+      "kind": "unchanged-origins-master-evidence-hash-refresh",
+      "bindings": 1972,
+      "reason": "One unrelated six-column classification label added;prompt definitions,translations,consumers andallprojectionfields unchanged. No neworigins accepted."
     }
   ]
 }

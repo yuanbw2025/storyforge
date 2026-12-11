@@ -82,6 +82,11 @@
           "batch": "full-source-refresh-20261211",
           "proof": "tests/fixtures/i18n/full-source-refresh-20261211.json",
           "result": "Current49e861bd9source census:26466files/members,78929positions,43223direct reads(+3670),5347docs/1258novel origins,29101raw review markers.Zero missing source rows/translations/parse/uncollected Han.21366current file hashes and5014archive members;86derived resources separately proved.Master preserved;7retired availability keys perhost removed,508230runtime cells/12host-locale loads validated.No business/model replay;42media/875rules andwhole acceptance remain pending."
+        },
+        {
+          "batch": "media-failure-presentation-20261211",
+          "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
         }
       ],
       "openIssues": []
@@ -185,6 +190,11 @@
           "batch": "request-defaults-integration-20261211",
           "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
           "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
+        },
+        {
+          "batch": "media-failure-presentation-20261211",
+          "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
         }
       ],
       "openIssues": []
@@ -329,6 +339,11 @@
           "batch": "request-defaults-integration-20261211",
           "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
           "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
+        },
+        {
+          "batch": "media-failure-presentation-20261211",
+          "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
         }
       ],
       "openIssues": [
@@ -746,6 +761,11 @@
           "batch": "request-defaults-integration-20261211",
           "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
           "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
+        },
+        {
+          "batch": "media-failure-presentation-20261211",
+          "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
         }
       ],
       "openIssues": []
@@ -992,6 +1012,11 @@
           "commit": "9cc9ef5e2db38ba933410ae9f457b2218073f3f1",
           "batch": "source-copy-111",
           "result": "457exact additions reviewed with native behavior checks; compact64copy paths and font-notice archives verified. Full migration remains pending."
+        },
+        {
+          "batch": "media-failure-presentation-20261211",
+          "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
         }
       ],
       "openIssues": [
@@ -1158,7 +1183,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "batch": "media-failure-presentation-20261211",
+          "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "result": "Native fixedfailure/provider wrapping integrated witholdraw evidence,unknown author text andretryauthority retained;fullproject acceptancepending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -11921,6 +11952,29 @@
         "Chat visual old failure issue strings,hook failure display andthe provider adapter Avoid wrapper still need native readers;thisbatchdoesnot claimthewhole visual product isaccepted.",
         "Other client/player surfaces,42media,875snapshot locale-rule markers andwhole-project/platform acceptance remain. Full62553source-row gate stays strict;foreignLocalesReady:false."
       ]
+    },
+    {
+      "id": "media-failure-presentation-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "54e26a963",
+      "status": "fixed-visual-failures-andcaptured-provider-wrapper-integrated;whole-project-incomplete",
+      "scope": [
+        "22keys/132locale reads/110source controls;all12failure classes andfixedruntime notices native;rawcheckpoints andunknownexternaldiagnostics retained.",
+        "Optionalcapturedrequestlocale andnativeAvoid/defaultnegative wrapper;oldmetadata-free requests exact. One missing schema label adds6cells;old466104master/508230hostcells unchanged,host+18availabilitycells.",
+        "Five exact rawidentity spans source-reviewed;1972unchanged prompt origins only refreshmaster-evidence hashes;documents unchanged."
+      ],
+      "evidence": [
+        {
+          "command": "29distinctVitest cases,149Node routing,types/lint/resources/sourcegate",
+          "result": "Passed targetedcases;globaltablegate remains62554unbound withmissing0/catalogDifferences0. No actualmodel/network/window/build."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+      "remaining": [
+        "Thisbatch closes fixed chatvisual failure/UI messages andone sharedprovider wrapper;other full generation/review/repair prompts andhistorical source recovery remain.",
+        "Base49e861bd9source snapshot plus714origin reconciliation retains28387raw markers;laternative/technical/14request andthis22key delta remain separatelyproved,notcompletion percentages.",
+        "Other projectdefaults,clients/players,42media,875snapshot language-rule markers andwhole-project/platform acceptance remain;foreignLocalesReady:false."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -11956,7 +12010,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "Master77684rows,all6columns complete,missing0. Base49e861bd9:26466files/members,78929positions,43223direct readers,5347docs;exact714builtin origins reconcile to1972native prompt origins and28387raw review markers. Later28native readers/5technical classifications separately proved. App54489/player30216keys,508230cells and master466104cells unchanged. Markers are not defect counts/completion percent;42media/875rules and full project acceptance remain;foreignLocalesReady:false.",
+    "translationStatus": "Master77685rows/466110cells,all6columns complete,missing0. One fixed schema label added;old77684rows unchanged. App54491/player30217keys/508248cells;old508230cells retained,+18availabilitycells. Native972cells unchanged. Base49e861bd9and714origin reconciliation keep28387raw markers/1972native origins;later28native/5technical/14request/22key deltas separatelyproved. Counts are notdefects/completionpercentages. Full62554source-row gate,42media/875rules andwholeproject acceptance remain;foreignLocalesReady:false.",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -12712,6 +12766,17 @@
       "sourceIndexReplaced": false,
       "masterChangedCells": 0,
       "hostChangedCells": 0,
+      "wholeProjectAccepted": false
+    },
+    "latestMediaFailureBatch": {
+      "proof": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+      "masterRows": 77685,
+      "sourceRows": 62554,
+      "keys": 22,
+      "appKeys": 54491,
+      "playerKeys": 30217,
+      "currentHostCells": 508248,
+      "sourceIndexOtherwiseRefreshed": false,
       "wholeProjectAccepted": false
     }
   }

@@ -24802,6 +24802,136 @@
           "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
         }
       ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "d71af8e30831ff80b5f15ed09e0c87a2441ee9ef9e6ffa4c78eba107213fefe9",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original identity fragment for /source_d71af8e30831ff80b5f15ed0 in the ProjectCopyText failure factory. Original bytes are retained only in checkpoints/matching;known failure andUI display use native formatters. Six-locale/class/outcome/Chinese-byte-parity andactualfailure/UI tests bind this exact source/count;no whole-file orunknown-author exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "sha256": "28d3fb490831c349512671ca4a7f51f2d312703765f0548423ee32d211f9c4ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-media.test.ts",
+          "sha256": "7114bc56085d216832ab07d1b92f219d79f342f95229a75a80aade9a98a2b5cb"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-runtime-visuals.test.ts",
+          "sha256": "af401b2cca8bebbda62b4469ae2798932e7e14683f9b9cc1dd10deb7ca73cc89"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-media-player.test.tsx",
+          "sha256": "b9e8a4f8d881fb7b733b261e4098d65ffb6acb444adda187ad7ee4cbe4082128"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "d24c10d37db0feea7bd73498118e280e6b33ca93f53f34d5e1cca1ba3e83730d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original identity fragment for /source_93be4e38d44dc355dd0be717 in the ProjectCopyText failure factory. Original bytes are retained only in checkpoints/matching;known failure andUI display use native formatters. Six-locale/class/outcome/Chinese-byte-parity andactualfailure/UI tests bind this exact source/count;no whole-file orunknown-author exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "sha256": "28d3fb490831c349512671ca4a7f51f2d312703765f0548423ee32d211f9c4ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-media.test.ts",
+          "sha256": "7114bc56085d216832ab07d1b92f219d79f342f95229a75a80aade9a98a2b5cb"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-runtime-visuals.test.ts",
+          "sha256": "af401b2cca8bebbda62b4469ae2798932e7e14683f9b9cc1dd10deb7ca73cc89"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-media-player.test.tsx",
+          "sha256": "b9e8a4f8d881fb7b733b261e4098d65ffb6acb444adda187ad7ee4cbe4082128"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "6707de42c29ddf4e778897f923f1aa645ac2859141345ce375df6baa39f42c72",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original identity fragment for /source_93be4e38d44dc355dd0be717 in the ProjectCopyText failure factory. Original bytes are retained only in checkpoints/matching;known failure andUI display use native formatters. Six-locale/class/outcome/Chinese-byte-parity andactualfailure/UI tests bind this exact source/count;no whole-file orunknown-author exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "sha256": "28d3fb490831c349512671ca4a7f51f2d312703765f0548423ee32d211f9c4ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-media.test.ts",
+          "sha256": "7114bc56085d216832ab07d1b92f219d79f342f95229a75a80aade9a98a2b5cb"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-runtime-visuals.test.ts",
+          "sha256": "af401b2cca8bebbda62b4469ae2798932e7e14683f9b9cc1dd10deb7ca73cc89"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-media-player.test.tsx",
+          "sha256": "b9e8a4f8d881fb7b733b261e4098d65ffb6acb444adda187ad7ee4cbe4082128"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "ba2368f90cd51179cf509c93cba198e51df42bc77b7154919809fea22e7ed324",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original identity fragment for /source_b45137bbca1b0d9e64b89eb4 in the ProjectCopyText failure factory. Original bytes are retained only in checkpoints/matching;known failure andUI display use native formatters. Six-locale/class/outcome/Chinese-byte-parity andactualfailure/UI tests bind this exact source/count;no whole-file orunknown-author exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "sha256": "28d3fb490831c349512671ca4a7f51f2d312703765f0548423ee32d211f9c4ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-media.test.ts",
+          "sha256": "7114bc56085d216832ab07d1b92f219d79f342f95229a75a80aade9a98a2b5cb"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-runtime-visuals.test.ts",
+          "sha256": "af401b2cca8bebbda62b4469ae2798932e7e14683f9b9cc1dd10deb7ca73cc89"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-media-player.test.tsx",
+          "sha256": "b9e8a4f8d881fb7b733b261e4098d65ffb6acb444adda187ad7ee4cbe4082128"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/chat-runtime-media.ts",
+      "contentHash": "269af22cfef2d726044e0c3315949de4615632ce151139163ce57c68a3504524",
+      "literalHash": "9101b63d6ae7b292f3eab8457ccc1709b288c31141579b71c7acaa8dd7a6e45a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original identity fragment for /source_9101b63d6ae7b292f3eab845 in the ProjectCopyText failure factory. Original bytes are retained only in checkpoints/matching;known failure andUI display use native formatters. Six-locale/class/outcome/Chinese-byte-parity andactualfailure/UI tests bind this exact source/count;no whole-file orunknown-author exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/media-failure-presentation-20261211.json",
+          "sha256": "28d3fb490831c349512671ca4a7f51f2d312703765f0548423ee32d211f9c4ea"
+        },
+        {
+          "path": "tests/regression/R-I18N-chat-runtime-media.test.ts",
+          "sha256": "7114bc56085d216832ab07d1b92f219d79f342f95229a75a80aade9a98a2b5cb"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-runtime-visuals.test.ts",
+          "sha256": "af401b2cca8bebbda62b4469ae2798932e7e14683f9b9cc1dd10deb7ca73cc89"
+        },
+        {
+          "path": "tests/regression/R-CHAT-07-media-player.test.tsx",
+          "sha256": "b9e8a4f8d881fb7b733b261e4098d65ffb6acb444adda187ad7ee4cbe4082128"
+        }
+      ]
     }
   ]
 }

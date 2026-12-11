@@ -5,6 +5,8 @@ import {act, createElement} from 'react'
 import {createRoot} from 'react-dom/client'
 import {useChatMedia, type ChatMediaView} from '../../src/components/character-interaction/useChatMedia'
 import * as visualRuntime from '../../src/lib/character-interaction/runtime-visuals'
+import {chatRuntimeVisualFailureCopyV1} from '../../src/i18n/chat-runtime-media'
+import * as artifacts from '../../src/lib/memory/artifact-store'
 import {AIError} from '../../src/lib/types'
 import {db} from '../../src/lib/db/schema'
 import {seedChatMediaPlayerFixture} from '../helpers/chat-media-fixture'
@@ -170,14 +172,35 @@ it('uses reviewed visible situation observations, while private results and hear
 })
 
 it('retains a failed request without retrying it or substituting a placeholder', async () => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  expect(await changeLanguage('en')).toBe(true)
   const f = await playable(), provider = capability(true)
   const first = await generateChatRuntimeVisualsV1({scope: f.scope, sessionId: f.sessionId, capability: provider.value})
   expect(first.map(job => job.status)).toEqual(['failed']); expect(first[0].asset).toBeNull()
+  expect(first[0].issue).toBe(chatRuntimeVisualFailureCopyV1('provider', false, 503).formatNative('en'))
+  const checkpoints = JSON.stringify(await db.agentRunCheckpoints.toArray())
+  expect(await changeLanguage('de')).toBe(true)
+  expect((await readChatRuntimeVisualJobsV1(f.scope, f.sessionId))[0].issue).toBe(chatRuntimeVisualFailureCopyV1('provider', false, 503).formatNative('de'))
+  expect(JSON.stringify(await db.agentRunCheckpoints.toArray())).toBe(checkpoints)
+  expect(provider.outgoing).toHaveLength(1)
+  const originalRead = artifacts.readAgentRunArtifactExactV1
+  const unavailableEvidence = vi.spyOn(artifacts, 'readAgentRunArtifactExactV1').mockImplementation(async input => {
+    const text = await originalRead(input)
+    if (input.artifactKind === 'tool-result' && JSON.parse(text).failure) throw Error('FIXTURE_EXACT_FAILURE_UNAVAILABLE')
+    return text
+  })
+  try {
+    const retained = (await readChatRuntimeVisualJobsV1(f.scope, f.sessionId))[0]
+    expect(retained.status).toBe('failed')
+    expect(retained.issue).toBe(projectCopyTranslator('de').text('/source_9101b63d6ae7b292f3eab845'))
+    expect(JSON.stringify(await db.agentRunCheckpoints.toArray())).toBe(checkpoints)
+    expect(provider.outgoing).toHaveLength(1)
+  } finally {unavailableEvidence.mockRestore()}
   // An explicit later call may fill the other slot, but cannot resend the failed one.
   await generateChatRuntimeVisualsV1({scope: f.scope, sessionId: f.sessionId, capability: provider.value})
   expect(new Set(provider.outgoing.map(request => request.requestId)).size).toBe(2)
   expect(await db.productMediaAssets.where('productRuntimeSessionId').equals(f.sessionId).count()).toBe(0)
-})
+}, 15000)
 
 it('keeps committed observations usable after branch sequence rebasing without changing the parent request', async () => {
   const f = await playable(), before = await readProductRuntimeStateVersion(f.sessionId)
@@ -192,15 +215,22 @@ it('keeps committed observations usable after branch sequence rebasing without c
 })
 
 it('keeps a transport interruption unknown and never resends that request', async () => {
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  expect(await changeLanguage('en')).toBe(true)
   const f = await playable(), provider = capability('unknown')
   const jobs = await generateChatRuntimeVisualsV1({scope: f.scope, sessionId: f.sessionId, capability: provider.value})
   expect(jobs[0].status).toBe('unknown')
-  expect(jobs[0].issue).toContain('尚未确认')
+  expect(jobs[0].issue).toBe(chatRuntimeVisualFailureCopyV1('provider', true).formatNative('en'))
+  const checkpoints = JSON.stringify(await db.agentRunCheckpoints.toArray())
+  expect(await changeLanguage('de')).toBe(true)
+  expect((await readChatRuntimeVisualJobsV1(f.scope, f.sessionId))[0].issue).toBe(chatRuntimeVisualFailureCopyV1('provider', true).formatNative('de'))
+  expect(JSON.stringify(await db.agentRunCheckpoints.toArray())).toBe(checkpoints)
+  expect(provider.outgoing).toHaveLength(1)
   expect((await db.agentRuns.get(jobs[0].runId))?.status).toBe('paused')
   await generateChatRuntimeVisualsV1({scope: f.scope, sessionId: f.sessionId, capability: provider.value})
   expect(provider.outgoing).toHaveLength(2)
   expect(provider.outgoing[1].body.prompt).not.toBe(provider.outgoing[0].body.prompt)
-})
+}, 15000)
 
 it('explicitly creates a new bounded attempt after a confirmed failure, retaining the old record', async () => {
   const f = await playable(), failed = capability(true), working = capability()

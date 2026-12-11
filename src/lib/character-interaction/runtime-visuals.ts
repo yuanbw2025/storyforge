@@ -1,8 +1,10 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { getLang } from '../../i18n'
-import { projectCopyTranslator } from '../../i18n/project-copy'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../i18n/project-copy'
+import {chatRuntimeVisualFailureCopyV1} from '../../i18n/chat-runtime-media'
+import type {ProjectCopyFragment} from '../../i18n/project-copy-value'
 import {AIError} from '../types'
-import {classifyHarnessFailureV1, type HarnessFailureClassV1} from '../agent/run/harness-failure'
+import {classifyHarnessFailureV1, HARNESS_FAILURE_CLASSES_V1, HARNESS_FAILURE_LABELS_V1, type HarnessFailureClassV1} from '../agent/run/harness-failure'
 import {db} from '../db/schema'
 import type {AgentRunEventTypeV1, ProductMediaAsset, WorkspaceScope} from '../types'
 import {assembleContext} from '../registry/assemble-context'
@@ -62,7 +64,6 @@ interface VisualResult {
 }
 interface SavedVisualResult {result: VisualResult; artifactHash: string; outputHash: string}
 const visualAssetKey = (requestKey: string, attempt: number) => `chat.runtime.${requestKey}${attempt > 1 ? `.attempt-${attempt}` : ''}`
-const pendingVerification = '原图片已保存，可直接查看；补齐时会核验原图片，不会重新请求同一张。'
 
 async function visualToolResults(snapshot: AgentRunSnapshotV1) {
   const contents: Array<{body: unknown; artifactHash: string; sequence: number}> = []
@@ -78,6 +79,31 @@ async function visualToolResults(snapshot: AgentRunSnapshotV1) {
     } catch { /* Missing or damaged exact evidence cannot authorize a receipt. */ }
   }
   return contents
+}
+
+/** A display projection from this run's exact recorded failure, never a
+ * language guess or a rewrite of checkpoints and unknown diagnostics. */
+async function visualFailureCopy(snapshot: AgentRunSnapshotV1, payload: VisualPayload): Promise<ProjectCopyFragment | undefined> {
+  const requested = snapshot.events.find(event => event.type === 'model.requested'
+    && event.generation === snapshot.projection.generation && event.payload.stepId === STEP && event.payload.attempt === 1)
+  if (!requested || !payload.issue) return undefined
+  const copies: ProjectCopyFragment[] = []
+  for (const {body, sequence} of await visualToolResults(snapshot)) {
+    if (sequence <= requested.sequence || !body || typeof body !== 'object' || Array.isArray(body)) continue
+    const saved = body as {requestKey?: unknown; outcome?: unknown; status?: unknown; failure?: unknown}
+    if (saved.requestKey !== payload.request.key || saved.outcome !== 'unknown' && saved.outcome !== 'failed'
+      || saved.outcome !== (payload.status === 'failed' ? 'failed' : payload.status === 'requested' ? 'unknown' : '')
+      || saved.status !== undefined && (typeof saved.status !== 'number' || !Number.isFinite(saved.status))) continue
+    if (!saved.failure || typeof saved.failure !== 'object' || Array.isArray(saved.failure)) continue
+    const failure = saved.failure as {version?: unknown; failureClass?: unknown; label?: unknown; code?: unknown; retryable?: unknown; fingerprint?: unknown}
+    if (failure.version !== 1 || !HARNESS_FAILURE_CLASSES_V1.includes(failure.failureClass as HarnessFailureClassV1)
+      || failure.label !== HARNESS_FAILURE_LABELS_V1[failure.failureClass as HarnessFailureClassV1]
+      || typeof failure.code !== 'string' || typeof failure.retryable !== 'boolean'
+      || typeof failure.fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(failure.fingerprint)) continue
+    const copy = chatRuntimeVisualFailureCopyV1(failure.failureClass as HarnessFailureClassV1, saved.outcome === 'unknown', saved.status as number | undefined)
+    if (String(copy) === payload.issue) copies.push(copy)
+  }
+  return copies.length === 1 ? copies[0] : undefined
 }
 
 async function readVisualResult(snapshot: AgentRunSnapshotV1, payload: VisualPayload): Promise<SavedVisualResult | null> {
@@ -140,8 +166,10 @@ interface DurableVisualJob {
   proof: SavedVisualResult | null
 }
 
-async function readDurableVisualJobs(scope: WorkspaceScope, sessionId: number): Promise<DurableVisualJob[]> {
+async function readDurableVisualJobs(scope: WorkspaceScope, sessionId: number, locale = getLang()): Promise<DurableVisualJob[]> {
   scope = {...scope}
+  await prepareProjectCopyLocale(locale)
+  const copy = projectCopyTranslator(locale)
   const session = await db.productRuntimeSessions.get(sessionId)
   if (!session || session.kind !== 'character-interaction' || session.projectId !== scope.projectId || session.workId !== scope.workId || session.worldId !== scope.worldId) throw new SfProjectCopyError("/source_f9612f1fa2d63a250395fc5f", '聊天图片不属于当前存档')
   const runs = (await db.agentRuns.where('productRuntimeSessionId').equals(sessionId).toArray()).filter(run => run.contractJson.includes(`"skillId":"${SKILL}"`))
@@ -173,15 +201,17 @@ async function readDurableVisualJobs(scope: WorkspaceScope, sessionId: number): 
     const locallyRecoverable = asset && proof && visualAssetHasProof(asset, proof)
       && ['running', 'paused', 'recovering', 'verifying'].includes(snapshot.projection.state)
       && !snapshot.events.some(event => event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound')
+    const failureCopy = !owned.length && payload.issue ? await visualFailureCopy(snapshot, payload) : undefined
     jobs.push({
       snapshot, payload, proof: locallyRecoverable ? proof : null,
       job: {
         runId: run.id!, request: payload.request, asset,
         status: asset ? 'available' : payload.status === 'failed' && !owned.length ? 'failed' : 'unknown',
         issue: asset
-          ? locallyRecoverable ? pendingVerification
-            : payload.status === 'failed' ? '原图片已保存，原运行的终验未补齐；不会重新请求同一张。' : null
-          : owned.length ? '原图片已保存但证据暂不可核验；不会重新请求同一张。' : payload.issue,
+          ? locallyRecoverable ? copy.text('/source_4fa17bbf8a43c06a3d0c052d')
+            : payload.status === 'failed' ? copy.text('/source_b5ce6b28d449febff7ba929d') : null
+          : owned.length ? copy.text('/source_92a91a936f859302946d5e14')
+            : failureCopy?.formatNative(locale) ?? (payload.issue ? copy.text('/source_9101b63d6ae7b292f3eab845') : payload.issue),
       },
     })
   }
@@ -276,7 +306,7 @@ export async function generateChatRuntimeVisualsV1(input: {
       || assembled.sourceEvidence?.some(source => source.delivery !== 'full')) throw new SfProjectCopyError("/source_dff810ec2a5f8b6d7c42454d", '当前画面资料无法完整读取，未调用图片服务')
     const context = JSON.parse(assembled.segments[0].content) as ChatRuntimeVisualContextV1
     const copy = projectCopyTranslator(locale)
-    const before = await readDurableVisualJobs(input.scope, input.sessionId)
+    const before = await readDurableVisualJobs(input.scope, input.sessionId, locale)
     for (const saved of before) {
       if (input.signal?.aborted) return before.map(item => item.job)
       if (!saved.proof || !saved.job.asset) continue
@@ -322,6 +352,7 @@ export async function generateChatRuntimeVisualsV1(input: {
         slotAttempt, explicitRetry: slotAttempt > 1}
       snapshot = await checkpoint(input.scope, snapshot, payload)
       const mediaRequest: ProductMediaRequestV1 = {schema: 'storyforge.product-media-request', version: 1,
+        instructionLocale: locale,
         requestId: `chat-visual-${snapshot.run.id}`, adapterId: capability.adapter.capability.adapterId, mediaClass: 'image', mediaKind: request.kind,
         requirementKey: 'chat.runtime.image', artifactKey: visualAssetKey(request.key, slotAttempt), prompt: request.prompt,
         negativePrompt: copy.text('/source_57738bc3f2c0b97e5220dc83'), count: 1,
@@ -377,7 +408,7 @@ export async function generateChatRuntimeVisualsV1(input: {
         const status = cause instanceof AIError ? cause.status : undefined
         const unknown = stage === 'provider' && !(typeof status === 'number' && status >= 400)
         payload.status = unknown ? 'requested' : 'failed'
-        payload.issue = `${unknown ? '图片请求结果尚未确认' : `图片${evidence.label}未完成${status ? `（HTTP ${status}）` : ''}`}；已保留请求，没有自动重发。可继续聊天。`
+        payload.issue = String(chatRuntimeVisualFailureCopyV1(evidence.failureClass, unknown, status))
         // Only a safe classification/fingerprint is retained; provider error
         // bodies can contain endpoint credentials and must not enter evidence.
         snapshot = (await recordAgentRunArtifactV1({scope: input.scope, runId: snapshot.run.id, productRuntimeSessionId: input.sessionId,

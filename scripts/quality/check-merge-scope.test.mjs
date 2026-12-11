@@ -1639,6 +1639,14 @@ test('runtime visual language changes select request identity, saved output and 
   }
 })
 
+test('media failure identities and captured provider wrappers keep translation-only work on pure checks', () => {
+  for (const file of ['src/i18n/chat-runtime-media.ts', 'src/lib/agent/run/harness-failure.ts', 'i18n/translations.json'])
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-chat-runtime-media.test.ts'))
+  for (const file of ['src/lib/product-production/media-adapters.ts', 'src/lib/product-production/production-executor.ts', 'i18n/translations.json'])
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-media-request-language.test.ts'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-CHAT-07-runtime-visuals.test.ts'))
+})
+
 test('constitution extraction changes select saved-locale recovery and keep translation-only changes on resource checks', () => {
   for (const file of ['src/lib/fact-ledger/setting-assertions.ts', 'src/lib/agent/run/constitution-extraction-durable.ts', 'src/lib/registry/canon-assertion-source-registry.ts', 'src/i18n/constitution-source-labels.ts', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'), file)

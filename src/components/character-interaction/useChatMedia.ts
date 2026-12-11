@@ -1,6 +1,8 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {useEffect, useRef, useState} from 'react'
 import {useTranslation} from '../../i18n'
+import {captureChatMediaIssueV1, displayChatMediaIssueV1, type ChatMediaIssueV1} from '../../i18n/chat-runtime-media'
+import {projectCopyTranslator} from '../../i18n/project-copy'
 import type {CharacterInteractionRuntimeState, ProductRuntimeSession, WorkspaceScope} from '../../lib/types'
 import {productRuntimeSourceForSessionV1, resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
 import {chatMediaFrameV1} from '../../lib/character-interaction/media-contract'
@@ -25,7 +27,7 @@ const empty = (): ChatMediaView => ({background: null, avatars: {}, portraits: [
 export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRuntimeSession | null; interaction: CharacterInteractionRuntimeState | null; enabled: boolean; busy?: boolean}): ChatMediaView {
   const {lang} = useTranslation()
   const {scope, session, interaction, enabled} = input, scene = interaction?.activeScene
-  const [refresh, setRefresh] = useState(0), [running, setRunning] = useState(false), [issue, setIssue] = useState('')
+  const [refresh, setRefresh] = useState(0), [running, setRunning] = useState(false), [issue, setIssue] = useState<ChatMediaIssueV1>('')
   const [paused, setPaused] = useState(false)
   const observed = useRef<{sessionId: number | undefined; sequence: number} | null>(null)
   const controller = useRef<AbortController | null>(null)
@@ -45,7 +47,7 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
     const abort = new AbortController(); controller.current = abort
     setRunning(true); setIssue('')
     void generateChatRuntimeVisualsV1({scope, sessionId: session.id, signal: abort.signal, retryFailed, onProgress: () => {if (controller.current === abort) setRefresh(value => value + 1)}})
-      .catch(cause => {if (!abort.signal.aborted) setIssue(cause instanceof Error ? cause.message : '画面暂不可用，可继续聊天')})
+      .catch(cause => {if (!abort.signal.aborted) setIssue(captureChatMediaIssueV1(cause))})
       .finally(() => {if (controller.current === abort) {setRunning(false); setRefresh(value => value + 1)}})
   }
   useEffect(() => {
@@ -95,7 +97,7 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
           const job = latest.get(request.key)
           if (job?.issue) currentIssue ||= job.issue
           if (job && job.status !== 'available') {
-            currentIssue ||= '有图片请求的结果尚未确认；没有自动重发。'
+            currentIssue ||= projectCopyTranslator(lang).text('/source_78c1401f07be90477ca70875')
             canRetry ||= job.status === 'failed' && jobs.filter(item => item.request.key === request.key).length < 3 && count < design.runtime.maximumImages
           }
           if (!job?.asset || job.status !== 'available') continue
@@ -119,7 +121,7 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
     return () => {cancelled = true; resolver?.dispose(); runtimeUrls.forEach(url => URL.revokeObjectURL(url))}
   }, [identity]) // eslint-disable-line react-hooks/exhaustive-deps -- identity binds every source and selection used by this read
   const view = loaded.identity === identity ? loaded.view : empty()
-  return loaded.identity === identity && loaded.runtimeAllowed ? {...view, runtime: {running, paused, issue: issue || loaded.issue || '', count: loaded.count ?? 0,
+  return loaded.identity === identity && loaded.runtimeAllowed ? {...view, runtime: {running, paused, issue: displayChatMediaIssueV1(lang, issue) || loaded.issue || '', count: loaded.count ?? 0,
     update: () => update(), retry: loaded.canRetry ? () => update(true) : undefined,
     toggle: () => {localStorage.setItem(`storyforge:chat-visual-paused:${session?.id}`, String(!paused)); setPaused(!paused); if (!paused) controller.current?.abort()}}} : view
 }
