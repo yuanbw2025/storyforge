@@ -23,18 +23,15 @@ async function until(read, label) {
   throw new Error('VS Code did not observe ' + label)
 }
 
-const normalized = value => value.toLowerCase().replace(/[^a-z0-9]/g, '')
-
 async function toolsFor(marker) {
-  const suffix = normalized(marker)
-  const selected = await until(() => vscode.lm.tools.find(item => normalized(item.name).endsWith(suffix)), marker)
-  const prefix = normalized(selected.name).slice(0, -suffix.length)
-  const named = () => new Map(vscode.lm.tools.flatMap(tool => {
-    const name = normalized(tool.name)
-    return name.startsWith(prefix) ? [[name.slice(prefix.length), tool.name]] : []
-  }))
-  return { named, async invoke(name, input) {
-    const actualName = await until(() => named().get(normalized(name)), name)
+  const selected = await until(() => vscode.lm.tools.find(item => item.name.endsWith(marker)), marker)
+  const prefix = selected.name.slice(0, -marker.length)
+  // The pinned VS Code tool host caps the server-qualified identifier at 64 characters.
+  const qualifiedName = name => (prefix + name).slice(0, 64)
+  const listed = () => new Set(vscode.lm.tools.map(tool => tool.name).filter(name => name.startsWith(prefix)))
+  return { qualifiedName, listed, async invoke(name, input) {
+    const actualName = qualifiedName(name)
+    await until(() => listed().has(actualName) || undefined, name)
     const invocation = await vscode.lm.invokeTool(actualName, { input, toolInvocationToken: undefined })
     for (const part of invocation.content) {
       if (!(part instanceof vscode.LanguageModelTextPart)) continue
@@ -102,15 +99,29 @@ exports.run = async () => {
     const project = await toolsFor('storyforge_workspace_get')
     const expected = JSON.parse(await fs.readFile(path.join(process.env.STORYFORGE_VSCODE_PROBE_DIR, 'project-expected-tools.json'), 'utf8'))
     assert.equal(expected.at(-1), 'storyforge_attachment_release')
-    await until(() => project.named().has(normalized(expected.at(-1))) || undefined, 'the last authorized project tool')
-    const actual = project.named()
-    const names = new Set(expected.map(normalized))
-    const missing = expected.filter(name => !actual.has(normalized(name)))
-    const extra = [...actual.keys()].filter(name => !names.has(name))
+    const lastQualified = project.qualifiedName(expected.at(-1))
+    await until(() => project.listed().has(lastQualified) || undefined, 'the last authorized project tool')
+    const actual = project.listed()
+    const names = new Set(expected.map(project.qualifiedName))
+    assert.equal(names.size, expected.length, 'Two project tools share one IDE identifier')
+    const missing = expected.filter(name => !actual.has(project.qualifiedName(name)))
+    const extra = [...actual].filter(name => !names.has(name))
     assert.equal(missing.length + extra.length, 0,
       'Unexpected IDE catalogue (missing ' + missing.length + ', extra ' + extra.length + '): '
         + missing.slice(0, 8).join(', ') + ' / ' + extra.slice(0, 8).join(', '))
-    await writeEvidence('project-catalogue', { count: expected.length, last: expected.at(-1), serverId: projectServerId })
+    const shortened = expected.filter(name => !project.qualifiedName(name).endsWith(name))
+    const readCultivation = [
+      ['storyforge_work_cultivation_progress_candidate_read', 'candidateHash'],
+      ['storyforge_work_cultivation_progress_response_read', 'responseHash'],
+    ]
+    for (const [tool, hashField] of readCultivation) {
+      const result = await project.invoke(tool, {
+        requestKey: 'verify-vscode-cultivation-' + hashField, runId: 999_999, expectedLastSequence: 1, [hashField]: 'a'.repeat(64),
+      })
+      assert.equal(result.state, 'not_available')
+    }
+    await writeEvidence('project-catalogue', { count: expected.length, last: expected.at(-1), serverId: projectServerId,
+      shortened, deniedMissingCultivationRuns: readCultivation.map(([tool]) => tool) })
     const identity = await project.invoke('storyforge_workspace_get', {})
     await writeEvidence('project-identity', identity)
     const requested = await project.invoke('storyforge_project_export_backup', { requestKey: 'vscode-native-project-backup' })
