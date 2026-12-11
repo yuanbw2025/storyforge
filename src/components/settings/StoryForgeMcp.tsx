@@ -750,6 +750,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_player_open: '在当前窗口打开此本机跑团存档',
   storyforge_ttrpg_scripted_table_read: '核对席位并披露剧本跑团桌面',
   storyforge_ttrpg_scripted_table_change: '确认指定席位的剧本跑团操作',
+  storyforge_ttrpg_scripted_kp_generate: '使用原生模型生成剧本跑团主持候选',
+  storyforge_ttrpg_scripted_kp_read: '披露剧本跑团主持候选或模型原答',
+  storyforge_ttrpg_scripted_kp_decide: '确认原生剧本跑团主持候选的采用决定',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -3428,7 +3431,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         action: ['按冻结规则提交此行动', 'Submit the action under the frozen rules'], respond: ['记入本人回应', 'Record this seat’s response'],
         'choose-consequence': ['确认指定后果', 'Choose the selected consequence'],
         safety: approval.ttrpgScripted.detail === 'paused' ? ['使用安全暂停', 'Pause the tabletop'] : ['从安全暂停恢复', 'Resume the tabletop'],
-        ending: ['采用可达结局', 'Complete the available ending'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
+        ending: ['采用可达结局', 'Complete the available ending'],
+        'kp-generate': ['根据原生规则结果生成主持候选', 'Generate a narration candidate from the native rule result'],
+        'kp-candidate': ['披露指定主持候选', 'Disclose the selected narration candidate'],
+        'kp-original': ['披露指定模型原答', 'Disclose the selected original model response'],
+        'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
+        'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
       {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
       {approval.ttrpgScripted.audience && <p>{approval.ttrpgScripted.audience === 'gm-only'
         ? (zh ? '仅自己与主持可见' : 'Visible only to you and the host') : (zh ? '全队可见' : 'Visible to the party')}</p>}

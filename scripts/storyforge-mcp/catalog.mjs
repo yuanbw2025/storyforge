@@ -496,6 +496,7 @@ const creatorMediaPlan = { productionId: id, buildId: id, mediaRequirementsHash:
 const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
 const scriptedTableHead = { sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, rosterHash: hash }
 const scriptedHumanSeat = z.strictObject({ role: z.enum(['player', 'host']), viewerKey: tabletopCoordinate })
+const scriptedKpRun = { sessionId: id, seat: scriptedHumanSeat, runId: id }
 const scriptedSeatSettings = z.strictObject({
   controller: z.enum(['human', 'ai', 'hybrid', 'vacant']).optional(),
   assignmentState: z.enum(['assigned', 'claimed', 'vacant', 'left']).optional(),
@@ -4342,6 +4343,20 @@ const registry = Object.freeze({
     'Ask for the exact table setup or human seat decision. Supports seating, Session Zero, scenes, deterministic actions, human responses, consequences, safety, and endings. Returns the native commit receipt and seat-visible outcome.',
     { requestKey, ...scriptedTableHead, seat: z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('owner') })]),
       change: scriptedTableChange }, { destructiveHint: false }),
+  storyforge_ttrpg_scripted_kp_generate: tool(author, 'Request one native scripted KP narration candidate',
+    'Ask the author to approve the actual native model and one narration objective for the most recent rule result. The native run saves the original response and the candidate. Adoption needs a separate confirmation.',
+    { requestKey, ...scriptedTableHead, seat: scriptedHumanSeat, actionSequence: id, objective: z.string().trim().min(1).max(2000) }, { destructiveHint: false }),
+  storyforge_ttrpg_scripted_kp_get: tool(workspace, 'Read the status of an exact scripted KP run',
+    'Read the native run state and exact response pointers for an authorized human seat in this tabletop.', scriptedKpRun, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_kp_read: tool(workspace, 'Disclose a scripted KP candidate or original response',
+    'Ask for the original candidate or exact provider response from this Run. The connected author confirms each disclosure.',
+    { requestKey, ...scriptedKpRun, expectedLastSequence: id, artifact: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('original'), responseHash: hash }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_kp_decide: tool(author, 'Adopt or reject one scripted KP narration candidate',
+    'Ask the author to review the actual native candidate. Adoption checks the current tabletop and uses the original durable Run. Rejection records the native decision.',
+    { requestKey, ...scriptedTableHead, ...scriptedKpRun, expectedLastSequence: id, candidateHash: hash,
+      decision: z.enum(['adopt', 'reject']) }, { destructiveHint: false }),
   storyforge_ttrpg_open_table_catalog: tool(workspace, 'Read the available native open tabletop seats',
     'Read the open table title, current save head and names of native seats without selecting a player or host view.',
     { sessionId: id }, { readOnlyHint: true }),

@@ -2875,6 +2875,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpScriptedTableCatalog(owner!, command.args.sessionId) }
           break
         }
+        case 'storyforge_ttrpg_scripted_kp_get': {
+          const { getMcpScriptedKp } = await import('./ttrpg-scripted-kp')
+          result = await getMcpScriptedKp(owner!, command.args)
+          break
+        }
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
@@ -4767,6 +4772,13 @@ export class McpApplication {
       const { recoverMcpScriptedTableChange } = await import('./ttrpg-scripted')
       const native = await recoverMcpScriptedTableChange(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.id, row.nativeTtrpgScripted)
       if (native) return { state: 'committed', operationId: row.id, result: native }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeRunId && row.nativeScriptedKp
+      && (row.name === 'storyforge_ttrpg_scripted_kp_generate' || row.name === 'storyforge_ttrpg_scripted_kp_decide')
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedKp } = await import('./ttrpg-scripted-kp')
+      const native = await recoverMcpScriptedKp(await readAuthorizedWorkspace(this.auth), this.auth, row.nativeRuntimeSessionId, row.nativeRunId, row.nativeScriptedKp)
+      if (native) return { ...native, operationId: row.id }
     }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_discussion_send'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -7415,6 +7427,19 @@ export class McpApplication {
         const { review, witness } = await native.prepareMcpScriptedTableChange(owner, command.args)
         pending.ttrpgScripted = review
         pending.ttrpgScriptedWitness = witness
+      }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_read'
+      || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
+      const native = await import('./ttrpg-scripted-kp')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_ttrpg_scripted_kp_generate') {
+        const { review, model } = await native.previewMcpScriptedKpStart(owner, command.args)
+        pending.ttrpgScripted = review
+        pending.model = model
+      } else {
+        pending.ttrpgScripted = (command.name === 'storyforge_ttrpg_scripted_kp_read'
+          ? await native.prepareMcpScriptedKpRead(owner, command.args) : await native.prepareMcpScriptedKpDecision(owner, command.args)).review
       }
     }
     if (command.name === 'storyforge_open_world_player_open') {
@@ -12991,6 +13016,33 @@ export class McpApplication {
         patch: { nativeRuntimeSessionId: command.args.sessionId, nativeTtrpgScripted: witness } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await executeMcpScriptedTableChange(owner, this.auth, command.args, row.id, review, witness) }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
+      const { executeMcpScriptedKpStart, executeMcpScriptedKpDecision } = await import('./ttrpg-scripted-kp')
+      const review = pending.ttrpgScripted
+      if (!review) throw mcpUnavailable()
+      const { sessionId, seat } = command.args
+      const nativeScriptedKp = command.name === 'storyforge_ttrpg_scripted_kp_decide'
+        ? { seat, decision: command.args.decision, candidateHash: command.args.candidateHash } : { seat }
+      const bind = async (nativeRunId: number) => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRuntimeSessionId: sessionId, nativeRunId, nativeScriptedKp } })
+        if (!saved) throw mcpUnavailable()
+      }
+      if (command.name === 'storyforge_ttrpg_scripted_kp_generate') {
+        return executeMcpScriptedKpStart(owner, this.auth, command.args, review, pending.model, bind)
+      }
+      await bind(command.args.runId)
+      return executeMcpScriptedKpDecision(owner, this.auth, command.args, review)
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_kp_read') {
+      const { prepareMcpScriptedKpRead } = await import('./ttrpg-scripted-kp')
+      const checked = await prepareMcpScriptedKpRead(owner, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(checked.review))
+        throw new McpActionError('conflict', 'The selected scripted narration evidence changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([checked.content], { type: checked.mime }), checked.file, this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, runId: command.args.runId, artifact: command.args.artifact, attachment } }
     }
     if (command.name === 'storyforge_ttrpg_open_discussion_send') {
       const { sendMcpTtrpgOpenMessage } = await import('./ttrpg-open')

@@ -28760,6 +28760,149 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
   } finally { await client.close() }
 })
 
+test('MCP reviews and adopts the exact native scripted KP candidate without automatic play', async ({ page }) => {
+  test.setTimeout(100_000)
+  const baseUrl = 'https://scripted-kp-mcp.invalid/v1'
+  const model = 'scripted-kp-fixture'
+  const narration = '潮声在灯塔外退下去。林舟停在灯座旁，把手中已有的记录摊开。你想先对照哪一栏？'
+  const privateGoal = '这一条只有角色本人能看到的真实目标。'
+  let calls = 0
+  let original = ''
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'isolated-fixture', baseUrl, model, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON() as { messages: { role: string; content: string }[] }
+    const marker = '{"schema":"storyforge.ttrpg-public-narration-view"'
+    const text = request.messages.find(message => message.role === 'user' && message.content.includes(marker))!.content
+    expect(text).not.toContain(privateGoal)
+    const view = JSON.parse(text.slice(text.indexOf(marker)))
+    expect(view.latestAction.actionKey).toBe('investigate')
+    original = '\r\n' + JSON.stringify({ narration, synthesisFrame: view.synthesisTemplate, offeredClueKeys: [], recommendedNextSceneKeys: [] }, null, 2) + '\n '
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: original }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 180, completion_tokens: 120, total_tokens: 300 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async privateGoal => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [worlds, packages, builds, participants, runtime] = await Promise.all([
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
+      load<typeof import('../helpers/current-ttrpg-runtime-package')>('/storyforge/tests/helpers/current-ttrpg-runtime-package.ts'),
+      load<typeof import('../helpers/current-product-build')>('/storyforge/tests/helpers/current-product-build.ts'),
+      load<typeof import('../../src/lib/ttrpg/participants')>('/storyforge/src/lib/ttrpg/participants.ts'),
+      load<typeof import('../../src/lib/ttrpg/runtime-api')>('/storyforge/src/lib/ttrpg/runtime-api.ts'),
+    ])
+    const title = '原生剧本跑团主持验收'
+    const { scope, release } = await worlds.seedCurrentProductWorld(title)
+    const worldRelease = { ...release, id: release.id! }
+    const sourceCatalog = await worlds.loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'ttrpg' })
+    const runtimePackage = await packages.createCurrentTtrpgRuntimePackageFixture({ scope, worldRelease, sourceCatalog,
+      title, playerController: 'human', gmMode: 'ai' })
+    const campaign = runtimePackage.ttrpg!.campaign
+    const actor = campaign.characterTemplates.find(row => row.role === 'player')!
+    actor.playerProfile!.privateGoal = privateGoal
+    campaign.scenes.find(row => row.sceneKey === campaign.openingSceneKey)!.participantKeys = [actor.characterKey]
+    const { session } = await builds.seedCurrentProductBuild({ scope, worldRelease, runtimePackage, title })
+    const sessionId = session.id!
+    const seats = await participants.readTtrpgSessionParticipantsV2(sessionId)
+    const viewer = seats.find(row => row.actorKey === actor.characterKey)!
+    for (const seat of seats) {
+      await participants.configureTtrpgSessionParticipantV2({ sessionId, seatKey: seat.seatKey, expectedRevision: seat.revision,
+        requestedByViewerKey: 'viewer.gm', commandId: `scripted-kp-consent.${seat.seatKey}`, consent: { aiIdentityDisclosed: true } })
+    }
+    const envelope = async (commandId: string) => {
+      const version = await runtime.readProductRuntimeStateVersion(sessionId)
+      return { sessionId, commandId, baseSequence: version.sequence, baseStateHash: version.stateHash }
+    }
+    const initial = await runtime.readProductRuntimeState(sessionId)
+    await runtime.completeTtrpgSessionZero({ ...await envelope('native-kp-confirm-session-zero'),
+      acceptedItemKeys: initial.ttrpg!.product!.sessionZero.requiredItemKeys, selectedCharacterKeys: [actor.characterKey], completedBy: 'local-owner' })
+    await runtime.openTtrpgCampaignScene({ ...await envelope('native-kp-open-scene'), sceneKey: campaign.openingSceneKey })
+    const event = await runtime.submitTtrpgActionIntentV2({ ...await envelope('native-rule-action-for-kp'), intentKey: 'kp-investigation',
+      actorKey: actor.characterKey, actionKey: 'investigate', targetKey: null, rawInput: '对照灯塔记录。',
+      submittedBy: { role: 'player', viewerKey: viewer.viewerKey } })
+    return { scope, sessionId, viewerKey: viewer.viewerKey, actionSequence: event.sequence }
+  }, privateGoal)
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const head = async () => {
+    const result = await invoke(client, 'ttrpg_scripted_table_catalog', { sessionId: fixture.sessionId })
+    expect(result.state, JSON.stringify(result)).toBe('available')
+    const { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash } = result.result!
+    return { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash }
+  }
+  try {
+    const before = await head()
+    const seat = { role: 'player', viewerKey: fixture.viewerKey }
+    const start = (requestKey: string) => invoke(client, 'ttrpg_scripted_kp_generate', { ...before, seat, requestKey,
+      actionSequence: fixture.actionSequence, objective: '用实际规则结果回应目前的调查。' })
+    const generated = await start('create-exact-scripted-kp-prose-candidate')
+    expect(calls).toBe(0)
+    const prepared = await approve(generated, 'candidate_ready')
+    expect(calls).toBe(1)
+    expect(await head()).toEqual(before)
+    let run = { sessionId: fixture.sessionId, seat, runId: prepared.result?.runId, expectedLastSequence: prepared.result?.lastSequence }
+    expect((await invoke(client, 'ttrpg_scripted_kp_get', { sessionId: run.sessionId, seat, runId: run.runId })).result).toEqual(prepared.result)
+    await simulateMcpReplyLoss(page, generated.operationId!)
+    expect((await waitForOperation(client, generated.operationId!, 'candidate_ready')).result).toEqual(prepared.result)
+    const auto = await page.evaluate(async ({ scope, sessionId }) => {
+      const path = '/storyforge/src/lib/ttrpg/kp-coordinator.ts'
+      const { runTtrpgKpCycleV1 } = await import(path) as typeof import('../../src/lib/ttrpg/kp-coordinator')
+      return runTtrpgKpCycleV1({ scope, productRuntimeSessionId: sessionId,
+        runAI: async () => { throw new Error('Existing candidate should wait for the author') } })
+    }, fixture)
+    expect(auto).toMatchObject({ status: 'confirmation', aiActions: 0, pendingRunId: run.runId })
+    let candidateHash = prepared.result?.candidateHash
+    const responseHash = (prepared.result?.responseHashes as string[])[0]
+    const candidateRead = await approve(await invoke(client, 'ttrpg_scripted_kp_read', { ...run, requestKey: 'read-exact-scripted-kp-candidate',
+      artifact: { kind: 'candidate', candidateHash } }), 'completed')
+    const candidate = await readAndReleaseMcpJson(client, candidateRead.result!.attachment as McpTestAttachment)
+    expect(candidate).toMatchObject({ candidateHash, narration, actionSequence: fixture.actionSequence, requiresHumanConfirmation: true })
+    const raw = await approve(await invoke(client, 'ttrpg_scripted_kp_read', { ...run, requestKey: 'read-exact-scripted-kp-original',
+      artifact: { kind: 'original', responseHash } }), 'completed')
+    expect((await readMcpAttachment(client, raw.result!.attachment as McpTestAttachment)).toString()).toBe(original)
+    expect((await start('do-not-duplicate-scripted-kp-decision')).state).toBe('conflict')
+    const rejected = await approve(await invoke(client, 'ttrpg_scripted_kp_decide', { ...before, ...run, candidateHash,
+      decision: 'reject', requestKey: 'reject-first-exact-kp-candidate' }), 'completed')
+    expect(rejected.result).toMatchObject({ candidateHash, decision: 'reject', eventSequence: null })
+    expect(await head()).toEqual(before)
+    expect(calls).toBe(1)
+    const replacement = await approve(await start('request-fresh-candidate-after-rejection'), 'candidate_ready')
+    expect(replacement.result?.candidateHash).not.toBe(candidateHash)
+    run = { ...run, runId: replacement.result?.runId, expectedLastSequence: replacement.result?.lastSequence }
+    candidateHash = replacement.result?.candidateHash
+    const decide = { ...before, ...run, candidateHash, decision: 'adopt' }
+    expect((await invoke(client, 'ttrpg_scripted_kp_decide', { ...decide, requestKey: 'refuse-old-kp-decision',
+      expectedLastSequence: Number(run.expectedLastSequence) - 1 })).state).toBe('conflict')
+    const pending = await invoke(client, 'ttrpg_scripted_kp_decide', { ...decide, requestKey: 'adopt-one-exact-kp-candidate' })
+    await expect(dialog).toContainText(narration)
+    expect(await head()).toEqual(before)
+    const adopted = await approve(pending, 'committed')
+    expect(adopted.result).toMatchObject({ candidateHash, decision: 'adopt', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      eventSequence: Number(before.baseSequence) + 1 })
+    const after = await head()
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(adopted.result)
+    const view = await approve(await invoke(client, 'ttrpg_scripted_table_read', { ...after, viewer: seat, requestKey: 'verify-actual-native-kp-narration' }), 'completed')
+    const desktop = await readAndReleaseMcpJson(client, view.result!.attachment as McpTestAttachment)
+    expect(desktop.view.recentNarrations).toMatchObject([{ eventSequence: adopted.result?.eventSequence, text: narration }])
+    expect(calls).toBe(2)
+    await test.info().attach('Native scripted KP results', { contentType: 'application/json', body: JSON.stringify({
+      candidate: prepared.result, originalHash: createHash('sha256').update(original).digest('hex'), rejected: rejected.result,
+      replacement: replacement.result, adopted: adopted.result, auto,
+    }) })
+  } finally { await client.close() }
+})
+
 test('MCP opens exact native scripted and open tabletop saves while preserving seat confirmation', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

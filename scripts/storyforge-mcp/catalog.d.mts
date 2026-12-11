@@ -67,6 +67,7 @@ type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
 type RuntimePlayerOpen = RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
 type ScriptedTableHead = RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; rosterHash: string }
 type ScriptedTableHuman = { role: 'player' | 'host'; viewerKey: string }
+type ScriptedKpRun = { sessionId: number; seat: ScriptedTableHuman; runId: number }
 type ScriptedTableChange =
   { kind: 'configure-seat'; seatKey: string; expectedRevision: number;
     settings: Partial<Pick<TtrpgSessionParticipantRecordV2, 'controller' | 'assignmentState' | 'activation' | 'substitutionPolicy'>> &
@@ -1585,6 +1586,12 @@ export interface McpToolArguments {
   storyforge_ttrpg_scripted_table_catalog: { sessionId: number }
   storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'spectator' } }
   storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
+  storyforge_ttrpg_scripted_kp_generate: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman; actionSequence: number; objective: string }
+  storyforge_ttrpg_scripted_kp_get: ScriptedKpRun
+  storyforge_ttrpg_scripted_kp_read: RequestKey & ScriptedKpRun & { expectedLastSequence: number;
+    artifact: { kind: 'candidate'; candidateHash: string } | { kind: 'original'; responseHash: string } }
+  storyforge_ttrpg_scripted_kp_decide: RequestKey & ScriptedTableHead & ScriptedKpRun & { expectedLastSequence: number;
+    candidateHash: string; decision: 'adopt' | 'reject' }
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }

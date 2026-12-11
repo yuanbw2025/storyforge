@@ -28,7 +28,8 @@ type Agreement = Awaited<ReturnType<typeof loadTtrpgRuntimeContentV1>>['campaign
 
 export type ScriptedTableReview = {
   title: string; sequence: number; role: Read['viewer']['role'] | 'owner'; name: string
-  action: Change['change']['kind'] | 'read'; detail?: string; text?: string; audience?: 'party' | 'gm-only'
+  action: Change['change']['kind'] | 'read' | 'kp-generate' | 'kp-candidate' | 'kp-original' | 'kp-adopt' | 'kp-reject'
+  detail?: string; text?: string; audience?: 'party' | 'gm-only'
   agreement?: Agreement; characters?: string[]
 }
 
@@ -91,6 +92,17 @@ function describe(table: Table, role: ScriptedTableReview['role'], action: Scrip
 
 export async function readMcpScriptedTableCatalog(owner: Owner, sessionId: number) {
   return (await readTable(owner, sessionId)).summary
+}
+
+export async function readMcpScriptedKpSeat(owner: Owner, input: { sessionId: number; seat: Extract<Read['viewer'], { viewerKey: string }> },
+  expectedHead?: Pick<Read, 'baseSequence' | 'baseStateHash' | 'runtimeSourceHash' | 'rosterHash'>) {
+  const table = await readTable(owner, input.sessionId)
+  if (expectedHead) assertHead(table, expectedHead)
+  const seat = humanSeat(table, input.seat)
+  const keeper = table.rows.find(row => row.role === 'gm')
+  if (seat.actorKey && (keeper?.controller !== 'ai' || !keeper.consent.aiIdentityDisclosed
+    || !table.product.sessionZero.selectedCharacterKeys.includes(seat.actorKey))) throw mcpUnavailable()
+  return { table, seat, review: (action: ScriptedTableReview['action']) => describe(table, input.seat.role, action, seat) }
 }
 
 export async function prepareMcpScriptedTableRead(owner: Owner, input: Read) {
@@ -266,13 +278,7 @@ export async function executeMcpScriptedTableChange(owner: Owner, auth: McpAutho
   if (canonicalStringify(plan.review) !== canonicalStringify(approved) || canonicalStringify(plan.witness) !== canonicalStringify(witness)) throw changed()
   const { session, rows } = plan.table
   const commandId = nativeCommandId(operationId)
-  const assertOriginal = async (current: ProductRuntimeSession) => {
-    await assertWorkspaceCommitAuthority(auth)
-    if (!evaluateCurrentProductEntryV1('upper.ttrpg').enterable || current.id !== session.id || current.kind !== 'ttrpg'
-      || current.projectId !== session.projectId || current.worldId !== session.worldId || current.workId !== session.workId
-      || current.worldGroupId !== session.worldGroupId || current.runtimeSourceHash !== session.runtimeSourceHash
-      || current.productBuildId !== session.productBuildId || current.productReleaseId !== session.productReleaseId) throw changed()
-  }
+  const assertOriginal = scriptedTableCommitAuthority(auth, session)
   const approvedRoster = canonicalStringify(rows)
   if (plan.checkpointName && witness.checkpointCommandId) {
     await createProductRuntimeCheckpoint({ sessionId: input.sessionId, name: plan.checkpointName, throughSequence: input.baseSequence },
@@ -288,4 +294,14 @@ export async function executeMcpScriptedTableChange(owner: Owner, auth: McpAutho
   const saved = await recoverMcpScriptedTableChange(await readAuthorizedWorkspace(auth), input.sessionId, operationId, witness)
   if (!saved) throw new Error('The native scripted tabletop receipt could not be verified.')
   return saved
+}
+
+export function scriptedTableCommitAuthority(auth: McpAuthorization, session: ProductRuntimeSession) {
+  return async (current: ProductRuntimeSession) => {
+    await assertWorkspaceCommitAuthority(auth)
+    if (!evaluateCurrentProductEntryV1('upper.ttrpg').enterable || current.id !== session.id || current.kind !== 'ttrpg'
+      || current.projectId !== session.projectId || current.worldId !== session.worldId || current.workId !== session.workId
+      || current.worldGroupId !== session.worldGroupId || current.runtimeSourceHash !== session.runtimeSourceHash
+      || current.productBuildId !== session.productBuildId || current.productReleaseId !== session.productReleaseId) throw changed()
+  }
 }
