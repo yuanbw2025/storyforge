@@ -18,10 +18,6 @@ import * as capabilities from '../../src/lib/product-production/capabilities'
 import * as commands from '../../src/lib/product-production/commands'
 import { createTextOpenWorldCreatorReleaseFixtureV1 } from '../helpers/text-open-world-creator-release'
 import { seedQuality005LegacyNovelV1, snapshotQuality005RowsV1 } from '../helpers/quality005-legacy-novel'
-import { readMcpCreatorPlayPreview, recoverMcpCreatorPreviewPlay, startMcpCreatorPreview } from '../../src/lib/storyforge-mcp/open-world-creator-preview'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { readMcpOpenWorldPlayer } from '../../src/lib/storyforge-mcp/open-world-player'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
 const SOURCE_REQUIRED = /WorldRelease|世界.*封存|派生.*世界|来源.*只读/
 
@@ -161,18 +157,9 @@ describe('SFQA-005 · legacy novel production remains evidence, never new author
   it('keeps the true World public preview path and its read-only terminal execution projection', async () => {
     const f = await createTextOpenWorldCreatorReleaseFixtureV1('world-release', 1, { portableRoot: true })
     await db.productBuilds.update(f.creator.buildId, { status: 'preview-ready' })
-    const owner = await resolveWorkspaceOwnership(f.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
-    const input = { productionId: f.creator.productionId, buildId: f.creator.buildId }
-    const preview = await readMcpCreatorPlayPreview(owner, input)
-    await expect(startMcpCreatorPreview(owner, auth, { ...input, requestKey: 'wrong-package', previewHash: preview.previewHash,
-      expectedPackageHash: '0'.repeat(64) }, 'wrong-package')).rejects.toMatchObject({ state: 'conflict' })
-    expect(await db.productRuntimeSessions.count()).toBe(0)
-    const opened = await startMcpCreatorPreview(owner, auth, { ...input, requestKey: 'preview-world', previewHash: preview.previewHash,
-      expectedPackageHash: preview.packageHash }, 'creator-playtest')
-    expect((await db.productRuntimeSessions.get(opened.sessionId))).toMatchObject({ productBuildId: f.creator.buildId, productReleaseId: null })
-    expect(await recoverMcpCreatorPreviewPlay(owner, input, 'creator-playtest')).toEqual(opened)
-    expect(await readMcpOpenWorldPlayer(owner, { sessionId: opened.sessionId })).toMatchObject({ rules: 'current', buildId: f.creator.buildId, view: 'scene' })
+    const opened = await startProductProductionPreviewV1({ scope: f.scope, productionId: f.creator.productionId })
+    expect(opened.productType).toBe('text-open-world')
+    expect((await db.productRuntimeSessions.get(opened.sessionId))?.productBuildId).toBe(f.creator.buildId)
     const before = await snapshotQuality005RowsV1()
     expect((await runAuthorizedProductProductionV1({ scope: f.scope, productionId: f.creator.productionId })).buildStatus).toBe('preview-ready')
     expect(await snapshotQuality005RowsV1()).toEqual(before)

@@ -26,7 +26,7 @@ import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQu
 import { isMcpProductPlaytestConfirmed } from '../../lib/storyforge-mcp/production-playtest-attestation'
 import { createTextAdventurePlaytestAssessmentDraft, prepareTextAdventurePlaytestAssessment } from '../../lib/product-production/playtest-assessment'
 import { TextAdventurePlaytestAssessmentFields } from '../product/TextAdventurePlaytestAssessmentFields'
-import { McpApplication, type McpApproval, type McpPerformanceLabActivity } from '../../lib/storyforge-mcp/application'
+import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
 import { captureMcpWorkshopSafeModeStartup } from '../../lib/storyforge-mcp/workshop-safe-mode'
@@ -4641,8 +4641,6 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
   const accountWindow = useContext(ClientAccountWindowContext)
   const safePluginsInUrl = new URLSearchParams(useLocation().search).get('safe-plugins') === '1'
   const [active, setActive] = useState<McpConnection | null>(null)
-  const [performanceActivity, setPerformanceActivity] = useState<McpPerformanceLabActivity | null>(null)
-  const performanceHost = useRef<HTMLDivElement>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -4663,7 +4661,6 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
     connection.controller.abort()
     connection.app.dispose()
     setActive(null)
-    setPerformanceActivity(null)
     void revokeMcpWindow(connection.window).catch(() => {})
     if (accountOnly) {
       authorWindow.current?.close()
@@ -4750,7 +4747,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
     }
   }, [connectionLost])
 
-  const open = useCallback(async (...[capability, projectId, recruitment, onlineBindingKey, pairing]: McpAuthorizationRequest) => {
+  const open = useCallback(async (...[capability, projectId, pairing]: McpAuthorizationRequest) => {
     const lifetime = windowLifetime.current
     let actor = authorWindow.current
     if (!lifetime || (!actor && !accountOnly) || opening.current || current.current) return
@@ -4770,20 +4767,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
         await actor.start()
         if (lifetime.signal.aborted || authorWindow.current !== actor) return
       }
-      const grant = await prepareMcpGrant(capability, projectId)
-      let extra: Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-recruitment').prepareCommunityRecruitmentGrant>>
-        | Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/online-room').prepareMcpOnlineRoomGrant>> | undefined
-      if (capability === 'community-lfg-discovery' || capability === 'community-lfg-account') {
-        if (!recruitment) throw new Error('Select the community service in the StoryForge group center.')
-        const { prepareCommunityRecruitmentGrant } = await import('../../lib/storyforge-mcp/community-recruitment')
-        extra = await prepareCommunityRecruitmentGrant(capability, recruitment, readMcpAccount().id)
-      }
-      if (capability === 'workspace-ttrpg-online') {
-        if (!onlineBindingKey) throw new Error('Open the native tabletop room before authorizing it.')
-        const { prepareMcpOnlineRoomGrant } = await import('../../lib/storyforge-mcp/online-room')
-        extra = await prepareMcpOnlineRoomGrant(onlineBindingKey, readMcpAccount().id)
-      }
-      const scope = { ...grant, ...extra }
+      const scope = await prepareMcpGrant(capability, projectId)
       const connection = await openMcpWindow(capability, scope.product, pairing)
       if (lifetime.signal.aborted || scope.accountSession !== readMcpAccount().session || authorWindow.current !== actor) {
         void revokeMcpWindow(connection).catch(() => {})
@@ -4795,10 +4779,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
       }, actor, setApprovals, setNotice, navigate, { start: proseStream.start },
       capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection, query, signal) : undefined,
       capability === 'device-account' ? accountWindow : undefined,
-      capability === 'device-client-update' ? connection.browserToken : undefined, {
-        getHost: () => performanceHost.current,
-        onActivity: activity => { if (current.current?.app === app) setPerformanceActivity(activity) },
-      })
+      capability === 'device-client-update' ? connection.browserToken : undefined)
       authorized = { app, window: connection, controller, workshopCatalogSequence: 0, workshopCatalogKey: '[]' }
       current.current = authorized
       if (allowsMcpWorkshopTools(capability, scope.product) && workshopPreviewEnabled()) {
@@ -4839,23 +4820,6 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, p
   const visibleApproval = approval && reviewing !== approval.operationId
   return <McpContext.Provider value={context}>
     {accountOnly || ready ? children : !publishRemoteContext && <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
-    <section aria-label={zh ? '浏览器性能验收' : 'Browser performance lab'} hidden={!performanceActivity}
-      className="fixed bottom-4 left-4 right-4 z-40 max-w-md space-y-2 rounded border border-border bg-bg-surface p-3 shadow-lg">
-      {performanceActivity && <>
-        <p className="truncate text-sm font-semibold">{performanceActivity.title} · Build #{performanceActivity.buildNumber}</p>
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <progress aria-label={zh ? '浏览器性能验收进度' : 'Browser performance progress'}
-            max={performanceActivity.durationMs} value={performanceActivity.progress?.elapsedMs ?? 0} />
-          <span>{performanceActivity.progress?.sceneSamples ?? 0} {zh ? '场景采样' : 'scene samples'}</span>
-          <button type="button" className="lf-action" disabled={performanceActivity.stopping}
-            onClick={() => { void active?.app.cancel(performanceActivity.operationId).catch(() =>
-              setNotice(zh ? '无法停止当前验收。' : 'The lab could not be stopped.')) }}>
-            {zh ? '停止性能验收' : 'Stop performance lab'}
-          </button>
-        </div>
-      </>}
-      <div ref={performanceHost} data-testid="mcp-product-performance-surface" />
-    </section>
     {active && visibleApproval && <AuthorApproval key={approval.operationId} approval={approval} app={active.app}
       onReview={() => setReviewing(approval.operationId)} />}
     {active && approval && !visibleApproval && <button type="button" className="lf-action fixed bottom-4 right-4 z-40"
@@ -4871,10 +4835,10 @@ function useMcpPairingControls(context: McpSettingsContext | null) {
     if (!context) return
     if (!context.remote) { void context.open(...request); return }
     if (!ready) return
-    const [scope, projectId, recruitment, onlineBindingKey] = request
+    const [scope, projectId] = request
     const pairing = { url, code: code.trim() }
     setCode('')
-    void context.open(scope, projectId, recruitment, onlineBindingKey, pairing)
+    void context.open(scope, projectId, pairing)
   }
   return { url, setUrl, code, setCode, ready, open }
 }

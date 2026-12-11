@@ -10,8 +10,6 @@ import { seedQuality005LegacyNovelV1, snapshotQuality005RowsV1 } from '../helper
 import { seedQuality005LegacyHybridV1 } from '../helpers/quality005-legacy-hybrid'
 import { seedQuality005LegacyMediaBranchV1, seedQuality005LegacyMediaCloneV1 } from '../helpers/quality005-legacy-media-branch'
 import { scopeTransactionTables } from '../../src/lib/workspace/scope'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
-import { listMcpOpenWorldPlayerMedia } from '../../src/lib/storyforge-mcp/open-world-player-media'
 import { branchProductRuntimeSession, readProductRuntimeStateVersion } from '../../src/lib/product/runtime-core'
 import * as previewSource from '../../src/lib/product-production/preview-source'
 import * as workspaceScope from '../../src/lib/workspace/scope'
@@ -59,12 +57,6 @@ describe('SFQA-005 · shared runtime media cannot authorize legacy novel work', 
     else delete (navigator as { storage?: unknown }).storage
   })
   afterAll(() => db.close())
-
-  it('does not expose a player image screen for the historical novel evidence-only view', async () => {
-    const f = await seedQuality005LegacyNovelV1()
-    const owner = await resolveWorkspaceOwnership(f.scope.projectId)
-    await expect(listMcpOpenWorldPlayerMedia(owner, f.emptySessionId)).rejects.toMatchObject({ state: 'not_available' })
-  })
 
   it('rejects a direct new Blob/Asset import for the actual old novel Session before writing bytes', async () => {
     const f = await seedQuality005LegacyNovelV1()

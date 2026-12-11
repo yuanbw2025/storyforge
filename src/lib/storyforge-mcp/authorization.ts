@@ -1,4 +1,4 @@
-import { isMcpProjectProduct, type McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { isMcpProjectProduct, MCP_GRANT_SCOPES, type McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import type { ProductRuntimeSession, Project, Work } from '../types'
 import { db } from '../db/schema'
@@ -86,6 +86,7 @@ function workspaceProduct(owner: WorkspaceOwnershipResolution): StoryForgeProduc
 }
 
 export async function prepareMcpGrant(capability: McpGrantScope, projectId?: number) {
+  if (!MCP_GRANT_SCOPES.includes(capability)) throw mcpUnavailable()
   const account = readMcpAccount()
   if (capability === 'device-community-works') {
     const { readMcpCommunitySession } = await import('./community-works')
