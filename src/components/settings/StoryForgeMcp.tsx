@@ -1253,6 +1253,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   >
     <h2 className="text-lg font-semibold">{title}</h2>
     {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
+    {approval.libraryOpen && <p className="mt-2 break-words text-sm">{zh ? '当前活动作品' : 'Active work'} · {approval.libraryOpen.activeWorkTitle}</p>}
     {approval.folderReviewPaths && <div className="mt-2 max-h-48 overflow-auto break-words text-sm">
       <p>{zh ? '本次涉及的文档数' : 'Documents in this review'} · {approval.folderReviewPaths.length}</p>
       <ul>{approval.folderReviewPaths.map(path => <li key={path}>{path}</li>)}</ul>

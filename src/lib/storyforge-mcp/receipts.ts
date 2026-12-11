@@ -33,6 +33,7 @@ export interface McpReceipt {
   result?: object
   message?: string
   nativeWorkspaceUid?: string
+  nativeLibraryOpen?: true
   nativeWorkspacePackageHash?: string
   nativeSourceSha256?: string
   nativeCommunityReceipt?: import('./community-works').McpCommunityReceipt
@@ -158,7 +159,7 @@ export async function readMcpReceiptByRequest(scopeKey: string, name: string, re
 }
 
 type ReceiptUpdate = Partial<Pick<McpReceipt, 'state' | 'message' | 'result' | 'nativeWorkspaceUid' |
-  'nativeWorkspacePackageHash' | 'nativeStyleDecision' | 'nativeSourceSha256' | 'nativeCommunityReceipt' | 'nativeFeedback' |
+  'nativeLibraryOpen' | 'nativeWorkspacePackageHash' | 'nativeStyleDecision' | 'nativeSourceSha256' | 'nativeCommunityReceipt' | 'nativeFeedback' |
   'nativeCloudBackupRevision' | 'nativeSnapshotId' | 'nativeReferenceId' | 'nativeCoverAdoption' |
   'nativeLongformDraftIntent' | 'nativeSourceDeclarationHash' | 'nativeOriginalChapterCount' | 'nativeVolumeUid' |
   'nativeDerivedRelease' | 'nativeForeshadowDecision' | 'nativeCultivationProgressDecision' | 'nativeTimelineSelection' |

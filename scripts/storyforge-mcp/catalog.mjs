@@ -676,7 +676,7 @@ const registry = Object.freeze({
       status: z.enum(['drafting', 'ongoing', 'paused', 'completed']).optional(), order: z.enum(['recent', 'title']).optional(),
       offset }, { readOnlyHint: true }),
   storyforge_library_open: tool(library, 'Open a selected library item in StoryForge',
-    'Ask the author to open one native workbench or world. Use the exact identity and revision from library_list.',
+    'Ask the author to open one native workbench or world using its identity and revision from library_list. Read the original operation to check whether StoryForge saved the selection and opened its view.',
     { requestKey, itemType: z.enum(['work', 'world']), itemId: id, expectedUpdatedAt: id, workspaceUid: z.string().min(1).max(128) }),
   storyforge_workshop_status: tool(workshop, 'Read the native Workshop availability',
     'Check the author device’s Workshop preview and safe mode.', {}, { readOnlyHint: true }),

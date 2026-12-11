@@ -1034,28 +1034,91 @@ test('MCP library grants find native works and can open a selected work only aft
     expect((await invoke(client, 'library_list', { query: '东港', status: 'drafting' })).result).toMatchObject({ total: 1, items: [{ title: '东港作品' }] })
     expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
     const item = items.find(candidate => candidate.title === '东港续作')!
+    const originalItem = items.find(candidate => candidate.title === '东港作品')!
     const args = { itemType: item.itemType, itemId: item.itemId, workspaceUid: item.workspaceUid, expectedUpdatedAt: item.updatedAt }
     const conflict = await invoke(client, 'library_open', { ...args, expectedUpdatedAt: 1, requestKey: 'open-stale-library-item' })
     expect(conflict.state).toBe('conflict')
     expect((await invoke(client, 'library_list', { kind: 'avg' })).state).toBe('invalid_input')
     expect((await invoke(client, 'library_open', { ...args, itemId: excluded.id, expectedUpdatedAt: excluded.updatedAt,
       requestKey: 'open-existing-product-through-library' })).state).toBe('not_available')
-    const request = await invoke(client, 'library_open', { ...args, requestKey: 'open-native-library-item' })
-    expect(request.state).toBe('awaiting_author')
-    await expect(page).toHaveURL(/\/home\/settings$/)
     const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
-    await expect(approval.getByText('东港续作', { exact: true })).toBeVisible()
-    await approval.getByRole('button', { name: '确认执行', exact: true }).click()
-    const opened = await waitForOperation(client, request.operationId!, 'completed')
-    expect(opened.result).toMatchObject({ item })
-    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + item.path)
-    const activeWorkId = await page.evaluate(async projectId => {
+    const approve = () => approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    const readActive = () => page.evaluate(async projectId => {
       const url = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(url) as typeof import('../../src/lib/db/schema')
       return (await db.projects.get(projectId))?.activeWorkId
     }, original.projectId)
-    expect(activeWorkId).toBe(secondary.id)
+    const rollback = await invoke(client, 'library_open', { ...args, requestKey: 'open-native-library-receipt-rollback' })
+    expect(rollback.state).toBe('awaiting_author')
+    await page.evaluate(async operationId => {
+      const url = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(url) as typeof import('../../src/lib/db/schema')
+      const fail = (_id: unknown, row: { operationId: string }) => {
+        if (row.operationId !== operationId) return
+        db.worldWorkSelectionReceipts.hook('creating').unsubscribe(fail)
+        throw new Error('Fixture interrupted the native selection receipt.')
+      }
+      db.worldWorkSelectionReceipts.hook('creating').subscribe(fail)
+    }, rollback.operationId!)
+    await approve()
+    await waitForOperation(client, rollback.operationId!, 'needs_verification')
+    expect(await readActive()).toBe(originalItem.itemId)
+    await expect(page).toHaveURL(/\/home\/settings$/)
+
+    const partialArgs = { ...args, requestKey: 'open-native-library-before-navigation' }
+    const partial = await invoke(client, 'library_open', partialArgs)
+    expect(partial.state).toBe('awaiting_author')
+    await page.evaluate(async operationId => {
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const storePath = '/storyforge/src/stores/project.ts'
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      const { useProjectStore } = await import(storePath) as typeof import('../../src/stores/project')
+      const stopBeforeNavigation = (_id: unknown, row: { operationId: string }) => {
+        if (row.operationId !== operationId) return
+        db.worldWorkSelectionReceipts.hook('creating').unsubscribe(stopBeforeNavigation)
+        const loadProjects = useProjectStore.getState().loadProjects
+        useProjectStore.setState({ loadProjects: async () => {
+          useProjectStore.setState({ loadProjects })
+          throw new Error('Fixture interrupted the author window before navigation.')
+        } })
+      }
+      db.worldWorkSelectionReceipts.hook('creating').subscribe(stopBeforeNavigation)
+    }, partial.operationId!)
+    await approve()
+    const selected = await waitForOperation(client, partial.operationId!, 'committed')
+    expect(selected.result).toMatchObject({ item, scope: { projectId: original.projectId, workId: secondary.id }, viewOpened: false })
+    await expect(page).toHaveURL(/\/home\/settings$/)
+    expect(await readActive()).toBe(secondary.id)
+    await simulateMcpReplyLoss(page, partial.operationId!)
+    expect(await invoke(client, 'library_open', partialArgs)).toEqual(selected)
+    await expect(page).toHaveURL(/\/home\/settings$/)
+
+    const request = await invoke(client, 'library_open', { ...args, requestKey: 'open-native-library-item' })
+    expect(request.state).toBe('awaiting_author')
+    await expect(page).toHaveURL(/\/home\/settings$/)
+    await expect(approval.getByText('东港续作', { exact: true })).toBeVisible()
+    await approve()
+    const opened = await waitForOperation(client, request.operationId!, 'completed')
+    expect(opened.result).toMatchObject({ item, scope: { projectId: original.projectId, workId: secondary.id }, viewOpened: true })
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + item.path)
+    expect(await readActive()).toBe(secondary.id)
     expect((await invoke(client, 'work_chapter_list')).state).toBe('not_available')
+    const backup = await page.evaluate(async ({ projectId, previousWorkId }) => {
+      const works = '/storyforge/src/lib/workspace/works.ts'
+      const exp = '/storyforge/src/lib/export/json-export.ts'
+      const { switchActiveWork } = await import(works) as typeof import('../../src/lib/workspace/works')
+      const { exportProjectJSON } = await import(exp) as typeof import('../../src/lib/export/json-export')
+      await switchActiveWork(projectId, previousWorkId)
+      return JSON.stringify(await exportProjectJSON(projectId))
+    }, { projectId: original.projectId, previousWorkId: originalItem.itemId })
+    expect(backup).not.toContain(request.operationId!)
+    expect(backup).not.toContain('worldWorkSelectionReceipts')
+    await simulateMcpReplyLoss(page, request.operationId!)
+    await client.close()
+    await page.goto('./home/settings?project=' + original.projectId)
+    client = await connect(page, '授权浏览本机作品列表')
+    expect(await waitForOperation(client, request.operationId!, 'completed')).toEqual(opened)
+    expect(await readActive()).toBe(originalItem.itemId)
 
     await client.close()
     await page.goto('./home/settings?project=' + original.projectId)
@@ -1078,6 +1141,87 @@ test('MCP library grants find native works and can open a selected work only aft
     expect(denied).toEqual(['not_available', 'not_available', 'not_available'])
   } finally {
     await client.close()
+  }
+})
+
+test('MCP library opens each authorized creation workbench and requires a fresh project grant', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const targets = await page.evaluate(async () => {
+    const files = { workspace: '/storyforge/src/lib/workspace/create-workspace.ts', works: '/storyforge/src/lib/workspace/works.ts',
+      adaptation: '/storyforge/src/lib/adaptation/source-manifest.ts', targets: '/storyforge/src/lib/adaptation/target-defaults.ts',
+      short: '/storyforge/src/lib/short-novel/service.ts' }
+    const { createWorkspace } = await import(files.workspace) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createWorldWork } = await import(files.works) as typeof import('../../src/lib/workspace/works')
+    const { createAdaptation } = await import(files.adaptation) as typeof import('../../src/lib/adaptation/source-manifest')
+    const defaults = await import(files.targets) as typeof import('../../src/lib/adaptation/target-defaults')
+    const { ensureShortNovelProductionV1 } = await import(files.short) as typeof import('../../src/lib/short-novel/service')
+    const input = { description: '', genres: [], status: 'drafting' as const, targetWordCount: 5000 }
+    const novel = await createWorkspace({ ...input, name: '石桥长篇' }, {
+      purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      importedNovelText: '第一章 石桥\n巡河人把一封信交给守桥人。',
+    })
+    const short = await createWorldWork(novel.scope.projectId, { title: '石桥短篇', kind: 'novel', novelProfile: 'short', targetWordCount: 5000 })
+    const shortScope = { projectId: novel.scope.projectId, worldId: short.worldId, workId: short.id! }
+    await ensureShortNovelProductionV1(shortScope)
+    const scope = { sourceScope: novel.scope, sourceWorkId: novel.scope.workId, sourceSelection: { mode: 'entire-work' } as const }
+    const screenplay = await createAdaptation({ ...scope, title: '石桥剧本', medium: 'screenplay', targetSpec: defaults.defaultScreenplayTargetSpec() })
+    const comic = await createAdaptation({ ...scope, title: '石桥漫画', medium: 'comic', targetSpec: defaults.defaultComicTargetSpec() })
+    const motion = await createAdaptation({ ...scope, title: '石桥漫剧', medium: 'motion-drama', targetSpec: defaults.defaultMotionTargetSpec() })
+    const world = await createWorkspace({ ...input, name: '石桥世界' }, { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    return [
+      { title: '石桥长篇', kind: 'longform', scope: novel.scope, tool: 'work_outline_list' },
+      { title: '石桥短篇', kind: 'short-novel', scope: shortScope, tool: 'short_novel_get' },
+      { title: '石桥剧本', kind: 'screenplay', scope: screenplay.scope, tool: 'screenplay_status' },
+      { title: '石桥漫画', kind: 'comic', scope: comic.scope, tool: 'comic_status' },
+      { title: '石桥漫剧', kind: 'motion-drama', scope: motion.scope, tool: 'motion_status' },
+      { title: '石桥世界', kind: 'world', scope: world.scope, tool: 'world_work_list' },
+    ]
+  })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  for (const target of targets) {
+    const settings = './home/settings?project=' + target.scope.projectId
+    await page.goto(settings)
+    const library = await connect(page, '授权浏览本机作品列表')
+    let expected = target.scope
+    try {
+      const found = await invoke(library, 'library_list', { query: target.title, kind: target.kind })
+      const [choice] = found.result?.items as { itemType: string; itemId: number; workspaceUid: string; path: string; updatedAt: number }[]
+      expect(found.result?.total).toBe(1)
+      const exact = { itemType: choice.itemType, itemId: choice.itemId, workspaceUid: choice.workspaceUid, expectedUpdatedAt: choice.updatedAt }
+      if (target.kind === 'world') {
+        const stale = await invoke(library, 'library_open', { ...exact, requestKey: 'library-world-stale-active-work' })
+        expect(stale.state).toBe('awaiting_author')
+        await expect(dialog.getByText('当前活动作品', { exact: false })).toBeVisible()
+        const nextWorkId = await page.evaluate(async projectId => {
+          const url = '/storyforge/src/lib/workspace/works.ts'
+          const { createWorldWork, switchActiveWork } = await import(url) as typeof import('../../src/lib/workspace/works')
+          const sibling = await createWorldWork(projectId, { title: '审批后原生切换的世界作品' })
+          await switchActiveWork(projectId, sibling.id!)
+          return sibling.id!
+        }, target.scope.projectId)
+        expected = { ...expected, workId: nextWorkId }
+        await approve()
+        await waitForOperation(library, stale.operationId!, 'conflict')
+      }
+      const request = await invoke(library, 'library_open', { ...exact, requestKey: 'library-workbench-' + target.kind })
+      expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
+      await approve()
+      const opened = await waitForOperation(library, request.operationId!, 'completed')
+      expect(opened.result).toMatchObject({ scope: expected, item: { ...choice, kind: target.kind }, viewOpened: true })
+      expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + choice.path)
+      expect((await invoke(library, 'workspace_get')).state).toBe('not_available')
+    } finally { await library.close() }
+    await page.goto(settings)
+    const project = await connect(page, '授权操作当前工作区')
+    try {
+      const workspace = await invoke(project, 'workspace_get')
+      expect(workspace).toMatchObject({ state: 'available', result: {
+        work: expect.objectContaining({ id: expected.workId }), world: expect.objectContaining({ id: expected.worldId }),
+      } })
+      expect((await invoke(project, target.tool)).state).toBe('available')
+    } finally { await project.close() }
   }
 })
 
