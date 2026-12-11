@@ -1727,3 +1727,13 @@ test('reference plugin text changes select native view and resource checks witho
   }
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/extensions/reference-views-language.test.tsx'))
 })
+
+test('reference manifest and AI locale changes select exact source and stale/adoption checks without repeating business for translations alone', () => {
+  for (const file of ['src/lib/extensions/reference-copy.ts','src/lib/extensions/ai-run.ts','src/lib/extensions/ai-registry.ts','src/lib/extensions/flows.ts','src/pages/WorkshopPage.tsx','src/components/extensions/ExtensionSurface.tsx','src/components/extensions/PluginAITasks.tsx','scripts/i18n/project-reference-plugins.mjs']) {
+    const result = plan([file], present)
+    assert.ok(result.scripts.includes('check:i18n:reference-plugins'),file)
+    assert.ok(result.units.includes('tests/extensions/reference-manifests-language.test.tsx'),file)
+    assert.ok(result.units.includes('tests/regression/R-EXTENSION1-durable-ai.test.ts'),file)
+  }
+  assert.ok(!plan(['i18n/translations.json'],present).units.includes('tests/extensions/reference-manifests-language.test.tsx'))
+})

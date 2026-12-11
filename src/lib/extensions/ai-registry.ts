@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import {readPreparedProjectCopy} from '../../i18n/project-copy-value'
+import {localizeReferenceManifest} from './reference-copy'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -44,7 +46,8 @@ export async function readExtensionContext(input: AssembleContextInput): Promise
   const scope = await domainScope(profile)
   if (scope.projectId !== input.scope.projectId || scope.worldId !== input.scope.worldId || scope.workId !== input.scope.workId) throw new SfProjectCopyError("/source_3da7b02e0186a4a54c4f7def", '插件上下文越界')
   const rows = await listExtensionRecords(profile)
-  const content = canonicalStringify({ task: snapshot.manifest.aiTasks!.find(task => task.id === snapshot.taskId), schemas: snapshot.manifest.schemas, records: rows.sort((a,b) => a.key.localeCompare(b.key)).map(row => ({ key: row.key, schemaId: row.schemaId, revision: row.revision, payload: row.payload })) })
+  const manifest = input.locale ? localizeReferenceManifest(snapshot.manifest, readPreparedProjectCopy(input.locale)) : snapshot.manifest
+  const content = canonicalStringify({ task: manifest.aiTasks!.find(task => task.id === snapshot.taskId), schemas: manifest.schemas, records: rows.sort((a,b) => a.key.localeCompare(b.key)).map(row => ({ key: row.key, schemaId: row.schemaId, revision: row.revision, payload: row.payload })) })
   return content
 }
 export async function adoptExtensionPayload(input: AdoptInput): Promise<AdoptResult> {

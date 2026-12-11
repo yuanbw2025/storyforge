@@ -1,0 +1,966 @@
+{
+  "schema": "storyforge.i18n.reference-plugin-origins.v1",
+  "generator": "scripts/i18n/project-reference-plugins.mjs",
+  "generatorSha256": "d229d3690e04d6df4a71f344266c3ffd8730405462e13a9257fff69d7d7f3d12",
+  "sources": [
+    {
+      "path": "examples/plugins/calendar-service/manifest.json",
+      "sha256": "c4cd70f89f925b9b70ab5ddac373212f796a5897fedf12e6f358e641e9c3f8cd"
+    },
+    {
+      "path": "examples/plugins/harbor-rules/manifest.json",
+      "sha256": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "sha256": "6035e922396f07f5d553dbe6cc4a1371c05c5720733d0f4a4641fa4b114c8eb7"
+    },
+    {
+      "path": "examples/plugins/plot-flow/manifest.json",
+      "sha256": "716fa4c732b6f57b6850427972231a219b90fab9af826c5593aa4c81b166e953"
+    },
+    {
+      "path": "examples/plugins/prompt-cards/manifest.json",
+      "sha256": "badab0ad5fb1b1ba5104dd594b84eac996fbbcb956616b3e34b55ec189eee5ae"
+    },
+    {
+      "path": "examples/plugins/research-desk/manifest.json",
+      "sha256": "a66ec09c67ca5bbdb073d75a13124cfbfd71f5f836675113c0a3103993654267"
+    },
+    {
+      "path": "examples/plugins/story-board/manifest.json",
+      "sha256": "dda01aec7fe476b163f8260c041a0422c9deda643edd30fed5d529a6d86960ca"
+    },
+    {
+      "path": "examples/plugins/tool-desk/manifest.json",
+      "sha256": "34d2d39aa3590aee449c38d1b9c9090a8cf1b4f950b3c41a3bdd16a8d5e809e1"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "sha256": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d"
+    },
+    {
+      "path": "examples/plugins/world-timeline/manifest.json",
+      "sha256": "dfbdb6f54f7f972fc234df6181cb5645d1967a00693d2a6ebfe7e17bc8fb11f7"
+    },
+    {
+      "path": "examples/plugins/writer-bundle/manifest.json",
+      "sha256": "9602734717027d01aaaa384685cfa252190a728f2b2d453687fb922ddcd267fd"
+    },
+    {
+      "path": "examples/plugins/writing-notes/manifest.json",
+      "sha256": "470403d00adf4d8d6b5417d87c9061dfc3d024b46eabbf44c0a2828431512ff0"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin",
+      "sha256": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "member": "manifest.json",
+      "memberSha256": "864ba38821b805748916862e6c686b068c30b90381e3fe797700ef229f67a483"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin",
+      "sha256": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "member": "manifest.json",
+      "memberSha256": "537e8a42fe0fca253b1e372f6deb873635345762adb1cedaac1c4c2de185fbf7"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin",
+      "sha256": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "member": "manifest.json",
+      "memberSha256": "8a83733d343786127bc4b013df8265c53075820635e86e59d68060ce8a2244ef"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin",
+      "sha256": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "member": "manifest.json",
+      "memberSha256": "2264ce5c346e0cff9cfa8452e76ae458433e283087f4323db0cc1a072c831bc5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.prompt-cards-1.0.0.sfplugin",
+      "sha256": "59b4a000d651020a9e97f0332569b793b21e5a15dfed5bdf02430994aacee8ba",
+      "member": "manifest.json",
+      "memberSha256": "eef671babdd68e95059d00dedcaf7b251fed21a2a5ebcba18ea09d12a9a518b3"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin",
+      "sha256": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "member": "manifest.json",
+      "memberSha256": "c413fa5645a588670d265c54afbc713fec03e334ba53ce44b8d9d912a309119c"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin",
+      "sha256": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "member": "manifest.json",
+      "memberSha256": "b20a1ebed93a3af6f7f36d66a6597447db47b41d78ffb777185486217e43935e"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin",
+      "sha256": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "member": "manifest.json",
+      "memberSha256": "0e93adcc0c5495b0c140a0d2df25f48770dc151a5a8d6011af1a4abf6b9413f5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin",
+      "sha256": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "member": "manifest.json",
+      "memberSha256": "781d145fe4bda2e3dde818c8deedfc8b76c96d2d54f93f70ac89ea4826633a21"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin",
+      "sha256": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "member": "manifest.json",
+      "memberSha256": "ffdd5efb7475679d5ad4aa1b4dfa079ddf055c65129c03c48aa85cc6e43c5895"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writer-kit-1.0.1.sfplugin",
+      "sha256": "d81fb406fe0fbaf789bbc8ce1a55684d62b5a6c493b5a7b945edcff7732ee048",
+      "member": "manifest.json",
+      "memberSha256": "a3e13c6b52f53218b196a35b7010ad77257c689ca93aa36a5dba9082e1502daf"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin",
+      "sha256": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "member": "manifest.json",
+      "memberSha256": "0059043a900fdbb43a5a5449c66c597b0791877489bc997d264c0210e2e4e853"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin",
+      "sha256": "4863c0bc14f8d158902629b2f298fef61007ea889ce09e8ca12c7f9d5ebae885",
+      "member": "manifest.json",
+      "memberSha256": "452b9976eeb784a8516ef33518ecc1dbfc3b3ece21c217f362545606718ce23f"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin",
+      "sha256": "cc486fffcf8b714f4315eea9a859512d58cf6ce4d9801984810b4fe919aa953e",
+      "member": "manifest.json",
+      "memberSha256": "50321c38d249520e23122756198df4bf7878c2e0925ad0ee4ac3adad0402d61a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin",
+      "sha256": "d862984aac3b1488b5e1f4d7649134715a6a98c94ba910ea41afd75475833ee7",
+      "member": "manifest.json",
+      "memberSha256": "278a78a537f03b7d2f805fd71cdfb406767899c642ab1cf5016ed48e9e1ecf02"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.0.sfplugin",
+      "sha256": "51f379fdccfb7bf7098f36d51b1ac4a95ecf5def90cff70a2f16ee4748638796",
+      "member": "manifest.json",
+      "memberSha256": "29bfc2cdb1a7519bb4a5728ab9a4dc724cc4a7fd6336c6577f1a427eac18938c"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.0.sfplugin",
+      "sha256": "51f438670a44df73c170b1d7dba0cde3765c974c814b0ff4501f59113a8460b4",
+      "member": "manifest.json",
+      "memberSha256": "77f7f92c509f910030e06c15ed98ddbc335eff79aa84cb667ada67619fa21e10"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin",
+      "sha256": "103a2aea97157c30183b5e94f6dbff3b0134b4f3026f34b9c585172789367a52",
+      "member": "manifest.json",
+      "memberSha256": "1896d2c5a55e1e0406dd847568c68feadc19593eb94db237f20d540fabb9704e"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin",
+      "sha256": "2e2348eedd50e8cc6ecd17d3d5f5e6e2bffb33af1a64aeedb2eae28419c56315",
+      "member": "manifest.json",
+      "memberSha256": "f215f664f75ac44a09ba07274ff568ed846af56fb5c28200f008787ec6cd44ac"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin",
+      "sha256": "d7d061c53796d737e11322646bb1003db8d9382c0418d8a1415bd168f44187cb",
+      "member": "manifest.json",
+      "memberSha256": "7e700dde4548665c8ffbd09dbcc0a1a1a24ac756af9ca5cf4d9d472658c595a5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writer-kit-1.0.0.sfplugin",
+      "sha256": "1ee08f05c40283e2a1be326280169109d21cb52fc18ad2686fd7032d3821fffa",
+      "member": "manifest.json",
+      "memberSha256": "81d4f067e4c430b25e7a0eea9498579040fba0072f1176d5cc2a7b66b6754946"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin",
+      "sha256": "2d479fbf79be0fc75a6034cdc591df67b3260da1f15a3595de266b66bb12946c",
+      "member": "manifest.json",
+      "memberSha256": "b04b210ec029131dddb85dc904e7d0b5b45df0e112a02fef65f7a2507de0b359"
+    }
+  ],
+  "origins": [
+    {
+      "path": "examples/plugins/calendar-service/manifest.json",
+      "pointer": "/name",
+      "textHash": "ec51fd63fa40718e46012f0900436bda5669e75ee4e2a7a7a330b18fc1b6a39b",
+      "key": "/source_ec51fd63fa40718e46012f09"
+    },
+    {
+      "path": "examples/plugins/calendar-service/manifest.json",
+      "pointer": "/description",
+      "textHash": "8c9ce16655f524d8efeb916bb901fa69b82257db09b8df6afbb0c0b3ffdc9f2d",
+      "key": "/source_8c9ce16655f524d8efeb916b"
+    },
+    {
+      "path": "examples/plugins/harbor-rules/manifest.json",
+      "pointer": "/name",
+      "textHash": "480c1e9ad25c4d802782f1b574111cd82057b28fae0e5318187bf5d45a2b0f26",
+      "key": "/source_480c1e9ad25c4d802782f1b5"
+    },
+    {
+      "path": "examples/plugins/harbor-rules/manifest.json",
+      "pointer": "/description",
+      "textHash": "3c97d955d9679d5c6ef0cb02d5e5387ca7ef2b1ffa5a19b0cc54c19d8df78112",
+      "key": "/source_3c97d955d9679d5c6ef0cb02"
+    },
+    {
+      "path": "examples/plugins/harbor-rules/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "f275315f5ed04920bf8582a653d30dfddb19e50456e803ed85f6cb36ae0e9f11",
+      "key": "/source_f275315f5ed04920bf8582a6"
+    },
+    {
+      "path": "examples/plugins/harbor-rules/manifest.json",
+      "pointer": "/rulePacks/0/title",
+      "textHash": "a16672fda70fa732ce5b846c7489d962d8143515a052cb48489ffea79b674968",
+      "key": "/source_a16672fda70fa732ce5b846c"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/name",
+      "textHash": "db3c7d76457e9c3eee80a50d1ebf4fcffce40ecf2bfad552eeafc3ff286631f7",
+      "key": "/source_db3c7d76457e9c3eee80a50d"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/description",
+      "textHash": "df638a506a9ad8191fec9a4aa402dbd3024927104c4ff1b7050f8cac035a96ad",
+      "key": "/source_df638a506a9ad8191fec9a4a"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "b7267bd083f992cc2b8afb72a3549443f452edd513be76c5229d62fd753aa168",
+      "key": "/source_b7267bd083f992cc2b8afb72"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/title/description",
+      "textHash": "1c21b74c1f6d65c13a2bdef1430f675d89a9b6d4df0d1ab6d28be8952b737edc",
+      "key": "/source_1c21b74c1f6d65c13a2bdef1"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/premise/description",
+      "textHash": "89c72ec9989b19f85842a27ba6e8f194b38f5e877e689e9a3f66cf4d404d1e08",
+      "key": "/source_89c72ec9989b19f85842a27b"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/turn/description",
+      "textHash": "8aa3ca79b2b5f907ebe98ef2f7dde2a752010db60186e49225b758de332a7470",
+      "key": "/source_8aa3ca79b2b5f907ebe98ef2"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/aiTasks/0/title",
+      "textHash": "8158cfff51d17a38c5afd99479ea10b95db5d7bfa07811105e546cc358641f9b",
+      "key": "/source_8158cfff51d17a38c5afd994"
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "pointer": "/aiTasks/0/instruction",
+      "textHash": "59f1499dfe2a76629d8309c6f8738ea50f7862ae9a26cda14d72edd3ee2a590a",
+      "key": "/source_59f1499dfe2a76629d8309c6"
+    },
+    {
+      "path": "examples/plugins/plot-flow/manifest.json",
+      "pointer": "/name",
+      "textHash": "cc23ce19f5b4568d9b720e8f4dd4fde4c0733481f6dc3e76aef046bdf3cc600c",
+      "key": "/source_cc23ce19f5b4568d9b720e8f"
+    },
+    {
+      "path": "examples/plugins/plot-flow/manifest.json",
+      "pointer": "/description",
+      "textHash": "de2193131fc4dd6b429637bd21ec0f1b2d86c1d3cd978399f0a869e76d78c319",
+      "key": "/source_de2193131fc4dd6b429637bd"
+    },
+    {
+      "path": "examples/plugins/plot-flow/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "63b1cc8c8ee92d0beca94467d1d93f2be540a867c2a0e9f6547d241b50d6e75e",
+      "key": "/source_63b1cc8c8ee92d0beca94467"
+    },
+    {
+      "path": "examples/plugins/plot-flow/manifest.json",
+      "pointer": "/flows/0/name",
+      "textHash": "9303826f240f4bcb146dfc0afbb7b9219bd439793d202588c135594f5315b628",
+      "key": "/source_9303826f240f4bcb146dfc0a"
+    },
+    {
+      "path": "examples/plugins/prompt-cards/manifest.json",
+      "pointer": "/name",
+      "textHash": "f7d49940720731ed10d40113e064de4b6c932e4ab226db61bcca95bc9a9a932e",
+      "key": "/source_f7d49940720731ed10d40113"
+    },
+    {
+      "path": "examples/plugins/prompt-cards/manifest.json",
+      "pointer": "/description",
+      "textHash": "c7c6f32e9edec81c84cf96ed989d8f5dd6977b8c92994ff07bd2dc15b3b43e5c",
+      "key": "/source_c7c6f32e9edec81c84cf96ed"
+    },
+    {
+      "path": "examples/plugins/research-desk/manifest.json",
+      "pointer": "/name",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "examples/plugins/research-desk/manifest.json",
+      "pointer": "/description",
+      "textHash": "861b46645b020109b28ad20276e2b49196127c43bcc8cb6601853e97b3ccfadc",
+      "key": "/source_861b46645b020109b28ad202"
+    },
+    {
+      "path": "examples/plugins/research-desk/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "examples/plugins/story-board/manifest.json",
+      "pointer": "/name",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "examples/plugins/story-board/manifest.json",
+      "pointer": "/description",
+      "textHash": "e9f16f39147957f388ee83eed198819f808e614f6775696298ad3b1f32757e93",
+      "key": "/source_e9f16f39147957f388ee83ee"
+    },
+    {
+      "path": "examples/plugins/story-board/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "examples/plugins/tool-desk/manifest.json",
+      "pointer": "/name",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "examples/plugins/tool-desk/manifest.json",
+      "pointer": "/description",
+      "textHash": "308bd3b50288ce585cb4b334dbd9ddb8f374e861c4fbecfdacfb7e550183a311",
+      "key": "/source_308bd3b50288ce585cb4b334"
+    },
+    {
+      "path": "examples/plugins/tool-desk/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "examples/plugins/tool-desk/manifest.json",
+      "pointer": "/connectors/0/title",
+      "textHash": "a29db38bcd5cbdeba4c8842e68bd72bde0584316a1495f1d7f9dd3ba0dd652c4",
+      "key": "/source_a29db38bcd5cbdeba4c8842e"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/name",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/description",
+      "textHash": "c86e942fe5f1a93765aed3681cdb3d61a50e066906f2b2c51267c098d4cc8afe",
+      "key": "/source_c86e942fe5f1a93765aed368"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/worldSemantics/0/title",
+      "textHash": "c1a2a527b559c7d177a0844c7147ae00ac827405d4a01ab5ca66ea5abdde9896",
+      "key": "/source_c1a2a527b559c7d177a0844c"
+    },
+    {
+      "path": "examples/plugins/world-timeline/manifest.json",
+      "pointer": "/name",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "examples/plugins/world-timeline/manifest.json",
+      "pointer": "/description",
+      "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
+      "key": "/source_477a0ba3f84310c80b3535a5"
+    },
+    {
+      "path": "examples/plugins/world-timeline/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "examples/plugins/writer-bundle/manifest.json",
+      "pointer": "/name",
+      "textHash": "2263c2a4fa07ed0fe51377ca5ad761dcae41fba22ececfd6e62ba9bc639d456f",
+      "key": "/source_2263c2a4fa07ed0fe51377ca"
+    },
+    {
+      "path": "examples/plugins/writer-bundle/manifest.json",
+      "pointer": "/description",
+      "textHash": "bf7d69051c44d7ea5130c22d078bfd5d79945045a371aede944390e47fa71118",
+      "key": "/source_bf7d69051c44d7ea5130c22d"
+    },
+    {
+      "path": "examples/plugins/writing-notes/manifest.json",
+      "pointer": "/name",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "examples/plugins/writing-notes/manifest.json",
+      "pointer": "/description",
+      "textHash": "0d9918028eab76352972d04f473387d0447e807b53602a976c8efa9a87ca9b6c",
+      "key": "/source_0d9918028eab76352972d04f"
+    },
+    {
+      "path": "examples/plugins/writing-notes/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "ec51fd63fa40718e46012f0900436bda5669e75ee4e2a7a7a330b18fc1b6a39b",
+      "key": "/source_ec51fd63fa40718e46012f09"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "8c9ce16655f524d8efeb916bb901fa69b82257db09b8df6afbb0c0b3ffdc9f2d",
+      "key": "/source_8c9ce16655f524d8efeb916b"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "480c1e9ad25c4d802782f1b574111cd82057b28fae0e5318187bf5d45a2b0f26",
+      "key": "/source_480c1e9ad25c4d802782f1b5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "3c97d955d9679d5c6ef0cb02d5e5387ca7ef2b1ffa5a19b0cc54c19d8df78112",
+      "key": "/source_3c97d955d9679d5c6ef0cb02"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "f275315f5ed04920bf8582a653d30dfddb19e50456e803ed85f6cb36ae0e9f11",
+      "key": "/source_f275315f5ed04920bf8582a6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/rulePacks/0/title",
+      "textHash": "a16672fda70fa732ce5b846c7489d962d8143515a052cb48489ffea79b674968",
+      "key": "/source_a16672fda70fa732ce5b846c"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "db3c7d76457e9c3eee80a50d1ebf4fcffce40ecf2bfad552eeafc3ff286631f7",
+      "key": "/source_db3c7d76457e9c3eee80a50d"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "df638a506a9ad8191fec9a4aa402dbd3024927104c4ff1b7050f8cac035a96ad",
+      "key": "/source_df638a506a9ad8191fec9a4a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "b7267bd083f992cc2b8afb72a3549443f452edd513be76c5229d62fd753aa168",
+      "key": "/source_b7267bd083f992cc2b8afb72"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/title/description",
+      "textHash": "1c21b74c1f6d65c13a2bdef1430f675d89a9b6d4df0d1ab6d28be8952b737edc",
+      "key": "/source_1c21b74c1f6d65c13a2bdef1"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/premise/description",
+      "textHash": "89c72ec9989b19f85842a27ba6e8f194b38f5e877e689e9a3f66cf4d404d1e08",
+      "key": "/source_89c72ec9989b19f85842a27b"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/turn/description",
+      "textHash": "8aa3ca79b2b5f907ebe98ef2f7dde2a752010db60186e49225b758de332a7470",
+      "key": "/source_8aa3ca79b2b5f907ebe98ef2"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/aiTasks/0/title",
+      "textHash": "8158cfff51d17a38c5afd99479ea10b95db5d7bfa07811105e546cc358641f9b",
+      "key": "/source_8158cfff51d17a38c5afd994"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/aiTasks/0/instruction",
+      "textHash": "59f1499dfe2a76629d8309c6f8738ea50f7862ae9a26cda14d72edd3ee2a590a",
+      "key": "/source_59f1499dfe2a76629d8309c6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "cc23ce19f5b4568d9b720e8f4dd4fde4c0733481f6dc3e76aef046bdf3cc600c",
+      "key": "/source_cc23ce19f5b4568d9b720e8f"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "de2193131fc4dd6b429637bd21ec0f1b2d86c1d3cd978399f0a869e76d78c319",
+      "key": "/source_de2193131fc4dd6b429637bd"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "63b1cc8c8ee92d0beca94467d1d93f2be540a867c2a0e9f6547d241b50d6e75e",
+      "key": "/source_63b1cc8c8ee92d0beca94467"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/flows/0/name",
+      "textHash": "9303826f240f4bcb146dfc0afbb7b9219bd439793d202588c135594f5315b628",
+      "key": "/source_9303826f240f4bcb146dfc0a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.prompt-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "f7d49940720731ed10d40113e064de4b6c932e4ab226db61bcca95bc9a9a932e",
+      "key": "/source_f7d49940720731ed10d40113"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.prompt-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "c7c6f32e9edec81c84cf96ed989d8f5dd6977b8c92994ff07bd2dc15b3b43e5c",
+      "key": "/source_c7c6f32e9edec81c84cf96ed"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "861b46645b020109b28ad20276e2b49196127c43bcc8cb6601853e97b3ccfadc",
+      "key": "/source_861b46645b020109b28ad202"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "e9f16f39147957f388ee83eed198819f808e614f6775696298ad3b1f32757e93",
+      "key": "/source_e9f16f39147957f388ee83ee"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "308bd3b50288ce585cb4b334dbd9ddb8f374e861c4fbecfdacfb7e550183a311",
+      "key": "/source_308bd3b50288ce585cb4b334"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/connectors/0/title",
+      "textHash": "a29db38bcd5cbdeba4c8842e68bd72bde0584316a1495f1d7f9dd3ba0dd652c4",
+      "key": "/source_a29db38bcd5cbdeba4c8842e"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "c86e942fe5f1a93765aed3681cdb3d61a50e066906f2b2c51267c098d4cc8afe",
+      "key": "/source_c86e942fe5f1a93765aed368"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/worldSemantics/0/title",
+      "textHash": "c1a2a527b559c7d177a0844c7147ae00ac827405d4a01ab5ca66ea5abdde9896",
+      "key": "/source_c1a2a527b559c7d177a0844c"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
+      "key": "/source_477a0ba3f84310c80b3535a5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writer-kit-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "2263c2a4fa07ed0fe51377ca5ad761dcae41fba22ececfd6e62ba9bc639d456f",
+      "key": "/source_2263c2a4fa07ed0fe51377ca"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writer-kit-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "bf7d69051c44d7ea5130c22d078bfd5d79945045a371aede944390e47fa71118",
+      "key": "/source_bf7d69051c44d7ea5130c22d"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "0d9918028eab76352972d04f473387d0447e807b53602a976c8efa9a87ca9b6c",
+      "key": "/source_0d9918028eab76352972d04f"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "480c1e9ad25c4d802782f1b574111cd82057b28fae0e5318187bf5d45a2b0f26",
+      "key": "/source_480c1e9ad25c4d802782f1b5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "3c97d955d9679d5c6ef0cb02d5e5387ca7ef2b1ffa5a19b0cc54c19d8df78112",
+      "key": "/source_3c97d955d9679d5c6ef0cb02"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "f275315f5ed04920bf8582a653d30dfddb19e50456e803ed85f6cb36ae0e9f11",
+      "key": "/source_f275315f5ed04920bf8582a6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/rulePacks/0/title",
+      "textHash": "a16672fda70fa732ce5b846c7489d962d8143515a052cb48489ffea79b674968",
+      "key": "/source_a16672fda70fa732ce5b846c"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "db3c7d76457e9c3eee80a50d1ebf4fcffce40ecf2bfad552eeafc3ff286631f7",
+      "key": "/source_db3c7d76457e9c3eee80a50d"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "df638a506a9ad8191fec9a4aa402dbd3024927104c4ff1b7050f8cac035a96ad",
+      "key": "/source_df638a506a9ad8191fec9a4a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "b7267bd083f992cc2b8afb72a3549443f452edd513be76c5229d62fd753aa168",
+      "key": "/source_b7267bd083f992cc2b8afb72"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/title/description",
+      "textHash": "1c21b74c1f6d65c13a2bdef1430f675d89a9b6d4df0d1ab6d28be8952b737edc",
+      "key": "/source_1c21b74c1f6d65c13a2bdef1"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/premise/description",
+      "textHash": "89c72ec9989b19f85842a27ba6e8f194b38f5e877e689e9a3f66cf4d404d1e08",
+      "key": "/source_89c72ec9989b19f85842a27b"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/schemas/idea/schema/properties/turn/description",
+      "textHash": "8aa3ca79b2b5f907ebe98ef2f7dde2a752010db60186e49225b758de332a7470",
+      "key": "/source_8aa3ca79b2b5f907ebe98ef2"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/aiTasks/0/title",
+      "textHash": "8158cfff51d17a38c5afd99479ea10b95db5d7bfa07811105e546cc358641f9b",
+      "key": "/source_8158cfff51d17a38c5afd994"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/aiTasks/0/instruction",
+      "textHash": "59f1499dfe2a76629d8309c6f8738ea50f7862ae9a26cda14d72edd3ee2a590a",
+      "key": "/source_59f1499dfe2a76629d8309c6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "cc23ce19f5b4568d9b720e8f4dd4fde4c0733481f6dc3e76aef046bdf3cc600c",
+      "key": "/source_cc23ce19f5b4568d9b720e8f"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "de2193131fc4dd6b429637bd21ec0f1b2d86c1d3cd978399f0a869e76d78c319",
+      "key": "/source_de2193131fc4dd6b429637bd"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "63b1cc8c8ee92d0beca94467d1d93f2be540a867c2a0e9f6547d241b50d6e75e",
+      "key": "/source_63b1cc8c8ee92d0beca94467"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/flows/0/name",
+      "textHash": "9303826f240f4bcb146dfc0afbb7b9219bd439793d202588c135594f5315b628",
+      "key": "/source_9303826f240f4bcb146dfc0a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "861b46645b020109b28ad20276e2b49196127c43bcc8cb6601853e97b3ccfadc",
+      "key": "/source_861b46645b020109b28ad202"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "e9f16f39147957f388ee83eed198819f808e614f6775696298ad3b1f32757e93",
+      "key": "/source_e9f16f39147957f388ee83ee"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "308bd3b50288ce585cb4b334dbd9ddb8f374e861c4fbecfdacfb7e550183a311",
+      "key": "/source_308bd3b50288ce585cb4b334"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/connectors/0/title",
+      "textHash": "a29db38bcd5cbdeba4c8842e68bd72bde0584316a1495f1d7f9dd3ba0dd652c4",
+      "key": "/source_a29db38bcd5cbdeba4c8842e"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "c86e942fe5f1a93765aed3681cdb3d61a50e066906f2b2c51267c098d4cc8afe",
+      "key": "/source_c86e942fe5f1a93765aed368"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/worldSemantics/0/title",
+      "textHash": "c1a2a527b559c7d177a0844c7147ae00ac827405d4a01ab5ca66ea5abdde9896",
+      "key": "/source_c1a2a527b559c7d177a0844c"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
+      "key": "/source_477a0ba3f84310c80b3535a5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writer-kit-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "2263c2a4fa07ed0fe51377ca5ad761dcae41fba22ececfd6e62ba9bc639d456f",
+      "key": "/source_2263c2a4fa07ed0fe51377ca"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writer-kit-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "bf7d69051c44d7ea5130c22d078bfd5d79945045a371aede944390e47fa71118",
+      "key": "/source_bf7d69051c44d7ea5130c22d"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "0d9918028eab76352972d04f473387d0447e807b53602a976c8efa9a87ca9b6c",
+      "key": "/source_0d9918028eab76352972d04f"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    }
+  ],
+  "resourceHash": "760843c655e1e64f0762e0354662a96048e1d0231fcf5b4e801b39646b5e5985",
+  "keys": [
+    "/source_0d9918028eab76352972d04f",
+    "/source_1c21b74c1f6d65c13a2bdef1",
+    "/source_2263c2a4fa07ed0fe51377ca",
+    "/source_2baddaa3ca2ab54d95456542",
+    "/source_301ba0dd0cc235d2212e06da",
+    "/source_308bd3b50288ce585cb4b334",
+    "/source_3c97d955d9679d5c6ef0cb02",
+    "/source_429b3256014adeace3122f2a",
+    "/source_477a0ba3f84310c80b3535a5",
+    "/source_480c1e9ad25c4d802782f1b5",
+    "/source_4b037086961b33dbd9dfa142",
+    "/source_59f1499dfe2a76629d8309c6",
+    "/source_5f9de63a846c223e108301e6",
+    "/source_63b1cc8c8ee92d0beca94467",
+    "/source_8158cfff51d17a38c5afd994",
+    "/source_861b46645b020109b28ad202",
+    "/source_89c72ec9989b19f85842a27b",
+    "/source_8aa3ca79b2b5f907ebe98ef2",
+    "/source_8c9ce16655f524d8efeb916b",
+    "/source_9303826f240f4bcb146dfc0a",
+    "/source_a16672fda70fa732ce5b846c",
+    "/source_a29db38bcd5cbdeba4c8842e",
+    "/source_b7267bd083f992cc2b8afb72",
+    "/source_bf7d69051c44d7ea5130c22d",
+    "/source_c1a2a527b559c7d177a0844c",
+    "/source_c7c6f32e9edec81c84cf96ed",
+    "/source_c86e942fe5f1a93765aed368",
+    "/source_cb5fdeb2b861b6511c873d02",
+    "/source_cc23ce19f5b4568d9b720e8f",
+    "/source_db3c7d76457e9c3eee80a50d",
+    "/source_de2193131fc4dd6b429637bd",
+    "/source_df638a506a9ad8191fec9a4a",
+    "/source_e9f16f39147957f388ee83ee",
+    "/source_ec51fd63fa40718e46012f09",
+    "/source_f275315f5ed04920bf8582a6",
+    "/source_f7d49940720731ed10d40113"
+  ],
+  "allLocalesValidated": true,
+  "authorContentInspected": false,
+  "excluded": [
+    "Original content payloads and rule assets;machine fields,ids,permissions,URLs and enum values."
+  ],
+  "wholeProjectAccepted": false
+}

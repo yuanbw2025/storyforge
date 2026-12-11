@@ -1,5 +1,6 @@
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import {useProjectCopy} from '../../i18n/project-copy-react'
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { liveQuery } from 'dexie'
@@ -22,6 +23,8 @@ class PluginBoundary extends Component<{ children: ReactNode; fallback: ReactNod
   render() { return this.state.failed ? <section className="sf-extension-error" role="alert"><p><SfProjectMessage id="/source_d6f3fced657e6ff27ef87fcb" /></p>{this.props.fallback}</section> : this.props.children }
 }
 export default function ExtensionSurface({ projectId, owner, workId, target = 'workbench', children }: { projectId: number; owner: 'world' | 'work'; workId?: number; target?: string; children?: ReactNode }) {
+  // Refresh contributed titles without reopening the session or its views.
+  useProjectCopy()
   const navigate = useNavigate()
   const [flowBusy, setFlowBusy] = useState(false)
   const [signature, setSignature] = useState<string | null>(null), [session, setSession] = useState<ExtensionSession | null>(null), [error, setError] = useSfProjectMessageState(''), [selected, setSelected] = useState(''), [review, setReview] = useState<ExtensionReviewRequest | null>(null), [project, setProject] = useState<Project>()

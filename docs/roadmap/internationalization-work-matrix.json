@@ -12036,6 +12036,39 @@
       "foregroundWindows": 0,
       "proof": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "reference-plugin-manifests-integration-20261211",
+      "status": "verified",
+      "product": "reference-plugin-metadata-and-complete-AI-instructions",
+      "lifecycle": "product-development",
+      "baseCommit": "6633ec0e0",
+      "manifestOrigins": 122,
+      "referenceVersions": 22,
+      "manifestKeys": 36,
+      "hostFixedReaders": 6,
+      "keys": 42,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 216,
+      "changedExistingRuntimeCells": 0,
+      "appKeys": 54590,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508842,
+      "originalManifestBytesChanged": 0,
+      "authorContentRewriting": false,
+      "forcedOutputLanguageRuleAdded": false,
+      "candidateLocaleFrozen": true,
+      "tests": {
+        "vitest": 28,
+        "node": 167,
+        "englishThenGermanAdoption": true,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "proof": "tests/fixtures/i18n/reference-plugin-manifests-integration-20261211.json",
+      "remaining": "Content seeds/examples,calendar formats,rule assets,historical diagnostic presentation;other complete instructions,clients/player,media,semantic rules and full-project acceptance.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12871,6 +12904,39 @@
       "modelCalls": 0,
       "foregroundWindows": 0,
       "proof": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+      "wholeProjectAccepted": false
+    },
+    "latestReferencePluginManifests": {
+      "id": "reference-plugin-manifests-integration-20261211",
+      "status": "verified",
+      "product": "reference-plugin-metadata-and-complete-AI-instructions",
+      "lifecycle": "product-development",
+      "baseCommit": "6633ec0e0",
+      "manifestOrigins": 122,
+      "referenceVersions": 22,
+      "manifestKeys": 36,
+      "hostFixedReaders": 6,
+      "keys": 42,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 216,
+      "changedExistingRuntimeCells": 0,
+      "appKeys": 54590,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508842,
+      "originalManifestBytesChanged": 0,
+      "authorContentRewriting": false,
+      "forcedOutputLanguageRuleAdded": false,
+      "candidateLocaleFrozen": true,
+      "tests": {
+        "vitest": 28,
+        "node": 167,
+        "englishThenGermanAdoption": true,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "proof": "tests/fixtures/i18n/reference-plugin-manifests-integration-20261211.json",
+      "remaining": "Content seeds/examples,calendar formats,rule assets,historical diagnostic presentation;other complete instructions,clients/player,media,semantic rules and full-project acceptance.",
       "wholeProjectAccepted": false
     }
   }

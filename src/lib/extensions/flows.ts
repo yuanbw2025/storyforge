@@ -1,4 +1,7 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import {getLang} from '../../i18n'
+import {prepareProjectCopyLocale, projectCopyTranslator} from '../../i18n/project-copy'
+import {localizeReferenceManifest} from './reference-copy'
 import { db } from '../db/schema'
 import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from '../node-authoring/catalog'
 import { emptyAuthoringGraph, type AuthoringNodeGraph } from '../node-authoring/contracts'
@@ -34,6 +37,8 @@ export function compileExtensionFlow(flow: ExtensionFlow): AuthoringNodeGraph {
 }
 /** A host confirmation creates an editable copy; model execution still requires the node workbench's Start action. */
 export async function createExtensionFlow(request: ExtensionReviewRequest): Promise<number> {
+  const locale = getLang()
+  await prepareProjectCopyLocale(locale)
   const profile = await db.extensionProfiles.get(request.profileId ?? -1)
   if (!profile || profile.digest !== request.digest || profile.pluginId !== request.pluginId) throw new SfProjectCopyError("/source_38d097398627fa5a26bcaf83", '插件流程版本已变化')
   await checkActiveProfile(profile)
@@ -43,5 +48,7 @@ export async function createExtensionFlow(request: ExtensionReviewRequest): Prom
   const flow = contract?.manifest.flows?.find(flow => flow.id === request.flowId)
   if (!flow) throw new SfProjectCopyError("/source_a632c36bea16c7e378365f52", '插件流程契约不存在')
   const graph = compileExtensionFlow(flow)
-  return useNodeFlowStore.getState().createFlow(profile.projectId, null, { name: flow.name, description: `来自 ${profile.pluginId}@${profile.version}；包 SHA-256 ${profile.digest}；流程 ${flow.id}。这是冻结模板的作品副本；停用插件不删除此图或运行证据。`, graph })
+  const copy = projectCopyTranslator(locale)
+  const native = localizeReferenceManifest(contract!.manifest,copy).flows!.find(item=>item.id===flow.id)!
+  return useNodeFlowStore.getState().createFlow(profile.projectId, null, { name: native.name, description: copy.text('/source_693fb7c28584430bcf9779f8', {p0:profile.pluginId,p1:profile.version,p2:profile.digest,p3:flow.id}), graph })
 }

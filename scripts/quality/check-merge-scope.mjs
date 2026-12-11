@@ -147,6 +147,15 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/lib\/extensions\/(?:reference-copy|ai-run|ai-registry|flows)\.ts$/.test(path)
+    || /^src\/(?:i18n\/reference-plugin-copy\.json|pages\/WorkshopPage\.tsx|components\/extensions\/(?:ExtensionSurface|PluginAITasks|PluginTools)\.tsx)$/.test(path)
+    || path === 'scripts/i18n/project-reference-plugins.mjs')) {
+    scripts.add('check:i18n:reference-plugins')
+    scripts.add('plugins:check-kit')
+    nodeTests.add('scripts/i18n/project-reference-plugins.test.mjs')
+    units.push('tests/extensions/reference-manifests-language.test.tsx', 'tests/extensions/plugin-lifecycle.test.ts', 'tests/regression/R-EXTENSION1-durable-ai.test.ts')
+  }
+  if (paths.includes('i18n/translations.json')) scripts.add('check:i18n:reference-plugins')
   if (paths.some(path => /^examples\/plugins\/.+\/(?:src\/.*\.[jt]sx?|manifest\.json)$/.test(path)
     || path === 'scripts/i18n/plugin-source-keys.mjs')) {
     scripts.add('plugins:check-kit')

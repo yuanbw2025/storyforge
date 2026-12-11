@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { referencePluginSourceBindings } from './plugin-source-keys.mjs'
+import { referencePluginCopyKeys } from './project-reference-plugins.mjs'
 
 export const PROJECT_COPY_BUCKETS = Object.freeze([... '0123456789abcdef'])
 
@@ -52,6 +53,7 @@ export function appProjectSourceKeys(root, files) {
   if (!files) for (const source of referencePluginSourceBindings(root)) {
     for (const binding of source.bindings) keys.add(binding.key)
   }
+  if (!files) for (const key of referencePluginCopyKeys(root)) keys.add(key)
   for (const name of fs.readdirSync(directory).filter(name => name.endsWith('.json') && name !== 'index.json')) {
     const area = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'))
     for (const file of area.files) if (file.path.startsWith('src/') && !file.path.includes('!/') && (!files || files.has(file.path))) {

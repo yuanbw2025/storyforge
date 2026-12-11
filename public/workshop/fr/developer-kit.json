@@ -4,12 +4,14 @@
   "sdk": "0.1.0",
   "status": "development-preview",
   "generator": "tools/plugin-sdk/build-developer-kit.mjs",
-  "generatorSha256": "03bbe0a49fc21c074ced1893163018060acede6221bf95db4eaf364d2c10d630",
+  "generatorSha256": "1b7256a4ade5d4c3ad6594a1a6042f20e8c18b3e55d7a5dbccaab2062fb52878",
   "hostContract": {
     "src/lib/extensions/types.ts": "4c260444b8c611a4a4bf5bb97e50d61375e4913253899f20db3be7de219279ac",
     "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
-    "src/lib/extensions/runtime.ts": "d92d37ff4ab0d28dd789be6669ccb9f6a04e24d58c694b86c35a59489a84e124",
+    "src/lib/extensions/runtime.ts": "0ab8505054350b2dc428e7ea99f0adc28e80947f08a2e4cc29c139f1d8f3d863",
     "src/lib/extensions/language.ts": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56",
+    "src/lib/extensions/reference-copy.ts": "3a79b5b1e52389bff32ef36e25d152e77363894b9d515c07bbcd9b63f7f2d9bf",
+    "src/i18n/reference-plugin-copy.json": "5ca82af5ecfc490dbe2dd5d72aa1cbaa22d93aa0ff684141428efb0495816f2f",
     "tools/plugin-sdk/cli.mjs": "a951f3d92f24d8b1ed9adfc9d1db264ca5ffcacf27863f375e3b9cc15ca56730"
   },
   "sources": {
