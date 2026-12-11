@@ -12481,6 +12481,123 @@ test('MCP generates an exact scene outline candidate through the shared native H
   } finally { await client.close() }
 })
 
+test('MCP generates independent World chapter and scene candidates through the native author decisions', async ({ page }) => {
+  test.setTimeout(100_000)
+  const baseUrl = 'https://mcp-world-outline.invalid/v1'
+  const model = 'world-outline-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'world-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  const chapterTitle = '回到潮洞'
+  const chapterSummary = '修船师带着一块湿海图回到潮洞寻找旧通道。'
+  const hint = '请让修船师以候鸟报信。'
+  const chapterAnswer = JSON.stringify([{ title: chapterTitle, summary: chapterSummary }])
+  const scene = { title: '候鸟叼来铜牌', summary: '修船师确认北洞的记号。', location: '回声洞', conflict: '涨潮淹过旧门。', pace: 'medium', estimatedWords: 500 }
+  const sceneAnswer = JSON.stringify({ scenes: [scene] })
+  const revisedTitle = '铜牌指向另一条旧路'
+  const draft = JSON.stringify({ scenes: [{ ...scene, title: revisedTitle }] })
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; stream: boolean; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const step = ++calls
+    expect(step).toBeLessThanOrEqual(2)
+    expect(request.messages.some(({ content }) => content.includes(step === 1 ? hint : chapterSummary))).toBe(true)
+    const content = step === 1 ? chapterAnswer : sceneAnswer
+    const usage = { prompt_tokens: 180, completion_tokens: 70, total_tokens: 250 }
+    if (!request.stream) {
+      await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage } })
+    } else {
+      await route.fulfill({ contentType: 'text/event-stream', body: [
+        'data: ' + JSON.stringify({ choices: [{ index: 0, delta: { content }, finish_reason: null }] }),
+        'data: ' + JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }], usage }),
+        'data: [DONE]',
+      ].join('\n\n') + '\n\n' })
+    }
+  })
+  await openHome(page)
+  const world = await createFixture(page, 'world-engine', '潮洞的独立世界')
+  const settings = './home/settings?project=' + world.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const settle = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const tool = (name: string, requestKey: string, args: Record<string, unknown>, state: string) =>
+    invoke(client, name, { requestKey, ...args }).then(pending => settle(pending, state))
+  const read = async (result: ToolResponse) => {
+    const file = result.result?.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, file)
+    expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+    return bytes.toString('utf8')
+  }
+  const tree = async () => (await invoke(client, 'work_outline_list')).result as unknown as {
+    nodes: { nodeId: number; parentId: number | null; title: string }[]; expectedRevision: string
+  }
+  try {
+    await tool('work_outline_write', 'world-generation-add-volume', { expectedRevision: (await tree()).expectedRevision,
+      change: { type: 'add', kind: 'volume', parentId: null, title: '潮洞卷', summary: '修船师沿旧潮道找人。' } }, 'committed')
+    const [volume] = (await tree()).nodes
+    const target = { kind: 'chapters', volumeId: volume.nodeId }
+    const request = await invoke(client, 'work_outline_generation_start', {
+      requestKey: 'world-generation-chapter', target, expectedRevision: (await tree()).expectedRevision,
+      instruction: hint, prompt: { parameterValues: { chaptersPerVolume: 1 } },
+    })
+    expect(calls).toBe(0)
+    const generated = await settle(request, 'candidate_ready')
+    expect((await tree()).nodes).toEqual([volume])
+    const run = (await invoke(client, 'work_outline_generation_get', { runId: generated.result?.runId })).result as unknown as {
+      runId: number; lastSequence: number; candidateHash: string; responses: string[]
+    }
+    expect(await read(await tool('work_outline_generation_read', 'world-generation-outline-original', {
+      runId: run.runId, expectedLastSequence: run.lastSequence, part: { kind: 'response', artifactHash: run.responses[0] },
+    }, 'completed'))).toBe(chapterAnswer)
+    const decision = { kind: 'adopt', candidateHash: run.candidateHash }
+    const chapter = await tool('work_outline_generation_change', 'world-generation-adopt-chapter', {
+      runId: run.runId, expectedLastSequence: run.lastSequence, decision,
+    }, 'committed')
+    const [, chosen] = (await tree()).nodes
+    expect(chosen).toMatchObject({ title: chapterTitle, parentId: volume.nodeId })
+
+    const nodeId = chosen.nodeId
+    const source = await invoke(client, 'work_scene_outline_get', { nodeId })
+    const sceneRequest = await invoke(client, 'work_scene_outline_generate', { requestKey: 'world-generation-scene',
+      nodeId, expectedRevision: source.result?.expectedRevision, mode: 'scenes' })
+    expect(calls).toBe(1)
+    const sceneRun = await settle(sceneRequest, 'candidate_ready')
+    const candidate = { nodeId, runId: sceneRun.result?.runId, candidateHash: sceneRun.result?.candidateHash }
+    expect((await invoke(client, 'work_scene_outline_candidate_get', { nodeId })).result).toMatchObject({ detailId: null, candidate })
+    expect(await read(await tool('work_scene_outline_candidate_read', 'world-generation-read-scene', candidate, 'completed'))).toBe(sceneAnswer)
+    const reviewed = await tool('work_scene_outline_candidate_revise', 'world-generation-revise-scene', { ...candidate, draft }, 'candidate_ready')
+    expect((await invoke(client, 'work_scene_outline_candidate_decide', {
+      requestKey: 'world-generation-stale-candidate', ...candidate, decision: 'adopt',
+    })).state).toBe('conflict')
+    const current = (await invoke(client, 'work_scene_outline_candidate_get', { nodeId })).result?.candidate as { lastSequence: number }
+    expect(await read(await tool('work_scene_outline_response_read', 'world-generation-scene-original', {
+      nodeId, runId: candidate.runId, expectedLastSequence: current.lastSequence,
+    }, 'completed'))).toBe(sceneAnswer)
+    const adopted = await tool('work_scene_outline_candidate_decide', 'world-generation-adopt-scene', {
+      ...candidate, candidateHash: reviewed.result?.candidateHash, decision: 'adopt',
+    }, 'committed')
+    const saved = await invoke(client, 'work_scene_outline_get', { nodeId })
+    expect(JSON.parse(await read(await tool('work_scene_outline_read', 'world-generation-saved-scene', {
+      nodeId, expectedRevision: saved.result?.expectedRevision,
+    }, 'completed')))).toMatchObject({ scenes: [{ title: revisedTitle, summary: scene.summary }] })
+    for (const operation of [chapter, adopted]) await simulateMcpReplyLoss(page, operation.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    for (const operation of [chapter, adopted]) expect(await invoke(client, 'operation_get', { operationId: operation.operationId })).toEqual(operation)
+    expect(calls).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP reads and changes the visible native outline and chapter sidebars', async ({ page }) => {
   test.setTimeout(70_000)
   await openHome(page)
@@ -17434,8 +17551,8 @@ test('MCP edits the native independent World manuscript and isolates each narrat
   try {
     const tools = (await client.listTools()).tools.map(tool => tool.name)
     expect(tools).toEqual(expect.arrayContaining(['storyforge_work_outline_write', 'storyforge_work_chapter_save', 'storyforge_work_export_text']))
-    expect(tools).not.toContain('storyforge_work_outline_generation_start')
-    expect(tools).not.toContain('storyforge_work_scene_outline_generate')
+    expect(tools).not.toContain('storyforge_work_outline_batch_start')
+    expect(tools).not.toContain('storyforge_work_scene_outline_batch_start')
     expect(tools).not.toContain('storyforge_work_chapter_after_run')
     const volume = await approved('work_outline_write', 'world-narrative-volume', {
       expectedRevision: await outlineRevision(), change: { type: 'add', kind: 'volume', parentId: null, title: '潮门卷', summary: '' },
