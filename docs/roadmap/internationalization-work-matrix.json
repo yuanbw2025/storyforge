@@ -12195,6 +12195,36 @@
       },
       "remaining": "Data-protocol fixed descriptions; other source-role reconciliation, instructions/defaults, clients/player, 42 media, 875 rule markers and whole-project acceptance.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "registered-source-labels-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "dd5011690",
+      "product": "shared",
+      "lifecycle": "product-development;registered-context-label-presentation",
+      "labels": 181,
+      "existingReaders": 51,
+      "newReaders": 130,
+      "locales": 6,
+      "resourceLabelReads": 1086,
+      "masterChangedCells": 0,
+      "runtimeAddedCells": 96,
+      "runtimeChangedExistingCells": 0,
+      "existingWorkRewriting": false,
+      "proof": "tests/fixtures/i18n/registered-source-labels-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 3,
+        "nodeGenerator": 3,
+        "nodeAffectedRoute": 1,
+        "appTypeErrors": 0,
+        "affectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "models": 0,
+        "network": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Full source-role reconciliation; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance. No push, merge, deployment or release.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -13223,6 +13253,36 @@
         "foregroundWindows": 0
       },
       "remaining": "Data-protocol fixed descriptions; other source-role reconciliation, instructions/defaults, clients/player, 42 media, 875 rule markers and whole-project acceptance.",
+      "wholeProjectAccepted": false
+    },
+    "latestRegisteredSourceLabels": {
+      "id": "registered-source-labels-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "dd5011690",
+      "product": "shared",
+      "lifecycle": "product-development;registered-context-label-presentation",
+      "labels": 181,
+      "existingReaders": 51,
+      "newReaders": 130,
+      "locales": 6,
+      "resourceLabelReads": 1086,
+      "masterChangedCells": 0,
+      "runtimeAddedCells": 96,
+      "runtimeChangedExistingCells": 0,
+      "existingWorkRewriting": false,
+      "proof": "tests/fixtures/i18n/registered-source-labels-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 3,
+        "nodeGenerator": 3,
+        "nodeAffectedRoute": 1,
+        "appTypeErrors": 0,
+        "affectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "models": 0,
+        "network": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Full source-role reconciliation; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance. No push, merge, deployment or release.",
       "wholeProjectAccepted": false
     }
   }

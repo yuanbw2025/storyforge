@@ -146,6 +146,11 @@ export function plan(paths, exists = existsSync) {
     scripts.add('check:i18n:registry-fields')
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
+  const sourceLabels = paths.some(path => ['src/lib/registry/context-sources.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-source-labels.generated.ts', 'scripts/i18n/registered-source-labels.mjs', 'scripts/i18n/registered-source-labels.test.mjs'].includes(path))
+  if (sourceLabels || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:source-labels')
+    nodeTests.add('scripts/i18n/registered-source-labels.test.mjs')
+  }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => /^src\/lib\/extensions\/(?:publication|reference-copy)\.ts$/.test(path)
     || path==='src/components/extensions/PluginPublicationReview.tsx'
@@ -223,6 +228,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => path === 'src/i18n/project-copy-value.ts' || path === 'src/lib/agent/run/master-durable.ts'
     || /^src\/lib\/narrative-domain\//.test(path) || /^src\/lib\/world-engine\/narrative-/.test(path)
     || path === 'src/lib/consistency/world-impact.ts')) units.push('tests/regression/R-I18N-forwarded-diagnostics.test.ts')
+  if (sourceLabels || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-source-labels.test.ts')
   if (registryCaptionSource || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-field-captions.test.ts')
   if (paths.some(path => ['src/i18n/registered-field-captions.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts', 'src/i18n/editor-ui.ts'].includes(path))) units.push('tests/regression/R-I18N-registry-caption-surfaces.test.tsx')
   if (paths.includes('src/lib/editor/registered-text-replacement.ts')) units.push('tests/regression/R-EDITOR6-registered-replacement.test.ts')

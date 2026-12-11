@@ -1554,6 +1554,15 @@ test('registry field captions retain resource checks while translation-only edit
   for (const file of ['src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts']) assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-registry-caption-surfaces.test.tsx'))
 })
 
+test('source label readers keep shared coverage and do not add per-language business runs', () => {
+  for (const file of ['src/lib/registry/context-sources.ts', 'src/i18n/registered-context.ts', 'src/i18n/registered-source-labels.generated.ts', 'scripts/i18n/registered-source-labels.mjs', 'i18n/translations.json']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:source-labels'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/registered-source-labels.test.mjs'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-registered-source-labels.test.ts'), file)
+  }
+})
+
 test('render helper caption changes select their actual form display check', () => {
   for (const file of ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))

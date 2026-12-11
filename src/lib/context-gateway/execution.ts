@@ -426,7 +426,7 @@ export async function executeContextGatewayV1(
 ): Promise<ContextGatewayExecutionV1> {
   const locale = input.locale ?? 'zh-CN'
   input = { ...input, locale }
-  if (locale !== 'zh-CN') await prepareRegisteredContextLocale(locale)
+  await prepareRegisteredContextLocale(locale)
   const t = registeredContextTranslator(locale)
   const proseTask = assertProseTaskProfileV2(input.skill)
   const materialPolicy = input.taskRequestV2 ? await createContextAccessPolicyForExecutionV2(input.skill, input.taskRequestV2.material, input.excludedResourceKinds) : undefined
