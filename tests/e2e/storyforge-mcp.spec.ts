@@ -22686,6 +22686,159 @@ test('MCP removes a native World group with reviewed scoped effects, backup and 
   } finally { await client.close() }
 })
 
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP enables native multi-world across the works of one ' + purpose + ' workspace', async ({ page }) => {
+    test.setTimeout(95_000)
+    await openHome(page)
+    const source = await createFixture(page, purpose, '归属验收的甲世界')
+    const { projectId, worldNodeId } = source
+    const fixture = await page.evaluate(async ({ projectId, purpose }) => {
+      const load = <T,>(path: string) => import(path) as Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { resolveScopeLike } = await load<typeof import('../../src/lib/workspace/scope')>('/storyforge/src/lib/workspace/scope.ts')
+      const { generateWorldCode, generateWorkspaceScopeCode } = await load<typeof import('../../src/lib/workspace/identity')>('/storyforge/src/lib/workspace/identity.ts')
+      const { createWorldWork } = await load<typeof import('../../src/lib/workspace/works')>('/storyforge/src/lib/workspace/works.ts')
+      const { addCurrentWorkFixtureV1 } = await load<typeof import('../helpers/current-workspace')>('/storyforge/tests/helpers/current-workspace.ts')
+      const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+      const { useWorldNodeStore } = await load<typeof import('../../src/stores/world-node')>('/storyforge/src/stores/world-node.ts')
+      const { adopt } = await load<typeof import('../../src/lib/registry/adopt')>('/storyforge/src/lib/registry/adopt.ts')
+      const scope = await resolveScopeLike(projectId)
+      const shared = await createWorldWork(projectId, { title: '同在甲世界的叙事作品', kind: 'novel', novelProfile: 'long' })
+      const now = Date.now()
+      const publicWorld = purpose === 'world-engine'
+      const worldB = await db.worlds.add({ projectId, name: '同工作区的乙世界', description: '', currentVersion: 0,
+        identityKind: publicWorld ? 'world-draft' : 'workspace-scope', code: publicWorld ? generateWorldCode() : generateWorkspaceScopeCode(),
+        createdAt: now, updatedAt: now })
+      const workB = await addCurrentWorkFixtureV1({ projectId, worldId: worldB, create: { title: '乙世界的叙事作品', kind: 'novel', novelProfile: 'long' } })
+      const scopes = [scope, { ...scope, workId: shared.id! }, { projectId, worldId: worldB, workId: workB.id! }]
+      for (const [index, owned] of scopes.entries()) await adopt({ projectId, scope: owned, target: 'outlineNodes', mode: 'add', data: {
+        type: 'volume', parentId: null, title: '归属验收卷 ' + index, summary: '仍由原作品拥有。', order: 0,
+      } })
+      for (const owned of [scopes[0], scopes[2]]) await adopt({
+        projectId, scope: owned, target: 'worldviews', mode: 'replace', data: { worldOrigin: '保留的世界来历 ' + owned.worldId },
+      })
+      await useWorldNodeStore.getState().ensureRootWorld(scopes[2])
+      const nodeB = (await db.worldNodes.where('projectId').equals(projectId).toArray()).find(node => node.worldId === worldB)!
+      const primaryA = await useWorldGroupStore.getState().ensurePrimaryGroup(scope)
+      return { scope, scopeB: scopes[2], mapB: nodeB.id!, primaryA }
+    }, { projectId, purpose })
+    const persisted = () => page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return {
+        project: await db.projects.get(projectId),
+        worlds: await db.worlds.where('projectId').equals(projectId).toArray(),
+        works: await db.works.where('projectId').equals(projectId).toArray(),
+        groups: await db.worldGroups.where('projectId').equals(projectId).toArray(),
+        maps: await db.worldNodes.where('projectId').equals(projectId).toArray(),
+        views: await db.worldviews.where('projectId').equals(projectId).toArray(),
+        outlines: await db.outlineNodes.where('projectId').equals(projectId).toArray(),
+      }
+    }, projectId)
+    const settings = './home/settings?project=' + projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const list = () => invoke(client, 'world_structure_list', { kind: 'group' })
+    const enable = (requestKey: string, expectedRevision: unknown) =>
+      invoke(client, 'world_structure_change', { requestKey, expectedRevision, change: { action: 'enable' } })
+    const finish = async (pending: ToolResponse, state: string) => {
+      expect(pending.state, pending.message).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, pending.operationId!, state, 15_000)
+    }
+    try {
+      const revision = (await list()).result?.expectedRevision
+      if (purpose === 'independent-work') {
+        const pending = await enable('another-world-changed-while-reviewing', revision)
+        expect(pending.state, pending.message).toBe('awaiting_author')
+        await page.evaluate(async ({ scopeB, mapB }) => {
+          const path = '/storyforge/src/lib/world-map/authoring-commands.ts'
+          const { applyWorldNodeChange } = await import(path) as typeof import('../../src/lib/world-map/authoring-commands')
+          await applyWorldNodeChange(scopeB, { kind: 'update', id: mapB, patch: { name: '作者另改的乙地图' } })
+        }, fixture)
+        await finish(pending, 'conflict')
+        expect((await list()).result?.expectedRevision).toBe(revision)
+
+        const beforeFailure = await persisted()
+        await page.evaluate(async () => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          const reject = (changes: Record<string, unknown>) => {
+            if ('authorEditReceipt' in changes) throw new DOMException('isolated workspace migration receipt failure', 'QuotaExceededError')
+          }
+          db.snapshots.hook('updating', reject)
+          Object.assign(window, { releaseMigrationReceiptFault: () => db.snapshots.hook('updating').unsubscribe(reject) })
+        })
+        try {
+          await finish(await enable('roll-back-the-whole-workspace-migration', revision), 'needs_verification')
+          expect(await persisted()).toEqual(beforeFailure)
+        } finally { await page.evaluate(() => (window as Window & { releaseMigrationReceiptFault: () => void }).releaseMigrationReceiptFault()) }
+      }
+      const before = await persisted()
+      const pending = await enable('approve-both-worlds-and-their-works', revision)
+      expect(pending.state, pending.message).toBe('awaiting_author')
+      await expect(dialog).toContainText('同工作区的乙世界')
+      await expect(dialog).toContainText('同在甲世界的叙事作品')
+      await expect(dialog).toContainText('乙世界的叙事作品')
+      const result = await finish(pending, 'committed')
+      expect(result.result).toMatchObject({ action: 'enable', modeEnabled: true, migratedWorldCount: 2, itemIds: [fixture.primaryA] })
+      const after = await persisted()
+      expect(after.project).toMatchObject({ activeWorldId: fixture.scope.worldId, activeWorkId: fixture.scope.workId, enableMultiWorld: true })
+      expect(after.worlds).toEqual(before.worlds)
+      expect(after.works).toEqual(before.works)
+      const primaries = new Map(after.groups.map(group => [group.worldId!, group.id!]))
+      expect(primaries.size).toBe(2)
+      expect(primaries.get(fixture.scope.worldId)).toBe(fixture.primaryA)
+      expect(after.maps).toEqual(before.maps.map(row => ({ ...row, worldGroupId: primaries.get(row.worldId!) })))
+      expect(after.views).toEqual(before.views.map(row => ({ ...row, worldGroupId: primaries.get(row.worldId!) })))
+      const worldsOfWorks = new Map(before.works.map(work => [work.id!, work.worldId]))
+      expect(after.outlines).toEqual(before.outlines.map(row => ({ ...row, worldGroupId: primaries.get(worldsOfWorks.get(row.workId!)!) })))
+      expect(result.result?.migratedRecordCount).toBe(before.maps.length + before.views.length + before.outlines.length)
+      expect((await list()).result?.expectedRevision).toBe(result.result?.expectedRevision)
+      expect(JSON.stringify(result.result)).not.toContain('乙世界的叙事作品')
+      expect((await invoke(client, 'world_map_get', { worldNodeId })).result?.groupId).toBe(fixture.primaryA)
+      expect((await invoke(client, 'world_map_get', { worldNodeId: fixture.mapB })).state).toBe('not_available')
+      if (purpose === 'independent-work') {
+        await simulateMcpReplyLoss(page, pending.operationId!)
+        expect(await waitForOperation(client, pending.operationId!, 'committed', 12_000)).toEqual(result)
+      }
+      await page.evaluate(async scope => {
+        const path = '/storyforge/src/lib/workspace/works.ts'
+        const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+        await switchActiveWork(scope.projectId, scope.workId)
+      }, fixture.scopeB)
+      await client.close()
+      await page.goto(settings)
+      client = await connect(page, '授权操作当前工作区')
+      expect((await invoke(client, 'world_map_get', { worldNodeId: fixture.mapB })).result?.groupId).toBe(primaries.get(fixture.scopeB.worldId))
+      expect((await invoke(client, 'world_map_get', { worldNodeId })).state).toBe('not_available')
+      expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).state).toBe('not_available')
+    } finally { await client.close() }
+  })
+}
+
+test('MCP keeps finished products outside multi-world workspace migration', async ({ page }) => {
+  await openHome(page)
+  const { projectId } = await createFixture(page, 'independent-work', '混有已有成品的工作区')
+  await page.evaluate(async projectId => {
+    const path = '/storyforge/src/lib/workspace/works.ts'
+    const { createWorldWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+    await createWorldWork(projectId, { kind: 'ttrpg', title: '已有成品' })
+  }, projectId)
+  await page.goto('./home/settings?project=' + projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    const list = () => invoke(client, 'world_structure_list', { kind: 'group' })
+    const before = await list()
+    expect((await invoke(client, 'world_structure_change', { requestKey: 'keep-mixed-product-out-of-migration',
+      expectedRevision: before.result?.expectedRevision, change: { action: 'enable' } })).state).toBe('not_available')
+    await expect(page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })).toHaveCount(0)
+    expect(await list()).toEqual(before)
+  } finally { await client.close() }
+})
+
 test('MCP enables native multi-world mode and manages its groups and connections', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

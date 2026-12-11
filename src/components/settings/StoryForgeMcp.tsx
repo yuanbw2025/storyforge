@@ -1747,6 +1747,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'remove-link': zh ? '删除通道' : 'Remove a connection',
       })[approval.worldStructure.action]}{approval.worldStructure.title && ' · ' + approval.worldStructure.title}</p>
       {approval.worldStructure.workspaceWorkCount !== undefined && <p>{zh ? '工作区内的作品数' : 'Works in this workspace'} · {approval.worldStructure.workspaceWorkCount}</p>}
+      {approval.worldStructure.migrationWorlds?.map(world => <article key={world.worldId} className="rounded border border-border p-2">
+        <p className="font-medium">{world.name}</p>
+        <p>{world.works.join(' · ')}</p>
+        <p>{world.createPrimary ? (zh ? '新建主世界' : 'Create primary group') : (zh ? '沿用主世界' : 'Use existing primary group')} · {world.primaryName}</p>
+        <p>{zh ? '归入该主世界的记录数' : 'Records to assign to this primary group'} · {world.records}</p>
+      </article>)}
       {!!approval.worldStructure.endpoints?.length && <ul>{approval.worldStructure.endpoints.map(group =>
         <li key={group.id}>#{group.id} · {group.name}</li>)}</ul>}
       {approval.worldStructure.migration && <ul>{approval.worldStructure.migration.map(row =>

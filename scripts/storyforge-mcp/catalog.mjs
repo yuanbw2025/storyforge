@@ -2109,7 +2109,7 @@ const registry = Object.freeze({
     'Ask the author to disclose the native saved record at its exact revision, including the author’s original descriptions and rules.',
     { requestKey, kind: worldStructureKind, itemId: id, expectedRevision: hash }, { readOnlyHint: true }),
   storyforge_world_structure_change: tool(author, 'Review a native World group or connection change',
-    'Enable or disable multi-world mode, manage groups and connections, or remove a non-primary group. Use the roster revision for a mode change, create or reorder, and the original record revision for edit or removal.',
+    'Review workspace-wide multi-world mode changes, manage groups and connections, or remove a non-primary group. Use the roster revision for a mode change, create or reorder, and the original record revision for edit or removal.',
     { requestKey, expectedRevision: hash, change: worldStructureChange }, { destructiveHint: true }),
   storyforge_world_structure_select_group: tool(author, 'Select a group in the connected StoryForge window',
     'After author confirmation, select a World group in the open native picker. Supply the windowSelection revision from world_structure_list.',

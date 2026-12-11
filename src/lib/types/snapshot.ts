@@ -116,7 +116,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   chapterReconciliationReview?: { chapterId: number; outlineNodeId: number; outlineChanged: boolean; reviewStatus: string;
     reviewedReportHash: string; foreshadowId?: number; foreshadowCreated?: boolean }
   worldStructureChange?: { action: 'enable' | 'disable' | 'create-group' | 'edit-group' | 'remove-group' | 'reorder-groups' | 'create-link' | 'edit-link' | 'remove-link';
-    itemIds: number[]; modeEnabled?: boolean; affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
+    itemIds: number[]; modeEnabled?: boolean; migratedWorldCount?: number; migratedRecordCount?: number;
+    affected?: { table: string; id: number; action: 'delete' | 'detach' }[] }
   storyCoreChange?: { field: string; recordId: number; valueHash: string }
   storyCoreCandidateRevision?: { runId: number; previousCandidateHash: string; candidateHash: string }
   detailedSceneChange?: { outlineNodeId: number; detailId: number; sceneId: string; action: 'add' | 'edit' | 'remove' }

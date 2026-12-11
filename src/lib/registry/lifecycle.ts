@@ -11,7 +11,8 @@ import { markAndSweepAgentRunArtifactsV1 } from '../memory/artifact-retention-st
 import type { TableSpec } from './types'
 import { previewNarrativeReferenceRemovalV1, remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
 import { canonicalStringify } from '../agent/run/hash'
-import { readOwnedRows } from '../workspace/scope'
+import { assertLifecycleRecordInTransactionV1 } from '../workspace/scope'
+import type { WorkspaceScope } from '../types'
 import { clearRegisteredArrayReferences, includeReferenceOwnerTables, registeredArrayReferencesTo, visitRegisteredArrayReferenceRemovalV1 } from './array-references'
 
 // ─────────────────────────────────────────────────────────────
@@ -349,8 +350,53 @@ export async function cascadeDeleteGroup(projectId: number, wgId: number, bounda
 // assignUnscopedRecordsToPrimaryWorld - 开启多世界时归属无主记录
 // ─────────────────────────────────────────────────────────────
 
+type UnscopedWorldRow = Record<string, unknown> & { id: number }
+export type UnscopedWorldAssignmentV1 = {
+  table: string
+  field: string
+  rows: { worldId: number; row: UnscopedWorldRow }[]
+  unresolvedCount: number
+}
+
+/** Freeze the existing registered owner before assigning a group. A World-owned
+ * row can match several Works in that World, but never two different Worlds. */
+export async function readUnscopedWorldAssignmentsV1(
+  projectId: number, scopes: readonly WorkspaceScope[], transaction: Transaction,
+): Promise<UnscopedWorldAssignmentV1[]> {
+  return Dexie.Promise.all(worldScopedTables().map(async spec => {
+    const field = spec.worldGroupField ?? 'worldGroupId'
+    const table = transaction.table<UnscopedWorldRow, number>(spec.name)
+    const unassigned = (await table.where('projectId').equals(projectId).toArray())
+      .filter(row => row[field] == null).sort((left, right) => left.id - right.id)
+    const matchingWorlds = await Dexie.Promise.all(unassigned.map(row =>
+      Dexie.Promise.all(scopes.map(scope => assertLifecycleRecordInTransactionV1(transaction, scope, spec.name, row)))
+        .then(matches => [...new Set(scopes.filter((_, index) => matches[index]).map(scope => scope.worldId))]),
+    ))
+    const rows = unassigned.flatMap((row, index) => {
+      const worlds = matchingWorlds[index]
+      if (worlds.length > 1) throw new Error(`无法唯一确认 ${spec.name} 的原 World；未调整任何归属。`)
+      return worlds.length === 1 ? [{ worldId: worlds[0], row }] : []
+    })
+    return { table: spec.name, field, rows, unresolvedCount: unassigned.length - rows.length }
+  }))
+}
+
+export async function applyUnscopedWorldAssignmentsV1(
+  plan: readonly UnscopedWorldAssignmentV1[], primaryGroups: ReadonlyMap<number, number>, transaction: Transaction,
+) {
+  for (const { table, field, rows } of plan) {
+    const records = transaction.table<UnscopedWorldRow, number>(table)
+    for (const { worldId, row } of rows) {
+      const groupId = primaryGroups.get(worldId)
+      if (groupId == null || await records.update(row.id, { [field]: groupId }) !== 1) {
+        throw new Error(`无法保存 ${table} 的主世界归属；已撤销本次调整。`)
+      }
+    }
+  }
+}
+
 export async function assignUnscopedRecordsToPrimaryWorld(projectId: number, primaryId: number): Promise<void> {
-  await db.transaction('rw', transactionTablesFor('assignPrimaryWorld'), async () => {
+  await db.transaction('rw', transactionTablesFor('assignPrimaryWorld'), async transaction => {
     const primary = await db.worldGroups.get(primaryId)
     const primaryWorldId = primary?.worldId
     const world = typeof primaryWorldId === 'number' ? await db.worlds.get(primaryWorldId) : undefined
@@ -358,17 +404,8 @@ export async function assignUnscopedRecordsToPrimaryWorld(projectId: number, pri
       throw new Error('主世界归属无效；未调整任何记录。')
     }
     const works = await db.works.where('projectId').equals(projectId).filter(work => work.worldId === primaryWorldId).toArray()
-    for (const spec of worldScopedTables()) {
-      const wgField = spec.worldGroupField ?? 'worldGroupId'
-      const owned = new Map<number, Record<string, unknown>>()
-      for (const work of works) {
-        for (const row of await readOwnedRows<Record<string, unknown>>({ projectId, worldId: primaryWorldId, workId: work.id! }, spec.name)) {
-          if (row[wgField] == null) owned.set(row.id as number, row)
-        }
-      }
-      for (const id of owned.keys()) {
-        await spec.table.update(id, { [wgField]: primaryId })
-      }
-    }
+    const scopes = works.map(work => ({ projectId, worldId: primaryWorldId, workId: work.id! }))
+    const plan = await readUnscopedWorldAssignmentsV1(projectId, scopes, transaction)
+    await applyUnscopedWorldAssignmentsV1(plan, new Map([[primaryWorldId, primaryId]]), transaction)
   })
 }

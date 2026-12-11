@@ -4,9 +4,9 @@ import Dexie, { type Transaction } from 'dexie'
 import { isPortableResourceUidV1 } from '../lib/context-gateway/resource-uid'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { db } from '../lib/db/schema'
-import type { WorldGroup, WorldGroupLink, WorkspaceScope } from '../lib/types'
+import type { Project, Work, World, WorldGroup, WorldGroupLink, WorkspaceScope } from '../lib/types'
 import { requireBackupBefore } from '../lib/safety/require-backup-before'
-import { assignUnscopedRecordsToPrimaryWorld, cascadeDeleteGroup, transactionTablesFor, worldScopedTables } from '../lib/registry/lifecycle'
+import { applyUnscopedWorldAssignmentsV1, cascadeDeleteGroup, readUnscopedWorldAssignmentsV1, transactionTablesFor } from '../lib/registry/lifecycle'
 import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, readWorkContentRevisionRowsInTransactionV1,
   resolveScope, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { updateWorkspace } from '../lib/workspace/works'
@@ -17,7 +17,7 @@ let groupReadRequest = 0, groupWriteRevision = 0
 const GROUP_AUTHOR_FIELDS = ['name', 'description', 'type', 'icon', 'color', 'entryCondition', 'exitCondition', 'plannedChapterCount', 'powerRestriction', 'takeawayRules', 'order'] as const
 type GroupAuthorPatch = Partial<Pick<WorldGroup, typeof GROUP_AUTHOR_FIELDS[number]>>
 export interface WorldStructureWriteAuthority {
-  assertCurrent: (transaction?: Transaction) => Promise<void>
+  assertCurrent: (transaction?: Transaction, enablePlan?: MultiWorldEnablePlanV1) => Promise<void>
   record: (ids: number[], transaction?: Transaction) => Promise<void>
 }
 interface GroupSaveOptions { scope?: WorkspaceScope; expected?: WorldGroup; authority?: WorldStructureWriteAuthority }
@@ -38,6 +38,40 @@ function linkFieldsMatch(row: WorldGroupLink, patch: LinkAuthorPatch) {
   return Object.entries(patch).every(([field, value]) => Reflect.get(row, field) === value)
 }
 const sameWorld = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId
+
+export async function readMultiWorldEnablePlanV1(scope: WorkspaceScope, transaction: Transaction) {
+  const { projectId } = scope
+  await resolveScope({ scope }, transaction)
+  const [project, works, worlds, groups] = await Dexie.Promise.all([
+    transaction.table<Project, number>(db.projects.name).get(projectId),
+    transaction.table<Work, number>(db.works.name).where('projectId').equals(projectId).sortBy('id'),
+    transaction.table<World, number>(db.worlds.name).where('projectId').equals(projectId).sortBy('id'),
+    transaction.table<WorldGroup, number>(db.worldGroups.name).where('projectId').equals(projectId).toArray(),
+  ])
+  if (!project) throw new Error('多世界模式的工作区已改变。')
+  const scopes = await Dexie.Promise.all(works.map(work => resolveScope({
+    scope: { projectId, worldId: work.worldId, workId: work.id! },
+  }, transaction)))
+  const worldIds = new Set(scopes.map(owned => owned.worldId))
+  const primaryGroups = new Map<number, WorldGroup>()
+  for (const group of groups) {
+    if (group.type !== 'primary' || group.worldId == null || !worldIds.has(group.worldId)) continue
+    if (primaryGroups.has(group.worldId)) throw new Error('当前 World 有多个主世界，请先检查已有世界记录。')
+    primaryGroups.set(group.worldId, group)
+  }
+  const assignments = await readUnscopedWorldAssignmentsV1(projectId, scopes, transaction)
+  const unresolved = assignments.find(table => table.unresolvedCount > 0)
+  if (unresolved) throw new Error(`有未能确认归属的 ${unresolved.table} 记录；未调整任何归属。`)
+  return {
+    workspaceUpdatedAt: project.updatedAt,
+    works: works.map(({ id, worldId, title, code, kind, novelProfile }) => ({ id: id!, worldId, title, code, kind, novelProfile })),
+    worlds: worlds.filter(world => world.id != null && worldIds.has(world.id)).map(world => ({
+      id: world.id!, name: world.name, code: world.code, primary: primaryGroups.get(world.id!) ?? null,
+    })),
+    assignments,
+  }
+}
+export type MultiWorldEnablePlanV1 = Awaited<ReturnType<typeof readMultiWorldEnablePlanV1>>
 
 export async function ensurePrimaryInDatabase(scope: WorkspaceScope, transaction?: Transaction): Promise<number> {
   const groups = transaction ? await readWorkContentRevisionRowsInTransactionV1<WorldGroup>(transaction, scope, 'worldGroups', { owner: 'world' })
@@ -363,23 +397,19 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     // 整个工作区的开关只提交一次；每个 World 使用自己的主世界。
     // 在事务确认前，不把临时主世界发布进全局缓存。
     let primaryId: number | null = null
-    await db.transaction('rw', [...new Set([...transactionTablesFor('assignPrimaryWorld'), ...authorityTables(authority)])], async () => {
-      await resolveScopeLike(scope)
-      await authority?.assertCurrent()
-      const works = await db.works.where('projectId').equals(projectId).toArray()
-      const worlds = new Map(works.map(work => [work.worldId, work]))
-      for (const work of worlds.values()) {
-        const ownedScope = await resolveScopeLike({ projectId, worldId: work.worldId, workId: work.id! })
-        const id = await ensurePrimaryInDatabase(ownedScope)
-        await assignUnscopedRecordsToPrimaryWorld(projectId, id)
-        if (ownedScope.worldId === scope.worldId) primaryId = id
+    await db.transaction('rw', [...new Set([...transactionTablesFor('assignPrimaryWorld'), ...authorityTables(authority)])], async transaction => {
+      const plan = await readMultiWorldEnablePlanV1(scope, transaction)
+      await authority?.assertCurrent(transaction, plan)
+      const primaryGroups = new Map<number, number>()
+      for (const world of plan.worlds) {
+        const work = plan.works.find(work => work.worldId === world.id)!
+        const id = world.primary?.id ?? await ensurePrimaryInDatabase({ projectId, worldId: world.id, workId: work.id }, transaction)
+        primaryGroups.set(world.id, id)
       }
-      for (const spec of worldScopedTables()) {
-        const field = spec.worldGroupField ?? 'worldGroupId'
-        if ((await spec.table.where('projectId').equals(projectId).toArray()).some(row => row[field] == null)) throw new Error(`有未能确认归属的 ${spec.name} 记录；已撤销本次调整，请先备份并检查数据。`)
-      }
+      await applyUnscopedWorldAssignmentsV1(plan.assignments, primaryGroups, transaction)
+      primaryId = primaryGroups.get(scope.worldId) ?? null
       await updateWorkspace(projectId, { enableMultiWorld: true })
-      if (authority) await Dexie.Promise.resolve(authority.record(primaryId === null ? [] : [primaryId]))
+      if (authority) await Dexie.Promise.resolve(authority.record(primaryId === null ? [] : [primaryId], transaction))
     })
     groupWriteRevision++
     const groups = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).sort((a, b) => a.order - b.order)
