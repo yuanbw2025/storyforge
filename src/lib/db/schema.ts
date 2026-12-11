@@ -376,7 +376,7 @@ export const STORYFORGE_STORES = {
 
 export class StoryForgeDB extends Dexie {
   workspaceDeletionReceipts!: Table<import('../types/project').WorkspaceDeletionReceiptV1, number>
-  worldWorkSelectionReceipts!: Table<import('../types/project').WorldWorkSelectionReceiptV1, number>
+  worldWorkSelectionReceipts!: Table<import('../types/project').NativeWorkSelectionReceiptV1, number>
   extensionScopeActionReceipts!: Table<import('../extensions/types').ExtensionScopeActionReceiptV1, number>
   codexRunOperationReceipts!: Table<import('../types/codex').CodexRunOperationReceiptV1, string>
   usageClearReceipts!: Table<AIUsageClearReceiptV1, string>

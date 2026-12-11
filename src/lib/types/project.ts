@@ -157,6 +157,37 @@ export interface WorldWorkSelectionReceiptV1 {
   expiresAt: number
 }
 
+export interface LibraryOpenItemV1 {
+  itemType: 'work' | 'world'
+  itemId: number
+  projectId: number
+  workspaceUid: string
+  kind: string
+  title: string
+  updatedAt: number
+  path: string
+  status?: WorkStatus
+  currentVersion?: number
+}
+
+/** The project selection and the author window's navigation acknowledge separately. */
+export interface LibraryOpenReceiptV1 {
+  id?: number
+  action: 'library-open'
+  operationId: string
+  actorKey: string
+  item: LibraryOpenItemV1
+  worldId: number
+  worldCode: string
+  workId: number
+  workCode: string
+  committedAt: number
+  openedAt?: number
+  expiresAt: number
+}
+
+export type NativeWorkSelectionReceiptV1 = WorldWorkSelectionReceiptV1 | LibraryOpenReceiptV1
+
 /**
  * 创建工作区时一次性收集工作区和初始 Work 的输入；创建边界会把字段分别
  * 写入各自 owner，绝不把 Work 字段复制到 Project。

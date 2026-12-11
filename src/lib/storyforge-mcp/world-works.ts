@@ -82,7 +82,7 @@ export async function readMcpWorldWorkSelection(auth: McpAuthorization, operatio
     db.worldWorkSelectionReceipts.where('operationId').equals(operationId).first(), db.projects.get(projectId), db.worlds.get(worldId),
   ])
   assertMcpAuthorization(auth)
-  if (!receipt || receipt.expiresAt <= Date.now() || receipt.actorKey !== actorKey || receipt.projectId !== projectId
+  if (!receipt || receipt.action === 'library-open' || receipt.expiresAt <= Date.now() || receipt.actorKey !== actorKey || receipt.projectId !== projectId
     || receipt.workspaceUid !== workspaceUid || receipt.worldId !== worldId || (priorWorkOnly && receipt.previousWorkId !== workId)
     || project?.workspaceUid !== workspaceUid || project.activeWorldId !== worldId || world?.projectId !== projectId
     || world.code !== receipt.worldCode) return undefined

@@ -8,6 +8,7 @@ import type {
   PostAdoptionTaskTypeV1,
   Work,
   WorkKind,
+  World,
   WorkspaceScope,
 } from '../types/world-ownership'
 import type { Project, WorkStatus } from '../types/project'
@@ -111,16 +112,23 @@ async function insertWorldWork(projectId: number, worldId: number, fallback: Wor
   return { ...row, id }
 }
 
+interface WorkActivationBoundaryV1 {
+  tables: Table[]
+  recordAfter(transaction: Transaction, selected: { project: Project; work: Work; world: World }): Promise<void>
+}
+
 export async function switchActiveWork(
-  projectId: number, workId: number, assertCommitAuthority?: (project: Project, work: Work) => void | Promise<void>,
+  projectId: number, workId: number, assertCommitAuthority?: (project: Project, work: Work, transaction: Transaction) => void | Promise<void>,
+  boundary?: WorkActivationBoundaryV1,
 ): Promise<WorkspaceScope> {
-  return db.transaction('rw', db.projects, db.worlds, db.works, async () => {
+  return db.transaction('rw', scopeTransactionTables(...(boundary?.tables ?? [])), async transaction => {
     const [project, work] = await Promise.all([db.projects.get(projectId), db.works.get(workId)])
     if (!project || !work || work.projectId !== projectId) throw new Error('[works] Work 不属于当前工作区')
     const world = await db.worlds.get(work.worldId)
     if (!world || world.projectId !== projectId) throw new Error('[works] Work 的 World 根无效')
-    if (assertCommitAuthority) await assertCommitAuthority(project, work)
+    if (assertCommitAuthority) await assertCommitAuthority(project, work, transaction)
     await db.projects.update(projectId, { activeWorldId: world.id!, activeWorkId: work.id!, updatedAt: Date.now() })
+    await boundary?.recordAfter(transaction, { project, world, work })
     return { projectId, worldId: world.id!, workId: work.id! }
   })
 }

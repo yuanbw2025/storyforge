@@ -29,11 +29,12 @@ export function workPath(row: HomeWork, module = 'info'): string {
  if(w.kind==='novel')return `/workspace/${p.id}?module=${module==='versions'?'version-history':module}`
  return `/home/detail?work=${w.id}`
 }
-export async function openHomeWork(row: HomeWork, assertCommitAuthority?: Parameters<typeof switchActiveWork>[2]): Promise<void> {
+export async function openHomeWork(row: HomeWork, assertCommitAuthority?: Parameters<typeof switchActiveWork>[2],
+ boundary?: Parameters<typeof switchActiveWork>[3]): Promise<void> {
  await flushPendingEditsV1()
  const current=await db.works.get(row.work.id!)
  if(!current||current.code!==row.work.code||current.projectId!==row.project.id||current.worldId!==row.world.id)throw new Error('作品已经变化或被移除，请刷新后重试。')
- await switchActiveWork(current.projectId,current.id!,assertCommitAuthority)
+ await switchActiveWork(current.projectId,current.id!,assertCommitAuthority,boundary)
  await useProjectStore.getState().loadProjects()
 }
 export async function readHomeCatalog(){
