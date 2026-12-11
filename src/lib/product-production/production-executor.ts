@@ -10202,6 +10202,7 @@ async function executeIntegrationTask(input: ProductProductionTaskExecutionInput
     if (!await verifyProductWorldSourceBundleV1(worldSourceBundle)) fail(new SfProjectCopyText("/source_680b4835351fcb415c799d4c",'ProductWorldSourceBundle 校验失败'))
     // TTRPG 固定四场景 fallback 已停用：编译失败必须阻断生产，不能回退到演示 fixture。
     const compiledCampaign = compileProductionTtrpgCampaignV2({
+      locale: options.brief.instructionLocale,
       productionKey: options.production.productionKey, brief: options.brief.ttrpg,
       selection: options.brief.source.selection, narrative, sourceCatalog, rulePack,
       authoredScenario: ('ttrpgScenario' in product ? product.ttrpgScenario : undefined)

@@ -14741,6 +14741,52 @@
         "Other project defaults/full instructions and actual readers, source-role proofs, clients/player, 42 media items, 874 language-rule markers and whole-project acceptance remain incomplete.",
         "The final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
       ]
+    },
+    "latestRuntimeModuleCopy": {
+      "id": "runtime-module-copy-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "proof": "tests/fixtures/i18n/runtime-module-copy-20261212.json",
+      "fixedReads": 198,
+      "resourceKeys": 196,
+      "masterChangedCells": 0,
+      "runtimeAddedCells": 6,
+      "runtimeModifiedExistingCells": 0,
+      "checks": {
+        "distinctVitest": 4,
+        "formalEnglishProductionPreviewAndAtomicPublication": 2,
+        "pureInteractionAndAdventureBoundaries": 2,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 1176,
+        "translationControls": 990,
+        "strictAppTypeDiagnostics": 0,
+        "newTestFileTypeDiagnostics": 0,
+        "lintWarnings": 0,
+        "sourceUnreviewedAddedLiterals": 0,
+        "canonicalProfilesPassed": 4,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0,
+        "cases": [
+          "Actual AI Town formal fixture uses English frozen Brief; schedules and economy titles are native and source resident names remain.",
+          "Actual TTRPG formal fixture uses English frozen Brief through executor; campaign safety and visual-bible medium are native, publication/runtime checks remain.",
+          "Existing interaction compiler retains original author voice/name/knowledge and frozen character/scene identities.",
+          "Legacy adventure compiler retains original action/effect/condition/identity settlement and author titles/choices while fixed defaults render English."
+        ],
+        "corrections": "Initial failures were fixture-only: the mock recognized Chinese task headers only, the small chat fixture had no adventure exit choice, and one assertion incorrectly rejected a preserved Chinese author parameter. Corrected the exact setups/assertion and reran failed cases only. A new test choice was completed against its actual FrozenNarrativeChoice type. No product policy or readiness assertion was relaxed. Passing cases are counted once.",
+        "types": "Repository tsconfig.json application check passed. The new regression file passed a separate syntactic/semantic source check under the same compiler options. No claim of full historical test typing."
+      },
+      "sourceIndex": {
+        "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "occurrences": 79139,
+        "bound": 44985,
+        "pendingRoles": 24180
+      },
+      "remaining": [
+        "The TTRPG compiler retains one rules-default sentinel role; downstream character-sheet defaults, other runtime copies and language-sensitive formatting still need audit and integration.",
+        "Whole-project source-role review, other fixed/default/full-instruction readers, clients/player,42 media items,874 language-rule markers and overall acceptance remain unfinished.",
+        "Master source-row gate and foreign ready:false remain; no push, merge, deployment or release."
+      ]
     }
   }
 }

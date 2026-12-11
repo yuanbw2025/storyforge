@@ -8647,7 +8647,9 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
   it.each([
     'character-interaction', 'ai-town', 'text-adventure', 'avg', 'ttrpg',
   ] as const)('通用生产产品 %s 经过正式生产、可玩 Build Preview 与同包原子发布', async (productType) => {
-    const owned = await fixtureForProduct(productType, { pluginRules: productType === 'ttrpg' })
+    const nativeCompiler = productType === 'ai-town' || productType === 'ttrpg'
+    if (nativeCompiler) await prepareProjectCopyLocale('en')
+    const owned = await fixtureForProduct(productType, { pluginRules: productType === 'ttrpg', ...(nativeCompiler ? { locale: 'en' as const } : {}) })
     const textRequirement = owned.brief.capabilityRequirements.find(item => item.mediaClass === 'text')!
     expect(owned.brief.capabilityRequirements.filter(item => item.mediaClass !== 'text'))
       .toHaveLength(productType === 'text-adventure' ? 1 : 0)
@@ -8688,7 +8690,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       // The split fixture and accepted assembled fixture share these same entries.
     }
     const runText: ProductionTextRunnerV1 = async request => {
-      const taskKey = Object.keys(outputs).find(key => request.system.includes(`任务=${key}。`)) as keyof typeof outputs
+      const taskKey = Object.keys(outputs).find(key => request.system.includes(nativeCompiler ? productProductionText('en', 'executor441', { p0: key }) : `任务=${key}。`)) as keyof typeof outputs
       if (!taskKey) throw new Error(`unknown ${productType} model task`)
       if (productType === 'text-adventure' && [
         'content.scene-script.act-1.part-1', 'content.adventure-quality-review.act-1',
@@ -8783,6 +8785,10 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         offline: { maximumDays: 3 },
       })
       expect(runtimePackage.town?.residents).toHaveLength(4)
+      expect(owned.brief.instructionLocale).toBe('en')
+      expect(runtimePackage.town!.residents.every(resident => resident.schedule.every(slot => !/\p{Script=Han}/u.test(slot.activity)))).toBe(true)
+      expect(JSON.stringify(runtimePackage.town!.economy.resources.map(resource => resource.title))).not.toMatch(/\p{Script=Han}/u)
+      expect(runtimePackage.town!.residents.map(resident => resident.name)).toContain('林舟')
     }
     if (productType === 'text-adventure') {
       expect(runtimePackage.adventure?.version).toBe(2)
@@ -8930,6 +8936,10 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         rulePack: { contentHash: owned.brief.ttrpg?.rules.effectiveContentHash },
         campaign: { tags: expect.arrayContaining(['production-campaign-v2']) },
       })
+      expect(owned.brief.instructionLocale).toBe('en')
+      expect(runtimePackage.ttrpg!.campaign.bible.canonInvariants.slice(0, 2).join(' ')).not.toMatch(/\p{Script=Han}/u)
+      expect(runtimePackage.ttrpg!.campaign.visualBible!.style.medium).not.toMatch(/\p{Script=Han}/u)
+      expect(runtimePackage.ttrpg!.campaign.visualBible!.style.medium).toContain('tabletop')
       expect(await db.productBuildArtifacts
         .where('[buildId+artifactKey]').equals([build.id!, 'ttrpg.rule-pack']).count()).toBe(1)
       expect(await db.productBuildArtifacts

@@ -1,0 +1,2771 @@
+{
+  "schema": "storyforge.i18n.runtime-module-copy.v1",
+  "date": "2026-12-12",
+  "baseCommit": "97b2df0b7526a64e81cad9bc9de753384ab0f989",
+  "scope": {
+    "products": [
+      "ai-town",
+      "character-interaction",
+      "text-adventure legacy V1",
+      "ttrpg legacy V2 production"
+    ],
+    "lifecycle": "product-development",
+    "stage": "S3 deterministic compilation of fresh product runtime packages",
+    "entry": "Existing frozen ProductProductionBriefV3.instructionLocale drives fixed defaults; the executor passes this existing locale into TTRPG compilation and its two character helpers.",
+    "owner": "Existing Work, frozen world/source selection, source manifest, product runtime and media owners remain. No source registry, write field, table/schema, migration, adoption, budget or retry policy changes.",
+    "author": "Supplied names, summaries, knowledge, voices, choices, labels, scene/character descriptions, goals, RulePack content and authored scenario stay raw. Parameter expressions retain original evaluation order and coercion; prior persisted packages are not rewritten.",
+    "fixed": "AI Town fallback places, schedules, event seeds and economy titles; interaction roles, voice frames and relationship rules; adventure action results and field notes; TTRPG character defaults, clues, fail-forward notes, clocks/fronts, tabletop layers, visual-bible baselines, media alt/prompt frames and safety wrappers."
+  },
+  "fixedReads": 198,
+  "resourceKeys": 196,
+  "masterSha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+  "masterChangedCells": 0,
+  "runtime": {
+    "appKeys": 54615,
+    "playerKeys": 30239,
+    "addedCells": 6,
+    "modifiedExistingCells": 0,
+    "removedCells": 0,
+    "additions": [
+      {
+        "locale": "zh-CN",
+        "key": "/source_6e1e0b965917f024ddab63a7"
+      },
+      {
+        "locale": "en",
+        "key": "/source_6e1e0b965917f024ddab63a7"
+      },
+      {
+        "locale": "fr",
+        "key": "/source_6e1e0b965917f024ddab63a7"
+      },
+      {
+        "locale": "de",
+        "key": "/source_6e1e0b965917f024ddab63a7"
+      },
+      {
+        "locale": "it",
+        "key": "/source_6e1e0b965917f024ddab63a7"
+      },
+      {
+        "locale": "es",
+        "key": "/source_6e1e0b965917f024ddab63a7"
+      }
+    ]
+  },
+  "origins": [
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6677,
+      "end": 6683,
+      "line": 129,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_88c5f79c1d2c974ab9678540",
+      "reference": [
+        "domain:project-source",
+        "/source_88c5f79c1d2c974ab9678540"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6698,
+      "end": 6724,
+      "line": 129,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_d2958b079393b2754750a840",
+      "reference": [
+        "domain:project-source",
+        "/source_d2958b079393b2754750a840"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6740,
+      "end": 6746,
+      "line": 130,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_032876c3e54197ce06e61227",
+      "reference": [
+        "domain:project-source",
+        "/source_032876c3e54197ce06e61227"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6761,
+      "end": 6784,
+      "line": 130,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_ee05e250a0817e9d373c8a90",
+      "reference": [
+        "domain:project-source",
+        "/source_ee05e250a0817e9d373c8a90"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6800,
+      "end": 6806,
+      "line": 131,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_d7b8a459a85ba615b1b55787",
+      "reference": [
+        "domain:project-source",
+        "/source_d7b8a459a85ba615b1b55787"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6821,
+      "end": 6846,
+      "line": 131,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_bcea109a961a27b3d460e60d",
+      "reference": [
+        "domain:project-source",
+        "/source_bcea109a961a27b3d460e60d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6862,
+      "end": 6868,
+      "line": 132,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_ad0e07816de4ba68ffc9cce2",
+      "reference": [
+        "domain:project-source",
+        "/source_ad0e07816de4ba68ffc9cce2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 6883,
+      "end": 6901,
+      "line": 132,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_f7a845238ba3e02b1b4217ea",
+      "reference": [
+        "domain:project-source",
+        "/source_f7a845238ba3e02b1b4217ea"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 7321,
+      "end": 7346,
+      "line": 140,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_683fef3c4c8f253ee2ff96c4",
+      "reference": [
+        "domain:project-source",
+        "/source_683fef3c4c8f253ee2ff96c4"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 8625,
+      "end": 8657,
+      "line": 165,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_9467a0e44a32218f8c225948",
+      "reference": [
+        "domain:project-source",
+        "/source_9467a0e44a32218f8c225948"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 8682,
+      "end": 8755,
+      "line": 166,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_d081f9e904f9f8c0b36801c0",
+      "reference": [
+        "domain:project-source",
+        "/source_d081f9e904f9f8c0b36801c0"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 8804,
+      "end": 8830,
+      "line": 167,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_674c252b8d8c0c3c3a64836b",
+      "reference": [
+        "domain:project-source",
+        "/source_674c252b8d8c0c3c3a64836b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 8901,
+      "end": 8956,
+      "line": 168,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_31a9dc40241eb0cf6968ed79",
+      "reference": [
+        "domain:project-source",
+        "/source_31a9dc40241eb0cf6968ed79"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9102,
+      "end": 9114,
+      "line": 172,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_fd0d7fb7a784d5cfe1bd8970",
+      "reference": [
+        "domain:project-source",
+        "/source_fd0d7fb7a784d5cfe1bd8970"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9183,
+      "end": 9196,
+      "line": 173,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_756e105cd0a833c403133c9d",
+      "reference": [
+        "domain:project-source",
+        "/source_756e105cd0a833c403133c9d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9262,
+      "end": 9276,
+      "line": 174,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_b34d262a0ffe17296131b87a",
+      "reference": [
+        "domain:project-source",
+        "/source_b34d262a0ffe17296131b87a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9342,
+      "end": 9355,
+      "line": 175,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_7593039587393963a2fc10f9",
+      "reference": [
+        "domain:project-source",
+        "/source_7593039587393963a2fc10f9"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9424,
+      "end": 9436,
+      "line": 176,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_de8d6f250de7eef06e9bc767",
+      "reference": [
+        "domain:project-source",
+        "/source_de8d6f250de7eef06e9bc767"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9501,
+      "end": 9512,
+      "line": 177,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_745844372272b9b36ba02615",
+      "reference": [
+        "domain:project-source",
+        "/source_745844372272b9b36ba02615"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9650,
+      "end": 9682,
+      "line": 181,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_20e4c932ba1f10cf58ef7666",
+      "reference": [
+        "domain:project-source",
+        "/source_20e4c932ba1f10cf58ef7666"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9783,
+      "end": 9838,
+      "line": 185,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_9da6a41109b7fb458f1bd2a7",
+      "reference": [
+        "domain:project-source",
+        "/source_9da6a41109b7fb458f1bd2a7"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9894,
+      "end": 9912,
+      "line": 188,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_6f1472fa4f30cec399b5d17a",
+      "reference": [
+        "domain:project-source",
+        "/source_6f1472fa4f30cec399b5d17a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 9914,
+      "end": 9966,
+      "line": 188,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_54b31095d57a236a93e8f846",
+      "reference": [
+        "domain:project-source",
+        "/source_54b31095d57a236a93e8f846"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 10801,
+      "end": 10836,
+      "line": 203,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_fee768e250e10c7905e09b1c",
+      "reference": [
+        "domain:project-source",
+        "/source_fee768e250e10c7905e09b1c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 11436,
+      "end": 11465,
+      "line": 214,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_3e117c85ca8b8acb68cc8759",
+      "reference": [
+        "domain:project-source",
+        "/source_3e117c85ca8b8acb68cc8759"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 11745,
+      "end": 11770,
+      "line": 224,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_4b93b8bdfc52d9a7b36bd544",
+      "reference": [
+        "domain:project-source",
+        "/source_4b93b8bdfc52d9a7b36bd544"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 11988,
+      "end": 12010,
+      "line": 229,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_3d0bbaa9fbb7db719c04c4f2",
+      "reference": [
+        "domain:project-source",
+        "/source_3d0bbaa9fbb7db719c04c4f2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 12427,
+      "end": 12434,
+      "line": 234,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_e667575f42e18c7dafe8366f",
+      "reference": [
+        "domain:project-source",
+        "/source_e667575f42e18c7dafe8366f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 12449,
+      "end": 12478,
+      "line": 235,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_79805143e995918791db8413",
+      "reference": [
+        "domain:project-source",
+        "/source_79805143e995918791db8413"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 12775,
+      "end": 12782,
+      "line": 239,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_53a290ebe7927a342fc6a679",
+      "reference": [
+        "domain:project-source",
+        "/source_53a290ebe7927a342fc6a679"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 12797,
+      "end": 12859,
+      "line": 240,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_3bada5721fdd5f0ba9bbca6c",
+      "reference": [
+        "domain:project-source",
+        "/source_3bada5721fdd5f0ba9bbca6c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 13216,
+      "end": 13225,
+      "line": 244,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_1f5650c500ca5e3dcbb16a2d",
+      "reference": [
+        "domain:project-source",
+        "/source_1f5650c500ca5e3dcbb16a2d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 13240,
+      "end": 13277,
+      "line": 245,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_7b7eb1bf0ccf67ce78edcc7c",
+      "reference": [
+        "domain:project-source",
+        "/source_7b7eb1bf0ccf67ce78edcc7c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 13622,
+      "end": 13629,
+      "line": 249,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_6e06709ef7361e5fef9f7445",
+      "reference": [
+        "domain:project-source",
+        "/source_6e06709ef7361e5fef9f7445"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 13644,
+      "end": 13674,
+      "line": 250,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_740e44d0c8abecd51aa5b9c9",
+      "reference": [
+        "domain:project-source",
+        "/source_740e44d0c8abecd51aa5b9c9"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 14266,
+      "end": 14293,
+      "line": 260,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_99959d43ecf000a8bfa8a727",
+      "reference": [
+        "domain:project-source",
+        "/source_99959d43ecf000a8bfa8a727"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 14310,
+      "end": 14392,
+      "line": 261,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_42ede0ac0ad5d95e6ce82dd3",
+      "reference": [
+        "domain:project-source",
+        "/source_42ede0ac0ad5d95e6ce82dd3"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 16037,
+      "end": 16041,
+      "line": 283,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_52bb423ed41a2837b89c1286",
+      "reference": [
+        "domain:codex-fields",
+        "/field_artifact_type_option_6"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 16043,
+      "end": 16047,
+      "line": 283,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_1f492c077cd42919b9426965",
+      "reference": [
+        "domain:project-source",
+        "/source_1f492c077cd42919b9426965"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 16049,
+      "end": 16053,
+      "line": 283,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_6a386f9ca3e2a3becc703e88",
+      "reference": [
+        "domain:project-source",
+        "/source_6a386f9ca3e2a3becc703e88"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 16302,
+      "end": 16328,
+      "line": 285,
+      "scope": "compileAiTownModuleV1",
+      "key": "/source_ead5939340cdbfe0199e438b",
+      "reference": [
+        "domain:project-source",
+        "/source_ead5939340cdbfe0199e438b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 18166,
+      "end": 18185,
+      "line": 314,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_eb68852030e93bdb3d38bc95",
+      "reference": [
+        "domain:project-source",
+        "/source_eb68852030e93bdb3d38bc95"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 18218,
+      "end": 18226,
+      "line": 315,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_702eea892b2f187ee3ed1428",
+      "reference": [
+        "domain:project-source",
+        "/source_702eea892b2f187ee3ed1428"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 18229,
+      "end": 18235,
+      "line": 315,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_eaebc4b164b9362b799b4d5c",
+      "reference": [
+        "domain:project-source",
+        "/source_eaebc4b164b9362b799b4d5c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 18291,
+      "end": 18443,
+      "line": 317,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_243e4f0813c31a2597e100d1",
+      "reference": [
+        "domain:project-source",
+        "/source_243e4f0813c31a2597e100d1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 18959,
+      "end": 18963,
+      "line": 324,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_d1cd931be84cce03c36980c1",
+      "reference": [
+        "domain:project-source",
+        "/source_d1cd931be84cce03c36980c1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 19124,
+      "end": 19128,
+      "line": 325,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_ede29e6ed2aee23820c68dee",
+      "reference": [
+        "domain:project-source",
+        "/source_ede29e6ed2aee23820c68dee"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 22062,
+      "end": 22075,
+      "line": 356,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_644764ec9f79fe57c28a3b43",
+      "reference": [
+        "domain:project-source",
+        "/source_644764ec9f79fe57c28a3b43"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 23251,
+      "end": 23271,
+      "line": 374,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_65e842914f96d8e503034a72",
+      "reference": [
+        "domain:project-source",
+        "/source_65e842914f96d8e503034a72"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 23298,
+      "end": 23305,
+      "line": 374,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_486439db8f4515110f6b645e",
+      "reference": [
+        "domain:project-source",
+        "/source_486439db8f4515110f6b645e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 23308,
+      "end": 23325,
+      "line": 374,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_b8d46a393080760ec91c16f5",
+      "reference": [
+        "domain:editor-ui",
+        "/ChapterOrganizationModal_eca56636"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 23791,
+      "end": 23814,
+      "line": 379,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_fdd5305bd0ae400e4efe5ca0",
+      "reference": [
+        "domain:project-source",
+        "/source_fdd5305bd0ae400e4efe5ca0"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 23895,
+      "end": 23908,
+      "line": 380,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_644764ec9f79fe57c28a3b43",
+      "reference": [
+        "domain:project-source",
+        "/source_644764ec9f79fe57c28a3b43"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 24111,
+      "end": 24212,
+      "line": 384,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_f762301b96d1645cadf3466e",
+      "reference": [
+        "domain:project-source",
+        "/source_f762301b96d1645cadf3466e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 24236,
+      "end": 24262,
+      "line": 385,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_42530f8aceae7700f0b4a036",
+      "reference": [
+        "domain:project-source",
+        "/source_42530f8aceae7700f0b4a036"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 24398,
+      "end": 24420,
+      "line": 387,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_3d0835dd7e4cf95d92b8c462",
+      "reference": [
+        "domain:project-source",
+        "/source_3d0835dd7e4cf95d92b8c462"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 24570,
+      "end": 24669,
+      "line": 391,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_6c8a0d73f787f75afa559ef1",
+      "reference": [
+        "domain:project-source",
+        "/source_6c8a0d73f787f75afa559ef1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 24693,
+      "end": 24711,
+      "line": 392,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_0ce2e6912879f785eb1522ba",
+      "reference": [
+        "domain:project-source",
+        "/source_0ce2e6912879f785eb1522ba"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 24848,
+      "end": 24873,
+      "line": 394,
+      "scope": "compileInteractionModulesV1",
+      "key": "/source_341273b236b211a4d7b86938",
+      "reference": [
+        "domain:project-source",
+        "/source_341273b236b211a4d7b86938"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 32783,
+      "end": 32800,
+      "line": 470,
+      "scope": "compileReviewedChatSource",
+      "key": "/source_2c05afa5a0ec63fd8da49090",
+      "reference": [
+        "domain:project-source",
+        "/source_2c05afa5a0ec63fd8da49090"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 33902,
+      "end": 33931,
+      "line": 496,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_9bdbbfc8f9a240a31001101a",
+      "reference": [
+        "domain:project-source",
+        "/source_9bdbbfc8f9a240a31001101a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 34025,
+      "end": 34037,
+      "line": 498,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_8ad7d1a701d1d8fcc2453da6",
+      "reference": [
+        "domain:project-source",
+        "/source_8ad7d1a701d1d8fcc2453da6"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 34930,
+      "end": 34958,
+      "line": 509,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_e8aaf0fa9778e12bc38c272a",
+      "reference": [
+        "domain:project-source",
+        "/source_e8aaf0fa9778e12bc38c272a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 35445,
+      "end": 35466,
+      "line": 515,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_1efd2ec0236c0efb0ea77aa0",
+      "reference": [
+        "domain:project-source",
+        "/source_1efd2ec0236c0efb0ea77aa0"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 35493,
+      "end": 35519,
+      "line": 516,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_84f9ce2534f06c086f0a5111",
+      "reference": [
+        "domain:project-source",
+        "/source_84f9ce2534f06c086f0a5111"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 35534,
+      "end": 35557,
+      "line": 516,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_ad1e4dd8e4b0e8c6c2cd48df",
+      "reference": [
+        "domain:project-source",
+        "/source_ad1e4dd8e4b0e8c6c2cd48df"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 35610,
+      "end": 35624,
+      "line": 517,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_ba85e3fa66b6e51bb0697dfd",
+      "reference": [
+        "domain:project-source",
+        "/source_ba85e3fa66b6e51bb0697dfd"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 35885,
+      "end": 35903,
+      "line": 522,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_13f1b9ab5e34ed012d9f2f66",
+      "reference": [
+        "domain:project-source",
+        "/source_13f1b9ab5e34ed012d9f2f66"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 35938,
+      "end": 35949,
+      "line": 523,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_f40272196f4ad06f9375af23",
+      "reference": [
+        "domain:project-source",
+        "/source_f40272196f4ad06f9375af23"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 36294,
+      "end": 36305,
+      "line": 527,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_b35e2f58de17097be7a82716",
+      "reference": [
+        "domain:project-source",
+        "/source_b35e2f58de17097be7a82716"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 36320,
+      "end": 36331,
+      "line": 527,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_8fcb883b93e7ed63cc99309e",
+      "reference": [
+        "domain:project-source",
+        "/source_8fcb883b93e7ed63cc99309e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 36354,
+      "end": 36363,
+      "line": 528,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_3c8bd304afa39f4a2c44dc7a",
+      "reference": [
+        "domain:project-source",
+        "/source_3c8bd304afa39f4a2c44dc7a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 36959,
+      "end": 36987,
+      "line": 536,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_65a6939406b8e1db1d296c5e",
+      "reference": [
+        "domain:project-source",
+        "/source_65a6939406b8e1db1d296c5e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 37278,
+      "end": 37306,
+      "line": 541,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_65a6939406b8e1db1d296c5e",
+      "reference": [
+        "domain:project-source",
+        "/source_65a6939406b8e1db1d296c5e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 37603,
+      "end": 37624,
+      "line": 545,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_f25a8db22e689e8ef35f358d",
+      "reference": [
+        "domain:project-source",
+        "/source_f25a8db22e689e8ef35f358d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 37667,
+      "end": 37695,
+      "line": 546,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_3a60c184f409edcb9a1515bf",
+      "reference": [
+        "domain:project-source",
+        "/source_3a60c184f409edcb9a1515bf"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 38101,
+      "end": 38124,
+      "line": 553,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_7f76e9c4cb3bbb48bc87364d",
+      "reference": [
+        "domain:project-source",
+        "/source_7f76e9c4cb3bbb48bc87364d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 38149,
+      "end": 38177,
+      "line": 554,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_039e736730f06359bc44d00f",
+      "reference": [
+        "domain:project-source",
+        "/source_039e736730f06359bc44d00f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 38192,
+      "end": 38217,
+      "line": 554,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_dab48f37fa077b5c618a0cca",
+      "reference": [
+        "domain:project-source",
+        "/source_dab48f37fa077b5c618a0cca"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 38240,
+      "end": 38264,
+      "line": 555,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_963ff6cefe0587669fe0e154",
+      "reference": [
+        "domain:project-source",
+        "/source_963ff6cefe0587669fe0e154"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 38604,
+      "end": 38640,
+      "line": 560,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_36f7677e5d221fbeceacffaa",
+      "reference": [
+        "domain:project-source",
+        "/source_36f7677e5d221fbeceacffaa"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 38659,
+      "end": 38686,
+      "line": 561,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_321c6adc81356ca2d056a795",
+      "reference": [
+        "domain:project-source",
+        "/source_321c6adc81356ca2d056a795"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 38989,
+      "end": 39008,
+      "line": 566,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_4f6b5607411752b11af3d7fe",
+      "reference": [
+        "domain:project-source",
+        "/source_4f6b5607411752b11af3d7fe"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 39029,
+      "end": 39044,
+      "line": 566,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_75f9f471a1a9088fd64a0e97",
+      "reference": [
+        "domain:project-source",
+        "/source_75f9f471a1a9088fd64a0e97"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 39063,
+      "end": 39074,
+      "line": 567,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_c76702a215157437905fa70b",
+      "reference": [
+        "domain:project-source",
+        "/source_c76702a215157437905fa70b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 39093,
+      "end": 39106,
+      "line": 567,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_03887f58014aa49fc11d338d",
+      "reference": [
+        "domain:project-source",
+        "/source_03887f58014aa49fc11d338d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40323,
+      "end": 40330,
+      "line": 590,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_b19905c2f5629d4d3db15435",
+      "reference": [
+        "domain:project-source",
+        "/source_b19905c2f5629d4d3db15435"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40351,
+      "end": 40377,
+      "line": 591,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_c40f3f19400380a31431903c",
+      "reference": [
+        "domain:project-source",
+        "/source_c40f3f19400380a31431903c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40492,
+      "end": 40498,
+      "line": 594,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_6c0f412986ad057cde698e2b",
+      "reference": [
+        "domain:project-source",
+        "/source_6c0f412986ad057cde698e2b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40513,
+      "end": 40526,
+      "line": 594,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_4eb79f5a8379cec03feb44b0",
+      "reference": [
+        "domain:project-source",
+        "/source_4eb79f5a8379cec03feb44b0"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40672,
+      "end": 40676,
+      "line": 597,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_13cb06bf28967ff990a1ab68",
+      "reference": [
+        "domain:project-source",
+        "/source_13cb06bf28967ff990a1ab68"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40691,
+      "end": 40703,
+      "line": 597,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_6762b5292116107602c36444",
+      "reference": [
+        "domain:project-source",
+        "/source_6762b5292116107602c36444"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40800,
+      "end": 40804,
+      "line": 598,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_41d42ade41e87ef578050949",
+      "reference": [
+        "domain:project-source",
+        "/source_41d42ade41e87ef578050949"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40966,
+      "end": 40974,
+      "line": 601,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_a26e01e0984a7ec741e27d29",
+      "reference": [
+        "domain:project-source",
+        "/source_a26e01e0984a7ec741e27d29"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 40995,
+      "end": 41015,
+      "line": 602,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_718f3123802fe3b8c9b4fe5e",
+      "reference": [
+        "domain:project-source",
+        "/source_718f3123802fe3b8c9b4fe5e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 41317,
+      "end": 41328,
+      "line": 605,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_993dc250d87d11604f9c42a3",
+      "reference": [
+        "domain:project-source",
+        "/source_993dc250d87d11604f9c42a3"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 41355,
+      "end": 41366,
+      "line": 606,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_51acefd9490f23c952f0b066",
+      "reference": [
+        "domain:project-source",
+        "/source_51acefd9490f23c952f0b066"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 41381,
+      "end": 41392,
+      "line": 606,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_73a0f40bfab3a804f80f28d9",
+      "reference": [
+        "domain:project-source",
+        "/source_73a0f40bfab3a804f80f28d9"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "start": 41411,
+      "end": 41423,
+      "line": 606,
+      "scope": "compileAdventureModuleV1",
+      "key": "/source_a5a23d4105632d5f499b9f49",
+      "reference": [
+        "domain:project-source",
+        "/source_a5a23d4105632d5f499b9f49"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 7749,
+      "end": 7772,
+      "line": 142,
+      "scope": "characterFromSeat",
+      "key": "/source_4b5c896bf8c66da0feb33842",
+      "reference": [
+        "domain:project-source",
+        "/source_4b5c896bf8c66da0feb33842"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 7818,
+      "end": 7975,
+      "line": 143,
+      "scope": "characterFromSeat",
+      "key": "/source_262f1eb590d6b73ee7bb6ae1",
+      "reference": [
+        "domain:project-source",
+        "/source_262f1eb590d6b73ee7bb6ae1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 7871,
+      "end": 7879,
+      "line": 143,
+      "scope": "characterFromSeat",
+      "key": "/source_f5b324a2a6e519be5c930f68",
+      "reference": [
+        "domain:project-source",
+        "/source_f5b324a2a6e519be5c930f68"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 7926,
+      "end": 7954,
+      "line": 143,
+      "scope": "characterFromSeat",
+      "key": "/source_3fc02854eca3e6c92232f612",
+      "reference": [
+        "domain:project-source",
+        "/source_3fc02854eca3e6c92232f612"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 7957,
+      "end": 7967,
+      "line": 143,
+      "scope": "characterFromSeat",
+      "key": "/source_0018ad60901d1d26aab93143",
+      "reference": [
+        "domain:project-source",
+        "/source_0018ad60901d1d26aab93143"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 8556,
+      "end": 8666,
+      "line": 152,
+      "scope": "characterFromSeat",
+      "key": "/source_96d6b119ba62569685e06ab5",
+      "reference": [
+        "domain:project-source",
+        "/source_96d6b119ba62569685e06ab5"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 8677,
+      "end": 8730,
+      "line": 153,
+      "scope": "characterFromSeat",
+      "key": "/source_02158e14a7660731b3683f4f",
+      "reference": [
+        "domain:project-source",
+        "/source_02158e14a7660731b3683f4f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 9251,
+      "end": 9279,
+      "line": 161,
+      "scope": "characterFromSeat",
+      "key": "/source_be78f83dee51b16e30f8c75f",
+      "reference": [
+        "domain:project-source",
+        "/source_be78f83dee51b16e30f8c75f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 9304,
+      "end": 9352,
+      "line": 162,
+      "scope": "characterFromSeat",
+      "key": "/source_79fc313aa1d4e7896a933251",
+      "reference": [
+        "domain:project-source",
+        "/source_79fc313aa1d4e7896a933251"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 9355,
+      "end": 9388,
+      "line": 162,
+      "scope": "characterFromSeat",
+      "key": "/source_4a999828dbebec3cc6ec801e",
+      "reference": [
+        "domain:project-source",
+        "/source_4a999828dbebec3cc6ec801e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 9407,
+      "end": 9483,
+      "line": 163,
+      "scope": "characterFromSeat",
+      "key": "/source_8b9e2020407c94bb25d9f9ef",
+      "reference": [
+        "domain:project-source",
+        "/source_8b9e2020407c94bb25d9f9ef"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 9450,
+      "end": 9454,
+      "line": 163,
+      "scope": "characterFromSeat",
+      "key": "/source_271684499104db94fee1e9d4",
+      "reference": [
+        "domain:project-source",
+        "/source_271684499104db94fee1e9d4"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 10937,
+      "end": 10943,
+      "line": 202,
+      "scope": "npcTemplate",
+      "key": "/source_219ccb92b0ce84dd5b868234",
+      "reference": [
+        "domain:project-source",
+        "/source_219ccb92b0ce84dd5b868234"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 10995,
+      "end": 11043,
+      "line": 203,
+      "scope": "npcTemplate",
+      "key": "/source_8a96c7425ce257d2680a890d",
+      "reference": [
+        "domain:project-source",
+        "/source_8a96c7425ce257d2680a890d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 11585,
+      "end": 11635,
+      "line": 209,
+      "scope": "npcTemplate",
+      "key": "/source_fd0c1b6e502c806e982d549a",
+      "reference": [
+        "domain:project-source",
+        "/source_fd0c1b6e502c806e982d549a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 12088,
+      "end": 12134,
+      "line": 217,
+      "scope": "npcTemplate",
+      "key": "/source_3e563726fd5c53b16f832929",
+      "reference": [
+        "domain:project-source",
+        "/source_3e563726fd5c53b16f832929"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 12181,
+      "end": 12204,
+      "line": 218,
+      "scope": "npcTemplate",
+      "key": "/source_d3dbcd0929eaedef5ef2a4d2",
+      "reference": [
+        "domain:project-source",
+        "/source_d3dbcd0929eaedef5ef2a4d2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 12220,
+      "end": 12250,
+      "line": 219,
+      "scope": "npcTemplate",
+      "key": "/source_b1e5bc100a4de85660037d06",
+      "reference": [
+        "domain:project-source",
+        "/source_b1e5bc100a4de85660037d06"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 12269,
+      "end": 12303,
+      "line": 220,
+      "scope": "npcTemplate",
+      "key": "/source_c185d2267049b7df7a768ab4",
+      "reference": [
+        "domain:project-source",
+        "/source_c185d2267049b7df7a768ab4"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 12323,
+      "end": 12359,
+      "line": 221,
+      "scope": "npcTemplate",
+      "key": "/source_c38414046503b3b6b252d5a5",
+      "reference": [
+        "domain:project-source",
+        "/source_c38414046503b3b6b252d5a5"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 15823,
+      "end": 15841,
+      "line": 288,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_1984d2173a349e8add55c05f",
+      "reference": [
+        "domain:project-source",
+        "/source_1984d2173a349e8add55c05f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 16376,
+      "end": 16428,
+      "line": 296,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_b09dfc91c45df8da44c28c8b",
+      "reference": [
+        "domain:project-source",
+        "/source_b09dfc91c45df8da44c28c8b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 16443,
+      "end": 16465,
+      "line": 297,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_8888c6f2dfb9319d80801569",
+      "reference": [
+        "domain:project-source",
+        "/source_8888c6f2dfb9319d80801569"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 17707,
+      "end": 17745,
+      "line": 320,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_73cd9d58ce0601216d2c669e",
+      "reference": [
+        "domain:project-source",
+        "/source_73cd9d58ce0601216d2c669e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 17756,
+      "end": 17776,
+      "line": 321,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_f206f91564c95240b5c132a0",
+      "reference": [
+        "domain:project-source",
+        "/source_f206f91564c95240b5c132a0"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 17794,
+      "end": 17863,
+      "line": 322,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_8a749be665bb82899f4812de",
+      "reference": [
+        "domain:project-source",
+        "/source_8a749be665bb82899f4812de"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 18349,
+      "end": 18392,
+      "line": 331,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9449f100c049950bf6420a8f",
+      "reference": [
+        "domain:project-source",
+        "/source_9449f100c049950bf6420a8f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 18631,
+      "end": 18672,
+      "line": 334,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_14fc1d8c9e60800442d20832",
+      "reference": [
+        "domain:project-source",
+        "/source_14fc1d8c9e60800442d20832"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 19121,
+      "end": 19139,
+      "line": 341,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9a90cf35e51b081a1bf6293c",
+      "reference": [
+        "domain:project-source",
+        "/source_9a90cf35e51b081a1bf6293c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 19175,
+      "end": 19216,
+      "line": 341,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_5b6faa37708447f051a31d77",
+      "reference": [
+        "domain:project-source",
+        "/source_5b6faa37708447f051a31d77"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 19813,
+      "end": 19823,
+      "line": 352,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_1684e71c3f9f54ae6a75b9c8",
+      "reference": [
+        "domain:project-source",
+        "/source_1684e71c3f9f54ae6a75b9c8"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 19826,
+      "end": 19832,
+      "line": 352,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_95c5b55060b420e189531878",
+      "reference": [
+        "domain:project-source",
+        "/source_95c5b55060b420e189531878"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 19854,
+      "end": 19878,
+      "line": 353,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_0127f342a9ae3884670ae54d",
+      "reference": [
+        "domain:project-source",
+        "/source_0127f342a9ae3884670ae54d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 19895,
+      "end": 19941,
+      "line": 354,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_8335ae4958ad63ae1d57f02d",
+      "reference": [
+        "domain:project-source",
+        "/source_8335ae4958ad63ae1d57f02d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 20613,
+      "end": 20629,
+      "line": 366,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_94ba11f05f26337662c2132a",
+      "reference": [
+        "domain:project-source",
+        "/source_94ba11f05f26337662c2132a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 20648,
+      "end": 20713,
+      "line": 367,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_b7fea0b41593bbd25bc82400",
+      "reference": [
+        "domain:project-source",
+        "/source_b7fea0b41593bbd25bc82400"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 20975,
+      "end": 20999,
+      "line": 374,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_d79a07c8264377ec481a22f9",
+      "reference": [
+        "domain:project-source",
+        "/source_d79a07c8264377ec481a22f9"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21206,
+      "end": 21226,
+      "line": 380,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9cbd2dd0aff521c4d0c194af",
+      "reference": [
+        "domain:project-source",
+        "/source_9cbd2dd0aff521c4d0c194af"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21260,
+      "end": 21311,
+      "line": 383,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_4aed8418df6b9577d9b9e79a",
+      "reference": [
+        "domain:project-source",
+        "/source_4aed8418df6b9577d9b9e79a"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21600,
+      "end": 21633,
+      "line": 389,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_cf7a115c126037ae20fb795f",
+      "reference": [
+        "domain:project-source",
+        "/source_cf7a115c126037ae20fb795f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21624,
+      "end": 21628,
+      "line": 389,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_4ea064c4d27d36518a1b211e",
+      "reference": [
+        "domain:project-source",
+        "/source_4ea064c4d27d36518a1b211e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21914,
+      "end": 21925,
+      "line": 393,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_dd83db526416468e5459eb29",
+      "reference": [
+        "domain:project-source",
+        "/source_dd83db526416468e5459eb29"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21927,
+      "end": 21940,
+      "line": 393,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_7f61177c0d92027426df953c",
+      "reference": [
+        "domain:project-source",
+        "/source_7f61177c0d92027426df953c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21942,
+      "end": 21957,
+      "line": 393,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_19950258d9824435667235af",
+      "reference": [
+        "domain:project-source",
+        "/source_19950258d9824435667235af"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 21983,
+      "end": 21998,
+      "line": 394,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_d6e7eb4c715d6826aba239a7",
+      "reference": [
+        "domain:project-source",
+        "/source_d6e7eb4c715d6826aba239a7"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 22000,
+      "end": 22017,
+      "line": 394,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_86340ac1e829bb2c801b490f",
+      "reference": [
+        "domain:project-source",
+        "/source_86340ac1e829bb2c801b490f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 22457,
+      "end": 22475,
+      "line": 401,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_0c4e340b026e43f50191fd92",
+      "reference": [
+        "domain:project-source",
+        "/source_0c4e340b026e43f50191fd92"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 22488,
+      "end": 22618,
+      "line": 402,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_85925c56a8c453ca3a13b90d",
+      "reference": [
+        "domain:project-source",
+        "/source_85925c56a8c453ca3a13b90d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 22727,
+      "end": 22768,
+      "line": 404,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_7f2080be3007a4787407e2aa",
+      "reference": [
+        "domain:project-source",
+        "/source_7f2080be3007a4787407e2aa"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23104,
+      "end": 23145,
+      "line": 411,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_dfe62465fcffa6b398c6334e",
+      "reference": [
+        "domain:project-source",
+        "/source_dfe62465fcffa6b398c6334e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23291,
+      "end": 23312,
+      "line": 415,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_86d79e8954ffffff879022c0",
+      "reference": [
+        "domain:project-source",
+        "/source_86d79e8954ffffff879022c0"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23485,
+      "end": 23489,
+      "line": 417,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_3382870bc4ada94e9371d9b2",
+      "reference": [
+        "domain:project-source",
+        "/source_3382870bc4ada94e9371d9b2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23569,
+      "end": 23573,
+      "line": 419,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_6e1e0b965917f024ddab63a7",
+      "reference": [
+        "domain:canon-context",
+        "/field_detailedOutlines_scenes"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23701,
+      "end": 23708,
+      "line": 420,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_709c3931e954ce96a3dfe2da",
+      "reference": [
+        "domain:project-source",
+        "/source_709c3931e954ce96a3dfe2da"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23862,
+      "end": 23867,
+      "line": 423,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_3d3dfda68e5cf96c1b98bdf3",
+      "reference": [
+        "domain:project-source",
+        "/source_3d3dfda68e5cf96c1b98bdf3"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23979,
+      "end": 23984,
+      "line": 424,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_b74189ba03c69254a50240c8",
+      "reference": [
+        "domain:project-source",
+        "/source_b74189ba03c69254a50240c8"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 24098,
+      "end": 24103,
+      "line": 425,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_6e143662fe54bebd4895dbb3",
+      "reference": [
+        "domain:project-source",
+        "/source_6e143662fe54bebd4895dbb3"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 24626,
+      "end": 24633,
+      "line": 432,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_58c33bec20784e3b014af50f",
+      "reference": [
+        "domain:project-source",
+        "/source_58c33bec20784e3b014af50f"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 24772,
+      "end": 24784,
+      "line": 436,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9677117950ee9b71e45cd118",
+      "reference": [
+        "domain:project-source",
+        "/source_9677117950ee9b71e45cd118"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 24824,
+      "end": 24837,
+      "line": 437,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_d82100843768834bc0cc830d",
+      "reference": [
+        "domain:project-source",
+        "/source_d82100843768834bc0cc830d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 24883,
+      "end": 24898,
+      "line": 438,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_2c3f786b42068bb0f20fb99e",
+      "reference": [
+        "domain:project-source",
+        "/source_2c3f786b42068bb0f20fb99e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 24940,
+      "end": 24961,
+      "line": 439,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_159944284498ac04d4e34a4d",
+      "reference": [
+        "domain:project-source",
+        "/source_159944284498ac04d4e34a4d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25288,
+      "end": 25303,
+      "line": 446,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_32dea0617fbb2e76c77820f1",
+      "reference": [
+        "domain:project-source",
+        "/source_32dea0617fbb2e76c77820f1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25324,
+      "end": 25357,
+      "line": 447,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_25b09006d7f93aedfdf49cad",
+      "reference": [
+        "domain:project-source",
+        "/source_25b09006d7f93aedfdf49cad"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25380,
+      "end": 25390,
+      "line": 448,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_ec46294a824484aaa6ecebea",
+      "reference": [
+        "domain:project-source",
+        "/source_ec46294a824484aaa6ecebea"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25392,
+      "end": 25401,
+      "line": 448,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_e4fa062b78e4d844d1f210b5",
+      "reference": [
+        "domain:project-source",
+        "/source_e4fa062b78e4d844d1f210b5"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25403,
+      "end": 25413,
+      "line": 448,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_94c51ef6aeb993b92ce070b9",
+      "reference": [
+        "domain:project-source",
+        "/source_94c51ef6aeb993b92ce070b9"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25494,
+      "end": 25504,
+      "line": 449,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_dca13f42627739b8a10895fd",
+      "reference": [
+        "domain:project-source",
+        "/source_dca13f42627739b8a10895fd"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25556,
+      "end": 25564,
+      "line": 450,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_1ed6270d9871e7794a4a1a1b",
+      "reference": [
+        "domain:project-source",
+        "/source_1ed6270d9871e7794a4a1a1b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25566,
+      "end": 25575,
+      "line": 450,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_bb7f99261a59e7ed5c5fb896",
+      "reference": [
+        "domain:project-source",
+        "/source_bb7f99261a59e7ed5c5fb896"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 25577,
+      "end": 25593,
+      "line": 450,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_8a9aacd3fc717b41d7b5c3ed",
+      "reference": [
+        "domain:project-source",
+        "/source_8a9aacd3fc717b41d7b5c3ed"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26005,
+      "end": 26020,
+      "line": 456,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_c4d3e0513a1d64762b257b22",
+      "reference": [
+        "domain:project-source",
+        "/source_c4d3e0513a1d64762b257b22"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26085,
+      "end": 26103,
+      "line": 457,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9badf0252987cc8296ef5f49",
+      "reference": [
+        "domain:project-source",
+        "/source_9badf0252987cc8296ef5f49"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26213,
+      "end": 26219,
+      "line": 459,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9e488c596af4d3b60337a6da",
+      "reference": [
+        "domain:project-source",
+        "/source_9e488c596af4d3b60337a6da"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26221,
+      "end": 26227,
+      "line": 459,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_03a1cf964353a227b86d981d",
+      "reference": [
+        "domain:project-source",
+        "/source_03a1cf964353a227b86d981d"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26229,
+      "end": 26237,
+      "line": 459,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_73bf2180e05766f80ceafba1",
+      "reference": [
+        "domain:project-source",
+        "/source_73bf2180e05766f80ceafba1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26788,
+      "end": 26803,
+      "line": 468,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_faa154418c7d0372bb2ba7cb",
+      "reference": [
+        "domain:project-source",
+        "/source_faa154418c7d0372bb2ba7cb"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26852,
+      "end": 26867,
+      "line": 469,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_f9d439d4521f5df3dd363204",
+      "reference": [
+        "domain:project-source",
+        "/source_f9d439d4521f5df3dd363204"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26878,
+      "end": 26893,
+      "line": 469,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_bb6523661ef8fb1c02886bda",
+      "reference": [
+        "domain:project-source",
+        "/source_bb6523661ef8fb1c02886bda"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26914,
+      "end": 26921,
+      "line": 470,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9ea21d57cf03a5e0447c9812",
+      "reference": [
+        "domain:project-source",
+        "/source_9ea21d57cf03a5e0447c9812"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 26933,
+      "end": 26955,
+      "line": 470,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_a8bc1809efe0c836523fcc5c",
+      "reference": [
+        "domain:project-source",
+        "/source_a8bc1809efe0c836523fcc5c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 27004,
+      "end": 27012,
+      "line": 471,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_ba55fff071a3ab44b6825d71",
+      "reference": [
+        "domain:project-source",
+        "/source_ba55fff071a3ab44b6825d71"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 27014,
+      "end": 27025,
+      "line": 471,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_9920f0399bafb448ad61e9d4",
+      "reference": [
+        "domain:project-source",
+        "/source_9920f0399bafb448ad61e9d4"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 27756,
+      "end": 27775,
+      "line": 484,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_ff0e339642ae450ea1192c99",
+      "reference": [
+        "domain:project-source",
+        "/source_ff0e339642ae450ea1192c99"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 27797,
+      "end": 27837,
+      "line": 485,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_188736745f033475ad4de8c1",
+      "reference": [
+        "domain:project-source",
+        "/source_188736745f033475ad4de8c1"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 28149,
+      "end": 28165,
+      "line": 490,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_89920dafe41ab93cbd971945",
+      "reference": [
+        "domain:project-source",
+        "/source_89920dafe41ab93cbd971945"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 28183,
+      "end": 28234,
+      "line": 490,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_60fb214eed2c01f540fc5ba5",
+      "reference": [
+        "domain:project-source",
+        "/source_60fb214eed2c01f540fc5ba5"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 28650,
+      "end": 28673,
+      "line": 496,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_a5f889c8e892e74f0b20e846",
+      "reference": [
+        "domain:project-source",
+        "/source_a5f889c8e892e74f0b20e846"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 29232,
+      "end": 29280,
+      "line": 503,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_e968e82b9d7eced28951b933",
+      "reference": [
+        "domain:project-source",
+        "/source_e968e82b9d7eced28951b933"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 29732,
+      "end": 29759,
+      "line": 509,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_dd54443279a436c4a886d529",
+      "reference": [
+        "domain:project-source",
+        "/source_dd54443279a436c4a886d529"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 29781,
+      "end": 29831,
+      "line": 510,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_e32e8c3999485cda2b7cdb3e",
+      "reference": [
+        "domain:project-source",
+        "/source_e32e8c3999485cda2b7cdb3e"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 30110,
+      "end": 30128,
+      "line": 514,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_47fc858d9fee77c9d149068b",
+      "reference": [
+        "domain:project-source",
+        "/source_47fc858d9fee77c9d149068b"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 30150,
+      "end": 30191,
+      "line": 515,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_c294fe5adefda574ca823048",
+      "reference": [
+        "domain:project-source",
+        "/source_c294fe5adefda574ca823048"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 30503,
+      "end": 30523,
+      "line": 519,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_bae2e39b4376022f9386bfe6",
+      "reference": [
+        "domain:project-source",
+        "/source_bae2e39b4376022f9386bfe6"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 30545,
+      "end": 30595,
+      "line": 520,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_f9a03039e305ce35fd668a5c",
+      "reference": [
+        "domain:project-source",
+        "/source_f9a03039e305ce35fd668a5c"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 32440,
+      "end": 32475,
+      "line": 553,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_7d302309f082797ab04e80c2",
+      "reference": [
+        "domain:project-source",
+        "/source_7d302309f082797ab04e80c2"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 32485,
+      "end": 32518,
+      "line": 554,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_391f86a1e9b93501f152b255",
+      "reference": [
+        "domain:project-source",
+        "/source_391f86a1e9b93501f152b255"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 32562,
+      "end": 32576,
+      "line": 555,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_31c77d7d8ef87ba50f7dd723",
+      "reference": [
+        "domain:project-source",
+        "/source_31c77d7d8ef87ba50f7dd723"
+      ],
+      "sourceLocale": "zh-CN"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 33439,
+      "end": 33458,
+      "line": 572,
+      "scope": "compileProductionTtrpgCampaignV2",
+      "key": "/source_081599b5ab4fb6c323d7fbca",
+      "reference": [
+        "domain:project-source",
+        "/source_081599b5ab4fb6c323d7fbca"
+      ],
+      "sourceLocale": "zh-CN"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "src/lib/product-production/product-module-compilers.ts",
+      "beforeHash": "24efcbbcbe75bed981c06cade51d3c26023d566fe32879f6e88a4040f33df403",
+      "afterHash": "9f89874e8143ee2b7596e2a3de456770389b0460a13ea357dc9a681fe8b97077"
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "beforeHash": "dd701e04ea333e4534e1ae0a2392625f0732d2aab01a447ce201af2c5afc3efb",
+      "afterHash": "af7231db52fd831dbe2cdc09ae5a22117b1720999d6c984a8e9418a0595554af"
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "beforeHash": "5de262cce813f3fa8bdcf820691f1c2dfd67498fa2eb90d2bfec717e551c4dd2",
+      "afterHash": "5778230b87d667c0f5d961da366c85428cf56f3968c7600fb5be39b477a05b8b"
+    }
+  ],
+  "programmaticInverse": "Removing only the declared resource wrappers, imports, optional locale input metadata and forwarding restores the original source bytes in all three files. Nested fixed literals are recursively bound without overlapping offset replacement.",
+  "sourceIndex": {
+    "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+    "files": 26574,
+    "occurrences": 79139,
+    "beforePending": 24378,
+    "pending": 24180,
+    "beforeBound": 44787,
+    "bound": 44985,
+    "delta": [
+      {
+        "file": "src/lib/product-production/product-module-compilers.ts",
+        "beforeHash": "24efcbbcbe75bed981c06cade51d3c26023d566fe32879f6e88a4040f33df403",
+        "afterHash": "9f89874e8143ee2b7596e2a3de456770389b0460a13ea357dc9a681fe8b97077",
+        "occurrences": 115,
+        "beforePending": 99,
+        "afterPending": 0,
+        "newlyBound": 99
+      },
+      {
+        "file": "src/lib/ttrpg/production-compiler.ts",
+        "beforeHash": "dd701e04ea333e4534e1ae0a2392625f0732d2aab01a447ce201af2c5afc3efb",
+        "afterHash": "af7231db52fd831dbe2cdc09ae5a22117b1720999d6c984a8e9418a0595554af",
+        "occurrences": 109,
+        "beforePending": 100,
+        "afterPending": 1,
+        "newlyBound": 99
+      },
+      {
+        "file": "src/lib/product-production/production-executor.ts",
+        "beforeHash": "27f9f999bf2c480534c1dbfc837b580abbb21c7084351d3451e89c6e4a63cbfd",
+        "afterHash": "5778230b87d667c0f5d961da366c85428cf56f3968c7600fb5be39b477a05b8b",
+        "occurrences": 561,
+        "beforePending": 169,
+        "afterPending": 169,
+        "newlyBound": 0
+      }
+    ],
+    "resolvedAmbiguousOrigin": {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "start": 23569,
+      "originalReferences": [
+        [
+          "domain:motion-ui",
+          "/msg_7f72f06a88"
+        ],
+        [
+          "domain:prompt-library",
+          "/task_scene"
+        ],
+        [
+          "prompts",
+          "/P10-D"
+        ],
+        [
+          "prompts",
+          "/P11-B"
+        ],
+        [
+          "prompts",
+          "/P14-A"
+        ],
+        [
+          "prompts",
+          "/P14-B"
+        ],
+        [
+          "prompts",
+          "/G-HISTORY-B"
+        ],
+        [
+          "domain:canon-context",
+          "/field_detailedOutlines_scenes"
+        ]
+      ],
+      "selectedReference": [
+        "domain:canon-context",
+        "/field_detailedOutlines_scenes"
+      ],
+      "reason": "Tabletop scene layer title uses the registered scene label, not prompt bodies; the original eight potential matches remain recorded here."
+    },
+    "priorExecutorIndexContinuation": {
+      "indexedCommit": "7b305d4d2",
+      "verifiedForwardingCommit": "028f2fac6",
+      "currentEdit": "Forward the existing frozen Brief locale only"
+    },
+    "scope": "Exact three-file incremental refresh; unchanged file records and all original occurrences remain. The tabletop label resolves eight possible original resource matches to its actual registered scene label; old candidates are recorded above."
+  },
+  "retainedMachineReview": {
+    "file": "src/lib/product-production/production-executor.ts",
+    "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
+    "review": "Only the exact white palette review source hash is continued. The RGB255/255/255 tuple and allowed recognition palette remain byte-identical to the indexed 7b305d4d2 source, and all original proof hashes are verified. No file-wide exemption."
+  },
+  "checks": {
+    "distinctVitest": 4,
+    "formalEnglishProductionPreviewAndAtomicPublication": 2,
+    "pureInteractionAndAdventureBoundaries": 2,
+    "nodeAffectedRoute": 1,
+    "pureSixLocaleResourceReads": 1176,
+    "translationControls": 990,
+    "strictAppTypeDiagnostics": 0,
+    "newTestFileTypeDiagnostics": 0,
+    "lintWarnings": 0,
+    "sourceUnreviewedAddedLiterals": 0,
+    "canonicalProfilesPassed": 4,
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0,
+    "cases": [
+      "Actual AI Town formal fixture uses English frozen Brief; schedules and economy titles are native and source resident names remain.",
+      "Actual TTRPG formal fixture uses English frozen Brief through executor; campaign safety and visual-bible medium are native, publication/runtime checks remain.",
+      "Existing interaction compiler retains original author voice/name/knowledge and frozen character/scene identities.",
+      "Legacy adventure compiler retains original action/effect/condition/identity settlement and author titles/choices while fixed defaults render English."
+    ],
+    "corrections": "Initial failures were fixture-only: the mock recognized Chinese task headers only, the small chat fixture had no adventure exit choice, and one assertion incorrectly rejected a preserved Chinese author parameter. Corrected the exact setups/assertion and reran failed cases only. A new test choice was completed against its actual FrozenNarrativeChoice type. No product policy or readiness assertion was relaxed. Passing cases are counted once.",
+    "types": "Repository tsconfig.json application check passed. The new regression file passed a separate syntactic/semantic source check under the same compiler options. No claim of full historical test typing."
+  },
+  "remaining": [
+    "The TTRPG compiler retains one rules-default sentinel role; downstream character-sheet defaults, other runtime copies and language-sensitive formatting still need audit and integration.",
+    "Whole-project source-role review, other fixed/default/full-instruction readers, clients/player,42 media items,874 language-rule markers and overall acceptance remain unfinished.",
+    "Master source-row gate and foreign ready:false remain; no push, merge, deployment or release."
+  ]
+}

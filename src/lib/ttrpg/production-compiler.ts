@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText as sfRuntimeText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { applyTtrpgAuthoredScenarioV1, type TtrpgAuthoredScenarioV1 } from './scenario-authoring'
@@ -102,6 +104,7 @@ function productionStartingProgression(input: {
 }
 
 function characterFromSeat(input: {
+  locale?: LangCode
   seat: TtrpgProductionBriefV2['table']['seats'][number]
   characterPolicy: TtrpgProductionBriefV2['characters']
   index: number
@@ -139,8 +142,8 @@ function characterFromSeat(input: {
     attributes.level = progression.level
   }
   const sourceRefs = source ? [source.resourceKey] : [`seat:${input.seat.seatKey}`]
-  const name = input.seat.characterName || source?.name || `${input.seat.label}角色`
-  const description = source?.description || `${name} 是由${input.seat.characterMode === 'manual' ? '玩家手动完善' : input.seat.characterMode === 'quick-card' ? `${input.seat.rankTier}级快速卡` : 'AI 按规则生成'}的玩家角色。`
+  const name = input.seat.characterName || source?.name || ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_4b5c896bf8c66da0feb33842", `${sfRuntimeP0}角色`, {p0:sfRuntimeP0}))(`${(input.seat.label)}`)
+  const description = source?.description || ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_262f1eb590d6b73ee7bb6ae1", `${sfRuntimeP0} 是由${sfRuntimeP1}的玩家角色。`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(name)}`,`${(input.seat.characterMode === 'manual' ? sfRuntimeText(input.locale, "/source_f5b324a2a6e519be5c930f68", '玩家手动完善') : input.seat.characterMode === 'quick-card' ? ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_3fc02854eca3e6c92232f612", `${sfRuntimeP0}级快速卡`, {p0:sfRuntimeP0}))(`${(input.seat.rankTier)}`) : sfRuntimeText(input.locale, "/source_0018ad60901d1d26aab93143", 'AI 按规则生成'))}`)
   const rank = attributes.rankPower ?? 1
   const template: Omit<TtrpgCharacterTemplateV1, 'characterSheet'> = {
     characterKey: source ? `character.world.${String(input.index + 1).padStart(3, '0')}`
@@ -149,8 +152,8 @@ function characterFromSeat(input: {
     attributeMappings: Object.fromEntries(input.rulePack.attributes.map(attribute => [attribute.key, {
       value: attributes[attribute.key],
       derivationRule: source
-        ? `依据冻结世界角色 ${source.name} 的叙事定位，采用 ${input.rulePack.ruleSystemId}@${input.rulePack.ruleSystemVersion} 的作者确认映射。`
-        : `${input.seat.characterMode} 车卡采用冻结 RulePack 的合法初始值。`,
+        ? ((sfRuntimeP0,sfRuntimeP1,sfRuntimeP2) => sfRuntimeText(input.locale, "/source_96d6b119ba62569685e06ab5", `依据冻结世界角色 ${sfRuntimeP0} 的叙事定位，采用 ${sfRuntimeP1}@${sfRuntimeP2} 的作者确认映射。`, {p0:sfRuntimeP0,p1:sfRuntimeP1,p2:sfRuntimeP2}))(`${(source.name)}`,`${(input.rulePack.ruleSystemId)}`,`${(input.rulePack.ruleSystemVersion)}`)
+        : ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_02158e14a7660731b3683f4f", `${sfRuntimeP0} 车卡采用冻结 RulePack 的合法初始值。`, {p0:sfRuntimeP0}))(`${(input.seat.characterMode)}`),
       sourceRefs, authorConfirmed: input.confirmed,
     }])),
     skills: Object.fromEntries(input.rulePack.actions.map((action, actionIndex) => [action.key, Math.max(0, rank + (actionIndex % 2))])),
@@ -158,9 +161,9 @@ function characterFromSeat(input: {
     itemKeys: input.rulePack.items.slice(0, Math.min(2, input.rulePack.items.length)).map(item => item.key),
     actionKeys: input.rulePack.actions.map(action => action.key), portraitAssetKey: null,
     playerProfile: {
-      privateGoal: input.seat.privateGoal || '与团队协作推进当前战役目标，同时保留角色自主决定权。',
-      secret: source ? `与 ${source.name} 的冻结背景相关、需由 KP 按信息规则逐步揭示的私人信息。` : '由玩家与 KP 在 Session Zero 确认的私人信息。',
-      portrayal: `${input.seat.controller === 'ai' ? 'AI' : '真人'}控制；行动必须遵守角色已知信息、资源、状态和规则限制。`,
+      privateGoal: input.seat.privateGoal || sfRuntimeText(input.locale, "/source_be78f83dee51b16e30f8c75f", '与团队协作推进当前战役目标，同时保留角色自主决定权。'),
+      secret: source ? ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_79fc313aa1d4e7896a933251", `与 ${sfRuntimeP0} 的冻结背景相关、需由 KP 按信息规则逐步揭示的私人信息。`, {p0:sfRuntimeP0}))(`${(source.name)}`) : sfRuntimeText(input.locale, "/source_4a999828dbebec3cc6ec801e", '由玩家与 KP 在 Session Zero 确认的私人信息。'),
+      portrayal: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_8b9e2020407c94bb25d9f9ef", `${sfRuntimeP0}控制；行动必须遵守角色已知信息、资源、状态和规则限制。`, {p0:sfRuntimeP0}))(`${(input.seat.controller === 'ai' ? 'AI' : sfRuntimeText(input.locale, "/source_271684499104db94fee1e9d4", '真人'))}`),
     },
     gmProfile: null,
   }
@@ -183,6 +186,7 @@ function characterFromSeat(input: {
 }
 
 function npcTemplate(input: {
+  locale?: LangCode
   source: ProductWorldSourceCatalog['characters'][number] | null
   index: number
   rulePack: RulePackV1
@@ -199,14 +203,14 @@ function npcTemplate(input: {
       && Object.prototype.hasOwnProperty.call(attributes, 'level') ? String(attributes.level) : '规则默认',
     attributes,
   })
-  const name = input.source?.name ?? '核心对手'
-  const description = input.source?.description || `围绕“${input.campaign.coreConflict}”采取行动的关键 NPC。`
+  const name = input.source?.name ?? sfRuntimeText(input.locale, "/source_219ccb92b0ce84dd5b868234", '核心对手')
+  const description = input.source?.description || ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_8a96c7425ce257d2680a890d", `围绕“${sfRuntimeP0}”采取行动的关键 NPC。`, {p0:sfRuntimeP0}))(`${(input.campaign.coreConflict)}`)
   const sourceRefs = input.source ? [input.source.resourceKey] : ['product:generated-npc']
   const template: Omit<TtrpgCharacterTemplateV1, 'characterSheet'> = {
     characterKey: input.source ? `npc.world.${String(input.index + 1).padStart(3, '0')}` : `npc.generated.${input.index + 1}`,
     seatKey: null, name, description, sourceRefs, role: 'npc', controller: 'gm', attributes,
     attributeMappings: Object.fromEntries(input.rulePack.attributes.map(attribute => [attribute.key, {
-      value: attributes[attribute.key], derivationRule: `按 NPC 在“${input.campaign.coreConflict}”中的阻力职能映射。`,
+      value: attributes[attribute.key], derivationRule: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_fd0c1b6e502c806e982d549a", `按 NPC 在“${sfRuntimeP0}”中的阻力职能映射。`, {p0:sfRuntimeP0}))(`${(input.campaign.coreConflict)}`),
       sourceRefs, authorConfirmed: input.confirmed,
     }])),
     skills: Object.fromEntries(input.rulePack.actions.map((action, actionIndex) => [action.key, 1 + actionIndex % 3])),
@@ -214,11 +218,11 @@ function npcTemplate(input: {
     actionKeys: input.rulePack.actions.map(action => action.key), portraitAssetKey: null,
     playerProfile: null,
     gmProfile: {
-      objective: `依照自身立场影响“${input.campaign.coreConflict}”的走向。`,
-      leverage: input.source?.description || '掌握一项能改变局部局势的资源、关系或情报。',
-      secret: '只有当玩家行动、证据或关系达到条件时才能揭示的关键信息。',
-      portrayal: `保持${name}的目标、知识边界和既有关系一致，不替玩家决定。`,
-      escalation: '玩家失败时推进局势并附加代价；不封死关键线索，不凭空改写已提交事实。',
+      objective: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_3e563726fd5c53b16f832929", `依照自身立场影响“${sfRuntimeP0}”的走向。`, {p0:sfRuntimeP0}))(`${(input.campaign.coreConflict)}`),
+      leverage: input.source?.description || sfRuntimeText(input.locale, "/source_d3dbcd0929eaedef5ef2a4d2", '掌握一项能改变局部局势的资源、关系或情报。'),
+      secret: sfRuntimeText(input.locale, "/source_b1e5bc100a4de85660037d06", '只有当玩家行动、证据或关系达到条件时才能揭示的关键信息。'),
+      portrayal: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_c185d2267049b7df7a768ab4", `保持${sfRuntimeP0}的目标、知识边界和既有关系一致，不替玩家决定。`, {p0:sfRuntimeP0}))(`${(name)}`),
+      escalation: sfRuntimeText(input.locale, "/source_c38414046503b3b6b252d5a5", '玩家失败时推进局势并附加代价；不封死关键线索，不凭空改写已提交事实。'),
     },
   }
   return {
@@ -243,6 +247,7 @@ function npcTemplate(input: {
  * branch, ending, character and source counts all come from the current Build.
  */
 export function compileProductionTtrpgCampaignV2(input: {
+  locale?: LangCode
   productionKey: string
   authoredScenario?: TtrpgAuthoredScenarioV1
   brief: TtrpgProductionBriefV2
@@ -260,7 +265,7 @@ export function compileProductionTtrpgCampaignV2(input: {
   const sourceRef = `world:${input.worldContentHash}`
   if (input.narrative.nodes.length < 3) fail(new SfProjectCopyText("/source_4250c85c1ca46d82031d044b",'模型叙事不足以编译 CampaignPack'))
   const playerCharacters = brief.table.seats.map((seat, index) => characterFromSeat({
-    seat, characterPolicy: brief.characters, index, rulePack, sourceCatalog: input.sourceCatalog,
+    locale: input.locale, seat, characterPolicy: brief.characters, index, rulePack, sourceCatalog: input.sourceCatalog,
     confirmed: brief.confirmations.numericMappings,
   }))
   const usedSourceKeys = new Set(brief.table.seats.flatMap(seat => seat.sourceCharacterResourceKey == null ? [] : [seat.sourceCharacterResourceKey]))
@@ -269,7 +274,7 @@ export function compileProductionTtrpgCampaignV2(input: {
     selectedCharacterKeys.has(character.resourceKey) && !usedSourceKeys.has(character.resourceKey)
   ))
   const npcs = (npcSources.length ? npcSources : [null]).slice(0, 8).map((source, index) => npcTemplate({
-    source, index, rulePack, campaign: effectiveCampaign, confirmed: brief.confirmations.numericMappings,
+    locale: input.locale, source, index, rulePack, campaign: effectiveCampaign, confirmed: brief.confirmations.numericMappings,
   }))
   const characters = [...playerCharacters, ...npcs]
   const participantKeys = characters.map(character => character.characterKey)
@@ -285,7 +290,7 @@ export function compileProductionTtrpgCampaignV2(input: {
     const required = clueIndex < Math.max(1, Math.min(clueNodes.length, brief.story.targetQuestCount))
     const pathCount = required ? Math.max(2, brief.story.clueRedundancy) : 1
     return {
-      clueKey, title: `${node.title}的线索`, description: node.summary,
+      clueKey, title: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_1984d2173a349e8add55c05f", `${sfRuntimeP0}的线索`, {p0:sfRuntimeP0}))(`${(node.title)}`), description: node.summary,
       conclusionKey: safeKey(`conclusion.${node.key}`, `conclusion.${clueIndex + 1}`), required,
       discoveryPaths: Array.from({ length: pathCount }, (_, pathIndex) => {
         const pathNode = nonEndingNodes[(clueIndex + pathIndex) % nonEndingNodes.length]
@@ -293,8 +298,8 @@ export function compileProductionTtrpgCampaignV2(input: {
           pathKey: `${clueKey}.path.${pathIndex + 1}`, sceneKey: pathNode.key,
           actionKey: actionKeys[pathIndex % actionKeys.length] ?? investigationAction,
           failForward: brief.story.failForward
-            ? `即使检定失败，也提供较弱信息并推进时间、风险或资源代价；不得永久封死“${node.title}”。`
-            : `失败后由 KP 给出新的可执行调查入口。`,
+            ? ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_b09dfc91c45df8da44c28c8b", `即使检定失败，也提供较弱信息并推进时间、风险或资源代价；不得永久封死“${sfRuntimeP0}”。`, {p0:sfRuntimeP0}))(`${(node.title)}`)
+            : sfRuntimeText(input.locale, "/source_8888c6f2dfb9319d80801569", `失败后由 KP 给出新的可执行调查入口。`),
         }
       }),
       visibility: 'discoverable' as const, sourceRefs: [sourceRef],
@@ -317,9 +322,9 @@ export function compileProductionTtrpgCampaignV2(input: {
       participantKeys, clueKeys: directClue ? [directClue] : [], actionKeys,
       nextSceneKeys: [...node.successorKeys],
       failureForward: brief.story.failForward
-        ? `失败改变局势、消耗资源或增加危险，但保留至少一个进入后继场景的明确途径。`
-        : '由 KP 根据当前事实提供替代行动。',
-      gmSecret: `本场只可依据已冻结背景、玩家行动和已满足的揭示条件推进；核心隐情围绕“${resolvedDesign.coreConflict}”。`,
+        ? sfRuntimeText(input.locale, "/source_73cd9d58ce0601216d2c669e", `失败改变局势、消耗资源或增加危险，但保留至少一个进入后继场景的明确途径。`)
+        : sfRuntimeText(input.locale, "/source_f206f91564c95240b5c132a0", '由 KP 根据当前事实提供替代行动。'),
+      gmSecret: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_8a749be665bb82899f4812de", `本场只可依据已冻结背景、玩家行动和已满足的揭示条件推进；核心隐情围绕“${sfRuntimeP0}”。`, {p0:sfRuntimeP0}))(`${(resolvedDesign.coreConflict)}`),
       sourceRefs: [sourceRef],
       tabletopMapKey: brief.media.maps ? `map.${index + 1}` : null,
     }
@@ -328,17 +333,17 @@ export function compileProductionTtrpgCampaignV2(input: {
   const questCount = Math.max(1, Math.min(brief.story.targetQuestCount, Math.max(1, requiredConclusions.length)))
   const quests = Array.from({ length: questCount }, (_, index) => ({
     questKey: `quest.${index + 1}`,
-    title: input.sourceCatalog.storyArcs[index]?.name ?? `${brief.campaign.title} · 目标 ${index + 1}`,
+    title: input.sourceCatalog.storyArcs[index]?.name ?? ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_9449f100c049950bf6420a8f", `${sfRuntimeP0} · 目标 ${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(brief.campaign.title)}`,`${(index + 1)}`),
     objective: input.sourceCatalog.storyArcs[index]?.description || brief.campaign.coreConflict,
     requiredConclusionKeys: requiredConclusions.filter((_, conclusionIndex) => conclusionIndex % questCount === index),
-    failureForward: '任务受挫会改变代价、时间或阵营态度，但不会删除已经获得的线索、物品和成长记录。',
+    failureForward: sfRuntimeText(input.locale, "/source_14fc1d8c9e60800442d20832", '任务受挫会改变代价、时间或阵营态度，但不会删除已经获得的线索、物品和成长记录。'),
   }))
   const endingNodes = input.narrative.nodes.filter(node => node.kind === 'ending')
   const terminalSceneKeys = scenes.filter(scene => scene.nextSceneKeys.length === 0).map(scene => scene.sceneKey)
   const endings = endingNodes.map((node, index) => ({
     endingKey: safeKey(`ending.${node.key}`, `ending.${index + 1}`),
     title: resolvedDesign.endingConcepts[index % resolvedDesign.endingConcepts.length] ?? node.title,
-    requirements: [`到达场景 ${node.key}`, ...(requiredConclusions.length ? [`处理关键结论：${requiredConclusions.join('、')}`] : [])],
+    requirements: [((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_9a90cf35e51b081a1bf6293c", `到达场景 ${sfRuntimeP0}`, {p0:sfRuntimeP0}))(`${(node.key)}`), ...(requiredConclusions.length ? [((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_5b6faa37708447f051a31d77", `处理关键结论：${sfRuntimeP0}`, {p0:sfRuntimeP0}))(`${(requiredConclusions.join('、'))}`)] : [])],
     epilogue: `${resolvedDesign.endingConcepts[index % resolvedDesign.endingConcepts.length] ?? node.title}：${node.summary}`,
     trigger: {
       sceneKey: node.key,
@@ -349,9 +354,9 @@ export function compileProductionTtrpgCampaignV2(input: {
   while (endings.length < 2) endings.push({
     endingKey: `ending.fail-forward.${endings.length + 1}`,
     title: resolvedDesign.endingConcepts[endings.length % resolvedDesign.endingConcepts.length]
-      ?? (endings.length ? '付出代价后的延续' : '暂时撤离'),
-    requirements: ['由 KP 依据已提交事实、资源与关系判断触发'],
-    epilogue: `冲突没有凭空消失；角色保留已获得的奖励、惩罚、物品和关系变化，后续场次可从这一结果继续。`,
+      ?? (endings.length ? sfRuntimeText(input.locale, "/source_1684e71c3f9f54ae6a75b9c8", '付出代价后的延续') : sfRuntimeText(input.locale, "/source_95c5b55060b420e189531878", '暂时撤离')),
+    requirements: [sfRuntimeText(input.locale, "/source_0127f342a9ae3884670ae54d", '由 KP 依据已提交事实、资源与关系判断触发')],
+    epilogue: sfRuntimeText(input.locale, "/source_8335ae4958ad63ae1d57f02d", `冲突没有凭空消失；角色保留已获得的奖励、惩罚、物品和关系变化，后续场次可从这一结果继续。`),
     trigger: {
       sceneKey: terminalSceneKeys[endings.length % Math.max(1, terminalSceneKeys.length)] ?? scenes[scenes.length - 1]?.sceneKey ?? fail(new SfProjectCopyText("/source_4d9907c2491bf98fb18e0811",'Campaign 缺少终止场景')),
       requiredConclusionKeys: [], forbiddenConclusionKeys: [],
@@ -363,100 +368,100 @@ export function compileProductionTtrpgCampaignV2(input: {
     const npc = npcs[index % npcs.length]
     return ({
     clockKey: `clock.front.${index + 1}`,
-    title: `${npc.name}的推进`,
-    description: `${npc.name}在玩家犹豫、失败或放弃代价时，持续推动“${brief.campaign.coreConflict}”。`,
+    title: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_94ba11f05f26337662c2132a", `${sfRuntimeP0}的推进`, {p0:sfRuntimeP0}))(`${(npc.name)}`),
+    description: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_b7fea0b41593bbd25bc82400", `${sfRuntimeP0}在玩家犹豫、失败或放弃代价时，持续推动“${sfRuntimeP1}”。`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(npc.name)}`,`${(brief.campaign.coreConflict)}`),
     initialValue: 0, maximum: 6,
     advanceTriggers: [
       {
         triggerKey: `clock.front.${index + 1}.failed-action`,
         sceneKey: scenes[index % scenes.length]?.sceneKey ?? null,
         actionKey: investigationAction, amount: 1,
-        reason: '关键行动失败或玩家选择以时间换取信息时推进。',
+        reason: sfRuntimeText(input.locale, "/source_d79a07c8264377ec481a22f9", '关键行动失败或玩家选择以时间换取信息时推进。'),
       },
       {
         triggerKey: `clock.front.${index + 1}.scene-pressure`,
         sceneKey: scenes[(index + 1) % scenes.length]?.sceneKey ?? null,
         actionKey: null, amount: 1,
-        reason: '场景压力被忽略或队伍主动撤退时推进。',
+        reason: sfRuntimeText(input.locale, "/source_9cbd2dd0aff521c4d0c194af", '场景压力被忽略或队伍主动撤退时推进。'),
       },
     ],
-    onComplete: `${npc.name}取得局部主动权；KP 必须落实可观察后果，但不得抹除已发现线索或已提交事实。`,
+    onComplete: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_4aed8418df6b9577d9b9e79a", `${sfRuntimeP0}取得局部主动权；KP 必须落实可观察后果，但不得抹除已发现线索或已提交事实。`, {p0:sfRuntimeP0}))(`${(npc.name)}`),
     visibility: index === 0 ? 'party' as const : 'gm-only' as const,
     sourceRefs: [...new Set([...npc.sourceRefs, worldSourceRef])],
     })
   })
   const fronts: NonNullable<TtrpgCampaignContentV1['fronts']> = clocks.map((clock, index) => ({
-    frontKey: `front.${index + 1}`, title: `${npcs[index]?.name ?? '对手'}的企图`,
+    frontKey: `front.${index + 1}`, title: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_cf7a115c126037ae20fb795f", `${sfRuntimeP0}的企图`, {p0:sfRuntimeP0}))(`${(npcs[index]?.name ?? sfRuntimeText(input.locale, "/source_4ea064c4d27d36518a1b211e", '对手'))}`),
     goal: resolvedDesign.frontConcepts[index % resolvedDesign.frontConcepts.length]
       ?? npcs[index]?.gmProfile?.objective ?? resolvedDesign.coreConflict,
     participantKeys: [npcs[index]?.characterKey ?? npcs[0].characterKey], clockKeys: [clock.clockKey],
-    escalation: ['试探并隐瞒真实意图', '调动关系或资源制造压力', '公开行动并迫使玩家承担代价'],
-    defeatConditions: ['玩家取得并正确运用关键结论', '玩家改变关键关系或切断对手资源'],
+    escalation: [sfRuntimeText(input.locale, "/source_dd83db526416468e5459eb29", '试探并隐瞒真实意图'), sfRuntimeText(input.locale, "/source_7f61177c0d92027426df953c", '调动关系或资源制造压力'), sfRuntimeText(input.locale, "/source_19950258d9824435667235af", '公开行动并迫使玩家承担代价')],
+    defeatConditions: [sfRuntimeText(input.locale, "/source_d6e7eb4c715d6826aba239a7", '玩家取得并正确运用关键结论'), sfRuntimeText(input.locale, "/source_86340ac1e829bb2c801b490f", '玩家改变关键关系或切断对手资源')],
     sourceRefs: [...new Set([...(npcs[index]?.sourceRefs ?? npcs[0].sourceRefs), worldSourceRef])],
   }))
   const secretCount = Math.max(1, Math.min(6, Math.max(clues.length, resolvedDesign.secretConcepts.length)))
   const secrets: NonNullable<TtrpgCampaignContentV1['secrets']> = Array.from({ length: secretCount }, (_, index) => {
     const clue = clues[index % clues.length]
     return ({
-    secretKey: `secret.${index + 1}`, title: `隐情：${clue.title}`,
-    truth: `${resolvedDesign.secretConcepts[index % resolvedDesign.secretConcepts.length] ?? clue.description}；只有在满足线索揭示路径后，KP 才能把它作为确定事实公布。`,
+    secretKey: `secret.${index + 1}`, title: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_0c4e340b026e43f50191fd92", `隐情：${sfRuntimeP0}`, {p0:sfRuntimeP0}))(`${(clue.title)}`),
+    truth: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_85925c56a8c453ca3a13b90d", `${sfRuntimeP0}；只有在满足线索揭示路径后，KP 才能把它作为确定事实公布。`, {p0:sfRuntimeP0}))(`${(resolvedDesign.secretConcepts[index % resolvedDesign.secretConcepts.length] ?? clue.description)}`),
     holderKeys: [npcs[index % npcs.length].characterKey], relatedClueKeys: [clue.clueKey],
-    revealRule: `发现 ${clue.clueKey}，或由至少两条独立发现路径交叉验证后揭示。`,
+    revealRule: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_7f2080be3007a4787407e2aa", `发现 ${sfRuntimeP0}，或由至少两条独立发现路径交叉验证后揭示。`, {p0:sfRuntimeP0}))(`${(clue.clueKey)}`),
     visibility: 'gm-only' as const, sourceRefs: [...new Set([...clue.sourceRefs, worldSourceRef])],
     })
   })
   const handouts = brief.media.handouts ? clues.map((clue, index) => ({
     handoutKey: `handout.${index + 1}`, title: clue.title, body: clue.description,
     revealClueKey: clue.clueKey, assetKey: null,
-    fallbackText: `文字讲义：${clue.title}——${clue.description}`,
+    fallbackText: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_dfe62465fcffa6b398c6334e", `文字讲义：${sfRuntimeP0}——${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(clue.title)}`,`${(clue.description)}`),
   })) : []
   const tabletop = brief.media.maps ? {
     maps: scenes.map((scene, sceneIndex) => ({
-      mapKey: `map.${sceneIndex + 1}`, title: `${scene.title} · 桌面`, width: 24, height: 18,
+      mapKey: `map.${sceneIndex + 1}`, title: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_86d79e8954ffffff879022c0", `${sfRuntimeP0} · 桌面`, {p0:sfRuntimeP0}))(`${(scene.title)}`), width: 24, height: 18,
       backgroundAssetKey: null, fallbackDescription: scene.description,
-      grid: { kind: 'zone' as const, cellSize: 1, distancePerCell: 1, unit: '区域' },
+      grid: { kind: 'zone' as const, cellSize: 1, distancePerCell: 1, unit: sfRuntimeText(input.locale, "/source_3382870bc4ada94e9371d9b2", '区域') },
       layers: [
-        { layerKey: `map.${sceneIndex + 1}.terrain`, title: '场景', kind: 'terrain' as const, zIndex: 0, opacity: 1, gmOnly: false },
-        { layerKey: `map.${sceneIndex + 1}.secrets`, title: 'KP 标记', kind: 'annotation' as const, zIndex: 10, opacity: 0.8, gmOnly: true },
+        { layerKey: `map.${sceneIndex + 1}.terrain`, title: sfRuntimeText(input.locale, "/source_6e1e0b965917f024ddab63a7", '场景'), kind: 'terrain' as const, zIndex: 0, opacity: 1, gmOnly: false },
+        { layerKey: `map.${sceneIndex + 1}.secrets`, title: sfRuntimeText(input.locale, "/source_709c3931e954ce96a3dfe2da", 'KP 标记'), kind: 'annotation' as const, zIndex: 10, opacity: 0.8, gmOnly: true },
       ],
       areas: [
-        { areaKey: `map.${sceneIndex + 1}.entry`, title: '进入区', x: 0, y: 0, width: 30, height: 100, gmOnly: false },
-        { areaKey: `map.${sceneIndex + 1}.focus`, title: '核心区', x: 30, y: 0, width: 40, height: 100, gmOnly: false },
-        { areaKey: `map.${sceneIndex + 1}.secret`, title: '隐藏区', x: 70, y: 0, width: 30, height: 100, gmOnly: true },
+        { areaKey: `map.${sceneIndex + 1}.entry`, title: sfRuntimeText(input.locale, "/source_3d3dfda68e5cf96c1b98bdf3", '进入区'), x: 0, y: 0, width: 30, height: 100, gmOnly: false },
+        { areaKey: `map.${sceneIndex + 1}.focus`, title: sfRuntimeText(input.locale, "/source_b74189ba03c69254a50240c8", '核心区'), x: 30, y: 0, width: 40, height: 100, gmOnly: false },
+        { areaKey: `map.${sceneIndex + 1}.secret`, title: sfRuntimeText(input.locale, "/source_6e143662fe54bebd4895dbb3", '隐藏区'), x: 70, y: 0, width: 30, height: 100, gmOnly: true },
       ],
       tokens: characters.map((character, characterIndex) => ({
         tokenKey: `map.${sceneIndex + 1}.token.${characterIndex + 1}`, entityKey: character.characterKey,
         x: Math.min(95, 10 + characterIndex * 8), y: character.role === 'player' ? 25 : 75, size: 1,
         controllerKey: character.role === 'player' ? character.characterKey : null, hidden: character.role === 'npc',
       })),
-      fog: [{ fogKey: `map.${sceneIndex + 1}.fog.1`, title: '未探索区域', x: 70, y: 0, width: 30, height: 100 }],
+      fog: [{ fogKey: `map.${sceneIndex + 1}.fog.1`, title: sfRuntimeText(input.locale, "/source_58c33bec20784e3b014af50f", '未探索区域'), x: 70, y: 0, width: 30, height: 100 }],
     })),
   } : undefined
   const expressionBaselines = [
-    { expressionKey: 'neutral', prompt: '自然、专注的中性表情' },
-    { expressionKey: 'joy', prompt: '符合角色性格的克制喜悦' },
-    { expressionKey: 'concerned', prompt: '警觉、担忧但仍保持角色身份' },
-    { expressionKey: 'angry', prompt: '愤怒或决绝，保留相同五官、服装与标志物' },
+    { expressionKey: 'neutral', prompt: sfRuntimeText(input.locale, "/source_9677117950ee9b71e45cd118", '自然、专注的中性表情') },
+    { expressionKey: 'joy', prompt: sfRuntimeText(input.locale, "/source_d82100843768834bc0cc830d", '符合角色性格的克制喜悦') },
+    { expressionKey: 'concerned', prompt: sfRuntimeText(input.locale, "/source_2c3f786b42068bb0f20fb99e", '警觉、担忧但仍保持角色身份') },
+    { expressionKey: 'angry', prompt: sfRuntimeText(input.locale, "/source_159944284498ac04d4e34a4d", '愤怒或决绝，保留相同五官、服装与标志物') },
   ]
   const locationKeys = [...new Set(scenes.flatMap(scene => scene.locationKey == null ? [] : [scene.locationKey]))]
   const visualBible: NonNullable<TtrpgCampaignContentV1['visualBible']> = {
     schema: 'storyforge.ttrpg-visual-bible', version: 1,
     style: {
       description: brief.media.visualStyle,
-      medium: '叙事跑团插画与可读桌面素材',
-      composition: '场景优先保证空间关系，角色优先保证身份、轮廓和标志物跨图一致。',
-      colorPalette: ['主色延续冻结世界', '高对比交互焦点', '克制的危险警示色'],
-      era: [...brief.campaign.genreTags, ...brief.campaign.tone].join('、') || '冻结世界对应时代',
-      prohibitedElements: [...brief.safety.lines, '现代品牌水印', '无来源角色替换', '破坏角色身份连续性的随机服装'],
+      medium: sfRuntimeText(input.locale, "/source_32dea0617fbb2e76c77820f1", '叙事跑团插画与可读桌面素材'),
+      composition: sfRuntimeText(input.locale, "/source_25b09006d7f93aedfdf49cad", '场景优先保证空间关系，角色优先保证身份、轮廓和标志物跨图一致。'),
+      colorPalette: [sfRuntimeText(input.locale, "/source_ec46294a824484aaa6ecebea", '主色延续冻结世界'), sfRuntimeText(input.locale, "/source_e4fa062b78e4d844d1f210b5", '高对比交互焦点'), sfRuntimeText(input.locale, "/source_94c51ef6aeb993b92ce070b9", '克制的危险警示色')],
+      era: [...brief.campaign.genreTags, ...brief.campaign.tone].join('、') || sfRuntimeText(input.locale, "/source_dca13f42627739b8a10895fd", '冻结世界对应时代'),
+      prohibitedElements: [...brief.safety.lines, sfRuntimeText(input.locale, "/source_1ed6270d9871e7794a4a1a1b", '现代品牌水印'), sfRuntimeText(input.locale, "/source_bb7f99261a59e7ed5c5fb896", '无来源角色替换'), sfRuntimeText(input.locale, "/source_8a9aacd3fc717b41d7b5c3ed", '破坏角色身份连续性的随机服装')],
       referenceLicense: brief.confirmations.mediaRights ? 'author-confirmed-runtime-generation-v1' : 'rights-review-required',
     },
     characters: characters.map(character => ({
       characterKey: character.characterKey,
       identityPrompt: `${character.name}。${character.characterSheet?.identity.appearance || character.description}`,
-      silhouette: character.characterSheet?.identity.appearance || '轮廓必须与首张确认立绘一致',
-      attire: character.characterSheet?.identity.occupation || '服装符合冻结世界、身份和当前场景',
+      silhouette: character.characterSheet?.identity.appearance || sfRuntimeText(input.locale, "/source_c4d3e0513a1d64762b257b22", '轮廓必须与首张确认立绘一致'),
+      attire: character.characterSheet?.identity.occupation || sfRuntimeText(input.locale, "/source_9badf0252987cc8296ef5f49", '服装符合冻结世界、身份和当前场景'),
       markers: character.characterSheet?.identity.personalityTraits.slice(0, 4) ?? [],
-      colorPalette: ['角色主色', '服装辅色', '标志物强调色'], expressionBaselines,
+      colorPalette: [sfRuntimeText(input.locale, "/source_9e488c596af4d3b60337a6da", '角色主色'), sfRuntimeText(input.locale, "/source_03a1cf964353a227b86d981d", '服装辅色'), sfRuntimeText(input.locale, "/source_73bf2180e05766f80ceafba1", '标志物强调色')], expressionBaselines,
       referenceAssetKeys: character.portraitAssetKey ? [character.portraitAssetKey] : [],
     })),
     locations: locationKeys.map(locationKey => {
@@ -465,10 +470,10 @@ export function compileProductionTtrpgCampaignV2(input: {
       const source = input.sourceCatalog.locations.find(location => location.resourceKey === sourceResourceKey)
       return {
         locationKey,
-        identityPrompt: `${source?.name ?? locationKey}。${source?.description || '严格依据冻结世界地点设定。'}`,
-        architecture: source?.description || '建筑与空间关系遵循冻结世界', weather: '随当前场景但不改变地标身份',
-        timeOfDay: '随当前场景', lighting: '保证角色、出口、交互物和危险区域清晰可辨',
-        anchors: [source?.name || locationKey, '固定地标轮廓', '稳定空间入口与出口'], referenceAssetKeys: [],
+        identityPrompt: `${source?.name ?? locationKey}。${source?.description || sfRuntimeText(input.locale, "/source_faa154418c7d0372bb2ba7cb", '严格依据冻结世界地点设定。')}`,
+        architecture: source?.description || sfRuntimeText(input.locale, "/source_f9d439d4521f5df3dd363204", '建筑与空间关系遵循冻结世界'), weather: sfRuntimeText(input.locale, "/source_bb6523661ef8fb1c02886bda", '随当前场景但不改变地标身份'),
+        timeOfDay: sfRuntimeText(input.locale, "/source_9ea21d57cf03a5e0447c9812", '随当前场景'), lighting: sfRuntimeText(input.locale, "/source_a8bc1809efe0c836523fcc5c", '保证角色、出口、交互物和危险区域清晰可辨'),
+        anchors: [source?.name || locationKey, sfRuntimeText(input.locale, "/source_ba55fff071a3ab44b6825d71", '固定地标轮廓'), sfRuntimeText(input.locale, "/source_9920f0399bafb448ad61e9d4", '稳定空间入口与出口')], referenceAssetKeys: [],
       }
     }),
     provenancePolicy: {
@@ -481,43 +486,43 @@ export function compileProductionTtrpgCampaignV2(input: {
   const slots: NonNullable<TtrpgCampaignContentV1['mediaManifest']>['slots'] = []
   if (brief.media.sceneImages) scenes.forEach(scene => slots.push({
     slotKey: `scene.${scene.sceneKey}`, kind: 'scene', targetRef: scene.sceneKey, audience: 'party',
-    productionRequired, assetKey: null, fallbackText: scene.description, altText: `${scene.title}场景图`,
-    promptTemplate: `场景：${scene.title}。${scene.description}`, width: 1536, height: 1024,
+    productionRequired, assetKey: null, fallbackText: scene.description, altText: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_ff0e339642ae450ea1192c99", `${sfRuntimeP0}场景图`, {p0:sfRuntimeP0}))(`${(scene.title)}`),
+    promptTemplate: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_188736745f033475ad4de8c1", `场景：${sfRuntimeP0}。${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(scene.title)}`,`${(scene.description)}`), width: 1536, height: 1024,
   }))
   if (brief.media.maps && tabletop) tabletop.maps.forEach(map => slots.push({
     slotKey: `map.${map.mapKey}`, kind: 'map', targetRef: map.mapKey, audience: 'party',
     productionRequired, assetKey: map.backgroundAssetKey, fallbackText: map.fallbackDescription,
-    altText: `${map.title}地图`, promptTemplate: `可读的跑团区域地图：${map.title}。${map.fallbackDescription}`,
+    altText: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_89920dafe41ab93cbd971945", `${sfRuntimeP0}地图`, {p0:sfRuntimeP0}))(`${(map.title)}`), promptTemplate: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_60fb214eed2c01f540fc5ba5", `可读的跑团区域地图：${sfRuntimeP0}。${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(map.title)}`,`${(map.fallbackDescription)}`),
     width: 1536, height: 1024,
   }))
   if (brief.media.characterPortraits) characters.forEach(character => slots.push({
     slotKey: `portrait.${character.characterKey}`, kind: 'character-portrait', targetRef: character.characterKey,
     audience: 'party', productionRequired, assetKey: character.portraitAssetKey,
-    fallbackText: character.characterSheet?.identity.appearance || character.description, altText: `${character.name}角色立绘`,
+    fallbackText: character.characterSheet?.identity.appearance || character.description, altText: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_a5f889c8e892e74f0b20e846", `${sfRuntimeP0}角色立绘`, {p0:sfRuntimeP0}))(`${(character.name)}`),
     promptTemplate: visualBible.characters.find(item => item.characterKey === character.characterKey)!.identityPrompt,
     width: 1024, height: 1536,
   }))
   if (brief.media.characterExpressions) characters.forEach(character => expressionBaselines.forEach(expression => slots.push({
     slotKey: `expression.${character.characterKey}.${expression.expressionKey}`, kind: 'character-expression',
     targetRef: character.characterKey, audience: 'party', productionRequired, assetKey: null,
-    fallbackText: `${character.name}：${expression.prompt}`, altText: `${character.name}${expression.expressionKey}表情`,
+    fallbackText: `${character.name}：${expression.prompt}`, altText: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_e968e82b9d7eced28951b933", `${sfRuntimeP0}${sfRuntimeP1}表情`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(character.name)}`,`${(expression.expressionKey)}`),
     promptTemplate: `${visualBible.characters.find(item => item.characterKey === character.characterKey)!.identityPrompt}。${expression.prompt}`,
     width: 1024, height: 1536,
   })))
   if (brief.media.tokens) characters.forEach(character => slots.push({
     slotKey: `token.${character.characterKey}`, kind: 'token', targetRef: character.characterKey, audience: 'party',
-    productionRequired, assetKey: null, fallbackText: character.name, altText: `${character.name}桌面 Token`,
-    promptTemplate: `${character.name}的俯视桌面 Token，透明背景，身份轮廓与角色视觉圣经一致。`, width: 512, height: 512,
+    productionRequired, assetKey: null, fallbackText: character.name, altText: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_dd54443279a436c4a886d529", `${sfRuntimeP0}桌面 Token`, {p0:sfRuntimeP0}))(`${(character.name)}`),
+    promptTemplate: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_e32e8c3999485cda2b7cdb3e", `${sfRuntimeP0}的俯视桌面 Token，透明背景，身份轮廓与角色视觉圣经一致。`, {p0:sfRuntimeP0}))(`${(character.name)}`), width: 512, height: 512,
   }))
   if (brief.media.itemIcons) rulePack.items.forEach(item => slots.push({
     slotKey: `item.${item.key}`, kind: 'item-icon', targetRef: item.key, audience: 'party', productionRequired,
-    assetKey: null, fallbackText: item.description, altText: `${item.name}物品图标`,
-    promptTemplate: `跑团物品图标：${item.name}。${item.description}`, width: 512, height: 512,
+    assetKey: null, fallbackText: item.description, altText: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_47fc858d9fee77c9d149068b", `${sfRuntimeP0}物品图标`, {p0:sfRuntimeP0}))(`${(item.name)}`),
+    promptTemplate: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_c294fe5adefda574ca823048", `跑团物品图标：${sfRuntimeP0}。${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(item.name)}`,`${(item.description)}`), width: 512, height: 512,
   }))
   if (brief.media.handouts) handouts.forEach(handout => slots.push({
     slotKey: `handout.${handout.handoutKey}`, kind: 'handout', targetRef: handout.handoutKey, audience: 'party',
-    productionRequired, assetKey: handout.assetKey, fallbackText: handout.fallbackText, altText: `${handout.title}手记`,
-    promptTemplate: `跑团 Handout：${handout.title}。正文依据：${handout.body}`, width: 1024, height: 1536,
+    productionRequired, assetKey: handout.assetKey, fallbackText: handout.fallbackText, altText: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_bae2e39b4376022f9386bfe6", `${sfRuntimeP0}手记`, {p0:sfRuntimeP0}))(`${(handout.title)}`),
+    promptTemplate: ((sfRuntimeP0,sfRuntimeP1) => sfRuntimeText(input.locale, "/source_f9a03039e305ce35fd668a5c", `跑团 Handout：${sfRuntimeP0}。正文依据：${sfRuntimeP1}`, {p0:sfRuntimeP0,p1:sfRuntimeP1}))(`${(handout.title)}`,`${(handout.body)}`), width: 1024, height: 1536,
   }))
   const mediaManifest: NonNullable<TtrpgCampaignContentV1['mediaManifest']> = {
     schema: 'storyforge.ttrpg-media-manifest', version: 1, slots,
@@ -550,9 +555,9 @@ export function compileProductionTtrpgCampaignV2(input: {
       coreConflict: resolvedDesign.coreConflict,
       themes: [...new Set([...brief.campaign.genreTags, ...brief.campaign.tone])],
       canonInvariants: [
-        '冻结 WorldRelease 的已知事实不得被临场叙述静默改写。',
-        '规则结果、资源、物品、次数、奖励与惩罚只以确定性事件账本为准。',
-        ...brief.safety.lines.map(line => `内容边界：${line}`),
+        sfRuntimeText(input.locale, "/source_7d302309f082797ab04e80c2", '冻结 WorldRelease 的已知事实不得被临场叙述静默改写。'),
+        sfRuntimeText(input.locale, "/source_391f86a1e9b93501f152b255", '规则结果、资源、物品、次数、奖励与惩罚只以确定性事件账本为准。'),
+        ...brief.safety.lines.map(line => ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_31c77d7d8ef87ba50f7dd723", `内容边界：${sfRuntimeP0}`, {p0:sfRuntimeP0}))(`${(line)}`)),
       ],
       sourceRefs: [worldSourceRef],
     },
@@ -569,7 +574,7 @@ export function compileProductionTtrpgCampaignV2(input: {
     openingSceneKey: input.narrative.entryNodeKey, characterTemplates: characters, scenes, clues, quests,
     endings, handouts,
     advancementMilestones: quests.map((quest, index) => ({
-      milestoneKey: `milestone.${index + 1}`, title: `完成：${quest.title}`, award: rulePack.advancement.awardPerMilestone,
+      milestoneKey: `milestone.${index + 1}`, title: ((sfRuntimeP0) => sfRuntimeText(input.locale, "/source_081599b5ab4fb6c323d7fbca", `完成：${sfRuntimeP0}`, {p0:sfRuntimeP0}))(`${(quest.title)}`), award: rulePack.advancement.awardPerMilestone,
     })),
     tabletop: tabletop ?? null,
     visualBible, mediaManifest,

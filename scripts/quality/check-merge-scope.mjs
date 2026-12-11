@@ -294,6 +294,9 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['src/lib/product-production/context.ts', 'src/lib/product-production/scheduler.ts', 'src/i18n/project-copy-value.ts'].includes(path))) {
     units.push('tests/regression/R-I18N-production-context-diagnostics.test.ts')
   }
+  if (paths.some(path => ['src/lib/product-production/product-module-compilers.ts', 'src/lib/ttrpg/production-compiler.ts', 'src/lib/product-production/production-executor.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-runtime-module-copy.test.ts')
+  }
   if (paths.some(path => ['src/lib/open-world/catalog-author-repair.ts', 'src/lib/open-world/scene-scripts-production.ts', 'src/components/product/ProductProductionStudio.tsx'].includes(path))) {
     units.push('tests/regression/R-PRODUCTPROD1E-recovery-policy-ui.test.tsx')
   }
