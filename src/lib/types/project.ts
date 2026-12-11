@@ -166,6 +166,7 @@ export interface LibraryOpenItemV1 {
   title: string
   updatedAt: number
   path: string
+  worldCode?: string
   status?: WorkStatus
   currentVersion?: number
 }

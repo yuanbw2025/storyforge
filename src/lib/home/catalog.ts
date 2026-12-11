@@ -15,6 +15,10 @@ export function matchesHomeLibraryWork(work: Work, query = '', status?: WorkStat
     `${work.title} ${work.description ?? ''}`.toLowerCase().includes(query.toLowerCase())
 }
 
+export function matchesLocalWorldLibrary(world: Pick<World, 'name' | 'code' | 'description'>, query = '') {
+  return `${world.name} ${world.code} ${world.description ?? ''}`.toLowerCase().includes(query.toLowerCase())
+}
+
 export function workPath(row: HomeWork, module = 'info'): string {
  const {work:w,project:p}=row
  if(w.kind==='comic')return `/comic/${module==='versions'?'versions':'source'}?work=${w.id}`

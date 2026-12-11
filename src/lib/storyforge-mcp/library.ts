@@ -1,8 +1,8 @@
 import { mcpProjectLibraryKind, type McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { worldModulePath } from '../../components/world-engine/navigation'
+import { worldModulePath, worldPagePath } from '../../components/world-engine/navigation'
 import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
-import { matchesHomeLibraryWork, openHomeWork, readHomeCatalog, workPath, type HomeWork } from '../home/catalog'
+import { matchesHomeLibraryWork, matchesLocalWorldLibrary, openHomeWork, readHomeCatalog, workPath, type HomeWork } from '../home/catalog'
 import { isWorkspaceUid } from '../memory/identity'
 import { evaluateCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 import type { LibraryOpenItemV1, LibraryOpenReceiptV1 } from '../types/project'
@@ -12,11 +12,13 @@ import { assertMcpAuthorization, guardMcpTransaction, isMcpProjectWork, McpActio
   type McpAuthorization } from './authorization'
 
 type Kind = NonNullable<McpToolArguments['storyforge_library_list']['kind']>
+type LibraryOpenArgs = McpToolArguments['storyforge_library_open']
+type LibraryDestination = NonNullable<LibraryOpenArgs['destination']>
 interface LibraryItem extends LibraryOpenItemV1 {
   kind: Kind
 }
 
-function workItem(row: HomeWork): LibraryItem | null {
+function workItem(row: HomeWork, destination: LibraryDestination = 'workbench'): LibraryItem | null {
   const { work, project } = row
   if (project.workspacePurpose !== 'independent-work' || !project.id || !work.id || !isWorkspaceUid(project.workspaceUid)) return null
   const product = productCatalogIdForWorkV1(work)
@@ -25,51 +27,46 @@ function workItem(row: HomeWork): LibraryItem | null {
   return {
     itemType: 'work', itemId: work.id, projectId: project.id, workspaceUid: project.workspaceUid,
     kind,
-    title: work.title, updatedAt: work.updatedAt, status: work.status, path: workPath(row),
+    title: work.title, updatedAt: work.updatedAt, status: work.status,
+    path: workPath(row, destination === 'versions' ? 'versions' : undefined),
   }
 }
 
-function worldItem({ project, world, work }: HomeWork): LibraryItem | null {
+function worldItem({ project, world, work }: HomeWork, destination: LibraryDestination = 'workbench'): LibraryItem | null {
   if (!project.id || !world.id || !work.id || !isWorkspaceUid(project.workspaceUid) || !isShareableWorld(world)
     || project.activeWorldId !== world.id || project.activeWorkId !== work.id || world.projectId !== project.id
     || work.projectId !== project.id || work.worldId !== world.id || !isMcpProjectWork(work)
     || !evaluateCurrentProductEntryV1('world-engine').enterable) return null
   return { itemType: 'world', itemId: world.id, projectId: project.id, workspaceUid: project.workspaceUid, kind: 'world',
-    title: world.name, updatedAt: world.updatedAt, currentVersion: world.currentVersion, path: worldModulePath(project.id, 'world-rules') }
+    title: world.name, updatedAt: world.updatedAt, worldCode: world.code, currentVersion: world.currentVersion,
+    path: destination === 'versions' ? worldPagePath('versions', project.id) : worldModulePath(project.id, 'world-rules') }
 }
 
-async function readLibrary() {
+export async function listMcpLibrary(args: McpToolArguments['storyforge_library_list']) {
   const { projects, rows, works, worlds } = await readHomeCatalog()
-  const byProject = new Map(projects.map(project => [project.id, project]))
-  const byWork = new Map(rows.map(row => [row.work.id, row]))
-  const items = works.flatMap(row => {
+  const items = args.kind === 'world' ? [] : works.flatMap(row => {
+    if (!matchesHomeLibraryWork(row.work, args.query, args.status)) return []
     const item = workItem(row)
-    return item ? [item] : []
+    return item && (!args.kind || item.kind === args.kind) ? [item] : []
   })
-  if (evaluateCurrentProductEntryV1('world-engine').enterable) {
+  if ((!args.kind || args.kind === 'world') && !args.status && evaluateCurrentProductEntryV1('world-engine').enterable) {
+    const byProject = new Map(projects.map(project => [project.id, project]))
+    const byWork = new Map(rows.map(row => [row.work.id, row]))
     for (const world of worlds) {
+      if (!matchesLocalWorldLibrary(world, args.query)) continue
       const project = byProject.get(world.projectId)
       const active = byWork.get(project?.activeWorkId ?? undefined)
       const item = project && active ? worldItem({ project, world, work: active.work }) : null
       if (item) items.push(item)
     }
   }
-  return { items, works }
-}
-
-export async function listMcpLibrary(args: McpToolArguments['storyforge_library_list']) {
-  const { items, works } = await readLibrary()
-  const workMatches = new Set(works.filter(row => matchesHomeLibraryWork(row.work, args.query, args.status)).map(row => row.work.id))
-  const needle = args.query?.toLowerCase()
-  const matching = items.filter(item => (!args.kind || item.kind === args.kind) && (item.itemType === 'work'
-    ? workMatches.has(item.itemId) : (!args.status && (!needle || item.title.toLowerCase().includes(needle)))))
-  matching.sort((left, right) => (
+  items.sort((left, right) => (
     (args.order === 'title' ? left.title.localeCompare(right.title) : right.updatedAt - left.updatedAt)
     || left.itemType.localeCompare(right.itemType) || left.itemId - right.itemId
   ))
   const offset = args.offset ?? 0
-  const page = matching.slice(offset, offset + 25)
-  return { items: page, total: matching.length, nextOffset: offset + page.length < matching.length ? offset + page.length : null }
+  const page = items.slice(offset, offset + 25)
+  return { items: page, total: items.length, nextOffset: offset + page.length < items.length ? offset + page.length : null }
 }
 
 async function loadLibraryRow(itemType: LibraryItem['itemType'], itemId: number): Promise<HomeWork | undefined> {
@@ -88,14 +85,15 @@ async function loadLibraryRow(itemType: LibraryItem['itemType'], itemId: number)
   return { work, world, project }
 }
 
-export async function checkMcpLibraryItem(args: McpToolArguments['storyforge_library_open']) {
+export async function checkMcpLibraryItem(args: LibraryOpenArgs) {
   return db.transaction('r', scopeTransactionTables(), async () => {
     const row = await loadLibraryRow(args.itemType, args.itemId)
     if (!row) throw mcpUnavailable()
-    const item = args.itemType === 'work' ? workItem(row) : worldItem(row)
+    const destination = args.destination ?? 'workbench'
+    const item = args.itemType === 'work' ? workItem(row, destination) : worldItem(row, destination)
     if (!item || item.workspaceUid !== args.workspaceUid) throw mcpUnavailable()
     if (item.updatedAt !== args.expectedUpdatedAt) throw staleLibrarySelection()
-    return { item, row }
+    return { item, row, destination }
   })
 }
 
@@ -137,8 +135,8 @@ export async function recoverMcpLibraryOpen(auth: McpAuthorization, operationId:
 }
 
 function assertReviewedLibrarySelection(review: McpLibraryOpenReview, current: HomeWork) {
-  const { item, row } = review
-  const latest = item.itemType === 'work' ? workItem(current) : worldItem(current)
+  const { item, row, destination } = review
+  const latest = item.itemType === 'work' ? workItem(current, destination) : worldItem(current, destination)
   if (!latest) throw mcpUnavailable()
   if (current.work.id !== row.work.id || current.work.code !== row.work.code || current.world.id !== row.world.id
     || current.world.code !== row.world.code || canonicalStringify(latest) !== canonicalStringify(item)) throw staleLibrarySelection()

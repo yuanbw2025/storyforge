@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { liveQuery } from 'dexie'
 import { ArrowRight, BookOpen, CheckCircle2, Database, Globe2, Layers, Map, ScrollText, Sparkles, Users, Waypoints } from 'lucide-react'
 import { db } from '../lib/db/schema'
+import { matchesLocalWorldLibrary } from '../lib/home/catalog'
 import type { Project, World, Work, ProductProductionHandoffV1 } from '../lib/types'
 import { isShareableWorld } from '../lib/world-engine/world-identity'
 import { createWorkspace } from '../lib/workspace/create-workspace'
@@ -41,7 +42,7 @@ export default function WorldEnginePage(){
  const module=definition.modules?.find(([id])=>id===canonicalPowerModule(params.get('module')))?.[0]??definition.modules?.[0]?.[0]
  const [rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[choosing,setChoosing]=useState(params.has('create')),[menu,setMenu]=useState(false),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[search,setSearch]=useState(''),[revision,setRevision]=useState(0)
  const [contentMenu,setContentMenu]=useState(false)
- const visibleRows=rows.filter(r=>`${r.world.name} ${r.world.code} ${r.world.description}`.toLowerCase().includes(search.toLowerCase()))
+ const visibleRows=rows.filter(r=>matchesLocalWorldLibrary(r.world,search))
  const row=rows.find(r=>r.project.id===projectId)
  useMountedProjectSection(!loading && row && projectId != null && row.world.id != null && row.work.id != null
    ? { projectId, worldId: row.world.id, workId: row.work.id } : null, definition.id === 'worlds' ? null : module ?? definition.id)

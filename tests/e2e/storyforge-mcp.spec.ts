@@ -1230,14 +1230,16 @@ async function createNativeProjectFixtures(page: Page) {
     const screenplay = await createAdaptation({ ...scope, title: '石桥剧本', medium: 'screenplay', targetSpec: defaults.defaultScreenplayTargetSpec() })
     const comic = await createAdaptation({ ...scope, title: '石桥漫画', medium: 'comic', targetSpec: defaults.defaultComicTargetSpec() })
     const motion = await createAdaptation({ ...scope, title: '石桥漫剧', medium: 'motion-drama', targetSpec: defaults.defaultMotionTargetSpec() })
-    const world = await createWorkspace({ ...input, name: '石桥世界' }, { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    const worldDescription = 'North Fen 潮水观测档案'
+    const world = await createWorkspace({ ...input, name: '石桥世界', description: worldDescription },
+      { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
     return [
       { title: '石桥长篇', kind: 'longform', scope: novel.scope, tool: 'work_outline_list' },
       { title: '石桥短篇', kind: 'short-novel', scope: shortScope, tool: 'short_novel_get' },
       { title: '石桥剧本', kind: 'screenplay', scope: screenplay.scope, tool: 'screenplay_status' },
       { title: '石桥漫画', kind: 'comic', scope: comic.scope, tool: 'comic_status' },
       { title: '石桥漫剧', kind: 'motion-drama', scope: motion.scope, tool: 'motion_status' },
-      { title: '石桥世界', kind: 'world', scope: world.scope, tool: 'world_work_list' },
+      { title: '石桥世界', kind: 'world', scope: world.scope, tool: 'world_work_list', worldCode: world.world.code, worldDescription },
     ] as const
   })
 }
@@ -1246,20 +1248,58 @@ test('MCP library opens each authorized creation workbench and requires a fresh 
   test.setTimeout(120_000)
   await openHome(page)
   const targets = await createNativeProjectFixtures(page)
+  const world = targets.find(target => target.kind === 'world')!
+  const sameName = await page.evaluate(async title => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const created = await createWorkspace({ name: title, description: 'South Hill 旧城记事', genres: [], status: 'drafting', targetWordCount: 5000 },
+      { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    return created.world.code
+  }, world.title)
+  await page.goto('./world/worlds')
+  const worldSearch = page.getByRole('textbox', { name: '搜索本地世界', exact: true })
+  const worldHeading = page.getByRole('heading', { name: world.title, exact: true })
+  await expect(worldHeading).toHaveCount(2)
+  await worldSearch.fill('NORTH FEN')
+  await expect(worldHeading).toHaveCount(1)
+  await expect(page.getByText(world.worldDescription, { exact: true })).toBeVisible()
+  await worldSearch.fill(world.worldCode.toLowerCase())
+  await expect(worldHeading).toHaveCount(1)
+  await expect(page.getByText(world.worldDescription, { exact: true })).toBeVisible()
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   for (const target of targets) {
-    const settings = './home/settings?project=' + target.scope.projectId
+    const { projectId, workId } = target.scope
+    const settings = './home/settings?project=' + projectId
+    const versionsPath = {
+      longform: `/workspace/${projectId}?module=version-history`,
+      'short-novel': `/short/versions?project=${projectId}`,
+      screenplay: `/script/versions?work=${workId}`,
+      comic: `/comic/versions?work=${workId}`,
+      'motion-drama': `/motion/versions?work=${workId}`,
+      world: `/world/versions?project=${projectId}`,
+    }[target.kind]
     await page.goto(settings)
     const library = await connect(page, '授权浏览本机作品列表')
     let expected = target.scope
+    let openedVersions: ToolResponse | undefined
     try {
-      const found = await invoke(library, 'library_list', { query: target.title, kind: target.kind })
-      const [choice] = found.result?.items as { itemType: string; itemId: number; workspaceUid: string; path: string; updatedAt: number }[]
+      const query = target.kind === 'world' ? target.worldCode.toLowerCase() : target.title
+      const found = await invoke(library, 'library_list', { query, kind: target.kind })
       expect(found.result?.total).toBe(1)
+      const [choice] = found.result?.items as { itemType: string; itemId: number; workspaceUid: string; path: string; updatedAt: number }[]
       const exact = { itemType: choice.itemType, itemId: choice.itemId, workspaceUid: choice.workspaceUid, expectedUpdatedAt: choice.updatedAt }
       if (target.kind === 'world') {
-        const stale = await invoke(library, 'library_open', { ...exact, requestKey: 'library-world-stale-active-work' })
+        expect(choice).toMatchObject({ itemId: target.scope.worldId, worldCode: target.worldCode })
+        expect((await invoke(library, 'library_list', { query: 'NORTH FEN', kind: 'world' })).result?.items).toEqual([choice])
+        const namesakes = await invoke(library, 'library_list', { query: target.title, kind: 'world' })
+        expect(namesakes.result).toMatchObject({ total: 2, items: expect.arrayContaining([
+          expect.objectContaining({ worldCode: sameName }),
+          expect.objectContaining({ worldCode: target.worldCode }),
+        ]) })
+        expect((await invoke(library, 'library_list', { query, kind: 'world', status: 'drafting' })).result?.total).toBe(0)
+        expect((await invoke(library, 'library_open', { ...exact, destination: 'settings', requestKey: 'invalid-library-destination' })).state).toBe('invalid_input')
+        const stale = await invoke(library, 'library_open', { ...exact, destination: 'versions', requestKey: 'library-world-stale-active-work' })
         expect(stale.state).toBe('awaiting_author')
         await expect(dialog.getByText('当前活动作品', { exact: false })).toBeVisible()
         const nextWorkId = await page.evaluate(async projectId => {
@@ -1279,9 +1319,25 @@ test('MCP library opens each authorized creation workbench and requires a fresh 
       const opened = await waitForOperation(library, request.operationId!, 'completed')
       expect(opened.result).toMatchObject({ scope: expected, item: { ...choice, kind: target.kind }, viewOpened: true })
       expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + choice.path)
+      const versions = await invoke(library, 'library_open', { ...exact, destination: 'versions', requestKey: 'open-native-versions-' + target.kind })
+      expect(versions.state).toBe('awaiting_author')
+      await expect(dialog.getByText('打开版本页', { exact: true })).toBeVisible()
+      expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + choice.path)
+      await approve()
+      openedVersions = await waitForOperation(library, versions.operationId!, 'completed')
+      expect(openedVersions.result).toMatchObject({ scope: expected, item: { ...choice, path: versionsPath }, viewOpened: true })
+      expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + versionsPath)
+      if (target.kind === 'world') await simulateMcpReplyLoss(page, versions.operationId!)
       expect((await invoke(library, 'workspace_get')).state).toBe('not_available')
     } finally { await library.close() }
     await page.goto(settings)
+    if (target.kind === 'world') {
+      const reconnected = await connect(page, '授权浏览本机作品列表')
+      try {
+        expect(await invoke(reconnected, 'operation_get', { operationId: openedVersions!.operationId })).toEqual(openedVersions)
+      } finally { await reconnected.close() }
+      await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    }
     const project = await connect(page, '授权操作当前工作区')
     try {
       const workspace = await invoke(project, 'workspace_get')

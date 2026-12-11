@@ -1266,7 +1266,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   >
     <h2 className="text-lg font-semibold">{title}</h2>
     {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
-    {approval.libraryOpen && <p className="mt-2 break-words text-sm">{zh ? '当前活动作品' : 'Active work'} · {approval.libraryOpen.activeWorkTitle}</p>}
+    {approval.libraryOpen?.destination === 'versions' && <p className="mt-2 text-sm">{zh ? '打开版本页' : 'Open versions page'}</p>}
+    {approval.libraryOpen?.activeWorkTitle && <p className="mt-2 break-words text-sm">{zh ? '当前活动作品' : 'Active work'} · {approval.libraryOpen.activeWorkTitle}</p>}
     {approval.folderChapterDeletion && <div className="mt-2 max-h-60 space-y-2 overflow-auto break-words text-sm">
       <p>{approval.folderChapterDeletion.resuming
         ? (zh ? '章节删除已保存。本次核对原回收副本，并完成目录同步。' : 'The chapter deletion was saved. Review the original archive and finish syncing this directory.')
