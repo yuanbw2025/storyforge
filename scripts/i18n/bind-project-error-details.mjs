@@ -21,11 +21,14 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
     && (o.lookupKey || o.references?.length === 1 && o.references[0][0] === 'domain:project-source')).map(o => [o.start + ':' + o.end, o]))
   function inventory(node) {
     if (ts.isIdentifier(node)) { names.add(node.text); ids.push(node) }
-    if (ts.isFunctionDeclaration(node) && node.name && node.body && !node.asteriskToken) {
-      const fn = { node, parameters: [] }
-      functions.set(checker.getSymbolAtLocation(node.name), fn)
-      for (let index = 0; index < node.parameters.length; index++) {
-        const p = node.parameters[index]
+    const callable = ts.isFunctionDeclaration(node) && node.name && node.body && !node.asteriskToken ? { node, name: node.name }
+      : ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.parent.flags & ts.NodeFlags.Const
+        && node.initializer && ts.isArrowFunction(node.initializer) && ts.isBlock(node.initializer.body) ? { node: node.initializer, name: node.name } : undefined
+    if (callable) {
+      const fn = { ...callable, parameters: [] }
+      functions.set(checker.getSymbolAtLocation(fn.name), fn)
+      for (let index = 0; index < fn.node.parameters.length; index++) {
+        const p = fn.node.parameters[index]
         if (!ts.isIdentifier(p.name) || p.type?.kind !== ts.SyntaxKind.StringKeyword || p.initializer || p.dotDotDotToken || p.questionToken) continue
         const item = { fn, index, node: p, refs: [], edges: [], invalid: false, seed: null }
         candidates.set(checker.getSymbolAtLocation(p.name), item)
@@ -105,7 +108,7 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
     const item = candidates.get(symbol)
     if (item && id !== item.node.name) item.refs.push(id)
     const fn = functions.get(symbol)
-    if (fn && id !== fn.node.name && rebindsFunction(id)) fn.escapes = true
+    if (fn && id !== fn.name && rebindsFunction(id)) fn.escapes = true
     if (['arguments', 'eval'].includes(id.text)) {
       for (const fn of functions.values()) if (id.getStart(tree) >= fn.node.body.pos && id.end <= fn.node.body.end) fn.escapes = true
     }
@@ -267,5 +270,5 @@ export function bindProjectErrorDetails(file, source, occurrences, options = {})
     ...(paths ? ['projectCopyPath as ' + pathFn] : []), 'type ProjectCopyFragment as ' + fragment]
   output = output.slice(0, at) + 'import { ' + imported.join(', ') + ' } from ' + JSON.stringify(relative.startsWith('.') ? relative : './' + relative) + '\n' + output.slice(at)
   if (ts.createSourceFile(file, output, ts.ScriptTarget.Latest, true).parseDiagnostics.length) throw Error('I18N_ERROR_DETAIL_GENERATED_SYNTAX')
-  return { source: output, bindings, helpers: [...safe].map(p => ({ function: p.fn.node.name.text, parameter: p.node.name.text })), paths }
+  return { source: output, bindings, helpers: [...safe].map(p => ({ function: p.fn.name.text, parameter: p.node.name.text })), paths }
 }

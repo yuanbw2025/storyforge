@@ -64,6 +64,21 @@ test('inline wrappers do not make a label safe when it also reaches comparisons,
   }
 })
 
+test('const block-arrow validators share the same diagnostic closure while mutable arrows and lexical arguments remain excluded', async () => {
+  const source = 'const check=(value:unknown,label:string)=>{if(value===null)throw new Error(`${label} 无效`);return value};'
+    + 'const nested=(value:unknown,label:string)=>{return check(value,`${label}.key`)};'
+    + 'export function run(){try{return nested(null,"固定字段")}catch(error){return error}}'
+    + 'export {installProjectCopyReader} from "../i18n/project-copy-value"'
+  const result = convert(source), before = await executable(source), after = await executable(result.source)
+  assert.equal(result.bindings.length, 1); assert.equal(result.paths, 1)
+  assert.equal(after.run().message, before.run().message)
+  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Field').replace('无效', 'invalid')]))
+  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  assert.equal(after.run().formatNative('en'), 'Field.key invalid')
+  assert.equal(convert(source.replace('const check=', 'let check=')).bindings.length, 0)
+  assert.equal(convert(source.replace('if(value===null)', 'consume(arguments[0]);if(value===null)')).bindings.length, 0)
+})
+
 test('a modified generated wrapper with a method call or extra field is not admitted as an inline diagnostic sink', () => {
   const source = 'function check(value:unknown,label:string){if(value===null)throw new Error(`${label} 无效`)}check(null,"固定字段")'
   const original = collect(source), table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: original.rows }
