@@ -1582,6 +1582,16 @@ test('Creator fixed metadata selects native caption checks while table-only edit
   assert.ok(resources.units.includes('tests/regression/R-I18N-creator-artifact-captions.test.ts'))
 })
 
+test('Creator diagnostic changes select readonly projection and snapshot checks while translations stay pure', () => {
+  for (const file of ['src/i18n/creator-artifact-messages.ts', 'src/lib/open-world/production-authority.ts', 'src/lib/open-world/creator-artifact-governance.ts']) {
+    const selected = plan([file], present)
+    for (const testFile of ['R-I18N-creator-artifact-messages.test.ts', 'R-OPEN-WORLD5-domain-projection.test.ts', 'R-OPEN-WORLD5-official-authority-reference-cascade.test.ts', 'R-OPEN-WORLD5-governance-snapshot-cas.test.ts']) assert.ok(selected.units.includes('tests/regression/' + testFile), file + ':' + testFile)
+  }
+  const resources = plan(['tests/fixtures/i18n/creator-diagnostic-resource-keys.json'], present)
+  assert.ok(resources.units.includes('tests/regression/R-I18N-creator-artifact-messages.test.ts'))
+  assert.ok(!resources.units.includes('tests/regression/R-OPEN-WORLD5-governance-snapshot-cas.test.ts'))
+})
+
 test('render helper caption changes select their actual form display check', () => {
   for (const file of ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))

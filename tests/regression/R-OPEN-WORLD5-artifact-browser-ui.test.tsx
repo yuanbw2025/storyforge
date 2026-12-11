@@ -56,6 +56,8 @@ vi.mock('../../src/components/text-game/TextOpenWorldCreatorArtifactEditor', asy
 import TextOpenWorldCreatorArtifactBrowser from '../../src/components/text-game/TextOpenWorldCreatorArtifactBrowser'
 import { changeLanguage } from '../../src/i18n'
 import { creatorArtifactLabel } from '../../src/i18n/creator-artifact-captions.generated'
+import { ProjectCopyText } from '../../src/i18n/project-copy-value'
+import { attachCreatorTitleCopy, creatorDiagnosticRecord, creatorDiagnosticMessage, creatorEntityTitle } from '../../src/i18n/creator-artifact-messages'
 import { pageTextOpenWorldArtifactGovernanceV1 } from '../../src/lib/open-world/creator-artifact-governance'
 
 ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -288,8 +290,10 @@ describe('Text Open World G5-05 · 受治理内容浏览 UI', () => {
     const entity = governedEntity({key:'author.hero',title:author,summary:author})
     entity.references = [{field:'上一阶段',targetKind:'story-stage',targetKey:'stage.1',targetIdentity:'story-stage:stage.1',status:'resolved'}]
     entity.referenceCount = 1
-    const artifact = governedArtifact({artifactKey:'text-open-world.source-pin',kind:'text-open-world.source-pin',label:'冻结来源'})
-    const snapshot = governanceProjection({entities:[entity],artifacts:[artifact]})
+    const softwareTitle = attachCreatorTitleCopy(governedEntity({key:'software-default',title:'玩家主角'}),new ProjectCopyText('/source_3c3633d7ce85fb6b147e217e','玩家主角'))
+    const diagnostic = creatorDiagnosticRecord('artifact.fixture',new ProjectCopyText('/source_8d4b2e3250b0d05fe889f792','生产 Run 不存在'))
+    const artifact = governedArtifact({artifactKey:'text-open-world.source-pin',kind:'text-open-world.source-pin',label:'冻结来源',diagnostics:[diagnostic]})
+    const snapshot = governanceProjection({entities:[entity,softwareTitle],artifacts:[artifact]})
     const before = JSON.stringify(snapshot)
     governanceMocks.read.mockResolvedValue(snapshot)
     try {
@@ -297,15 +301,19 @@ describe('Text Open World G5-05 · 受治理内容浏览 UI', () => {
       await act(async () => root.render(createElement(TextOpenWorldCreatorArtifactBrowser,{scope:SCOPE,productionId:71})))
       await waitFor(() => expect(host.textContent).toContain(author))
       expect(host.textContent).toContain('Previous stage')
+      await act(async () => host.querySelector<HTMLButtonElement>('[data-open-world-artifact-locator="entity:character:software-default"]')!.click())
+      expect(host.querySelector('[data-testid="text-open-world-creator-entity-detail"]')?.textContent).toContain(creatorEntityTitle('en',softwareTitle))
       await act(async () => host.querySelectorAll<HTMLButtonElement>('[role="tab"]')[1].click())
       const english = creatorArtifactLabel('en',artifact.kind,artifact.label)
       await waitFor(() => expect(host.textContent).toContain(english))
+      expect(host.textContent).toContain(creatorDiagnosticMessage('en',diagnostic))
       expect(pageTextOpenWorldArtifactGovernanceV1({projection:snapshot,expectedSnapshotHash:snapshot.snapshotHash,mode:'artifacts',query:english,locale:'en'}).artifacts).toEqual([artifact])
       expect(pageTextOpenWorldArtifactGovernanceV1({projection:snapshot,expectedSnapshotHash:snapshot.snapshotHash,mode:'artifacts',query:artifact.label,locale:'en'}).artifacts).toEqual([artifact])
       await waitFor(() => expect(editMocks.prepare).toHaveBeenCalledOnce())
       const preflightCalls = editMocks.prepare.mock.calls.length
       await act(async () => { await changeLanguage('de') })
       expect(host.textContent).toContain(creatorArtifactLabel('de',artifact.kind,artifact.label))
+      expect(host.textContent).toContain(creatorDiagnosticMessage('de',diagnostic))
       expect(governanceMocks.read).toHaveBeenCalledOnce()
       expect(JSON.stringify(snapshot)).toBe(before)
       expect(editMocks.prepare).toHaveBeenCalledTimes(preflightCalls)

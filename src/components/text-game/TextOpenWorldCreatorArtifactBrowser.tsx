@@ -2,6 +2,7 @@ import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-cop
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { creatorArtifactLabel, creatorReferenceFieldLabel } from '../../i18n/creator-artifact-captions.generated'
+import { creatorEntityTitle, creatorDiagnosticMessage } from '../../i18n/creator-artifact-messages'
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -127,7 +128,7 @@ function EntityDetail(props: { entity: TextOpenWorldGovernedEntityV1 }) {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">{entity.kind}</p>
-        <h3 className="mt-1 break-words text-lg font-semibold">{entity.title}</h3>
+        <h3 className="mt-1 break-words text-lg font-semibold">{creatorEntityTitle(lang, entity)}</h3>
         <code className="mt-1 block break-all text-[10px] text-text-muted">{entity.identity}</code>
       </div>
       <span className="rounded-full border border-border bg-bg-base px-2.5 py-1 text-[10px]">
@@ -252,7 +253,7 @@ function ArtifactDetail(props: { artifact: TextOpenWorldGovernedArtifactV1 }) {
           className="rounded border border-warning/40 bg-warning/5 p-3 text-xs"
         >
           <code className="text-[10px] text-warning">{diagnostic.code}</code>
-          <p className="mt-1 leading-5">{diagnostic.message}</p>
+          <p className="mt-1 leading-5">{creatorDiagnosticMessage(lang, diagnostic)}</p>
         </li>)}
       </ul>
     </section>}
@@ -605,7 +606,7 @@ export function TextOpenWorldCreatorArtifactBrowser(
             </div>
             {rows.length ? <ul className="space-y-2" aria-label={mode === 'content' ? sfProjectCopy2.text("/source_bc776b722ab12c4a2b4b2144") : sfProjectCopy2.text("/source_5f870c84ef2b242b281b23a5")}>
               {rows.map(row => {
-                const title = row.type === 'entity' ? row.item.title : creatorArtifactLabel(lang, row.item.kind, row.item.label)
+                const title = row.type === 'entity' ? creatorEntityTitle(lang, row.item) : creatorArtifactLabel(lang, row.item.kind, row.item.label)
                 const subtitle = row.type === 'entity'
                   ? `${row.item.kind} · ${ENTITY_STATUS_LABELS[row.item.status]}`
                   : `${row.item.kind} · v${row.item.version} · ${HEALTH_LABELS[row.item.health]} · ${PRODUCTION_VALIDATION_LABELS[row.item.productionValidation]}`

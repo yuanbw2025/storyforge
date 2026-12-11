@@ -12286,6 +12286,44 @@
         "The full source index remains the declared prior working-copy snapshot; this exact delta is not a new full-project census."
       ],
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "creator-diagnostic-copy-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "b437ff1af",
+      "product": "text-open-world",
+      "lifecycle": "product-development;S3-readonly-projection-and-browser-presentation",
+      "origins": 105,
+      "defaultTitles": 2,
+      "diagnostics": 103,
+      "keys": 105,
+      "locales": 6,
+      "pureResourceReads": 630,
+      "translationControlChecks": 525,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "canonicalDtoAndSavedDataUnchanged": true,
+      "proof": "tests/fixtures/i18n/creator-diagnostic-copy-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 31,
+        "existingDomainProjection": 23,
+        "officialAuthorityCases": 2,
+        "pureResourcesAndMetadata": 3,
+        "actualUiLanguageSwitch": 1,
+        "snapshotCasCases": 2,
+        "nodeAffectedRoute": 1,
+        "appTypeErrors": 0,
+        "affectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": [
+        "Review field/status/kind display and other readonly/model callers that consume canonical metadata; keep protocol identifiers and author content separate from software presentation.",
+        "Full source-role reconciliation and its final binding gate; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
+        "The global source index is still the declared prior working-copy snapshot; this exact delta does not claim a new whole-project census."
+      ],
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -13404,6 +13442,44 @@
         "Default entity titles, human display of field/status/kind metadata and diagnostic messages in this browser still need their actual caller closure.",
         "Other fixed instructions/defaults, full source-role reconciliation, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
         "The full source index remains the declared prior working-copy snapshot; this exact delta is not a new full-project census."
+      ],
+      "wholeProjectAccepted": false
+    },
+    "latestCreatorDiagnosticCopy": {
+      "id": "creator-diagnostic-copy-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "b437ff1af",
+      "product": "text-open-world",
+      "lifecycle": "product-development;S3-readonly-projection-and-browser-presentation",
+      "origins": 105,
+      "defaultTitles": 2,
+      "diagnostics": 103,
+      "keys": 105,
+      "locales": 6,
+      "pureResourceReads": 630,
+      "translationControlChecks": 525,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "canonicalDtoAndSavedDataUnchanged": true,
+      "proof": "tests/fixtures/i18n/creator-diagnostic-copy-integration-20261211.json",
+      "tests": {
+        "vitestDistinct": 31,
+        "existingDomainProjection": 23,
+        "officialAuthorityCases": 2,
+        "pureResourcesAndMetadata": 3,
+        "actualUiLanguageSwitch": 1,
+        "snapshotCasCases": 2,
+        "nodeAffectedRoute": 1,
+        "appTypeErrors": 0,
+        "affectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": [
+        "Review field/status/kind display and other readonly/model callers that consume canonical metadata; keep protocol identifiers and author content separate from software presentation.",
+        "Full source-role reconciliation and its final binding gate; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance.",
+        "The global source index is still the declared prior working-copy snapshot; this exact delta does not claim a new whole-project census."
       ],
       "wholeProjectAccepted": false
     }
