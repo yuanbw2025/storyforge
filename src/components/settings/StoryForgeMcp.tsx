@@ -383,6 +383,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_story_timeline_abandon: '拒绝候选或放弃尚未采纳的年表提取',
   storyforge_world_structure_read: '披露选定世界分组或通道',
   storyforge_world_structure_change: '核对世界分组或通道变更',
+  storyforge_world_structure_select_group: '切换当前页面的世界分组',
   storyforge_location_extraction_generate: '从已保存正文提取地点候选',
   storyforge_location_extraction_resume: '继续原地点提取任务',
   storyforge_location_extraction_candidate_read: '披露地点提取候选',
@@ -1735,6 +1736,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="font-medium">{({
         read: zh ? '读取分组或通道原件' : 'Read the original group or connection',
         enable: zh ? '启用多世界并将已有资料归入主世界' : 'Enable multi-world mode and assign existing records to the primary group',
+        disable: zh ? '关闭工作区的多世界模式并保留已有分组与资料' : 'Disable multi-world mode for the workspace and retain its groups and records',
+        'select-group': zh ? '在当前页面切换到指定世界分组' : 'Select the specified group in the current page',
         'create-group': zh ? '新建世界分组' : 'Create a World group',
         'edit-group': zh ? '编辑世界分组' : 'Edit a World group',
         'remove-group': zh ? '删除世界分组' : 'Remove a World group',
@@ -1743,6 +1746,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'edit-link': zh ? '编辑通道' : 'Edit a connection',
         'remove-link': zh ? '删除通道' : 'Remove a connection',
       })[approval.worldStructure.action]}{approval.worldStructure.title && ' · ' + approval.worldStructure.title}</p>
+      {approval.worldStructure.workspaceWorkCount !== undefined && <p>{zh ? '工作区内的作品数' : 'Works in this workspace'} · {approval.worldStructure.workspaceWorkCount}</p>}
       {!!approval.worldStructure.endpoints?.length && <ul>{approval.worldStructure.endpoints.map(group =>
         <li key={group.id}>#{group.id} · {group.name}</li>)}</ul>}
       {approval.worldStructure.migration && <ul>{approval.worldStructure.migration.map(row =>

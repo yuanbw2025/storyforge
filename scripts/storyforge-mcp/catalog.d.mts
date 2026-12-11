@@ -166,6 +166,7 @@ type WorldGroupFields = Pick<WorldGroup, 'name' | 'description' | 'icon' | 'colo
   | 'plannedChapterCount' | 'powerRestriction' | 'takeawayRules'> & { type: Exclude<WorldGroup['type'], 'primary'> }
 type WorldLinkFields = Pick<WorldGroupLink, 'fromGroupId' | 'toGroupId' | 'linkType' | 'name' | 'description' | 'bidirectional'>
 type WorldStructureChange = { action: 'enable' }
+  | { action: 'disable' }
   | { action: 'create-group'; fields: WorldGroupFields }
   | { action: 'edit-group'; itemId: number; fields: Partial<WorldGroupFields> }
   | { action: 'remove-group'; itemId: number }
@@ -742,6 +743,7 @@ export interface McpToolArguments {
   storyforge_world_structure_list: { kind: WorldStructureKind; afterItemId?: number }
   storyforge_world_structure_read: RequestKey & ExpectedRevision & { kind: WorldStructureKind; itemId: number }
   storyforge_world_structure_change: RequestKey & ExpectedRevision & { change: WorldStructureChange }
+  storyforge_world_structure_select_group: RequestKey & { groupId: number; expectedSelectionRevision: string }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_geography_get: { worldGroupId?: number; afterNodeId?: string; expectedRevision?: string }
   storyforge_geography_read: RequestKey & { worldGroupId?: number; expectedRevision: string }

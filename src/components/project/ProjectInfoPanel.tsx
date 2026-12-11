@@ -29,7 +29,7 @@ interface ProjectInfoPanelProps {
 }
 
 export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanelProps) {
-  const { updateWorkspace, updateActiveWork } = useProjectStore()
+  const { updateActiveWork } = useProjectStore()
   const activeWork = useActiveWork(project)
   const [form, setForm] = useState<WorkInfoFields>({
     title: '',
@@ -182,7 +182,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
       await flushPendingEditsV1()
       if (next) {
         if (!await useWorldGroupStore.getState().enableMultiWorld(owner.scope)) return
-      } else await updateWorkspace(owner.scope.projectId, { enableMultiWorld: false })
+      } else await useWorldGroupStore.getState().disableMultiWorld(owner.scope)
       if (projectIdRef.current === owner.scope.projectId) {
         const latest = await db.projects.get(owner.scope.projectId)
         if (latest) onUpdate(latest)

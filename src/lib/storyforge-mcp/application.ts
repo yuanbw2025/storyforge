@@ -4691,6 +4691,10 @@ export class McpApplication {
       pending.worldStructure = review
       pending.worldStructureApprovalHash = approvalHash
     }
+    if (command.name === 'storyforge_world_structure_select_group') {
+      const { previewMcpWorldGroupSelection } = await import('./world-structure')
+      pending.worldStructure = await previewMcpWorldGroupSelection(await readAuthorizedWorkspace(this.auth), command.args)
+    }
     if (command.name === 'storyforge_story_arc_generate') {
       const { previewMcpStoryArcGeneration, STORY_ARC_MCP_MODEL } = await import('./story-arc-generation')
       const target = await previewMcpStoryArcGeneration(await readAuthorizedWorkspace(this.auth), command.args)
@@ -7547,6 +7551,10 @@ export class McpApplication {
       if (!pending.worldStructureApprovalHash) throw mcpUnavailable()
       const result = await applyMcpWorldStructure(owner, this.auth, command.args, row.id, pending.worldStructureApprovalHash)
       return { state: result.changed ? 'committed' : 'completed', result }
+    }
+    if (command.name === 'storyforge_world_structure_select_group') {
+      const { selectMcpWorldGroup } = await import('./world-structure')
+      return { state: 'completed', result: await selectMcpWorldGroup(owner, this.auth, command.args) }
     }
     if (command.name === 'storyforge_story_arc_generate') {
       const { generateMcpStoryArc } = await import('./story-arc-generation')

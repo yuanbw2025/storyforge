@@ -60,11 +60,14 @@ export default function WorldMapPanel({ project }: Props) {
 
   // 多世界模式下世界树按世界组隔离；单世界传 null 走原逻辑
   const scopedGroupId = project.enableMultiWorld ? activeGroupId : null
-  const isCurrentTarget = (worldNodeId: number, worldGroupId: number | null) => (
-    useWorldNodeStore.getState().activeWorldId === worldNodeId
-    && (!project.enableMultiWorld
-      || (useWorldGroupStore.getState().activeGroupId ?? null) === worldGroupId)
-  )
+  const activeNodeId = activeNode?.id
+  const targetGroupId = activeNode?.worldGroupId ?? null
+  const isCurrentTarget = (worldNodeId: number, worldGroupId: number | null) => {
+    const current = useWorldNodeStore.getState()
+    const node = current.nodes.find(item => item.id === worldNodeId)
+    return current.activeWorldId === worldNodeId && node != null && (node.worldGroupId ?? null) === worldGroupId
+      && (!project.enableMultiWorld || (useWorldGroupStore.getState().activeGroupId ?? null) === worldGroupId)
+  }
 
   // ── 初始化世界树（按世界组作用域） ──
   useEffect(() => {
@@ -96,14 +99,14 @@ export default function WorldMapPanel({ project }: Props) {
     setRunId(null)
     setUnsafeRunId(null)
     setError(null)
-    if (!scope || !activeWorldId) return
+    if (!scope || !activeNodeId) return
     let cancelled = false
     void (async () => {
       try {
         const pending = await readPendingWorldMapConfigCandidateV1({
           scope,
-          worldGroupId: scopedGroupId,
-          worldNodeId: activeWorldId,
+          worldGroupId: targetGroupId,
+          worldNodeId: activeNodeId,
         })
         if (cancelled) return
         if (pending) {
@@ -111,11 +114,11 @@ export default function WorldMapPanel({ project }: Props) {
           setRunId(pending.snapshot.run.id)
           return
         }
-        if (modelInFlightNodeId.current === activeWorldId) return
+        if (modelInFlightNodeId.current === activeNodeId) return
         const recoverable = await readRecoverableWorldMapConfigRunV1({
           scope,
-          worldGroupId: scopedGroupId,
-          worldNodeId: activeWorldId,
+          worldGroupId: targetGroupId,
+          worldNodeId: activeNodeId,
         })
         if (!cancelled && recoverable && !recoverable.safeToResume) {
           setUnsafeRunId(recoverable.snapshot.run.id)
@@ -126,13 +129,13 @@ export default function WorldMapPanel({ project }: Props) {
       }
     })()
     return () => { cancelled = true }
-  }, [activeWorldId, scope, scopedGroupId, refreshCount])
+  }, [activeNodeId, scope, targetGroupId, refreshCount])
 
   // ── AI 生成地图 ─────────────────────────────────────────
   const handleGenerate = async () => {
-    if (!scope || !activeWorldId || busy || candidate || unsafeRunId) return
-    const targetWorldNodeId = activeWorldId
-    const targetWorldGroupId = scopedGroupId
+    if (!scope || !activeNodeId || busy || candidate || unsafeRunId) return
+    const targetWorldNodeId = activeNodeId
+    const targetWorldGroupId = targetGroupId
     modelInFlightNodeId.current = targetWorldNodeId
     setBusy(true)
     setError(null)
@@ -173,7 +176,7 @@ export default function WorldMapPanel({ project }: Props) {
     try {
       const adopted = await adoptWorldMapConfigCandidateV1({
         scope,
-        worldGroupId: scopedGroupId,
+        worldGroupId: targetWorldGroupId,
         runId,
       })
       useWorldNodeStore.setState(state => ({
@@ -197,12 +200,12 @@ export default function WorldMapPanel({ project }: Props) {
   const handleRejectCandidate = async () => {
     if (!scope || runId == null || busy) return
     const targetWorldNodeId = candidate?.worldNodeId ?? activeWorldId
-    const targetWorldGroupId = candidate?.worldGroupId ?? scopedGroupId
+    const targetWorldGroupId = candidate?.worldGroupId ?? targetGroupId
     if (targetWorldNodeId == null) return
     setBusy(true)
     setError(null)
     try {
-      await rejectWorldMapConfigCandidateV1({ scope, worldGroupId: scopedGroupId, runId })
+      await rejectWorldMapConfigCandidateV1({ scope, worldGroupId: targetWorldGroupId, runId })
       if (isCurrentTarget(targetWorldNodeId, targetWorldGroupId)) {
         setCandidate(null)
         setRunId(null)
@@ -219,7 +222,7 @@ export default function WorldMapPanel({ project }: Props) {
   const handleAbandonUnsafeRun = async () => {
     if (!scope || unsafeRunId == null || busy || activeWorldId == null) return
     const targetWorldNodeId = activeWorldId
-    const targetWorldGroupId = scopedGroupId
+    const targetWorldGroupId = targetGroupId
     setBusy(true)
     try {
       await abandonWorldMapConfigRunV1({ scope, runId: unsafeRunId })
@@ -250,7 +253,7 @@ export default function WorldMapPanel({ project }: Props) {
     if (!await saveAtlasReferenceV1(scope, { id: activeNode.id, mapConfigJSON: activeNode.mapConfigJSON }, atlasReference)) {
       throw Error('地图已改变或保存失败，请重新打开核对。')
     }
-    if (isCurrentTarget(activeNode.id, scopedGroupId)) await loadNodes(scope, scopedGroupId)
+    if (isCurrentTarget(activeNode.id, targetGroupId)) await loadNodes(scope, scopedGroupId)
   }
 
   // ── 渲染 ─────────────────────────────────────────────────

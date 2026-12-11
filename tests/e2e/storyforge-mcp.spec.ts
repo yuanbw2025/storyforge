@@ -1492,6 +1492,133 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
   })
 }
 
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP switches native groups and disables multi-world without losing maps for ' + purpose, async ({ page }) => {
+    test.setTimeout(90_000)
+    await openHome(page)
+    const source = await createFixture(page, purpose, '灯塔沿岸')
+    const { projectId, worldNodeId } = source
+    const fixture = await page.evaluate(async ({ projectId, worldNodeId, purpose }) => {
+      const groupsPath = '/storyforge/src/stores/world-group.ts'
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const mapsPath = '/storyforge/src/lib/world-map/authoring-commands.ts'
+      const worksPath = '/storyforge/src/lib/workspace/works.ts'
+      const { useWorldGroupStore } = await import(groupsPath) as typeof import('../../src/stores/world-group')
+      const { resolveScopeLike } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const { applyWorldNodeChange } = await import(mapsPath) as typeof import('../../src/lib/world-map/authoring-commands')
+      const { createWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+      const scope = await resolveScopeLike(projectId)
+      const store = useWorldGroupStore.getState()
+      await store.enableMultiWorld(scope, { async assertCurrent() {}, async record() {} })
+      const primary = await store.ensurePrimaryGroup(scope)
+      const coast = await store.createGroup({ projectId, name: '潮汐分组', description: '', type: 'parallel', order: 1 }, scope)
+      const link = await store.createLink({ projectId, name: '往返潮汐分组的通道', fromGroupId: primary, toGroupId: coast,
+        linkType: 'portal', bidirectional: true }, scope)
+      const config = (seed: string, mapName: string) => JSON.stringify({ seed, mapName, pointCount: 2000, landRatio: 0.6 })
+      const originalMap = config('primary-coast-pinned-map', '主世界原图')
+      const sideMap = config('secondary-coast-pinned-map', '潮汐地图')
+      await applyWorldNodeChange(scope, { kind: 'update', id: worldNodeId, patch: { mapConfigJSON: originalMap } })
+      const sideNode = await applyWorldNodeChange(scope, { kind: 'create', data: {
+        projectId, worldGroupId: coast, parentId: null, name: '潮汐地图节点', description: '', sortOrder: 1, mapConfigJSON: sideMap,
+      } })
+      if (!sideNode) throw Error('The native side map could not be created.')
+      const sibling = purpose === 'independent-work' ? await createWorldWork(projectId, { title: '依旧留在工作区的另一部作品' }) : null
+      return { primary, coast, link, sideNode: sideNode.nodeId, originalMap, sideMap, sibling: sibling?.id }
+    }, { projectId, worldNodeId, purpose })
+    const settings = './home/settings?project=' + projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    type Selection = { sectionId: string; group: { id: number; name: string }; expectedRevision: string }
+    type Roster = { enabled: boolean; windowSelection: Selection | null; expectedRevision: string; items: unknown[] }
+    const list = async (kind = 'group') => (await invoke(client, 'world_structure_list', { kind })).result as Roster
+    const select = (requestKey: string, groupId: number, expectedSelectionRevision: string) =>
+      invoke(client, 'world_structure_select_group', { requestKey, groupId, expectedSelectionRevision })
+    const mode = (requestKey: string, action: 'disable' | 'enable', expectedRevision: string) =>
+      invoke(client, 'world_structure_change', { requestKey, expectedRevision, change: { action } })
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const settle = async (pending: ToolResponse, state = 'committed') => {
+      expect(pending.state).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, pending.operationId!, state, 15_000)
+    }
+    const picker = page.locator('[data-world-group-picker]').first()
+    try {
+      const initial = await list()
+      const links = await list('link')
+      expect(initial).toMatchObject({ enabled: true, windowSelection: null })
+      expect((await select('picker-is-not-in-settings', fixture.coast, initial.expectedRevision)).state).toBe('not_available')
+      await settle(await invoke(client, 'workspace_open', { requestKey: 'open-original-world-map-picker', page: 'map' }), 'completed')
+      await expect(picker.getByRole('button').first()).toContainText('主世界')
+      await expect.poll(async () => (await list()).windowSelection).toMatchObject({ sectionId: 'world-map', group: { id: fixture.primary } })
+      const selection = (await list()).windowSelection!
+      const selected = await settle(await select('select-tide-map-group', fixture.coast, selection.expectedRevision), 'completed')
+      expect(selected.result).toMatchObject({ changed: true, previousGroupId: fixture.primary,
+        windowSelection: { sectionId: 'world-map', group: { id: fixture.coast, name: '潮汐分组' } } })
+      await expect(picker.getByRole('button').first()).toContainText('潮汐分组')
+      expect((await list()).windowSelection).toEqual(selected.result!.windowSelection)
+      expect((await select('reject-old-group-choice', fixture.primary, selection.expectedRevision)).state).toBe('conflict')
+      const current = await list()
+      expect((await select('reject-unknown-group', 9_999_999, current.windowSelection!.expectedRevision)).state).toBe('not_available')
+
+      if (purpose === 'independent-work') {
+        const failing = await mode('rollback-native-multi-world-mode', 'disable', current.expectedRevision)
+        expect(failing.state).toBe('awaiting_author')
+        await page.evaluate(async () => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          const reject = (changes: Record<string, unknown>) => {
+            if ('authorEditReceipt' in changes) throw new DOMException('isolated world mode receipt failure', 'QuotaExceededError')
+          }
+          db.snapshots.hook('updating', reject)
+          Object.assign(window, { releaseModeReceiptFault: () => db.snapshots.hook('updating').unsubscribe(reject) })
+        })
+        try {
+          await settle(failing, 'needs_verification')
+          expect(await list()).toMatchObject({ enabled: true, windowSelection: current.windowSelection })
+        } finally { await page.evaluate(() => (window as Window & { releaseModeReceiptFault: () => void }).releaseModeReceiptFault()) }
+      }
+
+      const disable = await mode('disable-current-mode', 'disable', current.expectedRevision)
+      expect(disable.state).toBe('awaiting_author')
+      await expect(dialog.getByText('工作区内的作品数 · ' + (fixture.sibling ? '2' : '1'), { exact: true })).toBeVisible()
+      const disabled = await settle(disable)
+      expect(disabled.result).toMatchObject({ changed: true, action: 'disable', modeEnabled: false, snapshotId: expect.any(Number) })
+      await expect(picker).toHaveCount(0)
+      const single = await list()
+      expect(single).toMatchObject({ enabled: false, items: initial.items, windowSelection: null })
+      expect((await list('link')).items).toEqual(links.items)
+      expect((await invoke(client, 'world_map_get')).result?.nodes).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: worldNodeId, groupId: fixture.primary, hasSavedMap: true }),
+        expect.objectContaining({ id: fixture.sideNode, groupId: fixture.coast, hasSavedMap: true }),
+      ]))
+      const map = await invoke(client, 'world_map_get', { worldNodeId })
+      expect(map.result).toMatchObject({ nodeId: worldNodeId, groupId: fixture.primary, hasSavedMap: true })
+      const exported = await settle(await invoke(client, 'world_map_export_native', { requestKey: 'read-original-grouped-map',
+        worldNodeId, expectedRevision: map.result?.revision, format: 'json' }), 'completed')
+      expect((await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(fixture.originalMap)
+      const side = await invoke(client, 'world_map_get', { worldNodeId: fixture.sideNode })
+      expect(side.result).toMatchObject({ groupId: fixture.coast, hasSavedMap: true })
+      const png = await settle(await invoke(client, 'world_map_export_native', { requestKey: 'export-retained-map-png',
+        worldNodeId: fixture.sideNode, expectedRevision: side.result?.revision, format: 'png' }), 'completed')
+      expect((await readMcpAttachment(client, png.result?.attachment as McpTestAttachment)).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+
+      if (purpose === 'world-engine') {
+        await settle(await mode('restore-multi-world-view', 'enable', single.expectedRevision))
+        await expect(picker.getByRole('button').first()).toContainText('主世界')
+        expect(await list()).toMatchObject({ enabled: true, items: initial.items })
+      } else {
+        await simulateMcpReplyLoss(page, disable.operationId!)
+        await client.close()
+        await page.goto(settings)
+        client = await connect(page, '授权操作当前工作区')
+        expect(await waitForOperation(client, disable.operationId!, 'committed', 10_000)).toEqual(disabled)
+        expect(await mode('disable-current-mode', 'disable', current.expectedRevision)).toEqual(disabled)
+      }
+    } finally { await client.close() }
+  })
+}
+
 test('MCP writes and reads back the native snapshot in the author-bound folder', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)

@@ -29,12 +29,13 @@ export async function readMcpMapNode(owner: WorkspaceOwnershipResolution, worldN
   assertMapProduct(owner)
   const node = await db.worldNodes.get(worldNodeId)
   if (!node?.id || !await assertRecordInScope(owner.scope, 'worldNodes', node, { owner: 'world' })) throw mcpUnavailable()
-  if (!owner.project.enableMultiWorld && node.worldGroupId != null) throw mcpUnavailable()
   return node as Node
 }
 
 export function mapMcpRevision(node: Node) {
-  return hashCanonicalValueInTransactionV1({ id: node.id, name: node.name, updatedAt: node.updatedAt, config: node.mapConfigJSON ?? null })
+  return hashCanonicalValueInTransactionV1({
+    id: node.id, name: node.name, worldGroupId: node.worldGroupId ?? null, updatedAt: node.updatedAt, config: node.mapConfigJSON ?? null,
+  })
 }
 
 export async function ensureMapRevision(node: Node, expected: string) {
@@ -92,7 +93,7 @@ export async function readMcpMapTree(owner: WorkspaceOwnershipResolution, transa
   if (!project) throw mcpUnavailable()
   const all = rows.filter((node): node is Node => node.id != null).sort((left, right) => left.id - right.id)
   const enabled = !!project.enableMultiWorld
-  const visible = all.filter(node => enabled || node.worldGroupId == null)
+  const visible = all
   const treeRevision = hashCanonicalValueInTransactionV1({ worldId: owner.scope.worldId, enabled,
     nodes: visible.map(({ id, parentId, name, sortOrder, worldGroupId, updatedAt }) =>
       ({ id, parentId, name, sortOrder, worldGroupId: worldGroupId ?? null, updatedAt })) })

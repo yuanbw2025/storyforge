@@ -17,8 +17,8 @@ let groupReadRequest = 0, groupWriteRevision = 0
 const GROUP_AUTHOR_FIELDS = ['name', 'description', 'type', 'icon', 'color', 'entryCondition', 'exitCondition', 'plannedChapterCount', 'powerRestriction', 'takeawayRules', 'order'] as const
 type GroupAuthorPatch = Partial<Pick<WorldGroup, typeof GROUP_AUTHOR_FIELDS[number]>>
 export interface WorldStructureWriteAuthority {
-  assertCurrent: () => Promise<void>
-  record: (ids: number[]) => Promise<void>
+  assertCurrent: (transaction?: Transaction) => Promise<void>
+  record: (ids: number[], transaction?: Transaction) => Promise<void>
 }
 interface GroupSaveOptions { scope?: WorkspaceScope; expected?: WorldGroup; authority?: WorldStructureWriteAuthority }
 type ReviewedGroupDeletion = { scope: WorkspaceScope; boundary: NonNullable<Parameters<typeof cascadeDeleteGroup>[2]> }
@@ -112,6 +112,7 @@ interface WorldGroupStore {
 
   // 开启多世界：确保主世界组 + 把现有项目级数据归属到主世界组
   enableMultiWorld: (scope: WorkspaceScopeLike, authority?: WorldStructureWriteAuthority) => Promise<boolean>
+  disableMultiWorld: (scope: WorkspaceScopeLike, authority?: WorldStructureWriteAuthority) => Promise<void>
 
   // 切换活跃世界
   setActiveGroup: (id: number | null) => void
@@ -384,6 +385,18 @@ export const useWorldGroupStore = create<WorldGroupStore>((set, get) => ({
     const groups = (await readOwnedRows<WorldGroup>(scope, 'worldGroups', { owner: 'world' })).sort((a, b) => a.order - b.order)
     if (sameWorld(get().loadedScope, scope)) set({ groups, activeGroupId: primaryId })
     return true
+  },
+
+  disableMultiWorld: async (scopeInput, authority) => {
+    const scope = await resolveScopeLike(scopeInput)
+    await db.transaction('rw', scopeTransactionTables(...authorityTables(authority)), async transaction => {
+      await resolveScope({ scope }, transaction)
+      await authority?.assertCurrent(transaction)
+      await updateWorkspace(scope.projectId, { enableMultiWorld: false })
+      const project = await transaction.table(db.projects.name).get(scope.projectId)
+      if (project?.enableMultiWorld !== false) throw new Error('未能核实工作区已关闭多世界模式。')
+      if (authority) await Dexie.Promise.resolve(authority.record([], transaction))
+    })
   },
 
   setActiveGroup: (id) => {
