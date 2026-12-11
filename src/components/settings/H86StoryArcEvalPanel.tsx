@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
@@ -168,7 +169,7 @@ export default function H86StoryArcEvalPanel() {
       title: renderSfFeedback(new SfFeedbackText("/source_4a88f724b39a596c89ec0bfc",'清除 H86 checkpoint？')),
       message: renderSfFeedback(new SfFeedbackText("/source_46ef4ab054e0bbfb10466e5a",'请先导出需要保留的真实调用证据。清除后不能恢复。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_f3de6398b1c81c67417e9b78",'清除')),
-      cancelText: '保留',
+      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (!confirmed) return

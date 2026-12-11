@@ -24199,7 +24199,7 @@
     },
     {
       "file": "src/components/outline/OutlinePanel.tsx",
-      "contentHash": "3f08f377e69f479f28759e5137263684f1eb7938646b53b1a8381f3f2a4aba23",
+      "contentHash": "9256abb9bded7578c6f19dc577be2c076bbbb805eecbeb4bfeb0fa1f5c7fb32c",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 1,
       "category": "machine-contract",
@@ -24208,6 +24208,10 @@
         {
           "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
           "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        },
+        {
+          "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+          "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
         }
       ]
     },
@@ -24767,7 +24771,7 @@
     },
     {
       "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
-      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "contentHash": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c",
       "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
       "count": 1,
       "category": "machine-contract",
@@ -24776,12 +24780,16 @@
         {
           "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
           "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        },
+        {
+          "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+          "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
         }
       ]
     },
     {
       "file": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
-      "contentHash": "ccf7294a9ce7ce3461ffb638c8b821e398e72165382840d40a282c5a63e389fd",
+      "contentHash": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c",
       "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
       "count": 1,
       "category": "machine-contract",
@@ -24790,12 +24798,16 @@
         {
           "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
           "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        },
+        {
+          "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+          "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
         }
       ]
     },
     {
       "file": "src/components/settings/H86HumanReviewPanel.tsx",
-      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "contentHash": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
       "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
       "count": 1,
       "category": "machine-contract",
@@ -24804,12 +24816,16 @@
         {
           "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
           "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        },
+        {
+          "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+          "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
         }
       ]
     },
     {
       "file": "src/components/settings/H86HumanReviewPanel.tsx",
-      "contentHash": "e9fe3d885293e8b5baae21c3c6ff5b96c623dc1c249d8ee2dc49c0b6db07facb",
+      "contentHash": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
       "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
       "count": 1,
       "category": "machine-contract",
@@ -24818,6 +24834,10 @@
         {
           "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
           "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
+        },
+        {
+          "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+          "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
         }
       ]
     },

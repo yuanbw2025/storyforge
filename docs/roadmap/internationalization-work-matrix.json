@@ -12384,6 +12384,114 @@
       },
       "remaining": "Actual unresolved source roles and project copy, full source-row gate, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance. Source-role counts are not defect counts or percentages.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "player-library-dialog-copy-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "ddfd12852",
+      "product": "text-open-world player library and shared project dialogs",
+      "lifecycle": "product-development;immutable-release-and-ui-presentation",
+      "fixedOrigins": 15,
+      "resourceKeys": 8,
+      "masterChangedCells": 0,
+      "runtimeAddedCells": 12,
+      "runtimeChangedExistingCells": 0,
+      "savedContentChanged": false,
+      "proof": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+      "tests": {
+        "distinctVitest": 6,
+        "pureMasterColumnResourceCases": 1,
+        "resourceReads": 48,
+        "pureSummaryCompatibilityCases": 1,
+        "actualUiLanguageSwitch": 1,
+        "existingVersionSelectionCases": 3,
+        "nodeAffectedRoute": 1,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "externalNetworkCalls": 0,
+        "foregroundWindows": 0
+      },
+      "sourceDelta": {
+        "scope": "eight edited sources only; full census remains prior snapshot",
+        "files": [
+          {
+            "path": "src/lib/open-world/player-library.ts",
+            "sha256": "eef708908ec25a72682c3c95d444be0d6053fa00536e77fa6725621fe1315b67",
+            "disposition": "project-source",
+            "tableLookups": 6,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/outline/OutlinePanel.tsx",
+            "sha256": "9256abb9bded7578c6f19dc577be2c076bbbb805eecbeb4bfeb0fa1f5c7fb32c",
+            "disposition": "project-source",
+            "tableLookups": 45,
+            "remaining": 10,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+            "sha256": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c",
+            "disposition": "project-source",
+            "tableLookups": 69,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/H86HumanReviewPanel.tsx",
+            "sha256": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
+            "disposition": "project-source",
+            "tableLookups": 40,
+            "remaining": 1,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/H86StoryArcEvalPanel.tsx",
+            "sha256": "b2b81ee94a2b6159782334ab1db3882177815c5d42e38ba763cbc1e261ac3434",
+            "disposition": "project-source",
+            "tableLookups": 39,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/HarnessEvalPanel.tsx",
+            "sha256": "3f6863be4a4b4ec1a97419131442e126c7362a3888b815813c4f411b492316c2",
+            "disposition": "project-source",
+            "tableLookups": 115,
+            "remaining": 10,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/UsageStatsPage.tsx",
+            "sha256": "2664baf6b6c54afcaf1b462b2228b891e484a725aa89fa2e8beb16fe81904aa3",
+            "disposition": "project-source",
+            "tableLookups": 23,
+            "remaining": 10,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldLauncher.tsx",
+            "sha256": "c75a14842fa0a652023393611d18e29e2917d2f39a45fc92d5c9f3e72d5821ad",
+            "disposition": "project-source",
+            "tableLookups": 64,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          }
+        ],
+        "missingRows": 0
+      },
+      "remaining": "Full census retains the declared working-copy snapshot. Other fixed copy, instructions, source roles, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance remain.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12538,7 +12646,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本轮总表和 App/播放器资源逐字未变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,609/30,237 key、509,076 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批总表不变，App 增加 12 个既有资源运行格；原格和播放器不变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,611/30,237 key、509,088 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -13720,6 +13828,114 @@
         "foregroundWindows": 0
       },
       "remaining": "Actual unresolved source roles and project copy, full source-row gate, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance. Source-role counts are not defect counts or percentages.",
+      "wholeProjectAccepted": false
+    },
+    "latestPlayerLibraryAndDialogCopy": {
+      "id": "player-library-dialog-copy-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "ddfd12852",
+      "product": "text-open-world player library and shared project dialogs",
+      "lifecycle": "product-development;immutable-release-and-ui-presentation",
+      "fixedOrigins": 15,
+      "resourceKeys": 8,
+      "masterChangedCells": 0,
+      "runtimeAddedCells": 12,
+      "runtimeChangedExistingCells": 0,
+      "savedContentChanged": false,
+      "proof": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+      "tests": {
+        "distinctVitest": 6,
+        "pureMasterColumnResourceCases": 1,
+        "resourceReads": 48,
+        "pureSummaryCompatibilityCases": 1,
+        "actualUiLanguageSwitch": 1,
+        "existingVersionSelectionCases": 3,
+        "nodeAffectedRoute": 1,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "externalNetworkCalls": 0,
+        "foregroundWindows": 0
+      },
+      "sourceDelta": {
+        "scope": "eight edited sources only; full census remains prior snapshot",
+        "files": [
+          {
+            "path": "src/lib/open-world/player-library.ts",
+            "sha256": "eef708908ec25a72682c3c95d444be0d6053fa00536e77fa6725621fe1315b67",
+            "disposition": "project-source",
+            "tableLookups": 6,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/outline/OutlinePanel.tsx",
+            "sha256": "9256abb9bded7578c6f19dc577be2c076bbbb805eecbeb4bfeb0fa1f5c7fb32c",
+            "disposition": "project-source",
+            "tableLookups": 45,
+            "remaining": 10,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/CreativeReliabilityEvalPanel.tsx",
+            "sha256": "5a144e100be2e1ad0bdfb889e8dfdbaf2eada63b92e34121a640b776e5bc216c",
+            "disposition": "project-source",
+            "tableLookups": 69,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/H86HumanReviewPanel.tsx",
+            "sha256": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
+            "disposition": "project-source",
+            "tableLookups": 40,
+            "remaining": 1,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/H86StoryArcEvalPanel.tsx",
+            "sha256": "b2b81ee94a2b6159782334ab1db3882177815c5d42e38ba763cbc1e261ac3434",
+            "disposition": "project-source",
+            "tableLookups": 39,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/HarnessEvalPanel.tsx",
+            "sha256": "3f6863be4a4b4ec1a97419131442e126c7362a3888b815813c4f411b492316c2",
+            "disposition": "project-source",
+            "tableLookups": 115,
+            "remaining": 10,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/settings/UsageStatsPage.tsx",
+            "sha256": "2664baf6b6c54afcaf1b462b2228b891e484a725aa89fa2e8beb16fe81904aa3",
+            "disposition": "project-source",
+            "tableLookups": 23,
+            "remaining": 10,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/text-game/TextOpenWorldLauncher.tsx",
+            "sha256": "c75a14842fa0a652023393611d18e29e2917d2f39a45fc92d5c9f3e72d5821ad",
+            "disposition": "project-source",
+            "tableLookups": 64,
+            "remaining": 0,
+            "uncollectedSpans": 0,
+            "parseErrors": 0
+          }
+        ],
+        "missingRows": 0
+      },
+      "remaining": "Full census retains the declared working-copy snapshot. Other fixed copy, instructions, source roles, clients/player, 42 media, 874 locale-rule markers and whole-project acceptance remain.",
       "wholeProjectAccepted": false
     }
   }

@@ -1601,6 +1601,14 @@ test('canonical source audits keep active consumer and exact-origin checks on re
   }
 })
 
+test('player library and fixed dialog caption changes select language display without replaying business for translation-only edits', () => {
+  for (const file of ['src/lib/open-world/player-library.ts', 'src/components/text-game/TextOpenWorldLauncher.tsx', 'src/components/outline/OutlinePanel.tsx', 'src/components/settings/CreativeReliabilityEvalPanel.tsx', 'src/components/settings/H86HumanReviewPanel.tsx', 'src/components/settings/H86StoryArcEvalPanel.tsx', 'src/components/settings/HarnessEvalPanel.tsx', 'src/components/settings/UsageStatsPage.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-player-library-copy.test.tsx'), file)
+  }
+  assert.ok(plan(['src/lib/open-world/player-library.ts'], present).units.includes('tests/regression/R-OPEN-WORLD4-player-library.test.ts'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-player-library-copy.test.tsx'))
+})
+
 test('render helper caption changes select their actual form display check', () => {
   for (const file of ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))

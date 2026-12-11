@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
@@ -408,7 +409,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
       title: renderSfFeedback(new SfFeedbackText("/source_4fd4f3916584d5467e9380b7",'清除 H4 checkpoint？')),
       message: renderSfFeedback(new SfFeedbackText("/source_d5b5d90badc486d6069a9a61",'未导出的评测证据将无法恢复。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_f3de6398b1c81c67417e9b78",'清除')),
-      cancelText: '保留',
+      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (!confirmed) return
@@ -454,7 +455,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
           title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_eb716d8198b62e7531937787",`替换 ${sfFeedbackP0} checkpoint？`,{p0:sfFeedbackP0}))(`${(split)}`)),
           message: renderSfFeedback(new SfFeedbackText("/source_f58f6b6a76a9ef6f77738861",'导入文件已通过完整性验证；继续会替换浏览器中的当前槽，原 checkpoint 不会自动导出。')),
           confirmText: renderSfFeedback(new SfFeedbackText("/source_50bd6d7e7e64274feecd1986",'替换')),
-          cancelText: '保留',
+          cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
           tone: 'danger',
         })
         if (!confirmed) return
@@ -531,7 +532,7 @@ const CONTEXT_VARIANT_LABELS: Record<ContextCompressionEvalRecordV1['variant'], 
       title: renderSfFeedback(new SfFeedbackText("/source_c24c65107e9e154f53ba7c18",'清除 H85 checkpoint？')),
       message: renderSfFeedback(new SfFeedbackText("/source_5362ae5023f8c2e63932a885",'未导出的两阶段判类证据将无法恢复；H4 父 checkpoint 不受影响。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_f3de6398b1c81c67417e9b78",'清除')),
-      cancelText: '保留',
+      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (!confirmed) return

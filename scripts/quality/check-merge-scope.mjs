@@ -163,6 +163,13 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/lib/open-world/player-library.ts', 'src/components/text-game/TextOpenWorldLauncher.tsx',
+    'src/components/outline/OutlinePanel.tsx', 'src/components/settings/CreativeReliabilityEvalPanel.tsx',
+    'src/components/settings/H86HumanReviewPanel.tsx', 'src/components/settings/H86StoryArcEvalPanel.tsx',
+    'src/components/settings/HarnessEvalPanel.tsx', 'src/components/settings/UsageStatsPage.tsx'].includes(path))) {
+    units.push('tests/regression/R-I18N-player-library-copy.test.tsx')
+  }
+  if (paths.includes('src/lib/open-world/player-library.ts')) units.push('tests/regression/R-OPEN-WORLD4-player-library.test.ts')
   if (paths.some(path => /^src\/lib\/extensions\/(?:publication|reference-copy)\.ts$/.test(path)
     || path==='src/components/extensions/PluginPublicationReview.tsx'
     || path==='tools/plugin-sdk/reference-retirements.json'

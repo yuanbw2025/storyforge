@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfFeedbackText2 } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
@@ -317,7 +318,7 @@ export default function CreativeReliabilityEvalPanel() {
       title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText2("/source_40b708713d403969071309fc",`清除 ${sfFeedbackP0} checkpoint？`,{p0:sfFeedbackP0}))(`${(checkpoint.split)}`)),
       message: checkpoint.split === 'held-out' ? renderSfFeedback(new SfFeedbackText2("/source_5fda9726c46533bbe4e09152",'封存集运行声明不会被清除；删除 checkpoint 后不能重新运行，请务必先下载。')) : renderSfFeedback(new SfFeedbackText2("/source_1a86d5eeb512273a808ffb97",'请先下载需要保留的证据。development 可重新运行。')),
       confirmText: renderSfFeedback(new SfFeedbackText2("/source_944b10b781ef0f7711ec4ef0",'清除 checkpoint')),
-      cancelText: '保留',
+      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (!confirmed) return

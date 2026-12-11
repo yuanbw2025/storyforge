@@ -1,8 +1,9 @@
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import {getLang as getSfDisplayLocale} from "../../i18n"
+import {getLang as getSfDisplayLocale, useTranslation} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -56,6 +57,7 @@ export default function TextOpenWorldLauncher(props: {
   scope: WorkspaceScope
   worldGroupId: number | null
 }) {
+  const { lang } = useTranslation()
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -79,8 +81,9 @@ export default function TextOpenWorldLauncher(props: {
       release: item.release,
       manifest: item.manifest,
       packageHash: item.packageHash,
+      locale: lang,
     })] as const]
-  })), [store.releases])
+  })), [store.releases, lang])
   const releaseById = useMemo(() => new Map(store.releases.flatMap(item => (
     item.release.id == null ? [] : [[item.release.id, item] as const]
   ))), [store.releases])
@@ -134,7 +137,7 @@ export default function TextOpenWorldLauncher(props: {
       title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_ed313ab2c9240896db16fc17",`删除存档“${sfFeedbackP0}”？`,{p0:sfFeedbackP0}))(`${(title)}`)),
       message: renderSfFeedback(new SfFeedbackText("/source_772b40e2f349fd81d47c035a",'该时间线及其私有事件、检查点会被删除；不可变游戏发布和其它存档不会受影响。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_9e6d9acc0f25eaaf0c07d07e",'删除存档')),
-      cancelText: '保留',
+      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (confirmed) await store.remove(sessionId)

@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfDialogCopy } from '../../i18n/project-copy-browser'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -191,7 +192,7 @@ export default function H86HumanReviewPanel({ checkpoint }: { checkpoint: H86Che
       title: renderSfFeedback(new SfFeedbackText("/source_961e915582a6117b020a6a6f",'清除 H86 人工盲评？')),
       message: renderSfFeedback(new SfFeedbackText("/source_a654cfe00d18a65861f68889",'请先下载已完成的盲评证据。清除后不能恢复。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_f3de6398b1c81c67417e9b78",'清除')),
-      cancelText: '保留',
+      cancelText: getSfDialogCopy().text('/source_7bc9a1cfca9100cb8ca36374'),
       tone: 'danger',
     })
     if (!confirmed) return
