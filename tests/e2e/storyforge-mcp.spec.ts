@@ -11128,6 +11128,153 @@ test('MCP saves reviewed chapter formatting and restores a registered text repla
   } finally { await client.close() }
 })
 
+test('MCP searches and replaces the native manuscript by occurrence, chapter or book and recovers the edit', async ({ page }) => {
+  test.setTimeout(125_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const worksModule = '/storyforge/src/lib/workspace/works.ts'
+    const databaseModule = '/storyforge/src/lib/db/schema.ts'
+    const scopeModule = '/storyforge/src/lib/workspace/scope.ts'
+    const { createWorkspace } = await import(workspaceModule) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createWorldWork } = await import(worksModule) as typeof import('../../src/lib/workspace/works')
+    const { db } = await import(databaseModule) as typeof import('../../src/lib/db/schema')
+    const { stampNewRecord } = await import(scopeModule) as typeof import('../../src/lib/workspace/scope')
+    const root = { description: '', genres: [], status: 'drafting' as const, targetWordCount: 30000 }
+    const long = await createWorkspace({ ...root, name: '银塔手稿' }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+    const world = await createWorkspace({ ...root, name: '银塔世界手稿' }, { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    const other = await createWorldWork(long.scope.projectId, { title: '同工作区另一作品', kind: 'novel', novelProfile: 'long' })
+    await db.characters.add(stampNewRecord(long.scope, 'characters', {
+      projectId: long.scope.projectId, name: '北堤塔', roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
+      shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '',
+      relationships: '[]', arc: '', createdAt: 1, updatedAt: 1,
+    }, { owner: 'world' }))
+    return { long: long.scope, world: world.scope, other: { ...long.scope, workId: other.id! } }
+  })
+  const seed = (scope: typeof fixture.long, content: string, order: number) => page.evaluate(async ({ scope, content, order }) => {
+    const databaseModule = '/storyforge/src/lib/db/schema.ts'
+    const scopeModule = '/storyforge/src/lib/workspace/scope.ts'
+    const { db } = await import(databaseModule) as typeof import('../../src/lib/db/schema')
+    const { stampNewRecord } = await import(scopeModule) as typeof import('../../src/lib/workspace/scope')
+    const title = '手稿 ' + order
+    const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId: scope.projectId,
+      type: 'chapter' as const, parentId: null, title, summary: '', order, createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+    return db.chapters.add(stampNewRecord(scope, 'chapters', { projectId: scope.projectId,
+      outlineNodeId, title, content, notes: '作者备忘', status: 'draft' as const, order, wordCount: 18, createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+  }, { scope, content, order })
+  const read = (ids: number[]) => page.evaluate(async ids => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return (await db.chapters.bulkGet(ids)).map(chapter => chapter?.content)
+  }, ids)
+  const longHtml = ['<p>北堤<strong>北堤</strong>在北堤塔旁。</p>', '<p>沿北堤回家。</p>']
+  const worldHtml = ['<p>题12章与<strong>题34章</strong>。</p>', '<p>题56章在后。</p>']
+  const longIds = [await seed(fixture.long, longHtml[0], 0), await seed(fixture.long, longHtml[1], 1)]
+  const worldIds = [await seed(fixture.world, worldHtml[0], 0), await seed(fixture.world, worldHtml[1], 1)]
+  const outside = await seed(fixture.other, '<p>北堤和题90章。</p>', 0)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const replacePreview = 'work_manuscript_replace_preview'
+  const replaceApply = 'work_manuscript_replace_apply'
+  const preview = async (client: Client, requestKey: string, input: Record<string, unknown>) => {
+    const pending = await invoke(client, replacePreview, { requestKey, ...input })
+    expect(pending.state).toBe('awaiting_author')
+    await approve()
+    const result = await waitForOperation(client, pending.operationId!, 'completed')
+    return { result, artifact: await readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment) }
+  }
+  const previewProof = (proof: ToolResponse) => ({ previewOperationId: proof.operationId, previewHash: proof.result?.previewHash })
+
+  await page.goto('./home/settings?project=' + fixture.long.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const outsideChapter = { target: { kind: 'chapter', chapterId: outside }, query: '北堤' }
+    expect((await invoke(client, replacePreview, { requestKey: 'reject-nearby-work-search', ...outsideChapter })).state).toBe('not_available')
+    const find = await preview(client, 'find-native-manuscript', { target: { kind: 'book' }, query: '北堤', wholeWord: true })
+    expect(find.result.result).toMatchObject({ matchCount: 3, matchedChapters: 2, changedRecords: 0, previewHash: null })
+    expect(find.artifact.matches).toMatchObject([
+      { chapterId: longIds[0], occurrences: [{ occurrenceIndex: 0 }, { occurrenceIndex: 1 }] },
+      { chapterId: longIds[1], occurrences: [{ occurrenceIndex: 0 }] },
+    ])
+    expect(await read(longIds)).toEqual(longHtml)
+
+    const word = { target: { kind: 'occurrence', chapterId: longIds[0], occurrenceIndex: 1 }, query: '北堤', wholeWord: true, replacement: '南浦' }
+    const single = await preview(client, 'preview-one-original-occurrence', word)
+    expect(single.artifact.changes).toMatchObject([{ id: longIds[0], count: 1, after: { content: '<p>北堤<strong>南浦</strong>在北堤塔旁。</p>' } }])
+    expect((await invoke(client, replaceApply, { ...word, replacement: '未获同意的字句',
+      ...previewProof(single.result), requestKey: 'reject-changed-replacement-input' })).state).toBe('conflict')
+    const applySingle = await invoke(client, replaceApply, { ...word, ...previewProof(single.result), requestKey: 'apply-one-native-hit' })
+    expect(applySingle.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/第 2 处命中/)).toBeVisible()
+    await approve()
+    expect((await waitForOperation(client, applySingle.operationId!, 'committed')).result).toMatchObject({ changeCount: 1, changedRecords: 1 })
+
+    const oneChapter = { target: { kind: 'chapter', chapterId: longIds[1] }, query: '北堤', replacement: '' }
+    const chapter = await preview(client, 'preview-delete-native-chapter-matches', oneChapter)
+    const applyChapter = await invoke(client, replaceApply, { ...oneChapter, ...previewProof(chapter.result), requestKey: 'apply-delete-native-chapter-matches' })
+    expect(applyChapter.state).toBe('awaiting_author')
+    await approve()
+    const changed = await waitForOperation(client, applyChapter.operationId!, 'committed')
+    expect(await read([...longIds, outside])).toEqual(['<p>北堤<strong>南浦</strong>在北堤塔旁。</p>', '<p>沿回家。</p>', '<p>北堤和题90章。</p>'])
+    const undo = await invoke(client, 'work_text_replace_undo', { requestKey: 'undo-native-chapter-replace',
+      snapshotId: changed.result?.snapshotId, postStateHash: changed.result?.postStateHash })
+    expect(undo.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '撤销本次替换', exact: true }).click()
+    await waitForOperation(client, undo.operationId!, 'committed')
+    expect(await read(longIds)).toEqual(['<p>北堤<strong>南浦</strong>在北堤塔旁。</p>', longHtml[1]])
+  } finally { await client.close() }
+
+  const settings = './home/settings?project=' + fixture.world.projectId
+  await page.goto(settings)
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    const book = { target: { kind: 'book' }, query: '题(\\d+)章', useRegex: true, replacement: '第$1幕' }
+    const original = await preview(client, 'preview-original-world-manuscript', book)
+    expect(original.result.result).toMatchObject({ changedRecords: 2, changeCount: 3 })
+    const stale = await invoke(client, replaceApply, { ...book, ...previewProof(original.result), requestKey: 'world-book-stale-after-review' })
+    expect(stale.state).toBe('awaiting_author')
+    const newChapter = await seed(fixture.world, '<p>追加题78章。</p>', 2)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await read(worldIds)).toEqual(worldHtml)
+
+    const current = await preview(client, 'preview-updated-world-manuscript', book)
+    expect(current.result.result).toMatchObject({ changedRecords: 3, changeCount: 4 })
+    const applyBook = await invoke(client, replaceApply, { ...book, ...previewProof(current.result), requestKey: 'apply-world-native-manuscript' })
+    expect(applyBook.state).toBe('awaiting_author')
+    await expect(dialog.getByText('正则匹配', { exact: true })).toBeVisible()
+    await approve()
+    const saved = await waitForOperation(client, applyBook.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ changedRecords: 3, changeCount: 4, snapshotId: expect.any(Number) })
+    expect(await read([...worldIds, newChapter, outside])).toEqual([
+      '<p>第12幕与<strong>第34幕</strong>。</p>', '<p>第56幕在后。</p>', '<p>追加第78幕。</p>', '<p>北堤和题90章。</p>',
+    ])
+    expect(await page.evaluate(async snapshotId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const snapshot = await db.snapshots.get(snapshotId)
+      return { operationId: snapshot?.authorEditReceipt?.operationId, original: snapshot?.data.includes('题34章') }
+    }, saved.result?.snapshotId as number)).toEqual({ operationId: applyBook.operationId, original: true })
+
+    await simulateMcpReplyLoss(page, applyBook.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: applyBook.operationId })).toEqual(saved)
+    const history = await invoke(client, 'work_text_replace_history')
+    expect(history.result?.replacements).toMatchObject([{ snapshotId: saved.result?.snapshotId,
+      originalOperationId: applyBook.operationId, state: 'active' }])
+    const undo = await invoke(client, 'work_text_replace_undo', { requestKey: 'undo-world-native-book-replacement',
+      snapshotId: saved.result?.snapshotId, postStateHash: saved.result?.postStateHash })
+    expect(undo.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '撤销本次替换', exact: true }).click()
+    await waitForOperation(client, undo.operationId!, 'committed')
+    expect(await read([...worldIds, newChapter])).toEqual([...worldHtml, '<p>追加题78章。</p>'])
+  } finally { await client.close() }
+})
+
 test('MCP revises the native outline and verifies manuscript cascades and recovery', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

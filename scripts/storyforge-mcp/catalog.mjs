@@ -37,6 +37,18 @@ const communitySelection = z.discriminatedUnion('kind', [
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const manuscriptReplace = {
+  target: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('book') }),
+    z.strictObject({ kind: z.literal('chapter'), chapterId: id }),
+    z.strictObject({ kind: z.literal('occurrence'), chapterId: id, occurrenceIndex: z.number().int().min(0) }),
+  ]),
+  query: z.string().trim().min(1).max(8000),
+  caseSensitive: z.boolean().optional(),
+  wholeWord: z.boolean().optional(),
+  useRegex: z.boolean().optional(),
+}
+const manuscriptReplacement = z.string().max(200_000)
 const workNoteTarget = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('chapter-author'), chapterId: id }),
   z.strictObject({ kind: z.literal('sticky'), noteId: id }),
@@ -2891,9 +2903,9 @@ const registry = Object.freeze({
     'After author approval, publish the exact native release preview with the selected episode/provider packs and any selected references. Export uses the app’s original delivery bundle.',
     { requestKey, ...motionRelease, previewHash: hash }),
   storyforge_work_text_replace_targets: tool(workspace, 'List native registered text replacement targets',
-    'Read the sets of fields offered in the long novel’s registered find-and-replace panel.',
+    'Read the sets of fields offered in the registered find-and-replace panel.',
     {}, { readOnlyHint: true }),
-  storyforge_work_text_replace_preview: tool(author, 'Preview registered long novel text replacement',
+  storyforge_work_text_replace_preview: tool(author, 'Preview registered StoryForge text replacement',
     'After author approval, run the native literal replacement preview for the named registered targets. An attachment contains only the affected fields and protected identities.',
     { requestKey, query: z.string().min(1), replacement: z.string(), targets: z.array(z.string().min(1).max(80)).min(1).max(64),
       worldGroupId: id.optional(), caseSensitive: z.boolean().optional() }, { readOnlyHint: true }),
@@ -2907,6 +2919,12 @@ const registry = Object.freeze({
   storyforge_work_text_replace_undo: tool(author, 'Undo a saved native registered text replacement',
     'Ask the author to review the original restoration and undo it through the native transaction. If any affected field changed, StoryForge stops and preserves the newer content.',
     { requestKey, snapshotId: id, postStateHash: hash }, { destructiveHint: true }),
+  storyforge_work_manuscript_replace_preview: tool(author, 'Find or preview replacements in the native manuscript',
+    'After author approval, search the saved Work or one chapter using the native manuscript search. Omit replacement to find only. Matches include zero-based occurrence indices in each chapter. Supply replacement to preview exact changes.',
+    { requestKey, ...manuscriptReplace, replacement: manuscriptReplacement.optional() }, { readOnlyHint: true }),
+  storyforge_work_manuscript_replace_apply: tool(author, 'Apply reviewed replacements to the native manuscript',
+    'Use the completed preview operation, its hash and the same query, target and options. Ask the author to confirm the exact changes. StoryForge creates the native recovery snapshot before replacing text.',
+    { requestKey, ...manuscriptReplace, replacement: manuscriptReplacement, previewOperationId: opId, previewHash: hash }, { destructiveHint: true }),
   storyforge_work_run_list: tool(workspace, 'List the authorized work’s creation runs',
     'Read durable authoring task states for the current work, newest run first. Continue with nextBeforeRunId.',
     { beforeRunId: id.optional() }, { readOnlyHint: true }),
@@ -3214,7 +3232,8 @@ const productTools = /** @type {const} */ ([
   ['storyforge_document_reference_', ['independent.longform']],
   ['storyforge_community_work_', mapProducts],
   ['storyforge_work_append_original', ['independent.longform']],
-  ['storyforge_work_text_replace_', ['independent.longform']],
+  ['storyforge_work_text_replace_', mapProducts],
+  ['storyforge_work_manuscript_replace_', mapProducts],
   ['storyforge_location_extraction_', ['independent.longform']],
   ['storyforge_location_', mapProducts],
   ['storyforge_geography_', mapProducts],

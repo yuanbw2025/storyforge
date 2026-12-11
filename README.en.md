@@ -199,6 +199,8 @@ New-character generation uses StoryForge's native Prompt and dimension selection
 
 Manuscript consistency checks use the chapter editor's Fast Guard and Deep Audit. Authors can read the original report with verified citations and the verbatim model reply. If report saving is interrupted, resume from the original run's checkpoint. Historical reports remain readable after the manuscript changes.
 
+In a long novel or an independent world's narrative Work, use `storyforge_work_manuscript_replace_preview` to find text or preview replacement in one occurrence, one chapter, or the entire manuscript. Submit the original preview and parameters to request replacement. After author approval, StoryForge saves a snapshot before writing. Replacement history keeps the receipt and supports undo while the affected text still matches the saved result.
+
 Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.
 
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.

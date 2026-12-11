@@ -199,6 +199,8 @@ type MotionPromptSlot = MotionRevision & { stage: MotionStage; overrideScope: 'w
 type MotionPromptChange = { kind: 'save'; instruction: string } | { kind: 'restore'; historyKey: string }
   | { kind: 'reset' } | { kind: 'set-instruction'; instruction: string }
 type TextReplacement = { query: string; replacement: string; targets: string[]; worldGroupId?: number; caseSensitive?: boolean }
+type ManuscriptFind = { query: string; caseSensitive?: boolean; wholeWord?: boolean; useRegex?: boolean; target:
+  { kind: 'book' } | { kind: 'chapter'; chapterId: number } | { kind: 'occurrence'; chapterId: number; occurrenceIndex: number } }
 type SnapshotIdentity = { snapshotId: number; sourceSha256: string }
 type AtlasPaintCandidate = { candidateId: string; candidateHash: string }
 type AtlasView = WorldNode & ExpectedRevision & {
@@ -1066,6 +1068,8 @@ export interface McpToolArguments {
   storyforge_work_text_replace_apply: RequestKey & TextReplacement & { previewHash: string }
   storyforge_work_text_replace_history: { beforeSnapshotId?: number }
   storyforge_work_text_replace_undo: RequestKey & { snapshotId: number; postStateHash: string }
+  storyforge_work_manuscript_replace_preview: RequestKey & ManuscriptFind & { replacement?: string }
+  storyforge_work_manuscript_replace_apply: RequestKey & ManuscriptFind & { replacement: string; previewOperationId: string; previewHash: string }
   storyforge_work_run_list: { beforeRunId?: number }
   storyforge_work_run_get: { runId: number }
   storyforge_work_world_preview: Record<string, never>

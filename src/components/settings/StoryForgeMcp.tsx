@@ -486,6 +486,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
   storyforge_work_text_replace_undo: '核对并撤销批量文字替换',
+  storyforge_work_manuscript_replace_preview: '核对正文查找与替换范围',
+  storyforge_work_manuscript_replace_apply: '确认正文替换',
   storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_adaptation_create: '冻结原作范围并创建改编作品',
@@ -770,11 +772,17 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
       : (zh ? '拒绝此候选。' : 'Reject this candidate.')}</p>}
     {edit.query !== undefined && <dl className="space-y-1">
       <div><dt className="inline font-medium">{zh ? '查找' : 'Find'} · </dt><dd className="inline whitespace-pre-wrap">{edit.query}</dd></div>
-      <div><dt className="inline font-medium">{zh ? '替换为' : 'Replace with'} · </dt>
-        <dd className="inline whitespace-pre-wrap">{edit.replacement || (zh ? '删除命中文字' : 'Delete matching text')}</dd></div>
+      {edit.replacement !== undefined && <div><dt className="inline font-medium">{zh ? '替换为' : 'Replace with'} · </dt>
+        <dd className="inline whitespace-pre-wrap">{edit.replacement || (zh ? '删除命中文字' : 'Delete matching text')}</dd></div>}
       <div><dt className="inline font-medium">{zh ? '范围' : 'Scope'} · </dt>
-        <dd className="inline">{edit.targets?.join(' · ')}{edit.worldGroupName && <> · {edit.worldGroupName}</>}</dd></div>
+        <dd className="inline">{edit.manuscript
+          ? <>{edit.manuscript.workTitle} · {edit.manuscript.kind === 'book' ? (zh ? '全书' : 'Entire manuscript') : edit.manuscript.chapterTitle}
+            {edit.manuscript.kind === 'occurrence' && (zh ? ` · 第 ${edit.manuscript.occurrenceIndex + 1} 处命中`
+              : ` · Match ${edit.manuscript.occurrenceIndex + 1}`)}</>
+          : edit.targets?.join(' · ')}{edit.worldGroupName && <> · {edit.worldGroupName}</>}</dd></div>
       {edit.caseSensitive && <div>{zh ? '区分大小写' : 'Case sensitive'}</div>}
+      {edit.wholeWord && <div>{zh ? '全字匹配' : 'Whole words'}</div>}
+      {edit.useRegex && <div>{zh ? '正则匹配' : 'Regular expression'}</div>}
     </dl>}
     {edit.unchanged && <p>{zh ? '拟保存内容与当前正文一致。' : 'The proposed text matches the saved chapter.'}</p>}
     {edit.comparePolish && <div>

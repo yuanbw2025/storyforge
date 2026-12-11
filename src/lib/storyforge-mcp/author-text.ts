@@ -32,6 +32,11 @@ type TextReplacement = McpToolArguments['storyforge_work_text_replace_preview']
 type ApplyReplacement = McpToolArguments['storyforge_work_text_replace_apply']
 type UndoReplacement = McpToolArguments['storyforge_work_text_replace_undo']
 
+export function assertMcpTextReplacementOwner(owner: Owner) {
+  if (owner.project.workspacePurpose === 'world-engine' && owner.work.kind === 'novel') return
+  assertMcpOriginalAppendOwner(owner)
+}
+
 async function chapterComparison(owner: Owner, chapter: Chapter, draft: string, transaction?: Transaction) {
   const opening = await readChapterOpeningV1(owner.scope, chapter.outlineNodeId, transaction)
   if (!opening || chapter.id == null || opening.chapter?.id !== chapter.id) throw mcpUnavailable()
@@ -80,12 +85,12 @@ export async function readMcpSnapshotAuthorProof(owner: Owner, operationId: stri
 }
 
 export async function readMcpCommittedTextEdit(owner: Owner, operationId: string) {
-  assertMcpNovelOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   if (!proof) return undefined
   const { changedRecords, changeCount, postStateHash, outlineChange, detailedSceneChange, detailedOutlineDecision,
     detailedOutlineRevision, comparePolish, chapterSave } = proof.receipt
-  if (!chapterSave) assertMcpOriginalAppendOwner(owner)
+  if (chapterSave) assertMcpNovelOwner(owner)
+  else assertMcpTextReplacementOwner(owner)
   return { snapshotId: proof.snapshotId, changedRecords, changeCount, postStateHash, ...(outlineChange && { outlineChange }),
     ...(detailedSceneChange && { detailedSceneChange }), ...(detailedOutlineDecision && { detailedOutlineDecision }),
     ...(detailedOutlineRevision && { detailedOutlineRevision }), ...(comparePolish && { comparePolish }),
@@ -175,7 +180,7 @@ const assertTargets = (targets: string[]) => {
 }
 
 export function listMcpTextReplacementTargets(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpTextReplacementOwner(owner)
   return { targets: TEXT_REPLACEMENT_TARGETS.map(target => ({ target, fields: FIELD_REGISTRY.filter(spec =>
     spec.target === target && spec.textReplacement).map(spec => ({
     field: spec.field, label: spec.labels?.[0] ?? spec.field, replacement: !spec.textReplacement?.identity && spec.textReplacement?.codec !== 'derived-number',
@@ -183,7 +188,7 @@ export function listMcpTextReplacementTargets(owner: Owner) {
 }
 
 export async function checkMcpReplacementTarget(owner: Owner, input: TextReplacement) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpTextReplacementOwner(owner)
   if (!input.query.trim()) throw new McpActionError('invalid_input', 'Enter the literal text to find.')
   assertTargets(input.targets)
   if (input.worldGroupId === undefined) return undefined
@@ -228,7 +233,7 @@ export async function applyMcpTextReplacement(owner: Owner, auth: McpAuthorizati
 }
 
 export async function listMcpTextReplacementHistory(owner: Owner, beforeSnapshotId?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpTextReplacementOwner(owner)
   const replacements: { snapshotId: number; originalOperationId: string; label: string; createdAt: number; postStateHash: string;
     changedRecords: number; changeCount: number; state: 'active' | 'undone'; undo?: { operationId: string; savedAt: number; postStateHash: string } }[] = []
   await db.snapshots.where('projectId').equals(owner.scope.projectId).reverse().until(() => replacements.length > 25).each(snapshot => {
@@ -245,7 +250,7 @@ export async function listMcpTextReplacementHistory(owner: Owner, beforeSnapshot
 }
 
 export async function prepareMcpTextReplacementUndo(owner: Owner, input: UndoReplacement) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpTextReplacementOwner(owner)
   try {
     const { snapshotId, postStateHash } = input
     const receipt = await prepareRegisteredReplacementUndoV1(owner.scope, snapshotId, postStateHash)
@@ -261,7 +266,7 @@ export async function prepareMcpTextReplacementUndo(owner: Owner, input: UndoRep
 }
 
 export async function readMcpTextReplacementUndo(owner: Owner, snapshotId: number, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpTextReplacementOwner(owner)
   const original = registeredReplacementProofV1(owner.scope, await db.snapshots.get(snapshotId))
   const undo = original?.replacement.undo
   if (!original || undo?.operationId !== operationId) return undefined

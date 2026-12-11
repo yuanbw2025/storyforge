@@ -211,6 +211,9 @@ type AuthorTextConsent = {
   replacementUndo?: { snapshotId: number }
   worldGroupName?: string
   caseSensitive?: boolean
+  wholeWord?: boolean
+  useRegex?: boolean
+  manuscript?: Awaited<ReturnType<typeof import('./manuscript-replace').describeMcpManuscriptReplaceTarget>>
   changes?: ReturnType<typeof describeMcpTextChanges>
   protectedNames?: string[]
   unchanged?: boolean
@@ -354,6 +357,7 @@ interface PendingRequest {
   authorText?: AuthorTextConsent
   workNoteApprovalRevision?: string
   replacementUndoReviewHash?: string
+  manuscriptReplacement?: Awaited<ReturnType<typeof import('./manuscript-replace').prepareMcpManuscriptReplacement>>
   outline?: OutlineReview
   outlineReviewHash?: string
   outlineGeneration?: McpOutlineGenerationReview
@@ -3092,7 +3096,8 @@ export class McpApplication {
       const result = await recoverMcpStoryCoreSave(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
     }
-    if (row.name === 'storyforge_work_chapter_save' || row.name === 'storyforge_work_text_replace_apply') {
+    if (row.name === 'storyforge_work_chapter_save' || row.name === 'storyforge_work_text_replace_apply'
+      || row.name === 'storyforge_work_manuscript_replace_apply') {
       if (this.executing.has(row.id)) return result
       if (row.state === 'running') {
         const persisted = await readMcpReceipt(this.auth.scopeKey, row.id)
@@ -4079,6 +4084,28 @@ export class McpApplication {
 
   private async prepareManuscriptAndNodeReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
     const { receipt: row } = pending
+    if (command.name === 'storyforge_work_manuscript_replace_preview' || command.name === 'storyforge_work_manuscript_replace_apply') {
+      const api = await import('./manuscript-replace')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { query, replacement, target, caseSensitive, wholeWord, useRegex } = command.args
+      pending.authorText = { query, replacement, caseSensitive, wholeWord, useRegex,
+        manuscript: await api.describeMcpManuscriptReplaceTarget(owner, target) }
+      if (command.name === 'storyforge_work_manuscript_replace_apply') {
+        const { requestKey: _applyKey, previewOperationId, previewHash, ...request } = command.args
+        const original = await readMcpReceipt(this.auth.scopeKey, previewOperationId)
+        const preview = original?.result as { previewHash?: unknown; sourceRevision?: unknown } | undefined
+        if (original?.name !== 'storyforge_work_manuscript_replace_preview' || original.state !== 'completed'
+          || typeof preview?.sourceRevision !== 'string') throw mcpUnavailable()
+        if (preview.previewHash !== previewHash
+          || original.inputHash !== await hashCanonicalValue({ requestKey: original.requestKey, ...request })) {
+          throw new McpActionError('conflict', 'Use exactly the query, scope and replacement of the approved manuscript preview.')
+        }
+        pending.manuscriptReplacement = await api.prepareMcpManuscriptReplacement(
+          owner, this.auth, request, preview.sourceRevision, previewHash)
+        const { describeMcpTextChanges } = await import('./author-text')
+        pending.authorText.changes = describeMcpTextChanges(pending.manuscriptReplacement.changes)
+      }
+    }
     if (command.name === 'storyforge_work_text_replace_preview' || command.name === 'storyforge_work_text_replace_apply') {
       const api = await import('./author-text')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6342,6 +6369,7 @@ export class McpApplication {
         || command.name === 'storyforge_motion_prompt_edit'
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_work_text_replace_undo'
+        || command.name === 'storyforge_work_manuscript_replace_apply'
         || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_auto_snapshot_retry' || command.name === 'storyforge_project_cloud_backup_upload'
         || row?.nativeCommunityReceipt || row?.nativeFeedback
@@ -8571,6 +8599,22 @@ export class McpApplication {
       const { editMcpMotionPrompt } = await import('./motion-prompt')
       if (!pending.motionNativeReviewHash) throw mcpUnavailable()
       return { state: 'committed', result: await editMcpMotionPrompt(owner, this.auth, command.args, row.id, pending.motionNativeReviewHash) }
+    }
+    if (command.name === 'storyforge_work_manuscript_replace_preview') {
+      const api = await import('./manuscript-replace')
+      const { describeMcpTextChanges } = await import('./author-text')
+      const { matches, changes, ...details } = await api.previewMcpManuscriptReplacement(owner, this.auth, command.args)
+      const result = { ...details, matchedChapters: matches.length, changedRecords: changes.length,
+        changeCount: changes.reduce((sum, change) => sum + change.count, 0) }
+      const blob = new Blob([JSON.stringify({ ...result, matches, changes: describeMcpTextChanges(changes) })], { type: 'application/json' })
+      const attachment = await this.attachments.add(blob, 'storyforge-manuscript-replacement-preview.json', this.auth.signal,
+        undefined, () => api.assertMcpManuscriptSource(owner, this.auth, command.args, details.sourceRevision))
+      return { state: 'completed', result: { ...result, attachment } }
+    }
+    if (command.name === 'storyforge_work_manuscript_replace_apply') {
+      if (!pending.manuscriptReplacement) throw mcpUnavailable()
+      const { applyMcpManuscriptReplacement } = await import('./manuscript-replace')
+      return { state: 'committed', result: await applyMcpManuscriptReplacement(owner, this.auth, row.id, command.args, pending.manuscriptReplacement) }
     }
     if (command.name === 'storyforge_work_text_replace_preview') {
       const { previewMcpTextReplacement, describeMcpTextChanges } = await import('./author-text')
