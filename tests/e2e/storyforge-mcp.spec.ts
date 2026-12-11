@@ -22898,11 +22898,17 @@ test('MCP updates native metadata using the exact work or world owner and reject
   }
 })
 
-test('MCP renders requested atlas layers and exports only the exact valid local basemap', async ({ page }) => {
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP renders requested atlas layers and exports only the exact valid local basemap for ' + purpose, async ({ page }) => {
+    await checkNativeAtlasExports(page, purpose)
+  })
+}
+
+async function checkNativeAtlasExports(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(150_000)
   await openHome(page)
-  const source = await createFixture(page, 'world-engine', '有原图和底图的世界')
-  const wrong = await createFixture(page, 'world-engine', '独立地图资料')
+  const source = await createFixture(page, purpose, '有原图和底图的世界')
+  const wrong = await createFixture(page, purpose, '另一项目的地图资料')
   const native = await page.evaluate(async ({ projectId, worldNodeId }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
     const { resolveWorkspaceOwnership } = await load<typeof import('../../src/lib/workspace/ownership')>('/storyforge/src/lib/workspace/ownership.ts')
@@ -22956,12 +22962,55 @@ test('MCP renders requested atlas layers and exports only the exact valid local 
       artwork: { state: 'adopted', artHash: expect.stringMatching(/^[a-f0-9]{64}$/) },
     })
     const reference = await invoke(client, 'world_map_atlas_describe', { ...args, geometry: 'saved-reference' })
-    expect(reference.result).toMatchObject({ geometry: 'saved-reference', artwork: { state: 'stale' } })
+    expect(reference.result).toMatchObject({ geometry: 'saved-reference',
+      artwork: { state: 'stale', artHash, terrainHash: native.art.geometryHash } })
     expect(reference.result?.terrainHash).not.toBe(native.art.geometryHash)
     const wrongExport = await invoke(client, 'world_map_basemap_export', {
       ...args, geometry: 'saved-reference', artHash, requestKey: 'old-map-art-exact',
     })
     expect(wrongExport.state).toBe('conflict')
+    const oldBasemap = { ...args, geometry: 'saved-reference', artHash, artworkState: 'stale' }
+    expect((await invoke(client, 'world_map_basemap_export', {
+      ...oldBasemap, worldNodeId: wrong.worldNodeId, requestKey: 'foreign-old-basemap',
+    })).state).toBe('not_available')
+    expect((await invoke(client, 'world_map_basemap_export', {
+      ...oldBasemap, artHash: '0'.repeat(64), requestKey: 'wrong-old-basemap-hash',
+    })).state).toBe('conflict')
+    expect((await invoke(client, 'world_map_atlas_png', {
+      ...args, geometry: 'saved-reference', artHash, requestKey: 'render-stale-map-art',
+    })).state).toBe('conflict')
+
+    const archiveArgs = { ...oldBasemap, requestKey: 'old-basemap-native-download' }
+    const archive = await invoke(client, 'world_map_basemap_export', archiveArgs)
+    expect(archive).toMatchObject({ state: 'awaiting_author' })
+    expect(archive.result?.attachment).toBeUndefined()
+    await expect(dialog.getByText('保留旧底图原有的地形指纹', { exact: true })).toBeVisible()
+    await expect(dialog.getByText(artHash, { exact: true })).toBeVisible()
+    await approve()
+    const archived = await waitForOperation(client, archive.operationId!, 'completed')
+    expect(archived.result).toMatchObject({ artHash, artworkState: 'stale', terrainHash: reference.result?.terrainHash,
+      artworkTerrainHash: native.art.geometryHash, geometry: 'saved-reference' })
+    const archivedBytes = await readMcpAttachment(client, archived.result?.attachment as McpTestAttachment)
+    expect(await invoke(client, 'world_map_basemap_export', archiveArgs)).toEqual(archived)
+
+    const mapPage = await page.context().newPage()
+    try {
+      await mapPage.addInitScript(() => {
+        localStorage.setItem('storyforge-atlas-art', 'painted')
+        localStorage.setItem('storyforge-atlas-symbols', 'ink')
+      })
+      await mapPage.goto('.' + atlas.result?.path)
+      await mapPage.getByRole('button', { name: '地图图集', exact: true }).click()
+      await mapPage.getByLabel('选择地图', { exact: true }).selectOption(String(source.worldNodeId))
+      await mapPage.getByRole('button', { name: '查看参考布局', exact: true }).click()
+      const [download] = await Promise.all([
+        mapPage.waitForEvent('download'), mapPage.getByRole('button', { name: '导出旧底图包', exact: true }).click(),
+      ])
+      expect(archivedBytes.equals(await readFile(await download.path()))).toBe(true)
+      expect(JSON.parse(archivedBytes.toString())).toEqual(native.art)
+    } finally {
+      await mapPage.close()
+    }
 
     const baseline = await invoke(client, 'world_map_atlas_png', {
       ...args, style: 'illustrated', layers: { rivers: false }, textScale: 1.4, requestKey: 'selected-map-render',
@@ -22990,19 +23039,31 @@ test('MCP renders requested atlas layers and exports only the exact valid local 
     const enhancedPng = await readMcpAttachment(client, rendered.result?.attachment as McpTestAttachment)
     expect(enhancedPng.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
 
-    const pending = await invoke(client, 'world_map_basemap_export', { ...args, artHash, requestKey: 'updated-map-art' })
+    const pending = await invoke(client, 'world_map_basemap_export', { ...oldBasemap, requestKey: 'updated-map-art' })
+    expect(pending.state).toBe('awaiting_author')
     await page.evaluate(async ({ ownerKey, art }) => {
       const url = '/storyforge/src/lib/storage/author-view-cache.ts'
       const { authorViewCache } = await import(url) as typeof import('../../src/lib/storage/author-view-cache')
       const key = '/__storyforge_atlas_author_view__/' + encodeURIComponent(ownerKey) + '/' + art.style + '/' + art.symbols
-      await authorViewCache.put(key, { owner: ownerKey, art: { ...art, source: { ...art.source, createdAt: 2 } } })
+      const stream = Blob.prototype.stream
+      Blob.prototype.stream = function (this: Blob) {
+        if (this.type !== 'application/json') return stream.call(this)
+        Blob.prototype.stream = stream
+        return new ReadableStream<Uint8Array>({ start: async controller => {
+          await authorViewCache.put(key, { owner: ownerKey, art: { ...art, source: { ...art.source, createdAt: 2 } } })
+          controller.enqueue(new Uint8Array(await this.arrayBuffer()))
+          controller.close()
+        } })
+      }
     }, native)
     await approve()
-    await waitForOperation(client, pending.operationId!, 'conflict')
+    expect((await waitForOperation(client, pending.operationId!, 'conflict')).result?.attachment).toBeUndefined()
+    const changed = await invoke(client, 'world_map_atlas_describe', { ...args, geometry: 'saved-reference' })
+    expect(changed.result).toMatchObject({ artwork: { state: 'stale', source: { createdAt: 2 } } })
   } finally {
     await client.close()
   }
-})
+}
 
 test('MCP adopts generated longform artwork and imported independent-world artwork into the native view cache', async ({ page }) => {
   test.setTimeout(150_000)

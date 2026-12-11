@@ -158,6 +158,7 @@ type PreparedImport = PreparedMcpBackup
     | PreparedMcpMotionNovel
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
+  & Pick<McpToolArguments['storyforge_world_map_basemap_export'], 'artworkState'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
   path: string
   sourceHash?: string
@@ -5363,7 +5364,9 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
       const { checkMcpAtlasArtifact } = await import('./atlas')
-      await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.args)
+      const { view } = await checkMcpAtlasArtifact(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = [pending.target, view.nodeName].filter(Boolean).join(' / ')
+      pending.mapPath = view.path
     }
     if (command.name === 'storyforge_world_map_paint_import' || command.name === 'storyforge_world_map_paint_generate'
       || command.name === 'storyforge_world_map_paint_remove') {
@@ -8799,10 +8802,10 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
       const { exportMcpAtlas } = await import('./atlas')
-      const { blob, filename, ...readback } = await exportMcpAtlas(owner, this.auth, command.name === 'storyforge_world_map_atlas_png'
+      const { blob, filename, assertCurrent, ...readback } = await exportMcpAtlas(owner, this.auth, command.name === 'storyforge_world_map_atlas_png'
         ? { format: 'png', input: command.args } : { format: 'basemap-json', input: command.args })
       return { state: 'completed', result: {
-        ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal),
+        ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal, undefined, assertCurrent),
       } }
     }
     if (command.name === 'storyforge_world_map_reference_import') {

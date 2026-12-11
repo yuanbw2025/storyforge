@@ -2,7 +2,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { hashCanonicalValue } from '../agent/run/hash'
 import { atlasViewOwnerKey, readAtlasView } from '../authoring/atlas-view-cache'
 import { DEFAULT_ATLAS_LAYERS } from '../world-map/atlas/layers'
-import { atlasTerrainHash, createAtlasPaintPackageDownload } from '../world-map/atlas/paint-package'
+import { atlasTerrainHash, createAtlasPaintPackageDownload, type AtlasPaintPackageV2 } from '../world-map/atlas/paint-package'
 import { readAtlasPaintFile } from '../world-map/atlas/paint-preview'
 import { loadAtlasSymbols } from '../world-map/atlas/symbols'
 import { renderAtlasViewTerrain, resolveAtlasViewGeometry } from '../world-map/atlas/view-render'
@@ -15,6 +15,7 @@ import { ensureMapRevision, readMcpMapNode, worldMapMcpPath } from './world-map'
 type AtlasView = McpToolArguments['storyforge_world_map_atlas_describe']
 type AtlasPng = McpToolArguments['storyforge_world_map_atlas_png']
 type AtlasBasemap = McpToolArguments['storyforge_world_map_basemap_export']
+type AtlasArtifact = AtlasPng | AtlasBasemap
 
 export async function readMcpAtlas(owner: WorkspaceOwnershipResolution, input: AtlasView) {
   const node = await readMcpMapNode(owner, input.worldNodeId)
@@ -29,23 +30,27 @@ export async function readMcpAtlas(owner: WorkspaceOwnershipResolution, input: A
   return {
     config, geometry, seed, terrainHash,
     ownerKey: atlasViewOwnerKey(owner.project.workspaceUid, node.id),
+    nodeName: node.name,
     path: worldMapMcpPath(owner),
   }
 }
 
-async function readAtlasArtwork(view: Awaited<ReturnType<typeof readMcpAtlas>>, input: AtlasView) {
+async function readAtlasArtwork(view: Awaited<ReturnType<typeof readMcpAtlas>>, input: AtlasView): Promise<
+  { state: 'unavailable' } | { state: 'adopted' | 'stale'; art: AtlasPaintPackageV2; artHash: string }
+> {
   const stored = await readAtlasView(view.ownerKey, input.style, input.symbols, { persistedOnly: true })
-  if (!stored || stored.error) return { state: 'unavailable' as const }
-  if (stored.art.geometryHash !== view.terrainHash) return { state: 'stale' as const }
-  return { state: 'adopted' as const, art: stored.art, artHash: await hashCanonicalValue(stored.art) }
+  if (!stored || stored.error) return { state: 'unavailable' }
+  const state = stored.art.geometryHash === view.terrainHash ? 'adopted' : 'stale'
+  return { state, art: stored.art, artHash: await hashCanonicalValue(stored.art) }
 }
 
-async function assertAtlasArtwork(view: Awaited<ReturnType<typeof readMcpAtlas>>, input: AtlasView, artHash: string) {
+async function assertAtlasArtwork(view: Awaited<ReturnType<typeof readMcpAtlas>>, input: AtlasArtifact, artHash: string) {
+  const expectedState = 'artworkState' in input ? input.artworkState ?? 'adopted' : 'adopted'
   const artwork = await readAtlasArtwork(view, input)
-  if (artwork.state !== 'adopted' || artwork.artHash !== artHash) {
+  if (artwork.state !== expectedState || artwork.artHash !== artHash) {
     throw new McpActionError('conflict', 'The requested artwork is unavailable or changed. Read the atlas again before exporting.')
   }
-  return artwork.art
+  return artwork
 }
 
 export async function describeMcpAtlas(owner: WorkspaceOwnershipResolution, input: AtlasView) {
@@ -56,16 +61,16 @@ export async function describeMcpAtlas(owner: WorkspaceOwnershipResolution, inpu
     worldNodeId: input.worldNodeId, path: view.path, revision: input.expectedRevision, terrainHash: view.terrainHash,
     style: input.style, symbols: input.symbols, geometry: input.geometry ?? 'automatic',
     hasSavedReference: Boolean(view.config.atlasReference), width: view.geometry.width, height: view.geometry.height,
-    artwork: artwork.state === 'adopted'
-      ? { state: artwork.state, artHash: artwork.artHash, source: artwork.art.source }
-      : { state: artwork.state },
+    artwork: artwork.state === 'unavailable' ? { state: artwork.state } : {
+      state: artwork.state, artHash: artwork.artHash, terrainHash: artwork.art.geometryHash, source: artwork.art.source,
+    },
   }
 }
 
-export async function checkMcpAtlasArtifact(owner: WorkspaceOwnershipResolution, input: AtlasPng | AtlasBasemap) {
+export async function checkMcpAtlasArtifact(owner: WorkspaceOwnershipResolution, input: AtlasArtifact) {
   const view = await readMcpAtlas(owner, input)
-  const art = input.artHash ? await assertAtlasArtwork(view, input, input.artHash) : undefined
-  return { view, art }
+  const artwork = input.artHash ? await assertAtlasArtwork(view, input, input.artHash) : undefined
+  return { view, artwork }
 }
 
 export async function exportMcpAtlas(
@@ -73,21 +78,23 @@ export async function exportMcpAtlas(
   command: { format: 'png'; input: AtlasPng } | { format: 'basemap-json'; input: AtlasBasemap },
 ) {
   const { input, format } = command
-  const { view, art } = await checkMcpAtlasArtifact(owner, input)
-  const basemap = art && createAtlasPaintPackageDownload(art)
-  if (basemap) {
-    const { blob, filename } = basemap
-    await readAtlasPaintFile(new File([blob], filename), '', view.geometry, {
+  const { view, artwork } = await checkMcpAtlasArtifact(owner, input)
+  const basemap = artwork && createAtlasPaintPackageDownload(artwork.art)
+  if (artwork?.state === 'adopted' && basemap) {
+    await readAtlasPaintFile(new File([basemap.blob], basemap.filename), '', view.geometry, {
       terrainHash: view.terrainHash, style: input.style, symbols: input.symbols,
     })
   }
-  const output = format === 'png' ? await renderMcpAtlasPng(view, command.input, art?.image) : basemap
+  const output = format === 'png' ? await renderMcpAtlasPng(view, command.input, artwork?.art.image) : basemap
   if (!output) throw mcpUnavailable()
-  const currentOwner = await readAuthorizedWorkspace(auth)
-  await ensureMapRevision(await readMcpMapNode(currentOwner, input.worldNodeId), input.expectedRevision)
-  if (input.artHash) await assertAtlasArtwork(view, input, input.artHash)
+  const assertCurrent = async () => {
+    if (input.artHash) await assertAtlasArtwork(view, input, input.artHash)
+    const currentOwner = await readAuthorizedWorkspace(auth)
+    await ensureMapRevision(await readMcpMapNode(currentOwner, input.worldNodeId), input.expectedRevision)
+  }
   return {
-    ...output, format, path: view.path, revision: input.expectedRevision, terrainHash: view.terrainHash,
+    ...output, assertCurrent, format, path: view.path, revision: input.expectedRevision, terrainHash: view.terrainHash,
+    artworkState: artwork?.state ?? null, artworkTerrainHash: artwork?.art.geometryHash ?? null,
     geometry: input.geometry ?? 'automatic', style: input.style, symbols: input.symbols, artHash: input.artHash ?? null,
   }
 }

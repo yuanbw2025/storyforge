@@ -515,7 +515,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_map_reject: '拒绝世界地图候选',
   storyforge_world_map_export_native: '导出已保存的世界地图',
   storyforge_world_map_atlas_png: '导出所选画风和图层的地图 PNG',
-  storyforge_world_map_basemap_export: '导出已采纳的地图底图包',
+  storyforge_world_map_basemap_export: '导出地图底图包',
   storyforge_world_map_paint_generate: '生成地图美术增强候选',
   storyforge_world_map_paint_import: '选择地图美术底图或底图包',
   storyforge_world_map_paint_read: '向连接的客户端披露地图美术候选',
@@ -705,11 +705,14 @@ function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['atlas']>;
   const changes = Object.entries(atlas.layers ?? {}) as [keyof AtlasLayers, boolean][]
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{zh ? ATLAS_STYLES[atlas.style] : atlas.style} · {zh ? ATLAS_SYMBOL_STYLES[atlas.symbols] : atlas.symbols}</p>
-    <p>{atlas.geometry === 'saved-reference'
+    <p>{atlas.artworkState === 'stale'
+      ? (zh ? '保留旧底图原有的地形指纹' : 'Keep the old basemap’s original terrain fingerprint')
+      : atlas.geometry === 'saved-reference'
       ? (zh ? '使用已保存的参考地形' : 'Use the saved reference geometry')
       : (zh ? '使用地图自动视图的地形' : 'Use the automatic atlas geometry')}</p>
     {atlas.artHash
-      ? <p className="break-all">{zh ? '已采纳底图' : 'Adopted artwork'} <code>{atlas.artHash}</code></p>
+      ? <p className="break-all">{atlas.artworkState === 'stale'
+        ? (zh ? '旧底图包' : 'Old basemap package') : (zh ? '已采纳底图' : 'Adopted artwork')} <code>{atlas.artHash}</code></p>
       : <p>{zh ? '程序原图' : 'Procedural original'}</p>}
     {atlas.textScale != null && <p>{zh ? '地图文字大小' : 'Label size'} · {Math.round(atlas.textScale * 100)}%</p>}
     {!!changes.length && <ul>{changes.map(([layer, shown]) => <li key={layer}>
