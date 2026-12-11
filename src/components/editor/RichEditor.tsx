@@ -1,11 +1,12 @@
 import { forwardRef, useCallback, useImperativeHandle, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
+import { getHTMLFromFragment } from '@tiptap/core'
 import type { EditorView } from '@tiptap/pm/view'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
-import { redoDepth, undoDepth } from '@tiptap/pm/history'
+import { closeHistory, redoDepth, undoDepth } from '@tiptap/pm/history'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
-import { previewSelectionEditReplacementV1 } from '../../lib/editor/selection-edit-document'
+import { previewSelectionEditReplacementV1, replaceEditorRangeTextV1 } from '../../lib/editor/selection-edit-document'
 import { countWords } from '../../lib/utils/html'
 import { loadEditorTypography, saveEditorTypography, applyEditorTypography, subscribeEditorTypography, type EditorTypography } from '../../lib/editor-typography'
 import {
@@ -18,7 +19,7 @@ import {
 } from '../../lib/editor/rich-editor-theme'
 import RichEditorEntityOverlays from './RichEditorEntityOverlays'
 import RichEditorToolbar from './RichEditorToolbar'
-import type { ChapterEditorHistoryAction, ChapterEditorSurfaceState } from '../../lib/editor/mounted-chapter-editor'
+import type { ChapterEditorHistoryAction, ChapterEditorSurfaceState, MountedChapterReplacement } from '../../lib/editor/mounted-chapter-editor'
 
 export interface RichEditorHandle {
   /** 在光标位置插入 HTML 内容（若有选区则替换选区） */
@@ -47,6 +48,7 @@ export interface RichEditorHandle {
   getEditor: () => Editor | null
   readSurfaceState: () => ChapterEditorSurfaceState | null
   applyHistory: (action: ChapterEditorHistoryAction) => boolean
+  prepareReplacement: (text: string, signal: AbortSignal) => MountedChapterReplacement | null
 }
 
 interface Props {
@@ -384,6 +386,24 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
           selection, undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
       },
       applyHistory: action => Boolean(editor && !editor.isDestroyed && editor.isEditable && !editor.view.composing && editor.commands[action]()),
+      prepareReplacement: (text, signal) => {
+        if (!editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+        const { state } = editor
+        const { selection } = state
+        if (!(selection instanceof TextSelection) || selection.empty) return null
+        const { from, to } = selection
+        const selected = { from, to, text: state.doc.textBetween(from, to, '\n') }
+        const transaction = replaceEditorRangeTextV1(state.tr, selected, text)
+        return {
+          html: getHTMLFromFragment(transaction.doc.content, editor.schema),
+          apply() {
+            if (signal.aborted || editor.isDestroyed || !editor.isEditable || editor.view.composing || editor.state !== state) return false
+            editor.view.dispatch(closeHistory(transaction))
+            editor.view.dispatch(closeHistory(editor.state.tr))
+            return true
+          },
+        }
+      },
     }),
     [editor],
   )

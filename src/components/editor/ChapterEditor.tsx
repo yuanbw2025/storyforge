@@ -1280,8 +1280,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     }
     return registerMountedChapterEditor({ scope: editorWorkspaceScope, chapterId,
       read: () => activeSurface()?.readSurfaceState() ?? null,
-      applyHistory: action => activeSurface()?.applyHistory(action) ?? false })
-  }, [currentChapter?.id, compareSourceHtml, editorWorkspaceScope, manualSaving, markdownCmActive, markdownSwitching, matchesProseView])
+      applyHistory: action => activeSurface()?.applyHistory(action) ?? false,
+      prepareReplacement: (text, signal) => activeSurface()?.prepareReplacement(text, signal) ?? null,
+      flushDrafts: flushChapterDrafts })
+  }, [currentChapter?.id, compareSourceHtml, editorWorkspaceScope, flushChapterDrafts, manualSaving, markdownCmActive, markdownSwitching, matchesProseView])
 
   const outlineNode = currentChapter ? nodes.find(n => n.id === currentChapter.outlineNodeId) : null
   useEffect(() => {

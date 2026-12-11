@@ -4855,16 +4855,31 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
     const redid = await waitForOperation(client, redo.operationId!, 'committed')
     expect(redid.result).toMatchObject({ action: 'redo', chapter: { chapterId: second.chapterId } })
     await expect(editor).toHaveText('岩城下雪。岸边开始结霜。')
+    await simulateMcpReplyLoss(page, redo.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: redo.operationId })).toEqual(redid)
+    await editor.evaluate(element => {
+      const native = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      native.commands.setTextSelection({ from: 1, to: 3 })
+    })
+    const removal = await invoke(client, 'work_editor_replace_selection', { requestKey: 'short-editor-remove-current-selection',
+      chapterId: second.chapterId, expectedEditorRevision: (await editorStatus()).result?.revision, replacement: '' })
+    await expect(dialog.getByLabel('将替换的原文')).toHaveText('岩城')
+    await expect(dialog.getByText('删除这段选中的正文。', { exact: true })).toBeVisible()
+    await approve('确认替换选区')
+    const removed = await waitForOperation(client, removal.operationId!, 'committed')
+    expect(removed.result).toMatchObject({ action: 'replace', chapter: { chapterId: second.chapterId } })
+    await expect(editor).toHaveText('下雪。岸边开始结霜。')
     const currentList = await invoke(client, 'work_chapter_list')
     const savedChapters = currentList.result?.chapters as (typeof first)[]
     expect(savedChapters[0]).toEqual(first)
-    await simulateMcpReplyLoss(page, redo.operationId!)
+    await simulateMcpReplyLoss(page, removal.operationId!)
 
     await page.goto(settings)
     await client.close()
     client = await connect(page, '授权操作当前工作区')
     expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(opened)
     expect(await invoke(client, 'operation_get', { operationId: redo.operationId })).toEqual(redid)
+    expect(await invoke(client, 'operation_get', { operationId: removal.operationId })).toEqual(removed)
     expect((await editorStatus()).state).toBe('not_available')
     expect(await invoke(client, 'work_chapter_list')).toEqual(currentList)
     const latestRequest = { ...request, expectedRevision: savedChapters[1].expectedRevision }
@@ -7723,7 +7738,7 @@ test('MCP exports the native text of the authorized manuscript after disclosure 
   }
 })
 
-test('MCP opens the original manuscript from an outline and saves the native compare-polish version', async ({ page }) => {
+test('MCP saves the native compare-polish version and exports its restored pre-edit manuscript', async ({ page }) => {
   test.setTimeout(110_000)
   await openHome(page)
   const fixture = await page.evaluate(async () => {
@@ -7830,6 +7845,29 @@ test('MCP opens the original manuscript from an outline and saves the native com
     expect(opened.result).toMatchObject({ chapter: savedChapter, created: false, editorOpened: true })
     await expect(page).toHaveURL(new RegExp(`chapter=${fixture.outlineNodeId}$`))
     await expect(page.getByText('他把钥匙抵在门缝。', { exact: true })).toBeVisible()
+
+    await page.goto(settings)
+    await client.close()
+    client = await connect(page, '授权操作当前工作区')
+    const snapshotId = committed.result!.snapshotId as number
+    const snapshot = await invoke(client, 'project_snapshot_get', { snapshotId })
+    expect(snapshot.result).toMatchObject({ label: '对照润色前 · 序章 雾桥' })
+    const restored = await settle(await invoke(client, 'project_snapshot_restore', { snapshotId, sourceSha256: snapshot.result?.sourceSha256,
+      requestKey: 'chapter-compare-restore-copy' }), 'committed')
+    const copy = restored.result?.workspace as { projectId: number; work: { id: number } }
+    expect(copy.projectId).not.toBe(fixture.projectId)
+    expect(copy.work.id).not.toBe(fixture.workId)
+    expect(await chapters()).toEqual([savedChapter])
+    await page.goto('./home/settings?project=' + copy.projectId)
+    await client.close()
+    client = await connect(page, '授权操作当前工作区')
+    const [restoredChapter] = await chapters()
+    expect(restoredChapter.chapterId).not.toBe(original.chapterId)
+    expect((await invoke(client, 'project_snapshot_get', { snapshotId })).state).toBe('not_available')
+    const exported = await settle(await invoke(client, 'work_export_text', { requestKey: 'chapter-compare-export-restored-copy', format: 'text' }), 'completed')
+    const manuscript = (await readMcpAttachment(client, exported.result!.attachment as McpTestAttachment)).toString('utf8')
+    expect(manuscript).toContain('原始草稿里的船工仍在等货。')
+    expect(manuscript).not.toContain('他把钥匙抵在门缝。')
   } finally { await client.close() }
 })
 
@@ -7890,11 +7928,16 @@ test('MCP reads the mounted chapter selection and uses native rich-text and Mark
     expect((await status()).result).toMatchObject({ chapterId: first.chapterId, saved: true, canUndo: false, canRedo: false })
 
     await page.evaluate(() => { (window as Window & { holdChapterAutosave: boolean }).holdChapterAutosave = true })
-    await rich.click()
-    await rich.press('ControlOrMeta+a')
-    await rich.press('ArrowRight')
+    await rich.evaluate(element => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.focus('end')
+    })
+    await expect(rich).toBeFocused()
     await page.keyboard.insertText(richAppend)
-    await rich.press('ControlOrMeta+a')
+    await rich.evaluate(element => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.setTextSelection({ from: 1, to: editor.state.doc.content.size - 1 })
+    })
     await expect.poll(async () => (await status()).result).toMatchObject({ saved: false, selection: 'available', canUndo: true })
     expect((await invoke(client, 'work_editor_read_selection', await inputFor('live-editor-wrong-chapter', other.chapterId))).state).toBe('not_available')
     const cancelled = await invoke(client, 'work_editor_read_selection', await inputFor('live-editor-read-cancel', first.chapterId))
@@ -7939,17 +7982,14 @@ test('MCP reads the mounted chapter selection and uses native rich-text and Mark
 
     await mode('Markdown 源码')
     await expect(markdown).toBeVisible()
-    await markdown.click()
-    await markdown.press('ControlOrMeta+a')
-    await markdown.press('ArrowRight')
+    await markdown.press('ControlOrMeta+End')
     await page.keyboard.insertText(markdownAppend)
     await expect(markdown).toContainText(markdownAppend)
     const staleInput = await inputFor('live-editor-stale-display', first.chapterId)
     await mode('实时预览')
     await expect.poll(async () => (await status()).result).toMatchObject({ mode: 'preview', canUndo: true })
     expect((await invoke(client, 'work_editor_history', { ...staleInput, action: 'undo' })).state).toBe('conflict')
-    await markdown.press('ControlOrMeta+a')
-    await markdown.press('ArrowRight')
+    await markdown.press('ControlOrMeta+End')
     for (let position = 0; position < markdownAppend.length; position++) await markdown.press('ArrowLeft')
     await markdown.press('Shift+ArrowRight')
     await markdown.press('Shift+ArrowRight')
@@ -7985,6 +8025,112 @@ test('MCP reads the mounted chapter selection and uses native rich-text and Mark
     client = await connect(page, '授权读取当前工作区')
     expect((await client.listTools()).tools.map(tool => tool.name)).toContain('storyforge_work_editor_read_selection')
     expect((await invoke(client, 'work_editor_history', markdownRedo.input)).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
+test('MCP replaces only the approved live chapter selection through the native editors', async ({ page }) => {
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const dbModule = '/storyforge/src/lib/db/schema.ts'
+    const [{ createWorkspace }, { db }] = await Promise.all([import(workspaceModule), import(dbModule)]) as
+      [typeof import('../../src/lib/workspace/create-workspace'), typeof import('../../src/lib/db/schema')]
+    const { scope } = await createWorkspace({ name: '正文选区验收', description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 渡口\n原始钟声。\n第二章 夜航\n另一章独有原稿。' })
+    const chapter = await db.chapters.where('projectId').equals(scope.projectId).first()
+    await db.chapters.update(chapter!.id!, { content: '<p>原始钟声。<em>岸边不动。</em></p>' })
+    return scope.projectId
+  })
+  const settings = './home/settings?project=' + projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (name: string) => dialog.getByRole('button', { name, exact: true }).click()
+  const status = () => invoke(client, 'work_editor_status')
+  const rich = page.locator('.tiptap-editor')
+  const markdown = page.locator('.cm-content')
+  const selectRich = (from = 1, to = 3) => rich.evaluate((element, range) => {
+    const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+    editor.commands.setTextSelection(range)
+  }, { from, to })
+  const readSavedHtml = (chapterId: number) => page.evaluate(async id => {
+    const dbModule = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+    return (await db.chapters.get(id))?.content
+  }, chapterId)
+  try {
+    const [first, second] = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; outlineNodeId: number }[]
+    const firstHtml = await readSavedHtml(first.chapterId)
+    const secondHtml = await readSavedHtml(second.chapterId)
+    const opened = await invoke(client, 'work_chapter_open', { requestKey: 'live-replace-open', outlineNodeId: first.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true })
+    await approve('确认执行')
+    await waitForOperation(client, opened.operationId!, 'completed')
+    await expect(rich).toContainText('原始钟声。')
+    await selectRich()
+    const args = async (requestKey: string, replacement: string) => ({ requestKey, chapterId: first.chapterId, replacement,
+      expectedEditorRevision: (await status()).result?.revision })
+    const replacement = '<b>暮色</b>'
+    const originalInput = await args('live-replace-rich', replacement)
+    expect((await invoke(client, 'work_editor_replace_selection', { ...originalInput, requestKey: 'live-replace-other-chapter',
+      chapterId: second.chapterId })).state).toBe('not_available')
+    const cancelled = await invoke(client, 'work_editor_replace_selection', { ...originalInput, requestKey: 'live-replace-cancelled' })
+    expect(cancelled.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+    await expect(rich).toContainText('原始钟声。')
+    const moved = await invoke(client, 'work_editor_replace_selection', { ...originalInput, requestKey: 'live-replace-moved-range' })
+    await expect(dialog.getByLabel('将替换的原文')).toHaveText('原始')
+    await selectRich(3, 5)
+    await approve('确认替换选区')
+    await waitForOperation(client, moved.operationId!, 'conflict')
+    expect(await readSavedHtml(first.chapterId)).toBe(firstHtml)
+    await selectRich()
+    const pending = await invoke(client, 'work_editor_replace_selection', await args('live-replace-rich', replacement))
+    await expect(dialog.getByLabel('将替换的原文')).toHaveText('原始')
+    await expect(dialog.getByLabel('替换为')).toHaveText(replacement)
+    await approve('确认替换选区')
+    const committed = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ action: 'replace', mode: 'richtext', chapter: { chapterId: first.chapterId } })
+    const richHtml = await readSavedHtml(first.chapterId)
+    expect(richHtml).toBe('<p>&lt;b&gt;暮色&lt;/b&gt;钟声。<em>岸边不动。</em></p>')
+    expect(committed.result?.contentHash).toBe(createHash('sha256').update(JSON.stringify(richHtml)).digest('hex'))
+    const undo = await invoke(client, 'work_editor_history', { requestKey: 'live-replace-native-undo', chapterId: first.chapterId,
+      expectedEditorRevision: (await status()).result?.revision, action: 'undo' })
+    await approve('撤销一步')
+    await waitForOperation(client, undo.operationId!, 'committed')
+    expect(await readSavedHtml(first.chapterId)).toBe(firstHtml)
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(committed)
+
+    await selectRich()
+    const oldMode = await args('live-replace-stale-mode', '**晚潮**')
+    await page.getByRole('group', { name: '编辑模式' }).getByRole('button', { name: 'Markdown 源码', exact: true }).click()
+    await expect.poll(async () => (await status()).result).toMatchObject({ mode: 'source' })
+    expect((await invoke(client, 'work_editor_replace_selection', oldMode)).state).toBe('conflict')
+    await markdown.press('ControlOrMeta+Home')
+    await markdown.press('Shift+ArrowRight')
+    await markdown.press('Shift+ArrowRight')
+    const markdownInput = await args('live-replace-markdown', '**晚潮**')
+    const review = await invoke(client, 'work_editor_replace_selection', markdownInput)
+    await expect(dialog.getByLabel('将替换的原文')).toHaveText('原始')
+    await expect(dialog.getByLabel('替换为')).toHaveText('**晚潮**')
+    await approve('确认替换选区')
+    const saved = await waitForOperation(client, review.operationId!, 'committed')
+    expect(saved.result).toMatchObject({ action: 'replace', mode: 'source', chapter: { chapterId: first.chapterId } })
+    expect(await readSavedHtml(first.chapterId)).toBe('<p><strong>晚潮</strong>钟声。<em>岸边不动。</em></p>')
+    expect(await readSavedHtml(second.chapterId)).toBe(secondHtml)
+    await simulateMcpReplyLoss(page, review.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: review.operationId })).toEqual(saved)
+    expect(await invoke(client, 'work_editor_replace_selection', markdownInput)).toEqual(saved)
+    expect((await invoke(client, 'work_editor_replace_selection', { ...markdownInput, replacement: '' })).state).toBe('conflict')
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权读取当前工作区')
+    expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_editor_replace_selection')
+    expect((await invoke(client, 'work_editor_replace_selection', markdownInput)).state).toBe('not_available')
   } finally { await client.close() }
 })
 

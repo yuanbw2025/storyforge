@@ -5,7 +5,7 @@ import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, type Decoration
 import { AuthoringDocumentAdapterV1, type AuthoringPasteDraftV1, type AuthoringSelectionSnapshotV1 } from './authoring-document-adapter'
 import { parseAuthoringHtmlV1 } from './authoring-html-blocks'
 import { findEditorEntityMatches, filterEditorEntityReferences, type EditorEntityReference } from './entity-reference'
-import type { ChapterEditorHistoryAction, ChapterEditorSurfaceState } from './mounted-chapter-editor'
+import type { ChapterEditorHistoryAction, ChapterEditorSurfaceState, MountedChapterReplacement } from './mounted-chapter-editor'
 
 /** 投影给既有 FloatingToolbar 的选区快照（PM 坐标，不是 CM 源坐标）。 */
 export interface ToolbarSelectionProjectionV1 {
@@ -415,6 +415,20 @@ export class AuthoringMarkdownViewV1 {
     this.assertLive()
     if (this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return false
     return (action === 'undo' ? undo : redo)(this.view)
+  }
+
+  async prepareReplacement(text: string, signal: AbortSignal): Promise<MountedChapterReplacement | null> {
+    if (!this.readSurfaceState()?.selection) return null
+    const { doc, selection } = this.view.state
+    const draft = await this.preparePaste(text, signal)
+    return {
+      html: draft.previewHtml,
+      apply: () => {
+        if (signal.aborted || !this.readSurfaceState()?.selection || this.view.state.doc !== doc || !this.view.state.selection.eq(selection)) return false
+        this.commitPaste(draft)
+        return true
+      },
+    }
   }
 
   getSelectionSnapshot() {

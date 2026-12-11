@@ -222,6 +222,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
   storyforge_work_editor_history: '执行原生正文撤销或重做',
+  storyforge_work_editor_replace_selection: '替换当前正文选区',
   storyforge_work_layout_change: '调整当前作品的可见侧栏',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
   storyforge_work_outline_read: '披露已保存的大纲摘要',
@@ -3898,7 +3899,15 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.liveEditor.selection ? <>
         <p>{approval.liveEditor.saved ? (zh ? '已保存正文的选区' : 'Selection from the saved chapter') : (zh ? '编辑中草稿的选区' : 'Selection from the live draft')}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-          aria-label={zh ? '将共享的选中文字' : 'Selected text to share'}>{approval.liveEditor.selection.text}</pre>
+          aria-label={approval.liveEditor.action === 'replace' ? (zh ? '将替换的原文' : 'Original text to replace')
+            : (zh ? '将共享的选中文字' : 'Selected text to share')}>{approval.liveEditor.selection.text}</pre>
+        {approval.liveEditor.replacement !== undefined && <>
+          <p>{approval.liveEditor.replacement === '' ? (zh ? '删除这段选中的正文。' : 'Delete the selected text.')
+            : approval.liveEditor.mode === 'richtext' ? (zh ? '以纯文本替换' : 'Replace with plain text')
+            : (zh ? '以 Markdown 替换' : 'Replace with Markdown')}</p>
+          {approval.liveEditor.replacement !== '' && <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+            aria-label={zh ? '替换为' : 'Replacement text'}>{approval.liveEditor.replacement}</pre>}
+        </>}
       </> : <p>{approval.liveEditor.action === 'undo'
         ? (zh ? '在当前编辑器撤销一步，结果进入正文的自动保存流程。' : 'Undo one step in this editor. The chapter’s normal autosave handles the result.')
         : (zh ? '在当前编辑器重做一步，结果进入正文的自动保存流程。' : 'Redo one step in this editor. The chapter’s normal autosave handles the result.')}</p>}
@@ -4465,6 +4474,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
+              replace: zh ? '确认替换选区' : 'Replace selection',
               undo: zh ? '撤销一步' : 'Undo one step', redo: zh ? '重做一步' : 'Redo one step' })[approval.liveEditor.action]
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')

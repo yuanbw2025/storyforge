@@ -3085,11 +3085,12 @@ export class McpApplication {
     }
     const mediaScan = this.productMediaScans.get(row.id)
     if (row.state === 'running' && mediaScan) return { ...result, result: { progress: mediaScan.progress } }
-    if (row.name === 'storyforge_work_editor_history' && ['running', 'needs_verification'].includes(row.state)) {
+    if ((row.name === 'storyforge_work_editor_history' || row.name === 'storyforge_work_editor_replace_selection')
+      && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       if (row.nativeEditorHistory) {
-        const { recoverMcpLiveChapterHistory } = await import('./live-chapter-editor')
-        const actual = await recoverMcpLiveChapterHistory(this.auth, await readAuthorizedWorkspace(this.auth), row.nativeEditorHistory)
+        const { recoverMcpLiveChapterEdit } = await import('./live-chapter-editor')
+        const actual = await recoverMcpLiveChapterEdit(this.auth, await readAuthorizedWorkspace(this.auth), row.nativeEditorHistory)
         if (actual) {
           const state = row.nativeEditorHistory.savedEditorResult ? 'completed' : 'committed'
           await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state,
@@ -5182,6 +5183,7 @@ export class McpApplication {
     let liveEditor: PreparedMcpLiveChapterEditor | undefined
     let workshopWorkflow: McpWorkshopWorkflowPreparation | undefined
     const isLiveEditorCommand = command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
+      || command.name === 'storyforge_work_editor_replace_selection'
     if (command.name === 'storyforge_extension_workflow_copy') {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
@@ -9035,14 +9037,15 @@ export class McpApplication {
         if (!await update({ state: 'completed', result })) throw new Error('Clipboard result could not be recorded.')
         return
       }
-      if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history') {
+      if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
+        || command.name === 'storyforge_work_editor_replace_selection') {
         if (!pending.liveEditor) throw mcpUnavailable()
         const approved = pending.liveEditor
         const operations = await import('./live-chapter-editor')
-        if (command.name === 'storyforge_work_editor_history') {
-          const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterHistory(this.auth,
+        if (command.name !== 'storyforge_work_editor_read_selection') {
+          const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterEdit(this.auth,
             await readAuthorizedWorkspace(this.auth), command.args, approved, async nativeEditorHistory => {
-              if (!await update({ nativeEditorHistory })) throw new Error('Native editor history receipt write failed.')
+              if (!await update({ nativeEditorHistory })) throw new Error('Native editor save receipt write failed.')
             }))
           await update({ state: outcome.state, result: outcome.result, message: outcome.message })
         } else {
@@ -9289,7 +9292,7 @@ export class McpApplication {
         || command.name === 'storyforge_open_world_creator_brief_confirm'
         || command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_change'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
-        || command.name === 'storyforge_work_editor_history'
+        || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'
         || command.name === 'storyforge_work_outline_write'

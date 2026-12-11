@@ -3,6 +3,11 @@ import type { LongformMarkdownEditorModeV1 } from './longform-markdown-session'
 
 export type ChapterEditorHistoryAction = 'undo' | 'redo'
 
+export interface MountedChapterReplacement {
+  html: string
+  apply(): boolean
+}
+
 export interface ChapterEditorSurfaceState {
   instance: object
   document: object
@@ -21,6 +26,8 @@ interface MountedChapterEditor {
   chapterId: number
   read(): ChapterEditorSurfaceState | null
   applyHistory(action: ChapterEditorHistoryAction): boolean
+  prepareReplacement(text: string, signal: AbortSignal): MountedChapterReplacement | null | Promise<MountedChapterReplacement | null>
+  flushDrafts(): Promise<void>
 }
 
 const mountedChapterEditors = new Set<MountedChapterEditor>()

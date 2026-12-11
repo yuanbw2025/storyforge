@@ -1,5 +1,5 @@
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { EditorState, TextSelection } from '@tiptap/pm/state'
+import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state'
 import { DOMParser as ProseMirrorDOMParser } from '@tiptap/pm/model'
 import type { SelectionSnapshotV1 } from '../agent/run/selection-edit-durable'
 import { htmlToPlainText, plainTextToHtml } from '../utils/html'
@@ -61,7 +61,17 @@ export function resolveSelectionEditTargetV1(sourceHtml: string, target: Selecti
   return { ...match, text: target.text, sourceHtml }
 }
 
-/** Apply a literal replacement in the native rich-text transaction while preserving other blocks. */
+export function replaceEditorRangeTextV1(transaction: Transaction, selection: Omit<SelectionSnapshotV1, 'sourceHtml'>, text: string): Transaction {
+  const { doc } = transaction
+  requireExactRange(doc, selection)
+  if (/\r|\n/.test(text)) {
+    const literal = parseAuthoringHtmlV1(plainTextToHtml(text)).dom
+    return transaction.replaceRange(selection.from, selection.to, ProseMirrorDOMParser.fromSchema(doc.type.schema).parseSlice(literal))
+  }
+  return transaction.insertText(text, selection.from, selection.to)
+}
+
+/** Preview a literal replacement in the native rich-text transaction while preserving other blocks. */
 export function previewSelectionEditReplacementV1(selection: SelectionSnapshotV1, text: string, wholeChapter = false): string {
   if (wholeChapter) {
     const current = resolveSelectionEditTargetV1(selection.sourceHtml, { kind: 'chapter' })
@@ -69,12 +79,6 @@ export function previewSelectionEditReplacementV1(selection: SelectionSnapshotV1
     return plainTextToHtml(text)
   }
   const editor = new AuthoringRichTextSessionV1(selection.sourceHtml)
-  const doc = editor.getDocument()
-  requireExactRange(doc, selection)
-  const transaction = EditorState.create({ doc }).tr
-  if (/\r|\n/.test(text)) {
-    const literal = parseAuthoringHtmlV1(plainTextToHtml(text)).dom
-    transaction.replaceRange(selection.from, selection.to, ProseMirrorDOMParser.fromSchema(doc.type.schema).parseSlice(literal))
-  } else transaction.insertText(text, selection.from, selection.to)
+  const transaction = replaceEditorRangeTextV1(EditorState.create({ doc: editor.getDocument() }).tr, selection, text)
   return editor.applyTransaction(transaction)?.html ?? selection.sourceHtml
 }

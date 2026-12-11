@@ -119,7 +119,8 @@ export interface McpReceipt {
   nativeComicRecoveryOperationId?: string
   nativeComicImageRequest?: { hash: string; count: number }
   nativeChapterOpening?: import('./chapter-opening').McpChapterOpeningIntent
-  nativeEditorHistory?: import('./live-chapter-editor').McpEditorHistoryIntent
+  // Retain the persisted key for existing undo/redo receipts.
+  nativeEditorHistory?: import('./live-chapter-editor').McpEditorSaveIntent
   nativeProseChapterId?: number
   nativeParentRunId?: number
   nativeRunId?: number

@@ -615,6 +615,7 @@ export interface McpToolArguments {
   storyforge_work_editor_status: Record<string, never>
   storyforge_work_editor_read_selection: RequestKey & { chapterId: number; expectedEditorRevision: string }
   storyforge_work_editor_history: RequestKey & { chapterId: number; expectedEditorRevision: string; action: 'undo' | 'redo' }
+  storyforge_work_editor_replace_selection: RequestKey & { chapterId: number; expectedEditorRevision: string; replacement: string }
   storyforge_work_layout_get: { panel: 'outline' | 'chapters' }
   storyforge_work_layout_change: RequestKey & ExpectedRevision & McpToolArguments['storyforge_work_layout_get'] & {
     change: { kind: 'expand' | 'collapse' } | { kind: 'resize'; width: number } }
