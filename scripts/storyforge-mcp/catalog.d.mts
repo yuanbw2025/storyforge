@@ -27,6 +27,12 @@ import type { NoteColor } from '../../src/lib/types/note'
 import type { ChapterStatus } from '../../src/lib/types/outline'
 
 type WorkNoteTarget = { kind: 'chapter-author'; chapterId: number } | { kind: 'sticky'; noteId: number }
+type ShortNovelAuthoringStage = Extract<ShortNovelArtifactKindV1, 'brief' | 'story-design' | 'scene-plan' | 'continuity-review'>
+type ShortNovelAuthoringChange =
+  | { type: Exclude<ShortNovelAuthoringStage, 'scene-plan'>; value: Record<string, Json> }
+  | { type: 'scene-plan'; value: Record<string, Json>[] }
+  | { type: 'decide-issue'; issueKey: string; decision: 'resolved' | 'dismissed' }
+  | { type: 'reopen' }
 type WorkNoteChange =
   | { kind: 'save-chapter-author'; chapterId: number; expectedRevision: string; text: string }
   | { kind: 'create-sticky'; chapterId?: number; text: string; color?: NoteColor }
@@ -1053,6 +1059,8 @@ export interface McpToolArguments {
   storyforge_worldview_candidate_reject: RequestKey & WorldviewCandidate
   storyforge_short_novel_release_preview: Record<string, never>
   storyforge_short_novel_get: Record<string, never>
+  storyforge_short_novel_authoring_read: RequestKey & { sourceHash: string; stage: ShortNovelAuthoringStage }
+  storyforge_short_novel_authoring_write: RequestKey & { sourceHash: string; change: ShortNovelAuthoringChange }
   storyforge_short_novel_candidate_generate: RequestKey & {
     stage: ShortNovelArtifactKindV1; sourceHash: string; authorInstruction?: string; chapterKey?: string; issueKey?: string
   }

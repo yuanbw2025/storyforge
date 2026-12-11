@@ -300,6 +300,8 @@ interface PendingRequest {
   coverImageReview?: McpCoverImageReview
   reviewedCoverRouteHash?: string
   shortNovel?: ShortNovelConsent
+  shortNovelAuthoring?: import('./short-novel-authoring').ShortNovelAuthoringReview
+  shortNovelAuthoringHash?: string
   shortNovelExpansion?: McpShortNovelExpansionReview
   workspaceDeletion?: McpWorkspaceDeletionReview
   worldWorkSelection?: McpWorldWorkSelectionReview
@@ -475,6 +477,7 @@ export interface McpApproval {
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
+  shortNovelAuthoring?: import('./short-novel-authoring').ShortNovelAuthoringReview
   shortNovelExpansion?: McpShortNovelExpansionReview
   workspaceDeletion?: McpWorkspaceDeletionReview
   worldWorkSelection?: McpWorldWorkSelectionReview
@@ -767,7 +770,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: modelPreview(model ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -789,6 +792,7 @@ export class McpApplication {
       } : undefined,
       atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
       shortNovel,
+      shortNovelAuthoring,
       worldview,
       adaptation,
       document,
@@ -3009,6 +3013,11 @@ export class McpApplication {
     if (row.name === 'storyforge_work_outline_write') {
       const { recoverMcpOutlineWrite } = await import('./outline')
       const actual = await recoverMcpOutlineWrite(await readAuthorizedWorkspace(this.auth), row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
+    if (row.name === 'storyforge_short_novel_authoring_write') {
+      const { recoverMcpShortNovelAuthoring } = await import('./short-novel-authoring')
+      const actual = await recoverMcpShortNovelAuthoring(await readAuthorizedWorkspace(this.auth), row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
     if (row.name === 'storyforge_work_scene_outline_write') {
@@ -5408,6 +5417,14 @@ export class McpApplication {
       await requireMcpShortNovelPublish(owner, command.args)
       pending.target = [owner.work.title, command.args.label].filter(Boolean).join(' / ')
     }
+    if (command.name === 'storyforge_short_novel_authoring_read' || command.name === 'storyforge_short_novel_authoring_write') {
+      const { prepareMcpShortNovelAuthoring } = await import('./short-novel-authoring')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, reviewHash } = await prepareMcpShortNovelAuthoring(owner, command.args)
+      pending.target = owner.work.title
+      pending.shortNovelAuthoring = review
+      pending.shortNovelAuthoringHash = reviewHash
+    }
     if (command.name === 'storyforge_short_novel_candidate_generate') {
       const { checkMcpShortNovelGeneration } = await import('./short-novel')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -6078,6 +6095,7 @@ export class McpApplication {
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish'
+        || command.name === 'storyforge_short_novel_authoring_write'
         || command.name === 'storyforge_short_novel_expand'
         || command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || command.name === 'storyforge_device_usage_clear'
         || command.name === 'storyforge_device_account_control'
@@ -8405,6 +8423,24 @@ export class McpApplication {
     if (command.name === 'storyforge_short_novel_release_publish') {
       const { publishMcpShortNovel } = await import('./short-novel')
       return { state: 'committed', result: await publishMcpShortNovel(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_short_novel_authoring_read') {
+      const { prepareMcpShortNovelAuthoring } = await import('./short-novel-authoring')
+      const { data, review, reviewHash } = await prepareMcpShortNovelAuthoring(owner, command.args)
+      if (reviewHash !== pending.shortNovelAuthoringHash) {
+        throw new McpActionError('conflict', 'The short-novel form or draft changed during author approval.')
+      }
+      await assertWorkspaceCommitAuthority(this.auth)
+      const blob = new Blob([review.detail], { type: 'application/json' })
+      const attachment = await this.attachments.add(blob, 'short-novel-' + data.stage + '.json', this.auth.signal)
+      try { await assertWorkspaceCommitAuthority(this.auth) }
+      catch (error) { this.attachments.release(attachment.id); throw error }
+      return { state: 'completed', result: { stage: data.stage, sourceHash: data.sourceHash, productionRevision: data.productionRevision, attachment } }
+    }
+    if (command.name === 'storyforge_short_novel_authoring_write') {
+      if (!pending.shortNovelAuthoringHash) throw mcpUnavailable()
+      const { writeMcpShortNovelAuthoring } = await import('./short-novel-authoring')
+      return { state: 'committed', result: await writeMcpShortNovelAuthoring(owner, this.auth, command.args, row.id, pending.shortNovelAuthoringHash) }
     }
     if (command.name === 'storyforge_short_novel_candidate_generate') {
       const { generateMcpShortNovel } = await import('./short-novel')

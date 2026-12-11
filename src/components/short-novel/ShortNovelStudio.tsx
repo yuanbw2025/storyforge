@@ -5,7 +5,6 @@ import type {
   CreationReleaseV1,
   Project,
   ShortNovelBriefV1,
-  ShortNovelChapterPlanV1,
   ShortNovelProductionV1,
   ShortNovelReviewV1,
   ShortNovelStoryDesignV1,
@@ -40,7 +39,7 @@ import {
 import { isAIConfigReady, getAIConfigRequiredMessage } from '../../lib/ai/config-readiness'
 import { useAIConfigStore } from '../../stores/ai-config'
 import ShortNovelFields from './ShortNovelFields'
-import { readShortAuthorDraft, saveShortAuthorDraft } from '../../lib/short-novel/author-drafts'
+import { readShortAuthorDraft, readShortNovelChapterPlanFormV1, saveShortAuthorDraft, shortNovelAuthorDraftKeyV1 } from '../../lib/short-novel/author-drafts'
 import { queueCandidateDraftV1, flushCandidateDraftsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { walkOutlineChaptersInCanonicalOrder } from '../../lib/outline/canonical-outline-walk'
@@ -95,26 +94,6 @@ function designDraft(): ShortNovelStoryDesignV1 {
   return { version: 1, protagonist: '', desire: '', pressure: '', escalation: [], irreversibleTurn: '', climaxChoice: '', endingImage: '', aftertaste: '', thematicQuestion: '' }
 }
 
-function planDraft(snapshot: ShortNovelManuscriptSnapshotV1): ShortNovelChapterPlanV1[] {
-  const base = Math.floor(snapshot.work.targetWordCount / Math.max(1, snapshot.chapters.length))
-  const valueAfter = (summary: string, label: string) => summary.split('\n').find(line => line.startsWith(`${label}：`))?.slice(label.length + 1).trim() ?? ''
-  return snapshot.chapters.map((chapter, index) => {
-    const saved = {
-      purpose: valueAfter(chapter.summary, '目标'),
-      openingPressure: valueAfter(chapter.summary, '开场压力'),
-      conflict: valueAfter(chapter.summary, '冲突'),
-      turn: valueAfter(chapter.summary, '转折'),
-      exitState: valueAfter(chapter.summary, '离场状态'),
-      viewpoint: valueAfter(chapter.summary, '视角'),
-      targetWordCount: Number(valueAfter(chapter.summary, '字数预算')),
-    }
-    if (saved.purpose && saved.openingPressure && saved.conflict && saved.turn && saved.exitState && saved.viewpoint && Number.isInteger(saved.targetWordCount) && saved.targetWordCount >= 500) {
-      return { stableKey: chapter.stableKey, order: index, title: chapter.title, ...saved }
-    }
-    return { stableKey: chapter.stableKey, order: index, title: chapter.title, purpose: '', viewpoint: '', openingPressure: '', conflict: '', turn: '', exitState: '', targetWordCount: index === snapshot.chapters.length - 1 ? snapshot.work.targetWordCount - base * index : base }
-  })
-}
-
 function reviewDraft(): ShortNovelReviewV1 { return { version: 1, summary: '', strengths: [], issues: [] } }
 
 export default function ShortNovelStudio({ project, scope, activeStage, onStageChange, structured = false, initialOutlineNodeId }: Props) {
@@ -166,7 +145,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     return () => { cancelled = true; activeGeneration.current?.abort() }
   }, [reload, scope, activeStage])
 
-  const draftKey = `${stage}:r${production?.revision ?? 0}`
+  const draftKey = shortNovelAuthorDraftKeyV1(stage, production?.revision ?? 0)
   const loadedOwner = production?.projectId === scope.projectId && production.worldId === scope.worldId
     && production.workId === scope.workId && snapshot?.work.id === scope.workId
     && snapshot.work.projectId === scope.projectId && snapshot.work.worldId === scope.worldId
@@ -180,7 +159,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     draftRead.current = request
     const initialEdit = editRevision.current
     setInstruction('')
-    const initial = stage === 'brief' ? production.brief ?? briefDraft(snapshot) : stage === 'design' ? production.storyDesign ?? designDraft() : stage === 'plan' ? planDraft(snapshot) : stage === 'review' ? reviewDraft() : {}
+    const initial = stage === 'brief' ? production.brief ?? briefDraft(snapshot) : stage === 'design' ? production.storyDesign ?? designDraft() : stage === 'plan' ? readShortNovelChapterPlanFormV1(snapshot) : stage === 'review' ? reviewDraft() : {}
     setEditorText(JSON.stringify(initial, null, 2))
     void readShortAuthorDraft(scope, draftKey).then(saved => {
       if (draftRead.current === request && initialEdit === editRevision.current && saved) { const draft = JSON.parse(saved); setEditorText(draft.text); setInstruction(draft.instruction ?? '') }

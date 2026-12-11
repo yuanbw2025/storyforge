@@ -494,6 +494,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_worldview_run_received_read: '披露选定世界观运行的已接收模型文本',
   storyforge_worldview_run_end: '结束选定的世界观运行并保留证据',
   storyforge_short_novel_release_publish: '发布短篇的本机版本',
+  storyforge_short_novel_authoring_read: '读取短篇创作表单',
+  storyforge_short_novel_authoring_write: '确认短篇创作修改',
   storyforge_short_novel_candidate_generate: '生成短篇创作候选',
   storyforge_short_novel_candidate_read: '读取选定的短篇创作候选',
   storyforge_short_novel_candidate_adopt: '采纳选定的短篇创作候选',
@@ -2089,6 +2091,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.shortNovel.authorInstruction && <p>{approval.shortNovel.authorInstruction}</p>}
       {approval.shortNovel.sourceHash && <p className="break-all">{zh ? '短篇来源校验' : 'Short novel source hash'} <code>{approval.shortNovel.sourceHash}</code></p>}
     </div>}
+    {approval.shortNovelAuthoring && <div className="mt-2 space-y-2 text-sm">
+      <p className="font-medium">{approval.shortNovelAuthoring.action === 'reopen'
+        ? (zh ? '重新打开草稿' : 'Reopen draft')
+        : approval.shortNovelAuthoring.action === 'decide-issue'
+          ? (zh ? '处理审校问题' : 'Decide review issue')
+          : (zh ? SHORT_NOVEL_STAGES[approval.shortNovelAuthoring.stage] : approval.shortNovelAuthoring.stage)}</p>
+      <p>{approval.shortNovelAuthoring.action === 'read'
+        ? (zh ? '确认后向已授权的客户端发送下方表单内容。' : 'Approval shares the form below with the authorized client.')
+        : (zh ? '确认后先保存项目快照，再通过短篇工作台保存修改。' : 'Approval saves a workspace snapshot, then applies the change through the short-novel workbench.')}</p>
+      <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words">{approval.shortNovelAuthoring.detail}</pre>
+    </div>}
     {approval.worldview && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{[approval.worldview.field, approval.worldview.worldGroupName, approval.worldview.mode].filter(Boolean).join(' · ')}</p>
       {approval.worldview.instruction && <p>{approval.worldview.instruction}</p>}
@@ -2648,10 +2661,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         onReview()
         navigate(productionReview.visualReviewPath!)
       }}>{zh ? '在漫画预览查看实际成图' : 'Inspect the original art in comic preview'}</button>}
-      {approval.shortNovel && <button type="button" className="lf-action" onClick={() => {
+      {(approval.shortNovel || approval.shortNovelAuthoring) && <button type="button" className="lf-action" onClick={() => {
         dialog.current?.close()
         onReview()
-        navigate(approval.shortNovel!.path)
+        navigate((approval.shortNovelAuthoring ?? approval.shortNovel)!.path)
       }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean(filePicker && !approval.file) ||
         (choosingReferenceSource && !referenceRightsConfirmed) ||

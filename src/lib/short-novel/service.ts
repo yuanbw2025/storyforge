@@ -1,6 +1,6 @@
 import Dexie from 'dexie'
 import { db } from '../db/schema'
-import { hashCanonicalValue, canonicalStringify } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1, canonicalStringify } from '../agent/run/hash'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
 import { buildBestChapterByOutlineMap, chapterContentWordCount } from '../chapters/selectors'
 import { countWords, htmlToPlainText, plainTextToHtml } from '../utils/html'
@@ -148,6 +148,7 @@ export async function ensureShortNovelProductionV1(scope: WorkspaceScope): Promi
 }
 
 export async function buildShortNovelManuscriptSnapshotV1(scope: WorkspaceScope): Promise<ShortNovelManuscriptSnapshotV1> {
+  const digest = Dexie.currentTransaction ? hashCanonicalValueInTransactionV1 : hashCanonicalValue
   const [work, outlineNodes, chapterRows] = await Promise.all([
     db.works.get(scope.workId),
     readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
@@ -168,7 +169,7 @@ export async function buildShortNovelManuscriptSnapshotV1(scope: WorkspaceScope)
       summary: node.summary,
       contentHtml,
       wordCount: chapter ? chapterContentWordCount(chapter) : 0,
-      contentHash: await hashCanonicalValue({ title: node.title, summary: node.summary, contentHtml }),
+      contentHash: await digest({ title: node.title, summary: node.summary, contentHtml }),
     })
   }
   const source = {
@@ -180,7 +181,7 @@ export async function buildShortNovelManuscriptSnapshotV1(scope: WorkspaceScope)
     work,
     outlineNodes,
     chapters,
-    manuscriptHash: await hashCanonicalValue(source),
+    manuscriptHash: await digest(source),
     sourceJson,
     anomalies: walk.anomalies.map(item => item.detail),
   }

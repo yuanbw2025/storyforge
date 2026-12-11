@@ -1,7 +1,7 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
-import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import {
   adoptShortNovelCandidateV1, generateShortNovelCandidateV1, listShortNovelTasksV1, readPendingShortNovelCandidateV1,
   readShortNovelCandidateByRunV1, readShortNovelDecisionEvidenceV1, readShortNovelRunSourceV1,
@@ -18,7 +18,7 @@ import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError,
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 import type { McpReceipt, McpResult } from './receipts'
 
-function assertShortNovel(owner: WorkspaceOwnershipResolution) {
+export function assertShortNovel(owner: WorkspaceOwnershipResolution) {
   if (owner.project.workspacePurpose !== 'independent-work' || owner.work.kind !== 'novel' || owner.work.novelProfile !== 'short') {
     throw mcpUnavailable()
   }
@@ -29,7 +29,7 @@ const shortNovelCandidateViews = {
   'continuity-review': 'review', 'targeted-rewrite': 'editor',
 } as const
 
-function shortNovelPath(owner: WorkspaceOwnershipResolution, kind: keyof typeof shortNovelCandidateViews) {
+export function shortNovelPath(owner: WorkspaceOwnershipResolution, kind: keyof typeof shortNovelCandidateViews) {
   return '/short/' + shortNovelCandidateViews[kind] + '?project=' + owner.scope.projectId
 }
 
@@ -42,8 +42,8 @@ function candidateMetadata(owner: WorkspaceOwnershipResolution, run: AgentRunSna
   }
 }
 
-function shortNovelSourceHash(production: { revision: number }, manuscriptHash: string) {
-  return hashCanonicalValue({ productionRevision: production.revision, manuscriptHash })
+export function shortNovelSourceHash(production: { revision: number }, manuscriptHash: string) {
+  return hashCanonicalValueInTransactionV1({ productionRevision: production.revision, manuscriptHash })
 }
 
 export async function readMcpShortNovelStatus(owner: WorkspaceOwnershipResolution) {
@@ -56,7 +56,7 @@ export async function readMcpShortNovelStatus(owner: WorkspaceOwnershipResolutio
   const current = await readShortNovelProductionV1(owner.scope)
   if (current?.revision !== production.revision) throw new McpActionError('conflict', 'The short novel changed during the status read.')
   return {
-    phase: production.phase, productionRevision: production.revision, sourceHash: await shortNovelSourceHash(production, manuscript.manuscriptHash),
+    phase: production.phase, productionRevision: production.revision, sourceHash: shortNovelSourceHash(production, manuscript.manuscriptHash),
     manuscriptHash: manuscript.manuscriptHash, briefConfirmed: Boolean(production.briefConfirmedAt),
     designConfirmed: Boolean(production.designConfirmedAt),
     planConfirmed: Boolean(production.planConfirmedHash && production.planConfirmedHash === await shortNovelPlanHashV1(production, manuscript)),
@@ -80,7 +80,7 @@ export async function checkMcpShortNovelGeneration(owner: WorkspaceOwnershipReso
   const { production, manuscript } = await readShortNovelRunSourceV1({
     ...input, scope: owner.scope, artifactKind: input.stage, existingOnly: true,
   }).catch(() => { throw new McpActionError('conflict', 'Review this stage’s prerequisites and target in StoryForge.') })
-  const currentSourceHash = await shortNovelSourceHash(production, manuscript.manuscriptHash)
+  const currentSourceHash = shortNovelSourceHash(production, manuscript.manuscriptHash)
   if (currentSourceHash !== input.sourceHash || production.phase === 'complete') {
     throw new McpActionError('conflict', 'Read the current short novel state before requesting generation.')
   }

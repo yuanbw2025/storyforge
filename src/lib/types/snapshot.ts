@@ -5,6 +5,7 @@ import type { ScreenplaySceneStatus } from './screenplay'
 import type { AdaptationPlanningStageV1 } from './adaptation'
 import type { ComicEditorChangeV1, ComicPageStatus, ComicPanelStatus } from './comic'
 import type { MotionDramaProductionPhaseV1, MotionDramaPromptStageV1 } from './motion-drama'
+import type { ShortNovelProductionV1 } from './short-novel'
 
 export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
@@ -161,6 +162,9 @@ export interface SnapshotAuthorEditReceiptV1 {
     action: 'upload' | 'select' | 'remove'; selectedKey: string | null; contentHash: string | null; removedVersionIds: number[] }
   motionDramaReview?: { productionId: number; adaptationId: number; productionRevision: number; episodeNumber: number;
     issueId: number; issueKey: string; status: 'resolved' | 'dismissed' }
+  shortNovelAuthoring?: { productionId: number; productionRevision: number; phase: ShortNovelProductionV1['phase'];
+    action: 'brief' | 'story-design' | 'scene-plan' | 'continuity-review' | 'decide-issue' | 'reopen';
+    sourceHash: string; currentReleaseId: number | null; issue?: { issueKey: string; status: 'resolved' | 'dismissed' } }
   motionDramaPrompt?: { productionId: number; adaptationId: number; productionRevision: number; episodeNumber: number; stage: MotionDramaPromptStageV1;
     action: 'save' | 'restore' | 'reset' | 'set-instruction'; overrideScope: 'work' | 'episode'; resolvedFrom: 'built-in' | 'work' | 'episode';
     overrideRevision: number | null; historyCount: number; promptHash: string; authorInstructionHash: string | null }

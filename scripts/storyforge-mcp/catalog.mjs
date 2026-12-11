@@ -115,6 +115,20 @@ const atlasLayers = z.strictObject(Object.fromEntries([
   'scaleBar', 'vignette', 'mountains', 'forests', 'fortresses', 'walls', 'passages', 'rifts', 'waterBodies',
 ].map(layer => [layer, z.boolean().optional()])))
 const shortNovelStage = z.enum(['brief', 'story-design', 'scene-plan', 'chapter-draft', 'continuity-review', 'targeted-rewrite'])
+const shortNovelAuthoringStage = shortNovelStage.extract(['brief', 'story-design', 'scene-plan', 'continuity-review'])
+const shortNovelForm = z.record(z.string(), z.json())
+const shortNovelAuthoringChange = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('brief'), value: shortNovelForm.describe(
+    'Version 1 form with premise, coreChange, dominantEmotion, pointOfView (first-person, third-limited or third-omniscient), tense (past or present), audience, storyPromise, mustKeep and forbidden arrays, targetWordCount and chapterCount.') }),
+  z.strictObject({ type: z.literal('story-design'), value: shortNovelForm.describe(
+    'Version 1 form with protagonist, desire, pressure, escalation array, irreversibleTurn, climaxChoice, endingImage, aftertaste and thematicQuestion.') }),
+  z.strictObject({ type: z.literal('scene-plan'), value: z.array(shortNovelForm).describe(
+    'One card per existing chapter, with chapter-N stableKey, zero-based order, title, purpose, viewpoint, openingPressure, conflict, turn, exitState and targetWordCount.') }),
+  z.strictObject({ type: z.literal('continuity-review'), value: shortNovelForm.describe(
+    'Version 1 review with summary, strengths and issues. Each issue has stableKey, severity, category, chapterKeys, evidence quoting the saved manuscript, problem, suggestion and status set to open.') }),
+  z.strictObject({ type: z.literal('decide-issue'), issueKey: z.string().trim().min(1), decision: z.enum(['resolved', 'dismissed']) }),
+  z.strictObject({ type: z.literal('reopen') }),
+])
 const shortNovelCandidate = { runId: id, candidateHash: hash }
 const worldviewField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/), worldGroupId: id.optional() }
 const storyCoreField = { field: z.string().regex(/^[a-z][a-zA-Z]{0,79}$/) }
@@ -2892,6 +2906,12 @@ const registry = Object.freeze({
   storyforge_short_novel_get: tool(workspace, 'Read the short novel’s native authoring state',
     'Read the current production phase, exact source hash, chapter identities, review issue status and pending candidate.',
     {}, { readOnlyHint: true }),
+  storyforge_short_novel_authoring_read: tool(workspace, 'Read a short novel authoring form',
+    'After author approval, read the exact saved creative intent, story design, chapter cards or continuity review, along with the current Work-owned draft for that form. Get sourceHash from storyforge_short_novel_get.',
+    { requestKey, sourceHash: hash, stage: shortNovelAuthoringStage }, { readOnlyHint: true }),
+  storyforge_short_novel_authoring_write: tool(author, 'Confirm a short novel authoring change',
+    'Use the sourceHash from storyforge_short_novel_get. The author reviews the exact proposed form, issue decision or draft reopening. Save a native snapshot, apply the normal workbench action and return the committed state. Reopening keeps the frozen version available.',
+    { requestKey, sourceHash: hash, change: shortNovelAuthoringChange }, { destructiveHint: true }),
   storyforge_short_novel_candidate_generate: tool(author, 'Generate a registered short-novel candidate',
     'Ask the author to confirm the model, stage and exact saved source. Use chapterKey for chapter drafting and targeted rewriting, and supply an open issueKey for a rewrite. Poll the native run for a candidate.',
     { requestKey, stage: shortNovelStage, sourceHash: hash, authorInstruction: z.string().trim().max(10_000).optional(),

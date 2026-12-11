@@ -7572,6 +7572,163 @@ test('MCP uses the native longform worldview source, candidate revisions and ado
   }
 })
 
+test('MCP confirms native short-novel forms, resolves review issues and reopens the saved draft', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const url = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(url) as typeof import('../../src/lib/workspace/create-workspace')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 5000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'short' })
+    return { scope: (await create('留灯的信使')).scope, other: (await create('独立的短篇对照作')).scope }
+  })
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  await page.goto(settings(fixture.scope.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const current = async () => {
+    const response = await invoke(client, 'short_novel_get')
+    expect(response.state).toBe('available')
+    return response.result as { sourceHash: string; productionRevision: number; phase: string; planConfirmed: boolean }
+  }
+  const request = async (requestKey: string, change: object) => ({ requestKey, change, sourceHash: (await current()).sourceHash })
+  const write = (args: Awaited<ReturnType<typeof request>>) => invoke(client, 'short_novel_authoring_write', args)
+  const confirm = async (args: Awaited<ReturnType<typeof request>>) => {
+    const operation = await write(args)
+    expect(operation.state, operation.message).toBe('awaiting_author')
+    await approve()
+    const committed = await waitForOperation(client, operation.operationId!, 'committed', 12_000)
+    expect((await current()).sourceHash).toBe(committed.result?.sourceHash)
+    return committed
+  }
+  const brief = { version: 1, premise: '信使在风暴里送回退潮信。', coreChange: '从独自负责到接受同伴帮助', dominantEmotion: '留恋',
+    pointOfView: 'third-limited', tense: 'past', audience: '冒险小说读者', storyPromise: '信会交到真正收件人手中。',
+    mustKeep: ['灯塔'], forbidden: [], targetWordCount: 5000, chapterCount: 3 }
+  const design = { version: 1, protagonist: '留汀', desire: '送回退潮信', pressure: '港钟坏了', escalation: ['船桨折断'],
+    irreversibleTurn: '把编号交给陌生船工', climaxChoice: '留下最后一盏灯引路', endingImage: '天亮后灯灭了',
+    aftertaste: '确信有人接手', thematicQuestion: '谁能分担责任？' }
+  const plan = ['港口', '折桨', '留灯'].map((title, order) => ({ stableKey: 'chapter-' + (order + 1), title, order,
+    purpose: '送信接近收件人', openingPressure: '风向突变', conflict: '旧船无法停靠', turn: '同行人回头接应',
+    exitState: '下一港有了灯', viewpoint: '留汀', targetWordCount: order === 2 ? 1668 : 1666 }))
+  const saveWorkingForm = (revision: number, premise: string) => page.evaluate(async ({ scope, revision, premise }) => {
+    const path = '/storyforge/src/lib/short-novel/author-drafts.ts'
+    const { saveShortAuthorDraft, shortNovelAuthorDraftKeyV1 } = await import(path) as typeof import('../../src/lib/short-novel/author-drafts')
+    await saveShortAuthorDraft(scope, shortNovelAuthorDraftKeyV1('brief', revision), JSON.stringify({ text: premise, instruction: '' }))
+  }, { scope: fixture.scope, revision, premise })
+  try {
+    const initial = await current()
+    expect((await write(await request('short-form-invalid-brief', { type: 'brief', value: { ...brief, chapterCount: 4 } }))).state).toBe('invalid_input')
+    await saveWorkingForm(initial.productionRevision, '作者未确认的第一版构想')
+    const staleRead = await invoke(client, 'short_novel_authoring_read', { requestKey: 'short-form-stale-read', sourceHash: initial.sourceHash, stage: 'brief' })
+    expect(staleRead.state).toBe('awaiting_author')
+    await expect(dialog.locator('pre')).toContainText('作者未确认的第一版构想')
+    await saveWorkingForm(initial.productionRevision, '作者随后补写的第二版构想')
+    expect(await current()).toEqual(initial)
+    await approve()
+    expect((await waitForOperation(client, staleRead.operationId!, 'conflict')).result?.attachment).toBeUndefined()
+
+    const staleWrite = await write(await request('short-form-stale-write', { type: 'brief', value: brief }))
+    expect(staleWrite.state).toBe('awaiting_author')
+    await expect(dialog.locator('pre')).toContainText(brief.premise)
+    await saveWorkingForm(initial.productionRevision, '审批期间作者保存的第三版构想')
+    await approve()
+    await waitForOperation(client, staleWrite.operationId!, 'conflict')
+    expect(await current()).toEqual(initial)
+
+    await confirm(await request('short-form-brief', { type: 'brief', value: brief }))
+    await confirm(await request('short-form-story-design', { type: 'story-design', value: design }))
+    const planned = await confirm(await request('short-form-plan', { type: 'scene-plan', value: plan }))
+    expect((await current()).planConfirmed).toBe(true)
+    const changedRecords = await page.evaluate(async snapshotId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.snapshots.get(snapshotId))?.authorEditReceipt?.changedRecords
+    }, planned.result?.snapshotId as number)
+    expect(changedRecords).toBe(8)
+    const read = await invoke(client, 'short_novel_authoring_read', { requestKey: 'short-form-read-plan', sourceHash: (await current()).sourceHash, stage: 'scene-plan' })
+    expect(read.state).toBe('awaiting_author')
+    await approve()
+    const cards = await waitForOperation(client, read.operationId!, 'completed')
+    const approvedForm = JSON.parse((await readMcpAttachment(client, cards.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(approvedForm.value).toEqual(plan)
+    expect(approvedForm.savedChapters).toHaveLength(3)
+    expect(approvedForm.savedChapters[0].summary).toContain('开场压力：风向突变')
+
+    const passage = '信使先检查港边三盏信号灯。'
+    await page.evaluate(async ({ scope, plan, passage }) => {
+      const path = '/storyforge/src/lib/short-novel/service.ts'
+      const native = await import(path) as typeof import('../../src/lib/short-novel/service')
+      for (const chapter of plan) {
+        const production = await native.readShortNovelProductionV1(scope)
+        await native.adoptShortNovelChapterDraftV1({ scope, expectedRevision: production!.revision,
+          draft: { version: 1, chapterKey: chapter.stableKey, title: chapter.title, content: passage.repeat(160) } })
+      }
+    }, { scope: fixture.scope, plan, passage })
+    const review = { version: 1, summary: '核对信号灯与最后一次交接。', strengths: [], issues: [
+      { stableKey: '灯塔交接', severity: 'critical', category: 'continuity', chapterKeys: ['chapter-1'], evidence: '“信使先检查港边三盏信号灯”', problem: '需核对最后一盏灯的交接。', suggestion: '核对下一章。', status: 'open' },
+      { stableKey: '信件提示', severity: 'minor', category: 'promise-payoff', chapterKeys: ['chapter-3'], evidence: '“信使先检查港边三盏信号灯”', problem: '是否需要再次提示灯号？', suggestion: '核对是否已经出现。', status: 'open' },
+    ] }
+    const bad = { ...review, issues: [{ ...review.issues[0], evidence: '“手稿中并不存在的证据”' }] }
+    expect((await write(await request('short-form-bad-evidence', { type: 'continuity-review', value: bad }))).state).toBe('invalid_input')
+    await confirm(await request('short-form-human-review', { type: 'continuity-review', value: review }))
+    const baseline = await current()
+    const interrupted = await write(await request('short-form-fail-receipt', { type: 'decide-issue', issueKey: '灯塔交接', decision: 'resolved' }))
+    expect(interrupted.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (change: Record<string, unknown>) => {
+        if (!('authorEditReceipt' in change)) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw Error('Injected short-novel receipt failure')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+    })
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    expect(await current()).toEqual(baseline)
+    const resolved = await confirm(await request('short-form-resolve', { type: 'decide-issue', issueKey: '灯塔交接', decision: 'resolved' }))
+    expect(resolved.result?.issue).toEqual({ issueKey: '灯塔交接', status: 'resolved' })
+    const dismissed = await confirm(await request('short-form-dismiss', { type: 'decide-issue', issueKey: '信件提示', decision: 'dismissed' }))
+    expect(dismissed.result?.issue).toEqual({ issueKey: '信件提示', status: 'dismissed' })
+
+    const preview = await invoke(client, 'short_novel_release_preview')
+    expect(preview.result, JSON.stringify(preview.result?.blockers)).toMatchObject({ ready: true })
+    const pendingRelease = await invoke(client, 'short_novel_release_publish', { requestKey: 'short-form-native-release', previewHash: preview.result?.previewHash })
+    expect(pendingRelease.state).toBe('awaiting_author')
+    await approve()
+    const release = await waitForOperation(client, pendingRelease.operationId!, 'committed')
+    expect((await write(await request('short-form-complete-edit', { type: 'brief', value: brief }))).state).toBe('conflict')
+    const reopen = await request('short-form-reopen-native', { type: 'reopen' })
+    const reopened = await confirm(reopen)
+    expect(reopened.result).toMatchObject({ phase: 'review', currentReleaseId: release.result?.releaseId })
+    await confirm(await request('short-form-reopened-edit', { type: 'brief', value: { ...brief, premise: '重新打开后确认的新创作意图。' } }))
+    await simulateMcpReplyLoss(page, reopened.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: reopened.operationId })).toEqual(reopened)
+    expect(await write(reopen)).toEqual(reopened)
+    const exportBefore = await invoke(client, 'work_release_export', { requestKey: 'short-form-export-original', format: 'json',
+      releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash })
+    expect(exportBefore.state).toBe('awaiting_author')
+    await approve()
+    const frozen = await waitForOperation(client, exportBefore.operationId!, 'completed')
+    const originalVersion = JSON.parse((await readMcpAttachment(client, frozen.result?.attachment as McpTestAttachment)).toString('utf8'))
+    expect(originalVersion.production.brief.premise).toBe(brief.premise)
+    expect(originalVersion.chapters[0].contentHtml).toContain(passage)
+
+    const changed = await current()
+    await client.close()
+    await page.goto(settings(fixture.other.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'operation_get', { operationId: reopened.operationId })).state).toBe('not_available')
+    expect((await write({ ...reopen, requestKey: 'short-form-cross-work', sourceHash: changed.sourceHash })).state).toBe('conflict')
+    expect((await current()).phase).toBe('intent')
+  } finally { await client.close() }
+})
+
 test('MCP short-novel candidates require separate author approval for the model, disclosure and adoption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => {
