@@ -8,8 +8,8 @@ import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import {
-  adoptScreenplayProfessionalCandidateV1, generateScreenplayProfessionalCandidateV1, listScreenplayTasksV1,
-  parseScreenplayProfessionalPayloadV1, previewScreenplayProfessionalSelectionV1, readScreenplayProfessionalRunV1,
+  adoptScreenplayProfessionalCandidateV1, closeScreenplayTaskV1, generateScreenplayProfessionalCandidateV1, listScreenplayTasksV1,
+  parseScreenplayProfessionalPayloadV1, previewScreenplayProfessionalSelectionV1, readScreenplayProfessionalRunV1, readScreenplayProfessionalTaskV1,
   rejectScreenplayProfessionalCandidateWithAuthorityV1,
 } from '../screenplay/durable-production'
 import { inspectScreenplayCompletionV1, listScreenplayProductionV1, startScreenplayProductionV1 } from '../screenplay/production'
@@ -20,6 +20,7 @@ import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+import { outlineMcpAuthority } from './outline'
 
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_screenplay_generate']
@@ -30,6 +31,8 @@ type ReleasePreview = McpToolArguments['storyforge_screenplay_release_preview']
 type Publish = McpToolArguments['storyforge_screenplay_release_publish']
 type CandidateReference = Pick<McpToolArguments['storyforge_screenplay_candidate_read'], 'runId' | 'candidateHash'>
 type Decide = McpToolArguments['storyforge_screenplay_candidate_decide']
+type Close = McpToolArguments['storyforge_screenplay_task_close']
+const closeFingerprint = (operationId: string) => hashCanonicalValueInTransactionV1({ screenplayTaskClose: operationId })
 
 async function screenplayRoot(owner: Owner) {
   const root = await readMcpAdaptationRoot(owner)
@@ -225,6 +228,48 @@ async function nativeScreenplayRun(owner: Owner, runId: number) {
 
 export async function readMcpScreenplayCandidate(owner: Owner, runId: number) {
   return (await nativeScreenplayRun(owner, runId)).metadata
+}
+
+async function screenplayTask(owner: Owner, runId: number) {
+  const root = await screenplayRoot(owner)
+  const task = await readScreenplayProfessionalTaskV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
+  if (task.candidate && task.candidate.adaptationProjectId !== root.id) throw mcpUnavailable()
+  const { snapshot, stage, candidate, intent, hasAdoptionIntent, closeBlocker } = task
+  const { generation, lastSequence, state } = snapshot.projection
+  return { ...task, metadata: { runId, stage, generation, lastSequence, runState: state, canClose: !closeBlocker,
+    hasAdoptionIntent, recoveryOperationId: intent?.operationId ?? null, candidateHash: candidate?.candidateHash ?? null,
+  } }
+}
+
+export async function readMcpScreenplayTask(owner: Owner, runId: number) {
+  return (await screenplayTask(owner, runId)).metadata
+}
+
+export async function previewMcpScreenplayTaskClose(owner: Owner, input: Close) {
+  const { metadata, closeBlocker } = await screenplayTask(owner, input.runId)
+  if (metadata.generation !== input.generation || metadata.lastSequence !== input.lastSequence) {
+    throw new McpActionError('conflict', 'Read the current generation and sequence of this native screenplay task.')
+  }
+  if (closeBlocker) throw new McpActionError('conflict', closeBlocker)
+  return metadata
+}
+
+export async function recoverMcpScreenplayTaskClose(owner: Owner, runId: number, operationId: string) {
+  const { snapshot, metadata } = await screenplayTask(owner, runId)
+  const fingerprint = closeFingerprint(operationId)
+  if (snapshot.projection.state === 'cancelled' && snapshot.events.some(event => event.type === 'run.cancelled'
+    && event.payload.operationFingerprint === fingerprint)) return metadata
+}
+
+export async function closeMcpScreenplayTask(owner: Owner, auth: McpAuthorization, input: Close, operationId: string) {
+  await previewMcpScreenplayTaskClose(owner, input)
+  const fingerprint = closeFingerprint(operationId)
+  const { assertCommitAuthority } = outlineMcpAuthority(auth, fingerprint)
+  await closeScreenplayTaskV1(owner.scope, input.runId, { generation: input.generation, lastSequence: input.lastSequence,
+    operationFingerprint: fingerprint, assertCommitAuthority })
+  const result = await recoverMcpScreenplayTaskClose(owner, input.runId, operationId)
+  if (!result) throw Error('The original screenplay task closure could not be verified.')
+  return result
 }
 
 export async function requireMcpScreenplayCandidate(owner: Owner, args: CandidateReference) {

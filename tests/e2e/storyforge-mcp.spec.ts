@@ -5705,6 +5705,192 @@ for (const medium of ['screenplay', 'comic'] as const) {
   })
 }
 
+test('MCP closes the original screenplay task and restores the original comic checkpoint', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'https://adaptation-task-fixture.invalid/v1'
+  const model = 'adaptation-task-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'adaptation-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let modelCalls = 0
+  let allowScreenplayLoss!: () => void
+  const screenplayLoss = new Promise<void>(resolve => { allowScreenplayLoss = resolve })
+  let comicPayload: unknown
+  await page.route(baseUrl + '/chat/completions', async route => {
+    modelCalls++
+    if (modelCalls === 1) {
+      await screenplayLoss
+      await route.abort('connectionreset')
+      return
+    }
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(comicPayload) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 110, completion_tokens: 70, total_tokens: 180 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const adaptationPath = '/storyforge/src/lib/adaptation/source-manifest.ts'
+    const targetPath = '/storyforge/src/lib/adaptation/target-defaults.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createAdaptation } = await import(adaptationPath) as typeof import('../../src/lib/adaptation/source-manifest')
+    const { defaultComicTargetSpec, defaultScreenplayTargetSpec } = await import(targetPath) as typeof import('../../src/lib/adaptation/target-defaults')
+    const { scope } = await createWorkspace({ name: '原作｜风中的船票', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 风中\n信使在码头上拾到一张黄色船票。' })
+    const source = { sourceScope: scope, sourceWorkId: scope.workId, sourceSelection: { mode: 'entire-work' } as const }
+    const screenplay = await createAdaptation({ ...source, title: '剧本｜风中的船票', medium: 'screenplay', targetSpec: defaultScreenplayTargetSpec() })
+    const comic = (title: string) => createAdaptation({ ...source, title, medium: 'comic', targetSpec: defaultComicTargetSpec() })
+    return { screenplay: screenplay.scope, comic: (await comic('漫画｜风中的船票')).scope,
+      otherComic: (await comic('漫画｜独立的同源项目')).scope }
+  })
+  const openSettings = async (target: typeof fixture.screenplay) => {
+    await page.evaluate(async ({ projectId, workId }) => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await switchActiveWork(projectId, workId)
+    }, target)
+    await page.goto('./home/settings?project=' + target.projectId)
+  }
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const sourceUnit = (status: ToolResponse) => (status.result?.sourceUnits as { sourceUnitKey: string; sourceKind: string }[])
+    .find(unit => unit.sourceKind === 'chapter')!.sourceUnitKey
+  await openSettings(fixture.screenplay)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    const screenplay = await invoke(client, 'screenplay_status')
+    expect(screenplay).toMatchObject({ state: 'available', result: { workId: fixture.screenplay.workId } })
+    const originalScreenplay = await invoke(client, 'screenplay_generate', { requestKey: 'native-task-generate-screenplay', stage: 'source-analysis',
+      adaptationRevision: screenplay.result?.revision, manifestHash: screenplay.result?.manifestHash, sourceUnitKeys: [sourceUnit(screenplay)] })
+    expect(originalScreenplay.state).toBe('awaiting_author')
+    await approve()
+    await expect.poll(() => modelCalls).toBe(1)
+    const running = await invoke(client, 'screenplay_status')
+    const runId = (running.result?.tasks as { id: number }[])[0].id
+    const screenplayTask = async () => (await invoke(client, 'screenplay_task_get', { runId })).result as {
+      runId: number; generation: number; lastSequence: number; runState: string; canClose: boolean
+    }
+    const open = await screenplayTask()
+    expect(open).toMatchObject({ runState: 'running', canClose: false })
+    const close = (requestKey: string, task: typeof open) => invoke(client, 'screenplay_task_close', {
+      requestKey, runId, generation: task.generation, lastSequence: task.lastSequence,
+    })
+    expect((await close('screenplay-in-flight-close', open)).state).toBe('conflict')
+    allowScreenplayLoss()
+    await waitForOperation(client, originalScreenplay.operationId!, 'needs_verification')
+    const paused = await screenplayTask()
+    expect(paused).toMatchObject({ runState: 'paused', canClose: true, candidateHash: null })
+    expect((await close('screenplay-close-stale-sequence', { ...paused, lastSequence: paused.lastSequence - 1 })).state).toBe('conflict')
+    const screenplayApproval = await close('screenplay-close-exact-native-task', paused)
+    expect(screenplayApproval.state).toBe('awaiting_author')
+    await expect(dialog.getByText('确认后结束上述任务并保留运行记录。', { exact: true })).toBeVisible()
+    await approve()
+    const closed = await waitForOperation(client, screenplayApproval.operationId!, 'cancelled')
+    expect(closed.result).toMatchObject({ runId, generation: paused.generation, canClose: false })
+    expect(await screenplayTask()).toEqual(closed.result)
+    const screenplayHistory = await page.evaluate(async ({ scope, runId }) => {
+      const path = '/storyforge/src/lib/agent/run/event-store.ts'
+      const { readAgentRunV1 } = await import(path) as typeof import('../../src/lib/agent/run/event-store')
+      const { events } = await readAgentRunV1(scope, runId)
+      return { requests: events.filter(event => event.type === 'model.requested').length,
+        closeSequences: events.filter(event => event.type === 'run.cancelled').map(event => event.sequence) }
+    }, { scope: fixture.screenplay, runId })
+    expect(screenplayHistory).toEqual({ requests: 1, closeSequences: [paused.lastSequence + 1] })
+    expect((await invoke(client, 'screenplay_status')).result).toMatchObject({ tasks: [], counts: { facts: 0 } })
+    await simulateMcpReplyLoss(page, screenplayApproval.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await close('screenplay-close-exact-native-task', paused)).toEqual(closed)
+    expect(modelCalls).toBe(1)
+
+    await client.close()
+    await openSettings(fixture.comic)
+    client = await connect(page, '授权操作当前工作区')
+    const comic = await invoke(client, 'comic_status')
+    expect(comic).toMatchObject({ state: 'available', result: { workId: fixture.comic.workId } })
+    const unit = sourceUnit(comic)
+    comicPayload = [{ stableKey: 'ticket_fact', kind: 'event', statement: '信使在码头上拾到一张黄色船票。', subjectKeys: ['courier'], sourceUnitKeys: [unit], confidence: 1 }]
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const interrupt = (_id: unknown, row: { type: string }) => {
+        if (row.type !== 'candidate.persisted') return
+        db.agentRunEvents.hook('creating').unsubscribe(interrupt)
+        throw Error('Fixture interrupted comic candidate persistence after its checkpoint.')
+      }
+      db.agentRunEvents.hook('creating').subscribe(interrupt)
+    })
+    const generation = await invoke(client, 'comic_generate', { requestKey: 'native-task-generate-comic', stage: 'source-analysis',
+      adaptationRevision: comic.result?.revision, manifestHash: comic.result?.manifestHash, sourceUnitKeys: [unit] })
+    expect(generation.state).toBe('awaiting_author')
+    await approve()
+    const interruptedGeneration = await waitForOperation(client, generation.operationId!, 'needs_verification')
+    const taskId = interruptedGeneration.result?.runId as number
+    const readComicTask = async () => (await invoke(client, 'comic_task_get', { runId: taskId })).result as {
+      generation: number; lastSequence: number; candidate: { candidateHash: string }
+    }
+    const interrupted = await readComicTask()
+    expect(interrupted).toMatchObject({ status: 'paused', canRecoverCandidate: true, requestedAttempts: 1, respondedAttempts: 1 })
+    const recoverArgs = { runId: taskId, generation: interrupted.generation, lastSequence: interrupted.lastSequence,
+      candidateHash: interrupted.candidate.candidateHash }
+    const recover = (requestKey: string) => invoke(client, 'comic_task_recover', { requestKey, ...recoverArgs })
+    const wrong = await invoke(client, 'comic_task_recover', { requestKey: 'comic-wrong-saved-candidate', ...recoverArgs, candidateHash: 'a'.repeat(64) })
+    expect(wrong.state).toBe('conflict')
+    const stale = await invoke(client, 'comic_task_recover', { requestKey: 'comic-old-native-task-sequence', ...recoverArgs, lastSequence: recoverArgs.lastSequence - 1 })
+    expect(stale.state).toBe('conflict')
+    await page.evaluate(async runId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const interrupt = (_id: unknown, row: { durableRunId?: number; payload: string }) => {
+        if (row.durableRunId !== runId || !row.payload.includes('comic-professional-candidate-recovery')) return
+        db.agentEvents.hook('creating').unsubscribe(interrupt)
+        throw Error('Fixture refused the originating comic recovery receipt.')
+      }
+      db.agentEvents.hook('creating').subscribe(interrupt)
+    }, taskId)
+    const fault = await recover('comic-recover-receipt-failure')
+    expect(fault.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, fault.operationId!, 'needs_verification')
+    expect(await readComicTask()).toEqual(interrupted)
+    const pending = await recover('comic-recover-exact-checkpoint')
+    expect(pending.state).toBe('awaiting_author')
+    await expect(dialog.getByText('确认后恢复已保存的候选，采纳仍需单独确认。', { exact: true })).toBeVisible()
+    await approve()
+    const recovered = await waitForOperation(client, pending.operationId!, 'candidate_ready')
+    expect(recovered.result).toMatchObject({ runId: taskId, generation: interrupted.generation,
+      candidateHash: recoverArgs.candidateHash, recoveredSequence: expect.any(Number), checkpointHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(await readComicTask()).toMatchObject({ status: 'awaiting_confirmation', requestedAttempts: 1, respondedAttempts: 1 })
+    expect((await invoke(client, 'comic_status')).result).toMatchObject({ counts: { facts: 0 } })
+    const candidate = await invoke(client, 'comic_candidate_read', { requestKey: 'comic-read-original-recovered-payload',
+      runId: taskId, candidateHash: recoverArgs.candidateHash })
+    expect(candidate.state).toBe('awaiting_author')
+    await approve()
+    const disclosed = await waitForOperation(client, candidate.operationId!, 'completed')
+    const bytes = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(bytes.toString()).candidate.payload).toEqual(comicPayload)
+    const reject = await invoke(client, 'comic_candidate_decide', { requestKey: 'comic-reject-recovered-candidate',
+      runId: taskId, candidateHash: recoverArgs.candidateHash, decision: 'reject' })
+    expect(reject.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, reject.operationId!, 'cancelled')
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await recover('comic-recover-exact-checkpoint')).toEqual(recovered)
+    expect(modelCalls).toBe(2)
+    await client.close()
+    await openSettings(fixture.otherComic)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await recover('comic-recover-another-work')).state).toBe('not_available')
+  } finally { allowScreenplayLoss(); await client.close() }
+})
+
 test('MCP uses the original screenplay pipeline from frozen source through two reviews and native publication', async ({ page }) => {
   test.setTimeout(240_000)
   const baseUrl = 'https://screenplay-mcp.invalid/v1'

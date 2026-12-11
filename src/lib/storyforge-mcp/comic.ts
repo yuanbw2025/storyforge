@@ -6,7 +6,7 @@ import { listAdaptationAnalysisV1 } from '../adaptation/analysis'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { adoptComicProfessionalCandidateV1, generateComicProfessionalCandidateV1, listComicProfessionalTasksV1,
-  parseComicProfessionalPayloadV1, previewComicProfessionalGenerationV1, readComicProfessionalTaskV1,
+  parseComicProfessionalPayloadV1, previewComicProfessionalGenerationV1, readComicCandidateRecoveryV1, readComicProfessionalTaskV1, recoverComicProfessionalCandidateV1,
   rejectComicProfessionalCandidateV1, stopWaitingComicProfessionalTaskV1,
 } from '../comic/durable-production'
 import { listComicProductionV1, requireComicProductionStartV1, startComicProductionV1 } from '../comic/production'
@@ -20,6 +20,7 @@ import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+import { outlineMcpAuthority } from './outline'
 
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_comic_generate']
@@ -27,6 +28,7 @@ type Candidate = Pick<McpToolArguments['storyforge_comic_candidate_read'], 'runI
 type Decide = McpToolArguments['storyforge_comic_candidate_decide']
 type Response = McpToolArguments['storyforge_comic_response_read']
 type Stop = McpToolArguments['storyforge_comic_task_stop_waiting']
+type Recover = McpToolArguments['storyforge_comic_task_recover']
 type Start = McpToolArguments['storyforge_comic_start']
 type ReleasePreview = McpToolArguments['storyforge_comic_release_preview']
 type Publish = McpToolArguments['storyforge_comic_release_publish']
@@ -215,6 +217,32 @@ export async function stopMcpComicTask(owner: Owner, auth: McpAuthorization, arg
   await stopWaitingComicProfessionalTaskV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const outcome = await recoverMcpComicStop(owner, args.runId, operationId)
   if (!outcome) throw Error('The native comic decision to stop waiting could not be verified.')
+  return outcome
+}
+
+export async function previewMcpComicCandidateRecovery(owner: Owner, args: Recover) {
+  const { task, candidate } = await comicTask(owner, args.runId)
+  if (!task.canRecoverCandidate || task.generation !== args.generation || task.lastSequence !== args.lastSequence
+    || candidate?.candidateHash !== args.candidateHash) {
+    throw new McpActionError('conflict', 'Read the native comic checkpoint, candidate and current sequence before restoring it.')
+  }
+  return candidate
+}
+
+export async function readMcpComicCandidateRecovery(owner: Owner, runId: number, operationId: string) {
+  await comicRoot(owner)
+  const receipt = await readComicCandidateRecoveryV1(owner.scope, runId, operationId)
+  if (!receipt) return undefined
+  const { version: _version, kind: _kind, operationId: _operationId, ...output } = receipt
+  return output
+}
+
+export async function restoreMcpComicCandidate(owner: Owner, auth: McpAuthorization, args: Recover, operationId: string) {
+  await previewMcpComicCandidateRecovery(owner, args)
+  const { assertCommitAuthority } = outlineMcpAuthority(auth)
+  await recoverComicProfessionalCandidateV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority })
+  const outcome = await readMcpComicCandidateRecovery(owner, args.runId, operationId)
+  if (!outcome || outcome.candidateHash !== args.candidateHash) throw Error('The restored comic candidate could not be verified.')
   return outcome
 }
 

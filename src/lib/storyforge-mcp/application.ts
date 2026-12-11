@@ -1327,6 +1327,11 @@ export class McpApplication {
           result = { state: 'available', result: await readMcpScreenplayCandidate(owner!, command.args.runId) }
           break
         }
+        case 'storyforge_screenplay_task_get': {
+          const { readMcpScreenplayTask } = await import('./screenplay')
+          result = { state: 'available', result: await readMcpScreenplayTask(owner!, command.args.runId) }
+          break
+        }
         case 'storyforge_screenplay_release_preview': {
           const { previewMcpScreenplayRelease } = await import('./screenplay')
           result = { state: 'available', result: await previewMcpScreenplayRelease(owner!, command.args) }
@@ -3052,6 +3057,11 @@ export class McpApplication {
         row.nativeScreenplayRecoveryOperationId ?? row.id)
       if (actual) return { ...actual, operationId: row.id }
     }
+    if (row.name === 'storyforge_screenplay_task_close' && row.nativeRunId) {
+      const { recoverMcpScreenplayTaskClose } = await import('./screenplay')
+      const result = await recoverMcpScreenplayTaskClose(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+      if (result) return { state: 'cancelled', result, operationId: row.id }
+    }
     if (row.name === 'storyforge_screenplay_start') {
       const { recoverMcpScreenplayStart } = await import('./screenplay')
       const result = await recoverMcpScreenplayStart(await readAuthorizedWorkspace(this.auth), row.id)
@@ -3156,6 +3166,11 @@ export class McpApplication {
       const { recoverMcpComicStop } = await import('./comic')
       const result = await recoverMcpComicStop(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
       if (result) return { state: 'completed', result, operationId: row.id }
+    }
+    if (row.name === 'storyforge_comic_task_recover' && row.nativeRunId) {
+      const { readMcpComicCandidateRecovery } = await import('./comic')
+      const result = await readMcpComicCandidateRecovery(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+      if (result) return { state: 'candidate_ready', result, operationId: row.id }
     }
     if (row.name === 'storyforge_comic_candidate_decide' && row.nativeRunId) {
       const { recoverMcpComicDecision } = await import('./comic')
@@ -4158,6 +4173,11 @@ export class McpApplication {
       const { candidate } = await requireMcpScreenplayCandidate(await readAuthorizedWorkspace(this.auth), command.args)
       pending.screenplay = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash }
     }
+    if (command.name === 'storyforge_screenplay_task_close') {
+      const { previewMcpScreenplayTaskClose } = await import('./screenplay')
+      const task = await previewMcpScreenplayTaskClose(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplay = { stage: task.stage, targets: ['#' + task.runId] }
+    }
     if (command.name === 'storyforge_screenplay_candidate_decide') {
       const { previewMcpScreenplayDecision } = await import('./screenplay')
       const reviewed = await previewMcpScreenplayDecision(await readAuthorizedWorkspace(this.auth), command.args)
@@ -5106,6 +5126,12 @@ export class McpApplication {
       const { previewMcpComicStop } = await import('./comic')
       const task = await previewMcpComicStop(await readAuthorizedWorkspace(this.auth), command.args)
       pending.comic = { stage: 'stop-waiting', targets: [task.stage!, '#' + task.runId] }
+    }
+    if (command.name === 'storyforge_comic_task_recover') {
+      const { previewMcpComicCandidateRecovery } = await import('./comic')
+      const candidate = await previewMcpComicCandidateRecovery(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comic = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash,
+        targets: ['#' + command.args.runId, candidate.candidateHash] }
     }
     if (command.name === 'storyforge_comic_candidate_read') {
       const { requireMcpComicCandidate } = await import('./comic')
@@ -6831,6 +6857,10 @@ export class McpApplication {
     if (command.name === 'storyforge_screenplay_candidate_decide') {
       return (await import('./screenplay')).decideMcpScreenplay(owner, this.auth, command.args, row.id)
     }
+    if (command.name === 'storyforge_screenplay_task_close') {
+      const { closeMcpScreenplayTask } = await import('./screenplay')
+      return { state: 'cancelled', result: await closeMcpScreenplayTask(owner, this.auth, command.args, row.id) }
+    }
     if (command.name === 'storyforge_motion_episode_set') {
       const { setMcpMotionEpisode } = await import('./motion')
       return { state: 'committed', result: await setMcpMotionEpisode(owner, this.auth, command.args, row.id) }
@@ -8164,6 +8194,10 @@ export class McpApplication {
     if (command.name === 'storyforge_comic_task_stop_waiting') {
       const { stopMcpComicTask } = await import('./comic')
       return { state: 'completed', result: await stopMcpComicTask(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_comic_task_recover') {
+      const { restoreMcpComicCandidate } = await import('./comic')
+      return { state: 'candidate_ready', result: await restoreMcpComicCandidate(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_comic_candidate_read') {
       const { requireMcpComicCandidate } = await import('./comic')

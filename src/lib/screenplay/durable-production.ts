@@ -1,5 +1,5 @@
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
@@ -1045,18 +1045,50 @@ export async function listScreenplayTasksV1(scope: WorkspaceScope) {
   }))
 }
 
-export async function closeScreenplayTaskV1(scope: WorkspaceScope, runId: number) {
-  const tasks = await listScreenplayTasksV1(scope)
-  const task = tasks.find(row => row.id === runId)
-  if (!task) throw new Error('剧本任务不存在或已结束')
-  if (task.intent) throw new Error('已确认采纳的任务需要恢复采纳，不能丢弃正式写入证据')
+export async function readScreenplayProfessionalTaskV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
+  const [binding, ...otherBindings] = snapshot.contract.executionBindings ?? []
+  const stage = (Object.keys(STAGES) as ScreenplayProfessionalStageV1[]).find(key => {
+    const stageBinding = STAGES[key]
+    return binding?.stepId === stageBinding.stepId && binding.skillId === stageBinding.skillId
+  })
+  if (!stage || otherBindings.length) throw new Error('[screenplay-run] 当前运行不是本作品的单岗位剧本任务')
+  let saved: Awaited<ReturnType<typeof latest>> | undefined
+  if (snapshot.projection.lastCheckpointHash) {
+    try { saved = await latest(scope, runId) }
+    catch { /* Unverified checkpoints may contain an author adoption intent. */ }
+  }
+  if (saved && (saved.candidate.projectId !== scope.projectId || saved.candidate.worldId !== scope.worldId
+    || saved.candidate.workId !== scope.workId || saved.candidate.stage !== stage)) throw new Error('[screenplay-run] 候选越过当前岗位或作品')
+  const hasAdoptionIntent = !!saved?.intent || snapshot.events.some(event => event.generation === snapshot.projection.generation
+    && (event.type === 'adoption.started' || event.type === 'adoption.committed' || (event.type === 'confirmation.recorded' && event.payload.decision === 'adopt')))
   const inFlight = snapshot.projection.state === 'running' && snapshot.events.some(event => (
     event.type === 'model.requested' && event.generation === snapshot.projection.generation
     && snapshot.projection.steps[event.payload.stepId]?.attempt === event.payload.attempt
     && !snapshot.events.some(response => response.type === 'model.responded' && response.generation === event.generation
       && response.payload.stepId === event.payload.stepId && response.payload.attempt === event.payload.attempt)
   ))
-  if (inFlight) throw new Error('模型请求仍在途，不能提前结束本运行；取消或停止等待不代表供应商已取消，请保留原运行等待结果。')
-  await append(scope, snapshot, 'run.cancelled', { reason: 'author-closed-screenplay-task-no-automatic-retry' })
+  let closeBlocker: string | undefined
+  if (!['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused'].includes(snapshot.projection.state)) closeBlocker = '剧本任务已结束或正在恢复'
+  else if (hasAdoptionIntent) closeBlocker = '已确认采纳的任务需要恢复采纳，不能丢弃正式写入证据'
+  else if (snapshot.projection.lastCheckpointHash && !saved) closeBlocker = '已有剧本检查点无法核实，请核对原任务'
+  else if (inFlight) closeBlocker = '模型请求仍在途，不能提前结束本运行；取消或停止等待不代表供应商已取消，请保留原运行等待结果。'
+  return { snapshot, stage, candidate: saved?.candidate, intent: saved?.intent, hasAdoptionIntent, closeBlocker }
+}
+
+export async function closeScreenplayTaskV1(scope: WorkspaceScope, runId: number, authority?: {
+  generation: number; lastSequence: number; operationFingerprint: string
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+}) {
+  const task = await readScreenplayProfessionalTaskV1(scope, runId)
+  const { snapshot, closeBlocker } = task
+  if (authority && (snapshot.projection.generation !== authority.generation || snapshot.projection.lastSequence !== authority.lastSequence)) {
+    throw new Error('[screenplay-run] 剧本任务已经推进，请核对当前序号')
+  }
+  if (closeBlocker) throw new Error(closeBlocker)
+  return appendAgentRunEventV1({
+    scope, runId, type: 'run.cancelled', expectedLastSequence: snapshot.projection.lastSequence,
+    payload: { reason: 'author-closed-screenplay-task-no-automatic-retry', operationFingerprint: authority?.operationFingerprint },
+    assertCommitAuthority: authority?.assertCommitAuthority,
+  })
 }

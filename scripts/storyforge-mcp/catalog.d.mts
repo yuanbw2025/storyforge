@@ -982,6 +982,8 @@ export interface McpToolArguments {
   storyforge_screenplay_generate: RequestKey & { stage: ScreenplayStage; adaptationRevision: number; manifestHash: string;
     sourceUnitKeys?: string[]; targetSceneKeys?: string[]; targetIssueKeys?: string[]; authorInstruction?: string }
   storyforge_screenplay_candidate_get: { runId: number }
+  storyforge_screenplay_task_get: { runId: number }
+  storyforge_screenplay_task_close: RequestKey & { runId: number; generation: number; lastSequence: number }
   storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' }
   storyforge_screenplay_candidate_decide: RequestKey & { runId: number; candidateHash: string; decision: 'adopt' | 'reject';
     authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
@@ -1005,6 +1007,7 @@ export interface McpToolArguments {
     sourceUnitKeys?: string[]; targetPageKeys?: string[]; targetPanelKeys?: string[]; targetIssueKeys?: string[]; authorInstruction?: string }
   storyforge_comic_task_get: { runId: number }
   storyforge_comic_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
+  storyforge_comic_task_recover: RequestKey & { runId: number; generation: number; lastSequence: number; candidateHash: string }
   storyforge_comic_candidate_read: RequestKey & { runId: number; candidateHash: string }
   storyforge_comic_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
   storyforge_comic_candidate_decide: McpToolArguments['storyforge_comic_candidate_read'] & {

@@ -432,6 +432,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_screenplay_release_publish: '发布确认的剧本版本',
   storyforge_screenplay_candidate_read: '披露剧本制作候选或模型原答',
   storyforge_screenplay_candidate_decide: '处理选定的剧本制作候选',
+  storyforge_screenplay_task_close: '结束选定的剧本任务',
   storyforge_comic_media_generate: '为选定漫画目标生成图片候选',
   storyforge_comic_media_upload: '将作者选取的原图导入漫画',
   storyforge_comic_media_select: '采用选定的漫画图片',
@@ -446,6 +447,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_comic_release_publish: '发布已核对的漫画版本',
   storyforge_comic_generate: '启动选定的漫画制作阶段',
   storyforge_comic_task_stop_waiting: '停止等待选定的漫画任务',
+  storyforge_comic_task_recover: '从原检查点恢复漫画候选',
   storyforge_comic_candidate_read: '披露漫画制作候选',
   storyforge_comic_response_read: '披露漫画制作的模型原答',
   storyforge_comic_candidate_decide: '处理选定的漫画制作候选',
@@ -2051,6 +2053,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         : 'The listed model receives the frozen source below and may incur charges. The native workflow may make one format repair attempt.'}</p>}
       {(approval.name === 'storyforge_motion_task_stop_waiting' || approval.name === 'storyforge_comic_task_stop_waiting') && <p>{zh ? '应用将停止等待，并阻止任务继续调用模型。供应方已经收到的请求仍可能返回。'
         : 'StoryForge will stop waiting and prevent any further model calls for this task. A request already sent to the provider may still return.'}</p>}
+      {approval.name === 'storyforge_screenplay_task_close' && <p>{zh ? '确认后结束上述任务并保留运行记录。'
+        : 'Approval ends this task and keeps its run evidence.'}</p>}
+      {approval.name === 'storyforge_comic_task_recover' && <p>{zh ? '确认后恢复已保存的候选，采纳仍需单独确认。'
+        : 'Approval restores the saved candidate for a separate adoption decision.'}</p>}
       {productionReview.instruction && <p>{productionReview.instruction}</p>}
       {productionReview.manifestHash && <p className="break-all">{zh ? '冻结来源校验值' : 'Frozen source hash'} · {productionReview.manifestHash}</p>}
       {!!productionReview.sourceUnits?.length && <ul>{productionReview.sourceUnits.map(unit =>
