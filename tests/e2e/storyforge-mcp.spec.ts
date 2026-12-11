@@ -11177,6 +11177,7 @@ test('MCP renames native characters, places and codex entries with scoped previe
     }, { owner: 'world' }))
     const entry = await db.codexEntries.add(stampNewRecord(world, 'codexEntries', { projectId: world.projectId,
       categoryId: faction, name: '昼行会', summary: '', description: '', fields: '{}', order: 0, ...date,
+      origin: 'manual' as const, sourceEvidenceQuotes: '[]', sourceContentHash: '', producerRunId: null, producerCandidateHash: null,
     }, { owner: 'world' }))
     const factionCard = await db.stateCards.add(stampNewRecord(world, 'stateCards', { projectId: world.projectId,
       category: 'faction', entityName: '昼行会', fields: '[]', ...date,
@@ -11261,7 +11262,7 @@ test('MCP renames native characters, places and codex entries with scoped previe
       const fixture = window as Window & { clearRenameFault?: () => void; renameReceiptFaults?: number }
       fixture.renameReceiptFaults = 0
       const fail = (changes: object) => {
-        if (!Object.hasOwn(changes, 'entityRename')) return
+        if (!Object.prototype.hasOwnProperty.call(changes, 'entityRename')) return
         fixture.renameReceiptFaults = (fixture.renameReceiptFaults ?? 0) + 1
         throw Error('isolated native rename receipt fault')
       }
