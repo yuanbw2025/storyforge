@@ -89,7 +89,7 @@ export async function listMcpOpenWorldCreatorProtagonists(owner: Owner, conversa
   return { sourceBindingHash: session.sourceBindingHash, options: await listTextOpenWorldCreatorProtagonistChoicesV1(session.selection) }
 }
 
-export async function readMcpOpenWorldCreatorDraft(owner: Owner, input: Draft) {
+export async function readMcpOpenWorldCreatorDraft(owner: Owner, input: Omit<Draft, 'requestKey'>) {
   const current = await readMcpOpenWorldCreator(owner, input.conversationId)
   if (current.summary.draftHash !== input.draftHash || current.summary.sequence !== input.sequence) throw new McpActionError('conflict', 'Refresh the native Creator draft before selecting it.')
   return current

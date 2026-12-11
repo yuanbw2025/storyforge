@@ -5,6 +5,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import JSZip from 'jszip'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
@@ -2034,6 +2035,195 @@ test('MCP migrates an actual open world save into a compatible immutable release
     expect((await view()).result).toMatchObject({ releaseId: fixture.originalReleaseId, data: { hud: { location: { title: '断脊渠口' } } } })
     await simulateMcpReplyLoss(page, pending.operationId!)
     expect((await waitForOperation(client, pending.operationId!, 'committed')).result).toEqual(migrated.result)
+  } finally { await client.close() }
+})
+
+test('MCP continues native Creator consultations with original attempt evidence and an explicitly restored candidate', async ({ page }) => {
+  test.setTimeout(135_000)
+  const baseUrl = 'https://mcp-creator-consultation.invalid/v1'
+  registerBrowserFixtureAIConfigV1(page, { provider: 'openai', model: 'gpt-4o-mini', apiKey: 'isolated-creator-fixture', baseUrl, maxTokens: 2000 })
+  await openHome(page)
+  const legacyPath = new URL('../fixtures/text-open-world/quality005-legacy-chapter-brief-v1.json.gz', import.meta.url)
+  const legacyZip = readFileSync(legacyPath)
+  const legacyMetadata = JSON.parse(readFileSync(new URL(`${legacyPath.href}.metadata.json`), 'utf8')) as { compressedSha256: string }
+  expect(createHash('sha256').update(legacyZip).digest('hex')).toBe(legacyMetadata.compressedSha256)
+  const old = JSON.parse(gunzipSync(legacyZip).toString('utf8')) as {
+    rows: Record<string, object[]>; novel: { scope: { projectId: number } }; confirmed: { conversation: { id: number }; draft: object }
+  }
+  const world = await page.evaluate(async rows => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    await db.transaction('rw', db.tables, async () => {
+      for (const table of db.tables) if (rows[table.name]?.length) await table.bulkPut(rows[table.name])
+    })
+    const helper = '/storyforge/tests/helpers/current-product-world.ts'
+    const { seedCurrentProductWorld } = await import(helper) as typeof import('../helpers/current-product-world')
+    const f = await seedCurrentProductWorld('MCP 冻结潮港')
+    return { scope: f.scope, worldReleaseId: f.release.id!, releaseHash: f.release.contentHash }
+  }, old.rows)
+  const suggestion = { suggestedTitle: '潮港：回声', understandingSummary: '从冻结港区资料理解作者选择。',
+    playerFantasy: '作为港区来客发现潮位变化。', experiencePromise: '体验承诺由作者另外审定。',
+    primaryConflict: '夜巡与潮位变化相互牵制。', recommendedOpening: '从守灯交接开始。',
+    protagonistFit: '作者设定的来客可以观察港区。', experiencePillars: ['观测潮位', '记录交接'], sourceUsePlan: ['仅使用来源摘要定位。'],
+    unresolvedQuestions: [], assumptions: ['首版使用标准难度。'], risks: ['需核对地点细节。'] }
+  const responses = ['这是一份格式不符的原始应答。', JSON.stringify(suggestion, null, 2), JSON.stringify(suggestion)]
+  const calls: string[] = []
+  await page.route('https://mcp-creator-consultation.invalid/**', async route => {
+    const content = responses[calls.length]
+    const body = route.request().postDataJSON() as { messages: Array<{ content: string }> }
+    calls.push(body.messages[1].content)
+    if (content === undefined) await route.abort('failed')
+    else await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 120 + calls.length, completion_tokens: 18, total_tokens: 138 + calls.length } } })
+  })
+  await page.goto(`./home/settings?project=${world.scope.projectId}`)
+  await prepareBrowserFixtureAIConfigV1(page)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = (conversationId?: unknown) => invoke(client, 'open_world_creator_consultation_list', conversationId === undefined ? {} : { conversationId })
+  const read = async (conversationId: unknown, evidence: object, requestKey: string) => {
+    const pending = await invoke(client, 'open_world_creator_consultation_read', { conversationId, evidence, requestKey })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect(pending.result).toBeUndefined()
+    await approve()
+    return readAndReleaseMcpJson(client, (await waitForOperation(client, pending.operationId!, 'completed', 10_000)).result?.attachment as McpTestAttachment)
+  }
+  try {
+    expect((await list(old.confirmed.conversation.id)).state).toBe('not_available')
+    const opening = await invoke(client, 'open_world_creator_open', { requestKey: 'creator-consultation-open-frozen-world', worldReleaseId: world.worldReleaseId, releaseHash: world.releaseHash })
+    expect(opening.state).toBe('awaiting_author')
+    await approve()
+    const opened = await waitForOperation(client, opening.operationId!, 'committed')
+    const conversationId = opened.result?.conversationId
+    const head = async () => {
+      const result = (await list(conversationId)).result!
+      return { conversationId, sequence: result.sequence, draftHash: result.draftHash }
+    }
+    const first = (await list(conversationId)).result!
+    const original = await read(conversationId, { kind: 'conversation', sequence: first.sequence, snapshotHash: first.snapshotHash }, 'creator-consultation-read-source-draft')
+    const originalDraft = original.draft
+    const proposed = { ...originalDraft, coreGoal: '从作者已保存资料核对夜巡与潮位。', unresolvedQuestions: [] }
+    const send = (requestKey: string, actual: Awaited<ReturnType<typeof head>>, optionalDraft?: object) => invoke(client,
+      'open_world_creator_consultation_generate', { ...actual, requestKey, followUp: '保持原世界的夜巡约束，整理可核验的开场。', draft: optionalDraft })
+    const command = await send('creator-consultation-bounded-repair-and-interruption', await head(), proposed)
+    expect(command.state, JSON.stringify(command)).toBe('awaiting_author')
+    await expect(dialog).toContainText('保持原世界的夜巡约束')
+    await expect(dialog).toContainText('从作者已保存资料核对夜巡与潮位')
+    expect(calls).toHaveLength(0)
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const reject = (_: unknown, row: import('../../src/lib/types').AgentEvent) => {
+        if (JSON.parse(row.payload).schema !== 'storyforge.text-open-world-creator-brief-candidate-event') return
+        db.agentEvents.hook('creating').unsubscribe(reject)
+        throw new Error('isolated interruption while linking retained candidate to Creator conversation')
+      }
+      db.agentEvents.hook('creating').subscribe(reject)
+    })
+    await approve()
+    const interrupted = (await waitForOperation(client, command.operationId!, 'needs_verification', 15_000)).result!
+    expect(interrupted).toMatchObject({ state: 'running', retainedCandidate: true, activeCandidate: false, candidateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(calls).toHaveLength(2)
+    expect(calls[0]).toContain('保持原世界的夜巡约束')
+    expect(calls[1]).toContain(responses[0])
+    const receipts = interrupted.receipts as Array<{ kind: string; evidenceHash: string; attempt: number }>
+    for (const receipt of receipts.filter(row => row.kind === 'response')) {
+      const original = await read(conversationId, { kind: 'response', runId: interrupted.runId, runSequence: interrupted.runSequence,
+        evidenceHash: receipt.evidenceHash }, `creator-consultation-response-${receipt.attempt}`)
+      expect(original.raw).toBe(responses[receipt.attempt - 1])
+      expect(original.observation.outcome).toBe('returned')
+    }
+    expect(receipts.filter(row => row.kind === 'response').map(row => row.attempt)).toEqual([1, 2])
+    const candidate = await read(conversationId, { kind: 'candidate', runId: interrupted.runId, runSequence: interrupted.runSequence,
+      candidateHash: interrupted.candidateHash }, 'creator-consultation-read-retained-candidate')
+    expect(candidate).toMatchObject({ repairApplied: true, synthesis: suggestion, modelCalls: [{ inputTokens: 121 }, { inputTokens: 122 }] })
+    expect((await list(conversationId)).result?.candidateRunId).toBeNull()
+
+    const restore = await invoke(client, 'open_world_creator_consultation_change', { ...await head(), requestKey: 'creator-consultation-restore-exact', action: 'restore',
+      runId: interrupted.runId, runSequence: interrupted.runSequence, candidateHash: interrupted.candidateHash })
+    expect(restore.state).toBe('awaiting_author')
+    await approve()
+    const retained = await waitForOperation(client, restore.operationId!, 'candidate_ready')
+    expect(retained.result).toMatchObject({ kind: 'candidate-saved', runId: interrupted.runId, candidateHash: interrupted.candidateHash })
+    const restored = (await list(conversationId)).result!
+    const restoredRun = (restored.runs as Array<{ runSequence: number }>)[0]
+    expect(restored).toMatchObject({ candidateRunId: interrupted.runId, runs: [{ state: 'awaiting_confirmation', activeCandidate: true, calls: expect.any(Array) }] })
+    const applyHead = await head()
+    const proposedAction = { ...applyHead, runId: interrupted.runId, runSequence: restoredRun.runSequence, candidateHash: interrupted.candidateHash, action: 'apply' }
+    const wrong = await invoke(client, 'open_world_creator_consultation_change', { ...proposedAction, requestKey: 'creator-foreign-candidate-hash', candidateHash: '0'.repeat(64) })
+    expect(wrong.state).toBe('conflict')
+    const apply = await invoke(client, 'open_world_creator_consultation_change', { ...proposedAction, requestKey: 'creator-consultation-apply-exact' })
+    expect(apply.state).toBe('awaiting_author')
+    await expect(dialog).toContainText(suggestion.suggestedTitle)
+    await approve()
+    const adopted = await waitForOperation(client, apply.operationId!, 'committed')
+    const after = (await list(conversationId)).result!
+    expect(after).toMatchObject({ title: suggestion.suggestedTitle, confirmedBriefHash: null, candidateRunId: interrupted.runId })
+    const saved = await read(conversationId, { kind: 'conversation', sequence: after.sequence, snapshotHash: after.snapshotHash }, 'creator-consultation-read-applied-draft')
+    expect(saved.draft).toMatchObject({ gameTitle: suggestion.suggestedTitle, primaryConflict: suggestion.primaryConflict, coreGoal: proposed.coreGoal })
+
+    const confirm = await invoke(client, 'open_world_creator_brief_confirm', { ...await head(), requestKey: 'creator-consultation-formal-brief' })
+    expect(confirm.state).toBe('awaiting_author')
+    const reviews = dialog.getByRole('group', { name: '确认简报' }).getByRole('checkbox')
+    expect(await reviews.count()).toBe(4)
+    for (const review of await reviews.all()) await review.check()
+    await approve()
+    const formal = await waitForOperation(client, confirm.operationId!, 'committed')
+    expect(formal.result).toMatchObject({ kind: 'brief-confirmed', candidateRunId: interrupted.runId })
+    expect(calls).toHaveLength(2)
+
+    await simulateMcpReplyLoss(page, restore.operationId!)
+    await simulateMcpReplyLoss(page, apply.operationId!)
+    await client.close()
+    await page.reload()
+    await prepareBrowserFixtureAIConfigV1(page)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, restore.operationId!, 'candidate_ready')).toEqual(retained)
+    expect(await waitForOperation(client, apply.operationId!, 'committed')).toEqual(adopted)
+    expect(calls).toHaveLength(2)
+
+    expect((await send('creator-consultation-reject-obsolete-draft', applyHead)).state).toBe('conflict')
+    const direct = await send('creator-consultation-original-completion', await head())
+    expect(direct.state).toBe('awaiting_author')
+    await approve()
+    const directCandidate = await waitForOperation(client, direct.operationId!, 'candidate_ready')
+    expect(directCandidate.result).toMatchObject({ kind: 'candidate-saved', conversationId, runId: expect.any(Number) })
+    expect(directCandidate.result?.runId).not.toBe(retained.result?.runId)
+    await simulateMcpReplyLoss(page, direct.operationId!)
+    expect(await waitForOperation(client, direct.operationId!, 'candidate_ready')).toEqual(directCandidate)
+    expect(calls).toHaveLength(3)
+
+    const networkLost = await send('creator-consultation-unknown-no-retry', await head())
+    expect(networkLost.state).toBe('awaiting_author')
+    await approve()
+    const unknown = (await waitForOperation(client, networkLost.operationId!, 'needs_verification', 12_000)).result!
+    expect(unknown).toMatchObject({ state: 'paused', retainedCandidate: false, candidateHash: null })
+    const observed = (unknown.receipts as Array<{ kind: string; evidenceHash: string }>).find(row => row.kind === 'observation')!
+    const diagnostic = await read(conversationId, { kind: 'observation', runId: unknown.runId, runSequence: unknown.runSequence,
+      evidenceHash: observed.evidenceHash }, 'creator-consultation-unknown-observation')
+    expect(diagnostic.observation.outcome).toBe('unavailable')
+    expect(calls).toHaveLength(4)
+    expect(await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return db.productBuilds.where('projectId').equals(projectId).count()
+    }, world.scope.projectId)).toBe(0)
+
+    await client.close()
+    await page.goto(`./home/settings?project=${old.novel.scope.projectId}`)
+    client = await connect(page, '授权操作当前工作区')
+    const historic = (await list(old.confirmed.conversation.id)).result!
+    expect(historic).toMatchObject({ sourceKind: 'novel', conversationId: old.confirmed.conversation.id })
+    const archived = await read(old.confirmed.conversation.id, { kind: 'conversation', sequence: historic.sequence, snapshotHash: historic.snapshotHash }, 'creator-consultation-legacy-read')
+    expect(archived.draft).toEqual(old.confirmed.draft)
+    const historicalRun = (historic.runs as Array<{ runId: number; runSequence: number }>)[0]
+    const oldRun = await read(old.confirmed.conversation.id, { kind: 'run', runId: historicalRun.runId,
+      runSequence: historicalRun.runSequence }, 'creator-consultation-legacy-run')
+    expect(oldRun.snapshot.run).toMatchObject({ conversationId: old.confirmed.conversation.id, id: historicalRun.runId })
+    expect((await list(conversationId)).state).toBe('not_available')
+    expect((await client.listTools()).tools.map(row => row.name)).not.toContain('storyforge_open_world_creator_consultation_generate')
+    expect(calls).toHaveLength(4)
   } finally { await client.close() }
 })
 

@@ -1,8 +1,10 @@
+import type { Table, Transaction } from 'dexie'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import { estimateTokens } from '../ai/context-budget'
 import { TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1, isTextOpenWorldCreatorEndingCountV1 } from './creator-ending-count'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
+import { ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { computeKnownCostUsd } from '../ai/usage-log'
 import {
   appendAgentEvent,
@@ -72,6 +74,7 @@ export {
 export const TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1 = 'text-open-world.creator-brief.v1:'
 export const TEXT_OPEN_WORLD_CREATOR_BRIEF_SKILL_ID_V1 = 'text-open-world.creator-brief-consult.v1'
 export const TEXT_OPEN_WORLD_CREATOR_BRIEF_ENTRY_ID_V1 = 'text-open-world.creator-brief.consult'
+export const TEXT_OPEN_WORLD_CREATOR_BRIEF_MODEL_CATEGORY_V1 = 'authoring.text-open-world-creator-brief'
 
 const HASH = /^[a-f0-9]{64}$/
 const MAX_LIST_ITEMS = 24
@@ -107,6 +110,7 @@ interface CreatorBriefCandidateEventV1 {
   sourceBindingHash: string
   draft: TextOpenWorldCreatorBriefDraftV1
   candidate: TextOpenWorldCreatorBriefCandidateV1
+  authorOperationId?: string
 }
 
 interface CreatorBriefConfirmationEventV1 {
@@ -140,9 +144,19 @@ export interface TextOpenWorldCreatorBriefSessionV1 {
   sourceIssue: string | null
 }
 
-interface CreatorBriefAuthorAuthorityV1 {
+interface CreatorBriefCommitAuthorityV1 {
+  tables?: readonly Table[]
+  assertMayCommit: (transaction?: Transaction) => Promise<void>
+}
+
+interface CreatorBriefAuthorAuthorityV1 extends CreatorBriefCommitAuthorityV1 {
   operationId: string
-  assertMayCommit: () => Promise<void>
+}
+
+interface CreatorBriefConsultationAuthorityV1 extends CreatorBriefAuthorAuthorityV1 {
+  expectedSequence: number
+  assertMayDispatch: (config: AIConfig) => Promise<void>
+  onRun: (runId: number) => Promise<void>
 }
 
 /** Exact, credential-free identity used to resume one creator conversation
@@ -629,7 +643,7 @@ export async function readTextOpenWorldCreatorBriefAuthorOperationV1(scope: Work
   for (const conversation of conversations) {
     if (!conversation.id || !conversation.purpose.startsWith(TEXT_OPEN_WORLD_CREATOR_BRIEF_PURPOSE_PREFIX_V1)) continue
     const events = (await readAgentEvents(conversation.id, scope)).map(event => ({ event, payload: parseEventPayload(event) }))
-    const matches = events.filter(item => (isSessionStart(item.payload) || isDraftEvent(item.payload) || isConfirmationEvent(item.payload))
+    const matches = events.filter(item => (isSessionStart(item.payload) || isDraftEvent(item.payload) || isConfirmationEvent(item.payload) || isCandidateEvent(item.payload))
       && item.payload.authorOperationId === operationId)
     if (!matches.length) continue
     if (matches.length !== 1) fail('event-corrupt', '作者操作对应多个简报事件')
@@ -641,6 +655,19 @@ export async function readTextOpenWorldCreatorBriefAuthorOperationV1(scope: Work
     }
     if (isDraftEvent(payload)) return { kind: 'draft-saved' as const, conversationId: conversation.id, productionId: session.production.id,
       sourceBindingHash: session.sourceBindingHash, sequence: event.sequence, draftHash: payload.draftHash }
+    if (isCandidateEvent(payload)) {
+      if (event.durableRunId == null) fail('event-corrupt', '原会谈候选缺少 Run')
+      const run = await readTextOpenWorldCreatorBriefRunV1(session, event.durableRunId)
+      const { candidateHash, ...candidate } = payload.candidate
+      if (payload.sourceBindingHash !== session.sourceBindingHash || candidate.sourceBindingHash !== session.sourceBindingHash
+        || candidate.runBindingHash !== requiredRunBindingHash(run) || candidateHash !== await hashCanonicalValue(candidate)
+        || candidate.draftHash !== await hashCanonicalValue(payload.draft)
+        || !run.events.some(row => row.type === 'candidate.persisted' && row.payload.candidateHash === candidateHash)) {
+        fail('event-corrupt', '原会谈候选与作者操作不一致')
+      }
+      return { kind: 'candidate-saved' as const, conversationId: conversation.id, productionId: session.production.id,
+        sourceBindingHash: session.sourceBindingHash, sequence: event.sequence, candidateHash, draftHash: candidate.draftHash, runId: event.durableRunId }
+    }
     if (isConfirmationEvent(payload)) {
       const { brief, row } = await readTextOpenWorldCreatorOriginalBriefV1(session, payload.brief.revision, payload.brief.briefHash)
       if (event.durableRunId !== row.candidateRunId) fail('brief-corrupt', '正式 Brief 作者操作与原始 Run 不一致')
@@ -664,7 +691,7 @@ export async function readTextOpenWorldCreatorOriginalBriefV1(session: TextOpenW
 
 export async function recoverLatestTextOpenWorldCreatorBriefSessionV1(
   scopes: readonly WorkspaceScope[],
-): Promise<TextOpenWorldCreatorBriefSessionV1 | null> {
+) {
   const uniqueScopes = scopes.filter((scope, index, all) => (
     all.findIndex(candidate => sameScope(candidate, scope)) === index
   ))
@@ -714,11 +741,25 @@ export async function recoverTextOpenWorldCreatorBriefSessionByIdentityV1(
   return null
 }
 
+function creatorBriefWriteTablesV1(authority?: CreatorBriefCommitAuthorityV1) {
+  return scopeTransactionTables(db.agentConversations, db.agentEvents, db.productProductions, ...(authority?.tables ?? []))
+}
+
+async function assertCreatorBriefHeadV1(session: TextOpenWorldCreatorBriefSessionV1, expectedSequence: number, transaction?: Transaction) {
+  const productions = transaction?.table<ProductProductionRecordV1, number>(db.productProductions.name) ?? db.productProductions
+  const [events, production] = await Promise.all([
+    readAgentEvents(session.conversation.id, session.scope, transaction), productions.get(session.production.id),
+  ])
+  if ((events[events.length - 1]?.sequence ?? 0) !== expectedSequence || production?.stateRevision !== session.production.stateRevision) {
+    fail('production-state-conflict', '简报草稿或制作状态在确认期间已变化')
+  }
+}
+
 export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
   session: TextOpenWorldCreatorBriefSessionV1
   draft: TextOpenWorldCreatorBriefDraftV1
   savedAt?: number
-}, authority?: CreatorBriefAuthorAuthorityV1 & { expectedSequence: number }): Promise<TextOpenWorldCreatorBriefSessionV1> {
+}, authority?: CreatorBriefCommitAuthorityV1 & { operationId?: string; expectedSequence: number }) {
   input = structuredClone(input)
   assertCurrentProductEntryV1('upper.text-open-world')
   assertTextOpenWorldNewSourceV1(input.session.sourceBinding.kind, '保存制作简报草稿')
@@ -747,14 +788,11 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
     scope: input.session.scope,
   })
   if (authority) {
-    await db.transaction('rw', scopeTransactionTables(db.agentConversations, db.agentEvents, db.productProductions), async () => {
-      const [events, production] = await Promise.all([readAgentEvents(input.session.conversation.id, input.session.scope),
-        db.productProductions.get(input.session.production.id)])
-      if ((events[events.length - 1]?.sequence ?? 0) !== authority.expectedSequence
-        || production?.stateRevision !== input.session.production.stateRevision) fail('production-state-conflict', '简报草稿或制作状态在确认期间已变化')
-      await authority.assertMayCommit()
+    await db.transaction('rw', creatorBriefWriteTablesV1(authority), async transaction => {
+      await assertCreatorBriefHeadV1(input.session, authority.expectedSequence, transaction)
+      await authority.assertMayCommit(transaction)
       await write()
-      await authority.assertMayCommit()
+      await authority.assertMayCommit(transaction)
     })
   } else await write()
   return hydrateSession(input.session.scope, input.session.conversation, { recheck: false })
@@ -992,6 +1030,34 @@ export function applyTextOpenWorldCreatorBriefSynthesisV1(
   })
 }
 
+async function appendCreatorBriefCandidateV1(input: {
+  session: TextOpenWorldCreatorBriefSessionV1
+  draft: TextOpenWorldCreatorBriefDraftV1
+  candidate: TextOpenWorldCreatorBriefCandidateV1
+  snapshot: AgentRunSnapshotV1
+  expectedSequence: number
+  authority?: CreatorBriefAuthorAuthorityV1
+}) {
+  const { session, draft, candidate, snapshot, expectedSequence, authority } = input
+  const payload: CreatorBriefCandidateEventV1 = {
+    schema: 'storyforge.text-open-world-creator-brief-candidate-event', version: 1,
+    sourceBindingHash: session.sourceBindingHash, draft, candidate,
+    ...(authority && { authorOperationId: authority.operationId }),
+  }
+  await appendAgentRunEventV1({ scope: session.scope, runId: snapshot.run.id, type: 'candidate.persisted',
+    expectedLastSequence: snapshot.projection.lastSequence,
+    payload: { stepId: TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1, attempt: candidate.repairApplied ? 2 : 1,
+      candidateHash: candidate.candidateHash, requiresConfirmation: true },
+    commitRecord: { tables: creatorBriefWriteTablesV1(authority), write: async transaction => {
+      await assertCreatorBriefHeadV1(session, expectedSequence, transaction)
+      assertCurrentProductEntryV1('upper.text-open-world')
+      await appendAgentEvent({ projectId: session.scope.projectId, conversationId: session.conversation.id, durableRunId: snapshot.run.id,
+        kind: 'candidate', role: 'assistant', content: candidate.synthesis.understandingSummary, payload, scope: session.scope }, transaction)
+    } },
+    assertCommitAuthority: authority ? transaction => authority.assertMayCommit(transaction) : undefined,
+  })
+}
+
 export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
   session: TextOpenWorldCreatorBriefSessionV1
   draft: TextOpenWorldCreatorBriefDraftV1
@@ -999,6 +1065,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
   aiConfig?: AIConfig
   runAI?: RunAI
   signal?: AbortSignal
+  authority?: CreatorBriefConsultationAuthorityV1
 }): Promise<TextOpenWorldCreatorBriefSessionV1> {
   input = { ...input, session: structuredClone(input.session), draft: structuredClone(input.draft),
     ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }),
@@ -1009,10 +1076,15 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
   const freshSelection = await recheckSelection(requireSessionSelection(input.session))
   const bindingHash = await hashCanonicalValue(selectionBinding(freshSelection))
   if (bindingHash !== input.session.sourceBindingHash) fail('source-stale', '来源绑定已变化，请重新选择')
-  const saved = await saveTextOpenWorldCreatorBriefDraftV1({ session: input.session, draft: input.draft })
+  const { authority } = input
+  await authority?.assertMayCommit()
+  const saved = await saveTextOpenWorldCreatorBriefDraftV1({ session: input.session, draft: input.draft }, authority && {
+    expectedSequence: authority.expectedSequence, tables: authority.tables, assertMayCommit: authority.assertMayCommit,
+  })
   const draft = saved.draft
   const followUp = (input.followUp ?? '').trim().slice(0, 4_000)
-  if (followUp) await appendAgentEvent({
+  let expectedSequence = saved.lastEventSequence
+  const appendFollowUp = (transaction?: Transaction) => appendAgentEvent({
     projectId: saved.scope.projectId,
     conversationId: saved.conversation.id,
     kind: 'message',
@@ -1024,7 +1096,17 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
       sourceBindingHash: saved.sourceBindingHash,
     },
     scope: saved.scope,
-  })
+  }, transaction)
+  if (followUp) {
+    const message = authority ? await db.transaction('rw', creatorBriefWriteTablesV1(authority), async transaction => {
+      await assertCreatorBriefHeadV1(saved, expectedSequence, transaction)
+      await authority.assertMayCommit(transaction)
+      const row = await appendFollowUp(transaction)
+      await authority.assertMayCommit(transaction)
+      return row
+    }) : await appendFollowUp()
+    expectedSequence = message.sequence
+  }
   const sourceBinding = { ...saved.sourceBinding }
   if (sourceBinding.kind === 'world-release') delete sourceBinding.sourcePurpose
   const manualContext = canonicalStringify({
@@ -1034,7 +1116,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
     productBoundary: TEXT_OPEN_WORLD_CREATOR_PRODUCT_BOUNDARY_V1,
   })
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, {
-    category: 'authoring.text-open-world-creator-brief',
+    category: TEXT_OPEN_WORLD_CREATOR_BRIEF_MODEL_CATEGORY_V1,
     projectId: saved.scope.projectId,
     contextOverflowPolicy: 'reject',
   }) : null
@@ -1052,6 +1134,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
     modelIdentity,
   })
   let snapshot = run.snapshot
+  let retainedCandidate = false
   const contextManifestHashes: string[] = []
   const modelCalls: TextOpenWorldCreatorBriefModelEvidenceV1[] = []
   const invoke = async (attempt: 1 | 2, repairIssue?: string, badOutput?: string) => {
@@ -1077,7 +1160,12 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
         messages,
       }),
     })
-    const result: ChatResult = {}
+    const result: ChatResult = authority && resolved ? { beforeModelDispatch: async () => {
+      await assertCreatorBriefHeadV1(saved, expectedSequence)
+      await recheckSelection(requireSessionSelection(saved))
+      assertCurrentProductEntryV1('upper.text-open-world')
+      await authority.assertMayDispatch(resolved.config)
+    } } : {}
     const startedAt = Date.now()
     let output: string
     try { assertCurrentProductEntryV1('upper.text-open-world') }
@@ -1102,7 +1190,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
             messages,
             input.aiConfig!,
             {
-              category: 'authoring.text-open-world-creator-brief',
+              category: TEXT_OPEN_WORLD_CREATOR_BRIEF_MODEL_CATEGORY_V1,
               projectId: saved.scope.projectId,
               contextOverflowPolicy: 'reject',
             },
@@ -1114,6 +1202,17 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
     } catch (cause) {
       const unavailable = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error: cause })
       snapshot = unavailable.snapshot
+      const status = result.requestLifecycle?.responseStatus
+      const denied = cause instanceof ModelDispatchGuardRejectedV1 || result.requestLifecycle?.phase === 'pre-dispatch'
+      if (denied || status != null && status >= 400 && status < 500) {
+        const code = denied ? 'creator-brief-denied-before-dispatch' : `creator-brief-provider-rejected-${status}`
+        snapshot = await appendRun(saved.scope, snapshot, 'step.failed', {
+          stepId: TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1, attempt, code, retryable: false, category: 'deterministic', action: 'fail',
+        })
+        await appendRun(saved.scope, snapshot, 'run.failed', { code, retryable: false })
+        if (cause instanceof ModelDispatchGuardRejectedV1) throw cause.cause
+        throw unavailable.report
+      }
       await appendRun(saved.scope, snapshot, 'run.paused', {
         reason: 'creator-brief-model-outcome-unknown',
         recoverable: false,
@@ -1138,6 +1237,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
     return output
   }
   try {
+    await authority?.onRun(snapshot.run.id)
     const first = await invoke(1)
     let synthesis: TextOpenWorldCreatorBriefSynthesisV1
     let repairApplied = false
@@ -1183,33 +1283,12 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
       resumePayload: candidate,
       expectedLastSequence: snapshot.projection.lastSequence,
     })).snapshot
-    snapshot = await appendRun(saved.scope, snapshot, 'candidate.persisted', {
-      stepId: TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1,
-      attempt: repairApplied ? 2 : 1,
-      candidateHash: candidate.candidateHash,
-      requiresConfirmation: true,
-    })
-    const payload: CreatorBriefCandidateEventV1 = {
-      schema: 'storyforge.text-open-world-creator-brief-candidate-event',
-      version: 1,
-      sourceBindingHash: saved.sourceBindingHash,
-      draft,
-      candidate,
-    }
-    await appendAgentEvent({
-      projectId: saved.scope.projectId,
-      conversationId: saved.conversation.id,
-      durableRunId: snapshot.run.id,
-      kind: 'candidate',
-      role: 'assistant',
-      content: synthesis.understandingSummary,
-      payload,
-      scope: saved.scope,
-    })
+    retainedCandidate = true
+    await appendCreatorBriefCandidateV1({ session: saved, draft, candidate, snapshot, expectedSequence, authority })
     return hydrateSession(saved.scope, saved.conversation, { recheck: false })
   } catch (cause) {
     const current = await readAgentRunV1(saved.scope, snapshot.run.id)
-    if (!['paused', 'failed', 'cancelled', 'completed'].includes(current.projection.state)) {
+    if (!retainedCandidate && !['paused', 'failed', 'cancelled', 'completed'].includes(current.projection.state)) {
       try {
         snapshot = current
         if (snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1]?.status === 'running') {
@@ -1478,6 +1557,68 @@ export async function recoverTextOpenWorldCreatorBriefCandidateV1(input: {
   const { candidateHash, ...body } = candidate as TextOpenWorldCreatorBriefCandidateV1
   if (await hashCanonicalValue(body) !== candidateHash) fail('event-corrupt', '恢复候选 Hash 不匹配')
   return structuredClone(candidate as TextOpenWorldCreatorBriefCandidateV1)
+}
+
+export async function readTextOpenWorldCreatorBriefRunV1(session: TextOpenWorldCreatorBriefSessionV1, runId: number) {
+  const snapshot = await readAgentRunV1(session.scope, runId)
+  if (snapshot.run.conversationId !== session.conversation.id) fail('run-scope', '原 Run 不属于此 Creator 会谈')
+  // The archived novel reader uses the original conversation membership for historical Runs.
+  if (session.sourceBinding.kind === 'novel') return snapshot
+  if (snapshot.run.productBuildId != null
+    || snapshot.run.productRuntimeSessionId != null || !snapshot.contract.executionBindings?.some(binding => (
+      binding.stepId === TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1 && binding.skillId === TEXT_OPEN_WORLD_CREATOR_BRIEF_SKILL_ID_V1
+      && (!binding.formalEntry || binding.formalEntry.entryId === TEXT_OPEN_WORLD_CREATOR_BRIEF_ENTRY_ID_V1)
+    ))) fail('run-scope', '原 Run 不属于此 Creator 会谈')
+  return snapshot
+}
+
+type CreatorBriefRestoreV1 = {
+  session: TextOpenWorldCreatorBriefSessionV1
+  runId: number
+  candidateHash: string
+  expectedRunSequence: number
+  expectedSequence: number
+}
+
+export async function prepareTextOpenWorldCreatorBriefCandidateRestoreV1(input: CreatorBriefRestoreV1) {
+  const { session, runId, candidateHash, expectedRunSequence, expectedSequence } = structuredClone(input)
+  assertCurrentProductEntryV1('upper.text-open-world')
+  assertTextOpenWorldNewSourceV1(session.sourceBinding.kind, '恢复制作简报候选')
+  await recheckSelection(requireSessionSelection(session))
+  await assertTextOpenWorldCreatorBriefLifecycleV1({ scope: session.scope, production: session.production, phase: 'revise' })
+  const snapshot = await readTextOpenWorldCreatorBriefRunV1(session, runId)
+  const candidate = await recoverTextOpenWorldCreatorBriefCandidateV1({ scope: session.scope, runId })
+  const latest = (await listTextOpenWorldCreatorBriefRunsV1(session)).sort((left, right) => right.createdAt - left.createdAt || right.id! - left.id!)[0]
+  if (!candidate || candidate.candidateHash !== candidateHash || candidate.sourceBindingHash !== session.sourceBindingHash
+    || candidate.draftHash !== await hashCanonicalValue(session.draft) || snapshot.projection.lastSequence !== expectedRunSequence
+    || snapshot.projection.state !== 'running' || latest?.id !== runId) fail('candidate-stale', '只能恢复与当前草稿相符的最近留存候选')
+  await assertCreatorBriefHeadV1(session, expectedSequence)
+  return { session, snapshot, candidate, expectedSequence }
+}
+
+/** An already retained candidate can finish its normal conversation write after an interruption. */
+export async function restoreTextOpenWorldCreatorBriefCandidateV1(input: CreatorBriefRestoreV1, authority: CreatorBriefAuthorAuthorityV1) {
+  const { session, snapshot, candidate, expectedSequence } = await prepareTextOpenWorldCreatorBriefCandidateRestoreV1(input)
+  await appendCreatorBriefCandidateV1({ session, draft: session.draft, candidate, snapshot, expectedSequence, authority })
+  return hydrateSession(session.scope, session.conversation, { recheck: false })
+}
+
+/** Historical evidence uses the original artifact bytes and checkpoint, including missing exact responses. */
+export async function readTextOpenWorldCreatorBriefRunEvidenceV1(session: TextOpenWorldCreatorBriefSessionV1, runId: number) {
+  const snapshot = await readTextOpenWorldCreatorBriefRunV1(session, runId)
+  const [checkpoint, exactResponses] = await Promise.all([
+    readLatestVerifiedAgentRunCheckpointV1(session.scope, runId)
+      .then(value => ({ state: 'verified', resumePayload: value?.resumePayload ?? null }))
+      .catch(cause => ({ state: 'invalid', diagnostic: cause instanceof Error ? cause.message : String(cause) })),
+    Promise.all(snapshot.events.flatMap(event => {
+      if (event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'raw-response') return []
+      const { artifactKind, contentHash } = event.payload
+      return [readAgentRunArtifactExactV1({ projectId: session.scope.projectId, artifactKind, contentHash })
+        .then(content => ({ contentHash, content }))
+        .catch(cause => ({ contentHash, diagnostic: cause instanceof Error ? cause.message : String(cause) }))]
+    })),
+  ])
+  return { snapshot, checkpoint, exactResponses }
 }
 
 /** Diagnostic helper used by tests and G5-04 promotion. */

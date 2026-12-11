@@ -535,6 +535,7 @@ interface PendingRequest {
   openWorldExperienceFeedback?: OpenWorldExperienceFeedbackConsent
   openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1
   openWorldCreator?: OpenWorldCreatorConsent
+  openWorldCreatorConsultationHash?: string
   openWorldCreatorStart?: { productionId: number; commandId: string }
   openWorldCreatorImages?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['originals']
   avgAction?: AvgActionConsent
@@ -2577,6 +2578,11 @@ export class McpApplication {
             : (await readMcpOpenWorldCreator(owner!, command.args.conversationId)).summary }
           break
         }
+        case 'storyforge_open_world_creator_consultation_list': {
+          const { listMcpCreatorConsultations } = await import('./open-world-creator-consultation')
+          result = { state: 'available', result: await listMcpCreatorConsultations(owner!, command.args) }
+          break
+        }
         case 'storyforge_open_world_creator_protagonists': {
           const { listMcpOpenWorldCreatorProtagonists } = await import('./open-world-creator')
           result = { state: 'available', result: await listMcpOpenWorldCreatorProtagonists(owner!, command.args.conversationId) }
@@ -4469,6 +4475,16 @@ export class McpApplication {
         storyforge_open_world_creator_brief_confirm: 'brief-confirmed' }[row.name]
       if (actual && actual.kind === expected) {
         return { state: 'committed', operationId: row.id, result: actual }
+      }
+    }
+    if (row.nativeCreatorConversationId && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id) &&
+      (row.name === 'storyforge_open_world_creator_consultation_generate' || row.name === 'storyforge_open_world_creator_consultation_change')) {
+      const native = await import('./open-world-creator-consultation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = await native.recoverMcpCreatorConsultation(owner, row.nativeCreatorConversationId, row.id)
+      if (actual) return { ...actual, operationId: row.id }
+      if (row.name === 'storyforge_open_world_creator_consultation_generate' && row.nativeRunId) {
+        return { ...await native.readMcpCreatorConsultationOutcome(owner, row.nativeCreatorConversationId, row.nativeRunId), operationId: row.id }
       }
     }
     if (row.name === 'storyforge_open_world_creator_start' && row.nativeProductionId && row.nativeOpenWorldCreatorStartCommandId &&
@@ -7493,6 +7509,27 @@ export class McpApplication {
       const { brief } = await readMcpOpenWorldCreatorOriginalBrief(await readAuthorizedWorkspace(this.auth), command.args)
       pending.openWorldCreator = { label: brief.draft.gameTitle, briefRevision: brief.revision, briefHash: brief.briefHash }
     }
+    if (command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_read' ||
+      command.name === 'storyforge_open_world_creator_consultation_change') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./open-world-creator-consultation')
+      if (command.name === 'storyforge_open_world_creator_consultation_generate') {
+        const { review, reviewHash, summary } = await native.previewMcpCreatorConsultationGeneration(owner, command.args)
+        pending.target = summary.title
+        pending.openWorldCreatorConsultationHash = reviewHash
+        pending.model = await captureMcpModel(native.MCP_CREATOR_CONSULTATION_CATEGORY, owner.scope.projectId)
+        pending.authorText = { field: { label: '本次会谈的世界来源、草稿与补充', value: JSON.stringify(review, null, 2) } }
+      } else if (command.name === 'storyforge_open_world_creator_consultation_read') {
+        const original = await native.readMcpCreatorConsultation(owner, command.args)
+        pending.target = original.title
+        pending.authorText = { field: { label: '本次披露的原会谈证据', value: original.value } }
+      } else {
+        const prepared = await native.previewMcpCreatorConsultationChange(owner, command.args)
+        pending.target = prepared.summary.title
+        pending.authorText = { field: { label: 'Creator 会谈候选', value: JSON.stringify(prepared.candidate, null, 2),
+          proposed: prepared.action === 'apply' ? JSON.stringify(prepared.proposedDraft, null, 2) : '在原会谈中恢复已留存候选。' } }
+      }
+    }
     if (command.name === 'storyforge_open_world_creator_preflight_confirm') {
       const { previewMcpOpenWorldCreatorPreflightConfirmation } = await import('./open-world-creator-plan')
       const { brief, summary } = await previewMcpOpenWorldCreatorPreflightConfirmation(await readAuthorizedWorkspace(this.auth), command.args)
@@ -8613,6 +8650,8 @@ export class McpApplication {
       ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
       ...(pending.openWorldCreatorStart ? { nativeProductionId: pending.openWorldCreatorStart.productionId,
         nativeOpenWorldCreatorStartCommandId: pending.openWorldCreatorStart.commandId } : {}),
+      ...(command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_change'
+        ? { nativeCreatorConversationId: command.args.conversationId } : {}),
       ...(command.name === 'storyforge_ttrpg_production_original_retain' && pending.ttrpgProductionOriginal ? {
         nativeBuildId: command.args.buildId, nativeTtrpgOriginalCapture: { taskKey: pending.ttrpgProductionOriginal.taskKey,
           runId: pending.ttrpgProductionOriginal.runId, attempt: pending.ttrpgProductionOriginal.attempt },
@@ -9060,6 +9099,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_open_world_creator_open' || command.name === 'storyforge_open_world_creator_draft_save'
         || command.name === 'storyforge_open_world_creator_brief_confirm'
+        || command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_change'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history'
         || command.name === 'storyforge_story_core_field_save'
@@ -12031,6 +12071,23 @@ export class McpApplication {
         'storyforge-open-world-creator-brief.json', this.auth.signal)
       return { state: 'completed', result: { revision: brief.revision, briefHash: brief.briefHash,
         sourceBindingHash: brief.sourceBindingHash, candidateRunId: original.candidateRunId, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_creator_consultation_generate' || command.name === 'storyforge_open_world_creator_consultation_read' ||
+      command.name === 'storyforge_open_world_creator_consultation_change') {
+      const native = await import('./open-world-creator-consultation')
+      if (command.name === 'storyforge_open_world_creator_consultation_generate') {
+        const approved = pending.openWorldCreatorConsultationHash
+        if (!approved) throw mcpUnavailable()
+        return native.generateMcpCreatorConsultation(owner, this.auth, command.args, row.id, approved, pending.model, async nativeRunId => {
+          await assertWorkspaceCommitAuthority(this.auth)
+          if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) throw mcpUnavailable()
+        })
+      }
+      if (command.name === 'storyforge_open_world_creator_consultation_change') return native.applyMcpCreatorConsultationChange(owner, this.auth, command.args, row.id)
+      const original = await native.readMcpCreatorConsultation(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([original.value], { type: 'application/json' }), original.filename, this.auth.signal, original.exactHash)
+      return { state: 'completed', result: { conversationId: command.args.conversationId, ...original.summary, attachment } }
     }
     if (command.name === 'storyforge_open_world_creator_preflight_confirm') {
       if (!creatorAcknowledgements?.preflight) throw mcpUnavailable()

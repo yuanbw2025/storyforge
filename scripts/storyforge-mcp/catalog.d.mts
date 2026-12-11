@@ -1288,6 +1288,16 @@ export interface McpToolArguments {
   storyforge_open_world_creator_draft_save: RequestKey & { conversationId: number; sequence: number; draftHash: string; draft: Record<string, unknown> }
   storyforge_open_world_creator_brief_confirm: RequestKey & { conversationId: number; sequence: number; draftHash: string }
   storyforge_open_world_creator_brief_read: RequestKey & { conversationId: number; revision: number; briefHash: string }
+  storyforge_open_world_creator_consultation_list: { conversationId?: number; beforeRunId?: number }
+  storyforge_open_world_creator_consultation_read: RequestKey & { conversationId: number; evidence:
+    { kind: 'conversation'; sequence: number; snapshotHash: string }
+    | { kind: 'run'; runId: number; runSequence: number }
+    | { kind: 'candidate'; runId: number; runSequence: number; candidateHash: string }
+    | { kind: 'response' | 'observation'; runId: number; runSequence: number; evidenceHash: string } }
+  storyforge_open_world_creator_consultation_generate: RequestKey & { conversationId: number; sequence: number; draftHash: string;
+    draft?: Record<string, unknown>; followUp?: string }
+  storyforge_open_world_creator_consultation_change: RequestKey & { conversationId: number; sequence: number; draftHash: string;
+    runId: number; runSequence: number; candidateHash: string; action: 'restore' | 'apply' }
   storyforge_open_world_creator_preflight: OpenWorldCreatorPreflight
   storyforge_open_world_creator_preflight_confirm: RequestKey & { preflightHash: string } & OpenWorldCreatorPreflight
   storyforge_open_world_creator_plan_preview: OpenWorldCreatorPlan
