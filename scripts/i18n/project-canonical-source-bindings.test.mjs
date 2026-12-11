@@ -3,10 +3,11 @@ import test from 'node:test'
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {bindCheckedCanonicalSources,assertReviewedCanonicalConsumers} from './project-canonical-source-bindings.mjs'
+import {bindCheckedCanonicalSources,assertReviewedCanonicalConsumers,canonicalIndexSummary,serializeCanonicalSourceArea} from './project-canonical-source-bindings.mjs'
 
 const hash='a'.repeat(64),proofHash='b'.repeat(64),textHash='c'.repeat(64),key='/source_'+ 'd'.repeat(24)
 const profiles={
+ worldRules:['storyforge.i18n.world-rule-native-source.v1','src/lib/types/world-rules.ts','src/i18n/world-rules-ui.ts'],
  preview:['storyforge.i18n.preview-catalog.v1','ui-preview/src/catalog.ts','ui-preview/src/catalog.generated.ts'],
  sourceLabels:['storyforge.i18n.registered-source-labels.v1','src/lib/registry/context-sources.ts','src/i18n/registered-source-labels.generated.ts'],
  artifactCaptions:['storyforge.i18n.artifact-captions.v1','src/lib/open-world/creator-artifact-governance.ts','src/i18n/creator-artifact-captions.generated.ts'],
@@ -49,4 +50,29 @@ test('requires renewed i18n review if an active native consumer changes',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..')
  for(const name of Object.keys(profiles))assert.doesNotThrow(()=>assertReviewedCanonicalConsumers(root,name))
  assert.throws(()=>assertReviewedCanonicalConsumers(root,'preview',file=>Buffer.concat([fs.readFileSync(file),Buffer.from('\n// changed') ])),/CONSUMER_REVIEW_REQUIRED/)
+})
+
+test('revalidates the same exact native source proof without changing unrelated binding roles',()=>{
+ const f=fixture('worldRules')
+ bindCheckedCanonicalSources(f.files,'worldRules',f.manifest,proofHash)
+ const before=structuredClone(f.files)
+ const again=bindCheckedCanonicalSources(f.files,'worldRules',f.manifest,proofHash)
+ assert.equal(again.canonicalBindings,1)
+ assert.deepEqual(f.files,before)
+ f.files[0].occurrences[0].canonicalProjection.runtime='src/unreviewed.ts'
+ assert.throws(()=>bindCheckedCanonicalSources(f.files,'worldRules',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)
+})
+
+test('canonical reconciliation updates actual role counts without dropping source spans or accepting whole-project completion',()=>{
+ const previous={occurrences:3,bindingReviewOccurrences:2,boundCanonicalPresentationOccurrences:0,sourceRowsNotInMaster:7}
+ const files=[{occurrences:[{binding:'bound-native-metadata-projection'},{binding:'requires-owner-review'},{binding:'bound-table-lookup'}]}]
+ assert.deepEqual(canonicalIndexSummary(previous,files),{...previous,bindingReviewOccurrences:1,boundCanonicalPresentationOccurrences:1})
+ assert.equal(previous.bindingReviewOccurrences,2)
+ assert.throws(()=>canonicalIndexSummary(previous,[{occurrences:files[0].occurrences.slice(1)}]),/INDEX_SCOPE_CHANGED/)
+})
+
+test('canonical index reconciliation keeps the existing compact area format and refuses unknown header data loss',()=>{
+ const original='{"schema":"storyforge-i18n-source-area.v1","area":"example","files":[\n{"path":"src/one.ts","occurrences":[]},\n{"path":"src/two.ts","sha256":"retained"}\n]}\n'
+ assert.equal(serializeCanonicalSourceArea(JSON.parse(original)),original)
+ assert.throws(()=>serializeCanonicalSourceArea({...JSON.parse(original),newHeader:'must not be silently dropped'}),/SOURCE_BINDING_INVALID/)
 })

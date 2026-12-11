@@ -167,3 +167,5 @@ AI 小镇会谈与导演入口在首次异步读取前捕获语言，并传给�
 全仓索引可追加 `--reconcile-canonical-presentations`（须配合 `--write-index`）：先检查预览目录、登记来源标签、产物/引用名称的生成器、全部六语言资源和已核对读取源码，再将准确原定义位置标为 `bound-native-metadata-projection`。它不为同文件其他文字、额外调用方或全项目放行。`npm run check:i18n:canonical-bindings` 可独立核对，读取源码改变须重新核对其真实路径。
 
 `--reconcile-documents` 同时核对历史页的五个外文提示入口。只有现行帮助站政策指定的历史原件可标为 `retained-historical-original`，当前正文不能用该角色豁免；原件与外文说明摘要改变后原结论失效。
+
+世界规则原定义通过 `node scripts/i18n/project-world-rule-sources.mjs --write` 和 `node scripts/i18n/project-world-rule-sources.mjs --check` 对照同表已有六语言资源；常规生成与 canonical 检查已纳入。已核对的原始位置可用 `project-canonical-source-bindings.mjs --reconcile-index` 刷新精确角色：先验证原清单总数、当前源码/读取器与资源，只更新已证明位置，不清除未完成来源或开放全项目。它不是第二张译文表。

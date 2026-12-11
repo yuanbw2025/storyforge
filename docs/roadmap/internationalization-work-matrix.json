@@ -12956,6 +12956,40 @@
         "The final source-row gate, 42 media items, 874 rule markers, client/player and whole-project acceptance remain open; language readiness stays false.",
         "No push, merge, deployment or release."
       ]
+    },
+    {
+      "id": "world-rule-source-reconciliation-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "sourceDefinitions": 344,
+      "reviewedConsumers": 5,
+      "resourceCellsVerified": 2064,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "proof": "tests/fixtures/i18n/world-rule-source-reconciliation-20261211.json",
+      "checks": {
+        "distinctNode": 14,
+        "sourcePlanAndCanonicalCases": 13,
+        "affectedRoute": 1,
+        "pureVitest": 10,
+        "resourceCellsVerified": 2064,
+        "changedRuntimeOrAuthorFiles": 0,
+        "masterChangedCells": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceIndexSummary": {
+        "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "pendingRoles": 24573,
+        "nativeMetadataOrigins": 1392,
+        "sourceOccurrences": 79139
+      },
+      "remaining": [
+        "The final 62,556 source-row gate and ready:false remain unchanged.",
+        "Other fixed copy, complete instructions/defaults, canonical source roles, clients/player, 42 media items, 874 rule markers and final acceptance remain unfinished.",
+        "No push, merge, deployment or release."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -13110,7 +13144,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批新增 92 处场景公开材料读取、复用 91 key，总表和各宿主运行资源保持。全仓来源清单已刷新为基线 b81fdd170 的工作副本散列快照：26,574 文件/归档成员、79,139 处文案、44,592 处直接读取、5,347 处文档、1,972 处原生模板定义、1,048 处原生元数据定义证明，另有 1,263 处历史原件按现行政策保留。漏归表、缺译、未收集汉字片段及解析错误均为 0；24,917 个来源角色待审标记不是缺译数或完成比例。App/播放器为 54,615/30,238 key、509,118 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批核对世界规则 344 处原定义与既有六语言读取，不改总表、运行资源或作者数据。来源清单仍保留基线 b81fdd170 的全仓快照：26,574 文件/归档成员、79,139 处文案、44,592 处直接读取、5,347 处文档、1,972 处原生模板定义；原生元数据定义证明现为 1,392 处，历史原件 1,263 处保留。漏归表、缺译、未收集汉字片段及解析错误均为 0；精确核对后的来源角色待审标记为 24,573，不是缺译数或完成比例。App/播放器为 54,615/30,238 key、509,118 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -14517,6 +14551,40 @@
         "Other compiler defaults, candidate UI notes, canonical roles and complete project prompts remain unfinished.",
         "The 24,917 requires-review markers are source roles, not missing translations or a completion percentage.",
         "The final source-row gate, 42 media items, 874 rule markers, client/player and whole-project acceptance remain open; language readiness stays false.",
+        "No push, merge, deployment or release."
+      ]
+    },
+    "latestWorldRuleSourceProof": {
+      "id": "world-rule-source-reconciliation-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "sourceDefinitions": 344,
+      "reviewedConsumers": 5,
+      "resourceCellsVerified": 2064,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "proof": "tests/fixtures/i18n/world-rule-source-reconciliation-20261211.json",
+      "checks": {
+        "distinctNode": 14,
+        "sourcePlanAndCanonicalCases": 13,
+        "affectedRoute": 1,
+        "pureVitest": 10,
+        "resourceCellsVerified": 2064,
+        "changedRuntimeOrAuthorFiles": 0,
+        "masterChangedCells": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceIndexSummary": {
+        "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "pendingRoles": 24573,
+        "nativeMetadataOrigins": 1392,
+        "sourceOccurrences": 79139
+      },
+      "remaining": [
+        "The final 62,556 source-row gate and ready:false remain unchanged.",
+        "Other fixed copy, complete instructions/defaults, canonical source roles, clients/player, 42 media items, 874 rule markers and final acceptance remain unfinished.",
         "No push, merge, deployment or release."
       ]
     }

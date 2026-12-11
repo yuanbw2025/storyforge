@@ -67,9 +67,32 @@ const reviewedConsumers={
       "path": "src/lib/open-world/creator-artifact-governance.ts",
       "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
     }
+  ],
+  "worldRules": [
+    {
+      "path": "src/i18n/world-rules-ui.ts",
+      "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+    },
+    {
+      "path": "src/lib/ai/world-rules-context-text.ts",
+      "sha256": "aa225c3e266ee8a03f60fca8b2b5b3f7ee03416c03ab0fee24f4358121fd13e2"
+    },
+    {
+      "path": "src/components/worldview/WorldRulesPanel.tsx",
+      "sha256": "6dec65378fde9f57f5cc38703754beaeb87e18e6415cce2e17e200aa644a6cb5"
+    },
+    {
+      "path": "src/lib/ai/world-rules-manifest.ts",
+      "sha256": "56f7dfaabf39b75ab74b065e4f070a2b8ee4eb98af4d56afa55cf87f74ef3567"
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+    }
   ]
 }
 const profiles={
+ worldRules:{manifest:'docs/roadmap/internationalization-world-rule-source-manifest.json',script:'scripts/i18n/project-world-rule-sources.mjs',schema:'storyforge.i18n.world-rule-native-source.v1',source:'src/lib/types/world-rules.ts',runtime:'src/i18n/world-rules-ui.ts'},
  preview:{manifest:'docs/roadmap/internationalization-preview-catalog-manifest.json',script:'scripts/i18n/project-preview-catalog.mjs',schema:'storyforge.i18n.preview-catalog.v1',source:'ui-preview/src/catalog.ts',runtime:'ui-preview/src/catalog.generated.ts'},
  sourceLabels:{manifest:'docs/roadmap/internationalization-source-label-manifest.json',script:'scripts/i18n/registered-source-labels.mjs',schema:'storyforge.i18n.registered-source-labels.v1',source:'src/lib/registry/context-sources.ts',runtime:'src/i18n/registered-source-labels.generated.ts'},
  artifactCaptions:{manifest:'docs/roadmap/internationalization-artifact-captions-manifest.json',script:'scripts/i18n/project-artifact-captions.mjs',schema:'storyforge.i18n.artifact-captions.v1',source:'src/lib/open-world/creator-artifact-governance.ts',runtime:'src/i18n/creator-artifact-captions.generated.ts'},
@@ -103,7 +126,12 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
   let matched=0
   for(const occurrence of file.occurrences??[]){
    const origin=positions.get(occurrence.start+':'+occurrence.end)
-   if(!origin||!/^requires-/.test(occurrence.binding))continue
+   const existing=occurrence.binding==='bound-native-metadata-projection'
+    &&occurrence.canonicalProjection?.profile===profileName
+   if(!origin||!/^requires-/.test(occurrence.binding)&&!existing)continue
+   if(existing&&(occurrence.canonicalProjection.manifest!==profile.manifest
+    ||occurrence.canonicalProjection.runtime!==profile.runtime
+    ||occurrence.canonicalProjection.role!=='canonical-native-presentation'))fail()
    if(occurrence.textHash!==origin.textHash)fail()
    occurrence.binding='bound-native-metadata-projection'
    occurrence.references=[origin.reference]
@@ -120,7 +148,7 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
  const result={}
  for(const[name,profile]of Object.entries(profiles)){
   assertReviewedCanonicalConsumers(root,name)
-  // Check the actual generator, translations and generated consumer before
+  // Check the actual proof generator, translations and reviewed native reader before
   // allowing any original span to change from unresolved to projected.
   execFileSync(process.execPath,[path.join(root,profile.script),'--check'],{cwd:root,stdio:['ignore','pipe','pipe'],maxBuffer:2*1024*1024})
   const bytes=fs.readFileSync(path.join(root,profile.manifest)),manifest=JSON.parse(bytes)
@@ -136,8 +164,56 @@ export function assertReviewedCanonicalConsumers(root,name,read=file=>fs.readFil
  for(const consumer of reviewedConsumers[name])if(hash(read(path.join(root,consumer.path)))!==consumer.sha256)throw Error('I18N_CANONICAL_CONSUMER_REVIEW_REQUIRED:'+consumer.path)
 }
 
+/** Refresh only already inventoried exact definitions. No source is removed,
+ * no unresolved row is exempted, and no whole-project gate is accepted. */
+export function canonicalIndexSummary(previous,files) {
+ const occurrences=files.flatMap(file=>file.occurrences??[])
+ if(occurrences.length!==previous.occurrences)throw Error('I18N_CANONICAL_INDEX_SCOPE_CHANGED')
+ return {...previous,
+  bindingReviewOccurrences:occurrences.filter(o=>/^requires-/.test(o.binding)).length,
+  boundCanonicalPresentationOccurrences:occurrences.filter(o=>o.binding==='bound-native-metadata-projection').length}
+}
+
+export function serializeCanonicalSourceArea(value) {
+ if(value.schema!=='storyforge-i18n-source-area.v1'||typeof value.area!=='string'||!Array.isArray(value.files)
+  ||Object.keys(value).sort().join(',')!=='area,files,schema')fail()
+ const header=JSON.stringify({schema:value.schema,area:value.area})
+ return header.slice(0,-1)+',"files":[\n'+value.files.map(file=>JSON.stringify(file)).join(',\n')+'\n]}\n'
+}
+
+function reconcileExistingIndex(root) {
+ const directory=path.join(root,'docs/roadmap/internationalization-source-index')
+ const indexFile=path.join(directory,'index.json'),index=JSON.parse(fs.readFileSync(indexFile,'utf8'))
+ if(index.schema!=='storyforge-i18n-source-index.v1'||!Array.isArray(index.areas))fail()
+ const areas=index.areas.map(name=>{
+  if(typeof name!=='string'||!/^[a-z-]+$/.test(name))fail()
+  const file=path.join(directory,name+'.json'),bytes=fs.readFileSync(file,'utf8'),value=JSON.parse(bytes)
+  if(!Array.isArray(value.files))fail()
+  return {file,bytes,value}
+ })
+ const files=areas.flatMap(area=>area.value.files)
+ const before=canonicalIndexSummary(index.summary,files)
+ if(before.bindingReviewOccurrences!==index.summary.bindingReviewOccurrences
+  ||before.boundCanonicalPresentationOccurrences!==index.summary.boundCanonicalPresentationOccurrences)fail()
+ const proof=reconcileCanonicalSourceBindings(root,files)
+ if(Object.values(proof).some(p=>p.canonicalBindings!==p.verifiedOrigins))fail()
+ index.summary=canonicalIndexSummary(index.summary,files)
+ index.projectionProofs={...index.projectionProofs,canonicalPresentations:proof}
+ const outputs=[...areas.map(area=>({file:area.file,before:area.bytes,after:serializeCanonicalSourceArea(area.value)})),
+  {file:indexFile,before:fs.readFileSync(indexFile,'utf8'),after:JSON.stringify(index,null,2)+'\n'}]
+ for(const output of outputs)if(output.before!==output.after)fs.writeFileSync(output.file,output.after)
+ console.log(JSON.stringify({snapshotHead:index.head,occurrences:index.summary.occurrences,
+  newlyReconciled:before.bindingReviewOccurrences-index.summary.bindingReviewOccurrences,
+  pendingRoles:index.summary.bindingReviewOccurrences,canonicalBindings:index.summary.boundCanonicalPresentationOccurrences,
+  wholeProjectAccepted:false}))
+}
+
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- if(process.argv.length!==3||process.argv[2]!=='--check')throw Error('I18N_CANONICAL_SOURCE_CHECK_MODE')
+ if(process.argv.length!==3||!['--check','--reconcile-index'].includes(process.argv[2]))throw Error('I18N_CANONICAL_SOURCE_CHECK_MODE')
+ if(process.argv[2]==='--reconcile-index'){
+  reconcileExistingIndex(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'))
+ }else{
  const results=reconcileCanonicalSourceBindings(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),[])
  console.log(JSON.stringify({profiles:Object.keys(results),verifiedOrigins:Object.values(results).reduce((n,p)=>n+p.verifiedOrigins,0),reviewedConsumers:Object.values(results).reduce((n,p)=>n+p.reviewedConsumers.length,0),wholeProjectAccepted:false}))
+ }
 }

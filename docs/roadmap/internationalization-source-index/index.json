@@ -15,11 +15,11 @@
     "newTableRows": 61920,
     "reusedOccurrences": 50497,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 24917,
+    "bindingReviewOccurrences": 24573,
     "boundTableLookupOccurrences": 44592,
     "boundDocumentProjectionOccurrences": 5347,
     "boundNativePromptProjectionOccurrences": 1972,
-    "boundCanonicalPresentationOccurrences": 1048,
+    "boundCanonicalPresentationOccurrences": 1392,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
@@ -126,6 +126,59 @@
       }
     },
     "canonicalPresentations": {
+      "worldRules": {
+        "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+        "manifestHash": "2bcd3dda2ddc7b83801871a2fc11c6420b050c096b3605c3f74bc26c31c28ae9",
+        "runtime": {
+          "path": "src/i18n/world-rules-ui.ts",
+          "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 344,
+        "canonicalFiles": 1,
+        "canonicalBindings": 344,
+        "validation": {
+          "script": "scripts/i18n/project-world-rule-sources.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/world-rules-ui.ts",
+            "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
+          },
+          {
+            "path": "src/lib/ai/world-rules-context-text.ts",
+            "sha256": "aa225c3e266ee8a03f60fca8b2b5b3f7ee03416c03ab0fee24f4358121fd13e2"
+          },
+          {
+            "path": "src/components/worldview/WorldRulesPanel.tsx",
+            "sha256": "6dec65378fde9f57f5cc38703754beaeb87e18e6415cce2e17e200aa644a6cb5"
+          },
+          {
+            "path": "src/lib/ai/world-rules-manifest.ts",
+            "sha256": "56f7dfaabf39b75ab74b065e4f070a2b8ee4eb98af4d56afa55cf87f74ef3567"
+          },
+          {
+            "path": "src/lib/registry/context-sources.ts",
+            "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+          }
+        ]
+      },
       "preview": {
         "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
         "manifestHash": "7a8c9cd35d78552129d237e4bd906d2d359ca97bfe5eaec64bc50fb98b722b45",

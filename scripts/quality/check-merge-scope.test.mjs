@@ -1850,3 +1850,16 @@ test('open-world producer instruction edits select the frozen transport and star
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-open-world-production-wire.test.ts'))
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-OPEN-WORLD-G4-11A-scene-model-disclosure.test.ts'))
 })
+
+test('native world-rule definitions retain exact source-role proof checks and pure locale projections',()=>{
+ for(const file of ['src/lib/types/world-rules.ts','src/i18n/world-rules-ui.ts','scripts/i18n/project-world-rule-sources.mjs']){
+  const result=plan([file],present)
+  assert.ok(result.scripts.includes('check:i18n:canonical-bindings'),file)
+  assert.ok(result.nodeTests.includes('scripts/i18n/project-world-rule-sources.test.mjs'),file)
+  assert.ok(result.nodeTests.includes('scripts/i18n/project-canonical-source-bindings.test.mjs'),file)
+  assert.ok(result.units.includes('tests/regression/R-I18N-world-rules-presentation.test.ts'),file)
+ }
+ const resource=plan(['i18n/translations.json'],present)
+ assert.ok(resource.scripts.includes('check:i18n:canonical-bindings'))
+ assert.ok(!resource.units.includes('tests/regression/R-I18N-world-rules-presentation.test.ts'))
+})
