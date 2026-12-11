@@ -149,7 +149,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
     note: '本机作者的消耗统计清空回执，与删除同事务提交，按原操作和时限读取，不携带消耗明细或备份' },
 
   { table: db.workNoteOperationReceipts, name: 'workNoteOperationReceipts', owner: 'global', exportable: false,
-    note: '本机作者笔记和便签操作回执，与原生编辑同事务提交；保存记录身份、修订和操作元数据，按原操作和时限读取' },
+    note: '本机作品编辑回执，沿用 v22 笔记回执表名；与原生编辑同事务提交，按原操作和时限读取，不进入备份' },
 
   { table: db.extensionPackages, name: 'extensionPackages', owner: 'global', exportable: false, note: '本机插件字节，不随作品备份执行或传递' },
 

@@ -1,35 +1,53 @@
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import type { Transaction } from 'dexie'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { db } from '../db/schema'
-import type { Chapter, OutlineNode } from '../types'
+import type { Chapter, OutlineNode, Work } from '../types'
+import { readShortNovelProductionV1 } from '../short-novel/service'
 import { htmlToPlainText } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
-import { effectiveWorkKind } from '../workspace/work-kind'
-import { McpActionError, mcpUnavailable } from './authorization'
+import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
-function assertNovel(owner: WorkspaceOwnershipResolution) {
+export function assertMcpNovelOwner(owner: WorkspaceOwnershipResolution) {
   if (owner.project.workspacePurpose !== 'independent-work' || effectiveWorkKind(owner.work) !== 'novel') throw mcpUnavailable()
 }
 
+export async function assertMcpEditableNovel(auth: McpAuthorization, owner: WorkspaceOwnershipResolution, transaction: Transaction) {
+  assertMcpNovelOwner(owner)
+  if (auth.capability !== 'workspace-author') throw mcpUnavailable()
+  await assertWorkspaceCommitAuthority(auth, transaction)
+  const work = await transaction.table<Work, number>(db.works.name).get(owner.scope.workId)
+  const profile = effectiveNovelProfile(owner.work)
+  if (!work || work.projectId !== owner.scope.projectId || work.worldId !== owner.scope.worldId
+    || effectiveWorkKind(work) !== 'novel' || effectiveNovelProfile(work) !== profile) {
+    throw new McpActionError('conflict', 'The original novel no longer has the reviewed authoring mode.')
+  }
+  if (profile === 'short') {
+    const production = await readShortNovelProductionV1(owner.scope)
+    if (!production || production.phase === 'complete') throw new McpActionError('conflict', 'Reopen the short novel draft in StoryForge before editing it.')
+  }
+}
+
 function revisionHash(chapter: Chapter) {
-  return hashCanonicalValue({
+  return hash({
     id: chapter.id, outlineNodeId: chapter.outlineNodeId, title: chapter.title, content: chapter.content,
     notes: chapter.notes, order: chapter.order, status: chapter.status, wordCount: chapter.wordCount, updatedAt: chapter.updatedAt,
   })
 }
 
-export async function describeMcpChapter(chapter: Chapter) {
+export function describeMcpChapter(chapter: Chapter) {
   return {
     chapterId: chapter.id, outlineNodeId: chapter.outlineNodeId, resourceUid: chapter.ragDocumentId,
     title: chapter.title, words: chapter.wordCount, status: chapter.status,
-    updatedAt: chapter.updatedAt, expectedRevision: await revisionHash(chapter),
+    updatedAt: chapter.updatedAt, expectedRevision: revisionHash(chapter),
   }
 }
 
 export async function listMcpChapters(owner: WorkspaceOwnershipResolution, afterChapterId?: number) {
-  assertNovel(owner)
+  assertMcpNovelOwner(owner)
   const { scope } = owner
   const [outlines, chapters] = await db.transaction('r', scopeTransactionTables(db.outlineNodes, db.chapters), () => Promise.all([
     readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
@@ -40,17 +58,17 @@ export async function listMcpChapters(owner: WorkspaceOwnershipResolution, after
   if (afterChapterId !== undefined && afterIndex === -1) throw mcpUnavailable()
   const page = canonical.slice(afterIndex + 1, afterIndex + 26)
   return {
-    chapters: await Promise.all(page.map(item => describeMcpChapter(item.chapter))),
+    chapters: page.map(item => describeMcpChapter(item.chapter)),
     nextAfterChapterId: afterIndex + 1 + page.length < canonical.length ? page[page.length - 1]?.chapter.id : null,
   }
 }
 
 export async function readMcpChapter(owner: WorkspaceOwnershipResolution,
   args: Pick<McpToolArguments['storyforge_work_chapter_read'], 'chapterId' | 'expectedRevision'>) {
-  assertNovel(owner)
+  assertMcpNovelOwner(owner)
   const chapter = await db.chapters.get(args.chapterId)
   if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
-  const detail = await describeMcpChapter(chapter)
+  const detail = describeMcpChapter(chapter)
   if (detail.expectedRevision !== args.expectedRevision) {
     throw new McpActionError('conflict', 'The chapter changed. Read its current revision before requesting the manuscript.')
   }

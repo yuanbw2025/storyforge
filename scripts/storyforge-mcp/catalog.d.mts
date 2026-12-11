@@ -35,6 +35,7 @@ import type { Json } from '../../src/lib/extensions/types'
 import type { OnlineRoomCommandKindV1 } from '../../src/lib/online/room-authority'
 import type { ScreenplayScene } from '../../src/lib/types/screenplay'
 import type { NoteColor } from '../../src/lib/types/note'
+import type { ChapterStatus } from '../../src/lib/types/outline'
 
 type WorkNoteTarget = { kind: 'chapter-author'; chapterId: number } | { kind: 'sticky'; noteId: number }
 type WorkNoteChange =
@@ -630,6 +631,7 @@ export interface McpToolArguments {
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
   storyforge_work_chapter_open: RequestKey & ExpectedRevision & { outlineNodeId: number; openEditor?: boolean }
   storyforge_work_chapter_save: RequestKey & ExpectedRevision & { chapterId: number; workflow?: 'compare-polish'; body: { format: 'text' | 'markdown'; content: string } }
+  storyforge_work_chapter_status_change: RequestKey & ExpectedRevision & { chapterId: number; status: ChapterStatus }
   storyforge_work_note_list: { filter?: { kind: 'all' | 'work' } | { kind: 'chapter'; chapterId: number };
     cursor?: { afterNoteId: number; expectedRevision: string } }
   storyforge_work_note_get: { target: WorkNoteTarget }

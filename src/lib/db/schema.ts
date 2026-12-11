@@ -380,7 +380,7 @@ export class StoryForgeDB extends Dexie {
   extensionScopeActionReceipts!: Table<import('../extensions/types').ExtensionScopeActionReceiptV1, number>
   codexRunOperationReceipts!: Table<import('../types/codex').CodexRunOperationReceiptV1, string>
   usageClearReceipts!: Table<AIUsageClearReceiptV1, string>
-  workNoteOperationReceipts!: Table<import('../types/note').WorkNoteOperationReceiptV1, string>
+  workNoteOperationReceipts!: Table<import('../storyforge-mcp/work-edit-receipts').WorkEditOperationReceiptV1, string>
   workCoverDrafts!: Table<WorkCoverDraftV1, number>
   workCoverAssets!: Table<WorkCoverAssetV1, number>
   workCoverAdoptions!: Table<WorkCoverAdoptionV1, number>

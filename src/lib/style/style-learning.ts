@@ -1,4 +1,5 @@
 import { htmlToPlainText } from '../utils/html'
+import type { Chapter } from '../types/outline'
 import type {
   StyleCalibrationFeedback,
   StyleCalibrationVerdict,
@@ -7,6 +8,10 @@ import type {
 
 export const MAX_STYLE_REVISION_PAIRS = 8
 export const MAX_INJECTED_STYLE_PAIRS = 3
+
+export function isStyleLearningChapter(chapter: Pick<Chapter, 'status' | 'content'>): boolean {
+  return ['revised', 'polished', 'final'].includes(chapter.status) && Boolean(chapter.content?.trim())
+}
 
 function parseArray<T>(value: string | undefined): T[] {
   if (!value) return []

@@ -1,28 +1,22 @@
-import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useChapterStore } from '../../stores/chapter'
 import { sortWorkNotesV1, useNoteStore } from '../../stores/note'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import type { AuthorRecordTransactionV1 } from '../authoring/author-record-transaction'
-import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1 } from '../authoring/pending-edit-coordinator'
 import { db } from '../db/schema'
-import { readShortNovelProductionV1 } from '../short-novel/service'
-import type { Chapter, Note, Work, WorkspaceScope } from '../types'
-import { NOTE_COLORS, type WorkNoteDetailV1, type WorkNoteOperationReceiptV1 } from '../types/note'
+import type { Chapter, Note, WorkspaceScope } from '../types'
+import { NOTE_COLORS, type WorkNoteDetailV1 } from '../types/note'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
-import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpEditableNovel, assertMcpNovelOwner } from './chapters'
+import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type NoteList = McpToolArguments['storyforge_work_note_list']
 type NoteTarget = McpToolArguments['storyforge_work_note_get']['target']
 type NoteRead = McpToolArguments['storyforge_work_note_read']
 type NoteChange = McpToolArguments['storyforge_work_note_change']['change']
-
-function assertNovel(owner: Owner) {
-  if (owner.project.workspacePurpose !== 'independent-work' || effectiveWorkKind(owner.work) !== 'novel') throw mcpUnavailable()
-}
 
 async function requireWorkChapter(scope: WorkspaceScope, chapterId: number) {
   const chapter = await db.chapters.get(chapterId)
@@ -60,7 +54,7 @@ function changedNote() {
 }
 
 export async function listMcpWorkNotes(auth: McpAuthorization, owner: Owner, { filter = { kind: 'all' }, cursor }: NoteList) {
-  assertNovel(owner)
+  assertMcpNovelOwner(owner)
   return db.transaction('r', scopeTransactionTables(db.notes, db.chapters), async transaction => {
     await assertWorkspaceCommitAuthority(auth, transaction)
     if (filter.kind === 'chapter') await requireWorkChapter(owner.scope, filter.chapterId)
@@ -78,7 +72,7 @@ export async function listMcpWorkNotes(auth: McpAuthorization, owner: Owner, { f
 }
 
 async function inspectNote(auth: McpAuthorization, owner: Owner, target: NoteTarget) {
-  assertNovel(owner)
+  assertMcpNovelOwner(owner)
   return db.transaction('r', scopeTransactionTables(db.notes, db.chapters), async transaction => {
     await assertWorkspaceCommitAuthority(auth, transaction)
     const inspected = await captureWorkNote(owner, target)
@@ -95,19 +89,6 @@ export async function readMcpWorkNote(auth: McpAuthorization, owner: Owner, inpu
   const note = await inspectNote(auth, owner, input.target)
   if (note.detail.expectedRevision !== input.expectedRevision) throw changedNote()
   return note
-}
-
-async function assertEditable(auth: McpAuthorization, owner: Owner, transaction: Transaction) {
-  if (auth.capability !== 'workspace-author') throw mcpUnavailable()
-  await assertWorkspaceCommitAuthority(auth, transaction)
-  const work = await transaction.table<Work, number>(db.works.name).get(owner.scope.workId)
-  const profile = effectiveNovelProfile(owner.work)
-  if (!work || work.projectId !== owner.scope.projectId || work.worldId !== owner.scope.worldId
-    || effectiveWorkKind(work) !== 'novel' || effectiveNovelProfile(work) !== profile) throw changedNote()
-  if (profile === 'short') {
-    const production = await readShortNovelProductionV1(owner.scope)
-    if (!production || production.phase === 'complete') throw new McpActionError('conflict', 'Reopen the short novel draft in StoryForge before editing its notes.')
-  }
 }
 
 async function captureNoteChange(owner: Owner, change: NoteChange) {
@@ -138,31 +119,21 @@ async function captureNoteChange(owner: Owner, change: NoteChange) {
 }
 
 export async function prepareMcpWorkNoteChange(auth: McpAuthorization, owner: Owner, change: NoteChange) {
-  assertNovel(owner)
   return db.transaction('r', scopeTransactionTables(db.chapters, db.notes, db.shortNovelProductions), async transaction => {
-    await assertEditable(auth, owner, transaction)
+    await assertMcpEditableNovel(auth, owner, transaction)
     return captureNoteChange(owner, change)
   })
 }
 
-export async function recoverMcpWorkNoteChange(auth: McpAuthorization, operationId: string) {
-  assertMcpAuthorization(auth)
-  const receipt = await db.workNoteOperationReceipts.get(operationId)
-  assertMcpAuthorization(auth)
-  return receipt?.scopeKey === auth.scopeKey && receipt.expiresAt > Date.now() ? receipt.result : undefined
-}
-
 export async function commitMcpWorkNoteChange(auth: McpAuthorization, owner: Owner, change: NoteChange,
   approvedRevision: string, operation: { id: string; expiresAt: number }) {
-  assertNovel(owner)
-  const previous = await recoverMcpWorkNoteChange(auth, operation.id)
-  if (previous) return previous
+  assertMcpNovelOwner(owner)
   const scope = owner.scope
   const authority = <Row>(detail: (row: Row) => WorkNoteDetailV1): AuthorRecordTransactionV1<Row> => ({
     tables: [db.chapters, db.shortNovelProductions, db.workNoteOperationReceipts],
     async before(current, transaction) {
       guardMcpTransaction(auth, transaction)
-      await assertEditable(auth, owner, transaction)
+      await assertMcpEditableNovel(auth, owner, transaction)
       if (change.kind !== 'create-sticky' && !current) throw changedNote()
       const actual = await captureNoteChange(owner, change).catch(error => {
         if (error instanceof McpActionError && error.state === 'not_available') throw changedNote()
@@ -170,19 +141,12 @@ export async function commitMcpWorkNoteChange(auth: McpAuthorization, owner: Own
       })
       if (actual.revision !== approvedRevision) throw changedNote()
     },
-    async record(row, transaction) {
-      await assertWorkspaceCommitAuthority(auth, transaction)
-      const receipts = transaction.table<WorkNoteOperationReceiptV1, string>(db.workNoteOperationReceipts.name)
-      const now = Date.now()
-      if (operation.expiresAt <= now) throw mcpUnavailable()
-      await receipts.where('expiresAt').belowOrEqual(now).delete()
-      await receipts.add({ operationId: operation.id, expiresAt: operation.expiresAt, scopeKey: auth.scopeKey,
-        result: { change: change.kind, note: detail(row) } })
-      assertMcpAuthorization(auth)
-    },
+    record: (row, transaction) => recordMcpWorkEdit(auth, transaction, operation, { change: change.kind, note: detail(row) }),
   })
-  let failure: unknown
-  try {
+  return applyMcpWorkEditWithReceipt(async () => {
+    const result = await recoverMcpWorkEdit(auth, operation.id)
+    return result?.change !== 'set-chapter-status' ? result : undefined
+  }, async () => {
     if (change.kind === 'save-chapter-author') {
       await useChapterStore.getState().updateChapter(change.chapterId, { notes: change.text }, { scope, authority: authority(chapterDetail) })
     } else if (change.kind === 'create-sticky') {
@@ -194,17 +158,5 @@ export async function commitMcpWorkNoteChange(auth: McpAuthorization, owner: Own
       const patch = { ...(text !== undefined && { content: text }), ...(color !== undefined && { color }), ...(pinned !== undefined && { pinned }) }
       await useNoteStore.getState().updateNote(change.noteId, patch, { scope, authority: authority(stickyDetail) })
     }
-  } catch (error) {
-    // The MCP request retains its failure independently of any author input in the editor.
-    const token = capturePendingEditFailureV1(error)
-    if (token) {
-      try { acknowledgePendingEditFailureV1({ token, decision: 'abandon-command' }) }
-      catch { /* Leave a newer editor write or failure in the coordinator. */ }
-    }
-    failure = error
-  }
-  const committed = await recoverMcpWorkNoteChange(auth, operation.id)
-  if (!committed && failure !== undefined) throw failure
-  if (!committed) throw Error('The native author note change could not be verified.')
-  return committed
+  })
 }

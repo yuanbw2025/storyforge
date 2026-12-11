@@ -24,14 +24,9 @@ export type WorkNoteDetailV1 =
   | { kind: 'sticky'; noteId: number; chapterId: number | null; color: NoteColor; pinned: boolean;
       updatedAt: number; hasText: boolean; expectedRevision: string }
 
-export interface WorkNoteOperationReceiptV1 {
-  operationId: string
-  scopeKey: string
-  expiresAt: number
-  result: {
-    change: 'save-chapter-author' | 'create-sticky' | 'update-sticky' | 'delete-sticky'
-    note: WorkNoteDetailV1
-  }
+export interface WorkNoteOperationResultV1 {
+  change: 'save-chapter-author' | 'create-sticky' | 'update-sticky' | 'delete-sticky'
+  note: WorkNoteDetailV1
 }
 
 export const NOTE_COLORS: Record<NoteColor, { bg: string; text: string; label: string }> = {

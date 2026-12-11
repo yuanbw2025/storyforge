@@ -8134,6 +8134,126 @@ test('MCP replaces only the approved live chapter selection through the native e
   } finally { await client.close() }
 })
 
+test('MCP changes the native chapter status and preserves the reviewed manuscript and derived state', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.addInitScript(() => {
+    let holdAutosave = false
+    Object.defineProperty(window, 'holdStatusAutosave', { set: (hold: boolean) => { holdAutosave = hold } })
+    const schedule = window.setTimeout.bind(window)
+    window.setTimeout = (handler, delay, ...args) => schedule(handler, holdAutosave && delay === 1_500 ? 120_000 : delay, ...args)
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts', database = '/storyforge/src/lib/db/schema.ts'
+    const [{ createWorkspace }, { db }] = await Promise.all([import(workspaceModule), import(database)]) as
+      [typeof import('../../src/lib/workspace/create-workspace'), typeof import('../../src/lib/db/schema')]
+    const make = async (name: string, novelProfile: 'long' | 'short') => (await createWorkspace({ name, description: '', genres: [],
+      status: 'drafting', targetWordCount: 8_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile,
+      ...(novelProfile === 'long' && { importedNovelText: '第一章 回声\n雾里有一盏不灭的灯。\n第二章 北堤\n哨声落下。' }) })).scope
+    const owner = await make('原生章节状态验收', 'long'), outside = await make('另一本小说', 'long'), short = await make('短篇状态验收', 'short')
+    const chapters = (workId: number) => db.chapters.filter(chapter => (chapter as { workId?: number }).workId === workId).sortBy('order')
+    const [[first, second], [foreign], [shortChapter]] = await Promise.all([chapters(owner.workId), chapters(outside.workId), chapters(short.workId)])
+    await db.chapters.update(first.id!, { status: 'draft', notes: '原作者备忘' })
+    await db.chapters.update(shortChapter.id!, { status: 'draft', content: '<p>短篇保留原稿。</p>', wordCount: 8 })
+    const summary = (projectId: number, workId: number, level: 'chapter' | 'volume' | 'book', sourceChapterId?: number) =>
+      ({ projectId, workId, level, sourceChapterId, title: level, summary: '原摘要', keywords: [], sourceHash: 'a'.repeat(64),
+        status: 'verified' as const, generatedBy: 'system-rollup' as const, createdAt: 1, updatedAt: 1 })
+    const summaryIds = await db.narrativeSummaryNodes.bulkAdd([
+      summary(owner.projectId, owner.workId, 'chapter', first.id), summary(owner.projectId, owner.workId, 'volume'),
+      summary(owner.projectId, owner.workId, 'book'), summary(owner.projectId, owner.workId, 'chapter', second.id),
+      summary(outside.projectId, outside.workId, 'chapter', foreign.id),
+    ], { allKeys: true })
+    return { owner, first: first.id!, outlineNodeId: first.outlineNodeId, foreign: foreign.id!, short, shortChapterId: shortChapter.id!, summaryIds }
+  })
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  await page.goto(settings(fixture.owner.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const stage = async (requestKey: string, status: string, chapterId = fixture.first) => {
+    const chapters = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; expectedRevision: string }[]
+    return invoke(client, 'work_chapter_status_change', { requestKey, chapterId, status, expectedRevision:
+      chapters.find(item => item.chapterId === chapterId)?.expectedRevision ?? 'f'.repeat(64) })
+  }
+  const settle = async (pending: ToolResponse, target = 'committed') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, target)
+  }
+  const native = () => page.evaluate(async ({ chapterId, summaryIds }) => {
+    const dbModule = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+    const [chapter, rows] = await Promise.all([db.chapters.get(chapterId), db.narrativeSummaryNodes.bulkGet(summaryIds)])
+    return { chapter, summary: rows.map(row => row?.status) }
+  }, { chapterId: fixture.first, summaryIds: fixture.summaryIds })
+  try {
+    expect((await stage('chapter-status-foreign', 'final', fixture.foreign)).state).toBe('not_available')
+    expect((await stage('chapter-status-unchanged', 'draft')).state).toBe('invalid_input')
+    expect((await invoke(client, 'work_style_status')).result?.chapters).not.toContainEqual(expect.objectContaining({ chapterId: fixture.first }))
+    await settle(await invoke(client, 'work_chapter_open', { requestKey: 'chapter-status-open', outlineNodeId: fixture.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true }), 'completed')
+    const statusControl = page.getByRole('combobox', { name: '章节状态' })
+    await expect(statusControl).toHaveValue('draft')
+
+    const obsolete = await stage('chapter-status-dirty-review', 'final')
+    await expect(dialog.getByText('final', { exact: true })).toBeVisible()
+    await page.evaluate(() => { (window as Window & { holdStatusAutosave: boolean }).holdStatusAutosave = true })
+    await page.locator('.tiptap-editor').evaluate(element => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.insertContentAt(editor.state.doc.content.size - 1, '作者在审批中补了半句。')
+    })
+    await settle(obsolete, 'conflict')
+    await page.evaluate(() => { (window as Window & { holdStatusAutosave: boolean }).holdStatusAutosave = false })
+    expect((await native()).chapter).toMatchObject({ content: expect.stringContaining('作者在审批中补了半句。'), status: 'draft' })
+    await page.evaluate(async ids => {
+      const dbModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+      for (const id of ids) await db.narrativeSummaryNodes.update(id, { status: 'verified' })
+      const fail = () => { throw new DOMException('isolated chapter status receipt failure', 'QuotaExceededError') }
+      db.workNoteOperationReceipts.hook('creating', fail)
+      Object.assign(window, { restoreChapterStatusWriter: () => db.workNoteOperationReceipts.hook('creating').unsubscribe(fail) })
+    }, fixture.summaryIds)
+    const before = await native()
+    await settle(await stage('chapter-status-failed-receipt', 'polished'), 'failed')
+    await page.evaluate(() => (window as Window & { restoreChapterStatusWriter: () => void }).restoreChapterStatusWriter())
+    expect(await native()).toEqual(before)
+    const approved = await settle(await stage('chapter-status-author-approved', 'polished'))
+    await expect(statusControl).toHaveValue('polished')
+    expect(approved.result).toMatchObject({ previousStatus: 'draft', chapter: { chapterId: fixture.first, status: 'polished', words: before.chapter?.wordCount } })
+    const current = await native()
+    expect(current.chapter).toMatchObject({ content: before.chapter!.content, notes: '原作者备忘', wordCount: before.chapter!.wordCount })
+    expect(current.summary).toEqual(['stale', 'stale', 'stale', 'verified', 'verified'])
+    expect((await invoke(client, 'work_style_status')).result?.chapters).toContainEqual(expect.objectContaining({ chapterId: fixture.first, status: 'polished' }))
+    expect((await invoke(client, 'work_style_preview', { chapterIds: [fixture.first] })).result?.chapters).toEqual([
+      expect.objectContaining({ chapterId: fixture.first, sampleWords: expect.any(Number) }),
+    ])
+
+    await statusControl.selectOption('revised')
+    await expect.poll(async () => (await native()).chapter?.status).toBe('revised')
+    await simulateMcpReplyLoss(page, approved.operationId!)
+    await client.close()
+    await page.goto(settings(fixture.owner.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: approved.operationId })).toEqual(approved)
+    expect((await native()).chapter?.status).toBe('revised')
+
+    await client.close()
+    await page.goto(settings(fixture.short.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    const shortSave = await settle(await stage('chapter-status-short', 'final', fixture.shortChapterId))
+    expect(shortSave.result).toMatchObject({ chapter: { chapterId: fixture.shortChapterId, status: 'final', words: 8 } })
+    const freeze = await stage('chapter-status-short-frozen-mid-review', 'draft', fixture.shortChapterId)
+    await page.evaluate(async workId => {
+      const dbModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+      const production = await db.shortNovelProductions.where('workId').equals(workId).first()
+      await db.shortNovelProductions.update(production!.id!, { phase: 'complete' })
+    }, fixture.short.workId)
+    await settle(freeze, 'conflict')
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toContainEqual(expect.objectContaining({ chapterId: fixture.shortChapterId, status: 'final' }))
+  } finally { await client.close() }
+})
+
 test('MCP preserves native chapter author notes and sticky notes with recoverable Work receipts', async ({ page }) => {
   test.setTimeout(110_000)
   await openHome(page)

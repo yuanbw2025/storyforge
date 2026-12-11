@@ -1022,10 +1022,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     const chapter = currentChapter as ChapterEditorRecordV1 | null, owner = proseViewOwnerRef.current
     if (!chapter?.id) return
     const sequence = ++statusSaveSequence.current
-    if (chapter.projectId !== owner.projectId || chapter.workId !== owner.workId) {
+    if (owner.projectId == null || owner.worldId == null || owner.workId == null
+      || chapter.projectId !== owner.projectId || chapter.workId !== owner.workId) {
       setManualSaveError('章节不属于当前作品；修改仍保留，未更改状态。')
       return
     }
+    const scope = { projectId: owner.projectId, worldId: owner.worldId, workId: owner.workId }
     const ownsView = () => editorChapterIdRef.current === chapter.id && proseViewOwnerRef.current.projectId === owner.projectId
       && proseViewOwnerRef.current.worldId === owner.worldId && proseViewOwnerRef.current.workId === owner.workId
     setManualSaveError('')
@@ -1034,7 +1036,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       if (!ownsView()) throw new Error('章节已切换；原稿仍保留，未更改旧章节状态。')
       const { html, plain, wordCount: wc } = readActiveEditorContent()
       const patch = buildChapterStatusPatchV1(html, wc, status)
-      await updateChapter(chapter.id, patch)
+      await updateChapter(chapter.id, patch, { scope, changeStatus: true })
       const actual = await db.chapters.get(chapter.id)
       if (sequence !== statusSaveSequence.current) return
       const currentSnapshot = ownsView() && readActiveEditorContent().html === html

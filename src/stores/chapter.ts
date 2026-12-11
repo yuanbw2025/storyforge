@@ -10,6 +10,9 @@ import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequ
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../lib/authoring/local-save-evidence'
 import type { AuthorRecordTransactionV1 } from '../lib/authoring/author-record-transaction'
 import { canonicalStringify } from '../lib/agent/run/hash'
+import { assertChapterEditorSavedV1 } from '../lib/authoring/chapter-editor-save'
+import { CHAPTER_STATUS_VALUES } from '../lib/types/outline'
+import type { NarrativeSummaryNode } from '../lib/types/narrative-summary'
 
 type NewChapterContent = Omit<Chapter, 'id' | 'projectId' | 'outlineNodeId' | 'createdAt' | 'updatedAt'>
 interface ChapterOpeningOptions {
@@ -20,13 +23,17 @@ interface ChapterOpeningOptions {
   assertCommitAuthority: (transaction: Transaction) => Promise<void>
 }
 
-type ChapterNoteWriterOptions = { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }
+type ChapterStatusPatch = Pick<Chapter, 'content' | 'wordCount' | 'status'>
+type ChapterStatusWriteOptions = { scope: WorkspaceScope; changeStatus: true; authority?: AuthorRecordTransactionV1<Chapter>; confirmation?: undefined }
+type ChapterWriterOptions = { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }
   | { scope: WorkspaceScope; authority: AuthorRecordTransactionV1<Chapter>; confirmation?: undefined }
+  | ChapterStatusWriteOptions
 
 interface ChapterAuthorUpdateV1 {
   (id: number, data: Partial<Chapter>): Promise<void>
   (id: number, data: Partial<Chapter>, options: { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
   (id: number, data: Pick<Chapter, 'notes'>, options: { scope: WorkspaceScope; authority: AuthorRecordTransactionV1<Chapter> }): Promise<void>
+  (id: number, data: ChapterStatusPatch, options: ChapterStatusWriteOptions): Promise<void>
 }
 const sameWork = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId
 let loadSequence = 0, writeRevision = 0
@@ -60,6 +67,15 @@ interface ChapterStore {
 }
 
 const now = () => Date.now()
+
+async function invalidateChapterSummaries(scope: WorkspaceScope, chapterId: number) {
+  const rows = await readOwnedRows<NarrativeSummaryNode>(scope, 'narrativeSummaryNodes', { owner: 'work' })
+  for (const node of rows) {
+    if (node.id != null && (node.level === 'book' || node.level === 'volume' || node.sourceChapterId === chapterId)) {
+      await db.narrativeSummaryNodes.update(node.id, { status: 'stale', updatedAt: now() })
+    }
+  }
+}
 
 export const useChapterStore = create<ChapterStore>((set, get) => ({
   chapters: [],
@@ -137,9 +153,10 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
     return chapter
   },
 
-  updateChapter: ((id: number, input: Partial<Chapter>, options?: ChapterNoteWriterOptions) => {
+  updateChapter: ((id: number, input: Partial<Chapter>, options?: ChapterWriterOptions) => {
     const data = structuredClone(input)
     const config = options && { scope: { ...options.scope }, confirmation: structuredClone(options.confirmation),
+      changeStatus: 'changeStatus' in options && options.changeStatus,
       authority: 'authority' in options ? options.authority : undefined }
     const selected = (async () => {
       if (config) return resolveScopeLike(config.scope)
@@ -153,19 +170,29 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
       persist: async () => {
         const scope = await selected
         if (config) {
-          if (Dexie.currentTransaction) throw new Error('作者笔记保存确认需要独立提交。')
-          const { authority, confirmation } = config
-          if (typeof data.notes !== 'string' || Object.keys(data).length !== 1) throw new Error('作者笔记保存只允许修改笔记字段。')
+          if (Dexie.currentTransaction) throw new Error('章节保存确认需要独立提交。')
+          const { authority, confirmation, changeStatus } = config
+          const statusPatch = changeStatus && Object.keys(data).length === 3 && typeof data.content === 'string'
+            && typeof data.wordCount === 'number' && Number.isSafeInteger(data.wordCount) && data.wordCount >= 0
+            && data.status !== undefined && CHAPTER_STATUS_VALUES.includes(data.status)
+          if (changeStatus ? !statusPatch : typeof data.notes !== 'string' || Object.keys(data).length !== 1) {
+            throw new Error('章节保存字段与原生编辑入口不一致。')
+          }
           const proof = confirmation && recordTextSaveRequestV1('chapters', id, data, config.scope, confirmation)
-          await db.transaction('rw', scopeTransactionTables(db.chapters, ...(authority?.tables ?? [])), async transaction => {
+          const tables = scopeTransactionTables(db.chapters, ...(changeStatus ? [db.narrativeSummaryNodes] : []), ...(authority?.tables ?? []))
+          await db.transaction('rw', tables, async transaction => {
             const table = transaction.table<Chapter, number>('chapters'), current = await table.get(id)
             if (authority) await Dexie.Promise.resolve(authority.before(current, transaction))
             if (!current || !await assertRecordInScope(scope, 'chapters', current, { owner: 'work' })) throw new Error('原章节不属于当前作品。')
             if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
-            if (await db.chapters.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('作者笔记写入0行，输入已保留。')
+            if (await db.chapters.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new Error('章节写入0行，输入已保留。')
             const saved = await table.get(id)
-            if (!saved || saved.createdAt !== current.createdAt || saved.ragDocumentId !== current.ragDocumentId || saved.notes !== data.notes
-              || !await assertRecordInScope(scope, 'chapters', saved, { owner: 'work' })) throw new Error('作者笔记未能精确保存。')
+            if (!saved || saved.createdAt !== current.createdAt || saved.ragDocumentId !== current.ragDocumentId
+              || !await assertRecordInScope(scope, 'chapters', saved, { owner: 'work' })) throw new Error('原章节保存后未能核对。')
+            if (changeStatus) {
+              assertChapterEditorSavedV1(current, saved, data)
+              await invalidateChapterSummaries(scope, id)
+            } else if (saved.notes !== data.notes) throw new Error('作者笔记未能精确保存。')
             if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(saved, confirmation, proof.raw))
             if (authority) await Dexie.Promise.resolve(authority.record(saved, transaction))
           })
@@ -184,18 +211,7 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
         const written = await db.chapters.update(id, updated)
         if (!written) throw new Error('章节未写入：目标已不存在；修改仍保留，请重试。')
         writeRevision++
-        if (Object.prototype.hasOwnProperty.call(data, 'content')) {
-          const projectId = before.projectId
-          if (projectId != null) {
-            const summaryNodes = await readOwnedRows<any>(scope, 'narrativeSummaryNodes', { owner: 'work' })
-            for (const node of summaryNodes) {
-              if (node.id == null) continue
-              if (node.level === 'book' || node.level === 'volume' || node.sourceChapterId === id) {
-                await db.narrativeSummaryNodes.update(node.id, { status: 'stale', updatedAt: now() })
-              }
-            }
-          }
-        }
+        if (Object.prototype.hasOwnProperty.call(data, 'content') && before.projectId != null) await invalidateChapterSummaries(scope, id)
         const chapters = get().chapters.map(c =>
           c.id === id ? { ...c, ...updated } : c
         )

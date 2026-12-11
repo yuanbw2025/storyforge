@@ -3096,13 +3096,14 @@ export class McpApplication {
     }
     const mediaScan = this.productMediaScans.get(row.id)
     if (row.state === 'running' && mediaScan) return { ...result, result: { progress: mediaScan.progress } }
-    if (row.name === 'storyforge_work_note_change' && ['running', 'needs_verification', 'failed'].includes(row.state)) {
+    const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
+    if ((row.name === 'storyforge_work_note_change' || changesChapterStatus) && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
-      const { recoverMcpWorkNoteChange } = await import('./work-notes')
-      const note = await recoverMcpWorkNoteChange(this.auth, row.id)
-      if (note) {
-        const committed = { state: 'committed' as const, result: note, message: undefined }
+      const { recoverMcpWorkEdit } = await import('./work-edit-receipts')
+      const edit = await recoverMcpWorkEdit(this.auth, row.id)
+      if (edit && (edit.change === 'set-chapter-status') === changesChapterStatus) {
+        const committed = { state: 'committed' as const, result: edit, message: undefined }
         await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
         return { ...committed, operationId: row.id }
       }
@@ -5874,6 +5875,11 @@ export class McpApplication {
       const { readMcpWorkNote } = await import('./work-notes')
       const note = await readMcpWorkNote(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
       pending.authorText = { field: { label: note.label, value: note.text } }
+    }
+    if (command.name === 'storyforge_work_chapter_status_change') {
+      const { prepareMcpChapterStatus } = await import('./chapter-status')
+      const preview = await prepareMcpChapterStatus(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: preview }
     }
     if (command.name === 'storyforge_work_note_change') {
       const { prepareMcpWorkNoteChange } = await import('./work-notes')
@@ -11963,6 +11969,10 @@ export class McpApplication {
       if (!pending.workNoteApprovalRevision) throw mcpUnavailable()
       const { commitMcpWorkNoteChange } = await import('./work-notes')
       return { state: 'committed', result: await commitMcpWorkNoteChange(this.auth, owner, command.args.change, pending.workNoteApprovalRevision, row) }
+    }
+    if (command.name === 'storyforge_work_chapter_status_change') {
+      const { commitMcpChapterStatus } = await import('./chapter-status')
+      return { state: 'committed', result: await commitMcpChapterStatus(this.auth, owner, command.args, row) }
     }
     if (command.name === 'storyforge_work_export_text' || command.name === 'storyforge_work_release_export') {
       const api = await import('./product-exports')

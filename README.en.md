@@ -256,6 +256,8 @@ Open a specific chapter of a long or short novel in the authorizing window. For 
 
 The client can also request a replacement for the current selection. The author reviews the original and replacement in StoryForge. Use plain text in rich text mode and Markdown in either Markdown mode. The edit uses the usual chapter save flow and can be undone in the native editor.
 
+The client can request a chapter status change using the revision from the chapter list. After author approval, StoryForge saves pending author edits and checks the revision again. A changed chapter needs a new approval. Style learning uses the status saved by the native editor.
+
 In a long or short novel project, the client can ask the author to share the original text of a chapter author note or sticky note. It can also request an edit, a chapter or work-wide sticky note, a color or pin change, or deletion. The original operation ID retrieves the saved receipt. Authors reopen a frozen short novel’s draft on the Versions page before editing notes.
 
 After reauthorizing the same workspace, find a registered text replacement by its original snapshot receipt. Review and approve the undo in StoryForge. The app checks the affected fields against the saved replacement and preserves unrelated later edits.
