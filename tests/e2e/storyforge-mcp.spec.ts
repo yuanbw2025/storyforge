@@ -29070,6 +29070,114 @@ test('MCP reviews and adopts the exact native scripted KP candidate without auto
   } finally { await client.close() }
 })
 
+test('MCP creates one exact native scripted continuation across immutable product releases', async ({ page }) => {
+  test.setTimeout(110_000)
+  await openHome(page)
+  const fixtures = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [worlds, packages, manifests, storage, instances, commands, hashes] = await Promise.all([
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
+      load<typeof import('../helpers/current-ttrpg-runtime-package')>('/storyforge/tests/helpers/current-ttrpg-runtime-package.ts'),
+      load<typeof import('../helpers/product-release-v1')>('/storyforge/tests/helpers/product-release-v1.ts'),
+      load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts'),
+      load<typeof import('../../src/lib/product/runtime-instances')>('/storyforge/src/lib/product/runtime-instances.ts'),
+      load<typeof import('../../src/lib/ttrpg/runtime-api')>('/storyforge/src/lib/ttrpg/runtime-api.ts'),
+      load<typeof import('../../src/lib/product-production/hash')>('/storyforge/src/lib/product-production/hash.ts'),
+    ])
+    const title = '剧本跑团跨正式发布续团验收'
+    const { scope, release } = await worlds.seedCurrentProductWorld(title)
+    const worldRelease = { ...release, id: release.id! }
+    const sourceCatalog = await worlds.loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'ttrpg' })
+    const runtimePackage = await packages.createCurrentTtrpgRuntimePackageFixture({ scope, worldRelease, sourceCatalog,
+      title, playerController: 'human', gmMode: 'human' })
+    const origin = await manifests.createFixtureProductReleaseManifestV1({ runtimePackage, releaseVersion: 1, productionKey: 'scripted-continuation-fixture' })
+    const nextPackage = structuredClone(runtimePackage)
+    nextPackage.ttrpg!.rulePack.content.title = '第二发布冻结的规则'
+    nextPackage.ttrpg!.rulePack.contentHash = await hashes.hashProductProductionValueV2(nextPackage.ttrpg!.rulePack.content)
+    const target = await manifests.createFixtureProductReleaseManifestV1({ runtimePackage: nextPackage, releaseVersion: 2,
+      productionKey: origin.productionProvenance.productionKey,
+      parentRelease: { releaseUid: origin.lineage.releaseUid, releaseHash: origin.lineage.releaseHash } })
+    const add = async (manifest: typeof origin, version: number) => {
+      const contentHash = await hashes.hashProductProductionValueV2(manifest)
+      const id = Number(await storage.db.productReleases.add({ ...scope, productType: 'ttrpg', worldReleaseId: worldRelease.id,
+        productionKey: origin.productionProvenance.productionKey, manifestJson: JSON.stringify(manifest), contentHash,
+        version, label: `剧本跑团冻结发布 v${version}`, createdAt: Date.now() }))
+      return { id, contentHash }
+    }
+    const firstRelease = await add(origin, 1)
+    const targetRelease = await add(target, 2)
+    const parent = await instances.createProductRuntimeInstanceFromSource({ scope, title,
+      source: { kind: 'release', productReleaseId: firstRelease.id } })
+    const sessionId = parent.id!
+    const envelope = async (commandId: string) => {
+      const version = await commands.readProductRuntimeStateVersion(sessionId)
+      return { sessionId, commandId, baseSequence: version.sequence, baseStateHash: version.stateHash }
+    }
+    const created = await commands.readProductRuntimeState(sessionId)
+    await commands.completeTtrpgSessionZero({ ...await envelope('scripted-continuation-parent-zero'), completedBy: 'local-owner',
+      acceptedItemKeys: created.ttrpg!.product!.sessionZero.requiredItemKeys })
+    const state = await commands.readProductRuntimeState(sessionId)
+    await commands.startTtrpgCampaignSessionV2({ ...await envelope('scripted-continuation-parent-start'),
+      sessionKey: 'session.1', title: '原存档具有正式分场', participantKeys: state.ttrpg!.product!.sessionZero.selectedCharacterKeys, gmKey: 'gm' })
+    await commands.completeTtrpgCampaignSessionV2({ ...await envelope('scripted-continuation-parent-complete'), sessionKey: 'session.1',
+      summary: '原世界的第一场已经结束。', memories: [{ memoryKey: 'original.memory', subjectKey: state.ttrpg!.product!.campaignKey,
+        summary: '续团应该继承这条队伍记忆。', audience: 'party' }], gmKey: 'gm' })
+    return { scope, sessionId, firstRelease, targetRelease, before: await commands.readProductRuntimeState(sessionId) }
+  })
+  await page.goto('./home/settings?project=' + fixtures.scope.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (pending: ToolResponse, expected: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, expected)
+  }
+  try {
+    const releases = await invoke(client, 'ttrpg_scripted_continuation_options', { sessionId: fixtures.sessionId })
+    expect(releases.state, JSON.stringify(releases)).toBe('available')
+    expect(releases.result?.releases).toMatchObject([{ releaseId: fixtures.targetRelease.id, contentHash: fixtures.targetRelease.contentHash },
+      { releaseId: fixtures.firstRelease.id, contentHash: fixtures.firstRelease.contentHash }])
+    const parent = releases.result?.parent as { sessionId: number; baseSequence: number; baseStateHash: string; rosterHash: string; runtimeSourceHash: string }
+    const { sessionId, baseSequence, baseStateHash, rosterHash, runtimeSourceHash } = parent
+    const input = { sessionId, baseSequence, baseStateHash, rosterHash, runtimeSourceHash, seat: { role: 'owner' },
+      targetProductReleaseId: fixtures.targetRelease.id, targetContentHash: fixtures.targetRelease.contentHash }
+    expect((await invoke(client, 'ttrpg_scripted_continuation_preview', { ...input, requestKey: 'reject-wrong-frozen-scripted-release',
+      targetContentHash: fixtures.firstRelease.contentHash })).state).toBe('conflict')
+    const preview = await approve(await invoke(client, 'ttrpg_scripted_continuation_preview', { ...input, requestKey: 'share-native-scripted-continuation-plan' }), 'completed')
+    const plan = await readAndReleaseMcpJson(client, preview.result!.attachment as McpTestAttachment)
+    expect(plan).toMatchObject({ planHash: preview.result?.planHash, parentSessionId: sessionId, parentStateHash: baseStateHash,
+      targetProductReleaseId: fixtures.targetRelease.id, compatibility: 'manual-migration' })
+    const request = { ...input, planHash: plan.planHash }
+    const stale = await invoke(client, 'ttrpg_scripted_continuation_create', { ...request, requestKey: 'refuse-mismatched-scripted-plan', planHash: 'a'.repeat(64) })
+    expect(stale.state).toBe('conflict')
+    const creation = await invoke(client, 'ttrpg_scripted_continuation_create', { ...request, requestKey: 'create-reviewed-scripted-child' })
+    const created = await approve(creation, 'committed')
+    expect(created.result).toMatchObject({ sessionId: expect.any(Number), parentSessionId: sessionId, productReleaseId: fixtures.targetRelease.id,
+      throughSequence: baseSequence, parentStateHash: baseStateHash, planHash: plan.planHash, sessionZeroCompleteAtCreation: false })
+    const childId = created.result!.sessionId as number
+    expect(childId).not.toBe(sessionId)
+    const duplicate = await approve(await invoke(client, 'ttrpg_scripted_continuation_create', { ...request, requestKey: 'same-plan-one-native-child' }), 'committed')
+    expect(duplicate.result).toEqual(created.result)
+    await simulateMcpReplyLoss(page, creation.operationId!)
+    expect((await waitForOperation(client, creation.operationId!, 'committed')).result).toEqual(created.result)
+    const persisted = await page.evaluate(async ({ sessionId, childId }) => {
+      const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+      const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+      const { readProductRuntimeState } = await load<typeof import('../../src/lib/ttrpg/runtime-api')>('/storyforge/src/lib/ttrpg/runtime-api.ts')
+      const [parent, child, children] = await Promise.all([readProductRuntimeState(sessionId), readProductRuntimeState(childId),
+        db.productRuntimeSessions.where('parentSessionId').equals(sessionId).count()])
+      return { parent, campaign: child.ttrpg!.campaign, sessionZero: child.ttrpg!.product!.sessionZero, children }
+    }, { sessionId, childId })
+    expect(persisted.parent).toEqual(fixtures.before)
+    expect(persisted.children).toBe(1)
+    expect(persisted.sessionZero.completed).toBe(false)
+    expect(persisted.campaign).toMatchObject({ memories: fixtures.before.ttrpg!.campaign!.memories,
+      playSessions: fixtures.before.ttrpg!.campaign!.playSessions,
+      versionTransitions: [expect.objectContaining({ transitionKey: plan.transitionKey, status: 'activated' })] })
+    await test.info().attach('Native scripted continuation proof', { contentType: 'application/json', body: JSON.stringify({ plan, created: created.result, children: persisted.children }) })
+  } finally { await client.close() }
+})
+
 test('MCP opens exact native scripted and open tabletop saves while preserving seat confirmation', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

@@ -753,6 +753,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_scripted_kp_generate: '使用原生模型生成剧本跑团主持候选',
   storyforge_ttrpg_scripted_kp_read: '披露剧本跑团主持候选或模型原答',
   storyforge_ttrpg_scripted_kp_decide: '确认原生剧本跑团主持候选的采用决定',
+  storyforge_ttrpg_scripted_continuation_preview: '披露剧本跑团续团计划',
+  storyforge_ttrpg_scripted_continuation_create: '确认冻结发布并创建独立剧本续团',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -3451,7 +3453,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'kp-candidate': ['披露指定主持候选', 'Disclose the selected narration candidate'],
         'kp-original': ['披露指定模型原答', 'Disclose the selected original model response'],
         'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
-        'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
+        'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'],
+        'continuation-preview': ['披露续团迁移计划', 'Disclose the continuation plan'],
+        'continuation-create': ['确认迁移计划并创建独立存档', 'Confirm the plan and create an independent save'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
       {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
       {approval.ttrpgScripted.action === 'gm-campaign-start' && <p>{approval.ttrpgScripted.characters?.join('、')}</p>}
       {approval.ttrpgScripted.audience && <p>{({ 'gm-only': ['仅自己与主持可见', 'Visible only to you and the host'],

@@ -650,6 +650,22 @@ export async function createProductRuntimeInstance(
       }
       if (duplicate) return duplicate;
     }
+    if (continuation && continuationParent && !openContinuation
+      && 'reuseMatchingTransition' in continuation && continuation.reuseMatchingTransition) {
+      if ((preparedSession.worldGroupId ?? null) !== (continuationParent.worldGroupId ?? null)) {
+        throw new Error('[instance] 续团未授权改变父团局世界组')
+      }
+      const existing = await readScriptedTtrpgContinuationInstanceV2(continuationParent, {
+        targetProductReleaseId: productRelease!.id!, parentSequence: continuation.expectedParentSequence,
+        transitionKey: continuation.transitionKey, approvedBy: continuation.approvedBy,
+      })
+      if (existing) {
+        if (existing.runtimeSourceHash !== playable.runtimeSourceHash || existing.title !== preparedSession.title) {
+          throw new Error('[instance] 现有续团与已确认发布或标题不一致')
+        }
+        return existing
+      }
+    }
     if (productRelease) {
       const current = await db.productReleases.get(productRelease.id!)
       if (!current
@@ -741,7 +757,7 @@ export async function createContinuedTtrpgRuntimeInstanceV2(input: {
   continuation: TtrpgContinuationRequestV2
   worldGroupId?: number | null
   seed?: string
-}): Promise<ProductRuntimeSession> {
+}, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeSession> {
   return createProductRuntimeInstance({
     scope: input.scope,
     kind: 'ttrpg',
@@ -750,7 +766,23 @@ export async function createContinuedTtrpgRuntimeInstanceV2(input: {
     worldGroupId: input.worldGroupId,
     seed: input.seed,
     ttrpgContinuation: input.continuation,
+  }, assertCommitAuthority)
+}
+
+export async function readScriptedTtrpgContinuationInstanceV2(parent: ProductRuntimeSession, expected: {
+  targetProductReleaseId: number; parentSequence: number; transitionKey: string; approvedBy: string;
+}) {
+  const children = await db.productRuntimeSessions.where('parentSessionId').equals(parent.id!).and(row =>
+    row.kind === 'ttrpg' && row.projectId === parent.projectId && row.worldId === parent.worldId && row.workId === parent.workId
+    && (row.worldGroupId ?? null) === (parent.worldGroupId ?? null) && row.productReleaseId === expected.targetProductReleaseId
+    && row.parentThroughSequence === expected.parentSequence).toArray()
+  const matching = children.filter(row => {
+    const initial = JSON.parse(row.initialStateJson) as ProductRuntimeState
+    return initial.ttrpg?.campaign?.versionTransitions.some(transition => transition.transitionKey === expected.transitionKey
+      && transition.approvedBy === expected.approvedBy && transition.status === 'activated' && transition.updatedSequence === expected.parentSequence)
   })
+  if (matching.length > 1) throw new Error('[instance] 相同续团回执对应多个实例')
+  return matching[0]
 }
 
 function releaseSource(productReleaseId: number): ProductRuntimeSourceV1 {

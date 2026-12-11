@@ -497,6 +497,8 @@ const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tableto
 const scriptedTableHead = { sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, rosterHash: hash }
 const scriptedHumanSeat = z.strictObject({ role: z.enum(['player', 'host']), viewerKey: tabletopCoordinate })
 const scriptedKpRun = { sessionId: id, seat: scriptedHumanSeat, runId: id }
+const scriptedContinuation = { ...scriptedTableHead, targetProductReleaseId: id, targetContentHash: hash,
+  seat: z.union([z.strictObject({ role: z.literal('owner') }), z.strictObject({ role: z.literal('host'), viewerKey: tabletopCoordinate })]) }
 const scriptedSeatSettings = z.strictObject({
   controller: z.enum(['human', 'ai', 'hybrid', 'vacant']).optional(),
   assignmentState: z.enum(['assigned', 'claimed', 'vacant', 'left']).optional(),
@@ -4384,6 +4386,14 @@ const registry = Object.freeze({
     'Ask the author to review the actual native candidate. Adoption checks the current tabletop and uses the original durable Run. Rejection records the native decision.',
     { requestKey, ...scriptedTableHead, ...scriptedKpRun, expectedLastSequence: id, candidateHash: hash,
       decision: z.enum(['adopt', 'reject']) }, { destructiveHint: false }),
+  storyforge_ttrpg_scripted_continuation_options: tool(workspace, 'Read scripted tabletop continuation releases',
+    'Read the exact parent revision and selectable scripted Product Releases in the same Work.', { sessionId: id }, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_continuation_preview: tool(workspace, 'Disclose the native scripted tabletop continuation plan',
+    'After author confirmation, return the native migration plan for this parent revision and frozen target release.',
+    { requestKey, ...scriptedContinuation }, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_continuation_create: tool(author, 'Create an independent scripted tabletop continuation',
+    'Ask the author to confirm the exact native compatibility plan. The new save has the selected frozen release and requires its own Session Zero.',
+    { requestKey, ...scriptedContinuation, planHash: hash }, { destructiveHint: false }),
   storyforge_ttrpg_open_table_catalog: tool(workspace, 'Read the available native open tabletop seats',
     'Read the open table title, current save head and names of native seats without selecting a player or host view.',
     { sessionId: id }, { readOnlyHint: true }),

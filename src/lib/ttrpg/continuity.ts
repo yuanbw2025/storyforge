@@ -118,7 +118,7 @@ export async function createTtrpgContinuationFromPlanV2(input: {
   title: string;
   worldGroupId?: number | null;
   seed?: string;
-}): Promise<ProductRuntimeSession> {
+}, options?: { reuseMatchingTransition?: boolean; assertCommitAuthority?: () => Promise<void> }): Promise<ProductRuntimeSession> {
   if (
     input.plan.schema !== "storyforge.ttrpg-continuation-plan" ||
     input.plan.version !== 2
@@ -139,8 +139,9 @@ export async function createTtrpgContinuationFromPlanV2(input: {
       compatibility: input.plan.compatibility,
       transitionKey: input.plan.transitionKey,
       approvedBy: input.plan.approvedBy,
+      reuseMatchingTransition: options?.reuseMatchingTransition,
     },
-  });
+  }, options?.assertCommitAuthority);
 }
 
 /** Read-only, actual source/seat-bound open continuation preview. */

@@ -2880,6 +2880,11 @@ export class McpApplication {
           result = await getMcpScriptedKp(owner!, command.args)
           break
         }
+        case 'storyforge_ttrpg_scripted_continuation_options': {
+          const { listMcpScriptedContinuationReleases } = await import('./ttrpg-scripted-continuation')
+          result = { state: 'available', result: await listMcpScriptedContinuationReleases(owner!, command.args.sessionId) }
+          break
+        }
         case 'storyforge_ttrpg_open_table_catalog': {
           const { listMcpTtrpgOpenSeats } = await import('./ttrpg-open')
           result = { state: 'available', result: await listMcpTtrpgOpenSeats(owner!, command.args.sessionId) }
@@ -4779,6 +4784,12 @@ export class McpApplication {
       const { recoverMcpScriptedKp } = await import('./ttrpg-scripted-kp')
       const native = await recoverMcpScriptedKp(await readAuthorizedWorkspace(this.auth), this.auth, row.nativeRuntimeSessionId, row.nativeRunId, row.nativeScriptedKp)
       if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRuntimeSessionId && row.nativeScriptedContinuation && row.name === 'storyforge_ttrpg_scripted_continuation_create'
+      && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      const native = await recoverMcpScriptedContinuation(await readAuthorizedWorkspace(this.auth), row.nativeRuntimeSessionId, row.nativeScriptedContinuation)
+      if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.nativeRuntimeSessionId && row.nativeTtrpgViewer && row.name === 'storyforge_ttrpg_open_discussion_send'
       && ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
@@ -7441,6 +7452,10 @@ export class McpApplication {
         pending.ttrpgScripted = (command.name === 'storyforge_ttrpg_scripted_kp_read'
           ? await native.prepareMcpScriptedKpRead(owner, command.args) : await native.prepareMcpScriptedKpDecision(owner, command.args)).review
       }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_continuation_preview' || command.name === 'storyforge_ttrpg_scripted_continuation_create') {
+      const { prepareMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      pending.ttrpgScripted = (await prepareMcpScriptedContinuation(await readAuthorizedWorkspace(this.auth), command.args)).review
     }
     if (command.name === 'storyforge_open_world_player_open') {
       const { prepareMcpOpenWorldPlayerOpen } = await import('./open-world-player')
@@ -13043,6 +13058,26 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       const attachment = await this.attachments.add(new Blob([checked.content], { type: checked.mime }), checked.file, this.auth.signal)
       return { state: 'completed', result: { sessionId: command.args.sessionId, runId: command.args.runId, artifact: command.args.artifact, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_continuation_preview') {
+      const { prepareMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      const { review, plan, target } = await prepareMcpScriptedContinuation(owner, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(review))
+        throw new McpActionError('conflict', 'The scripted continuation plan changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(plan)], { type: 'application/json' }),
+        'storyforge-scripted-continuation-plan.json', this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, target, planHash: plan.planHash, attachment } }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_continuation_create') {
+      const { executeMcpScriptedContinuation } = await import('./ttrpg-scripted-continuation')
+      if (!pending.ttrpgScripted) throw mcpUnavailable()
+      const result = await executeMcpScriptedContinuation(owner, this.auth, command.args, pending.ttrpgScripted, async nativeScriptedContinuation => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
+          patch: { nativeRuntimeSessionId: command.args.sessionId, nativeScriptedContinuation } })
+        if (!saved) throw mcpUnavailable()
+      })
+      return { state: 'committed', result }
     }
     if (command.name === 'storyforge_ttrpg_open_discussion_send') {
       const { sendMcpTtrpgOpenMessage } = await import('./ttrpg-open')

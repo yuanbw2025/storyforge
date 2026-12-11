@@ -37,6 +37,7 @@ type Agreement = Awaited<ReturnType<typeof loadTtrpgRuntimeContentV1>>['campaign
 export type ScriptedTableReview = {
   title: string; sequence: number; role: Read['viewer']['role'] | 'owner'; name: string
   action: Change['change']['kind'] | 'read' | 'kp-generate' | 'kp-candidate' | 'kp-original' | 'kp-adopt' | 'kp-reject'
+    | 'continuation-preview' | 'continuation-create'
   detail?: string; text?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
   narrationSource?: 'human' | 'rules'
   inventoryAction?: Inventory['kind']
@@ -110,6 +111,15 @@ function describe(table: Table, role: ScriptedTableReview['role'], action: Scrip
 
 export async function readMcpScriptedTableCatalog(owner: Owner, sessionId: number) {
   return (await readTable(owner, sessionId)).summary
+}
+
+export async function readMcpScriptedHostTable(owner: Owner,
+  input: Pick<Read, 'sessionId'> & { seat: { role: 'owner' } | { role: 'host'; viewerKey: string } },
+  expectedHead?: Pick<Read, 'baseSequence' | 'baseStateHash' | 'runtimeSourceHash' | 'rosterHash'>) {
+  const table = await readTable(owner, input.sessionId)
+  if (expectedHead) assertHead(table, expectedHead)
+  const seat = input.seat.role === 'owner' ? ownerGmSeat(table) : humanSeat(table, input.seat)
+  return { table, seat, review: (action: ScriptedTableReview['action']) => describe(table, input.seat.role, action, seat) }
 }
 
 export async function readMcpScriptedKpSeat(owner: Owner, input: { sessionId: number; seat: Extract<Read['viewer'], { viewerKey: string }> },
