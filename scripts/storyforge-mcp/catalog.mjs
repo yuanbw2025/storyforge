@@ -16,7 +16,6 @@ const communityWorks = ['device-community-works']
 const communityGallery = ['community-works-discovery']
 const feedback = ['device-feedback']
 const promptAssets = ['device-prompt-assets']
-const examples = ['device-example-play']
 const workshop = ['device-workshop']
 export const MCP_GRANT_SCOPES = Object.freeze([...library, ...creation, ...imports, ...workspace, ...lifecycle, ...appearance, ...clientAccount, ...clientUpdate, ...modelConfig, ...usageMaintenance, ...cloudBackup, ...communityWorks, ...communityGallery, ...feedback, ...promptAssets, ...workshop])
 const id = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER)
@@ -3070,11 +3069,11 @@ const registry = Object.freeze({
   storyforge_operation_cancel: tool(MCP_GRANT_SCOPES, 'Cancel or stop waiting for a StoryForge operation',
     'Withdraw a pending author request or stop an active cancellable action in this connection. When an atlas enhancement may have reached the image provider, report that its result still needs verification.',
     { operationId: opId }),
-  storyforge_attachment_read: tool([...workspace, ...promptAssets, ...examples, ...feedback], 'Read bytes from a StoryForge attachment',
+  storyforge_attachment_read: tool([...workspace, ...promptAssets, ...feedback], 'Read bytes from a StoryForge attachment',
     'Read base64 bytes from an attachment issued to this connection. Follow nextOffset and verify the complete file against the reported SHA-256. Use storyforge_attachment_release after saving any file you no longer need in this connection.',
     { attachmentId, offset: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), length: z.number().int().min(1).max(49_152) },
     { readOnlyHint: true }),
-  storyforge_attachment_release: tool([...workspace, ...promptAssets, ...examples, ...feedback], 'Release a downloaded attachment reference',
+  storyforge_attachment_release: tool([...workspace, ...promptAssets, ...feedback], 'Release a downloaded attachment reference',
     'Free the temporary reference belonging to this connection. The original StoryForge file and project data remain available through their native operations.',
     { attachmentId }, { destructiveHint: false }),
 })

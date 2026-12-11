@@ -14,10 +14,6 @@ import { readContextGatewayManifestV3ForAttemptV1 } from '../../src/lib/context-
 import { openWorldSemanticResourceCatalogV1 } from '../../src/lib/context-gateway/world-release-client'
 import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
 import { executeProductProductionCommand } from '../../src/lib/product-production/commands'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { checkMcpProductionResume, readMcpProductionPausedOptions, recoverMcpProductionResume, resumeMcpProduction } from '../../src/lib/storyforge-mcp/production-pause'
-import { listMcpProductionTaskEvidence, readMcpProductionTaskEvidence } from '../../src/lib/storyforge-mcp/production-evidence'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 import { draftProductProductionBriefV3, suggestProductStartingPoints } from '../../src/lib/product-production/consultation'
 import { readTextAdventureRepairFeedbackV1, validateProductProductionRecoveryDirectiveV1 } from '../../src/lib/product-production/context'
 import {
@@ -2285,26 +2281,12 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
     })
     expect(evidence.some(item => item.kind === 'raw-response' && item.content === raw)).toBe(true)
     expect(evidence.some(item => item.kind === 'tool-result' && item.content.includes('JSON 不完整'))).toBe(true)
-    const owner = await resolveWorkspaceOwnership(owned.scope.projectId)
-    const exact = { productionId: owned.productionId, buildId: result.buildId, taskKey: 'content.design' }
-    const signal = new AbortController().signal
-    const listing = await listMcpProductionTaskEvidence(owner, exact, signal)
-    expect(listing.evidence.map(item => item.kind)).toEqual(evidence.map(item => item.kind))
-    const selected = listing.evidence.find(item => item.kind === 'raw-response')!
-    const request = { ...exact, runId: listing.runId!, runAttempt: listing.runAttempt,
-      index: selected.index, evidenceHash: selected.contentHash }
-    const original = await readMcpProductionTaskEvidence(owner, request, signal)
-    expect(await original.blob.text()).toBe(raw)
-    expect(original.review).toMatchObject({ kind: 'raw-response', runId: listing.runId, contentHash: selected.contentHash })
-    await expect(readMcpProductionTaskEvidence(owner, { ...request, runAttempt: listing.runAttempt + 1 }, signal)).rejects.toThrow()
-    await expect(readMcpProductionTaskEvidence(owner, { ...request, evidenceHash: 'f'.repeat(64) }, signal)).rejects.toThrow()
     const repair = JSON.parse(await readProductProductionRepairFeedback({
       projectId: owned.scope.projectId, scope: owned.scope, productProductionId: owned.productionId,
       productBuildId: result.buildId, productProductionTaskKey: 'content.design',
     }))
     expect(repair.previous.evidence.some((item: { content: string }) => item.content === raw)).toBe(true)
     const other = await fixture('scheduler-other-owner')
-    await expect(listMcpProductionTaskEvidence(await resolveWorkspaceOwnership(other.scope.projectId), exact, signal)).rejects.toThrow()
     await expect(readProductProductionTaskEvidenceV1({
       scope: other.scope, productionId: owned.productionId, taskKey: 'content.design',
     })).rejects.toThrow()
@@ -3507,18 +3489,12 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
       })
       expect(denied.ok).toBe(false)
       expect((await db.productBuilds.get(original.id!))!.status).toBe('paused')
-      const owner = await resolveWorkspaceOwnership(owned.scope.projectId)
-      const auth = { ...await prepareMcpGrant('workspace-author', owned.scope.projectId), expiresAt: Date.now() + 60_000, signal: new AbortController().signal }
-      const exact = { productionId: owned.productionId, buildId: original.id! }
-      const options = await readMcpProductionPausedOptions(owner, exact)
-      expect(options.reservations).toEqual([expect.objectContaining({ ...reservation, upperBoundUsage: expect.any(Object) })])
-      const request = { ...exact, requestKey: 'legacy.resolved', pauseHash: options.pauseHash }
-      await expect(checkMcpProductionResume(owner, request)).rejects.toThrow(/accounting decision/)
-      await expect(checkMcpProductionResume(owner, { ...request, pauseHash: '0'.repeat(64), accounting: disposition })).rejects.toThrow()
-      const resumed = await resumeMcpProduction(owner, auth, { ...request, accounting: disposition }, request.requestKey)
-      expect(resumed).toMatchObject({ state: 'committed', result: { buildId: original.id!, pausedReservationAccountings: [
-        { ...reservation, requestedDisposition: disposition },
-      ] } })
+      const command = {
+        type: 'resume' as const, commandId: 'legacy.resolved', expectedStateRevision: paused.stateRevision,
+        pausedReservationDispositions: [{ ...reservation, disposition }],
+      }
+      const resumed = await executeProductProductionCommand({ scope: owned.scope, productionId: owned.productionId, command })
+      expect(resumed.ok).toBe(true)
       const final = (await db.productBuilds.get(original.id!))!
       const attempts = JSON.parse(final.budgetLedgerJson).attempts
       expect(attempts).toHaveLength(1)
@@ -3526,7 +3502,7 @@ describe('R-PRODUCTPROD-1D · durable bounded DAG scheduler', () => {
       expect(attempts[0].usage.modelCalls).toBe(disposition === 'confirmed-not-charged' ? 0 : 1)
       expect(JSON.parse(final.failureJson).pauseReceipt.legacyPauseReceipt.code).toBe('user-paused')
       expect(textAdventureTaskFailures(final.failureJson).get('content.design')?.detail).toBe('保留原修复约束')
-      expect(await recoverMcpProductionResume(owner, exact, request.requestKey)).toEqual(resumed)
+      expect((await executeProductProductionCommand({ scope: owned.scope, productionId: owned.productionId, command })).replayed).toBe(true)
       expect(JSON.parse((await db.productBuilds.get(original.id!))!.budgetLedgerJson).attempts).toEqual(attempts)
     }, 30_000,
   )

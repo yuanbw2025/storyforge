@@ -28,10 +28,6 @@ import {
 import type { AIConfig, WorkspaceScope } from '../../src/lib/types'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { applyMcpCreatorEditControl, generateMcpCreatorEdit, readMcpCreatorEditBasis, readMcpCreatorEditEvidence,
-  readMcpCreatorEditState, readMcpCreatorEditTarget, recoverMcpCreatorEditIntakeClosure } from '../../src/lib/storyforge-mcp/open-world-creator-edit'
 
 const mockRuntime = vi.hoisted(() => ({
   workspace: null as any,
@@ -285,8 +281,8 @@ async function seedCompletedProducer(input: {
   return snapshot
 }
 
-async function seedHarnessFixture(purpose: 'world-engine' | 'independent-work' = 'independent-work'): Promise<HarnessFixture> {
-  const created = await seedCurrentWorkspace(`G5-06 Harness ${crypto.randomUUID()}`, { purpose })
+async function seedHarnessFixture(): Promise<HarnessFixture> {
+  const created = await seedCurrentWorkspace(`G5-06 Harness ${crypto.randomUUID()}`)
   const scope = created.scope
   const now = Date.now()
   const productionKey = `tow.creator.harness.${crypto.randomUUID()}`
@@ -690,27 +686,20 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
   afterAll(() => db.close())
 
   it('direct 模式零模型调用，只形成待确认候选且不写正式业务表', async () => {
-    const fixture = await seedHarnessFixture('world-engine')
+    const fixture = await seedHarnessFixture()
     const before = await businessRows(fixture)
-    const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', fixture.scope.projectId), signal: new AbortController().signal,
-      expiresAt: Date.now() + 20_000 }
-    const target = { productionId: fixture.selection.productionId, buildId: fixture.selection.buildId,
-      snapshotHash: fixture.selection.expectedSnapshotHash, artifactKey: fixture.selection.artifactKey, entityIdentity: fixture.selection.entityIdentity }
-    const source = await readMcpCreatorEditTarget(owner, target)
-    expect(source.editableFields[0]).toMatchObject({ fieldId: operation(fixture).fieldId, baseValueHash: operation(fixture).baseValueHash })
-    const draft = await readMcpCreatorEditBasis(owner, { ...target, baseDraftHash: source.baseDraftHash, requestKey: 'read-edit-basis' })
-    expect(draft.basis.fields[0]?.fieldId).toBe(operation(fixture).fieldId)
-    const recordRun = vi.fn(async (_runId: number) => {})
-    const state = await generateMcpCreatorEdit(owner, auth, { ...target, baseDraftHash: source.baseDraftHash, requestKey: 'generate-direct',
-      edit: { mode: 'direct', operations: [operation(fixture)] } }, recordRun)
-    expect(recordRun).toHaveBeenCalledWith(state.runId)
-    expect(formalAIRuntime.execute).not.toHaveBeenCalled()
-    expect(state.runState).toBe('awaiting_confirmation')
-    const original = await readMcpCreatorEditEvidence(owner, { productionId: target.productionId, buildId: target.buildId, runId: state.runId,
-      kind: 'candidate', evidenceHash: state.candidateHash!, requestKey: 'read-edit-candidate' })
-    const candidate = JSON.parse(original.content)
-    expect(candidate).toMatchObject({
+    const runAI = vi.fn(async () => { throw new Error('direct 模式不得调用模型') })
+
+    const state = await generateTextOpenWorldCreatorArtifactEditCandidateV1({
+      selection: fixture.selection,
+      mode: 'direct',
+      operations: [operation(fixture)],
+      runAI,
+    })
+
+    expect(runAI).not.toHaveBeenCalled()
+    expect(state.snapshot.projection.state).toBe('awaiting_confirmation')
+    expect(state.candidate).toMatchObject({
       mode: 'direct',
       modelEvidence: null,
       modelUsage: {
@@ -721,10 +710,9 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
       },
       status: 'ready',
     })
-    expect(candidate.rebuiltArtifacts[0]?.payload).toMatchObject({ summary: DIRECT_SUMMARY })
-    const snapshot = await readAgentRunV1(fixture.scope, state.runId)
-    expect(snapshot.events.filter(event => event.type === 'candidate.persisted')).toHaveLength(1)
-    expect(snapshot.events.some(event => event.type.startsWith('adoption.'))).toBe(false)
+    expect(state.candidate.rebuiltArtifacts[0]?.payload).toMatchObject({ summary: DIRECT_SUMMARY })
+    expect(state.snapshot.events.filter(event => event.type === 'candidate.persisted')).toHaveLength(1)
+    expect(state.snapshot.events.some(event => event.type.startsWith('adoption.'))).toBe(false)
     expect(await businessRows(fixture)).toEqual(before)
   })
 
@@ -814,7 +802,7 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
   })
 
   it('Agent 模式只调用一次模型，并按 Context、request、result、response 顺序留精确证据', async () => {
-    const fixture = await seedHarnessFixture('world-engine')
+    const fixture = await seedHarnessFixture()
     const runAI = vi.fn(async () => modelOutput(fixture))
     const state = await generateTextOpenWorldCreatorArtifactEditCandidateV1({
       selection: fixture.selection,
@@ -866,10 +854,6 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
       usage: { modelCalls: 1 },
     })
     expect(await readEvidence('raw-response')).toBe(modelOutput(fixture))
-    const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
-    const original = await readMcpCreatorEditEvidence(owner, { productionId: fixture.selection.productionId, buildId: fixture.selection.buildId,
-      runId: state.snapshot.run.id, kind: 'raw-response', evidenceHash: state.candidate.modelEvidence!.outputHash, requestKey: 'read-edit-model-response' })
-    expect(original.content).toBe(modelOutput(fixture))
     const sequence = (type: string) => state.snapshot.events.find(event => event.type === type)!.sequence
     const lastSequence = (type: string) => state.snapshot.events
       .filter(event => event.type === type).slice(-1)[0]!.sequence
@@ -1218,7 +1202,7 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
   })
 
   it('未派发 intake 可由作者安全取消并结算；同文再次生成建立 replacement 且只调用一次模型', async () => {
-    const fixture = await seedHarnessFixture('world-engine')
+    const fixture = await seedHarnessFixture()
     const before = await businessRows(fixture)
     const runAI = vi.fn(async () => modelOutput(fixture))
     let runId: number | null = null
@@ -1240,19 +1224,6 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     })).rejects.toThrow(/durable boundary callback|interrupt:intake-cancel/)
     expect(runAI).not.toHaveBeenCalled()
 
-    const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', fixture.scope.projectId), expiresAt: Date.now() + 60_000, signal: new AbortController().signal }
-    const exact = { productionId: fixture.selection.productionId, buildId: fixture.selection.buildId, runId: runId! }
-    const ready = await readMcpCreatorEditState(owner, exact)
-    const witness = { kind: 'cancel-intake' as const, intakeHash: ready.intakeHash!, expectedSequence: ready.sequence }
-    const control = { ...exact, decision: { kind: witness.kind, intakeHash: witness.intakeHash },
-      expectedSequence: ready.sequence, requestKey: 'mcp-creator-cancel-local' }
-    await expect(cancelTextOpenWorldCreatorArtifactEditIntakeV1({ selection: fixture.selection, runId: runId!, expectedSequence: ready.sequence + 1 })).rejects.toThrow()
-    await expect(cancelTextOpenWorldCreatorArtifactEditIntakeV1({ selection: fixture.selection, runId: runId!, expectedSequence: ready.sequence,
-      assertCommitAuthority: async () => { throw Error('revoke in active native transaction') },
-    })).rejects.toThrow('revoke in active native transaction')
-    expect((await readAgentRunV1(fixture.scope, runId!)).projection.lastSequence).toBe(ready.sequence)
-
     const frozenWorkspace = mockRuntime.workspace
     const frozenWorkspaces = mockRuntime.workspaces
     const frozenContextJson = mockRuntime.contextJson
@@ -1261,16 +1232,14 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     mockRuntime.workspaces = []
     mockRuntime.contextJson = ''
     mockRuntime.projection = null
-    const result = await applyMcpCreatorEditControl(owner, auth, control)
-    const cancelled = await readAgentRunV1(fixture.scope, runId!)
+    const cancelled = await cancelTextOpenWorldCreatorArtifactEditIntakeV1({
+      selection: fixture.selection,
+      runId: runId!,
+    })
     mockRuntime.workspace = frozenWorkspace
     mockRuntime.workspaces = frozenWorkspaces
     mockRuntime.contextJson = frozenContextJson
     mockRuntime.projection = frozenProjection
-    expect(result).toMatchObject({ state: 'committed', result: { closure: { kind: witness.kind,
-      eventSequence: ready.sequence + 1, settlementReceiptHash: cancelled.projection.memorySettlement?.receiptHash } } })
-    expect(await recoverMcpCreatorEditIntakeClosure(owner, exact, witness)).toEqual(result)
-    expect(await recoverMcpCreatorEditIntakeClosure(owner, exact, { ...witness, expectedSequence: ready.sequence + 1 })).toBeUndefined()
     expect(cancelled.projection.state).toBe('cancelled')
     expect(cancelled.projection.memorySettlement?.state).toBe('incomplete')
     expect(cancelled.events.filter(event => event.type === 'model.requested')).toHaveLength(0)
@@ -1585,7 +1554,7 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
   })
 
   it('结果未知 blocker 可由作者显式放弃，精确记录取消原因后才允许同组新请求', async () => {
-    const fixture = await seedHarnessFixture('world-engine')
+    const fixture = await seedHarnessFixture()
     const before = await businessRows(fixture)
     let calls = 0
     const interruptedRequest = {
@@ -1615,20 +1584,11 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     })
     if (!blocker || !('kind' in blocker)) throw new Error('期待结果未知 blocker')
 
-    const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', fixture.scope.projectId), expiresAt: Date.now() + 60_000, signal: new AbortController().signal }
-    const exact = { productionId: fixture.selection.productionId, buildId: fixture.selection.buildId, runId: blocker.runId }
-    const ready = await readMcpCreatorEditState(owner, exact)
-    const witness = { kind: 'abandon-unknown' as const, intakeHash: ready.intakeHash!, expectedSequence: ready.sequence }
-    const control = { ...exact, decision: { kind: witness.kind, intakeHash: witness.intakeHash },
-      expectedSequence: ready.sequence, requestKey: 'mcp-creator-abandon-unknown' }
-    await expect(applyMcpCreatorEditControl(owner, auth, control)).rejects.toThrow()
-    const result = await applyMcpCreatorEditControl(owner, auth, control, { possibleCharge: true })
-    const abandoned = await readAgentRunV1(fixture.scope, blocker.runId)
-    expect(result).toMatchObject({ state: 'committed', result: { closure: { kind: witness.kind,
-      eventSequence: ready.sequence + 1, settlementReceiptHash: abandoned.projection.memorySettlement?.receiptHash } } })
-    expect(await recoverMcpCreatorEditIntakeClosure(owner, exact, witness)).toEqual(result)
-    expect(await recoverMcpCreatorEditIntakeClosure(owner, exact, { ...witness, kind: 'cancel-intake' })).toBeUndefined()
+    const abandoned = await abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1({
+      selection: fixture.selection,
+      runId: blocker.runId,
+      acknowledgePossibleCharge: true,
+    })
     expect(abandoned.projection.state).toBe('cancelled')
     expect(abandoned.events.filter(event => event.type === 'model.requested')).toHaveLength(1)
     expect(abandoned.events.filter(event => event.type === 'model.responded')).toHaveLength(0)
@@ -1903,7 +1863,7 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
   })
 
   it('放弃结果未知 Run 必须匹配精确 selection 并显式确认可能计费', async () => {
-    const fixture = await seedHarnessFixture('world-engine')
+    const fixture = await seedHarnessFixture()
     const before = await businessRows(fixture)
     await expect(generateTextOpenWorldCreatorArtifactEditCandidateV1({
       selection: fixture.selection,
@@ -1934,17 +1894,6 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     const unchanged = await readAgentRunV1(fixture.scope, blocker.runId)
     expect(unchanged.projection.state).toBe('running')
     expect(unchanged.events.some(event => event.type === 'run.cancelled')).toBe(false)
-    const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', fixture.scope.projectId), signal: new AbortController().signal,
-      expiresAt: Date.now() + 20_000 }
-    const key = { productionId: fixture.selection.productionId, buildId: fixture.selection.buildId, runId: blocker.runId }
-    const state = await readMcpCreatorEditState(owner, key)
-    expect(state.modelDispatch).toBe('outcome-unknown')
-    const control = { ...key, requestKey: 'abandon-original', expectedSequence: state.sequence,
-      decision: { kind: 'abandon-unknown' as const, intakeHash: state.intakeHash! } }
-    await expect(applyMcpCreatorEditControl(owner, auth, control, { possibleCharge: false })).rejects.toMatchObject({ state: 'not_available' })
-    const abandoned = await applyMcpCreatorEditControl(owner, auth, control, { possibleCharge: true })
-    expect(abandoned.result.runState).toBe('cancelled')
     expect(await businessRows(fixture)).toEqual(before)
   })
 
@@ -2061,7 +2010,7 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
   })
 
   it('作者对 Agent 候选的连续修订保留原始模型证据，并形成可复核的 revision provenance 链', async () => {
-    const fixture = await seedHarnessFixture('world-engine')
+    const fixture = await seedHarnessFixture()
     const before = await businessRows(fixture)
     let calls = 0
     const generated = await generateTextOpenWorldCreatorArtifactEditCandidateV1({
@@ -2090,46 +2039,28 @@ describe.sequential('R-OPEN-WORLD5 · Creator Artifact edit durable Harness', ()
     expect(firstRevision.candidate.modelEvidence).toEqual(generated.candidate.modelEvidence)
     expect(firstRevision.candidate.modelUsage).toEqual(generated.candidate.modelUsage)
 
-    const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', fixture.scope.projectId), signal: new AbortController().signal,
-      expiresAt: Date.now() + 20_000 }
-    const key = { productionId: fixture.selection.productionId, buildId: fixture.selection.buildId, runId: generated.snapshot.run.id }
-    const previous = await readMcpCreatorEditState(owner, key)
-    const revised = await applyMcpCreatorEditControl(owner, auth, { ...key, requestKey: 'revise-creator-edit', expectedSequence: previous.sequence,
-      decision: { kind: 'revise', candidateHash: previous.candidateHash!, operations: [operation(fixture, '作者最终复核后的摘要')] } })
-    const original = await readMcpCreatorEditEvidence(owner, { ...key, kind: 'candidate', evidenceHash: revised.result.candidateHash!,
-      requestKey: 'read-revised-edit' })
-    const secondCandidate = JSON.parse(original.content)
-    expect(secondCandidate.revisionProvenance).toMatchObject({
+    const secondRevision = await reviseTextOpenWorldCreatorArtifactEditCandidateV1({
+      selection: fixture.selection,
+      runId: generated.snapshot.run.id,
+      operations: [operation(fixture, '作者最终复核后的摘要')],
+    })
+    expect(secondRevision.candidate.revisionProvenance).toMatchObject({
       originCandidateHash: generated.candidate.candidateHash,
       originPatchHash: generated.candidate.patch.patchHash,
       previousCandidateHash: firstRevision.candidate.candidateHash,
-      revisionPatchHash: secondCandidate.patch.patchHash,
+      revisionPatchHash: secondRevision.candidate.patch.patchHash,
     })
-    expect((await readAgentRunV1(fixture.scope, key.runId)).events.filter(event => event.type === 'candidate.revised'))
+    expect(secondRevision.snapshot.events.filter(event => event.type === 'candidate.revised'))
       .toHaveLength(2)
     expect(calls).toBe(1)
 
-    const confirm = { ...key, requestKey: 'confirm-creator-edit', expectedSequence: revised.result.sequence,
-      decision: { kind: 'confirm' as const, candidateHash: revised.result.candidateHash! } }
-    await expect(applyMcpCreatorEditControl(owner, auth, { ...confirm, expectedSequence: previous.sequence }))
-      .rejects.toMatchObject({ state: 'conflict' })
-    const revoked = new AbortController()
-    const revokeOnConfirmation = (_key: unknown, event: { type: string }) => {
-      if (event.type === 'confirmation.recorded') revoked.abort()
-    }
-    db.agentRunEvents.hook('creating', revokeOnConfirmation)
-    try {
-      await expect(applyMcpCreatorEditControl(owner, { ...auth, signal: revoked.signal }, confirm))
-        .rejects.toMatchObject({ state: 'not_available' })
-    } finally { db.agentRunEvents.hook('creating').unsubscribe(revokeOnConfirmation) }
-    expect((await readMcpCreatorEditState(owner, key)).intentHash).toBeNull()
-    const accepted = await applyMcpCreatorEditControl(owner, auth, confirm)
-    const confirmed = await readTextOpenWorldCreatorArtifactEditHandoffV1({ scope: fixture.scope, runId: key.runId })
-    expect(accepted.result.intentHash).toBe(confirmed.intent.intentHash)
-    expect(accepted.result.terminalReceiptHash).toBe(confirmed.terminalReceipt.receiptHash)
+    const confirmed = await confirmTextOpenWorldCreatorArtifactEditIntentV1({
+      selection: fixture.selection,
+      runId: generated.snapshot.run.id,
+      warningAcknowledgementCodes: [],
+    })
     expect(confirmed.intent.candidate.revisionProvenance)
-      .toEqual(secondCandidate.revisionProvenance)
+      .toEqual(secondRevision.candidate.revisionProvenance)
     expect(confirmed.intent.candidate.modelEvidence).toEqual(generated.candidate.modelEvidence)
     expect(await businessRows(fixture)).toEqual(before)
   })

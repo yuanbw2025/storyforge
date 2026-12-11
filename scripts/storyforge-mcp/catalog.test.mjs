@@ -86,7 +86,7 @@ test('each discoverable fixed tool has an argument type and an application comma
   assert.ok(types)
   const typed = types.members.filter(ts.isPropertySignature)
     .map(({ name }) => ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : '')
-  assert.deepEqual([...names].sort(), typed.filter(isProjectMcpTool).sort(), 'Fixed discovery and McpToolArguments differ')
+  assert.deepEqual([...names].sort(), typed.sort(), 'Fixed discovery and McpToolArguments differ')
 
   // A command reference does not certify native behavior or every permission and lifecycle branch.
   const handled = executableToolNames()

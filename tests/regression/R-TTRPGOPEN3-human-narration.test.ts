@@ -3,11 +3,6 @@ import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-
 import { assertTtrpgOpenHumanHostV1 } from '../../src/lib/ttrpg/open-authorization'
 import * as artifacts from '../../src/lib/memory/artifact-store'
 import { readInstanceAgentRunV1 } from '../../src/lib/agent/run/event-store'
-import * as runStore from '../../src/lib/agent/run/event-store'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { saveTtrpgOpenPreviewEnabledV1 } from '../../src/lib/ttrpg/open-preview-preferences'
-import { cancelMcpTtrpgModelRequest, listMcpTtrpgOpenSeats, previewMcpTtrpgModelCancellation, recoverMcpTtrpgModelCancellation } from '../../src/lib/storyforge-mcp/ttrpg-open'
 import { cancelTtrpgOpenPreparedRequestV1 } from '../../src/lib/ttrpg/open-request-cancellation'
 import { readTtrpgOpenTableV1, repairTtrpgOpenTableHumanNarrationV1 } from '../../src/lib/ttrpg/open-table-service'
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
@@ -83,35 +78,7 @@ describe('R-TTRPGOPEN3 real human narration recovery', { timeout: 30000 }, () =>
     const f = await setup(), prepared = await prepareTtrpgOpenKpInputV1({ ...f.input, modelIdentity: { provider: 'test-adapter', model: 'injected' } })
     const input = { ...f.input, runId: prepared.runId, requestKey: prepared.requestKey }
     await expect(cancelTtrpgOpenPreparedRequestV1({ ...input, viewerKey: 'viewer.someone-else' })).rejects.toThrow()
-    saveTtrpgOpenPreviewEnabledV1(true)
-    try {
-      const owner = await resolveWorkspaceOwnership(f.f.scope.projectId)
-      const auth = { ...await prepareMcpGrant('workspace-author', f.f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
-      const readHead = () => listMcpTtrpgOpenSeats(owner, f.command.sessionId)
-      const start = await readHead()
-      const original = { sessionId: f.command.sessionId, viewerKey: f.command.viewerKey, requestKey: 'cancel-unsent-kp',
-        baseSequence: start.baseSequence, baseStateHash: start.baseStateHash, nativeRequestKey: prepared.requestKey, change: 'cancel' as const }
-      await expect(previewMcpTtrpgModelCancellation(owner, { ...original, viewerKey: 'viewer.someone-else' })).rejects.toThrow()
-      await expect(previewMcpTtrpgModelCancellation(owner, { ...original, change: 'finish-receipt' })).rejects.toThrow(/incomplete native/)
-      const preview = await previewMcpTtrpgModelCancellation(owner, original)
-      expect(preview.review.modelCancellation).toMatchObject({ runId: prepared.runId, requestKey: prepared.requestKey, status: 'prepared', canCancel: true })
-      const interrupted = vi.spyOn(runStore, 'appendAgentRunEventV1').mockRejectedValueOnce(new Error('interrupted local Run receipt'))
-      const partial = await cancelMcpTtrpgModelRequest(owner, auth, original, preview.review, async binding => {
-        expect(binding).toEqual(preview.binding)
-      })
-      interrupted.mockRestore()
-      expect(partial).toMatchObject({ state: 'needs_verification', result: { reconciled: false, usage: { actualCostUsd: 0 } } })
-      expect(await recoverMcpTtrpgModelCancellation(owner, f.command.sessionId, f.command.viewerKey, preview.binding)).toEqual(partial.result)
-      const head = await readHead(), finish = { ...original, baseSequence: head.baseSequence, baseStateHash: head.baseStateHash,
-        requestKey: 'finish-cancelled-kp', change: 'finish-receipt' as const }
-      const refresh = await previewMcpTtrpgModelCancellation(owner, finish)
-      const done = await cancelMcpTtrpgModelRequest(owner, auth, finish, refresh.review, async binding => {
-        expect(binding).toEqual(preview.binding)
-      })
-      expect(done).toMatchObject({ state: 'committed', result: { ...partial.result, reconciled: true } })
-      expect(await recoverMcpTtrpgModelCancellation(owner, f.command.sessionId, f.command.viewerKey, preview.binding)).toEqual(done.result)
-      expect((await cancelTtrpgOpenPreparedRequestV1(input)).sequence).toBe(done.result?.eventSequence)
-    } finally { saveTtrpgOpenPreviewEnabledV1(false) }
+    const event = await cancelTtrpgOpenPreparedRequestV1(input);expect(await cancelTtrpgOpenPreparedRequestV1(input)).toEqual(event)
     const before = await readProductRuntimeState(f.command.sessionId), call = rt(before).openRun!.coordination.calls[0]
     expect(call).toMatchObject({ status: 'failed', dispatchRef: null, usage: { inputTokens: 0, outputTokens: 0, actualCostUsd: 0 } })
     expect((await readInstanceAgentRunV1(f.f.scope, prepared.runId)).projection.state).toBe('cancelled')

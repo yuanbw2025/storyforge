@@ -5,10 +5,6 @@ import { inspectTtrpgOpenContentRevisionV1 as inspect, readTtrpgOpenContentRevis
   prepareTtrpgOpenContentRevisionProposalV1 as prepareContent, prepareTtrpgOpenLocalNoDispatchProposalV1 as prepare,
   submitTtrpgOpenLocalNoDispatchV1 as submit } from '../../src/lib/ttrpg/open-production-content-revision-service'
 import * as service from '../../src/lib/product-production/service'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { applyMcpTtrpgRevision, previewMcpTtrpgRevision, readMcpTtrpgRevisionOptions, readMcpTtrpgRevisionSource,
-  recoverMcpTtrpgRevision } from '../../src/lib/storyforge-mcp/ttrpg-production-revision'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 beforeEach(async () => { await db.delete(); await db.open(); vi.stubGlobal('fetch', vi.fn(async () => { throw Error('No provider in local bookkeeping facade fixture') })) })
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close() })
 const snapshot = async () => JSON.stringify({ builds: await db.productBuilds.toArray(), productions: await db.productProductions.toArray(),
@@ -54,48 +50,6 @@ it('replays the original bookkeeping receipt after the committed readback return
   expect(replay.receipt).toMatchObject({ ok: true, replayed: true }); expect(await db.productBuilds.get(f.buildId)).toEqual(build)
   expect(await db.productProductionCommands.where('[productionId+commandId]').equals([f.productionId, prepared.command.commandId]).count()).toBe(1)
   expect(fetch).not.toHaveBeenCalled(); expect(f.calls).toHaveLength(3)
-}, 30000)
-it('uses MCP to close proven historical local attempts, then explicitly revise the exact adopted draft on the same Build', async () => {
-  const f = await fixture(), before = await snapshot()
-  const owner = await resolveWorkspaceOwnership(f.scope.projectId)
-  const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), expiresAt: Date.now() + 60_000, signal: new AbortController().signal }
-  const exact = { productionId: f.productionId, buildId: f.buildId }
-  const options = await readMcpTtrpgRevisionOptions(owner, exact)
-  expect(options).toMatchObject({ mode: 'paused', unreportedFailedCount: 2, needsAccounting: false })
-  const source = { ...exact, stateHash: options.stateHash, artifactKey: f.source.artifactKey, sourceHash: f.source.contentHash }
-  const unchanged = await readMcpTtrpgRevisionSource(owner, source)
-  expect(unchanged.authorDraftJson).toBe(f.source.authorDraftJson)
-  await expect(readMcpTtrpgRevisionSource(owner, { ...source, sourceHash: 'f'.repeat(64) })).rejects.toThrow()
-  const draft = JSON.parse(unchanged.authorDraftJson)
-  draft.metadata.visualBible.characters[0].expressionBaselines = [{ expressionKey: 'neutral', prompt: '平静注视前方' }]
-  const edit = { ...source, change: { kind: 'content' as const, artifactKey: source.artifactKey, sourceHash: source.sourceHash,
-    note: '作者核对原稿后明确返修', authorDraftJson: JSON.stringify(draft) } }
-  await expect(previewMcpTtrpgRevision(owner, edit)).rejects.toThrow('旧失败')
-  const booking = { ...source, change: { kind: 'book-no-dispatch' as const, artifactKey: source.artifactKey, sourceHash: source.sourceHash } }
-  const prepared = await previewMcpTtrpgRevision(owner, booking)
-  expect(prepared).toMatchObject({ kind: 'book-no-dispatch', attempts: [
-    { classification: 'preflight-before-dispatch' }, { classification: 'empty-media-kernel' },
-  ] })
-  expect(await snapshot()).toBe(before)
-  const book = { ...booking, requestKey: 'mcp-verified-no-dispatch', proposalHash: prepared.proposalHash }
-  await expect(applyMcpTtrpgRevision(owner, auth, { ...book, proposalHash: 'f'.repeat(64) }, book.requestKey)).rejects.toThrow()
-  const booked = await applyMcpTtrpgRevision(owner, auth, book, book.requestKey)
-  expect(booked).toMatchObject({ state: 'committed', result: { newModelCalls: 0 } })
-  expect(await recoverMcpTtrpgRevision(owner, exact, 'book-no-dispatch', book.requestKey)).toEqual(booked)
-  expect((await db.productBuilds.get(f.buildId))!.status).toBe('paused')
-  const next = await readMcpTtrpgRevisionOptions(owner, exact)
-  expect(next).toMatchObject({ unreportedFailedCount: 0 })
-  await expect(previewMcpTtrpgRevision(owner, edit)).rejects.toThrow()
-  const current = { ...edit, stateHash: next.stateHash }
-  const revision = await previewMcpTtrpgRevision(owner, current)
-  expect(revision).toMatchObject({ kind: 'content', blockedReason: null })
-  const apply = { ...current, requestKey: 'mcp-explicit-continue', proposalHash: revision.proposalHash }
-  const adopted = await applyMcpTtrpgRevision(owner, auth, apply, apply.requestKey)
-  expect(adopted).toMatchObject({ state: 'committed', result: { buildId: f.buildId, status: 'building', sourceProofHash: expect.any(String) } })
-  expect(await recoverMcpTtrpgRevision(owner, exact, 'content', apply.requestKey)).toEqual(adopted)
-  expect(await db.productBuilds.count()).toBe(1)
-  expect(fetch).not.toHaveBeenCalled()
-  expect(f.calls).toHaveLength(3)
 }, 30000)
 it('rejects altered proofs, foreign owner and an unknown in-flight provider pause without changing the ledger', async () => {
   const f = await fixture(), prepared = await prepare({ source: f.source, commandId: 'facade.local.bad-proof' }), before = await snapshot()

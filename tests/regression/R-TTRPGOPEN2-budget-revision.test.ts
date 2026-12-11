@@ -7,9 +7,6 @@ import {createProductProductionPlanV3} from '../../src/lib/product-production/pl
 import {runProductProductionUntilBlockedV1,ProductProductionResultUnknownErrorV1} from '../../src/lib/product-production/scheduler'
 import {inspectTtrpgOpenProductionBudgetRevisionV1 as inspect,prepareTtrpgOpenProductionBudgetRevisionV1 as prepare,
  saveTtrpgOpenProductionBudgetRevisionV1 as save} from '../../src/lib/ttrpg/open-production-budget-revision'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { applyMcpTtrpgRevision, previewMcpTtrpgRevision, readMcpTtrpgRevisionOptions, recoverMcpTtrpgRevision } from '../../src/lib/storyforge-mcp/ttrpg-production-revision'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 beforeEach(async()=>{await db.delete();await db.open();vi.stubGlobal('fetch',vi.fn(async()=>{throw Error('No real transport permitted in budget fixture')}))})
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();db.close()})
 const values={maximumModelCalls:16,maximumInputTokens:384000,maximumOutputTokens:60000}
@@ -54,28 +51,6 @@ it('saves a new Brief on the same stopped lineage once, without new Build/Run/st
  expect((await db.productProductions.get(f.productionId))!.stateRevision).toBe(revision);expect(await db.productProductionBriefs.count()).toBe(count+1)
  expect(globalThis.fetch).not.toHaveBeenCalled()
 },30000)
-
-it('saves the exact MCP budget proposal as a Brief without a new Build or changing previous unknown fees', async () => {
-  const f = await fixture(true, true), before = await immutable(f)
-  const owner = await resolveWorkspaceOwnership(f.scope.projectId)
-  const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), expiresAt: Date.now() + 60_000, signal: new AbortController().signal }
-  const exact = { productionId: f.productionId, buildId: f.buildId }
-  const options = await readMcpTtrpgRevisionOptions(owner, exact)
-  expect(options).toMatchObject({ mode: 'stopped', budget: { maximumInputTokens: 192000 }, nextBuildNumber: 2 })
-  const payload = { ...exact, stateHash: options.stateHash, change: { kind: 'budget' as const, ...values } }
-  const preview = await previewMcpTtrpgRevision(owner, payload)
-  expect(preview).toMatchObject({ kind: 'budget', values, tasks: expect.arrayContaining([
-    expect.objectContaining({ taskKey: 'ttrpg.open.source-facts', budgetReservation: expect.objectContaining({ inputTokens: 96000 }) }),
-  ]) })
-  const request = { ...payload, requestKey: 'mcp-verified-new-budget', proposalHash: preview.proposalHash }
-  await expect(applyMcpTtrpgRevision(owner, auth, { ...request, change: { ...request.change, maximumInputTokens: 400000 } }, request.requestKey)).rejects.toThrow()
-  const result = await applyMcpTtrpgRevision(owner, auth, request, request.requestKey)
-  expect(result).toMatchObject({ state: 'committed', result: { buildId: f.buildId, briefHash: (preview as { briefHash: string }).briefHash, newModelCalls: 0 } })
-  expect(await recoverMcpTtrpgRevision(owner, exact, 'budget', request.requestKey)).toEqual(result)
-  expect(await db.productBuilds.count()).toBe(1)
-  expect(await immutable(f)).toBe(before)
-  expect(globalThis.fetch).not.toHaveBeenCalled()
-}, 30000)
 
 it('requires separate author start; the next actual Build uses the current profile while the old V2 Plan stays exact',async()=>{
  const f=await fixture(),owner=(await inspect(f)).owner,before=await immutable(f),saved=await save({owner,values,commandId:'budget.separate.save'}),p=saved.details.production,row=saved.details.brief!

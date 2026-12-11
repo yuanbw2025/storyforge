@@ -12,7 +12,7 @@ import { avgSoundAuthorReviewFixtureV3 } from '../helpers/avg-sound-review-fixtu
 import { finishAvgSoundRuntimeFixtureV1 } from '../helpers/avg-sound-runtime-fixture'
 import { avgSoundProductionBudgetV1, avgSoundProductionGateIdsV1 } from '../../src/lib/avg/sound-production-policy'
 import { readAvgRawSoundCandidateV1, readAvgSoundCandidateV1, stageAvgSoundReviewV1, stageAvgSoundChoiceV1 } from '../../src/lib/avg/sound-workbench-service'
-import { configureAvgChosenSoundDraftV1, stageAvgWorkspaceInputV1, startAvgAssemblyV1 } from '../../src/lib/avg/assembly-service'
+import { configureAvgChosenSoundDraftV1, stageAvgWorkspaceInputV1, keepAvgGeneratedSoundStageDraftV1, startAvgAssemblyV1 } from '../../src/lib/avg/assembly-service'
 import { readAvgDraftV1 } from '../../src/lib/avg/draft-service'
 import { saveAvgSoundLocalRepairDraftV1, clearAvgSoundLocalRepairDraftV1 } from '../../src/lib/avg/sound-local-repair-service'
 import { saveAvgAuthorWorkspaceV1 } from '../../src/lib/avg/editor-service'
@@ -32,9 +32,6 @@ import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '
 import { recoverImportedProductProductionProofsV1 } from '../../src/lib/product-production/service'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { deleteWork } from '../../src/lib/workspace/lifecycle'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { previewMcpAvgSoundDraft, readMcpAvgSoundDraft, recoverMcpAvgDraftChange, saveMcpAvgSoundDraft } from '../../src/lib/storyforge-mcp/avg-authoring'
 
 // Only closed capability fences, HTTP, Worker transport and unavailable DOM
 // decoding are controlled. Brief/start, registered context, root/child Runs,
@@ -184,19 +181,8 @@ describe('AVG processed sound through actual governed author commands', () => {
     const readyDraft = await readAvgDraftV1(s.scope), baseline = parseAvgAuthorWorkspaceV1(readyDraft.editorJson)
     baseline.basePreviewHash = frozen.previewHash
     baseline.soundProduction = { schema: 'storyforge.avg.sound-production-draft', version: 1, scope: s.brief.avgSoundPlanning!.scope }
-    await saveAvgAuthorWorkspaceV1(s.scope, readyDraft.revision, baseline)
-    const owner = await resolveWorkspaceOwnership(s.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', s.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 60_000 }
-    const parent = { buildId: s.buildId, buildRevision: frozen.stateRevision, previewHash: frozen.previewHash! }
-    const retention = { requestKey: 'retain-exact-adopted-sounds', expectedRevision: (await readMcpAvgSoundDraft(owner)).expectedRevision,
-      change: { kind: 'retain' as const, ...parent } }
-    const reviewedRetention = await previewMcpAvgSoundDraft(owner, retention)
-    expect(reviewedRetention.review.soundDraft?.retained?.assets).toEqual(expect.arrayContaining([
-      expect.objectContaining({ assetKey: selected.asset.assetKey, audioHash: selected.asset.contentHash }),
-    ]))
-    const retainedReceipt = await saveMcpAvgSoundDraft(owner, auth, retention, 'retain-exact-adopted-sounds', reviewedRetention.previewHash)
-    expect(await recoverMcpAvgDraftChange(owner, 'retain-exact-adopted-sounds')).toEqual(retainedReceipt)
-    const kept = await readAvgDraftV1(s.scope)
+    const saved = await saveAvgAuthorWorkspaceV1(s.scope, readyDraft.revision, baseline)
+    const kept = await keepAvgGeneratedSoundStageDraftV1({ ...s, expectedDraftRevision: saved.revision, expectedBuildId: s.buildId })
     const inherited = parseAvgAuthorWorkspaceV1(kept.editorJson)
     expect(inherited).not.toHaveProperty('soundProduction')
     expect(inherited.presentation.inheritedSounds).toHaveLength(2)
@@ -224,15 +210,7 @@ describe('AVG processed sound through actual governed author commands', () => {
       overflowPolicy: 'reject' as const, declaration: 'ENGINEERING pending repair relative to the original WAV; no new request or adoption.' }
     const repairInput = { scope: s.scope, expectedDraftRevision: kept.revision, expectedBuildId: frozen.id!,
       expectedBuildRevision: frozen.stateRevision, expectedPreviewHash: frozen.previewHash, assetKey: selected.asset.assetKey, recipe: repairRecipe }
-    const repair = { requestKey: 'prepare-one-exact-sound-repair', expectedRevision: (await readMcpAvgSoundDraft(owner)).expectedRevision,
-      change: { kind: 'repair-local' as const, ...parent, assetKey: selected.asset.assetKey, assetHash: selected.asset.contentHash, recipe: repairRecipe } }
-    await expect(previewMcpAvgSoundDraft(owner, { ...repair, change: { ...repair.change, assetHash: '0'.repeat(64) } })).rejects.toMatchObject({ state: 'conflict' })
-    const reviewedRepair = await previewMcpAvgSoundDraft(owner, repair)
-    const originalSound = await readAvgAdoptedGeneratedSoundV1({ scope: s.scope, source: inheritedBgm.source })
-    expect(reviewedRepair.review.soundDraft?.repair?.originalHash).toBe(originalSound.originalAsset.contentHash)
-    const repairedReceipt = await saveMcpAvgSoundDraft(owner, auth, repair, 'prepare-one-exact-sound-repair', reviewedRepair.previewHash)
-    expect(await recoverMcpAvgDraftChange(owner, 'prepare-one-exact-sound-repair')).toEqual(repairedReceipt)
-    const repairDraft = await readAvgDraftV1(s.scope), repairWorkspace = parseAvgAuthorWorkspaceV1(repairDraft.editorJson)
+    const repairDraft = await saveAvgSoundLocalRepairDraftV1(repairInput), repairWorkspace = parseAvgAuthorWorkspaceV1(repairDraft.editorJson)
     const { soundLocalRepair: savedRepair, ...untouchedWorkspace } = repairWorkspace
     expect(untouchedWorkspace).toEqual(inherited)
     expect(repairWorkspace.presentation).toEqual(inherited.presentation)
@@ -252,11 +230,7 @@ describe('AVG processed sound through actual governed author commands', () => {
     await expect(clearAvgSoundLocalRepairDraftV1({ scope: s.scope, expectedDraftRevision: kept.revision })).rejects.toThrow(/草稿/)
     expect(await readAvgDraftV1(s.scope)).toEqual(repairDraft)
     expect(await dispatchState()).toEqual(idle)
-    const cancel = { requestKey: 'withdraw-exact-sound-repair', expectedRevision: (await readMcpAvgSoundDraft(owner)).expectedRevision,
-      change: { kind: 'cancel-repair' as const } }
-    const reviewedCancellation = await previewMcpAvgSoundDraft(owner, cancel)
-    await saveMcpAvgSoundDraft(owner, auth, cancel, 'withdraw-exact-sound-repair', reviewedCancellation.previewHash)
-    const cleared = await readAvgDraftV1(s.scope)
+    const cleared = await clearAvgSoundLocalRepairDraftV1({ scope: s.scope, expectedDraftRevision: repairDraft.revision })
     expect(parseAvgAuthorWorkspaceV1(cleared.editorJson)).toEqual(inherited)
     expect(await dispatchState()).toEqual(idle)
     const badProof = structuredClone(inheritedInput), badSource = badProof.payload.inheritedSounds!.find(e => e.assetKey === selected.asset.assetKey)!.source

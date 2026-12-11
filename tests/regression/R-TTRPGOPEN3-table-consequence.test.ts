@@ -1,9 +1,5 @@
 import { beforeEach, afterEach, describe, it, expect } from 'vitest'
 import { db } from '../../src/lib/db/schema'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { saveTtrpgOpenPreviewEnabledV1 } from '../../src/lib/ttrpg/open-preview-preferences'
-import { listMcpTtrpgOpenSeats, mcpTtrpgEffectProof, previewMcpTtrpgEffect, previewMcpTtrpgEffectDecision, recoverMcpTtrpgEffect, saveMcpTtrpgEffect } from '../../src/lib/storyforge-mcp/ttrpg-open'
 import { describeTtrpgOpenHumanEffectV1 } from '../../src/lib/ttrpg/open-table-risk'
 import { applyTtrpgItemCommandV2, ttrpgItemDefinitionFromRuleV1 } from '../../src/lib/ttrpg/item-ledger'
 import { setupPressureEffectFixtureV1 } from '../helpers/open-ttrpg-pressure-effect'
@@ -20,7 +16,7 @@ async function replay(sessionId: number) {
   expect(replayProductRuntimeEvents(parseProductRuntimeState(row.initialStateJson), await db.productRuntimeEvents.where('sessionId').equals(sessionId).sortBy('sequence'))).toEqual(await readProductRuntimeState(sessionId))
 }
 describe('R-TTRPGOPEN3 actual host consequence desk and explicit stage closure', { timeout: 30000 }, () => {
-  beforeEach(async () => { await db.delete();await db.open() });afterEach(() => { saveTtrpgOpenPreviewEnabledV1(false);db.close() })
+  beforeEach(async () => { await db.delete();await db.open() });afterEach(() => db.close())
   it('keeps host material out of ordinary reads and makes a prepared pressure consequence pay only after individual consent', async () => {
     const f = await setupPressureEffectFixtureV1({}, pkg => { pkg.ttrpg!.campaign.effectPlanTemplates[0].reason = 'HOST-PRIVATE-REASON' }), base = input(f), loc = await locator(base)
     const before = await readProductRuntimeState(base.sessionId), view = await readTtrpgOpenTableV1(base)
@@ -33,49 +29,24 @@ describe('R-TTRPGOPEN3 actual host consequence desk and explicit stage closure',
     expect(describeTtrpgOpenHumanEffectV1(effectInput).text).not.toContain(itemName)
     expect(describeTtrpgOpenHumanEffectV1({ ...effectInput, host: true }).text).toContain(itemName)
     expect(JSON.stringify(view)).not.toMatch(/HOST-PRIVATE-REASON|mechanicalStateJson/)
-    saveTtrpgOpenPreviewEnabledV1(true)
-    const owner = await resolveWorkspaceOwnership(f.f.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', f.f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
-    const address = { sessionId: base.sessionId, viewerKey: base.viewerKey, owner: loc.owner,
-      operationKey: loc.operationKey, cycleKey: loc.cycleKey, workKey: loc.workKey }
-    const head = async () => {
-      const seats = await listMcpTtrpgOpenSeats(owner, base.sessionId)
-      return { baseSequence: seats.baseSequence, baseStateHash: seats.baseStateHash }
-    }
-    const hostRequest = { ...address, ...await head(), role: 'player' as const, requestKey: 'review-native-effect' }
-    const host = await previewMcpTtrpgEffect(owner, hostRequest)
-    expect(host.result).toMatchObject({ title: 'HOST-PRIVATE-REASON', parameters: [{ options: [{ key: 'hero' }] }] })
+    const host = await readTtrpgOpenTableHostConsequenceV1(loc)
+    expect(host.title).toBe('HOST-PRIVATE-REASON');expect(host.parameters[0].options.map(o => o.key)).toEqual(['hero'])
     await expect(prepareTtrpgOpenTableConsequenceV1({ ...loc, request: { bindings: {}, alternativeKey: 'large' } })).rejects.toThrow()
     await expect(prepareTtrpgOpenTableConsequenceV1({ ...loc, request: { bindings: { actor: 'keeper' }, alternativeKey: 'large' } })).rejects.toThrow()
-    const request = { bindings: { actor: 'hero' }, alternativeKey: 'large' }
-    const draft = (await previewMcpTtrpgEffect(owner, { ...hostRequest, request })).review.effect!.draft!
+    const draft = await prepareTtrpgOpenTableConsequenceV1({ ...loc, request: { bindings: { actor: 'hero' }, alternativeKey: 'large' } })
     expect(draft.lines.join('')).toContain('消耗 2');expect(draft.reviewable).toBe(true)
     expect(await readProductRuntimeState(base.sessionId)).toEqual(before)
-    const propose = { ...hostRequest, request, requestKey: 'propose-one-native-effect', reviewKey: draft.reviewKey, riskHash: draft.riskHash }
-    await expect(previewMcpTtrpgEffect(owner, { ...propose, riskHash: 'f'.repeat(64) })).rejects.toThrow()
-    const review = await previewMcpTtrpgEffect(owner, propose)
-    const proposed = await saveMcpTtrpgEffect(owner, auth, propose, review.review)
-    expect(proposed).toMatchObject({ proposed: true, actorKey: 'gm', decision: 'approve', reviewKey: draft.reviewKey })
-    expect(await recoverMcpTtrpgEffect(owner, base.sessionId, hostRequest, mcpTtrpgEffectProof(propose))).toEqual(proposed)
-    expect((await proposeTtrpgOpenTableConsequenceV1({ ...loc, ...draft })).sequence).toBe(proposed.eventSequence)
+    const proposed = await proposeTtrpgOpenTableConsequenceV1({ ...loc, ...draft })
+    expect(await proposeTtrpgOpenTableConsequenceV1({ ...loc, ...draft })).toEqual(proposed)
     const afterProposal = await readProductRuntimeState(base.sessionId)
     expect(afterProposal.entities).toEqual(before.entities)
     const personal = (await readTtrpgOpenTableV1(base)).player!.consequenceApprovals
     expect(personal).toHaveLength(1);expect(JSON.stringify(personal)).not.toMatch(/HOST-PRIVATE-REASON|mechanicalStateJson/)
-    const approvalInput = { ...loc, ...personal[0], decision: 'approve' as const }
-    const decide = { ...address, ...await head(), actorKey: personal[0].actorKey, reviewKey: draft.reviewKey,
-      riskHash: draft.riskHash, decision: 'approve' as const, requestKey: 'decide-as-affected-player' }
-    await expect(previewMcpTtrpgEffectDecision(owner, { ...decide, actorKey: 'keeper' })).rejects.toThrow()
-    const personalReview = await previewMcpTtrpgEffectDecision(owner, decide)
-    expect(JSON.stringify(personalReview)).not.toMatch(/HOST-PRIVATE-REASON|mechanicalStateJson/)
-    expect(personalReview.review.effect?.decision?.lines.join('')).toContain('消耗 2')
-    const accepted = await saveMcpTtrpgEffect(owner, auth, decide, personalReview.review)
-    expect(accepted).toMatchObject({ proposed: false, actorKey: 'hero', decision: 'approve', reviewKey: draft.reviewKey })
+    const approvalInput = { ...loc, ...personal[0], decision: 'approve' as const }, accepted = await confirmTtrpgOpenTableConsequenceV1(approvalInput)
     expect((await readProductRuntimeState(base.sessionId)).entities).toEqual(before.entities)
     await resumeTtrpgOpenTableV1({ ...base, operationKey: loc.operationKey })
     const after = await readProductRuntimeState(base.sessionId)
-    expect((await confirmTtrpgOpenTableConsequenceV1(approvalInput)).sequence).toBe(accepted.eventSequence)
-    expect(await recoverMcpTtrpgEffect(owner, base.sessionId, hostRequest, mcpTtrpgEffectProof(decide))).toEqual(accepted)
+    expect(await confirmTtrpgOpenTableConsequenceV1(approvalInput)).toEqual(accepted)
     await expect(confirmTtrpgOpenTableConsequenceV1({ ...approvalInput, decision: 'reject' })).rejects.toThrow()
     expect(Number(after.entities.hero.attributes[`resource.${f.resource}`])).toBe(Number(before.entities.hero.attributes[`resource.${f.resource}`]) - 2)
     await resumeTtrpgOpenTableV1({ ...base, operationKey: loc.operationKey });expect(await readProductRuntimeState(base.sessionId)).toEqual(after)

@@ -11,11 +11,6 @@ import { assertProductReleaseUnchanged } from '../../src/lib/product/releases'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { cascadeDeleteProject } from '../../src/lib/registry/lifecycle'
 import { useAdventureGamePlayerStore } from '../../src/stores/adventure-game-player'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { applyMcpBuiltinExampleAction, changeMcpBuiltinExampleSave, listMcpBuiltinExampleCheckpoints, listMcpBuiltinExamples,
-  listMcpBuiltinExampleSaves, previewMcpBuiltinExampleAction, previewMcpBuiltinExampleSave, previewMcpBuiltinExampleStart,
-  readMcpBuiltinExampleState, recoverMcpBuiltinExampleAction, recoverMcpBuiltinExampleSave, recoverMcpBuiltinExampleStart,
-  startMcpBuiltinExample } from '../../src/lib/storyforge-mcp/builtin-examples'
 
 async function act(sessionId: number, actionKey: string) {
   const base = await readProductRuntimeStateVersion(sessionId)
@@ -38,65 +33,6 @@ async function rejectUnchanged(id: number, key: string) {
 describe('E-TEXTADV-TIDEMARK-ECHO · 有操作与后果的短篇', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
-
-  it('MCP starts, reads and continues the actual built-in Echo edition’s exact native save', async () => {
-    const auth = { ...await prepareMcpGrant('device-example-play'), signal: new AbortController().signal, expiresAt: Date.now() + 55_000 }
-    const exampleId = 'tidemark-echo' as const
-    expect((await listMcpBuiltinExamples(auth)).examples).toEqual(expect.arrayContaining([
-      expect.objectContaining({ exampleId: 'mist-harbor-avg', kind: 'avg', installed: false }),
-      expect.objectContaining({ exampleId, kind: 'text-adventure', installed: false }),
-    ]))
-    expect(await db.projects.count()).toBe(0)
-    const start = { requestKey: 'fixture-echo-start', exampleId, journey: { kind: 'new' as const } }
-    const review = await previewMcpBuiltinExampleStart(auth, start)
-    expect(review.review.installationNeeded).toBe(true)
-    await expect(startMcpBuiltinExample(auth, start, 'fixture-echo-incorrect', '0'.repeat(64))).rejects.toMatchObject({ state: 'conflict' })
-    expect(await db.projects.count()).toBe(0)
-    const opened = await startMcpBuiltinExample(auth, start, 'fixture-echo-native', review.approvalHash)
-    expect(await recoverMcpBuiltinExampleStart(auth, exampleId, 'fixture-echo-native')).toEqual(opened)
-    const { sessionId } = opened.save
-    const state = await readMcpBuiltinExampleState(auth, { exampleId, sessionId })
-    expect(state).toMatchObject({ example: { title: '潮痕：两声之间' }, state: { sessionId, choices: expect.arrayContaining([expect.objectContaining({ key: 'begin' })]) } })
-    expect((await listMcpBuiltinExampleSaves(auth, exampleId)).saves.map(save => save.sessionId)).toEqual([sessionId])
-    await expect(readMcpBuiltinExampleState(auth, { exampleId: 'tidemark', sessionId })).rejects.toMatchObject({ state: 'not_available' })
-    const initial = await readProductRuntimeStateVersion(sessionId)
-    const begin = { requestKey: 'fixture-echo-begin', exampleId, sessionId, baseSequence: initial.sequence, baseStateHash: initial.stateHash,
-      perform: { kind: 'text-adventure' as const, action: { type: 'choose' as const, choiceKey: 'begin' } } }
-    expect(await previewMcpBuiltinExampleAction(auth, begin)).toMatchObject({ baseSequence: initial.sequence, actionLabel: expect.any(String) })
-    expect(await readProductRuntimeStateVersion(sessionId)).toEqual(initial)
-    await expect(applyMcpBuiltinExampleAction(auth, { ...begin, exampleId: 'tidemark' }, 'wrong-edition')).rejects.toMatchObject({ state: 'not_available' })
-    expect(await applyMcpBuiltinExampleAction(auth, begin, 'fixture-echo-native-begin')).toMatchObject({ state: 'committed' })
-    expect(await recoverMcpBuiltinExampleAction(auth, exampleId, sessionId, 'fixture-echo-native-begin')).toMatchObject({ state: 'committed' })
-    const accepted = await readProductRuntimeStateVersion(sessionId)
-    expect(accepted.sequence).toBeGreaterThan(initial.sequence)
-    const move = { ...begin, requestKey: 'fixture-echo-move', baseSequence: accepted.sequence, baseStateHash: accepted.stateHash,
-      perform: { kind: 'text-adventure' as const, action: { type: 'act' as const, actionKey: 'move.quay.sluice' } } }
-    await expect(previewMcpBuiltinExampleAction(auth, { ...move, baseStateHash: initial.stateHash })).rejects.toMatchObject({ state: 'conflict' })
-    expect(await applyMcpBuiltinExampleAction(auth, move, 'fixture-echo-native-move')).toMatchObject({ state: 'committed' })
-    expect(await readMcpBuiltinExampleState(auth, { exampleId, sessionId })).toMatchObject({ state: { location: { key: 'sluice' } } })
-    const resume = { requestKey: 'fixture-echo-continue', exampleId, journey: { kind: 'existing' as const, sessionId } }
-    const reviewedResume = await previewMcpBuiltinExampleStart(auth, resume)
-    expect((await startMcpBuiltinExample(auth, resume, 'fixture-echo-resume', reviewedResume.approvalHash)).save.sessionId).toBe(sessionId)
-    expect(await db.productRuntimeSessions.count()).toBe(1)
-    const head = await readProductRuntimeStateVersion(sessionId)
-    const named = { requestKey: 'fixture-echo-checkpoint', exampleId, sessionId, name: '水闸分支前',
-      baseSequence: head.sequence, baseStateHash: head.stateHash }
-    expect(await previewMcpBuiltinExampleSave(auth, named)).toMatchObject({ baseSequence: head.sequence, actionLabel: named.name })
-    const saved = await changeMcpBuiltinExampleSave(auth, named, 'fixture-echo-checkpoint')
-    if (!('checkpointId' in saved) || !saved.checkpointId) throw new Error('Expected the actual native checkpoint.')
-    expect(await verifyProductRuntimeCheckpoint(saved.checkpointId)).toBe(true)
-    expect(await recoverMcpBuiltinExampleSave(auth, exampleId, sessionId, 'fixture-echo-checkpoint', false)).toEqual(saved)
-    expect((await listMcpBuiltinExampleCheckpoints(auth, { exampleId, sessionId })).checkpoints).toEqual(
-      expect.arrayContaining([expect.objectContaining(saved)]))
-    const fork = { requestKey: 'fixture-echo-branch', exampleId, sessionId, title: '水闸另一条路',
-      checkpointId: saved.checkpointId, checkpointHash: saved.checkpointHash }
-    await expect(previewMcpBuiltinExampleSave(auth, { ...fork, checkpointHash: '0'.repeat(64) })).rejects.toMatchObject({ state: 'conflict' })
-    const branched = await changeMcpBuiltinExampleSave(auth, fork, 'fixture-echo-branch')
-    expect(branched).toMatchObject({ parentSessionId: sessionId, parentThroughSequence: head.sequence })
-    expect(await recoverMcpBuiltinExampleSave(auth, exampleId, sessionId, 'fixture-echo-branch', true)).toEqual(branched)
-    expect(await readMcpBuiltinExampleState(auth, { exampleId, sessionId: branched.sessionId! })).toMatchObject({ state: { location: { key: 'sluice' } } })
-    expect(await readProductRuntimeStateVersion(sessionId)).toEqual(head)
-  }, 60_000)
 
   it('明确声明短篇规模，完整冻结人物、图与可读文本', async () => {
     const world = await createEchoWorldPreset()

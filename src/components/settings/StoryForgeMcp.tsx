@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { liveQuery } from 'dexie'
 import { useLocation, useNavigate } from 'react-router'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -13,19 +13,8 @@ import CommunitySnapshotPreview from '../community-works/CommunitySnapshotPrevie
 import { feedbackStageLabels } from '../../lib/feedback/followup-contract'
 import { ACCEPT_ATTR } from '../../lib/doc-parser'
 import { WORKSHOP_PREFERENCES_CHANGED, WORKSHOP_PREVIEW_KEY, workshopPreviewEnabled } from '../../lib/extensions/workshop-preferences'
-import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../../lib/open-world/creator-brief'
-import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../../lib/open-world/creator-production-preflight'
-import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../../lib/open-world/creator-release'
-import { isTextOpenWorldExperienceFeedbackConfirmedV1, TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1,
-  type TextOpenWorldExperienceFeedbackDraftV1 } from '../../lib/open-world/experience-feedback-form'
-import type { McpCreatorMediaAcknowledgement } from '../../lib/storyforge-mcp/open-world-creator-media'
-import type { McpAvgAudioObservation, McpAvgAudition } from '../../lib/storyforge-mcp/avg-media-stage'
 import type { McpModelConnectionDraft } from '../../lib/storyforge-mcp/model-settings'
 import type { McpGitHubConnectionDraft } from '../../lib/storyforge-mcp/device-cloud-backup'
-import { CREATOR_QUALITY_CHECKS, creatorQualityChecksComplete, type McpCreatorQualityChecks } from '../../lib/storyforge-mcp/open-world-creator-quality-checks'
-import { isMcpProductPlaytestConfirmed } from '../../lib/storyforge-mcp/production-playtest-attestation'
-import { createTextAdventurePlaytestAssessmentDraft, prepareTextAdventurePlaytestAssessment } from '../../lib/product-production/playtest-assessment'
-import { TextAdventurePlaytestAssessmentFields } from '../product/TextAdventurePlaytestAssessmentFields'
 import { McpApplication, type McpApproval } from '../../lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { prepareMcpGrant, readMcpAccount } from '../../lib/storyforge-mcp/authorization'
@@ -40,8 +29,6 @@ import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../lib/world-map/atlas/
 import { IS_MODEL_DISABLED_BUILD } from '../../lib/showcase/policy'
 import { ensureFolderPermission, isFSASupported, pickFolder } from '../../lib/storage/folder-backup'
 
-const AvgVoiceAudition = lazy(() => import('../avg/VoiceAuditionPlayer'))
-const AvgSoundAudition = lazy(() => import('../avg/SoundAuditionPlayer'))
 
 async function updateWorkshopCatalog(connection: McpConnection, tools: WorkshopTool[]) {
   const key = JSON.stringify(tools.map(tool => tool.name).sort())
@@ -71,17 +58,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_run_recover: '找回原节点运行结果',
   storyforge_node_run_resume: '从已确认的节点断点继续',
   storyforge_node_run_control: '暂停或取消原生活动节点运行',
-  storyforge_ttrpg_online_room_manage: '确认在线跑团邀请或主持权交接',
   storyforge_library_open: '打开选定的作品或世界',
   storyforge_device_appearance_set: '更改本机 StoryForge 外观',
   storyforge_device_account_control: '确认本机账号操作',
   storyforge_device_update_control: '确认客户端更新操作',
-  storyforge_device_example_start: '打开所选 StoryForge 内置作品旅程',
-  storyforge_device_example_action: '在所选内置作品的指定存档中执行游玩动作',
-  storyforge_device_example_checkpoint_save: '保存内置作品的当前进度',
-  storyforge_device_example_fork: '从内置作品的指定检查点建立分支存档',
-  storyforge_device_example_history: '披露指定内置存档中的已读历史',
-  storyforge_device_example_media_read: '披露内置作品中一项可见的媒资原件',
   storyforge_work_cover_export: '披露已保存的作品封面',
   storyforge_work_cover_upload: '使用你选取的图片保存作品封面',
   storyforge_work_cover_remove: '备份并移除已保存的作品封面',
@@ -163,11 +143,6 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_project_cloud_backup_end_waiting: '结束等待本次云备份结果',
   storyforge_community_work_submit: '向社区作品集提交待审稿件',
   storyforge_device_community_works_action: '撤回或申诉社区投稿',
-  storyforge_community_lfg_change: '处理社区跑团招募',
-  storyforge_community_lfg_prepare_room: '准备已接受邀请的在线房间',
-  storyforge_ttrpg_online_room_connect: '连接原生在线跑团房间',
-  storyforge_ttrpg_online_room_command: '用当前席位发送在线跑团命令',
-  storyforge_ttrpg_online_room_connection: '恢复或离开在线跑团房间',
   storyforge_device_feedback_submit: '向 StoryForge 维护者发送反馈',
   storyforge_device_feedback_diagnostics: '向授权客户端共享脱敏故障摘要',
   storyforge_device_feedback_action: '管理本机反馈进展',
@@ -523,283 +498,6 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_short_novel_candidate_read: '读取选定的短篇创作候选',
   storyforge_short_novel_candidate_adopt: '采纳选定的短篇创作候选',
   storyforge_short_novel_candidate_reject: '放弃选定的短篇创作候选',
-  storyforge_product_release_export: '导出产品发布游戏包',
-  storyforge_product_production_control: '更改产品制作状态',
-  storyforge_product_production_resume: '恢复暂停的制作并核对原请求',
-  storyforge_product_production_task_evidence_read: '披露所选制作任务的原始证据',
-  storyforge_product_production_quality_read: '披露当前 Build 的原生质量回执',
-  storyforge_product_production_playtest_confirm: '记录当前 Build 的原生试玩验收',
-  storyforge_product_production_performance_start: '开始当前 Build 的浏览器性能验收',
-  storyforge_product_production_media_verify: '验收当前 Build 的冻结媒资',
-  storyforge_product_production_preview_open: '开启当前 Build 的独立预览存档',
-  storyforge_product_production_resolve_blocker: '核对失败任务并确认原生恢复方式',
-  storyforge_ttrpg_production_original_retain: '从本机保留跑团制作的完整原回答',
-  storyforge_ttrpg_production_original_query: '查询所选跑团制作尝试的原本机回执',
-  storyforge_ttrpg_production_original_book: '核对并记入跑团原请求的用量',
-  storyforge_ttrpg_production_original_read: '披露原回答或从原回答载入的修订草稿',
-  storyforge_ttrpg_production_revision_source: '披露暂停轮次中的已采用原稿',
-  storyforge_ttrpg_production_revision_apply: '核对并提交跑团制作修订',
-  storyforge_product_production_consult: '披露冻结世界的产品起点与来源',
-  storyforge_product_production_brief_preview: '披露当前产品的原生 Brief',
-  storyforge_product_production_brief_save: '保存所核对的产品 Brief 和来源计划',
-  storyforge_product_production_authorize: '授权开始此产品制作',
-  storyforge_product_production_run: '执行此已授权的产品 Build',
-  storyforge_product_production_publish: '发布核对通过的本机产品版本',
-  storyforge_product_runtime_create: '从精确的产品发布版本创建存档',
-  storyforge_avg_player_action: '执行此 AVG 玩家操作',
-  storyforge_avg_player_open: '在当前窗口打开此 AVG 存档',
-  storyforge_open_world_player_open: '在当前窗口打开此文字开放世界存档',
-  storyforge_open_world_player_action: '执行此文字开放世界玩家操作',
-  storyforge_open_world_player_media_read: '披露文字开放世界玩家画面的原始图片',
-  storyforge_open_world_player_resume: '续接此文字开放世界原命令',
-  storyforge_open_world_player_model_start: '执行此文字开放世界的玩家模型动作',
-  storyforge_open_world_player_model_read: '披露此文字开放世界的原始表现或模型答复',
-  storyforge_open_world_player_experience_feedback_export: '填写并导出文字开放世界体验反馈',
-  storyforge_device_example_experience_feedback_export: '填写并导出内置文字开放世界体验反馈',
-  storyforge_device_example_tutorial_change: '更改内置文字开放世界的本机教程设置',
-  storyforge_open_world_player_tutorial_change: '更改文字开放世界的本机教程设置',
-  storyforge_open_world_player_model_apply: '确认执行自由输入对应的原生动作',
-  storyforge_open_world_player_director_change: '更改此作品在本机的叙事导演设置',
-  storyforge_open_world_player_head_repair: '从规范事件修复此文字开放世界存档的运行缓存',
-  storyforge_open_world_player_checkpoint_save: '保存此文字开放世界检查点',
-  storyforge_open_world_player_checkpoint_repair: '从原生事件修复此文字开放世界检查点',
-  storyforge_open_world_player_checkpoint_delete: '备份并删除此文字开放世界检查点',
-  storyforge_open_world_player_fork: '从文字开放世界检查点另起时间线',
-  storyforge_open_world_player_save_delete: '备份并删除此文字开放世界存档',
-  storyforge_open_world_player_migrate: '迁移此文字开放世界存档到兼容版本',
-  storyforge_open_world_creator_open: '用封存世界建立开放世界 Creator 会谈',
-  storyforge_open_world_creator_draft_read: '披露此文字开放世界 Creator 草稿',
-  storyforge_open_world_creator_draft_save: '保存此文字开放世界 Creator 草稿',
-  storyforge_open_world_creator_brief_confirm: '确认此文字开放世界 Creator 正式简报',
-  storyforge_open_world_creator_brief_read: '披露此文字开放世界 Creator 正式简报原件',
-  storyforge_open_world_creator_consultation_generate: '核对来源、草稿及补充问题并开始 Creator 会谈',
-  storyforge_open_world_creator_consultation_read: '披露原 Creator 会谈、候选或调用证据',
-  storyforge_open_world_creator_consultation_change: '核对并恢复或应用 Creator 会谈候选',
-  storyforge_open_world_creator_preflight_confirm: '确认此文字开放世界的模型与制作预算',
-  storyforge_open_world_creator_start: '授权开始此文字开放世界制作',
-  storyforge_open_world_creator_build_evidence: '披露文字开放世界制作计划原件',
-  storyforge_open_world_creator_run: '执行已授权的文字开放世界制作',
-  storyforge_open_world_creator_artifact_read: '披露此文字开放世界原生工件原件',
-  storyforge_open_world_creator_task_evidence_read: '披露此文字开放世界任务的原始证据',
-  storyforge_open_world_creator_quality_read: '披露此文字开放世界的原生质量工作台',
-  storyforge_open_world_creator_issue_export: '导出此文字开放世界的问题复现回执',
-  storyforge_open_world_creator_calibration_failure_read: '导出此文字开放世界的校准失败原答',
-  storyforge_open_world_creator_quality_change: '记录此文字开放世界的质量决定',
-  storyforge_open_world_creator_publish: '正式发布此文字开放世界版本',
-  storyforge_open_world_creator_play: '创建此文字开放世界 Build 的孤立试玩存档',
-  storyforge_open_world_creator_visual_read: '披露此文字开放世界逐图审查的图片原件',
-  storyforge_open_world_creator_visual_confirm: '确认此文字开放世界的逐图审查',
-  storyforge_open_world_creator_media_stage: '将作者选取的原图导入此媒资槽位',
-  storyforge_open_world_creator_media_start: '授权此文字开放世界的媒资子 Build',
-  storyforge_open_world_creator_rebuild: '授权此文字开放世界的新修复或续建版本',
-  storyforge_open_world_creator_resume: '恢复已暂停的文字开放世界制作',
-  storyforge_open_world_creator_edit_basis_read: '披露此文字开放世界工件的可编辑字段原值',
-  storyforge_open_world_creator_edit_evidence: '披露此文字开放世界工件候选或模型原答',
-  storyforge_open_world_creator_edit_generate: '生成此文字开放世界工件的修改候选',
-  storyforge_open_world_creator_edit_control: '处理此文字开放世界工件候选或中断任务',
-  storyforge_avg_player_history: '披露 AVG 原生历史回看',
-  storyforge_avg_player_media_read: '披露 AVG 当前场景或历史的冻结媒资',
-  storyforge_avg_authoring_read: '披露 AVG 原生方案内容',
-  storyforge_avg_authoring_save: '保存此 AVG 方案和作品名称',
-  storyforge_avg_authoring_world_choices: '披露 AVG 可选择的本机世界版本',
-  storyforge_avg_authoring_world_select: '在此 AVG 方案选用指定世界版本',
-  storyforge_avg_authoring_editor_read: '披露 AVG 工作台的原始配置',
-  storyforge_avg_authoring_editor_save: '保存此 AVG 规则、对白和演出草稿',
-  storyforge_avg_authoring_sound_change: '核对此 AVG 声音需求和加工设置',
-  storyforge_avg_authoring_voice_change: '核对此 AVG 作品的逐句配音和音量设置',
-  storyforge_avg_authoring_media_import: '导入此 AVG 作品的作者素材',
-  storyforge_avg_authoring_media_read: '披露 AVG 作者素材原件',
-  storyforge_avg_authoring_media_candidate_read: '披露此 AVG 制作候选的原件',
-  storyforge_avg_authoring_media_candidate_stage: '保存此 AVG 媒资评审或选用候选',
-  storyforge_avg_authoring_prototype_route_confirm: '确认已核对的 AVG 原型完整路线',
-  storyforge_avg_authoring_prototype_media_verify: '实际解码此 AVG 原型的全部冻结媒资',
-  storyforge_avg_authoring_assembly_prepare: '准备此 AVG 工作台制作方案',
-  storyforge_avg_authoring_voice_recovery_prepare: '核对原图与原配音后准备恢复方案',
-  storyforge_avg_authoring_image_recovery_prepare: '查看选定原图后准备恢复方案',
-  storyforge_avg_authoring_visual_processing_save: '核对并保存专业视觉的本地加工方案',
-  storyforge_avg_authoring_visual_restart_prepare: '核对并准备专业视觉续作方案',
-  storyforge_avg_authoring_image_retain: '保留已采用演出图并结束图片批次',
-  storyforge_avg_authoring_visual_retain: '保留专业演出图片并准备零调用方案',
-  storyforge_avg_authoring_assembly_brief_read: '披露 AVG 工作台的原始 Brief 和来源计划',
-  storyforge_avg_authoring_assembly_start: '明确开始此 AVG 工作台制作方案',
-  storyforge_avg_authoring_design_proposal_read: '披露此 AVG 视觉或声音原方案',
-  storyforge_avg_authoring_design_proposal_stage: '保存此 AVG 作者修订方案',
-  storyforge_avg_authoring_design_proposal_refuse: '退回此 AVG 视觉方案并停止当前制作',
-  storyforge_avg_authoring_assembly_input_stage: '保存此 AVG 原生作者候选',
-  storyforge_avg_authoring_assembly_candidate_read: '披露此 AVG 原生作者候选的原文',
-  storyforge_avg_authoring_assembly_candidate_adopt: '确认采用此 AVG 原生作者候选',
-  storyforge_avg_authoring_assembly_compile: '组装此 AVG 制作版本的已采用输入',
-  storyforge_avg_authoring_assembly_preview_read: '披露 AVG 原生试玩预览文件',
-  storyforge_avg_authoring_assembly_preview_play: '为此 AVG 预览另开试玩存档',
-  storyforge_avg_player_checkpoint_save: '保存当前 AVG 阅读检查点',
-  storyforge_avg_player_fork: '从 AVG 检查点另起独立存档',
-  storyforge_avg_player_save_delete: '备份并删除此 AVG 存档',
-  storyforge_town_player_action: '确认 AI 小镇存档操作',
-  storyforge_town_player_open: '在当前窗口打开此 AI 小镇存档',
-  storyforge_town_player_history: '向客户端披露小镇公开档案',
-  storyforge_town_player_checkpoint_save: '为 AI 小镇保存当前检查点',
-  storyforge_town_player_fork: '从原存档创建独立小镇分支',
-  storyforge_adventure_player_action: '核对文字冒险存档并执行玩家操作',
-  storyforge_adventure_player_open: '在当前窗口打开此文字冒险存档',
-  storyforge_adventure_author_review_read: '披露文字冒险工作台原始工件或图片',
-  storyforge_adventure_author_visual_confirm: '确认文字冒险的逐图审查',
-  storyforge_adventure_author_media_revise: '从此文字冒险图片派生修订版本',
-  storyforge_adventure_author_content_revise: '修订选中的文字冒险内容并保留插图',
-  storyforge_adventure_player_history: '披露文字冒险原生玩家日志',
-  storyforge_adventure_player_checkpoint_save: '保存当前文字冒险检查点',
-  storyforge_adventure_player_checkpoint_repair: '从原始事件恢复文字冒险检查点副本',
-  storyforge_adventure_player_fork: '建立独立的文字冒险时间线',
-  storyforge_adventure_player_save_delete: '快照备份后删除所选文字冒险存档',
-  storyforge_adventure_player_media_read: '披露当前可见的文字冒险冻结媒资',
-  storyforge_adventure_player_model_start: '运行文字冒险的原生行动理解或结果叙述',
-  storyforge_adventure_player_model_candidate_read: '披露文字冒险模型候选',
-  storyforge_adventure_player_model_response_read: '披露文字冒险模型原答',
-  storyforge_adventure_player_model_decide: '确认采纳或放弃本次文字冒险模型候选',
-  storyforge_adventure_player_model_cancel: '结束待核对的文字冒险模型运行',
-  storyforge_adventure_package_export: '导出所选文字冒险发布版本',
-  storyforge_adventure_package_import: '在当前作品安装文字冒险社区包',
-  storyforge_adventure_package_delete: '备份并删除本地文字冒险副本与所属存档',
-  storyforge_town_authoring_read: '披露小镇当前定向设置',
-  storyforge_chat_authoring_read: '披露角色聊天已保存的方案',
-  storyforge_chat_authoring_save: '核对并保存角色聊天方案',
-  storyforge_chat_authoring_world_choices: '披露可选冻结世界',
-  storyforge_chat_authoring_world_select: '核对角色聊天使用的冻结世界与用途',
-  storyforge_chat_authoring_source_options: '披露可选角色和背景资料',
-  storyforge_chat_authoring_source_review_read: '披露已选资料的原始片段',
-  storyforge_chat_authoring_source_review_confirm: '确认已选资料的用途和可见范围',
-  storyforge_chat_authoring_source_run_start: '核对资料选择并执行原生整理或复核',
-  storyforge_chat_authoring_source_run_read: '披露这次资料整理的原始证据',
-  storyforge_chat_authoring_source_run_control: '处理这次原生资料整理任务',
-  storyforge_chat_authoring_source_state_read: '披露已经保存的人物或事实整理',
-  storyforge_chat_authoring_source_edit: '确认人物或事实整理的变更',
-  storyforge_chat_authoring_card_import: '核对并导入本地外部角色卡',
-  storyforge_chat_authoring_consult_generate: '与原生角色聊天主 Agent 讨论方案',
-  storyforge_chat_authoring_consult_candidate_read: '披露角色聊天会谈候选与引用',
-  storyforge_chat_authoring_consult_response_read: '披露角色聊天会谈原答',
-  storyforge_chat_authoring_consult_adopt: '确认采用勾选的角色聊天方案修改',
-  storyforge_chat_authoring_consult_recover: '恢复已留存的角色聊天会谈结果',
-  storyforge_chat_authoring_consult_end: '结束这次角色聊天会谈',
-  storyforge_chat_authoring_consult_legacy_read: '披露角色聊天旧版会谈记录',
-  storyforge_chat_author_build_read: '披露当前角色聊天制作成果',
-  storyforge_chat_author_build_asset_read: '披露制作版本中的冻结图片原件',
-  storyforge_chat_author_situation_read: '披露原生开场候选和独立审查',
-  storyforge_chat_author_situation_confirm: '选择角色聊天的开场局面',
-  storyforge_chat_author_media_review: '披露待确认图片的来源、许可和用途',
-  storyforge_chat_author_media_review_asset: '披露当前待审核的图片原件',
-  storyforge_chat_author_media_confirm: '查看原图并确认角色及场景用途',
-  storyforge_chat_experience_export: '披露指定冻结版本的完整体验包',
-  storyforge_chat_experience_import: '核对并安装本地角色聊天体验包',
-  storyforge_chat_player_upgrade_copy: '核对兼容报告并创建角色聊天升级副本',
-  storyforge_town_authoring_save: '核对并保存小镇定向设置',
-  storyforge_town_authoring_world_select: '核对小镇使用的冻结世界与用途',
-  storyforge_town_authoring_sources: '披露小镇已选世界的起点与可用资料',
-  storyforge_town_authoring_source_save: '核对起点并保存本小镇的资料选择',
-  storyforge_town_authoring_brief_preview: '披露小镇原生 Brief 预览',
-  storyforge_town_authoring_brief_prepare: '核对并保存小镇制作 Brief',
-  storyforge_town_authoring_consult_generate: '核对问题和模型，开始小镇方案会谈',
-  storyforge_town_authoring_consult_candidate_read: '披露小镇会谈的原生方案候选',
-  storyforge_town_authoring_consult_response_read: '披露小镇会谈的逐字原答',
-  storyforge_town_authoring_consult_adopt: '核对并保存小镇会谈提出的方案',
-  storyforge_town_authoring_consult_end: '结束待核对的小镇会谈',
-  storyforge_town_authoring_consult_history: '披露选定的小镇会谈记录',
-  storyforge_town_authoring_consult_archive: '归档当前小镇会谈',
-  storyforge_town_author_build_read: '披露小镇制作版本的作者检查面板',
-  storyforge_town_author_build_asset: '披露小镇制作版本的原媒资',
-  storyforge_town_author_build_revise: '核对小镇制作版本并创建修订轮次',
-  storyforge_town_player_save_delete: '核对小镇原存档和分支后删除',
-  storyforge_town_player_media_read: '向客户端披露小镇冻结媒资原件',
-  storyforge_town_player_send: '向当前在场的小镇居民发送这条消息',
-  storyforge_town_player_conversation_integrate: '核对原对话并记录小镇关系与记忆',
-  storyforge_town_player_reply_generate: '核对模型和原消息后生成小镇居民回复',
-  storyforge_town_player_reply_read: '向客户端披露玩家能看到的小镇回复候选',
-  storyforge_town_player_reply_decide: '确认采用或丢弃此小镇回复候选',
-  storyforge_town_player_reply_end: '结束原小镇回复运行并保留凭据',
-  storyforge_town_player_director_generate: '核对模型和小镇时段后委托导演',
-  storyforge_town_player_director_candidate_read: '向作者客户端披露小镇导演候选',
-  storyforge_town_player_director_response_read: '向作者客户端披露小镇导演模型原答',
-  storyforge_town_player_director_decide: '确认采用或丢弃小镇导演提议',
-  storyforge_town_player_director_end: '结束原小镇导演运行并保留凭据',
-  storyforge_chat_player_history: '披露角色聊天中玩家可见的消息',
-  storyforge_chat_player_send: '核对并发送角色聊天的玩家消息',
-  storyforge_chat_player_draft_read: '确认披露存档中尚未发送的草稿',
-  storyforge_chat_player_draft_save: '核对并同步未发送文字和收件人',
-  storyforge_chat_player_draft_send: '确认发送原草稿并清空输入框',
-  storyforge_chat_player_checkpoint_save: '核对并保存角色聊天检查点',
-  storyforge_chat_player_fork: '核对并建立独立角色聊天存档分支',
-  storyforge_chat_player_reply_generate: '核对模型后生成指定角色的回复候选',
-  storyforge_chat_player_reply_read: '披露玩家可见的角色回复候选',
-  storyforge_chat_player_reply_decide: '核对并决定是否采用角色回复',
-  storyforge_chat_player_narrative_compare: '生成并审查角色的两个行动方向',
-  storyforge_chat_player_narrative_read: '披露玩家可见的两个行动候选',
-  storyforge_chat_player_narrative_select: '确认玩家选择的行动',
-  storyforge_chat_player_narrative_resume_review: '续接原行动候选审查',
-  storyforge_chat_player_narrative_cancel: '结束原行动比较',
-  storyforge_chat_player_records_read: '披露当前玩家可见的聊天记录',
-  storyforge_chat_player_memory_change: '确认玩家对记忆的调整',
-  storyforge_chat_player_memory_generate: '确认生成并审查指定角色的记忆提议',
-  storyforge_chat_player_memory_candidate_read: '披露已审查的玩家可见记忆候选',
-  storyforge_chat_player_memory_candidate_record: '确认将原候选保存为待采用的记忆',
-  storyforge_chat_player_memory_review_resume: '续接原记忆候选审查',
-  storyforge_chat_player_memory_run_cancel: '结束原记忆整理运行',
-  storyforge_chat_player_scene_change: '确认当前角色聊天的场景操作',
-  storyforge_chat_player_save_delete: '备份工作区并删除指定的角色聊天存档',
-  storyforge_chat_player_media_read: '确认披露玩家画面的原始图片',
-  storyforge_chat_player_media_generate: '确认当前剧情配图和图片服务',
-  storyforge_chat_player_media_auto: '确认自动剧情配图设置',
-  storyforge_chat_player_voice_change: '确认更改此设备的角色语音设置',
-  storyforge_chat_player_open: '打开此角色聊天存档',
-  storyforge_chat_player_voice_session_control: '操作当前角色聊天语音',
-  storyforge_chat_player_voice_transcript_read: '共享角色聊天的本次识别文字',
-  storyforge_ttrpg_player_open: '在当前窗口打开此本机跑团存档',
-  storyforge_ttrpg_scripted_table_read: '核对席位并披露剧本跑团桌面',
-  storyforge_ttrpg_scripted_table_change: '确认指定席位的剧本跑团操作',
-  storyforge_ttrpg_scripted_character_options: '披露原生角色卡和起始点数',
-  storyforge_ttrpg_scripted_media_list: '披露剧本跑团席位的媒资槽位和请求',
-  storyforge_ttrpg_scripted_media_read: '披露剧本跑团指定的图片原件',
-  storyforge_ttrpg_scripted_media_change: '确认剧本跑团图片请求的生成、补发或取消',
-  storyforge_ttrpg_scripted_decision_generate: '使用原生模型生成剧本跑团决策候选',
-  storyforge_ttrpg_scripted_decision_read: '披露剧本跑团决策候选或模型原答',
-  storyforge_ttrpg_scripted_decision_decide: '确认剧本跑团决策候选的采用决定',
-  storyforge_ttrpg_scripted_kp_generate: '使用原生模型生成剧本跑团主持候选',
-  storyforge_ttrpg_scripted_kp_read: '披露剧本跑团主持候选或模型原答',
-  storyforge_ttrpg_scripted_kp_decide: '确认原生剧本跑团主持候选的采用决定',
-  storyforge_ttrpg_scripted_continuation_preview: '披露剧本跑团续团计划',
-  storyforge_ttrpg_scripted_continuation_create: '确认冻结发布并创建独立剧本续团',
-  storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
-  storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
-  storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
-  storyforge_ttrpg_open_continuation_options: '核对续团发行与本席位可见的开局局势',
-  storyforge_ttrpg_open_continuation_start: '确认使用新发布建立续团存档',
-  storyforge_ttrpg_open_stage_options: '核对主持席位和阶段开局或收束资料',
-  storyforge_ttrpg_open_stage_change: '确认跑团阶段开局或收束',
-  storyforge_ttrpg_open_checkpoint_save: '保存跑团当前进度的原生检查点',
-  storyforge_ttrpg_open_fork: '从核实的进度建立跑团分支',
-  storyforge_ttrpg_open_discussion_read: '核对本人实际席位并披露可见讨论',
-  storyforge_ttrpg_open_discussion_send: '核对本人实际席位、受众和讨论消息',
-  storyforge_ttrpg_open_manual_catalog: '核对席位并披露玩家可见的行动规则',
-  storyforge_ttrpg_open_manual_propose: '核对当前玩家的人工行动提案',
-  storyforge_ttrpg_open_manual_resume: '继续本人已授权的人工行动提案',
-  storyforge_ttrpg_open_intent_generate: '核对本人的行动原文及获准模型',
-  storyforge_ttrpg_open_intent_review: '确认披露原行动建议与该席位的规则选项',
-  storyforge_ttrpg_open_intent_clarify: '核对本人补充的行动意图、方法和后果对象',
-  storyforge_ttrpg_open_intent_adopt: '核对准确行动建议并提交原生风险审查',
-  storyforge_ttrpg_open_risk_decide: '以本人席位确认或拒绝跑团风险',
-  storyforge_ttrpg_open_private_choice_preview: '核对保密裁定中可告知的代价',
-  storyforge_ttrpg_open_intent_reject: '确认放弃跑团行动建议或补齐回执',
-  storyforge_ttrpg_open_model_cancel: '核对并取消尚未发送的跑团模型请求',
-  storyforge_ttrpg_open_private_choice_disclose: '向有权选择的角色告知必要代价',
-  storyforge_ttrpg_open_consequence_choose: '以获准真人席位确认本次行动后果',
-  storyforge_ttrpg_open_effect_review: '核对主持可查看的阶段后果',
-  storyforge_ttrpg_open_effect_propose: '确认主持裁定并提交相关玩家',
-  storyforge_ttrpg_open_effect_decide: '以本人席位接受或拒绝阶段后果',
-  storyforge_ttrpg_open_settle: '按当前原生规则继续结算跑团行动',
-  storyforge_ttrpg_open_host_narrate: '核对真人主持叙述与实际听众',
-  storyforge_ttrpg_open_kp_generate: '确认由 AI KP 起草本次行动的叙述',
-  storyforge_ttrpg_open_kp_adopt: '核对并采用本次 AI KP 叙述',
-  storyforge_ttrpg_open_kp_response_read: '确认披露 AI KP 的原始叙述答复',
-  storyforge_ttrpg_open_hosting_change: '核对本轮跑团自动主持决定',
-  storyforge_ttrpg_open_finish_turn: '结束当前跑团轮次的原生授权',
-  storyforge_ttrpg_open_safety_change: '确认跑团安全暂停或恢复及原因',
   storyforge_world_map_manual_change: '核对世界树或地图修改',
   storyforge_world_map_recover: '核对中断的地图运行',
   storyforge_world_map_generate: '生成世界地图候选',
@@ -819,7 +517,6 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_revision_freeze: '封存世界草稿',
   storyforge_world_release_publish: '发布已封存的本机世界版本',
-  storyforge_world_release_open_product: '用选定世界版本打开产品配置',
   storyforge_world_release_export_package: '导出已发布世界的分享包',
   storyforge_world_source_attach: '保存只读世界来源',
   storyforge_world_source_export: '导出所选的原始世界来源包',
@@ -827,7 +524,6 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
 const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界' }
 const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图', geography: '地理设定' }
 const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
-const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档' }
 const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
   'world-remix': '复制并改编世界', ttrpg: '跑团', 'character-interaction': '角色互动', 'ai-town': 'AI 小镇',
   'text-adventure': '文字冒险', avg: 'AVG', 'text-open-world': '文字开放世界',
@@ -851,12 +547,8 @@ const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string
   'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
   'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
   'community-works-discovery': { zh: '社区公开作品', en: 'Public community works' },
-  'community-lfg-discovery': { zh: '社区公开招募', en: 'Public community recruitment' },
-  'community-lfg-account': { zh: '当前账号的社区招募与在线席位', en: 'Recruitment and online seats for the current community account' },
-  'workspace-ttrpg-online': { zh: '当前在线跑团房间和席位', en: 'The current online tabletop room and seat' },
   'device-feedback': { zh: '本机反馈与处理进展', en: 'Feedback and follow-up in this browser' },
   'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
-  'device-example-play': { zh: '本机内置作品游玩', en: 'Local built-in games' },
   'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
 }
 const EXTENSION_CHANGE_BUTTONS = {
@@ -941,41 +633,6 @@ const FILE_CHOOSERS = {
   'work-cover': {
     zh: ['选择作品封面的原始图片', '选择 MCP 作品封面'],
     en: ['Choose the original image for the Work cover', 'Choose the MCP Work cover'],
-    accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
-  },
-  'creator-media': {
-    zh: ['选择此媒资槽位的原始图片', '选择 MCP Creator 原图'],
-    en: ['Choose the original image for this slot', 'Choose the original Creator image'],
-    accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
-  },
-  'avg-author-media': {
-    zh: ['选择要导入到 AVG 的原始图片或音频', '选择 MCP AVG 作者素材'],
-    en: ['Choose the original AVG image or audio', 'Choose the MCP AVG author media'],
-    accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
-  },
-  'chat-card': {
-    zh: ['选择本地 Character Card V2 JSON 或 PNG', '选择 MCP 角色卡文件'],
-    en: ['Choose a local Character Card V2 JSON or PNG', 'Choose the MCP character card file'],
-    accept: '.json,.png,application/json,image/png',
-  },
-  'chat-experience': {
-    zh: ['选择原生角色聊天体验包 JSON', '选择 MCP 角色聊天体验包'],
-    en: ['Choose the native character chat experience JSON', 'Choose the MCP character chat experience package'],
-    accept: '.json,application/json',
-  },
-  'adventure-package': {
-    zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
-    en: ['Choose a verified text adventure community package', 'Choose the MCP text adventure package'],
-    accept: '.storyforge-adventure.json,application/json',
-  },
-  'adventure-content-revision': {
-    zh: ['选择原生文字冒险修订 JSON 文件', '选择 MCP 文字冒险修订文件'],
-    en: ['Choose a native Text Adventure revision JSON file', 'Choose the MCP Text Adventure revision file'],
-    accept: '.json,application/json',
-  },
-  'adventure-media-replacement': {
-    zh: ['选择替换用的原始图片', '选择 MCP 文字冒险替换图片'],
-    en: ['Choose the original replacement image', 'Choose the MCP Text Adventure replacement image'],
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'comic-media': {
@@ -1337,58 +994,8 @@ function ApprovalMediaPreview({ media, label, onImageLoad, onImageError }: {
     : <img className="mx-auto max-h-60 max-w-full object-contain" src={url} alt={label} onLoad={onImageLoad} onError={onImageError} />
 }
 
-function AvgAudioApproval({ app, operationId, onReady, zh }: {
-  app: McpApplication; operationId: string; onReady: (ready: boolean) => void; zh: boolean
-}) {
-  const [source, setSource] = useState<McpAvgAudition>()
-  const [loading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const observe = (proof: McpAvgAudioObservation | null) => onReady(app.observeAvgApprovalAudio(operationId, proof))
-  const load = async () => {
-    setLoading(true)
-    setFailed(false)
-    try { setSource(await app.readAvgApprovalAudio(operationId)) }
-    catch { setFailed(true) }
-    finally { setLoading(false) }
-  }
-  return <div className="my-2 space-y-1">
-    {!source && <button type="button" className="lf-action" disabled={loading} onClick={() => { void load() }}>
-      {zh ? '核验并打开准确音频' : 'Open the verified audio'}
-    </button>}
-    {failed && <p role="alert">{zh ? '准确音频校验失败。' : 'The exact audio could not be verified.'}</p>}
-    {source && <Suspense fallback={<p role="status">{zh ? '正在打开原生审听控件…' : 'Opening the native audition player…'}</p>}>
-      {source.kind === 'sound' ? <AvgSoundAudition {...source} disabled={false} onObservation={heard => observe(heard && { kind: 'sound', heard })} />
-        : <AvgVoiceAudition {...source} onObservation={heard => observe(heard && { kind: 'voice', heard })} />}
-    </Suspense>}
-  </div>
-}
 
-type AvgRecoveryReview = import('../../lib/storyforge-mcp/avg-media-recovery').AvgMediaRecoveryReview
 
-function AvgRecoveryOriginal({ app, operationId, item, zh, onViewed }: {
-  app: McpApplication; operationId: string; item: AvgRecoveryReview['items'][number]; zh: boolean; onViewed: (key: string) => void
-}) {
-  const [media, setMedia] = useState<Blob>()
-  const [loading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const label = item.kind === 'voice' ? (zh ? '打开原音频' : 'Open original audio') : (zh ? '打开原图' : 'Open original image')
-  const load = async () => {
-    setLoading(true)
-    setFailed(false)
-    try {
-      setMedia(await app.readAvgMediaRecoveryApprovalOriginal(operationId, item.kind, item.requirementKey))
-      if (item.kind === 'voice') onViewed(`voice:${item.requirementKey}`)
-    } catch { setFailed(true) }
-    finally { setLoading(false) }
-  }
-  return <div className="mt-1">
-    {media ? <ApprovalMediaPreview media={media} label={item.label}
-      onImageLoad={() => { if (app.observeAvgMediaRecoveryApprovalImage(operationId, item.requirementKey)) onViewed(`image:${item.requirementKey}`) }}
-      onImageError={() => { setMedia(undefined); setFailed(true) }} />
-      : <button type="button" className="lf-action" aria-label={`${label} · ${item.requirementKey}`} disabled={loading} onClick={() => { void load() }}>{label}</button>}
-    {failed && <p role="alert">{zh ? '无法核对这个原件。' : 'This original could not be verified.'}</p>}
-  </div>
-}
 
 function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
   const artifact = review.artifact && ({
@@ -1414,35 +1021,6 @@ function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['c
   </div>
 }
 
-function VisualApprovalImage({ app, operationId, imageKey, asset, onViewed, zh }: {
-  app: McpApplication; operationId: string; imageKey: string; onViewed: (key: string) => void; zh: boolean
-  asset: { alt: string; width: number; height: number; license: string; decision: { decision: 'approved' | 'rejected'; note: string } }
-}) {
-  const [requested, setRequested] = useState(false)
-  const [url, setUrl] = useState('')
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    if (!requested) return
-    let active = true
-    let created = ''
-    void app.readVisualApprovalImage(operationId, imageKey).then(blob => {
-      if (!active) return
-      created = URL.createObjectURL(blob)
-      setUrl(created)
-    }).catch(() => { if (active) setFailed(true) })
-    return () => { active = false; if (created) URL.revokeObjectURL(created) }
-  }, [app, operationId, imageKey, requested])
-  return <details className="rounded border border-border p-2" onToggle={event => { if (event.currentTarget.open) setRequested(true) }}>
-    <summary className="cursor-pointer">{asset.alt} · {asset.decision.decision === 'approved'
-      ? (zh ? '拟接受' : 'Proposed approval') : (zh ? '拟退回' : 'Proposed rejection')}</summary>
-    {failed ? <p role="alert">{zh ? '图片校验或解码失败。' : 'The image could not be verified or decoded.'}</p>
-      : url ? <img src={url} alt={asset.alt} className="mx-auto max-h-72 max-w-full object-contain"
-        onLoad={() => onViewed(imageKey)} onError={() => setFailed(true)} />
-        : requested && <p role="status">{zh ? '正在核验图片' : 'Verifying the image'}</p>}
-    <p>{asset.width}×{asset.height} · {asset.license}</p>
-    {asset.decision.note && <p className="whitespace-pre-wrap">{asset.decision.note}</p>}
-  </details>
-}
 
 const LONGFORM_DRAFT_APPROVAL_BUTTONS: Partial<Record<McpApproval['name'], { zh: string; en: string }>> = {
   storyforge_longform_draft_start: { zh: '确认开始写作', en: 'Authorize drafting' },
@@ -1458,8 +1036,6 @@ const LONGFORM_DRAFT_APPROVAL_BUTTONS: Partial<Record<McpApproval['name'], { zh:
   storyforge_longform_conversation_read: { zh: '确认披露会谈原件', en: 'Disclose conversation record' },
   storyforge_longform_voice_change: { zh: '确认语音操作', en: 'Confirm voice action' },
   storyforge_longform_voice_transcript_read: { zh: '共享本次识别文字', en: 'Share this transcript' },
-  storyforge_chat_player_voice_session_control: { zh: '确认语音操作', en: 'Confirm voice action' },
-  storyforge_chat_player_voice_transcript_read: { zh: '共享本次识别文字', en: 'Share this transcript' },
   storyforge_longform_conversation_send: { zh: '确认发送会谈请求', en: 'Send conversation request' },
   storyforge_longform_conversation_summary: { zh: '确认保存需求摘要', en: 'Save the requirements summary' },
   storyforge_longform_conversation_start: { zh: '确认计划并开始', en: 'Approve and start the plan' },
@@ -1556,48 +1132,9 @@ const FEEDBACK_ACTION_BUTTONS = {
   'clear-unavailable': { zh: '清除本机记录', en: 'Clear local record' },
 }
 
-const COMMUNITY_LFG_ACTIONS = {
-  profile: { zh: '保存社区资料', en: 'Save community profile' },
-  create: { zh: '公开发布招募', en: 'Publish recruitment' },
-  apply: { zh: '向主持人提交申请', en: 'Send application to host' },
-  decide: { zh: '处理招募申请', en: 'Decide application' },
-  close: { zh: '结束招募', en: 'End recruitment' },
-  attendance: { zh: '登记实际出席情况', en: 'Record attendance' },
-  promote: { zh: '将候补补入正式席位', en: 'Promote waitlisted applicant' },
-  bind: { zh: '向正式席位发放在线房间交接', en: 'Assign online handoffs to accepted seats' },
-}
 
-const ONLINE_SETUP_BUTTONS = {
-  create: { zh: '创建并连接', en: 'Create and connect' },
-  join: { zh: '加入并连接', en: 'Join and connect' },
-  resume: { zh: '恢复账号席位', en: 'Resume account seat' },
-}
 
-const ONLINE_MANAGEMENT_BUTTONS = {
-  invite: { zh: '签发房间邀请', en: 'Issue room invitation' },
-  'propose-transfer': { zh: '提出主持权移交', en: 'Propose GM handover' },
-  'accept-transfer': { zh: '确认接任主持', en: 'Confirm as new GM' },
-  'cancel-transfer': { zh: '撤销主持权移交', en: 'Cancel GM handover' },
-}
 
-function CommunityLfgApproval({ review, zh }: { review: NonNullable<McpApproval['communityLfgChange']>; zh: boolean }) {
-  const { kind: _kind, ...fields } = review.action
-  const oldRequest = review.originalRequestId
-  const { evidence } = review
-  const workspace = 'workspace' in evidence ? evidence.workspace : undefined
-  const release = 'release' in evidence ? evidence.release : undefined
-  const post = 'post' in evidence ? evidence.post : undefined
-  const safetyTags = 'safetyTags' in evidence ? evidence.safetyTags : undefined
-  return <div className="mt-2 space-y-2 break-words text-sm">
-    <p>{review.baseUrl}</p>
-    {oldRequest && <p>{zh ? '核对并继续原请求' : 'Review and resume the original request'} · {oldRequest}</p>}
-    {workspace && <p>{workspace} · {release?.label}</p>}
-    {post && <p>{post.title}</p>}
-    {review.action.kind === 'create' && <p>{zh ? '开团时间' : 'Starts at'} · {new Date(review.action.startsAt).toLocaleString()}</p>}
-    <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(fields, null, 2)}</pre>
-    {safetyTags && <p>{zh ? '安全工具' : 'Safety tools'} · {safetyTags.join(' · ')}</p>}
-  </div>
-}
 
 function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpApproval['feedbackReport']>; zh: boolean }) {
   const { contents } = review
@@ -1632,214 +1169,25 @@ function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpApproval
   </div>
 }
 
-function ChatBuildOriginalImage({ original, alt, onLoad, onError }: { original: Blob; alt: string; onLoad: () => void; onError: () => void }) {
-  const node = useRef<HTMLImageElement>(null)
-  useEffect(() => {
-    const current = node.current
-    if (!current) return
-    const url = URL.createObjectURL(original)
-    current.src = url
-    return () => URL.revokeObjectURL(url)
-  }, [original])
-  return <img ref={node} alt={alt} onLoad={onLoad} onError={onError} className="max-h-44 w-full object-contain" />
-}
 
-function ChatExperienceSummary({ summary, zh }: { summary: NonNullable<McpApproval['chatExperience']>['summary']; zh: boolean }) {
-  return <div className="space-y-1">
-    {summary.experienceInfo && <div className="whitespace-pre-wrap">
-      <p>{summary.experienceInfo.author}</p><p>{summary.experienceInfo.attribution}</p><p>{summary.experienceInfo.usageTerms}</p>
-    </div>}
-    <p>{summary.actors.map(actor => actor.name).join(' · ')}</p>
-    <p>{summary.opening.scenes.map(scene => scene.title).join(' · ')}</p>
-    {!!summary.credits.length && <details><summary>{zh ? '外部角色卡署名' : 'Character card attribution'}</summary>
-      {summary.credits.map((credit, index) => <p key={index}>{[credit.name, credit.creator, credit.version].filter(Boolean).join(' · ')}</p>)}
-    </details>}
-    {!!summary.media.length && <details><summary>{zh ? '素材与许可' : 'Media and licenses'} · {summary.media.length}</summary>
-      {summary.media.map((asset, index) => <p key={index}>{asset.name} · {asset.license}</p>)}
-    </details>}
-  </div>
-}
 
-function ProductResumeReview({ review, zh, restored }: { review: McpApproval['productResume']; zh: boolean; restored?: string }) {
-  if (!review) return null
-  return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
-    <p>Build #{review.buildNumber} · {zh ? '恢复状态' : 'Resume state'} · {restored ?? review.resumeState} · #{review.controlEpoch}</p>
-    <p className="break-all">{zh ? '冻结计划' : 'Frozen plan'} · <code>{review.planHash}</code></p>
-    {review.reservations.length > 0 && <>
-      <p>{review.accounting === 'confirmed-not-charged'
-        ? (zh ? '确认以下请求未计费' : 'Confirm that the following requests were not charged')
-        : (zh ? '按以下原请求的冻结预留上限入账' : 'Book the following requests at their frozen reservation limits')}</p>
-      <ul>{review.reservations.map(item => <li key={`${item.runId}:${item.attempt}:${item.controlEpoch}`}>
-        {item.taskKey} · Run #{item.runId} / {item.attempt} / {item.controlEpoch} · <code>{JSON.stringify(item.upperBoundUsage)}</code>
-      </li>)}</ul>
-    </>}
-  </div>
-}
 
-function ProductTaskEvidenceReview({ evidence, zh }: { evidence: McpApproval['productTaskEvidence']; zh: boolean }) {
-  if (!evidence) return null
-  return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{evidence.buildNumber} · {evidence.taskKey} · Run #{evidence.runId}</p>
-    <p>{zh ? '证据类型' : 'Evidence type'} · {evidence.kind} · {zh ? '尝试' : 'Attempt'} {evidence.attempt}</p>
-    <p><code>{evidence.contentHash}</code></p>
-  </div>
-}
 
-function ProductPerformanceApproval({ review, zh }: { review: McpApproval['productPerformance']; zh: boolean }) {
-  if (!review) return null
-  return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{zh ? '分钟' : 'minutes'}</p>
-    <p>{zh ? '验收使用该版本的冻结媒资和当前窗口的实际浏览器采样。'
-      : 'The lab samples the actual browser in this window using this Build’s frozen media.'}</p>
-  </div>
-}
 
-function ProductMediaApproval({ review, zh }: { review: McpApproval['productMedia']; zh: boolean }) {
-  if (!review) return null
-  return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {review.assetCount} {zh ? '项冻结媒资' : 'frozen media assets'}</p>
-    <p className="break-all">{zh ? '冻结预览' : 'Frozen preview'} · <code>{review.previewHash}</code></p>
-    <p>{zh ? '当前浏览器将解码完整目录并保存原生技术回执。' : 'This browser will decode the full catalog and save its native technical receipt.'}</p>
-  </div>
-}
 
-function OpenWorldExperienceFeedbackApproval({ review, draft, onChange, zh }: {
-  review: McpApproval['openWorldExperienceFeedback']; draft: TextOpenWorldExperienceFeedbackDraftV1;
-  onChange: (draft: TextOpenWorldExperienceFeedbackDraftV1) => void; zh: boolean;
-}) {
-  if (!review) return null
-  return <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
-    <legend>{zh ? '当前分支体验反馈' : 'Feedback for this save branch'}</legend>
-    <p>{zh ? '存档' : 'Save'} #{review.sessionId} · {zh ? '统计至事件' : 'Through event'} #{review.throughSequence}</p>
-    <p>{zh ? '确认后，本次连接的 MCP 客户端可下载含聚合统计与您填写的描述的 JSON。'
-      : 'After confirmation, the connected MCP client can download the JSON with aggregate statistics and your description.'}</p>
-    <label className="grid gap-1">{zh ? '问题分类' : 'Category'}
-      <select value={draft.category} className="rounded border border-border bg-bg-base p-2"
-        onChange={event => onChange({ ...draft, category: event.target.value as TextOpenWorldExperienceFeedbackDraftV1['category'] })}>
-        {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1).map(([key, label]) =>
-          <option key={key} value={key}>{zh ? label : key}</option>)}
-      </select>
-    </label>
-    <label className="grid gap-1">{zh ? '反馈描述（至少五字）' : 'Feedback description (at least five characters)'}
-      <textarea value={draft.note} maxLength={2000} className="w-full rounded border border-border bg-bg-base p-2"
-        onChange={event => onChange({ ...draft, note: event.target.value, sourceTextExcluded: false })} />
-    </label>
-    <label className="flex items-start gap-2">
-      <input type="checkbox" checked={draft.sourceTextExcluded} onChange={event => onChange({ ...draft, sourceTextExcluded: event.target.checked })} />
-      {zh ? '我已确认描述不含原文或敏感信息。' : 'I confirm the description excludes original text and sensitive information.'}
-    </label>
-  </fieldset>
-}
 
-function ProductRuntimeApproval({ review, zh }: { review: McpApproval['productRuntime']; zh: boolean }) {
-  if (!review) return null
-  const source = review.kind === 'preview' ? (zh ? '冻结预览' : 'Frozen preview') : (zh ? '产品发布' : 'Product release')
-  return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{review.productType} · {review.label}</p>
-    <p className="break-all">{source} · <code>{review.sourceHash}</code></p>
-    <p className="break-all">{zh ? '存档来源' : 'Save source'} · <code>{review.runtimeSourceHash}</code></p>
-    {review.worldGroupId && <p>{zh ? '世界分组' : 'World group'} · #{review.worldGroupId}</p>}
-  </div>
-}
 
-function ProductBlockerReview({ review, zh }: { review: McpApproval['productBlocker']; zh: boolean }) {
-  if (!review) return null
-  const { accounting, action, buildNumber, disposition, draft, failureCode, note, originalResponse, taskKey } = review
-  const actions = {
-    'author-edit': zh ? '提交完整的作者修订稿' : 'Submit the complete author revision',
-    'change-capability': zh ? '调整模型能力后重试' : 'Retry after updating the model capability',
-    retry: zh ? '按冻结任务输入重试' : 'Retry using the frozen task inputs',
-  }
-  return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
-    <p>Build #{buildNumber} · {taskKey ?? failureCode}</p>
-    <p>{actions[action]}</p>
-    {accounting && <div>
-      <p>{disposition === 'confirmed-not-charged'
-        ? (zh ? '已核对原请求未计费' : 'Confirm that the original request was not charged')
-        : (zh ? '按原请求的冻结预留上限记账' : 'Book the original request at its frozen reservation limit')}</p>
-      <p>Run #{accounting.runId} · {zh ? '尝试' : 'Attempt'} {accounting.attempt}
-        {' · '}{zh ? '控制轮次' : 'Control epoch'} {accounting.controlEpoch}</p>
-      {accounting.upperBoundUsage && <p>{zh ? '冻结预留' : 'Frozen reservation'} ·
-        {' '}<code>{JSON.stringify(accounting.upperBoundUsage)}</code></p>}
-    </div>}
-    {originalResponse && <p>{zh ? '已核费原回答' : 'Booked original response'} · Run #{originalResponse.captureRunId} · <code>{originalResponse.rawResponseHash}</code></p>}
-    {note && <p className="whitespace-pre-wrap">{note}</p>}
-    {draft && <pre className="whitespace-pre-wrap">{draft}</pre>}
-  </div>
-}
 
-function TtrpgProductionOriginalReview({ review, zh }: { review: McpApproval['ttrpgProductionOriginal']; zh: boolean }) {
-  if (!review) return null
-  const confirmation = {
-    retain: zh ? '读取并保留本机已有的完整原回复，新增模型请求为零。' : 'Read and retain the existing complete local response with zero new model calls.',
-    query: zh ? '查询原本机回执并披露其中已有的原文。' : 'Read the original local receipt and disclose any response it already contains.',
-    book: review.disposition === 'use-native-token-usage' ? (zh ? '按经核验的原请求用量记账。' : 'Book the verified native usage.')
-      : (zh ? '按原请求的冻结预留上限记账。' : 'Book the original request at its frozen reservation limit.'),
-    'raw-response': zh ? '向申请的客户端披露原回复的完整字节。' : 'Disclose the complete original response to the requesting client.',
-    'author-draft': zh ? '向申请的客户端披露从已核费用的原回答载入的修订草稿。' : 'Disclose the editable draft loaded from the booked original response.',
-  }
-  return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {review.taskKey}{review.model && <> · {review.model}</>}</p>
-    <p>Run #{review.runId} · {zh ? '尝试' : 'Attempt'} {review.attempt}</p>
-    <p>{confirmation[review.kind]}</p>
-    {review.requestHash && <p>{zh ? '原请求摘要' : 'Original request hash'} · <code>{review.requestHash}</code></p>}
-    {review.proof && <p>{zh ? '原回答回执' : 'Capture receipt'} #{review.proof.runId} · <code>{review.proof.hash}</code></p>}
-    {review.usage != null && <p>{zh ? '本次核对的原用量' : 'Original usage for this review'} · <code>{JSON.stringify(review.usage)}</code></p>}
-    {review.authorizationBlocked && <p>{zh ? '原授权额度已不足，后续修订需单独保存新方案。' : 'The original budget is insufficient. Continuing requires a new Brief.'}</p>}
-  </div>
-}
 
-function TtrpgProductionRevisionReview({ review, zh }: { review: McpApproval['ttrpgProductionRevision']; zh: boolean }) {
-  if (!review) return null
-  if (review.kind === 'budget') return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{zh ? '为下一轮保存新的制作方案' : 'Save a new Brief for the next Build'} · Build #{review.nextBuildNumber}</p>
-    <p>{zh ? '模型调用上限' : 'Model call limit'} {review.priorBudget.maximumModelCalls} → {review.values.maximumModelCalls}</p>
-    <p>{zh ? '输入 Token 上限' : 'Input token limit'} {review.priorBudget.maximumInputTokens} → {review.values.maximumInputTokens}</p>
-    <p>{zh ? '输出 Token 上限' : 'Output token limit'} {review.priorBudget.maximumOutputTokens} → {review.values.maximumOutputTokens}</p>
-    <p>{zh ? '保存后需另行授权开始新一轮制作。' : 'Starting the next Build requires separate author approval.'}</p>
-  </div>
-  return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
-    <p>Build #{review.buildNumber} · {review.artifactKey} · v{review.version}</p>
-    <p>{zh ? '原稿摘要' : 'Source hash'} · <code>{review.contentHash}</code></p>
-    {review.kind === 'source' && <p>{zh ? '向申请的客户端披露所选原稿。' : 'Disclose the selected source to the requesting client.'}</p>}
-    {review.kind === 'book-no-dispatch' && <>
-      <p>{zh ? '核对旧记录中的本机未发送证据' : 'Review historical proof of local, undispatched attempts'}</p>
-      {review.attempts.map(attempt => <p key={`${attempt.taskKey}:${attempt.controlEpoch}:${attempt.attempt}`}>
-        {attempt.taskKey} · #{attempt.attempt} · {attempt.classification}
-      </p>)}
-    </>}
-    {review.kind === 'content' && <>
-      <p>{review.note}</p>
-      {review.tasks.map(task => <p key={task.taskKey}>{task.taskKey} · {task.execution}</p>)}
-      <pre className="whitespace-pre-wrap">{review.draft}</pre>
-    </>}
-  </div>
-}
 
 function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; app: McpApplication; onReview: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const [visualInspectionConfirmed, setVisualInspectionConfirmed] = useState(false)
-  const [playtestConfirmed, setPlaytestConfirmed] = useState(false)
-  const [playtestParticipant, setPlaytestParticipant] = useState('')
-  const [playtestDraft, setPlaytestDraft] = useState(createTextAdventurePlaytestAssessmentDraft)
-  const productPlaytest = approval.productPlaytest
-  const playtestAttestation = productPlaytest && {
-    confirmed: playtestConfirmed, participantLabel: playtestParticipant,
-    assessment: prepareTextAdventurePlaytestAssessment(playtestDraft),
-  }
-  const [avgAuditionReady, setAvgAuditionReady] = useState(false)
-  const [avgRecoveryViewed, setAvgRecoveryViewed] = useState<ReadonlySet<string>>(() => new Set())
-  const avgRecovery = approval.avgAuthoring?.mediaRecovery
-  const avgRecoveryPending = avgRecovery?.items.some(item => item.retained && !avgRecoveryViewed.has(`${item.kind}:${item.requirementKey}`)) === true
-  const [chatImagesViewed, setChatImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
   const [referenceRightsConfirmed, setReferenceRightsConfirmed] = useState(false)
   const [communityRightsConfirmed, setCommunityRightsConfirmed] = useState(false)
   const [feedbackFollowupConfirmed, setFeedbackFollowupConfirmed] = useState(false)
-  const [openWorldFeedbackDraft, setOpenWorldFeedbackDraft] = useState<TextOpenWorldExperienceFeedbackDraftV1>({
-    category: 'narrative', note: '', sourceTextExcluded: false,
-  })
   const feedbackImages = approval.feedbackImages ?? []
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
@@ -1848,77 +1196,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const connectionEdit = approval.modelSettings?.kind === 'connection-edit' ? approval.modelSettings : undefined
   const [modelConnectionDraft, setModelConnectionDraft] = useState<McpModelConnectionDraft | undefined>(() => connectionEdit
     ? { ...connectionEdit.initial, credential: 'keep', apiKey: '' } : undefined)
-  const [creatorAcknowledgements, setCreatorAcknowledgements] = useState<TextOpenWorldCreatorBriefAcknowledgementsV1>({
-    sourceIdentityReviewed: false, productBoundaryReviewed: false, unresolvedItemsClosed: false, directPublishWorkflowReviewed: false,
-  })
-  const [creatorBudgetReview, setCreatorBudgetReview] = useState<TextOpenWorldCreatorPreflightAcknowledgementV1>({
-    credentialPolicyReviewed: false, providerAndModelReviewed: false, priceAndBudgetReviewed: false, mediaCostBoundaryReviewed: false,
-  })
-  const [creatorPublication, setCreatorPublication] = useState<TextOpenWorldCreatorPublicationAcknowledgementV1>({
-    sourceAndRightsReviewed: false, buildAndQualityReviewed: false, immutableReleaseReviewed: false, publishNow: false,
-  })
-  const [creatorQualityChecks, setCreatorQualityChecks] = useState<McpCreatorQualityChecks>({})
-  const [reviewImagesViewed, setReviewImagesViewed] = useState<ReadonlySet<string>>(() => new Set())
-  const [creatorMediaReview, setCreatorMediaReview] = useState<McpCreatorMediaAcknowledgement>({
-    completeBundle: false, rightsAndProvenance: false, costAndProvider: false, oldBuildImmutable: false,
-  })
-  const [creatorRepairAcknowledged, setCreatorRepairAcknowledged] = useState(false)
-  const [creatorWarnings, setCreatorWarnings] = useState<string[]>([])
-  const [creatorPossibleCharge, setCreatorPossibleCharge] = useState(false)
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
-  const chatPictures = approval.chatBuild?.pictures
-  const chatPicturesComplete = !!chatPictures?.length && chatPictures.every(image => chatImagesViewed.has(image.asset.assetKey))
   const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
-  const creatorRelease = approval.openWorldCreator?.publication
-  const creatorQuality = approval.openWorldCreator?.quality
-  const creatorVisual = approval.openWorldCreator?.visual
-  const adventureVisual = approval.adventureVisual
-  const creatorMedia = approval.openWorldCreator?.media
-  const creatorRebuild = approval.openWorldCreator?.rebuild
-  const creatorEdit = approval.openWorldCreator?.editControl
-  const creatorResume = approval.openWorldCreator?.pausedResume
-  const creatorEditComplete = !creatorEdit || creatorEdit.warnings.every(warning => creatorWarnings.includes(warning.code))
-    && (creatorEdit.decision.kind !== 'abandon-unknown' || creatorPossibleCharge)
-  const creatorEditLabels = {
-    revise: zh ? '修订候选' : 'Revise the candidate', confirm: zh ? '确认修改意图' : 'Confirm the edit intent',
-    reject: zh ? '拒绝候选' : 'Reject the candidate', resume: zh ? '续接原任务' : 'Resume the original Run',
-    'cancel-intake': zh ? '取消未派发任务' : 'Cancel the undispatched Run',
-    'abandon-unknown': zh ? '放弃结果未知的请求' : 'Abandon the request with an unknown outcome',
-  }
-  const creatorImagesComplete = creatorVisual?.assets.every(asset => reviewImagesViewed.has(asset.artifactKey)) ?? false
-  const adventureImagesComplete = adventureVisual?.assets.every(asset => reviewImagesViewed.has(asset.assetKey)) ?? false
-  const qualityCheckLabels: Record<keyof McpCreatorQualityChecks, string> = {
-    sourceTextExcluded: zh ? '我确认问题报告没有引用来源原文' : 'I verified the report excludes original source text',
-    acceptAdvisoryRisk: zh ? '我接受此非阻断问题的风险' : 'I accept the risk for this advisory issue',
-    narrativeAndGuidanceReviewed: zh ? '我已检查叙事与玩家引导' : 'I reviewed narrative and player guidance',
-    regionalAndQuestVarietyReviewed: zh ? '我已检查地区与任务差异' : 'I reviewed regional and quest variety',
-    dialogueAndKnowledgeReviewed: zh ? '我已检查对话与知识边界' : 'I reviewed dialogue and knowledge boundaries',
-    mediaAndAccessibilityReviewed: zh ? '我已检查媒资与无障碍体验' : 'I reviewed media and accessibility',
-    issueListComplete: zh ? '我已提交所有发现的问题' : 'I reported all observed issues',
-    refreshedAndRecovered: zh ? '我已刷新并验证存档恢复' : 'I verified recovery after refreshing',
-    guidanceWasUnderstandable: zh ? '我确认试玩引导清楚' : 'I verified that play guidance was understandable',
-    narrativeExperienceReviewed: zh ? '我已检查叙事体验' : 'I reviewed the narrative experience',
-    mediaAndFallbacksReviewed: zh ? '我已检查媒资和回退表现' : 'I reviewed media and fallback behavior',
-    allObservedProblemsReported: zh ? '我已记录试玩遇到的问题' : 'I reported every problem found during play',
-    personallyPlayedAllRoutes: zh ? '我亲手完成了所选路线' : 'I personally played every selected route',
-    noAutomationOrModelProxy: zh ? '我亲自完成了本次试玩或核验' : 'I personally completed the playtest or verification',
-    freeInputActuallyTested: zh ? '我实际测试了自由输入' : 'I tested free input during play',
-    reviewCalibration: zh ? '我确认本次独立质量校准' : 'I authorize this independent quality calibration',
-    repairedBehaviorRetested: zh ? '我已复测修复后的行为' : 'I retested the repaired behavior',
-    oldVersionStillAvailable: zh ? '我已验证旧版本仍可使用' : 'I verified the old release is still available',
-    savePolicyActuallyVerified: zh ? '我已验证所选存档策略' : 'I verified the selected save policy',
-  }
-  const qualityChangeLabels = {
-    'report-issue': zh ? '提交问题' : 'File a problem report',
-    'waive-advisory': zh ? '接受非阻断风险' : 'Accept advisory risk',
-    finalize: zh ? '冻结发布质量结论' : 'Finalize release quality',
-    graybox: zh ? '冻结隔离灰盒试玩' : 'Record the isolated graybox playtest',
-    'full-playtest': zh ? '冻结真人完整试玩' : 'Record the full human playtest',
-    calibrate: zh ? '独立质量校准' : 'Independent quality calibration',
-    'verify-update': zh ? '冻结修复版更新验证' : 'Record the repair release update verification',
-  }
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
   const recoveringPackage = approval.name === 'storyforge_project_import_workspace_package'
@@ -1933,25 +1214,25 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingComicMedia = approval.name === 'storyforge_comic_media_upload'
   const choosingMotionMedia = approval.name === 'storyforge_motion_media_upload'
   const choosingMotionNovel = approval.name === 'storyforge_workspace_create_motion_drama_from_file'
-  const choosingAdventurePackage = approval.name === 'storyforge_adventure_package_import'
-  const choosingAvgMedia = approval.name === 'storyforge_avg_authoring_media_import'
-  const choosingChatCard = approval.name === 'storyforge_chat_authoring_card_import'
-  const choosingChatExperience = approval.name === 'storyforge_chat_experience_import'
-  const choosingCreatorMedia = approval.name === 'storyforge_open_world_creator_media_stage'
   const choosingCover = approval.name === 'storyforge_work_cover_upload'
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const adventureReplacement = approval.adventureAuthorReview?.replacementRights
-  const filePicker = adventureReplacement ? FILE_CHOOSERS['adventure-media-replacement']
-    : approval.selectAdventureContentRevisionFile ? FILE_CHOOSERS['adventure-content-revision']
-    : choosingMotionNovel ? FILE_CHOOSERS['motion-novel'] : choosingMotionMedia ? FILE_CHOOSERS['motion-media'] : choosingChatExperience ? FILE_CHOOSERS['chat-experience'] : choosingChatCard ? FILE_CHOOSERS['chat-card'] : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package'] : choosingCover ? FILE_CHOOSERS['work-cover'] : choosingCreatorMedia ? FILE_CHOOSERS['creator-media'] : choosingAvgMedia ? FILE_CHOOSERS['avg-author-media'] : choosingAdventurePackage ? FILE_CHOOSERS['adventure-package'] : choosingComicMedia ? FILE_CHOOSERS['comic-media'] : importingBackup ? FILE_CHOOSERS.backup : recoveringPackage ? FILE_CHOOSERS['workspace-package'] : importingOriginal ? FILE_CHOOSERS.original
-    : choosingWorldPackage ? FILE_CHOOSERS['world-package'] : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
-      : choosingDocument ? FILE_CHOOSERS.document : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
-        : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
+  const filePicker = choosingMotionNovel ? FILE_CHOOSERS['motion-novel']
+    : choosingMotionMedia ? FILE_CHOOSERS['motion-media']
+    : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package']
+    : choosingCover ? FILE_CHOOSERS['work-cover']
+    : choosingComicMedia ? FILE_CHOOSERS['comic-media']
+    : importingBackup ? FILE_CHOOSERS['backup']
+    : recoveringPackage ? FILE_CHOOSERS['workspace-package']
+    : importingOriginal ? FILE_CHOOSERS['original']
+    : choosingWorldPackage ? FILE_CHOOSERS['world-package']
+    : choosingAtlasReference ? FILE_CHOOSERS['atlas-reference']
+    : choosingDocument ? FILE_CHOOSERS['document']
+    : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
+    : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
   const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
   const productionReview = approval.screenplay ?? approval.comic ?? approval.motion
-  const adventureRevision = approval.adventureContentRevision ?? (approval.file?.kind === 'adventure-content-revision' ? approval.file.preview : undefined)
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
   return <dialog
     ref={dialog}
@@ -2779,7 +2060,10 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {productionReview.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
       {productionReview.decision && <p>{productionReview.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
       {productionReview.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
-      {productionReview.image && <ApprovalMediaPreview media={productionReview.image} label={zh ? '本次确认所用图片' : 'Image selected for this approval'} />}
+      {productionReview.image && <ApprovalMediaPreview media={productionReview.image}
+        label={approval.name === 'storyforge_comic_media_select'
+          ? (zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval')
+          : (zh ? '本次确认所用图片' : 'Image selected for this approval')} />}
       {productionReview.imageGeneration && <div>
         <p>{productionReview.imageGeneration.count} {zh ? '张候选' : 'image candidates'} · {productionReview.imageGeneration.width} × {productionReview.imageGeneration.height}</p>
         <p>{zh ? '本次实际发送的参考图' : 'Reference images in this request'} · {productionReview.imageGeneration.sentReferences}</p>
@@ -2809,916 +2093,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.worldview.sourceHash && <p className="break-all">{zh ? '来源校验' : 'Source hash'} <code>{approval.worldview.sourceHash}</code></p>}
       {approval.worldview.draft && <p>{zh ? '当前候选' : 'Current candidate'}<br />{approval.worldview.draft}</p>}
       {approval.worldview.revisedDraft && <p>{zh ? '修改后的候选' : 'Revised candidate'}<br />{approval.worldview.revisedDraft}</p>}
-    </div>}
-    {approval.productBrief && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.productBrief.productType} · {approval.productBrief.source}</p>
-      <p className="break-all">{zh ? '冻结来源' : 'Frozen source'} <code>{approval.productBrief.releaseHash}</code></p>
-      <p>{[approval.productBrief.authorName, approval.productBrief.license, approval.productBrief.attribution].filter(Boolean).join(' · ')}</p>
-      {approval.productBrief.contentWarnings?.length ? <p>{approval.productBrief.contentWarnings.join('；')}</p> : null}
-      {approval.productBrief.previewHash && <p className="break-all">{zh ? 'Brief 校验' : 'Brief hash'} <code>{approval.productBrief.previewHash}</code></p>}
-      {approval.productBrief.brief && <pre className="whitespace-pre-wrap break-words">{JSON.stringify(approval.productBrief.brief, null, 2)}</pre>}
-    </div>}
-    {approval.productStart && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.name === 'storyforge_product_production_run'
-        ? (zh ? '确认后会执行当前 Build，直到原生调度器停止或需要作者处理。模型及媒资服务可能收费。'
-          : 'Confirmation runs this Build until the native scheduler stops or needs author input. Model and media services may incur charges.')
-        : (zh ? '确认后会生成正式 Build，并允许产品制作使用所列预算。模型及媒资服务可能收费。'
-          : 'Confirmation creates the production Build and permits the stated production budget. Model and media services may incur charges.')}</p>
-      <p className="break-all">Brief · <code>{approval.productStart.briefHash}</code></p>
-      <p className="break-all">{zh ? '来源计划' : 'Source plan'} · <code>{approval.productStart.sourcePlanHash}</code></p>
-      {approval.productStart.avgBuild && <p>Build #{approval.productStart.avgBuild.buildId} · {zh ? '修订' : 'Revision'} {approval.productStart.avgBuild.expectedBuildRevision}
-        {' · '}<code>{approval.productStart.avgBuild.planHash}</code></p>}
-      {approval.productStart.publicProviders?.image && <p>{approval.productStart.publicProviders.image.model} · {approval.productStart.publicProviders.image.destination}</p>}
-      {approval.productStart.publicProviders?.voice && <p>{approval.productStart.publicProviders.voice.model} · {approval.productStart.publicProviders.voice.destination}</p>}
-      {approval.productStart.publicProviders?.music && <p>{approval.productStart.publicProviders.music.model} · {approval.productStart.publicProviders.music.destination}</p>}
-      {approval.productStart.publicProviders?.relay && <p>{zh ? '媒资中继' : 'Media relay'} · {approval.productStart.publicProviders.relay}</p>}
-      {approval.productStart.budget && <pre className="whitespace-pre-wrap break-words">{JSON.stringify(approval.productStart.budget, null, 2)}</pre>}
-    </div>}
-    {approval.productPublish && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>Build #{approval.productPublish.buildNumber} · v{approval.productPublish.releaseVersion}</p>
-      {approval.productPublish.label && <p>{approval.productPublish.label}</p>}
-      <p className="break-all">{zh ? '运行包' : 'Runtime package'} · <code>{approval.productPublish.packageHash}</code></p>
-      <p className="break-all">{zh ? '发布确认' : 'Release intent'} · <code>{approval.productPublish.adoptionIntentHash}</code></p>
-    </div>}
-    <ProductRuntimeApproval review={approval.productRuntime} zh={zh} />
-    {approval.ttrpgSave && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.ttrpgSave.title} · #{approval.ttrpgSave.sequence}</p>
-      {approval.ttrpgSave.source && <p>{zh ? '源检查点' : 'Source checkpoint'} · {approval.ttrpgSave.source}</p>}
-      <p>{approval.ttrpgSave.name}</p>
-      {approval.ttrpgSave.action === 'fork' && <p>{zh ? '新分支将重新确认开局约定和席位授权。' : 'The new branch requires fresh agreement and seat consent.'}</p>}
-    </div>}
-    {approval.openWorldCreator && <div className="mt-2 max-h-72 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.openWorldCreator.label}{approval.openWorldCreator.worldName && ` · ${approval.openWorldCreator.worldName}`}</p>
-      {approval.openWorldCreator.buildNumber != null && <p>Build #{approval.openWorldCreator.buildNumber}</p>}
-      {approval.openWorldCreator.license && <p>{approval.openWorldCreator.license}</p>}
-      {approval.openWorldCreator.releaseHash && <p className="break-all"><code>{approval.openWorldCreator.releaseHash}</code></p>}
-      {approval.openWorldCreator.draftHash && <p className="break-all">#{approval.openWorldCreator.sequence} · <code>{approval.openWorldCreator.draftHash}</code></p>}
-      {approval.openWorldCreator.briefHash && <p className="break-all">v{approval.openWorldCreator.briefRevision} · <code>{approval.openWorldCreator.briefHash}</code></p>}
-      {approval.openWorldCreator.warnings?.map(warning => <p key={warning}>{warning}</p>)}
-      {!!approval.openWorldCreator.changes?.length && <p>{approval.openWorldCreator.changes.join(' · ')}</p>}
-      {approval.openWorldCreator.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.draft, null, 2)}</pre>}
-      {approval.openWorldCreator.productBoundary && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.productBoundary, null, 2)}</pre>}
-      {approval.openWorldCreator.preflight && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.preflight, null, 2)}</pre>}
-      {approval.openWorldCreator.evidence && <p className="break-all">{approval.openWorldCreator.evidence.kind} · <code>{approval.openWorldCreator.evidence.hash}</code></p>}
-      {approval.openWorldCreator.run && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.run, null, 2)}</pre>}
-      {approval.openWorldCreator.plan && <div className="space-y-1">
-        <p>{approval.openWorldCreator.plan.rightsBasis} · {approval.openWorldCreator.plan.rightsNote}</p>
-        <p>{zh ? '正式计划任务数' : 'Tasks in the frozen plan'} · {approval.openWorldCreator.plan.taskCount}</p>
-        <p className="break-all">{zh ? '来源方案' : 'Source plan'} · <code>{approval.openWorldCreator.plan.sourcePlanHash}</code></p>
-        <p className="break-all">{zh ? '制作计划' : 'Production plan'} · <code>{approval.openWorldCreator.plan.planHash}</code></p>
-      </div>}
-    </div>}
-    {creatorResume && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p>{creatorResume.action === 'revise' ? (zh ? '保存完整任务修订并恢复制作' : 'Save the complete task revision and resume production')
-        : creatorResume.action === 'continue-revision' ? (zh ? '恢复原已授权的修订' : 'Continue the originally authorized revision')
-          : (zh ? '恢复暂停的制作' : 'Resume paused production')}</p>
-      <ProductResumeReview review={creatorResume} zh={zh} restored={creatorResume.revision ? 'building' : undefined} />
-      {creatorResume.revision && <div className="space-y-1">
-        <p>{creatorResume.revision.taskKey} · {creatorResume.revision.note}</p>
-        <ul>{creatorResume.revision.expectedArtifacts.map(item => <li className="break-all" key={item.artifactKey}>
-          {item.artifactKey} · v{item.version} · <code>{item.contentHash}</code>
-        </li>)}</ul>
-        <pre className="whitespace-pre-wrap break-words">{creatorResume.revision.authorDraftJson}</pre>
-      </div>}
-    </div>}
-    {approval.openWorldCreator?.confirmBrief && <fieldset className="mt-2 space-y-1 text-sm">
-      <legend>{zh ? '确认简报' : 'Review the Brief'}</legend>
-      {([
-        ['sourceIdentityReviewed', zh ? '我确认当前来源身份与 Hash' : 'I verified the source identity and hash'],
-        ['productBoundaryReviewed', zh ? '我理解首版的演绎边界与主线保护' : 'I reviewed the creative boundaries and mainline protections'],
-        ['unresolvedItemsClosed', zh ? '我确认未决问题已经清空或转为接受的假设' : 'I resolved open questions or accepted them as assumptions'],
-        ['directPublishWorkflowReviewed', zh ? '我理解质量门通过后的发布与新版本修复流程' : 'I reviewed the gated publication and revision workflow'],
-      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorAcknowledgements[key]}
-          onChange={event => setCreatorAcknowledgements({ ...creatorAcknowledgements, [key]: event.currentTarget.checked })} />
-        <span>{label}</span>
-      </label>)}
-    </fieldset>}
-    {approval.openWorldCreator?.confirmPreflight && <fieldset className="mt-2 space-y-1 text-sm">
-      <legend>{zh ? '核对模型与预算' : 'Review the model and budget'}</legend>
-      {([
-        ['credentialPolicyReviewed', zh ? '我确认凭证的使用方式' : 'I reviewed the credential policy'],
-        ['providerAndModelReviewed', zh ? '我确认本次制作的提供商与模型' : 'I verified the provider and model for this Build'],
-        ['priceAndBudgetReviewed', zh ? '我确认报价、调用次数和预算上限' : 'I reviewed the quote, call limit and budget cap'],
-        ['mediaCostBoundaryReviewed', zh ? '我确认媒资费用需要另行核对' : 'I reviewed the separate media cost approval'],
-      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorBudgetReview[key]}
-          onChange={event => setCreatorBudgetReview({ ...creatorBudgetReview, [key]: event.currentTarget.checked })} />
-        <span>{label}</span>
-      </label>)}
-    </fieldset>}
-    {creatorRelease && <fieldset className="mt-2 space-y-1 text-sm">
-      <legend>{creatorRelease.label} · v{creatorRelease.releaseVersion}</legend>
-      <dl className="max-h-40 overflow-auto break-all">
-        {([
-          [zh ? '来源凭据' : 'Source pin', creatorRelease.sourcePinHash],
-          [zh ? '实际来源清单' : 'Source manifest', creatorRelease.sourceManifestHash],
-          [zh ? '装配报告' : 'Integration report', creatorRelease.integrationReportHash],
-          [zh ? '治理快照' : 'Governance snapshot', creatorRelease.governanceSnapshotHash],
-          [zh ? '运行包' : 'Runtime package', creatorRelease.packageHash],
-          [zh ? '最终质量回执' : 'Final quality receipt', creatorRelease.releaseQualityReceiptHash],
-          [zh ? '媒资数量' : 'Media count', creatorRelease.mediaAssetCount],
-        ] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value}</code></dd></div>)}
-      </dl>
-      {([
-        ['sourceAndRightsReviewed', zh ? '我已复核来源与权利' : 'I verified the source and rights'],
-        ['buildAndQualityReviewed', zh ? '我已复核 Build 与质量证据' : 'I verified the Build and quality evidence'],
-        ['immutableReleaseReviewed', zh ? '我理解发布版本不可变' : 'I understand that the release is immutable'],
-        ['publishNow', zh ? '我确认立即正式发布' : 'I authorize publication now'],
-      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorPublication[key]}
-          onChange={event => setCreatorPublication({ ...creatorPublication, [key]: event.currentTarget.checked })} />
-        <span>{label}</span>
-      </label>)}
-    </fieldset>}
-    {creatorQuality && <fieldset className="mt-2 space-y-1 text-sm">
-      <legend>{qualityChangeLabels[creatorQuality.kind]}</legend>
-      {creatorQuality.kind === 'calibrate' && <p>{creatorQuality.reuseReceiptHash
-        ? (zh ? '复用已保存的评分并复核当前制作账本。' : 'Reuse the saved assessment and verify the current production ledger.')
-        : (zh ? '所列审查模型会读取此 Build 的冻结校准资料，调用可能产生费用。' : 'The listed review model receives this Build’s frozen calibration context and may incur charges.')}</p>}
-      <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorQuality, null, 2)}</pre>
-      {CREATOR_QUALITY_CHECKS[creatorQuality.kind].map(key => <label key={key} className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorQualityChecks[key] ?? false}
-          onChange={event => setCreatorQualityChecks({ ...creatorQualityChecks, [key]: event.currentTarget.checked })} />
-        <span>{qualityCheckLabels[key]}</span>
-      </label>)}
-    </fieldset>}
-    {creatorVisual && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{zh ? '逐图确认' : 'Review each image'} · {reviewImagesViewed.size}/{creatorVisual.assets.length}</legend>
-      <div className="max-h-80 space-y-2 overflow-auto break-words">
-        {creatorVisual.characterGroups.filter(group => group.artifactKeys.length > 1).map(group => <p key={group.characterKey}>
-          {group.characterKey} · {group.artifactKeys.join(' · ')}
-        </p>)}
-        {creatorVisual.assets.map(asset => <VisualApprovalImage key={asset.artifactKey} imageKey={asset.artifactKey} asset={asset} app={app}
-          operationId={approval.operationId} zh={zh} onViewed={key => setReviewImagesViewed(current => current.has(key) ? current : new Set([...current, key]))} />)}
-      </div>
-      <label className="flex items-start gap-2">
-        <input type="checkbox" disabled={!creatorImagesComplete} checked={visualInspectionConfirmed}
-          onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
-        <span>{zh ? '我已亲自查看全部图片，核对角色一致性并确认每张图的判断。' : 'I personally viewed every image, checked character consistency and confirmed each decision.'}</span>
-      </label>
-    </fieldset>}
-    {creatorMedia && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{zh ? '媒资子 Build' : 'Media Build'} #{creatorMedia.targetBuildNumber}</legend>
-      <p>{creatorMedia.capability.adapterId} · {zh ? '费用上限' : 'Cost cap'} US${creatorMedia.capability.maximumCostUsd}</p>
-      <p>{zh ? '头像' : 'Portraits'} {creatorMedia.requiredCoverage.portraitSlotCount} · {zh ? '背景' : 'Backgrounds'} {creatorMedia.requiredCoverage.backgroundSlotCount}</p>
-      <p className="break-all"><code>{creatorMedia.mediaPlanHash}</code></p>
-      {creatorMedia.imports.length > 0 && <ul className="max-h-48 overflow-auto break-words">
-        {creatorMedia.imports.map(item => <li key={item.artifactKey}>
-          {item.altText} · {item.name} · {item.width}×{item.height}
-          <div>{item.source} · {item.license} · {item.rightsBasis} · {item.rightsNote}</div>
-        </li>)}
-      </ul>}
-      {([
-        ['completeBundle', zh ? '我确认替换完整媒资组' : 'I confirm the full media replacement'],
-        ['rightsAndProvenance', zh ? '我已核对来源、许可和产品使用权' : 'I verified media sources, licenses and product usage rights'],
-        ['costAndProvider', zh ? '我已核对媒资提供商与费用上限' : 'I verified the media provider and cost cap'],
-        ['oldBuildImmutable', zh ? '我确认创建独立的媒资子 Build' : 'I confirm creation of a new media Build'],
-      ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorMediaReview[key]}
-          onChange={event => setCreatorMediaReview({ ...creatorMediaReview, [key]: event.currentTarget.checked })} />
-        <span>{label}</span>
-      </label>)}
-    </fieldset>}
-    {creatorRebuild && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{creatorRebuild.kind === 'budget-recovery' ? (zh ? '预算续建' : 'Budget recovery') : (zh ? '工件修复' : 'Artifact repair')}</legend>
-      <p>{zh ? '待执行任务' : 'Remaining tasks'} {creatorRebuild.remainingTasks.length} · {zh ? '复用任务' : 'Reused tasks'} {creatorRebuild.reusedTasks.length}</p>
-      <p>{zh ? '预留模型调用' : 'Reserved model calls'} {creatorRebuild.estimatedRerunBudget.modelCalls} · {zh ? '费用上界' : 'Cost cap'} {creatorRebuild.estimatedRerunBudget.maximumCostUsd === null
-        ? (zh ? '未标价' : 'Unpriced') : `US$${creatorRebuild.estimatedRerunBudget.maximumCostUsd}`}</p>
-      <p className="break-all"><code>{creatorRebuild.evidenceHash}</code></p>
-      <details><summary>{zh ? '待执行任务' : 'Remaining tasks'}</summary><p className="break-all">{creatorRebuild.remainingTasks.join(' · ')}</p></details>
-      {creatorRebuild.kind === 'artifact-repair' && <label className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorRepairAcknowledged} onChange={event => setCreatorRepairAcknowledged(event.currentTarget.checked)} />
-        <span>{zh ? '我确认在新 Build 采用修订，重新执行受影响任务，并逐项复验复用任务。'
-          : 'I approve the edits for a new Build, rerunning affected tasks and revalidating reused tasks.'}</span>
-      </label>}
-    </fieldset>}
-    {creatorEdit && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{creatorEditLabels[creatorEdit.decision.kind]}</legend>
-      {creatorEdit.proposedFields && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorEdit.proposedFields, null, 2)}</pre>}
-      {creatorEdit.decision.kind === 'revise' && <div>
-        <p>{zh ? '拟修订字段' : 'Proposed field changes'}</p>
-        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorEdit.decision.operations, null, 2)}</pre>
-      </div>}
-      {creatorEdit.warnings.map(warning => <label key={warning.code} className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorWarnings.includes(warning.code)} onChange={event => {
-          const checked = event.currentTarget.checked
-          setCreatorWarnings(current => checked ? [...current, warning.code] : current.filter(code => code !== warning.code))
-        }} />
-        <span>{warning.messages.join(' · ')}</span>
-      </label>)}
-      {creatorEdit.decision.kind === 'abandon-unknown' && <label className="flex items-start gap-2">
-        <input type="checkbox" checked={creatorPossibleCharge} onChange={event => setCreatorPossibleCharge(event.currentTarget.checked)} />
-        <span>{zh ? '我确认该请求可能已经计费，仍决定放弃。' : 'I acknowledge the request may have incurred a charge and choose to abandon it.'}</span>
-      </label>}
-    </fieldset>}
-    {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
-      <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
-      {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
-      {approval.openWorldPlayer.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.openWorldPlayer.branchCount}</p>}
-      {approval.openWorldPlayer.description && <p>{approval.openWorldPlayer.description}</p>}
-      {approval.openWorldPlayer.media && <p>{approval.openWorldPlayer.media.mimeType} · {approval.openWorldPlayer.media.byteSize} bytes · <code>{approval.openWorldPlayer.media.assetHash}</code></p>}
-    </div>}
-    {approval.avgAction && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.avgAction.scene}</p>
-      <p>{{ choose: zh ? '选择剧情分支' : 'Choose this branch', 'reach-beat': zh ? '读完并继续' : 'Advance after reading',
-        item: zh ? '操作当前证物' : 'Use the selected evidence', history: zh ? '披露已读历史' : 'Disclose reading history',
-        media: zh ? '披露原始媒资' : 'Disclose original media', checkpoint: zh ? '保存阅读检查点' : 'Save reading checkpoint',
-        fork: zh ? '从检查点另起存档' : 'Fork from checkpoint', 'save-delete': zh ? '备份并删除存档' : 'Back up and delete save' }[approval.avgAction.action]} · #{approval.avgAction.baseSequence}</p>
-      {approval.avgAction.text && <p>{approval.avgAction.text}</p>}
-      {approval.avgAction.entryCount != null && <p>{zh ? '历史条数' : 'History entries'} {approval.avgAction.entryCount}</p>}
-      {approval.avgAction.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.avgAction.branchCount}</p>}
-    </div>}
-    {approval.avgAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.avgAuthoring.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.avgAuthoring.revision}</p>
-      {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
-      {approval.avgAuthoring.editor && <div>
-        <p>{approval.avgAuthoring.editor.persisted ? (zh ? '已有工作台草稿' : 'Existing workbench draft') : (zh ? '工作台尚无已保存的草稿' : 'No saved workbench draft yet')}</p>
-        <code className="text-xs">{approval.avgAuthoring.editor.hash}</code>
-        {approval.avgAuthoring.editor.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.editor.json}</pre>}
-      </div>}
-      {approval.avgAuthoring.assembly && <div>
-        {approval.avgAuthoring.assembly.productionId != null && <p>{zh ? '既有制作' : 'Existing production'} #{approval.avgAuthoring.assembly.productionId}</p>}
-        <p>{zh ? '冻结世界' : 'Frozen world'} <code className="text-xs">{approval.avgAuthoring.assembly.sourceHash}</code></p>
-        {approval.avgAuthoring.assembly.editorHash && <p>{zh ? '已保存配置' : 'Saved configuration'} <code className="text-xs">{approval.avgAuthoring.assembly.editorHash}</code></p>}
-        {approval.avgAuthoring.assembly.briefHash && <p>Brief <code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code></p>}
-        {approval.avgAuthoring.assembly.sourcePlanHash && <p>{zh ? '来源计划' : 'SourcePlan'} <code className="text-xs">{approval.avgAuthoring.assembly.sourcePlanHash}</code></p>}
-        <ul>{approval.avgAuthoring.assembly.scenes.map((scene, index) => <li key={index}>{scene}</li>)}</ul>
-        {approval.avgAuthoring.assembly.visualPlanning && <details open><summary>{zh ? '专业视觉制作需求' : 'Professional visual production requirements'}</summary>
-          <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.assembly.visualPlanning, null, 2)}</pre></details>}
-      </div>}
-      {approval.avgAuthoring.soundDraft && <div className="space-y-1">
-        {approval.avgAuthoring.soundDraft.change === 'clear' && <p>{zh ? '清除以下未进入演出的声音需求和加工设置。' : 'Clear these sound requirements and processing settings before stage adoption.'}</p>}
-        {approval.avgAuthoring.soundDraft.retained && <div>
-          <p>{zh ? '保留原版本已采用声音' : 'Keep the audio adopted in the original build'} · #{approval.avgAuthoring.soundDraft.retained.buildNumber}</p>
-          <ul>{approval.avgAuthoring.soundDraft.retained.assets.map(asset => <li key={asset.assetKey}>
-            {asset.label} · <code className="text-xs">{asset.audioHash}</code>
-          </li>)}</ul>
-        </div>}
-        {approval.avgAuthoring.soundDraft.repair && <div>
-          <p>{approval.avgAuthoring.soundDraft.change === 'cancel-repair'
-            ? (zh ? '撤销这项本地返修要求' : 'Withdraw this local repair') : (zh ? '保存此声音的本地返修要求' : 'Save this local sound repair')}
-          {' · '}#{approval.avgAuthoring.soundDraft.repair.buildNumber} · {approval.avgAuthoring.soundDraft.repair.asset}</p>
-          <p>{approval.avgAuthoring.soundDraft.repair.purpose} · {approval.avgAuthoring.soundDraft.repair.recipe.gainMilliDb / 1000} dB</p>
-          <p>{approval.avgAuthoring.soundDraft.repair.recipe.declaration}</p>
-          {approval.avgAuthoring.soundDraft.repair.originalHash && <code className="text-xs">{approval.avgAuthoring.soundDraft.repair.originalHash}</code>}
-        </div>}
-        {approval.avgAuthoring.soundDraft.requirements && <details open>
-          <summary>{zh ? '声音用途、触发位置与来源' : 'Sound purposes, cues and sources'}</summary>
-          <ul>{approval.avgAuthoring.soundDraft.requirements.templates.map(item => <li key={item.requirementKey} className="mt-1">
-            {item.channel} · {item.consumer.sceneKey} · {item.cue.beatKey} · {item.cue.phase} · {item.purpose}
-          </li>)}</ul>
-          <details><summary>{zh ? '查看完整声音要求' : 'Review exact sound requirements'}</summary>
-            <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.soundDraft.requirements, null, 2)}</pre>
-          </details>
-        </details>}
-        {approval.avgAuthoring.soundDraft.processing ? <details open>
-          <summary>{zh ? '本地音频加工设置' : 'Local audio processing settings'}</summary>
-          <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.soundDraft.processing, null, 2)}</pre>
-        </details> : approval.avgAuthoring.soundDraft.change === 'processing' && <p>{zh ? '清除已有加工设置。' : 'Clear the saved processing settings.'}</p>}
-      </div>}
-      {approval.avgAuthoring.voiceDraft && <div className="space-y-1">
-        {approval.avgAuthoring.voiceDraft.change === 'clear' && <p>{zh ? '移除以下尚未进入演出的配音批次及音量设置。' : 'Remove these unused voice requirements and volume settings.'}</p>}
-        {approval.avgAuthoring.voiceDraft.change === 'cancel-repair' && <p>{zh ? '撤销已保存的这项单句音量返修。' : 'Withdraw this saved local volume repair.'}</p>}
-        {approval.avgAuthoring.voiceDraft.retained && <div>
-          <p>{approval.avgAuthoring.voiceDraft.change === 'retain'
-            ? (zh ? '结束本批需求并保留以下已采用配音' : 'Close this batch and retain the adopted voices below')
-            : (zh ? '以这句配音原件为来源保存本地返修要求' : 'Use this original dialogue file for the local repair draft')}
-          {' · '}{zh ? '制作版本' : 'Build'} #{approval.avgAuthoring.voiceDraft.retained.buildNumber}</p>
-          <ul>{approval.avgAuthoring.voiceDraft.retained.assets.map(asset => <li key={asset.assetKey} className="mt-1">
-            <p className="whitespace-pre-wrap">{asset.text}</p>
-            <p>{asset.assetKey} · <code className="text-xs">{asset.audioHash}</code></p>
-          </li>)}</ul>
-        </div>}
-        {approval.avgAuthoring.voiceDraft.requirements && <details open>
-          <summary>{zh ? '准确台词、音色和使用权' : 'Exact dialogue, voices and usage rights'}</summary>
-          <ul>{approval.avgAuthoring.voiceDraft.requirements.batch.requirements.map(line => <li key={line.requirementKey} className="mt-1">
-            <p className="whitespace-pre-wrap">{line.text}</p>
-            <p>{line.sceneKey} · {line.speakerKey ?? (zh ? '旁白' : 'Narration')} · {line.presetKey}</p>
-          </li>)}</ul>
-          <ul>{approval.avgAuthoring.voiceDraft.requirements.batch.presets.map(preset => <li key={preset.presetKey} className="mt-1">
-            {preset.presetKey} · {preset.voiceId} · {preset.rights.declaration} · {preset.rights.reference}
-          </li>)}</ul>
-          <details><summary>{zh ? '查看完整演法与服务能力' : 'Review exact performance and service capabilities'}</summary>
-            <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.voiceDraft.requirements, null, 2)}</pre>
-          </details>
-        </details>}
-        {approval.avgAuthoring.voiceDraft.processing ? <details open>
-          <summary>{zh ? '本地配音音量设置' : 'Local voice volume settings'}</summary>
-          <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.voiceDraft.processing, null, 2)}</pre>
-        </details> : approval.avgAuthoring.voiceDraft.change === 'processing' && <p>{zh ? '清除已有配音音量设置。' : 'Clear the saved voice volume settings.'}</p>}
-      </div>}
-      {avgRecovery && <div className="space-y-2">
-        <p>{zh ? '原制作版本' : 'Original build'} #{avgRecovery.buildId} · {zh ? '修订' : 'Revision'} {avgRecovery.buildRevision}</p>
-        <p>{avgRecovery.declaration}</p>
-        {avgRecovery.maximumVoiceRequests == null
-          ? <p>{zh ? '另行确认开始后，图片允许的最高请求数' : 'Maximum image requests after a separate start approval'} · {avgRecovery.maximumImageRequests}</p>
-          : <p>{zh ? '另行确认开始后，配音和图片允许的最高请求数' : 'Maximum voice and image requests after a separate start approval'}
-            {' · '}{avgRecovery.maximumVoiceRequests} / {avgRecovery.maximumImageRequests}</p>}
-        <ul className="max-h-64 space-y-2 overflow-auto">
-          {avgRecovery.items.map(item => <li key={`${item.kind}:${item.requirementKey}`}>
-            <p>{item.label} · {item.retained ? (zh ? '保留原件' : 'Retain original') : (zh ? '重做' : 'Regenerate')}
-              {item.voiceId && ` · ${item.voiceId}`}</p>
-            {item.kind === 'voice' && <p>{zh ? '原始费用' : 'Original cost'} · {item.costUsd == null ? (zh ? '未知' : 'Unknown') : `USD ${item.costUsd}`}</p>}
-            {item.retained && <AvgRecoveryOriginal app={app} operationId={approval.operationId} item={item} zh={zh}
-              onViewed={key => setAvgRecoveryViewed(loaded => new Set([...loaded, key]))} />}
-          </li>)}
-        </ul>
-      </div>}
-      {approval.avgAuthoring.visualPreparation && <div className="space-y-2 break-words">
-        <p>{zh ? '原视觉方案' : 'Original visual Brief'} V{approval.avgAuthoring.visualPreparation.version}
-          {approval.avgAuthoring.visualPreparation.sourceBuildId != null && ` · Build #${approval.avgAuthoring.visualPreparation.sourceBuildId}`}</p>
-        <code className="break-all">{approval.avgAuthoring.visualPreparation.sourceBriefHash}</code>
-        {approval.avgAuthoring.visualPreparation.requirements?.map(item => <p key={item.key}>{item.label}</p>)}
-        {approval.avgAuthoring.visualPreparation.plan
-          ? <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.visualPreparation.plan, null, 2)}</pre>
-          : <p>{zh ? '本地加工设置为空' : 'No local processing is configured'}</p>}
-        {approval.avgAuthoring.visualPreparation.budget && <p>
-          {zh ? '图片请求上限' : 'Image request limit'} · {approval.avgAuthoring.visualPreparation.budget.maximumMediaCalls}
-        </p>}
-      </div>}
-      {approval.avgAuthoring.retainedStageImages && <div className="space-y-2">
-        <p>Build #{approval.avgAuthoring.retainedStageImages.buildNumber} · {approval.avgAuthoring.retainedStageImages.preparesBrief
-          ? (zh ? '沿用图片并准备零生成调用方案' : 'Keep the images and prepare a zero-generation Brief')
-          : (zh ? '沿用图片并结束已使用的批次' : 'Keep the images and retire the consumed batch')}</p>
-        <ul className="max-h-48 overflow-auto">{approval.avgAuthoring.retainedStageImages.images.map(item => <li key={item.assetKey} className="break-all">
-          <p>{item.label}</p>
-          <p>{zh ? '演出文件' : 'Stage file'} · <code>{item.bytesHash}</code></p>
-          <p>{zh ? '原工件' : 'Original artifact'} · <code>{item.artifactHash}</code></p>
-        </li>)}</ul>
-      </div>}
-      {approval.avgAuthoring.artifact && <div>
-        <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>
-        <code className="text-xs">{approval.avgAuthoring.artifact.hash}</code>
-        {approval.avgAuthoring.artifact.mediaReview === 'visual' && <p>{zh ? '请核对这份记录是否准确反映你对原图、加工图和参考图的实际观察。'
-          : 'Confirm that this record reflects your actual observations of the original, processed and reference images.'}</p>}
-        {approval.avgAuthoring.artifact.mediaReview === 'audio' && <AvgAudioApproval app={app} operationId={approval.operationId}
-          onReady={setAvgAuditionReady} zh={zh} />}
-        <p>{approval.avgAuthoring.artifact.declaration}</p>
-        {approval.avgAuthoring.artifact.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.artifact.json}</pre>}
-      </div>}
-      {approval.avgAuthoring.assemblyBuild && <div>
-        <p>Build #{approval.avgAuthoring.assemblyBuild.buildNumber}</p>
-        <code className="text-xs">{approval.avgAuthoring.assemblyBuild.hash}</code>
-        {approval.avgAuthoring.assemblyBuild.acceptedInputs != null && <p>{zh ? '已采用的输入项' : 'Adopted inputs'} {approval.avgAuthoring.assemblyBuild.acceptedInputs}</p>}
-      </div>}
-      {approval.avgAuthoring.media && <div>
-        <p>{approval.avgAuthoring.media.name} · {approval.avgAuthoring.media.kind}</p>
-        {approval.avgAuthoring.media.change && <p>{approval.avgAuthoring.media.change === 'remove'
-          ? (zh ? '从当前组装移出。原件仍归此作品。' : 'Remove from this assembly. The original stays with this Work.')
-          : (zh ? '把这份原件用于当前组装草稿。' : 'Use this original in the current assembly draft.')}</p>}
-        {approval.avgAuthoring.media.hash && <code className="text-xs">{approval.avgAuthoring.media.hash}</code>}
-        <p>{approval.avgAuthoring.media.license}</p>
-        {approval.avgAuthoring.media.altText && <p>{approval.avgAuthoring.media.altText}</p>}
-        {approval.avgAuthoring.media.characterTag && <p>{approval.avgAuthoring.media.characterTag}</p>}
-      </div>}
-      {approval.avgAuthoring.prototype && <div>
-        <p>Build #{approval.avgAuthoring.prototype.buildNumber}</p>
-        <code className="text-xs">{approval.avgAuthoring.prototype.previewHash}</code>
-        {approval.avgAuthoring.prototype.route ? <>
-          <p>{zh ? '完整试玩存档' : 'Completed playtest save'} #{approval.avgAuthoring.prototype.route.sessionId} · {approval.avgAuthoring.prototype.route.endingKey}</p>
-          <p>{zh ? '路线选择次数' : 'Route choices'} {approval.avgAuthoring.prototype.route.choiceCount}</p>
-        </> : <p>{zh ? '需实际解码的冻结媒资' : 'Frozen media to decode'} {approval.avgAuthoring.prototype.assetCount}</p>}
-      </div>}
-      {approval.avgAuthoring.choices && <ul>{approval.avgAuthoring.choices.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>}
-      {approval.avgAuthoring.source && <div>
-        <p>{approval.avgAuthoring.source.label}</p>
-        <code className="text-xs">{approval.avgAuthoring.source.hash}</code>
-        <p>{[approval.avgAuthoring.source.authorName, approval.avgAuthoring.source.license].filter(Boolean).join(' · ')}</p>
-        {approval.avgAuthoring.source.attribution && <p>{approval.avgAuthoring.source.attribution}</p>}
-        {approval.avgAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
-      </div>}
-    </div>}
-    {approval.adventureAuthorReview && <div className="mt-2 space-y-1 break-words text-sm">
-      <p className="font-medium">{approval.adventureAuthorReview.title}</p>
-      <p>{zh ? '制作版本' : 'Build'} {approval.adventureAuthorReview.buildNumber} · {approval.adventureAuthorReview.artifactKey} v{approval.adventureAuthorReview.version}</p>
-      {approval.adventureAuthorReview.label && <p>{approval.adventureAuthorReview.label}</p>}
-      {approval.adventureAuthorReview.license && <p>{zh ? '许可' : 'License'} · {approval.adventureAuthorReview.license}</p>}
-      <p className="break-all"><code>{approval.adventureAuthorReview.contentHash}</code></p>
-      {approval.adventureAuthorReview.action && <>
-        <p>{zh ? ({ lock: '锁定图片', unlock: '解锁图片', regenerate: '按原评审意见准备重生成', 'upload-replacement': '上传作者原图替换' })[approval.adventureAuthorReview.action]
-          : ({ lock: 'Lock image', unlock: 'Unlock image', regenerate: 'Prepare regeneration from the author review', 'upload-replacement': 'Replace with an original author image' })[approval.adventureAuthorReview.action]}</p>
-        {approval.adventureAuthorReview.reason && <p>{approval.adventureAuthorReview.reason}</p>}
-        <p>{zh ? '此操作会创建新的制作版本。' : 'This action creates a child Build.'}</p>
-      </>}
-      {adventureReplacement && <div className="mt-2 space-y-1">
-        <p>{zh ? '新图片许可' : 'Replacement license'} · {adventureReplacement.license}</p>
-        <p>{zh ? '权利声明' : 'Rights declaration'} · {adventureReplacement.declaration}</p>
-        {adventureReplacement.attribution && <p>{zh ? '署名' : 'Attribution'} · {adventureReplacement.attribution}</p>}
-        {adventureReplacement.altText && <p>{zh ? '替代文本' : 'Alternative text'} · {adventureReplacement.altText}</p>}
-        <p>{zh ? '允许商用' : 'Commercial use'} · {adventureReplacement.commercialUse ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
-        <p>{zh ? '允许再分发' : 'Redistribution'} · {adventureReplacement.redistribution ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
-      </div>}
-    </div>}
-    {adventureRevision && <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
-      {!approval.selectAdventureContentRevisionFile && <p>{adventureRevision.title} · {zh ? '原制作版本' : 'Original Build'} {adventureRevision.buildNumber}</p>}
-      <p>{zh ? '保留原有插图，新版本须重新审图和试玩。' : 'Keep these illustrations and require a separate visual review and playtest for the new Build.'}</p>
-      <ul>{adventureRevision.images.map(image => <li key={image.artifactKey}>
-        {image.artifactKey} · <code>{image.contentHash}</code>
-      </li>)}</ul>
-      {adventureRevision.changes.map(({ revision, proposedHash }) => <details key={revision.artifactKey}>
-        <summary>{revision.artifactKey} · {revision.note}</summary>
-        <p>{zh ? '原稿校验值' : 'Original hash'} · <code>{revision.expectedArtifactHash}</code></p>
-        <p>{zh ? '修订校验值' : 'Revision hash'} · <code>{proposedHash}</code></p>
-        <pre className="whitespace-pre-wrap">{revision.authorDraftJson}</pre>
-      </details>)}
-    </div>}
-    {adventureVisual && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{zh ? '逐图确认' : 'Review each image'} · {reviewImagesViewed.size}/{adventureVisual.assets.length}</legend>
-      <p>{adventureVisual.title} · {zh ? '制作版本' : 'Build'} {adventureVisual.buildNumber}</p>
-      <div className="max-h-80 space-y-2 overflow-auto">
-        {adventureVisual.assets.map(asset => <VisualApprovalImage key={asset.assetKey} imageKey={asset.assetKey}
-          asset={asset} app={app} operationId={approval.operationId} zh={zh}
-          onViewed={key => setReviewImagesViewed(current => current.has(key) ? current : new Set([...current, key]))} />)}
-      </div>
-      <label className="flex items-start gap-2">
-        <input type="checkbox" disabled={!adventureImagesComplete} checked={visualInspectionConfirmed}
-          onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
-        {zh ? '我已查看每张原图，确认所列接受和退回决定。' : 'I inspected every original and confirm the listed decisions.'}
-      </label>
-    </fieldset>}
-    {approval.adventurePlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.adventurePlayer.title}</p>
-      <p>{approval.adventurePlayer.location} · #{approval.adventurePlayer.baseSequence}</p>
-      {approval.adventurePlayer.target && <p>{approval.adventurePlayer.target}</p>}
-      {approval.adventurePlayer.continuingChoice && <p>{zh ? '继续已结算行动对应的叙事选择' : 'Continue the narrative choice for the settled action'}</p>}
-      {approval.adventurePlayer.entryCount != null && <p>{zh ? '日志条数' : 'Journal entries'} {approval.adventurePlayer.entryCount}</p>}
-      {approval.adventurePlayer.detail && <p>{approval.adventurePlayer.detail}</p>}
-      {approval.adventurePlayer.branchCount != null && <p>{zh ? '保留独立分支' : 'Independent branches kept'} {approval.adventurePlayer.branchCount}</p>}
-      {approval.adventurePlayer.modelTask === 'intent' && <p>{zh ? '根据玩家的输入解释行动' : 'Interpret the player’s input as an action'}</p>}
-      {approval.adventurePlayer.modelTask === 'narration' && <p>{zh ? '叙述最近一次已完成的原生行动' : 'Narrate the last settled native action'}</p>}
-      {approval.adventurePlayer.modelDecision === 'adopt' && <p>{zh ? '采纳候选' : 'Adopt candidate'}</p>}
-      {approval.adventurePlayer.modelDecision === 'discard' && <p>{zh ? '放弃候选' : 'Discard candidate'}</p>}
-    </div>}
-    {approval.adventurePackage && <div className="mt-2 space-y-1 text-sm">
-      <p className="font-medium">{approval.adventurePackage.title} · v{approval.adventurePackage.releaseVersion}</p>
-      {'format' in approval.adventurePackage ? <>
-        <p>{approval.adventurePackage.format === 'web-zip'
-          ? (zh ? '独立网页游戏 ZIP' : 'Standalone web game ZIP')
-          : (zh ? '文字冒险社区包 JSON' : 'Text adventure community JSON')}</p>
-        <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.adventurePackage.candidateHash}</code></p>
-      </> : <>
-        <p>{zh ? '将删除的本地存档' : 'Local saves to remove'} {approval.adventurePackage.saveCount}</p>
-        <p>{zh ? '受影响的媒资引用' : 'Affected media assets'} {approval.adventurePackage.mediaCount}</p>
-      </>}
-    </div>}
-    {approval.chatAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.chatAuthoring.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatAuthoring.revision}</p>
-      {approval.chatAuthoring.cardIdentity && <><p>{zh ? '本体验中的人物身份' : 'Character identity in this experience'}</p>
-        <p>{approval.chatAuthoring.cardIdentity}</p></>}
-      {approval.chatAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.settings, null, 2)}</pre>}
-      {approval.chatAuthoring.source && <div>
-        <p>{approval.chatAuthoring.source.label}</p>
-        <code className="text-xs">{approval.chatAuthoring.source.hash}</code>
-        <p>{[approval.chatAuthoring.source.authorName, approval.chatAuthoring.source.license].filter(Boolean).join(' · ')}</p>
-        {approval.chatAuthoring.source.attribution && <p>{approval.chatAuthoring.source.attribution}</p>}
-        {approval.chatAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
-      </div>}
-      {approval.chatAuthoring.disclosure && <p>{zh ? '此次披露项目数' : 'Items in this disclosure'} {approval.chatAuthoring.disclosure.count}</p>}
-      {approval.chatAuthoring.review && <>
-        <code className="text-xs">{approval.chatAuthoring.review.projectionHash}</code>
-        <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.review.decisions, null, 2)}</pre>
-      </>}
-    </div>}
-    {approval.chatConsultation && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.chatConsultation.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatConsultation.revision}
-        {approval.chatConsultation.runId && ` · #${approval.chatConsultation.runId}`}</p>
-      {approval.chatConsultation.question && <p>{approval.chatConsultation.question}</p>}
-      {approval.chatConsultation.priorRunId && <p>{zh ? '承接会谈' : 'Continue consultation'} #{approval.chatConsultation.priorRunId}</p>}
-      {approval.chatConsultation.fragments?.map(fragment => <blockquote key={fragment.key} className="border-l-2 pl-2">{fragment.value}</blockquote>)}
-      {!!approval.chatConsultation.history?.length && <pre>{JSON.stringify(approval.chatConsultation.history, null, 2)}</pre>}
-      {approval.chatConsultation.answer && <p>{approval.chatConsultation.answer}</p>}
-      {approval.chatConsultation.changes && <pre>{JSON.stringify(approval.chatConsultation.changes, null, 2)}</pre>}
-      {approval.chatConsultation.responseHash && <code className="text-xs">{approval.chatConsultation.responseHash}</code>}
-      {approval.chatConsultation.legacyTurns !== undefined && <p>{zh ? '此次披露轮数' : 'Turns in this disclosure'} {approval.chatConsultation.legacyTurns}</p>}
-    </div>}
-    {approval.chatBuild && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.chatBuild.title} · #{approval.chatBuild.buildNumber}</p>
-      {approval.chatBuild.previewHash && <code className="text-xs">{approval.chatBuild.previewHash}</code>}
-      {approval.chatBuild.page && <p>{({ characters: zh ? '人物快照' : 'Character snapshots', scenes: zh ? '场景与规则' : 'Scenes and rules',
-        media: zh ? '人物与场景素材' : 'Character and scene media' })[approval.chatBuild.page]}</p>}
-      {approval.chatBuild.asset && <p>{approval.chatBuild.asset.name} · {approval.chatBuild.asset.source} · {approval.chatBuild.asset.license}</p>}
-      {approval.chatBuild.opening && <>
-        <p className="font-medium">{approval.chatBuild.opening.title}</p><p>{approval.chatBuild.opening.pitch}</p>
-        <details><summary>{zh ? '查看开场局面和知情范围' : 'Inspect the opening and who knows each fact'}</summary>
-          <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatBuild.opening.situation, null, 2)}</pre>
-        </details>
-      </>}
-      {chatPictures?.map(({ asset, original, uses }) => <article key={asset.assetKey} className="space-y-1 rounded border border-border p-2">
-        <p className="font-medium">{asset.name}</p>
-        <p>{uses.map(use => `${use.subject} · ${({ avatar: zh ? '头像' : 'Avatar', portrait: zh ? '在场立绘' : 'Portrait',
-          background: zh ? '场景背景' : 'Scene background' })[use.kind]}`).join(' / ')}</p>
-        <ChatBuildOriginalImage original={original} alt={asset.altText} onLoad={() => setChatImagesViewed(previous => new Set([...previous, asset.assetKey]))}
-          onError={() => setChatImagesViewed(previous => new Set([...previous].filter(key => key !== asset.assetKey)))} />
-        <p>{asset.source} · {asset.license}</p>
-      </article>)}
-    </div>}
-    {chatPictures && <label className="mt-3 flex items-start gap-2 text-sm">
-      <input type="checkbox" className="mt-1" disabled={!chatPicturesComplete} checked={visualInspectionConfirmed}
-        onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
-      {zh ? '我已查看每张原图，并确认来源、许可和对应角色或场景用途。' : 'I inspected each original image and confirmed its source, license, and role or scene use.'}
-    </label>}
-    {approval.chatExperience && <div className="mt-2 max-h-60 space-y-1 overflow-auto break-words text-sm">
-      <p className="font-medium">{approval.chatExperience.label} · {zh ? '版本' : 'Version'} {approval.chatExperience.releaseVersion}</p>
-      <code className="text-xs">{approval.chatExperience.releaseHash}</code>
-      <ChatExperienceSummary summary={approval.chatExperience.summary} zh={zh} />
-    </div>}
-    {approval.chatUpgrade && <div className="mt-2 max-h-60 space-y-1 overflow-auto break-words text-sm">
-      <p className="font-medium">{approval.chatUpgrade.title}</p>
-      <p>{zh ? '原存档' : 'Original save'} · {approval.chatUpgrade.sourceTitle} · #{approval.chatUpgrade.sourceSequence}</p>
-      <p>{zh ? '目标发行' : 'Target release'} · {approval.chatUpgrade.targetTitle}</p>
-      <code className="text-xs">{approval.chatUpgrade.compatibility.targetReleaseHash}</code>
-      {!!approval.chatUpgrade.compatibility.changes.length && <p>{approval.chatUpgrade.compatibility.changes.map(change => ({
-        title: zh ? '作品名称' : 'Title', description: zh ? '作品介绍' : 'Description', pictures: zh ? '图片' : 'Pictures',
-        'release-metadata': zh ? '版本说明' : 'Release notes',
-      })[change]).join(' · ')}</p>}
-    </div>}
-    {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.townAuthoring.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.townAuthoring.revision}</p>
-      {approval.townAuthoring.note && <p>{approval.townAuthoring.note}</p>}
-      {approval.townAuthoring.turnCount != null && <p>{zh ? '会谈轮数' : 'Conversation turns'} {approval.townAuthoring.turnCount}</p>}
-      {approval.townAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.townAuthoring.settings, null, 2)}</pre>}
-      {approval.townAuthoring.source && <div>
-        <p>{approval.townAuthoring.source.label}</p>
-        <code className="text-xs">{approval.townAuthoring.source.hash}</code>
-        <p>{[approval.townAuthoring.source.authorName, approval.townAuthoring.source.license].filter(Boolean).join(' · ')}</p>
-        {approval.townAuthoring.source.attribution && <p>{approval.townAuthoring.source.attribution}</p>}
-        {approval.townAuthoring.source.warnings?.map((warning, index) => <p key={index}>{warning}</p>)}
-      </div>}
-      {approval.townAuthoring.selection && <div>
-        <p>{approval.townAuthoring.selection.label}</p>
-        <ul>{approval.townAuthoring.selection.selectedLabels.map((label, index) => <li key={index}>{label}</li>)}</ul>
-      </div>}
-    </div>}
-    {approval.townBuild && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.townBuild.title}</p>
-      <p>{zh ? '制作版本' : 'Build'} {approval.townBuild.buildNumber}</p>
-      <code className="text-xs">{approval.townBuild.previewHash}</code>
-      {approval.townBuild.page && <p>{zh ? ({
-        characters: '居民与初始关系', schedule: '居民日程与事件', media: '小镇与设施', 'media-all': '素材管理',
-      })[approval.townBuild.page] : approval.townBuild.page}</p>}
-      {approval.townBuild.asset && <p>{approval.townBuild.asset.name} · {approval.townBuild.asset.mimeType} · {approval.townBuild.asset.license}</p>}
-      {approval.townBuild.lanes && <p>{approval.townBuild.lanes.join(' · ')}</p>}
-      {approval.townBuild.instruction && <p>{approval.townBuild.instruction}</p>}
-    </div>}
-    {approval.townPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p className="font-medium">{approval.townPlayer.title}</p>
-      <p>{zh ? `第 ${approval.townPlayer.day} 天` : `Day ${approval.townPlayer.day}`} · {approval.townPlayer.slot} · #{approval.townPlayer.baseSequence}</p>
-      <p>{(zh && ({ enter: '进入小镇', move: '前往地点', act: '执行行动', wait: '等待或休息', event: '触发生活事件',
-        offline: '推进离线演化', 'major-change': '决定重大变化', history: '披露公开档案', checkpoint: '保存检查点',
-        fork: '创建存档分支', send: '发送消息', integrate: '记录实际对话', 'reply-generate': '生成居民回复',
-        'reply-candidate': '核对居民回复', 'reply-end': '结束回复运行', 'director-generate': '委托小镇导演',
-        'director-candidate': '核对导演提议', 'director-response': '披露导演原答', 'director-end': '结束导演运行',
-        'remove-save': '删除小镇存档', media: '披露冻结媒资' } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
-        {approval.townPlayer.target && ` · ${approval.townPlayer.target}`}{approval.townPlayer.detail && ` · ${approval.townPlayer.detail}`}</p>
-      {approval.townPlayer.days != null && <p>{zh ? `推进 ${approval.townPlayer.days} 个游戏日` : `Advance ${approval.townPlayer.days} in-game days`}</p>}
-      {approval.townPlayer.branchCount != null && <p>{zh ? `删除存档后保留 ${approval.townPlayer.branchCount} 个独立分支` : `Keep ${approval.townPlayer.branchCount} independent branches after deleting the save`}</p>}
-      {approval.townPlayer.note && <p>{approval.townPlayer.note}</p>}
-      {approval.townPlayer.digestCount != null && <p>{zh ? `${approval.townPlayer.digestCount} 份日记 · ${approval.townPlayer.messageCount} 条可见消息` : `${approval.townPlayer.digestCount} daily records · ${approval.townPlayer.messageCount} visible messages`}</p>}
-    </div>}
-    {approval.chatPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.chatPlayer.scene} · #{approval.chatPlayer.baseSequence}</p>
-      {approval.chatPlayer.action === 'history' && <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p>}
-      {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? '检查点名称' : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
-      {approval.chatPlayer.action === 'fork' && <p>{zh ? '新存档名称' : 'New save title'} · {approval.chatPlayer.saveName}</p>}
-      {approval.chatPlayer.action === 'remove-save' && <p>{approval.chatPlayer.saveName} · {zh
-        ? `保留 ${approval.chatPlayer.branchCount ?? 0} 个独立分支` : `Keep ${approval.chatPlayer.branchCount ?? 0} independent branches`}</p>}
-      {approval.chatPlayer.sceneChange && <>
-        <p>{zh ? ({ start: '打开场景', end: '结束场景并跳过记忆整理', presence: approval.chatPlayer.sceneChange.present ? '让角色回归' : '让角色离场',
-          choice: '选择剧情链接', fixed: '使用经典互动选项' })[approval.chatPlayer.sceneChange.kind] : ({ start: 'Open scene', end: 'End scene and skip memory curation',
-          presence: approval.chatPlayer.sceneChange.present ? 'Bring character back' : 'Let character leave', choice: 'Choose narrative link',
-          fixed: 'Use the classic interaction option' })[approval.chatPlayer.sceneChange.kind]}
-          {' · '}{approval.chatPlayer.sceneChange.label}</p>
-        {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
-      </>}
-      {approval.chatPlayer.media && <>
-        <p>{approval.chatPlayer.media.name} · {approval.chatPlayer.media.mimeType} · {approval.chatPlayer.media.byteSize} bytes</p>
-        <p>{approval.chatPlayer.media.assetHash}</p>
-      </>}
-      {approval.chatPlayer.visuals?.slots && <>
-        <p>{zh ? `本次新增 ${approval.chatPlayer.visuals.slots.length} 个图片请求` : `${approval.chatPlayer.visuals.slots.length} new image requests`}</p>
-        {approval.chatPlayer.visuals.slots.map((slot, index) => <p key={`${slot.kind}-${index}`}>{zh ? ({ background: '背景', cg: '剧情画面', 'character-expression': '角色立绘' })[slot.kind] : slot.kind} · {slot.label}</p>)}
-        {approval.chatPlayer.visuals.retryFailed && <p>{zh ? '允许重新请求已确认失败的图片' : 'Retry confirmed image failures'}</p>}
-        {!!approval.chatPlayer.visuals.recoverable && <p>{zh ? `补齐 ${approval.chatPlayer.visuals.recoverable} 个原请求的回执` : `Finish ${approval.chatPlayer.visuals.recoverable} retained receipts`}</p>}
-      </>}
-      {approval.chatPlayer.visuals?.paused !== undefined && <p>{approval.chatPlayer.visuals.paused ? (zh ? '暂停本存档的自动配图' : 'Pause automatic images for this save') :
-        (zh ? '恢复本存档的自动配图' : 'Resume automatic images for this save')}</p>}
-      {approval.chatPlayer.voice && <p>{approval.chatPlayer.voice.kind === 'volume'
-        ? (zh ? '此设备所有角色聊天的音量' : 'Voice volume for all chats on this device')
-        : (zh ? `仅此版本的 ${approval.chatPlayer.voice.role}` : `${approval.chatPlayer.voice.role} in this version`)} · {approval.chatPlayer.voice.label || (zh ? '设备默认音色' : 'Default device voice')}
-        {approval.chatPlayer.voice.local === false && ` · ${zh ? '网络音色' : 'Network voice'}`}</p>}
-      {approval.chatPlayer.action === 'generate-reply' && <>
-        <p>{zh ? '回复角色' : 'Speaking character'} · {approval.chatPlayer.audience?.join('、')}</p>
-        <p>{zh ? '最多调用一次，输出上限' : 'One model call, output limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>
-        <p>{approval.chatPlayer.text}</p>
-      </>}
-      {approval.chatPlayer.action === 'review-reply' && <>
-        <p>{approval.chatPlayer.decision === 'adopt' ? (zh ? '采用此回复' : 'Adopt this reply')
-          : approval.chatPlayer.decision === 'discard' ? (zh ? '放弃此回复' : 'Discard this reply')
-            : (zh ? '读取此回复候选' : 'Read this reply candidate')} · {approval.chatPlayer.audience?.join('、')}</p>
-        <p>{approval.chatPlayer.text}</p>
-      </>}
-      {approval.chatPlayer.action === 'narrative-compare' && <>
-        <p>{zh ? '行动角色' : 'Acting character'} · {approval.chatPlayer.narrativeActor}</p>
-        {approval.chatPlayer.narrativeSource && <p>{zh ? ({ 'scene-start': '开场', 'player-response': '回复玩家消息', continue: '继续演绎',
-          return: '返回会话', resume: '补齐原轮次' })[approval.chatPlayer.narrativeSource] : approval.chatPlayer.narrativeSource}</p>}
-        <p>{zh ? '对话角色' : 'Conversation participants'} · {approval.chatPlayer.audience?.join('、')}</p>
-        {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
-        <p>{zh ? '生成上限' : 'Generation limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>
-        {approval.chatPlayer.narrativeReviewer && <p>{zh ? '独立审查模型' : 'Independent review model'} · {approval.chatPlayer.narrativeReviewer.model} · {approval.chatPlayer.narrativeReviewer.provider}
-          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
-      </>}
-      {approval.chatPlayer.narrativeActor && approval.chatPlayer.narrativeOptions && <p>{approval.chatPlayer.narrativeActor}</p>}
-      {approval.chatPlayer.narrativeOptions?.map(option => <p key={option.key}>{option.key} · {option.text}</p>)}
-      {approval.chatPlayer.narrativeRunId !== undefined && <p>{zh ? '原运行' : 'Original run'} #{approval.chatPlayer.narrativeRunId}</p>}
-      {approval.chatPlayer.memoryRunId !== undefined && <p>{zh ? '原运行' : 'Original run'} #{approval.chatPlayer.memoryRunId}</p>}
-      {approval.chatPlayer.action === 'memory-generate' && <>
-        <p>{zh ? '整理记忆的角色' : 'Character whose memory is reviewed'} · {approval.chatPlayer.audience?.join('、')}</p>
-        <p>{zh ? '生成上限' : 'Generation limit'} · {approval.chatPlayer.maxOutputTokens} tokens</p>
-        {approval.chatPlayer.narrativeReviewer && <p>{zh ? '独立审查模型' : 'Independent review model'} · {approval.chatPlayer.narrativeReviewer.model} · {approval.chatPlayer.narrativeReviewer.provider}
-          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
-      </>}
-      {(approval.chatPlayer.action === 'narrative-resume-review' || approval.chatPlayer.action === 'memory-resume-review') && <p>{approval.chatPlayer.maxOutputTokens
-        ? `${zh ? '剩余一次审查调用' : 'One review call remains'} · ${approval.chatPlayer.maxOutputTokens} tokens`
-        : zh ? '使用已保存的审查答复' : 'Use the retained review response'}</p>}
-      {approval.chatPlayer.record && <>
-        <p>{zh ? ({ memory: '记忆', relationship: '关系', commitment: '约定' })[approval.chatPlayer.record.kind] : approval.chatPlayer.record.kind}
-          {' · '}{approval.chatPlayer.record.label}{approval.chatPlayer.record.participant && ` · ${approval.chatPlayer.record.participant}`}
-          {approval.chatPlayer.record.count !== undefined && ` · ${approval.chatPlayer.record.count}`}</p>
-        <p>{approval.chatPlayer.record.identity}</p>
-        {approval.chatPlayer.record.change && <p>{zh ? ({ accept: '采用', reject: '拒绝', disable: '停用', enable: '恢复使用', revoke: '撤回',
-          pin: '固定', unpin: '取消固定', correct: '依据原话修正' })[approval.chatPlayer.record.change] : approval.chatPlayer.record.change}</p>}
-        {approval.chatPlayer.record.text && <p>{approval.chatPlayer.record.text}</p>}
-        {approval.chatPlayer.record.evidence && <p>{zh ? '摘录' : 'Excerpt'} · {approval.chatPlayer.record.evidence}</p>}
-        {approval.chatPlayer.record.reason && <p>{zh ? '修正原因' : 'Correction reason'} · {approval.chatPlayer.record.reason}</p>}
-        {approval.chatPlayer.record.sources?.map(source => <blockquote key={source.messageId}>{source.speaker} · {source.text}</blockquote>)}
-      </>}
-      {approval.chatPlayer.draftRevision !== undefined && <p>{zh ? '原草稿修订' : 'Original draft revision'} #{approval.chatPlayer.draftRevision}</p>}
-      {(approval.chatPlayer.action === 'send' || approval.chatPlayer.draftRevision !== undefined) && <>
-        <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
-          : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
-        <p>{approval.chatPlayer.text}</p>
-      </>}
-    </div>}
-    {approval.ttrpgScripted && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.ttrpgScripted.title} · #{approval.ttrpgScripted.sequence}</p>
-      <p>{({ owner: ['本机作者', 'Local author'], host: ['真人主持席', 'Human host seat'],
-        player: ['真人玩家席', 'Human player seat'], spectator: ['公开旁观', 'Public spectator'] })[approval.ttrpgScripted.role][zh ? 0 : 1]}
-        {approval.ttrpgScripted.name && ` · ${approval.ttrpgScripted.name}`}</p>
-      <p>{({ read: ['读取此席位的桌面', 'Read the tabletop for this seat'], 'configure-seat': ['配置指定席位', 'Configure the selected seat'],
-        'session-zero': ['确认原生开团约定', 'Confirm the native opening agreement'], 'scene-open': ['进入指定场景', 'Open the selected scene'],
-        'character-options': ['披露此角色的当前车卡资料', 'Disclose this character’s current builder data'],
-        'character-build': ['保存下列角色卡内容', 'Save the character card shown below'],
-        'character-grow': ['按冻结规则使用角色成长点', 'Spend the character’s growth points under the frozen rules'],
-        'media-list': ['披露此席位可见的媒资槽位和请求', 'Disclose the media slots and requests visible to this seat'],
-        'media-read': ['披露所选媒资槽位的原始图片', 'Disclose the original image for the selected media slot'],
-        'media-generate': ['按冻结视觉设定生成此槽位图片', 'Generate an image for this slot under the frozen visual design'],
-        'media-resume': ['继续原图片请求', 'Resume the original image request'],
-        'media-retry': ['重试失败的原图片请求', 'Retry the failed original image request'],
-        'media-cancel': ['取消原图片请求', 'Cancel the original image request'],
-        action: ['按冻结规则提交此行动', 'Submit the action under the frozen rules'], respond: ['记入本人回应', 'Record this seat’s response'],
-        'intent-disposition': ({ cancelled: ['撤回并记录这项行动', 'Withdraw and record this action'],
-          'queued/deferred': ['延迟并记录这项行动', 'Defer and record this action'], interrupted: ['记录主持裁定打断', 'Record the host’s interruption'] })[approval.ttrpgScripted.disposition ?? 'cancelled'],
-        'choose-consequence': ['确认指定后果', 'Choose the selected consequence'],
-        'gm-effect-apply': ['一次提交下列行动后果', 'Commit the listed action consequences together'],
-        'gm-effect-propose': ['向指定席位提出下列互斥后果', 'Offer the listed alternatives to the selected seat'],
-        'gm-narration': approval.ttrpgScripted.narrationSource === 'human' ? ['提交真人叙述', 'Submit the human narration'] : ['使用规则旁白', 'Use narration from the rule result'],
-        'gm-clue': ['按所选范围披露线索', 'Disclose the clue to the selected audience'],
-        'gm-rest': ['为已确认的队伍完成规则化休息', 'Complete the rules-defined party rest'],
-        'gm-campaign-start': ['宣布长期战役本场开始', 'Start this campaign session'],
-        'gm-campaign-complete': ['结束本场并保存下列公开回顾', 'Complete this session and save the public recap below'],
-        'gm-campaign-roster': ['调整下场的活动角色编组', 'Change the roster for the next session'],
-        'gm-campaign-supplement': ['激活当前发布的补充包', 'Activate a supplement for this release'],
-        'gm-campaign-world-candidate': ['提交世界引擎复审候选', 'Record a candidate for World Engine review'],
-        'gm-campaign-world-decision': ['确认所选世界候选的复审决定', 'Confirm the review decision for the selected world candidate'],
-        'gm-campaign-version-plan': ['冻结下一发布的续团计划', 'Record a continuation plan for the next release'],
-        inventory: approval.ttrpgScripted.inventoryAction ? ({ grant: ['授予物品', 'Grant the item'], transfer: ['转移物品', 'Transfer the item'],
-          use: ['使用一次', 'Use the item once'], equip: ['装备', 'Equip the item'], unequip: ['卸下装备', 'Unequip the item'],
-          attune: ['绑定物品', 'Attune to the item'], repair: ['修理一点耐久', 'Repair one point of durability'],
-          damage: ['扣除一点耐久', 'Remove one point of durability'], remove: ['移除整组物品', 'Remove the full stack'] })[approval.ttrpgScripted.inventoryAction]
-          : ['更新指定物品', 'Update the selected item'],
-        tabletop: ['更新当前棋盘', 'Update the current tabletop'],
-        safety: approval.ttrpgScripted.detail === 'paused' ? ['使用安全暂停', 'Pause the tabletop'] : ['从安全暂停恢复', 'Resume the tabletop'],
-        ending: ['采用可达结局', 'Complete the available ending'],
-        'kp-generate': ['根据原生规则结果生成主持候选', 'Generate a narration candidate from the native rule result'],
-        'kp-candidate': ['披露指定主持候选', 'Disclose the selected narration candidate'],
-        'kp-original': ['披露指定模型原答', 'Disclose the selected original model response'],
-        'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
-        'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'],
-        'decision-generate': ({ director: ['根据当前规则回执生成导演候选', 'Generate a director decision from the current rule receipt'],
-          'private-guidance': ['为本人席位生成私密指引', 'Generate private guidance for this seat'],
-          'npc-action': ['为当前 NPC 生成行动候选', 'Generate an action candidate for the current NPC'],
-          'companion-action': ['为当前同伴生成行动候选', 'Generate an action candidate for the current companion'] })[approval.ttrpgScripted.decisionKind ?? 'director'],
-        'decision-candidate': ['披露下列决策候选', 'Disclose the selected decision candidate'],
-        'decision-original': ['披露指定决策的模型原答', 'Disclose the exact original decision response'],
-        'decision-adopt': ['采用下列决策候选', 'Adopt the decision shown below'],
-        'decision-reject': ['退回下列决策候选', 'Reject the decision shown below'],
-        'continuation-preview': ['披露续团迁移计划', 'Disclose the continuation plan'],
-        'continuation-create': ['确认迁移计划并创建独立存档', 'Confirm the plan and create an independent save'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
-      {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
-      {approval.ttrpgScripted.tabletopOperation && <p>{(() => {
-        const operation = approval.ttrpgScripted.tabletopOperation
-        switch (operation.kind) {
-          case 'move-token': return zh ? `移动棋子至 ${operation.x}, ${operation.y}` : `Move token to ${operation.x}, ${operation.y}`
-          case 'set-token-hidden': return operation.hidden ? (zh ? '隐藏棋子' : 'Hide token') : (zh ? '公开棋子' : 'Reveal token')
-          case 'set-fog': return operation.revealed ? (zh ? '揭开迷雾' : 'Reveal fogged area') : (zh ? '恢复迷雾' : 'Restore fog')
-          case 'set-layer': return operation.visible ? (zh ? '显示图层' : 'Show layer') : (zh ? '隐藏图层' : 'Hide layer')
-        }
-      })()}</p>}
-      {approval.ttrpgScripted.action === 'gm-campaign-start' && <p>{approval.ttrpgScripted.characters?.join('、')}</p>}
-      {approval.ttrpgScripted.audience && <p>{({ 'gm-only': ['仅自己与主持可见', 'Visible only to you and the host'],
-        'clue-recipient': ['仅指定玩家和主持可见', 'Visible to the selected player and the host'],
-        party: ['全队可见', 'Visible to the party'] })[approval.ttrpgScripted.audience][zh ? 0 : 1]}</p>}
-      {approval.ttrpgScripted.agreement && <div className="max-h-48 space-y-1 overflow-auto rounded bg-bg-base p-2">
-        <p>{approval.ttrpgScripted.agreement.premise}</p>
-        <p>{approval.ttrpgScripted.characters?.join('、')}</p>
-        <ul className="list-disc pl-4">{approval.ttrpgScripted.agreement.consentChecklist.map(item => <li key={item}>{item}</li>)}</ul>
-        <p>{zh ? '暂停信号' : 'Pause signal'} · {approval.ttrpgScripted.agreement.pauseSignal}</p>
-        {approval.ttrpgScripted.agreement.lines.length > 0 && <p>{zh ? '不出现' : 'Lines'} · {approval.ttrpgScripted.agreement.lines.join('、')}</p>}
-        {approval.ttrpgScripted.agreement.veils.length > 0 && <p>{zh ? '淡出处理' : 'Veils'} · {approval.ttrpgScripted.agreement.veils.join('、')}</p>}
-        <p>{zh ? '随时离场' : 'Open door'} · {approval.ttrpgScripted.agreement.openDoor
-          ? (zh ? '允许' : 'Allowed') : (zh ? '需主持确认' : 'Host confirmation required')}</p>
-      </div>}
-      {approval.ttrpgScripted.text && <p className="max-h-40 overflow-auto whitespace-pre-wrap">{approval.ttrpgScripted.text}</p>}
-      {approval.ttrpgScripted.campaignMemory && <div className="max-h-40 overflow-auto rounded bg-bg-base p-2">
-        <p>{({ actor: zh ? `仅角色 ${approval.ttrpgScripted.campaignMemory.name}` : `Only ${approval.ttrpgScripted.campaignMemory.name}`,
-          'gm-only': zh ? '仅主持回忆' : 'Host-only memory', party: zh ? '全队回忆' : 'Party memory' })[approval.ttrpgScripted.campaignMemory.audience]}</p>
-        <p className="whitespace-pre-wrap">{approval.ttrpgScripted.campaignMemory.summary}</p>
-      </div>}
-    </div>}
-    {approval.ttrpgOpen && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.ttrpgOpen.title} · #{approval.ttrpgOpen.baseSequence}</p>
-      <p>{approval.ttrpgOpen.role === 'host' ? (zh ? '真人主持席' : 'Human host seat')
-        : (zh ? '真人玩家席' : 'Human player seat')} · {approval.ttrpgOpen.name}</p>
-      <p>{approval.ttrpgOpen.part === 'discussion' ? (zh ? '此席位可见的讨论消息' : 'Discussion visible to this seat')
-        : approval.ttrpgOpen.part === 'table' ? (zh ? '此席位可见的桌面' : 'Table visible to this seat')
-          : approval.ttrpgOpen.part === 'claim-seat' ? (zh ? '本人认领席位并确认安全约定及 AI 身份' : 'Claim your seat and confirm the safety agreement and AI identity')
-            : approval.ttrpgOpen.part === 'start' ? (approval.ttrpgOpen.openingResume
-              ? (zh ? '继续已确认的开局' : 'Continue the confirmed opening')
-              : (zh ? '全体真人已分别确认，确认开局约定并开始冒险' : 'Every human seat has consented. Confirm the agreement and start the adventure'))
-          : approval.ttrpgOpen.part === 'host-narration' ? (zh ? '记入主持叙述' : 'Record human host narration')
-          : approval.ttrpgOpen.part === 'kp-generate' ? (zh ? '由 AI KP 起草本次行动的叙述' : 'Ask the AI game master for a narration candidate')
-          : approval.ttrpgOpen.part === 'kp-adopt' ? (zh ? '将此叙述记入实际跑团存档' : 'Record this narration in the tabletop save')
-          : approval.ttrpgOpen.part === 'kp-response' ? (zh ? '披露此席位的原始 AI KP 答复' : 'Disclose this seat’s original AI game master response')
-          : approval.ttrpgOpen.part === 'continuation-options' ? (zh ? '披露此席位可见的续团选项' : 'Disclose continuation options visible to this seat')
-          : approval.ttrpgOpen.part === 'continuation-start' ? (zh ? '建立绑定新发布的续团存档' : 'Create a continuation bound to the selected release')
-          : approval.ttrpgOpen.part === 'stage-options' ? (zh ? '披露当前主持可用的阶段资料' : 'Disclose stage options available to the current host')
-          : approval.ttrpgOpen.part === 'stage-change' ? (approval.ttrpgOpen.stage?.kind === 'open'
-            ? (zh ? '沿当前团局进入下一阶段' : 'Open the next stage in this save')
-            : (zh ? '保存只对主持可见的阶段收束摘要' : 'Record the host-only stage closure summary'))
-          : approval.ttrpgOpen.part === 'hosting' ? (zh ? '本轮自动主持' : 'Hosting for this turn')
-            : approval.ttrpgOpen.part === 'finish-turn' ? (zh ? '结束本人开启的轮次' : 'Close the window opened by this seat')
-              : approval.ttrpgOpen.part === 'safety' ? (approval.ttrpgOpen.safetyStatus === 'paused'
-                ? (zh ? '安全暂停冒险' : 'Pause play for safety') : (zh ? '恢复冒险' : 'Resume play'))
-            : approval.ttrpgOpen.part === 'settle' ? (zh ? '继续已获确认的行动' : 'Continue the approved action')
-            : approval.ttrpgOpen.part === 'risk-decision' ? (zh ? '此席位有权决定的风险' : 'Risk decision for this seat')
-            : approval.ttrpgOpen.part === 'private-choice-preview' ? (zh ? '核对可告知的代价' : 'Review the necessary costs')
-            : approval.ttrpgOpen.part === 'private-choice-disclose' ? (zh ? '将必要代价告知受影响角色' : 'Disclose the necessary costs to the affected actor')
-            : approval.ttrpgOpen.part === 'consequence-choose' ? (zh ? '保存本人对行动后果的选择' : 'Save this seat’s consequence choice')
-            : approval.ttrpgOpen.part === 'effect-review' ? (zh ? '披露此主持可查看的后果' : 'Disclose the effects visible to this host')
-            : approval.ttrpgOpen.part === 'effect-propose' ? (zh ? '将主持裁定提交相关玩家' : 'Submit the host’s effect for player decisions')
-            : approval.ttrpgOpen.part === 'effect-decide' ? (zh ? '记录本人对阶段后果的决定' : 'Record this player’s decision on the stage effect')
-            : approval.ttrpgOpen.part === 'manual-catalog' ? (zh ? '玩家可见规则' : 'Player-visible rules')
-            : approval.ttrpgOpen.part === 'manual-propose' ? (zh ? '提交至跑团风险审查' : 'Submit for native tabletop risk review')
-            : approval.ttrpgOpen.part === 'manual-resume' ? (zh ? '继续原提案并进入风险审查' : 'Continue the original proposal to risk review')
-            : approval.ttrpgOpen.part === 'intent-generate' ? (zh ? '以本人的输入起草行动建议' : 'Draft a suggestion from this player’s input')
-            : approval.ttrpgOpen.part === 'intent-review' ? (zh ? '披露此席位的行动裁定选项' : 'Disclose the rules and choices visible to this player')
-            : approval.ttrpgOpen.part === 'intent-clarify' ? (zh ? '保存本人补充的行动意图' : 'Save this player’s clarification')
-            : approval.ttrpgOpen.part === 'intent-adopt' ? (zh ? '将此行动建议提交风险审查' : 'Send this action suggestion to risk review')
-            : approval.ttrpgOpen.part === 'intent-reject' ? (zh ? '放弃此行动建议' : 'Reject this action suggestion')
-            : approval.ttrpgOpen.part === 'intent-reject-receipt' ? (zh ? '补齐原放弃记录' : 'Reconcile the original rejection receipt')
-            : approval.ttrpgOpen.part === 'model-cancel' ? (approval.ttrpgOpen.modelCancellation?.receipt
-              ? (zh ? '补齐原取消回执' : 'Reconcile the original cancellation receipt')
-              : (zh ? '取消这次尚未发送的请求' : 'Cancel this unsent request'))
-          : approval.ttrpgOpen.audience === 'host-private' ? (zh ? '仅提问者与主持可见' : 'Visible to the questioner and host')
-            : (zh ? '本桌真人席位可见' : 'Visible to the human seats at this table')}
-        {approval.ttrpgOpen.count !== undefined && ' · ' + approval.ttrpgOpen.count}</p>
-      {approval.ttrpgOpen.question && <blockquote className="whitespace-pre-wrap">{approval.ttrpgOpen.question}</blockquote>}
-      {approval.ttrpgOpen.text && <p className="whitespace-pre-wrap">{approval.ttrpgOpen.text}</p>}
-      {approval.ttrpgOpen.continuationOptions && <div className="max-h-48 space-y-1 overflow-auto">
-        {approval.ttrpgOpen.continuationOptions.releases.map(release => <p key={release.id}>
-          {release.label} · {zh ? '版本' : 'Version'} {release.version}
-        </p>)}
-        {approval.ttrpgOpen.continuationOptions.choices?.pitch && <p>{approval.ttrpgOpen.continuationOptions.choices.pitch}</p>}
-        {approval.ttrpgOpen.continuationOptions.choices?.choices.map(choice => <p key={choice.templateKey}>
-          {choice.title} · <code>{choice.templateKey}</code>
-        </p>)}
-      </div>}
-      {approval.ttrpgOpen.continuation && <div className="space-y-1">
-        <p>{approval.ttrpgOpen.continuation.release.label} · {zh ? '版本' : 'Version'} {approval.ttrpgOpen.continuation.release.version}</p>
-        <p>{zh ? '开局局势' : 'Opening situations'} · {approval.ttrpgOpen.continuation.openings.map(choice => choice.title).join('、')}</p>
-        <p>{zh ? '保留世界轮次' : 'Retained world turn'} · {approval.ttrpgOpen.continuation.worldTurn}</p>
-        <p>{zh ? '中断行动' : 'Interrupted actions'} · {approval.ttrpgOpen.continuation.interruptedCount} · {zh ? '结果未知的请求' : 'Calls with unknown outcomes'} · {approval.ttrpgOpen.continuation.unknownCallCount}</p>
-        <p>{zh ? '每位真人须在续团存档中重新确认席位和开团约定。' : 'Each human must confirm their seat and opening agreement in the continuation.'}</p>
-        <code className="text-xs">{approval.ttrpgOpen.continuation.planHash}</code>
-      </div>}
-      {approval.ttrpgOpen.stage?.kind === 'open' && <div className="max-h-48 space-y-1 overflow-auto">
-        <p>{zh ? '世界轮次' : 'World turn'} · {approval.ttrpgOpen.stage.worldTurn} / {approval.ttrpgOpen.stage.maximumWorldTurns}</p>
-        {approval.ttrpgOpen.stage.choices.map(choice => <p key={choice.templateKey}>{choice.title} · <code>{choice.templateKey}</code></p>)}
-        {approval.ttrpgOpen.stage.checkedHumans !== undefined && <p>
-          {zh ? '开局条件已核对的真人席位' : 'Human seats checked for opening'} · {approval.ttrpgOpen.stage.checkedHumans}
-        </p>}
-        {approval.ttrpgOpen.stage.planHash && <code className="text-xs">{approval.ttrpgOpen.stage.planHash}</code>}
-      </div>}
-      {approval.ttrpgOpen.stage?.kind === 'close' && <div className="space-y-1">
-        <p>{zh ? '原行动' : 'Original action'} · <code>{approval.ttrpgOpen.stage.operationKey}</code></p>
-        {approval.ttrpgOpen.stage.prompt && <p>{approval.ttrpgOpen.stage.prompt}</p>}
-        {approval.ttrpgOpen.stage.maximumReached && <p>{zh ? '已达到本局世界轮次上限' : 'This save reached its world turn limit'}</p>}
-      </div>}
-      {approval.ttrpgOpen.intent && <div className="space-y-1">
-        {approval.ttrpgOpen.intent.maximumCostUsd !== undefined && <p>
-          {zh ? '本次保留费用上限' : 'Reserved cost limit'} · USD {approval.ttrpgOpen.intent.maximumCostUsd}
-        </p>}
-        {approval.ttrpgOpen.intent.candidateHash && <code className="text-xs">{approval.ttrpgOpen.intent.candidateHash}</code>}
-        {approval.ttrpgOpen.intent.rawResponseHash && <p className="break-all">
-          {zh ? '原始答复' : 'Original response'} · <code>{approval.ttrpgOpen.intent.rawResponseHash}</code></p>}
-        {approval.ttrpgOpen.intent.rejectionSequence != null && <p>
-          {zh ? '原放弃事件' : 'Original rejection event'} · #{approval.ttrpgOpen.intent.rejectionSequence}</p>}
-        {approval.ttrpgOpen.intent.method && <p>{zh ? '行动方式' : 'Method'} · {approval.ttrpgOpen.intent.method}</p>}
-        {!!approval.ttrpgOpen.intent.targets?.length && <p>{zh ? '行动对象' : 'Targets'} · {approval.ttrpgOpen.intent.targets.join('、')}</p>}
-        {approval.ttrpgOpen.intent.attempt !== undefined && <p>{zh ? '本次补充' : 'Clarification attempt'} · {approval.ttrpgOpen.intent.attempt} / 3</p>}
-        {approval.ttrpgOpen.intent.requestedOutcome && <p>{zh ? '期望结果' : 'Requested outcome'} · {approval.ttrpgOpen.intent.requestedOutcome}</p>}
-        {approval.ttrpgOpen.intent.clarificationHash && <p>{zh ? '补充说明版本' : 'Clarification revision'} · <code className="text-xs">{approval.ttrpgOpen.intent.clarificationHash}</code></p>}
-      </div>}
-      {approval.ttrpgOpen.kp && <div>
-        <p>{zh ? '行动' : 'Action'} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>
-        {approval.ttrpgOpen.kp.maximumCostUsd !== undefined && <p>{zh ? '本次保留费用上限' : 'Reserved cost limit'} · USD {approval.ttrpgOpen.kp.maximumCostUsd}</p>}
-        {approval.ttrpgOpen.kp.candidateHash && <code className="text-xs">{approval.ttrpgOpen.kp.candidateHash}</code>}
-        {approval.ttrpgOpen.kp.rawResponseHash && <code className="text-xs">{approval.ttrpgOpen.kp.rawResponseHash}</code>}
-      </div>}
-      {approval.ttrpgOpen.hosting && <div>
-        <p>{approval.ttrpgOpen.hosting.kind === 'delegate' ? (zh ? '只授予当前轮次' : 'Grant hosting for this turn')
-          : approval.ttrpgOpen.hosting.kind === 'resume' ? (zh ? '沿用本轮委托继续主持' : 'Continue under the current delegation')
-            : (zh ? '停止本轮自动主持' : 'Stop hosting for this turn')} · <code>{approval.ttrpgOpen.hosting.epochKey}</code></p>
-        <p>{zh ? '剩余调用' : 'Remaining calls'} · {approval.ttrpgOpen.hosting.remainingCalls} ·
-          {' '}{zh ? '单次保留上限' : 'Reserved per call'} USD {approval.ttrpgOpen.hosting.maximumCostUsdPerCall} ·
-          {' '}{zh ? '本轮费用上限' : 'Turn limit'} USD {approval.ttrpgOpen.hosting.maximumCostUsd}</p>
-        {approval.ttrpgOpen.hosting.models?.map(model => <p key={model.category}>
-          {model.category.endsWith('.kp') ? (zh ? '主持模型' : 'Game master model') : (zh ? '队友模型' : 'Companion model')}
-          {' · '}{model.model} · {model.destination}
-        </p>)}
-      </div>}
-      {approval.ttrpgOpen.agreement && <div className="max-h-60 space-y-1 overflow-auto">
-        <p>{approval.ttrpgOpen.agreement.premise}</p>
-        <ul className="list-disc pl-5">{approval.ttrpgOpen.agreement.consentChecklist.map((item, index) => <li key={index}>{item}</li>)}</ul>
-        {!!approval.ttrpgOpen.agreement.lines.length && <p>{zh ? '排除内容' : 'Excluded topics'} · {approval.ttrpgOpen.agreement.lines.join('、')}</p>}
-        {!!approval.ttrpgOpen.agreement.veils.length && <p>{zh ? '淡出处理' : 'Fade to black'} · {approval.ttrpgOpen.agreement.veils.join('、')}</p>}
-        <p>{zh ? '暂停信号' : 'Pause signal'} · {approval.ttrpgOpen.agreement.pauseSignal}</p>
-        {approval.ttrpgOpen.part === 'claim-seat' && approval.ttrpgOpen.role === 'player' && <p>{approval.ttrpgOpen.aiAdviceAllowed
-          ? (zh ? '允许 AI 根据本人的角色资料提供建议' : 'Allow AI advice using this player’s character materials')
-          : (zh ? '关闭基于本人角色资料的 AI 建议' : 'Keep AI advice based on this player’s materials disabled')}</p>}
-      </div>}
-      {!!approval.ttrpgOpen.pendingOpenings && <p>{zh ? '待启用的原生开局局势' : 'Pending native opening situations'} · {approval.ttrpgOpen.pendingOpenings}</p>}
-      {!!approval.ttrpgOpen.listeners?.length && <p>{zh ? '听众' : 'Audience'} · {approval.ttrpgOpen.listeners.join('、')}</p>}
-      {!!approval.ttrpgOpen.unknownCalls && <p>{zh ? '仍保留的结果未知调用' : 'Calls retained with unknown outcomes'} · {approval.ttrpgOpen.unknownCalls}</p>}
-      {approval.ttrpgOpen.action && <div>
-        <p>{approval.ttrpgOpen.action.label} · {approval.ttrpgOpen.action.target}</p>
-        <pre className="max-h-52 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.ttrpgOpen.action.bindings, null, 2)}</pre>
-      </div>}
-      {approval.ttrpgOpen.risk && <div>
-        <p>{approval.ttrpgOpen.risk.decision === 'approve' ? (zh ? '确认风险' : 'Approve risk')
-          : (zh ? '拒绝风险' : 'Reject risk')} · {approval.ttrpgOpen.risk.name} · {approval.ttrpgOpen.risk.rule}</p>
-        <ul className="max-h-52 overflow-auto">{approval.ttrpgOpen.risk.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
-      </div>}
-      {approval.ttrpgOpen.consequenceChoice && <div className="max-h-52 space-y-1 overflow-auto">
-        <p>{approval.ttrpgOpen.consequenceChoice.actorName} · <code>{approval.ttrpgOpen.consequenceChoice.templateKey}</code></p>
-        {approval.ttrpgOpen.consequenceChoice.alternatives.map(option => <div key={option.alternativeKey}>
-          <p className="font-semibold">{option.title}
-            {option.alternativeKey === approval.ttrpgOpen?.consequenceChoice?.selectedAlternativeKey
-              && (zh ? '（本次选择）' : ' (selected)')}</p>
-          <ul>{option.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
-        </div>)}
-      </div>}
-      {approval.ttrpgOpen.modelCancellation && <div className="space-y-1 break-all">
-        <p>{approval.ttrpgOpen.modelCancellation.purpose} · Run #{approval.ttrpgOpen.modelCancellation.runId}</p>
-        <p>{zh ? '原请求' : 'Original request'} · <code>{approval.ttrpgOpen.modelCancellation.requestHash}</code></p>
-        {approval.ttrpgOpen.modelCancellation.receipt
-          ? <p>{zh ? '原取消事件' : 'Original cancellation event'} · #{approval.ttrpgOpen.modelCancellation.receipt.eventSequence}</p>
-          : <p>{zh ? '冻结预留上限' : 'Frozen reservation limit'} · USD {approval.ttrpgOpen.modelCancellation.reservedCostUsd}</p>}
-      </div>}
-      {approval.ttrpgOpen.effect && <div className="max-h-60 space-y-1 overflow-auto break-words">
-        {approval.ttrpgOpen.effect.title && <p>{approval.ttrpgOpen.effect.title}</p>}
-        {approval.ttrpgOpen.effect.options?.parameters.map(parameter => <p key={parameter.key}>
-          {parameter.label} · {parameter.options.map(option => option.name).join('、')}
-        </p>)}
-        {approval.ttrpgOpen.effect.options?.alternatives.map(option => <p key={option.key}>{option.title}</p>)}
-        {approval.ttrpgOpen.effect.draft && <>
-          <p>{zh ? '受影响角色' : 'Affected actors'} · {approval.ttrpgOpen.effect.draft.affectedNames.join('、')}</p>
-          <ul>{approval.ttrpgOpen.effect.draft.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
-        </>}
-        {approval.ttrpgOpen.effect.decision && <>
-          <p>{approval.ttrpgOpen.effect.decision.actorName} · {approval.ttrpgOpen.effect.decision.decision === 'approve'
-            ? (zh ? '接受后果' : 'Approve effect') : (zh ? '拒绝后果' : 'Reject effect')}</p>
-          <ul>{approval.ttrpgOpen.effect.decision.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
-        </>}
-      </div>}
-      {approval.ttrpgOpen.part === 'settle' && approval.ttrpgOpen.nextStep &&
-        <p>{zh ? '待结算步骤' : 'Pending step'} · {approval.ttrpgOpen.nextStep}</p>}
     </div>}
     {approval.candidate && <p className="mt-2 break-all text-sm">
       {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>
@@ -3756,21 +2130,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         install: zh ? '客户端将保存待写入的编辑。请先结束生成任务，再在系统对话框中确认退出并安装。重启后可重新授权并查询原操作。'
           : 'The client saves pending edits. Finish generation tasks before confirming the exit and install in the system dialog. Reauthorize after restart to check the original operation.',
       })[approval.clientUpdate.action]}</p>
-    </div>}
-    {approval.builtinExample && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.builtinExample.title}</p>
-      {approval.builtinExample.baseSequence != null ? <>
-        <p>{approval.builtinExample.existingTitle} · {approval.builtinExample.actionLabel}
-          {approval.builtinExample.quantity != null && ` × ${approval.builtinExample.quantity}`}</p>
-        {approval.builtinExample.entryCount != null && <p>{zh ? '记录条数' : 'History entries'} · {approval.builtinExample.entryCount}</p>}
-        {approval.builtinExample.price && <p>{approval.builtinExample.price.amount} {approval.builtinExample.price.currency}</p>}
-        {approval.builtinExample.actionDescription && <p>{approval.builtinExample.actionDescription}</p>}
-        <p>{approval.builtinExample.location && `${approval.builtinExample.location} · `}{zh ? '存档进度' : 'Save sequence'} · {approval.builtinExample.baseSequence}</p>
-      </> : <p>{approval.builtinExample.existingTitle
-        ? (zh ? `继续存档「${approval.builtinExample.existingTitle}」` : `Continue “${approval.builtinExample.existingTitle}”`)
-        : (zh ? '开始新旅程并建立独立存档。' : 'Start a new journey with its own save.')}</p>}
-      {approval.builtinExample.installationNeeded && <p>{zh ? '首次开始时会准备该作品的本机世界和固定版本。'
-        : 'First play prepares the local world and its frozen release.'}</p>}
     </div>}
     {approval.promptAsset && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{PROMPT_ASSET_ACTIONS[approval.promptAsset.kind][zh ? 'zh' : 'en']} · {approval.promptAsset.target}</p>
@@ -4103,48 +2462,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p className="break-all">SHA-256 <code>{approval.communityAction.row.sha256}</code></p>
       {approval.communityAction.action.kind === 'appeal' && <p className="whitespace-pre-wrap">{approval.communityAction.action.reason}</p>}
     </div>}
-    {approval.communityLfgChange && <CommunityLfgApproval review={approval.communityLfgChange} zh={zh} />}
-    {approval.communityLfgRoom && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{approval.communityLfgRoom.baseUrl}</p>
-      <p>{approval.communityLfgRoom.postTitle} · {approval.communityLfgRoom.applicationId}</p>
-      <p>{approval.communityLfgRoom.workTitle} · {approval.communityLfgRoom.releaseTitle} · <code>{approval.communityLfgRoom.releaseHash}</code></p>
-      <p>{zh ? 'StoryForge 将在跑团页加载获准的席位。请在跑团页核对房间并确认加入。'
-        : 'StoryForge loads the accepted seat in the tabletop page. Review the room there and confirm joining.'}</p>
-    </div>}
-    {approval.onlineSetup && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{approval.onlineSetup.workTitle} · {approval.onlineSetup.roomId}</p>
-      {approval.onlineSetup.displayName && <p>{zh ? '房间显示名' : 'Room display name'} · {approval.onlineSetup.displayName}</p>}
-      <p>{zh ? '战役发行版本' : 'Published campaign'} · <code>{approval.onlineSetup.releaseHash}</code></p>
-      {approval.onlineSetup.mode === 'create' && <p>{zh ? '选定角色' : 'Selected characters'} · {approval.onlineSetup.selectedCharacterKeys.join(' · ')}</p>}
-    </div>}
-    {approval.onlineCommand && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{approval.onlineCommand.room.roomId} · {approval.onlineCommand.room.member?.displayName} · {approval.onlineCommand.room.member?.role}</p>
-      <p>{approval.onlineCommand.kind} · {zh ? '游标' : 'Cursor'} #{approval.onlineCommand.cursor}{approval.onlineCommand.actorKey && ` · ${approval.onlineCommand.actorKey}`}</p>
-      <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.onlineCommand.payload, null, 2)}</pre>
-    </div>}
-    {approval.onlineConnection && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{approval.onlineConnection.roomId} · {approval.onlineConnection.member?.displayName} · {approval.onlineConnection.connection}</p>
-      {approval.onlineConnection.pendingRequestIds.length > 0 && <ul>{approval.onlineConnection.pendingRequestIds.map(requestId => <li key={requestId}>{requestId}</li>)}</ul>}
-    </div>}
-    {approval.onlineManagement && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{approval.onlineManagement.workTitle} · {approval.onlineManagement.roomId} · #{approval.onlineManagement.cursor}</p>
-      <p>{approval.onlineManagement.member?.displayName} · {approval.onlineManagement.member?.role}</p>
-      {approval.onlineManagement.action.kind === 'invite' && <>
-        <p>{approval.onlineManagement.action.role === 'spectator' ? (zh ? '观战席位' : 'Spectator seat')
-          : `${zh ? '玩家角色' : 'Player character'} · ${approval.onlineManagement.action.actorKey}`}</p>
-        <p>{zh ? '邀请 30 分钟内可用一次。请在跑团房间内复制凭据。' : 'The invitation is single-use and expires after 30 minutes. Copy it in the tabletop room.'}</p>
-      </>}
-      {approval.onlineManagement.targetMember && <p>{zh ? '新主持人' : 'New GM'} · {approval.onlineManagement.targetMember.displayName} · {approval.onlineManagement.targetMember.actorKey}</p>}
-      {approval.onlineManagement.action.kind !== 'invite' && approval.onlineManagement.pending && <p>
-        {zh ? '当前待确认移交' : 'Current pending handover'} · {approval.onlineManagement.pending.fromDisplayName} → {approval.onlineManagement.pending.targetDisplayName} · {approval.onlineManagement.pending.transferId}
-      </p>}
-      {approval.onlineManagement.action.kind === 'propose-transfer' && approval.onlineManagement.pending && <p>
-        {zh ? '新移交会取代这项待确认移交。' : 'This proposal will replace the pending handover.'}
-      </p>}
-      {approval.onlineManagement.action.kind === 'accept-transfer' && <p>{zh
-        ? '接任后，旧主持人接管你的角色，未使用邀请失效。请重新授权你的主持席位。'
-        : 'The former GM takes over your character and outstanding invitations expire. Reauthorize your new GM seat.'}</p>}
-    </div>}
     {approval.feedbackDiagnostics && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
       aria-label={zh ? '将共享的故障摘要' : 'Failure summary to share'}>{approval.feedbackDiagnostics}</pre>}
     {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
@@ -4199,44 +2516,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.name === 'storyforge_project_snapshot_restore' && <p>{zh ? '将使用该快照创建独立的工作区副本。' : 'StoryForge will restore this snapshot into a separate workspace.'}</p>}
       {approval.name === 'storyforge_project_snapshot_delete' && <p>{zh ? '所选快照会永久移出版本历史。' : 'The selected snapshot will be removed permanently from history.'}</p>}
     </div>}
-    {approval.production && <p className="mt-2 text-sm">
-      {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
-      {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
-    </p>}
-    <ProductBlockerReview review={approval.productBlocker} zh={zh} />
-    <ProductResumeReview review={approval.productResume} zh={zh} />
-    <ProductTaskEvidenceReview evidence={approval.productTaskEvidence} zh={zh} />
-    {approval.productQuality && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>Build #{approval.productQuality.buildNumber} · {approval.productQuality.gateId} · {approval.productQuality.status}</p>
-      <p>{zh ? '原回执' : 'Original receipt'} · <code>{approval.productQuality.receiptHash}</code></p>
-    </div>}
-    <ProductPerformanceApproval review={approval.productPerformance} zh={zh} />
-    <ProductMediaApproval review={approval.productMedia} zh={zh} />
-    <OpenWorldExperienceFeedbackApproval review={approval.openWorldExperienceFeedback} draft={openWorldFeedbackDraft}
-      onChange={setOpenWorldFeedbackDraft} zh={zh} />
-    {productPlaytest && <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
-      <legend>{zh ? '试玩验收' : 'Playtest review'} · Build #{productPlaytest.buildNumber}</legend>
-      <p>{zh ? '会话' : 'Session'} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}
-        {' · '}{productPlaytest.route.choiceCount} {zh ? '次选择' : 'choices'}</p>
-      {productPlaytest.review.kind === 'adventure-human' && <>
-        <p>{zh ? '实测时长' : 'Recorded playtime'} · {Math.round(productPlaytest.route.elapsedMs / 60_000)} {zh ? '分钟' : 'minutes'}
-          {' · '}{productPlaytest.route.meaningfulActionCount} {zh ? '个不同有效行动' : 'distinct effective actions'}</p>
-        <label className="grid gap-1">
-          <span>{zh ? '试玩者公开代号' : 'Playtester alias'}</span>
-          <input value={playtestParticipant} onChange={event => setPlaytestParticipant(event.currentTarget.value)}
-            maxLength={200} className="rounded border border-border bg-bg-base p-2" />
-        </label>
-        <TextAdventurePlaytestAssessmentFields draft={playtestDraft} onChange={setPlaytestDraft} zh={zh} />
-      </>}
-      <label className="flex items-start gap-2">
-        <input type="checkbox" checked={playtestConfirmed} onChange={event => setPlaytestConfirmed(event.currentTarget.checked)} />
-        {productPlaytest.review.kind === 'adventure-human' && productPlaytest.review.participantRole === 'independent-player'
-          ? (zh ? '我未参与该版本的制作，并亲自在此会话中完成试玩。' : 'I completed this session myself as a playtester independent of production.')
-          : (zh ? '我是此版本的作者，并亲自在此会话中完成试玩。' : 'I am the author and completed this playtest session myself.')}
-      </label>
-    </fieldset>}
-    <TtrpgProductionOriginalReview review={approval.ttrpgProductionOriginal} zh={zh} />
-    <TtrpgProductionRevisionReview review={approval.ttrpgProductionRevision} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{zh ? '新世界' : 'New world'} · {approval.derivation.worldName}</p>
       <p>{approval.derivation.publish
@@ -4318,32 +2597,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           <summary>{zh ? '核对提取的原著正文' : 'Review the extracted manuscript text'}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.preview.extractedText}</pre>
         </details>
-      </> : approval.file.kind === 'avg-author-media' ? <>
-        <p>{approval.file.preview.mimeType}</p>
-      </> : approval.file.kind === 'chat-card' ? <>
-        <p className="font-medium">{approval.file.card.name}</p>
-        <p>{[approval.file.card.origin.creator, approval.file.card.origin.characterVersion].filter(Boolean).join(' · ')}</p>
-        <dl className="max-h-56 space-y-1 overflow-auto whitespace-pre-wrap">
-          <dt className="font-medium">{zh ? '经历与目标' : 'Background and goals'}</dt><dd>{approval.file.card.background}</dd>
-          <dt className="font-medium">{zh ? '性格与顾虑' : 'Personality and concerns'}</dt><dd>{approval.file.card.personality}</dd>
-          <dt className="font-medium">{zh ? '说话方式参考' : 'Voice examples'}</dt><dd>{approval.file.card.voice}</dd>
-        </dl>
-        {(approval.file.card.origin.creatorNotes || approval.file.card.scenario) && <details>
-          <summary>{zh ? '原卡作者说明与场景' : 'Original notes and scenario'}</summary>
-          <p className="whitespace-pre-wrap">{approval.file.card.origin.creatorNotes}</p><p className="whitespace-pre-wrap">{approval.file.card.scenario}</p>
-        </details>}
-        {!!approval.file.card.origin.unsupportedFields.length && <p>{zh ? '未转换字段' : 'Unmapped fields'} · {approval.file.card.origin.unsupportedFields.join(' · ')}</p>}
-      </> : approval.file.kind === 'chat-experience' ? <div className="max-h-72 space-y-1 overflow-auto">
-        <p className="font-medium">{approval.file.review.title} · {zh ? '版本' : 'Version'} {approval.file.preview.releaseVersion}</p>
-        <p className="whitespace-pre-wrap">{approval.file.review.description}</p>
-        <ChatExperienceSummary summary={approval.file.review.summary} zh={zh} />
-        {approval.file.review.existing.map(version => <p key={version.releaseId}>
-          {zh ? '本机版本' : 'Local version'} {version.localVersion} · {version.error || (version.sameContent
-            ? (zh ? '复用相同版本' : 'Reuse the identical version') : (zh ? '保留现有版本' : 'Keep the existing version'))}</p>)}
-        {approval.file.preview.blocked && <p role="alert">{zh ? '该发行版本在当前作品中有冲突或已损坏。请选择另一份有效体验包。'
-          : 'The existing release with this version is conflicting or damaged. Choose a different valid package.'}</p>}
-      </div> : approval.file.kind === 'creator-media' ? <>
-        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'work-cover' ? <>
         <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
@@ -4354,14 +2607,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'reference-source' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'} · {approval.file.preview.chunks} {zh ? '块' : 'chunks'}</p>
         <p>{zh ? '保存用于续跑的本机原文。模型分析需要另行确认。' : 'Save the local source for resume. Model analysis requires a separate confirmation.'}</p>
-      </> : approval.file.kind === 'adventure-package' ? <>
-        <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
-        <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
-        <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.file.preview.candidateHash}</code></p>
-      </> : approval.file.kind === 'adventure-media-replacement' ? <>
-        <ApprovalMediaPreview media={approval.file.image} label={zh ? '本次确认的替换原图' : 'Original replacement selected for this approval'} />
-        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
-      </> : approval.file.kind === 'adventure-content-revision' ? null : approval.file.kind === 'document' ? <>
+      </> : approval.file.kind === 'document' ? <>
         <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}
           {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {zh ? '个工作表' : 'worksheets'}</>}</p>
@@ -4413,33 +2659,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         (choosingFolder && approval.folderBinding?.selectedName === undefined) ||
         (restoringFolder && (!approval.folderRestore || approval.folderRestore.alreadyExists)) ||
         (productionReview?.visualInspection === true && !visualInspectionConfirmed) ||
-        (Boolean(chatPictures) && (!chatPicturesComplete || !visualInspectionConfirmed)) ||
-        (approval.openWorldCreator?.confirmBrief && !Object.values(creatorAcknowledgements).every(Boolean)) ||
-        (approval.openWorldCreator?.confirmPreflight && !Object.values(creatorBudgetReview).every(Boolean)) ||
-        (approval.openWorldCreator?.publication && !Object.values(creatorPublication).every(Boolean)) ||
-        (creatorQuality && !creatorQualityChecksComplete(creatorQuality.kind, creatorQualityChecks)) ||
-        (creatorVisual && (!visualInspectionConfirmed || !creatorImagesComplete)) ||
-        (adventureVisual && (!visualInspectionConfirmed || !adventureImagesComplete)) ||
-        (productPlaytest && !isMcpProductPlaytestConfirmed(productPlaytest.review, playtestAttestation)) ||
-        (approval.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldFeedbackDraft)) ||
-        (approval.avgAuthoring?.artifact?.requiresAudition === true && !avgAuditionReady) || avgRecoveryPending ||
-        (creatorMedia && !Object.values(creatorMediaReview).every(Boolean)) ||
-        (creatorRebuild?.kind === 'artifact-repair' && !creatorRepairAcknowledged) ||
-        !creatorEditComplete ||
         (modelConnectionDraft?.provider !== 'codex' && Boolean(modelConnectionDraft &&
           (!modelConnectionDraft.baseUrl.trim() || !modelConnectionDraft.model.trim() ||
             (modelConnectionDraft.credential === 'replace' && !modelConnectionDraft.apiKey.trim())))) ||
         (connectingGitHub && !githubConnectionDraft.token.trim()) ||
-        (approval.file?.kind === 'chat-experience' && approval.file.preview.blocked) ||
         (approval.file?.kind === 'workspace-package' && approval.file.preview.alreadyExists && !approval.file.preview.resuming)}
-        onClick={() => { void app.approve(approval.operationId, visualInspectionConfirmed, {
-          brief: creatorAcknowledgements, preflight: creatorBudgetReview, publication: creatorPublication,
-          quality: creatorQualityChecks,
-          media: creatorMediaReview,
-          repair: creatorRepairAcknowledged,
-          edit: { warningCodes: creatorWarnings, possibleCharge: creatorPossibleCharge },
-        }, modelConnectionDraft, referenceRightsConfirmed, extensionToolToken || undefined, connectingGitHub ? githubConnectionDraft : undefined,
-          communityRightsConfirmed, feedbackFollowupConfirmed, playtestAttestation, openWorldFeedbackDraft)
+        onClick={() => { void app.approve(approval.operationId, {
+          visualInspectionConfirmed, modelConnectionDraft, referenceRightsConfirmed,
+          extensionToolToken: extensionToolToken || undefined,
+          githubConnectionDraft: connectingGitHub ? githubConnectionDraft : undefined,
+          communityRightsConfirmed, feedbackFollowupConfirmed,
+        })
           .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
@@ -4448,15 +2678,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
-            : approval.communityLfgChange ? COMMUNITY_LFG_ACTIONS[approval.communityLfgChange.action.kind][zh ? 'zh' : 'en']
-            : approval.communityLfgRoom ? (zh ? '打开跑团页核对席位' : 'Open tabletop page to review the seat')
-            : approval.onlineSetup ? ONLINE_SETUP_BUTTONS[approval.onlineSetup.mode][zh ? 'zh' : 'en']
-            : approval.onlineCommand ? (zh ? '发送房间命令' : 'Send tabletop command')
-            : approval.onlineConnection ? (approval.onlineConnection.action === 'recover'
-              ? (zh ? '恢复房间连接' : 'Recover room connection') : (zh ? '确认离开房间' : 'Leave the room'))
-            : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind][zh ? 'zh' : 'en']
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
-            : approval.openWorldExperienceFeedback ? (zh ? '确认导出反馈文件' : 'Export the feedback file')
             : approval.name === 'storyforge_geography_image_prompt_copy' ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
             : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
@@ -4480,9 +2702,6 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
-            : adventureReplacement ? (zh ? '确认替换原图' : 'Replace with this image')
-            : adventureVisual ? (zh ? '保存逐图审查' : 'Save image review')
-            : approval.name === 'storyforge_adventure_author_content_revise' ? (zh ? '确认创建修订版' : 'Create revised Build')
             : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>

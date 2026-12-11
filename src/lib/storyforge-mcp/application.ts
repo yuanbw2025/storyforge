@@ -10,12 +10,6 @@ import { hashCanonicalValue } from '../agent/run/hash'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { createProjectJSONBlob } from '../export/json-file'
 import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
-import type { TextOpenWorldCreatorBriefAcknowledgementsV1 } from '../open-world/creator-brief'
-import type { TextOpenWorldCreatorPreflightAcknowledgementV1 } from '../open-world/creator-production-preflight'
-import type { TextOpenWorldCreatorPublicationAcknowledgementV1 } from '../open-world/creator-release'
-import { isTextOpenWorldExperienceFeedbackConfirmedV1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../open-world/experience-feedback-form'
-import { creatorQualityChecksComplete, type McpCreatorQualityChecks } from './open-world-creator-quality-checks'
-import { isMcpProductPlaytestConfirmed, type McpProductPlaytestAttestation } from './production-playtest-attestation'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
 import type { McpAuthorWindow } from './author-window'
@@ -26,8 +20,6 @@ import type { McpUsageClearReview } from './usage-clear'
 import type { McpGitHubConnectionDraft, PreparedMcpDeviceCloudBackupControl } from './device-cloud-backup'
 import type { CommunityGalleryReader } from './community-gallery'
 import type { PreparedMcpCommunitySubmission, PreparedMcpCommunityAction } from './community-works'
-import type { McpLfgChangeReview, McpLfgRoomReview } from './community-recruitment'
-import type { McpOnlineSetupReview, McpOnlineCommandReview, McpOnlineConnectionReview, McpOnlineManagementReview } from './online-room'
 import type { McpFeedbackActionReview, McpFeedbackReportReview, McpFeedbackReceipt } from './feedback'
 import type { FeedbackImage } from '../feedback/attachments'
 import { beginNativeClipboardTextWrite } from '../clipboard'
@@ -37,7 +29,6 @@ import type { McpStyleReview } from './style-learning'
 import type { McpStyleProfileReview } from './style-profile'
 import type { McpReferenceAnalysisReview, McpReferenceSourceReview, PreparedMcpReferenceSource } from './reference-analysis'
 import type { McpStyleCalibrationDrafts, McpStyleCalibrationReview } from './style-calibration'
-import type { McpBuiltinExampleReview } from './builtin-examples'
 import type { McpAtlasPaintCandidates, PreparedMcpAtlasPaint } from './atlas-paint'
 import type { PreparedMcpAtlasReference } from './atlas-reference'
 import {
@@ -65,23 +56,6 @@ import type { PreparedMcpMotionMedia } from './motion-media'
 import type { PreparedMcpMotionNovel } from './motion-create'
 import type { CultivationProgressConsent } from './cultivation-progress'
 import type { ImpactHandoffConsent } from './impact-handoff'
-import type { TownPlayerConsent } from './town-player'
-import type { AdventurePlayerConsent } from './adventure-player'
-import type { AdventureAuthorReviewConsent, PreparedMcpAdventureMediaReplacement } from './adventure-author-review'
-import type { AdventureContentRevisionConsent, PreparedMcpAdventureContentRevision } from './adventure-content-revision'
-import type { AdventureVisualConsent } from './adventure-visual-review'
-import type { McpAvgAudioObservation } from './avg-media-stage'
-import type { PreparedMcpAdventurePackage, prepareMcpAdventurePackageExport, previewMcpAdventurePackageRemoval } from './adventure-package'
-import type { TownAuthoringConsent } from './town-authoring'
-import type { ChatAuthoringConsent, PreparedMcpChatCard } from './chat-authoring'
-import type { ChatConsultationConsent } from './chat-consultation'
-import type { ChatBuildConsent } from './chat-author-build'
-import type { ChatExperienceExportConsent, PreparedMcpChatExperience } from './chat-experience'
-import type { ChatUpgradeConsent } from './chat-upgrade'
-import type { AvgAuthoringConsent } from './avg-authoring'
-import type { PreparedMcpAvgAuthorMedia } from './avg-authoring-media'
-import type { TownBuildConsent } from './town-author-build'
-import type { McpCreatorMediaAcknowledgement, PreparedMcpCreatorMedia } from './open-world-creator-media'
 import type { PreparedMcpWorkCover } from './work-cover'
 import type { McpCoverImageReview } from './work-cover-image'
 import type { McpShortNovelExpansionReview } from './short-novel-expansion'
@@ -152,12 +126,19 @@ const longformConversationCommands = new Set<RequestedCommand['name']>([
 function isLongformConversationCommand(command: RequestedCommand): command is McpLongformConversationCommand {
   return longformConversationCommands.has(command.name)
 }
-type PreparedImport = PreparedMcpBackup | PreparedMcpOriginal | PreparedMcpWorldPackage | PreparedMcpAtlasReference
-  | PreparedMcpDocument | PreparedMcpAtlasPaint | PreparedMcpWorkspacePackage | PreparedMcpComicMedia | PreparedMcpAdventurePackage | PreparedMcpAvgAuthorMedia | PreparedMcpCreatorMedia
-  | PreparedMcpWorkCover | PreparedMcpReferenceSource | PreparedMcpWorkshopPackage | PreparedMcpChatCard | PreparedMcpChatExperience | PreparedMcpMotionMedia | PreparedMcpMotionNovel
-  | PreparedMcpAdventureContentRevision | PreparedMcpAdventureMediaReplacement
-type AdventurePackageConsent = Awaited<ReturnType<typeof prepareMcpAdventurePackageExport>>['review']
-  | Awaited<ReturnType<typeof previewMcpAdventurePackageRemoval>>
+type PreparedImport = PreparedMcpBackup
+    | PreparedMcpOriginal
+    | PreparedMcpWorldPackage
+    | PreparedMcpAtlasReference
+    | PreparedMcpDocument
+    | PreparedMcpAtlasPaint
+    | PreparedMcpWorkspacePackage
+    | PreparedMcpComicMedia
+    | PreparedMcpWorkCover
+    | PreparedMcpReferenceSource
+    | PreparedMcpWorkshopPackage
+    | PreparedMcpMotionMedia
+    | PreparedMcpMotionNovel
 type PackageConsent = Pick<WorldPackageManifest, 'authorName' | 'attribution' | 'license' | 'allowedUses' | 'contentWarnings' | 'releaseHash'>
 type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'style' | 'symbols' | 'geometry' | 'layers' | 'textScale' | 'artHash'>
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
@@ -227,66 +208,6 @@ type AtlasPaintConsent = McpToolArguments['storyforge_world_map_paint_state'] & 
   candidateHash?: string
   image?: string
 }
-type ProductBriefConsent = {
-  productType: string
-  source: string
-  releaseHash: string
-  license?: string
-  authorName?: string
-  attribution?: string
-  contentWarnings?: string[]
-  brief?: object
-  previewHash?: string
-}
-type ProductStartConsent = {
-  briefHash: string
-  sourcePlanHash: string
-  budget?: object
-  avgBuild?: { buildId: number; expectedBuildRevision: number; planHash: string }
-  publicProviders?: { image: { model: string; destination: string | null } | null; relay: string | null;
-    voice?: { model: string; destination: string } | null; music?: { model: string; destination: string } | null }
-}
-type ProductPublishConsent = { buildNumber: number; releaseVersion: number; packageHash: string; adoptionIntentHash: string; label?: string }
-type ProductRuntimeConsent = { kind: 'release' | 'preview'; productType: string; label: string; sourceHash: string;
-  runtimeSourceHash: string; worldGroupId?: number | null }
-type ProductBlockerConsent = Awaited<ReturnType<typeof import('./production-blocker').previewMcpProductionBlocker>>['review']
-type ProductResumeConsent = Awaited<ReturnType<typeof import('./production-pause').checkMcpProductionResume>>['review']
-type ProductTaskEvidenceConsent = Awaited<ReturnType<typeof import('./production-evidence').readMcpProductionTaskEvidence>>['review']
-type ProductQualityConsent = Awaited<ReturnType<typeof import('./production-quality').readMcpProductionQualityReceipt>>['review']
-type ProductPlaytestConsent = import('./production-quality').McpProductPlaytestReview
-type ProductPerformanceConsent = import('./production-quality').McpProductionPerformanceReview
-type ProductMediaConsent = import('./production-quality').McpProductionMediaReview
-type OpenWorldExperienceFeedbackConsent = import('./open-world-experience-feedback').McpOpenWorldExperienceFeedbackReview
-type TtrpgProductionOriginalConsent = import('./ttrpg-production-original').McpTtrpgOriginalReview
-type TtrpgProductionRevisionConsent = Awaited<ReturnType<typeof import('./ttrpg-production-revision').reviewMcpTtrpgRevision>>
-  | ({ kind: 'source' } & Awaited<ReturnType<typeof import('./ttrpg-production-revision').readMcpTtrpgRevisionSource>>['summary'])
-type OpenWorldPlayerConsent = { location: string; label: string; description: string; baseSequence: number; quantity?: number;
-  subject?: string; price?: { amount: number; currency: string }; branchCount?: number;
-  media?: { mimeType: string; byteSize: number; assetHash: string } }
-type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?: string; license?: string; warnings?: string[];
-  draftHash?: string; sequence?: number; changes?: string[]; draft?: object; briefHash?: string;
-  briefRevision?: number; productBoundary?: object; confirmBrief?: boolean; confirmPreflight?: boolean;
-  preflight?: object; plan?: { rightsBasis: string; rightsNote: string; planHash: string; sourcePlanHash: string; taskCount: number };
-  buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object;
-  quality?: import('./open-world-creator-quality').McpCreatorQualityReview;
-  visual?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
-  media?: Awaited<ReturnType<typeof import('./open-world-creator-media').previewMcpCreatorMediaPlan>>;
-  rebuild?: Awaited<ReturnType<typeof import('./open-world-creator-recovery').previewMcpCreatorRebuild>>;
-  pausedResume?: Awaited<ReturnType<typeof import('./open-world-creator-pause').checkMcpCreatorResume>>['review'];
-  editControl?: Awaited<ReturnType<typeof import('./open-world-creator-edit').checkMcpCreatorEditControl>>['review'];
-  publication?: Awaited<ReturnType<typeof import('./open-world-creator-release').previewMcpCreatorPublication>> & { label: string } }
-type OpenWorldCreatorAcknowledgements = { brief?: TextOpenWorldCreatorBriefAcknowledgementsV1; preflight?: TextOpenWorldCreatorPreflightAcknowledgementV1;
-  quality?: McpCreatorQualityChecks;
-  media?: McpCreatorMediaAcknowledgement;
-  repair?: boolean;
-  edit?: import('./open-world-creator-edit').McpCreatorEditAcknowledgement;
-  publication?: TextOpenWorldCreatorPublicationAcknowledgementV1 }
-type AvgActionConsent = { scene?: string; text?: string; baseSequence: number;
-  action: 'reach-beat' | 'choose' | 'item' | 'history' | 'media' | 'checkpoint' | 'fork' | 'save-delete'; entryCount?: number; branchCount?: number }
-type ChatPlayerConsent = import('./chat-player').ChatPlayerReview
-type TtrpgOpenConsent = import('./ttrpg-open').TtrpgOpenReview
-type TtrpgScriptedConsent = import('./ttrpg-scripted').ScriptedTableReview
-type TtrpgSaveConsent = import('./ttrpg-saves').TtrpgSaveReview
 type FactConsent = {
   subject: string; predicate: string; value: string; quote?: string;
   decision?: McpToolArguments['storyforge_fact_decide']['decision']; conflicts?: { factId?: number; value: string; locked: boolean }[]
@@ -359,8 +280,6 @@ interface PendingRequest {
   mapPath?: string
   mapAdoptionOrigin?: string
   model?: Awaited<ReturnType<typeof captureMcpModel>>
-  chatVisualModel?: Awaited<ReturnType<typeof import('./chat-visuals').prepareMcpChatVisualGeneration>>['model']
-  chatReviewer?: Awaited<ReturnType<typeof captureMcpModel>>
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
@@ -375,8 +294,6 @@ interface PendingRequest {
   referenceRecordReviewHash?: string
   referenceSource?: McpReferenceSourceReview
   styleCalibration?: McpStyleCalibrationReview
-  builtinExample?: McpBuiltinExampleReview
-  builtinExampleApprovalHash?: string
   workCoverImage?: string
   coverImageReview?: McpCoverImageReview
   reviewedCoverRouteHash?: string
@@ -518,56 +435,6 @@ interface PendingRequest {
   comicImageReview?: Awaited<ReturnType<typeof import('./comic-media').previewMcpComicImageGeneration>>
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
-  productBrief?: ProductBriefConsent
-  productStart?: ProductStartConsent
-  productPublish?: ProductPublishConsent
-  productRuntime?: ProductRuntimeConsent
-  productBlocker?: ProductBlockerConsent
-  productResume?: ProductResumeConsent
-  productTaskEvidence?: ProductTaskEvidenceConsent
-  productQuality?: ProductQualityConsent
-  productPlaytest?: ProductPlaytestConsent
-  productPlaytestAttestation?: McpProductPlaytestAttestation
-  productPerformance?: ProductPerformanceConsent
-  productMedia?: ProductMediaConsent
-  ttrpgProductionOriginal?: TtrpgProductionOriginalConsent
-  ttrpgProductionRevision?: TtrpgProductionRevisionConsent
-  openWorldPlayer?: OpenWorldPlayerConsent
-  openWorldExperienceFeedback?: OpenWorldExperienceFeedbackConsent
-  openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1
-  openWorldCreator?: OpenWorldCreatorConsent
-  openWorldCreatorConsultationHash?: string
-  openWorldCreatorStart?: { productionId: number; commandId: string }
-  openWorldCreatorImages?: Awaited<ReturnType<typeof import('./open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['originals']
-  avgAction?: AvgActionConsent
-  avgAuthoring?: AvgAuthoringConsent
-  avgAudition?: { validate: (observation: McpAvgAudioObservation) => void; observation?: McpAvgAudioObservation }
-  avgMediaRecovery?: { expectedRecoveryHash: string; openedImages: Set<string>; viewed: Set<string> }
-  avgVisualPreparationHash?: string
-  avgImageRetentionHash?: string
-  townPlayer?: TownPlayerConsent
-  adventurePlayer?: AdventurePlayerConsent
-  adventureAuthorReview?: AdventureAuthorReviewConsent
-  adventureAuthorReviewRevision?: string
-  adventureContentRevision?: AdventureContentRevisionConsent
-  adventureVisual?: AdventureVisualConsent
-  adventureImagesRead?: Set<string>
-  adventurePackage?: AdventurePackageConsent
-  townAuthoring?: TownAuthoringConsent
-  townBuild?: TownBuildConsent
-  chatAuthoring?: ChatAuthoringConsent
-  chatSourceContextHash?: string
-  chatConsultation?: ChatConsultationConsent
-  chatBuild?: ChatBuildConsent
-  chatExperience?: ChatExperienceExportConsent
-  chatUpgrade?: ChatUpgradeConsent
-  chatPlayer?: ChatPlayerConsent
-  ttrpgOpen?: TtrpgOpenConsent
-  ttrpgScripted?: TtrpgScriptedConsent
-  ttrpgScriptedWitness?: import('./ttrpg-scripted').ScriptedTableWitness
-  ttrpgSave?: TtrpgSaveConsent
-  ttrpgHostingModels?: import('./ttrpg-open').McpTtrpgHostingModels
-  productProviderHash?: string
   sharing?: PackageConsent
   file?: PreparedImport
   fileSelection?: symbol
@@ -582,12 +449,6 @@ interface PendingRequest {
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
   communitySubmission?: PreparedMcpCommunitySubmission
   communityAction?: PreparedMcpCommunityAction
-  communityLfgChange?: McpLfgChangeReview
-  communityLfgRoom?: McpLfgRoomReview
-  onlineSetup?: McpOnlineSetupReview
-  onlineCommand?: McpOnlineCommandReview
-  onlineConnection?: McpOnlineConnectionReview
-  onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
   feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
@@ -609,16 +470,6 @@ export interface McpApproval {
   view?: string
   search?: { query: string; kind?: string }
   metadata?: { title: string; description: string }
-  production?: { action: string; expectedStateRevision: number }
-  productBlocker?: ProductBlockerConsent
-  productResume?: ProductResumeConsent
-  productTaskEvidence?: ProductTaskEvidenceConsent
-  productQuality?: ProductQualityConsent
-  productPlaytest?: ProductPlaytestConsent
-  productPerformance?: ProductPerformanceConsent
-  productMedia?: ProductMediaConsent
-  ttrpgProductionOriginal?: TtrpgProductionOriginalConsent
-  ttrpgProductionRevision?: TtrpgProductionRevisionConsent
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
@@ -700,33 +551,6 @@ export interface McpApproval {
   motion?: AdaptationActionConsent
   snapshot?: SnapshotConsent
   atlasPaint?: AtlasPaintConsent
-  productBrief?: ProductBriefConsent
-  productStart?: ProductStartConsent
-  productPublish?: ProductPublishConsent
-  productRuntime?: ProductRuntimeConsent
-  openWorldPlayer?: OpenWorldPlayerConsent
-  openWorldExperienceFeedback?: OpenWorldExperienceFeedbackConsent
-  openWorldCreator?: OpenWorldCreatorConsent
-  avgAction?: AvgActionConsent
-  avgAuthoring?: AvgAuthoringConsent
-  townPlayer?: TownPlayerConsent
-  adventurePlayer?: AdventurePlayerConsent
-  adventureAuthorReview?: AdventureAuthorReviewConsent
-  adventureContentRevision?: AdventureContentRevisionConsent
-  selectAdventureContentRevisionFile?: boolean
-  adventureVisual?: AdventureVisualConsent['review']
-  adventurePackage?: AdventurePackageConsent
-  townAuthoring?: TownAuthoringConsent
-  townBuild?: TownBuildConsent
-  chatAuthoring?: ChatAuthoringConsent
-  chatConsultation?: ChatConsultationConsent
-  chatBuild?: ChatBuildConsent
-  chatExperience?: ChatExperienceExportConsent
-  chatUpgrade?: ChatUpgradeConsent
-  chatPlayer?: ChatPlayerConsent
-  ttrpgOpen?: TtrpgOpenConsent
-  ttrpgScripted?: TtrpgScriptedConsent
-  ttrpgSave?: TtrpgSaveConsent
   appearance?: Awaited<ReturnType<typeof previewMcpAppearance>>
   account?: McpAccountReview
   clientUpdate?: McpClientUpdateReview
@@ -740,7 +564,6 @@ export interface McpApproval {
   referenceAnalysis?: McpReferenceAnalysisReview
   referenceSource?: McpReferenceSourceReview
   styleCalibration?: McpStyleCalibrationReview
-  builtinExample?: McpBuiltinExampleReview
   workCoverImage?: string
   coverImageReview?: McpCoverImageReview
   sharing?: PackageConsent
@@ -754,26 +577,23 @@ export interface McpApproval {
   cloudBackupEndWaiting?: ReturnType<typeof import('./cloud-backup-upload').reviewMcpCloudBackupEndWaiting>
   communitySubmission?: PreparedMcpCommunitySubmission['review']
   communityAction?: PreparedMcpCommunityAction['review']
-  communityLfgChange?: McpLfgChangeReview
-  communityLfgRoom?: McpLfgRoomReview
-  onlineSetup?: McpOnlineSetupReview
-  onlineCommand?: McpOnlineCommandReview
-  onlineConnection?: McpOnlineConnectionReview
-  onlineManagement?: McpOnlineManagementReview
   feedbackReport?: McpFeedbackReportReview
   feedbackDiagnostics?: string
   feedbackAction?: McpFeedbackActionReview
   feedbackImages?: FeedbackImage[]
-  file?: Omit<PreparedMcpBackup, 'data'> | Omit<PreparedMcpOriginal, 'original'> | Omit<PreparedMcpWorldPackage, 'wire'>
-    | Omit<PreparedMcpAtlasReference, 'layout'> | Omit<PreparedMcpDocument, 'file' | 'extracted'>
+  file?: Omit<PreparedMcpBackup, 'data'>
+    | Omit<PreparedMcpOriginal, 'original'>
+    | Omit<PreparedMcpWorldPackage, 'wire'>
+    | Omit<PreparedMcpAtlasReference, 'layout'>
+    | Omit<PreparedMcpDocument, 'file' | 'extracted'>
     | (Omit<PreparedMcpAtlasPaint, 'art' | 'oldArtHash'> & { image: string })
-    | Omit<PreparedMcpWorkspacePackage, 'pkg'> | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob }) | Omit<PreparedMcpAdventurePackage, 'candidate'>
-    | Omit<PreparedMcpAvgAuthorMedia, 'data'> | Omit<PreparedMcpCreatorMedia, 'data'>
+    | Omit<PreparedMcpWorkspacePackage, 'pkg'>
+    | (Omit<PreparedMcpComicMedia, 'data'> & { image: Blob })
     | (Omit<PreparedMcpMotionMedia, 'data'> & { media: Blob })
     | Omit<PreparedMcpMotionNovel, 'source'>
-    | Omit<PreparedMcpAdventureContentRevision, 'revisions' | 'reviewed'>
-    | (Omit<PreparedMcpAdventureMediaReplacement, 'file' | 'revision'> & { image: Blob })
-    | PreparedMcpWorkCover | Omit<PreparedMcpReferenceSource, 'plan'> | Omit<PreparedMcpWorkshopPackage, 'bytes'> | PreparedMcpChatCard | PreparedMcpChatExperience
+    | PreparedMcpWorkCover
+    | Omit<PreparedMcpReferenceSource, 'plan'>
+    | Omit<PreparedMcpWorkshopPackage, 'bytes'>
 }
 
 function modelPreview(model: McpApproval['model']): McpApproval['model'] {
@@ -781,15 +601,7 @@ function modelPreview(model: McpApproval['model']): McpApproval['model'] {
 }
 
 function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
-  if (file.kind === 'work-cover' || file.kind === 'chat-card' || file.kind === 'chat-experience') return file
-  if (file.kind === 'adventure-content-revision') {
-    const { revisions: _revisions, reviewed: _reviewed, ...preview } = file
-    return preview
-  }
-  if (file.kind === 'adventure-media-replacement') {
-    const { file: image, revision: _revision, ...preview } = file
-    return { ...preview, image }
-  }
+  if (file.kind === 'work-cover') return file
   if (file.kind === 'workshop-package') {
     const { bytes: _bytes, ...preview } = file
     return preview
@@ -832,14 +644,6 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
   }
   if (file.kind === 'motion-novel') {
     const { source: _source, ...preview } = file
-    return preview
-  }
-  if (file.kind === 'adventure-package') {
-    const { candidate: _candidate, ...preview } = file
-    return preview
-  }
-  if (file.kind === 'avg-author-media' || file.kind === 'creator-media') {
-    const { data: _data, ...preview } = file
     return preview
   }
   const { original: _original, ...preview } = file
@@ -930,67 +734,10 @@ export class McpApplication {
     this.publishApprovals()
   }
 
-  async readVisualApprovalImage(id: string, key: string) {
-    const pending = this.pending.get(id)
-    if (!pending || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) throw mcpUnavailable()
-    const creatorAsset = pending.openWorldCreatorImages?.find(item => item.artifactKey === key)
-    const adventureAsset = pending.adventureVisual?.originals.find(item => item.assetKey === key)
-    if (!creatorAsset && !adventureAsset) throw mcpUnavailable()
-    const owner = await readAuthorizedWorkspace(this.auth)
-    const blob = adventureAsset
-      ? await (await import('./adventure-visual-review')).readMcpAdventureVisualImageBytes(owner, adventureAsset)
-      : await (await import('./open-world-creator-visual')).readMcpCreatorVisualImageBytes(owner, creatorAsset!)
-    assertMcpAuthorization(this.auth)
-    if (this.pending.get(id) !== pending) throw mcpUnavailable()
-    if (adventureAsset) pending.adventureImagesRead?.add(key)
-    return blob
-  }
 
-  async readAvgApprovalAudio(id: string) {
-    const pending = this.pending.get(id)
-    if (pending?.command.name !== 'storyforge_avg_authoring_media_candidate_stage'
-      || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now() || this.executing.has(id)) throw mcpUnavailable()
-    const { previewMcpAvgMediaStage } = await import('./avg-media-stage')
-    const { action, review } = await previewMcpAvgMediaStage(await readAuthorizedWorkspace(this.auth), pending.command.args)
-    if (!action.prepareAudition || review.artifact.hash !== pending.avgAuthoring?.artifact?.hash) throw mcpUnavailable()
-    const { source, validate } = await action.prepareAudition()
-    assertMcpAuthorization(this.auth)
-    if (this.pending.get(id) !== pending || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) throw mcpUnavailable()
-    pending.avgAudition = { validate }
-    return source
-  }
 
-  observeAvgApprovalAudio(id: string, proof: McpAvgAudioObservation | null) {
-    const audition = this.pending.get(id)?.avgAudition
-    if (!audition || this.executing.has(id) || this.auth.signal.aborted) return false
-    audition.observation = undefined
-    if (!proof) return false
-    try { audition.validate(proof) } catch { return false }
-    audition.observation = proof
-    return true
-  }
 
-  async readAvgMediaRecoveryApprovalOriginal(id: string, kind: 'voice' | 'image', requirementKey: string) {
-    const pending = this.pending.get(id)
-    if (!pending || (pending.command.name !== 'storyforge_avg_authoring_voice_recovery_prepare' && pending.command.name !== 'storyforge_avg_authoring_image_recovery_prepare')
-      || !pending.avgMediaRecovery
-      || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now() || this.executing.has(id)) throw mcpUnavailable()
-    const { readMcpAvgMediaRecoveryOriginal } = await import('./avg-media-recovery')
-    const media = await readMcpAvgMediaRecoveryOriginal(await readAuthorizedWorkspace(this.auth), pending.command.args, kind, requirementKey)
-    await readAuthorizedWorkspace(this.auth)
-    if (this.pending.get(id) !== pending || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now() || this.executing.has(id)) throw mcpUnavailable()
-    if (kind === 'image') pending.avgMediaRecovery.openedImages.add(requirementKey)
-    else pending.avgMediaRecovery.viewed.add(`voice:${requirementKey}`)
-    return media
-  }
 
-  observeAvgMediaRecoveryApprovalImage(id: string, requirementKey: string) {
-    const pending = this.pending.get(id)
-    if (!pending?.avgMediaRecovery?.openedImages.has(requirementKey) || pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()
-      || this.executing.has(id) || this.auth.signal.aborted) return false
-    pending.avgMediaRecovery.viewed.add(`image:${requirementKey}`)
-    return true
-  }
 
   async addFeedbackImages(id: string, files: readonly File[]) {
     assertMcpAuthorization(this.auth)
@@ -1018,9 +765,9 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, productBlocker, productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia, ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldExperienceFeedback, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgScripted, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
-      model: modelPreview(model ?? chatVisualModel ?? comicImageReview?.model),
+      model: modelPreview(model ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
       candidate: 'candidateHash' in command.args && 'runId' in command.args ? { runId: command.args.runId, hash: command.args.candidateHash } : undefined,
       creation: command.name === 'storyforge_workspace_create' ? {
@@ -1034,16 +781,6 @@ export class McpApplication {
       search: command.name === 'storyforge_workspace_search' ? { query: command.args.query, kind: command.args.kind } : undefined,
       metadata: command.name === 'storyforge_workspace_update_metadata'
         ? { title: command.args.title, description: command.args.description } : undefined,
-      productBlocker,
-      productResume,
-      productTaskEvidence,
-      productQuality,
-      productPlaytest,
-      productPerformance,
-      productMedia,
-      openWorldExperienceFeedback,
-      ttrpgProductionOriginal,
-      ttrpgProductionRevision,
       derivation: command.name === 'storyforge_work_world_derive' ? {
         worldName: command.args.targetName ?? (target ? target + ' · 世界' : ''), publish: command.args.publish === true,
         sourcePreviewHash: command.args.sourcePreviewHash,
@@ -1056,32 +793,6 @@ export class McpApplication {
       authorText,
       snapshot,
       atlasPaint,
-      productBrief,
-      productStart,
-      productPublish,
-      productRuntime,
-      openWorldPlayer,
-      openWorldCreator,
-      avgAction,
-      avgAuthoring,
-      adventurePlayer,
-      adventureAuthorReview,
-      adventureContentRevision,
-      selectAdventureContentRevisionFile: command.name === 'storyforge_adventure_author_content_revise' && !command.args.revisions,
-      adventureVisual: adventureVisual?.review,
-      adventurePackage,
-      townPlayer,
-      townAuthoring,
-      townBuild,
-      chatAuthoring,
-      chatConsultation,
-      chatBuild,
-      chatExperience,
-      chatUpgrade,
-      chatPlayer,
-      ttrpgOpen,
-      ttrpgScripted,
-      ttrpgSave,
       outline,
       outlineGeneration,
       outlineBatch,
@@ -1152,7 +863,6 @@ export class McpApplication {
       referenceAnalysis,
       referenceSource,
       styleCalibration,
-      builtinExample,
       workCoverImage,
       coverImageReview,
       shortNovelExpansion,
@@ -1180,12 +890,6 @@ export class McpApplication {
       cloudBackupEndWaiting,
       communitySubmission: communitySubmission?.review,
       communityAction: communityAction?.review,
-      communityLfgChange,
-      communityLfgRoom,
-      onlineSetup,
-      onlineCommand,
-      onlineConnection,
-      onlineManagement,
       feedbackReport,
       feedbackDiagnostics,
       feedbackAction,
@@ -2296,9 +2000,7 @@ export class McpApplication {
         }
         case 'storyforge_attachment_read': result = { state: 'available', result: await this.attachments.read(command.args) }; break
         case 'storyforge_attachment_release': result = { state: 'completed', result: this.attachments.release(command.args.attachmentId) }; break
-        default:
-          if (!('requestKey' in command.args) || typeof command.args.requestKey !== 'string') throw mcpUnavailable()
-          result = await this.queue(command as RequestedCommand)
+        default: result = await this.queue(command)
       }
       if (owner) await readAuthorizedWorkspace(this.auth)
       else assertMcpAuthorization(this.auth)
@@ -5874,11 +5576,18 @@ export class McpApplication {
     return result ? { ...result, operationId: id } : this.getOperation(id)
   }
 
-  async approve(id: string, visualInspectionConfirmed = false, creatorAcknowledgements?: OpenWorldCreatorAcknowledgements,
-    modelConnectionDraft?: McpModelConnectionDraft, referenceRightsConfirmed = false, extensionToolToken?: string,
-    githubConnectionDraft?: McpGitHubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
-    productPlaytestAttestation?: McpProductPlaytestAttestation,
-    openWorldExperienceFeedbackDraft?: TextOpenWorldExperienceFeedbackDraftV1): Promise<void> {
+  async approve(id: string, {
+    visualInspectionConfirmed = false, modelConnectionDraft, referenceRightsConfirmed = false,
+    extensionToolToken, githubConnectionDraft, communityRightsConfirmed = false, feedbackFollowupConfirmed = false,
+  }: {
+    visualInspectionConfirmed?: boolean
+    modelConnectionDraft?: McpModelConnectionDraft
+    referenceRightsConfirmed?: boolean
+    extensionToolToken?: string
+    githubConnectionDraft?: McpGitHubConnectionDraft
+    communityRightsConfirmed?: boolean
+    feedbackFollowupConfirmed?: boolean
+  } = {}): Promise<void> {
     assertMcpAuthorization(this.auth)
     const pending = this.pending.get(id)
     if (!pending || this.executing.has(id)) return
@@ -5886,7 +5595,6 @@ export class McpApplication {
     const { scopeKey } = pending.receipt
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) { await this.cancel(id); return }
     if (requiresAuthorFile(command) && !file) return
-    if (file?.kind === 'chat-experience' && file.preview.blocked) return
     if (command.name === 'storyforge_document_reference_analysis_prepare' && !referenceRightsConfirmed) return
     if (command.name === 'storyforge_community_work_submit' && !communityRightsConfirmed) return
     if (pending.feedbackReport && ((pending.feedbackImages?.length ?? 0) !== pending.feedbackReport.screenshotCount
@@ -5896,32 +5604,7 @@ export class McpApplication {
       (!pending.folderRestore || pending.folderRestore.preview.alreadyExists)) return
     if (command.name === 'storyforge_device_model_connection_edit' && !modelConnectionDraft) return
     if (command.name === 'storyforge_device_cloud_backup_control' && command.args.change.kind === 'connect' && !githubConnectionDraft?.token.trim()) return
-    if ((pending.comic?.visualInspection || pending.openWorldCreator?.visual || pending.chatBuild?.pictures) && !visualInspectionConfirmed) return
-    if (pending.adventureVisual && (!visualInspectionConfirmed
-      || pending.adventureVisual.originals.some(asset => !pending.adventureImagesRead?.has(asset.assetKey)))) return
-    if (pending.productPlaytest && !isMcpProductPlaytestConfirmed(pending.productPlaytest.review, productPlaytestAttestation)) return
-    if (pending.openWorldExperienceFeedback && !isTextOpenWorldExperienceFeedbackConfirmedV1(openWorldExperienceFeedbackDraft)) return
-    if (pending.avgAuthoring?.artifact?.requiresAudition && !pending.avgAudition?.observation) return
-    if (pending.avgAuthoring?.mediaRecovery?.items.some(item => item.retained
-      && !pending.avgMediaRecovery?.viewed.has(`${item.kind}:${item.requirementKey}`))) return
-    const briefReview = creatorAcknowledgements?.brief
-    const budgetReview = creatorAcknowledgements?.preflight
-    const publicationReview = creatorAcknowledgements?.publication
-    if (pending.openWorldCreator?.confirmBrief && !(briefReview?.sourceIdentityReviewed &&
-      briefReview.productBoundaryReviewed && briefReview.unresolvedItemsClosed && briefReview.directPublishWorkflowReviewed)) return
-    if (pending.openWorldCreator?.confirmPreflight && !(budgetReview?.credentialPolicyReviewed && budgetReview.providerAndModelReviewed &&
-      budgetReview.priceAndBudgetReviewed && budgetReview.mediaCostBoundaryReviewed)) return
-    if (pending.openWorldCreator?.publication && !(publicationReview?.sourceAndRightsReviewed && publicationReview.buildAndQualityReviewed &&
-      publicationReview.immutableReleaseReviewed && publicationReview.publishNow)) return
-    if (pending.openWorldCreator?.quality && !creatorQualityChecksComplete(pending.openWorldCreator.quality.kind, creatorAcknowledgements?.quality ?? {})) return
-    const mediaReview = creatorAcknowledgements?.media
-    if (pending.openWorldCreator?.media && !(mediaReview?.completeBundle && mediaReview.rightsAndProvenance && mediaReview.costAndProvider && mediaReview.oldBuildImmutable)) return
-    if (pending.openWorldCreator?.rebuild?.kind === 'artifact-repair' && creatorAcknowledgements?.repair !== true) return
-    const editReview = pending.openWorldCreator?.editControl
-    if (editReview && (editReview.warnings.some(warning => !creatorAcknowledgements?.edit?.warningCodes?.includes(warning.code))
-      || (editReview.decision.kind === 'abandon-unknown' && creatorAcknowledgements?.edit?.possibleCharge !== true))) return
-    if (pending.productPlaytest) pending.productPlaytestAttestation = productPlaytestAttestation
-    if (pending.openWorldExperienceFeedback) pending.openWorldExperienceFeedbackDraft = openWorldExperienceFeedbackDraft
+    if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
     this.executing.add(id)
     const identify = {
       ...(pending.outlineBatchRecovery ? { nativeOutlineBatch: pending.outlineBatchRecovery } : {}),
@@ -5948,8 +5631,6 @@ export class McpApplication {
       ...(command.name === 'storyforge_work_cover_image_adopt'
         ? { nativeCoverAdoption: { draftId: command.args.draftId, operationKey: crypto.randomUUID() } } : {}),
       ...(command.name === 'storyforge_work_cover_image_recover' ? { nativeRunId: command.args.runId } : {}),
-      ...(file?.kind === 'creator-media' ? { nativeCreatorMediaStage: { artifactKey: file.preview.artifactKey, slotKey: file.preview.slotKey,
-        mediaRequirementsHash: file.preview.mediaRequirementsHash, fileName: file.fileName } } : {}),
       ...(file?.kind === 'workspace-package' ? {
         nativeWorkspaceUid: file.preview.workspaceUid, nativeWorkspacePackageHash: file.preview.packageHash,
       } : {}),
@@ -5986,9 +5667,6 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_cancel' ? { nativeDocumentSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_document_import_parse_next' ? { nativeDocumentSourceTextHash: command.args.sourceTextHash } : {}),
       ...(command.name === 'storyforge_document_import_candidate_adopt' ? { nativeDocumentCandidateHash: command.args.candidateHash } : {}),
-      ...('productionId' in command.args ? { nativeProductionId: command.args.productionId } : {}),
-      ...(pending.openWorldCreatorStart ? { nativeProductionId: pending.openWorldCreatorStart.productionId,
-        nativeOpenWorldCreatorStartCommandId: pending.openWorldCreatorStart.commandId } : {}),
       ...(command.name === 'storyforge_screenplay_candidate_decide' ? { nativeScreenplayRecoveryOperationId: command.args.recoverOperationId } : {}),
       ...(pending.comicImageReview ? { nativeComicImageRequest: { hash: pending.comicImageReview.requestHash, count: pending.comicImageReview.count } } : {}),
       ...(command.name === 'storyforge_comic_candidate_decide' ? { nativeComicRecoveryOperationId: command.args.recoverOperationId } : {}),
@@ -6265,13 +5943,13 @@ export class McpApplication {
     } catch (error) {
       const row = await readMcpReceipt(scopeKey, id)
       const direct = issue(error)
-      const interruptedOnlineRequest = Boolean((row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom)
+      const interruptedFeedback = Boolean(row?.nativeFeedback
         && (this.auth.signal.aborted || this.auth.expiresAt <= Date.now()))
-      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeProductionId || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch || row?.nativeChapterOpening
-        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeRuntimeSessionId || row?.nativeComicImageRequest
+      const needVerification = Boolean(row?.nativeRunId || row?.nativeWorkspaceUid || row?.nativeVolumeUid || row?.nativeLongformDraftIntent || row?.nativeOutlineBatch || row?.nativeChapterOpening
+        || row?.nativeSourceDeclarationHash || row?.nativeLayoutHash || row?.nativeAdaptationWorkCode || row?.nativeDocumentSessionId || row?.nativeComicImageRequest
         || command.name === 'storyforge_work_outline_generation_start' || command.name === 'storyforge_work_scene_outline_batch_start'
         || command.name === 'storyforge_work_outline_chunked_start' || command.name === 'storyforge_work_outline_chunked_change'
-        || row?.nativeAdventurePackage || row?.nativeExampleId || row?.nativeWorkshopInstall || row?.nativeWorkshopRemoval
+        || row?.nativeWorkshopInstall || row?.nativeWorkshopRemoval
         || command.name === 'storyforge_device_prompt_asset_change' || command.name === 'storyforge_device_workflow_change'
         || command.name === 'storyforge_work_style_start' || command.name === 'storyforge_work_style_control'
         || command.name === 'storyforge_work_style_profile_change'
@@ -6349,7 +6027,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_work_text_replace_undo'
         || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_auto_snapshot_retry' || command.name === 'storyforge_project_cloud_backup_upload'
-        || row?.nativeCommunityReceipt || row?.nativeFeedback || row?.nativeLfgChange || row?.nativeLfgRoom || row?.nativeOnlineRoom
+        || row?.nativeCommunityReceipt || row?.nativeFeedback
         || command.name === 'storyforge_work_cover_upload' || command.name === 'storyforge_work_cover_remove'
         || command.name === 'storyforge_work_cover_image_adopt' || command.name === 'storyforge_work_cover_image_recover'
         || command.name === 'storyforge_project_folder_snapshot_save'
@@ -6363,7 +6041,7 @@ export class McpApplication {
         || command.name === 'storyforge_device_account_control'
         || command.name === 'storyforge_device_update_control')
         && !(error instanceof McpActionError)
-      await update(clipboardWritten || voiceStarted || needVerification || interruptedOnlineRequest ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
+      await update(clipboardWritten || voiceStarted || needVerification || interruptedFeedback ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
         state: direct.state, message: direct.message,
       })
       if (!this.auth.signal.aborted) this.onFailure(error instanceof Error ? error.message : String(error))

@@ -12,6 +12,7 @@ import {
   portableTextOpenWorldCreatorIssueJsonV1,
   readTextOpenWorldCreatorQualityWorkspaceV1,
   recordTextOpenWorldCreatorFullPlaytestV1,
+  recordTextOpenWorldCreatorGrayboxV1,
   recordTextOpenWorldCreatorIssueV1,
   recordTextOpenWorldCreatorCalibrationV1,
   requirePassedTextOpenWorldCreatorQualityGateV1,
@@ -43,17 +44,7 @@ import type {
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-world-creator-build'
 import { appendAgentRunEventV1, createAgentRunV1 } from '../../src/lib/agent/run/event-store'
-import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { createTextOpenWorldRuntimeAIRunContractV1 } from '../../src/lib/open-world/runtime-ai-contract'
-import { McpApplication } from '../../src/lib/storyforge-mcp/application'
-import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
-import { readMcpOpenWorldCreatorQuality } from '../../src/lib/storyforge-mcp/open-world-creator-release'
-import { applyMcpCreatorQualityChange, checkMcpCreatorQualityChange, readMcpCreatorCalibrationPreview,
-  recoverMcpCreatorQualityChange } from '../../src/lib/storyforge-mcp/open-world-creator-quality'
-import { readMcpCreatorVisualImage, readMcpCreatorVisualReview, recordMcpCreatorVisualConfirmation,
-  recoverMcpCreatorVisualConfirmation } from '../../src/lib/storyforge-mcp/open-world-creator-visual'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
 const governance = vi.hoisted(() => ({
   productionId: 0,
@@ -577,67 +568,6 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     } finally { vi.unstubAllGlobals(); useAIConfigStore.setState(original) }
   })
 
-  it('keeps a malformed native calibration reply in its authorized connection for a separate export', async () => {
-    const { seeded } = await calibrationRecheckFixture()
-    const target = { productionId: seeded.productionId, buildId: seeded.buildId }
-    const initialReceipts = await db.productQualityGateReceipts.toArray()
-    const original = useAIConfigStore.getState()
-    useAIConfigStore.setState({ config: { provider: 'agnes', model: 'agnes-2.5-flash',
-      baseUrl: 'https://grader.example/v1', apiKey: 'isolated-native-grader-fixture',
-      temperature: 0, maxTokens: 2400 }, rememberApiKey: false, presets: [], taskRoutes: {} })
-    const rawOutput = '失去闭合括号的原始校准响应\n{"scores": ['
-    const provider = vi.fn(async () => new Response(JSON.stringify({
-      choices: [{ finish_reason: 'stop', message: { content: rawOutput } }],
-      usage: { prompt_tokens: 581, completion_tokens: 42 },
-    }), { headers: { 'Content-Type': 'application/json' } }))
-    vi.stubGlobal('fetch', provider)
-    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
-    const actor = new McpAuthorWindow()
-    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
-    const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
-    const secondConnection = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
-    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
-    try {
-      const preview = await app.dispatch('storyforge_open_world_creator_calibration_preview', target)
-      expect(preview).toMatchObject({ state: 'available', result: { ready: true } })
-      const pending = await app.dispatch('storyforge_open_world_creator_quality_change', { ...target, requestKey: 'malformed-grader-reply',
-        snapshotHash: (preview.result as { snapshotHash: string }).snapshotHash, change: { kind: 'calibrate' } })
-      expect(pending.state).toBe('awaiting_author')
-      expect(provider).not.toHaveBeenCalled()
-      await app.approve(pending.operationId!, false, { quality: { reviewCalibration: true } })
-      const outputHash = await hashCanonicalValue(rawOutput)
-      const failed = await get(pending.operationId!)
-      expect(failed).toMatchObject({ state: 'failed', result: { ...target, outputHash } })
-      expect(failed.result).toEqual({ ...target, outputHash })
-      expect(await db.productQualityGateReceipts.toArray()).toEqual(initialReceipts)
-      const tool = 'storyforge_open_world_creator_calibration_failure_read'
-      const selection = { ...target, calibrationOperationId: pending.operationId!, outputHash, requestKey: 'read-grader-original' }
-      expect(await secondConnection.dispatch(tool, { ...selection, requestKey: 'foreign-grader-original' })).toMatchObject({ state: 'not_available' })
-      expect(await app.dispatch(tool, { ...selection, outputHash: 'f'.repeat(64), requestKey: 'mismatched-grader-original' })).toMatchObject({ state: 'not_available' })
-      const read = await app.dispatch(tool, selection)
-      expect(read).toMatchObject({ state: 'awaiting_author' })
-      expect(read.result).toBeUndefined()
-      await app.approve(read.operationId!)
-      const exported = await get(read.operationId!)
-      expect(exported).toMatchObject({ state: 'completed', result: { calibrationOperationId: pending.operationId, outputHash,
-        attachment: { filename: 'text-open-world-calibration-failures.json' } } })
-      const info = (exported.result as { attachment: { id: string; size: number; sha256: string } }).attachment
-      const bytes = await app.dispatch('storyforge_attachment_read', { attachmentId: info.id, offset: 0, length: info.size })
-      expect(bytes).toMatchObject({ state: 'available', result: { sha256: info.sha256, nextOffset: null } })
-      const content = Buffer.from((bytes.result as { data: string }).data, 'base64').toString('utf8')
-      expect(JSON.parse(content)).toEqual([expect.objectContaining({ rawOutput, outputHash, buildPackageHash: seeded.buildBinding.packageHash,
-        inputTokens: 581, outputTokens: 42, finishReason: 'stop' })])
-      expect(content).not.toContain('isolated-native-grader-fixture')
-      expect(provider).toHaveBeenCalledOnce()
-    } finally {
-      app.dispose()
-      secondConnection.dispose()
-      actor.close()
-      vi.unstubAllGlobals()
-      useAIConfigStore.setState(original)
-    }
-  })
-
   it.each([90, 64])('复核沿用原%s分和失败回执，生成v2账本结论且零新增评审调用', async score => {
     const prepared = await calibrationRecheckFixture(score)
     // Import may relocate local Run IDs. The source verifier above represents
@@ -646,23 +576,11 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     const relocatedLedger = JSON.parse(build.budgetLedgerJson)
     relocatedLedger.rootRunId = 9876
     await db.productBuilds.update(build.id!, { budgetLedgerJson: JSON.stringify(relocatedLedger) })
-    const runReview = vi.spyOn(calibration, 'runTextOpenWorldCreatorIndependentCalibrationReviewV1')
-    const owner = await resolveWorkspaceOwnership(prepared.seeded.scope.projectId)
-    const signal = new AbortController().signal
-    const auth = { ...await prepareMcpGrant('workspace-author', prepared.seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
-    const latest = await readMcpCreatorCalibrationPreview(owner, prepared.seeded)
-    const args = { productionId: prepared.seeded.productionId, buildId: prepared.seeded.buildId,
-      requestKey: 'recheck-calibration', snapshotHash: latest.snapshotHash,
-      change: { kind: 'calibrate' as const, reuseReceiptHash: prepared.receiptHash } }
-    await expect(applyMcpCreatorQualityChange(owner, auth, { ...args, change: { kind: 'calibrate', reuseReceiptHash: '0'.repeat(64) } },
-      'invalid-reuse', { reviewCalibration: true })).rejects.toMatchObject({ state: 'conflict' })
-    const reviewed = await applyMcpCreatorQualityChange(owner, auth, args, 'recheck-calibration', { reviewCalibration: true })
-    const readback = await readTextOpenWorldCreatorQualityWorkspaceV1({
+    const runReview = vi.fn()
+    const receipt = await recordTextOpenWorldCreatorCalibrationV1({
       scope: prepared.seeded.scope, productionId: prepared.seeded.productionId,
-    })
-    const receipt = readback.calibrationReceipt!
-    expect(reviewed.receiptHash).toBe(receipt.receiptHash)
-    expect(await recoverMcpCreatorQualityChange(owner, args.productionId, args.buildId, 'recheck-calibration')).toEqual(reviewed)
+      buildId: prepared.seeded.buildId, reuseReceiptHash: prepared.receiptHash,
+    }, { runReview, now: () => prepared.previous.evaluatedAt + 1 })
     expect(runReview).not.toHaveBeenCalled()
     expect(prepared.cas).toHaveBeenCalledOnce()
     expect(receipt.evidence.version).toBe(2)
@@ -671,6 +589,10 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     expect(JSON.parse(stored.receiptJson).verifierKind).toBe('deterministic')
     expect(receipt.status).toBe(score >= 70 ? 'passed' : 'failed')
     expect(await db.productQualityGateReceipts.get(prepared.previousRow.id!)).toEqual(prepared.previousRow)
+    const readback = await readTextOpenWorldCreatorQualityWorkspaceV1({
+      scope: prepared.seeded.scope, productionId: prepared.seeded.productionId,
+    })
+    expect(readback.calibrationReceipt?.receiptHash).toBe(receipt.receiptHash)
   })
 
   it('评分输入变化时拒绝复用且不重发模型，验真快照变化时原子拒绝新回执', async () => {
@@ -702,13 +624,6 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     expect(workspace.modelFindings.map(finding => finding.findingKey)).toEqual(seeded.findingKeys)
     expect(workspace.releaseQualityReady).toBe(false)
     expect(workspace.blockers).toContain('尚无当前Build的完整隔离灰盒试玩回执')
-    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
-    const signal = new AbortController().signal
-    const review = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
-    await expect(checkMcpCreatorQualityChange(owner, { productionId: seeded.productionId, buildId: seeded.buildId,
-      snapshotHash: review.summary.snapshotHash, requestKey: 'unready-update-verification', change: { kind: 'verify-update',
-        sourceSessionId: 1, sourceStateHash: 'f'.repeat(64), save: { mode: 'continued-on-source-release' },
-        issueResolutions: [], lowScoreResolutions: [], authorNote: '' } }, signal)).rejects.toMatchObject({ state: 'conflict' })
   })
 
   it('问题回执不含本地ID或世界原文；阻断项不可豁免，非阻断项可逐项接受风险', async () => {
@@ -747,127 +662,43 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     })).rejects.toThrow(/阻断问题不可豁免/)
   })
 
-  it('exports the actual portable issue only after author approval and rechecks a later native waiver', async () => {
-    const seeded = await fixture()
-    const target = { productionId: seeded.productionId, buildId: seeded.buildId }
-    const advisory = await recordTextOpenWorldCreatorIssueV1({
-      ...target, scope: seeded.scope, severity: 'advisory', category: 'ui-accessibility', summary: '窄屏任务按钮配色需要调整',
-      preconditions: ['390px视口'], reproductionSteps: ['打开任务页'], expected: '任务按钮清晰可见',
-      actual: '文字与底色的对比度偏低', affectedStableKeys: ['ui.quest.primary'], sessionId: null, sourceTextExcluded: true,
-    })
-    const auth = { ...await prepareMcpGrant('workspace-read', seeded.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
-    const actor = new McpAuthorWindow()
-    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
-    const approvals = vi.fn()
-    const app = new McpApplication(auth, actor, approvals, vi.fn(), vi.fn(), { start: vi.fn() })
-    const quality = async () => {
-      const result = await app.dispatch('storyforge_open_world_creator_quality', target)
-      expect(result.state).toBe('available')
-      return (result.result as { snapshotHash: string }).snapshotHash
-    }
-    const issueReceiptHash = advisory.receipt.receiptHash
-    const request = (snapshotHash: unknown, requestKey: string, receiptHash = issueReceiptHash) =>
-      app.dispatch('storyforge_open_world_creator_issue_export', { ...target, snapshotHash, issueReceiptHash: receiptHash, requestKey })
-    const get = (operationId: string) => app.dispatch('storyforge_operation_get', { operationId })
-    const attach = async (operationId: string, original: string, waiverReceiptHash: string | null) => {
-      const exported = await get(operationId)
-      expect(exported).toMatchObject({ state: 'completed', result: { issueReceiptHash, waiverReceiptHash,
-        attachment: { filename: `text-open-world-${advisory.receipt.evidence.issueKey}.json`, mimeType: 'application/json;charset=utf-8' } } })
-      const info = (exported.result as { attachment: { id: string; size: number; sha256: string } }).attachment
-      const bytes = await app.dispatch('storyforge_attachment_read', { attachmentId: info.id, offset: 0, length: info.size })
-      expect(bytes).toMatchObject({ state: 'available', result: { sha256: info.sha256, nextOffset: null } })
-      expect(Buffer.from((bytes.result as { data: string }).data, 'base64')).toEqual(Buffer.from(original, 'utf8'))
-    }
-    try {
-      const initial = await quality()
-      await expect(request(initial, 'unknown-issue', '0'.repeat(64))).resolves.toMatchObject({ state: 'not_available' })
-      const first = await request(initial, 'original-issue-export')
-      expect(first).toMatchObject({ state: 'awaiting_author' })
-      expect(first.result).toBeUndefined()
-      expect(await get(first.operationId!)).toMatchObject({ state: 'awaiting_author' })
-      expect(approvals).toHaveBeenLastCalledWith([expect.objectContaining({ openWorldCreator:
-        expect.objectContaining({ label: advisory.receipt.evidence.summary }) })])
-      await app.approve(first.operationId!)
-      await attach(first.operationId!, portableTextOpenWorldCreatorIssueJsonV1(advisory), null)
-
-      const pending = await request(initial, 'stale-issue-export')
-      expect(pending.state).toBe('awaiting_author')
-      const waiver = await waiveTextOpenWorldCreatorAdvisoryIssueV1({ ...target, scope: seeded.scope, issueReceiptHash,
-        reason: '当前版本仍提供文字和焦点提示，后续版本会提高颜色对比度。', confirmation: 'author-accepts-advisory-risk' })
-      await app.approve(pending.operationId!)
-      expect(await get(pending.operationId!)).toMatchObject({ state: 'conflict' })
-
-      const current = await quality()
-      const revised = await request(current, 'waived-issue-export')
-      expect(revised.state).toBe('awaiting_author')
-      await app.approve(revised.operationId!)
-      await attach(revised.operationId!, portableTextOpenWorldCreatorIssueJsonV1({ ...advisory, waiver }), waiver.receiptHash)
-    } finally {
-      app.dispose()
-      actor.close()
-    }
-  })
-
   it('灰盒、逐项软豁免和人工抽检汇合成当前Build唯一发布质量回执；新问题会使旧结论失效', async () => {
     const seeded = await fixture()
     await insertCalibrationReceipt(seeded)
     await insertGrayboxReceipt(seeded)
-    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
-    const signal = new AbortController().signal
-    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
-    const initial = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
-    const finalize = { productionId: seeded.productionId, buildId: seeded.buildId, requestKey: 'finalize-quality',
-      snapshotHash: initial.summary.snapshotHash, change: { kind: 'finalize' as const, authorNote: '首版质量抽检完成。',
-        semanticWaivers: seeded.findingKeys.map(findingKey => ({
+    const finalized = await finalizeTextOpenWorldCreatorQualityV1({
+      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
+      semanticWaivers: seeded.findingKeys.map(findingKey => ({
         findingKey,
         reason: `当前验收世界已完成真人核心循环，接受${findingKey}建议并排入下一Build优化。`,
-      })) } }
-    const checks = { narrativeAndGuidanceReviewed: true, regionalAndQuestVarietyReviewed: true,
-      dialogueAndKnowledgeReviewed: true, mediaAndAccessibilityReviewed: true, issueListComplete: true }
-    await expect(applyMcpCreatorQualityChange(owner, auth, finalize, 'quality-missing-check', { ...checks, issueListComplete: false }))
-      .rejects.toMatchObject({ state: 'not_available' })
-    const finalized = await applyMcpCreatorQualityChange(owner, auth, finalize, 'quality-finalized', checks)
+      })),
+      humanChecks: {
+        narrativeAndGuidanceReviewed: true, regionalAndQuestVarietyReviewed: true,
+        dialogueAndKnowledgeReviewed: true, mediaAndAccessibilityReviewed: true,
+        issueListComplete: true,
+      },
+      authorNote: '首版质量抽检完成。',
+    })
+    expect(finalized.releaseQualityReady).toBe(true)
     const required = await requirePassedTextOpenWorldCreatorQualityGateV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
     })
     expect(required.gateId).toBe('text-open-world.creator.release-quality')
-    expect(finalized.receiptHash).toBe(required.receiptHash)
-    const approved = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
-    expect(approved.summary).toMatchObject({ releaseQualityReady: true, releaseQualityReceiptHash: required.receiptHash })
-    const disclosed = await readMcpOpenWorldCreatorQuality(owner, { ...seeded, snapshotHash: approved.summary.snapshotHash }, signal)
-    expect(JSON.parse(await disclosed.blob.text()).releaseQualityReceipt).toEqual(required)
 
-    const issue = { productionId: seeded.productionId, buildId: seeded.buildId, snapshotHash: approved.summary.snapshotHash,
-      requestKey: 'create-issue', change: { kind: 'report-issue' as const, severity: 'advisory' as const,
-        category: 'narrative' as const, summary: '结局前一段转折略显仓促', preconditions: [], reproductionSteps: ['沿主路线到达最终选择'],
-        expected: '转折有充分铺垫', actual: '两段关键说明之间缺少过渡', affectedStableKeys: ['ending.fixture'] } }
-    const revoked = new AbortController()
-    const revokeOnWrite = () => { revoked.abort() }
-    db.productQualityGateReceipts.hook('creating', revokeOnWrite)
-    try {
-      await expect(applyMcpCreatorQualityChange(owner, { ...auth, signal: revoked.signal }, issue, 'quality-revoked', { sourceTextExcluded: true }))
-        .rejects.toMatchObject({ state: 'not_available' })
-    } finally { db.productQualityGateReceipts.hook('creating').unsubscribe(revokeOnWrite) }
-    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-revoked')).toBeUndefined()
-    const reported = await applyMcpCreatorQualityChange(owner, auth, issue, 'quality-reported', { sourceTextExcluded: true })
-    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-reported')).toEqual(reported)
-    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-finalized')).toEqual(finalized)
+    await recordTextOpenWorldCreatorIssueV1({
+      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
+      severity: 'advisory', category: 'narrative', summary: '结局前一段转折略显仓促',
+      preconditions: [], reproductionSteps: ['沿主路线到达最终选择'],
+      expected: '转折有充分铺垫', actual: '两段关键说明之间缺少过渡',
+      affectedStableKeys: ['ending.fixture'], sessionId: null, sourceTextExcluded: true,
+    })
     const stale = await readTextOpenWorldCreatorQualityWorkspaceV1({
       scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
     })
     expect(stale.releaseQualityReady).toBe(false)
-    await expect(readMcpOpenWorldCreatorQuality(owner, { ...seeded, snapshotHash: approved.summary.snapshotHash }, signal))
-      .rejects.toMatchObject({ state: 'conflict' })
     await expect(requirePassedTextOpenWorldCreatorQualityGateV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
     })).rejects.toThrow(/未通过发布质量门/)
-    const current = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
-    const waived = await applyMcpCreatorQualityChange(owner, auth, { productionId: seeded.productionId, buildId: seeded.buildId,
-      requestKey: 'waive-issue', snapshotHash: current.summary.snapshotHash, change: { kind: 'waive-advisory',
-        issueReceiptHash: reported.receiptHash, reason: '受影响的是一次性过场衔接，继续保留回执并安排在下一版制作中单独修正。' } },
-    'quality-waived', { acceptAdvisoryRisk: true })
-    expect(waived.status).toBe('waived')
-    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'quality-waived')).toEqual(waived)
   })
 
   it('只从当前Build的可重放事件、状态头和检查点生成完整灰盒凭据', async () => {
@@ -927,28 +758,30 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
       createdAt: now,
     })
 
-    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
-    const signal = new AbortController().signal
-    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
-    const pending = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
-    const result = await applyMcpCreatorQualityChange(owner, auth, { productionId: seeded.productionId, buildId: seeded.buildId,
-      requestKey: 'graybox-check', snapshotHash: pending.summary.snapshotHash,
-      change: { kind: 'graybox', sessionIds: [sessionId], authorNote: '完成完整核心循环。' },
-    }, 'storyforge-mcp-graybox', { refreshedAndRecovered: true, guidanceWasUnderstandable: true,
-      narrativeExperienceReviewed: true, mediaAndFallbacksReviewed: true, allObservedProblemsReported: true,
+    const receipt = await recordTextOpenWorldCreatorGrayboxV1({
+      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
+      sessionIds: [sessionId],
+      environment: {
+        browserName: 'Vitest Chromium', browserVersion: '1', platform: 'test',
+        viewport: { width: 1280, height: 720 },
+      },
+      humanChecks: {
+        refreshedAndRecovered: true, guidanceWasUnderstandable: true,
+        narrativeExperienceReviewed: true, mediaAndFallbacksReviewed: true,
+        allObservedProblemsReported: true,
+      },
+      authorNote: '完成完整核心循环。',
     })
-    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'storyforge-mcp-graybox')).toEqual(result)
-    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
-      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
-    })
-    const receipt = workspace.grayboxReceipt!
-    expect(result.receiptHash).toBe(receipt.receiptHash)
     expect(receipt.evidence.sessions).toHaveLength(1)
     expect(receipt.evidence.combinedCoverageKeys).toEqual(
       [...TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1].sort(),
     )
     expect(receipt.evidence.sessions[0]).not.toHaveProperty('sessionId')
     expect(receipt.evidence.sessions[0]?.eventStreamHash).toBe('465b64788fa7c7c771eb107d287a7e85e790b0a248a4a7d991aef1c3f6aa1147')
+    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
+      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
+    })
+    expect(workspace.grayboxReceipt?.receiptHash).toBe(receipt.receiptHash)
     expect(workspace.grayboxCandidates[0]?.sessionId).toBe(sessionId)
   })
 
@@ -979,38 +812,37 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     await insertCalibrationReceipt(seeded)
     const firstSessionId = await insertCompletedPlaytestRoute(seeded, 'ending.harbor', 'harbor')
     const secondSessionId = await insertCompletedPlaytestRoute(seeded, 'ending.ridge', 'ridge')
-    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
-    const signal = new AbortController().signal
-    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal, expiresAt: Date.now() + 20_000 }
-    const pending = await readMcpOpenWorldCreatorQuality(owner, seeded, signal)
-    const result = await applyMcpCreatorQualityChange(owner, auth, { productionId: seeded.productionId, buildId: seeded.buildId,
-      requestKey: 'full-playtest-check', snapshotHash: pending.summary.snapshotHash,
-      change: { kind: 'full-playtest',
+    const receipt = await recordTextOpenWorldCreatorFullPlaytestV1({
+      scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
       routes: [
         { sessionId: firstSessionId, reportedActiveMinutes: 95 },
         { sessionId: secondSessionId, reportedActiveMinutes: 110 },
       ],
+      environment: {
+        browserName: 'Vitest Chromium', browserVersion: '1', platform: 'test',
+        viewport: { width: 1280, height: 720 },
+      },
+      humanChecks: {
+        personallyPlayedAllRoutes: true, noAutomationOrModelProxy: true,
+        freeInputActuallyTested: true, allObservedProblemsReported: true,
+      },
       assessments: fullPlaytestAssessments(4),
       costObservation: {
         source: 'provider-dashboard', runtimeCostUsd: 0.42,
         note: '服务商后台可看到本次调用费用，等待时间和费用均在可接受范围。',
       },
       authorNote: '两条路线由真人完成，选择和结局差异已核对。',
-      } }, 'storyforge-mcp-full-playtest', { personallyPlayedAllRoutes: true, noAutomationOrModelProxy: true,
-      freeInputActuallyTested: true, allObservedProblemsReported: true,
     })
-    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
-      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
-    })
-    const receipt = workspace.fullPlaytestReceipt!
-    expect(result.receiptHash).toBe(receipt.receiptHash)
-    expect(await recoverMcpCreatorQualityChange(owner, seeded.productionId, seeded.buildId, 'storyforge-mcp-full-playtest')).toEqual(result)
     expect(receipt.status).toBe('passed')
     expect(receipt.evidence.endingKeys).toEqual(['ending.harbor', 'ending.ridge'])
     expect(receipt.evidence.runtimeAi.modelResponseCount).toBe(2)
     expect(receipt.evidence.runtimeAi.freeInputResponseCount).toBe(2)
     expect(receipt.evidence.runtimeAi.totalObservedWaitMs).toBe(400)
     expect(receipt.evidence.routes.every(route => !('sessionId' in route.session))).toBe(true)
+    const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({
+      scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId,
+    })
+    expect(workspace.fullPlaytestReceipt?.receiptHash).toBe(receipt.receiptHash)
 
     await recordTextOpenWorldCreatorIssueV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
@@ -1230,27 +1062,12 @@ describe('W6 versioned visual review gate', () => {
       characterConsistencyConfirmed: true as const, imagesActuallyViewed: true as const, noAutomationProxy: true as const }
     await expect(recordTextOpenWorldVisualReviewV1({ ...input, decisions: [] })).rejects.toThrow('全部图片')
     await expect(recordTextOpenWorldVisualReviewV1({ ...input, expectedAssetsHash: 'a'.repeat(64) })).rejects.toThrow('图片集合')
-    const owner = await resolveWorkspaceOwnership(seeded.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', seeded.scope.projectId), signal: new AbortController().signal,
-      expiresAt: Date.now() + 20_000 }
-    const review = await readMcpCreatorVisualReview(owner, seeded)
-    const selected = review.assets[0]!
-    expect(selected).not.toHaveProperty('blobObjectId')
-    const original = await readMcpCreatorVisualImage(owner, { productionId: seeded.productionId, buildId: seeded.buildId,
-      assetsHash: review.assetsHash, artifactKey: selected.artifactKey, contentHash: selected.contentHash })
-    expect([...new Uint8Array(await original.blob.arrayBuffer())]).toEqual([137, 80, 78, 71, 1, 2, 3])
-    const command = { productionId: seeded.productionId, buildId: seeded.buildId, assetsHash: review.assetsHash,
-      decisions: input.decisions, requestKey: 'creator-visual-check' }
-    await expect(recordMcpCreatorVisualConfirmation(owner, auth, command, 'mcp-visual-unseen', false))
-      .rejects.toMatchObject({ state: 'not_available' })
-    const saved = await recordMcpCreatorVisualConfirmation(owner, auth, command, 'mcp-visual-recorded', true)
-    expect(saved.status).toBe('passed')
-    expect((await readMcpCreatorVisualReview(owner, seeded)).receiptHash).toBe(saved.receiptHash)
+    const saved = await recordTextOpenWorldVisualReviewV1(input)
+    expect(saved.receipt?.status).toBe('passed')
     expect(await db.productBuilds.get(seeded.buildId)).toEqual(before)
     const row = (await db.productBuildArtifacts.where('buildId').equals(seeded.buildId).toArray()).find(row => row.artifactKey.includes('.visual.'))!
     await db.productBuildArtifacts.update(row.id!, { metadataJson: row.metadataJson.replace('向导头像', '修改后的头像') })
     await expect(readTextOpenWorldVisualReviewWorkspaceV1(seeded)).rejects.toThrow('失效')
-    expect(await recoverMcpCreatorVisualConfirmation(owner, seeded.productionId, seeded.buildId, 'mcp-visual-recorded')).toEqual(saved)
     expect(await db.productQualityGateReceipts.where('buildId').equals(seeded.buildId).count()).toBe(1)
   })
   it('a rejection stays failed and blocks version 2 quality readiness', async () => {

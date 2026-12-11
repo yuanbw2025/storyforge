@@ -2,8 +2,6 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { openWorldReleaseAuthorBrowserV1, openWorldReleaseV1, WORLD_RELEASE_RESOURCE_PROVIDER_V1 } from '../context-gateway/world-release-provider'
 import { bindWorldQueryResourcesV1, closeWorldQueryAccessV1, describeWorldQueryAccessV1 } from '../context-gateway/world-query-client'
 import { db } from '../db/schema'
-import { evaluateCurrentProductEntryV1, productCatalogIdForProductionV1 } from '../product/product-catalog'
-import { parseProductProductionHandoffV1, worldProductionHandoffPathV1 } from '../product-production/handoff'
 import {
   createWorldRevision, diffWorldRevisions, previewWorldRevisionV3,
   listWorldAuthorPublicationsV1, listWorldRevisions, publishWorldRevision,
@@ -39,18 +37,6 @@ async function requireMcpWorldPublication(owner: WorkspaceOwnershipResolution, a
   if (!publication || (publication.formatVersion === 4 && !auth.narrativePreview)) throw mcpUnavailable()
   ensureFrozenHash(publication.contentHash, input.releaseHash)
   return publication
-}
-
-export async function prepareMcpWorldProductHandoff(owner: WorkspaceOwnershipResolution, auth: McpAuthorization,
-  input: McpToolArguments['storyforge_world_release_open_product'],
-) {
-  const publication = await requireMcpWorldPublication(owner, auth, input)
-  const destination = evaluateCurrentProductEntryV1(productCatalogIdForProductionV1(input.productType))
-  if (!destination.enterable) throw mcpUnavailable()
-  const handoff = parseProductProductionHandoffV1({ schema: 'storyforge.product-production-handoff', version: 1,
-    productType: input.productType, worldReleaseId: input.releaseId, worldContentHash: input.releaseHash })
-  return { handoff, path: worldProductionHandoffPathV1(handoff), productLabel: destination.entry.label,
-    releaseLabel: publication.label, releaseVersion: publication.version }
 }
 
 async function openMcpWorldRelease(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput) {

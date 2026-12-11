@@ -23,9 +23,6 @@ import type {
   ProductProductionPlanTaskV3,
 } from '../../src/lib/types'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { authorizeMcpCreatorRebuild, previewMcpCreatorRebuild, recoverMcpCreatorRebuild } from '../../src/lib/storyforge-mcp/open-world-creator-recovery'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedAuthorizedTextOpenWorldCreatorBuildV1 } from '../helpers/text-open-world-creator-build'
 
@@ -602,14 +599,19 @@ describe.sequential('Text Open World G5-07 · governed local repair Build', () =
       runId: 90_071,
     })]
 
-    const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', fixture.scope.projectId), signal: new AbortController().signal,
-      expiresAt: Date.now() + 20_000 }
-    const review = await previewMcpCreatorRebuild(owner, { productionId: fixture.productionId, buildId: fixture.buildId, kind: 'artifact-repair' })
-    const reviewed = { ...review, requestKey: 'creator-repair-mcp' }
-    await expect(authorizeMcpCreatorRebuild(owner, auth, reviewed, 'without-author-check')).rejects.toMatchObject({ state: 'not_available' })
-    const receipt = await authorizeMcpCreatorRebuild(owner, auth, reviewed, 'creator-repair-mcp', true)
-    expect(await recoverMcpCreatorRebuild(owner, review, 'creator-repair-mcp')).toEqual(receipt)
+    const prepared = await prepareTextOpenWorldCreatorArtifactRepairV1({
+      scope: fixture.scope,
+      productionId: fixture.productionId,
+      buildId: fixture.buildId,
+    })
+    const command = commandFor(prepared)
+    const receipt = await executeProductProductionCommand({
+      scope: fixture.scope,
+      productionId: fixture.productionId,
+      command,
+      now: command.authorizedAt,
+    })
+    expect(receipt).toMatchObject({ ok: true, replayed: false })
     const target = await db.productBuilds.where('[productionId+buildNumber]')
       .equals([fixture.productionId, fixture.buildNumber + 1]).first()
     expect(target).toMatchObject({

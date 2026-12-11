@@ -18,10 +18,6 @@ import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import * as executionBindings from '../../src/lib/agent/execution-binding'
 import { readAvgHeldVisualModelAuthorizationFailureV1 } from '../../src/lib/avg/visual-held-model-auth-failure'
-import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { readMcpAvgDraft } from '../../src/lib/storyforge-mcp/avg-authoring'
-import { previewMcpAvgVisualProcessing, previewMcpAvgVisualRestart, recoverMcpAvgVisualPreparation, saveMcpAvgVisualPreparation } from '../../src/lib/storyforge-mcp/avg-visual-preparation'
 
 beforeEach(async () => {
   await db.delete(); await db.open()
@@ -90,38 +86,10 @@ describe('AVG V5 recovery after an exactly observed text request rejection', () 
     const plan: AvgImageProcessingPlanV1 = { schema: 'storyforge.avg.image-processing-plan', version: 1,
       entries: [{ requirementKey, recipe: avgImageProcessingRecipeFixture() }] }
     const s = await failedDirection(404, 'model_not_found', plan), oldRows = await db.productBuildArtifacts.where('buildId').equals(s.buildId).toArray()
-    const owner = await resolveWorkspaceOwnership(s.scope.projectId)
-    const auth = { ...await prepareMcpGrant('workspace-author', s.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 25_000 }
-    const draft = await readMcpAvgDraft(owner)
-    const briefCount = await db.productProductionBriefs.where('productionId').equals(s.productionId).count()
-    const restart = { productionId: s.productionId, buildId: s.buildId, buildRevision: s.failed.stateRevision,
-      expectedRevision: draft.summary.expectedRevision, requestKey: 'restart-exact-native-visual' }
-    await expect(previewMcpAvgVisualRestart(owner, { ...restart, buildRevision: restart.buildRevision + 1 })).rejects.toThrow()
-    const restartReview = await previewMcpAvgVisualRestart(owner, restart)
-    expect(restartReview.review.visualPreparation).toMatchObject({ version: 5, kind: 'restart', plan, sourceBriefHash: s.failed.briefHash })
-    const restarted = await saveMcpAvgVisualPreparation(owner, auth, restart, restart.requestKey, restartReview.expectedHash)
-    expect(restarted).toMatchObject({ state: 'committed', result: { version: 5, imageProcessing: plan, productionId: s.productionId } })
-    expect(await recoverMcpAvgVisualPreparation(owner, restart.requestKey)).toEqual(restarted.result)
-    expect(await db.productProductionBriefs.where('productionId').equals(s.productionId).count()).toBe(briefCount + 2)
-    let prepared = await readProductProductionDetailsV1(s.scope, s.productionId, ['avg'])
+    const prepared = await restartAvgVisualPlanningFromDraftV5(s.input)
     const brief = parseProductProductionBriefV3(prepared.brief!.briefJson)
     expect(brief.avgVisualPlanning!.imageProcessing).toEqual(plan)
     expect(prepared.production.status).toBe('brief-ready')
-    const processing = { productionId: s.productionId, expectedRevision: (await readMcpAvgDraft(owner)).summary.expectedRevision,
-      briefHash: prepared.brief!.briefHash, parentBuild: { id: s.buildId, revision: s.failed.stateRevision } }
-    const clear = { ...processing, requestKey: 'clear-local-visual-processor', plan: null }
-    const clearReview = await previewMcpAvgVisualProcessing(owner, clear)
-    const cleared = await saveMcpAvgVisualPreparation(owner, auth, clear, clear.requestKey, clearReview.expectedHash)
-    expect(cleared).toMatchObject({ state: 'committed', result: { version: 5, imageProcessing: null } })
-    expect(await recoverMcpAvgVisualPreparation(owner, clear.requestKey)).toEqual(cleared.result)
-    await expect(previewMcpAvgVisualProcessing(owner, clear)).rejects.toThrow()
-    prepared = await readProductProductionDetailsV1(s.scope, s.productionId, ['avg'])
-    const restore = { ...processing, briefHash: prepared.brief!.briefHash, requestKey: 'restore-exact-local-visual-processor', plan: { ...plan } }
-    const restoreReview = await previewMcpAvgVisualProcessing(owner, restore)
-    const restored = await saveMcpAvgVisualPreparation(owner, auth, restore, restore.requestKey, restoreReview.expectedHash)
-    expect(restored).toMatchObject({ state: 'committed', result: { version: 5, imageProcessing: plan } })
-    prepared = await readProductProductionDetailsV1(s.scope, s.productionId, ['avg'])
-    expect(prepared.brief!.briefHash).toBe(restored.result.briefHash)
     expect(s.fetcher).toHaveBeenCalledTimes(1); expect(s.imageCalls).toHaveLength(0)
     expect(await db.productBuildArtifacts.where('buildId').equals(s.buildId).toArray()).toEqual(oldRows)
     const child = await startAvgAssemblyV1({ scope: s.scope, productionId: s.productionId, expectedBriefHash: prepared.brief!.briefHash })

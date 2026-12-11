@@ -8,12 +8,8 @@ import { preparePausedProductTaskFailureV1, reconcilePausedProductTaskFailureV1 
 import { scopeTransactionTables } from '../../src/lib/workspace/scope'
 import { readTextOpenWorldQuestFinalizeRepairCandidatesV1 } from '../../src/lib/open-world/quest-finalize-author-repair'
 import { prepareProductProductionAdoption } from '../../src/lib/product-production/adoption'
+import { inspectTextOpenWorldCreatorMediaWorkspaceV1, prepareTextOpenWorldCreatorMediaV1 } from '../../src/lib/open-world/creator-media'
 import { readTextOpenWorldCreatorMediaExecutionAuthorityV1 } from '../../src/lib/open-world/creator-media-authority'
-import { prepareMcpCreatorMedia, previewMcpCreatorMediaPlan, readMcpCreatorMediaWorkspace, recoverMcpCreatorMediaStart,
-  stageMcpCreatorMedia, startMcpCreatorMedia } from '../../src/lib/storyforge-mcp/open-world-creator-media'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
-import { previewMcpProductionBlocker, readMcpProductionBlocker, readMcpProductionRepairCandidates } from '../../src/lib/storyforge-mcp/production-blocker'
-import { getOrStartMcpReceipt, updateMcpReceipt } from '../../src/lib/storyforge-mcp/receipts'
 
 import { prepareTextOpenWorldCreatorArtifactEditV1, createTextOpenWorldCreatorDirectEditOperationsV1, generateTextOpenWorldCreatorArtifactEditCandidateV1, confirmTextOpenWorldCreatorArtifactEditIntentV1 } from '../../src/lib/open-world/creator-artifact-edit'
 import { prepareTextOpenWorldCreatorArtifactRepairV1 } from '../../src/lib/open-world/creator-artifact-repair'
@@ -6308,26 +6304,6 @@ describe('R-OPEN-WORLD3 · P8F QuestFinalize / EncounterFinalize', () => {
     const second = await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...input, page: 1,
       expectedContextSelectionHash: page.contextSelectionHash })
     expect(second.rows).toEqual(demands.slice(5, 10))
-    if (state === 'terminal') {
-      const owner = await resolveWorkspaceOwnership(f.scope.projectId)
-      const exact = { productionId: input.productionId, buildId: input.expectedBuildId }
-      const options = await readMcpProductionBlocker(owner, exact)
-      expect(options).toMatchObject({ taskKey, canSupplyDraft: true, accounting: null })
-      const current = { ...exact, blockerHash: options.blockerHash }
-      const selector = { section: 'objectives', page: 1 }
-      expect(await readMcpProductionRepairCandidates(owner, { ...current, ...selector })).toEqual(second)
-      await expect(readMcpProductionRepairCandidates(owner, { ...current, ...selector, section: 'unknown' })).rejects.toThrow(/registered/)
-      await expect(readMcpProductionRepairCandidates(owner, { ...current, ...selector, blockerHash: 'f'.repeat(64) })).rejects.toThrow()
-      const change = { kind: 'author-edit' as const, authorDraftJson: '{"objectives":[]}', candidates: {
-        ...selector, contextSelectionHash: page.contextSelectionHash,
-      } }
-      const request = { ...current, requestKey: 'inspect-original-quest-repair', change }
-      const review = await previewMcpProductionBlocker(owner, request)
-      expect(JSON.parse(review.review.draft!)).toEqual({ objectives: [], authorContextSelectionHash: page.contextSelectionHash })
-      await expect(previewMcpProductionBlocker(owner, { ...request, change: { ...change,
-        candidates: { ...change.candidates, contextSelectionHash: 'f'.repeat(64) },
-      } })).rejects.toThrow()
-    }
     const allObjectives = f.questFinalizeContext.questSkeletons.objectives
     const lastPage = Math.floor((allObjectives.length - 1) / 5)
     const descriptions = await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...input,
@@ -10456,42 +10432,34 @@ describe('R-OPEN-WORLD3 · V3运行包装配与QA', () => {
     // physical imported-media provenance after relocation. The tiny PNG is an
     // explicit test fixture; it is never a real sample or human image review.
 
-    const owner = await resolveWorkspaceOwnership(input.scope.projectId)
-    const signal = new AbortController().signal
-    const auth = { ...await prepareMcpGrant('workspace-author', input.scope.projectId), expiresAt: Date.now() + 120_000, signal }
-    const mediaBuild = { productionId: production.id!, buildId: build.id! }
-    const mediaWorkspace = await readMcpCreatorMediaWorkspace(owner, mediaBuild)
+    const mediaWorkspace = await inspectTextOpenWorldCreatorMediaWorkspaceV1({
+      scope: input.scope, productionId: production.id!, buildId: build.id!,
+    })
     const fixturePng = Uint8Array.from(atob(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
     ), char => char.charCodeAt(0)).buffer
-    const mediaRequirementsHash = mediaWorkspace.mediaRequirementsHash
-    const imports = []
-    for (const slot of mediaWorkspace.slots) {
-      const stage = { ...mediaBuild, mediaRequirementsHash, artifactKey: slot.artifactKey, requestKey: `stage-${slot.slotKey}` }
-      const file = await prepareMcpCreatorMedia(owner, stage, new File([fixturePng], `${slot.slotKey}.png`), signal)
-      const pending = await getOrStartMcpReceipt({ name: 'storyforge_open_world_creator_media_stage', scopeKey: auth.scopeKey,
-        requestKey: stage.requestKey, inputHash: await hashProductProductionValueV2(stage) })
-      const running = await updateMcpReceipt({ id: pending.id, scopeKey: auth.scopeKey, expectedState: 'awaiting_author', patch: {
-        state: 'running', nativeProductionId: mediaBuild.productionId, nativeBuildId: mediaBuild.buildId, nativeSourceSha256: file.digest,
-        nativeCreatorMediaStage: { artifactKey: slot.artifactKey, slotKey: slot.slotKey, mediaRequirementsHash, fileName: file.fileName },
-      } })
-      const stored = await stageMcpCreatorMedia(owner, auth, stage, file, running!)
-      expect(stored.contentHash).toBe(file.digest)
-      await updateMcpReceipt({ id: running!.id, scopeKey: auth.scopeKey, expectedState: 'running', patch: { state: 'committed', result: stored } })
-      imports.push({ artifactKey: slot.artifactKey, stagedOperationId: pending.id, contentHash: stored.contentHash })
-    }
-    const mediaInput = { ...mediaBuild, mediaRequirementsHash, media: { mode: 'author-import' as const, imports,
-      source: 'Isolated regression PNG fixture', license: 'Test-only fixture', rightsBasis: 'author-owned' as const,
-      rightsNote: 'Fixture provenance; not a human acceptance claim.' } }
-    const mediaPrepared = await previewMcpCreatorMediaPlan(owner, auth, mediaInput)
-    expect(mediaPrepared.imports.map(item => item.contentHash)).toEqual(imports.map(item => item.contentHash))
-    expect(await db.productBuilds.where('productionId').equals(production.id!).count()).toBe(1)
-    const mediaStarted = await startMcpCreatorMedia(owner, auth, { ...mediaInput, requestKey: 'portable-media',
-      mediaPlanHash: mediaPrepared.mediaPlanHash, targetPlanHash: mediaPrepared.targetPlanHash }, 'portable-media-mcp',
-    { completeBundle: true, rightsAndProvenance: true, costAndProvider: true, oldBuildImmutable: true })
-    expect(await recoverMcpCreatorMediaStart(owner, mediaBuild, 'portable-media-mcp')).toEqual(mediaStarted)
+    const mediaBlob = await putMediaBlobObject({ scope: input.scope, data: fixturePng,
+      mimeType: 'image/png', backend: 'indexeddb' })
+    const mediaPrepared = await prepareTextOpenWorldCreatorMediaV1({
+      scope: input.scope, productionId: production.id!, buildId: build.id!, mode: 'author-import',
+      imports: mediaWorkspace.slots.map(slot => ({ artifactKey: slot.artifactKey, slotKey: slot.slotKey,
+        blobObjectId: mediaBlob.id!, name: `Test fixture ${slot.slotKey}`, altText: slot.title,
+        source: 'Isolated regression PNG fixture', license: 'Test-only fixture',
+        rightsBasis: 'author-owned', rightsNote: 'Fixture provenance; not a human acceptance claim.' })),
+    })
+    expect((await executeProductProductionCommand({ scope: input.scope, productionId: production.id!,
+      preparedCreatorMedia: mediaPrepared, command: {
+        type: 'authorize-text-open-world-creator-media', commandId: `portable-media:${crypto.randomUUID()}`,
+        expectedStateRevision: mediaPrepared.production.stateRevision,
+        baseBuildNumber: mediaPrepared.baseBuild.buildNumber, expectedBasePlanHash: mediaPrepared.baseBuild.planHash,
+        expectedMediaPlanHash: mediaPrepared.mediaPlan.planHash, expectedTargetPlanHash: mediaPrepared.targetPlanHash,
+        mode: mediaPrepared.mediaPlan.mode,
+        acknowledgement: { completeBundle: true, rightsAndProvenance: true, costAndProvider: true, oldBuildImmutable: true },
+        authorizationNonce: 'isolated-test-media-confirmation', authorizedAt: Date.now(),
+      },
+    })).ok).toBe(true)
     const mediaCycle = await runProductProductionSchedulerCycleV1({ scope: input.scope,
-      productionId: production.id!, capabilityBindings: [...bindings.filter(binding => binding.requirementKey !== mediaPrepared.capability.requirementKey), mediaPrepared.capability],
+      productionId: production.id!, capabilityBindings: [...bindings.filter(binding => binding.requirementKey !== mediaPrepared.mediaPlan.capability.requirementKey), mediaPrepared.mediaPlan.capability],
       executor: async () => { throw new Error('isolated media fixture stops before model transport') } })
     expect(mediaCycle.tasks.find(task => task.taskKey === 'media.visual')?.status).toBe('completed')
     const mediaChild = (await db.productBuilds.where('[productionId+buildNumber]').equals([production.id!, 2]).first())!

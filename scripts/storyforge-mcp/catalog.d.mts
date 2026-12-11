@@ -8,31 +8,20 @@ import type { AdaptationAuthorReviewTargetV1, AdaptationPlanningStageV1, Adaptat
   MotionDramaTargetSpecV1, ScreenplayTargetSpecV1 } from '../../src/lib/types'
 import type { TemporalFact } from '../../src/lib/types/temporal-fact'
 import type { ChapterOrganizationSelection } from '../../src/lib/agent/chapter-organization'
-import type { TextAdventureProductionBriefDraftV1 } from '../../src/lib/adventure/production-brief'
-import type { ProductProductionBriefDraftInputV3 } from '../../src/lib/product-production/consultation'
 import type { StoryArc, StoryStage } from '../../src/lib/types/story-arc'
 import type { CharacterRelation } from '../../src/lib/types/character-relation'
 import type { HistoricalKeyword, HistoricalTimelineEvent } from '../../src/lib/types/history'
 import type { PowerAuthoringTargetV1, PowerStageFieldV1 } from '../../src/lib/cultivation/power-authoring-contract'
 import type { CultivationStage } from '../../src/lib/types/cultivation'
 import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
-import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
-import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
-import type { TtrpgSessionConsentPolicyV2, TtrpgSessionParticipantRecordV2 } from '../../src/lib/types/ttrpg-product'
 import type { Foreshadow } from '../../src/lib/types/foreshadow'
 import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/knowledge-ledger'
 import type { StateField } from '../../src/lib/types/state-card'
 import type { EmotionBeat } from '../../src/lib/types/emotion-beat'
 import type { SceneVerificationInput } from '../../src/lib/scene-verification'
-import type { TextOpenWorldCreatorFullPlaytestAssessmentV1, TextOpenWorldCreatorFullPlaytestCriterionV1,
-  TextOpenWorldCreatorIssueCategoryV1, TextOpenWorldCreatorSemanticWaiverV1 } from '../../src/lib/open-world/creator-quality-contract'
-import type { TextOpenWorldVisualDecisionV1 } from '../../src/lib/open-world/creator-visual-review-contract'
-import type { TextOpenWorldCreatorMediaRightsBasisV1 } from '../../src/lib/open-world/creator-media-contract'
-import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../../src/lib/open-world/creator-artifact-edit-contract'
 import type { CharacterLifecycleTaskInputV1 } from '../../src/lib/agent/character-lifecycle-copilot'
 import type { WorkspaceDeletionTargetV1 } from '../../src/lib/types/project'
 import type { Json } from '../../src/lib/extensions/types'
-import type { OnlineRoomCommandKindV1 } from '../../src/lib/online/room-authority'
 import type { ScreenplayScene } from '../../src/lib/types/screenplay'
 import type { NoteColor } from '../../src/lib/types/note'
 import type { ChapterStatus } from '../../src/lib/types/outline'
@@ -44,23 +33,17 @@ type WorkNoteChange =
   | { kind: 'update-sticky'; noteId: number; expectedRevision: string; text?: string; color?: NoteColor; pinned?: boolean }
   | { kind: 'delete-sticky'; noteId: number; expectedRevision: string }
 
-type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
-type CreatorMediaPlanInput = { productionId: number; buildId: number; mediaRequirementsHash: string;
-  media: { mode: 'author-import'; imports: Array<{ artifactKey: string; stagedOperationId: string; contentHash: string }>;
-    source: string; license: string; rightsBasis: TextOpenWorldCreatorMediaRightsBasisV1; rightsNote: string }
-    | { mode: 'provider-generate'; maximumCostUsd: number; providerBoundAt?: number } }
 
-export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'workspace-read' | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-account' | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup' | 'device-community-works' | 'community-works-discovery' | 'community-lfg-discovery' | 'community-lfg-account' | 'workspace-ttrpg-online' | 'device-feedback' | 'device-prompt-assets' | 'device-example-play' | 'device-workshop'
+export type McpGrantScope =
+  | 'library' | 'project-create' | 'project-import' | 'workspace-read'
+  | 'workspace-author' | 'workspace-lifecycle' | 'device-appearance' | 'device-account'
+  | 'device-client-update' | 'device-model-config' | 'device-usage-maintenance' | 'device-cloud-backup'
+  | 'device-community-works' | 'community-works-discovery' | 'device-feedback' | 'device-prompt-assets'
+  | 'device-workshop'
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
-type ChatSourceTask = 'source-suggestions' | 'role-profile' | 'source-units' | 'source-units-review' | 'source-unit-confirmation'
-type ChatSourceSelection = { projectionHash: string; fragmentKeys: string[] }
-type ChatSourceActorSelection = ChatSourceSelection & { actorKey: string }
-type ChatSourceJson = Record<string, Json>
-type ChatSourceRunHead = { task: ChatSourceTask; runId: number; expectedLastSequence: number }
-type TtrpgProductionRevisionAnchor = { artifactKey: 'ttrpg.open.source-facts' | 'ttrpg.open.rule-system' | 'ttrpg.open.situation-layer'; sourceHash: string }
 type ScreenplaySceneReference = { sceneId: number; revision: number }
 type ScreenplaySceneEdit = { kind: 'create-from-card'; cardKey: string }
   | (ScreenplaySceneReference & { kind: 'save'; patch: Partial<Pick<ScreenplayScene, 'planSectionKey' | 'episodeNumber' | 'sceneNumber'
@@ -70,67 +53,10 @@ type ScreenplaySceneEdit = { kind: 'create-from-card'; cardKey: string }
   | (ScreenplaySceneReference & { kind: 'merge'; next: ScreenplaySceneReference })
   | { kind: 'reorder'; ordered: ScreenplaySceneReference[] }
   | (ScreenplaySceneReference & { kind: 'delete' })
-export type McpBuiltinExampleId = 'mist-harbor-avg' | 'mist-harbor-adventure' | 'salt-ridge' | 'tidemark-echo' | 'tidemark' | 'aphelion'
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
-type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
-type RuntimePlayerOpen = RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
-type ScriptedTableHead = RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; rosterHash: string }
-type ScriptedTableHuman = { role: 'player' | 'host'; viewerKey: string }
-type ScriptedSeat = ScriptedTableHuman | { role: 'owner' }
-type ScriptedKpRun = { sessionId: number; seat: ScriptedTableHuman; runId: number }
-type ScriptedDecisionRun = { sessionId: number; seat: ScriptedSeat; startOperationId: string }
-type ScriptedContinuation = ScriptedTableHead & { targetProductReleaseId: number; targetContentHash: string;
-  seat: { role: 'owner' } | { role: 'host'; viewerKey: string } }
-type TtrpgEffectPrimitive = import('../../src/lib/types').TtrpgEffectPrimitiveV2
-type TtrpgItemEffect = Extract<TtrpgEffectPrimitive, { family: 'item' }>
-type ScriptedEffect = Exclude<TtrpgEffectPrimitive, TtrpgItemEffect> |
-  (Omit<TtrpgItemEffect, 'operation'> & { operation: Exclude<TtrpgItemEffect['operation'], 'item.equip'> })
-type ScriptedTableChange =
-  { kind: 'configure-seat'; seatKey: string; expectedRevision: number;
-    settings: Partial<Pick<TtrpgSessionParticipantRecordV2, 'controller' | 'assignmentState' | 'activation' | 'substitutionPolicy'>> &
-      { consent?: Partial<Omit<TtrpgSessionConsentPolicyV2, 'safetyBoundariesAccepted'>> } }
-  | { kind: 'session-zero'; acceptedItemKeys: string[]; characterKeys: string[] }
-  | { kind: 'character-build'; actorKey: string; name: string; description: string; attributes: Record<string, number>;
-    identity?: Partial<Omit<import('../../src/lib/types').TtrpgCharacterSheetV2['identity'], 'name' | 'relationships' | 'worldBindings'>> }
-  | { kind: 'character-grow'; actorKey: string; growth: { kind: 'attribute' | 'skill'; targetKey: string } | { kind: 'level' | 'rank' } }
-  | { kind: 'scene-open'; sceneKey: string }
-  | { kind: 'action'; actorKey: string; actionKey: string | null; targetKey: string | null; text: string }
-  | { kind: 'intent-disposition'; actorKey: string; actionKey: string | null; targetKey: string | null; text: string; reason: string;
-    disposition: 'cancelled' | 'queued/deferred' | 'interrupted' }
-  | { kind: 'respond'; actionSequence: number; actionReceiptKey: string; response: 'speak' | 'act-narratively' | 'decline'; audience: 'party' | 'gm-only'; text?: string }
-  | { kind: 'choose-consequence'; choiceKey: string; effectKey: string }
-  | { kind: 'gm-effect-apply'; actionSequence: number; reason: string; audience: 'party' | 'public' | 'gm' | 'actor';
-    effects: ScriptedEffect[] }
-  | { kind: 'gm-effect-propose'; actionSequence: number; ownerActorKey: string; reason: string;
-    effects: ScriptedEffect[] }
-  | { kind: 'gm-narration'; actionSequence: number; narration: { source: 'human'; text: string } | { source: 'rules' } }
-  | { kind: 'gm-clue'; clueKey: string; actorKey: string; visibility: 'private' | 'party' }
-  | { kind: 'gm-rest'; rest: 'short-rest' | 'long-rest' }
-  | { kind: 'gm-campaign-start'; title?: string }
-  | { kind: 'gm-campaign-complete'; sessionKey: string; publicSupplement?: string;
-    memory?: { audience: 'party' | 'gm-only'; summary: string } | { audience: 'actor'; actorKey: string; summary: string } }
-  | { kind: 'gm-campaign-roster'; actorKey: string; status: 'active' | 'reserve' | 'retired'; reason: string }
-  | { kind: 'gm-campaign-supplement'; title: string; sourceRef: string; contentHash?: string }
-  | { kind: 'gm-campaign-world-candidate'; category: 'character' | 'location' | 'faction' | 'artifact' | 'event' | 'lore'; summary: string }
-  | { kind: 'gm-campaign-world-decision'; candidateKey: string; status: 'approved-for-world-review' | 'rejected' }
-  | { kind: 'gm-campaign-version-plan'; rulePackContentHash: string; campaignKey: string; notes: string }
-  | { kind: 'inventory'; operation: { kind: 'grant'; definitionRef: string; recipient: string }
-    | { kind: 'transfer'; instanceId: string; recipient: string }
-    | { kind: 'use' | 'equip' | 'unequip' | 'attune' | 'repair' | 'damage' | 'remove'; instanceId: string } }
-  | { kind: 'tabletop'; operation: import('../../src/lib/ttrpg/runtime-state').TtrpgTabletopOperationV1 }
-  | { kind: 'safety'; status: 'active' | 'paused'; reason?: string }
-  | { kind: 'ending'; endingKey: string }
 type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }
 type PowerRecord = { table: PowerAuthoringTargetV1['table']; worldGroupId?: number }
 type CharacterLifecycleCandidateRef = RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
-type OpenWorldCreatorPreflight = { conversationId: number; briefHash: string; resourceProfile?: 'standard-v1' | 'bounded-repair-v1';
-  pricing?: { mode: 'catalog' | 'local-zero' } | { mode: 'manual'; manual: { inputUsdPerMillionTokens: number | null;
-    outputUsdPerMillionTokens: number | null; sourceLabel: string; asOf: string; accountZeroCostConfirmed?: boolean } } }
-type OpenWorldCreatorPlan = { conversationId: number; preflightOperationId: string; rightsBasis: 'author-owned' | 'licensed' | 'public-domain'; rightsNote: string }
-type CheckpointList = { sessionId: number; beforeCheckpointId?: number }
-type CheckpointSave = RequestKey & RuntimeSaveHead & { sessionId: number; name: string }
-type RuntimeSaveBranch = RequestKey & { sessionId: number; source:
-  { kind: 'checkpoint'; checkpointId: number; checkpointHash: string } | ({ kind: 'head' } & RuntimeSaveHead) }
 type ForeshadowFields = Partial<Pick<Foreshadow, 'name' | 'type' | 'status' | 'description' | 'notes' | 'plantChapterId' |
   'resolveChapterId' | 'expectedResolveChapterId' | 'importance'>> & { echoChapterIds?: number[] }
 type StoryTimelineFields = { title?: string; storyTime?: string; description?: string; importance?: 1 | 2 | 3; chapterId?: number | null }
@@ -275,19 +201,6 @@ type Release = { releaseId: number; releaseHash: string }
 type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
 type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'pdf' | 'material-zip'
-type ProductType = 'ttrpg' | 'character-interaction' | 'ai-town' | 'text-adventure' | 'avg' | 'text-open-world'
-type StudioProduct = Exclude<ProductType, 'text-open-world'>
-type SelectedProductSource = Release & { productType: StudioProduct; sourceDeclarationHash?: string }
-type NativeProductSetup = { product: 'ttrpg'; confirmDefaultMappings: boolean }
-  | { product: 'character-interaction' | 'ai-town' | 'avg'; useSavedSettings: true }
-  | { product: 'text-adventure'; confirmDesign: boolean; design?: Omit<TextAdventureProductionBriefDraftV1, 'confirmAll'> }
-type ProductBriefRequest = SelectedProductSource & Pick<ProductProductionBriefDraftInputV3, 'suggestionKey' | 'scale' |
-  'qualityProfile' | 'visualLevel' | 'audioLevel' | 'playerRole' | 'openingSituation' | 'requiredFacts' |
-  'forbiddenChanges' | 'contentBoundaries'> & {
-    title: string
-    sourceSelection: NonNullable<ProductProductionBriefDraftInputV3['sourceSelection']>
-    setup: NativeProductSetup
-  }
 type LibraryKind = 'world' | 'longform' | 'short-novel' | 'screenplay' | 'comic' | 'motion-drama'
 export type McpAppearanceChange = { setting: 'language'; value: 'zh-CN' | 'en' }
   | { setting: 'theme'; value: string }
@@ -300,27 +213,6 @@ type AdaptationTarget = ({ medium: 'screenplay' } & Partial<Pick<ScreenplayTarge
 type MotionTargetSettings = Omit<Extract<AdaptationTarget, { medium: 'motion-drama' }>, 'medium'>
 
 export interface McpToolArguments {
-  storyforge_device_examples_list: Record<string, never>
-  storyforge_device_example_saves: { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_start: RequestKey & { exampleId: McpBuiltinExampleId; journey: { kind: 'new' } | { kind: 'existing'; sessionId: number } }
-  storyforge_device_example_state: { exampleId: McpBuiltinExampleId; sessionId: number;
-    view?: McpToolArguments['storyforge_open_world_player_view']['view'] }
-  storyforge_device_example_experience: McpToolArguments['storyforge_open_world_player_experience'] & { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_experience_feedback_export: McpToolArguments['storyforge_open_world_player_experience_feedback_export'] & {
-    exampleId: McpBuiltinExampleId }
-  storyforge_device_example_tutorial_get: McpToolArguments['storyforge_open_world_player_tutorial_get'] & { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_tutorial_change: McpToolArguments['storyforge_open_world_player_tutorial_change'] & { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_action: RequestKey & RuntimeSaveHead & { exampleId: McpBuiltinExampleId; sessionId: number;
-    perform: { kind: 'avg'; action: McpToolArguments['storyforge_avg_player_action']['action'] }
-      | { kind: 'text-adventure'; action: McpToolArguments['storyforge_adventure_player_action']['action']
-        | { type: 'tidemark-circuit'; notes: [1 | 2 | 3, 1 | 2 | 3, 1 | 2 | 3] } }
-      | { kind: 'text-open-world'; runtimeSourceHash: string; action: McpToolArguments['storyforge_open_world_player_action']['action'] } }
-  storyforge_device_example_checkpoint_list: McpToolArguments['storyforge_avg_player_checkpoint_list'] & { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_checkpoint_save: McpToolArguments['storyforge_avg_player_checkpoint_save'] & { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_fork: McpToolArguments['storyforge_avg_player_fork'] & { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_history: McpToolArguments['storyforge_avg_player_history'] & { exampleId: McpBuiltinExampleId; beforeCommandId?: string }
-  storyforge_device_example_media_list: McpToolArguments['storyforge_avg_player_media_list'] & { exampleId: McpBuiltinExampleId }
-  storyforge_device_example_media_read: McpToolArguments['storyforge_avg_player_media_read'] & { exampleId: McpBuiltinExampleId }
   storyforge_work_style_calibration_preview: { profileRevision: string; sourceText: string }
   storyforge_work_style_calibration_start: RequestKey & McpToolArguments['storyforge_work_style_calibration_preview'] & { inputHash: string }
   storyforge_work_style_calibration_read: RequestKey & { draftId: string; draftHash: string; part: 'draft' | 'original' }
@@ -573,29 +465,6 @@ export interface McpToolArguments {
   storyforge_device_community_works_get: { submissionId: string }
   storyforge_device_community_works_action: RequestKey & { submissionId: string; sha256: string; expectedUpdatedAt: string;
     action: { kind: 'withdraw' } | { kind: 'appeal'; reason: string } }
-  storyforge_community_lfg_discover: { locale?: string; releaseHash?: string; includeFull?: boolean }
-  storyforge_community_lfg_my_activity: Record<string, never>
-  storyforge_community_lfg_host_status: { postId: string }
-  storyforge_community_lfg_change: RequestKey & { recoverOperationId?: string; action:
-    | { kind: 'profile'; handle: string; displayName: string; locale: string; timeZone: string; ageBand: 'unknown' | 'minor' | 'adult' }
-    | { kind: 'create'; releaseHash: string; title: string; summary: string; locale: string; timeZone: string; startsAt: number;
-      durationMinutes: number; playerCapacity: number; waitlistCapacity: number; audience: 'all-ages' | 'adult-only' }
-    | { kind: 'apply'; postId: string; characterPreference: string; note: string }
-    | { kind: 'decide'; postId: string; applicationId: string; decision: 'accept' | 'decline' }
-    | { kind: 'close'; postId: string; status: 'closed' | 'cancelled' }
-    | { kind: 'attendance'; postId: string; applicationId: string; status: 'confirmed' | 'no-show' }
-    | { kind: 'promote'; postId: string; absentApplicationId: string; replacementApplicationId: string }
-    | { kind: 'bind'; postId: string; releaseHash: string; roomId: string; bindings: { applicationId: string; actorKey: string }[] } }
-  storyforge_community_lfg_prepare_room: RequestKey & { applicationId: string; releaseHash: string }
-  storyforge_ttrpg_online_room_status: { sessionId?: number; roomId?: string }
-  storyforge_ttrpg_online_room_events: { sessionId: number; roomId: string; afterSequence?: number; limit?: number }
-  storyforge_ttrpg_online_room_members: { sessionId: number; roomId: string }
-  storyforge_ttrpg_online_room_manage: RequestKey & { sessionId: number; roomId: string; expectedCursor: number;
-    action: import('../../src/lib/online/room-management').OnlineRoomManagementAction }
-  storyforge_ttrpg_online_room_connect: RequestKey & { sessionId: number; roomId: string; mode: 'create' | 'join' | 'resume' }
-  storyforge_ttrpg_online_room_command: RequestKey & { sessionId: number; roomId: string;
-    expectedCursor: number; kind: OnlineRoomCommandKindV1; actorKey?: string | null; payload: Record<string, unknown> }
-  storyforge_ttrpg_online_room_connection: RequestKey & { sessionId: number; roomId: string; action: 'recover' | 'leave' }
   storyforge_device_feedback_list: Record<string, never>
   storyforge_device_feedback_get: { feedbackId: string }
   storyforge_device_feedback_diagnostics: RequestKey
@@ -1205,554 +1074,6 @@ export interface McpToolArguments {
   storyforge_adaptation_source_read: RequestKey & { manifestVersion: number; manifestHash: string; sourceUnitKeys: string[] }
   storyforge_adaptation_source_sync_preview: { adaptationRevision: number; manifestHash: string; productionRevision?: number }
   storyforge_adaptation_source_sync: RequestKey & McpToolArguments['storyforge_adaptation_source_sync_preview'] & { previewHash: string }
-  storyforge_product_catalog_list: Record<string, never>
-  storyforge_product_production_source_list: { productType: StudioProduct; offset?: number }
-  storyforge_product_production_consult: RequestKey & SelectedProductSource
-  storyforge_product_production_brief_preview: RequestKey & ProductBriefRequest
-  storyforge_product_production_brief_save: RequestKey & ProductBriefRequest & { previewHash: string; existing?: { productionId: number; expectedStateRevision: number } }
-  storyforge_product_production_start_preview: { productionId: number }
-  storyforge_product_production_authorize: RequestKey & { productionId: number; briefHash: string; sourcePlanHash: string; expectedStateRevision: number }
-  storyforge_product_production_progress: { productionId: number; buildId: number; offset?: number }
-  storyforge_product_production_run: RequestKey & { productionId: number; buildId: number; briefHash: string; expectedStateRevision: number }
-  storyforge_product_production_release_preview: { productionId: number; buildId: number }
-  storyforge_product_production_publish: RequestKey & {
-    productionId: number; buildId: number; adoptionIntentHash: string; expectedPackageHash: string; label?: string
-  }
-  storyforge_product_runtime_list: { beforeSessionId?: number }
-  storyforge_product_runtime_get: { sessionId: number }
-  storyforge_product_runtime_create: RequestKey & Release & { title: string; worldGroupId?: number }
-  storyforge_avg_authoring_get: Record<string, never>
-  storyforge_avg_authoring_read: RequestKey & { expectedRevision: string }
-  storyforge_avg_authoring_save: RequestKey & { expectedRevision: string; title: string; settings: import('../../src/lib/avg/authoring-contract').AvgAuthoringSettingsV1 }
-  storyforge_avg_authoring_world_choices: RequestKey & { expectedRevision: string; beforeChoiceKey?: string }
-  storyforge_avg_authoring_world_select: RequestKey & { expectedRevision: string; releaseId: number; releaseHash: string; sourceDeclarationHash?: string }
-  storyforge_avg_authoring_editor_read: RequestKey & { expectedRevision: string }
-  storyforge_avg_authoring_editor_save: RequestKey & { expectedRevision: string; source:
-    { kind: 'preset'; preset: 'evidence' | 'linear' } | { kind: 'configuration'; configuration: Record<string, unknown> }
-    | { kind: 'adopted-media'; domain: 'image' | 'voice' | 'sound'; productionId: number; buildId: number; expectedBuildRevision: number; planHash: string }
-    | { kind: 'media'; change: { action: 'remove'; assetKey: string; assetHash: string }
-      | { action: 'include'; assetKey: string; assetHash: string; placement?: { kind: 'replace'; assetKey: string }
-        | { kind: 'item'; itemKey: string } | { kind: 'stage'; sceneKey: string } } } }
-  storyforge_avg_authoring_media_list: { beforeId?: number }
-  storyforge_avg_authoring_media_import: RequestKey & { expectedRevision: string; expectedSha256?: string; name: string;
-    kind: 'background' | 'character-pose' | 'character-expression' | 'cg' | 'bgm' | 'ambience' | 'sfx' | 'voice' | 'ui';
-    license: string; altText?: string; characterTag?: string }
-  storyforge_avg_authoring_media_read: RequestKey & { assetKey: string; assetHash: string }
-  storyforge_avg_authoring_sound_get: Record<string, never>
-  storyforge_avg_authoring_sound_change: RequestKey & { expectedRevision: string; change:
-    { kind: 'requirements'; templates: Record<string, unknown>[] } | { kind: 'processing'; plan: Record<string, unknown> | null }
-    | { kind: 'clear' | 'cancel-repair' } | { kind: 'retain'; buildId: number; buildRevision: number; previewHash: string }
-    | { kind: 'repair-local'; buildId: number; buildRevision: number; previewHash: string; assetKey: string; assetHash: string; recipe: Record<string, unknown> } }
-  storyforge_avg_authoring_voice_get: Record<string, never>
-  storyforge_avg_authoring_voice_change: RequestKey & { expectedRevision: string; change:
-    { kind: 'requirements'; profile: import('../../src/lib/avg/voice-draft-service').AvgVoiceDraftProfileV1;
-      rows: import('../../src/lib/avg/voice-draft-service').AvgVoiceDraftSelectionV1[] }
-    | { kind: 'processing'; plan: Record<string, unknown> | null } | { kind: 'clear' | 'cancel-repair' }
-    | { kind: 'retain'; buildId: number; buildRevision: number; previewHash: string | null }
-    | { kind: 'repair-local'; buildId: number; buildRevision: number; previewHash: string; assetKey: string; assetHash: string; recipe: Record<string, unknown> } }
-  storyforge_avg_authoring_voice_recovery_options: { productionId: number; buildId: number; buildRevision: number }
-  storyforge_avg_authoring_voice_recovery_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_voice_recovery_options'] & {
-    expectedRevision: string; retainVoices: Array<{ requirementKey: string; artifactHash: string; bytesHash: string }>;
-    retainImages?: Array<{ requirementKey: string; artifactHash: string; bytesHash: string }>; declaration: string }
-  storyforge_avg_authoring_image_recovery_options: McpToolArguments['storyforge_avg_authoring_voice_recovery_options']
-  storyforge_avg_authoring_image_recovery_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
-    expectedRevision: string; retainImages: NonNullable<McpToolArguments['storyforge_avg_authoring_voice_recovery_prepare']['retainImages']>;
-    declaration: string }
-  storyforge_avg_authoring_visual_processing_save: RequestKey & { productionId: number; expectedRevision: string; briefHash: string;
-    parentBuild: { id: number; revision: number } | null; plan: Record<string, unknown> | null }
-  storyforge_avg_authoring_visual_restart_prepare: RequestKey & McpToolArguments['storyforge_avg_authoring_image_recovery_options'] & {
-    expectedRevision: string }
-  storyforge_avg_authoring_image_retain: McpToolArguments['storyforge_avg_authoring_visual_restart_prepare'] & { previewHash: string | null }
-  storyforge_avg_authoring_visual_retain: McpToolArguments['storyforge_avg_authoring_image_retain']
-  storyforge_avg_authoring_media_candidate_list: { productionId: number; buildId: number; offset?: number }
-  storyforge_avg_authoring_media_candidate_read: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
-    planHash: string; artifactKey: string; version: number; contentHash: string }
-  storyforge_avg_authoring_media_candidate_stage: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
-    planHash: string; raw: { artifactKey: string; version: number; contentHash: string }; processed?: { artifactKey: string; version: number; contentHash: string };
-    change: { kind: 'choice' } | { kind: 'review'; report: Record<string, unknown> }; declaration: string }
-  storyforge_avg_authoring_assembly_prepare: RequestKey & { expectedRevision: string; visualPlanning?: Record<string, unknown> }
-  storyforge_avg_authoring_assembly_brief_read: RequestKey & { productionId: number; briefRevision: number; briefHash: string; sourcePlanHash: string }
-  storyforge_avg_authoring_assembly_start: RequestKey & { expectedRevision: string; productionId: number; expectedStateRevision: number; briefHash: string; sourcePlanHash: string }
-  storyforge_avg_authoring_assembly_inputs: { productionId: number; buildId: number }
-  storyforge_avg_authoring_design_proposal_read: RequestKey & { productionId: number; buildId: number;
-    artifactKey: string; version: number; contentHash: string; file?: 'proposal' | 'raw-response' }
-  storyforge_avg_authoring_design_proposal_stage: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
-    artifactKey: string; version: number; contentHash: string; declaration: string; payload?: Record<string, unknown> }
-  storyforge_avg_authoring_design_proposal_refuse: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
-    artifactKey: string; version: number; contentHash: string; reason: string }
-  storyforge_avg_authoring_assembly_input_stage: RequestKey & { expectedRevision: string; productionId: number; buildId: number;
-    expectedBuildRevision: number; controlEpoch: number; artifactKey: string; declaration: string }
-  storyforge_avg_authoring_assembly_candidate_read: RequestKey & { productionId: number; buildId: number; artifactKey: string; version: number; candidateHash: string }
-  storyforge_avg_authoring_assembly_candidate_adopt: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number;
-    artifactKey: string; version: number; candidateHash: string }
-  storyforge_avg_authoring_assembly_compile: RequestKey & { productionId: number; buildId: number; expectedBuildRevision: number; planHash: string }
-  storyforge_avg_authoring_assembly_preview_read: RequestKey & { productionId: number; buildId: number; previewHash: string }
-  storyforge_avg_authoring_assembly_preview_play: RequestKey & { productionId: number; buildId: number; previewHash: string }
-  storyforge_avg_authoring_prototype_evidence: { productionId: number; buildId: number; previewHash: string }
-  storyforge_avg_authoring_prototype_route_confirm: RequestKey & { productionId: number; buildId: number; previewHash: string; sessionId: number; eventStreamHash: string }
-  storyforge_avg_authoring_prototype_media_verify: RequestKey & { productionId: number; buildId: number; previewHash: string }
-  storyforge_avg_player_view: { sessionId: number }
-  storyforge_avg_player_open: RuntimePlayerOpen
-  storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
-    action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } | { type: 'item'; actionKey: string } }
-  storyforge_avg_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeIndex?: number }
-  storyforge_avg_player_media_list: { sessionId: number; historyIndex?: number }
-  storyforge_avg_player_media_read: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; assetKey: string; assetHash: string; historyIndex?: number }
-  storyforge_avg_player_checkpoint_list: CheckpointList
-  storyforge_avg_player_checkpoint_save: CheckpointSave
-  storyforge_avg_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
-  storyforge_avg_player_save_delete_preview: { sessionId: number }
-  storyforge_avg_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
-  storyforge_open_world_player_view: { sessionId: number; view?: 'scene' | 'map' | 'quests' | 'character' | 'inventory' | 'economy' | 'combat' | 'world-record' | 'notifications' | 'versions' }
-  storyforge_open_world_player_open: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
-  storyforge_open_world_player_media_list: { sessionId: number }
-  storyforge_open_world_player_media_read: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; slotKey: string; assetHash: string }
-  storyforge_open_world_player_experience: { sessionId: number }
-  storyforge_open_world_player_experience_feedback_export: RequestKey & McpToolArguments['storyforge_open_world_player_experience'] & { summaryHash: string }
-  storyforge_open_world_player_tutorial_get: { sessionId: number;
-    help?: { kind: 'list'; offset?: number } | { kind: 'replay'; stepKey: string } }
-  storyforge_open_world_player_tutorial_change: RequestKey & { sessionId: number; expectedRevision: string;
-    action: 'pause' | 'resume' | 'reset' | { kind: 'complete' | 'skip'; stepKey: string; expectedStepHash: string } }
-  storyforge_open_world_player_pending: { sessionId: number }
-  storyforge_open_world_player_resume: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; commandId: string; requestFingerprint: string }
-  storyforge_open_world_player_head_inspect: { sessionId: number }
-  storyforge_open_world_player_head_repair: RequestKey & { sessionId: number; expectedRevision: string }
-  storyforge_open_world_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; consultDirector?: boolean; action:
-    { surface: 'scene'; actionKey: string; targetKey: string | null; choiceKey?: string } |
-    { surface: 'map' | 'quests' | 'inventory' | 'combat'; actionKey: string; targetKey: string | null } |
-    { surface: 'economy'; kind: 'craft'; actionKey: string; targetKey: string; quantity: number } |
-    { surface: 'economy'; kind: 'buy' | 'sell'; actionKey: string; targetKey: string; itemKey: string; quantity: number } }
-  storyforge_open_world_player_director_get: { sessionId: number }
-  storyforge_open_world_player_director_change: RequestKey & { sessionId: number; expectedRevision: string; enabled: boolean }
-  storyforge_open_world_player_model_status: { sessionId: number; runId?: number }
-  storyforge_open_world_player_model_start: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string;
-    target: { kind: 'expression'; commandId: string; receiptHash: string }
-      | { kind: 'quest-packaging'; questInstanceKey: string; sourceContentHash: string }
-      | { kind: 'intent'; sceneKey: string; utterance: string }
-      | { kind: 'dialogue'; intentRunId: number; intentCandidateHash: string; utterance: string; recentDialogueRunIds?: number[] }
-      | { kind: 'memory'; sceneKey: string; dialogueRunIds: number[]; outcome?: { commandId: string; receiptHash: string } } }
-  storyforge_open_world_player_model_read: RequestKey & { sessionId: number; runId: number;
-    artifact: { kind: 'presentation'; candidateHash: string } | { kind: 'original'; contentHash: string } }
-  storyforge_open_world_player_model_apply: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string;
-    runId: number; candidateHash: string; optionKey: string; consultDirector?: boolean }
-  storyforge_open_world_player_saves: { sessionId: number }
-  storyforge_open_world_player_checkpoint_list: CheckpointList
-  storyforge_open_world_player_checkpoint_inspect: { sessionId: number; checkpointId: number }
-  storyforge_open_world_player_checkpoint_save: CheckpointSave
-  storyforge_open_world_player_checkpoint_repair: RequestKey & { sessionId: number; checkpointId: number; expectedRevision: string }
-  storyforge_open_world_player_checkpoint_delete: RequestKey & { sessionId: number; checkpointId: number; expectedRevision: string }
-  storyforge_open_world_player_fork: RequestKey & { sessionId: number; checkpointId: number; checkpointHash: string; title: string }
-  storyforge_open_world_player_save_delete_preview: { sessionId: number }
-  storyforge_open_world_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
-  storyforge_open_world_player_migration_preview: { sessionId: number; targetReleaseId: number }
-  storyforge_open_world_player_migrate: RequestKey & { sessionId: number; targetReleaseId: number; previewHash: string; title?: string }
-  storyforge_open_world_creator_source_list: Record<string, never>
-  storyforge_open_world_creator_source_inspect: { worldReleaseId: number; releaseHash: string }
-  storyforge_open_world_creator_open: RequestKey & { worldReleaseId: number; releaseHash: string }
-  storyforge_open_world_creator_get: { conversationId?: number }
-  storyforge_open_world_creator_protagonists: { conversationId: number }
-  storyforge_open_world_creator_draft_read: RequestKey & { conversationId: number; sequence: number; draftHash: string }
-  storyforge_open_world_creator_draft_save: RequestKey & { conversationId: number; sequence: number; draftHash: string; draft: Record<string, unknown> }
-  storyforge_open_world_creator_brief_confirm: RequestKey & { conversationId: number; sequence: number; draftHash: string }
-  storyforge_open_world_creator_brief_read: RequestKey & { conversationId: number; revision: number; briefHash: string }
-  storyforge_open_world_creator_consultation_list: { conversationId?: number; beforeRunId?: number }
-  storyforge_open_world_creator_consultation_read: RequestKey & { conversationId: number; evidence:
-    { kind: 'conversation'; sequence: number; snapshotHash: string }
-    | { kind: 'run'; runId: number; runSequence: number }
-    | { kind: 'candidate'; runId: number; runSequence: number; candidateHash: string }
-    | { kind: 'response' | 'observation'; runId: number; runSequence: number; evidenceHash: string } }
-  storyforge_open_world_creator_consultation_generate: RequestKey & { conversationId: number; sequence: number; draftHash: string;
-    draft?: Record<string, unknown>; followUp?: string }
-  storyforge_open_world_creator_consultation_change: RequestKey & { conversationId: number; sequence: number; draftHash: string;
-    runId: number; runSequence: number; candidateHash: string; action: 'restore' | 'apply' }
-  storyforge_open_world_creator_preflight: OpenWorldCreatorPreflight
-  storyforge_open_world_creator_preflight_confirm: RequestKey & { preflightHash: string } & OpenWorldCreatorPreflight
-  storyforge_open_world_creator_plan_preview: OpenWorldCreatorPlan
-  storyforge_open_world_creator_start: RequestKey & OpenWorldCreatorPlan & { authorizedAt: number; planHash: string; startHash: string }
-  storyforge_open_world_creator_build_evidence: RequestKey & { productionId: number; buildId: number; kind: 'source-plan' | 'task-plan'; evidenceHash: string }
-  storyforge_open_world_creator_run: RequestKey & { productionId: number; buildId: number; planHash: string; briefHash: string;
-    expectedStateRevision: number; execution: 'next-ready' | 'until-blocked' }
-  storyforge_open_world_creator_artifacts: { productionId: number; buildId: number; mode?: 'content' | 'artifacts' | 'diagnostics';
-    snapshotHash?: string; query?: string; kind?: string; health?: 'all' | 'verified' | 'pending' | 'stale' | 'invalid' | 'corrupt' | 'dangling';
-    entityStatus?: 'all' | 'verified' | 'pending-reference' | 'dangling'; page?: number; pageSize?: number }
-  storyforge_open_world_creator_artifact_read: RequestKey & { productionId: number; buildId: number; rowId: number; snapshotHash: string;
-    contentHash: string; file?: 'json' | 'media' }
-  storyforge_open_world_creator_task_evidence: { productionId: number; buildId: number; taskKey: string; offset?: number }
-  storyforge_open_world_creator_task_evidence_read: RequestKey & { productionId: number; buildId: number; taskKey: string; index: number; evidenceHash: string }
-  storyforge_open_world_creator_quality: { productionId: number; buildId: number }
-  storyforge_open_world_creator_quality_read: RequestKey & { productionId: number; buildId: number; snapshotHash: string }
-  storyforge_open_world_creator_issue_export: McpToolArguments['storyforge_open_world_creator_quality_read'] & { issueReceiptHash: string }
-  storyforge_open_world_creator_calibration_preview: { productionId: number; buildId: number }
-  storyforge_open_world_creator_calibration_failure_read: RequestKey & { productionId: number; buildId: number; calibrationOperationId: string; outputHash: string }
-  storyforge_open_world_creator_quality_change: RequestKey & { productionId: number; buildId: number; snapshotHash: string;
-    change: { kind: 'report-issue'; severity: 'advisory' | 'blocking'; category: TextOpenWorldCreatorIssueCategoryV1;
-      summary: string; preconditions: string[]; reproductionSteps: string[]; expected: string; actual: string;
-      affectedStableKeys: string[]; sessionId?: number } | { kind: 'waive-advisory'; issueReceiptHash: string; reason: string }
-      | { kind: 'graybox'; sessionIds: number[]; authorNote: string }
-      | { kind: 'calibrate'; reuseReceiptHash?: string }
-      | { kind: 'full-playtest'; routes: Array<{ sessionId: number; reportedActiveMinutes: number }>; authorNote: string;
-        assessments: TextOpenWorldCreatorFullPlaytestAssessmentV1[]; costObservation: { source: 'provider-dashboard'; runtimeCostUsd: number; note: string }
-          | { source: 'not-available'; runtimeCostUsd: null; note: string } }
-      | { kind: 'verify-update'; sourceSessionId: number; sourceStateHash: string;
-        save: { mode: 'continued-on-source-release' } | { mode: 'explicit-migration-child'; migratedSessionId: number; migratedStateHash: string };
-        issueResolutions: Array<{ sourceIssueReceiptHash: string; targetRouteWitnessKeys: string[]; verificationNote: string }>;
-        lowScoreResolutions: Array<{ criterionKey: TextOpenWorldCreatorFullPlaytestCriterionV1; targetRouteWitnessKeys: string[]; verificationNote: string }>;
-        authorNote: string }
-      | { kind: 'finalize'; semanticWaivers: TextOpenWorldCreatorSemanticWaiverV1[]; authorNote: string } }
-  storyforge_open_world_creator_release_preview: { productionId: number; buildId: number }
-  storyforge_open_world_creator_publish: RequestKey & { productionId: number; buildId: number; adoptionIntentHash: string;
-    expectedPackageHash: string; qualityReceiptHash: string; label: string }
-  storyforge_open_world_creator_play_preview: { productionId: number; buildId: number; worldGroupId?: number }
-  storyforge_open_world_creator_play: RequestKey & { productionId: number; buildId: number; worldGroupId?: number;
-    previewHash: string; expectedPackageHash: string }
-  storyforge_open_world_creator_visual_review: { productionId: number; buildId: number }
-  storyforge_open_world_creator_visual_read: RequestKey & { productionId: number; buildId: number; assetsHash: string; artifactKey: string; contentHash: string }
-  storyforge_open_world_creator_visual_confirm: RequestKey & { productionId: number; buildId: number; assetsHash: string; decisions: TextOpenWorldVisualDecisionV1[] }
-  storyforge_open_world_creator_media_workspace: { productionId: number; buildId: number }
-  storyforge_open_world_creator_media_stage: RequestKey & { productionId: number; buildId: number; mediaRequirementsHash: string;
-    artifactKey: string; expectedSha256?: string }
-  storyforge_open_world_creator_media_plan: CreatorMediaPlanInput
-  storyforge_open_world_creator_media_start: RequestKey & CreatorMediaPlanInput & { mediaPlanHash: string; targetPlanHash: string }
-  storyforge_open_world_creator_rebuild_preview: { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair' }
-  storyforge_open_world_creator_rebuild: RequestKey & { productionId: number; buildId: number; kind: 'budget-recovery' | 'artifact-repair';
-    expectedStateRevision: number; basePlanHash: string; targetPlanHash: string; evidenceHash: string }
-  storyforge_open_world_creator_paused_options: { productionId: number; buildId: number }
-  storyforge_open_world_creator_resume: RequestKey & { productionId: number; buildId: number; pauseHash: string;
-    accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound'; change: { kind: 'resume' }
-      | { kind: 'continue-revision'; revisionHash: string }
-      | { kind: 'revise'; targetHash: string; note: string; authorDraftJson: string } }
-  storyforge_open_world_creator_edit_target: CreatorEditKey
-  storyforge_open_world_creator_edit_basis_read: RequestKey & CreatorEditKey & { baseDraftHash: string }
-  storyforge_open_world_creator_edit_generate: RequestKey & CreatorEditKey & { baseDraftHash: string;
-    edit: { mode: 'direct'; operations: TextOpenWorldCreatorEditPatchOperationV1[] } | { mode: 'agent'; authorInstruction: string } }
-  storyforge_open_world_creator_edit_state: { productionId: number; buildId: number; runId: number }
-  storyforge_open_world_creator_edit_evidence: RequestKey & { productionId: number; buildId: number; runId: number;
-    kind: 'candidate' | 'raw-response'; evidenceHash: string }
-  storyforge_open_world_creator_edit_control: RequestKey & { productionId: number; buildId: number; runId: number; expectedSequence: number;
-    decision: { kind: 'revise'; candidateHash: string; operations: TextOpenWorldCreatorEditPatchOperationV1[] }
-      | { kind: 'confirm' | 'reject'; candidateHash: string }
-      | { kind: 'resume' | 'cancel-intake' | 'abandon-unknown'; intakeHash: string } }
-  storyforge_adventure_author_review_list: { productionId: number; buildId: number; panel: 'artifacts' | 'media'; offset?: number }
-  storyforge_adventure_author_review_read: RequestKey & Omit<McpToolArguments['storyforge_adventure_author_review_list'], 'offset'>
-    & { artifactKey: string; version: number; contentHash: string }
-  storyforge_adventure_author_media_revise: Omit<McpToolArguments['storyforge_adventure_author_review_read'], 'panel'> & {
-    expectedStateRevision: number
-    change: { kind: 'lock' } | { kind: 'unlock' } | { kind: 'regenerate'; reviewReceiptHash: string }
-      | { kind: 'upload-replacement'; expectedSha256?: string; altText?: string; license: string; declaration: string;
-        attribution?: string; commercialUse: boolean; redistribution: boolean }
-  }
-  storyforge_adventure_author_content_revise: RequestKey & { productionId: number; buildId: number; expectedStateRevision: number;
-    revisions?: Array<Omit<import('../../src/lib/types').TextAdventureContentRevisionV1, 'artifactKey'> & { artifactKey: string }>
-    expectedFileSha256?: string }
-  storyforge_adventure_author_visual_review: { productionId: number; buildId: number }
-  storyforge_adventure_author_visual_confirm: RequestKey & { productionId: number; buildId: number; reviewHash: string;
-    decisions: Array<{ assetKey: string; contentHash: string; decision: 'approved' | 'rejected'; note: string }> }
-  storyforge_adventure_player_view: { sessionId: number }
-  storyforge_adventure_player_open: RuntimePlayerOpen
-  storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
-    { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
-  storyforge_adventure_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeCommandId?: string }
-  storyforge_adventure_player_map: { sessionId: number }
-  storyforge_adventure_player_media_list: { sessionId: number }
-  storyforge_adventure_player_media_read: RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; assetKey: string; assetHash: string }
-  storyforge_adventure_player_checkpoint_list: CheckpointList
-  storyforge_adventure_player_checkpoint_inspect: { sessionId: number; checkpointId: number }
-  storyforge_adventure_player_checkpoint_save: CheckpointSave
-  storyforge_adventure_player_checkpoint_repair: RequestKey & { sessionId: number; checkpointId: number; expectedRevision: string }
-  storyforge_adventure_player_fork: RuntimeSaveBranch & { title: string }
-  storyforge_adventure_player_save_delete_preview: { sessionId: number }
-  storyforge_adventure_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
-  storyforge_adventure_player_model_start: RequestKey & RuntimeSaveHead & { sessionId: number; task: { type: 'intent'; text: string } | { type: 'narration' } }
-  storyforge_adventure_player_model_list: { sessionId: number; beforeRunId?: number }
-  storyforge_adventure_player_model_get: { sessionId: number; runId: number }
-  storyforge_adventure_player_model_candidate_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
-  storyforge_adventure_player_model_response_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; responseHash: string }
-  storyforge_adventure_player_model_decide: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string; decision: 'adopt' | 'discard' }
-  storyforge_adventure_player_model_cancel: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
-  storyforge_adventure_package_export: RequestKey & Release & { format: 'community-json' | 'web-zip' }
-  storyforge_adventure_package_import: RequestKey & { expectedSha256?: string }
-  storyforge_adventure_package_list: { beforeReleaseId?: number }
-  storyforge_adventure_package_delete_preview: { releaseId: number }
-  storyforge_adventure_package_delete: RequestKey & { releaseId: number; expectedRevision: string }
-  storyforge_chat_authoring_get: Record<string, never>
-  storyforge_chat_authoring_read: RequestKey & { expectedRevision: string }
-  storyforge_chat_authoring_save: McpToolArguments['storyforge_chat_authoring_read'] & { title?: string; settings: Record<string, Json> }
-  storyforge_chat_authoring_world_choices: McpToolArguments['storyforge_chat_authoring_read'] & { afterReleaseId?: number }
-  storyforge_chat_authoring_world_select: McpToolArguments['storyforge_chat_authoring_read'] & Release & { sourceDeclarationHash?: string }
-  storyforge_chat_authoring_source_options: McpToolArguments['storyforge_chat_authoring_read']
-  storyforge_chat_authoring_source_review_read: McpToolArguments['storyforge_chat_authoring_read']
-  storyforge_chat_authoring_source_review_confirm: McpToolArguments['storyforge_chat_authoring_read'] & { review: Record<string, Json> }
-  storyforge_chat_authoring_source_run_get: { task: ChatSourceTask; runId?: number }
-  storyforge_chat_authoring_source_run_start: RequestKey & { expectedRevision: string; action:
-    { task: 'source-suggestions'; source: ChatSourceSelection & { actorKey?: string } }
-    | { task: 'role-profile'; source: ChatSourceActorSelection }
-    | { task: 'source-units'; source: ChatSourceSelection }
-    | { task: 'source-units-review'; source: ChatSourceSelection; candidate: ChatSourceJson }
-    | { task: 'source-unit-confirmation'; source: ChatSourceSelection; candidate: ChatSourceJson; permissions: ChatSourceJson[] } }
-  storyforge_chat_authoring_source_run_read: RequestKey & ChatSourceRunHead & { output: 'response' | 'candidate' | 'failure'; expectedHash: string }
-  storyforge_chat_authoring_source_run_control: RequestKey & ChatSourceRunHead & { action: 'recover' | 'end' }
-  storyforge_chat_authoring_source_state_read: RequestKey & { expectedRevision: string; kind: 'role-profiles' | 'source-units' }
-  storyforge_chat_authoring_source_edit: RequestKey & { expectedRevision: string; action:
-    { kind: 'confirm-role-profile'; source: ChatSourceActorSelection; candidate: ChatSourceJson }
-    | { kind: 'remove-role-profile'; actorKey: string }
-    | { kind: 'remove-source-units'; fragmentKeys: string[] }
-    | { kind: 'adopt-role-profile'; runId: number; expectedLastSequence: number; candidateHash: string; candidate: ChatSourceJson }
-    | { kind: 'adopt-source-units'; runId: number; expectedLastSequence: number; candidateHash: string } }
-  storyforge_chat_authoring_card_import: McpToolArguments['storyforge_chat_authoring_read'] & { identity: string; expectedSha256?: string }
-  storyforge_chat_authoring_consult_get: { runId?: number }
-  storyforge_chat_authoring_consult_generate: McpToolArguments['storyforge_chat_authoring_read'] & { question: string; priorRunId?: number;
-    source?: { projectionHash: string; fragmentKeys: string[] } }
-  storyforge_chat_authoring_consult_recover: RequestKey & { runId: number; expectedLastSequence: number }
-  storyforge_chat_authoring_consult_end: McpToolArguments['storyforge_chat_authoring_consult_recover']
-  storyforge_chat_authoring_consult_candidate_read: McpToolArguments['storyforge_chat_authoring_consult_recover'] & { candidateHash: string }
-  storyforge_chat_authoring_consult_response_read: McpToolArguments['storyforge_chat_authoring_consult_recover'] & { responseHash: string }
-  storyforge_chat_authoring_consult_adopt: McpToolArguments['storyforge_chat_authoring_consult_candidate_read'] & { expectedRevision: string;
-    fields: import('../../src/lib/character-interaction/consultation-plan').ChatPlanFieldV1[] }
-  storyforge_chat_authoring_consult_legacy_read: McpToolArguments['storyforge_chat_authoring_read'] & { beforeTurnId?: string }
-  storyforge_chat_author_build_get: { productionId: number }
-  storyforge_chat_author_build_read: RequestKey & { productionId: number; buildId: number; previewHash: string; page: 'characters' | 'scenes' | 'media' }
-  storyforge_chat_author_build_asset_read: Omit<McpToolArguments['storyforge_chat_author_build_read'], 'page'> & { assetKey: string; assetHash: string }
-  storyforge_chat_author_situation_read: RequestKey & { productionId: number; buildId: number; expectedStateRevision: number }
-  storyforge_chat_author_situation_confirm: McpToolArguments['storyforge_chat_author_situation_read'] & { sourceHash: string; candidatesHash: string; selectedOptionKey: string }
-  storyforge_chat_author_media_review: McpToolArguments['storyforge_chat_author_situation_read']
-  storyforge_chat_author_media_confirm: McpToolArguments['storyforge_chat_author_media_review'] & { sourceHash: string }
-  storyforge_chat_author_media_review_asset: McpToolArguments['storyforge_chat_author_media_confirm'] & { assetKey: string; assetHash: string }
-  storyforge_chat_experience_export: RequestKey & Release
-  storyforge_chat_experience_import: RequestKey & { expectedSha256?: string }
-  storyforge_chat_player_upgrade_preview: { sessionId: number; targetReleaseId: number; targetReleaseHash: string }
-  storyforge_chat_player_upgrade_copy: RequestKey & McpToolArguments['storyforge_chat_player_upgrade_preview'] & { planHash: string; title: string }
-  storyforge_town_authoring_get: Record<string, never>
-  storyforge_town_authoring_read: RequestKey & { expectedRevision: string }
-  storyforge_town_authoring_save: RequestKey & { expectedRevision: string; title: string;
-    settings: import('../../src/lib/ai-town/authoring-contract').AiTownAuthoringSettingsV1 }
-  storyforge_town_authoring_world_select: RequestKey & Release & { expectedRevision: string; sourceDeclarationHash?: string }
-  storyforge_town_authoring_sources: McpToolArguments['storyforge_town_authoring_read']
-  storyforge_town_authoring_source_save: RequestKey & { expectedRevision: string; suggestionKey: string;
-    selection: import('../../src/lib/types/product-production').ProductProductionSourceSelectionV1 }
-  storyforge_town_authoring_brief_preview: McpToolArguments['storyforge_town_authoring_read']
-  storyforge_town_authoring_brief_prepare: McpToolArguments['storyforge_town_authoring_read'] & { briefHash: string }
-  storyforge_town_authoring_consult_generate: McpToolArguments['storyforge_town_authoring_read'] & { question: string }
-  storyforge_town_authoring_consult_get: { runId: number }
-  storyforge_town_authoring_consult_candidate_read: McpToolArguments['storyforge_town_authoring_consult_end'] & { candidateHash: string }
-  storyforge_town_authoring_consult_response_read: McpToolArguments['storyforge_town_authoring_consult_end'] & { responseHash: string }
-  storyforge_town_authoring_consult_adopt: McpToolArguments['storyforge_town_authoring_consult_candidate_read'] & { expectedRevision: string }
-  storyforge_town_authoring_consult_end: RequestKey & { runId: number; expectedLastSequence: number }
-  storyforge_town_authoring_consult_history: McpToolArguments['storyforge_town_authoring_read'] & { archived: boolean; beforeTurnId?: string }
-  storyforge_town_authoring_consult_archive: McpToolArguments['storyforge_town_authoring_read']
-  storyforge_town_author_build_get: { productionId: number }
-  storyforge_town_author_build_read: RequestKey & { productionId: number; buildId: number; previewHash: string;
-    page: 'characters' | 'schedule' | 'media' | 'media-all' }
-  storyforge_town_author_build_asset: RequestKey & Omit<McpToolArguments['storyforge_town_author_build_read'], 'requestKey' | 'page'> & { assetKey: string; assetHash: string }
-  storyforge_town_author_build_revise: McpToolArguments['storyforge_town_author_build_read'] & { expectedStateRevision: number; instruction: string }
-  storyforge_town_player_view: { sessionId: number }
-  storyforge_town_player_open: RuntimePlayerOpen
-  storyforge_town_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeDay?: number; throughSequence?: number }
-  storyforge_town_player_checkpoint_list: CheckpointList
-  storyforge_town_player_checkpoint_save: CheckpointSave
-  storyforge_town_player_fork: RuntimeSaveBranch & { title: string }
-  storyforge_town_player_save_delete_preview: { sessionId: number }
-  storyforge_town_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
-  storyforge_town_player_media_list: { sessionId: number }
-  storyforge_town_player_media_read: RequestKey & { sessionId: number; assetKey: string; assetHash: string; runtimeSourceHash: string }
-  storyforge_town_player_send: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; text: string }
-  storyforge_town_player_conversation_integrate: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; messageSequence: number; replySequence?: number }
-  storyforge_town_player_reply_generate: RequestKey & RuntimeSaveHead & { sessionId: number; residentKey: string; messageSequence: number }
-  storyforge_town_player_reply_get: { sessionId: number; runId: number }
-  storyforge_town_player_reply_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
-  storyforge_town_player_reply_decide: McpToolArguments['storyforge_town_player_reply_read'] & { decision: 'adopt' | 'discard' }
-  storyforge_town_player_reply_end: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
-  storyforge_town_player_director_generate: RequestKey & RuntimeSaveHead & { sessionId: number }
-  storyforge_town_player_director_get: { sessionId: number; runId: number }
-  storyforge_town_player_director_candidate_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
-  storyforge_town_player_director_response_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; responseHash: string }
-  storyforge_town_player_director_decide: McpToolArguments['storyforge_town_player_director_candidate_read'] & { decision: 'adopt' | 'discard' }
-  storyforge_town_player_director_end: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
-  storyforge_town_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; action:
-    { type: 'enter' } | { type: 'move'; locationKey: string } |
-    { type: 'act'; kind: 'talk' | 'help' | 'work' | 'gift' | 'cook' | 'care' | 'observe'; residentKey?: string; note?: string } |
-    { type: 'wait' } | { type: 'event'; seedKey: string } | { type: 'offline'; days: number } |
-    { type: 'major-change'; candidateKey: string; decision: 'accepted' | 'rejected' } }
-  storyforge_chat_player_view: { sessionId: number }
-  storyforge_chat_player_open: RequestKey & RuntimeSaveHead & { sessionId: number }
-  storyforge_chat_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeSequence?: number }
-  storyforge_chat_player_send: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
-    text: string; audienceKeys: string[] | null }
-  storyforge_chat_player_draft_get: { sessionId: number }
-  storyforge_chat_player_draft_read: RequestKey & { sessionId: number; expectedRevision: number }
-  storyforge_chat_player_draft_save: McpToolArguments['storyforge_chat_player_draft_read'] & { text: string; audienceKeys?: string[] | null }
-  storyforge_chat_player_draft_send: McpToolArguments['storyforge_chat_player_draft_read'] & McpToolArguments['storyforge_chat_player_scene_get']
-  storyforge_chat_player_checkpoint_list: CheckpointList
-  storyforge_chat_player_checkpoint_save: CheckpointSave
-  storyforge_chat_player_fork: RuntimeSaveBranch & { title: string }
-  storyforge_chat_player_reply_generate: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
-    replyToSequence: number; participantKey: string }
-  storyforge_chat_player_reply_get: { sessionId: number; runId: number }
-  storyforge_chat_player_reply_read: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number; candidateHash: string }
-  storyforge_chat_player_reply_decide: McpToolArguments['storyforge_chat_player_reply_read'] & { decision: 'adopt' | 'discard' }
-  storyforge_chat_player_narrative_compare: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
-    participantKey: string; source: { kind: 'scene-start' | 'continue' | 'return' } |
-      { kind: 'player-response'; replyToSequence: number } | { kind: 'resume'; triggerSequence: number }; audienceKeys?: string[] | null }
-  storyforge_chat_player_narrative_get: { sessionId: number; runId: number }
-  storyforge_chat_player_narrative_resume_review: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
-  storyforge_chat_player_narrative_read: McpToolArguments['storyforge_chat_player_narrative_resume_review'] & { candidateHash: string }
-  storyforge_chat_player_narrative_select: McpToolArguments['storyforge_chat_player_narrative_read'] & { optionKey: 'option-1' | 'option-2' }
-  storyforge_chat_player_narrative_cancel: McpToolArguments['storyforge_chat_player_narrative_resume_review']
-  storyforge_chat_player_records_list: { sessionId: number; baseSequence: number; baseStateHash: string; kind: 'memory' | 'relationship' | 'commitment'; offset?: number }
-  storyforge_chat_player_records_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; record:
-    { kind: 'memory'; memoryId: string; sources?: 'original' | 'candidates'; offset?: number } |
-    { kind: 'relationship'; participantKey: string; dimensionKey: string; offset?: number } | { kind: 'commitment'; commitmentKey: string } }
-  storyforge_chat_player_memory_change: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; memoryId: string; action:
-    { kind: 'accept' | 'reject' | 'disable' | 'enable' | 'revoke' | 'pin' | 'unpin' } |
-    { kind: 'correct'; content: string; sourceEventSequences: number[]; evidenceExcerpt: string; reason: string } }
-  storyforge_chat_player_memory_generate: RequestKey & McpToolArguments['storyforge_chat_player_scene_get'] & { participantKey: string }
-  storyforge_chat_player_memory_run_get: { sessionId: number; runId: number }
-  storyforge_chat_player_memory_review_resume: RequestKey & { sessionId: number; runId: number; expectedLastSequence: number }
-  storyforge_chat_player_memory_run_cancel: McpToolArguments['storyforge_chat_player_memory_review_resume']
-  storyforge_chat_player_memory_candidate_read: McpToolArguments['storyforge_chat_player_memory_review_resume'] & { candidateHash: string }
-  storyforge_chat_player_memory_candidate_record: McpToolArguments['storyforge_chat_player_memory_candidate_read']
-  storyforge_chat_player_scene_get: { sessionId: number; baseSequence: number; baseStateHash: string }
-  storyforge_chat_player_scene_change: RequestKey & McpToolArguments['storyforge_chat_player_scene_get'] & { action:
-    { kind: 'start'; sceneKey: string } | { kind: 'end'; reason?: string } |
-    { kind: 'presence'; participantKey: string; present: boolean } | { kind: 'choice'; choiceKey: string } | { kind: 'fixed'; ruleKey: string } }
-  storyforge_chat_player_save_delete_preview: { sessionId: number }
-  storyforge_chat_player_save_delete: RequestKey & { sessionId: number; expectedRevision: string }
-  storyforge_chat_player_media_list: McpToolArguments['storyforge_chat_player_scene_get']
-  storyforge_chat_player_media_read: RequestKey & McpToolArguments['storyforge_chat_player_media_list'] & { assetKey: string; assetHash: string }
-  storyforge_chat_player_media_preview: McpToolArguments['storyforge_chat_player_media_list'] & { retryFailed: boolean }
-  storyforge_chat_player_media_generate: RequestKey & McpToolArguments['storyforge_chat_player_media_preview'] & { expectedRevision: string }
-  storyforge_chat_player_media_auto: RequestKey & McpToolArguments['storyforge_chat_player_media_list'] & { expectedPaused: boolean; paused: boolean }
-  storyforge_chat_player_voice_get: { sessionId: number }
-  storyforge_chat_player_voice_change: RequestKey & { sessionId: number; expectedRevision: string; change:
-    { kind: 'volume'; volume: number } | { kind: 'voice'; participantKey: string; voiceURI: string } }
-  storyforge_chat_player_voice_session_get: { sessionId: number; messageId?: string }
-  storyforge_chat_player_voice_session_control: RequestKey & RuntimeSaveHead & { sessionId: number; expectedRevision: string;
-    action: { kind: 'listen' | 'finish' | 'pause' | 'resume' | 'stop' | 'confirm-transcript' | 'discard-transcript' }
-      | { kind: 'speak'; messageId: string; sourceHash: string } }
-  storyforge_chat_player_voice_transcript_read: RequestKey & RuntimeSaveHead & { sessionId: number; expectedRevision: string; transcriptHash: string }
-  storyforge_ttrpg_player_open: RuntimePlayerOpen
-  storyforge_ttrpg_scripted_table_catalog: { sessionId: number }
-  storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'owner' } | { role: 'spectator' } }
-  storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
-  storyforge_ttrpg_scripted_character_options: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; actorKey: string }
-  storyforge_ttrpg_scripted_media_list: RequestKey & ScriptedTableHead & { seat: ScriptedSeat }
-  storyforge_ttrpg_scripted_media_read: RequestKey & ScriptedTableHead & { seat: ScriptedSeat; slotKey: string; contentHash: string }
-  storyforge_ttrpg_scripted_media_change: RequestKey & ScriptedTableHead & { seat: ScriptedSeat;
-    change: { kind: 'generate'; slotKey: string; promptAddition?: string; maximumCostUsd: number }
-      | { kind: 'resume' | 'retry' | 'cancel'; requestId: number; expectedRevision: number } }
-  storyforge_ttrpg_scripted_decision_generate: RequestKey & ScriptedTableHead & { seat: ScriptedSeat; objective: string;
-    task: { kind: 'director'; actionSequence: number } | { kind: 'private-guidance' } | { kind: 'npc-action' | 'companion-action'; actorKey: string } }
-  storyforge_ttrpg_scripted_decision_get: ScriptedDecisionRun
-  storyforge_ttrpg_scripted_decision_read: RequestKey & ScriptedDecisionRun & { expectedLastSequence: number;
-    artifact: { kind: 'candidate'; candidateHash: string } | { kind: 'original'; responseHash: string } }
-  storyforge_ttrpg_scripted_decision_decide: RequestKey & ScriptedTableHead & ScriptedDecisionRun & { expectedLastSequence: number;
-    candidateHash: string; decision: 'adopt' | 'reject' }
-  storyforge_ttrpg_scripted_kp_generate: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman; actionSequence: number; objective: string }
-  storyforge_ttrpg_scripted_kp_get: ScriptedKpRun
-  storyforge_ttrpg_scripted_kp_read: RequestKey & ScriptedKpRun & { expectedLastSequence: number;
-    artifact: { kind: 'candidate'; candidateHash: string } | { kind: 'original'; responseHash: string } }
-  storyforge_ttrpg_scripted_kp_decide: RequestKey & ScriptedTableHead & ScriptedKpRun & { expectedLastSequence: number;
-    candidateHash: string; decision: 'adopt' | 'reject' }
-  storyforge_ttrpg_scripted_continuation_options: { sessionId: number }
-  storyforge_ttrpg_scripted_continuation_preview: RequestKey & ScriptedContinuation
-  storyforge_ttrpg_scripted_continuation_create: RequestKey & ScriptedContinuation & { planHash: string }
-  storyforge_ttrpg_open_table_catalog: { sessionId: number }
-  storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
-    viewerKey: string; role: 'player' | 'host' }
-  storyforge_ttrpg_open_seat_claim: McpToolArguments['storyforge_ttrpg_open_table_read'] & { seatRevision: number; aiAdviceAllowed: boolean }
-  storyforge_ttrpg_open_start: McpToolArguments['storyforge_ttrpg_open_table_read'] & { acceptedItemKeys: string[] }
-  storyforge_ttrpg_open_continuation_options: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    target?: { productReleaseId: number; releaseHash: string } }
-  storyforge_ttrpg_open_continuation_start: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    target: { productReleaseId: number; releaseHash: string }; openingTemplateKeys: string[]; reason: string }
-  storyforge_ttrpg_open_stage_options: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    target: { kind: 'open' } | { kind: 'close'; operationKey: string } }
-  storyforge_ttrpg_open_stage_change: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    change: { kind: 'open'; templateKeys: string[] } | { kind: 'close'; operationKey: string; frozenPlanHash: string; summary: string } }
-  storyforge_ttrpg_open_checkpoint_list: CheckpointList
-  storyforge_ttrpg_open_checkpoint_save: CheckpointSave
-  storyforge_ttrpg_open_fork: RuntimeSaveBranch & { title?: string }
-  storyforge_ttrpg_open_discussion_read: McpToolArguments['storyforge_ttrpg_open_table_read'] & { beforeMessageKey?: string }
-  storyforge_ttrpg_open_discussion_send: McpToolArguments['storyforge_ttrpg_open_table_read'] & { message: TtrpgOpenTableMessageRequestV1 }
-  storyforge_ttrpg_open_manual_catalog: Omit<McpToolArguments['storyforge_ttrpg_open_table_read'], 'role'>
-  storyforge_ttrpg_open_manual_propose: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & {
-    basisHash: string; rawInput: string; rule: Omit<TtrpgOpenRuleRequestV1, 'actorKey' | 'controllerMode'> }
-  storyforge_ttrpg_open_manual_resume: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & { epochKey: string }
-  storyforge_ttrpg_open_intent_generate: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & { rawInput: string; maximumCostUsd: number }
-  storyforge_ttrpg_open_intent_review: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & { runId: number; nativeRequestKey: string; candidateHash: string }
-  storyforge_ttrpg_open_intent_clarify: McpToolArguments['storyforge_ttrpg_open_intent_review'] & {
-    expectedCount: number; selection: { goal: string; method: string | null; targetRefs: string[]; requestedOutcome: string | null };
-    effectBindings?: TtrpgOpenRuleRequestV1['effectBindings']; discovery?: TtrpgOpenRuleRequestV1['discovery'] }
-  storyforge_ttrpg_open_intent_adopt: McpToolArguments['storyforge_ttrpg_open_intent_review'] & { clarificationHash?: string }
-  storyforge_ttrpg_open_intent_reject: McpToolArguments['storyforge_ttrpg_open_intent_review'] & {
-    change: { kind: 'reject' } | { kind: 'finish-receipt'; rejectionSequence: number } }
-  storyforge_ttrpg_open_model_cancel: McpToolArguments['storyforge_ttrpg_open_manual_catalog'] & {
-    nativeRequestKey: string; change: 'cancel' | 'finish-receipt' }
-  storyforge_ttrpg_open_risk_decide: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    operationKey: string; actorKey: string; riskHash: string; decision: 'approve' | 'reject' }
-  storyforge_ttrpg_open_private_choice_preview: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    operationKey: string; kind: 'effect' | 'knowledge'; templateKey: string }
-  storyforge_ttrpg_open_private_choice_disclose: McpToolArguments['storyforge_ttrpg_open_private_choice_preview'] & { reviewHash: string }
-  storyforge_ttrpg_open_consequence_choose: McpToolArguments['storyforge_ttrpg_open_private_choice_preview'] & {
-    alternativeKey: string; riskHash: string; disclosureHash?: string }
-  storyforge_ttrpg_open_effect_review: McpToolArguments['storyforge_ttrpg_open_table_read'] & {
-    owner: 'pressure' | 'situations' | 'stage'; operationKey: string; cycleKey: string; workKey: string;
-    request?: import('../../src/lib/ttrpg/open-pressure-effect').TtrpgOpenPressureEffectRequestV1 }
-  storyforge_ttrpg_open_effect_propose: McpToolArguments['storyforge_ttrpg_open_effect_review'] & {
-    request: import('../../src/lib/ttrpg/open-pressure-effect').TtrpgOpenPressureEffectRequestV1; reviewKey: string; riskHash: string }
-  storyforge_ttrpg_open_effect_decide: Omit<McpToolArguments['storyforge_ttrpg_open_effect_review'], 'role' | 'request'> & {
-    actorKey: string; reviewKey: string; riskHash: string; decision: 'approve' | 'reject' }
-  storyforge_ttrpg_open_settle: McpToolArguments['storyforge_ttrpg_open_table_read'] & { operationKey: string; frozenPlanHash: string }
-  storyforge_ttrpg_open_host_narrate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { text: string }
-  storyforge_ttrpg_open_kp_generate: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { maximumCostUsd: number }
-  storyforge_ttrpg_open_kp_adopt: Omit<McpToolArguments['storyforge_ttrpg_open_settle'], 'role'> & { runId: number; nativeRequestKey: string; candidateHash: string }
-  storyforge_ttrpg_open_kp_response_read: McpToolArguments['storyforge_ttrpg_open_settle'] & { runId: number; nativeRequestKey: string; rawResponseHash: string }
-  storyforge_ttrpg_open_hosting_change: Omit<McpToolArguments['storyforge_ttrpg_open_table_read'], 'role'> & { epochKey: string; change:
-    { kind: 'delegate'; maximumCostUsdPerCall: number } | { kind: 'resume' | 'stop'; delegationSequence: number } }
-  storyforge_ttrpg_open_finish_turn: McpToolArguments['storyforge_ttrpg_open_table_read'] & { epochKey: string }
-  storyforge_ttrpg_open_safety_change: McpToolArguments['storyforge_ttrpg_open_table_read'] & { status: 'active' | 'paused'; reason: string }
-  storyforge_product_production_list: { productType?: ProductType; beforeProductionId?: number }
-  storyforge_product_production_get: { productionId: number }
-  storyforge_product_production_control: RequestKey & {
-    productionId: number; expectedStateRevision: number; action: 'pause' | 'stop' | 'archive' | 'restore'
-  }
-  storyforge_product_production_paused_get: { productionId: number; buildId: number }
-  storyforge_product_production_task_evidence: { productionId: number; buildId: number; taskKey: string; offset?: number }
-  storyforge_product_production_task_evidence_read: RequestKey & Omit<McpToolArguments['storyforge_product_production_task_evidence'], 'offset'> & {
-    runId: number; runAttempt: number; index: number; evidenceHash: string }
-  storyforge_product_production_quality: { productionId: number; buildId: number; playthroughOffset?: number }
-  storyforge_product_production_quality_read: RequestKey & Omit<McpToolArguments['storyforge_product_production_quality'], 'playthroughOffset'> & {
-    gate: 'browser-performance' | 'main-route' | 'media-runtime' | 'human-playtest' | 'human-visual'; receiptHash: string }
-  storyforge_product_production_playtest_confirm: RequestKey & { productionId: number; buildId: number; previewHash: string;
-    sessionId: number; eventStreamHash: string; review: { kind: 'main-route' } | { kind: 'adventure-human'; participantRole: 'author' | 'independent-player' } }
-  storyforge_product_production_performance_start: RequestKey & { productionId: number; buildId: number; previewHash: string }
-  storyforge_product_production_media_verify: McpToolArguments['storyforge_product_production_performance_start'] & { packageHash: string }
-  storyforge_product_production_preview_open: RequestKey & { productionId: number; buildId: number; previewHash: string;
-    packageHash: string; worldGroupId?: number }
-  storyforge_product_production_resume: RequestKey & McpToolArguments['storyforge_product_production_paused_get'] & {
-    pauseHash: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound' }
-  storyforge_product_production_blocker_options: { productionId: number; buildId: number }
-  storyforge_product_production_repair_candidates: McpToolArguments['storyforge_product_production_blocker_options'] & {
-    blockerHash: string; section: string; page?: number }
-  storyforge_ttrpg_production_original_options: { productionId: number; buildId: number }
-  storyforge_ttrpg_production_original_query: RequestKey & McpToolArguments['storyforge_ttrpg_production_original_options'] & { taskKey: string; runId: number; attempt: number }
-  storyforge_ttrpg_production_original_retain: RequestKey & McpToolArguments['storyforge_ttrpg_production_original_options'] & { recoveryHash: string }
-  storyforge_ttrpg_production_original_book: McpToolArguments['storyforge_ttrpg_production_original_retain'] & {
-    captureRunId: number; captureReceiptHash: string; disposition: 'use-native-token-usage' | 'charge-reservation-upper-bound' }
-  storyforge_ttrpg_production_original_read: McpToolArguments['storyforge_ttrpg_production_original_retain'] & {
-    captureRunId: number; captureReceiptHash: string; view: 'raw-response' | 'author-draft' }
-  storyforge_ttrpg_production_revision_options: { productionId: number; buildId: number }
-  storyforge_ttrpg_production_revision_source: RequestKey & McpToolArguments['storyforge_ttrpg_production_revision_options'] & TtrpgProductionRevisionAnchor & { stateHash: string }
-  storyforge_ttrpg_production_revision_preview: McpToolArguments['storyforge_ttrpg_production_revision_options'] & { stateHash: string;
-    change: (TtrpgProductionRevisionAnchor & ({ kind: 'content'; authorDraftJson: string; note: string } | { kind: 'book-no-dispatch' }))
-      | { kind: 'budget'; maximumModelCalls: number; maximumInputTokens: number; maximumOutputTokens: number } }
-  storyforge_ttrpg_production_revision_apply: RequestKey & McpToolArguments['storyforge_ttrpg_production_revision_preview'] & { proposalHash: string }
-  storyforge_product_production_resolve_blocker: RequestKey & McpToolArguments['storyforge_product_production_blocker_options'] & {
-    blockerHash: string; note?: string; accounting?: 'confirmed-not-charged' | 'charge-reservation-upper-bound';
-    change: { kind: 'retry' } | { kind: 'change-capability' } | { kind: 'author-edit'; authorDraftJson: string;
-      candidates?: { section: string; page: number; contextSelectionHash: string };
-      originalResponse?: { captureRunId: number; captureReceiptHash: string } } }
-  storyforge_product_release_list: { productType?: ProductType; beforeReleaseId?: number }
-  storyforge_product_release_export: RequestKey & Release
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }
   storyforge_world_map_manual_change: RequestKey & ExpectedRevision & { change:
     | { action: 'create-node'; parentId: number | null; worldGroupId?: number; name: string }
@@ -1786,7 +1107,6 @@ export interface McpToolArguments {
   storyforge_world_revision_preview: Sections
   storyforge_world_revision_freeze: RequestKey & Sections & { revisionHash: string; label: string; parentRevisionId?: number }
   storyforge_world_release_publish: RequestKey & Revision & { label?: string }
-  storyforge_world_release_open_product: RequestKey & Release & { productType: 'ttrpg' | 'text-adventure' | 'text-open-world' }
   storyforge_world_release_export_package: RequestKey & Release & {
     authorName: string; attribution?: string; license: CommunityWorldLicense;
     allowedUses: Record<WorldPackageUse, boolean>; contentWarnings?: string[]
