@@ -63,6 +63,7 @@ type ScreenplaySceneEdit = { kind: 'create-from-card'; cardKey: string }
 export type McpBuiltinExampleId = 'mist-harbor-avg' | 'mist-harbor-adventure' | 'salt-ridge' | 'tidemark-echo' | 'tidemark' | 'aphelion'
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
+type RuntimePlayerOpen = RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
 type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }
 type PowerRecord = { table: PowerAuthoringTargetV1['table']; worldGroupId?: number }
 type CharacterLifecycleCandidateRef = RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
@@ -1229,6 +1230,7 @@ export interface McpToolArguments {
   storyforge_avg_authoring_prototype_route_confirm: RequestKey & { productionId: number; buildId: number; previewHash: string; sessionId: number; eventStreamHash: string }
   storyforge_avg_authoring_prototype_media_verify: RequestKey & { productionId: number; buildId: number; previewHash: string }
   storyforge_avg_player_view: { sessionId: number }
+  storyforge_avg_player_open: RuntimePlayerOpen
   storyforge_avg_player_action: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     action: { type: 'reach-beat'; beatKey: string } | { type: 'choose'; choiceKey: string } | { type: 'item'; actionKey: string } }
   storyforge_avg_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeIndex?: number }
@@ -1384,6 +1386,7 @@ export interface McpToolArguments {
   storyforge_adventure_author_visual_confirm: RequestKey & { productionId: number; buildId: number; reviewHash: string;
     decisions: Array<{ assetKey: string; contentHash: string; decision: 'approved' | 'rejected'; note: string }> }
   storyforge_adventure_player_view: { sessionId: number }
+  storyforge_adventure_player_open: RuntimePlayerOpen
   storyforge_adventure_player_action: RequestKey & RuntimeSaveHead & { sessionId: number; action:
     { type: 'act'; actionKey: string } | { type: 'choose'; choiceKey: string } | { type: 'allocate-skill-point'; abilityKey: string } }
   storyforge_adventure_player_history: RequestKey & RuntimeSaveHead & { sessionId: number; throughSequence?: number; beforeCommandId?: string }
@@ -1480,6 +1483,7 @@ export interface McpToolArguments {
   storyforge_town_author_build_asset: RequestKey & Omit<McpToolArguments['storyforge_town_author_build_read'], 'requestKey' | 'page'> & { assetKey: string; assetHash: string }
   storyforge_town_author_build_revise: McpToolArguments['storyforge_town_author_build_read'] & { expectedStateRevision: number; instruction: string }
   storyforge_town_player_view: { sessionId: number }
+  storyforge_town_player_open: RuntimePlayerOpen
   storyforge_town_player_history: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string; beforeDay?: number; throughSequence?: number }
   storyforge_town_player_checkpoint_list: CheckpointList
   storyforge_town_player_checkpoint_save: CheckpointSave

@@ -7380,6 +7380,11 @@ export class McpApplication {
       pending.avgAuthoring = command.name === 'storyforge_avg_authoring_assembly_compile'
         ? (await native.previewMcpAvgAssemblyCompile(owner, command.args)).review : (await native.readMcpAvgAssemblyPreview(owner, command.args)).review
     }
+    if (command.name === 'storyforge_adventure_player_open' || command.name === 'storyforge_avg_player_open' || command.name === 'storyforge_town_player_open') {
+      const { prepareMcpProductPlayerOpen } = await import('./product-player-open')
+      const { runtime } = await prepareMcpProductPlayerOpen(await readAuthorizedWorkspace(this.auth), command.name, command.args)
+      pending.target = runtime.title
+    }
     if (command.name === 'storyforge_open_world_player_open') {
       const { prepareMcpOpenWorldPlayerOpen } = await import('./open-world-player')
       const { runtime } = await prepareMcpOpenWorldPlayerOpen(await readAuthorizedWorkspace(this.auth), command.args)
@@ -11995,6 +12000,20 @@ export class McpApplication {
     if (command.name === 'storyforge_avg_authoring_prototype_media_verify') {
       const { verifyMcpAvgPrototypeMedia } = await import('./avg-prototype')
       return verifyMcpAvgPrototypeMedia(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_adventure_player_open' || command.name === 'storyforge_avg_player_open' || command.name === 'storyforge_town_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { hasActiveBeforeUnloadWarning } = await import('../../hooks/useBeforeUnload')
+      const { prepareMcpProductPlayerOpen, readMcpOpenedProductPlayer } = await import('./product-player-open')
+      await flushPendingEditsV1()
+      const reviewedOwner = await readAuthorizedWorkspace(this.auth)
+      const approved = await prepareMcpProductPlayerOpen(reviewedOwner, command.name, command.args)
+      if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', 'Save the pending edits in this StoryForge window before opening the player.')
+      await this.navigateToNativeView(approved.path)
+      const result = await readMcpOpenedProductPlayer(reviewedOwner, approved,
+        () => !this.auth.signal.aborted && this.isNativeViewOpen(approved.path))
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
     }
     if (command.name === 'storyforge_open_world_player_open') {
       const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')

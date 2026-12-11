@@ -1199,6 +1199,82 @@ test('MCP reports and follows up through the native StoryForge support inbox', a
   } finally { await client.close() }
 })
 
+test('MCP opens the exact existing AVG, adventure and AI town saves in the authorized tab', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const targets = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [avg, adventure, build, world, town, instances] = await Promise.all([
+      load<typeof import('../helpers/avg-native-fixture')>('/storyforge/tests/helpers/avg-native-fixture.ts'),
+      load<typeof import('../helpers/text-adventure-v2-foundation')>('/storyforge/tests/helpers/text-adventure-v2-foundation.ts'),
+      load<typeof import('../helpers/current-product-build')>('/storyforge/tests/helpers/current-product-build.ts'),
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
+      load<typeof import('../helpers/current-ai-town-runtime')>('/storyforge/tests/helpers/current-ai-town-runtime.ts'),
+      load<typeof import('../../src/lib/product/runtime-instances')>('/storyforge/src/lib/product/runtime-instances.ts'),
+    ])
+    const avgSource = await avg.seedAvgNativeRelease()
+    const avgSave = await instances.createProductRuntimeInstance({ scope: avgSource.scope, kind: 'avg', title: 'AVG 已有存档',
+      productSource: { kind: 'release', productReleaseId: avgSource.id } })
+    const adventureSource = await world.seedCurrentProductWorld('文字冒险已制作世界')
+    const { scope } = adventureSource
+    const worldRelease = { ...adventureSource.release, id: adventureSource.release.id! }
+    const sourceCatalog = await world.loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'text-adventure' })
+    const adventureBuild = await build.seedCurrentProductBuild({ scope, worldRelease,
+      runtimePackage: adventure.createTextAdventureFoundationRuntimePackageV2({ worldRelease, sourceCatalog }), title: '已有文字冒险试玩', seed: 'mcp-open-adventure-save' })
+    const townBuild = await town.seedCurrentAiTownRuntimeV1(undefined, '已有小镇作者工作区')
+    return [
+      { tool: 'avg_player', segment: 'avg', player: 'avg-player', save: avgSave },
+      { tool: 'adventure_player', segment: 'adventure', player: 'adventure-game-player', save: adventureBuild.session },
+      { tool: 'town_player', segment: 'town', player: 'ai-town-map', save: townBuild.session },
+    ]
+  })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const openedSaves = []
+  for (const target of targets) {
+    const { save, segment, tool, player } = target
+    await page.goto('./home/settings?project=' + save.projectId)
+    const client = await connect(page, '授权操作当前工作区')
+    const confirm = async (pending: ToolResponse, state: string) => {
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      return waitForOperation(client, pending.operationId!, state)
+    }
+    try {
+      const view = () => invoke(client, `${tool}_view`, { sessionId: save.id })
+      const before = await view()
+      expect(before.state).toBe('available')
+      const head = { sessionId: save.id, runtimeSourceHash: before.result?.runtimeSourceHash,
+        baseSequence: before.result?.baseSequence, baseStateHash: before.result?.baseStateHash }
+      const request = (requestKey: string) => invoke(client, `${tool}_open`, { ...head, requestKey })
+      expect((await invoke(client, `${tool}_open`, { ...head, baseStateHash: '0'.repeat(64), requestKey: `stale-${segment}-save` })).state).toBe('conflict')
+      if (segment === 'avg') {
+        await confirm(await invoke(client, 'workspace_open', { requestKey: 'open-avg-current-author-form', page: 'workbench' }), 'completed')
+        const title = page.getByLabel('AVG 作品名称')
+        await title.fill('待保存的 AVG 名称')
+        await confirm(await request('protect-avg-author-draft'), 'conflict')
+        await expect(title).toHaveValue('待保存的 AVG 名称')
+        await page.getByRole('button', { name: '保存制作方案', exact: true }).click()
+        await expect(page.getByText('制作方案已保存', { exact: true })).toBeVisible()
+      }
+      const previousPath = page.url()
+      const pending = await request(`open-existing-${segment}-save`)
+      await expect(page).toHaveURL(previousPath)
+      const opened = await confirm(pending, 'completed')
+      const path = `/${segment}/play?project=${save.projectId}&work=${save.workId}&session=${save.id}`
+      expect(opened.result).toMatchObject({ path, source: save.productReleaseId == null ? 'build-preview' : 'release',
+        runtime: { ...head, releaseId: save.productReleaseId, buildId: save.productBuildId } })
+      await expect(page.getByTestId(player)).toBeVisible()
+      if (segment === 'avg') await expect(page.getByTestId(player)).toHaveClass(/avg-playing/)
+      expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe('/storyforge' + path)
+      expect((await view()).result).toEqual(before.result)
+      expect((await request(`open-existing-${segment}-save`)).result).toEqual(opened.result)
+      openedSaves.push(opened.result)
+    } finally { await client.close() }
+  }
+  expect(page.context().pages()).toEqual([page])
+  await test.info().attach('Native loaded player saves', { contentType: 'application/json', body: JSON.stringify(openedSaves) })
+})
+
 test('MCP opens the approved existing open world save in the connected window', async ({ page }) => {
   await openHome(page)
   const fixture = await page.evaluate(async () => {

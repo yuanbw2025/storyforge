@@ -1,5 +1,5 @@
 import { useDialog } from '../shared/Dialog'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays,
   Check,
@@ -32,6 +32,15 @@ import { projectAiTownObservableRelationshipsV1 } from '../../lib/ai-town/runtim
 import { productRuntimeSourceForSessionV1, resolveProductRuntimeSource } from '../../lib/product-production/preview-source'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useAiTownPlayerStore } from '../../stores/ai-town-player'
+import { useBeforeUnload } from '../../hooks/useBeforeUnload'
+
+const emptyTownMedia = { assets: [] as FrozenRuntimeMediaAssetV2[], urls: {} as Record<string, string>,
+  failures: [] as Array<{ assetKey: string; reason: string }> }
+
+function ownsTownPlayerView(state: ReturnType<typeof useAiTownPlayerStore.getState>, scope: WorkspaceScope | undefined, groupId: number | null) {
+  return scope != null && state.scope?.projectId === scope.projectId && state.scope.worldId === scope.worldId
+    && state.scope.workId === scope.workId && state.worldGroupId === groupId
+}
 
 const SLOT_LABELS = {
   morning: '早上',
@@ -71,9 +80,16 @@ export default function AiTownPanel(props: {
   const [checkpointName, setCheckpointName] = useState('')
   const [branchName, setBranchName] = useState('')
   const [localError, setLocalError] = useState('')
-  const [mediaAssets, setMediaAssets] = useState<FrozenRuntimeMediaAssetV2[]>([])
-  const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({})
-  const [mediaFailures, setMediaFailures] = useState<Array<{ assetKey: string; reason: string }>>([])
+  const [media, setMedia] = useState<(typeof emptyTownMedia & { sessionId: number }) | null>(null)
+  const mounted = useRef(false)
+  const viewKey = `${props.workspaceScope?.projectId}:${props.workspaceScope?.worldId}:${props.workspaceScope?.workId}:${props.worldGroupId}:${props.initialSessionId}`
+  const latestView = useRef(viewKey)
+  latestView.current = viewKey
+  useBeforeUnload(Boolean(message.trim() || actionNote.trim()))
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
 
   useEffect(() => {
     if (props.workspaceScope) void store.load(props.workspaceScope, props.worldGroupId, props.initialSessionId)
@@ -81,9 +97,10 @@ export default function AiTownPanel(props: {
   }, [props.workspaceScope?.projectId, props.workspaceScope?.worldId, props.workspaceScope?.workId, props.worldGroupId, props.initialSessionId])
 
 
-  const selectedSession = store.sessions.find(session => session.id === store.selectedSessionId) ?? null
-  const town = store.runtimeState.town
-  const interaction = store.runtimeState.interaction
+  const ownsView = ownsTownPlayerView(store, props.workspaceScope, props.worldGroupId)
+  const selectedSession = ownsView && !store.loading ? store.sessions.find(session => session.id === store.selectedSessionId) ?? null : null
+  const town = selectedSession ? store.runtimeState.town : null
+  const interaction = selectedSession ? store.runtimeState.interaction : null
   const currentResidents = useMemo(() => town ? Object.values(town.residents)
     .filter(resident => resident.residencyStatus === 'resident' && resident.locationKey === town.player.locationKey) : [], [town])
   const selectedResident = selectedResidentKey && town ? town.content.residents.find(resident => resident.residentKey === selectedResidentKey) ?? null : null
@@ -104,11 +121,12 @@ export default function AiTownPanel(props: {
   const mediaWorldId = props.workspaceScope?.worldId
   const mediaWorkId = props.workspaceScope?.workId
   const mediaSessionId = selectedSession?.id
+  const { assets: mediaAssets, urls: mediaUrls, failures: mediaFailures } = media && media.sessionId === mediaSessionId ? media : emptyTownMedia
 
   useEffect(() => {
     let cancelled = false
     let resolver: ProductMediaResolverV1 | null = null
-    setMediaAssets([]); setMediaUrls({}); setMediaFailures([])
+    setMedia(null)
     if (mediaProjectId == null || mediaWorldId == null || mediaWorkId == null || mediaSessionId == null) return () => undefined
     const session = useAiTownPlayerStore.getState().sessions.find(item => item.id === mediaSessionId)
     if (!session) return () => undefined
@@ -125,9 +143,10 @@ export default function AiTownPanel(props: {
         maximumBytes: Math.min(128 * 1024 * 1024, assets.reduce((sum, asset) => sum + asset.byteSize, 0)),
       })
       if (cancelled) { resolver.dispose(); return }
-      setMediaAssets(assets); setMediaUrls(catalog.urls); setMediaFailures(catalog.failures)
+      setMedia({ sessionId: mediaSessionId, assets, urls: catalog.urls, failures: catalog.failures })
     })().catch(reason => {
-      if (!cancelled) setMediaFailures([{ assetKey: 'town.presentation', reason: reason instanceof Error ? reason.message : String(reason) }])
+      if (!cancelled) setMedia({ ...emptyTownMedia, sessionId: mediaSessionId,
+        failures: [{ assetKey: 'town.presentation', reason: reason instanceof Error ? reason.message : String(reason) }] })
     })
     return () => { cancelled = true; resolver?.dispose() }
   }, [mediaProjectId, mediaSessionId, mediaWorkId, mediaWorldId])
@@ -154,11 +173,20 @@ export default function AiTownPanel(props: {
 
   const run = async (operation: () => Promise<void>) => {
     setLocalError('')
-    try { await operation(); const id=useAiTownPlayerStore.getState().selectedSessionId; if(id!=null && id!==props.initialSessionId)props.onSessionSelected?.(id) }
-    catch (reason) { setLocalError(reason instanceof Error ? reason.message : String(reason)) }
+    const isCurrent = () => mounted.current && latestView.current === viewKey
+      && ownsTownPlayerView(useAiTownPlayerStore.getState(), props.workspaceScope, props.worldGroupId)
+    try {
+      await operation()
+      if (!isCurrent()) return
+      const id = useAiTownPlayerStore.getState().selectedSessionId
+      if (id != null && id !== props.initialSessionId) props.onSessionSelected?.(id)
+    } catch (reason) {
+      if (isCurrent()) setLocalError(reason instanceof Error ? reason.message : String(reason))
+    }
   }
 
   if (!props.workspaceScope) return <div className="product-runtime-empty"><ShieldCheck className="h-8 w-8" /><h2>工作区归属未就绪</h2><p>先建立 World/Work 并发布一个后日谈 AI 小镇。</p></div>
+  if (!ownsView || store.loading) return <div className="product-runtime-empty" role="status"><Loader2 className="h-8 w-8 animate-spin" /><p>正在读取当前小镇存档…</p></div>
 
   return <div className="flex min-h-[46rem] flex-col bg-bg-base xl:flex-row" data-testid="ai-town-player">
     <aside className="w-full shrink-0 border-b border-border bg-bg-surface p-4 xl:w-72 xl:border-b-0 xl:border-r">
