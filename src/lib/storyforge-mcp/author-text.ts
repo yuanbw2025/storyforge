@@ -16,14 +16,14 @@ import {
   type AuthorTextChangeV1,
 } from '../editor/registered-text-replacement'
 import { refreshRegisteredTextReplacementStoresV1 } from '../editor/registered-text-replacement-stores'
-import { workPath } from '../home/catalog'
+import { scopeTransactionTables } from '../workspace/scope'
 import { FIELD_REGISTRY } from '../registry/field-registry'
 import { countWords, htmlToPlainText, importedNovelTextToHtmlV1 } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import type { Chapter } from '../types'
 import type { Snapshot, SnapshotAuthorEditReceiptV1 } from '../types/snapshot'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { describeMcpChapter, readMcpChapter } from './chapters'
+import { assertMcpEditableNovel, assertMcpNovelOwner, describeMcpChapter, mcpChapterEditorPath, readMcpChapter } from './chapters'
 import { assertMcpOriginalAppendOwner } from './original-import'
 
 type Owner = WorkspaceOwnershipResolution
@@ -42,9 +42,11 @@ async function chapterComparison(owner: Owner, chapter: Chapter, draft: string, 
   return { title, worldGroupId, warnings }
 }
 
-export async function previewMcpChapterSave(owner: Owner, input: SaveChapter) {
-  assertMcpOriginalAppendOwner(owner)
-  const { chapter, detail } = await readMcpChapter(owner, input)
+export async function previewMcpChapterSave(owner: Owner, auth: McpAuthorization, input: SaveChapter) {
+  const { chapter, detail } = await db.transaction('r', scopeTransactionTables(db.chapters, db.shortNovelProductions), async transaction => {
+    await assertMcpEditableNovel(auth, owner, transaction)
+    return readMcpChapter(owner, input)
+  })
   const { format, content } = input.body
   const html = format === 'text' ? importedNovelTextToHtmlV1(content)
     : compileNovelMarkdownV1(createNovelMarkdownStateV1(content)).map(block => block.html).join('')
@@ -63,7 +65,7 @@ export async function previewMcpChapterSave(owner: Owner, input: SaveChapter) {
   }
   return { chapter, detail, change, unchanged: !shouldPersistChapterEditorContentV1(chapter, html, wordCount), comparison,
     comparisonHash: comparison && await hashCanonicalValue(comparison),
-    path: workPath(owner, 'chapters-list') + '&chapter=' + chapter.outlineNodeId }
+    path: mcpChapterEditorPath(owner, chapter.outlineNodeId) }
 }
 
 export async function readMcpSnapshotAuthorProof(owner: Owner, operationId: string, matchesAlias?: (receipt: SnapshotAuthorEditReceiptV1) => boolean) {
@@ -78,14 +80,16 @@ export async function readMcpSnapshotAuthorProof(owner: Owner, operationId: stri
 }
 
 export async function readMcpCommittedTextEdit(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNovelOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   if (!proof) return undefined
   const { changedRecords, changeCount, postStateHash, outlineChange, detailedSceneChange, detailedOutlineDecision,
-    detailedOutlineRevision, comparePolish } = proof.receipt
+    detailedOutlineRevision, comparePolish, chapterSave } = proof.receipt
+  if (!chapterSave) assertMcpOriginalAppendOwner(owner)
   return { snapshotId: proof.snapshotId, changedRecords, changeCount, postStateHash, ...(outlineChange && { outlineChange }),
     ...(detailedSceneChange && { detailedSceneChange }), ...(detailedOutlineDecision && { detailedOutlineDecision }),
-    ...(detailedOutlineRevision && { detailedOutlineRevision }), ...(comparePolish && { comparePolish }) }
+    ...(detailedOutlineRevision && { detailedOutlineRevision }), ...(comparePolish && { comparePolish }),
+    ...(chapterSave && { ...chapterSave, changed: true }) }
 }
 
 export async function writeMcpSnapshotEditReceipt(
@@ -105,7 +109,7 @@ export async function writeMcpSnapshotEditReceipt(
 }
 
 export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, operationId: string, input: SaveChapter, approvedComparison?: string) {
-  const { chapter, detail, change, unchanged, path, comparison, comparisonHash } = await previewMcpChapterSave(owner, input)
+  const { chapter, detail, change, unchanged, path, comparison, comparisonHash } = await previewMcpChapterSave(owner, auth, input)
   const conflict = () => new McpActionError('conflict', 'The chapter comparison or its continuity warnings changed. Review the current comparison.')
   if (comparisonHash !== approvedComparison) throw conflict()
   if (unchanged) return { chapter: detail, changed: false, path }
@@ -116,12 +120,18 @@ export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, opera
     createSnapshot: (projectId, label, type) => useBackupStore.getState().createSnapshot(
       projectId, label, type, owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }),
     label,
-    authorization: { operationId, assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, comparison ? transaction : undefined),
-      ...(comparison && { comparePolishChapterId: input.chapterId, async assertReviewedChange(transaction: Transaction) {
+    authorization: { operationId, assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction),
+      comparePolishChapterId: comparison && input.chapterId,
+      async assertReviewedChange(transaction) {
         guardMcpTransaction(auth, transaction)
-        await assertWorkspaceCommitAuthority(auth, transaction)
-        if (hashCanonicalValueInTransactionV1(await chapterComparison(owner, chapter, html, transaction)) !== approvedComparison) throw conflict()
-      } }),
+        await assertMcpEditableNovel(auth, owner, transaction)
+        if (comparison && hashCanonicalValueInTransactionV1(await chapterComparison(owner, chapter, html, transaction)) !== approvedComparison) throw conflict()
+      },
+      async readSavedChapter(transaction) {
+        const actual = await transaction.table<Chapter, number>(db.chapters.name).get(input.chapterId)
+        assertChapterEditorSavedV1(chapter, actual, { content: html, wordCount: Number(change.after.wordCount) })
+        return { chapter: { ...describeMcpChapter(actual!), chapterId: input.chapterId }, path }
+      },
     },
   })
   const snapshotId = comparison
@@ -131,8 +141,6 @@ export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, opera
           return (await commit(label)).snapshotId
         } })).snapshotId
     : (await commit('「' + chapter.title + '」正文替换前')).snapshotId
-  const actual = await db.chapters.get(input.chapterId)
-  assertChapterEditorSavedV1(chapter, actual, { content: html, wordCount: Number(change.after.wordCount) })
   if (comparison) {
     // Style samples are derived after the manuscript commit, as in the editor.
     await useUserStyleStore.getState().captureRevisionPair(chapter.projectId, {
@@ -155,9 +163,9 @@ export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, opera
     }).catch(() => undefined)
   }
   const proof = await readMcpCommittedTextEdit(owner, operationId)
-  if (!proof || proof.snapshotId !== snapshotId) throw Error('The saved chapter could not be verified.')
+  if (!proof?.chapter || proof.snapshotId !== snapshotId) throw Error('The saved chapter could not be verified.')
   await useChapterStore.getState().refreshChapter(input.chapterId).catch(() => undefined)
-  return { ...proof, chapter: await describeMcpChapter(actual!), changed: true, path }
+  return proof
 }
 
 const assertTargets = (targets: string[]) => {

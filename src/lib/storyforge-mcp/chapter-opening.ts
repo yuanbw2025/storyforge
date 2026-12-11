@@ -5,12 +5,11 @@ import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { ChapterOpeningConflictV1, readChapterOpeningV1 } from '../chapters/opening'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { findMountedChapterEditor } from '../editor/mounted-chapter-editor'
-import { workPath } from '../home/catalog'
 import { readShortNovelProductionV1 } from '../short-novel/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { effectiveNovelProfile } from '../workspace/work-kind'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { describeMcpChapter } from './chapters'
+import { describeMcpChapter, mcpChapterEditorPath } from './chapters'
 import { assertMcpOriginalAppendOwner } from './original-import'
 import { readMcpOutlineTree } from './outline'
 
@@ -33,11 +32,6 @@ export type McpChapterOpeningIntent = {
 const openingConflict = () => new McpActionError('conflict', 'The saved chapter outline or manuscript changed. Read the current revision before continuing.')
 const isShortNovel = (owner: Owner) => owner.project.workspacePurpose === 'independent-work'
   && owner.work.kind === 'novel' && effectiveNovelProfile(owner.work) === 'short'
-
-function chapterPath(owner: Owner, outlineNodeId: number) {
-  const path = workPath(owner, 'chapters-list')
-  return `${path}${isShortNovel(owner) ? '&work=' + owner.scope.workId : ''}&chapter=${outlineNodeId}`
-}
 
 export async function prepareMcpChapterOpen(owner: Owner, input: OpenChapter) {
   const shortNovel = isShortNovel(owner)
@@ -97,7 +91,7 @@ export async function readMcpChapterOpening(owner: Owner, intent: McpChapterOpen
   const row = opening?.chapter
   if (!row || (manuscript.kind === 'existing' ? row.id !== manuscript.chapterId
     : row.ragDocumentId !== manuscript.resourceUid)) return undefined
-  return { chapter: await describeMcpChapter(row), path: chapterPath(owner, outlineNodeId), created: manuscript.kind === 'new' }
+  return { chapter: await describeMcpChapter(row), path: mcpChapterEditorPath(owner, outlineNodeId), created: manuscript.kind === 'new' }
 }
 
 export async function openMcpChapter(owner: Owner, auth: McpAuthorization, input: OpenChapter, intent: McpChapterOpeningIntent, approvedHash: string) {

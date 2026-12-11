@@ -5301,6 +5301,131 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
   }
 })
 
+test('MCP saves and recovers the reviewed whole chapter of an editable short novel', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const source = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schema = '/storyforge/src/lib/db/schema.ts'
+    const { createWorkspace } = await import(source) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', preferredChapterCount: 3, initialChapterContent: '纸船在潮水里。' })
+    const { scope } = await create('整章写作的短篇')
+    const { scope: other } = await create('另一个独立的短篇')
+    const getFirst = async (target: typeof scope) => (await db.chapters.where('projectId').equals(target.projectId)
+      .filter(row => row.workId === target.workId).sortBy('order'))[0]
+    const [chapter, foreign] = await Promise.all([getFirst(scope), getFirst(other)])
+    await db.chapters.update(chapter.id!, { notes: '独立保存的作者旁注' })
+    return { scope, chapterId: chapter.id!, foreignChapterId: foreign.id! }
+  })
+  const settings = './home/settings?project=' + fixture.scope.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const list = async () => (await invoke(client, 'work_chapter_list')).result?.chapters as
+    { chapterId: number; outlineNodeId: number; expectedRevision: string }[]
+  const chapter = async () => (await list()).find(row => row.chapterId === fixture.chapterId)!
+  const write = (requestKey: string, target: Awaited<ReturnType<typeof chapter>>, content: string, workflow?: 'compare-polish') =>
+    invoke(client, 'work_chapter_save', { requestKey, chapterId: target.chapterId, expectedRevision: target.expectedRevision,
+      body: { format: 'markdown', content }, workflow })
+  const editNative = (content: string) => page.evaluate(async ({ chapterId, content }) => {
+    const path = '/storyforge/src/stores/chapter.ts'
+    const { useChapterStore } = await import(path) as typeof import('../../src/stores/chapter')
+    await useChapterStore.getState().updateChapter(chapterId, { content })
+  }, { chapterId: fixture.chapterId, content })
+  try {
+    const initial = await chapter()
+    expect((await write('short-body-foreign', { ...initial, chapterId: fixture.foreignChapterId }, '越权的文字')).state).toBe('not_available')
+    const stale = await write('short-body-stale', initial, '旧审批打算写入的正文。')
+    expect(stale.state).toBe('awaiting_author')
+    await editNative('<p>作者把纸船挪进袖口。</p>')
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+
+    const before = await chapter()
+    const freeze = await write('short-body-lock-during-review', before, '将被封存挡住的修改。')
+    expect(freeze.state).toBe('awaiting_author')
+    await page.evaluate(async scope => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      const production = await db.shortNovelProductions.where('workId').equals(scope.workId).first()
+      await db.shortNovelProductions.update(production!.id!, { phase: 'complete' })
+    }, fixture.scope)
+    await approve()
+    await waitForOperation(client, freeze.operationId!, 'conflict')
+    expect(await chapter()).toEqual(before)
+    await page.evaluate(async scope => {
+      const service = '/storyforge/src/lib/short-novel/service.ts'
+      const { readShortNovelProductionV1, reopenShortNovelProductionV1 } = await import(service) as typeof import('../../src/lib/short-novel/service')
+      const production = await readShortNovelProductionV1(scope)
+      await reopenShortNovelProductionV1({ scope, expectedRevision: production!.revision })
+    }, fixture.scope)
+
+    const body = '**纸船**在她袖口干透。\n\n她步出旧码头。'
+    const failing = await write('short-body-atomic-receipt-failure', before, body)
+    expect(failing.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      const failReceipt = (change: Record<string, unknown>) => {
+        if (!('authorEditReceipt' in change)) return
+        db.snapshots.hook('updating').unsubscribe(failReceipt)
+        throw Error('Injected short-novel chapter receipt failure')
+      }
+      db.snapshots.hook('updating').subscribe(failReceipt)
+    })
+    await approve()
+    await waitForOperation(client, failing.operationId!, 'needs_verification')
+    expect(await chapter()).toEqual(before)
+
+    const requested = await write('short-body-native-markdown', before, body)
+    expect(requested.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/作者把纸船挪进袖口/)).toBeVisible()
+    await approve()
+    const saved = await waitForOperation(client, requested.operationId!, 'committed')
+    const actual = await chapter()
+    expect(saved.result).toMatchObject({ changed: true, chapter: actual,
+      path: '/short/editor?project=' + fixture.scope.projectId + '&work=' + fixture.scope.workId + '&chapter=' + actual.outlineNodeId,
+      snapshotId: expect.any(Number), postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const original = await page.evaluate(async ({ snapshotId, chapterId }) => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      const snapshot = await db.snapshots.get(snapshotId)
+      const saved = await db.chapters.get(chapterId)
+      return { before: JSON.parse(snapshot!.data).chapters.map((row: { content: string }) => row.content), notes: saved?.notes }
+    }, { snapshotId: saved.result?.snapshotId as number, chapterId: fixture.chapterId })
+    expect(original).toMatchObject({ before: expect.arrayContaining(['<p>作者把纸船挪进袖口。</p>']), notes: '独立保存的作者旁注' })
+    const originalRead = await invoke(client, 'work_chapter_read', { requestKey: 'short-body-native-readback',
+      chapterId: actual.chapterId, expectedRevision: actual.expectedRevision, format: 'html' })
+    await approve()
+    const originalFile = await waitForOperation(client, originalRead.operationId!, 'completed')
+    expect((await readMcpAttachment(client, originalFile.result?.attachment as McpTestAttachment)).toString('utf8'))
+      .toContain('<strong>纸船</strong>在她袖口干透。')
+
+    const polish = await write('short-body-native-compare', actual, '**纸船**彻底干了。\n\n她回头看了一眼。', 'compare-polish')
+    expect(polish.state).toBe('awaiting_author')
+    await approve()
+    const compared = await waitForOperation(client, polish.operationId!, 'committed')
+    const comparedChapter = await chapter()
+    expect(compared.result).toMatchObject({ chapter: comparedChapter, comparePolish: { chapterId: fixture.chapterId } })
+    const opening = await invoke(client, 'work_chapter_open', { requestKey: 'short-body-show-native-editor',
+      outlineNodeId: comparedChapter.outlineNodeId, expectedRevision: comparedChapter.expectedRevision })
+    await approve()
+    await waitForOperation(client, opening.operationId!, 'completed')
+    await expect(page.locator('.tiptap-editor')).toContainText('纸船彻底干了。')
+
+    await editNative('<p>作者后来单独修过终稿。</p>')
+    await simulateMcpReplyLoss(page, polish.operationId!)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await chapter()).expectedRevision).not.toBe(comparedChapter.expectedRevision)
+    expect(await waitForOperation(client, polish.operationId!, 'committed')).toEqual(compared)
+  } finally { await client.close() }
+})
+
 test('MCP opens and reads back the exact active chapter in the native short-novel editor', async ({ page }) => {
   test.setTimeout(75_000)
   const baseUrl = 'https://mcp-short-selection.invalid/v1', model = 'short-selection-fixture'
@@ -5354,7 +5479,7 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
     expect(tools).toContain('storyforge_work_chapter_open')
     expect(tools).toContain('storyforge_work_prose_selection_start')
     expect(tools).not.toContain('storyforge_work_prose_generate')
-    expect(tools).not.toContain('storyforge_work_chapter_save')
+    expect(tools).toContain('storyforge_work_chapter_save')
     const initial = await invoke(client, 'work_chapter_list')
     const [first, second] = initial.result?.chapters as { chapterId: number; outlineNodeId: number; expectedRevision: string }[]
     const request = { requestKey: 'short-open-exact-second', outlineNodeId: second.outlineNodeId, expectedRevision: second.expectedRevision }
@@ -8578,6 +8703,10 @@ test('MCP confirms native short-novel forms, resolves review issues and reopens 
     expect(pendingRelease.state).toBe('awaiting_author')
     await approve()
     const release = await waitForOperation(client, pendingRelease.operationId!, 'committed')
+    const [sealedChapter] = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; expectedRevision: string }[]
+    expect((await invoke(client, 'work_chapter_save', { requestKey: 'short-form-sealed-chapter-write',
+      chapterId: sealedChapter.chapterId, expectedRevision: sealedChapter.expectedRevision,
+      body: { format: 'text', content: '不得替换已经封存的短篇正文。' } })).state).toBe('conflict')
     expect((await write(await request('short-form-complete-edit', { type: 'brief', value: brief }))).state).toBe('conflict')
     const reopen = await request('short-form-reopen-native', { type: 'reopen' })
     const reopened = await confirm(reopen)

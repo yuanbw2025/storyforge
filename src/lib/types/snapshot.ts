@@ -6,6 +6,7 @@ import type { AdaptationPlanningStageV1 } from './adaptation'
 import type { ComicEditorChangeV1, ComicPageStatus, ComicPanelStatus } from './comic'
 import type { MotionDramaProductionPhaseV1, MotionDramaPromptStageV1 } from './motion-drama'
 import type { ShortNovelProductionV1 } from './short-novel'
+import type { ChapterStatus } from './outline'
 
 export interface SnapshotAuthorEditReceiptV1 {
   characterDrivenChange?: { action: 'create' | 'copy' | 'rename' | 'set-active' | 'set-note' | 'add-character' | 'fill-arc'
@@ -14,6 +15,8 @@ export interface SnapshotAuthorEditReceiptV1 {
   worldRulesChange?: { action: 'set-entry' | 'set-note' | 'add-node' | 'edit-node' | 'clear-entry' | 'remove-node' | 'retry-draft';
     recordId: number; worldGroupId: number | null; expectedRevision: string; nodeId?: string; removedNodeIds?: string[] }
   comparePolish?: { chapterId: number; styleSampleId: string | null }
+  chapterSave?: { path: string; chapter: { chapterId: number; outlineNodeId: number; resourceUid?: string;
+    title: string; words: number; status: ChapterStatus; updatedAt: number; expectedRevision: string } }
   styleProfileChange?: { profileId: number;
     action: 'text' | 'enabled' | 'note' | 'remove-pair' | 'clear' | 'capture-pair' | 'record-feedback'; pairId?: string; feedbackId?: string }
   referenceAnalysisActivation?: { referenceId: number; runId: number; version: number; previousRunId: number | null }

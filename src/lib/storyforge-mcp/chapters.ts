@@ -3,6 +3,7 @@ import type { Transaction } from 'dexie'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { db } from '../db/schema'
+import { workPath } from '../home/catalog'
 import type { Chapter, OutlineNode, Work } from '../types'
 import { readShortNovelProductionV1 } from '../short-novel/service'
 import { htmlToPlainText } from '../utils/html'
@@ -13,6 +14,11 @@ import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type Mc
 
 export function assertMcpNovelOwner(owner: WorkspaceOwnershipResolution) {
   if (owner.project.workspacePurpose !== 'independent-work' || effectiveWorkKind(owner.work) !== 'novel') throw mcpUnavailable()
+}
+
+export function mcpChapterEditorPath(owner: WorkspaceOwnershipResolution, outlineNodeId: number) {
+  const work = effectiveNovelProfile(owner.work) === 'short' ? '&work=' + owner.scope.workId : ''
+  return `${workPath(owner, 'chapters-list')}${work}&chapter=${outlineNodeId}`
 }
 
 export async function assertMcpEditableNovel(auth: McpAuthorization, owner: WorkspaceOwnershipResolution, transaction: Transaction) {

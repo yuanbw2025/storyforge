@@ -3920,7 +3920,7 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_work_chapter_save') {
       const { describeMcpTextChanges, previewMcpChapterSave } = await import('./author-text')
-      const { detail, change, unchanged, comparison, comparisonHash } = await previewMcpChapterSave(await readAuthorizedWorkspace(this.auth), command.args)
+      const { detail, change, unchanged, comparison, comparisonHash } = await previewMcpChapterSave(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
       pending.target = [pending.target, detail.title].filter(Boolean).join(' / ')
       pending.chapterComparisonHash = comparisonHash
       pending.authorText = unchanged ? { unchanged } : { changes: describeMcpTextChanges([change]), comparePolish: comparison && { warnings: comparison.warnings } }

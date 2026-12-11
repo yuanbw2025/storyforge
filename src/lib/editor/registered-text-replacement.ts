@@ -38,6 +38,7 @@ interface TextEditCommitAuthorityV1 {
   assertCommitAuthority: (transaction?: Transaction) => Promise<void>
   comparePolishChapterId?: number
   assertReviewedChange?: (transaction: Transaction) => Promise<void>
+  readSavedChapter?: (transaction: Transaction) => Promise<NonNullable<SnapshotAuthorEditReceiptV1['chapterSave']>>
 }
 interface TextEditUndoAuthority {
   operationId: string
@@ -191,7 +192,7 @@ export async function commitAuthorTextChangesV1(args: {
         || canonicalStringify(row) !== change.baseline) throw new Error('资料已变化，请重新预览；没有写入任何修改。')
     }
     if (args.authorization?.assertReviewedChange) {
-      phase = '核对对照结果'
+      phase = args.authorization.comparePolishChapterId ? '核对对照结果' : '核对作者确认'
       await Dexie.Promise.resolve(args.authorization.assertReviewedChange(transaction))
     }
     phase = '写入正文'
@@ -204,10 +205,13 @@ export async function commitAuthorTextChangesV1(args: {
       if (snapshot?.projectId !== args.scope.projectId || snapshot.type !== 'manual' || snapshot.authorEditReceipt) {
         throw new Error('未找到本次编辑的原生备份快照。')
       }
+      const chapterSave = args.authorization?.readSavedChapter
+        && await Dexie.Promise.resolve(args.authorization.readSavedChapter(transaction))
       verification = {
         operationId: args.authorization?.operationId ?? 'op_' + crypto.randomUUID(), worldId: args.scope.worldId, workId: args.scope.workId,
         changedRecords: args.changes.length, changeCount: args.changes.reduce((sum, change) => sum + change.count, 0),
         postStateHash: textStateHash(args.changes, 'after'),
+        ...(chapterSave && { chapterSave }),
         ...(args.authorization?.comparePolishChapterId && { comparePolish: { chapterId: args.authorization.comparePolishChapterId, styleSampleId: null } }),
       }
       const registeredReplacement = args.registeredReplacement && recordRegisteredReplacement(args.worldGroupId, args.changes)
@@ -220,7 +224,8 @@ export async function commitAuthorTextChangesV1(args: {
     return { scope: args.scope, worldGroupId: args.worldGroupId, snapshotId, changes: args.changes, verification }
   }).catch(error => {
     if (args.authorization?.assertReviewedChange && error instanceof Error && ['PrematureCommitError', 'TransactionInactiveError'].includes(error.name)) {
-      throw Object.assign(new Error(`对照润色在${phase}时事务结束，请读取原稿及恢复快照后重试。`), { cause: error })
+      const operation = args.authorization.comparePolishChapterId ? '对照润色' : '正文编辑'
+      throw Object.assign(new Error(`${operation}在${phase}时事务结束，请读取原稿及恢复快照后重试。`), { cause: error })
     }
     throw error
   })

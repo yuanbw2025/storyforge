@@ -199,7 +199,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_editor_history: '执行原生正文撤销或重做',
   storyforge_work_editor_replace_selection: '替换当前正文选区',
   storyforge_work_layout_change: '调整当前作品的可见侧栏',
-  storyforge_work_chapter_save: '保存作者确认的长篇正文',
+  storyforge_work_chapter_save: '保存作者确认的章节正文',
   storyforge_work_chapter_status_change: '修改章节状态',
   storyforge_longform_completion_commit: '全书验收与交付',
   storyforge_work_note_read: '共享作者笔记或便签原文',
