@@ -1,4 +1,4 @@
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { AIConfig, Chapter, ChatMessage, WorkspaceScope } from '../../types'
 import type { AIRequestConfigResolution } from '../../ai/client'
@@ -111,6 +111,10 @@ type PreviewReplacement = (input: {
 export interface SelectionEditAuthorityV1 {
   assertCommitAuthority: (transaction?: Transaction) => Promise<void>
   operationFingerprint?: string
+  adoptionGuard?: {
+    tables: readonly Table[]
+    assertCurrent: (transaction: Transaction) => Promise<void>
+  }
 }
 
 function isHash(value: unknown): value is string {
@@ -955,7 +959,8 @@ export async function adoptSelectionEditCandidateV1(input: {
           kind: 'chapter-source-text-hash',
           expectedHash: candidate.sourceTextHash,
           expectedContentHash: candidate.sourceContentHash,
-          assertCommitAuthority: input.authority?.assertCommitAuthority,
+          authorityTables: input.authority?.adoptionGuard?.tables,
+          assertCommitAuthority: input.authority?.adoptionGuard?.assertCurrent ?? input.authority?.assertCommitAuthority,
           textNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
         },
       })

@@ -12,18 +12,18 @@ import { resolveRequestConfig } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
+import { db } from '../db/schema'
 import { previewSelectionEditReplacementV1, resolveSelectionEditTargetV1 } from '../editor/selection-edit-document'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { resolveCanonicalOutlineAncestry } from '../outline/canonical-outline-walk'
 import type { AgentRunRecord, OutlineNode } from '../types'
-import { readOwnedRows } from '../workspace/scope'
+import { readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { describeMcpChapter, readMcpChapter } from './chapters'
+import { assertMcpEditableNovel, describeMcpChapter, readMcpChapter, readOwnedMcpNovelChapter } from './chapters'
 import { readMcpApprovedEditorSelection } from './live-chapter-editor'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { outlineMcpAuthority } from './outline'
-import { chapterFor } from './prose'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
@@ -49,6 +49,11 @@ const operationFingerprint = (operationId: string) => hashCanonicalValue({ selec
 const active = new Map<string, { runId?: number; controller: AbortController; done: Promise<void> }>()
 const lockId = (owner: Owner, chapterId: number) => `storyforge:selection-edit:${owner.scope.workId}:${chapterId}`
 
+function assertSelectionEditable(owner: Owner, auth: McpAuthorization) {
+  return db.transaction('r', scopeTransactionTables(db.shortNovelProductions),
+    transaction => assertMcpEditableNovel(auth, owner, transaction))
+}
+
 async function findRuns(owner: Owner, chapterId: number, pendingOnly = false) {
   const rows = await readOwnedRows<AgentRunRecord>(owner.scope, 'agentRuns', { owner: 'work' })
   return rows.filter(row => row.contractJson.includes('"prose.selection-') && row.id != null
@@ -59,7 +64,7 @@ async function findRuns(owner: Owner, chapterId: number, pendingOnly = false) {
 }
 
 async function requireRun(owner: Owner, chapterId: number, runId: number) {
-  const chapter = await chapterFor(owner, chapterId)
+  const chapter = await readOwnedMcpNovelChapter(owner, chapterId)
   const run = await readSelectionEditRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   if (run.snapshot.contract.scope.chapterIds?.[0] !== chapterId) throw mcpUnavailable()
   return { ...run, chapter }
@@ -81,15 +86,15 @@ function describe(run: Run) {
 }
 
 export async function getMcpSelectionEdit(owner: Owner, { chapterId, runId }: McpToolArguments['storyforge_work_prose_selection_get']) {
-  await chapterFor(owner, chapterId)
+  await readOwnedMcpNovelChapter(owner, chapterId)
   const id = runId ?? (await findRuns(owner, chapterId))[0]?.id
   return id ? describe(await requireRun(owner, chapterId, id)) : { run: null }
 }
 
 export async function prepareMcpSelectionStart(owner: Owner, auth: McpAuthorization, input: Start) {
   await flushPendingEditsV1()
+  await assertSelectionEditable(owner, auth)
   const { chapter } = await readMcpChapter(owner, input)
-  await chapterFor(owner, input.chapterId)
   if (active.has(lockId(owner, input.chapterId)) || (await findRuns(owner, input.chapterId, true)).length) {
     throw conflict('Decide or recover the existing selection operation for this chapter.')
   }
@@ -141,10 +146,10 @@ export async function startMcpSelectionEdit(owner: Owner, auth: McpAuthorization
     if (model?.category !== plan.category || await hashMcpModelConfig(resolution.config) !== model.hash) throw conflict('Confirm the current model for this selection.')
     const authority = outlineMcpAuthority(auth)
     const beforeDispatch = async () => {
-      await authority.assertCommitAuthority()
       await assertMcpModelUnchanged(model)
       const latest = await promptSelectionEditEvidenceV1(plan.action, plan.selection.text, plan.instruction)
       if (latest.promptHash !== plan.prompt.promptHash || latest.promptTemplateHash !== plan.prompt.promptTemplateHash) throw conflict('The selection prompt changed during author review.')
+      await assertSelectionEditable(owner, auth)
     }
     let finish!: () => void
     const done = new Promise<void>(resolve => { finish = resolve })
@@ -185,11 +190,12 @@ export async function readMcpSelectionPart(owner: Owner, input: Read) {
   return { review, content: part.kind === 'source' ? run.candidate.selectedText : run.candidate.outputText }
 }
 
-export async function prepareMcpSelectionChange(owner: Owner, input: Change) {
+export async function prepareMcpSelectionChange(owner: Owner, auth: McpAuthorization, input: Change) {
   await flushPendingEditsV1()
   const run = await requireRun(owner, input.chapterId, input.runId)
   if (run.snapshot.projection.lastSequence !== input.expectedLastSequence) throw conflict()
   const view = describe(run), { decision } = input, { candidate } = run
+  if (decision.kind === 'adopt') await assertSelectionEditable(owner, auth)
   const current = active.get(lockId(owner, input.chapterId))
   const review: McpSelectionEditReview = { action: decision.kind, title: run.chapter.title, chapterId: input.chapterId, range: view.range ?? undefined }
   if (decision.kind === 'stop') {
@@ -229,7 +235,7 @@ export async function recoverMcpSelectionEdit(owner: Owner, chapterId: number, r
 }
 
 export async function changeMcpSelectionEdit(owner: Owner, auth: McpAuthorization, input: Change, operationId: string): Promise<McpResult> {
-  await prepareMcpSelectionChange(owner, input)
+  await prepareMcpSelectionChange(owner, auth, input)
   const authority: SelectionEditAuthorityV1 = outlineMcpAuthority(auth, await operationFingerprint(operationId))
   await authority.assertCommitAuthority()
   const original = { scope: owner.scope, runId: input.runId, authority }
@@ -247,7 +253,13 @@ export async function changeMcpSelectionEdit(owner: Owner, auth: McpAuthorizatio
       break
     }
     case 'adopt':
-      await adoptSelectionEditCandidateV1(original)
+      await adoptSelectionEditCandidateV1({ ...original, authority: { ...authority, adoptionGuard: {
+        tables: [db.shortNovelProductions],
+        async assertCurrent(transaction) {
+          await authority.assertCommitAuthority(transaction)
+          await assertMcpEditableNovel(auth, owner, transaction)
+        },
+      } } })
       await useChapterStore.getState().refreshChapter(input.chapterId).catch(() => undefined)
       break
     case 'reject': await rejectSelectionEditCandidateV1(original); break

@@ -825,7 +825,7 @@ async function adoptChapterMemoryRecordWithCas(
     return result
   }
 
-  const tables = adoptionTransactionTablesV1(input.target, patch)
+  const tables = [...new Set([...adoptionTransactionTablesV1(input.target, patch), ...(cas.authorityTables ?? [])])]
   const write = async (transaction: Transaction) => {
     if (cas.assertCommitAuthority) await Dexie.Promise.resolve(cas.assertCommitAuthority(transaction))
     await resolveScope(input, transaction)

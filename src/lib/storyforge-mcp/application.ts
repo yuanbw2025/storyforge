@@ -6860,7 +6860,7 @@ export class McpApplication {
         pending.selectionEditApprovalHash = plan.hash
         pending.model = await captureMcpModel(plan.category, owner.scope.projectId)
       } else if (command.name === 'storyforge_work_prose_selection_change') {
-        pending.selectionEdit = (await api.prepareMcpSelectionChange(owner, command.args)).review
+        pending.selectionEdit = (await api.prepareMcpSelectionChange(owner, this.auth, command.args)).review
       } else pending.selectionEdit = (await api.readMcpSelectionPart(owner, command.args)).review
     }
     if (command.name === 'storyforge_work_prose_generate') {

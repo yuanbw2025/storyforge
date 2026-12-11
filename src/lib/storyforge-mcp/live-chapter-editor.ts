@@ -117,7 +117,8 @@ export async function readMcpLiveChapterSelection(auth: McpAuthorization, owner:
   const { from, to, text } = state.selection
   const savedChapterRevision = status.savedChapterRevision
   let savedSelection: McpSavedEditorSelection | undefined
-  if (savedChapterRevision && auth.capability === 'workspace-author' && auth.product === 'independent.longform') {
+  if (savedChapterRevision && auth.capability === 'workspace-author'
+    && (auth.product === 'independent.longform' || auth.product === 'independent.shortform')) {
     const projected = state.mode === 'richtext' ? state.document : state.html
     if (editorSelectionMatchesSavedChapterV1(chapter.content, projected, state.selection)) {
       savedSelection = { chapterId: status.chapterId, savedChapterRevision, sourceContentHash: hash(chapter.content), textHash: hash(text), from, to }

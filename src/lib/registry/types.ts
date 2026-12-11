@@ -626,6 +626,7 @@ export interface AdoptInput {
     expectedContentHash?: string
     /** Bind a reviewed chapter edit to the same transaction as its CAS write. */
     assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+    authorityTables?: readonly Table[]
   } | {
     /** HARNESS-66: exact CAS for one FIELD_REGISTRY-governed record field. */
     kind: 'record-field-value-hash'

@@ -4760,6 +4760,23 @@ test('MCP creates a native short-fiction workspace from a fresh library after au
 
 test('MCP opens and reads back the exact active chapter in the native short-novel editor', async ({ page }) => {
   test.setTimeout(75_000)
+  const baseUrl = 'https://mcp-short-selection.invalid/v1', model = 'short-selection-fixture'
+  const selected = '岸边开始结霜。', revised = '薄霜漫过岸边。'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'short-selection-fixture',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', model, baseUrl }, 64_000)
+  let modelCalls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    expect(request.messages.map(message => message.content).join('\n')).toContain(modelCalls === 0 ? selected : revised)
+    modelCalls += 1
+    await route.fulfill({ json: { choices: [{ message: { content: modelCalls === 1 ? revised : '一层白霜覆住了沙岸。' },
+      finish_reason: 'stop' }], usage: { prompt_tokens: 160, completion_tokens: 65, total_tokens: 225 } } })
+  })
   await page.addInitScript(() => {
     let holdAutosave = false
     Object.defineProperty(window, 'holdChapterAutosave', { set: (hold: boolean) => { holdAutosave = hold } })
@@ -4792,6 +4809,8 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
   try {
     const tools = (await client.listTools()).tools.map(item => item.name)
     expect(tools).toContain('storyforge_work_chapter_open')
+    expect(tools).toContain('storyforge_work_prose_selection_start')
+    expect(tools).not.toContain('storyforge_work_prose_generate')
     expect(tools).not.toContain('storyforge_work_chapter_save')
     const initial = await invoke(client, 'work_chapter_list')
     const [first, second] = initial.result?.chapters as { chapterId: number; outlineNodeId: number; expectedRevision: string }[]
@@ -4869,6 +4888,35 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
     const removed = await waitForOperation(client, removal.operationId!, 'committed')
     expect(removed.result).toMatchObject({ action: 'replace', chapter: { chapterId: second.chapterId } })
     await expect(editor).toHaveText('下雪。岸边开始结霜。')
+
+    await editor.evaluate((element, text) => {
+      const native = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      native.commands.setTextSelection({ from: 4, to: 4 + text.length })
+    }, selected)
+    const sharing = await invoke(client, 'work_editor_read_selection', { requestKey: 'short-share-selection-for-model',
+      chapterId: second.chapterId, expectedEditorRevision: (await editorStatus()).result?.revision })
+    await expect(dialog.getByLabel('将共享的选中文字')).toHaveText(selected)
+    await approve('共享选中文字')
+    const shared = await waitForOperation(client, sharing.operationId!, 'completed')
+    expect(shared.result?.savedTarget).toEqual({ kind: 'approved-editor-selection', operationId: sharing.operationId })
+    const selectionRequest = { chapterId: second.chapterId, action: 'polish', expectedRevision: shared.result?.savedChapterRevision,
+      target: shared.result?.savedTarget }
+    const generation = await invoke(client, 'work_prose_selection_start', { ...selectionRequest, requestKey: 'short-selection-native-run' })
+    expect(generation.state).toBe('awaiting_author')
+    expect(modelCalls).toBe(0)
+    await approve('确认执行')
+    const generated = await waitForOperation(client, generation.operationId!, 'candidate_ready')
+    const adoptRequest = (result: ToolResponse) => ({
+      chapterId: second.chapterId, runId: result.result?.runId, expectedLastSequence: result.result?.lastSequence,
+      decision: { kind: 'adopt', candidateHash: result.result?.candidateHash },
+    })
+    const adoption = await invoke(client, 'work_prose_selection_change', { ...adoptRequest(generated), requestKey: 'short-selection-adopt' })
+    expect(adoption.state).toBe('awaiting_author')
+    await expect(editor).toHaveText('下雪。' + selected)
+    await approve('确认执行')
+    const adopted = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(adopted.result).toMatchObject({ saved: { chapterId: second.chapterId }, receiptHash: expect.any(String) })
+    await expect(editor).toHaveText('下雪。' + revised)
     const currentList = await invoke(client, 'work_chapter_list')
     const savedChapters = currentList.result?.chapters as (typeof first)[]
     expect(savedChapters[0]).toEqual(first)
@@ -4880,18 +4928,38 @@ test('MCP opens and reads back the exact active chapter in the native short-nove
     expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(opened)
     expect(await invoke(client, 'operation_get', { operationId: redo.operationId })).toEqual(redid)
     expect(await invoke(client, 'operation_get', { operationId: removal.operationId })).toEqual(removed)
+    expect(await invoke(client, 'operation_get', { operationId: adoption.operationId })).toEqual(adopted)
     expect((await editorStatus()).state).toBe('not_available')
     expect(await invoke(client, 'work_chapter_list')).toEqual(currentList)
     const latestRequest = { ...request, expectedRevision: savedChapters[1].expectedRevision }
-    const freezeDuringReview = await invoke(client, 'work_chapter_open', { ...latestRequest, requestKey: 'short-open-pending-freeze' })
-    expect(freezeDuringReview.state).toBe('awaiting_author')
-    const frozen = await page.evaluate(async workId => {
+    const freezeCandidate = await invoke(client, 'work_prose_selection_start', { chapterId: second.chapterId, action: 'polish',
+      requestKey: 'short-selection-freeze-candidate', expectedRevision: latestRequest.expectedRevision, target: { kind: 'quote', text: revised } })
+    expect(freezeCandidate.state).toBe('awaiting_author')
+    await approve('确认执行')
+    const freshCandidate = await waitForOperation(client, freezeCandidate.operationId!, 'candidate_ready')
+    const freezeAdoption = await invoke(client, 'work_prose_selection_change', {
+      ...adoptRequest(freshCandidate), requestKey: 'short-selection-adopt-during-freeze',
+    })
+    expect(freezeAdoption.state).toBe('awaiting_author')
+    const updatePhase = (phase: 'complete' | 'review') => page.evaluate(async ({ workId, phase }) => {
       const dbModule = '/storyforge/src/lib/db/schema.ts'
       const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
       const production = await db.shortNovelProductions.where('workId').equals(workId).first()
-      return db.shortNovelProductions.update(production!.id!, { phase: 'complete', revision: production!.revision + 1 })
-    }, scope.workId)
-    expect(frozen).toBe(1)
+      return db.shortNovelProductions.update(production!.id!, { phase, revision: production!.revision + 1 })
+    }, { workId: scope.workId, phase })
+    expect(await updatePhase('complete')).toBe(1)
+    await approve('确认执行')
+    await waitForOperation(client, freezeAdoption.operationId!, 'conflict')
+    expect(await invoke(client, 'work_chapter_list')).toEqual(currentList)
+    expect((await invoke(client, 'work_prose_selection_get', { chapterId: second.chapterId })).result)
+      .toMatchObject({ candidateHash: freshCandidate.result?.candidateHash, state: 'awaiting_confirmation' })
+    expect((await invoke(client, 'work_prose_selection_start', { ...selectionRequest, requestKey: 'short-selection-start-frozen',
+      expectedRevision: latestRequest.expectedRevision })).state).toBe('conflict')
+    expect(modelCalls).toBe(2)
+    expect(await updatePhase('review')).toBe(1)
+    const freezeDuringReview = await invoke(client, 'work_chapter_open', { ...latestRequest, requestKey: 'short-open-pending-freeze' })
+    expect(freezeDuringReview.state).toBe('awaiting_author')
+    expect(await updatePhase('complete')).toBe(1)
     await approve('确认执行')
     await waitForOperation(client, freezeDuringReview.operationId!, 'conflict')
     expect((await invoke(client, 'work_chapter_open', { ...latestRequest, requestKey: 'short-open-frozen' })).state).toBe('conflict')

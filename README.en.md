@@ -256,7 +256,7 @@ Open a specific chapter of a long or short novel in the authorizing window. For 
 
 The client can also request a replacement for the current selection. The author reviews the original and replacement in StoryForge. Use plain text in rich text mode and Markdown in either Markdown mode. The edit uses the usual chapter save flow and can be undone in the native editor.
 
-Under a long-novel writing grant, the author can share a saved selection. StoryForge checks the editor positions against the saved manuscript and returns a `savedTarget` for polishing, rewriting, or checking the verified passage. The author approves the model request and reviews any adoption separately.
+With a writing grant for a long novel or an editable short novel, the author can share a saved selection. StoryForge checks the editor positions against the saved manuscript and returns a `savedTarget` for polishing, rewriting, or checking the verified passage. The author approves the model request and reviews any adoption separately.
 
 The client can request a chapter status change using the revision from the chapter list. After author approval, StoryForge saves pending author edits and checks the revision again. A changed chapter needs a new approval. Style learning uses the status saved by the native editor.
 

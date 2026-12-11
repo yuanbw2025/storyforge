@@ -63,11 +63,16 @@ export async function listMcpChapters(owner: WorkspaceOwnershipResolution, after
   }
 }
 
+export async function readOwnedMcpNovelChapter(owner: WorkspaceOwnershipResolution, chapterId: number) {
+  assertMcpNovelOwner(owner)
+  const chapter = await db.chapters.get(chapterId)
+  if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
+  return chapter
+}
+
 export async function readMcpChapter(owner: WorkspaceOwnershipResolution,
   args: Pick<McpToolArguments['storyforge_work_chapter_read'], 'chapterId' | 'expectedRevision'>) {
-  assertMcpNovelOwner(owner)
-  const chapter = await db.chapters.get(args.chapterId)
-  if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
+  const chapter = await readOwnedMcpNovelChapter(owner, args.chapterId)
   const detail = describeMcpChapter(chapter)
   if (detail.expectedRevision !== args.expectedRevision) {
     throw new McpActionError('conflict', 'The chapter changed. Read its current revision before requesting the manuscript.')

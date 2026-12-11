@@ -4924,6 +4924,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_worldview_', ['independent.longform']],
   ['storyforge_work_outline_', ['independent.longform']],
   ['storyforge_work_scene_outline_', ['independent.longform']],
+  ['storyforge_work_prose_selection_', novelProducts],
   ['storyforge_work_prose_', ['independent.longform']],
   ['storyforge_work_chapter_after_', ['independent.longform']],
   ['storyforge_work_foreshadow_', ['independent.longform']],
