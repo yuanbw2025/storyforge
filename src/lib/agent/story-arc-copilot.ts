@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertModelDispatchGuardV1, modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import type { LangCode } from '../../i18n/catalog'
@@ -338,7 +339,7 @@ export function parseStoryArcMutationRequestV1(value: unknown): StoryArcMutation
   if (source.stageEvents !== undefined) {
     const request = source.stageEvents as Record<string, unknown>
     if (!request || typeof request !== 'object' || Array.isArray(request)) throw new SfProjectCopyError("/source_f4e4f868dee50c2ec0ec79ec", '阶段事件请求无效。')
-    assertExactKeys(request, ['version', 'kind', 'stageId'], [], '阶段事件请求')
+    assertExactKeys(request, ['version', 'kind', 'stageId'], [], new SfProjectCopyText("/source_55f7c7ca95129c7f92620727",'阶段事件请求'))
     if (request.version !== 1 || !['append', 'sort'].includes(String(request.kind)) || (request.kind === 'append' ? operation !== 'expand' : operation !== 'replan')) throw new SfProjectCopyError("/source_347a8033d88ea9e9577c607a", '阶段事件操作与故事线操作不匹配。')
     if (typeof request.stageId !== 'string' || !request.stageId.trim() || request.stageId.length > 160) throw new SfProjectCopyError("/source_d52e5847d2603e900624cfbe", '阶段事件 stageId 无效。')
     return { operation, targetArcId: source.targetArcId, stageEvents: { version: 1, kind: request.kind as 'append' | 'sort', stageId: request.stageId }, ...language }
@@ -348,10 +349,10 @@ export function parseStoryArcMutationRequestV1(value: unknown): StoryArcMutation
 
 function assertString(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   _maxLength: number,
 ): string {
-  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP016) => new SfProjectCopyError("/source_d309958a4ee1bba89eced05a", `${sfErrorP016} 必须是非空字符串。`, {p0: sfErrorP016}))(`${(label)}`)
+  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP016) => new SfProjectCopyError("/source_d309958a4ee1bba89eced05a", `${sfErrorP016} 必须是非空字符串。`, {p0: sfErrorP016}))(sfCopyParameter(label))
   const result = value.trim()
   return result
 }
@@ -360,24 +361,24 @@ function assertExactKeys(
   value: Record<string, unknown>,
   required: readonly string[],
   optional: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const allowed = new Set([...required, ...optional])
   const unknown = Object.keys(value).filter(key => !allowed.has(key))
-  if (unknown.length) throw ((sfErrorP015, sfErrorP14) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP015} 包含不允许的字段：${sfErrorP14}。`, {p0: sfErrorP015, p1: sfErrorP14}))(`${(label)}`, `${(unknown.join('、'))}`)
+  if (unknown.length) throw ((sfErrorP015, sfErrorP14) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP015} 包含不允许的字段：${sfErrorP14}。`, {p0: sfErrorP015, p1: sfErrorP14}))(sfCopyParameter(label), `${(unknown.join('、'))}`)
   const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
-  if (missing.length) throw ((sfErrorP014, sfErrorP13) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP014} 缺少字段：${sfErrorP13}。`, {p0: sfErrorP014, p1: sfErrorP13}))(`${(label)}`, `${(missing.join('、'))}`)
+  if (missing.length) throw ((sfErrorP014, sfErrorP13) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP014} 缺少字段：${sfErrorP13}。`, {p0: sfErrorP014, p1: sfErrorP13}))(sfCopyParameter(label), `${(missing.join('、'))}`)
 }
 
-function parseVolumeNumber(value: unknown, label: string): number | undefined {
+function parseVolumeNumber(value: unknown, label: string | SfProjectCopyFragment): number | undefined {
   if (value === undefined) return undefined
   if (!Number.isInteger(value) || Number(value) < 1 || Number(value) > 10_000) {
-    throw ((sfErrorP013) => new SfProjectCopyError("/source_0e18cb37d235b544fbbd2ceb", `${sfErrorP013} 必须是 1-10000 的整数。`, {p0: sfErrorP013}))(`${(label)}`)
+    throw ((sfErrorP013) => new SfProjectCopyError("/source_0e18cb37d235b544fbbd2ceb", `${sfErrorP013} 必须是 1-10000 的整数。`, {p0: sfErrorP013}))(sfCopyParameter(label))
   }
   return Number(value)
 }
 
-function parseOptionalString(value: unknown, label: string, maxLength: number): string | undefined {
+function parseOptionalString(value: unknown, label: string | SfProjectCopyFragment, maxLength: number): string | undefined {
   if (value === undefined) return undefined
   // JSON object mode commonly materializes an unfilled optional text control as
   // an empty string. Its documented semantic meaning is absence, so normalize
@@ -387,7 +388,7 @@ function parseOptionalString(value: unknown, label: string, maxLength: number): 
   return assertString(value, label, maxLength)
 }
 
-function parseRetainedOrNewStringV1(value: unknown, label: string, maxLength: number, retained?: string): string {
+function parseRetainedOrNewStringV1(value: unknown, label: string | SfProjectCopyFragment, maxLength: number, retained?: string): string {
   return typeof retained === 'string' && value === retained ? retained : assertString(value, label, maxLength)
 }
 
@@ -405,7 +406,7 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
   )
   const stageId = source.stageId === undefined
     ? undefined
-    : parseRetainedOrNewStringV1(source.stageId, `${label}.stageId`, 160, retained?.id)
+    : parseRetainedOrNewStringV1(source.stageId, sfCopyPath(["",".stageId"],[sfCopyParameter(label)]), 160, retained?.id)
   if (
     !Array.isArray(source.keyEvents)
     || source.keyEvents.length < (retained ? 0 : 1)
@@ -415,7 +416,7 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
   }
   const keyEvents = source.keyEvents.map((event, eventIndex) => parseRetainedOrNewStringV1(
     event,
-    `${label}.keyEvents[${eventIndex}]`,
+    sfCopyPath(["",".keyEvents[","]"],[sfCopyParameter(label),sfCopyParameter(eventIndex)]),
     MAX_EVENT_CHARS,
     typeof event === 'string' && retained?.keyEvents.includes(event) ? event : undefined,
   ))
@@ -428,8 +429,8 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
     if (index < 0) throw ((sfErrorP010) => new SfProjectCopyError("/source_4026a432b09061caf5b08754", `${sfErrorP010}.keyEvents 不得新增重复事件。`, {p0: sfErrorP010}))(`${(label)}`)
     remaining.splice(index, 1)
   }
-  const startVolume = parseVolumeNumber(source.startVolume, `${label}.startVolume`)
-  const endVolume = parseVolumeNumber(source.endVolume, `${label}.endVolume`)
+  const startVolume = parseVolumeNumber(source.startVolume, sfCopyPath(["",".startVolume"],[sfCopyParameter(label)]))
+  const endVolume = parseVolumeNumber(source.endVolume, sfCopyPath(["",".endVolume"],[sfCopyParameter(label)]))
   const retainedRange = !!retained && startVolume === retained.startVolume && endVolume === retained.endVolume
   if (!retainedRange && (startVolume === undefined) !== (endVolume === undefined)) {
     throw ((sfErrorP09) => new SfProjectCopyError("/source_a77a7df42d172d282c1a4871", `${sfErrorP09} 的卷范围必须同时提供 startVolume 和 endVolume。`, {p0: sfErrorP09}))(`${(label)}`)
@@ -438,11 +439,11 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
     throw ((sfErrorP08) => new SfProjectCopyError("/source_45359cf9e005bb938ca64866", `${sfErrorP08} 的卷范围起点不能晚于终点。`, {p0: sfErrorP08}))(`${(label)}`)
   }
   const turningPoint = retained && source.turningPoint === retained.turningPoint
-    ? retained.turningPoint : parseOptionalString(source.turningPoint, `${label}.turningPoint`, MAX_EVENT_CHARS)
+    ? retained.turningPoint : parseOptionalString(source.turningPoint, sfCopyPath(["",".turningPoint"],[sfCopyParameter(label)]), MAX_EVENT_CHARS)
   return {
     ...(stageId === undefined ? {} : { stageId }),
-    title: parseRetainedOrNewStringV1(source.title, `${label}.title`, MAX_STAGE_TITLE_CHARS, retained?.title),
-    description: parseRetainedOrNewStringV1(source.description, `${label}.description`, MAX_STAGE_DESCRIPTION_CHARS, retained?.description),
+    title: parseRetainedOrNewStringV1(source.title, sfCopyPath(["",".title"],[sfCopyParameter(label)]), MAX_STAGE_TITLE_CHARS, retained?.title),
+    description: parseRetainedOrNewStringV1(source.description, sfCopyPath(["",".description"],[sfCopyParameter(label)]), MAX_STAGE_DESCRIPTION_CHARS, retained?.description),
     keyEvents,
     ...(turningPoint === undefined ? {} : { turningPoint }),
     ...(startVolume === undefined ? {} : { startVolume }),
@@ -461,7 +462,7 @@ function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRo
       throw ((sfErrorP06) => new SfProjectCopyError("/source_cc1607a1bd32994834d00ae1", `故事线候选第 ${sfErrorP06} 项必须是对象。`, {p0: sfErrorP06}))(`${(index + 1)}`)
     }
     const source = value as Record<string, unknown>
-    assertExactKeys(source, ['name', 'type', 'description', 'stages'], [], `故事线候选第 ${index + 1} 项`)
+    assertExactKeys(source, ['name', 'type', 'description', 'stages'], [], ((sfDetailP0)=>new SfProjectCopyText("/source_2e049c26b0b79bf2395d33ad",`故事线候选第 ${sfDetailP0} 项`,{p0:sfDetailP0}))(sfCopyParameter(index + 1)))
     if (source.type !== 'main' && source.type !== 'sub') {
       throw ((sfErrorP05) => new SfProjectCopyError("/source_6b29f5eb73662f7eef2f7243", `故事线候选第 ${sfErrorP05} 项.type 必须是 main 或 sub。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     }
@@ -477,11 +478,11 @@ function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRo
     }
     const type: StoryArcType = source.type
     return {
-      name: parseRetainedOrNewStringV1(source.name, `故事线候选第 ${index + 1} 项.name`, MAX_NAME_CHARS, target?.name),
+      name: parseRetainedOrNewStringV1(source.name, ((sfDetailP02)=>new SfProjectCopyText("/source_bc27bdb32c09bb9b70d8a049",`故事线候选第 ${sfDetailP02} 项.name`,{p0:sfDetailP02}))(sfCopyParameter(index + 1)), MAX_NAME_CHARS, target?.name),
       type,
       description: parseRetainedOrNewStringV1(
         source.description,
-        `故事线候选第 ${index + 1} 项.description`,
+        ((sfDetailP03)=>new SfProjectCopyText("/source_8a0b851262980df10b12c3cd",`故事线候选第 ${sfDetailP03} 项.description`,{p0:sfDetailP03}))(sfCopyParameter(index + 1)),
         MAX_DESCRIPTION_CHARS,
         target ? target.description ?? '' : undefined,
       ),
@@ -527,7 +528,7 @@ export function parseStoryArcModelResponseV2(raw: string, snapshot?: StoryArcCop
     },
     parse: value => {
       const source = value as Record<string, unknown>
-      assertExactKeys(source, ['storyArcs'], ['assumptions'], '故事线模型响应')
+      assertExactKeys(source, ['storyArcs'], ['assumptions'], new SfProjectCopyText("/source_2a112cfd4e0dcb3a701d5776",'故事线模型响应'))
       if (!Array.isArray(source.storyArcs)) {
         throw new SfProjectCopyError("/source_d8a264a660d8f9d39c8fdcec", '故事线模型响应.storyArcs 必须是 JSON 数组。')
       }

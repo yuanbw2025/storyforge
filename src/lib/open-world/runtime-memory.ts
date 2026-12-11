@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_WINDOW_V1,
@@ -144,49 +145,49 @@ interface MemorySurfaceV1 {
   terminalEvents: ProductRuntimeEvent[]
 }
 
-function fail(code: string, message: string): never {
-  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_576db4bf5506a900cc56bcef", `[text-open-world-runtime-memory:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
+function fail(code: string | SfProjectCopyFragment, message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_576db4bf5506a900cc56bcef", `[text-open-world-runtime-memory:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(code), sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', `${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', ((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail('schema', `${label}字段不在允许闭集`)
+    fail('schema', ((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string') fail('schema', `${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string') fail('schema', ((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.normalize('NFC').trim()
-  if (!normalized || normalized.length > maximum) fail('schema', `${label}无效`)
+  if (!normalized || normalized.length > maximum) fail('schema', ((sfDetailP04)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP04}无效`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   return normalized
 }
 
-function keys(value: unknown, label: string, maximum: number): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail('schema', `${label}必须是最多${maximum}项数组`)
+function keys(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail('schema', ((sfDetailP05,sfDetailP1)=>new SfProjectCopyText("/source_0304db48f782d874b2187b53",`${sfDetailP05}必须是最多${sfDetailP1}项数组`,{p0:sfDetailP05,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(maximum)))
   const result = value.map((item, index) => {
-    if (typeof item !== 'string' || !STABLE_KEY.test(item)) fail('schema', `${label}[${index}]不是稳定键`)
+    if (typeof item !== 'string' || !STABLE_KEY.test(item)) fail('schema', ((sfDetailP06,sfDetailP12)=>new SfProjectCopyText("/source_0b72064d57efa740d6d04a1f",`${sfDetailP06}[${sfDetailP12}]不是稳定键`,{p0:sfDetailP06,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(index)))
     return item
   })
-  if (new Set(result).size !== result.length) fail('schema', `${label}不能重复`)
+  if (new Set(result).size !== result.length) fail('schema', ((sfDetailP07)=>new SfProjectCopyText("/source_7f039c11a031e6ab37de339b",`${sfDetailP07}不能重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return result
 }
 
-function sequences(value: unknown, label: string): number[] {
-  if (!Array.isArray(value) || value.length > 128) fail('schema', `${label}必须是最多128项数组`)
+function sequences(value: unknown, label: string | SfProjectCopyFragment): number[] {
+  if (!Array.isArray(value) || value.length > 128) fail('schema', ((sfDetailP08)=>new SfProjectCopyText("/source_b319619dcd3e8255d01d6ea1",`${sfDetailP08}必须是最多128项数组`,{p0:sfDetailP08}))(sfCopyParameter(label)))
   const result = value.map((item, index) => {
-    if (!Number.isSafeInteger(item) || Number(item) < 1) fail('schema', `${label}[${index}]无效`)
+    if (!Number.isSafeInteger(item) || Number(item) < 1) fail('schema', ((sfDetailP09,sfDetailP13)=>new SfProjectCopyText("/source_80cfdf3a65ca37e57046e53a",`${sfDetailP09}[${sfDetailP13}]无效`,{p0:sfDetailP09,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(index)))
     return Number(item)
   })
   if (new Set(result).size !== result.length
     || result.some((sequence, index) => index > 0 && result[index - 1]! >= sequence)) {
-    fail('schema', `${label}必须严格递增且不能重复`)
+    fail('schema', ((sfDetailP010)=>new SfProjectCopyText("/source_13b508782c35060e041e5998",`${sfDetailP010}必须严格递增且不能重复`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   }
   return result
 }
@@ -195,9 +196,9 @@ function parseJson(output: string): Record<string, unknown> {
   let source = output.trim()
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]!
-  try { return record(JSON.parse(source), '模型输出') }
+  try { return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')) }
   catch (error) {
-    if (error instanceof SyntaxError) fail('protocol', '模型输出不是有效JSON')
+    if (error instanceof SyntaxError) fail('protocol', new SfProjectCopyText("/source_42fb0f3666edf47ae7d61ec2",'模型输出不是有效JSON'))
     throw error
   }
 }
@@ -207,9 +208,9 @@ function parseDraft(output: string): RuntimeMemoryDraftV1 {
   exact(source, [
     'kind', 'subjectKey', 'summary', 'coveredEventSequences',
     'playerKnowledgeKeys', 'actorKnowledgeKeys', 'openThreadKeys',
-  ], '长期记忆候选')
-  if (source.kind !== 'dialogue-window') fail('schema', '当前入口只接受dialogue-window')
-  if (typeof source.subjectKey !== 'string' || !STABLE_KEY.test(source.subjectKey)) fail('schema', 'subjectKey无效')
+  ], new SfProjectCopyText("/source_48c689f62e3fe2c5e092d70f",'长期记忆候选'))
+  if (source.kind !== 'dialogue-window') fail('schema', new SfProjectCopyText("/source_8be09afb84d4391a0b02c3d5",'当前入口只接受dialogue-window'))
+  if (typeof source.subjectKey !== 'string' || !STABLE_KEY.test(source.subjectKey)) fail('schema', new SfProjectCopyText("/source_1cc79f4b99b3c3712ab983a4",'subjectKey无效'))
   return {
     kind: 'dialogue-window',
     subjectKey: source.subjectKey,
@@ -226,7 +227,7 @@ function normalizeDialogue(
   actorKey: string,
 ): TextOpenWorldRuntimeMemoryDialogueTurnV1[] {
   if (!Array.isArray(value) || value.length < 2 || value.length > TEXT_OPEN_WORLD_RUNTIME_MEMORY_DIALOGUE_LIMIT_V1) {
-    fail('dialogue-window', `关闭窗口必须包含2到${TEXT_OPEN_WORLD_RUNTIME_MEMORY_DIALOGUE_LIMIT_V1}条记录`)
+    fail('dialogue-window', ((sfDetailP011)=>new SfProjectCopyText("/source_d1dc69922a142f1e7076ed47",`关闭窗口必须包含2到${sfDetailP011}条记录`,{p0:sfDetailP011}))(sfCopyParameter(TEXT_OPEN_WORLD_RUNTIME_MEMORY_DIALOGUE_LIMIT_V1)))
   }
   let total = 0
   const result = value.map((turn, index) => {
@@ -235,10 +236,10 @@ function normalizeDialogue(
       'speaker', 'actorKey', 'text', 'source', 'citedKnowledgeKeys',
       'dialogueCandidateHash', 'dialogueContextManifestHash', 'dialogueRunId',
     ], `dialogue[${index}]`)
-    if (!['player', 'npc'].includes(String(source.speaker))) fail('dialogue-window', 'speaker无效')
+    if (!['player', 'npc'].includes(String(source.speaker))) fail('dialogue-window', new SfProjectCopyText("/source_2bb00d7b73254ee372ac411e",'speaker无效'))
     const speaker = source.speaker as 'player' | 'npc'
     if (!['player-input', 'ai-candidate', 'frozen-scene-fallback'].includes(String(source.source))) {
-      fail('dialogue-window', 'source无效')
+      fail('dialogue-window', new SfProjectCopyText("/source_ac2aea619a191f7bde4e4e03",'source无效'))
     }
     const turnSource = source.source as TextOpenWorldRuntimeMemoryDialogueTurnV1['source']
     if (speaker === 'player') {
@@ -246,26 +247,26 @@ function normalizeDialogue(
         || source.dialogueCandidateHash !== null || source.dialogueContextManifestHash !== null
         || source.dialogueRunId !== null
         || (Array.isArray(source.citedKnowledgeKeys) && source.citedKnowledgeKeys.length)) {
-        fail('dialogue-window', '玩家对白证据字段无效')
+        fail('dialogue-window', new SfProjectCopyText("/source_1d358a193482b07ce81e1ce6",'玩家对白证据字段无效'))
       }
     } else if (source.actorKey !== actorKey || turnSource === 'player-input') {
-      fail('dialogue-window', 'NPC对白越过当前角色作用域')
+      fail('dialogue-window', new SfProjectCopyText("/source_c666c1738c89ed6397215a1b",'NPC对白越过当前角色作用域'))
     }
     const normalizedText = text(source.text, `dialogue[${index}].text`, textOpenWorldRuntimeDialogueRecordLimitV1(speaker))
     total += normalizedText.length
     const { totalChars } = TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_WINDOW_V1
-    if (total > totalChars) fail('dialogue-window', `关闭窗口超过${totalChars}字符`)
+    if (total > totalChars) fail('dialogue-window', ((sfDetailP012)=>new SfProjectCopyText("/source_ae8548b4d938828e7d97dfbb",`关闭窗口超过${sfDetailP012}字符`,{p0:sfDetailP012}))(sfCopyParameter(totalChars)))
     const citedKnowledgeKeys = keys(source.citedKnowledgeKeys, `dialogue[${index}].citedKnowledgeKeys`, 32)
     const candidateHash = source.dialogueCandidateHash == null ? null : String(source.dialogueCandidateHash)
     const manifestHash = source.dialogueContextManifestHash == null ? null : String(source.dialogueContextManifestHash)
     const runId = source.dialogueRunId == null ? null : Number(source.dialogueRunId)
     if (turnSource === 'ai-candidate') {
       if (!candidateHash || !HASH.test(candidateHash) || !manifestHash || !HASH.test(manifestHash)) {
-        fail('dialogue-window', 'AI对白缺少候选或Manifest证据')
+        fail('dialogue-window', new SfProjectCopyText("/source_8ca5a66c6f48f3062263b215",'AI对白缺少候选或Manifest证据'))
       }
-      if (!Number.isSafeInteger(runId) || runId! < 1) fail('dialogue-window', 'AI对白缺少Run证据')
+      if (!Number.isSafeInteger(runId) || runId! < 1) fail('dialogue-window', new SfProjectCopyText("/source_d2825724c3940a358cb710f2",'AI对白缺少Run证据'))
     } else if (candidateHash != null || manifestHash != null || runId != null || citedKnowledgeKeys.length) {
-      fail('dialogue-window', '冻结回退不得伪造AI知识证据')
+      fail('dialogue-window', new SfProjectCopyText("/source_2a12c804e8be370238a5e4f1",'冻结回退不得伪造AI知识证据'))
     }
     return {
       speaker,
@@ -279,7 +280,7 @@ function normalizeDialogue(
     }
   })
   if (!result.some(turn => turn.speaker === 'player') || !result.some(turn => turn.speaker === 'npc')) {
-    fail('dialogue-window', '关闭窗口必须同时包含玩家与NPC对白')
+    fail('dialogue-window', new SfProjectCopyText("/source_12daf062ea149df2be1c0eff",'关闭窗口必须同时包含玩家与NPC对白'))
   }
   return result
 }
@@ -294,7 +295,7 @@ async function verifyDialogueEvidence(input: {
   const aiTurns = input.dialogue.filter(turn => turn.source === 'ai-candidate')
   const verifiedByRun = new Map<number, Record<string, unknown>>()
   for (const turn of aiTurns) {
-    const runId = turn.dialogueRunId ?? fail('dialogue-evidence', 'AI对白缺少Run证据')
+    const runId = turn.dialogueRunId ?? fail('dialogue-evidence', new SfProjectCopyText("/source_d2825724c3940a358cb710f2",'AI对白缺少Run证据'))
     let candidate = verifiedByRun.get(runId)
     if (!candidate) {
       let checkpoint: Awaited<ReturnType<typeof readLatestVerifiedAgentRunCheckpointV1>>
@@ -304,7 +305,7 @@ async function verifyDialogueEvidence(input: {
           maximumResumePayloadBytes: 64 * 1024,
         })
       } catch {
-        fail('dialogue-evidence', `对白Run不可验证:${runId}`)
+        fail('dialogue-evidence', ((sfDetailP013)=>new SfProjectCopyText("/source_a591fda04c2f77388fae3cb4",`对白Run不可验证:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(runId)))
       }
       if (!checkpoint || checkpoint.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId
         || checkpoint.snapshot.projection.state !== 'completed'
@@ -312,7 +313,7 @@ async function verifyDialogueEvidence(input: {
           binding.stepId === TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1
           && binding.skillId === 'prose.text-open-world-runtime-dialogue'
         ))) {
-        fail('dialogue-evidence', `对白Run不可验证:${runId}`)
+        fail('dialogue-evidence', ((sfDetailP014)=>new SfProjectCopyText("/source_a591fda04c2f77388fae3cb4",`对白Run不可验证:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(runId)))
       }
       candidate = record(checkpoint.resumePayload, `dialogueRun[${runId}].candidate`)
       if (candidate.schema !== 'storyforge.text-open-world.runtime-dialogue-candidate'
@@ -320,7 +321,7 @@ async function verifyDialogueEvidence(input: {
         || candidate.productRuntimeSessionId !== input.productRuntimeSessionId
         || candidate.selectedSceneKey !== input.selectedSceneKey
         || candidate.actorKey !== input.actorKey) {
-        fail('dialogue-evidence', `对白Run候选作用域无效:${runId}`)
+        fail('dialogue-evidence', ((sfDetailP015)=>new SfProjectCopyText("/source_88b08ab5f728c087c0fa97ef",`对白Run候选作用域无效:${sfDetailP015}`,{p0:sfDetailP015}))(sfCopyParameter(runId)))
       }
       verifiedByRun.set(runId, candidate)
     }
@@ -328,7 +329,7 @@ async function verifyDialogueEvidence(input: {
       || candidate.contextManifestHash !== turn.dialogueContextManifestHash
       || candidate.replyText !== turn.text
       || JSON.stringify(candidate.citedKnowledgeKeys) !== JSON.stringify(turn.citedKnowledgeKeys)) {
-      fail('dialogue-evidence', `对白候选与窗口证据不一致:${runId}`)
+      fail('dialogue-evidence', ((sfDetailP016)=>new SfProjectCopyText("/source_481923199c118bc167c70b8c",`对白候选与窗口证据不一致:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(runId)))
     }
   }
 }
@@ -336,7 +337,7 @@ async function verifyDialogueEvidence(input: {
 function commandIdFromEvent(event: ProductRuntimeEvent): string | null {
   if (event.commandId) return event.commandId
   try {
-    const payload = record(JSON.parse(event.payloadJson), '事件payload')
+    const payload = record(JSON.parse(event.payloadJson), new SfProjectCopyText("/source_7a3ef58bc6540dddddd161b6",'事件payload'))
     return typeof payload.commandId === 'string' ? payload.commandId : null
   } catch { return null }
 }
@@ -348,11 +349,11 @@ async function loadSurface(input: {
   actorKey: string
   terminalCommandIds: readonly string[]
 }): Promise<MemorySurfaceV1> {
-  if (!STABLE_KEY.test(input.selectedSceneKey) || !STABLE_KEY.test(input.actorKey)) fail('target', 'Scene或Actor键无效')
+  if (!STABLE_KEY.test(input.selectedSceneKey) || !STABLE_KEY.test(input.actorKey)) fail('target', new SfProjectCopyText("/source_e4914ef6e0af7de243a8ac3a",'Scene或Actor键无效'))
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
     || session.workId !== input.scope.workId || session.kind !== 'text-open-world') {
-    fail('scope', '长期记忆请求不属于当前文字开放世界实例')
+    fail('scope', new SfProjectCopyText("/source_a07e06226be8d56dec39fb4a",'长期记忆请求不属于当前文字开放世界实例'))
   }
   const [binding, state, events] = await Promise.all([
     verifyTextOpenWorldVNextSessionBindingV1(session),
@@ -360,21 +361,21 @@ async function loadSurface(input: {
     db.productRuntimeEvents.where('sessionId').equals(input.productRuntimeSessionId).sortBy('sequence'),
   ])
   const projection = parseTextOpenWorldSessionProjectionV1(state.textOpenWorld)
-  if (projection.protocol.pendingCommandId) fail('pending-command', '待处理命令期间不能关闭长期记忆窗口')
+  if (projection.protocol.pendingCommandId) fail('pending-command', new SfProjectCopyText("/source_4c0afd9754262f883bab9860",'待处理命令期间不能关闭长期记忆窗口'))
   const modules = parseTextOpenWorldModulesV1(binding.runtimePackage)
   const scenes = projectTextOpenWorldScenesV1(projection)
   const selected = scenes.status === 'ready' ? scenes.scenes.find(scene => scene.key === input.selectedSceneKey) : null
   if (!selected?.actor || selected.sourceKind !== 'actor-dialogue' || selected.actor.key !== input.actorKey) {
-    fail('target', '长期记忆必须绑定当前可见角色对白场景')
+    fail('target', new SfProjectCopyText("/source_dc3d49cc9da3f20916bdd602",'长期记忆必须绑定当前可见角色对白场景'))
   }
   const authored = modules.narrative.version === 2
     ? modules.narrative.scenes.find(scene => scene.key === input.selectedSceneKey)
     : null
-  if (!authored || authored.actorKey !== input.actorKey) fail('target', '场景与冻结角色定义不一致')
-  const actorDefinition = modules.actors.actors.find(actor => actor.key === input.actorKey) ?? fail('target', 'Actor不存在')
+  if (!authored || authored.actorKey !== input.actorKey) fail('target', new SfProjectCopyText("/source_9ae196212576742c324cdf49",'场景与冻结角色定义不一致'))
+  const actorDefinition = modules.actors.actors.find(actor => actor.key === input.actorKey) ?? fail('target', new SfProjectCopyText("/source_9a039739522905f1c1497d9c",'Actor不存在'))
   const actorState = projection.state.actors[input.actorKey]
   if (!actorState?.alive || !actorState.present || actorState.locationKey !== projection.state.map.currentLocationKey) {
-    fail('target', '目标角色已经不在当前地点')
+    fail('target', new SfProjectCopyText("/source_58dc26f2adf70a665ccb3e04",'目标角色已经不在当前地点'))
   }
   const acquired = new Set(projection.memory.actorKnowledgeByActorKey[input.actorKey] ?? [])
   const allowedClaims = new Set(authored.allowedKnowledgeClaimKeys)
@@ -395,11 +396,11 @@ async function loadSurface(input: {
   ])].sort()
   const requestedCommands = [...new Set(input.terminalCommandIds)]
   if (requestedCommands.length > 16 || requestedCommands.some(commandId => !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(commandId))) {
-    fail('terminal-window', '终态命令窗口无效')
+    fail('terminal-window', new SfProjectCopyText("/source_62d74ad2a5846db8104b4648",'终态命令窗口无效'))
   }
   const terminalEvents = requestedCommands.map(commandId => events.find(event => (
     event.type === 'text-open-world.effects.applied' && commandIdFromEvent(event) === commandId
-  )) ?? fail('terminal-window', `终态命令不存在:${commandId}`)).sort((left, right) => left.sequence - right.sequence)
+  )) ?? fail('terminal-window', ((sfDetailP017)=>new SfProjectCopyText("/source_d11582844d4199e07753390b",`终态命令不存在:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(commandId)))).sort((left, right) => left.sequence - right.sequence)
   // Parse terminal receipts now so malformed historic evidence cannot enter a model request.
   terminalEvents.forEach(event => parseTextOpenWorldEffectsAppliedEventPayloadV1(JSON.parse(event.payloadJson)))
   return {
@@ -428,20 +429,20 @@ function validateDraft(input: {
   surface: MemorySurfaceV1
   sourceDialogueKnowledgeKeys: readonly string[]
 }): void {
-  if (input.draft.subjectKey !== input.surface.actorKey) fail('subject', '候选主体不是当前角色')
+  if (input.draft.subjectKey !== input.surface.actorKey) fail('subject', new SfProjectCopyText("/source_b75ae5610ec30872370c80aa",'候选主体不是当前角色'))
   const expectedSequences = input.surface.terminalEvents.map(event => event.sequence)
   if (JSON.stringify(input.draft.coveredEventSequences) !== JSON.stringify(expectedSequences)) {
-    fail('terminal-window', '候选必须逐项覆盖调用方指定的完整终态事件窗口')
+    fail('terminal-window', new SfProjectCopyText("/source_814184d8020f633facf628da",'候选必须逐项覆盖调用方指定的完整终态事件窗口'))
   }
   const playerAllowed = new Set([...input.surface.playerKnownKnowledgeKeys, ...input.sourceDialogueKnowledgeKeys])
-  if (input.draft.playerKnowledgeKeys.some(key => !playerAllowed.has(key))) fail('player-knowledge', '候选包含玩家未知知识')
+  if (input.draft.playerKnowledgeKeys.some(key => !playerAllowed.has(key))) fail('player-knowledge', new SfProjectCopyText("/source_cd6850ae1c554226fa9d2680",'候选包含玩家未知知识'))
   if (input.sourceDialogueKnowledgeKeys.some(key => !input.draft.playerKnowledgeKeys.includes(key))) {
-    fail('player-knowledge', 'NPC在窗口中实际引用的知识必须进入玩家知识回执')
+    fail('player-knowledge', new SfProjectCopyText("/source_bf46897cc21b64bd39aa22cc",'NPC在窗口中实际引用的知识必须进入玩家知识回执'))
   }
   const actorAllowed = new Set([...playerAllowed, ...input.surface.allowedActorKnowledgeKeys])
-  if (input.draft.actorKnowledgeKeys.some(key => !actorAllowed.has(key))) fail('actor-knowledge', '候选让角色记住了双方都不知道的内容')
+  if (input.draft.actorKnowledgeKeys.some(key => !actorAllowed.has(key))) fail('actor-knowledge', new SfProjectCopyText("/source_cd0caa765fe8e6f0ce422971",'候选让角色记住了双方都不知道的内容'))
   const threads = new Set(input.surface.visibleThreadKeys)
-  if (input.draft.openThreadKeys.some(key => !threads.has(key))) fail('open-thread', '候选引用了未公开故事线程')
+  if (input.draft.openThreadKeys.some(key => !threads.has(key))) fail('open-thread', new SfProjectCopyText("/source_76b30d9643886bb9d6bb54b7",'候选引用了未公开故事线程'))
 
   const visibleKnowledge = new Set(playerAllowed)
   const summary = normalizedLeakText(input.draft.summary)
@@ -450,12 +451,12 @@ function validateDraft(input: {
     for (const phrase of [entry.key, entry.title, entry.content]) {
       const minimum = STABLE_KEY.test(phrase) ? 8 : phrase.includes('.') ? 8 : 6
       if (phraseLength(phrase) >= minimum && summary.includes(normalizedLeakText(phrase))) {
-        fail('knowledge-leak', '记忆摘要包含玩家仍未知的冻结知识原文')
+        fail('knowledge-leak', new SfProjectCopyText("/source_5832c1b9b8f24fd2ea5364d1",'记忆摘要包含玩家仍未知的冻结知识原文'))
       }
     }
   }
   if (/\b(?:knowledge|actor|quest|scene|storyline)\.[a-z0-9._:-]+\b/i.test(input.draft.summary)) {
-    fail('stable-key-leak', '面向玩家的记忆摘要不得包含内部稳定键')
+    fail('stable-key-leak', new SfProjectCopyText("/source_6d8ca40cffe5ee38a62d2415",'面向玩家的记忆摘要不得包含内部稳定键'))
   }
 }
 
@@ -512,7 +513,7 @@ async function commitMemoryEvent(input: {
   payload: TextOpenWorldMemoryCommittedEventPayloadV1
 }): Promise<TextOpenWorldMemoryCommitReceiptV1> {
   const previewSession = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
-  if (!previewSession || previewSession.kind !== 'text-open-world') fail('scope', '文字开放世界Session不存在')
+  if (!previewSession || previewSession.kind !== 'text-open-world') fail('scope', new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(previewSession)
   return db.transaction('rw', [
     db.productRuntimeSessions, db.productRuntimeEvents, db.productReleases, db.productBuilds,
@@ -520,7 +521,7 @@ async function commitMemoryEvent(input: {
   ], async () => {
     const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
     if (!session || session.kind !== 'text-open-world' || session.projectId !== input.scope.projectId
-      || session.worldId !== input.scope.worldId || session.workId !== input.scope.workId) fail('scope', 'Session所有权已经变化')
+      || session.worldId !== input.scope.worldId || session.workId !== input.scope.workId) fail('scope', new SfProjectCopyText("/source_45bc13352ad6d5f4cd0160d1",'Session所有权已经变化'))
     await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen: binding.formal })
     const events = await db.productRuntimeEvents.where('sessionId').equals(input.productRuntimeSessionId).sortBy('sequence')
     const existing = events.find(event => event.type === 'text-open-world.memory.committed'
@@ -531,7 +532,7 @@ async function commitMemoryEvent(input: {
         || existingPayload.candidateHash !== input.payload.candidateHash
         || existingPayload.contextManifestHash !== input.payload.contextManifestHash
         || existingPayload.adoptionHash !== input.payload.adoptionHash) {
-        fail('idempotency-conflict', '同一对白窗口已经绑定另一份长期记忆候选')
+        fail('idempotency-conflict', new SfProjectCopyText("/source_2d6cf07c34ce39c7a04ce877",'同一对白窗口已经绑定另一份长期记忆候选'))
       }
       const replayed = replayProductRuntimeEvents(JSON.parse(session.initialStateJson), events, existing.sequence)
       return {
@@ -542,17 +543,17 @@ async function commitMemoryEvent(input: {
       }
     }
     assertTextOpenWorldRuntimeNewWorkV1(binding.formal.runtimePackage, '新增长期记忆事件')
-    if (session.status !== 'active') fail('session-status', '只有active Session可以写入长期记忆')
+    if (session.status !== 'active') fail('session-status', new SfProjectCopyText("/source_830a5d83b2d6e49b7f3a56bf",'只有active Session可以写入长期记忆'))
     const current = replayProductRuntimeEvents(JSON.parse(session.initialStateJson), events)
     const stateHash = await hashProductRuntimeStateV1(current)
     if (current.lastSequence !== input.expectedBaseSequence || stateHash !== input.expectedBaseStateHash) {
-      fail('stale', '对话窗口之后Session已经推进，请在当前场景重新形成记忆')
+      fail('stale', new SfProjectCopyText("/source_e6a97c9270ccb2637963c2c3",'对话窗口之后Session已经推进，请在当前场景重新形成记忆'))
     }
     const projection = parseTextOpenWorldSessionProjectionV1(current.textOpenWorld)
-    if (projection.protocol.pendingCommandId) fail('pending-command', '待处理命令期间不能写入长期记忆')
+    if (projection.protocol.pendingCommandId) fail('pending-command', new SfProjectCopyText("/source_d7f5b94e6596a96c14777925",'待处理命令期间不能写入长期记忆'))
     const { adoptionHash, ...payloadWithoutAdoption } = input.payload
     if (await createTextOpenWorldMemoryAdoptionHashV1(payloadWithoutAdoption) !== adoptionHash) {
-      fail('adoption-hash', '长期记忆采用Hash无效')
+      fail('adoption-hash', new SfProjectCopyText("/source_c7107cf69fd033eff47d9b33",'长期记忆采用Hash无效'))
     }
     const sequence = current.lastSequence + 1
     const event: ProductRuntimeEvent = {
@@ -596,7 +597,7 @@ export async function generateAndCommitTextOpenWorldRuntimeMemoryV1(input: {
 }): Promise<TextOpenWorldRuntimeMemoryPresentationV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }), dialogue: structuredClone(input.dialogue), ...(input.terminalCommandIds === undefined ? {} : { terminalCommandIds: [...input.terminalCommandIds] }) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
-  if (!input.runAI && !input.aiConfig) fail('provider', '缺少AI配置')
+  if (!input.runAI && !input.aiConfig) fail('provider', new SfProjectCopyText("/source_c34360aa3b13e5cabdcab889",'缺少AI配置'))
   const terminalCommandIds = [...new Set(input.terminalCommandIds ?? [])]
   const initialSurface = await loadSurface({
     scope: input.scope,
@@ -618,7 +619,7 @@ export async function generateAndCommitTextOpenWorldRuntimeMemoryV1(input: {
   )))].sort()
   const actorAllowed = new Set(initialSurface.allowedActorKnowledgeKeys)
   if (sourceDialogueKnowledgeKeys.some(key => !actorAllowed.has(key))) {
-    fail('dialogue-evidence', '对白窗口引用了角色在本场景不可声明的知识')
+    fail('dialogue-evidence', new SfProjectCopyText("/source_d283d14b8a7b7fe6849cdb7b",'对白窗口引用了角色在本场景不可声明的知识'))
   }
   const sourceDialogueHash = await hashCanonicalValue({
     version: 1,
@@ -630,7 +631,7 @@ export async function generateAndCommitTextOpenWorldRuntimeMemoryV1(input: {
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
   })
-  const runtime = boundary.scope.runtime ?? fail('scope', '运行边界缺少runtime')
+  const runtime = boundary.scope.runtime ?? fail('scope', new SfProjectCopyText("/source_9d12cf7e7db99c29c5f5c321",'运行边界缺少runtime'))
   const objective = `压缩${initialSurface.actorName}与玩家的已关闭对话窗口，并写入最小长期记忆。`
   const contract = await createTextOpenWorldRuntimeAIRunContractV1({
     skillId: 'prose.text-open-world-runtime-memory', objective,
@@ -681,7 +682,7 @@ export async function generateAndCommitTextOpenWorldRuntimeMemoryV1(input: {
       bindingHash: preflight.evidence.promptHash,
     })
     const executionBinding = contract.executionBindings.find(item => item.stepId === TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1)
-      ?? fail('contract', 'RunContract缺少memory执行绑定')
+      ?? fail('contract', new SfProjectCopyText("/source_9d86b4bf03faa753d587ffe2",'RunContract缺少memory执行绑定'))
     const output = input.runAI
       ? await input.runAI(messages, input.signal)
       : await executeTextOpenWorldRuntimeAISkillV1({

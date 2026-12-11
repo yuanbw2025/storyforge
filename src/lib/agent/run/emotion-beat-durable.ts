@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import type { AIConfig, Chapter, ChatMessage, EmotionBeat, OutlineNode, WorkspaceScope } from '../../types'
@@ -71,9 +72,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw ((sfErrorP03) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP03}字段不在允许闭集。`, {p0: sfErrorP03}))(`${(label)}`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP03}字段不在允许闭集。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   }
 }
 
@@ -82,7 +83,7 @@ function parseBeat(value: unknown, index: number): EmotionBeat {
     throw ((sfErrorP02) => new SfProjectCopyError("/source_8c84c571ba43691df201628f", `情感节拍 ${sfErrorP02} 不是对象。`, {p0: sfErrorP02}))(`${(index + 1)}`)
   }
   const row = value as Record<string, unknown>
-  assertExactKeys(row, BEAT_KEYS, `情感节拍 ${index + 1} `)
+  assertExactKeys(row, BEAT_KEYS, ((sfDetailP0)=>new SfProjectCopyText("/source_82fec3bf3b774538af4c51e2",`情感节拍 ${sfDetailP0} `,{p0:sfDetailP0}))(sfCopyParameter(index + 1)))
   if (BEAT_KEYS.some(key => typeof row[key] !== 'string' || !row[key].trim())) {
     throw ((sfErrorP0) => new SfProjectCopyError("/source_14f35650261049a7acb58590", `情感节拍 ${sfErrorP0} 字段必须是非空字符串。`, {p0: sfErrorP0}))(`${(index + 1)}`)
   }
@@ -103,7 +104,7 @@ export function parseEmotionBeatCandidateDraftV1(output: string): Pick<EmotionBe
     throw new SfProjectCopyError("/source_0d7d6b7595fae0d730fa2bc5", '情感节拍模型输出必须是 JSON 对象。')
   }
   const row = parsed as Record<string, unknown>
-  assertExactKeys(row, ['overallArc', 'beats'], '情感节拍候选 ')
+  assertExactKeys(row, ['overallArc', 'beats'], new SfProjectCopyText("/source_3c2d7691271f4d48ac1b2802",'情感节拍候选 '))
   if (typeof row.overallArc !== 'string' || !row.overallArc.trim() || !Array.isArray(row.beats)) {
     throw new SfProjectCopyError("/source_78af57f85bff6061412c75b1", '情感节拍候选结构无效。')
   }
@@ -174,7 +175,7 @@ async function parseCandidate(value: unknown): Promise<EmotionBeatCandidateV1> {
     'chapterTitle', 'contextManifestHash', 'contextInputHash', 'sourceBaselineHash',
     'baselineHash', 'overallArc', 'beats', 'candidateHash',
   ]
-  assertExactKeys(row, keys, '情感节拍候选 ')
+  assertExactKeys(row, keys, new SfProjectCopyText("/source_3c2d7691271f4d48ac1b2802",'情感节拍候选 '))
   if (
     row.version !== 1 || row.kind !== 'emotion-beat-candidate' || row.portable !== false
     || !Number.isInteger(row.projectId) || !Number.isInteger(row.chapterId) || !Number.isInteger(row.outlineNodeId)
@@ -198,7 +199,7 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'emotion-beat-adoption-intent') {
     const row = value as Record<string, any>
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '情感节拍采纳意图 ')
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], new SfProjectCopyText("/source_0b7228cbe33c63220da8041d",'情感节拍采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) throw new SfProjectCopyError("/source_4677af91779d2cc50fb75b31", '情感节拍采纳意图无效。')
     const candidate = await parseCandidate(row.candidate)
     const body = { version: 1 as const, kind: 'emotion-beat-adoption-intent' as const, portable: false as const, candidate }

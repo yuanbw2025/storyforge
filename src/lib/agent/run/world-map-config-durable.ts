@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat, resolveRequestConfig } from '../../ai/client'
@@ -96,9 +97,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(`${(label)}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   }
 }
 
@@ -287,7 +288,7 @@ async function parseCandidate(value: unknown): Promise<WorldMapConfigCandidateV1
     'contextManifestHash', 'contextInputHash', 'promptTemplateHash', 'promptHash',
     'modelOutputHash', 'mapConfig', 'mapConfigJSON', 'mapConfigHash', 'candidateHash',
   ] as const
-  assertExactKeys(row, keys, '世界地图候选')
+  assertExactKeys(row, keys, new SfProjectCopyText("/source_fb40bb05a87a74540564523e",'世界地图候选'))
   if (
     row.version !== 1
     || row.kind !== 'world-map-config-candidate'
@@ -322,7 +323,7 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'world-map-config-adoption-intent') {
     const row = value as Record<string, any>
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '世界地图采纳意图')
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], new SfProjectCopyText("/source_0f1bd0324dc48e123766dbf4",'世界地图采纳意图'))
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) throw new SfProjectCopyError("/source_56d97940ec64748c2cbfea71", '世界地图采纳意图无效。')
     const candidate = await parseCandidate(row.candidate)
     const body = { version: 1 as const, kind: 'world-map-config-adoption-intent' as const, portable: false as const, candidate }

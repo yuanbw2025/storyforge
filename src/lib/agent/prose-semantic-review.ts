@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ChatMessage } from '../types'
 import type { ChatResult } from '../ai/client'
@@ -134,16 +135,16 @@ function parseJsonObject(raw: string): Record<string, unknown> {
   return parsed as Record<string, unknown>
 }
 
-function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(record: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(record)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP012, sfErrorP13) => new SfProjectCopyError("/source_c8042c56b02ecc9d64f2e99f", `${sfErrorP012} 字段必须严格为 ${sfErrorP13}。`, {p0: sfErrorP012, p1: sfErrorP13}))(`${(label)}`, `${(keys.join('、'))}`)
+    throw ((sfErrorP012, sfErrorP13) => new SfProjectCopyError("/source_c8042c56b02ecc9d64f2e99f", `${sfErrorP012} 字段必须严格为 ${sfErrorP13}。`, {p0: sfErrorP012, p1: sfErrorP13}))(sfCopyParameter(label), `${(keys.join('、'))}`)
   }
 }
 
-function nonEmptyString(value: unknown, label: string, _max: number): string {
+function nonEmptyString(value: unknown, label: string | SfProjectCopyFragment, _max: number): string {
   if (typeof value !== 'string' || !value.trim()) {
-    throw ((sfErrorP011) => new SfProjectCopyError("/source_18c52aaa62390ffa6533a620", `${sfErrorP011} 必须是非空文本。`, {p0: sfErrorP011}))(`${(label)}`)
+    throw ((sfErrorP011) => new SfProjectCopyError("/source_18c52aaa62390ffa6533a620", `${sfErrorP011} 必须是非空文本。`, {p0: sfErrorP011}))(sfCopyParameter(label))
   }
   return value.trim()
 }
@@ -177,7 +178,7 @@ function parseIssues(input: {
     exactKeys(
       record,
       ['code', 'severity', 'candidateQuote', 'evidence', 'reason', 'revisionInstruction', 'autoRevisable'],
-      `语义评审 issues[${index}]`,
+      ((sfDetailP0)=>new SfProjectCopyText("/source_bc8597d97dc33a4a1c39f676",`语义评审 issues[${sfDetailP0}]`,{p0:sfDetailP0}))(sfCopyParameter(index)),
     )
     const code = nonEmptyString(record.code, `issues[${index}].code`, 80)
     if (!PROSE_SEMANTIC_ISSUE_CODES_V1.includes(code as ProseSemanticIssueCodeV1)) {
@@ -296,7 +297,7 @@ async function createReviewArtifact(input: {
   now: number
 }): Promise<ProseSemanticReviewArtifactV1> {
   const parsed = parseJsonObject(input.raw)
-  exactKeys(parsed, ['issues'], '语义评审根对象')
+  exactKeys(parsed, ['issues'], new SfProjectCopyText("/source_54ae8674f29238f909a0bbc9",'语义评审根对象'))
   const issues = parseIssues({
     value: parsed.issues,
     candidateText: input.candidateText,

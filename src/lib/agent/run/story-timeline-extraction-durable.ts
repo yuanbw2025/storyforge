@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
@@ -171,9 +172,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw ((sfErrorP010) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP010}字段不在允许闭集。`, {p0: sfErrorP010}))(`${(label)}`)
+    throw ((sfErrorP010) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP010}字段不在允许闭集。`, {p0: sfErrorP010}))(sfCopyParameter(label))
   }
 }
 
@@ -399,7 +400,7 @@ function parseStableTimeline(value: unknown): StableTimelineRowV1[] {
     assertExactKeys(row, [
       'id', 'title', 'storyTime', 'importance', 'description',
       'chapterId', 'chapterTitle', 'order', 'createdAt',
-    ], '故事年表基线 ')
+    ], new SfProjectCopyText("/source_ea99e2d6d2346298162ba206",'故事年表基线 '))
     if (
       !Number.isInteger(row.id) || (row.id as number) <= 0
       || typeof row.title !== 'string' || !row.title.trim()
@@ -423,7 +424,7 @@ async function parsePlan(value: unknown): Promise<StoryTimelineExtractionPlanV1>
     'version', 'kind', 'portable', 'projectId', 'workId', 'promptTemplateHash',
     'originalTimeline', 'originalTimelineHash', 'chapterSourceHash',
     'targetChapterIds', 'chunks', 'planHash',
-  ], '故事年表提取计划 ')
+  ], new SfProjectCopyText("/source_7609468b727bc380f75f7dc3",'故事年表提取计划 '))
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-plan' || row.portable !== false
     || !Number.isInteger(row.projectId) || row.projectId <= 0
@@ -445,7 +446,7 @@ async function parsePlan(value: unknown): Promise<StoryTimelineExtractionPlanV1>
     assertExactKeys(chunk, [
       'callIndex', 'chapterId', 'chapterTitle', 'chapterOrder',
       'chunkIndex', 'chunkCount', 'chunkHash', 'contextManifestHash',
-    ], '故事年表分块 ')
+    ], new SfProjectCopyText("/source_97e2bfccdf3aafec738a190f",'故事年表分块 '))
     if (
       chunk.callIndex !== index
       || !Number.isInteger(chunk.chapterId) || (chunk.chapterId as number) <= 0
@@ -487,7 +488,7 @@ function parseCandidateItems(value: unknown, plan: StoryTimelineExtractionPlanV1
     const row = item as Record<string, unknown>
     assertExactKeys(row, [
       'title', 'storyTime', 'importance', 'description', 'chapterId', 'chapterTitle',
-    ], '故事年表候选 ')
+    ], new SfProjectCopyText("/source_3339b63a967498b0751aef98",'故事年表候选 '))
     const parsed = parseStoryEvents(JSON.stringify([{
       title: row.title,
       storyTime: row.storyTime,
@@ -506,7 +507,7 @@ function parseCandidateItems(value: unknown, plan: StoryTimelineExtractionPlanV1
 function parseCallEvidence(value: unknown, index: number): StoryTimelineExtractionCallEvidenceV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_aa608e36afd217987026d582", '故事年表调用证据无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], '故事年表调用证据 ')
+  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], new SfProjectCopyText("/source_226b2e8635065aa16c476e4a",'故事年表调用证据 '))
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
     throw new SfProjectCopyError("/source_c969a2a14d7aecab34f52e03", '故事年表调用证据不完整。')
   }
@@ -516,7 +517,7 @@ function parseCallEvidence(value: unknown, index: number): StoryTimelineExtracti
 async function parseProgress(value: unknown): Promise<StoryTimelineExtractionProgressV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_5014943fd7cb9bbbad3b4772", '故事年表提取进度无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], '故事年表提取进度 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], new SfProjectCopyText("/source_1ef83122e38ec0f6565b0492",'故事年表提取进度 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-progress' || row.portable !== false
@@ -536,7 +537,7 @@ async function parseProgress(value: unknown): Promise<StoryTimelineExtractionPro
 async function parseCandidate(value: unknown): Promise<StoryTimelineExtractionCandidateV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_019303143f6992a2c41d3933", '故事年表候选检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], '故事年表候选 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], new SfProjectCopyText("/source_3339b63a967498b0751aef98",'故事年表候选 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-candidate' || row.portable !== false
@@ -577,7 +578,7 @@ function parseFormalRow(
   const row = value as Record<string, unknown>
   assertExactKeys(row, [
     'title', 'storyTime', 'importance', 'description', 'chapterId', 'chapterTitle', 'order',
-  ], '故事年表正式行 ')
+  ], new SfProjectCopyText("/source_3d0a84a9c500dd55400962c5",'故事年表正式行 '))
   const parsed = parseStoryEvents(JSON.stringify([{
     title: row.title,
     storyTime: row.storyTime,
@@ -617,7 +618,7 @@ async function parseAdoptionProgress(value: unknown): Promise<StoryTimelineExtra
   assertExactKeys(row, [
     'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalChapters',
     'nextChapterIndex', 'appliedChapterHashes', 'intentHash', 'progressHash',
-  ], '故事年表采纳进度 ')
+  ], new SfProjectCopyText("/source_f338d99e7a2ace3e4999a080",'故事年表采纳进度 '))
   const candidate = await parseCandidate(row.candidate)
   if (
     row.version !== 1 || row.kind !== 'story-timeline-extraction-adoption-progress' || row.portable !== false
@@ -635,7 +636,7 @@ async function parseAdoptionProgress(value: unknown): Promise<StoryTimelineExtra
   const formalChapters = row.formalChapters.map((item: unknown, chapterIndex: number) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw new SfProjectCopyError("/source_3909305ab1e420717b001bdb", '故事年表正式章节无效。')
     const chapter = item as Record<string, any>
-    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], '故事年表正式章节 ')
+    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], new SfProjectCopyText("/source_4f26b10cf347bed9d04993a8",'故事年表正式章节 '))
     if (chapter.chapterId !== candidate.plan.targetChapterIds[chapterIndex] || !Array.isArray(chapter.rows) || !isHash(chapter.rowsHash)) {
       throw new SfProjectCopyError("/source_b5c5371b48d14a88077a4a2f", '故事年表正式章节不完整。')
     }

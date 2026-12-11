@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import Dexie from 'dexie'
@@ -160,10 +161,10 @@ function sameValue(left: unknown, right: unknown): boolean {
   return canonicalStringify(left) === canonicalStringify(right)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP05) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP05}字段不在允许闭集。`, {p0: sfErrorP05}))(`${(label)}`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP05}字段不在允许闭集。`, {p0: sfErrorP05}))(sfCopyParameter(label))
   }
 }
 
@@ -384,7 +385,7 @@ function contract(input: {
 function assertItem(value: unknown): asserts value is ImpactRemediationItemV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d8e0a264708f8deaf8d9bb50", '年表重建影响项无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['id', 'nodeId', 'kind', 'table', 'recordId', 'action', 'mode', 'reason', 'dependencyNodeIds'], '年表重建影响项 ')
+  exactKeys(row, ['id', 'nodeId', 'kind', 'table', 'recordId', 'action', 'mode', 'reason', 'dependencyNodeIds'], new SfProjectCopyText("/source_8853a8267bf1dd26385652ac",'年表重建影响项 '))
   if (typeof row.id !== 'string' || typeof row.nodeId !== 'string' || row.kind !== 'timeline-event'
     || row.table !== 'storyTimelineEvents' || !Number.isInteger(row.recordId)
     || row.action !== 'review-derived-state' || row.mode !== 'author-confirmed'
@@ -400,7 +401,7 @@ function assertTargetBaseline(value: unknown): asserts value is TargetTimelineBa
   exactKeys(row, [
     'id', 'title', 'storyTime', 'importance', 'description',
     'chapterId', 'chapterTitle', 'order', 'createdAt',
-  ], '年表目标 baseline ')
+  ], new SfProjectCopyText("/source_493eff9e3468ff363b57f2e5",'年表目标 baseline '))
   if (!Number.isInteger(row.id) || (row.id as number) < 1
     || typeof row.title !== 'string' || !row.title.trim()
     || typeof row.storyTime !== 'string'
@@ -424,7 +425,7 @@ async function parseCandidate(value: unknown): Promise<ImpactStoryTimelineRegene
     'contextManifestHash', 'contextInputHash', 'sourceContextHash',
     'promptTemplateHash', 'promptHash', 'modelOutputHash', 'allowedEvidenceRefs',
     'result', 'resultHash', 'candidateHash',
-  ], '年表重建候选 ')
+  ], new SfProjectCopyText("/source_a321feb7e830f563742e947e",'年表重建候选 '))
   if (row.version !== 1 || row.kind !== 'impact-story-timeline-regeneration-candidate' || row.portable !== false
     || ![
       row.projectId, row.worldId, row.workId, row.sourceChapterId,
@@ -446,7 +447,7 @@ async function parseCandidate(value: unknown): Promise<ImpactStoryTimelineRegene
     throw new SfProjectCopyError("/source_50f069a963cf50701916b0c0", '年表重建依赖证明 hash 不匹配。')
   }
   if (!row.lineage || typeof row.lineage !== 'object' || Array.isArray(row.lineage)) throw new SfProjectCopyError("/source_e7d14c6a436f6ede04635eff", '年表重建 lineage 无效。')
-  exactKeys(row.lineage, ['replanRunId', 'replanReceiptHash', 'replanOutputHash', 'planHash', 'graphHash', 'itemId'], '年表重建 lineage ')
+  exactKeys(row.lineage, ['replanRunId', 'replanReceiptHash', 'replanOutputHash', 'planHash', 'graphHash', 'itemId'], new SfProjectCopyText("/source_0bf84a9ac5315af9e8918a3b",'年表重建 lineage '))
   if (!Number.isInteger(row.lineage.replanRunId)
     || ![row.lineage.replanReceiptHash, row.lineage.replanOutputHash, row.lineage.planHash, row.lineage.graphHash].every(isHash)
     || row.lineage.itemId !== row.item.id || row.targetEventId !== row.item.recordId
@@ -470,7 +471,7 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'impact-story-timeline-regeneration-adoption-intent') {
     const row = value as Record<string, any>
-    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'formal', 'formalHash', 'intentHash'], '年表重建采纳意图 ')
+    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'formal', 'formalHash', 'intentHash'], new SfProjectCopyText("/source_5a687941cd734ba75b545048",'年表重建采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !row.formal || !isHash(row.formalHash) || !isHash(row.intentHash)) {
       throw new SfProjectCopyError("/source_7d442a684f27e466d5328917", '年表重建采纳意图不完整。')
     }

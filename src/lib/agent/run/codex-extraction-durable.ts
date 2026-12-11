@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
@@ -202,9 +203,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw ((sfErrorP09) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP09}字段不在允许闭集。`, {p0: sfErrorP09}))(`${(label)}`)
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP09}字段不在允许闭集。`, {p0: sfErrorP09}))(sfCopyParameter(label))
   }
 }
 
@@ -492,7 +493,7 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
     'gatewaySelectorHash', 'gatewayTraceHash', 'gatewayPacket', 'baseline', 'baselineHash',
     'chunks', 'planHash', ...(Object.prototype.hasOwnProperty.call(row, 'requestBinding') ? ['requestBinding'] : []),
     ...(Object.prototype.hasOwnProperty.call(row, 'instructionLanguage') ? ['instructionLanguage'] : []),
-  ], 'Codex 提取计划 ')
+  ], new SfProjectCopyText("/source_f5711e316548e17bff54d177",'Codex 提取计划 '))
   if (Object.prototype.hasOwnProperty.call(row, 'instructionLanguage')) parseCodexInstructionLanguageV1(row.instructionLanguage)
   if (
     row.version !== 1 || row.kind !== 'codex-extraction-plan' || row.portable !== false
@@ -522,19 +523,19 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
   }
   assertExactKeys(row.request, [
     'categoryId', 'worldGroupId', 'sourceText', 'supplementTags', 'operation', 'authorRequest',
-  ], 'Codex 候选请求 ')
+  ], new SfProjectCopyText("/source_7de86bc3921867b07c08a941",'Codex 候选请求 '))
   const request = normalizeRequest(row.request as CodexExtractionRequestV1)
   if (!sameValue(request, row.request)) throw new SfProjectCopyError("/source_91ef50baf6a44f6caa592872", 'Codex 提取请求未规范化。')
   if (await hashCanonicalValue({ sourceText: request.sourceText }) !== row.sourceTextHash) {
     throw new SfProjectCopyError("/source_dcb6b7d2a0b7dde5955e1f14", 'Codex 原文来源 hash 不匹配。')
   }
   const baseline = row.baseline as Record<string, unknown>
-  assertExactKeys(baseline, ['category', 'entries'], 'Codex 提取基线 ')
+  assertExactKeys(baseline, ['category', 'entries'], new SfProjectCopyText("/source_1af6ee5edf94ceb607dafdda",'Codex 提取基线 '))
   if (!baseline.category || typeof baseline.category !== 'object' || Array.isArray(baseline.category) || !Array.isArray(baseline.entries)) {
     throw new SfProjectCopyError("/source_b30509592e8c1ff4f54b4cb9", 'Codex 提取基线不完整。')
   }
   const category = baseline.category as Record<string, unknown>
-  assertExactKeys(category, ['id', 'ragDocumentId', 'name', 'icon', 'domain', 'builtInKey', 'fieldSchema', 'fields', 'updatedAt'], 'Codex 分类基线 ')
+  assertExactKeys(category, ['id', 'ragDocumentId', 'name', 'icon', 'domain', 'builtInKey', 'fieldSchema', 'fields', 'updatedAt'], new SfProjectCopyText("/source_bf4799267ec0adb5a4702787",'Codex 分类基线 '))
   if (
     category.id !== request.categoryId || !isPortableResourceUidV1(category.ragDocumentId, 'codex-category')
     || typeof category.name !== 'string' || !category.name.trim()
@@ -556,7 +557,7 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
       'importance', 'cultivationSystemId', 'cultivationStageId', 'importantLocationId', 'order',
       'origin', 'sourceEvidenceQuotes', 'sourceContentHash', 'producerRunId', 'producerCandidateHash',
       'worldGroupId', 'worldId', 'createdAt', 'updatedAt',
-    ], 'Codex 原始词条 ')
+    ], new SfProjectCopyText("/source_fbc416836ee1cf06cefab0ed",'Codex 原始词条 '))
     if (
       !Number.isInteger(entry.id) || (entry.id as number) <= 0
       || !isPortableResourceUidV1(entry.ragDocumentId, 'codex-entry')
@@ -581,7 +582,7 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
   const chunks = row.chunks.map((value: unknown, index: number) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP05) => new SfProjectCopyError("/source_fecb774445f4c829bae76eb3", `Codex 提取分块 ${sfErrorP05} 无效。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const chunk = value as Record<string, unknown>
-    assertExactKeys(chunk, ['callIndex', 'chunkIndex', 'chunkCount', 'chunkHash'], 'Codex 提取分块 ')
+    assertExactKeys(chunk, ['callIndex', 'chunkIndex', 'chunkCount', 'chunkHash'], new SfProjectCopyText("/source_3a99591ebc25039cc9df4d6b",'Codex 提取分块 '))
     if (chunk.callIndex !== index || chunk.chunkIndex !== index || chunk.chunkCount !== row.chunks.length || !isHash(chunk.chunkHash)) {
       throw ((sfErrorP04) => new SfProjectCopyError("/source_984d4bd2abe2449d8ba76401", `Codex 提取分块 ${sfErrorP04} 不完整。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
@@ -595,7 +596,7 @@ async function parsePlan(value: unknown): Promise<CodexExtractionPlanV1> {
 function parseCallEvidence(value: unknown, index: number): CodexExtractionCallEvidenceV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_18359303b704b9cf8d63419d", 'Codex 提取调用证据无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], 'Codex 提取调用证据 ')
+  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], new SfProjectCopyText("/source_ed7c29ef320f721ddd89b3a4",'Codex 提取调用证据 '))
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
     throw new SfProjectCopyError("/source_a0322c86c42be271c6e5dabd", 'Codex 提取调用证据不完整。')
   }
@@ -605,7 +606,7 @@ function parseCallEvidence(value: unknown, index: number): CodexExtractionCallEv
 async function parseProgress(value: unknown): Promise<CodexExtractionProgressV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_15380863cae44603d63dbfa7", 'Codex 提取进度检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], 'Codex 提取进度 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], new SfProjectCopyText("/source_7f2067509ea47e9e8a09b98a",'Codex 提取进度 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'codex-extraction-progress' || row.portable !== false
@@ -632,7 +633,7 @@ async function parseProgress(value: unknown): Promise<CodexExtractionProgressV1>
 async function parseCandidate(value: unknown): Promise<CodexExtractionCandidateV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_8f7be5c8c757328b5f112d56", 'Codex 提取候选检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'entries', 'candidateHash'], 'Codex 提取候选 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'entries', 'candidateHash'], new SfProjectCopyText("/source_ae117a1de78d2e058fed5632",'Codex 提取候选 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'codex-extraction-candidate' || row.portable !== false
@@ -704,7 +705,7 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
   }
   if (kind !== 'codex-extraction-adoption-intent') throw new SfProjectCopyError("/source_9a482e6bb1b894cc99cb48ff", 'Codex 提取检查点类型无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'intentHash'], 'Codex 采纳意图 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'intentHash'], new SfProjectCopyText("/source_45e3406c3fdc38c2a34cfe7e",'Codex 采纳意图 '))
   if (
     row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
     || !Array.isArray(row.formalItems) || !isHash(row.intentHash)

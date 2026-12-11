@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 /**
  * Voronoi 地图 AI 适配器
@@ -255,34 +256,34 @@ function assertExactObjectKeys(
   value: unknown,
   allowed: readonly string[],
   required: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): asserts value is Record<string, unknown> {
-  if (!isRecord(value)) throw ((sfErrorP013) => new SfProjectCopyError("/source_0d85470a09df3b24681890a1", `${sfErrorP013}必须是对象。`, {p0: sfErrorP013}))(`${(label)}`)
+  if (!isRecord(value)) throw ((sfErrorP013) => new SfProjectCopyError("/source_0d85470a09df3b24681890a1", `${sfErrorP013}必须是对象。`, {p0: sfErrorP013}))(sfCopyParameter(label))
   const keys = Object.keys(value)
   const unknown = keys.find(key => !allowed.includes(key))
   const missing = required.find(key => !Object.prototype.hasOwnProperty.call(value, key))
-  if (unknown) throw ((sfErrorP012, sfErrorP15) => new SfProjectCopyError("/source_9debfccf52c15e9d740bcd24", `${sfErrorP012}包含未允许字段 ${sfErrorP15}。`, {p0: sfErrorP012, p1: sfErrorP15}))(`${(label)}`, `${(unknown)}`)
-  if (missing) throw ((sfErrorP011, sfErrorP14) => new SfProjectCopyError("/source_88fb63c157787f8361a20983", `${sfErrorP011}缺少字段 ${sfErrorP14}。`, {p0: sfErrorP011, p1: sfErrorP14}))(`${(label)}`, `${(missing)}`)
+  if (unknown) throw ((sfErrorP012, sfErrorP15) => new SfProjectCopyError("/source_9debfccf52c15e9d740bcd24", `${sfErrorP012}包含未允许字段 ${sfErrorP15}。`, {p0: sfErrorP012, p1: sfErrorP15}))(sfCopyParameter(label), `${(unknown)}`)
+  if (missing) throw ((sfErrorP011, sfErrorP14) => new SfProjectCopyError("/source_88fb63c157787f8361a20983", `${sfErrorP011}缺少字段 ${sfErrorP14}。`, {p0: sfErrorP011, p1: sfErrorP14}))(sfCopyParameter(label), `${(missing)}`)
 }
 
-function strictNumber(value: unknown, label: string, min: number, max: number, integer = false): number {
+function strictNumber(value: unknown, label: string | SfProjectCopyFragment, min: number, max: number, integer = false): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
-    throw ((sfErrorP010) => new SfProjectCopyError("/source_cd8970f303ec50c78269cfdc", `${sfErrorP010}超出允许范围。`, {p0: sfErrorP010}))(`${(label)}`)
+    throw ((sfErrorP010) => new SfProjectCopyError("/source_cd8970f303ec50c78269cfdc", `${sfErrorP010}超出允许范围。`, {p0: sfErrorP010}))(sfCopyParameter(label))
   }
   return value
 }
 
-function strictText(value: unknown, label: string, max = 100): string {
+function strictText(value: unknown, label: string | SfProjectCopyFragment, max = 100): string {
   if (typeof value !== 'string' || value.trim().length < 1 || value.trim().length > max) {
-    throw ((sfErrorP09, sfErrorP13) => new SfProjectCopyError("/source_28e505b03ab6b8d704ea15dc", `${sfErrorP09}必须是 1～${sfErrorP13} 字符的非空字符串。`, {p0: sfErrorP09, p1: sfErrorP13}))(`${(label)}`, `${(max)}`)
+    throw ((sfErrorP09, sfErrorP13) => new SfProjectCopyError("/source_28e505b03ab6b8d704ea15dc", `${sfErrorP09}必须是 1～${sfErrorP13} 字符的非空字符串。`, {p0: sfErrorP09, p1: sfErrorP13}))(sfCopyParameter(label), `${(max)}`)
   }
   return value.trim()
 }
 
-function strictNames(value: unknown, label: string, max: number): string[] {
-  if (!Array.isArray(value) || value.length > max) throw ((sfErrorP08, sfErrorP12) => new SfProjectCopyError("/source_2d36952af7efadb07ff15485", `${sfErrorP08}必须是不超过 ${sfErrorP12} 项的数组。`, {p0: sfErrorP08, p1: sfErrorP12}))(`${(label)}`, `${(max)}`)
-  const names = value.map((item, index) => strictText(item, `${label}[${index}]`))
-  if (new Set(names).size !== names.length) throw ((sfErrorP07) => new SfProjectCopyError("/source_d0b76b2bb18ab52a4bdcca53", `${sfErrorP07}不得包含重名。`, {p0: sfErrorP07}))(`${(label)}`)
+function strictNames(value: unknown, label: string | SfProjectCopyFragment, max: number): string[] {
+  if (!Array.isArray(value) || value.length > max) throw ((sfErrorP08, sfErrorP12) => new SfProjectCopyError("/source_2d36952af7efadb07ff15485", `${sfErrorP08}必须是不超过 ${sfErrorP12} 项的数组。`, {p0: sfErrorP08, p1: sfErrorP12}))(sfCopyParameter(label), `${(max)}`)
+  const names = value.map((item, index) => strictText(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+  if (new Set(names).size !== names.length) throw ((sfErrorP07) => new SfProjectCopyError("/source_d0b76b2bb18ab52a4bdcca53", `${sfErrorP07}不得包含重名。`, {p0: sfErrorP07}))(sfCopyParameter(label))
   return names
 }
 
@@ -293,7 +294,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     throw new SfProjectCopyError("/source_d803a1704269baa548267900", '地图配置必须是纯 JSON，不得包含 Markdown 代码围栏。')
   }
   const parsed: unknown = JSON.parse(cleaned)
-  assertExactObjectKeys(parsed, STRICT_TOP_LEVEL_KEYS, STRICT_REQUIRED_KEYS, '地图配置')
+  assertExactObjectKeys(parsed, STRICT_TOP_LEVEL_KEYS, STRICT_REQUIRED_KEYS, new SfProjectCopyText("/source_5a3328deca01c23c51bde681",'地图配置'))
 
   const stateCount = strictNumber(parsed.stateCount, 'stateCount', 2, 15, true)
   const stateNames = strictNames(parsed.stateNames, 'stateNames', 15)
@@ -324,7 +325,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     }
     if (value.capitalName !== undefined && value.kind !== 'state') throw new SfProjectCopyError("/source_a0a1c500881033925903917f", '只有 state 实体可声明 capitalName。')
     if (value.source !== 'explicit' && value.source !== 'inferred') throw new SfProjectCopyError("/source_2b7f40bc7edee8301d2197d7", '实体 source 不在闭集。')
-    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, '实体 evidenceQuote', 300)
+    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, new SfProjectCopyText("/source_e0e62a909cb3a48ae8d23b33",'实体 evidenceQuote'), 300)
     if (value.source === 'explicit' && (!evidenceQuote || !hasExactEvidence(sourceText, evidenceQuote))) {
       throw ((sfErrorP03) => new SfProjectCopyError("/source_a085c4db0146b23956db6a8d", `实体 ${sfErrorP03} 的 explicit 证据不是登记来源逐字引文。`, {p0: sfErrorP03}))(`${(name)}`)
     }
@@ -365,7 +366,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
       throw new SfProjectCopyError("/source_e31af49dd86785316787499e", '空间关系至少需要方向、距离档或精确距离之一。')
     }
     if (value.source !== 'explicit' && value.source !== 'inferred') throw new SfProjectCopyError("/source_d74d7a3a52ddf7d86251067e", '关系 source 不在闭集。')
-    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, '关系 evidenceQuote', 300)
+    const evidenceQuote = value.evidenceQuote === undefined ? undefined : strictText(value.evidenceQuote, new SfProjectCopyText("/source_1bcac33536427867c627fb5d",'关系 evidenceQuote'), 300)
     if (value.source === 'explicit' && (!evidenceQuote || !hasExactEvidence(sourceText, evidenceQuote))) {
       throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_a7d056b3d2ba312d5d6c7e5f", `${sfErrorP0}→${sfErrorP1} 的 explicit 证据不是登记来源逐字引文。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(from)}`, `${(to)}`)
     }

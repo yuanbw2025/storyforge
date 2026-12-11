@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -153,38 +154,38 @@ interface ProjectedOptionV1 {
   confirmationRequired: boolean
 }
 
-function fail(code: string, message: string): never {
-  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_bca3adbf5f37bc98e0ad0e89", `[text-open-world-runtime-intent:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
+function fail(code: string | SfProjectCopyFragment, message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_bca3adbf5f37bc98e0ad0e89", `[text-open-world-runtime-intent:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(code), sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', `${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', ((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail('schema', `${label}字段不在允许闭集`)
+    fail('schema', ((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function text(value: unknown, label: string, maximum: number, nullable = false): string | null {
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number, nullable = false): string | null {
   if (value === null && nullable) return null
-  if (typeof value !== 'string') fail('schema', `${label}必须是字符串${nullable ? '或null' : ''}`)
+  if (typeof value !== 'string') fail('schema', ((sfDetailP03,sfDetailP1)=>new SfProjectCopyText("/source_80dda56f7e074229af386dc6",`${sfDetailP03}必须是字符串${sfDetailP1}`,{p0:sfDetailP03,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(nullable ? '或null' : '')))
   const normalized = value.normalize('NFC').trim()
-  if (normalized.length > maximum) fail('schema', `${label}超过${maximum}字符`)
+  if (normalized.length > maximum) fail('schema', ((sfDetailP04,sfDetailP12)=>new SfProjectCopyText("/source_7e7eeb00daee2752b4b9d4fa",`${sfDetailP04}超过${sfDetailP12}字符`,{p0:sfDetailP04,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(maximum)))
   return normalized
 }
 
-function stableKeys(value: unknown, label: string): string[] {
-  if (!Array.isArray(value) || value.length > 4) fail('schema', `${label}必须是最多4项数组`)
+function stableKeys(value: unknown, label: string | SfProjectCopyFragment): string[] {
+  if (!Array.isArray(value) || value.length > 4) fail('schema', ((sfDetailP05)=>new SfProjectCopyText("/source_d17b4993dc30bc8d7185d924",`${sfDetailP05}必须是最多4项数组`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   const keys = value.map((item, index) => {
-    if (typeof item !== 'string' || !STABLE_KEY.test(item)) fail('schema', `${label}[${index}]不是稳定键`)
+    if (typeof item !== 'string' || !STABLE_KEY.test(item)) fail('schema', ((sfDetailP06,sfDetailP13)=>new SfProjectCopyText("/source_0b72064d57efa740d6d04a1f",`${sfDetailP06}[${sfDetailP13}]不是稳定键`,{p0:sfDetailP06,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(index)))
     return item
   })
-  if (new Set(keys).size !== keys.length) fail('schema', `${label}不得重复`)
+  if (new Set(keys).size !== keys.length) fail('schema', ((sfDetailP07)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP07}不得重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return keys
 }
 
@@ -193,9 +194,9 @@ function parseJson(output: string): Record<string, unknown> {
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]!
   try {
-    return record(JSON.parse(source), '模型输出')
+    return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出'))
   } catch (error) {
-    if (error instanceof SyntaxError) fail('protocol', '模型输出不是有效JSON')
+    if (error instanceof SyntaxError) fail('protocol', new SfProjectCopyText("/source_42fb0f3666edf47ae7d61ec2",'模型输出不是有效JSON'))
     throw error
   }
 }
@@ -205,29 +206,29 @@ function parseDraft(output: string): RuntimeIntentDraftV1 {
   exact(source, [
     'kind', 'confidence', 'actionKeys', 'choiceKeys', 'extractedArguments', 'rationale',
     'requiresConfirmation', 'boundaryExplanation', 'replyText',
-  ], '意图候选')
+  ], new SfProjectCopyText("/source_17923feb46d60857ecc0fed6",'意图候选'))
   if (!['dialogue-only', 'mapped-action', 'mapped-choice', 'unsupported'].includes(String(source.kind))) {
-    fail('schema', 'kind无效')
+    fail('schema', new SfProjectCopyText("/source_af78914b373d290f18a1b2b1",'kind无效'))
   }
   if (typeof source.confidence !== 'number' || !Number.isFinite(source.confidence)
-    || source.confidence < 0 || source.confidence > 1) fail('schema', 'confidence必须在0到1之间')
-  if (typeof source.requiresConfirmation !== 'boolean') fail('schema', 'requiresConfirmation必须是布尔值')
+    || source.confidence < 0 || source.confidence > 1) fail('schema', new SfProjectCopyText("/source_537dca66b0f215066932fc84",'confidence必须在0到1之间'))
+  if (typeof source.requiresConfirmation !== 'boolean') fail('schema', new SfProjectCopyText("/source_4198a33d5526a9d995a832ab",'requiresConfirmation必须是布尔值'))
   const actionKeys = stableKeys(source.actionKeys, 'actionKeys')
   const choiceKeys = stableKeys(source.choiceKeys, 'choiceKeys')
   const argumentsRecord = record(source.extractedArguments, 'extractedArguments')
-  if (Object.keys(argumentsRecord).some(key => key !== 'targetKey')) fail('schema', 'extractedArguments只允许targetKey')
+  if (Object.keys(argumentsRecord).some(key => key !== 'targetKey')) fail('schema', new SfProjectCopyText("/source_037dc14212a7a5c4b250a398",'extractedArguments只允许targetKey'))
   const targetKey = argumentsRecord.targetKey
   if (targetKey !== undefined && targetKey !== null
-    && (typeof targetKey !== 'string' || !STABLE_KEY.test(targetKey))) fail('schema', 'targetKey无效')
+    && (typeof targetKey !== 'string' || !STABLE_KEY.test(targetKey))) fail('schema', new SfProjectCopyText("/source_4605fab25e0472c3b9353839",'targetKey无效'))
   const kind = source.kind as RuntimeIntentDraftV1['kind']
   if (kind === 'mapped-action' && (actionKeys.length === 0 || choiceKeys.length !== 0)) {
-    fail('schema', 'mapped-action必须且只能给出actionKeys')
+    fail('schema', new SfProjectCopyText("/source_00dc5f6df5f486e400a81c3d",'mapped-action必须且只能给出actionKeys'))
   }
   if (kind === 'mapped-choice' && (choiceKeys.length === 0 || actionKeys.length !== 0)) {
-    fail('schema', 'mapped-choice必须且只能给出choiceKeys')
+    fail('schema', new SfProjectCopyText("/source_400b5fbc84acaa7eb27f1c83",'mapped-choice必须且只能给出choiceKeys'))
   }
   if ((kind === 'dialogue-only' || kind === 'unsupported') && (actionKeys.length || choiceKeys.length)) {
-    fail('schema', `${kind}不得携带Action或Choice`)
+    fail('schema', ((sfDetailP08)=>new SfProjectCopyText("/source_8df38f69db2586d7b6359065",`${sfDetailP08}不得携带Action或Choice`,{p0:sfDetailP08}))(sfCopyParameter(kind)))
   }
   return {
     kind,
@@ -258,11 +259,11 @@ async function loadSurface(input: {
   productRuntimeSessionId: number
   selectedSceneKey: string
 }): Promise<RuntimeIntentSurfaceV1> {
-  if (!STABLE_KEY.test(input.selectedSceneKey)) fail('scene', 'selectedSceneKey无效')
+  if (!STABLE_KEY.test(input.selectedSceneKey)) fail('scene', new SfProjectCopyText("/source_914266e5acc7381f7d5c4e21",'selectedSceneKey无效'))
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
     || session.workId !== input.scope.workId || session.kind !== 'text-open-world') {
-    fail('scope', '意图请求不属于当前文字开放世界实例')
+    fail('scope', new SfProjectCopyText("/source_af06cbe9ec25330c9bd6cc9e",'意图请求不属于当前文字开放世界实例'))
   }
   const [binding, state] = await Promise.all([
     verifyTextOpenWorldVNextSessionBindingV1(session),
@@ -271,9 +272,9 @@ async function loadSurface(input: {
   const projection = parseTextOpenWorldSessionProjectionV1(state.textOpenWorld)
   const modules = parseTextOpenWorldModulesV1(binding.runtimePackage)
   const sceneProjection = projectTextOpenWorldScenesV1(projection)
-  if (sceneProjection.status !== 'ready') fail('scene', '当前运行包不支持vNext场景意图')
+  if (sceneProjection.status !== 'ready') fail('scene', new SfProjectCopyText("/source_9e33411fada2613098956675",'当前运行包不支持vNext场景意图'))
   const scene = sceneProjection.scenes.find(item => item.key === input.selectedSceneKey)
-  if (!scene) fail('scene', '所选场景已经不可用')
+  if (!scene) fail('scene', new SfProjectCopyText("/source_710374efc2b6494b8e21302e",'所选场景已经不可用'))
   const projectedActions = createTextOpenWorldActionRegistryV1(binding.runtimePackage)
     .project(deriveTextOpenWorldContextsV1(projection).action)
     .filter(item => item.available)
@@ -312,15 +313,15 @@ function optionsForAction(input: {
   const { action } = input
   let targets: Array<string | null>
   if (action.targetScope === 'none') {
-    if (input.targetKey != null) fail('target', `${action.action.key}不接受目标`)
+    if (input.targetKey != null) fail('target', ((sfDetailP09)=>new SfProjectCopyText("/source_837d4559041d1c2e04f10ade",`${sfDetailP09}不接受目标`,{p0:sfDetailP09}))(sfCopyParameter(action.action.key)))
     targets = [null]
   } else if (input.targetKey != null) {
-    if (!action.validTargetKeys.includes(input.targetKey)) fail('target', `${action.action.key}目标不在当前合法投影`)
+    if (!action.validTargetKeys.includes(input.targetKey)) fail('target', ((sfDetailP010)=>new SfProjectCopyText("/source_22480e89d62df6764faee593",`${sfDetailP010}目标不在当前合法投影`,{p0:sfDetailP010}))(sfCopyParameter(action.action.key)))
     targets = [input.targetKey]
   } else if (action.validTargetKeys.length > 0) {
     targets = [...action.validTargetKeys]
   } else {
-    fail('target', `${action.action.key}当前没有合法目标`)
+    fail('target', ((sfDetailP011)=>new SfProjectCopyText("/source_b0ef1dbb80092383dac8bd68",`${sfDetailP011}当前没有合法目标`,{p0:sfDetailP011}))(sfCopyParameter(action.action.key)))
   }
   return targets.map(targetKey => ({
     optionKey: `${input.selectedKind}:${input.selectedKey}:${targetKey ?? 'none'}`,
@@ -340,7 +341,7 @@ function projectOptions(draft: RuntimeIntentDraftV1, surface: RuntimeIntentSurfa
   const actionByKey = new Map(surface.actions.map(item => [item.action.key, item]))
   const projected = draft.kind === 'mapped-action'
     ? draft.actionKeys.flatMap(actionKey => {
-        const action = actionByKey.get(actionKey) ?? fail('mapping', `候选Action不在当前场景闭集:${actionKey}`)
+        const action = actionByKey.get(actionKey) ?? fail('mapping', ((sfDetailP012)=>new SfProjectCopyText("/source_757ee51554845286e41cdf36",`候选Action不在当前场景闭集:${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(actionKey)))
         return optionsForAction({
           surface,
           action,
@@ -354,9 +355,9 @@ function projectOptions(draft: RuntimeIntentDraftV1, surface: RuntimeIntentSurfa
     : draft.kind === 'mapped-choice'
       ? draft.choiceKeys.flatMap(choiceKey => {
           const choice = surface.choices.find(item => item.key === choiceKey)
-            ?? fail('mapping', `候选Choice不在当前场景闭集:${choiceKey}`)
+            ?? fail('mapping', ((sfDetailP013)=>new SfProjectCopyText("/source_8974a4ac10261d2a572f0b9d",`候选Choice不在当前场景闭集:${sfDetailP013}`,{p0:sfDetailP013}))(sfCopyParameter(choiceKey)))
           const action = actionByKey.get(choice.actionKey)
-            ?? fail('mapping', `Choice绑定Action当前不可执行:${choice.actionKey}`)
+            ?? fail('mapping', ((sfDetailP014)=>new SfProjectCopyText("/source_3c1993df3040f7bd1b72d6b3",`Choice绑定Action当前不可执行:${sfDetailP014}`,{p0:sfDetailP014}))(sfCopyParameter(choice.actionKey)))
           return optionsForAction({
             surface,
             action,
@@ -372,7 +373,7 @@ function projectOptions(draft: RuntimeIntentDraftV1, surface: RuntimeIntentSurfa
     candidate.selectedKind === item.selectedKind && candidate.selectedKey === item.selectedKey
       && candidate.actionKey === item.actionKey && candidate.targetKey === item.targetKey
   )) === index)
-  if (unique.length > MAX_OPTIONS) fail('mapping', `意图候选展开为超过${MAX_OPTIONS}个合法选项，必须进一步澄清`)
+  if (unique.length > MAX_OPTIONS) fail('mapping', ((sfDetailP015)=>new SfProjectCopyText("/source_50cf729ebc1d2b122958f813",`意图候选展开为超过${sfDetailP015}个合法选项，必须进一步澄清`,{p0:sfDetailP015}))(sfCopyParameter(MAX_OPTIONS)))
   return unique
 }
 
@@ -468,14 +469,14 @@ export async function generateTextOpenWorldRuntimeIntentV1(input: {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
   const utterance = input.utterance.normalize('NFC').trim()
-  if (!utterance || utterance.length > 1_000) fail('input', '玩家输入必须为1到1000字符')
-  if (!STABLE_KEY.test(input.selectedSceneKey)) fail('scene', 'selectedSceneKey无效')
-  if (!input.runAI && !input.aiConfig) fail('provider', '缺少AI配置')
+  if (!utterance || utterance.length > 1_000) fail('input', new SfProjectCopyText("/source_bd37cc5fb7186740963a0e8d",'玩家输入必须为1到1000字符'))
+  if (!STABLE_KEY.test(input.selectedSceneKey)) fail('scene', new SfProjectCopyText("/source_914266e5acc7381f7d5c4e21",'selectedSceneKey无效'))
+  if (!input.runAI && !input.aiConfig) fail('provider', new SfProjectCopyText("/source_c34360aa3b13e5cabdcab889",'缺少AI配置'))
   const boundary = await captureOpenWorldRuntimeHarnessBoundaryV1({
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
   })
-  const runtime = boundary.scope.runtime ?? fail('scope', '运行边界缺少runtime')
+  const runtime = boundary.scope.runtime ?? fail('scope', new SfProjectCopyText("/source_9d12cf7e7db99c29c5f5c321",'运行边界缺少runtime'))
   const objective = `理解玩家在场景${input.selectedSceneKey}的自由输入：${utterance}`
   const contract = await createTextOpenWorldRuntimeAIRunContractV1({
     skillId: 'prose.text-open-world-runtime-intent',
@@ -538,7 +539,7 @@ export async function generateTextOpenWorldRuntimeIntentV1(input: {
     })
     const executionBinding = contract.executionBindings.find(item => (
       item.stepId === TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1
-    )) ?? fail('contract', 'RunContract缺少intent执行绑定')
+    )) ?? fail('contract', new SfProjectCopyText("/source_b1b4610fe64ff117d869d163",'RunContract缺少intent执行绑定'))
     const output = input.runAI
       ? await input.runAI(messages, input.signal)
       : await executeTextOpenWorldRuntimeAISkillV1({
@@ -731,11 +732,11 @@ async function parseAuthorization(
     || (source.targetKey !== null && (typeof source.targetKey !== 'string' || !STABLE_KEY.test(source.targetKey)))
     || !HASH.test(String(source.candidateHash)) || !HASH.test(String(source.contextManifestHash))
     || !HASH.test(String(source.terminalReceiptHash)) || !HASH.test(String(source.authorizationHash))) {
-    fail('authorization', 'intentAuthorization结构无效')
+    fail('authorization', new SfProjectCopyText("/source_562603816ad8b405cea6243d",'intentAuthorization结构无效'))
   }
   const parsed = structuredClone(value)
   if (await hashCanonicalValue(authorizationBody(parsed)) !== parsed.authorizationHash) {
-    fail('authorization', 'intentAuthorization hash不匹配')
+    fail('authorization', new SfProjectCopyText("/source_da1254d7e7dc82f8ec1e3881",'intentAuthorization hash不匹配'))
   }
   return parsed
 }
@@ -771,7 +772,7 @@ export async function verifyTextOpenWorldRuntimeIntentAuthorizationV1(input: {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, projected.authorization.runId, {
     owner: 'instance',
   })
-  if (!saved || !isCandidate(saved.resumePayload)) fail('authorization', '意图Run缺少可恢复候选')
+  if (!saved || !isCandidate(saved.resumePayload)) fail('authorization', new SfProjectCopyText("/source_1f4b993f1e3930709aee7ce3",'意图Run缺少可恢复候选'))
   const candidate = saved.resumePayload
   const executionBindings = saved.snapshot.contract.executionBindings
   const { candidateHash: _candidateHash, contextManifestHash: _manifestHash, ...withoutHashes } = candidate
@@ -785,7 +786,7 @@ export async function verifyTextOpenWorldRuntimeIntentAuthorizationV1(input: {
     || saved.snapshot.projection.terminalReceiptHash !== projected.authorization.terminalReceiptHash
     || executionBindings?.length !== 1
     || executionBindings[0]?.skillId !== 'prose.text-open-world-runtime-intent') {
-    fail('authorization', '意图候选、Run终态或授权绑定不一致')
+    fail('authorization', new SfProjectCopyText("/source_dda48ec6821ce5f7c132180c",'意图候选、Run终态或授权绑定不一致'))
   }
   await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: saved.snapshot.contract.scope })
   const surface = await loadSurface({
@@ -802,7 +803,7 @@ export async function verifyTextOpenWorldRuntimeIntentAuthorizationV1(input: {
   if (!option || projected.authorization.actionKey !== input.actionKey
     || projected.authorization.targetKey !== input.targetKey
     || candidate.confidence < TEXT_OPEN_WORLD_RUNTIME_INTENT_CONFIDENCE_V1) {
-    fail('authorization', '所选行动不属于当前高置信度意图候选')
+    fail('authorization', new SfProjectCopyText("/source_4dfd1d49bb87018a263c2006",'所选行动不属于当前高置信度意图候选'))
   }
   return projected.evidence
 }

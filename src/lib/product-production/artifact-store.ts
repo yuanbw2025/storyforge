@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { verifyStoredProductBuildRootBudgetEvidenceV1 } from './root-budget-evidence-store'
@@ -1009,29 +1010,29 @@ function mergeBlobProofRowsV1(input: {
   }
 }
 
-function stableKey(value: string, label: string): string {
+function stableKey(value: string, label: string | SfProjectCopyFragment): string {
   const normalized = value.trim()
-  if (!STABLE_KEY.test(normalized)) throw ((sfErrorP058) => new SfProjectCopyError("/source_2f99a8853f462ebeebb1d7b5", `[product-production-artifact] ${sfErrorP058} 无效`, {p0: sfErrorP058}))(`${(label)}`)
+  if (!STABLE_KEY.test(normalized)) throw ((sfErrorP058) => new SfProjectCopyError("/source_2f99a8853f462ebeebb1d7b5", `[product-production-artifact] ${sfErrorP058} 无效`, {p0: sfErrorP058}))(sfCopyParameter(label))
   return normalized
 }
 
-function boundedJson(value: unknown, label: string, maximumChars = 2_000_000): string {
+function boundedJson(value: unknown, label: string | SfProjectCopyFragment, maximumChars = 2_000_000): string {
   const json = canonicalProductProductionJsonV2(value)
   if (json.length > maximumChars) {
-    throw ((sfErrorP057, sfErrorP12) => new SfProjectCopyError("/source_4e60deea1d30977d879a25a6", `[product-production-artifact] ${sfErrorP057} 超出 ${sfErrorP12}MB 上限`, {p0: sfErrorP057, p1: sfErrorP12}))(`${(label)}`, `${(Math.floor(maximumChars / 1_000_000))}`)
+    throw ((sfErrorP057, sfErrorP12) => new SfProjectCopyError("/source_4e60deea1d30977d879a25a6", `[product-production-artifact] ${sfErrorP057} 超出 ${sfErrorP12}MB 上限`, {p0: sfErrorP057, p1: sfErrorP12}))(sfCopyParameter(label), `${(Math.floor(maximumChars / 1_000_000))}`)
   }
   return json
 }
 
-function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
+function exactRecord(value: unknown, keys: readonly string[], label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw ((sfErrorP056) => new SfProjectCopyError("/source_cc09497952c6053d73c7d9dd", `[product-production-artifact] ${sfErrorP056} 必须是对象`, {p0: sfErrorP056}))(`${(label)}`)
+    throw ((sfErrorP056) => new SfProjectCopyError("/source_cc09497952c6053d73c7d9dd", `[product-production-artifact] ${sfErrorP056} 必须是对象`, {p0: sfErrorP056}))(sfCopyParameter(label))
   }
   const row = value as Record<string, unknown>
   const actual = Object.keys(row).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    throw ((sfErrorP055) => new SfProjectCopyError("/source_d63d34a6e69a2400b5aab818", `[product-production-artifact] ${sfErrorP055} 字段不精确`, {p0: sfErrorP055}))(`${(label)}`)
+    throw ((sfErrorP055) => new SfProjectCopyError("/source_d63d34a6e69a2400b5aab818", `[product-production-artifact] ${sfErrorP055} 字段不精确`, {p0: sfErrorP055}))(sfCopyParameter(label))
   }
   return row
 }
@@ -1040,7 +1041,7 @@ function safeUsageWithinBudget(value: unknown, budget: ProductTaskBudgetReservat
   const usage = exactRecord(value, [
     'modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'costUsd',
     'durationMs', 'storageBytes',
-  ], 'producer candidate usage')
+  ], new SfProjectCopyText("/source_efa2acb704e455ae17e78aad",'producer candidate usage'))
   const integerFields = [
     'modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'durationMs', 'storageBytes',
   ] as const
@@ -1597,7 +1598,7 @@ async function computeVerifiedProducerCandidateV1(input: ProducerProofInputV1): 
   const candidate = exactRecord(verified.resumePayload, [
     'schema', 'version', 'taskKey', 'attempt', 'controlEpoch',
     'inputHash', 'candidateHash', 'result',
-  ], 'producer candidate')
+  ], new SfProjectCopyText("/source_f6f4607d9547d71e308b6f9f",'producer candidate'))
   if (candidate.schema !== 'storyforge.product-production-task-candidate'
     || candidate.version !== 1 || candidate.taskKey !== task.taskKey
     || !Number.isSafeInteger(candidate.attempt) || Number(candidate.attempt) < 1
@@ -1607,7 +1608,7 @@ async function computeVerifiedProducerCandidateV1(input: ProducerProofInputV1): 
     || !isSha256Hash(candidate.candidateHash)) {
     throw new SfProjectCopyError("/source_076d9ba93dad4aecc26e78d8", '[product-production-artifact] producer candidate 边界无效')
   }
-  const result = exactRecord(candidate.result, ['artifacts', 'passedGateIds', 'usage'], 'producer result')
+  const result = exactRecord(candidate.result, ['artifacts', 'passedGateIds', 'usage'], new SfProjectCopyText("/source_2b82c546e4233011484d1c8f",'producer result'))
   if (!Array.isArray(result.artifacts) || !Array.isArray(result.passedGateIds)) {
     throw new SfProjectCopyError("/source_c30a8c43b3dc546a44d58c26", '[product-production-artifact] producer candidate artifacts/gates 无效')
   }
@@ -1769,13 +1770,13 @@ async function assertVerifiedProducerCandidateFreshV1(input: {
   }
 }
 
-function parseCanonicalArtifactJsonV1(json: string, label: string): unknown {
+function parseCanonicalArtifactJsonV1(json: string, label: string | SfProjectCopyFragment): unknown {
   let value: unknown
   try { value = JSON.parse(json) } catch {
-    throw ((sfErrorP053) => new SfProjectCopyError("/source_250a8847802cba4c540cc6b0", `[product-production-artifact] terminal ${sfErrorP053} 不是合法 JSON`, {p0: sfErrorP053}))(`${(label)}`)
+    throw ((sfErrorP053) => new SfProjectCopyError("/source_250a8847802cba4c540cc6b0", `[product-production-artifact] terminal ${sfErrorP053} 不是合法 JSON`, {p0: sfErrorP053}))(sfCopyParameter(label))
   }
   if (canonicalProductProductionJsonV2(value) !== json) {
-    throw ((sfErrorP052) => new SfProjectCopyError("/source_18c83f346661809342172773", `[product-production-artifact] terminal ${sfErrorP052} 不是规范 JSON`, {p0: sfErrorP052}))(`${(label)}`)
+    throw ((sfErrorP052) => new SfProjectCopyError("/source_18c83f346661809342172773", `[product-production-artifact] terminal ${sfErrorP052} 不是规范 JSON`, {p0: sfErrorP052}))(sfCopyParameter(label))
   }
   return value
 }
@@ -1788,10 +1789,10 @@ async function preparedStoredArtifactV1(
     requirementKey: row.requirementKey,
     kind: row.kind,
     mediaKind: row.mediaKind,
-    payload: parseCanonicalArtifactJsonV1(row.payloadJson, `${row.artifactKey}.payloadJson`),
-    metadata: parseCanonicalArtifactJsonV1(row.metadataJson, `${row.artifactKey}.metadataJson`),
-    quality: parseCanonicalArtifactJsonV1(row.qualityJson, `${row.artifactKey}.qualityJson`),
-    rights: parseCanonicalArtifactJsonV1(row.rightsJson, `${row.artifactKey}.rightsJson`),
+    payload: parseCanonicalArtifactJsonV1(row.payloadJson, sfCopyPath(["",".payloadJson"],[sfCopyParameter(row.artifactKey)])),
+    metadata: parseCanonicalArtifactJsonV1(row.metadataJson, sfCopyPath(["",".metadataJson"],[sfCopyParameter(row.artifactKey)])),
+    quality: parseCanonicalArtifactJsonV1(row.qualityJson, sfCopyPath(["",".qualityJson"],[sfCopyParameter(row.artifactKey)])),
+    rights: parseCanonicalArtifactJsonV1(row.rightsJson, sfCopyPath(["",".rightsJson"],[sfCopyParameter(row.artifactKey)])),
     contentHash: row.contentHash,
     blobObjectId: row.blobObjectId,
     mimeType: row.mimeType,
@@ -1902,7 +1903,7 @@ async function verifyHistoricalAcceptedTaskV1(input: {
   const candidate = exactRecord(verified.resumePayload, [
     'schema', 'version', 'taskKey', 'attempt', 'controlEpoch',
     'inputHash', 'candidateHash', 'result',
-  ], 'historical producer candidate')
+  ], new SfProjectCopyText("/source_effd337b49a305de5bee87f2",'historical producer candidate'))
   if (candidate.schema !== 'storyforge.product-production-task-candidate'
     || candidate.version !== 1 || candidate.taskKey !== input.task.taskKey
     || !Number.isSafeInteger(candidate.attempt) || Number(candidate.attempt) < 1
@@ -1911,7 +1912,7 @@ async function verifyHistoricalAcceptedTaskV1(input: {
     || !isSha256Hash(candidate.candidateHash)) {
     throw ((sfErrorP043) => new SfProjectCopyError("/source_4076d1f920a4730fb8df68f8", `[product-production-artifact] terminal historical accepted candidate 无效:${sfErrorP043}`, {p0: sfErrorP043}))(`${(input.task.taskKey)}`)
   }
-  const result = exactRecord(candidate.result, ['artifacts', 'passedGateIds', 'usage'], 'historical producer result')
+  const result = exactRecord(candidate.result, ['artifacts', 'passedGateIds', 'usage'], new SfProjectCopyText("/source_aae330dd57bf3aab9f377fdf",'historical producer result'))
   if (!Array.isArray(result.artifacts) || !Array.isArray(result.passedGateIds)
     || result.passedGateIds.some(gate => typeof gate !== 'string' || !gate.trim())
     || new Set(result.passedGateIds).size !== result.passedGateIds.length

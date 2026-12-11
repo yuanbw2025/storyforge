@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../../agent/run/hash'
 import { parseCreativeArtifactV1 } from '../../agent/creative-reliability'
@@ -55,8 +56,8 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertFinite(value: number, label: string, minimum = 0): void {
-  if (!Number.isFinite(value) || value < minimum) throw ((sfErrorP0) => new SfProjectCopyError("/source_b08705c924c39f2c1b048881", `${sfErrorP0} 无效`, {p0: sfErrorP0}))(`${(label)}`)
+function assertFinite(value: number, label: string | SfProjectCopyFragment, minimum = 0): void {
+  if (!Number.isFinite(value) || value < minimum) throw ((sfErrorP0) => new SfProjectCopyError("/source_b08705c924c39f2c1b048881", `${sfErrorP0} 无效`, {p0: sfErrorP0}))(sfCopyParameter(label))
 }
 
 function sumUsage(calls: readonly CreativeReliabilityEvalCallV1[]) {
@@ -97,10 +98,10 @@ function validateCall(
     throw new SfProjectCopyError("/source_188c6f235a3d08fccaa1c6b0", '成功调用缺少输出或 usage')
   }
   if (call.usage) {
-    assertFinite(call.usage.inputTokens, 'call inputTokens')
-    assertFinite(call.usage.outputTokens, 'call outputTokens')
-    assertFinite(call.usage.latencyMs, 'call latencyMs')
-    if (call.usage.costUsd != null) assertFinite(call.usage.costUsd, 'call costUsd')
+    assertFinite(call.usage.inputTokens, new SfProjectCopyText("/source_482cab1e496bc2f393767a61",'call inputTokens'))
+    assertFinite(call.usage.outputTokens, new SfProjectCopyText("/source_456038899cd0b0a2db674698",'call outputTokens'))
+    assertFinite(call.usage.latencyMs, new SfProjectCopyText("/source_fefe10dc31bed0174f11c136",'call latencyMs'))
+    if (call.usage.costUsd != null) assertFinite(call.usage.costUsd, new SfProjectCopyText("/source_ae7969254fde3863b26a9159",'call costUsd'))
   }
 }
 
@@ -130,7 +131,7 @@ function validateReview(review: CreativeReliabilityHumanReviewV1): void {
     || review.verdicts.some(item => item.label !== 'A' && item.label !== 'B')
   ) throw new SfProjectCopyError("/source_6718d06451fa8af48049ac31", '盲评结论必须完整覆盖 A/B')
   for (const verdict of review.verdicts) {
-    assertFinite(verdict.estimatedEditMinutes, '盲评预计修改时间')
+    assertFinite(verdict.estimatedEditMinutes, new SfProjectCopyText("/source_d9ca927b3c712cd277ee5e05",'盲评预计修改时间'))
     if (verdict.retainedRatio < 0 || verdict.retainedRatio > 1) throw new SfProjectCopyError("/source_f196d5b134ce6e603f78b7bf", '盲评保留比例无效')
   }
   if (!['A', 'B', 'tie'].includes(review.preferred)) throw new SfProjectCopyError("/source_8bfa2ec2f985cb153f5a5be1", '盲评偏好无效')
@@ -246,10 +247,10 @@ async function validateCase(
         ) throw new SfProjectCopyError("/source_699b6651124d38b4f33428e9", 'CREL 产物调用证据与评测账本不一致')
       })
     }
-    assertFinite(generation.usage.inputTokens, 'generation inputTokens')
-    assertFinite(generation.usage.outputTokens, 'generation outputTokens')
-    assertFinite(generation.usage.latencyMs, 'generation latencyMs')
-    if (generation.usage.costUsd != null) assertFinite(generation.usage.costUsd, 'generation costUsd')
+    assertFinite(generation.usage.inputTokens, new SfProjectCopyText("/source_0b4651a9db146c093afab0a1",'generation inputTokens'))
+    assertFinite(generation.usage.outputTokens, new SfProjectCopyText("/source_c414714a841084befc84f4fa",'generation outputTokens'))
+    assertFinite(generation.usage.latencyMs, new SfProjectCopyText("/source_39c2c8e4a9d4af7a735f7894",'generation latencyMs'))
+    if (generation.usage.costUsd != null) assertFinite(generation.usage.costUsd, new SfProjectCopyText("/source_2bc68c4f55d50b85ac89ed73",'generation costUsd'))
 
     const verification = item.verifications[variant]
     if (!verification) throw new SfProjectCopyError("/source_89d2a43d12fdd5947c80d01e", '评测缺少 verifier 结果')
@@ -304,10 +305,10 @@ async function validateCase(
       || verification.assessmentHash != null
     ) throw new SfProjectCopyError("/source_d0c18054ae19b3c61d677fd7", '失败 verifier 不得伪造评分')
     if (verification.usage) {
-      assertFinite(verification.usage.inputTokens, 'verifier inputTokens')
-      assertFinite(verification.usage.outputTokens, 'verifier outputTokens')
-      assertFinite(verification.usage.latencyMs, 'verifier latencyMs')
-      if (verification.usage.costUsd != null) assertFinite(verification.usage.costUsd, 'verifier costUsd')
+      assertFinite(verification.usage.inputTokens, new SfProjectCopyText("/source_d60b90b8edc663e8401e4733",'verifier inputTokens'))
+      assertFinite(verification.usage.outputTokens, new SfProjectCopyText("/source_c32987ee2bb87793f5cb5f7c",'verifier outputTokens'))
+      assertFinite(verification.usage.latencyMs, new SfProjectCopyText("/source_db3e73682f521d427bbbe564",'verifier latencyMs'))
+      if (verification.usage.costUsd != null) assertFinite(verification.usage.costUsd, new SfProjectCopyText("/source_a7bb90ca8c8ee0fcd805b15a",'verifier costUsd'))
     }
     const verifierUsage = verification.calls[0].usage
     if (JSON.stringify(verifierUsage) !== JSON.stringify(verification.usage)) {

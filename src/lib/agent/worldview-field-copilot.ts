@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from './finite-budget'
 import type { LangCode } from '../../i18n/catalog'
@@ -345,7 +346,7 @@ export function parseWorldviewFieldOutputBudgetV1(value: unknown): WorldviewFiel
     'modelCapTokens', 'authorConfigCapTokens', 'schemaCapTokens', 'skillCapTokens',
     'longOutputMode',
   ] as const
-  exactKeys(source, keys, '世界基座输出预算')
+  exactKeys(source, keys, new SfProjectCopyText("/source_8ebca9e9e551905b4baa011f",'世界基座输出预算'))
   if (source.version !== 1
     || !['default', 'author-custom'].includes(String(source.source))
     || !['disabled', 'service-capacity'].includes(String(source.longOutputMode))) {
@@ -379,11 +380,11 @@ export function parseWorldviewFieldOutputBudgetV1(value: unknown): WorldviewFiel
   return source as unknown as WorldviewFieldOutputBudgetV1
 }
 
-function exactKeys(source: Record<string, unknown>, expected: readonly string[], label: string): void {
+function exactKeys(source: Record<string, unknown>, expected: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(source).sort()
   const wanted = [...expected].sort()
   if (actual.length !== wanted.length || actual.some((key, index) => key !== wanted[index])) {
-    throw ((sfErrorP013, sfErrorP12) => new SfProjectCopyError("/source_888ae4c0dfa5357852191f00", `${sfErrorP013}只能包含 ${sfErrorP12}。`, {p0: sfErrorP013, p1: sfErrorP12}))(`${(label)}`, `${(wanted.join('、'))}`)
+    throw ((sfErrorP013, sfErrorP12) => new SfProjectCopyError("/source_888ae4c0dfa5357852191f00", `${sfErrorP013}只能包含 ${sfErrorP12}。`, {p0: sfErrorP013, p1: sfErrorP12}))(sfCopyParameter(label), `${(wanted.join('、'))}`)
   }
 }
 
@@ -410,7 +411,7 @@ export function parseWorldviewFieldCandidateDraft(draft: string): WorldviewField
         source.temporaryAssumptions === undefined
           ? ['field', 'value']
           : ['field', 'value', 'temporaryAssumptions'],
-        '世界基座候选',
+        new SfProjectCopyText("/source_7cfd98e11cc791eb54054629",'世界基座候选'),
       )
       if (!WORLDVIEW_AGENT_FIELDS.includes(source.field as WorldviewAgentField)) {
         throw new SfProjectCopyError("/source_c612dca20e09b78426efd118", '世界基座候选 field 不在允许范围。')
@@ -437,7 +438,7 @@ export function parseWorldviewFieldCandidateDraft(draft: string): WorldviewField
           throw new SfProjectCopyError("/source_7d195d00f4128f13cdd39b84", '神明与信仰候选 value 必须是对象。')
         }
         const divine = source.value as Record<string, unknown>
-        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], '神明与信仰候选 value')
+        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], new SfProjectCopyText("/source_735f9e8eea54745249a8528c",'神明与信仰候选 value'))
         if (typeof divine.hasDivinity !== 'boolean') throw new SfProjectCopyError("/source_ad96e6de3f272fc7755d675b", '神明与信仰 hasDivinity 必须是布尔值。')
         const divineRank = divine.divineRank
         const divineNames = divine.divineNames
@@ -466,7 +467,7 @@ export function parseWorldviewFieldCandidateDraft(draft: string): WorldviewField
           throw new SfProjectCopyError("/source_18f1ab6d3da0dd8f79a5a8df", '自然资源明细候选 value 必须是对象。')
         }
         const resources = source.value as Record<string, unknown>
-        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], '自然资源明细候选 value')
+        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], new SfProjectCopyText("/source_5e2a6066d23827245d2a2587",'自然资源明细候选 value'))
         for (const [key, candidate] of Object.entries(resources)) {
           if (typeof candidate !== 'string') {
             throw ((sfErrorP09) => new SfProjectCopyError("/source_4c64f7bc04bc056cede62e24", `自然资源明细 ${sfErrorP09} 必须是文本。`, {p0: sfErrorP09}))(`${(key)}`)
@@ -519,7 +520,7 @@ export function parseWorldviewFieldCandidateDraftV2(draft: string, options: { pr
         source.temporaryAssumptions === undefined
           ? ['field', 'value']
           : ['field', 'value', 'temporaryAssumptions'],
-        '世界基座候选',
+        new SfProjectCopyText("/source_7cfd98e11cc791eb54054629",'世界基座候选'),
       )
       if (!WORLDVIEW_AGENT_FIELDS.includes(source.field as WorldviewAgentField)) {
         throw new SfProjectCopyError("/source_c612dca20e09b78426efd118", '世界基座候选 field 不在允许范围。')
@@ -545,7 +546,7 @@ export function parseWorldviewFieldCandidateDraftV2(draft: string, options: { pr
           throw new SfProjectCopyError("/source_7d195d00f4128f13cdd39b84", '神明与信仰候选 value 必须是对象。')
         }
         const divine = source.value as Record<string, unknown>
-        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], '神明与信仰候选 value')
+        exactKeys(divine, ['hasDivinity', 'divineRank', 'divineNames', 'divineRules'], new SfProjectCopyText("/source_735f9e8eea54745249a8528c",'神明与信仰候选 value'))
         if (typeof divine.hasDivinity !== 'boolean') throw new SfProjectCopyError("/source_ad96e6de3f272fc7755d675b", '神明与信仰 hasDivinity 必须是布尔值。')
         const divineRank = divine.divineRank
         const divineNames = divine.divineNames
@@ -574,7 +575,7 @@ export function parseWorldviewFieldCandidateDraftV2(draft: string, options: { pr
           throw new SfProjectCopyError("/source_18f1ab6d3da0dd8f79a5a8df", '自然资源明细候选 value 必须是对象。')
         }
         const resources = source.value as Record<string, unknown>
-        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], '自然资源明细候选 value')
+        exactKeys(resources, ['rareCreatures', 'herbs', 'minerals', 'others'], new SfProjectCopyText("/source_5e2a6066d23827245d2a2587",'自然资源明细候选 value'))
         for (const [key, candidate] of Object.entries(resources)) {
           if (typeof candidate !== 'string') {
             throw ((sfErrorP04) => new SfProjectCopyError("/source_4c64f7bc04bc056cede62e24", `自然资源明细 ${sfErrorP04} 必须是文本。`, {p0: sfErrorP04}))(`${(key)}`)

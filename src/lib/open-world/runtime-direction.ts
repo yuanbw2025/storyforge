@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -125,40 +126,40 @@ interface RuntimeDirectionSurfaceV1 {
   legalCandidateSetHash: string
 }
 
-function fail(code: string, message: string): never {
-  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_c557a0e3b4a6c99005adfa85", `[text-open-world-runtime-direction:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
+function fail(code: string | SfProjectCopyFragment, message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_c557a0e3b4a6c99005adfa85", `[text-open-world-runtime-direction:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(code), sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', `${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', ((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail('schema', `${label}字段不在允许闭集`)
+    fail('schema', ((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function stableKey(value: unknown, label: string, nullable = false): string | null {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment, nullable = false): string | null {
   if (value === null && nullable) return null
-  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail('schema', `${label}无效`)
+  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail('schema', ((sfDetailP03)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP03}无效`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return value
 }
 
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string') fail('schema', `${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string') fail('schema', ((sfDetailP04)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP04}必须是字符串`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   const normalized = value.normalize('NFC').trim()
-  if (!normalized || normalized.length > maximum) fail('schema', `${label}必须为1到${maximum}字符`)
+  if (!normalized || normalized.length > maximum) fail('schema', ((sfDetailP05,sfDetailP1)=>new SfProjectCopyText("/source_3a438de98f17e35a12e27336",`${sfDetailP05}必须为1到${sfDetailP1}字符`,{p0:sfDetailP05,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(maximum)))
   return normalized
 }
 
-function stableKeys(value: unknown, label: string, maximum: number): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail('schema', `${label}必须是最多${maximum}项数组`)
-  const result = value.map((item, index) => stableKey(item, `${label}[${index}]`)!)
-  if (new Set(result).size !== result.length) fail('schema', `${label}不得重复`)
+function stableKeys(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail('schema', ((sfDetailP06,sfDetailP12)=>new SfProjectCopyText("/source_0304db48f782d874b2187b53",`${sfDetailP06}必须是最多${sfDetailP12}项数组`,{p0:sfDetailP06,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(maximum)))
+  const result = value.map((item, index) => stableKey(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))!)
+  if (new Set(result).size !== result.length) fail('schema', ((sfDetailP07)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP07}不得重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return result
 }
 
@@ -166,25 +167,25 @@ function parseJson(output: string): Record<string, unknown> {
   let source = output.trim()
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]!
-  try { return record(JSON.parse(source), '模型输出') } catch (error) {
-    if (error instanceof SyntaxError) fail('protocol', '模型输出不是有效JSON')
+  try { return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出')) } catch (error) {
+    if (error instanceof SyntaxError) fail('protocol', new SfProjectCopyText("/source_42fb0f3666edf47ae7d61ec2",'模型输出不是有效JSON'))
     throw error
   }
 }
 
 function parseDraft(output: string): RuntimeDirectionDraftV1 {
   const source = parseJson(output)
-  exact(source, ['kind', 'candidateKey', 'rationale', 'pacingTags', 'conflictKeys', 'mainlineSafe'], '导演建议候选')
-  if (source.kind !== 'blank' && source.kind !== 'recommend') fail('schema', 'kind无效')
+  exact(source, ['kind', 'candidateKey', 'rationale', 'pacingTags', 'conflictKeys', 'mainlineSafe'], new SfProjectCopyText("/source_405c406a7ec6d2da495981b6",'导演建议候选'))
+  if (source.kind !== 'blank' && source.kind !== 'recommend') fail('schema', new SfProjectCopyText("/source_af78914b373d290f18a1b2b1",'kind无效'))
   if (typeof source.mainlineSafe !== 'boolean' || source.mainlineSafe !== true) {
-    fail('mainline', '导演建议必须明确保持主线安全')
+    fail('mainline', new SfProjectCopyText("/source_db991805a711cd4cf2127ee2",'导演建议必须明确保持主线安全'))
   }
   const candidateKey = stableKey(source.candidateKey, 'candidateKey', true)
   if ((source.kind === 'recommend') !== (candidateKey !== null)) {
-    fail('schema', 'recommend必须给出candidateKey，blank必须为null')
+    fail('schema', new SfProjectCopyText("/source_9d3c7958c678334a5e8ec1d0",'recommend必须给出candidateKey，blank必须为null'))
   }
   const pacingTags = stableKeys(source.pacingTags, 'pacingTags', 16)
-  if (pacingTags.some(tag => !PACING_TAGS.has(tag))) fail('pacing', 'pacingTags含未登记标签')
+  if (pacingTags.some(tag => !PACING_TAGS.has(tag))) fail('pacing', new SfProjectCopyText("/source_a659aa2c7a4d32d4c3664344",'pacingTags含未登记标签'))
   return {
     kind: source.kind,
     candidateKey,
@@ -203,7 +204,7 @@ async function loadSurface(input: {
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
     || session.workId !== input.scope.workId || session.kind !== 'text-open-world') {
-    fail('scope', '导演建议请求不属于当前文字开放世界实例')
+    fail('scope', new SfProjectCopyText("/source_64208d620a9a4e5c8a10bfab",'导演建议请求不属于当前文字开放世界实例'))
   }
   const [binding, state] = await Promise.all([
     verifyTextOpenWorldVNextSessionBindingV1(session),
@@ -216,7 +217,7 @@ async function loadSurface(input: {
   if (!directorCommandId || projection.protocol.pendingActorKey !== 'system'
     || projection.protocol.pendingDirectorTrigger !== input.trigger
     || action?.category !== 'director-action') {
-    fail('boundary', '导演建议只能在已记录且待结算的Director系统命令中运行')
+    fail('boundary', new SfProjectCopyText("/source_50f85445688f5835bf181b4a",'导演建议只能在已记录且待结算的Director系统命令中运行'))
   }
   const conditionResults = Object.fromEntries(Object.entries(deriveTextOpenWorldContextsV1(projection).action.conditionResults)
     .map(([key, result]) => [key, result.satisfied]))
@@ -234,7 +235,7 @@ async function loadSurface(input: {
     return quest?.type === 'mainline' || quest?.type === 'significant' ? [] : [candidate.sourceKey]
   })
   if (new Set(recommendableCandidateKeys).size !== recommendableCandidateKeys.length) {
-    fail('candidate', 'Director合法候选键不唯一')
+    fail('candidate', new SfProjectCopyText("/source_caa25c8eea50c8945d4fc895",'Director合法候选键不唯一'))
   }
   const allowedConflictKeys = new Set([
     ...recommendableCandidateKeys,
@@ -260,13 +261,13 @@ async function loadSurface(input: {
 
 function validateDraft(draft: RuntimeDirectionDraftV1, surface: RuntimeDirectionSurfaceV1): void {
   if (draft.kind === 'recommend' && !surface.recommendableCandidateKeys.includes(draft.candidateKey!)) {
-    fail('candidate', `建议不在代码合法且非主线的候选闭集中:${draft.candidateKey}`)
+    fail('candidate', ((sfDetailP08)=>new SfProjectCopyText("/source_a1a32452bcf398322e7ff7cc",`建议不在代码合法且非主线的候选闭集中:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(draft.candidateKey)))
   }
   if (draft.kind === 'recommend' && draft.conflictKeys.length) {
-    fail('conflict', '存在冲突时不能推荐内容；必须返回blank')
+    fail('conflict', new SfProjectCopyText("/source_24a4fc429d21821e5d934148",'存在冲突时不能推荐内容；必须返回blank'))
   }
   if (draft.conflictKeys.some(key => !surface.allowedConflictKeys.has(key))) {
-    fail('conflict', 'conflictKeys含当前上下文未登记键')
+    fail('conflict', new SfProjectCopyText("/source_88007f837402d5a7b4be21bb",'conflictKeys含当前上下文未登记键'))
   }
 }
 
@@ -325,16 +326,16 @@ export async function generateTextOpenWorldRuntimeDirectionV1(input: {
 }): Promise<TextOpenWorldRuntimeDirectionResolutionV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }), trigger: structuredClone(input.trigger) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
-  if (!input.runAI && !input.aiConfig) fail('provider', '缺少AI配置')
+  if (!input.runAI && !input.aiConfig) fail('provider', new SfProjectCopyText("/source_c34360aa3b13e5cabdcab889",'缺少AI配置'))
   const initialSurface = await loadSurface(input)
   if (!initialSurface.candidates.deckReady || initialSurface.recommendableCandidateKeys.length < 2) {
-    fail('not-needed', '只有在牌组就绪且至少存在两个合法非主线候选时才调用模型')
+    fail('not-needed', new SfProjectCopyText("/source_ff76b30e0e9726368571bf39",'只有在牌组就绪且至少存在两个合法非主线候选时才调用模型'))
   }
   const boundary = await captureOpenWorldRuntimeHarnessBoundaryV1({
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
   })
-  const runtime = boundary.scope.runtime ?? fail('scope', '运行边界缺少runtime')
+  const runtime = boundary.scope.runtime ?? fail('scope', new SfProjectCopyText("/source_9d12cf7e7db99c29c5f5c321",'运行边界缺少runtime'))
   const objective = `在${input.trigger}触发的合法非主线候选闭集中提出一次节奏建议；Blank和最终采用由代码决定。`
   const contract = await createTextOpenWorldRuntimeAIRunContractV1({
     skillId: 'prose.text-open-world-runtime-direction',
@@ -394,7 +395,7 @@ export async function generateTextOpenWorldRuntimeDirectionV1(input: {
     })
     const executionBinding = contract.executionBindings.find(item => (
       item.stepId === TEXT_OPEN_WORLD_RUNTIME_DIRECTION_STEP_ID_V1
-    )) ?? fail('contract', 'RunContract缺少direction执行绑定')
+    )) ?? fail('contract', new SfProjectCopyText("/source_c4c3edc163093a3d86295305",'RunContract缺少direction执行绑定'))
     const output = input.runAI
       ? await input.runAI(messages, input.signal)
       : await executeTextOpenWorldRuntimeAISkillV1({
@@ -417,7 +418,7 @@ export async function generateTextOpenWorldRuntimeDirectionV1(input: {
     const surface = await loadSurface(input)
     if (surface.directorCommandId !== initialSurface.directorCommandId
       || surface.legalCandidateSetHash !== initialSurface.legalCandidateSetHash) {
-      fail('stale', 'Director命令或合法候选闭集已经变化')
+      fail('stale', new SfProjectCopyText("/source_d922f4be7b231fa56217a1c5",'Director命令或合法候选闭集已经变化'))
     }
     validateDraft(draft, surface)
     const candidateWithoutManifest = {

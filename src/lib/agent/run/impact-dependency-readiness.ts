@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { ImpactRemediationItemV1 } from '../../consistency/impact-remediation-plan'
 import type { WorkspaceScope } from '../../types'
@@ -30,10 +31,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(`${(label)}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   }
 }
 
@@ -42,7 +43,7 @@ export function assertImpactDependencyProofV1(value: unknown): asserts value is 
   const row = value as Record<string, unknown>
   exactKeys(row, [
     'version', 'kind', 'nodeId', 'itemId', 'reviewRunId', 'reviewReceiptHash', 'decision',
-  ], '影响目标依赖证明 ')
+  ], new SfProjectCopyText("/source_b09a52b1ec1b985ae09b4c47",'影响目标依赖证明 '))
   if (row.version !== 1 || row.kind !== 'impact-author-review-dependency'
     || typeof row.nodeId !== 'string' || typeof row.itemId !== 'string'
     || !Number.isInteger(row.reviewRunId) || (row.reviewRunId as number) < 1

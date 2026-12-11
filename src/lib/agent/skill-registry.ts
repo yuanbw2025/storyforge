@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError, readPreparedProjectCopy } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
@@ -6350,11 +6351,11 @@ export function buildAgentSkillInputGuidanceV1(
   ].join('\n')
 }
 
-function assertUniqueStringArray(value: unknown, label: string): string[] {
+function assertUniqueStringArray(value: unknown, label: string | SfProjectCopyFragment): string[] {
   if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
-    throw ((sfErrorP062) => new SfProjectCopyError("/source_e5af7f28cd64b084bce38f83", `${sfErrorP062} 必须是字符串数组`, {p0: sfErrorP062}))(`${(label)}`)
+    throw ((sfErrorP062) => new SfProjectCopyError("/source_e5af7f28cd64b084bce38f83", `${sfErrorP062} 必须是字符串数组`, {p0: sfErrorP062}))(sfCopyParameter(label))
   }
-  if (new Set(value).size !== value.length) throw ((sfErrorP061) => new SfProjectCopyError("/source_af2e07fcd1ac22b98f055c1c", `${sfErrorP061} 不得重复`, {p0: sfErrorP061}))(`${(label)}`)
+  if (new Set(value).size !== value.length) throw ((sfErrorP061) => new SfProjectCopyError("/source_af2e07fcd1ac22b98f055c1c", `${sfErrorP061} 不得重复`, {p0: sfErrorP061}))(sfCopyParameter(label))
   return value
 }
 
@@ -6369,9 +6370,9 @@ export function validateAgentSkillContextEvidenceV1(
   if (!AGENT_CONTEXT_PROFILES.includes(evidence.profile)) {
     throw ((sfErrorP059) => new SfProjectCopyError("/source_eb405d2dbc9a6c5882c4bf5e", `Agent Skill ${sfErrorP059} 上下文档位无效`, {p0: sfErrorP059}))(`${(skill.id)}`)
   }
-  const included = assertUniqueStringArray(evidence.included, '上下文 included')
-  const omitted = assertUniqueStringArray(evidence.omitted, '上下文 omitted')
-  const trimmed = assertUniqueStringArray(evidence.trimmed, '上下文 trimmed')
+  const included = assertUniqueStringArray(evidence.included, new SfProjectCopyText("/source_7b6952bee999d198fc592271",'上下文 included'))
+  const omitted = assertUniqueStringArray(evidence.omitted, new SfProjectCopyText("/source_6f0d8a33d4dd4ae9f8370855",'上下文 omitted'))
+  const trimmed = assertUniqueStringArray(evidence.trimmed, new SfProjectCopyText("/source_3c03a2381109f2ccfb7f1057",'上下文 trimmed'))
   const authorized = new Set(resolveAgentSkillContextSourceKeysV1(skill, {
     includeOptional: true,
     includeGatewayProviders: true,
@@ -6519,21 +6520,21 @@ export function assertCodexFullCaptureProfileV2(
   }>,
 ): boolean {
   if (definition.id !== 'world-origin.codex-extract.v2' && definition.requestPolicy !== 'task-request-v2') return false
-  function fail(part: string): never { throw ((sfErrorP038, sfErrorP116) => new SfProjectCopyError("/source_ee7b7a618c6f610f771e8aaa", `Agent Skill ${sfErrorP038} 的 full-capture profile ${sfErrorP116} 无效`, {p0: sfErrorP038, p1: sfErrorP116}))(`${(definition.id)}`, `${(part)}`) }
+  function fail(part: string | SfProjectCopyFragment): never { throw ((sfErrorP038, sfErrorP116) => new SfProjectCopyError("/source_ee7b7a618c6f610f771e8aaa", `Agent Skill ${sfErrorP038} 的 full-capture profile ${sfErrorP116} 无效`, {p0: sfErrorP038, p1: sfErrorP116}))(`${(definition.id)}`, sfCopyParameter(part)) }
   const exact = (value: unknown, expected: readonly string[]) => Array.isArray(value)
     && value.length === expected.length && value.every((item, index) => item === expected[index])
   if (definition.id !== 'world-origin.codex-extract.v2' || definition.requestPolicy !== 'task-request-v2'
     || definition.agentId !== 'world-origin' || definition.owner !== 'world-foundation-agent'
     || definition.executionMode !== 'codex-extract' || definition.contextTaskKind !== 'agent-world-origin'
     || definition.defaultForAgent !== false) fail('identity')
-  if (definition.version !== 1 && definition.version !== 2) fail('version')
+  if (definition.version !== 1 && definition.version !== 2) fail(new SfProjectCopyText("/source_5ca4f3850ccc331aaf8a257d",'version'))
   if (definition.version === 2 && (definition.sourceDefinitionVersion !== 1
     || !Object.prototype.hasOwnProperty.call(definition, 'resolvedToolSourceKeys')
     || !exact(definition.resolvedToolSourceKeys, []))) fail('resolvedToolSourceKeys')
   if (!exact(definition.contextSourceKeys, ['manualText', 'codexExtractionBaseline'])
     || !exact(definition.optionalContextSourceKeys, ['codexExtractionProgressV2'])
     || !exact(definition.inputPolicy?.sourceKeys, ['manualText', 'codexExtractionBaseline'])
-    || !exact(definition.contextCompression?.sourceKeys, ['manualText', 'codexExtractionBaseline', 'codexExtractionProgressV2'])) fail('sources')
+    || !exact(definition.contextCompression?.sourceKeys, ['manualText', 'codexExtractionBaseline', 'codexExtractionProgressV2'])) fail(new SfProjectCopyText("/source_878a52fc5ff6a57d50b7b870",'sources'))
   for (const [state, handling] of [['empty', 'require-upstream'], ['partial', 'require-upstream'], ['complete', 'grounded-transform']] as const) {
     const policy = definition.inputPolicy?.states?.[state]
     if (!policy || policy.handling !== handling || typeof policy.instruction !== 'string'
@@ -6541,7 +6542,7 @@ export function assertCodexFullCaptureProfileV2(
   }
   if (!exact(definition.readToolNames, [])) fail('readToolNames')
   const gateway = definition.contextGateway
-  if (!gateway) fail('Gateway')
+  if (!gateway) fail(new SfProjectCopyText("/source_41ed52921661c7f0d68d9251",'Gateway'))
   const gatewayKeys = ['version', 'rollout', 'requiredWriteTargets', 'providerSourceKeys', 'allowedResourceKinds',
     'allowedDepths', 'maxReadCalls', 'maxRetrievedTokens', 'maxPlanningSteps', 'maxPlanningModelTokens',
     'allowOriginalRead', 'additionalReadToolNames']
@@ -6550,7 +6551,7 @@ export function assertCodexFullCaptureProfileV2(
     || !exact(gateway.providerSourceKeys, []) || !exact(gateway.additionalReadToolNames, [])
     || !exact(gateway.allowedResourceKinds, ['codex-entry'])
     || !exact(gateway.allowedDepths, ['index', 'summary', 'focused', 'full', 'original'])
-    || gateway.allowOriginalRead !== true) fail('Gateway')
+    || gateway.allowOriginalRead !== true) fail(new SfProjectCopyText("/source_41ed52921661c7f0d68d9251",'Gateway'))
   if (!Array.isArray(definition.writeTargets) || definition.writeTargets.length !== 1) fail('writeTargets')
   const target = definition.writeTargets[0]
   if (!target || !exact(Object.keys(target).sort(), ['fields', 'table']) || 'adoptionExtension' in target || target.table !== 'codexEntries'

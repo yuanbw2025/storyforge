@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgOnceAudioStateV1 } from './once-audio-runtime'
 import type {
@@ -23,29 +24,29 @@ const SUPPORTED_MIME_PREFIXES: Partial<Record<ProductMediaKind, string[]>> = {
   bgm: ['audio/'], ambience: ['audio/'], sfx: ['audio/'], voice: ['audio/'],
 }
 
-function object(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP08) => new SfProjectCopyError("/source_3d4d4de3f7dfb0b4bf63b3fa", `[avg] ${sfErrorP08} 必须是对象`, {p0: sfErrorP08}))(`${(label)}`)
+function object(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP08) => new SfProjectCopyError("/source_3d4d4de3f7dfb0b4bf63b3fa", `[avg] ${sfErrorP08} 必须是对象`, {p0: sfErrorP08}))(sfCopyParameter(label))
   return value as Record<string, unknown>
 }
 
-function stableKey(value: unknown, label: string): string {
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
   const key = String(value ?? '').trim()
-  if (!key || key.length > 200 || !STABLE_KEY.test(key)) throw ((sfErrorP07) => new SfProjectCopyError("/source_aff25907476db9cea960c80f", `[avg] ${sfErrorP07} 无效`, {p0: sfErrorP07}))(`${(label)}`)
+  if (!key || key.length > 200 || !STABLE_KEY.test(key)) throw ((sfErrorP07) => new SfProjectCopyError("/source_aff25907476db9cea960c80f", `[avg] ${sfErrorP07} 无效`, {p0: sfErrorP07}))(sfCopyParameter(label))
   return key
 }
 
-function optionalKey(value: unknown, label: string): string | null {
+function optionalKey(value: unknown, label: string | SfProjectCopyFragment): string | null {
   return value == null || String(value).trim() === '' ? null : stableKey(value, label)
 }
 
-function numberIn(value: unknown, label: string, minimum: number, maximum: number): number {
+function numberIn(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   const parsed = Number(value)
-  if (!Number.isFinite(parsed) || parsed < minimum || parsed > maximum) throw ((sfErrorP06) => new SfProjectCopyError("/source_aff25907476db9cea960c80f", `[avg] ${sfErrorP06} 无效`, {p0: sfErrorP06}))(`${(label)}`)
+  if (!Number.isFinite(parsed) || parsed < minimum || parsed > maximum) throw ((sfErrorP06) => new SfProjectCopyError("/source_aff25907476db9cea960c80f", `[avg] ${sfErrorP06} 无效`, {p0: sfErrorP06}))(sfCopyParameter(label))
   return parsed
 }
 
 function parseCue(value: unknown): AvgPresentationCue {
-  const row = object(value, 'Cue')
+  const row = object(value, new SfProjectCopyText("/source_49776ed97313751b81739326",'Cue'))
   const type = String(row.type ?? '') as AvgCueType
   if (!AVG_CUE_TYPES.includes(type)) throw ((sfErrorP05) => new SfProjectCopyError("/source_5147a36b50813e8c5b4c1618", `[avg] Cue 类型无效:${sfErrorP05}`, {p0: sfErrorP05}))(`${(String(row.type ?? ''))}`)
   const phase = String(row.phase ?? '')
@@ -94,7 +95,7 @@ export function parseAvgPresentationContent(value: string | unknown): AvgPresent
   if (typeof value === 'string') {
     try { raw = JSON.parse(value) } catch { throw new SfProjectCopyError("/source_10ae18a93ddbe22ac087be1f", '[avg] 演出内容不是合法 JSON') }
   }
-  const parsed = object(raw, '演出内容')
+  const parsed = object(raw, new SfProjectCopyText("/source_7d0c643c3c6a01010af780c1",'演出内容'))
   if (parsed.version !== 1 || !Array.isArray(parsed.cues)) throw new SfProjectCopyError("/source_5c5d96b9eaed8d6cbdf5259b", '[avg] 不支持的演出内容版本')
   return { version: 1, cues: parsed.cues.map(parseCue) }
 }
@@ -215,7 +216,7 @@ export function createInitialAvgPresentationState(input: {
 
 export function parseAvgPresentationState(value: unknown): AvgRuntimePresentationState | null {
   if (value == null) return null
-  const row = object(value, '演出状态')
+  const row = object(value, new SfProjectCopyText("/source_7656c60fc6f15dc0460d29d0",'演出状态'))
   if (row.schema !== 'storyforge.avg-presentation' || row.version !== 1 || typeof row.contentHash !== 'string'
     || !Array.isArray(row.assets) || !Array.isArray(row.cues) || !Array.isArray(row.readBeatKeys)
     || !Array.isArray(row.reachedBeatKeys) || !row.stage || typeof row.currentNodeKey !== 'string') {
@@ -225,9 +226,9 @@ export function parseAvgPresentationState(value: unknown): AvgRuntimePresentatio
   const cues = (row.cues as unknown[]).map(parseCue)
   const stage = structuredClone(row.stage) as AvgStageState
   if (!stage || !Array.isArray(stage.actors) || !Array.isArray(stage.activeAudio)) throw new SfProjectCopyError("/source_c7cefbc2234d68557acc7bd8", '[avg] 舞台状态无效')
-  const snapshots = object(row.snapshots ?? {}, '舞台快照') as Record<string, AvgStageState>
+  const snapshots = object(row.snapshots ?? {}, new SfProjectCopyText("/source_0ab286df4ae943f1c3bb7b5f",'舞台快照')) as Record<string, AvgStageState>
   const failures = Array.isArray(row.mediaFailures) ? row.mediaFailures.map(item => {
-    const entry = object(item, '媒资失败记录')
+    const entry = object(item, new SfProjectCopyText("/source_ea1cb0e965eba1791a3eea7d",'媒资失败记录'))
     return { assetKey: stableKey(entry.assetKey, 'assetKey'), reason: String(entry.reason ?? ''), eventSequence: numberIn(entry.eventSequence, 'eventSequence', 1, Number.MAX_SAFE_INTEGER) }
   }) : []
   return {
@@ -244,9 +245,9 @@ export function parseAvgPresentationState(value: unknown): AvgRuntimePresentatio
 export function applyAvgPresentationEvent(current: AvgRuntimePresentationState | null, event: ProductRuntimeEvent, currentNodeKey: string | null, beats: FrozenNarrativeBeat[]): AvgRuntimePresentationState {
   if (!current) throw new SfProjectCopyError("/source_1b7cfb4fbfe54d50e842e30d", '[avg] 演出事件缺少冻结状态')
   const state = structuredClone(current)
-  const payload = object(JSON.parse(event.payloadJson), '演出事件 payload')
+  const payload = object(JSON.parse(event.payloadJson), new SfProjectCopyText("/source_8f94ff031a77e6cb63441505",'演出事件 payload'))
   if (event.type === 'presentation.media.failed') {
-    const assetKey = stableKey(payload.assetKey, '失败媒资 key')
+    const assetKey = stableKey(payload.assetKey, new SfProjectCopyText("/source_34d1de69fb6817eea15ea72b",'失败媒资 key'))
     if (!state.assets.some(asset => asset.assetKey === assetKey)) throw new SfProjectCopyError("/source_37a0f09c22730a02e47658df", '[avg] 失败媒资不在冻结发布中')
     state.mediaFailures.push({ assetKey, reason: String(payload.reason ?? '').trim() || '资源不可用', eventSequence: event.sequence })
     return state

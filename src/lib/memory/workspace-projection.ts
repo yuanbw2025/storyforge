@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { marked } from 'marked'
@@ -177,13 +178,13 @@ async function fileAt(root: FileSystemDirectoryHandle, relativePath: string): Pr
   }
 }
 
-async function boundedWorkspaceFileBytes(file: File, relativePath: string): Promise<ArrayBuffer> {
+async function boundedWorkspaceFileBytes(file: File, relativePath: string | SfProjectCopyFragment): Promise<ArrayBuffer> {
   if (Number.isFinite(file.size) && file.size > WORKSPACE_FILE_SCAN_MAX_BYTES_V1) {
-    throw ((sfErrorP061) => new SfProjectCopyError("/source_7918194261c5c2c4023b759e", `[memory-workspace] 文件超过单文件扫描上限: ${sfErrorP061}`, {p0: sfErrorP061}))(`${(relativePath)}`)
+    throw ((sfErrorP061) => new SfProjectCopyError("/source_7918194261c5c2c4023b759e", `[memory-workspace] 文件超过单文件扫描上限: ${sfErrorP061}`, {p0: sfErrorP061}))(sfCopyParameter(relativePath))
   }
   const bytes = await file.arrayBuffer()
   if (bytes.byteLength > WORKSPACE_FILE_SCAN_MAX_BYTES_V1) {
-    throw ((sfErrorP060) => new SfProjectCopyError("/source_7918194261c5c2c4023b759e", `[memory-workspace] 文件超过单文件扫描上限: ${sfErrorP060}`, {p0: sfErrorP060}))(`${(relativePath)}`)
+    throw ((sfErrorP060) => new SfProjectCopyError("/source_7918194261c5c2c4023b759e", `[memory-workspace] 文件超过单文件扫描上限: ${sfErrorP060}`, {p0: sfErrorP060}))(sfCopyParameter(relativePath))
   }
   return bytes
 }
@@ -194,12 +195,12 @@ async function workspaceByteHash(bytes: ArrayBuffer): Promise<string> {
 
 async function assertWorkspaceFilePreimage(
   file: File | null,
-  relativePath: string,
+  relativePath: string | SfProjectCopyFragment,
   expectedByteHash: string | null,
 ): Promise<ArrayBuffer | null> {
   const bytes = file == null ? null : await boundedWorkspaceFileBytes(file, relativePath)
   if ((bytes == null ? null : await workspaceByteHash(bytes)) !== expectedByteHash) {
-    throw ((sfErrorP059) => new SfProjectCopyError("/source_6e9ca0033940fca8a8277c77", `[memory-workspace] 硬盘文件已变化，拒绝覆盖，请重新检查: ${sfErrorP059}`, {p0: sfErrorP059}))(`${(relativePath)}`)
+    throw ((sfErrorP059) => new SfProjectCopyError("/source_6e9ca0033940fca8a8277c77", `[memory-workspace] 硬盘文件已变化，拒绝覆盖，请重新检查: ${sfErrorP059}`, {p0: sfErrorP059}))(sfCopyParameter(relativePath))
   }
   return bytes
 }
@@ -436,59 +437,59 @@ const CHAPTER_STATUSES = new Set(['outline', 'draft', 'revised', 'polished', 'fi
 function assertExactObjectKeys(
   value: Record<string, unknown>,
   expected: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const expectedSet = new Set(expected)
   const unknown = Object.keys(value).filter(key => !expectedSet.has(key))
   const missing = expected.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   if (unknown.length || missing.length) {
-    throw ((sfErrorP055, sfErrorP111, sfErrorP2) => new SfProjectCopyError("/source_b2aa699cd33c3a583ad8af30", `${sfErrorP055} 字段不匹配（未知: ${sfErrorP111}；缺少: ${sfErrorP2}）`, {p0: sfErrorP055, p1: sfErrorP111, p2: sfErrorP2}))(`${(label)}`, `${(unknown.join(',') || '无')}`, `${(missing.join(',') || '无')}`)
+    throw ((sfErrorP055, sfErrorP111, sfErrorP2) => new SfProjectCopyError("/source_b2aa699cd33c3a583ad8af30", `${sfErrorP055} 字段不匹配（未知: ${sfErrorP111}；缺少: ${sfErrorP2}）`, {p0: sfErrorP055, p1: sfErrorP111, p2: sfErrorP2}))(sfCopyParameter(label), `${(unknown.join(',') || '无')}`, `${(missing.join(',') || '无')}`)
   }
 }
 
-function strictString(value: unknown, field: string, nonEmpty = false): string {
-  if (typeof value !== 'string') throw ((sfErrorP054) => new SfProjectCopyError("/source_105f4c9e14088064ffa0f788", `${sfErrorP054} 必须是字符串`, {p0: sfErrorP054}))(`${(field)}`)
+function strictString(value: unknown, field: string | SfProjectCopyFragment, nonEmpty = false): string {
+  if (typeof value !== 'string') throw ((sfErrorP054) => new SfProjectCopyError("/source_105f4c9e14088064ffa0f788", `${sfErrorP054} 必须是字符串`, {p0: sfErrorP054}))(sfCopyParameter(field))
   const normalized = value.trim()
-  if (nonEmpty && !normalized) throw ((sfErrorP053) => new SfProjectCopyError("/source_96eca5170efc9cd1f27e8a00", `${sfErrorP053} 不得为空`, {p0: sfErrorP053}))(`${(field)}`)
+  if (nonEmpty && !normalized) throw ((sfErrorP053) => new SfProjectCopyError("/source_96eca5170efc9cd1f27e8a00", `${sfErrorP053} 不得为空`, {p0: sfErrorP053}))(sfCopyParameter(field))
   return normalized
 }
 
-function strictNullableString(value: unknown, field: string): string | null {
+function strictNullableString(value: unknown, field: string | SfProjectCopyFragment): string | null {
   return value == null ? null : strictString(value, field)
 }
 
-function strictGenres(value: unknown, field: string): string[] {
+function strictGenres(value: unknown, field: string | SfProjectCopyFragment): string[] {
   if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
-    throw ((sfErrorP052) => new SfProjectCopyError("/source_e5af7f28cd64b084bce38f83", `${sfErrorP052} 必须是字符串数组`, {p0: sfErrorP052}))(`${(field)}`)
+    throw ((sfErrorP052) => new SfProjectCopyError("/source_e5af7f28cd64b084bce38f83", `${sfErrorP052} 必须是字符串数组`, {p0: sfErrorP052}))(sfCopyParameter(field))
   }
   return [...value]
 }
 
-function strictStringList(value: unknown, field: string): string[] {
+function strictStringList(value: unknown, field: string | SfProjectCopyFragment): string[] {
   if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
-    throw ((sfErrorP051) => new SfProjectCopyError("/source_66289ed235519ca76ab5fc4d", `${sfErrorP051} 必须是字符串列表`, {p0: sfErrorP051}))(`${(field)}`)
+    throw ((sfErrorP051) => new SfProjectCopyError("/source_66289ed235519ca76ab5fc4d", `${sfErrorP051} 必须是字符串列表`, {p0: sfErrorP051}))(sfCopyParameter(field))
   }
   return value.map(item => item.trim()).filter(Boolean)
 }
 
-function parseStoredStringList(value: string | undefined, field: string): string[] {
+function parseStoredStringList(value: string | undefined, field: string | SfProjectCopyFragment): string[] {
   try {
     return strictStringList(JSON.parse(value || '[]'), field)
   } catch (error) {
-    throw ((sfErrorP050, sfErrorP110) => new SfProjectCopyError("/source_931fbae9cbc19b4750f381ae", `[memory-workspace] ${sfErrorP050} 不是有效字符串列表：${sfErrorP110}`, {p0: sfErrorP050, p1: sfErrorP110}))(`${(field)}`, `${((error as Error).message)}`)
+    throw ((sfErrorP050, sfErrorP110) => new SfProjectCopyError("/source_931fbae9cbc19b4750f381ae", `[memory-workspace] ${sfErrorP050} 不是有效字符串列表：${sfErrorP110}`, {p0: sfErrorP050, p1: sfErrorP110}))(sfCopyParameter(field), `${((error as Error).message)}`)
   }
 }
 
-function strictNumber(value: unknown, field: string, integer = false): number {
+function strictNumber(value: unknown, field: string | SfProjectCopyFragment, integer = false): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || (integer && !Number.isInteger(value))) {
-    throw ((sfErrorP049, sfErrorP19) => new SfProjectCopyError("/source_bc688100c990ee1f02d4dad2", `${sfErrorP049} 必须是${sfErrorP19}`, {p0: sfErrorP049, p1: sfErrorP19}))(`${(field)}`, `${(integer ? '非负整数' : '非负数字')}`)
+    throw ((sfErrorP049, sfErrorP19) => new SfProjectCopyError("/source_bc688100c990ee1f02d4dad2", `${sfErrorP049} 必须是${sfErrorP19}`, {p0: sfErrorP049, p1: sfErrorP19}))(sfCopyParameter(field), `${(integer ? '非负整数' : '非负数字')}`)
   }
   return value
 }
 
-function strictEnum(value: unknown, field: string, allowed: ReadonlySet<string>): string {
+function strictEnum(value: unknown, field: string | SfProjectCopyFragment, allowed: ReadonlySet<string>): string {
   if (typeof value !== 'string' || !allowed.has(value)) {
-    throw ((sfErrorP048) => new SfProjectCopyError("/source_ec811761bf6d3ab7c57f5c46", `${sfErrorP048} 不是允许的枚举值`, {p0: sfErrorP048}))(`${(field)}`)
+    throw ((sfErrorP048) => new SfProjectCopyError("/source_ec811761bf6d3ab7c57f5c46", `${sfErrorP048} 不是允许的枚举值`, {p0: sfErrorP048}))(sfCopyParameter(field))
   }
   return value
 }
@@ -509,7 +510,7 @@ function normalizeWorkspaceSemanticV1(
     return { semanticValue: normalized, patch: normalized, compareAndSetFields: PROJECT_WORKSPACE_FIELDS }
   }
   if (tableName === 'worlds') {
-    assertExactObjectKeys(semanticValue, WORLD_WORKSPACE_FIELDS, 'World')
+    assertExactObjectKeys(semanticValue, WORLD_WORKSPACE_FIELDS, new SfProjectCopyText("/source_924a5634fba4c68fd3077293",'World'))
     const normalized = {
       name: strictString(semanticValue.name, 'name', true),
       description: strictString(semanticValue.description, 'description'),
@@ -517,7 +518,7 @@ function normalizeWorkspaceSemanticV1(
     return { semanticValue: normalized, patch: normalized, compareAndSetFields: WORLD_WORKSPACE_FIELDS }
   }
   if (tableName === 'works') {
-    assertExactObjectKeys(semanticValue, WORK_WORKSPACE_FIELDS, 'Work')
+    assertExactObjectKeys(semanticValue, WORK_WORKSPACE_FIELDS, new SfProjectCopyText("/source_dcaac95cc3eda978b812277b",'Work'))
     const normalized = {
       title: strictString(semanticValue.title, 'title', true),
       description: strictString(semanticValue.description, 'description'),
@@ -584,12 +585,12 @@ function normalizeWorkspaceSemanticV1(
     const narrativePOV = POV_FROM_DISK[povLabel]
     if (!narrativePOV) throw new SfProjectCopyError("/source_0a4fc8afa1bc8f2952bdb48c", '叙事视角必须是第一人称、第三人称有限、第三人称全知或多视角')
     const normalized = {
-      写作风格: strictString(semanticValue.写作风格, '写作风格'),
+      写作风格: strictString(semanticValue.写作风格, new SfProjectCopyText("/source_827addfc00adb9437344e2bc",'写作风格')),
       叙事视角: povLabel,
-      基调与氛围: strictString(semanticValue.基调与氛围, '基调与氛围'),
-      禁止事项: strictStringList(semanticValue.禁止事项, '禁止事项'),
-      一致性规则: strictStringList(semanticValue.一致性规则, '一致性规则'),
-      特殊要求: strictString(semanticValue.特殊要求, '特殊要求'),
+      基调与氛围: strictString(semanticValue.基调与氛围, new SfProjectCopyText("/source_29dbcf0a29ebccdb8aa4bfe9",'基调与氛围')),
+      禁止事项: strictStringList(semanticValue.禁止事项, new SfProjectCopyText("/source_bea6d40584bbf3afa6dcc6b6",'禁止事项')),
+      一致性规则: strictStringList(semanticValue.一致性规则, new SfProjectCopyText("/source_6a25db32d67811561b7b0ef1",'一致性规则')),
+      特殊要求: strictString(semanticValue.特殊要求, new SfProjectCopyText("/source_cbfdbf58ca59dfb3182cade7",'特殊要求')),
     }
     return {
       semanticValue: normalized,
@@ -636,8 +637,8 @@ function creativeRulesSemantic(row: CreativeRules): Record<string, unknown> {
     写作风格: row.writingStyle ?? '',
     叙事视角: pov,
     基调与氛围: row.atmosphere,
-    禁止事项: parseStoredStringList(row.prohibitions, '禁止事项'),
-    一致性规则: parseStoredStringList(row.consistencyRules, '一致性规则'),
+    禁止事项: parseStoredStringList(row.prohibitions, new SfProjectCopyText("/source_bea6d40584bbf3afa6dcc6b6",'禁止事项')),
+    一致性规则: parseStoredStringList(row.consistencyRules, new SfProjectCopyText("/source_6a25db32d67811561b7b0ef1",'一致性规则')),
     特殊要求: row.specialRequirements ?? '',
   }
 }
@@ -1654,9 +1655,9 @@ function backupRowsV1(backup: BackupRowV1, table: string): BackupRowV1[] {
   }
   return rows as BackupRowV1[]
 }
-function assertSameRestoreValueV1(expected: unknown, actual: unknown, label: string): void {
+function assertSameRestoreValueV1(expected: unknown, actual: unknown, label: string | SfProjectCopyFragment): void {
   if (canonicalStringify(expected) !== canonicalStringify(actual)) {
-    throw ((sfErrorP016) => new SfProjectCopyError("/source_1314851339e67c5b09dbff93", `[memory-workspace] 恢复转换出现未解释差异: ${sfErrorP016}`, {p0: sfErrorP016}))(`${(label)}`)
+    throw ((sfErrorP016) => new SfProjectCopyError("/source_1314851339e67c5b09dbff93", `[memory-workspace] 恢复转换出现未解释差异: ${sfErrorP016}`, {p0: sfErrorP016}))(sfCopyParameter(label))
   }
 }
 
@@ -1671,7 +1672,7 @@ async function verifyRestoredRunTransitionsV1(expected: BackupRowV1, actual: Bac
   const checkpoints = backupRowsV1(expected, 'agentRunCheckpoints')
   const byId = new Map(current.map(row => [row._exportId, row]))
   if (byId.size !== originals.length || current.length !== originals.length) throw new SfProjectCopyError("/source_294e83a9822cb16fb2ff1a78", '[memory-workspace] 恢复Run集合变化')
-  assertSameRestoreValueV1(originalEvents, currentEvents.slice(0, originalEvents.length), 'Run原事件完整前缀')
+  assertSameRestoreValueV1(originalEvents, currentEvents.slice(0, originalEvents.length), new SfProjectCopyText("/source_edd41cc9e353da416f49a5cd",'Run原事件完整前缀'))
   const changed = new Map<number, RestoredRunTransitionV1>()
   const tails = currentEvents.slice(originalEvents.length)
   const groupByRun = (rows: readonly BackupRowV1[]) => {
@@ -1694,7 +1695,7 @@ async function verifyRestoredRunTransitionsV1(expected: BackupRowV1, actual: Bac
     const before = await verifyPortableAgentRunProjectionV1(original, originalStream)
     const after = await verifyPortableAgentRunProjectionV1(run, stream)
     const appended = appendedStreams.get(original._exportId) ?? []
-    if (!appended.length) { assertSameRestoreValueV1(original, run, '未新增尾事件的Run'); expectedRuns.push(original); continue }
+    if (!appended.length) { assertSameRestoreValueV1(original, run, new SfProjectCopyText("/source_ff92de2d2b738147c5269bb0",'未新增尾事件的Run')); expectedRuns.push(original); continue }
     if (appended.length !== 1 || stream.length !== originalStream.length + 1) throw new SfProjectCopyError("/source_a21841de268239959459d9fc", '[memory-workspace] 恢复Run不是唯一安全尾事件')
     const last = after.events[after.events.length - 1]!
     const nodeRetirementReason = expectedNodeProducerImportRetirementReasonV1({
@@ -1727,13 +1728,13 @@ async function verifyRestoredRunTransitionsV1(expected: BackupRowV1, actual: Bac
     assertSameRestoreValueV1({ type, payloadJson: canonicalStringify(payload),
       sequence: before.projection.lastSequence + 1, generation: before.projection.generation,
       contractHash: original.contractHash, createdAt: last.createdAt,
-      _worldGroupExportId: original._worldGroupExportId ?? null, _agentRunExportId: original._exportId }, appended[0], 'Run唯一安全尾事件')
+      _worldGroupExportId: original._worldGroupExportId ?? null, _agentRunExportId: original._exportId }, appended[0], new SfProjectCopyText("/source_687fa48df12950916bfd3755",'Run唯一安全尾事件'))
     const body = toAgentRunProjectionBodyV1(after.projection)
     const expectedRun = { ...original, status: after.projection.state, generation: after.projection.generation,
       lastSequence: after.projection.lastSequence, projectionJson: canonicalStringify(body),
       projectionHash: await hashCanonicalValue(body), terminalReceiptHash: after.projection.terminalReceiptHash ?? null,
       updatedAt: run.updatedAt }
-    assertSameRestoreValueV1(expectedRun, run, 'Run物化投影/非派生字段')
+    assertSameRestoreValueV1(expectedRun, run, new SfProjectCopyText("/source_f7d7c7eced17e7c06b8cc9f5",'Run物化投影/非派生字段'))
     expectedRuns.push(expectedRun)
     changed.set(original._exportId as number, { ...after, run })
   }
@@ -1772,7 +1773,7 @@ async function verifyRestoredMemoryIndexV1(input: {
     // current identity lookup. Imported stale/cancel evidence is not completion.
     const projected = await buildMemorySettlementReceiptFromFrozenLedgerV1({ snapshot,
       identity: { workCode: work.code, worldCode: world.code }, workspaceDirty: false, evaluatedAt: 0 })
-    assertSameRestoreValueV1(previous.artifactRefs, projected.artifactRefs, '恢复记忆索引原工件')
+    assertSameRestoreValueV1(previous.artifactRefs, projected.artifactRefs, new SfProjectCopyText("/source_a141e90085978d06cff8132e",'恢复记忆索引原工件'))
     expected.runs[position] = { ...previous, contractHash: verified.run.contractHash as string,
       state: projected.state, terminalReceiptHash: projected.terminalReceiptHash, settlementReceiptHash: null,
       settlementSource: 'derived-current', settlementRecordedAt: null, contextManifestHashes: projected.contextManifestHashes,
@@ -1782,7 +1783,7 @@ async function verifyRestoredMemoryIndexV1(input: {
   const { indexHash: _old, ...body } = expected
   expected.indexHash = await hashCanonicalValue(body)
   const current = await buildMemoryArtifactIndexV1(input.projectId, { projectedWorkspaceDirty: false })
-  assertSameRestoreValueV1(expected, current, '恢复记忆索引完整投影')
+  assertSameRestoreValueV1(expected, current, new SfProjectCopyText("/source_619e4adf415753f765f99660",'恢复记忆索引完整投影'))
   if (await hashCanonicalValue(current) !== item.databaseCanonicalHash) throw new SfProjectCopyError("/source_82fef3d8b939ea55188f1645", '[memory-workspace] 恢复记忆索引在核验时变化')
 }
 
@@ -1795,7 +1796,7 @@ async function verifyNodeWorkspaceRestoreV1(input: {
 }): Promise<number> {
   const expected = structuredClone(input.original)
   const changedRuns = await verifyRestoredRunTransitionsV1(expected, input.current, input.startedAt)
-  assertSameRestoreValueV1(expected, input.current, '节点恢复胶囊全量内容')
+  assertSameRestoreValueV1(expected, input.current, new SfProjectCopyText("/source_1a3c689e47d052f969d32e52",'节点恢复胶囊全量内容'))
   const recoveryItem = input.report.plan.items.find(item => item.identity.documentKind === 'recovery-capsule')
   if (!recoveryItem || await hashCanonicalValue(input.current) !== recoveryItem.databaseCanonicalHash) {
     throw new SfProjectCopyError("/source_1becb08677ed8d7cc1aa6005", '[memory-workspace] 节点恢复胶囊在核验时变化')

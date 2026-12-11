@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { translateProseGeneration, prepareProseGenerationLocale, ProseGenerationError } from '../../i18n/prose-generation'
@@ -83,17 +84,17 @@ function paragraphNumber(text: string, start: number, promptVersion: typeof REVI
   return lines.filter(line => line.trim()).length + 1
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP03) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP03} 必须是对象。`, {p0: sfErrorP03}))(`${(label)}`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP03) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP03} 必须是对象。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   return value as Record<string, unknown>
 }
 
-function keys(value: Record<string, unknown>, expected: string[], label: string) {
-  if (Object.keys(value).sort().join('|') !== [...expected].sort().join('|')) throw ((sfErrorP02) => new SfProjectCopyError("/source_1d62ac2da4c279bf8ced3ebd", `${sfErrorP02} 字段不符合报告契约。`, {p0: sfErrorP02}))(`${(label)}`)
+function keys(value: Record<string, unknown>, expected: string[], label: string | SfProjectCopyFragment) {
+  if (Object.keys(value).sort().join('|') !== [...expected].sort().join('|')) throw ((sfErrorP02) => new SfProjectCopyError("/source_1d62ac2da4c279bf8ced3ebd", `${sfErrorP02} 字段不符合报告契约。`, {p0: sfErrorP02}))(sfCopyParameter(label))
 }
 
-function text(value: unknown, label: string, _max?: number): string {
-  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP0) => new SfProjectCopyError("/source_63b516a0b3a948c5d8fc3b22", `${sfErrorP0} 必须是有效文本。`, {p0: sfErrorP0}))(`${(label)}`)
+function text(value: unknown, label: string | SfProjectCopyFragment, _max?: number): string {
+  if (typeof value !== 'string' || !value.trim()) throw ((sfErrorP0) => new SfProjectCopyError("/source_63b516a0b3a948c5d8fc3b22", `${sfErrorP0} 必须是有效文本。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   return value
 }
 
@@ -160,8 +161,8 @@ export async function parseWholeChapterQualityReviewV1(input: {
   const raw = fence ? fence[1].trim() : received
   let decoded: unknown
   try { decoded = JSON.parse(raw) } catch { throw new SfProjectCopyError("/source_9d170afc0dd4ee2e5268bf59", '评审响应格式不完整或无效，不能形成报告。') }
-  const root = record(decoded, '评审结果')
-  keys(root, ['summary', 'strengths', 'issues'], '评审结果')
+  const root = record(decoded, new SfProjectCopyText("/source_9837ff751b32c4feeae5e693",'评审结果'))
+  keys(root, ['summary', 'strengths', 'issues'], new SfProjectCopyText("/source_9837ff751b32c4feeae5e693",'评审结果'))
   const summary = text(root.summary, 'summary')
   if (!Array.isArray(root.strengths) || !Array.isArray(root.issues)) throw new SfProjectCopyError("/source_a1dbf6089d2cb2162d8c53b8", '评审列表格式无效。')
   const strengths = root.strengths.map(value => text(value, 'strength'))
@@ -188,8 +189,8 @@ export async function parseWholeChapterQualityReviewV1(input: {
   })
   const settings = parseProseRequestSettingsV1(input.settings)
   if (input.generatorIdentity) {
-    const generator = record(input.generatorIdentity, '生成模型身份')
-    keys(generator, ['provider', 'model'], '生成模型身份')
+    const generator = record(input.generatorIdentity, new SfProjectCopyText("/source_6981aba2e9b1476a6b066476",'生成模型身份'))
+    keys(generator, ['provider', 'model'], new SfProjectCopyText("/source_6981aba2e9b1476a6b066476",'生成模型身份'))
     text(generator.provider, 'generator.provider', 100)
     text(generator.model, 'generator.model', 300)
   }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createNewBranchProjectionAuthorityV1 } from './runtime-new-branch-projection'
 import { captureFormalRuntimeSourceRecordsV1, assertFormalRuntimeSourceRecordsUnchangedV1,
@@ -75,15 +76,15 @@ export interface CreatePreviewProductRuntimeSessionInput extends CreateProductRu
 
 export const isObject = isProductRuntimeJsonObjectV1;
 
-function parseJsonObject(value: string, label: string): JsonObject {
+function parseJsonObject(value: string, label: string | SfProjectCopyFragment): JsonObject {
   try {
     const parsed = JSON.parse(value);
-    if (!isObject(parsed)) throw ((sfErrorP033) => new SfProjectCopyError("/source_df5b7519044da2883ede1da2", `${sfErrorP033} 必须是 JSON 对象。`, {p0: sfErrorP033}))(`${(label)}`);
+    if (!isObject(parsed)) throw ((sfErrorP033) => new SfProjectCopyError("/source_df5b7519044da2883ede1da2", `${sfErrorP033} 必须是 JSON 对象。`, {p0: sfErrorP033}))(sfCopyParameter(label));
     return parsed;
   } catch (error) {
     if (error instanceof Error && error.message.endsWith("必须是 JSON 对象。"))
       throw error;
-    throw ((sfErrorP032) => new SfProjectCopyError("/source_0e6205d5f1e3deed28161931", `${sfErrorP032} 不是合法 JSON。`, {p0: sfErrorP032}))(`${(label)}`);
+    throw ((sfErrorP032) => new SfProjectCopyError("/source_0e6205d5f1e3deed28161931", `${sfErrorP032} 不是合法 JSON。`, {p0: sfErrorP032}))(sfCopyParameter(label));
   }
 }
 
@@ -91,31 +92,31 @@ export const assertFiniteInteger = assertProductRuntimeIntegerV1;
 
 function narrativeKeyArray(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   keys?: Set<string>,
   allowDuplicates = false,
 ): string[] {
-  if (!Array.isArray(value)) throw ((sfErrorP031) => new SfProjectCopyError("/source_847a7971697d5adf3fe80b26", `${sfErrorP031} 必须是数组。`, {p0: sfErrorP031}))(`${(label)}`);
+  if (!Array.isArray(value)) throw ((sfErrorP031) => new SfProjectCopyError("/source_847a7971697d5adf3fe80b26", `${sfErrorP031} 必须是数组。`, {p0: sfErrorP031}))(sfCopyParameter(label));
   const result = value.map((item) => String(item).trim());
   if (
     result.some((item) => !item || item.length > 200) ||
     (!allowDuplicates && new Set(result).size !== result.length)
   ) {
-    throw ((sfErrorP030) => new SfProjectCopyError("/source_07631e4bd43900fab1cc4926", `${sfErrorP030} 包含空值、超长值或重复值。`, {p0: sfErrorP030}))(`${(label)}`);
+    throw ((sfErrorP030) => new SfProjectCopyError("/source_07631e4bd43900fab1cc4926", `${sfErrorP030} 包含空值、超长值或重复值。`, {p0: sfErrorP030}))(sfCopyParameter(label));
   }
   if (keys && result.some((item) => !keys.has(item)))
-    throw ((sfErrorP029) => new SfProjectCopyError("/source_9888da4e605695a592a87346", `${sfErrorP029} 引用了不存在的叙事节点。`, {p0: sfErrorP029}))(`${(label)}`);
+    throw ((sfErrorP029) => new SfProjectCopyError("/source_9888da4e605695a592a87346", `${sfErrorP029} 引用了不存在的叙事节点。`, {p0: sfErrorP029}))(sfCopyParameter(label));
   return result;
 }
 
-function narrativeTextArray(value: unknown, label: string): string[] {
-  if (!Array.isArray(value)) throw ((sfErrorP028) => new SfProjectCopyError("/source_847a7971697d5adf3fe80b26", `${sfErrorP028} 必须是数组。`, {p0: sfErrorP028}))(`${(label)}`);
+function narrativeTextArray(value: unknown, label: string | SfProjectCopyFragment): string[] {
+  if (!Array.isArray(value)) throw ((sfErrorP028) => new SfProjectCopyError("/source_847a7971697d5adf3fe80b26", `${sfErrorP028} 必须是数组。`, {p0: sfErrorP028}))(sfCopyParameter(label));
   const result = value.map((item) => String(item).trim());
   if (
     result.some((item) => !item || item.length > 100) ||
     new Set(result).size !== result.length
   ) {
-    throw ((sfErrorP027) => new SfProjectCopyError("/source_07631e4bd43900fab1cc4926", `${sfErrorP027} 包含空值、超长值或重复值。`, {p0: sfErrorP027}))(`${(label)}`);
+    throw ((sfErrorP027) => new SfProjectCopyError("/source_07631e4bd43900fab1cc4926", `${sfErrorP027} 包含空值、超长值或重复值。`, {p0: sfErrorP027}))(sfCopyParameter(label));
   }
   return result;
 }
@@ -189,7 +190,7 @@ function parseFrozenNarrativeChoice(
   parseNarrativeCondition(displayConditionJson);
   parseNarrativeCondition(availableConditionJson);
   parseNarrativeEffects(effectsJson);
-  const tags = narrativeTextArray(value.tags, `${choiceKey}.tags`);
+  const tags = narrativeTextArray(value.tags, sfCopyPath(["",".tags"],[sfCopyParameter(choiceKey)]));
   return {
     choiceKey,
     sourceNodeKey,
@@ -241,7 +242,7 @@ function parseProductNarrativeRuntimeNode(
     effectsJson,
     successorKeys: narrativeKeyArray(
       value.successorKeys,
-      `${key}.successorKeys`,
+      sfCopyPath(["",".successorKeys"],[sfCopyParameter(key)]),
     ),
   };
 }
@@ -305,13 +306,13 @@ function parseProductNarrativeRuntimeState(
     currentNodeKey,
     visitedNodeKeys: narrativeKeyArray(
       value.visitedNodeKeys,
-      "叙事已访问节点",
+      new SfProjectCopyText("/source_959b759e04a0a5a702ea6ccc","叙事已访问节点"),
       keys,
       true,
     ),
     availableNodeKeys: narrativeKeyArray(
       value.availableNodeKeys,
-      "叙事可选节点",
+      new SfProjectCopyText("/source_3830cdbd0bbd691017c53a40","叙事可选节点"),
       keys,
     ),
     variables: structuredClone(value.variables),
@@ -333,11 +334,11 @@ function parseProductNarrativeRuntimeState(
     throw new SfProjectCopyError("/source_d8fcd0283d2f80e385563d41", "冻结 Choice key 不能重复。");
   const visibleChoiceKeys = narrativeKeyArray(
     value.visibleChoiceKeys,
-    "可见 Choice",
+    new SfProjectCopyText("/source_f25f5241210736357aa3ac94","可见 Choice"),
   );
   const availableChoiceKeys = narrativeKeyArray(
     value.availableChoiceKeys,
-    "可用 Choice",
+    new SfProjectCopyText("/source_627b5031e0449dfc435e52a1","可用 Choice"),
   );
   if (
     visibleChoiceKeys.some((key) => !choiceKeys.has(key)) ||
@@ -663,7 +664,7 @@ export function parseProductRuntimeState(
   value: string | ProductRuntimeState,
 ): ProductRuntimeState {
   const parsed =
-    typeof value === "string" ? parseJsonObject(value, "运行时状态") : value;
+    typeof value === "string" ? parseJsonObject(value, new SfProjectCopyText("/source_74193c6157d2706e814e9d5d","运行时状态")) : value;
   if (parsed.version !== 1) throw new SfProjectCopyError("/source_ea424b882127eadc787f453b", "不支持的运行时状态版本。");
   const clock = assertFiniteInteger(
     parsed.clock,
@@ -725,7 +726,7 @@ export function parseEventPayload(event: ProductRuntimeEvent): JsonObject {
   if (!PRODUCT_RUNTIME_EVENT_TYPES.includes(event.type)) {
     throw ((sfErrorP09) => new SfProjectCopyError("/source_d3dbd268745f30d9f37a1edc", `未知演化事件类型: ${sfErrorP09}`, {p0: sfErrorP09}))(`${(event.type)}`);
   }
-  return parseJsonObject(event.payloadJson, `演化事件 ${event.type}`);
+  return parseJsonObject(event.payloadJson, ((sfDetailP0)=>new SfProjectCopyText("/source_85ad8b86d988da78de625702",`演化事件 ${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(event.type)));
 }
 
 function reduceProductRuntimeEvent(

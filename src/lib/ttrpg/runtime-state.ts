@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseTtrpgPrivateGuidanceReceiptV1 } from './private-guidance-model'
 import { parseTtrpgDirectorReceiptV1 } from './director-model'
@@ -16,7 +17,7 @@ import { type TtrpgRuntimeScene, type TtrpgRuntimeAction, type TtrpgRuntimeCheck
 function assertExactKeys(
   value: Record<string, unknown>,
   expected: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(value).sort();
   const wanted = [...expected].sort();
@@ -24,7 +25,7 @@ function assertExactKeys(
     actual.length !== wanted.length ||
     actual.some((key, index) => key !== wanted[index])
   ) {
-    throw ((sfErrorP062, sfErrorP12) => new SfProjectCopyError("/source_b448d08f608b7da9391c8a35", `${sfErrorP062} 字段不精确：${sfErrorP12}`, {p0: sfErrorP062, p1: sfErrorP12}))(`${(label)}`, `${(actual.join(", "))}`);
+    throw ((sfErrorP062, sfErrorP12) => new SfProjectCopyError("/source_b448d08f608b7da9391c8a35", `${sfErrorP062} 字段不精确：${sfErrorP12}`, {p0: sfErrorP062, p1: sfErrorP12}))(sfCopyParameter(label), `${(actual.join(", "))}`);
   }
 }
 
@@ -37,7 +38,7 @@ export function assertTtrpgScene(value: unknown): TtrpgRuntimeScene {
   assertExactKeys(
     value,
     ["sceneId", "sceneKey", "title", "description", "locationKey", "status"],
-    "跑团场景",
+    new SfProjectCopyText("/source_3b4041d92f222370be75bfd2","跑团场景"),
   );
   const sceneId = String(value.sceneId ?? "").trim();
   const sceneKey = String(value.sceneKey ?? "").trim();
@@ -69,7 +70,7 @@ export function assertTtrpgScene(value: unknown): TtrpgRuntimeScene {
 
 export function assertTtrpgAction(value: unknown): TtrpgRuntimeAction {
   if (!isObject(value)) throw new SfProjectCopyError("/source_a41a401b6b27c1699af0b93b", "跑团动作必须是对象。");
-  assertExactKeys(value, ["eventSequence", "actorKey", "text"], "跑团动作");
+  assertExactKeys(value, ["eventSequence", "actorKey", "text"], new SfProjectCopyText("/source_ad8eb85c93fbb11622546acc","跑团动作"));
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
     "跑团动作事件序号",
@@ -104,7 +105,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       "eventSequence", "actorKey", "skill", "expression", "dice", "modifier",
       "total", "dc", "success", "visibility", "rule",
     ],
-    "跑团检定",
+    new SfProjectCopyText("/source_2920619abe880e5c55bf57bd","跑团检定"),
   );
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
@@ -143,7 +144,7 @@ export function assertTtrpgCheck(value: unknown): TtrpgRuntimeCheck {
       "winnerRef", "tiedRefs", "calculationTrace", "opponent", "rollTrace",
       "seedCommitment", "nonce", "proofHash", "rulePackContentHash",
     ],
-    "正式规则检定证据",
+    new SfProjectCopyText("/source_854cd53c6ae4a64e7c153422","正式规则检定证据"),
   );
   const formalDegree = String(value.rule.degree ?? "");
   if (
@@ -384,7 +385,7 @@ export function assertTtrpgRuleActionResult(
       "actionPhase", "outcome", "check", "resourceChanges", "conditionChanges",
       "abilityChange", "actorAuthority", "receipt", "nextActorKey", "nextRound",
     ],
-    "正式规则行动结果",
+    new SfProjectCopyText("/source_2afbf8853c020b5f0c6a82f7","正式规则行动结果"),
   );
   const eventSequence = assertFiniteInteger(
     value.eventSequence,
@@ -654,22 +655,22 @@ export function parseTtrpgIntentReceiptV2(
     1,
     Number.MAX_SAFE_INTEGER,
   );
-  const stable = (raw: unknown, label: string, nullable = false) => {
+  const stable = (raw: unknown, label: string | SfProjectCopyFragment, nullable = false) => {
     if (nullable && raw == null) return null;
     const parsed = String(raw ?? "").trim();
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(parsed))
-      throw ((sfErrorP057) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP057} 无效。`, {p0: sfErrorP057}))(`${(label)}`);
+      throw ((sfErrorP057) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP057} 无效。`, {p0: sfErrorP057}))(sfCopyParameter(label));
     return parsed;
   };
-  const receiptKey = stable(value.receiptKey, "行动意图收据 key")!;
-  const intentKey = stable(value.intentKey, "行动意图 key")!;
-  const actorKey = stable(value.actorKey, "行动意图角色")!;
+  const receiptKey = stable(value.receiptKey, new SfProjectCopyText("/source_0f6a36092435dc024775282f","行动意图收据 key"))!;
+  const intentKey = stable(value.intentKey, new SfProjectCopyText("/source_66403fa31a6fb51ef35f7d1a","行动意图 key"))!;
+  const actorKey = stable(value.actorKey, new SfProjectCopyText("/source_a682d0f65a78855d6bc85a4b","行动意图角色"))!;
   const proposedActionKey = stable(
     value.proposedActionKey,
-    "行动意图规则行动",
+    new SfProjectCopyText("/source_97aa63502509ee827e667985","行动意图规则行动"),
     true,
   );
-  const targetKey = stable(value.targetKey, "行动意图目标", true);
+  const targetKey = stable(value.targetKey, new SfProjectCopyText("/source_df10d2564cf4b3fc7dc4b897","行动意图目标"), true);
   const rawInput = String(value.rawInput ?? "")
     .trim()
     .normalize("NFC");
@@ -678,7 +679,7 @@ export function parseTtrpgIntentReceiptV2(
     .normalize("NFC");
   const terminalStatus = String(value.terminalStatus ?? "");
   const suggestedActionKeys = Array.isArray(value.suggestedActionKeys)
-    ? value.suggestedActionKeys.map((item) => stable(item, "建议规则行动 key")!)
+    ? value.suggestedActionKeys.map((item) => stable(item, new SfProjectCopyText("/source_eb82622d125f3ecbcd533ae3","建议规则行动 key"))!)
     : [];
   if (
     receiptKey !== `intent-receipt.${eventSequence}` ||
@@ -753,16 +754,16 @@ export function parseTtrpgHumanResponseV2(
     1,
     Number.MAX_SAFE_INTEGER,
   );
-  const stable = (raw: unknown, label: string) => {
+  const stable = (raw: unknown, label: string | SfProjectCopyFragment) => {
     const parsed = String(raw ?? "").trim();
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(parsed))
-      throw ((sfErrorP056) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP056} 无效。`, {p0: sfErrorP056}))(`${(label)}`);
+      throw ((sfErrorP056) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP056} 无效。`, {p0: sfErrorP056}))(sfCopyParameter(label));
     return parsed;
   };
-  const responseKey = stable(value.responseKey, "真人回应 key");
-  const actionReceiptKey = stable(value.actionReceiptKey, "行动收据 key");
-  const actorKey = stable(value.actorKey, "真人回应角色");
-  const viewerKey = stable(value.viewerKey, "真人回应 viewer");
+  const responseKey = stable(value.responseKey, new SfProjectCopyText("/source_195e5c50ea3a23531a0339ae","真人回应 key"));
+  const actionReceiptKey = stable(value.actionReceiptKey, new SfProjectCopyText("/source_66ee6da38a8b54bb54689a88","行动收据 key"));
+  const actorKey = stable(value.actorKey, new SfProjectCopyText("/source_c585b4263f16d503e5e9e475","真人回应角色"));
+  const viewerKey = stable(value.viewerKey, new SfProjectCopyText("/source_45f6381a67cebe85f7a4843e","真人回应 viewer"));
   const kind = String(value.kind);
   const audience = String(value.audience);
   const text = String(value.text ?? "")
@@ -1178,7 +1179,7 @@ function parseTtrpgTabletopStateV1(
       "currentMapKey", "maps", "tokens", "visibleLayerKeys",
       "revealedFogKeys", "updatedAtSequence",
     ],
-    "正式 TTRPG 桌面状态",
+    new SfProjectCopyText("/source_a5de0ce9347be8ac2908af57","正式 TTRPG 桌面状态"),
   );
   const maps = value.maps.map((raw, index) => {
     if (
@@ -1193,18 +1194,18 @@ function parseTtrpgTabletopStateV1(
       throw ((sfErrorP052) => new SfProjectCopyError("/source_ab522e18296b0f577b72aa7f", `正式 TTRPG 桌面地图 ${sfErrorP052} 无效。`, {p0: sfErrorP052}))(`${(index)}`);
     }
     const mapKey = String(raw.mapKey ?? "").trim();
-    const toKeys = (items: unknown[], label: string) => {
+    const toKeys = (items: unknown[], label: string | SfProjectCopyFragment) => {
       const keys = items.map((item) => String(item).trim());
       if (keys.some((key) => !key) || new Set(keys).size !== keys.length)
-        throw ((sfErrorP051) => new SfProjectCopyError("/source_096f852afcc4edfd94ddacb8", `${sfErrorP051} 无效或重复。`, {p0: sfErrorP051}))(`${(label)}`);
+        throw ((sfErrorP051) => new SfProjectCopyError("/source_096f852afcc4edfd94ddacb8", `${sfErrorP051} 无效或重复。`, {p0: sfErrorP051}))(sfCopyParameter(label));
       return keys;
     };
-    const sceneKeys = toKeys(raw.sceneKeys, "桌面场景索引");
-    const publicLayerKeys = toKeys(raw.publicLayerKeys, "桌面公开图层");
-    const gmLayerKeys = toKeys(raw.gmLayerKeys, "桌面 GM 图层");
-    const areaKeys = toKeys(raw.areaKeys, "桌面公开区域");
-    const gmAreaKeys = toKeys(raw.gmAreaKeys, "桌面 GM 区域");
-    const fogKeys = toKeys(raw.fogKeys, "桌面迷雾索引");
+    const sceneKeys = toKeys(raw.sceneKeys, new SfProjectCopyText("/source_a195d2238a71ceb2678d9f68","桌面场景索引"));
+    const publicLayerKeys = toKeys(raw.publicLayerKeys, new SfProjectCopyText("/source_862cfce49d4c75c631b3f435","桌面公开图层"));
+    const gmLayerKeys = toKeys(raw.gmLayerKeys, new SfProjectCopyText("/source_e80278e119e523a7eb8179e8","桌面 GM 图层"));
+    const areaKeys = toKeys(raw.areaKeys, new SfProjectCopyText("/source_6740e43177722be36f6ecc40","桌面公开区域"));
+    const gmAreaKeys = toKeys(raw.gmAreaKeys, new SfProjectCopyText("/source_a1c996b0daf6610e47a6be1b","桌面 GM 区域"));
+    const fogKeys = toKeys(raw.fogKeys, new SfProjectCopyText("/source_21d96c22c19c6323f4f79041","桌面迷雾索引"));
     if (
       !mapKey ||
       publicLayerKeys.some((key) => gmLayerKeys.includes(key)) ||
@@ -1315,7 +1316,7 @@ function parseTtrpgMediaStateV1(
   assertExactKeys(
     value,
     ["visualBibleHash", "generatedCount", "runtimePolicy", "slots"],
-    "正式 TTRPG 媒资状态",
+    new SfProjectCopyText("/source_0d1c4c512436bea575693c58","正式 TTRPG 媒资状态"),
   );
   const visualBibleHash =
     value.visualBibleHash == null ? null : String(value.visualBibleHash);
@@ -1514,7 +1515,7 @@ function parseTtrpgProductState(
       ...(Object.prototype.hasOwnProperty.call(value, "privateGuidance") ? ["privateGuidance"] : []),
       ...(Object.prototype.hasOwnProperty.call(value, "directorDecisions") ? ["directorDecisions"] : []),
     ],
-    "正式 TTRPG 产品状态",
+    new SfProjectCopyText("/source_92605b3ae7b10d81016c71fd","正式 TTRPG 产品状态"),
   );
   const campaignKey = String(value.campaignKey ?? "").trim();
   const campaignTitle = String(value.campaignTitle ?? "").trim();
@@ -1535,7 +1536,7 @@ function parseTtrpgProductState(
       "completed", "requiredItemKeys", "acceptedItemKeys", "selectedCharacterKeys",
       "completedBy", "completedAtSequence",
     ],
-    "正式 TTRPG Session Zero",
+    new SfProjectCopyText("/source_451556f35ebe58bfcaa22fae","正式 TTRPG Session Zero"),
   );
   const requiredItemKeys = value.sessionZero.requiredItemKeys.map((item) =>
     String(item).trim(),
@@ -1580,7 +1581,7 @@ function parseTtrpgProductState(
   assertExactKeys(
     rawSafety,
     ["status", "reason", "changedBy", "changedAtSequence"],
-    "正式 TTRPG 安全状态",
+    new SfProjectCopyText("/source_3ff3197187c0482676dc978f","正式 TTRPG 安全状态"),
   );
   const safetyStatus = String(rawSafety.status ?? "");
   const safetyReason =
@@ -2127,7 +2128,7 @@ function parseTtrpgProductState(
   const itemSnapshot = (
     raw: unknown,
     itemInstanceId: string,
-    label: string,
+    label: string | SfProjectCopyFragment,
   ): TtrpgRuntimeItemReceiptV2["before"] => {
     if (raw == null) return null;
     try {
@@ -2138,7 +2139,7 @@ function parseTtrpgProductState(
         appliedCommandIds: [],
       }).items[itemInstanceId];
     } catch (error) {
-      throw ((sfErrorP020, sfErrorP1) => new SfProjectCopyError("/source_f4381f65ae3e090d8709e32c", `${sfErrorP020} 无效：${sfErrorP1}`, {p0: sfErrorP020, p1: sfErrorP1}))(`${(label)}`, `${(error instanceof Error ? error.message : String(error))}`);
+      throw ((sfErrorP020, sfErrorP1) => new SfProjectCopyError("/source_f4381f65ae3e090d8709e32c", `${sfErrorP020} 无效：${sfErrorP1}`, {p0: sfErrorP020, p1: sfErrorP1}))(sfCopyParameter(label), `${(error instanceof Error ? error.message : String(error))}`);
     }
   };
   const itemHistory: TtrpgRuntimeItemReceiptV2[] = value.itemHistory.map((raw, index) => {
@@ -2184,12 +2185,12 @@ function parseTtrpgProductState(
         const before = itemSnapshot(
           raw.before,
           itemInstanceId,
-          `物品收据 ${index}.before`,
+          ((sfDetailP0)=>new SfProjectCopyText("/source_78a05a9116438490cff9d7f8",`物品收据 ${sfDetailP0}.before`,{p0:sfDetailP0}))(sfCopyParameter(index)),
         );
         const after = itemSnapshot(
           raw.after,
           itemInstanceId,
-          `物品收据 ${index}.after`,
+          ((sfDetailP02)=>new SfProjectCopyText("/source_a34491445cb3be8cdf3c4616",`物品收据 ${sfDetailP02}.after`,{p0:sfDetailP02}))(sfCopyParameter(index)),
         );
         if (
           (!before && !after) ||
@@ -2469,7 +2470,7 @@ function parseTtrpgMechanicalState(
       "scene", "round", "activeActorKey", "turnOrder", "initiative", "actions",
       "checks", "attacks", "encounter", "campaign", "product",
     ],
-    "正式 TTRPG 运行态",
+    new SfProjectCopyText("/source_906aa0f6884dc700e7736eae","正式 TTRPG 运行态"),
   );
   const scene = value.scene == null ? null : assertTtrpgScene(value.scene);
   const round = assertFiniteInteger(
@@ -2708,16 +2709,16 @@ export function assertTtrpgNpcSchedule(value: unknown): TtrpgRuntimeNpcSchedule 
 const TTRPG_LONG_CAMPAIGN_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
 export const TTRPG_SHA256 = /^[0-9a-f]{64}$/;
 
-export function longCampaignKey(value: unknown, label: string): string {
+export function longCampaignKey(value: unknown, label: string | SfProjectCopyFragment): string {
   const parsed = String(value ?? "").trim();
   if (!TTRPG_LONG_CAMPAIGN_KEY.test(parsed))
-    throw ((sfErrorP05) => new SfProjectCopyError("/source_e7a67f7255d6c9f3f06d019a", `${sfErrorP05} 不是稳定 key。`, {p0: sfErrorP05}))(`${(label)}`);
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_e7a67f7255d6c9f3f06d019a", `${sfErrorP05} 不是稳定 key。`, {p0: sfErrorP05}))(sfCopyParameter(label));
   return parsed;
 }
 
 export function longCampaignText(
   value: unknown,
-  label: string,
+  label: string | SfProjectCopyFragment,
   maximum: number,
   allowEmpty = false,
 ): string {
@@ -2725,7 +2726,7 @@ export function longCampaignText(
     .trim()
     .normalize("NFC");
   if ((!allowEmpty && !parsed) || parsed.length > maximum)
-    throw ((sfErrorP04) => new SfProjectCopyError("/source_eb98c64c838e6e28f62244e0", `${sfErrorP04} 为空或过长。`, {p0: sfErrorP04}))(`${(label)}`);
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_eb98c64c838e6e28f62244e0", `${sfErrorP04} 为空或过长。`, {p0: sfErrorP04}))(sfCopyParameter(label));
   return parsed;
 }
 
@@ -2737,7 +2738,7 @@ export function assertTtrpgCampaignPlaySessionV2(
   if (!Array.isArray(value.participantKeys))
     throw new SfProjectCopyError("/source_77c6aa6f55488b0f341f610c", "长期战役分场缺少参与者。");
   const participantKeys = value.participantKeys.map((item) =>
-    longCampaignKey(item, "长期战役参与者"),
+    longCampaignKey(item, new SfProjectCopyText("/source_b004add9b313e015997e7732","长期战役参与者")),
   );
   if (
     participantKeys.length < 1 ||
@@ -2760,9 +2761,9 @@ export function assertTtrpgCampaignPlaySessionV2(
   if ((status === "active") !== (completedSequence == null))
     throw new SfProjectCopyError("/source_613fa5895c933ceb9610d88f", "长期战役分场状态与完成序号不一致。");
   return {
-    sessionKey: longCampaignKey(value.sessionKey, "长期战役分场 key"),
+    sessionKey: longCampaignKey(value.sessionKey, new SfProjectCopyText("/source_334212cd103f6bd8ba29ae1c","长期战役分场 key")),
     ordinal: assertFiniteInteger(value.ordinal, "长期战役分场序号", 1, 10_000),
-    title: longCampaignText(value.title, "长期战役分场标题", 300),
+    title: longCampaignText(value.title, new SfProjectCopyText("/source_084f529c6d2f8783fdf5b360","长期战役分场标题"), 300),
     status: status as TtrpgRuntimeCampaignSessionV2["status"],
     participantKeys,
     startedSequence: assertFiniteInteger(
@@ -2774,12 +2775,12 @@ export function assertTtrpgCampaignPlaySessionV2(
     completedSequence,
     summary: longCampaignText(
       value.summary,
-      "长期战役分场摘要",
+      new SfProjectCopyText("/source_c4bd605a521a7696daeb74c0","长期战役分场摘要"),
       20_000,
       status === "active",
     ),
     rulePackContentHash: String(value.rulePackContentHash),
-    campaignKey: longCampaignKey(value.campaignKey, "长期战役 Campaign key"),
+    campaignKey: longCampaignKey(value.campaignKey, new SfProjectCopyText("/source_a58903089242b61f0f071624","长期战役 Campaign key")),
   };
 }
 
@@ -2793,24 +2794,24 @@ export function assertTtrpgRosterEntryV2(
   const joinedSessionKey =
     value.joinedSessionKey == null
       ? null
-      : longCampaignKey(value.joinedSessionKey, "角色加入分场");
+      : longCampaignKey(value.joinedSessionKey, new SfProjectCopyText("/source_842c53ed606e59050af89eda","角色加入分场"));
   const leftSessionKey =
     value.leftSessionKey == null
       ? null
-      : longCampaignKey(value.leftSessionKey, "角色离开分场");
+      : longCampaignKey(value.leftSessionKey, new SfProjectCopyText("/source_062c2ddfc1a989ed6d9ea8d8","角色离开分场"));
   const replacementFor =
     value.replacementFor == null
       ? null
-      : longCampaignKey(value.replacementFor, "补员替代角色");
+      : longCampaignKey(value.replacementFor, new SfProjectCopyText("/source_b51901436060ccf036e74b48","补员替代角色"));
   if ((status === "retired") !== (leftSessionKey != null))
     throw new SfProjectCopyError("/source_175d0c2e4b9ac516a176e2b5", "退场角色必须记录离开分场，未退场角色不得记录离开分场。");
   return {
-    characterKey: longCampaignKey(value.characterKey, "长期战役角色"),
+    characterKey: longCampaignKey(value.characterKey, new SfProjectCopyText("/source_b1198b253506b3f15969da72","长期战役角色")),
     status: status as TtrpgRuntimeRosterEntryV2["status"],
     joinedSessionKey,
     leftSessionKey,
     replacementFor,
-    reason: longCampaignText(value.reason, "编组变更理由", 2_000, true),
+    reason: longCampaignText(value.reason, new SfProjectCopyText("/source_d7808ad702060f874f49a165","编组变更理由"), 2_000, true),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
       "编组更新序号",
@@ -2833,11 +2834,11 @@ export function assertTtrpgCampaignMemoryV2(
     throw new SfProjectCopyError("/source_63718ea8fb1e71fa09022273", "长期战役记忆受众无效。");
   }
   return {
-    memoryKey: longCampaignKey(value.memoryKey, "长期战役记忆 key"),
-    subjectKey: longCampaignKey(value.subjectKey, "长期战役记忆主体"),
-    summary: longCampaignText(value.summary, "长期战役记忆摘要", 4_000),
+    memoryKey: longCampaignKey(value.memoryKey, new SfProjectCopyText("/source_59b7901c6591494e8dd0ddfc","长期战役记忆 key")),
+    subjectKey: longCampaignKey(value.subjectKey, new SfProjectCopyText("/source_5e5d8fcbe24ec5b2566e558d","长期战役记忆主体")),
+    summary: longCampaignText(value.summary, new SfProjectCopyText("/source_e99137fbfab8754bcf66a3a7","长期战役记忆摘要"), 4_000),
     audience: audience as TtrpgRuntimeCampaignMemoryV2["audience"],
-    sourceSessionKey: longCampaignKey(value.sourceSessionKey, "记忆来源分场"),
+    sourceSessionKey: longCampaignKey(value.sourceSessionKey, new SfProjectCopyText("/source_88695aec9c0480c5b9f5dacf","记忆来源分场")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
       "记忆更新序号",
@@ -2859,17 +2860,17 @@ export function assertTtrpgSupplementReceiptV2(
     throw new SfProjectCopyError("/source_b40079d6768dfc3caceeadfe", "补充包收据字段无效。");
   }
   return {
-    supplementKey: longCampaignKey(value.supplementKey, "补充包 key"),
-    title: longCampaignText(value.title, "补充包标题", 300),
+    supplementKey: longCampaignKey(value.supplementKey, new SfProjectCopyText("/source_90c0b0bc39dd49b1e639312d","补充包 key")),
+    title: longCampaignText(value.title, new SfProjectCopyText("/source_1909a53f52c1bf74c8a8da12","补充包标题"), 300),
     contentHash: String(value.contentHash),
     compatibility:
       compatibility as TtrpgRuntimeSupplementReceiptV2["compatibility"],
-    sourceRef: longCampaignKey(value.sourceRef, "补充包来源"),
+    sourceRef: longCampaignKey(value.sourceRef, new SfProjectCopyText("/source_1e7418846911c2bdfa69f214","补充包来源")),
     activatedSessionKey:
       value.activatedSessionKey == null
         ? null
-        : longCampaignKey(value.activatedSessionKey, "补充包激活分场"),
-    approvedBy: longCampaignKey(value.approvedBy, "补充包批准者"),
+        : longCampaignKey(value.activatedSessionKey, new SfProjectCopyText("/source_32265450c39c72c5688a4f0f","补充包激活分场")),
+    approvedBy: longCampaignKey(value.approvedBy, new SfProjectCopyText("/source_9dd438edf0cfac060c0a6e38","补充包批准者")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
       "补充包更新序号",
@@ -2894,22 +2895,22 @@ export function assertTtrpgWorldEvolutionV2(
     throw new SfProjectCopyError("/source_6c41547c0db8feee9fe10701", "世界演化候选字段无效。");
   }
   return {
-    candidateKey: longCampaignKey(value.candidateKey, "世界演化候选 key"),
+    candidateKey: longCampaignKey(value.candidateKey, new SfProjectCopyText("/source_4bc9b163fc8d7246c28540dd","世界演化候选 key")),
     category: category as TtrpgRuntimeWorldEvolutionV2["category"],
-    summary: longCampaignText(value.summary, "世界演化摘要", 8_000),
+    summary: longCampaignText(value.summary, new SfProjectCopyText("/source_35c61d062572bf42e3f3f43e","世界演化摘要"), 8_000),
     sourceSessionKey: longCampaignKey(
       value.sourceSessionKey,
-      "世界演化来源分场",
+      new SfProjectCopyText("/source_a0f39a9ee693b6b9afc13906","世界演化来源分场"),
     ),
     status: status as TtrpgRuntimeWorldEvolutionV2["status"],
     targetWorldRef:
       value.targetWorldRef == null
         ? null
-        : longCampaignKey(value.targetWorldRef, "世界演化目标"),
+        : longCampaignKey(value.targetWorldRef, new SfProjectCopyText("/source_68435dc1c265d5915097d9bc","世界演化目标")),
     reviewedBy:
       value.reviewedBy == null
         ? null
-        : longCampaignKey(value.reviewedBy, "世界演化审核者"),
+        : longCampaignKey(value.reviewedBy, new SfProjectCopyText("/source_e095e93018a2ee02d966ab1f","世界演化审核者")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
       "世界演化更新序号",
@@ -2936,19 +2937,19 @@ export function assertTtrpgVersionTransitionV2(
     throw new SfProjectCopyError("/source_53871f02c8fc0e7926678493", "版本迁移记录字段无效。");
   }
   return {
-    transitionKey: longCampaignKey(value.transitionKey, "版本迁移 key"),
+    transitionKey: longCampaignKey(value.transitionKey, new SfProjectCopyText("/source_a7a07ecfcea40475a023f487","版本迁移 key")),
     fromRulePackContentHash: String(value.fromRulePackContentHash),
     toRulePackContentHash: String(value.toRulePackContentHash),
     fromCampaignKey: longCampaignKey(
       value.fromCampaignKey,
-      "迁移前 Campaign key",
+      new SfProjectCopyText("/source_6d4ec1f622fefd0c813e40d9","迁移前 Campaign key"),
     ),
-    toCampaignKey: longCampaignKey(value.toCampaignKey, "迁移后 Campaign key"),
+    toCampaignKey: longCampaignKey(value.toCampaignKey, new SfProjectCopyText("/source_cacf15b0b1346954fd054fa8","迁移后 Campaign key")),
     compatibility:
       compatibility as TtrpgRuntimeVersionTransitionV2["compatibility"],
     status: status as TtrpgRuntimeVersionTransitionV2["status"],
-    notes: longCampaignText(value.notes, "版本迁移说明", 8_000),
-    approvedBy: longCampaignKey(value.approvedBy, "版本迁移批准者"),
+    notes: longCampaignText(value.notes, new SfProjectCopyText("/source_a029c17deeef657f9e0f8e58","版本迁移说明"), 8_000),
+    approvedBy: longCampaignKey(value.approvedBy, new SfProjectCopyText("/source_62f86f360248bfbc6a6f64bd","版本迁移批准者")),
     updatedSequence: assertFiniteInteger(
       value.updatedSequence,
       "版本迁移更新序号",
@@ -2966,7 +2967,7 @@ function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
       "summary", "quests", "npcSchedules", "activeSessionKey", "playSessions",
       "roster", "memories", "supplements", "worldEvolution", "versionTransitions",
     ],
-    "长期战役状态",
+    new SfProjectCopyText("/source_b1704a657bf1292ab8ce27fb","长期战役状态"),
   );
   const summary = String(value.summary ?? "").trim();
   if (summary.length > 20_000) throw new SfProjectCopyError("/source_fe873bab81f21c6fdd31d77d", "长期战役摘要过长。");
@@ -3002,18 +3003,18 @@ function parseTtrpgCampaignState(value: unknown): TtrpgRuntimeCampaignState {
   const activeSessionKey =
     value.activeSessionKey == null
       ? null
-      : longCampaignKey(value.activeSessionKey, "当前长期战役分场");
-  const unique = <T>(items: T[], pick: (item: T) => string, label: string) => {
+      : longCampaignKey(value.activeSessionKey, new SfProjectCopyText("/source_4bc3647dafe353feb0967c46","当前长期战役分场"));
+  const unique = <T>(items: T[], pick: (item: T) => string, label: string | SfProjectCopyFragment) => {
     if (new Set(items.map(pick)).size !== items.length)
-      throw ((sfErrorP03) => new SfProjectCopyError("/source_3f9f415d47a4fb4cce1311a9", `${sfErrorP03} 不能重复。`, {p0: sfErrorP03}))(`${(label)}`);
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_3f9f415d47a4fb4cce1311a9", `${sfErrorP03} 不能重复。`, {p0: sfErrorP03}))(sfCopyParameter(label));
   };
-  unique(playSessions, (item) => item.sessionKey, "长期战役分场 key");
-  unique(playSessions, (item) => String(item.ordinal), "长期战役分场序号");
-  unique(roster, (item) => item.characterKey, "长期战役角色");
-  unique(memories, (item) => item.memoryKey, "长期战役记忆 key");
-  unique(supplements, (item) => item.supplementKey, "补充包 key");
-  unique(worldEvolution, (item) => item.candidateKey, "世界演化候选 key");
-  unique(versionTransitions, (item) => item.transitionKey, "版本迁移 key");
+  unique(playSessions, (item) => item.sessionKey, new SfProjectCopyText("/source_334212cd103f6bd8ba29ae1c","长期战役分场 key"));
+  unique(playSessions, (item) => String(item.ordinal), new SfProjectCopyText("/source_2faa3b1920174e1ba851e626","长期战役分场序号"));
+  unique(roster, (item) => item.characterKey, new SfProjectCopyText("/source_b1198b253506b3f15969da72","长期战役角色"));
+  unique(memories, (item) => item.memoryKey, new SfProjectCopyText("/source_59b7901c6591494e8dd0ddfc","长期战役记忆 key"));
+  unique(supplements, (item) => item.supplementKey, new SfProjectCopyText("/source_90c0b0bc39dd49b1e639312d","补充包 key"));
+  unique(worldEvolution, (item) => item.candidateKey, new SfProjectCopyText("/source_4bc9b163fc8d7246c28540dd","世界演化候选 key"));
+  unique(versionTransitions, (item) => item.transitionKey, new SfProjectCopyText("/source_a7a07ecfcea40475a023f487","版本迁移 key"));
   const active = playSessions.filter((item) => item.status === "active");
   if (
     active.length > 1 ||
@@ -3147,10 +3148,10 @@ export function parseTtrpgTabletopOperationV1(
   if (!isObject(value)) throw new SfProjectCopyError("/source_c7386678958fc33f69ff56b4", "桌面操作必须是对象。");
   const kind = String(value.kind ?? "");
   const actual = Object.keys(value).sort().join(",");
-  const key = (raw: unknown, label: string) => {
+  const key = (raw: unknown, label: string | SfProjectCopyFragment) => {
     const result = String(raw ?? "").trim();
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(result))
-      throw ((sfErrorP0) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP0} 无效。`, {p0: sfErrorP0}))(`${(label)}`);
+      throw ((sfErrorP0) => new SfProjectCopyError("/source_7a8e18cbd69095bac521f89b", `${sfErrorP0} 无效。`, {p0: sfErrorP0}))(sfCopyParameter(label));
     return result;
   };
   if (kind === "move-token") {
@@ -3158,7 +3159,7 @@ export function parseTtrpgTabletopOperationV1(
       throw new SfProjectCopyError("/source_2bb01354d639a0da772fa308", "移动 token 操作字段不精确。");
     return {
       kind,
-      tokenKey: key(value.tokenKey, "桌面 token key"),
+      tokenKey: key(value.tokenKey, new SfProjectCopyText("/source_cc83a08c6b7c067f95c88ec8","桌面 token key")),
       x: assertFiniteInteger(value.x, "桌面 token x", 0, 100),
       y: assertFiniteInteger(value.y, "桌面 token y", 0, 100),
     };
@@ -3168,7 +3169,7 @@ export function parseTtrpgTabletopOperationV1(
       throw new SfProjectCopyError("/source_d7eb9799835e24bcbdd93cd8", "token 可见性操作字段无效。");
     return {
       kind,
-      tokenKey: key(value.tokenKey, "桌面 token key"),
+      tokenKey: key(value.tokenKey, new SfProjectCopyText("/source_cc83a08c6b7c067f95c88ec8","桌面 token key")),
       hidden: value.hidden,
     };
   }
@@ -3180,7 +3181,7 @@ export function parseTtrpgTabletopOperationV1(
       throw new SfProjectCopyError("/source_96ad27f6628c9ec9ec4910a9", "迷雾操作字段无效。");
     return {
       kind,
-      fogKey: key(value.fogKey, "桌面迷雾 key"),
+      fogKey: key(value.fogKey, new SfProjectCopyText("/source_ee194856db1233d1204b5db2","桌面迷雾 key")),
       revealed: value.revealed,
     };
   }
@@ -3192,7 +3193,7 @@ export function parseTtrpgTabletopOperationV1(
       throw new SfProjectCopyError("/source_f94f27b7908355a13257084a", "图层操作字段无效。");
     return {
       kind,
-      layerKey: key(value.layerKey, "桌面图层 key"),
+      layerKey: key(value.layerKey, new SfProjectCopyText("/source_655daff54ee2208b822d8a9e","桌面图层 key")),
       visible: value.visible,
     };
   }

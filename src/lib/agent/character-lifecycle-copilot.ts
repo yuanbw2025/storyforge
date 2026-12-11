@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig } from '../ai/client'
@@ -128,46 +129,46 @@ export class CharacterLifecycleStaleError extends CharacterAuthoringErrorV1 {
   }
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP07) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP07} 必须是对象。`, {p0: sfErrorP07}))(`${(label)}`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP07) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP07} 必须是对象。`, {p0: sfErrorP07}))(sfCopyParameter(label))
   return value as Record<string, unknown>
 }
 
-function positiveId(value: unknown, label: string): number {
-  if (!Number.isInteger(value) || Number(value) < 1) throw ((sfErrorP06) => new SfProjectCopyError("/source_14ae2f3347e1f2f223c1c489", `${sfErrorP06} 必须是正整数。`, {p0: sfErrorP06}))(`${(label)}`)
+function positiveId(value: unknown, label: string | SfProjectCopyFragment): number {
+  if (!Number.isInteger(value) || Number(value) < 1) throw ((sfErrorP06) => new SfProjectCopyError("/source_14ae2f3347e1f2f223c1c489", `${sfErrorP06} 必须是正整数。`, {p0: sfErrorP06}))(sfCopyParameter(label))
   return Number(value)
 }
 
-function nullableId(value: unknown, label: string): number | null {
+function nullableId(value: unknown, label: string | SfProjectCopyFragment): number | null {
   return value == null ? null : positiveId(value, label)
 }
 
-function status(value: unknown, label: string): CharacterNarrativeStatus {
+function status(value: unknown, label: string | SfProjectCopyFragment): CharacterNarrativeStatus {
   if (!CHARACTER_NARRATIVE_STATUSES.includes(value as CharacterNarrativeStatus)) {
-    throw ((sfErrorP05) => new SfProjectCopyError("/source_f682bd232201b971e1250cd1", `${sfErrorP05} 不是支持的角色状态。`, {p0: sfErrorP05}))(`${(label)}`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_f682bd232201b971e1250cd1", `${sfErrorP05} 不是支持的角色状态。`, {p0: sfErrorP05}))(sfCopyParameter(label))
   }
   return value as CharacterNarrativeStatus
 }
 
-function text(value: unknown, label: string, options: { required?: boolean; max?: number } = {}): string {
-  if (typeof value !== 'string') throw ((sfErrorP04) => new SfProjectCopyError("/source_e7e8bfab087e745aea9a16c7", `${sfErrorP04} 必须是字符串。`, {p0: sfErrorP04}))(`${(label)}`)
+function text(value: unknown, label: string | SfProjectCopyFragment, options: { required?: boolean; max?: number } = {}): string {
+  if (typeof value !== 'string') throw ((sfErrorP04) => new SfProjectCopyError("/source_e7e8bfab087e745aea9a16c7", `${sfErrorP04} 必须是字符串。`, {p0: sfErrorP04}))(sfCopyParameter(label))
   const result = value.trim()
-  if (options.required && !result) throw ((sfErrorP03) => new SfProjectCopyError("/source_53a50cc7d2d3288a1d813318", `${sfErrorP03} 不能为空。`, {p0: sfErrorP03}))(`${(label)}`)
+  if (options.required && !result) throw ((sfErrorP03) => new SfProjectCopyError("/source_53a50cc7d2d3288a1d813318", `${sfErrorP03} 不能为空。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   return result
 }
 
-function exactKeys(value: Record<string, unknown>, allowed: readonly string[], label: string, required: readonly string[] = allowed): void {
+function exactKeys(value: Record<string, unknown>, allowed: readonly string[], label: string | SfProjectCopyFragment, required: readonly string[] = allowed): void {
   const allowedSet = new Set(allowed)
   const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   const unknown = Object.keys(value).filter(key => !allowedSet.has(key))
-  if (missing.length) throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP02} 缺少字段：${sfErrorP12}。`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(label)}`, `${(missing.join('、'))}`)
-  if (unknown.length) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP0} 包含不允许的字段：${sfErrorP1}。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(label)}`, `${(unknown.join('、'))}`)
+  if (missing.length) throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_ba5cfb04047cd4ace4fc8581", `${sfErrorP02} 缺少字段：${sfErrorP12}。`, {p0: sfErrorP02, p1: sfErrorP12}))(sfCopyParameter(label), `${(missing.join('、'))}`)
+  if (unknown.length) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dc5eb3cf34875a2c5cf6a1a9", `${sfErrorP0} 包含不允许的字段：${sfErrorP1}。`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(label), `${(unknown.join('、'))}`)
 }
 
 export function parseCharacterLifecycleTaskInputV1(value: unknown): CharacterLifecycleTaskInputV1 {
-  const source = record(value, '角色生命周期任务')
+  const source = record(value, new SfProjectCopyText("/source_9f4076701623e41111858a14",'角色生命周期任务'))
   const keys = ['characterId', 'targetStatus', 'evidenceChapterId', 'evidenceStoryArcId'] as const
-  exactKeys(source, [...keys, 'instructionLanguage'], '角色生命周期任务', keys)
+  exactKeys(source, [...keys, 'instructionLanguage'], new SfProjectCopyText("/source_9f4076701623e41111858a14",'角色生命周期任务'), keys)
   const result = {
     characterId: positiveId(source.characterId, 'characterId'),
     targetStatus: status(source.targetStatus, 'targetStatus'),
@@ -199,8 +200,8 @@ export function parseCharacterLifecycleCandidateV1(
       unknownRootFieldMessage: '角色生命周期候选包含越权字段。',
     },
     parse: value => {
-      const source = record(value, '角色生命周期候选')
-      exactKeys(source, ['version', 'characterId', 'fromStatus', 'targetStatus', 'reason', 'ending', 'activeChapterRange'], '角色生命周期候选')
+      const source = record(value, new SfProjectCopyText("/source_fec81e89142b2162cc28055b",'角色生命周期候选'))
+      exactKeys(source, ['version', 'characterId', 'fromStatus', 'targetStatus', 'reason', 'ending', 'activeChapterRange'], new SfProjectCopyText("/source_fec81e89142b2162cc28055b",'角色生命周期候选'))
       if (source.version !== 1) throw new SfProjectCopyError("/source_86bd06d08c0cd5ac6024205e", '角色生命周期候选版本无效。')
       const candidate: CharacterLifecycleCandidateV1 = {
         version: 1,

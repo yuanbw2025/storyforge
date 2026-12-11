@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { assertCodexProductionPolicyV1, codexSourceUnitEndsV1, CODEX_PRODUCTION_POLICY_V1, type CodexProductionPolicyV1 } from './codex-extraction-v2-source-units'
 import type { WorkspaceScope } from '../../types'
@@ -92,13 +93,13 @@ export function assertCodexPublicResponseV2(response: PublicAIResponseV2): void 
   if (response.completion === 'complete' && response.finishReason !== 'stop'
     || response.completion === 'incomplete' && response.finishReason !== 'length') throw new SfProjectCopyError("/source_496c39cd6f1cce3dda9ab529", '响应终态与完成原因不一致。')
 }
-export function requireCodexHashV2(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value)) throw ((sfErrorP03) => new SfProjectCopyError("/source_e0c8aad2a809c8bba5b76b0d", `${sfErrorP03} hash 无效。`, {p0: sfErrorP03}))(`${(label)}`)
+export function requireCodexHashV2(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value)) throw ((sfErrorP03) => new SfProjectCopyError("/source_e0c8aad2a809c8bba5b76b0d", `${sfErrorP03} hash 无效。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   return value
 }
-export function assertCodexExactObjectV2(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, unknown> {
+export function assertCodexExactObjectV2(value: unknown, keys: readonly string[], label: string | SfProjectCopyFragment): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
-    || Object.keys(value).sort().join('|') !== [...keys].sort().join('|')) throw ((sfErrorP02) => new SfProjectCopyError("/source_108354aefe0605e76564f6c0", `${sfErrorP02}字段不在闭集。`, {p0: sfErrorP02}))(`${(label)}`)
+    || Object.keys(value).sort().join('|') !== [...keys].sort().join('|')) throw ((sfErrorP02) => new SfProjectCopyError("/source_108354aefe0605e76564f6c0", `${sfErrorP02}字段不在闭集。`, {p0: sfErrorP02}))(sfCopyParameter(label))
 }
 export async function assertCodexExtractionRootV2(root: CodexExtractionRootV2): Promise<void> {
   const hasLanguage = Object.prototype.hasOwnProperty.call(root, 'instructionLanguage')
@@ -112,11 +113,11 @@ export async function assertCodexExtractionRootV2(root: CodexExtractionRootV2): 
     || !(body.worldGroupId === null || Number.isSafeInteger(body.worldGroupId) && body.worldGroupId > 0)
     || Object.values(body.scope).some(id => !Number.isSafeInteger(id) || id < 1)
     || await hashCanonicalValue(body) !== requireCodexHashV2(rootHash, 'root')) throw new SfProjectCopyError("/source_dd226e47c734ea0d0357cf28", '提取root身份无效。')
-  for (const hash of [root.sourceCaptureHash,root.baselineCaptureHash,root.baselineStateHash,root.promptTemplateHash]) requireCodexHashV2(hash, 'root来源')
+  for (const hash of [root.sourceCaptureHash,root.baselineCaptureHash,root.baselineStateHash,root.promptTemplateHash]) requireCodexHashV2(hash, new SfProjectCopyText("/source_8ede04df75151236ac9c066c",'root来源'))
 }
 
-function natural(value: number, label: string): number {
-  if (!Number.isSafeInteger(value) || value < 0) throw ((sfErrorP0) => new SfProjectCopyError("/source_adc3d68dc18564eecc206162", `${sfErrorP0} 不是非负安全整数。`, {p0: sfErrorP0}))(`${(label)}`)
+function natural(value: number, label: string | SfProjectCopyFragment): number {
+  if (!Number.isSafeInteger(value) || value < 0) throw ((sfErrorP0) => new SfProjectCopyError("/source_adc3d68dc18564eecc206162", `${sfErrorP0} 不是非负安全整数。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   return value
 }
 export async function assertRegisteredCodexCaptureV2(capture: RegisteredCodexCaptureV2): Promise<void> {
@@ -185,7 +186,7 @@ export async function createCodexContextMaterialV2(input: {
     sourceVersion: capture.sourceVersion, scope: capture.scope, authorityHash: capture.sourceAuthorityHash }))
   const body = { version: 'context-material-allocation-v2' as const, authorityHash: input.root.rootHash,
     capturedSourceHashes: hashes, selectedSourceHashes: [...hashes], readPlanHash: await hashCanonicalValue(readPlan),
-    inputTokenForecast: natural(input.inputTokenForecast, '资料预估'), captureProtocolVersion: 'registered-host-full-v2' as const }
+    inputTokenForecast: natural(input.inputTokenForecast, new SfProjectCopyText("/source_6365ed87177a10ed38a72b62",'资料预估')), captureProtocolVersion: 'registered-host-full-v2' as const }
   return { ...body, allocationHash: await hashCanonicalValue(body) }
 }
 export async function assertCodexExtractionPlanV2(plan: CodexExtractionPlanV2): Promise<void> {
@@ -195,7 +196,7 @@ export async function assertCodexExtractionPlanV2(plan: CodexExtractionPlanV2): 
   if (plan.version !== 'codex-extraction-plan-v2' || plan.portable !== false
     || await hashCanonicalValue(body) !== requireCodexHashV2(planHash, 'plan')) throw new SfProjectCopyError("/source_56cacea1d7f45ecfc459be00", '词条范围计划已变化。')
   requireCodexHashV2(plan.rootHash, 'root')
-  natural(plan.sourceUTF16Length, '原文长度')
+  natural(plan.sourceUTF16Length, new SfProjectCopyText("/source_233164a10bfe1c7466fdb883",'原文长度'))
   if (!Array.isArray(plan.frames) || !Array.isArray(plan.carriedFrameHashes) || !Array.isArray(plan.predecessorResultHashes)
     || new Set(plan.predecessorResultHashes).size !== plan.predecessorResultHashes.length) throw new SfProjectCopyError("/source_cdbd204399c13301f1ac58de", '计划数组或前结果引用无效。')
   if (new Set(plan.carriedFrameHashes).size !== plan.carriedFrameHashes.length) throw new SfProjectCopyError("/source_4647249ec25564c619ade140", '重复沿用frame。')
@@ -213,27 +214,27 @@ export async function assertCodexExtractionPlanV2(plan: CodexExtractionPlanV2): 
       || typeof request.inputMeasurement.version !== 'string' || !request.inputMeasurement.version
       || !(request.wireOutputTokens === null || Number.isSafeInteger(request.wireOutputTokens) && request.wireOutputTokens > 0)
       || !request.sentParameters || typeof request.sentParameters !== 'object' || Array.isArray(request.sentParameters)) throw new SfProjectCopyError("/source_4e97c51a2c3161b6d2b84689", 'frame完整请求证据无效。')
-    requireCodexHashV2(frame.sourceRangeHash, '来源范围')
-    requireCodexHashV2(frame.wireFrameHash, '准确请求工件')
+    requireCodexHashV2(frame.sourceRangeHash, new SfProjectCopyText("/source_5f14a3a3a066e22ebf3eb38b",'来源范围'))
+    requireCodexHashV2(frame.wireFrameHash, new SfProjectCopyText("/source_34275a2e613310f1b4cbafab",'准确请求工件'))
     const { frameHash, ...frameBody } = frame
     if (frame.version !== 'codex-extraction-frame-v2' || frame.rootHash !== plan.rootHash
-      || frame.startChar !== end || natural(frame.endChar, '范围终点') <= frame.startChar
+      || frame.startChar !== end || natural(frame.endChar, new SfProjectCopyText("/source_03ed4e4120d3a47ede6fae60",'范围终点')) <= frame.startChar
       || frame.endChar > plan.sourceUTF16Length || await hashCanonicalValue(frameBody) !== requireCodexHashV2(frameHash, 'frame')
       || frame.materialAllocationHash !== frame.request.materialAllocationHash
       || frame.request.profile !== CODEX_EXTRACTION_PROFILE_V2) throw new SfProjectCopyError("/source_ea4d45ca4c0b6d221dcd31d9", '词条范围存在缺口、重叠或请求改绑。')
     end = frame.endChar
     if (!plan.carriedFrameHashes.includes(frame.frameHash)) {
-      inputTokens += natural(frame.request.inputMeasurement.tokens, '请求输入预估')
-      outputTokens += natural(frame.request.forecastOutputTokens, '请求输出预估')
+      inputTokens += natural(frame.request.inputMeasurement.tokens, new SfProjectCopyText("/source_a89da17629916b56cdc0466f",'请求输入预估'))
+      outputTokens += natural(frame.request.forecastOutputTokens, new SfProjectCopyText("/source_d0c72fd0f069f42bb7542e40",'请求输出预估'))
       modelCalls++
     }
   }
   if (end !== plan.sourceUTF16Length || plan.forecast.modelCalls !== modelCalls
-    || plan.forecast.inputTokens !== natural(inputTokens, '输入预估合计')
-    || plan.forecast.outputTokens !== natural(outputTokens, '输出预估合计')) throw new SfProjectCopyError("/source_4e8b9b463953760af7673874", '词条计划没有完整覆盖或预估不一致。')
-  if (plan.previousPlanHash !== null) requireCodexHashV2(plan.previousPlanHash, '前计划')
+    || plan.forecast.inputTokens !== natural(inputTokens, new SfProjectCopyText("/source_846a32c458ce2451ec436035",'输入预估合计'))
+    || plan.forecast.outputTokens !== natural(outputTokens, new SfProjectCopyText("/source_1c09eb99d8eb6577deb746fe",'输出预估合计'))) throw new SfProjectCopyError("/source_4e8b9b463953760af7673874", '词条计划没有完整覆盖或预估不一致。')
+  if (plan.previousPlanHash !== null) requireCodexHashV2(plan.previousPlanHash, new SfProjectCopyText("/source_a13e2001e70f3baa8dd82dd2",'前计划'))
   if (plan.carriedFrameHashes.some(hash => !plan.frames.some(frame => frame.frameHash === hash))) throw new SfProjectCopyError("/source_838ea13e5afe2f8e9db28d2a", '沿用frame不在覆盖计划中。')
-  plan.predecessorResultHashes.forEach(hash => requireCodexHashV2(hash, '前结果'))
+  plan.predecessorResultHashes.forEach(hash => requireCodexHashV2(hash, new SfProjectCopyText("/source_a7ded7131e2500a0cbb803aa",'前结果')))
 }
 
 export interface CodexExtractionCandidateV2 {

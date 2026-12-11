@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import type {
@@ -321,7 +322,7 @@ export function parseCultivationProgressExtractionStrictV1(input: {
     throw new SfProjectCopyError("/source_0a55565e1921431231555cff", '修炼进度提取输出必须是 JSON 对象。')
   }
   const root = parsed as Record<string, unknown>
-  assertExactObjectKeys(root, ['events'], '修炼进度提取输出')
+  assertExactObjectKeys(root, ['events'], new SfProjectCopyText("/source_a2fdb790d2aa5747ba0f1639",'修炼进度提取输出'))
   if (!Array.isArray(root.events) || root.events.length > 100) {
     throw new SfProjectCopyError("/source_7d01cfae6de0657ec51ff1cd", '修炼进度候选必须是最多 100 项的数组。')
   }
@@ -333,7 +334,7 @@ export function parseCultivationProgressExtractionStrictV1(input: {
       throw ((sfErrorP08) => new SfProjectCopyError("/source_75531be38d4d6724aa2c5d38", `修炼进度候选 ${sfErrorP08} 不是对象。`, {p0: sfErrorP08}))(`${(index + 1)}`)
     }
     const row = value as Record<string, unknown>
-    assertExactObjectKeys(row, ['characterId', 'cultivationSystemId', 'stageId', 'trigger', 'quote'], `修炼进度候选 ${index + 1}`)
+    assertExactObjectKeys(row, ['characterId', 'cultivationSystemId', 'stageId', 'trigger', 'quote'], ((sfDetailP0)=>new SfProjectCopyText("/source_0c39f345959a93fae5e45e77",`修炼进度候选 ${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(index + 1)))
     if (
       !Number.isInteger(row.characterId) || (row.characterId as number) <= 0
       || !Number.isInteger(row.cultivationSystemId) || (row.cultivationSystemId as number) <= 0
@@ -885,11 +886,11 @@ function uniqueQuoteOffset(content: string, quote: string): number {
 function assertExactObjectKeys(
   row: Record<string, unknown>,
   keys: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(`${(label)}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   }
 }
 

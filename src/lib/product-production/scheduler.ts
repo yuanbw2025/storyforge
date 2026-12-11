@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -563,51 +564,51 @@ function emptyLedger(attempts: LedgerAttemptV2[] = []): SchedulerLedgerV2 {
   }
 }
 
-function ledgerRecord(value: unknown, label: string): Record<string, unknown> {
+function ledgerRecord(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw ((sfErrorP040) => new SfProjectCopyError("/source_c2b6488e637bad5e36f707ac", `[product-production-scheduler] ${sfErrorP040} 必须是对象`, {p0: sfErrorP040}))(`${(label)}`)
+    throw ((sfErrorP040) => new SfProjectCopyError("/source_c2b6488e637bad5e36f707ac", `[product-production-scheduler] ${sfErrorP040} 必须是对象`, {p0: sfErrorP040}))(sfCopyParameter(label))
   }
   return value as Record<string, unknown>
 }
 
-function exactLedgerKeys(row: Record<string, unknown>, keys: string[], label: string): void {
+function exactLedgerKeys(row: Record<string, unknown>, keys: string[], label: string | SfProjectCopyFragment): void {
   const expected = new Set(keys)
   if (Object.keys(row).some(key => !expected.has(key)) || keys.some(key => !(key in row))) {
-    throw ((sfErrorP039) => new SfProjectCopyError("/source_5af676f31b8ffa8929a5e558", `[product-production-scheduler] ${sfErrorP039} 字段不精确`, {p0: sfErrorP039}))(`${(label)}`)
+    throw ((sfErrorP039) => new SfProjectCopyError("/source_5af676f31b8ffa8929a5e558", `[product-production-scheduler] ${sfErrorP039} 字段不精确`, {p0: sfErrorP039}))(sfCopyParameter(label))
   }
 }
 
-function ledgerInteger(value: unknown, label: string, minimum = 0): number {
+function ledgerInteger(value: unknown, label: string | SfProjectCopyFragment, minimum = 0): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) {
-    throw ((sfErrorP038) => new SfProjectCopyError("/source_f448045eee1c7b7e5f516647", `[product-production-scheduler] ${sfErrorP038} 整数无效`, {p0: sfErrorP038}))(`${(label)}`)
+    throw ((sfErrorP038) => new SfProjectCopyError("/source_f448045eee1c7b7e5f516647", `[product-production-scheduler] ${sfErrorP038} 整数无效`, {p0: sfErrorP038}))(sfCopyParameter(label))
   }
   return value
 }
 
-function ledgerHash(value: unknown, label: string, allowEmpty = false): string {
+function ledgerHash(value: unknown, label: string | SfProjectCopyFragment, allowEmpty = false): string {
   if (typeof value !== 'string' || (!isSha256Hash(value) && !(allowEmpty && value === ''))) {
-    throw ((sfErrorP037) => new SfProjectCopyError("/source_5f6a3f3137c4495dd6838de2", `[product-production-scheduler] ${sfErrorP037} hash 无效`, {p0: sfErrorP037}))(`${(label)}`)
+    throw ((sfErrorP037) => new SfProjectCopyError("/source_5f6a3f3137c4495dd6838de2", `[product-production-scheduler] ${sfErrorP037} hash 无效`, {p0: sfErrorP037}))(sfCopyParameter(label))
   }
   return value
 }
 
-function parseLedgerUsage(value: unknown, label: string): ProductProductionTaskUsageV1 {
+function parseLedgerUsage(value: unknown, label: string | SfProjectCopyFragment): ProductProductionTaskUsageV1 {
   const row = ledgerRecord(value, label)
   exactLedgerKeys(row, [
     'modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'costUsd', 'durationMs', 'storageBytes',
   ], label)
   const costUsd = row.costUsd === null ? null : row.costUsd
   if (costUsd !== null && (typeof costUsd !== 'number' || !Number.isFinite(costUsd) || costUsd < 0)) {
-    throw ((sfErrorP036) => new SfProjectCopyError("/source_3d3ee2e281e3ceda421c93f3", `[product-production-scheduler] ${sfErrorP036}.costUsd 无效`, {p0: sfErrorP036}))(`${(label)}`)
+    throw ((sfErrorP036) => new SfProjectCopyError("/source_3d3ee2e281e3ceda421c93f3", `[product-production-scheduler] ${sfErrorP036}.costUsd 无效`, {p0: sfErrorP036}))(sfCopyParameter(label))
   }
   return {
-    modelCalls: ledgerInteger(row.modelCalls, `${label}.modelCalls`),
-    inputTokens: ledgerInteger(row.inputTokens, `${label}.inputTokens`),
-    outputTokens: ledgerInteger(row.outputTokens, `${label}.outputTokens`),
-    mediaCalls: ledgerInteger(row.mediaCalls, `${label}.mediaCalls`),
+    modelCalls: ledgerInteger(row.modelCalls, sfCopyPath(["",".modelCalls"],[sfCopyParameter(label)])),
+    inputTokens: ledgerInteger(row.inputTokens, sfCopyPath(["",".inputTokens"],[sfCopyParameter(label)])),
+    outputTokens: ledgerInteger(row.outputTokens, sfCopyPath(["",".outputTokens"],[sfCopyParameter(label)])),
+    mediaCalls: ledgerInteger(row.mediaCalls, sfCopyPath(["",".mediaCalls"],[sfCopyParameter(label)])),
     costUsd,
-    durationMs: ledgerInteger(row.durationMs, `${label}.durationMs`),
-    storageBytes: ledgerInteger(row.storageBytes, `${label}.storageBytes`),
+    durationMs: ledgerInteger(row.durationMs, sfCopyPath(["",".durationMs"],[sfCopyParameter(label)])),
+    storageBytes: ledgerInteger(row.storageBytes, sfCopyPath(["",".storageBytes"],[sfCopyParameter(label)])),
   }
 }
 
@@ -615,11 +616,11 @@ function parseLedger(value: string): SchedulerLedgerV2 {
   if (value === '{}' || !value.trim()) return emptyLedger()
   let candidate: unknown
   try { candidate = JSON.parse(value) } catch { throw new SfProjectCopyError("/source_2d6f04bb297bb808032ddd49", '[product-production-scheduler] budget ledger JSON 损坏') }
-  const row = ledgerRecord(candidate, 'budget ledger')
+  const row = ledgerRecord(candidate, new SfProjectCopyText("/source_0e674b633b7df7f8d472e5e2",'budget ledger'))
   const legacy = row.version === 1
   exactLedgerKeys(row, [
     'schema', 'version', 'rootRunId', 'rootClaim', 'tasks', ...(legacy ? [] : ['attempts']),
-  ], 'budget ledger')
+  ], new SfProjectCopyText("/source_0e674b633b7df7f8d472e5e2",'budget ledger'))
   if (row.schema !== 'storyforge.product-production-budget-ledger' || ![1, 2].includes(Number(row.version))
     || !row.tasks || typeof row.tasks !== 'object' || Array.isArray(row.tasks)) {
     throw new SfProjectCopyError("/source_668569aba54039f8e3b2af09", '[product-production-scheduler] budget ledger 基础字段无效')
@@ -8039,7 +8040,7 @@ export function bookProductProductionOriginalUsageLedgerV1(input: {
       || entry.usage.outputTokens !== native.outputTokens) throw new SfProjectCopyError("/source_81e2789c75d8cbec045508c1", '[original-response-booking] 原已知用量与保留回执冲突')
   } else {
     entry.usage = parseLedgerUsage({ modelCalls: 1, inputTokens: native.inputTokens, outputTokens: native.outputTokens,
-      mediaCalls: 0, costUsd: null, durationMs: input.observedDurationMs, storageBytes: 0 }, 'verified original native usage')
+      mediaCalls: 0, costUsd: null, durationMs: input.observedDurationMs, storageBytes: 0 }, new SfProjectCopyText("/source_15871b47e6b23e57e7782856",'verified original native usage'))
     entry.usageKnown = true
   }
   return { budgetLedgerJson: canonicalProductProductionJsonV2(ledger), usage: entry.usage!,

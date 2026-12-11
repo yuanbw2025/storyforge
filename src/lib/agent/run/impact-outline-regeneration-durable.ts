@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import Dexie from 'dexie'
@@ -167,10 +168,10 @@ function sameValue(left: unknown, right: unknown): boolean {
   return canonicalStringify(left) === canonicalStringify(right)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP05) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP05}字段不在允许闭集。`, {p0: sfErrorP05}))(`${(label)}`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP05}字段不在允许闭集。`, {p0: sfErrorP05}))(sfCopyParameter(label))
   }
 }
 
@@ -383,7 +384,7 @@ function isImpactOutlineRegenerationRun(row: AgentRunRecord): boolean {
 function assertItem(value: unknown): asserts value is ImpactRemediationItemV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d1b89fd6a4ff351b9a5c75d9", '生成式重建影响项无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['id', 'nodeId', 'kind', 'table', 'recordId', 'action', 'mode', 'reason', 'dependencyNodeIds'], '生成式重建影响项 ')
+  exactKeys(row, ['id', 'nodeId', 'kind', 'table', 'recordId', 'action', 'mode', 'reason', 'dependencyNodeIds'], new SfProjectCopyText("/source_a75571abea8ddd8043df06b9",'生成式重建影响项 '))
   if (typeof row.id !== 'string' || typeof row.nodeId !== 'string' || row.kind !== 'outline'
     || row.table !== 'outlineNodes' || !Number.isInteger(row.recordId)
     || row.action !== 'review-outline' || row.mode !== 'author-confirmed'
@@ -395,7 +396,7 @@ function assertItem(value: unknown): asserts value is ImpactRemediationItemV1 {
 function assertTargetBaseline(value: unknown): asserts value is TargetOutlineBaselineV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_d8850de4381c87772416a148", '目标章纲 baseline 无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['id', 'title', 'summary', 'type', 'parentId', 'worldGroupId'], '目标章纲 baseline ')
+  exactKeys(row, ['id', 'title', 'summary', 'type', 'parentId', 'worldGroupId'], new SfProjectCopyText("/source_05b5786802ad1180b69fcf7c",'目标章纲 baseline '))
   if (!Number.isInteger(row.id) || typeof row.title !== 'string' || typeof row.summary !== 'string'
     || row.type !== 'chapter' || !(row.parentId == null || Number.isInteger(row.parentId))
     || !(row.worldGroupId == null || Number.isInteger(row.worldGroupId))) {
@@ -413,7 +414,7 @@ async function parseCandidate(value: unknown): Promise<ImpactOutlineRegeneration
     'targetBaselineHash', 'sourceTextHash', 'contextManifestHash', 'contextInputHash',
     'sourceContextHash', 'promptTemplateHash', 'promptHash', 'modelOutputHash',
     'allowedEvidenceRefs', 'result', 'resultHash', 'candidateHash',
-  ], '生成式重建候选 ')
+  ], new SfProjectCopyText("/source_ec5827b31c005c5eb67d312b",'生成式重建候选 '))
   if (row.version !== 1 || row.kind !== 'impact-outline-regeneration-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId, row.sourceChapterId, row.targetOutlineNodeId, row.durableRunId]
       .every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
@@ -433,7 +434,7 @@ async function parseCandidate(value: unknown): Promise<ImpactOutlineRegeneration
     throw new SfProjectCopyError("/source_92e633d7cea851db01b9f7db", '生成式重建依赖证明 hash 不匹配。')
   }
   if (!row.lineage || typeof row.lineage !== 'object' || Array.isArray(row.lineage)) throw new SfProjectCopyError("/source_38b05724999047877ccfbb09", '生成式重建 lineage 无效。')
-  exactKeys(row.lineage, ['replanRunId', 'replanReceiptHash', 'replanOutputHash', 'planHash', 'graphHash', 'itemId'], '生成式重建 lineage ')
+  exactKeys(row.lineage, ['replanRunId', 'replanReceiptHash', 'replanOutputHash', 'planHash', 'graphHash', 'itemId'], new SfProjectCopyText("/source_5d6b87dd402dd51b97ddbab4",'生成式重建 lineage '))
   if (!Number.isInteger(row.lineage.replanRunId)
     || ![row.lineage.replanReceiptHash, row.lineage.replanOutputHash, row.lineage.planHash, row.lineage.graphHash].every(isHash)
     || row.lineage.itemId !== row.item.id || row.targetOutlineNodeId !== row.item.recordId
@@ -457,7 +458,7 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'impact-outline-regeneration-adoption-intent') {
     const row = value as Record<string, any>
-    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'summary', 'summaryHash', 'intentHash'], '生成式重建采纳意图 ')
+    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'summary', 'summaryHash', 'intentHash'], new SfProjectCopyText("/source_4f05c3601419004a74b3ca09",'生成式重建采纳意图 '))
     if (row.version !== 1 || row.portable !== false || typeof row.summary !== 'string'
       || !isHash(row.summaryHash) || !isHash(row.intentHash)) throw new SfProjectCopyError("/source_033247eb14fbb96778f45999", '生成式重建采纳意图不完整。')
     const candidate = await parseCandidate(row.candidate)

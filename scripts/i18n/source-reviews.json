@@ -9627,7 +9627,7 @@
     },
     {
       "file": "src/lib/agent/worldview-field-v2-contract.ts",
-      "contentHash": "09e7982c7eb90672b2b98dc07f5e51f5f34ac244e511c1fd2d735c7c4819c083",
+      "contentHash": "ac1afe69a4574ca9656a37d2017694cc58fce6037d071bf57633bd26bb831dfc",
       "literalHash": "98b62d9aa0776efe41b34c4e88bfd741f3ab1e7af56d1867347cb654967e078c",
       "count": 1,
       "category": "machine-contract",

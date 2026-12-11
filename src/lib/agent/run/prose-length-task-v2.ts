@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import type { Chapter, ChatMessage, PromptTemplate, WorkspaceScope } from '../../types'
@@ -88,8 +89,8 @@ export interface RunProseLengthTaskV2 {
   scope: WorkspaceScope; task?: StartProseLengthTaskV2; runId?: number; ai: Pick<UseAIStreamReturn, 'start'>; signal?: AbortSignal
   onProgress?: (value: { runId: number; rounds: number; words: number; status: string }) => void
 }
-function exact(value: unknown, keys: string[], label: string): asserts value is Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join('|') !== keys.sort().join('|')) throw ((sfErrorP0) => new SfProjectCopyError("/source_a52542d403ffc294290d7515", `${sfErrorP0} 字段无效。`, {p0: sfErrorP0}))(`${(label)}`)
+function exact(value: unknown, keys: string[], label: string | SfProjectCopyFragment): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join('|') !== keys.sort().join('|')) throw ((sfErrorP0) => new SfProjectCopyError("/source_a52542d403ffc294290d7515", `${sfErrorP0} 字段无效。`, {p0: sfErrorP0}))(sfCopyParameter(label))
 }
 /** getActive falls back to a seed copy stamped with Date.now() while the store
  * is not yet loaded, and loaded rows carry their own id/timestamps. Freeze the
@@ -131,7 +132,7 @@ class ProseCursor {
   }
 }
 async function readExact(snapshot: AgentRunSnapshotV1, ref: ProseTaskRefV2) {
-  exact(ref, ['artifactKind', 'contentHash', 'byteLength', ...(ref?.stepId === undefined ? [] : ['stepId', 'attempt'])], '正文原件引用')
+  exact(ref, ['artifactKind', 'contentHash', 'byteLength', ...(ref?.stepId === undefined ? [] : ['stepId', 'attempt'])], new SfProjectCopyText("/source_374bafe27e4a5e16a1dc17c6",'正文原件引用'))
   if (!snapshot.events.some(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === ref.artifactKind
     && event.payload.contentHash === ref.contentHash && event.payload.byteLength === ref.byteLength
     && event.payload.stepId === ref.stepId && event.payload.attempt === ref.attempt)) throw new SfProjectCopyError("/source_4743568d4ea4f18dff795d0f", '正文原件不属于当前作用域运行。')
@@ -141,7 +142,7 @@ async function readExact(snapshot: AgentRunSnapshotV1, ref: ProseTaskRefV2) {
 }
 async function readBaseline(snapshot: AgentRunSnapshotV1, root: Root) {
   const baseline = JSON.parse(await readExact(snapshot, root.baselineRef)) as { version: string; content: string }
-  exact(baseline, ['version', 'content'], '正文冻结原稿')
+  exact(baseline, ['version', 'content'], new SfProjectCopyText("/source_a9b4b0648df8e6f53fa54d01",'正文冻结原稿'))
   if (baseline.version !== 'prose-task-baseline-v2' || typeof baseline.content !== 'string'
     || await hashChapterText(baseline.content) !== root.sourceTextHash) throw new SfProjectCopyError("/source_58f1d73b71b8ba08119e1506", '正文冻结原稿与来源指纹不一致。')
   return baseline.content
@@ -235,7 +236,7 @@ async function publicPrefix(snapshot: AgentRunSnapshotV1, state: State) {
       if (typeof raw.response.text !== 'string') throw new SfProjectCopyError("/source_c8827a7d94d8eb8f50c61d84", '正文公开原答无效。')
       full = raw.response.text
     } else if (body.version === 'prose-task-delta-v2') {
-      exact(body, ['version', 'planHash', 'previousDeltaHash', 'text'], '正文公开前缀')
+      exact(body, ['version', 'planHash', 'previousDeltaHash', 'text'], new SfProjectCopyText("/source_20bd56b32d6354cd7d1cc3ed",'正文公开前缀'))
       if (body.previousDeltaHash !== head || typeof body.text !== 'string') throw new SfProjectCopyError("/source_936ec8fd7091d138651eeb81", '正文前缀顺序不一致。')
       text += body.text; head = event.payload.contentHash
     }
@@ -415,13 +416,13 @@ export async function readProseLengthTaskV2(scope: WorkspaceScope, runId: number
     || event.type === 'verification.staled' && event.payload.reason === 'project-import-scope-rebound')) throw new SfProjectCopyError("/source_b29be881f2d0c7234669f1f9", '不是可执行的原作品正文 V4 运行；导入历史只读。')
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const payload = checkpoint?.resumePayload as { version: string; portable: false; stateRef: ProseTaskRefV2 }
-  exact(payload, ['version', 'portable', 'stateRef'], '正文检查点')
+  exact(payload, ['version', 'portable', 'stateRef'], new SfProjectCopyText("/source_66b9fa1dcf42664a69784b1d",'正文检查点'))
   if (payload.version !== 'prose-length-checkpoint-v2' || payload.portable !== false) throw new SfProjectCopyError("/source_b0661f1113e1ff6b887d0fe9", '正文检查点协议无效。')
   let state = JSON.parse(await readExact(snapshot, payload.stateRef)) as State
   if (state.pendingStateRef) { const next = JSON.parse(await readExact(snapshot, state.pendingStateRef)) as State
     const plan = JSON.parse(await readExact(snapshot, next.planRef)) as Plan
     if (snapshot.contract.budget.allocation?.planHash === plan.planHash) state = next }
-  exact(state, ['version', 'rootRef', 'planRef', 'frameRef', 'roundRefs', 'callRef', 'pendingStateRef', 'resultRef'], '正文状态')
+  exact(state, ['version', 'rootRef', 'planRef', 'frameRef', 'roundRefs', 'callRef', 'pendingStateRef', 'resultRef'], new SfProjectCopyText("/source_d61753df6dd2f02261023aeb",'正文状态'))
   const root = JSON.parse(await readExact(snapshot, state.rootRef)) as Root, { rootHash, ...body } = root
   if (root.version !== 'prose-length-root-v2' || root.portable !== false || await hashCanonicalValue(body) !== rootHash
     || canonicalStringify(scope) !== canonicalStringify(root.scope) || root.chapterId !== snapshot.contract.scope.chapterIds?.[0]) throw new SfProjectCopyError("/source_74cb3590e6010bc8d155484d", '正文 Root 来源或 owner 无效。')
@@ -602,12 +603,12 @@ export async function assertProseTaskCandidateEvidenceV2(input: {
   scope: WorkspaceScope; runId: number; text: string; evidence: ProseTaskCandidateEvidenceV2
 }) {
   const read = await readProseLengthTaskV2(input.scope, input.runId), evidence = input.evidence
-  exact(evidence, ['version', 'rootRef', 'selectedRoundRef', 'roundRefs', 'draftRef', 'lengthPlan', 'observation', 'disposition', 'reason'], '正文候选篇幅证明')
+  exact(evidence, ['version', 'rootRef', 'selectedRoundRef', 'roundRefs', 'draftRef', 'lengthPlan', 'observation', 'disposition', 'reason'], new SfProjectCopyText("/source_97811604bc2afb59dab7dc22",'正文候选篇幅证明'))
   if (!read.state.resultRef) throw new SfProjectCopyError("/source_e22333dfee8573228e9d9ccf", '正文任务尚未保存候选选择。')
   const saved = JSON.parse(await readExact(read.snapshot, read.state.resultRef)) as {
     selected: ProseTaskRefV2 | null; disposition: ProseLengthTaskResultV2['disposition']; reason: string
   }
-  exact(saved, ['selected', 'disposition', 'reason'], '正文任务选择')
+  exact(saved, ['selected', 'disposition', 'reason'], new SfProjectCopyText("/source_62a70c6de55f64c31819fe6a",'正文任务选择'))
   const same = (left: unknown, right: unknown) => canonicalStringify(left) === canonicalStringify(right)
   if (evidence.version !== 'prose-task-candidate-v2' || saved.disposition === 'raw-only' || !saved.selected
     || !same(evidence.rootRef, read.state.rootRef) || !same(evidence.roundRefs, read.state.roundRefs)

@@ -76,6 +76,14 @@ test('typed diagnostic consumers retain native rendering checks without adding b
   assert.ok(!plan(['src/i18n/project-copy/fr/a.json'], present).units.includes('tests/regression/R-I18N-typed-diagnostics.test.ts'))
 })
 
+test('inline diagnostic labels retain shared runtime checks without per-language business replay', () => {
+  for (const file of ['src/i18n/project-copy-value.ts', 'src/lib/character-interaction/runtime.ts',
+    'src/lib/ttrpg/runtime-state.ts', 'src/lib/node-authoring/graph-codec.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-inline-diagnostic-labels.test.ts'), file)
+  }
+  assert.ok(!plan(['src/i18n/project-copy/de/a.json'], present).units.includes('tests/regression/R-I18N-inline-diagnostic-labels.test.ts'))
+})
+
 test('AVG Start captures the chosen locale only when its actual authorization path changes', () => {
   for (const path of ['src/lib/avg/assembly-service.ts', 'src/components/avg/AssemblyWorkbench.tsx', 'src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts']) {
     assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-avg-start.test.ts'), path)

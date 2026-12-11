@@ -139,6 +139,9 @@ export function plan(paths, exists = existsSync) {
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
+    'src/lib/character-interaction/runtime.ts', 'src/lib/ttrpg/runtime-state.ts',
+    'src/lib/node-authoring/graph-codec.ts'].includes(path))) units.push('tests/regression/R-I18N-inline-diagnostic-labels.test.ts')
+  if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
     'src/lib/context-gateway/resource-uid.ts', 'src/lib/context-gateway/world-query-contract.ts',
     'src/lib/commercial/webhook.ts', 'src/lib/commercial/http-client.ts',
     'src/lib/open-world/creator-brief-persistence.ts', 'src/lib/memory/evidence-policy.ts'].includes(path))) {

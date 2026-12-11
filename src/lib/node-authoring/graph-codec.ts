@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAuthoringNodeSystemTextV1, parseAuthoringSystemTextRefV1 } from './system-text-contract'
 import {
@@ -9,21 +10,21 @@ import {
   type AuthoringPortDefinition,
 } from './contracts'
 
-function assertObject(value: unknown, label: string): asserts value is Record<string, unknown> {
+function assertObject(value: unknown, label: string | SfProjectCopyFragment): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw ((sfErrorP08) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP08} 必须是对象。`, {p0: sfErrorP08}))(`${(label)}`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP08} 必须是对象。`, {p0: sfErrorP08}))(sfCopyParameter(label))
   }
 }
 
-function parseAuthoringPort(value: unknown, label: string): AuthoringPortDefinition {
+function parseAuthoringPort(value: unknown, label: string | SfProjectCopyFragment): AuthoringPortDefinition {
   assertObject(value, label)
   if (typeof value.id !== 'string' || typeof value.label !== 'string') {
-    throw ((sfErrorP07) => new SfProjectCopyError("/source_bf743e2b3d3f54fbcd6382c0", `${sfErrorP07} 缺少 ID 或名称。`, {p0: sfErrorP07}))(`${(label)}`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_bf743e2b3d3f54fbcd6382c0", `${sfErrorP07} 缺少 ID 或名称。`, {p0: sfErrorP07}))(sfCopyParameter(label))
   }
-  if (!isAuthoringSemantic(value.semantic)) throw ((sfErrorP06) => new SfProjectCopyError("/source_d0bb254e4644158b94b03368", `${sfErrorP06} 使用未知语义。`, {p0: sfErrorP06}))(`${(label)}`)
-  if (value.cardinality !== 'one' && value.cardinality !== 'many') throw ((sfErrorP05) => new SfProjectCopyError("/source_5b8360cc26b74f9e66538ff3", `${sfErrorP05} 基数无效。`, {p0: sfErrorP05}))(`${(label)}`)
+  if (!isAuthoringSemantic(value.semantic)) throw ((sfErrorP06) => new SfProjectCopyError("/source_d0bb254e4644158b94b03368", `${sfErrorP06} 使用未知语义。`, {p0: sfErrorP06}))(sfCopyParameter(label))
+  if (value.cardinality !== 'one' && value.cardinality !== 'many') throw ((sfErrorP05) => new SfProjectCopyError("/source_5b8360cc26b74f9e66538ff3", `${sfErrorP05} 基数无效。`, {p0: sfErrorP05}))(sfCopyParameter(label))
   if (!['canon', 'draft', 'candidate', 'control', 'any'].includes(String(value.state))) {
-    throw ((sfErrorP04) => new SfProjectCopyError("/source_b2d6c8e904cf814e47ada693", `${sfErrorP04} 状态无效。`, {p0: sfErrorP04}))(`${(label)}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_b2d6c8e904cf814e47ada693", `${sfErrorP04} 状态无效。`, {p0: sfErrorP04}))(sfCopyParameter(label))
   }
   return value as unknown as AuthoringPortDefinition
 }
@@ -32,7 +33,7 @@ function parseAuthoringPort(value: unknown, label: string): AuthoringPortDefinit
 export function parseAuthoringGraph(value: string | null | undefined): AuthoringNodeGraph {
   if (!value?.trim()) return emptyAuthoringGraph()
   const parsed = JSON.parse(value) as unknown
-  assertObject(parsed, '节点图')
+  assertObject(parsed, new SfProjectCopyText("/source_76bb381c402dda47b4aea98a",'节点图'))
   if (parsed.version !== AUTHORING_GRAPH_VERSION) {
     throw ((sfErrorP03) => new SfProjectCopyError("/source_cc9120efbecfcd6d53f2647e", `不支持的节点图版本：${sfErrorP03}`, {p0: sfErrorP03}))(`${(String(parsed.version))}`)
   }

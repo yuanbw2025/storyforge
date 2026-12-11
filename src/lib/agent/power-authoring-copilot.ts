@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { powerTranslator, powerTargetLabel, powerGeneratedLabel, preparePowerAuthoringLocale, assertCurrentPowerInstructionLanguageV1, POWER_AUTHORING_CATALOGS } from '../../i18n/power-authoring'
 import { parsePowerInstructionLanguageV1, type PowerInstructionLanguageV1 } from '../cultivation/power-instruction-language'
@@ -39,15 +40,15 @@ export interface PowerAuthoringCopilotSnapshotV1 {
   request: PowerAuthoringRequestV1
   baseline: PowerAuthoringBaselineV1
 }
-function object(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP02) => new SfProjectCopyError("/source_0d85470a09df3b24681890a1", `${sfErrorP02}必须是对象。`, {p0: sfErrorP02}))(`${(label)}`)
+function object(value: unknown, keys: readonly string[], label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP02) => new SfProjectCopyError("/source_0d85470a09df3b24681890a1", `${sfErrorP02}必须是对象。`, {p0: sfErrorP02}))(sfCopyParameter(label))
   const row = value as Record<string, unknown>
-  if (Object.keys(row).some(key => !keys.includes(key))) throw ((sfErrorP0) => new SfProjectCopyError("/source_c0a74fa4047aceda7cde874d", `${sfErrorP0}包含未登记字段。`, {p0: sfErrorP0}))(`${(label)}`)
+  if (Object.keys(row).some(key => !keys.includes(key))) throw ((sfErrorP0) => new SfProjectCopyError("/source_c0a74fa4047aceda7cde874d", `${sfErrorP0}包含未登记字段。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   return row
 }
 export function parsePowerAuthoringRequestV1(value: unknown): PowerAuthoringRequestV1 {
-  const row = object(value, ['target', 'allocatedStageIds', 'instructionLanguage'], '力量生成请求')
-  const target = object(row.target, ['table', 'recordId', 'field', 'stageId', 'stageField'], '力量生成目标')
+  const row = object(value, ['target', 'allocatedStageIds', 'instructionLanguage'], new SfProjectCopyText("/source_1fb2842220759d93641bf009",'力量生成请求'))
+  const target = object(row.target, ['table', 'recordId', 'field', 'stageId', 'stageField'], new SfProjectCopyText("/source_87f91aab65358c2a4e788f34",'力量生成目标'))
   const fields: Record<string, readonly string[]> = { worldviews: ['powerHierarchy'], powerSystems: ['name', 'description', 'rules', 'levels'], cultivationSystems: ['name', 'description', 'stages'] }
   if (typeof target.table !== 'string' || !Object.prototype.hasOwnProperty.call(fields, target.table) || !fields[target.table].includes(String(target.field))
     || !Number.isSafeInteger(target.recordId) || Number(target.recordId) < 1) throw new SfProjectCopyError("/source_8b7cdc6dbb1db544e1554cad", '力量生成必须固定原记录与登记字段。')
@@ -82,7 +83,7 @@ export function preparePowerCandidateV1(snapshot: PowerAuthoringCopilotSnapshotV
 export function parsePowerAuthoringCandidateV1(raw: string, snapshot: PowerAuthoringCopilotSnapshotV1, authorEdit = true): PowerAuthoringCandidateV1 {
   let value: unknown
   try { value = JSON.parse(raw) } catch { throw new SfProjectCopyError("/source_0fed4f508739edf96015da06", '力量候选需要完整 JSON；原响应已保留，请修正后重试。') }
-  const row = object(value, ['version', 'value', ...(authorEdit ? ['confirmedRemovalHash'] : [])], '力量候选')
+  const row = object(value, ['version', 'value', ...(authorEdit ? ['confirmedRemovalHash'] : [])], new SfProjectCopyText("/source_981afa5b570af204dbc652e7",'力量候选'))
   if (row.version !== 1 || !Object.prototype.hasOwnProperty.call(row, 'value') || row.confirmedRemovalHash !== undefined && (typeof row.confirmedRemovalHash !== 'string' || !/^[a-f0-9]{64}$/.test(row.confirmedRemovalHash))) throw new SfProjectCopyError("/source_324b4f7970e3f8fe2caca39b", '力量候选版本或作者确认无效。')
   const candidate = row as unknown as PowerAuthoringCandidateV1
   const prepared = preparePowerCandidateV1(snapshot, candidate)
@@ -90,13 +91,13 @@ export function parsePowerAuthoringCandidateV1(raw: string, snapshot: PowerAutho
   return candidate
 }
 export function parsePowerAuthoringSnapshotV1(value: unknown): PowerAuthoringCopilotSnapshotV1 {
-  const row = object(value, ['version', 'scope', 'request', 'baseline'], '力量候选快照')
+  const row = object(value, ['version', 'scope', 'request', 'baseline'], new SfProjectCopyText("/source_c7a759598b30b003326d538f",'力量候选快照'))
   if (row.version !== 1) throw new SfProjectCopyError("/source_40fd34e0d792c3412a77eb60", '力量候选快照版本无效。')
-  const scope = object(row.scope, ['projectId', 'worldId', 'workId', 'worldGroupId'], '力量候选作用域')
+  const scope = object(row.scope, ['projectId', 'worldId', 'workId', 'worldGroupId'], new SfProjectCopyText("/source_e4f5647228db6fdc6f204d64",'力量候选作用域'))
   for (const key of ['projectId', 'worldId', 'workId']) if (!Number.isSafeInteger(scope[key]) || Number(scope[key]) < 1) throw new SfProjectCopyError("/source_6be7a94e3839afeeccce8d26", '力量候选缺少作品作用域。')
   if (scope.worldGroupId !== null && (!Number.isSafeInteger(scope.worldGroupId) || Number(scope.worldGroupId) < 1)) throw new SfProjectCopyError("/source_e33bac0911c597ac0bcbfab9", '力量候选分区无效。')
   const request = parsePowerAuthoringRequestV1(row.request)
-  const baseline = object(row.baseline, ['snapshot', 'recordHash', 'references', 'referenceHash'], '力量采纳基线')
+  const baseline = object(row.baseline, ['snapshot', 'recordHash', 'references', 'referenceHash'], new SfProjectCopyText("/source_1c9ffa28433b2110f081a0ef",'力量采纳基线'))
   if (![baseline.recordHash, baseline.referenceHash].every(hash => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash)) || !Array.isArray(baseline.references)) throw new SfProjectCopyError("/source_41fe4b27cdc9b082c708c020", '力量候选基线证据不完整。')
   const result = structuredClone({ version: 1, scope, request, baseline }) as unknown as PowerAuthoringCopilotSnapshotV1
   // Validate target, native owner, raw numeric fidelity and the original DAG before any paid call or restore.

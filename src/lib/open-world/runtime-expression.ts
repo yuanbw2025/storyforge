@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -111,27 +112,27 @@ const REFERENCE_KINDS = new Set<ExpressionReferenceKind>([
   'action', 'target', 'outcome', 'change', 'effect', 'operation', 'event', 'random',
 ])
 
-function fail(code: string, message: string): never {
-  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_ac565f6cac15e3e37979d510", `[text-open-world-runtime-expression:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
+function fail(code: string | SfProjectCopyFragment, message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_ac565f6cac15e3e37979d510", `[text-open-world-runtime-expression:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(code), sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', `${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', ((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail('schema', `${label}字段不在允许闭集`)
+    fail('schema', ((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string') fail('schema', `${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string') fail('schema', ((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.normalize('NFC').trim()
-  if (!normalized || normalized.length > maximum) fail('schema', `${label}必须为1到${maximum}字符`)
+  if (!normalized || normalized.length > maximum) fail('schema', ((sfDetailP04,sfDetailP1)=>new SfProjectCopyText("/source_3a438de98f17e35a12e27336",`${sfDetailP04}必须为1到${sfDetailP1}字符`,{p0:sfDetailP04,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(maximum)))
   return normalized
 }
 
@@ -140,40 +141,40 @@ function parseJson(output: string): Record<string, unknown> {
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]!
   try {
-    return record(JSON.parse(source), '模型输出')
+    return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出'))
   } catch (error) {
-    if (error instanceof SyntaxError) fail('protocol', '模型输出不是有效JSON')
+    if (error instanceof SyntaxError) fail('protocol', new SfProjectCopyText("/source_42fb0f3666edf47ae7d61ec2",'模型输出不是有效JSON'))
     throw error
   }
 }
 
 function parseDraft(output: string): RuntimeExpressionDraftV1 {
   const source = parseJson(output)
-  exact(source, ['kind', 'text', 'dialogue', 'evidenceEventSequences', 'assertedReferences'], '结果演绎候选')
-  if (!['scene', 'combat', 'quest', 'system'].includes(String(source.kind))) fail('schema', 'kind无效')
-  if (source.dialogue !== '') fail('schema', 'G6-05不得借结果演绎生成角色对白')
+  exact(source, ['kind', 'text', 'dialogue', 'evidenceEventSequences', 'assertedReferences'], new SfProjectCopyText("/source_ee133c1a7aa9baeeae55f18c",'结果演绎候选'))
+  if (!['scene', 'combat', 'quest', 'system'].includes(String(source.kind))) fail('schema', new SfProjectCopyText("/source_af78914b373d290f18a1b2b1",'kind无效'))
+  if (source.dialogue !== '') fail('schema', new SfProjectCopyText("/source_24105870f1fea0f911d4ea1e",'G6-05不得借结果演绎生成角色对白'))
   if (!Array.isArray(source.evidenceEventSequences) || source.evidenceEventSequences.length > 64) {
-    fail('schema', 'evidenceEventSequences必须是最多64项数组')
+    fail('schema', new SfProjectCopyText("/source_6131d9b8fb307abb86017541",'evidenceEventSequences必须是最多64项数组'))
   }
   const evidenceEventSequences = source.evidenceEventSequences.map((value, index) => {
-    if (!Number.isSafeInteger(value) || Number(value) < 1) fail('schema', `evidenceEventSequences[${index}]无效`)
+    if (!Number.isSafeInteger(value) || Number(value) < 1) fail('schema', ((sfDetailP05)=>new SfProjectCopyText("/source_a71c9dd4ee0f3bbbb79f8332",`evidenceEventSequences[${sfDetailP05}]无效`,{p0:sfDetailP05}))(sfCopyParameter(index)))
     return Number(value)
   })
-  if (new Set(evidenceEventSequences).size !== evidenceEventSequences.length) fail('schema', '证据事件序号不得重复')
+  if (new Set(evidenceEventSequences).size !== evidenceEventSequences.length) fail('schema', new SfProjectCopyText("/source_3ecc42aa62cb6f16a8440cce",'证据事件序号不得重复'))
   if (!Array.isArray(source.assertedReferences) || source.assertedReferences.length > 64) {
-    fail('schema', 'assertedReferences必须是最多64项数组')
+    fail('schema', new SfProjectCopyText("/source_ab99063c66ffaf4a4374f275",'assertedReferences必须是最多64项数组'))
   }
   const assertedReferences = source.assertedReferences.map((value, index) => {
     const reference = record(value, `assertedReferences[${index}]`)
     exact(reference, ['kind', 'key'], `assertedReferences[${index}]`)
     if (!REFERENCE_KINDS.has(reference.kind as ExpressionReferenceKind)
       || typeof reference.key !== 'string' || !STABLE_KEY.test(reference.key)) {
-      fail('schema', `assertedReferences[${index}]无效`)
+      fail('schema', ((sfDetailP06)=>new SfProjectCopyText("/source_7a8db1b398e042b450bb6c95",`assertedReferences[${sfDetailP06}]无效`,{p0:sfDetailP06}))(sfCopyParameter(index)))
     }
     return { kind: reference.kind as ExpressionReferenceKind, key: reference.key }
   })
   const identities = assertedReferences.map(reference => `${reference.kind}:${reference.key}`)
-  if (new Set(identities).size !== identities.length) fail('schema', '事实引用不得重复')
+  if (new Set(identities).size !== identities.length) fail('schema', new SfProjectCopyText("/source_e6bd1305f1ff560c0c08d8ac",'事实引用不得重复'))
   return {
     kind: source.kind as ExpressionKind,
     text: text(source.text, 'text', 6_000),
@@ -244,27 +245,27 @@ async function loadSurface(input: {
   const supplied = await verifyTextOpenWorldFeedbackReceiptV1(input.receipt)
   if (supplied.sessionId !== input.productRuntimeSessionId || supplied.phase !== 'terminal'
     || !supplied.outcomeCommitted || !supplied.commandId) {
-    fail('receipt', '结果演绎只接受当前Session已提交的终态回执')
+    fail('receipt', new SfProjectCopyText("/source_b2ad8dd4180b439741d51637",'结果演绎只接受当前Session已提交的终态回执'))
   }
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
     || session.workId !== input.scope.workId || session.kind !== 'text-open-world') {
-    fail('scope', '结果演绎请求不属于当前文字开放世界实例')
+    fail('scope', new SfProjectCopyText("/source_5e566a48104dce78e7f349c6",'结果演绎请求不属于当前文字开放世界实例'))
   }
   const [binding, state, canonicalReceipt] = await Promise.all([
     verifyTextOpenWorldVNextSessionBindingV1(session),
     readProductRuntimeState(input.productRuntimeSessionId),
     readTextOpenWorldFeedbackV1({ sessionId: input.productRuntimeSessionId, commandId: supplied.commandId }),
   ])
-  if (canonicalReceipt.receiptHash !== supplied.receiptHash) fail('receipt', '回执与当前规范事件证据不一致')
+  if (canonicalReceipt.receiptHash !== supplied.receiptHash) fail('receipt', new SfProjectCopyText("/source_be72fe057868d0ad486963f2",'回执与当前规范事件证据不一致'))
   const receipt = canonicalReceipt as TextOpenWorldFeedbackReceiptV1 & { phase: 'terminal'; commandId: string }
   const projection = parseTextOpenWorldSessionProjectionV1(state.textOpenWorld)
   if (receipt.resultingSequence == null || receipt.resultingSequence > projection.lastEventSequence) {
-    fail('receipt', '终态回执超出当前可重放事件头')
+    fail('receipt', new SfProjectCopyText("/source_cb2d1be6364b2a1e592854da",'终态回执超出当前可重放事件头'))
   }
   const modules = parseTextOpenWorldModulesV1(binding.runtimePackage)
   const action = modules.actions.actions.find(item => item.key === receipt.actionKey)
-    ?? fail('receipt', '终态回执引用的Action不在冻结运行包中')
+    ?? fail('receipt', new SfProjectCopyText("/source_384220f9a0e929c52aa5b04d",'终态回执引用的Action不在冻结运行包中'))
   const scenes = projectTextOpenWorldScenesV1(projection)
   const selectedSceneKey = scenes.status === 'ready'
     ? scenes.scenes.find(item => item.key === scenes.recommendedSceneKey)?.key ?? scenes.scenes[0]?.key ?? null
@@ -281,14 +282,14 @@ async function loadSurface(input: {
 }
 
 function validateAgainstSurface(draft: RuntimeExpressionDraftV1, surface: RuntimeExpressionSurfaceV1): void {
-  if (draft.kind !== surface.expectedKind) fail('kind', '候选类型与确定性Action/Effect分类不一致')
+  if (draft.kind !== surface.expectedKind) fail('kind', new SfProjectCopyText("/source_14cc09554497b7af351b7266",'候选类型与确定性Action/Effect分类不一致'))
   if (draft.evidenceEventSequences.length !== surface.receipt.evidenceEventSequences.length
     || draft.evidenceEventSequences.some((sequence, index) => sequence !== surface.receipt.evidenceEventSequences[index])) {
-    fail('evidence', '候选必须逐项引用且只能引用本次终态回执的正式事件')
+    fail('evidence', new SfProjectCopyText("/source_89faafdf94aae662a5862a22",'候选必须逐项引用且只能引用本次终态回执的正式事件'))
   }
   for (const reference of draft.assertedReferences) {
     if (!surface.allowedReferences.has(referenceIdentity(reference))) {
-      fail('reference', '候选声明了本次终态回执之外的事实引用')
+      fail('reference', new SfProjectCopyText("/source_a47d1c542fc4e17a08bf8296",'候选声明了本次终态回执之外的事实引用'))
     }
   }
   for (const required of [
@@ -296,12 +297,12 @@ function validateAgainstSurface(draft: RuntimeExpressionDraftV1, surface: Runtim
     `outcome:outcome.${surface.receipt.status}`,
   ]) {
     if (!draft.assertedReferences.some(reference => referenceIdentity(reference) === required)) {
-      fail('reference', '候选缺少Action或正式结果引用')
+      fail('reference', new SfProjectCopyText("/source_9270d914e84945a1e115e867",'候选缺少Action或正式结果引用'))
     }
   }
   const claims = draft.text.match(/-?\d+(?:\.\d+)?/g) ?? []
   if (claims.some(value => !surface.allowedNumericClaims.has(String(Number(value))))) {
-    fail('numeric-claim', '候选包含终态回执没有证明的数字')
+    fail('numeric-claim', new SfProjectCopyText("/source_61a212fc9acaa1e551e3c44f",'候选包含终态回执没有证明的数字'))
   }
 }
 
@@ -360,13 +361,13 @@ export async function generateTextOpenWorldRuntimeExpressionV1(input: {
 }): Promise<TextOpenWorldRuntimeExpressionPresentationV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }), receipt: structuredClone(input.receipt) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
-  if (!input.runAI && !input.aiConfig) fail('provider', '缺少AI配置')
+  if (!input.runAI && !input.aiConfig) fail('provider', new SfProjectCopyText("/source_c34360aa3b13e5cabdcab889",'缺少AI配置'))
   const initialSurface = await loadSurface(input)
   const boundary = await captureOpenWorldRuntimeHarnessBoundaryV1({
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
   })
-  const runtime = boundary.scope.runtime ?? fail('scope', '运行边界缺少runtime')
+  const runtime = boundary.scope.runtime ?? fail('scope', new SfProjectCopyText("/source_9d12cf7e7db99c29c5f5c321",'运行边界缺少runtime'))
   const objective = `只演绎已提交命令${initialSurface.receipt.commandId}的终态回执，不创造新结果。`
   const contract = await createTextOpenWorldRuntimeAIRunContractV1({
     skillId: 'prose.text-open-world-runtime-expression',
@@ -427,7 +428,7 @@ export async function generateTextOpenWorldRuntimeExpressionV1(input: {
     })
     const executionBinding = contract.executionBindings.find(item => (
       item.stepId === TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1
-    )) ?? fail('contract', 'RunContract缺少expression执行绑定')
+    )) ?? fail('contract', new SfProjectCopyText("/source_cb8a84ab73726687c1068450",'RunContract缺少expression执行绑定'))
     const output = input.runAI
       ? await input.runAI(messages, input.signal)
       : await executeTextOpenWorldRuntimeAISkillV1({

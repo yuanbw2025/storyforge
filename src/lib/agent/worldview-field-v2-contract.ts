@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { PromptExecutionRequestV1 } from './prompt-execution'
 import type { PromptTemplate } from '../types/prompt'
@@ -100,13 +101,13 @@ export interface WorldviewFieldCandidateMetadataV2 {
   reason: string
 }
 
-export function assertWorldviewExactKeysV2(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, unknown> {
+export function assertWorldviewExactKeysV2(value: unknown, keys: readonly string[], label: string | SfProjectCopyFragment): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)
-    || Object.keys(value).sort().join('|') !== [...keys].sort().join('|')) throw ((sfErrorP0) => new SfProjectCopyError("/source_0a5c56a6f755ceccf0711724", `${sfErrorP0}字段集合无效。`, {p0: sfErrorP0}))(`${(label)}`)
+    || Object.keys(value).sort().join('|') !== [...keys].sort().join('|')) throw ((sfErrorP0) => new SfProjectCopyError("/source_0a5c56a6f755ceccf0711724", `${sfErrorP0}字段集合无效。`, {p0: sfErrorP0}))(sfCopyParameter(label))
 }
 export function parseWorldviewExactRefV2(value: unknown): WorldviewExactRefV2 {
   const row = value as WorldviewExactRefV2
-  assertWorldviewExactKeysV2(value, ['artifactKind','contentHash','byteLength', ...(row?.stepId === undefined ? [] : ['stepId','attempt'])], 'worldview exact ref')
+  assertWorldviewExactKeysV2(value, ['artifactKind','contentHash','byteLength', ...(row?.stepId === undefined ? [] : ['stepId','attempt'])], new SfProjectCopyText("/source_38e633a5075b599f2d2bb35e",'worldview exact ref'))
   if (!['source-snapshot','rendered-request','raw-response','tool-result','context-manifest'].includes(row.artifactKind)
     || !/^[a-f0-9]{64}$/.test(row.contentHash) || !Number.isSafeInteger(row.byteLength) || row.byteLength < 0
     || row.stepId !== undefined && (!row.stepId || !Number.isSafeInteger(row.attempt) || row.attempt! < 1)) throw new SfProjectCopyError("/source_601f9d320a722b4742f2e716", '准确工件引用无效。')
@@ -149,7 +150,7 @@ function parseWorldviewPromptRequestV2(value: unknown): PromptExecutionRequestV1
   return structuredClone(row)
 }
 export async function parseWorldviewFieldTaskV2(value: unknown): Promise<WorldviewFieldTaskV2> {
-  assertWorldviewExactKeysV2(value, ['id','agentId','skillId','instruction','dependsOn','targetField','authorLengthIntent','worldviewFieldPromptV2'], 'worldview task v2')
+  assertWorldviewExactKeysV2(value, ['id','agentId','skillId','instruction','dependsOn','targetField','authorLengthIntent','worldviewFieldPromptV2'], new SfProjectCopyText("/source_493e8fae5b4c5ca03f03fed9",'worldview task v2'))
   const task = value as unknown as WorldviewFieldTaskV2
   if (task.agentId !== 'world-origin' || task.skillId !== WORLDVIEW_FIELD_SKILL_V2 || typeof task.id !== 'string' || !task.id.trim()
     || typeof task.instruction !== 'string' || !task.instruction.trim() || !Array.isArray(task.dependsOn) || task.dependsOn.length
@@ -157,7 +158,7 @@ export async function parseWorldviewFieldTaskV2(value: unknown): Promise<Worldvi
   if (task.authorLengthIntent !== null) parseAuthorLengthIntentV1(task.authorLengthIntent)
   const prompt = task.worldviewFieldPromptV2
   assertWorldviewExactKeysV2(prompt, ['version','template','templateHash','request','requestHash',
-    ...(prompt && Object.prototype.hasOwnProperty.call(prompt, 'instructionLanguage') ? ['instructionLanguage'] : [])], 'worldview prompt v2')
+    ...(prompt && Object.prototype.hasOwnProperty.call(prompt, 'instructionLanguage') ? ['instructionLanguage'] : [])], new SfProjectCopyText("/source_65de00a147abea28e4c7a9ac",'worldview prompt v2'))
   if (Object.prototype.hasOwnProperty.call(prompt, 'instructionLanguage')) {
     const language = prompt.instructionLanguage
     assertWorldviewExactKeysV2(language, ['version','locale','resourceVersion'], 'worldview instruction language')
@@ -196,13 +197,13 @@ export function resolveWorldviewLengthPlanV2(task: WorldviewFieldTaskV2, snapsho
 }
 export function assertWorldviewRootV2(value: unknown): asserts value is WorldviewFieldRootV2 {
   const hasExpansion = !!value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'expansionPolicy')
-  assertWorldviewExactKeysV2(value, ['version','portable','scope','worldGroupId','conversationId','task','operation','lengthPlan','sourceRefs','baselineSnapshotRef','rootHash', ...(hasExpansion ? ['expansionPolicy'] : [])], 'worldview root')
+  assertWorldviewExactKeysV2(value, ['version','portable','scope','worldGroupId','conversationId','task','operation','lengthPlan','sourceRefs','baselineSnapshotRef','rootHash', ...(hasExpansion ? ['expansionPolicy'] : [])], new SfProjectCopyText("/source_a32638a2a2baf6d2f8aa96d4",'worldview root'))
   const row = value as unknown as WorldviewFieldRootV2
   if (hasExpansion && (row.expansionPolicy !== 'retain-original-v1' || row.operation !== 'expand')) throw new SfProjectCopyError("/source_d574b6003866025c2b9bf286", '世界基座扩写保留协议无效。')
   if (row.version !== 'worldview-field-root-v2' || row.portable !== false
     || !Number.isSafeInteger(row.conversationId) || row.conversationId < 1 || !['create','expand','rewrite','polish'].includes(row.operation)
     || !Array.isArray(row.sourceRefs) || row.sourceRefs.length !== WORLDVIEW_FULL_SOURCE_KEYS_V2.length || !/^[a-f0-9]{64}$/.test(row.rootHash)) throw new SfProjectCopyError("/source_bec6a9de3cfc32ee04040607", '世界基座 Root 身份无效。')
-  assertWorldviewExactKeysV2(row.scope,['projectId','worldId','workId'],'worldview root scope')
+  assertWorldviewExactKeysV2(row.scope,['projectId','worldId','workId'],new SfProjectCopyText("/source_e9fab05f23b3371897cfc7d8",'worldview root scope'))
   if(Object.values(row.scope).some(id=>typeof id!=='number'||!Number.isSafeInteger(id)||id<1)||!(row.worldGroupId===null||Number.isSafeInteger(row.worldGroupId)&&row.worldGroupId>0))throw new SfProjectCopyError("/source_923b1f9307668031acd60e16", '世界基座 scope 身份无效。')
   const plan=parseTaskLengthPlanV1(row.lengthPlan)
   if(plan.operation!==row.operation)throw new SfProjectCopyError("/source_82a29b66fae676f420119c5e", '实际操作与篇幅计划不一致。')

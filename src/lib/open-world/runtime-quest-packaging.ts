@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -139,39 +140,39 @@ const DISCLOSED_STATUSES = new Set([
   'expired', 'abandoned', 'withdrawn',
 ])
 
-function fail(code: string, message: string): never {
-  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_68ffd68ed5e2daa9e80117b3", `[text-open-world-runtime-quest-packaging:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(code)}`, `${(message)}`)
+function fail(code: string | SfProjectCopyFragment, message: string | SfProjectCopyFragment): never {
+  throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_68ffd68ed5e2daa9e80117b3", `[text-open-world-runtime-quest-packaging:${sfErrorP0}] ${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(code), sfCopyParameter(message))
 }
 
-function record(value: unknown, label: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', `${label}必须是对象`)
+function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('schema', ((sfDetailP0)=>new SfProjectCopyText("/source_b640652947398f01155599e8",`${sfDetailP0}必须是对象`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return value as Record<string, unknown>
 }
 
-function exact(value: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exact(value: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(value).sort()
   const expected = [...keys].sort()
   if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index])) {
-    fail('schema', `${label}字段不在允许闭集`)
+    fail('schema', ((sfDetailP02)=>new SfProjectCopyText("/source_796063870bb67365548d1676",`${sfDetailP02}字段不在允许闭集`,{p0:sfDetailP02}))(sfCopyParameter(label)))
   }
 }
 
-function text(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== 'string') fail('schema', `${label}必须是字符串`)
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string {
+  if (typeof value !== 'string') fail('schema', ((sfDetailP03)=>new SfProjectCopyText("/source_b4ca52f044d53279bba2a7f2",`${sfDetailP03}必须是字符串`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   const normalized = value.normalize('NFC').trim()
-  if (!normalized || normalized.length > maximum) fail('schema', `${label}必须为1到${maximum}字符`)
+  if (!normalized || normalized.length > maximum) fail('schema', ((sfDetailP04,sfDetailP1)=>new SfProjectCopyText("/source_3a438de98f17e35a12e27336",`${sfDetailP04}必须为1到${sfDetailP1}字符`,{p0:sfDetailP04,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(maximum)))
   return normalized
 }
 
-function stableKey(value: unknown, label: string): string {
-  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail('schema', `${label}无效`)
+function stableKey(value: unknown, label: string | SfProjectCopyFragment): string {
+  if (typeof value !== 'string' || !STABLE_KEY.test(value)) fail('schema', ((sfDetailP05)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP05}无效`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   return value
 }
 
-function stableKeys(value: unknown, label: string, maximum: number): string[] {
-  if (!Array.isArray(value) || value.length > maximum) fail('schema', `${label}必须是最多${maximum}项数组`)
-  const keys = value.map((item, index) => stableKey(item, `${label}[${index}]`))
-  if (new Set(keys).size !== keys.length) fail('schema', `${label}不得重复`)
+function stableKeys(value: unknown, label: string | SfProjectCopyFragment, maximum: number): string[] {
+  if (!Array.isArray(value) || value.length > maximum) fail('schema', ((sfDetailP06,sfDetailP12)=>new SfProjectCopyText("/source_0304db48f782d874b2187b53",`${sfDetailP06}必须是最多${sfDetailP12}项数组`,{p0:sfDetailP06,p1:sfDetailP12}))(sfCopyParameter(label),sfCopyParameter(maximum)))
+  const keys = value.map((item, index) => stableKey(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])))
+  if (new Set(keys).size !== keys.length) fail('schema', ((sfDetailP07)=>new SfProjectCopyText("/source_65438554f1976c7cb6451bdc",`${sfDetailP07}不得重复`,{p0:sfDetailP07}))(sfCopyParameter(label)))
   return keys
 }
 
@@ -180,9 +181,9 @@ function parseJson(output: string): Record<string, unknown> {
   const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)
   if (fenced) source = fenced[1]!
   try {
-    return record(JSON.parse(source), '模型输出')
+    return record(JSON.parse(source), new SfProjectCopyText("/source_0c72229b7db0e1a90413556b",'模型输出'))
   } catch (error) {
-    if (error instanceof SyntaxError) fail('protocol', '模型输出不是有效JSON')
+    if (error instanceof SyntaxError) fail('protocol', new SfProjectCopyText("/source_42fb0f3666edf47ae7d61ec2",'模型输出不是有效JSON'))
     throw error
   }
 }
@@ -192,8 +193,8 @@ function parseDraft(output: string): RuntimeQuestPackagingDraftV1 {
   exact(source, [
     'kind', 'templateKey', 'regionKey', 'title', 'summary', 'introText',
     'objectiveText', 'resolutionText', 'variantFingerprint', 'referencedKeys',
-  ], '地区任务包装候选')
-  if (source.kind !== 'region-quest-packaging') fail('schema', 'kind无效')
+  ], new SfProjectCopyText("/source_6d8b37e5d71e4e397b81a387",'地区任务包装候选'))
+  if (source.kind !== 'region-quest-packaging') fail('schema', new SfProjectCopyText("/source_af78914b373d290f18a1b2b1",'kind无效'))
   return {
     kind: 'region-quest-packaging',
     templateKey: stableKey(source.templateKey, 'templateKey'),
@@ -209,26 +210,26 @@ function parseDraft(output: string): RuntimeQuestPackagingDraftV1 {
 }
 
 function parsePersistedCandidate(value: unknown): RuntimeQuestPackagingCandidateV1 {
-  const source = record(value, '已保存任务包装候选')
+  const source = record(value, new SfProjectCopyText("/source_7b00da27ca44d5268dccfe08",'已保存任务包装候选'))
   exact(source, [
     'schema', 'version', 'portable', 'runId', 'productRuntimeSessionId', 'baseSequence',
     'stateHash', 'visibilityHash', 'releaseHash', 'questInstanceKey', 'questDefinitionKey',
     'sourceContentHash', 'selectedVariantTextKey', 'kind', 'templateKey', 'regionKey',
     'title', 'summary', 'introText', 'objectiveText', 'resolutionText', 'variantFingerprint',
     'referencedKeys', 'contextManifestHash', 'candidateHash',
-  ], '已保存任务包装候选')
+  ], new SfProjectCopyText("/source_7b00da27ca44d5268dccfe08",'已保存任务包装候选'))
   if (source.schema !== 'storyforge.text-open-world.runtime-quest-packaging-candidate'
-    || source.version !== 1 || source.portable !== false) fail('restore', '已保存候选身份无效')
+    || source.version !== 1 || source.portable !== false) fail('restore', new SfProjectCopyText("/source_3af962f61565c6375b0411db",'已保存候选身份无效'))
   for (const key of ['runId', 'productRuntimeSessionId'] as const) {
-    if (!Number.isSafeInteger(source[key]) || Number(source[key]) < 1) fail('restore', `${key}无效`)
+    if (!Number.isSafeInteger(source[key]) || Number(source[key]) < 1) fail('restore', ((sfDetailP08)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP08}无效`,{p0:sfDetailP08}))(sfCopyParameter(key)))
   }
-  if (!Number.isSafeInteger(source.baseSequence) || Number(source.baseSequence) < 0) fail('restore', 'baseSequence无效')
+  if (!Number.isSafeInteger(source.baseSequence) || Number(source.baseSequence) < 0) fail('restore', new SfProjectCopyText("/source_4543fdabb7641cef624bdab7",'baseSequence无效'))
   for (const key of ['stateHash', 'visibilityHash', 'releaseHash', 'sourceContentHash', 'contextManifestHash', 'candidateHash'] as const) {
-    if (typeof source[key] !== 'string' || !/^[a-f0-9]{64}$/.test(source[key])) fail('restore', `${key}无效`)
+    if (typeof source[key] !== 'string' || !/^[a-f0-9]{64}$/.test(source[key])) fail('restore', ((sfDetailP09)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP09}无效`,{p0:sfDetailP09}))(sfCopyParameter(key)))
   }
   if (source.selectedVariantTextKey !== null
     && (typeof source.selectedVariantTextKey !== 'string' || !STABLE_KEY.test(source.selectedVariantTextKey))) {
-    fail('restore', 'selectedVariantTextKey无效')
+    fail('restore', new SfProjectCopyText("/source_632957d54f50b877fa582b0c",'selectedVariantTextKey无效'))
   }
   const draft = parseDraft(JSON.stringify({
     kind: source.kind,
@@ -300,9 +301,9 @@ function currentRegion(input: {
   projection: TextOpenWorldSessionProjectionV1
 }) {
   const location = input.modules.world.locations.find(item => item.key === input.projection.state.map.currentLocationKey)
-    ?? fail('state', '当前地点不在冻结运行包中')
+    ?? fail('state', new SfProjectCopyText("/source_887b8efedceafd75a3f9e364",'当前地点不在冻结运行包中'))
   const region = input.modules.world.regions.find(item => item.key === location.regionKey)
-    ?? fail('state', '当前地区不在冻结运行包中')
+    ?? fail('state', new SfProjectCopyText("/source_340e0e5db47d1cf781f00365",'当前地区不在冻结运行包中'))
   return { location, region }
 }
 
@@ -315,7 +316,7 @@ export function projectTextOpenWorldRuntimeQuestPackagingSlotV1(input: {
   projection: TextOpenWorldSessionProjectionV1
   questInstanceKey: string
 }): TextOpenWorldRuntimeQuestPackagingSlotV1 | null {
-  if (!STABLE_KEY.test(input.questInstanceKey)) fail('quest', 'questInstanceKey无效')
+  if (!STABLE_KEY.test(input.questInstanceKey)) fail('quest', new SfProjectCopyText("/source_f46c645d4d258003c13a8f71",'questInstanceKey无效'))
   const modules = parseTextOpenWorldModulesV1(input.runtimePackage)
   const instance = input.projection.state.quests.instancesByKey[input.questInstanceKey]
   if (!instance || instance.sourceKind !== 'director' || instance.offeredAtWorldMinute == null
@@ -338,7 +339,7 @@ export function projectTextOpenWorldRuntimeQuestPackagingSlotV1(input: {
     return null
   }
   const region = modules.world.regions.find(item => item.key === history.regionKey)
-    ?? fail('quest', '发牌地区不在冻结运行包中')
+    ?? fail('quest', new SfProjectCopyText("/source_11b43e0058b3d8f9574607af",'发牌地区不在冻结运行包中'))
   const selectedVariant = history.variantTextKey == null
     ? null
     : modules.presentation.taskTextVariants.find(item => item.key === history.variantTextKey) ?? null
@@ -428,7 +429,7 @@ async function loadSurface(input: {
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
     || session.workId !== input.scope.workId || session.kind !== 'text-open-world') {
-    fail('scope', '地区任务包装请求不属于当前文字开放世界实例')
+    fail('scope', new SfProjectCopyText("/source_bcbec581cfc37d16e2f2abb2",'地区任务包装请求不属于当前文字开放世界实例'))
   }
   const [binding, state] = await Promise.all([
     verifyTextOpenWorldVNextSessionBindingV1(session),
@@ -440,8 +441,8 @@ async function loadSurface(input: {
     runtimePackage: binding.runtimePackage,
     projection,
     questInstanceKey: input.questInstanceKey,
-  }) ?? fail('quest', '所选任务不是当前已揭示的Director模板任务')
-  if (!slot.generation.available) fail('region', '只能在任务正式发放的地区生成本次地区包装')
+  }) ?? fail('quest', new SfProjectCopyText("/source_b5b50caeddbc056794d4bfb5",'所选任务不是当前已揭示的Director模板任务'))
+  if (!slot.generation.available) fail('region', new SfProjectCopyText("/source_bfa5e59e77003300c7f0d6b3",'只能在任务正式发放的地区生成本次地区包装'))
   return {
     projection,
     modules,
@@ -457,25 +458,25 @@ function validateAgainstSurface(
 ): void {
   const { slot } = surface
   if (draft.templateKey !== slot.templateKey || draft.regionKey !== slot.regionKey) {
-    fail('slot', '候选模板或地区不是代码选中的任务槽')
+    fail('slot', new SfProjectCopyText("/source_fdcd0a8c9fabb9a2fa14f282",'候选模板或地区不是代码选中的任务槽'))
   }
   if (draft.variantFingerprint !== slot.templateFingerprint) {
-    fail('fingerprint', '候选指纹必须逐字回显确定性模板指纹')
+    fail('fingerprint', new SfProjectCopyText("/source_fe4b7dc3a780a0444882968b",'候选指纹必须逐字回显确定性模板指纹'))
   }
   if (draft.referencedKeys.length !== slot.requiredReferencedKeys.length
     || draft.referencedKeys.some((key, index) => key !== slot.requiredReferencedKeys[index])) {
-    fail('reference', '候选必须逐项回显且只能回显代码冻结的任务包装引用')
+    fail('reference', new SfProjectCopyText("/source_2204a464b21292c04449d68b",'候选必须逐项回显且只能回显代码冻结的任务包装引用'))
   }
   const prose = [draft.title, draft.summary, draft.introText, draft.objectiveText, draft.resolutionText].join('\n')
-  if (/\d/.test(prose)) fail('numeric-claim', '地区任务包装不得新增阿拉伯数字或数值规则')
+  if (/\d/.test(prose)) fail('numeric-claim', new SfProjectCopyText("/source_5c5ba29242f6976f73cb039e",'地区任务包装不得新增阿拉伯数字或数值规则'))
   if (surface.prebuiltVariantCopies.has(normalizedComparisonText(`${draft.title}\n${draft.summary}`))) {
-    fail('duplicate', 'AI候选与发布时预制变体完全重复')
+    fail('duplicate', new SfProjectCopyText("/source_2fedd77657568f3f9bf4c073",'AI候选与发布时预制变体完全重复'))
   }
   const normalized = normalizedComparisonText(prose)
   for (const phrase of surface.forbiddenPhrases) {
     const minimum = STABLE_KEY.test(phrase) || phrase.includes('.') ? 8 : 4
     if (phraseLength(phrase) >= minimum && normalized.includes(normalizedComparisonText(phrase))) {
-      fail('undisclosed-content', '候选包含当前任务包装上下文未授权的冻结内容')
+      fail('undisclosed-content', new SfProjectCopyText("/source_3e613fc29ce4afd6c3033899",'候选包含当前任务包装上下文未授权的冻结内容'))
     }
   }
 }
@@ -539,7 +540,7 @@ export async function readTextOpenWorldRuntimeQuestPackagingPresentationsV1(inpu
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
     || session.workId !== input.scope.workId || session.kind !== 'text-open-world') {
-    fail('scope', '任务包装恢复不属于当前文字开放世界实例')
+    fail('scope', new SfProjectCopyText("/source_ab268a6b383d67615c8db9ef",'任务包装恢复不属于当前文字开放世界实例'))
   }
   const [binding, state, rows] = await Promise.all([
     verifyTextOpenWorldVNextSessionBindingV1(session),
@@ -607,13 +608,13 @@ export async function generateTextOpenWorldRuntimeQuestPackagingV1(input: {
 }): Promise<TextOpenWorldRuntimeQuestPackagingPresentationV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
-  if (!input.runAI && !input.aiConfig) fail('provider', '缺少AI配置')
+  if (!input.runAI && !input.aiConfig) fail('provider', new SfProjectCopyText("/source_c34360aa3b13e5cabdcab889",'缺少AI配置'))
   const initialSurface = await loadSurface(input)
   const boundary = await captureOpenWorldRuntimeHarnessBoundaryV1({
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
   })
-  const runtime = boundary.scope.runtime ?? fail('scope', '运行边界缺少runtime')
+  const runtime = boundary.scope.runtime ?? fail('scope', new SfProjectCopyText("/source_9d12cf7e7db99c29c5f5c321",'运行边界缺少runtime'))
   const objective = `只包装代码已选模板${initialSurface.slot.templateKey}对应的任务实例${initialSurface.slot.questInstanceKey}。`
   const contract = await createTextOpenWorldRuntimeAIRunContractV1({
     skillId: 'prose.text-open-world-runtime-quest-packaging',
@@ -674,7 +675,7 @@ export async function generateTextOpenWorldRuntimeQuestPackagingV1(input: {
     })
     const executionBinding = contract.executionBindings.find(item => (
       item.stepId === TEXT_OPEN_WORLD_RUNTIME_QUEST_PACKAGING_STEP_ID_V1
-    )) ?? fail('contract', 'RunContract缺少quest-packaging执行绑定')
+    )) ?? fail('contract', new SfProjectCopyText("/source_541520f93cb0e602091c5e0a",'RunContract缺少quest-packaging执行绑定'))
     const output = input.runAI
       ? await input.runAI(messages, input.signal)
       : await executeTextOpenWorldRuntimeAISkillV1({

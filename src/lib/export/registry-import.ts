@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseInspirationPromptConfigV1, verifyInspirationPromptConfigV1 } from '../inspiration/prompt-config'
 import { assertFrozenRuntimePackageSessionV1, parseProductRuntimeState } from '../product/runtime-core'
@@ -271,10 +272,10 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
   const requirePortableRef = (
     map: Map<number, Record<string, any>>,
     candidate: unknown,
-    label: string,
+    label: string | SfProjectCopyFragment,
   ): Record<string, any> => {
     if (!Number.isInteger(candidate) || !map.has(candidate as number)) {
-      throw ((sfErrorP056) => new SfProjectCopyError("/source_e00de818f8b9db1429ba0628", `[deriveImport] v10 ${sfErrorP056} 引用越界`, {p0: sfErrorP056}))(`${(label)}`)
+      throw ((sfErrorP056) => new SfProjectCopyError("/source_e00de818f8b9db1429ba0628", `[deriveImport] v10 ${sfErrorP056} 引用越界`, {p0: sfErrorP056}))(sfCopyParameter(label))
     }
     return map.get(candidate as number)!
   }
@@ -295,7 +296,7 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
     try { binding = parseTextOpenWorldCreatorSourceBindingV1(JSON.parse(field('BindingJson')) as unknown) }
     catch { throw new SfProjectCopyError("/source_b5c15642e7d17b7ce21a0073", '[deriveImport] v10 Creator SourceBinding JSON 或协议无效') }
     if (kind === 'world-release') {
-      const release = requirePortableRef(worldReleases, shadow('WorldRelease'), 'Creator WorldRelease')
+      const release = requirePortableRef(worldReleases, shadow('WorldRelease'), new SfProjectCopyText("/source_8652b486fff9e879d52b0ae8",'Creator WorldRelease'))
       if (shadow('Work') != null || field('SelectionMode') != null
         || shadow('OutlineRoot') != null || shadow('StartChapter') != null
         || shadow('EndChapter') != null || (shadowList('Chapter')?.length ?? 0) !== 0) {
@@ -312,7 +313,7 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
         throw new SfProjectCopyError("/source_65a7c28c7b74d120cbb8d404", '[deriveImport] v10 WorldRelease Creator binding、locator 或 owner 不一致')
       }
     } else if (kind === 'novel') {
-      const work = requirePortableRef(works, shadow('Work'), 'Creator source Work')
+      const work = requirePortableRef(works, shadow('Work'), new SfProjectCopyText("/source_cc169d2892c831e2b8613cbe",'Creator source Work'))
       if (shadow('Work') !== ownerWorkExportId || shadow('WorldRelease') != null) {
         throw new SfProjectCopyError("/source_95fa4c1b7ce64987508c2eb8", '[deriveImport] v10 小说 Creator locator owner 或种类冲突')
       }
@@ -329,14 +330,14 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
         || !['entire-work', 'outline-subtree', 'chapter-range', 'chapters'].includes(mode)) {
         throw new SfProjectCopyError("/source_839e66e21930f05c1b263f27", '[deriveImport] v10 小说 Creator selection locator 非法')
       }
-      if (outline != null) requirePortableRef(outlineNodes, outline, 'Creator outline')
-      if (start != null) requirePortableRef(chapters, start, 'Creator start chapter')
-      if (end != null) requirePortableRef(chapters, end, 'Creator end chapter')
-      for (const chapter of selected) requirePortableRef(chapters, chapter, 'Creator selected chapter')
-      const referencedOutlines = outline == null ? [] : [requirePortableRef(outlineNodes, outline, 'Creator outline')]
+      if (outline != null) requirePortableRef(outlineNodes, outline, new SfProjectCopyText("/source_1656f1cd9e31fc926cbf5bbc",'Creator outline'))
+      if (start != null) requirePortableRef(chapters, start, new SfProjectCopyText("/source_3e0ee35f777548532a6fef6e",'Creator start chapter'))
+      if (end != null) requirePortableRef(chapters, end, new SfProjectCopyText("/source_2e82e981f5e26a78c97c84fd",'Creator end chapter'))
+      for (const chapter of selected) requirePortableRef(chapters, chapter, new SfProjectCopyText("/source_02a79a2f1a2bb974ac266981",'Creator selected chapter'))
+      const referencedOutlines = outline == null ? [] : [requirePortableRef(outlineNodes, outline, new SfProjectCopyText("/source_1656f1cd9e31fc926cbf5bbc",'Creator outline'))]
       const referencedChapters = [start, end, ...selected]
         .filter((value): value is number => Number.isInteger(value))
-        .map(value => requirePortableRef(chapters, value, 'Creator chapter'))
+        .map(value => requirePortableRef(chapters, value, new SfProjectCopyText("/source_c9250d867707d4ae1937f1f7",'Creator chapter')))
       if (binding.kind !== 'novel'
         || binding.workCode !== work.code
         || binding.selectionMode !== mode
@@ -364,9 +365,9 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
       }
     }
   }
-  const sameOwner = (child: Record<string, any>, parent: Record<string, any>, label: string) => {
+  const sameOwner = (child: Record<string, any>, parent: Record<string, any>, label: string | SfProjectCopyFragment) => {
     if (child._worldExportId !== parent._worldExportId || child._workExportId !== parent._workExportId) {
-      throw ((sfErrorP055) => new SfProjectCopyError("/source_3d8e2b7b15c84d19d2dc9918", `[deriveImport] v12 ${sfErrorP055} owner 与父记录不一致`, {p0: sfErrorP055}))(`${(label)}`)
+      throw ((sfErrorP055) => new SfProjectCopyError("/source_3d8e2b7b15c84d19d2dc9918", `[deriveImport] v12 ${sfErrorP055} owner 与父记录不一致`, {p0: sfErrorP055}))(sfCopyParameter(label))
     }
   }
   for (const brief of briefs) {
@@ -383,7 +384,7 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
       if (await hashCanonicalValue(binding) !== brief.sourceBindingHash) {
         throw new SfProjectCopyError("/source_e621b91cdb37b00613e900fb", '[deriveImport] v10 Creator Brief SourceBinding Hash 不匹配')
       }
-      const run = requirePortableRef(agentRuns, brief._candidateRunExportId, 'Creator candidate Run')
+      const run = requirePortableRef(agentRuns, brief._candidateRunExportId, new SfProjectCopyText("/source_6956be8bbae4be6ec26ac2ab",'Creator candidate Run'))
       const creatorBrief = await verifyTextOpenWorldCreatorBriefV1(brief.briefJson)
       if (run._workOwnerExportId !== brief._workExportId
         || run._instanceOwnerExportId != null
@@ -484,7 +485,7 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
   for (const row of [...artifacts, ...receipts]) {
     const build = builds.get(row._buildExportId)
     if (!build) throw new SfProjectCopyError("/source_645038a4abe518460a84c3e2", '[deriveImport] v12 Build 子记录引用越界')
-    sameOwner(row, build, 'Build 子记录')
+    sameOwner(row, build, new SfProjectCopyText("/source_8600e72b605023f4f0312be7",'Build 子记录'))
   }
   for (const receipt of receipts) {
     try {
@@ -539,7 +540,7 @@ async function validateProductArchitectureBackup(value: Record<string, any>): Pr
     if (avgSource && avgExecutableModule(avgSource.runtimePackage)) {
       const sourceRow = releaseId != null ? releases.get(releaseId) : builds.get(buildId)
       if (!sourceRow) throw new SfProjectCopyError("/source_c63915801038f51f29449fa1", '[deriveImport] AVG 会话来源缺失')
-      sameOwner(session, sourceRow, 'AVG runtime')
+      sameOwner(session, sourceRow, new SfProjectCopyText("/source_97f1e3648aee5f9e0e298a8f",'AVG runtime'))
       if (session.runtimeSourceHash !== avgSource.packageHash) throw new SfProjectCopyError("/source_a68d18ed9e7e55f74541e396", '[avg] 备份会话来源 hash 不一致')
       const branchOrigin = await verifyAvgBranchOriginV1({ canonSnapshotJson: session.canonSnapshotJson,
         initialState: JSON.parse(session.initialStateJson), runtimeSourceHash: avgSource.packageHash })
@@ -1001,14 +1002,14 @@ async function validateMotionDramaBackup(value: Record<string, any>): Promise<vo
     const group = `${row._adaptationProjectExportId}:${row.manifestVersion}`
     sourceKeys.set(group, new Set([...(sourceKeys.get(group) ?? []), row.sourceUnitKey]))
   }
-  const assertOwner = (row: Record<string, any>, label: string) => {
+  const assertOwner = (row: Record<string, any>, label: string | SfProjectCopyFragment) => {
     const root = adaptations.get(row._adaptationProjectExportId)
-    if (!root || root._workExportId !== row._workExportId) throw ((sfErrorP039) => new SfProjectCopyError("/source_dc829a3fa47f64d20060c064", `[deriveImport] v15 ${sfErrorP039} owner 或漫剧改编引用越界`, {p0: sfErrorP039}))(`${(label)}`)
+    if (!root || root._workExportId !== row._workExportId) throw ((sfErrorP039) => new SfProjectCopyError("/source_dc829a3fa47f64d20060c064", `[deriveImport] v15 ${sfErrorP039} owner 或漫剧改编引用越界`, {p0: sfErrorP039}))(sfCopyParameter(label))
     return root
   }
-  const assertSources = (row: Record<string, any>, keys: string[], label: string) => {
+  const assertSources = (row: Record<string, any>, keys: string[], label: string | SfProjectCopyFragment) => {
     const valid = sourceKeys.get(`${row._adaptationProjectExportId}:${row.manifestVersion}`)
-    if (!valid || !Array.isArray(keys) || !keys.length || keys.some(key => !valid.has(key))) throw ((sfErrorP038) => new SfProjectCopyError("/source_9dbc657b69b301ed200780c5", `[deriveImport] v15 ${sfErrorP038} 冻结来源引用越界`, {p0: sfErrorP038}))(`${(label)}`)
+    if (!valid || !Array.isArray(keys) || !keys.length || keys.some(key => !valid.has(key))) throw ((sfErrorP038) => new SfProjectCopyError("/source_9dbc657b69b301ed200780c5", `[deriveImport] v15 ${sfErrorP038} 冻结来源引用越界`, {p0: sfErrorP038}))(sfCopyParameter(label))
   }
   const candidate = (row: Record<string, any>, fields: readonly string[]) => Object.fromEntries(fields.map(field => [field, row[field]]))
   const assetFields = ['stableKey', 'kind', 'label', 'identity', 'appearance', 'palette', 'materials', 'continuityLocks', 'prohibitedChanges', 'basePrompt', 'negativePrompt', 'referenceBrief', 'sourceUnitKeys'] as const
@@ -1580,13 +1581,13 @@ function patchSelfIdPaths(obj: Record<string, any>, paths: string[], newId: numb
   return patch
 }
 
-function restorePortableBinaryBlob(value: unknown, label: string): ArrayBuffer {
+function restorePortableBinaryBlob(value: unknown, label: string | SfProjectCopyFragment): ArrayBuffer {
   if (value instanceof ArrayBuffer) return value
-  if (typeof value !== 'string') throw ((sfErrorP028) => new SfProjectCopyError("/source_06d35b60720d2be87f9c01df", `[deriveImport] ${sfErrorP028} 缺少便携二进制`, {p0: sfErrorP028}))(`${(label)}`)
+  if (typeof value !== 'string') throw ((sfErrorP028) => new SfProjectCopyError("/source_06d35b60720d2be87f9c01df", `[deriveImport] ${sfErrorP028} 缺少便携二进制`, {p0: sfErrorP028}))(sfCopyParameter(label))
   const match = /^data:([^;,]+)?;base64,([A-Za-z0-9+/=]*)$/.exec(value)
-  if (!match) throw ((sfErrorP027) => new SfProjectCopyError("/source_003b9032c23ec93e64639d09", `[deriveImport] ${sfErrorP027} 不是合法 data URL`, {p0: sfErrorP027}))(`${(label)}`)
+  if (!match) throw ((sfErrorP027) => new SfProjectCopyError("/source_003b9032c23ec93e64639d09", `[deriveImport] ${sfErrorP027} 不是合法 data URL`, {p0: sfErrorP027}))(sfCopyParameter(label))
   let binary: string
-  try { binary = atob(match[2]) } catch { throw ((sfErrorP026) => new SfProjectCopyError("/source_1835609e2800eb4839e1e66f", `[deriveImport] ${sfErrorP026} base64 无效`, {p0: sfErrorP026}))(`${(label)}`) }
+  try { binary = atob(match[2]) } catch { throw ((sfErrorP026) => new SfProjectCopyError("/source_1835609e2800eb4839e1e66f", `[deriveImport] ${sfErrorP026} base64 无效`, {p0: sfErrorP026}))(sfCopyParameter(label)) }
   const bytes = new Uint8Array(binary.length)
   for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
   return bytes.buffer
@@ -2035,16 +2036,16 @@ function remapPortableJsonIdPaths(
   paths: readonly string[],
   idMap: Map<number, number>,
   onUnmapped: 'require' | 'require-if-present' | 'null',
-  label: string,
+  label: string | SfProjectCopyFragment,
   keyedMaps?: readonly { path: string; keyFields: readonly string[]; separator: string }[],
 ): string | null | undefined {
   if (value == null) return value === null ? null : undefined
   let parsed: unknown
   try { parsed = typeof value === 'string' ? JSON.parse(value) : structuredClone(value) } catch {
-    throw ((sfErrorP015) => new SfProjectCopyError("/source_6e5c4552efe3856e6e602935", `[deriveImport] ${sfErrorP015} 不是合法便携 JSON`, {p0: sfErrorP015}))(`${(label)}`)
+    throw ((sfErrorP015) => new SfProjectCopyError("/source_6e5c4552efe3856e6e602935", `[deriveImport] ${sfErrorP015} 不是合法便携 JSON`, {p0: sfErrorP015}))(sfCopyParameter(label))
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw ((sfErrorP014) => new SfProjectCopyError("/source_70bfc480518c6a899ee6fcc1", `[deriveImport] ${sfErrorP014} 必须是 JSON 对象`, {p0: sfErrorP014}))(`${(label)}`)
+    throw ((sfErrorP014) => new SfProjectCopyError("/source_70bfc480518c6a899ee6fcc1", `[deriveImport] ${sfErrorP014} 必须是 JSON 对象`, {p0: sfErrorP014}))(sfCopyParameter(label))
   }
   for (const path of paths) {
     const parts = path.split('.').filter(Boolean)
@@ -2053,7 +2054,7 @@ function remapPortableJsonIdPaths(
     const owners: Array<Record<string, unknown>> = []
     const visit = (value: unknown, index: number): void => {
       if (!value || typeof value !== 'object') {
-        if (onUnmapped === 'require') throw ((sfErrorP013, sfErrorP111) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP013}.${sfErrorP111} 缺失`, {p0: sfErrorP013, p1: sfErrorP111}))(`${(label)}`, `${(path)}`)
+        if (onUnmapped === 'require') throw ((sfErrorP013, sfErrorP111) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP013}.${sfErrorP111} 缺失`, {p0: sfErrorP013, p1: sfErrorP111}))(sfCopyParameter(label), `${(path)}`)
         return
       }
       const part = parts[index]
@@ -2062,7 +2063,7 @@ function remapPortableJsonIdPaths(
           for (const child of value) visit(child, index + 1)
           return
         }
-        if (onUnmapped === 'require') throw ((sfErrorP012, sfErrorP110) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP012}.${sfErrorP110} 缺失`, {p0: sfErrorP012, p1: sfErrorP110}))(`${(label)}`, `${(path)}`)
+        if (onUnmapped === 'require') throw ((sfErrorP012, sfErrorP110) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP012}.${sfErrorP110} 缺失`, {p0: sfErrorP012, p1: sfErrorP110}))(sfCopyParameter(label), `${(path)}`)
         return
       }
       const owner = value as Record<string, unknown>
@@ -2075,7 +2076,7 @@ function remapPortableJsonIdPaths(
         return
       }
       if (!(part in owner)) {
-        if (onUnmapped === 'require') throw ((sfErrorP011, sfErrorP19) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP011}.${sfErrorP19} 缺失`, {p0: sfErrorP011, p1: sfErrorP19}))(`${(label)}`, `${(path)}`)
+        if (onUnmapped === 'require') throw ((sfErrorP011, sfErrorP19) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP011}.${sfErrorP19} 缺失`, {p0: sfErrorP011, p1: sfErrorP19}))(sfCopyParameter(label), `${(path)}`)
         return
       }
       visit(owner[part], index + 1)
@@ -2083,20 +2084,20 @@ function remapPortableJsonIdPaths(
     visit(parsed, 0)
     for (const owner of owners) {
       if (!(field in owner)) {
-        if (onUnmapped === 'require') throw ((sfErrorP010, sfErrorP18) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP010}.${sfErrorP18} 缺失`, {p0: sfErrorP010, p1: sfErrorP18}))(`${(label)}`, `${(path)}`)
+        if (onUnmapped === 'require') throw ((sfErrorP010, sfErrorP18) => new SfProjectCopyError("/source_313fd57065102962e739f3b3", `[deriveImport] ${sfErrorP010}.${sfErrorP18} 缺失`, {p0: sfErrorP010, p1: sfErrorP18}))(sfCopyParameter(label), `${(path)}`)
         if (onUnmapped === 'require-if-present') continue
       }
       const portableId = owner[field]
       if (portableId == null) {
         if (onUnmapped !== 'null') {
-          throw ((sfErrorP09, sfErrorP17) => new SfProjectCopyError("/source_dbc13987d5f81267dfcd71c7", `[deriveImport] ${sfErrorP09}.${sfErrorP17} 缺少本地映射`, {p0: sfErrorP09, p1: sfErrorP17}))(`${(label)}`, `${(path)}`)
+          throw ((sfErrorP09, sfErrorP17) => new SfProjectCopyError("/source_dbc13987d5f81267dfcd71c7", `[deriveImport] ${sfErrorP09}.${sfErrorP17} 缺少本地映射`, {p0: sfErrorP09, p1: sfErrorP17}))(sfCopyParameter(label), `${(path)}`)
         }
         owner[field] = null
         continue
       }
       const localId = typeof portableId === 'number' ? idMap.get(portableId) : undefined
       if (localId == null && onUnmapped !== 'null') {
-        throw ((sfErrorP08, sfErrorP16) => new SfProjectCopyError("/source_dbc13987d5f81267dfcd71c7", `[deriveImport] ${sfErrorP08}.${sfErrorP16} 缺少本地映射`, {p0: sfErrorP08, p1: sfErrorP16}))(`${(label)}`, `${(path)}`)
+        throw ((sfErrorP08, sfErrorP16) => new SfProjectCopyError("/source_dbc13987d5f81267dfcd71c7", `[deriveImport] ${sfErrorP08}.${sfErrorP16} 缺少本地映射`, {p0: sfErrorP08, p1: sfErrorP16}))(sfCopyParameter(label), `${(path)}`)
       }
       owner[field] = localId ?? null
     }
@@ -2112,7 +2113,7 @@ function remapPortableJsonIdPaths(
           missing = true
           break
         }
-        throw ((sfErrorP07, sfErrorP15) => new SfProjectCopyError("/source_4ff925ed90b19a4a4e49311a", `[deriveImport] ${sfErrorP07}.${sfErrorP15} keyed map 缺失`, {p0: sfErrorP07, p1: sfErrorP15}))(`${(label)}`, `${(keyed.path)}`)
+        throw ((sfErrorP07, sfErrorP15) => new SfProjectCopyError("/source_4ff925ed90b19a4a4e49311a", `[deriveImport] ${sfErrorP07}.${sfErrorP15} keyed map 缺失`, {p0: sfErrorP07, p1: sfErrorP15}))(sfCopyParameter(label), `${(keyed.path)}`)
       }
       owner = child as Record<string, unknown>
     }
@@ -2121,21 +2122,21 @@ function remapPortableJsonIdPaths(
     if (field && !(field in owner) && onUnmapped === 'require-if-present') continue
     const current = field ? owner[field] : undefined
     if (!field || !current || typeof current !== 'object' || Array.isArray(current)) {
-      throw ((sfErrorP06, sfErrorP14) => new SfProjectCopyError("/source_ff6e45459f37680ee171cb97", `[deriveImport] ${sfErrorP06}.${sfErrorP14} keyed map 无效`, {p0: sfErrorP06, p1: sfErrorP14}))(`${(label)}`, `${(keyed.path)}`)
+      throw ((sfErrorP06, sfErrorP14) => new SfProjectCopyError("/source_ff6e45459f37680ee171cb97", `[deriveImport] ${sfErrorP06}.${sfErrorP14} keyed map 无效`, {p0: sfErrorP06, p1: sfErrorP14}))(sfCopyParameter(label), `${(keyed.path)}`)
     }
     const rebuilt: Record<string, unknown> = {}
     for (const value of Object.values(current as Record<string, unknown>)) {
       if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_0dfd65d5aaaca59f7167fe01", `[deriveImport] ${sfErrorP05}.${sfErrorP13} keyed map value 无效`, {p0: sfErrorP05, p1: sfErrorP13}))(`${(label)}`, `${(keyed.path)}`)
+        throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_0dfd65d5aaaca59f7167fe01", `[deriveImport] ${sfErrorP05}.${sfErrorP13} keyed map value 无效`, {p0: sfErrorP05, p1: sfErrorP13}))(sfCopyParameter(label), `${(keyed.path)}`)
       }
       const row = value as Record<string, unknown>
       const values = keyed.keyFields.map(key => row[key])
       if (values.some(candidate => typeof candidate !== 'string' && typeof candidate !== 'number')) {
-        throw ((sfErrorP04, sfErrorP12) => new SfProjectCopyError("/source_8522fb2767bde8b77ac6c4e1", `[deriveImport] ${sfErrorP04}.${sfErrorP12} keyed map identity 无效`, {p0: sfErrorP04, p1: sfErrorP12}))(`${(label)}`, `${(keyed.path)}`)
+        throw ((sfErrorP04, sfErrorP12) => new SfProjectCopyError("/source_8522fb2767bde8b77ac6c4e1", `[deriveImport] ${sfErrorP04}.${sfErrorP12} keyed map identity 无效`, {p0: sfErrorP04, p1: sfErrorP12}))(sfCopyParameter(label), `${(keyed.path)}`)
       }
       const key = values.map(String).join(keyed.separator)
       if (!key || key in rebuilt) {
-        throw ((sfErrorP03, sfErrorP1) => new SfProjectCopyError("/source_38ea9a23ef2ad9deba109532", `[deriveImport] ${sfErrorP03}.${sfErrorP1} keyed map identity 重复`, {p0: sfErrorP03, p1: sfErrorP1}))(`${(label)}`, `${(keyed.path)}`)
+        throw ((sfErrorP03, sfErrorP1) => new SfProjectCopyError("/source_38ea9a23ef2ad9deba109532", `[deriveImport] ${sfErrorP03}.${sfErrorP1} keyed map identity 重复`, {p0: sfErrorP03, p1: sfErrorP1}))(sfCopyParameter(label), `${(keyed.path)}`)
       }
       rebuilt[key] = value
     }

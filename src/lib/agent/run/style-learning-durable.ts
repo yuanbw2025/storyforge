@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { formatProjectCopyText as formatLearningText } from '../../../i18n/project-copy-value'
 import type { LangCode } from '../../../i18n/catalog'
 import { getLang } from '../../../i18n'
@@ -122,10 +123,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP04) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP04}字段不在允许闭集。`, {p0: sfErrorP04}))(`${(label)}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP04}字段不在允许闭集。`, {p0: sfErrorP04}))(sfCopyParameter(label))
   }
 }
 
@@ -257,7 +258,7 @@ function isStyleLearningRun(contractJson: unknown): boolean {
 function assertRequest(value: unknown): asserts value is StyleLearningRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_53e35b4e29d518f79ca2d3ad", '文风学习请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['chapterIds'], '文风学习请求 ')
+  exactKeys(row, ['chapterIds'], new SfProjectCopyText("/source_580ef21618a33e37d3327abd",'文风学习请求 '))
   normalizeStyleLearningChapterIdsV1(row.chapterIds as number[])
 }
 
@@ -267,7 +268,7 @@ function assertBaseline(value: unknown): asserts value is StyleLearningBaselineV
   exactKeys(row, [
     'version', 'projectId', 'worldId', 'workId', 'selectedChapterIds', 'chapters', 'profile',
     'sampleCount', 'sampleWords',
-  ], '文风学习 baseline ')
+  ], new SfProjectCopyText("/source_c8df0e29a1972788229390a6",'文风学习 baseline '))
   if (row.version !== 1
     || ![row.projectId, row.worldId, row.workId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || !Array.isArray(row.selectedChapterIds) || !Array.isArray(row.chapters)
@@ -283,7 +284,7 @@ function assertBaseline(value: unknown): asserts value is StyleLearningBaselineV
 function assertFormalFields(value: unknown): asserts value is StyleLearningFormalFieldsV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_b4276bf78d9ad28674fbb5db", '文风画像冻结字段无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['profile', 'enabled', 'sourceChapterIds', 'sampleCount', 'sampleWords'], '文风画像冻结字段 ')
+  exactKeys(row, ['profile', 'enabled', 'sourceChapterIds', 'sampleCount', 'sampleWords'], new SfProjectCopyText("/source_3e54d33014340410bd9f0c48",'文风画像冻结字段 '))
   if (typeof row.profile !== 'string' || typeof row.enabled !== 'boolean'
     || typeof row.sourceChapterIds !== 'string' || typeof row.sampleCount !== 'number'
     || typeof row.sampleWords !== 'number') throw new SfProjectCopyError("/source_cf87eda549f6fb043be3071c", '文风画像冻结字段不完整。')
@@ -310,7 +311,7 @@ async function parseCandidate(value: unknown, locale?: LangCode, headings?: read
     'baselineHash', 'sourceBaselineHash', 'originalTargetHash', 'contextManifestHash',
     'contextInputHash', 'promptTemplateHash', 'promptHash', 'modelOutputHash', 'result',
     'resultHash', 'candidateHash',
-  ], '文风学习候选 ')
+  ], new SfProjectCopyText("/source_792087d4c3553e8bc0661134",'文风学习候选 '))
   if (row.version !== 1 || row.kind !== 'style-learning-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || ![
@@ -344,7 +345,7 @@ async function parseState(value: unknown, locale?: LangCode, headings?: readonly
     const row = value as Record<string, any>
     exactKeys(row, [
       'version', 'kind', 'portable', 'candidate', 'formalFields', 'formalFieldsHash', 'intentHash',
-    ], '文风学习采纳意图 ')
+    ], new SfProjectCopyText("/source_25a6561a3d887549e3acbeaa",'文风学习采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !isHash(row.formalFieldsHash) || !isHash(row.intentHash)) {
       throw new SfProjectCopyError("/source_377f22a9af4ca91458798e22", '文风学习采纳意图不完整。')
     }

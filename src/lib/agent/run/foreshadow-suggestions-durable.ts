@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import Dexie from 'dexie'
@@ -116,10 +117,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP03) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP03}字段不在允许闭集。`, {p0: sfErrorP03}))(`${(label)}`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP03}字段不在允许闭集。`, {p0: sfErrorP03}))(sfCopyParameter(label))
   }
 }
 
@@ -316,7 +317,7 @@ function isForeshadowSuggestionRun(contractJson: unknown): boolean {
 function assertRequest(value: unknown): asserts value is ForeshadowSuggestionRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c265f1c95c547e1ce98e44bd", '伏笔建议请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['worldGroupId', 'parameterValues', 'systemOverride', 'userOverride'], '伏笔建议请求 ')
+  exactKeys(row, ['worldGroupId', 'parameterValues', 'systemOverride', 'userOverride'], new SfProjectCopyText("/source_826ba8ed094a014ab74fd05d",'伏笔建议请求 '))
   if ((row.worldGroupId !== null && (!Number.isInteger(row.worldGroupId) || (row.worldGroupId as number) <= 0))
     || !row.parameterValues || typeof row.parameterValues !== 'object' || Array.isArray(row.parameterValues)
     || (row.systemOverride !== null && typeof row.systemOverride !== 'string')
@@ -328,10 +329,10 @@ function assertRequest(value: unknown): asserts value is ForeshadowSuggestionReq
 function assertBaseline(value: unknown): asserts value is ForeshadowSuggestionBaselineV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_0c59cfdb408ed16fcd827b97", '伏笔建议 baseline 无效。')
   const row = value as Record<string, any>
-  exactKeys(row, ['version', 'work', 'worldGroupId', 'foreshadows'], '伏笔建议 baseline ')
+  exactKeys(row, ['version', 'work', 'worldGroupId', 'foreshadows'], new SfProjectCopyText("/source_726f8ed700108361745df61b",'伏笔建议 baseline '))
   if (row.version !== 1 || !row.work || typeof row.work !== 'object' || Array.isArray(row.work)
     || !Array.isArray(row.foreshadows)) throw new SfProjectCopyError("/source_8e632fe71bc07e2f64f0e642", '伏笔建议 baseline 不完整。')
-  exactKeys(row.work, ['id', 'title', 'genres', 'description'], '伏笔建议作品 baseline ')
+  exactKeys(row.work, ['id', 'title', 'genres', 'description'], new SfProjectCopyText("/source_3b7cec332829d05c6a278ce4",'伏笔建议作品 baseline '))
   if (!Number.isInteger(row.work.id) || typeof row.work.title !== 'string'
     || !Array.isArray(row.work.genres)
     || row.work.genres.some((genre: unknown) => typeof genre !== 'string')
@@ -342,7 +343,7 @@ function assertBaseline(value: unknown): asserts value is ForeshadowSuggestionBa
       'id', 'name', 'type', 'status', 'description', 'plantChapterId', 'echoChapterIds',
       'resolveChapterId', 'notes', 'timelinePosition', 'expectedResolveChapterId', 'importance',
       'urgency', 'worldId', 'workId', 'createdAt', 'updatedAt',
-    ], '伏笔正式记录 baseline ')
+    ], new SfProjectCopyText("/source_a407a5a1ad1cd51cf04ac1d5",'伏笔正式记录 baseline '))
     if (!Number.isInteger(item.id) || typeof item.name !== 'string' || typeof item.type !== 'string'
       || typeof item.status !== 'string' || typeof item.description !== 'string'
       || typeof item.echoChapterIds !== 'string' || typeof item.notes !== 'string'
@@ -359,7 +360,7 @@ async function parseCandidate(value: unknown): Promise<ForeshadowSuggestionCandi
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'request', 'baseline',
     'baselineHash', 'contextManifestHash', 'contextInputHash', 'upstreamContextHash', 'promptTemplateHash', 'promptHash',
     'modelOutputHash', 'suggestions', 'suggestionsHash', 'candidateHash',
-  ], '伏笔建议候选 ')
+  ], new SfProjectCopyText("/source_88110d638e763b8fc35469eb",'伏笔建议候选 '))
   if (row.version !== 1 || row.kind !== 'foreshadow-suggestions-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || ![row.baselineHash, row.contextManifestHash, row.contextInputHash, row.upstreamContextHash, row.promptTemplateHash,
@@ -394,7 +395,7 @@ async function parseState(value: unknown): Promise<{
     exactKeys(row, [
       'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems',
       'formalItemsHash', 'intentHash',
-    ], '伏笔建议采纳意图 ')
+    ], new SfProjectCopyText("/source_e9a3c94dcb7209499e705b80",'伏笔建议采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
       || !Array.isArray(row.formalItems) || !isHash(row.formalItemsHash) || !isHash(row.intentHash)) {
       throw new SfProjectCopyError("/source_4478bab1e03fc0d1b6287716", '伏笔建议采纳意图不完整。')

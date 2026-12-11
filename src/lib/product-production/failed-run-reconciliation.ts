@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -20,10 +21,10 @@ export async function preparePausedProductTaskFailureV1(input: {
   failure: Record<string, unknown>
 }) {
   const { scope, production, build, failure } = input
-  const invalid = (detail: string): never => { throw ((sfErrorP0) => new SfProjectCopyError("/source_8cf1c59b2f9c1fb351682d94", `暂停失败 Run 终态核对失败：${sfErrorP0}`, {p0: sfErrorP0}))(`${(detail)}`) }
+  const invalid = (detail: string | SfProjectCopyFragment): never => { throw ((sfErrorP0) => new SfProjectCopyError("/source_8cf1c59b2f9c1fb351682d94", `暂停失败 Run 终态核对失败：${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(detail)) }
   const provenance = failure.failureProvenance
   if (provenance == null) return null // Unverified legacy failures gain no new authority.
-  if (!provenance || typeof provenance !== 'object' || Array.isArray(provenance)) return invalid('来源格式')
+  if (!provenance || typeof provenance !== 'object' || Array.isArray(provenance)) return invalid(new SfProjectCopyText("/source_1be9f4419cfe27ffaad04b19",'来源格式'))
   const { runId, rootRunId, controlEpoch, planHash, attempt } = provenance as Record<string, unknown>
   const taskKey = failure.taskKey
   if (typeof taskKey !== 'string' || typeof failure.code !== 'string'
@@ -31,7 +32,7 @@ export async function preparePausedProductTaskFailureV1(input: {
     || typeof rootRunId !== 'number' || !Number.isSafeInteger(rootRunId) || rootRunId < 1
     || typeof controlEpoch !== 'number' || !Number.isSafeInteger(controlEpoch) || controlEpoch < 0
     || typeof attempt !== 'number' || !Number.isSafeInteger(attempt) || attempt < 1
-    || typeof planHash !== 'string' || !/^[a-f0-9]{64}$/.test(planHash)) return invalid('来源身份')
+    || typeof planHash !== 'string' || !/^[a-f0-9]{64}$/.test(planHash)) return invalid(new SfProjectCopyText("/source_a81f2d6c16931679709aad86",'来源身份'))
   const row = await db.agentRuns.get(runId)
   if (row?.status === 'failed') return null // Already terminal: preserve historical bytes.
   if (production.productType !== 'text-open-world' || production.status !== 'paused'
@@ -40,13 +41,13 @@ export async function preparePausedProductTaskFailureV1(input: {
     || build.resumeState !== 'recovery-required' || build.releasedProductReleaseId != null
     || build.rootTerminalReceiptHash != null
     || !await assertRecordInScope(scope, 'productProductions', production, { owner: 'work' })
-    || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) return invalid('当前暂停 Build')
+    || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) return invalid(new SfProjectCopyText("/source_b34bfb79a835303f2f8c3220",'当前暂停 Build'))
   const plan = parseProductProductionPlanV3(build.planJson)
   if (plan.productType !== production.productType || plan.buildNumber !== build.buildNumber
     || plan.controlEpoch !== controlEpoch || build.planHash !== planHash
     || await hashProductProductionValueV2(plan) !== planHash
     || !plan.tasks.some(task => task.taskKey === taskKey && task.executionMode === 'model'
-      && task.failurePolicy === 'pause')) return invalid('冻结 Plan')
+      && task.failurePolicy === 'pause')) return invalid(new SfProjectCopyText("/source_879d8aae7b0336219695982e",'冻结 Plan'))
   const controls = await successfulControlReceipts(build.productionId, controlEpoch, build.controlEpoch)
   await assertProductProductionRecoveryControlChainV1({ scope, build, failedControlEpoch: controlEpoch,
     targetControlEpoch: build.controlEpoch, allowTrailingPause: true })
@@ -61,7 +62,7 @@ export async function preparePausedProductTaskFailureV1(input: {
     || root.run.productBuildId !== build.id || root.run.parentRunId != null
     || !rootBoundary || rootBoundary.productBuildId !== build.id || rootBoundary.buildNumber !== build.buildNumber
     || rootBoundary.controlEpoch !== controlEpoch || rootBoundary.planHash !== planHash
-    || rootBoundary.taskKey !== '$root') return invalid('Run 与根 Run')
+    || rootBoundary.taskKey !== '$root') return invalid(new SfProjectCopyText("/source_598be8f36611d93b7981c691",'Run 与根 Run'))
   const step = snapshot.projection.steps[taskKey]
   const last = snapshot.events[snapshot.events.length - 1]
   if (step?.status !== 'failed' || step.attempt !== attempt || step.failureCode !== failure.code
@@ -72,7 +73,7 @@ export async function preparePausedProductTaskFailureV1(input: {
     || last?.type !== 'step.failed' || last.payload.stepId !== taskKey || last.payload.attempt !== attempt
     || last.payload.code !== failure.code || last.payload.retryable !== false
     || Object.values(snapshot.projection.steps).some(row => ['scheduled', 'running', 'awaiting_confirmation'].includes(row.status))) {
-    return invalid('缺少唯一已持久化失败边界，或仍有活动/候选')
+    return invalid(new SfProjectCopyText("/source_82c34f4c5ff955994bdbe564",'缺少唯一已持久化失败边界，或仍有活动/候选'))
   }
   return { snapshot, root, taskKey, runId, rootRunId, controlEpoch, attempt, code: failure.code,
     controls }

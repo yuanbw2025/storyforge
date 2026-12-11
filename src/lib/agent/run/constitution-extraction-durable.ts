@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { formatProjectCopyText as formatConstitutionText } from '../../../i18n/project-copy-value'
 import type { LangCode } from '../../../i18n/catalog'
 import { getLang } from '../../../i18n'
@@ -108,10 +109,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(`${(label)}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP0}字段不在允许闭集。`, {p0: sfErrorP0}))(sfCopyParameter(label))
   }
 }
 
@@ -271,7 +272,7 @@ function assertSourceSnapshots(value: unknown): asserts value is SettingAssertio
     assertExactKeys(row, [
       'sourceKey', 'table', 'recordId', 'field', 'label', 'text', 'worldGroupId',
       'characterId', 'characterName', 'fingerprint',
-    ], '世界宪法抽取来源快照')
+    ], new SfProjectCopyText("/source_3ee338ee8b3e8551823edac4",'世界宪法抽取来源快照'))
     if (!['worldviews', 'powerSystems', 'cultivationSystems', 'storyCores', 'characters'].includes(String(row.table))
       || !Number.isInteger(row.recordId)
       || (row.worldGroupId !== null && !Number.isInteger(row.worldGroupId))
@@ -286,18 +287,18 @@ function assertSourceSnapshots(value: unknown): asserts value is SettingAssertio
 function assertSubjects(value: unknown): asserts value is SettingAssertionSubjects {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_2f335cd279c33d9f608cab09", '世界宪法抽取主体快照无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['worldGroups', 'characters'], '世界宪法抽取主体快照')
+  assertExactKeys(row, ['worldGroups', 'characters'], new SfProjectCopyText("/source_de3a75d57a2bf052e1229d36",'世界宪法抽取主体快照'))
   if (!Array.isArray(row.worldGroups) || !Array.isArray(row.characters)) throw new SfProjectCopyError("/source_2f335cd279c33d9f608cab09", '世界宪法抽取主体快照无效。')
   row.worldGroups.forEach(item => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw new SfProjectCopyError("/source_b3be9d42dc53488527546de3", '世界主体快照无效。')
     const subject = item as Record<string, unknown>
-    assertExactKeys(subject, ['id', 'name'], '世界主体快照')
+    assertExactKeys(subject, ['id', 'name'], new SfProjectCopyText("/source_9bf18e6aa7c7d96be52910e5",'世界主体快照'))
     if ((subject.id !== null && !Number.isInteger(subject.id)) || typeof subject.name !== 'string') throw new SfProjectCopyError("/source_b3be9d42dc53488527546de3", '世界主体快照无效。')
   })
   row.characters.forEach(item => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw new SfProjectCopyError("/source_614568a111a6bdd687ada4e5", '角色主体快照无效。')
     const subject = item as Record<string, unknown>
-    assertExactKeys(subject, ['id', 'name', 'worldGroupId'], '角色主体快照')
+    assertExactKeys(subject, ['id', 'name', 'worldGroupId'], new SfProjectCopyText("/source_aa8f7bf4aa0cd9e5027a782f",'角色主体快照'))
     if (!Number.isInteger(subject.id) || typeof subject.name !== 'string'
       || (subject.worldGroupId !== null && !Number.isInteger(subject.worldGroupId))) throw new SfProjectCopyError("/source_614568a111a6bdd687ada4e5", '角色主体快照无效。')
   })
@@ -312,7 +313,7 @@ async function parseCandidate(value: unknown): Promise<ConstitutionExtractionCan
     'contextManifestHash', 'contextInputHash', 'promptTemplateHash', 'promptHash',
     'modelOutputHash', 'assertions', 'assertionsHash', 'writeTimestamp', 'candidateHash',
   ] as const
-  assertExactKeys(row, keys, '世界宪法抽取候选')
+  assertExactKeys(row, keys, new SfProjectCopyText("/source_d011079e05b30e10201a6c8e",'世界宪法抽取候选'))
   if (row.version !== 1 || row.kind !== 'constitution-extraction-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId, row.writeTimestamp].every(Number.isInteger)
     || ![
@@ -371,7 +372,7 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'constitution-extraction-adoption-intent') {
     const row = value as Record<string, any>
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'expectedFactsHash', 'intentHash'], '世界宪法抽取采纳意图')
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'expectedFactsHash', 'intentHash'], new SfProjectCopyText("/source_243fa7a74c388c5985434fab",'世界宪法抽取采纳意图'))
     if (row.version !== 1 || row.portable !== false || !isHash(row.expectedFactsHash) || !isHash(row.intentHash)) {
       throw new SfProjectCopyError("/source_7dd507cc2f8578b45007a592", '世界宪法抽取采纳意图无效。')
     }

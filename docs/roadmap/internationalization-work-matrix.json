@@ -165,6 +165,11 @@
           "batch": "typed-diagnostics-20261211",
           "proof": "tests/fixtures/i18n/typed-diagnostics-integration-20261211.json",
           "result": "2103 fixed-copy consumers in106source files and50typed error families;1885existing master keys;131diagnostic parameters and24machine paths. Master/runtime cells unchanged.35distinct Vitest,19Node,2routing,strict types/lint/source gate. Source-bound prose review retained for15cells in3diagnostics;no shared gate relaxation. Other families/transports and whole-project acceptance remain pending."
+        },
+        {
+          "batch": "inline-diagnostic-labels-20261211",
+          "proof": "tests/fixtures/i18n/inline-diagnostic-labels-integration-20261211.json",
+          "result": "742fixed diagnostic labels,621existing keys,53source files,158diagnostic parameters and28machine paths. Master/runtime cells and5748conditions unchanged.25distinct Vitest,19Node,1routing,strict types/lint/source gate;unknown/imported consumers and whole-project acceptance remain pending."
         }
       ],
       "openIssues": []

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
@@ -226,9 +227,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw ((sfErrorP012) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP012}字段不在允许闭集。`, {p0: sfErrorP012}))(`${(label)}`)
+    throw ((sfErrorP012) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP012}字段不在允许闭集。`, {p0: sfErrorP012}))(sfCopyParameter(label))
   }
 }
 
@@ -521,7 +522,7 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
     'characterContextManifestHash', 'characterContextHash', 'characters', 'charactersHash',
     'originalInventory', 'originalInventoryHash', 'chapterSourceHash',
     'targetChapterIds', 'chunks', 'planHash',
-  ], '物品提取计划 ')
+  ], new SfProjectCopyText("/source_5dba62efeece4a02a7f64172",'物品提取计划 '))
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-plan' || row.portable !== false
     || !Number.isInteger(row.projectId) || row.projectId <= 0
@@ -538,7 +539,7 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
   if (!row.request || typeof row.request !== 'object' || Array.isArray(row.request)) {
     throw new SfProjectCopyError("/source_888006e145a22c3c07e084fc", '物品提取范围检查点无效。')
   }
-  assertExactKeys(row.request, ['mode', 'startOrdinal', 'endOrdinal'], '物品提取范围 ')
+  assertExactKeys(row.request, ['mode', 'startOrdinal', 'endOrdinal'], new SfProjectCopyText("/source_b827bd1682d31fa7cb36ec14",'物品提取范围 '))
   const request = normalizeRequest({
     mode: row.request.mode,
     startOrdinal: row.request.startOrdinal ?? undefined,
@@ -550,7 +551,7 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
   const characters = row.characters.map((value: unknown, index: number) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP011) => new SfProjectCopyError("/source_b47d07308fde101bfd9c2129", `角色基线 ${sfErrorP011} 无效。`, {p0: sfErrorP011}))(`${(index + 1)}`)
     const character = value as Record<string, unknown>
-    assertExactKeys(character, ['id', 'name'], '角色基线 ')
+    assertExactKeys(character, ['id', 'name'], new SfProjectCopyText("/source_c57c27980e27e1eccc6ba839",'角色基线 '))
     if (!Number.isInteger(character.id) || (character.id as number) <= 0 || typeof character.name !== 'string' || !character.name.trim()) {
       throw ((sfErrorP010) => new SfProjectCopyError("/source_a90f936e0aeb8e6a141a4368", `角色基线 ${sfErrorP010} 不完整。`, {p0: sfErrorP010}))(`${(index + 1)}`)
     }
@@ -563,7 +564,7 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
     assertExactKeys(item, [
       'id', 'itemName', 'heldByName', 'characterId', 'action', 'quantity',
       'chapterId', 'chapterTitle', 'note', 'createdAt',
-    ], '物品基线 ')
+    ], new SfProjectCopyText("/source_947fe806d4ea4efb7bd0d080",'物品基线 '))
     if (
       !Number.isInteger(item.id) || (item.id as number) <= 0
       || typeof item.itemName !== 'string' || !item.itemName.trim()
@@ -589,7 +590,7 @@ async function parsePlan(value: unknown): Promise<InventoryExtractionPlanV1> {
     assertExactKeys(chunk, [
       'callIndex', 'chapterId', 'chapterTitle', 'chapterOrder',
       'chunkIndex', 'chunkCount', 'chunkHash', 'contextManifestHash',
-    ], '物品提取分块 ')
+    ], new SfProjectCopyText("/source_888e52990c5d8f583790d0c6",'物品提取分块 '))
     if (
       chunk.callIndex !== index
       || !Number.isInteger(chunk.chapterId) || (chunk.chapterId as number) <= 0
@@ -633,7 +634,7 @@ function parseCandidateItems(value: unknown, plan: InventoryExtractionPlanV1): I
   return value.map((item, index) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw ((sfErrorP05) => new SfProjectCopyError("/source_b8d084f02007d25b3304b0a5", `物品候选 ${sfErrorP05} 无效。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const row = item as Record<string, unknown>
-    assertExactKeys(row, ['itemName', 'heldByName', 'action', 'quantity', 'note', 'chapterId', 'chapterTitle'], '物品候选 ')
+    assertExactKeys(row, ['itemName', 'heldByName', 'action', 'quantity', 'note', 'chapterId', 'chapterTitle'], new SfProjectCopyText("/source_ae25c5fbb5c75c899193135f",'物品候选 '))
     const parsed = parseInventoryEvents(JSON.stringify([{
       itemName: row.itemName,
       heldByName: row.heldByName,
@@ -653,7 +654,7 @@ function parseCandidateItems(value: unknown, plan: InventoryExtractionPlanV1): I
 function parseCallEvidence(value: unknown, index: number): InventoryExtractionCallEvidenceV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_f903dcc0381f64f5a896c184", '物品提取调用证据无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], '物品提取调用证据 ')
+  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], new SfProjectCopyText("/source_2545de16a5689cbe9f515989",'物品提取调用证据 '))
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
     throw new SfProjectCopyError("/source_4e7fe811851544878c8daa96", '物品提取调用证据不完整。')
   }
@@ -663,7 +664,7 @@ function parseCallEvidence(value: unknown, index: number): InventoryExtractionCa
 async function parseProgress(value: unknown): Promise<InventoryExtractionProgressV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_c3c2b978c52ccf5aec376135", '物品提取进度检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], '物品提取进度 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], new SfProjectCopyText("/source_f09949f787cbeaa5bd16372b",'物品提取进度 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-progress' || row.portable !== false
@@ -683,7 +684,7 @@ async function parseProgress(value: unknown): Promise<InventoryExtractionProgres
 async function parseCandidate(value: unknown): Promise<InventoryExtractionCandidateV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_4c288928f52005d2a2c836fb", '物品提取候选检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], '物品提取候选 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'events', 'candidateHash'], new SfProjectCopyText("/source_bf6b36a78be0e3c6ed8a275b",'物品提取候选 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-candidate' || row.portable !== false
@@ -720,7 +721,7 @@ function parseFormalRow(value: unknown, chapterId: number, candidate: InventoryE
   assertExactKeys(row, [
     'itemName', 'heldByName', 'characterId', 'action', 'quantity',
     'chapterId', 'chapterTitle', 'note',
-  ], '物品正式行 ')
+  ], new SfProjectCopyText("/source_9ac7f5df1074f04162c13faf",'物品正式行 '))
   const parsed = parseInventoryEvents(JSON.stringify([{
     itemName: row.itemName,
     heldByName: row.heldByName,
@@ -753,7 +754,7 @@ async function parseAdoptionProgress(value: unknown): Promise<InventoryExtractio
   assertExactKeys(row, [
     'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalChapters',
     'nextChapterIndex', 'appliedChapterHashes', 'intentHash', 'progressHash',
-  ], '物品采纳进度 ')
+  ], new SfProjectCopyText("/source_c6672310649c87fb69e8d065",'物品采纳进度 '))
   const candidate = await parseCandidate(row.candidate)
   if (
     row.version !== 1 || row.kind !== 'inventory-extraction-adoption-progress' || row.portable !== false
@@ -772,7 +773,7 @@ async function parseAdoptionProgress(value: unknown): Promise<InventoryExtractio
   const formalChapters = row.formalChapters.map((value: unknown, index: number) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_423409eaa64f174670a3ef29", '物品正式章节无效。')
     const chapter = value as Record<string, any>
-    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], '物品正式章节 ')
+    assertExactKeys(chapter, ['chapterId', 'rows', 'rowsHash'], new SfProjectCopyText("/source_5e54360783a67cc4a3c096e7",'物品正式章节 '))
     if (chapter.chapterId !== candidate.plan.targetChapterIds[index] || !Array.isArray(chapter.rows) || !isHash(chapter.rowsHash)) {
       throw new SfProjectCopyError("/source_e2f4dda4f410954ba8b74f85", '物品正式章节不完整。')
     }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
@@ -218,16 +219,16 @@ const CANONICAL_STORYLINE_ROW_FIELDS = {
 function assertExactCandidateRecord(
   value: unknown,
   allowed: readonly string[],
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): asserts value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw ((sfErrorP06) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP06} 必须是对象。`, {p0: sfErrorP06}))(`${(label)}`)
+    throw ((sfErrorP06) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP06} 必须是对象。`, {p0: sfErrorP06}))(sfCopyParameter(label))
   }
   const keys = Object.keys(value)
   const unknown = keys.filter(key => !allowed.includes(key))
   const missing = allowed.filter(key => !(key in value))
   if (unknown.length || missing.length) {
-    throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_379542de1d96ba5f42430b94", `${sfErrorP05} 字段不符合当前契约：${sfErrorP13}。`, {p0: sfErrorP05, p1: sfErrorP13}))(`${(label)}`, `${([
+    throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_379542de1d96ba5f42430b94", `${sfErrorP05} 字段不符合当前契约：${sfErrorP13}。`, {p0: sfErrorP05, p1: sfErrorP13}))(sfCopyParameter(label), `${([
       unknown.length ? `未知 ${unknown.join('、')}` : '',
       missing.length ? `缺少 ${missing.join('、')}` : '',
     ].filter(Boolean).join('；'))}`)
@@ -236,12 +237,12 @@ function assertExactCandidateRecord(
 
 /** Parse the single current editable/persisted storyline candidate shape. */
 export function parseCanonicalStorylineCandidateV1(value: unknown): StorylineAnalysisCandidates {
-  assertExactCandidateRecord(value, CANONICAL_STORYLINE_ROOT_FIELDS, '故事线候选')
+  assertExactCandidateRecord(value, CANONICAL_STORYLINE_ROOT_FIELDS, new SfProjectCopyText("/source_26b8b0df893d815b864e81a4",'故事线候选'))
   const root = value as Record<string, unknown>
   for (const key of CANONICAL_STORYLINE_ROOT_FIELDS) {
     if (!Array.isArray(root[key])) throw ((sfErrorP04) => new SfProjectCopyError("/source_66656edff0c5932ce3577faa", `故事线候选.${sfErrorP04} 必须是数组。`, {p0: sfErrorP04}))(`${(key)}`)
     root[key].forEach((row, index) => {
-      assertExactCandidateRecord(row, CANONICAL_STORYLINE_ROW_FIELDS[key], `故事线候选.${key}[${index}]`)
+      assertExactCandidateRecord(row, CANONICAL_STORYLINE_ROW_FIELDS[key], ((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_d02ab949e08e9240db7de668",`故事线候选.${sfDetailP0}[${sfDetailP1}]`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(key),sfCopyParameter(index)))
     })
   }
   return value as unknown as StorylineAnalysisCandidates
@@ -321,7 +322,7 @@ export async function acceptStorylineProgressCandidate(args: {
       evidenceQuote: args.candidate.evidenceQuote,
     },
   })
-  return requireWrittenId(result, '故事线进度')
+  return requireWrittenId(result, new SfProjectCopyText("/source_3a54c8a9474f7d42e52d16dd",'故事线进度'))
 }
 
 export async function acceptStorylineCrossingCandidate(args: {
@@ -384,7 +385,7 @@ export async function acceptNewStorylineCandidate(args: {
       stages: [],
     },
   })
-  return requireWrittenId(result, '新故事线')
+  return requireWrittenId(result, new SfProjectCopyText("/source_31238cb6ae55686913d7cf46",'新故事线'))
 }
 
 /**
@@ -440,7 +441,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
             involvedEntities: candidate.involvedEntities,
             evidenceQuote: candidate.evidenceQuote,
           },
-        }), '故事线进度'))
+        }), new SfProjectCopyText("/source_3a54c8a9474f7d42e52d16dd",'故事线进度')))
       }
       for (const candidate of parsed.crossings) {
         if (candidate.arcIdA === candidate.arcIdB) throw new SfProjectCopyError("/source_97c4f880c4612c9784bde85c", '故事线不能与自身交汇')
@@ -480,7 +481,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
             description: candidate.description,
             stages: [],
           },
-        }), '新故事线'))
+        }), new SfProjectCopyText("/source_31238cb6ae55686913d7cf46",'新故事线')))
       }
       return mergeAdoptResults(results)
     },
@@ -563,13 +564,13 @@ async function assertChapterEvidence(scope: WorkspaceScope, chapterId: number, q
   return chapter
 }
 
-function requireWrittenId(result: Awaited<ReturnType<typeof adopt>>, label: string): number {
+function requireWrittenId(result: Awaited<ReturnType<typeof adopt>>, label: string | SfProjectCopyFragment): number {
   const id = result.written[0]?.id
   if (id == null) {
     const reason = result.skipped[0]?.reason
       || result.fkErrors.map(item => `${item.field}=${String(item.refValue)}`).join(', ')
       || '未知原因'
-    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_69524c1b3179749f62f78c1a", `${sfErrorP02}采纳失败：${sfErrorP12}`, {p0: sfErrorP02, p1: sfErrorP12}))(`${(label)}`, `${(reason)}`)
+    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_69524c1b3179749f62f78c1a", `${sfErrorP02}采纳失败：${sfErrorP12}`, {p0: sfErrorP02, p1: sfErrorP12}))(sfCopyParameter(label), `${(reason)}`)
   }
   return id
 }
@@ -636,7 +637,7 @@ function mergeAdoptResults(results: Awaited<ReturnType<typeof adopt>>[]): Awaite
 
 function assertCommittedAdoptResult(
   result: Awaited<ReturnType<typeof adopt>>,
-  label: string,
+  label: string | SfProjectCopyFragment,
 ): Awaited<ReturnType<typeof adopt>> {
   if (
     result.written.length !== 1
@@ -652,7 +653,7 @@ function assertCommittedAdoptResult(
         ? `${result.fkErrors[0].field}=${String(result.fkErrors[0].refValue)}`
         : undefined)
       ?? '未知原因'
-    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dd54e8ffb7d9e0ce27efb93f", `${sfErrorP0}采纳未完整写入：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(label)}`, `${(reason)}`)
+    throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dd54e8ffb7d9e0ce27efb93f", `${sfErrorP0}采纳未完整写入：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(label), `${(reason)}`)
   }
   return result
 }

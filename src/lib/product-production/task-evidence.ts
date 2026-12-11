@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   ProductBuildArtifactRecordV1,
@@ -42,40 +43,40 @@ export interface ProductProductionPortableTaskUsageV1 {
   storageBytes: number
 }
 
-function evidenceRecord(value: unknown, label: string): Record<string, unknown> {
+function evidenceRecord(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw ((sfErrorP05) => new SfProjectCopyError("/source_0d40c36bdae0527348243b6b", `[product-production-evidence] ${sfErrorP05} 必须是对象`, {p0: sfErrorP05}))(`${(label)}`)
+    throw ((sfErrorP05) => new SfProjectCopyError("/source_0d40c36bdae0527348243b6b", `[product-production-evidence] ${sfErrorP05} 必须是对象`, {p0: sfErrorP05}))(sfCopyParameter(label))
   }
   return value as Record<string, unknown>
 }
 
-function safeNonNegativeInteger(value: unknown, label: string): number {
+function safeNonNegativeInteger(value: unknown, label: string | SfProjectCopyFragment): number {
   if (!Number.isSafeInteger(value) || Number(value) < 0) {
-    throw ((sfErrorP04) => new SfProjectCopyError("/source_1c4a75367fb5ec061775a204", `[product-production-evidence] ${sfErrorP04} 必须是非负整数`, {p0: sfErrorP04}))(`${(label)}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_1c4a75367fb5ec061775a204", `[product-production-evidence] ${sfErrorP04} 必须是非负整数`, {p0: sfErrorP04}))(sfCopyParameter(label))
   }
   return Number(value)
 }
 
-function portableUsage(value: unknown, label: string): ProductProductionPortableTaskUsageV1 {
+function portableUsage(value: unknown, label: string | SfProjectCopyFragment): ProductProductionPortableTaskUsageV1 {
   const row = evidenceRecord(value, label)
   const exact = [
     'modelCalls', 'inputTokens', 'outputTokens', 'mediaCalls', 'costUsd', 'durationMs', 'storageBytes',
   ]
   if (Object.keys(row).some(key => !exact.includes(key)) || exact.some(key => !(key in row))) {
-    throw ((sfErrorP03) => new SfProjectCopyError("/source_bc412d111d5701de85d84b23", `[product-production-evidence] ${sfErrorP03} 字段不精确`, {p0: sfErrorP03}))(`${(label)}`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_bc412d111d5701de85d84b23", `[product-production-evidence] ${sfErrorP03} 字段不精确`, {p0: sfErrorP03}))(sfCopyParameter(label))
   }
   const costUsd = row.costUsd
   if (costUsd !== null && (typeof costUsd !== 'number' || !Number.isFinite(costUsd) || costUsd < 0)) {
-    throw ((sfErrorP02) => new SfProjectCopyError("/source_d5b441a0ea4cdb086a99c5af", `[product-production-evidence] ${sfErrorP02}.costUsd 无效`, {p0: sfErrorP02}))(`${(label)}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_d5b441a0ea4cdb086a99c5af", `[product-production-evidence] ${sfErrorP02}.costUsd 无效`, {p0: sfErrorP02}))(sfCopyParameter(label))
   }
   return {
-    modelCalls: safeNonNegativeInteger(row.modelCalls, `${label}.modelCalls`),
-    inputTokens: safeNonNegativeInteger(row.inputTokens, `${label}.inputTokens`),
-    outputTokens: safeNonNegativeInteger(row.outputTokens, `${label}.outputTokens`),
-    mediaCalls: safeNonNegativeInteger(row.mediaCalls, `${label}.mediaCalls`),
+    modelCalls: safeNonNegativeInteger(row.modelCalls, sfCopyPath(["",".modelCalls"],[sfCopyParameter(label)])),
+    inputTokens: safeNonNegativeInteger(row.inputTokens, sfCopyPath(["",".inputTokens"],[sfCopyParameter(label)])),
+    outputTokens: safeNonNegativeInteger(row.outputTokens, sfCopyPath(["",".outputTokens"],[sfCopyParameter(label)])),
+    mediaCalls: safeNonNegativeInteger(row.mediaCalls, sfCopyPath(["",".mediaCalls"],[sfCopyParameter(label)])),
     costUsd: costUsd as number | null,
-    durationMs: safeNonNegativeInteger(row.durationMs, `${label}.durationMs`),
-    storageBytes: safeNonNegativeInteger(row.storageBytes, `${label}.storageBytes`),
+    durationMs: safeNonNegativeInteger(row.durationMs, sfCopyPath(["",".durationMs"],[sfCopyParameter(label)])),
+    storageBytes: safeNonNegativeInteger(row.storageBytes, sfCopyPath(["",".storageBytes"],[sfCopyParameter(label)])),
   }
 }
 
@@ -92,19 +93,19 @@ export function parseProductProductionPortableTaskLedgerV1(input: {
   try { parsed = JSON.parse(input.budgetLedgerJson) } catch {
     throw new SfProjectCopyError("/source_bbad2d7cff38f524e0b6fcdc", '[product-production-evidence] budget ledger JSON 损坏')
   }
-  const ledger = evidenceRecord(parsed, 'budget ledger')
+  const ledger = evidenceRecord(parsed, new SfProjectCopyText("/source_0e674b633b7df7f8d472e5e2",'budget ledger'))
   if (ledger.schema !== 'storyforge.product-production-budget-ledger'
     || ![1, 2].includes(Number(ledger.version))) {
     throw new SfProjectCopyError("/source_df291859eb435e98fe7c8419", '[product-production-evidence] budget ledger 版本无效')
   }
-  const tasks = evidenceRecord(ledger.tasks, 'budget ledger.tasks')
+  const tasks = evidenceRecord(ledger.tasks, new SfProjectCopyText("/source_2d7b6061ddabba1a8524e5cc",'budget ledger.tasks'))
   const planKeys = [...input.plan.tasks.map(task => task.taskKey)].sort()
   const ledgerKeys = Object.keys(tasks).sort()
   if (JSON.stringify(planKeys) !== JSON.stringify(ledgerKeys)) {
     throw new SfProjectCopyError("/source_d780b5712b4b679f2e4b1b38", '[product-production-evidence] terminal ledger 未精确覆盖 Plan tasks')
   }
   return planKeys.map(taskKey => {
-    const row = evidenceRecord(tasks[taskKey], `budget ledger.tasks.${taskKey}`)
+    const row = evidenceRecord(tasks[taskKey], ((sfDetailP0)=>new SfProjectCopyText("/source_99a898919b6d87c44aeef03f",`budget ledger.tasks.${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(taskKey)))
     const expectedKeys = [
       'runId', 'attempt', 'status', 'idempotencyKey', 'candidateHash', 'terminalReceiptHash',
       'passedGateIds', 'usage', 'errorCode',
@@ -122,13 +123,13 @@ export function parseProductProductionPortableTaskLedgerV1(input: {
     }
     return {
       taskKey,
-      attempt: safeNonNegativeInteger(row.attempt, `budget ledger.tasks.${taskKey}.attempt`),
+      attempt: safeNonNegativeInteger(row.attempt, ((sfDetailP02)=>new SfProjectCopyText("/source_1d819d7fc721e1293e1f7e83",`budget ledger.tasks.${sfDetailP02}.attempt`,{p0:sfDetailP02}))(sfCopyParameter(taskKey))),
       status: 'settled' as const,
       idempotencyKey: row.idempotencyKey,
       candidateHash: row.candidateHash,
       terminalReceiptHash: row.terminalReceiptHash,
       passedGateIds: [...row.passedGateIds].sort(),
-      usage: portableUsage(row.usage, `budget ledger.tasks.${taskKey}.usage`),
+      usage: portableUsage(row.usage, ((sfDetailP03)=>new SfProjectCopyText("/source_0fcd2b0096757033ed3d53bf",`budget ledger.tasks.${sfDetailP03}.usage`,{p0:sfDetailP03}))(sfCopyParameter(taskKey))),
       errorCode: null,
     }
   })

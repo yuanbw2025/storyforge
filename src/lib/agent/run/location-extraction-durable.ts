@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
@@ -153,9 +154,9 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   if (Object.keys(row).length !== keys.length || Object.keys(row).some(key => !keys.includes(key))) {
-    throw ((sfErrorP07) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP07}字段不在允许闭集。`, {p0: sfErrorP07}))(`${(label)}`)
+    throw ((sfErrorP07) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP07}字段不在允许闭集。`, {p0: sfErrorP07}))(sfCopyParameter(label))
   }
 }
 
@@ -357,7 +358,7 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
     'existingContextManifestHash', 'existingContextHash', 'originalLocations',
     'originalLocationsHash', 'chapterSourceHash', 'chunks', 'planHash',
   ]
-  assertExactKeys(row, keys, '地点提取计划 ')
+  assertExactKeys(row, keys, new SfProjectCopyText("/source_cf9a797f135ad4222a9f6a10",'地点提取计划 '))
   if (
     row.version !== 1 || row.kind !== 'location-extraction-plan' || row.portable !== false
     || !Number.isInteger(row.projectId) || row.projectId <= 0
@@ -371,7 +372,7 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
   const originalLocations = row.originalLocations.map((value: unknown, index: number) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw ((sfErrorP05) => new SfProjectCopyError("/source_c10a0a1937f3f43e96f2e37a", `地点原始基线 ${sfErrorP05} 无效。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     const location = value as Record<string, unknown>
-    assertExactKeys(location, ['id', 'name', 'tags', 'description', 'significance', 'parentId', 'sortOrder'], '地点原始基线 ')
+    assertExactKeys(location, ['id', 'name', 'tags', 'description', 'significance', 'parentId', 'sortOrder'], new SfProjectCopyText("/source_98de8f7271cbda6eddd59c5f",'地点原始基线 '))
     if (
       !Number.isInteger(location.id) || (location.id as number) <= 0
       || typeof location.name !== 'string' || !location.name.trim()
@@ -392,7 +393,7 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
     assertExactKeys(
       chunk,
       ['callIndex', 'chapterId', 'chapterTitle', 'chapterOrder', 'chunkIndex', 'chunkCount', 'chunkHash', 'contextManifestHash'],
-      '地点提取分块 ',
+      new SfProjectCopyText("/source_2375ab38d47c7ff2f1f671a0",'地点提取分块 '),
     )
     if (
       chunk.callIndex !== index
@@ -433,7 +434,7 @@ async function parsePlan(value: unknown): Promise<LocationExtractionPlanV1> {
 function parseCallEvidence(value: unknown, index: number): LocationExtractionCallEvidenceV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_fcee0ed31f2d8747e01337a4", '地点提取调用证据无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], '地点提取调用证据 ')
+  assertExactKeys(row, ['callIndex', 'promptInputHash', 'outputHash', 'discoveredHash'], new SfProjectCopyText("/source_dc569a8032d2e75b71f7da80",'地点提取调用证据 '))
   if (row.callIndex !== index || !isHash(row.promptInputHash) || !isHash(row.outputHash) || !isHash(row.discoveredHash)) {
     throw new SfProjectCopyError("/source_9560ffa4b9d58c80899439a2", '地点提取调用证据不完整。')
   }
@@ -443,7 +444,7 @@ function parseCallEvidence(value: unknown, index: number): LocationExtractionCal
 async function parseProgress(value: unknown): Promise<LocationExtractionProgressV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_24d0581d65043c47279262a7", '地点提取进度检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], '地点提取进度 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'nextCallIndex', 'found', 'calls', 'progressHash'], new SfProjectCopyText("/source_c4a6b59d9dc7fa8bb3da9ff4",'地点提取进度 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'location-extraction-progress' || row.portable !== false
@@ -467,7 +468,7 @@ async function parseProgress(value: unknown): Promise<LocationExtractionProgress
 async function parseCandidate(value: unknown): Promise<LocationExtractionCandidateV1> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_e400098fb0d5149eef8b1bd6", '地点提取候选检查点无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'locations', 'candidateHash'], '地点提取候选 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'plan', 'calls', 'locations', 'candidateHash'], new SfProjectCopyText("/source_047090664472f506613baeaa",'地点提取候选 '))
   const plan = await parsePlan(row.plan)
   if (
     row.version !== 1 || row.kind !== 'location-extraction-candidate' || row.portable !== false
@@ -526,7 +527,7 @@ async function latestState(scope: WorkspaceScope, runId: number): Promise<{
   if (kind === 'location-extraction-candidate') return { progress: null, candidate: await parseCandidate(value), intent: null }
   if (kind !== 'location-extraction-adoption-intent') throw new SfProjectCopyError("/source_6b8301f4320152438b8526f5", '地点提取检查点类型无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'intentHash'], '地点采纳意图 ')
+  assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'intentHash'], new SfProjectCopyText("/source_7d7e67e77b94f0bcec4a6293",'地点采纳意图 '))
   if (
     row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
     || !Array.isArray(row.formalItems) || !isHash(row.intentHash)

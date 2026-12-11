@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from '../../reference-analysis/progress-evidence'
 import { readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
@@ -121,10 +122,10 @@ interface PreparedReferenceDerivedInputV1 {
   messages: ChatMessage[]
 }
 
-function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function exactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP04) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP04}字段不在允许闭集。`, {p0: sfErrorP04}))(`${(label)}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP04}字段不在允许闭集。`, {p0: sfErrorP04}))(sfCopyParameter(label))
   }
 }
 
@@ -304,7 +305,7 @@ function isReferenceDerivedRun(contractJson: unknown, mode?: ReferenceDerivedMod
 function assertRequest(value: unknown): asserts value is ReferenceDerivedRequestV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_e9f52c135a33d8ee280be0ae", '参考派生 Agent 请求无效。')
   const row = value as Record<string, unknown>
-  exactKeys(row, ['mode', 'runId'], '参考派生 Agent 请求 ')
+  exactKeys(row, ['mode', 'runId'], new SfProjectCopyText("/source_f78389052c90c6e5dd1ed8bc",'参考派生 Agent 请求 '))
   if ((row.mode !== 'summary' && row.mode !== 'characters')
     || !Number.isInteger(row.runId) || (row.runId as number) <= 0) {
     throw new SfProjectCopyError("/source_b1a3d0a18e85f39ae12697df", '参考派生 Agent 请求不完整。')
@@ -314,7 +315,7 @@ function assertRequest(value: unknown): asserts value is ReferenceDerivedRequest
 function assertBaseline(value: unknown): asserts value is ReferenceDerivedBaselineV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_35892da23ad8242281e95f5c", '参考派生 Agent baseline 无效。')
   const row = value as Record<string, any>
-  exactKeys(row, ['version', 'mode', 'reference', 'run', 'input', 'output'], '参考派生 Agent baseline ')
+  exactKeys(row, ['version', 'mode', 'reference', 'run', 'input', 'output'], new SfProjectCopyText("/source_17863f5e95d8e911fdc89b58",'参考派生 Agent baseline '))
   if (row.version !== 1 || (row.mode !== 'summary' && row.mode !== 'characters')
     || !row.reference || !Number.isInteger(row.reference.id)
     || !row.run || !Number.isInteger(row.run.id)
@@ -333,7 +334,7 @@ async function parseCandidate(value: unknown): Promise<ReferenceDerivedCandidate
     'baselineHash', 'sourceBaselineHash', 'originalRunOutputHash', 'originalReferenceOutputHash',
     'contextManifestHash', 'contextInputHash', 'promptTemplateHash', 'promptHash', 'modelOutputHash',
     'resultJson', 'resultHash', 'candidateHash', ...(row.execution === undefined ? [] : ['execution']),
-  ], '参考派生 Agent 候选 ')
+  ], new SfProjectCopyText("/source_27c07a0ed3a5fd1e3424c860",'参考派生 Agent 候选 '))
   if (row.version !== 1 || row.kind !== 'reference-derived-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || ![
@@ -360,14 +361,14 @@ async function parseCandidate(value: unknown): Promise<ReferenceDerivedCandidate
   if (row.execution !== undefined) {
     const execution = row.execution
     if (!execution || typeof execution !== 'object' || Array.isArray(execution)) throw new SfProjectCopyError("/source_06f45422c3ec54f84449d6ae", '拆书执行证据无效。')
-    exactKeys(execution, ['version', 'kind', 'requestHashes', 'responseHashes', 'ranges', 'resultKind'], '拆书执行证据')
+    exactKeys(execution, ['version', 'kind', 'requestHashes', 'responseHashes', 'ranges', 'resultKind'], new SfProjectCopyText("/source_fc3f5b95bc03a280a12dcb78",'拆书执行证据'))
     if (execution.version !== 1 || execution.kind !== 'reference-batch-execution'
       || !['model-response', 'derived-composition'].includes(execution.resultKind)
       || ![execution.requestHashes, execution.responseHashes].every(hashes => Array.isArray(hashes) && hashes.length && hashes.every(isHash))
       || !Array.isArray(execution.ranges) || !execution.ranges.length) throw new SfProjectCopyError("/source_2fbb18f500e2c69fba14c812", '拆书执行证据不完整。')
     let offset = 0
     for (const range of execution.ranges) {
-      exactKeys(range, ['start', 'end'], '拆书范围')
+      exactKeys(range, ['start', 'end'], new SfProjectCopyText("/source_94f987d4cff8848e43553158",'拆书范围'))
       if (range.start !== offset || !Number.isSafeInteger(range.end) || range.end <= offset) throw new SfProjectCopyError("/source_e5c2525fa73343c3c8882c43", '拆书执行范围不连续。')
       offset = range.end
     }
@@ -385,7 +386,7 @@ async function parseState(value: unknown): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'reference-derived-adoption-intent') {
     const row = value as Record<string, any>
-    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], '参考派生 Agent 采纳意图 ')
+    exactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], new SfProjectCopyText("/source_a03af31c4e2f37b88b0dfb91",'参考派生 Agent 采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) {
       throw new SfProjectCopyError("/source_ea341e6265f1be5b365f2bf5", '参考派生 Agent 采纳意图不完整。')
     }
@@ -653,7 +654,7 @@ export async function generateReferenceDerivedCandidateV1(input: {
     })
     const value: unknown = JSON.parse(reviewed)
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_702f8c324e0fd39bf1a5895a", '跨范围综合协议错误。')
-    exactKeys(value as Record<string, unknown>, keys, '跨范围综合')
+    exactKeys(value as Record<string, unknown>, keys, new SfProjectCopyText("/source_cdbf4d5dfa3039f71b741181",'跨范围综合'))
     if (!Object.values(value).every(text => typeof text === 'string' && text.trim())) throw new SfProjectCopyError("/source_ddf7b826bac25c7c6d8371bf", '跨范围综合缺失内容。')
     globalReview = value as Record<string, string>
   }

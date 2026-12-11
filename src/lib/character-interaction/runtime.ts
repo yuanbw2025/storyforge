@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatTurnAudienceGuidanceV2} from './narrative-audience'
 import {selectChatHistoryActorContextV1} from './history-actor-context'
@@ -62,78 +63,78 @@ function isObject(value: unknown): value is JsonObject {
   return value != null && typeof value === 'object' && !Array.isArray(value)
 }
 
-function text(value: unknown, label: string, maximum = 20_000): string {
+function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 20_000): string {
   const result = String(value ?? '').trim()
-  if (!result || result.length > maximum) throw ((sfErrorP013) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP013}无效。`, {p0: sfErrorP013}))(`${(label)}`)
+  if (!result || result.length > maximum) throw ((sfErrorP013) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP013}无效。`, {p0: sfErrorP013}))(sfCopyParameter(label))
   return result
 }
 
-function nullableText(value: unknown, label: string, maximum = 20_000): string | null {
+function nullableText(value: unknown, label: string | SfProjectCopyFragment, maximum = 20_000): string | null {
   if (value == null) return null
   return text(value, label, maximum)
 }
 
-function integer(value: unknown, label: string, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
+function integer(value: unknown, label: string | SfProjectCopyFragment, minimum = 0, maximum = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isInteger(value) || Number(value) < minimum || Number(value) > maximum) {
-    throw ((sfErrorP012) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP012}无效。`, {p0: sfErrorP012}))(`${(label)}`)
+    throw ((sfErrorP012) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP012}无效。`, {p0: sfErrorP012}))(sfCopyParameter(label))
   }
   return Number(value)
 }
 
-function finite(value: unknown, label: string, minimum: number, maximum: number): number {
+function finite(value: unknown, label: string | SfProjectCopyFragment, minimum: number, maximum: number): number {
   if (!Number.isFinite(value) || Number(value) < minimum || Number(value) > maximum) {
-    throw ((sfErrorP011) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP011}无效。`, {p0: sfErrorP011}))(`${(label)}`)
+    throw ((sfErrorP011) => new SfProjectCopyError("/source_2a545dbf835200608291dcec", `${sfErrorP011}无效。`, {p0: sfErrorP011}))(sfCopyParameter(label))
   }
   return Number(value)
 }
 
-function strings(value: unknown, label: string, maximum = 200): string[] {
-  if (!Array.isArray(value)) throw ((sfErrorP010) => new SfProjectCopyError("/source_18c43e15943c0d027cbd979c", `${sfErrorP010}必须是数组。`, {p0: sfErrorP010}))(`${(label)}`)
+function strings(value: unknown, label: string | SfProjectCopyFragment, maximum = 200): string[] {
+  if (!Array.isArray(value)) throw ((sfErrorP010) => new SfProjectCopyError("/source_18c43e15943c0d027cbd979c", `${sfErrorP010}必须是数组。`, {p0: sfErrorP010}))(sfCopyParameter(label))
   const result = value.map(item => text(item, label, maximum))
-  if (new Set(result).size !== result.length) throw ((sfErrorP09) => new SfProjectCopyError("/source_241e2fc2a68f2fa28708956a", `${sfErrorP09}不能重复。`, {p0: sfErrorP09}))(`${(label)}`)
+  if (new Set(result).size !== result.length) throw ((sfErrorP09) => new SfProjectCopyError("/source_241e2fc2a68f2fa28708956a", `${sfErrorP09}不能重复。`, {p0: sfErrorP09}))(sfCopyParameter(label))
   return result
 }
 
-function optionalStrings(value: unknown, label: string, maximum = 200): string[] | null {
+function optionalStrings(value: unknown, label: string | SfProjectCopyFragment, maximum = 200): string[] | null {
   return value == null ? null : strings(value, label, maximum)
 }
 
-function assertUnique(values: readonly string[], label: string): void {
-  if (new Set(values).size !== values.length) throw ((sfErrorP08) => new SfProjectCopyError("/source_241e2fc2a68f2fa28708956a", `${sfErrorP08}不能重复。`, {p0: sfErrorP08}))(`${(label)}`)
+function assertUnique(values: readonly string[], label: string | SfProjectCopyFragment): void {
+  if (new Set(values).size !== values.length) throw ((sfErrorP08) => new SfProjectCopyError("/source_241e2fc2a68f2fa28708956a", `${sfErrorP08}不能重复。`, {p0: sfErrorP08}))(sfCopyParameter(label))
 }
 
 function profile(value: unknown): InteractionRuntimeProfile {
   if (!isObject(value)) throw new SfProjectCopyError("/source_29b75b26fd4919565602a75a", '互动角色快照必须是对象。')
   return {
-    participantKey: text(value.participantKey, '互动角色 key', 160),
+    participantKey: text(value.participantKey, new SfProjectCopyText("/source_3512eef87b33dc41c991959e",'互动角色 key'), 160),
     // Portable WorldRelease resource keys include the release hash, semantic
     // coordinate and record hash; 160 bytes is too short for a valid identity.
-    characterKey: text(value.characterKey, '互动角色实体 key', 500),
-    name: text(value.name, '互动角色名称', 240),
-    roleLabel: text(value.roleLabel, '互动角色定位', 500),
-    voiceRules: text(value.voiceRules, '互动角色语气规则', Number.POSITIVE_INFINITY),
-    maxMemoryEntries: integer(value.maxMemoryEntries, '互动角色记忆上限', 1, 500),
+    characterKey: text(value.characterKey, new SfProjectCopyText("/source_babe25d6a0acab9d552078ee",'互动角色实体 key'), 500),
+    name: text(value.name, new SfProjectCopyText("/source_9b9556de598661b7f366f157",'互动角色名称'), 240),
+    roleLabel: text(value.roleLabel, new SfProjectCopyText("/source_a389a6b119f50b426ddb3eb2",'互动角色定位'), 500),
+    voiceRules: text(value.voiceRules, new SfProjectCopyText("/source_12f12ea1e21394bb49f667c9",'互动角色语气规则'), Number.POSITIVE_INFINITY),
+    maxMemoryEntries: integer(value.maxMemoryEntries, new SfProjectCopyText("/source_e6bd56d60126f6564d39c2bb",'互动角色记忆上限'), 1, 500),
   }
 }
 
 function relationshipRule(value: unknown): InteractionRelationshipRule {
   if (!isObject(value)) throw new SfProjectCopyError("/source_db8e828768dfeee48c6e933b", '互动关系规则必须是对象。')
-  const dimensionKey = text(value.dimensionKey, '关系规则维度', 160) as InteractionRelationshipRule['dimensionKey']
+  const dimensionKey = text(value.dimensionKey, new SfProjectCopyText("/source_6a64bf8347b9bdfdeb5a26ec",'关系规则维度'), 160) as InteractionRelationshipRule['dimensionKey']
   if (!['trust', 'closeness', 'wariness', 'respect'].includes(dimensionKey)) {
     throw new SfProjectCopyError("/source_8f862bdb6041dfd9bc99740e", '关系规则维度无效。')
   }
-  const delta = finite(value.delta, '关系规则变化量', -1_000_000, 1_000_000)
+  const delta = finite(value.delta, new SfProjectCopyText("/source_76cc5411e7d7c4550830ea8b",'关系规则变化量'), -1_000_000, 1_000_000)
   if (delta === 0) throw new SfProjectCopyError("/source_9636a5bd040c9d8b26d7afc2", '关系规则变化量不能为零。')
   return {
-    ruleKey: text(value.ruleKey, '关系规则 key', 160),
-    label: text(value.label, '关系规则名称', 240),
-    playerText: text(value.playerText, '关系规则玩家选项', 1_000),
-    fromParticipantKey: text(value.fromParticipantKey, '关系规则来源角色', 160),
-    toParticipantKey: text(value.toParticipantKey, '关系规则目标角色', 160),
+    ruleKey: text(value.ruleKey, new SfProjectCopyText("/source_408a582db0d62c5ded786684",'关系规则 key'), 160),
+    label: text(value.label, new SfProjectCopyText("/source_551775ee0faf01d7207eb519",'关系规则名称'), 240),
+    playerText: text(value.playerText, new SfProjectCopyText("/source_46e67cfd14514dc61495a045",'关系规则玩家选项'), 1_000),
+    fromParticipantKey: text(value.fromParticipantKey, new SfProjectCopyText("/source_35b914ab5bc0bdaa4d2f272d",'关系规则来源角色'), 160),
+    toParticipantKey: text(value.toParticipantKey, new SfProjectCopyText("/source_19cf48f1a5794754ef93716b",'关系规则目标角色'), 160),
     dimensionKey,
     delta,
-    reason: text(value.reason, '关系规则理由', Number.POSITIVE_INFINITY),
-    significantEventKey: nullableText(value.significantEventKey, '关系规则重大事件', 160),
+    reason: text(value.reason, new SfProjectCopyText("/source_4281b3a68c7e7e6d0e589a85",'关系规则理由'), Number.POSITIVE_INFINITY),
+    significantEventKey: nullableText(value.significantEventKey, new SfProjectCopyText("/source_17c95eb50912e8843c869962",'关系规则重大事件'), 160),
   }
 }
 
@@ -142,23 +143,23 @@ function sceneTemplate(value: unknown): InteractionRuntimeSceneTemplate {
   const relationshipRules = Array.isArray(value.relationshipRules)
     ? value.relationshipRules.map(relationshipRule)
     : []
-  assertUnique(relationshipRules.map(item => item.ruleKey), '互动关系规则 key')
+  assertUnique(relationshipRules.map(item => item.ruleKey), new SfProjectCopyText("/source_6c20cbb9ebb111699b34060f",'互动关系规则 key'))
   return {
-    sceneKey: text(value.sceneKey, '互动场景 key', 160),
-    title: text(value.title, '互动场景标题', 240),
-    purpose: text(value.purpose, '互动场景目的', 4_000),
-    location: text(value.location, '互动场景地点', 1_000),
-    timeLabel: text(value.timeLabel, '互动场景时间', 1_000),
-    participantKeys: strings(value.participantKeys, '互动场景参与者', 160),
-    publicKnowledgeKeys: strings(value.publicKnowledgeKeys, '公开知识 key', 160),
-    goals: strings(value.goals, '互动场景目标', 2_000),
-    endingConditions: strings(value.endingConditions, '互动场景结束条件', 2_000),
-    safetyBoundaries: strings(value.safetyBoundaries, '互动场景安全边界', 2_000),
+    sceneKey: text(value.sceneKey, new SfProjectCopyText("/source_3ce6170c08a0947851f2cf63",'互动场景 key'), 160),
+    title: text(value.title, new SfProjectCopyText("/source_2f0774a8465efab30a2da158",'互动场景标题'), 240),
+    purpose: text(value.purpose, new SfProjectCopyText("/source_bf3d7690b69afa5ab0977320",'互动场景目的'), 4_000),
+    location: text(value.location, new SfProjectCopyText("/source_97a80d4a9394f95055b95cfc",'互动场景地点'), 1_000),
+    timeLabel: text(value.timeLabel, new SfProjectCopyText("/source_1b671e962e1c03d54f8997ee",'互动场景时间'), 1_000),
+    participantKeys: strings(value.participantKeys, new SfProjectCopyText("/source_d061168b9f466c7d69722891",'互动场景参与者'), 160),
+    publicKnowledgeKeys: strings(value.publicKnowledgeKeys, new SfProjectCopyText("/source_64b069925b860ee94a51c41d",'公开知识 key'), 160),
+    goals: strings(value.goals, new SfProjectCopyText("/source_df642975bae00dbecfe547bc",'互动场景目标'), 2_000),
+    endingConditions: strings(value.endingConditions, new SfProjectCopyText("/source_cd09036194028ff867a0cf93",'互动场景结束条件'), 2_000),
+    safetyBoundaries: strings(value.safetyBoundaries, new SfProjectCopyText("/source_388a5a5bf191683b06b0d72c",'互动场景安全边界'), 2_000),
     relationshipRules,
-    openingNodeKey: nullableText(value.openingNodeKey, '互动场景开场节点', 160),
-    endingNodeKey: nullableText(value.endingNodeKey, '互动场景结束节点', 160),
-    maxTurns: integer(value.maxTurns, '互动场景最大回合', 1, 10_000),
-    directorBudget: integer(value.directorBudget, '互动场景导演预算', 0, 1_000_000),
+    openingNodeKey: nullableText(value.openingNodeKey, new SfProjectCopyText("/source_f13a3f20d8430ff0fdb91460",'互动场景开场节点'), 160),
+    endingNodeKey: nullableText(value.endingNodeKey, new SfProjectCopyText("/source_549a66c5366e2c1b693138f4",'互动场景结束节点'), 160),
+    maxTurns: integer(value.maxTurns, new SfProjectCopyText("/source_5933d2e725f3839e28d30851",'互动场景最大回合'), 1, 10_000),
+    directorBudget: integer(value.directorBudget, new SfProjectCopyText("/source_d3e6c3139a55519f4c768fd7",'互动场景导演预算'), 0, 1_000_000),
   }
 }
 
@@ -169,14 +170,14 @@ function scene(value: unknown): InteractionRuntimeScene {
   if (status !== 'active' && status !== 'ended') throw new SfProjectCopyError("/source_378ec9151dbde708c2b54faf", '互动场景状态无效。')
   return {
     ...template,
-    sceneId: text(value.sceneId, '互动场景 ID', 200),
+    sceneId: text(value.sceneId, new SfProjectCopyText("/source_4a325628c19e46037128bc1b",'互动场景 ID'), 200),
     status,
-    activeParticipantKeys: strings(value.activeParticipantKeys, '当前参与者', 160),
-    startedAtSequence: integer(value.startedAtSequence, '场景开始序号', Number.MIN_SAFE_INTEGER),
+    activeParticipantKeys: strings(value.activeParticipantKeys, new SfProjectCopyText("/source_4fc519aeb27acd2f1f826345",'当前参与者'), 160),
+    startedAtSequence: integer(value.startedAtSequence, new SfProjectCopyText("/source_c1074276764eb3f611bb6514",'场景开始序号'), Number.MIN_SAFE_INTEGER),
     endedAtSequence: value.endedAtSequence == null
       ? null
-      : integer(value.endedAtSequence, '场景结束序号', Number.MIN_SAFE_INTEGER),
-    playerTurns: integer(value.playerTurns, '场景玩家回合', 0, template.maxTurns),
+      : integer(value.endedAtSequence, new SfProjectCopyText("/source_73ba4b9fbd850cfa473c06f6",'场景结束序号'), Number.MIN_SAFE_INTEGER),
+    playerTurns: integer(value.playerTurns, new SfProjectCopyText("/source_f5c96121c6cb0de1d3d859d0",'场景玩家回合'), 0, template.maxTurns),
   }
 }
 
@@ -186,19 +187,19 @@ function message(value: unknown): InteractionRuntimeMessage {
   if (role !== 'player' && role !== 'character' && role !== 'system') throw new SfProjectCopyError("/source_9296c03b98c599a6838d1713", '互动消息角色无效。')
   if (value.playerConversation !== undefined && (role !== 'player' || value.playerConversation !== 'private' && value.playerConversation !== 'present' || !Array.isArray(value.audienceKeys))) throw new SfProjectCopyError("/source_e507b62f0d5c6f7fd6e842d4", '玩家对话范围标记无效。')
   return {
-    messageId: text(value.messageId, '互动消息 ID', 200),
-    eventSequence: integer(value.eventSequence, '互动消息事件序号', Number.MIN_SAFE_INTEGER),
+    messageId: text(value.messageId, new SfProjectCopyText("/source_ee5ae65a19cf3c4030b702b5",'互动消息 ID'), 200),
+    eventSequence: integer(value.eventSequence, new SfProjectCopyText("/source_a6c7e475c6845ad5e581696a",'互动消息事件序号'), Number.MIN_SAFE_INTEGER),
     role,
     ...(value.playerConversation === undefined ? {} : {playerConversation: value.playerConversation as 'private' | 'present'}),
-    speakerKey: text(value.speakerKey, '互动消息说话者', 160),
-    audienceKeys: optionalStrings(value.audienceKeys, '互动消息听众', 160),
-    text: text(value.text, '互动消息文本', Number.POSITIVE_INFINITY),
+    speakerKey: text(value.speakerKey, new SfProjectCopyText("/source_3dfefd1d2581c8efe080cdc7",'互动消息说话者'), 160),
+    audienceKeys: optionalStrings(value.audienceKeys, new SfProjectCopyText("/source_e5ab1938a8a00b270a7c1952",'互动消息听众'), 160),
+    text: text(value.text, new SfProjectCopyText("/source_c0db6df399ae272d710b4849",'互动消息文本'), Number.POSITIVE_INFINITY),
     replyToSequence: value.replyToSequence == null
       ? null
-      : integer(value.replyToSequence, '互动回复目标序号', Number.MIN_SAFE_INTEGER),
+      : integer(value.replyToSequence, new SfProjectCopyText("/source_8e3e30f41498bd393b151132",'互动回复目标序号'), Number.MIN_SAFE_INTEGER),
     supersededBySequence: value.supersededBySequence == null
       ? null
-      : integer(value.supersededBySequence, '互动消息替代序号', Number.MIN_SAFE_INTEGER),
+      : integer(value.supersededBySequence, new SfProjectCopyText("/source_43e030aeb2a7c7a09284427a",'互动消息替代序号'), Number.MIN_SAFE_INTEGER),
   }
 }
 
@@ -207,12 +208,12 @@ function knowledge(value: unknown): InteractionRuntimeKnowledge {
   const status = String(value.status ?? '') as RuntimeMemoryStatus
   if (!KNOWLEDGE_STATUSES.has(status)) throw new SfProjectCopyError("/source_612e183d3857d82fad5ca3a2", '互动知识状态无效。')
   return {
-    knowledgeKey: text(value.knowledgeKey, '互动知识 key', 160),
-    participantKey: text(value.participantKey, '互动知识角色', 160),
-    content: text(value.content, '互动知识内容', Number.POSITIVE_INFINITY),
+    knowledgeKey: text(value.knowledgeKey, new SfProjectCopyText("/source_f95701c08dc76ac021243360",'互动知识 key'), 160),
+    participantKey: text(value.participantKey, new SfProjectCopyText("/source_ab239a2b382a4a591d663a8c",'互动知识角色'), 160),
+    content: text(value.content, new SfProjectCopyText("/source_13f94d887ffb257246501555",'互动知识内容'), Number.POSITIVE_INFINITY),
     status,
-    importance: integer(value.importance, '互动知识重要度', 0, 100),
-    sourceEventSequence: integer(value.sourceEventSequence, '互动知识来源序号', Number.MIN_SAFE_INTEGER),
+    importance: integer(value.importance, new SfProjectCopyText("/source_df951eb5211732e785b788fd",'互动知识重要度'), 0, 100),
+    sourceEventSequence: integer(value.sourceEventSequence, new SfProjectCopyText("/source_398f94f5d4ba0b4ee3af3d1e",'互动知识来源序号'), Number.MIN_SAFE_INTEGER),
   }
 }
 
@@ -225,20 +226,20 @@ function memory(value: unknown): InteractionRuntimeMemory {
   if (value.authorship !== undefined && value.authorship !== 'player-correction') throw new SfProjectCopyError("/source_d5fb580c4467921cba2a256c", '互动记忆内容来源无效。')
   if (value.playerPinned !== undefined && value.playerPinned !== true) throw new SfProjectCopyError("/source_a4f78e2acfa83a8f44ea3329", '记忆固定设置无效。')
   return {
-    memoryId: text(value.memoryId, '互动记忆 ID', 200),
-    participantKey: text(value.participantKey, '互动记忆角色', 160),
+    memoryId: text(value.memoryId, new SfProjectCopyText("/source_385005d22fd042ff2dfc0361",'互动记忆 ID'), 200),
+    participantKey: text(value.participantKey, new SfProjectCopyText("/source_4cf2562aa6ad389e834f4153",'互动记忆角色'), 160),
     kind,
-    content: text(value.content, '互动记忆内容', Number.POSITIVE_INFINITY),
-    importance: integer(value.importance, '互动记忆重要度', 0, 100),
-    sourceEventSequences: strings(value.sourceEventSequences, '互动记忆来源序号')
-      .map(item => integer(Number(item), '互动记忆来源序号', Number.MIN_SAFE_INTEGER)),
-    evidenceExcerpt: text(value.evidenceExcerpt, '互动记忆证据摘录', Number.POSITIVE_INFINITY),
+    content: text(value.content, new SfProjectCopyText("/source_1c5b5a3afd0a3d45346a8c5a",'互动记忆内容'), Number.POSITIVE_INFINITY),
+    importance: integer(value.importance, new SfProjectCopyText("/source_52309de2a27bdf75a57e5267",'互动记忆重要度'), 0, 100),
+    sourceEventSequences: strings(value.sourceEventSequences, new SfProjectCopyText("/source_61e5814a73a7e79fe595e3b2",'互动记忆来源序号'))
+      .map(item => integer(Number(item), new SfProjectCopyText("/source_61e5814a73a7e79fe595e3b2",'互动记忆来源序号'), Number.MIN_SAFE_INTEGER)),
+    evidenceExcerpt: text(value.evidenceExcerpt, new SfProjectCopyText("/source_e68e5d4586696e10a208b027",'互动记忆证据摘录'), Number.POSITIVE_INFINITY),
     status,
-    proposalSequence: integer(value.proposalSequence, '互动记忆提议序号', Number.MIN_SAFE_INTEGER),
+    proposalSequence: integer(value.proposalSequence, new SfProjectCopyText("/source_52592b19ef52d435de8a0939",'互动记忆提议序号'), Number.MIN_SAFE_INTEGER),
     decisionSequence: value.decisionSequence == null
       ? null
-      : integer(value.decisionSequence, '互动记忆决定序号', Number.MIN_SAFE_INTEGER),
-    supersededByMemoryId: nullableText(value.supersededByMemoryId, '替代记忆 ID', 200),
+      : integer(value.decisionSequence, new SfProjectCopyText("/source_7b476b9146fde636b48be69b",'互动记忆决定序号'), Number.MIN_SAFE_INTEGER),
+    supersededByMemoryId: nullableText(value.supersededByMemoryId, new SfProjectCopyText("/source_de3e421cbd600945ff81c6eb",'替代记忆 ID'), 200),
     ...(value.authorship === 'player-correction' ? {authorship: 'player-correction' as const} : {}),
     ...(value.contentReview === undefined ? {} : {contentReview: parseChatMemoryReceiptV1(value.contentReview)}),
     ...(value.playerPinned === true ? {playerPinned: true as const} : {}),
@@ -247,35 +248,35 @@ function memory(value: unknown): InteractionRuntimeMemory {
 
 function relationship(value: unknown): InteractionRuntimeRelationship {
   if (!isObject(value)) throw new SfProjectCopyError("/source_4ec695b7309869a53588b176", '互动关系必须是对象。')
-  const minimum = finite(value.minimum, '关系下限', -1_000_000, 1_000_000)
-  const maximum = finite(value.maximum, '关系上限', minimum, 1_000_000)
+  const minimum = finite(value.minimum, new SfProjectCopyText("/source_ba60516c5f3ea31aed83570e",'关系下限'), -1_000_000, 1_000_000)
+  const maximum = finite(value.maximum, new SfProjectCopyText("/source_4269bbc1a3d3b949a8433f2e",'关系上限'), minimum, 1_000_000)
   return {
-    fromParticipantKey: text(value.fromParticipantKey, '关系来源角色', 160),
-    toParticipantKey: text(value.toParticipantKey, '关系目标角色', 160),
-    dimensionKey: text(value.dimensionKey, '关系维度 key', 160),
-    label: text(value.label, '关系维度名称', 240),
+    fromParticipantKey: text(value.fromParticipantKey, new SfProjectCopyText("/source_d9ad2e9c559c0837f7b8abb3",'关系来源角色'), 160),
+    toParticipantKey: text(value.toParticipantKey, new SfProjectCopyText("/source_fc44bae346b6b14c038f1d49",'关系目标角色'), 160),
+    dimensionKey: text(value.dimensionKey, new SfProjectCopyText("/source_cd926d8cb8addca3596d3ddb",'关系维度 key'), 160),
+    label: text(value.label, new SfProjectCopyText("/source_fb9aebde8fdfff6f4c314d66",'关系维度名称'), 240),
     minimum,
     maximum,
-    value: finite(value.value, '关系值', minimum, maximum),
-    largeChangeThreshold: finite(value.largeChangeThreshold, '关系大幅变化阈值', 0, maximum - minimum),
-    lastChangedSequence: integer(value.lastChangedSequence, '关系最后变化序号', Number.MIN_SAFE_INTEGER),
+    value: finite(value.value, new SfProjectCopyText("/source_2a50f3ba0ebb2c47cff7f3dd",'关系值'), minimum, maximum),
+    largeChangeThreshold: finite(value.largeChangeThreshold, new SfProjectCopyText("/source_f002a617591ff2944dcc4814",'关系大幅变化阈值'), 0, maximum - minimum),
+    lastChangedSequence: integer(value.lastChangedSequence, new SfProjectCopyText("/source_a08577b01492e7bd48debfa9",'关系最后变化序号'), Number.MIN_SAFE_INTEGER),
   }
 }
 
 function relationshipChange(value: unknown): InteractionRelationshipChange {
   if (!isObject(value)) throw new SfProjectCopyError("/source_08c794c30f06dbd249094f92", '互动关系历史必须是对象。')
   return {
-    eventSequence: integer(value.eventSequence, '关系变化序号', Number.MIN_SAFE_INTEGER),
-    fromParticipantKey: text(value.fromParticipantKey, '关系变化来源角色', 160),
-    toParticipantKey: text(value.toParticipantKey, '关系变化目标角色', 160),
-    dimensionKey: text(value.dimensionKey, '关系变化维度', 160),
-    before: finite(value.before, '关系变化前值', -1_000_000, 1_000_000),
-    after: finite(value.after, '关系变化后值', -1_000_000, 1_000_000),
-    delta: finite(value.delta, '关系变化量', -1_000_000, 1_000_000),
-    reason: text(value.reason, '关系变化理由', Number.POSITIVE_INFINITY),
-    ruleKey: text(value.ruleKey, '关系变化规则', 160),
-    sourceEventSequence: integer(value.sourceEventSequence, '关系变化来源序号', Number.MIN_SAFE_INTEGER),
-    significantEventKey: nullableText(value.significantEventKey, '重大事件 key', 160),
+    eventSequence: integer(value.eventSequence, new SfProjectCopyText("/source_6c62982b591487da6a5d53a8",'关系变化序号'), Number.MIN_SAFE_INTEGER),
+    fromParticipantKey: text(value.fromParticipantKey, new SfProjectCopyText("/source_98bb0d35282a612d4eab2e4d",'关系变化来源角色'), 160),
+    toParticipantKey: text(value.toParticipantKey, new SfProjectCopyText("/source_48bb2d96c2520e21bada82d9",'关系变化目标角色'), 160),
+    dimensionKey: text(value.dimensionKey, new SfProjectCopyText("/source_002e1d72aaad774b04342efd",'关系变化维度'), 160),
+    before: finite(value.before, new SfProjectCopyText("/source_07cbe460b882da3bdeabf1a7",'关系变化前值'), -1_000_000, 1_000_000),
+    after: finite(value.after, new SfProjectCopyText("/source_28c0ee365f956962fc07a839",'关系变化后值'), -1_000_000, 1_000_000),
+    delta: finite(value.delta, new SfProjectCopyText("/source_c7d5d98a0ab3ec88f0d0949f",'关系变化量'), -1_000_000, 1_000_000),
+    reason: text(value.reason, new SfProjectCopyText("/source_5179afe21341da5f077826d6",'关系变化理由'), Number.POSITIVE_INFINITY),
+    ruleKey: text(value.ruleKey, new SfProjectCopyText("/source_dd727aa200d826212a1e3542",'关系变化规则'), 160),
+    sourceEventSequence: integer(value.sourceEventSequence, new SfProjectCopyText("/source_2657980cb8ae3fc87bfcda5e",'关系变化来源序号'), Number.MIN_SAFE_INTEGER),
+    significantEventKey: nullableText(value.significantEventKey, new SfProjectCopyText("/source_59867811935ce7d5cba8c2da",'重大事件 key'), 160),
   }
 }
 
@@ -284,13 +285,13 @@ function thread(value: unknown): InteractionRuntimeThread {
   const status = String(value.status ?? '')
   if (status !== 'open' && status !== 'resolved') throw new SfProjectCopyError("/source_82ddb2bcb45c5a0baed8ad69", '互动线索状态无效。')
   return {
-    threadKey: text(value.threadKey, '互动线索 key', 160),
-    title: text(value.title, '互动线索标题', 1_000),
+    threadKey: text(value.threadKey, new SfProjectCopyText("/source_a9eb7d5fc8f43068b205768f",'互动线索 key'), 160),
+    title: text(value.title, new SfProjectCopyText("/source_953b2cfb3bba2b787204c132",'互动线索标题'), 1_000),
     status,
-    openedSequence: integer(value.openedSequence, '互动线索开启序号', Number.MIN_SAFE_INTEGER),
+    openedSequence: integer(value.openedSequence, new SfProjectCopyText("/source_7f2d99c5d35f0dfa892cf544",'互动线索开启序号'), Number.MIN_SAFE_INTEGER),
     resolvedSequence: value.resolvedSequence == null
       ? null
-      : integer(value.resolvedSequence, '互动线索解决序号', Number.MIN_SAFE_INTEGER),
+      : integer(value.resolvedSequence, new SfProjectCopyText("/source_1e63ec871c15fbea42c93c92",'互动线索解决序号'), Number.MIN_SAFE_INTEGER),
   }
 }
 
@@ -530,7 +531,7 @@ export function parseInteractionState(value: unknown): CharacterInteractionRunti
   const result: CharacterInteractionRuntimeState = {
     schema: 'storyforge.character-interaction',
     version: 1,
-    playerKey: text(value.playerKey, '玩家 key', 160),
+    playerKey: text(value.playerKey, new SfProjectCopyText("/source_062ddd36f54c01ec3dae8d62",'玩家 key'), 160),
     profiles: value.profiles.map(profile),
     sceneTemplates: value.sceneTemplates.map(sceneTemplate),
     activeScene: value.activeScene == null ? null : scene(value.activeScene),
@@ -541,15 +542,15 @@ export function parseInteractionState(value: unknown): CharacterInteractionRunti
     relationships: value.relationships.map(relationship),
     relationshipHistory: value.relationshipHistory.map(relationshipChange),
     threads: value.threads.map(thread),
-    totalPlayerTurns: integer(value.totalPlayerTurns, '互动总玩家回合', 0),
-    remainingDirectorBudget: integer(value.remainingDirectorBudget, '互动导演剩余预算', 0),
+    totalPlayerTurns: integer(value.totalPlayerTurns, new SfProjectCopyText("/source_99c94a41eabcb8a8e11b83ae",'互动总玩家回合'), 0),
+    remainingDirectorBudget: integer(value.remainingDirectorBudget, new SfProjectCopyText("/source_7575ebb020574398337388ec",'互动导演剩余预算'), 0),
   }
-  assertUnique(result.profiles.map(item => item.participantKey), '互动角色 key')
-  assertUnique(result.sceneTemplates.map(item => item.sceneKey), '互动场景模板 key')
-  assertUnique(result.messages.map(item => item.messageId), '互动消息 ID')
-  assertUnique(result.memories.map(item => item.memoryId), '互动记忆 ID')
-  assertUnique(result.threads.map(item => item.threadKey), '互动线索 key')
-  assertUnique(result.relationships.map(relationshipKey), '互动关系维度')
+  assertUnique(result.profiles.map(item => item.participantKey), new SfProjectCopyText("/source_3512eef87b33dc41c991959e",'互动角色 key'))
+  assertUnique(result.sceneTemplates.map(item => item.sceneKey), new SfProjectCopyText("/source_dabfa649bbfd3f8d21085a79",'互动场景模板 key'))
+  assertUnique(result.messages.map(item => item.messageId), new SfProjectCopyText("/source_ee5ae65a19cf3c4030b702b5",'互动消息 ID'))
+  assertUnique(result.memories.map(item => item.memoryId), new SfProjectCopyText("/source_385005d22fd042ff2dfc0361",'互动记忆 ID'))
+  assertUnique(result.threads.map(item => item.threadKey), new SfProjectCopyText("/source_a9eb7d5fc8f43068b205768f",'互动线索 key'))
+  assertUnique(result.relationships.map(relationshipKey), new SfProjectCopyText("/source_6f2b5d90c93176a58b1e2c51",'互动关系维度'))
   if (value.chatNarrative !== undefined) {
     if (result.playerKey !== 'player') throw new SfProjectCopyError("/source_4c350d05d37d0d9ef23ff2ac", '叙事情境的玩家身份标识必须为 player')
     result.chatNarrative = parseChatNarrativeStateV1(value.chatNarrative, {
@@ -579,9 +580,9 @@ function payload(event: ProductRuntimeEvent): JsonObject {
 }
 
 function verifyEnvelope(event: ProductRuntimeEvent, body: JsonObject): void {
-  const commandId = text(body.commandId, '互动命令 ID', 200)
-  const baseSequence = integer(body.baseSequence, '互动命令基线序号', 0)
-  const baseStateHash = text(body.baseStateHash, '互动命令状态哈希', 64)
+  const commandId = text(body.commandId, new SfProjectCopyText("/source_ba4fdb59686f4cde07608881",'互动命令 ID'), 200)
+  const baseSequence = integer(body.baseSequence, new SfProjectCopyText("/source_3d2fdb4cac561aa6213a3a69",'互动命令基线序号'), 0)
+  const baseStateHash = text(body.baseStateHash, new SfProjectCopyText("/source_f85fbec7a942553e40c52f80",'互动命令状态哈希'), 64)
   if (!/^[a-zA-Z0-9._:-]+$/.test(commandId) || !/^[a-f0-9]{64}$/.test(baseStateHash)) {
     throw new SfProjectCopyError("/source_ca4027773db6404933a7bd83", '互动命令信封无效。')
   }
@@ -628,7 +629,7 @@ function requireEvidence(
 }
 
 function parseAudience(value: unknown, state: CharacterInteractionRuntimeState): string[] | null {
-  const audience = optionalStrings(value, '互动消息听众', 160)
+  const audience = optionalStrings(value, new SfProjectCopyText("/source_e5ab1938a8a00b270a7c1952",'互动消息听众'), 160)
   if (audience == null) return null
   for (const key of audience) {
     if (key !== state.playerKey) requireParticipant(state, key)
@@ -701,8 +702,8 @@ export function applyInteractionEvent(
     case 'interaction.release.upgraded': return state
     case 'interaction.scene.started': {
       if (state.activeScene) throw new SfProjectCopyError("/source_c3cca70a550a81e29df6613f", '结束当前互动场景后才能开始新场景。')
-      const sceneId = text(body.sceneId, '互动场景 ID', 200)
-      const sceneKey = text(body.sceneKey, '互动场景 key', 160)
+      const sceneId = text(body.sceneId, new SfProjectCopyText("/source_4a325628c19e46037128bc1b",'互动场景 ID'), 200)
+      const sceneKey = text(body.sceneKey, new SfProjectCopyText("/source_3ce6170c08a0947851f2cf63",'互动场景 key'), 160)
       if (state.sceneHistory.some(item => item.sceneId === sceneId)) throw new SfProjectCopyError("/source_4e29d3ed399f7f342433ebbc", '互动场景 ID 已使用。')
       const template = state.sceneTemplates.find(item => item.sceneKey === sceneKey)
       if (!template) throw ((sfErrorP03) => new SfProjectCopyError("/source_53d5253ef4cf77ee9a5ec184", `互动场景模板不存在: ${sfErrorP03}`, {p0: sfErrorP03}))(`${(sceneKey)}`)
@@ -749,8 +750,8 @@ export function applyInteractionEvent(
     }
     case 'interaction.scene.ended': {
       const active = requireScene(state)
-      if (text(body.sceneId, '互动场景 ID', 200) !== active.sceneId) throw new SfProjectCopyError("/source_9d2a3fa272d78d6bc4fc9a1c", '互动场景已经变化。')
-      text(body.reason, '互动场景结束理由', Number.POSITIVE_INFINITY)
+      if (text(body.sceneId, new SfProjectCopyText("/source_4a325628c19e46037128bc1b",'互动场景 ID'), 200) !== active.sceneId) throw new SfProjectCopyError("/source_9d2a3fa272d78d6bc4fc9a1c", '互动场景已经变化。')
+      text(body.reason, new SfProjectCopyText("/source_8e7325b7ce7cd9d48a468f3e",'互动场景结束理由'), Number.POSITIVE_INFINITY)
       interruptChatNarrativeTriggerV1(state, event.sequence)
       active.status = 'ended'
       active.endedAtSequence = event.sequence
@@ -761,7 +762,7 @@ export function applyInteractionEvent(
     }
     case 'interaction.participant.joined': {
       const active = requireScene(state)
-      const participantKey = text(body.participantKey, '加入角色 key', 160)
+      const participantKey = text(body.participantKey, new SfProjectCopyText("/source_3c261821fa4e046c5031d721",'加入角色 key'), 160)
       requireParticipant(state, participantKey)
       if (active.activeParticipantKeys.includes(participantKey)) throw new SfProjectCopyError("/source_6f2144033ace74282d0c3a9c", '角色已经在当前场景中。')
       active.activeParticipantKeys.push(participantKey)
@@ -769,7 +770,7 @@ export function applyInteractionEvent(
     }
     case 'interaction.participant.left': {
       const active = requireScene(state)
-      const participantKey = text(body.participantKey, '离场角色 key', 160)
+      const participantKey = text(body.participantKey, new SfProjectCopyText("/source_84330362436943ab1cc47b26",'离场角色 key'), 160)
       if (!active.activeParticipantKeys.includes(participantKey)) throw new SfProjectCopyError("/source_5071574865ed3a735d0ce6e0", '角色不在当前场景中。')
       active.activeParticipantKeys = active.activeParticipantKeys.filter(key => key !== participantKey)
       break
@@ -777,7 +778,7 @@ export function applyInteractionEvent(
     case 'interaction.player.message.committed': {
       const active = requireScene(state)
       if (active.playerTurns >= active.maxTurns) throw new SfProjectCopyError("/source_537dfa63a3db0ba8e936afac", '当前互动场景已达到最大玩家回合数。')
-      const messageId = text(body.messageId, '互动消息 ID', 200)
+      const messageId = text(body.messageId, new SfProjectCopyText("/source_ee5ae65a19cf3c4030b702b5",'互动消息 ID'), 200)
       if (state.messages.some(item => item.messageId === messageId)) throw new SfProjectCopyError("/source_bdca6fb9e0be9367ff30b00f", '互动消息 ID 已使用。')
       state.messages.push({
         messageId,
@@ -786,7 +787,7 @@ export function applyInteractionEvent(
         ...(state.chatNarrative && body.playerAudienceVersion === 2 ? {playerConversation: body.audienceKeys == null ? 'present' as const : 'private' as const} : {}),
         speakerKey: state.playerKey,
         audienceKeys: playerMessageAudience(body, state),
-        text: text(body.text, '玩家互动消息', Number.POSITIVE_INFINITY),
+        text: text(body.text, new SfProjectCopyText("/source_0b96522d40593ad305230313",'玩家互动消息'), Number.POSITIVE_INFINITY),
         replyToSequence: null,
         supersededBySequence: null,
       })
@@ -816,18 +817,18 @@ export function applyInteractionEvent(
     case 'interaction.character.reply.committed': {
       if (state.chatNarrative) throw new SfProjectCopyError("/source_88c7d2464c0451e058a2d623", '叙事情境中的角色表达必须与后果通过行动候选一起提交。')
       const active = requireScene(state)
-      const speakerKey = text(body.speakerKey, '回复角色 key', 160)
+      const speakerKey = text(body.speakerKey, new SfProjectCopyText("/source_da774802eefdb6cb7deac729",'回复角色 key'), 160)
       if (!active.activeParticipantKeys.includes(speakerKey)) throw new SfProjectCopyError("/source_df3b37ab4349d59640ec5099", '回复角色不在当前场景中。')
-      const replyToSequence = integer(body.replyToSequence, '回复目标序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
+      const replyToSequence = integer(body.replyToSequence, new SfProjectCopyText("/source_ec02d00b18cc89bed5bae043",'回复目标序号'), Number.MIN_SAFE_INTEGER, event.sequence - 1)
       const target = state.messages.find(item => item.eventSequence === replyToSequence)
       if (!target || target.supersededBySequence != null || !visibleTo(target, speakerKey)) {
         throw new SfProjectCopyError("/source_6caadb097993127cd73884fe", '角色回复目标不存在、已替代或对角色不可见。')
       }
-      const messageId = text(body.messageId, '互动消息 ID', 200)
+      const messageId = text(body.messageId, new SfProjectCopyText("/source_ee5ae65a19cf3c4030b702b5",'互动消息 ID'), 200)
       if (state.messages.some(item => item.messageId === messageId)) throw new SfProjectCopyError("/source_bdca6fb9e0be9367ff30b00f", '互动消息 ID 已使用。')
       const supersedesSequence = body.supersedesSequence == null
         ? null
-        : integer(body.supersedesSequence, '替代回复序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
+        : integer(body.supersedesSequence, new SfProjectCopyText("/source_38f22e7391da888262cf8e65",'替代回复序号'), Number.MIN_SAFE_INTEGER, event.sequence - 1)
       const activeReplies = state.messages.filter(item => item.role === 'character'
         && item.speakerKey === speakerKey && item.replyToSequence === replyToSequence
         && item.supersededBySequence == null)
@@ -839,7 +840,7 @@ export function applyInteractionEvent(
         if (!superseded) throw new SfProjectCopyError("/source_82b9b048ca2323582e8de266", '待替代的角色回复无效。')
         superseded.supersededBySequence = event.sequence
       }
-      const budgetCost = integer(body.budgetCost ?? 0, '互动回复预算消耗', 0, 1_000_000)
+      const budgetCost = integer(body.budgetCost ?? 0, new SfProjectCopyText("/source_f2e2f7bda899be9290178acd",'互动回复预算消耗'), 0, 1_000_000)
       if (budgetCost > state.remainingDirectorBudget) throw new SfProjectCopyError("/source_6faa7696fd1c023d7ae8c343", '互动场景导演预算不足。')
       state.remainingDirectorBudget -= budgetCost
       const committed: InteractionRuntimeMessage = {
@@ -848,7 +849,7 @@ export function applyInteractionEvent(
         role: 'character',
         speakerKey,
         audienceKeys: parseAudience(body.audienceKeys, state),
-        text: text(body.text, '角色互动回复', Number.POSITIVE_INFINITY),
+        text: text(body.text, new SfProjectCopyText("/source_a794216a2bfc443a00da3649",'角色互动回复'), Number.POSITIVE_INFINITY),
         replyToSequence,
         supersededBySequence: null,
       }
@@ -857,8 +858,8 @@ export function applyInteractionEvent(
         if (!Array.isArray(body.disclosures)) throw new SfProjectCopyError("/source_49705a414025c9345fbb1bfa", '角色回复知识披露必须是数组。')
         for (const raw of body.disclosures) {
           if (!isObject(raw)) throw new SfProjectCopyError("/source_7bf68c8b3f208eff111d51e1", '角色回复知识披露必须是对象。')
-          const knowledgeKey = text(raw.knowledgeKey, '披露知识 key', 160)
-          const toParticipantKeys = strings(raw.toParticipantKeys, '披露知识接收者', 160)
+          const knowledgeKey = text(raw.knowledgeKey, new SfProjectCopyText("/source_6666a526552babfb4b449128",'披露知识 key'), 160)
+          const toParticipantKeys = strings(raw.toParticipantKeys, new SfProjectCopyText("/source_77da4374fa9e7ab5ed99de11",'披露知识接收者'), 160)
           if (toParticipantKeys.length === 0) throw new SfProjectCopyError("/source_288f0d209c8193bc34e6455c", '知识披露至少需要一名接收者。')
           applyKnowledgeDisclosure({
             state,
@@ -866,7 +867,7 @@ export function applyInteractionEvent(
             fromParticipantKey: speakerKey,
             toParticipantKeys,
             sourceEventSequence: event.sequence,
-            evidenceExcerpt: text(raw.evidenceExcerpt, '披露知识证据摘录', Number.POSITIVE_INFINITY),
+            evidenceExcerpt: text(raw.evidenceExcerpt, new SfProjectCopyText("/source_0672d7669f81d276eea73a4c",'披露知识证据摘录'), Number.POSITIVE_INFINITY),
             sourceMessage: committed,
           })
         }
@@ -874,22 +875,22 @@ export function applyInteractionEvent(
       break
     }
     case 'interaction.memory.proposed': {
-      const participantKey = text(body.participantKey, '记忆角色 key', 160)
+      const participantKey = text(body.participantKey, new SfProjectCopyText("/source_e7cd8a9e9cfa530d90bb5565",'记忆角色 key'), 160)
       requireParticipant(state, participantKey)
-      const memoryId = text(body.memoryId, '互动记忆 ID', 200)
+      const memoryId = text(body.memoryId, new SfProjectCopyText("/source_385005d22fd042ff2dfc0361",'互动记忆 ID'), 200)
       if (state.memories.some(item => item.memoryId === memoryId)) throw new SfProjectCopyError("/source_de955e9e106be39d26f37b82", '互动记忆 ID 已使用。')
-      const kind = text(body.kind, '互动记忆类型', 40) as InteractionMemoryKind
+      const kind = text(body.kind, new SfProjectCopyText("/source_19a46df884a1f304ea1ff7b5",'互动记忆类型'), 40) as InteractionMemoryKind
       if (!MEMORY_KINDS.has(kind)) throw new SfProjectCopyError("/source_8ba00ecf5d56bf67e4880559", '互动记忆类型无效。')
-      const sourceEventSequences = strings(body.sourceEventSequences, '互动记忆来源序号')
-        .map(item => integer(Number(item), '互动记忆来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1))
-      const evidenceExcerpt = text(body.evidenceExcerpt, '互动记忆证据摘录', Number.POSITIVE_INFINITY)
+      const sourceEventSequences = strings(body.sourceEventSequences, new SfProjectCopyText("/source_61e5814a73a7e79fe595e3b2",'互动记忆来源序号'))
+        .map(item => integer(Number(item), new SfProjectCopyText("/source_61e5814a73a7e79fe595e3b2",'互动记忆来源序号'), Number.MIN_SAFE_INTEGER, event.sequence - 1))
+      const evidenceExcerpt = text(body.evidenceExcerpt, new SfProjectCopyText("/source_e68e5d4586696e10a208b027",'互动记忆证据摘录'), Number.POSITIVE_INFINITY)
       requireEvidence(state, participantKey, sourceEventSequences, evidenceExcerpt)
       const proposed: InteractionRuntimeMemory = {
         memoryId,
         participantKey,
         kind,
-        content: text(body.content, '互动记忆内容', Number.POSITIVE_INFINITY),
-        importance: integer(body.importance, '互动记忆重要度', 0, 100),
+        content: text(body.content, new SfProjectCopyText("/source_1c5b5a3afd0a3d45346a8c5a",'互动记忆内容'), Number.POSITIVE_INFINITY),
+        importance: integer(body.importance, new SfProjectCopyText("/source_52309de2a27bdf75a57e5267",'互动记忆重要度'), 0, 100),
         sourceEventSequences,
         evidenceExcerpt,
         status: 'proposed',
@@ -905,7 +906,7 @@ export function applyInteractionEvent(
     case 'interaction.narrative.memory-control.changed':
     case 'interaction.narrative.memory.corrected': {
       if (event.actorKey !== state.playerKey) throw new SfProjectCopyError("/source_a31e61fbccb8424c0d2e2613", '记忆管理需要玩家明确操作。')
-      const memoryId = text(body.memoryId, '互动记忆 ID', 200)
+      const memoryId = text(body.memoryId, new SfProjectCopyText("/source_385005d22fd042ff2dfc0361",'互动记忆 ID'), 200)
       const target = state.memories.find(item => item.memoryId === memoryId)
       const allowedStatuses = event.type === 'interaction.narrative.memory.corrected' ? ['accepted', 'disabled', 'proposed'] : ['accepted', 'disabled']
       if (!target || !allowedStatuses.includes(target.status) || target.supersededByMemoryId != null) throw new SfProjectCopyError("/source_f0ee81521f532ed75634c782", '这条记忆已变化，不能继续本次管理操作。')
@@ -915,7 +916,7 @@ export function applyInteractionEvent(
         const source = state.messages.find(item => item.eventSequence === sequence)
         return !source || !visibleTo(source, state.playerKey) || !visibleTo(source, target.participantKey)
       })) throw new SfProjectCopyError("/source_6bbf6aeda8085f72b22ffe0d", '玩家不能管理来源不可见的角色记忆。')
-      text(body.reason, '记忆调整原因', Number.POSITIVE_INFINITY)
+      text(body.reason, new SfProjectCopyText("/source_f2507c035a2a968b57ab8eb0",'记忆调整原因'), Number.POSITIVE_INFINITY)
       if (event.type === 'interaction.narrative.memory-control.changed') {
         const action = body.action
         if ((action === 'pin' || action === 'unpin') && !state.chatNarrative) throw new SfProjectCopyError("/source_52b322d8e93f38c7c74ccb1f", '固定检索需要主动叙事聊天。')
@@ -934,11 +935,11 @@ export function applyInteractionEvent(
         } else throw new SfProjectCopyError("/source_ea2fbc2bc4a03ce246c45965", '记忆状态不支持本次调整。')
         target.decisionSequence = event.sequence
       } else {
-        const replacementId = text(body.replacementMemoryId, '修正记忆 ID', 200)
+        const replacementId = text(body.replacementMemoryId, new SfProjectCopyText("/source_86d37eab9d2ac5d5d056342a",'修正记忆 ID'), 200)
         if (state.memories.some(item => item.memoryId === replacementId)) throw new SfProjectCopyError("/source_f8c0d81e89f6ddf6e52d6976", '修正记忆 ID 已使用。')
-        const sourceEventSequences = strings(body.sourceEventSequences, '修正记忆来源序号')
-          .map(item => integer(Number(item), '修正记忆来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1))
-        const evidenceExcerpt = text(body.evidenceExcerpt, '修正记忆证据摘录', Number.POSITIVE_INFINITY)
+        const sourceEventSequences = strings(body.sourceEventSequences, new SfProjectCopyText("/source_694305315b6916e136802c46",'修正记忆来源序号'))
+          .map(item => integer(Number(item), new SfProjectCopyText("/source_694305315b6916e136802c46",'修正记忆来源序号'), Number.MIN_SAFE_INTEGER, event.sequence - 1))
+        const evidenceExcerpt = text(body.evidenceExcerpt, new SfProjectCopyText("/source_2b1d83cf3b0a21e0b0ae1dea",'修正记忆证据摘录'), Number.POSITIVE_INFINITY)
         const sources = requireEvidence(state, target.participantKey, sourceEventSequences, evidenceExcerpt)
         if (sources.some(source => !visibleTo(source, state.playerKey))) throw new SfProjectCopyError("/source_78e02b6ea38b66203ca82518", '修正记忆不能引用玩家不可见的消息。')
         if (target.status === 'proposed') {
@@ -948,7 +949,7 @@ export function applyInteractionEvent(
         // One event replaces the active entry at capacity. A disabled entry
         // stays disabled; correction is not an implicit re-enable operation.
         const {contentReview: _oldReview, ...prior} = target
-        state.memories.push({...prior, memoryId: replacementId, content: text(body.content, '修正记忆内容', Number.POSITIVE_INFINITY), status: target.status === 'proposed' ? 'accepted' : target.status,
+        state.memories.push({...prior, memoryId: replacementId, content: text(body.content, new SfProjectCopyText("/source_24dfae0cf5933b1619af1f5e",'修正记忆内容'), Number.POSITIVE_INFINITY), status: target.status === 'proposed' ? 'accepted' : target.status,
           sourceEventSequences, evidenceExcerpt, proposalSequence: event.sequence, decisionSequence: event.sequence,
           supersededByMemoryId: null, authorship: 'player-correction'})
         target.status = 'superseded'
@@ -959,7 +960,7 @@ export function applyInteractionEvent(
     }
     case 'interaction.memory.accepted':
     case 'interaction.memory.rejected': {
-      const memoryId = text(body.memoryId, '互动记忆 ID', 200)
+      const memoryId = text(body.memoryId, new SfProjectCopyText("/source_385005d22fd042ff2dfc0361",'互动记忆 ID'), 200)
       const target = state.memories.find(item => item.memoryId === memoryId)
       if (!target || target.status !== 'proposed') throw new SfProjectCopyError("/source_f2a35e3e05ccfe1b8d57f43b", '待处理的互动记忆提议不存在。')
       if (event.type === 'interaction.memory.accepted') {
@@ -975,8 +976,8 @@ export function applyInteractionEvent(
       break
     }
     case 'interaction.memory.superseded': {
-      const memoryId = text(body.memoryId, '旧互动记忆 ID', 200)
-      const supersededByMemoryId = text(body.supersededByMemoryId, '新互动记忆 ID', 200)
+      const memoryId = text(body.memoryId, new SfProjectCopyText("/source_ef32e5aa641039756801bcc0",'旧互动记忆 ID'), 200)
+      const supersededByMemoryId = text(body.supersededByMemoryId, new SfProjectCopyText("/source_ec82ed67053122bf4f822cb1",'新互动记忆 ID'), 200)
       const target = state.memories.find(item => item.memoryId === memoryId)
       const replacement = state.memories.find(item => item.memoryId === supersededByMemoryId)
       if (!target || target.status !== 'accepted' || !replacement || replacement.status !== 'accepted'
@@ -989,12 +990,12 @@ export function applyInteractionEvent(
       break
     }
     case 'interaction.knowledge.shared': {
-      const knowledgeKey = text(body.knowledgeKey, '共享知识 key', 160)
-      const fromParticipantKey = text(body.fromParticipantKey, '知识告知者', 160)
-      const toParticipantKeys = strings(body.toParticipantKeys, '知识接收者', 160)
+      const knowledgeKey = text(body.knowledgeKey, new SfProjectCopyText("/source_3c2901ef432f697857720c03",'共享知识 key'), 160)
+      const fromParticipantKey = text(body.fromParticipantKey, new SfProjectCopyText("/source_92339505a514f70f9cf02671",'知识告知者'), 160)
+      const toParticipantKeys = strings(body.toParticipantKeys, new SfProjectCopyText("/source_d5d59e8aa76ff076f2f3df8f",'知识接收者'), 160)
       if (toParticipantKeys.length === 0) throw new SfProjectCopyError("/source_c7148fbe1058d0eb9ad58360", '知识共享至少需要一名接收者。')
-      const sourceEventSequence = integer(body.sourceEventSequence, '知识共享来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
-      const evidenceExcerpt = text(body.evidenceExcerpt, '知识共享证据摘录', Number.POSITIVE_INFINITY)
+      const sourceEventSequence = integer(body.sourceEventSequence, new SfProjectCopyText("/source_88fd9c6a7f0af5941f50792a",'知识共享来源序号'), Number.MIN_SAFE_INTEGER, event.sequence - 1)
+      const evidenceExcerpt = text(body.evidenceExcerpt, new SfProjectCopyText("/source_2364a97d68e8a6c4c19db531",'知识共享证据摘录'), Number.POSITIVE_INFINITY)
       const sourceMessages = requireEvidence(state, fromParticipantKey, [sourceEventSequence], evidenceExcerpt)
       const sourceMessage = sourceMessages[0]
       applyKnowledgeDisclosure({
@@ -1009,22 +1010,22 @@ export function applyInteractionEvent(
       break
     }
     case 'interaction.relationship.changed': {
-      const fromParticipantKey = text(body.fromParticipantKey, '关系来源角色', 160)
-      const toParticipantKey = text(body.toParticipantKey, '关系目标角色', 160)
-      const dimensionKey = text(body.dimensionKey, '关系维度 key', 160)
+      const fromParticipantKey = text(body.fromParticipantKey, new SfProjectCopyText("/source_d9ad2e9c559c0837f7b8abb3",'关系来源角色'), 160)
+      const toParticipantKey = text(body.toParticipantKey, new SfProjectCopyText("/source_fc44bae346b6b14c038f1d49",'关系目标角色'), 160)
+      const dimensionKey = text(body.dimensionKey, new SfProjectCopyText("/source_cd926d8cb8addca3596d3ddb",'关系维度 key'), 160)
       requireParticipant(state, fromParticipantKey)
       if (toParticipantKey !== state.playerKey) requireParticipant(state, toParticipantKey)
       const target = state.relationships.find(item => relationshipKey(item)
         === relationshipKey({ fromParticipantKey, toParticipantKey, dimensionKey }))
       if (!target) throw new SfProjectCopyError("/source_ec5d241c19f912bafd392812", '待变化的关系维度不存在。')
-      const delta = finite(body.delta, '关系变化量', -1_000_000, 1_000_000)
+      const delta = finite(body.delta, new SfProjectCopyText("/source_c7d5d98a0ab3ec88f0d0949f",'关系变化量'), -1_000_000, 1_000_000)
       if (delta === 0) throw new SfProjectCopyError("/source_7b02c574ea727b5273852d20", '关系变化量不能为零。')
-      const sourceEventSequence = integer(body.sourceEventSequence, '关系变化来源序号', Number.MIN_SAFE_INTEGER, event.sequence - 1)
+      const sourceEventSequence = integer(body.sourceEventSequence, new SfProjectCopyText("/source_2657980cb8ae3fc87bfcda5e",'关系变化来源序号'), Number.MIN_SAFE_INTEGER, event.sequence - 1)
       const source = state.messages.find(item => item.eventSequence === sourceEventSequence)
       if (!source || source.supersededBySequence != null || !visibleTo(source, fromParticipantKey)) {
         throw new SfProjectCopyError("/source_296e04df4c2617a30f5abcff", '关系变化缺少该角色可见的真实互动依据。')
       }
-      const significantEventKey = nullableText(body.significantEventKey, '重大事件 key', 160)
+      const significantEventKey = nullableText(body.significantEventKey, new SfProjectCopyText("/source_59867811935ce7d5cba8c2da",'重大事件 key'), 160)
       if (Math.abs(delta) > target.largeChangeThreshold && !significantEventKey) {
         throw new SfProjectCopyError("/source_86aaddd59d9710c2efdde318", '大幅关系变化必须绑定明确的重大事件。')
       }
@@ -1042,19 +1043,19 @@ export function applyInteractionEvent(
         before,
         after,
         delta: actualDelta,
-        reason: text(body.reason, '关系变化理由', Number.POSITIVE_INFINITY),
-        ruleKey: text(body.ruleKey, '关系变化规则', 160),
+        reason: text(body.reason, new SfProjectCopyText("/source_5179afe21341da5f077826d6",'关系变化理由'), Number.POSITIVE_INFINITY),
+        ruleKey: text(body.ruleKey, new SfProjectCopyText("/source_dd727aa200d826212a1e3542",'关系变化规则'), 160),
         sourceEventSequence,
         significantEventKey,
       })
       break
     }
     case 'interaction.thread.opened': {
-      const threadKey = text(body.threadKey, '互动线索 key', 160)
+      const threadKey = text(body.threadKey, new SfProjectCopyText("/source_a9eb7d5fc8f43068b205768f",'互动线索 key'), 160)
       if (state.threads.some(item => item.threadKey === threadKey)) throw new SfProjectCopyError("/source_6b4259f61b24d54aded58479", '互动线索 key 已使用。')
       state.threads.push({
         threadKey,
-        title: text(body.title, '互动线索标题', 1_000),
+        title: text(body.title, new SfProjectCopyText("/source_953b2cfb3bba2b787204c132",'互动线索标题'), 1_000),
         status: 'open',
         openedSequence: event.sequence,
         resolvedSequence: null,
@@ -1062,10 +1063,10 @@ export function applyInteractionEvent(
       break
     }
     case 'interaction.thread.resolved': {
-      const threadKey = text(body.threadKey, '互动线索 key', 160)
+      const threadKey = text(body.threadKey, new SfProjectCopyText("/source_a9eb7d5fc8f43068b205768f",'互动线索 key'), 160)
       const target = state.threads.find(item => item.threadKey === threadKey)
       if (!target || target.status !== 'open') throw new SfProjectCopyError("/source_db5d88e77aa71a7267f558e3", '待解决的互动线索不存在。')
-      text(body.resolution, '互动线索解决说明', 2_000)
+      text(body.resolution, new SfProjectCopyText("/source_9a2f7fc5925296786b97d8ec",'互动线索解决说明'), 2_000)
       target.status = 'resolved'
       target.resolvedSequence = event.sequence
       break

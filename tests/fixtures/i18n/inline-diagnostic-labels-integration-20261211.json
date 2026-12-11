@@ -1,0 +1,6744 @@
+{
+  "schema": "storyforge.i18n.inline-diagnostic-labels-integration.v1",
+  "baseCommit": "0ee5c4f25745275136e4ae779fab7bb9e3c2c79b",
+  "sharedFoundationCommits": [
+    "7dba44eac",
+    "febc96b11"
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/lib/agent/skill-registry.ts",
+      "before": "6d3952fbc411de7e466033976651fe6c693e0a921551884c56f7073f1d6958fb",
+      "sha256": "88b9a1eb803a0d4ccb29a9259ee85ed795eeba466a0b9ff9f45821fc5cef37fd",
+      "newReaders": 7,
+      "bindings": [
+        {
+          "key": "/source_7b6952bee999d198fc592271",
+          "line": 6373,
+          "start": 304061,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6f0d8a33d4dd4ae9f8370855",
+          "line": 6374,
+          "start": 304195,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3c03a2381109f2ccfb7f1057",
+          "line": 6375,
+          "start": 304328,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5ca4f3850ccc331aaf8a257d",
+          "line": 6530,
+          "start": 315442,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_878a52fc5ff6a57d50b7b870",
+          "line": 6537,
+          "start": 316153,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_41ed52921661c7f0d68d9251",
+          "line": 6545,
+          "start": 316745,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_41ed52921661c7f0d68d9251",
+          "line": 6554,
+          "start": 317508,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertUniqueStringArray",
+          "parameter": "label"
+        },
+        {
+          "function": "fail",
+          "parameter": "part"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/character-interaction/runtime.ts",
+      "before": "0f3e02ee74dd97a01c161c93d69075d107a60b4598a1e5fd819e23daf7c4a0ab",
+      "sha256": "5eb6567f92f3b2947d4724a1ced4ebf43a1da786a46e60f3d9ddf34df9b0c05a",
+      "newReaders": 146,
+      "bindings": [
+        {
+          "key": "/source_3512eef87b33dc41c991959e",
+          "line": 109,
+          "start": 6277,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_babe25d6a0acab9d552078ee",
+          "line": 112,
+          "start": 6554,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9b9556de598661b7f366f157",
+          "line": 113,
+          "start": 6659,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a389a6b119f50b426ddb3eb2",
+          "line": 114,
+          "start": 6770,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_12f12ea1e21394bb49f667c9",
+          "line": 115,
+          "start": 6883,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e6bd56d60126f6564d39c2bb",
+          "line": 116,
+          "start": 7034,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6a64bf8347b9bdfdeb5a26ec",
+          "line": 122,
+          "start": 7346,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_76cc5411e7d7c4550830ea8b",
+          "line": 126,
+          "start": 7667,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_408a582db0d62c5ded786684",
+          "line": 129,
+          "start": 7903,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_551775ee0faf01d7207eb519",
+          "line": 130,
+          "start": 8008,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_46e67cfd14514dc61495a045",
+          "line": 131,
+          "start": 8121,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_35b914ab5bc0bdaa4d2f272d",
+          "line": 132,
+          "start": 8254,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_19cf48f1a5794754ef93716b",
+          "line": 133,
+          "start": 8381,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4281b3a68c7e7e6d0e589a85",
+          "line": 136,
+          "start": 8517,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_17c95eb50912e8843c869962",
+          "line": 137,
+          "start": 8677,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6c20cbb9ebb111699b34060f",
+          "line": 146,
+          "start": 9127,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3ce6170c08a0947851f2cf63",
+          "line": 148,
+          "start": 9245,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2f0774a8465efab30a2da158",
+          "line": 149,
+          "start": 9350,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bf3d7690b69afa5ab0977320",
+          "line": 150,
+          "start": 9457,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_97a80d4a9394f95055b95cfc",
+          "line": 151,
+          "start": 9568,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1b671e962e1c03d54f8997ee",
+          "line": 152,
+          "start": 9681,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d061168b9f466c7d69722891",
+          "line": 153,
+          "start": 9809,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_64b069925b860ee94a51c41d",
+          "line": 154,
+          "start": 9944,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_df642975bae00dbecfe547bc",
+          "line": 155,
+          "start": 10052,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cd09036194028ff867a0cf93",
+          "line": 156,
+          "start": 10182,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_388a5a5bf191683b06b0d72c",
+          "line": 157,
+          "start": 10314,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f13a3f20d8430ff0fdb91460",
+          "line": 159,
+          "start": 10470,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_549a66c5366e2c1b693138f4",
+          "line": 160,
+          "start": 10599,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5933d2e725f3839e28d30851",
+          "line": 161,
+          "start": 10713,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d3e6c3139a55519f4c768fd7",
+          "line": 162,
+          "start": 10845,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4a325628c19e46037128bc1b",
+          "line": 173,
+          "start": 11372,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4fc519aeb27acd2f1f826345",
+          "line": 175,
+          "start": 11523,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c1074276764eb3f611bb6514",
+          "line": 176,
+          "start": 11652,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_73ba4b9fbd850cfa473c06f6",
+          "line": 179,
+          "start": 11849,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f5c96121c6cb0de1d3d859d0",
+          "line": 180,
+          "start": 11987,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ee5ae65a19cf3c4030b702b5",
+          "line": 190,
+          "start": 12757,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a6c7e475c6845ad5e581696a",
+          "line": 191,
+          "start": 12880,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3dfefd1d2581c8efe080cdc7",
+          "line": 194,
+          "start": 13153,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e5ab1938a8a00b270a7c1952",
+          "line": 195,
+          "start": 13282,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c0db6df399ae272d710b4849",
+          "line": 196,
+          "start": 13383,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_8e3e30f41498bd393b151132",
+          "line": 199,
+          "start": 13581,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_43e030aeb2a7c7a09284427a",
+          "line": 202,
+          "start": 13795,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f95701c08dc76ac021243360",
+          "line": 211,
+          "start": 14305,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ab239a2b382a4a591d663a8c",
+          "line": 212,
+          "start": 14428,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_13f94d887ffb257246501555",
+          "line": 213,
+          "start": 14535,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_df951eb5211732e785b788fd",
+          "line": 215,
+          "start": 14684,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_398f94f5d4ba0b4ee3af3d1e",
+          "line": 216,
+          "start": 14822,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_385005d22fd042ff2dfc0361",
+          "line": 229,
+          "start": 15815,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4cf2562aa6ad389e834f4153",
+          "line": 230,
+          "start": 15937,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1c5b5a3afd0a3d45346a8c5a",
+          "line": 232,
+          "start": 16054,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_52309de2a27bdf75a57e5267",
+          "line": 233,
+          "start": 16191,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_61e5814a73a7e79fe595e3b2",
+          "line": 234,
+          "start": 16331,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_61e5814a73a7e79fe595e3b2",
+          "line": 235,
+          "start": 16442,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e68e5d4586696e10a208b027",
+          "line": 236,
+          "start": 16588,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_52592b19ef52d435de8a0939",
+          "line": 238,
+          "start": 16751,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7b476b9146fde636b48be69b",
+          "line": 241,
+          "start": 16953,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_de3e421cbd600945ff81c6eb",
+          "line": 242,
+          "start": 17116,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ba60516c5f3ea31aed83570e",
+          "line": 251,
+          "start": 17703,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4269bbc1a3d3b949a8433f2e",
+          "line": 252,
+          "start": 17832,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d9ad2e9c559c0837f7b8abb3",
+          "line": 254,
+          "start": 17984,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fc44bae346b6b14c038f1d49",
+          "line": 255,
+          "start": 18109,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cd926d8cb8addca3596d3ddb",
+          "line": 256,
+          "start": 18226,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fb9aebde8fdfff6f4c314d66",
+          "line": 257,
+          "start": 18331,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2a50f3ba0ebb2c47cff7f3dd",
+          "line": 260,
+          "start": 18462,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f002a617591ff2944dcc4814",
+          "line": 261,
+          "start": 18607,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a08577b01492e7bd48debfa9",
+          "line": 262,
+          "start": 18760,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6c62982b591487da6a5d53a8",
+          "line": 269,
+          "start": 19104,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_98bb0d35282a612d4eab2e4d",
+          "line": 270,
+          "start": 19253,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_48bb2d96c2520e21bada82d9",
+          "line": 271,
+          "start": 19380,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_002e1d72aaad774b04342efd",
+          "line": 272,
+          "start": 19499,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_07cbe460b882da3bdeabf1a7",
+          "line": 273,
+          "start": 19606,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_28c0ee365f956962fc07a839",
+          "line": 274,
+          "start": 19729,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c7d5d98a0ab3ec88f0d0949f",
+          "line": 275,
+          "start": 19852,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5179afe21341da5f077826d6",
+          "line": 276,
+          "start": 19974,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_dd727aa200d826212a1e3542",
+          "line": 277,
+          "start": 20102,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2657980cb8ae3fc87bfcda5e",
+          "line": 278,
+          "start": 20236,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_59867811935ce7d5cba8c2da",
+          "line": 279,
+          "start": 20397,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a9eb7d5fc8f43068b205768f",
+          "line": 288,
+          "start": 20863,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_953b2cfb3bba2b787204c132",
+          "line": 289,
+          "start": 20968,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7f2d99c5d35f0dfa892cf544",
+          "line": 291,
+          "start": 21106,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1e63ec871c15fbea42c93c92",
+          "line": 294,
+          "start": 21308,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_062ddd36f54c01ec3dae8d62",
+          "line": 534,
+          "start": 40292,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_99c94a41eabcb8a8e11b83ae",
+          "line": 545,
+          "start": 40957,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7575ebb020574398337388ec",
+          "line": 546,
+          "start": 41098,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3512eef87b33dc41c991959e",
+          "line": 548,
+          "start": 41241,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_dabfa649bbfd3f8d21085a79",
+          "line": 549,
+          "start": 41376,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ee5ae65a19cf3c4030b702b5",
+          "line": 550,
+          "start": 41508,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_385005d22fd042ff2dfc0361",
+          "line": 551,
+          "start": 41636,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a9eb7d5fc8f43068b205768f",
+          "line": 552,
+          "start": 41764,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6f2b5d90c93176a58b1e2c51",
+          "line": 553,
+          "start": 41892,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ba4fdb59686f4cde07608881",
+          "line": 583,
+          "start": 43547,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3d2fdb4cac561aa6213a3a69",
+          "line": 584,
+          "start": 43671,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f85fbec7a942553e40c52f80",
+          "line": 585,
+          "start": 43793,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e5ab1938a8a00b270a7c1952",
+          "line": 632,
+          "start": 46190,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4a325628c19e46037128bc1b",
+          "line": 705,
+          "start": 50240,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3ce6170c08a0947851f2cf63",
+          "line": 706,
+          "start": 50357,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4a325628c19e46037128bc1b",
+          "line": 753,
+          "start": 53054,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_8e7325b7ce7cd9d48a468f3e",
+          "line": 754,
+          "start": 53250,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3c261821fa4e046c5031d721",
+          "line": 765,
+          "start": 53768,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_84330362436943ab1cc47b26",
+          "line": 773,
+          "start": 54249,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ee5ae65a19cf3c4030b702b5",
+          "line": 781,
+          "start": 54863,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0b96522d40593ad305230313",
+          "line": 790,
+          "start": 55489,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_da774802eefdb6cb7deac729",
+          "line": 820,
+          "start": 58554,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ec02d00b18cc89bed5bae043",
+          "line": 822,
+          "start": 58832,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ee5ae65a19cf3c4030b702b5",
+          "line": 827,
+          "start": 59279,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_38f22e7391da888262cf8e65",
+          "line": 831,
+          "start": 59626,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f2e2f7bda899be9290178acd",
+          "line": 843,
+          "start": 60536,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a794216a2bfc443a00da3649",
+          "line": 852,
+          "start": 61055,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6666a526552babfb4b449128",
+          "line": 861,
+          "start": 61636,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_77da4374fa9e7ab5ed99de11",
+          "line": 862,
+          "start": 61778,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0672d7669f81d276eea73a4c",
+          "line": 870,
+          "start": 62242,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e7cd8a9e9cfa530d90bb5565",
+          "line": 878,
+          "start": 62523,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_385005d22fd042ff2dfc0361",
+          "line": 880,
+          "start": 62689,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_19a46df884a1f304ea1ff7b5",
+          "line": 882,
+          "start": 62946,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_61e5814a73a7e79fe595e3b2",
+          "line": 884,
+          "start": 63226,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_61e5814a73a7e79fe595e3b2",
+          "line": 885,
+          "start": 63339,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e68e5d4586696e10a208b027",
+          "line": 886,
+          "start": 63512,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1c5b5a3afd0a3d45346a8c5a",
+          "line": 892,
+          "start": 63835,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_52309de2a27bdf75a57e5267",
+          "line": 893,
+          "start": 63975,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_385005d22fd042ff2dfc0361",
+          "line": 909,
+          "start": 64874,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f2507c035a2a968b57ab8eb0",
+          "line": 919,
+          "start": 65924,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_86d37eab9d2ac5d5d056342a",
+          "line": 938,
+          "start": 67689,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_694305315b6916e136802c46",
+          "line": 940,
+          "start": 67990,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_694305315b6916e136802c46",
+          "line": 941,
+          "start": 68105,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2b1d83cf3b0a21e0b0ae1dea",
+          "line": 942,
+          "start": 68280,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_24dfae0cf5933b1619af1f5e",
+          "line": 952,
+          "start": 69322,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_385005d22fd042ff2dfc0361",
+          "line": 963,
+          "start": 69962,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ef32e5aa641039756801bcc0",
+          "line": 979,
+          "start": 70922,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ec82ed67053122bf4f822cb1",
+          "line": 980,
+          "start": 71064,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3c2901ef432f697857720c03",
+          "line": 993,
+          "start": 71864,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_92339505a514f70f9cf02671",
+          "line": 994,
+          "start": 72002,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d5d59e8aa76ff076f2f3df8f",
+          "line": 995,
+          "start": 72138,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_88fd9c6a7f0af5941f50792a",
+          "line": 997,
+          "start": 72403,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2364a97d68e8a6c4c19db531",
+          "line": 998,
+          "start": 72575,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d9ad2e9c559c0837f7b8abb3",
+          "line": 1013,
+          "start": 73184,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fc44bae346b6b14c038f1d49",
+          "line": 1014,
+          "start": 73316,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cd926d8cb8addca3596d3ddb",
+          "line": 1015,
+          "start": 73440,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c7d5d98a0ab3ec88f0d0949f",
+          "line": 1021,
+          "start": 73959,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2657980cb8ae3fc87bfcda5e",
+          "line": 1023,
+          "start": 74219,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_59867811935ce7d5cba8c2da",
+          "line": 1028,
+          "start": 74706,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5179afe21341da5f077826d6",
+          "line": 1046,
+          "start": 75572,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_dd727aa200d826212a1e3542",
+          "line": 1047,
+          "start": 75703,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a9eb7d5fc8f43068b205768f",
+          "line": 1054,
+          "start": 75947,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_953b2cfb3bba2b787204c132",
+          "line": 1058,
+          "start": 76250,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a9eb7d5fc8f43068b205768f",
+          "line": 1066,
+          "start": 76536,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9a2f7fc5925296786b97d8ec",
+          "line": 1069,
+          "start": 76845,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "text",
+          "parameter": "label"
+        },
+        {
+          "function": "nullableText",
+          "parameter": "label"
+        },
+        {
+          "function": "integer",
+          "parameter": "label"
+        },
+        {
+          "function": "finite",
+          "parameter": "label"
+        },
+        {
+          "function": "strings",
+          "parameter": "label"
+        },
+        {
+          "function": "optionalStrings",
+          "parameter": "label"
+        },
+        {
+          "function": "assertUnique",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/ttrpg/runtime-state.ts",
+      "before": "318f578654812ee3ba36bb80d216a002a90486ddd5ab6e01cb2e89c73dea92d0",
+      "sha256": "7910e1648f15479698a5cac1f9387e45a717d5ff450ec63a6665470212cc9a47",
+      "newReaders": 71,
+      "bindings": [
+        {
+          "key": "/source_3b4041d92f222370be75bfd2",
+          "line": 41,
+          "start": 3278,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ad8eb85c93fbb11622546acc",
+          "line": 73,
+          "start": 4793,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2920619abe880e5c55bf57bd",
+          "line": 108,
+          "start": 5969,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_854cd53c6ae4a64e7c153422",
+          "line": 147,
+          "start": 7837,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2afbf8853c020b5f0c6a82f7",
+          "line": 388,
+          "start": 16894,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0f6a36092435dc024775282f",
+          "line": 665,
+          "start": 26322,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_66403fa31a6fb51ef35f7d1a",
+          "line": 666,
+          "start": 26440,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a682d0f65a78855d6bc85a4b",
+          "line": 667,
+          "start": 26554,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_97aa63502509ee827e667985",
+          "line": 670,
+          "start": 26693,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_df10d2564cf4b3fc7dc4b897",
+          "line": 673,
+          "start": 26822,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_eb82622d125f3ecbcd533ae3",
+          "line": 682,
+          "start": 27250,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_195e5c50ea3a23531a0339ae",
+          "line": 763,
+          "start": 29543,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_66ee6da38a8b54bb54689a88",
+          "line": 764,
+          "start": 29672,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c585b4263f16d503e5e9e475",
+          "line": 765,
+          "start": 29785,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_45f6381a67cebe85f7a4843e",
+          "line": 766,
+          "start": 29898,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a5de0ce9347be8ac2908af57",
+          "line": 1182,
+          "start": 45417,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a195d2238a71ceb2678d9f68",
+          "line": 1203,
+          "start": 46489,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_862cfce49d4c75c631b3f435",
+          "line": 1204,
+          "start": 46614,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e80278e119e523a7eb8179e8",
+          "line": 1205,
+          "start": 46731,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6740e43177722be36f6ecc40",
+          "line": 1206,
+          "start": 46844,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a1c996b0daf6610e47a6be1b",
+          "line": 1207,
+          "start": 46959,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_21d96c22c19c6323f4f79041",
+          "line": 1208,
+          "start": 47070,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0d1c4c512436bea575693c58",
+          "line": 1319,
+          "start": 50984,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_92605b3ae7b10d81016c71fd",
+          "line": 1518,
+          "start": 58508,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_451556f35ebe58bfcaa22fae",
+          "line": 1539,
+          "start": 59488,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3ff3197187c0482676dc978f",
+          "line": 1584,
+          "start": 61423,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_78a05a9116438490cff9d7f8",
+          "line": 2188,
+          "start": 85458,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_a34491445cb3be8cdf3c4616",
+          "line": 2193,
+          "start": 85706,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_906aa0f6884dc700e7736eae",
+          "line": 2473,
+          "start": 96708,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b004add9b313e015997e7732",
+          "line": 2741,
+          "start": 106822,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_334212cd103f6bd8ba29ae1c",
+          "line": 2764,
+          "start": 107695,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_084f529c6d2f8783fdf5b360",
+          "line": 2766,
+          "start": 107881,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c4bd605a521a7696daeb74c0",
+          "line": 2778,
+          "start": 108260,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a58903089242b61f0f071624",
+          "line": 2783,
+          "start": 108490,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_842c53ed606e59050af89eda",
+          "line": 2797,
+          "start": 109086,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_062c2ddfc1a989ed6d9ea8d8",
+          "line": 2801,
+          "start": 109272,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b51901436060ccf036e74b48",
+          "line": 2805,
+          "start": 109458,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b1198b253506b3f15969da72",
+          "line": 2809,
+          "start": 109752,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d7808ad702060f874f49a165",
+          "line": 2814,
+          "start": 109985,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_59b7901c6591494e8dd0ddfc",
+          "line": 2837,
+          "start": 110744,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5e5d8fcbe24ec5b2566e558d",
+          "line": 2838,
+          "start": 110867,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e99137fbfab8754bcf66a3a7",
+          "line": 2839,
+          "start": 110983,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_88695aec9c0480c5b9f5dacf",
+          "line": 2841,
+          "start": 111191,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_90c0b0bc39dd49b1e639312d",
+          "line": 2863,
+          "start": 111958,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1909a53f52c1bf74c8a8da12",
+          "line": 2864,
+          "start": 112069,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1e7418846911c2bdfa69f214",
+          "line": 2868,
+          "start": 112326,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_32265450c39c72c5688a4f0f",
+          "line": 2872,
+          "start": 112527,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9dd438edf0cfac060c0a6e38",
+          "line": 2873,
+          "start": 112647,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4bc9b163fc8d7246c28540dd",
+          "line": 2898,
+          "start": 113505,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_35c61d062572bf42e3f3f43e",
+          "line": 2900,
+          "start": 113691,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a0f39a9ee693b6b9afc13906",
+          "line": 2903,
+          "start": 113842,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_68435dc1c265d5915097d9bc",
+          "line": 2909,
+          "start": 114099,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e095e93018a2ee02d966ab1f",
+          "line": 2913,
+          "start": 114274,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a7a07ecfcea40475a023f487",
+          "line": 2940,
+          "start": 115277,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6d4ec1f622fefd0c813e40d9",
+          "line": 2945,
+          "start": 115553,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cacf15b0b1346954fd054fa8",
+          "line": 2947,
+          "start": 115694,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a029c17deeef657f9e0f8e58",
+          "line": 2951,
+          "start": 115971,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_62f86f360248bfbc6a6f64bd",
+          "line": 2952,
+          "start": 116097,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b1704a657bf1292ab8ce27fb",
+          "line": 2970,
+          "start": 116704,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4bc3647dafe353feb0967c46",
+          "line": 3006,
+          "start": 118445,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_334212cd103f6bd8ba29ae1c",
+          "line": 3011,
+          "start": 118886,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2faa3b1920174e1ba851e626",
+          "line": 3012,
+          "start": 119014,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b1198b253506b3f15969da72",
+          "line": 3013,
+          "start": 119131,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_59b7901c6591494e8dd0ddfc",
+          "line": 3014,
+          "start": 119245,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_90c0b0bc39dd49b1e639312d",
+          "line": 3015,
+          "start": 119370,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4bc9b163fc8d7246c28540dd",
+          "line": 3016,
+          "start": 119494,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a7a07ecfcea40475a023f487",
+          "line": 3017,
+          "start": 119626,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cc83a08c6b7c067f95c88ec8",
+          "line": 3162,
+          "start": 125257,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cc83a08c6b7c067f95c88ec8",
+          "line": 3172,
+          "start": 125735,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ee194856db1233d1204b5db2",
+          "line": 3184,
+          "start": 126119,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_655daff54ee2208b822d8a9e",
+          "line": 3196,
+          "start": 126509,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "stable",
+          "parameter": "label"
+        },
+        {
+          "function": "stable",
+          "parameter": "label"
+        },
+        {
+          "function": "toKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "itemSnapshot",
+          "parameter": "label"
+        },
+        {
+          "function": "longCampaignKey",
+          "parameter": "label"
+        },
+        {
+          "function": "longCampaignText",
+          "parameter": "label"
+        },
+        {
+          "function": "unique",
+          "parameter": "label"
+        },
+        {
+          "function": "key",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/open-world/runtime-memory.ts",
+      "before": "e954c0f1348bdebf536e6a86e52ee2fa0eed17d22e50fea6916848f6e6bcdfac",
+      "sha256": "3867fed436222a212410e894b276526415c4698819601c7ec2660793406ea91a",
+      "newReaders": 59,
+      "bindings": [
+        {
+          "key": "/source_b640652947398f01155599e8",
+          "line": 153,
+          "start": 5560,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_796063870bb67365548d1676",
+          "line": 161,
+          "start": 6058,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_b4ca52f044d53279bba2a7f2",
+          "line": 166,
+          "start": 6351,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_a02a101b9f8d52b5699a36a8",
+          "line": 168,
+          "start": 6607,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0304db48f782d874b2187b53",
+          "line": 173,
+          "start": 6945,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_0b72064d57efa740d6d04a1f",
+          "line": 175,
+          "start": 7272,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_7f039c11a031e6ab37de339b",
+          "line": 178,
+          "start": 7547,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_b319619dcd3e8255d01d6ea1",
+          "line": 183,
+          "start": 7856,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_80cfdf3a65ca37e57046e53a",
+          "line": 185,
+          "start": 8131,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_13b508782c35060e041e5998",
+          "line": 190,
+          "start": 8503,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 199,
+          "start": 8891,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_42fb0f3666edf47ae7d61ec2",
+          "line": 201,
+          "start": 9032,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_48c689f62e3fe2c5e092d70f",
+          "line": 211,
+          "start": 9376,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_8be09afb84d4391a0b02c3d5",
+          "line": 212,
+          "start": 9500,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1cc79f4b99b3c3712ab983a4",
+          "line": 213,
+          "start": 9683,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d1dc69922a142f1e7076ed47",
+          "line": 230,
+          "start": 10546,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_2bb00d7b73254ee372ac411e",
+          "line": 239,
+          "start": 11124,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ac2aea619a191f7bde4e4e03",
+          "line": 242,
+          "start": 11382,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1d358a193482b07ce81e1ce6",
+          "line": 250,
+          "start": 11911,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c666c1738c89ed6397215a1b",
+          "line": 253,
+          "start": 12101,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ae8548b4d938828e7d97dfbb",
+          "line": 258,
+          "start": 12481,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_8ca5a66c6f48f3062263b215",
+          "line": 265,
+          "start": 13211,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d2825724c3940a358cb710f2",
+          "line": 267,
+          "start": 13378,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2a12c804e8be370238a5e4f1",
+          "line": 269,
+          "start": 13591,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_12daf062ea149df2be1c0eff",
+          "line": 283,
+          "start": 14099,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d2825724c3940a358cb710f2",
+          "line": 298,
+          "start": 14682,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a591fda04c2f77388fae3cb4",
+          "line": 308,
+          "start": 15166,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_a591fda04c2f77388fae3cb4",
+          "line": 316,
+          "start": 15765,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_88b08ab5f728c087c0fa97ef",
+          "line": 324,
+          "start": 16387,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_481923199c118bc167c70b8c",
+          "line": 332,
+          "start": 16908,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_7a3ef58bc6540dddddd161b6",
+          "line": 340,
+          "start": 17239,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e4914ef6e0af7de243a8ac3a",
+          "line": 352,
+          "start": 17725,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a07e06226be8d56dec39fb4a",
+          "line": 356,
+          "start": 18095,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4c0afd9754262f883bab9860",
+          "line": 364,
+          "start": 18608,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_dc3d49cc9da3f20916bdd602",
+          "line": 369,
+          "start": 19065,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9ae196212576742c324cdf49",
+          "line": 374,
+          "start": 19366,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9a039739522905f1c1497d9c",
+          "line": 375,
+          "start": 19550,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_58dc26f2adf70a665ccb3e04",
+          "line": 378,
+          "start": 19821,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_62d74ad2a5846db8104b4648",
+          "line": 399,
+          "start": 21334,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d11582844d4199e07753390b",
+          "line": 403,
+          "start": 21636,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_b75ae5610ec30872370c80aa",
+          "line": 432,
+          "start": 22772,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_814184d8020f633facf628da",
+          "line": 435,
+          "start": 23055,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cd6850ae1c554226fa9d2680",
+          "line": 438,
+          "start": 23359,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bf46897cc21b64bd39aa22cc",
+          "line": 440,
+          "start": 23563,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cd0caa765fe8e6f0ce422971",
+          "line": 443,
+          "start": 23846,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_76b30d9643886bb9d6bb54b7",
+          "line": 445,
+          "start": 24069,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5832c1b9b8f24fd2ea5364d1",
+          "line": 454,
+          "start": 24640,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6d8ca40cffe5ee38a62d2415",
+          "line": 459,
+          "start": 24865,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2d1a429161f7cd905434072c",
+          "line": 516,
+          "start": 27246,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_45bc13352ad6d5f4cd0160d1",
+          "line": 524,
+          "start": 27899,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2d6cf07c34ce39c7a04ce877",
+          "line": 535,
+          "start": 28906,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_830a5d83b2d6e49b7f3a56bf",
+          "line": 546,
+          "start": 29622,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e6a97c9270ccb2637963c2c3",
+          "line": 550,
+          "start": 29992,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d7f5b94e6596a96c14777925",
+          "line": 553,
+          "start": 30244,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c7107cf69fd033eff47d9b33",
+          "line": 556,
+          "start": 30517,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c34360aa3b13e5cabdcab889",
+          "line": 600,
+          "start": 32885,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d283d14b8a7b7fe6849cdb7b",
+          "line": 622,
+          "start": 33867,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d12cf7e7db99c29c5f5c321",
+          "line": 634,
+          "start": 34335,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d86b4bf03faa753d587ffe2",
+          "line": 685,
+          "start": 36970,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "code"
+        },
+        {
+          "function": "fail",
+          "parameter": "message"
+        },
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "exact",
+          "parameter": "label"
+        },
+        {
+          "function": "text",
+          "parameter": "label"
+        },
+        {
+          "function": "keys",
+          "parameter": "label"
+        },
+        {
+          "function": "sequences",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/open-world/runtime-dialogue.ts",
+      "before": "f9915ce12ec3d5dc55565227802e8119d60548239f798897f9d639d8b3d2d8b7",
+      "sha256": "3cf4fc65a032a837663d9381f7b172740a36df32304f39147a1f6d37dbe2b561",
+      "newReaders": 35,
+      "bindings": [
+        {
+          "key": "/source_b640652947398f01155599e8",
+          "line": 156,
+          "start": 5429,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_796063870bb67365548d1676",
+          "line": 164,
+          "start": 5927,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_80dda56f7e074229af386dc6",
+          "line": 170,
+          "start": 6312,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_c0c5b8ccd91d46e62e0b030c",
+          "line": 172,
+          "start": 6618,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_7e7eeb00daee2752b4b9d4fa",
+          "line": 173,
+          "start": 6818,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_0304db48f782d874b2187b53",
+          "line": 178,
+          "start": 7219,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_0b72064d57efa740d6d04a1f",
+          "line": 180,
+          "start": 7546,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_65438554f1976c7cb6451bdc",
+          "line": 183,
+          "start": 7817,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 192,
+          "start": 8194,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_42fb0f3666edf47ae7d61ec2",
+          "line": 194,
+          "start": 8335,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ab93b964f63c93cc92dee986",
+          "line": 204,
+          "start": 8696,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_af78914b373d290f18a1b2b1",
+          "line": 205,
+          "start": 8815,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_48c2a14bd4aaedfff02f71b3",
+          "line": 206,
+          "start": 8978,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_285ef752231828828d1f7816",
+          "line": 207,
+          "start": 9130,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7a9e035309dccbf4ec03cc1d",
+          "line": 226,
+          "start": 10166,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_61e21b0694f7d7992db3974c",
+          "line": 232,
+          "start": 10632,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_6542e9c8ebeba12c74a7ac57",
+          "line": 236,
+          "start": 11031,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_a41e1cff3796bd040a9d5350",
+          "line": 241,
+          "start": 11476,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_914266e5acc7381f7d5c4e21",
+          "line": 251,
+          "start": 11927,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_644e61763ce55a7d9a15ae4c",
+          "line": 255,
+          "start": 12301,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b47cc4937b1abe5b5a3f8476",
+          "line": 264,
+          "start": 12824,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d614961590ff214bee9e79bd",
+          "line": 267,
+          "start": 13099,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2e834e5fa063d9d6917e4fbd",
+          "line": 273,
+          "start": 13414,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0e08674d50bd510c183a9635",
+          "line": 317,
+          "start": 15495,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b95fedfdc61494eda6a6b7af",
+          "line": 318,
+          "start": 15637,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e645600fd2b6225971674447",
+          "line": 322,
+          "start": 16003,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bb6c898878d44b0d5fc6cb00",
+          "line": 323,
+          "start": 16171,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_55e252a2bbb4227f4b03bf5a",
+          "line": 324,
+          "start": 16341,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_80d02cb1883baf153ca208df",
+          "line": 330,
+          "start": 16733,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bdac1a7c4dededa4fc2874cd",
+          "line": 390,
+          "start": 18762,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_003c45df547c6650b673c850",
+          "line": 427,
+          "start": 20376,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_914266e5acc7381f7d5c4e21",
+          "line": 428,
+          "start": 20575,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c34360aa3b13e5cabdcab889",
+          "line": 429,
+          "start": 20711,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d12cf7e7db99c29c5f5c321",
+          "line": 441,
+          "start": 21271,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c175df6c178ebbb2e6234b1f",
+          "line": 510,
+          "start": 24185,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "code"
+        },
+        {
+          "function": "fail",
+          "parameter": "message"
+        },
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "exact",
+          "parameter": "label"
+        },
+        {
+          "function": "normalizedText",
+          "parameter": "label"
+        },
+        {
+          "function": "stableKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/open-world/runtime-quest-packaging.ts",
+      "before": "c8d1388d12002f28921294ca0f97aed6536e073a5f6bd54b874535d509db63ad",
+      "sha256": "c7083c9a398bcdc2c4a52b58623726d581d8602cc41a028eb381a4db8db23fa2",
+      "newReaders": 35,
+      "bindings": [
+        {
+          "key": "/source_b640652947398f01155599e8",
+          "line": 148,
+          "start": 5049,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_796063870bb67365548d1676",
+          "line": 156,
+          "start": 5547,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_b4ca52f044d53279bba2a7f2",
+          "line": 161,
+          "start": 5840,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_3a438de98f17e35a12e27336",
+          "line": 163,
+          "start": 6107,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_a02a101b9f8d52b5699a36a8",
+          "line": 168,
+          "start": 6482,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0304db48f782d874b2187b53",
+          "line": 173,
+          "start": 6822,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_65438554f1976c7cb6451bdc",
+          "line": 175,
+          "start": 7208,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 184,
+          "start": 7585,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_42fb0f3666edf47ae7d61ec2",
+          "line": 186,
+          "start": 7726,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6d8b37e5d71e4e397b81a387",
+          "line": 196,
+          "start": 8101,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_af78914b373d290f18a1b2b1",
+          "line": 197,
+          "start": 8234,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7b00da27ca44d5268dccfe08",
+          "line": 213,
+          "start": 9055,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7b00da27ca44d5268dccfe08",
+          "line": 220,
+          "start": 9573,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3af962f61565c6375b0411db",
+          "line": 222,
+          "start": 9805,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a02a101b9f8d52b5699a36a8",
+          "line": 224,
+          "start": 10048,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_4543fdabb7641cef624bdab7",
+          "line": 226,
+          "start": 10271,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a02a101b9f8d52b5699a36a8",
+          "line": 228,
+          "start": 10599,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_632957d54f50b877fa582b0c",
+          "line": 232,
+          "start": 10899,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_887b8efedceafd75a3f9e364",
+          "line": 304,
+          "start": 13639,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_340e0e5db47d1cf781f00365",
+          "line": 306,
+          "start": 13825,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f46c645d4d258003c13a8f71",
+          "line": 319,
+          "start": 14428,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_11b43e0058b3d8f9574607af",
+          "line": 342,
+          "start": 15972,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bcbec581cfc37d16e2f2abb2",
+          "line": 432,
+          "start": 20314,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b5b50caeddbc056794d4bfb5",
+          "line": 444,
+          "start": 20911,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bfa5e59e77003300c7f0d6b3",
+          "line": 445,
+          "start": 21046,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fdcd0a8c9fabb9a2fa14f282",
+          "line": 461,
+          "start": 21581,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fe4b7dc3a780a0444882968b",
+          "line": 464,
+          "start": 21751,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2204a464b21292c04449d68b",
+          "line": 468,
+          "start": 22025,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5c5ba29242f6976f73cb039e",
+          "line": 471,
+          "start": 22277,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2fedd77657568f3f9bf4c073",
+          "line": 473,
+          "start": 22486,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3e613fc29ce4afd6c3033899",
+          "line": 479,
+          "start": 22882,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ab268a6b383d67615c8db9ef",
+          "line": 543,
+          "start": 25612,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c34360aa3b13e5cabdcab889",
+          "line": 611,
+          "start": 29402,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d12cf7e7db99c29c5f5c321",
+          "line": 617,
+          "start": 29735,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_541520f93cb0e602091c5e0a",
+          "line": 678,
+          "start": 32501,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "code"
+        },
+        {
+          "function": "fail",
+          "parameter": "message"
+        },
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "exact",
+          "parameter": "label"
+        },
+        {
+          "function": "text",
+          "parameter": "label"
+        },
+        {
+          "function": "stableKey",
+          "parameter": "label"
+        },
+        {
+          "function": "stableKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 1
+    },
+    {
+      "path": "src/lib/open-world/runtime-intent.ts",
+      "before": "40300f2c3e8bd916510fa9c423b9c25f1ab0aa77552298045e91ea2c74b97fd5",
+      "sha256": "a45b5f5bb4ec8c2aab0303bba6c42d03272e1f422b0579e8042013f6a55552f6",
+      "newReaders": 39,
+      "bindings": [
+        {
+          "key": "/source_b640652947398f01155599e8",
+          "line": 162,
+          "start": 5733,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_796063870bb67365548d1676",
+          "line": 170,
+          "start": 6231,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_80dda56f7e074229af386dc6",
+          "line": 176,
+          "start": 6606,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_7e7eeb00daee2752b4b9d4fa",
+          "line": 178,
+          "start": 6927,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_d17b4993dc30bc8d7185d924",
+          "line": 183,
+          "start": 7293,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0b72064d57efa740d6d04a1f",
+          "line": 185,
+          "start": 7567,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_65438554f1976c7cb6451bdc",
+          "line": 188,
+          "start": 7838,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 197,
+          "start": 8215,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_42fb0f3666edf47ae7d61ec2",
+          "line": 199,
+          "start": 8356,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_17923feb46d60857ecc0fed6",
+          "line": 209,
+          "start": 8724,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_af78914b373d290f18a1b2b1",
+          "line": 211,
+          "start": 8916,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_537dca66b0f215066932fc84",
+          "line": 214,
+          "start": 9141,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4198a33d5526a9d995a832ab",
+          "line": 215,
+          "start": 9292,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_037dc14212a7a5c4b250a398",
+          "line": 219,
+          "start": 9676,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4605fab25e0472c3b9353839",
+          "line": 222,
+          "start": 9952,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_00dc5f6df5f486e400a81c3d",
+          "line": 225,
+          "start": 10193,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_400b5fbc84acaa7eb27f1c83",
+          "line": 228,
+          "start": 10398,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_8df38f69db2586d7b6359065",
+          "line": 231,
+          "start": 10635,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_914266e5acc7381f7d5c4e21",
+          "line": 262,
+          "start": 12087,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_af06cbe9ec25330c9bd6cc9e",
+          "line": 266,
+          "start": 12461,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9e33411fada2613098956675",
+          "line": 275,
+          "start": 12984,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_710374efc2b6494b8e21302e",
+          "line": 277,
+          "start": 13180,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_837d4559041d1c2e04f10ade",
+          "line": 316,
+          "start": 14688,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_22480e89d62df6764faee593",
+          "line": 319,
+          "start": 14975,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_b0ef1dbb80092383dac8bd68",
+          "line": 324,
+          "start": 15288,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_757ee51554845286e41cdf36",
+          "line": 344,
+          "start": 16302,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_8974a4ac10261d2a572f0b9d",
+          "line": 358,
+          "start": 16958,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_3c1993df3040f7bd1b72d6b3",
+          "line": 360,
+          "start": 17206,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_50cf729ebc1d2b122958f813",
+          "line": 376,
+          "start": 18034,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_bd37cc5fb7186740963a0e8d",
+          "line": 472,
+          "start": 21984,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_914266e5acc7381f7d5c4e21",
+          "line": 473,
+          "start": 22123,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c34360aa3b13e5cabdcab889",
+          "line": 474,
+          "start": 22259,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d12cf7e7db99c29c5f5c321",
+          "line": 479,
+          "start": 22542,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b1b4610fe64ff117d869d163",
+          "line": 542,
+          "start": 25141,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_562603816ad8b405cea6243d",
+          "line": 735,
+          "start": 33640,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_da1254d7e7dc82f8ec1e3881",
+          "line": 739,
+          "start": 33885,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1f4b993f1e3930709aee7ce3",
+          "line": 775,
+          "start": 35387,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_dda48ec6821ce5f7c132180c",
+          "line": 789,
+          "start": 36437,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4dfd1d49bb87018a263c2006",
+          "line": 806,
+          "start": 37338,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "code"
+        },
+        {
+          "function": "fail",
+          "parameter": "message"
+        },
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "exact",
+          "parameter": "label"
+        },
+        {
+          "function": "text",
+          "parameter": "label"
+        },
+        {
+          "function": "stableKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/memory/workspace-projection.ts",
+      "before": "fa7236677b81934a9be117dfe6ea095163fa775d4a82d716bc4f2764920726f2",
+      "sha256": "79fc9965460d4b72cb6399df451cf298cf353641f7fca88ef2713d42ae16c19f",
+      "newReaders": 16,
+      "bindings": [
+        {
+          "key": "/source_924a5634fba4c68fd3077293",
+          "line": 513,
+          "start": 20874,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_dcaac95cc3eda978b812277b",
+          "line": 521,
+          "start": 21311,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_827addfc00adb9437344e2bc",
+          "line": 588,
+          "start": 24519,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_29dbcf0a29ebccdb8aa4bfe9",
+          "line": 590,
+          "start": 24655,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bea6d40584bbf3afa6dcc6b6",
+          "line": 591,
+          "start": 24772,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6a25db32d67811561b7b0ef1",
+          "line": 592,
+          "start": 24890,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cbfdbf58ca59dfb3182cade7",
+          "line": 593,
+          "start": 25003,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bea6d40584bbf3afa6dcc6b6",
+          "line": 640,
+          "start": 26686,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6a25db32d67811561b7b0ef1",
+          "line": 641,
+          "start": 26808,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_edd41cc9e353da416f49a5cd",
+          "line": 1675,
+          "start": 77696,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ff92de2d2b738147c5269bb0",
+          "line": 1698,
+          "start": 79048,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_687fa48df12950916bfd3755",
+          "line": 1731,
+          "start": 81680,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f7d7c7eced17e7c06b8cc9f5",
+          "line": 1737,
+          "start": 82220,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a141e90085978d06cff8132e",
+          "line": 1776,
+          "start": 85305,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_619e4adf415753f765f99660",
+          "line": 1786,
+          "start": 86135,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1a3c689e47d052f969d32e52",
+          "line": 1799,
+          "start": 87051,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "boundedWorkspaceFileBytes",
+          "parameter": "relativePath"
+        },
+        {
+          "function": "assertWorkspaceFilePreimage",
+          "parameter": "relativePath"
+        },
+        {
+          "function": "assertExactObjectKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "strictString",
+          "parameter": "field"
+        },
+        {
+          "function": "strictNullableString",
+          "parameter": "field"
+        },
+        {
+          "function": "strictGenres",
+          "parameter": "field"
+        },
+        {
+          "function": "strictStringList",
+          "parameter": "field"
+        },
+        {
+          "function": "parseStoredStringList",
+          "parameter": "field"
+        },
+        {
+          "function": "strictNumber",
+          "parameter": "field"
+        },
+        {
+          "function": "strictEnum",
+          "parameter": "field"
+        },
+        {
+          "function": "assertSameRestoreValueV1",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/open-world/runtime-expression.ts",
+      "before": "88a6c6b533640bab8c7fde8d5330e8a88e5ef16b055c3ad8985ff37de1fd07f0",
+      "sha256": "edffcbc1691dcc93e21f160dbf16d72692ba152e20d9386956ce9e92c6d5d1a0",
+      "newReaders": 28,
+      "bindings": [
+        {
+          "key": "/source_b640652947398f01155599e8",
+          "line": 120,
+          "start": 4695,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_796063870bb67365548d1676",
+          "line": 128,
+          "start": 5193,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_b4ca52f044d53279bba2a7f2",
+          "line": 133,
+          "start": 5486,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_3a438de98f17e35a12e27336",
+          "line": 135,
+          "start": 5753,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 144,
+          "start": 6191,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_42fb0f3666edf47ae7d61ec2",
+          "line": 146,
+          "start": 6332,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ee133c1a7aa9baeeae55f18c",
+          "line": 153,
+          "start": 6622,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_af78914b373d290f18a1b2b1",
+          "line": 154,
+          "start": 6782,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_24105870f1fea0f911d4ea1e",
+          "line": 155,
+          "start": 6895,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6131d9b8fb307abb86017541",
+          "line": 157,
+          "start": 7094,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a71c9dd4ee0f3bbbb79f8332",
+          "line": 160,
+          "start": 7369,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_3ecc42aa62cb6f16a8440cce",
+          "line": 163,
+          "start": 7636,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ab99063c66ffaf4a4374f275",
+          "line": 165,
+          "start": 7819,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7a8db1b398e042b450bb6c95",
+          "line": 172,
+          "start": 8320,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_e6bd1305f1ff560c0c08d8ac",
+          "line": 177,
+          "start": 8718,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b2ad8dd4180b439741d51637",
+          "line": 248,
+          "start": 11984,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5e566a48104dce78e7f349c6",
+          "line": 253,
+          "start": 12368,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_be72fe057868d0ad486963f2",
+          "line": 260,
+          "start": 12825,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cb2d1be6364b2a1e592854da",
+          "line": 264,
+          "start": 13216,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_384220f9a0e929c52aa5b04d",
+          "line": 268,
+          "start": 13475,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_14cc09554497b7af351b7266",
+          "line": 285,
+          "start": 14193,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_89faafdf94aae662a5862a22",
+          "line": 288,
+          "start": 14519,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a47d1c542fc4e17a08bf8296",
+          "line": 292,
+          "start": 14759,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9270d914e84945a1e115e867",
+          "line": 300,
+          "start": 15097,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_61a212fc9acaa1e551e3c44f",
+          "line": 305,
+          "start": 15360,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c34360aa3b13e5cabdcab889",
+          "line": 364,
+          "start": 17852,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d12cf7e7db99c29c5f5c321",
+          "line": 370,
+          "start": 18185,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cb8a84ab73726687c1068450",
+          "line": 431,
+          "start": 20914,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "code"
+        },
+        {
+          "function": "fail",
+          "parameter": "message"
+        },
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "exact",
+          "parameter": "label"
+        },
+        {
+          "function": "text",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/open-world/runtime-direction.ts",
+      "before": "c913918f8a22c6366d8ccdd455d03ad92b340ef03cc775111783a4f89e4c3b21",
+      "sha256": "a58288deda0aae3fa249cfba641b3daff48c95f59dc3c1de4cc4c6cf575d361b",
+      "newReaders": 25,
+      "bindings": [
+        {
+          "key": "/source_b640652947398f01155599e8",
+          "line": 134,
+          "start": 4967,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_796063870bb67365548d1676",
+          "line": 142,
+          "start": 5465,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_a02a101b9f8d52b5699a36a8",
+          "line": 148,
+          "start": 5844,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_b4ca52f044d53279bba2a7f2",
+          "line": 153,
+          "start": 6142,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_3a438de98f17e35a12e27336",
+          "line": 155,
+          "start": 6409,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_0304db48f782d874b2187b53",
+          "line": 160,
+          "start": 6811,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_65438554f1976c7cb6451bdc",
+          "line": 162,
+          "start": 7204,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 170,
+          "start": 7579,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_42fb0f3666edf47ae7d61ec2",
+          "line": 171,
+          "start": 7718,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_405c406a7ec6d2da495981b6",
+          "line": 178,
+          "start": 8014,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_af78914b373d290f18a1b2b1",
+          "line": 179,
+          "start": 8159,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_db991805a711cd4cf2127ee2",
+          "line": 181,
+          "start": 8330,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d3c7958c678334a5e8ec1d0",
+          "line": 185,
+          "start": 8572,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a659aa2c7a4d32d4c3664344",
+          "line": 188,
+          "start": 8813,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_64208d620a9a4e5c8a10bfab",
+          "line": 207,
+          "start": 9591,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_50f85445688f5835bf181b4a",
+          "line": 220,
+          "start": 10378,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_caa25c8eea50c8945d4fc895",
+          "line": 238,
+          "start": 11309,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a1a32452bcf398322e7ff7cc",
+          "line": 264,
+          "start": 12223,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_24a4fc429d21821e5d934148",
+          "line": 267,
+          "start": 12463,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_88007f837402d5a7b4be21bb",
+          "line": 270,
+          "start": 12650,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c34360aa3b13e5cabdcab889",
+          "line": 329,
+          "start": 15053,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ff76b30e0e9726368571bf39",
+          "line": 332,
+          "start": 15296,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9d12cf7e7db99c29c5f5c321",
+          "line": 338,
+          "start": 15604,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c4c3edc163093a3d86295305",
+          "line": 398,
+          "start": 18219,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d922f4be7b231fa56217a1c5",
+          "line": 421,
+          "start": 19387,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "code"
+        },
+        {
+          "function": "fail",
+          "parameter": "message"
+        },
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "exact",
+          "parameter": "label"
+        },
+        {
+          "function": "stableKey",
+          "parameter": "label"
+        },
+        {
+          "function": "text",
+          "parameter": "label"
+        },
+        {
+          "function": "stableKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 1
+    },
+    {
+      "path": "src/lib/product-production/scheduler.ts",
+      "before": "433f284335165e775b1c6149d6760f3db5b9996ecac462f5da5c0cf2caf7868f",
+      "sha256": "354dc2bf16f40917eb181aa89a07389ec7565dcc2c17f748302a4468f127cb5a",
+      "newReaders": 3,
+      "bindings": [
+        {
+          "key": "/source_0e674b633b7df7f8d472e5e2",
+          "line": 619,
+          "start": 29467,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0e674b633b7df7f8d472e5e2",
+          "line": 623,
+          "start": 29700,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_15871b47e6b23e57e7782856",
+          "line": 8043,
+          "start": 432434,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "ledgerRecord",
+          "parameter": "label"
+        },
+        {
+          "function": "exactLedgerKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "ledgerInteger",
+          "parameter": "label"
+        },
+        {
+          "function": "ledgerHash",
+          "parameter": "label"
+        },
+        {
+          "function": "parseLedgerUsage",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 6
+    },
+    {
+      "path": "src/lib/agent/master-candidate-semantic-review.ts",
+      "before": "3f98b4b8db7e1c4adc18a986fea6b21ecf5f6b46f1606f60344d646cdab24602",
+      "sha256": "b9161286eb5d275eb27c9db00e066e4b68f69bd89059f944be22e6e666054f11",
+      "newReaders": 20,
+      "bindings": [
+        {
+          "key": "/source_064294913c93b8af57a1503b",
+          "line": 145,
+          "start": 6007,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_45a6aa7efe5c955c309d5b81",
+          "line": 239,
+          "start": 9820,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_18e57f476080132cf2901b08",
+          "line": 289,
+          "start": 13065,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6c96e7b9b909e1b6b2c200f5",
+          "line": 294,
+          "start": 13504,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ba5134b7ddf36b124b06a62a",
+          "line": 297,
+          "start": 13795,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d6a7e64e2702fe9ad7d2138c",
+          "line": 298,
+          "start": 13924,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_73a87da52b496bf4f02765fc",
+          "line": 327,
+          "start": 14784,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fa0cc1160f44dfaf77f17552",
+          "line": 342,
+          "start": 15976,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_83a4ccdc612af74df8e79dde",
+          "line": 364,
+          "start": 17584,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_53327df65c195b3302ebb608",
+          "line": 365,
+          "start": 17706,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3267f92fb81c326a6a99e8e7",
+          "line": 366,
+          "start": 17843,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_381960f94d03396b061c81d9",
+          "line": 375,
+          "start": 18274,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_46148347e05bfbf207b17ecd",
+          "line": 376,
+          "start": 18416,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2f01804d989fc08c99667eef",
+          "line": 379,
+          "start": 18596,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cd5a87768298e19f8b2c6197",
+          "line": 382,
+          "start": 18779,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e8c94df833066c2737721de6",
+          "line": 386,
+          "start": 18972,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b73714fb0c4f565a7addea83",
+          "line": 388,
+          "start": 19134,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f469e951640c0251e2dfa861",
+          "line": 392,
+          "start": 19393,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e5f330edc848f3ee0bfe769c",
+          "line": 393,
+          "start": 19521,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b4b35aa4d4652030e1b07fe3",
+          "line": 432,
+          "start": 20973,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "nonEmptyString",
+          "parameter": "label"
+        },
+        {
+          "function": "hashString",
+          "parameter": "label"
+        },
+        {
+          "function": "positiveInteger",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/story-arc-copilot.ts",
+      "before": "aed7b468cbfad57908d5c2d3ffa83699e9568bfe6fdf7d81e3cc1ed91df503bc",
+      "sha256": "2075cb5a6d58c6a8373451d2e3ef8df51cbed6a83161eca57e00a34fabe9a36f",
+      "newReaders": 5,
+      "bindings": [
+        {
+          "key": "/source_55f7c7ca95129c7f92620727",
+          "line": 342,
+          "start": 14735,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2e049c26b0b79bf2395d33ad",
+          "line": 465,
+          "start": 22704,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_bc27bdb32c09bb9b70d8a049",
+          "line": 481,
+          "start": 24391,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_8a0b851262980df10b12c3cd",
+          "line": 485,
+          "start": 24669,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_2a112cfd4e0dcb3a701d5776",
+          "line": 531,
+          "start": 26466,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertString",
+          "parameter": "label"
+        },
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "parseVolumeNumber",
+          "parameter": "label"
+        },
+        {
+          "function": "parseOptionalString",
+          "parameter": "label"
+        },
+        {
+          "function": "parseRetainedOrNewStringV1",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 7
+    },
+    {
+      "path": "src/lib/product-production/artifact-store.ts",
+      "before": "a6c644e224d0fdb14fabfca52c1bebc07556c08e62767812ed286d7980fe1d92",
+      "sha256": "426aa05b30b0392954fb3907b2f6fca5aa9200b243e88f9095e33c363c5a983c",
+      "newReaders": 5,
+      "bindings": [
+        {
+          "key": "/source_efa2acb704e455ae17e78aad",
+          "line": 1044,
+          "start": 52810,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f6f4607d9547d71e308b6f9f",
+          "line": 1601,
+          "start": 80742,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2b82c546e4233011484d1c8f",
+          "line": 1611,
+          "start": 81471,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_effd337b49a305de5bee87f2",
+          "line": 1906,
+          "start": 97794,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_aae330dd57bf3aab9f377fdf",
+          "line": 1915,
+          "start": 98636,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "stableKey",
+          "parameter": "label"
+        },
+        {
+          "function": "boundedJson",
+          "parameter": "label"
+        },
+        {
+          "function": "exactRecord",
+          "parameter": "label"
+        },
+        {
+          "function": "parseCanonicalArtifactJsonV1",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 4
+    },
+    {
+      "path": "src/lib/product/runtime-core.ts",
+      "before": "96297ebb33e528a27d664c119fd4b413c20fded56da3a069383e37976f2f7c96",
+      "sha256": "f5f52e817d7ac1ce93aa3d8e0dc221400779336d84f3ed72774ed65c72e1e875",
+      "newReaders": 6,
+      "bindings": [
+        {
+          "key": "/source_959b759e04a0a5a702ea6ccc",
+          "line": 309,
+          "start": 14927,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3830cdbd0bbd691017c53a40",
+          "line": 315,
+          "start": 15106,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f25f5241210736357aa3ac94",
+          "line": 337,
+          "start": 16249,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_627b5031e0449dfc435e52a1",
+          "line": 341,
+          "start": 16409,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_74193c6157d2706e814e9d5d",
+          "line": 667,
+          "start": 28307,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_85ad8b86d988da78de625702",
+          "line": 729,
+          "start": 30815,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "parseJsonObject",
+          "parameter": "label"
+        },
+        {
+          "function": "narrativeKeyArray",
+          "parameter": "label"
+        },
+        {
+          "function": "narrativeTextArray",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 2
+    },
+    {
+      "path": "src/lib/ai/adapters/voronoi-map-adapter.ts",
+      "before": "9e926ddd09d329978f3313a77aeef09b24830569cc4ece06ed3e9bc5470e90aa",
+      "sha256": "2a581f527db7353501ca54e351dc482e46b42e7da091a7c86d0b2bc5359601e4",
+      "newReaders": 3,
+      "bindings": [
+        {
+          "key": "/source_5a3328deca01c23c51bde681",
+          "line": 297,
+          "start": 12476,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e0e62a909cb3a48ae8d23b33",
+          "line": 328,
+          "start": 15102,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1bcac33536427867c627fb5d",
+          "line": 369,
+          "start": 18148,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactObjectKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "strictNumber",
+          "parameter": "label"
+        },
+        {
+          "function": "strictText",
+          "parameter": "label"
+        },
+        {
+          "function": "strictNames",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 1
+    },
+    {
+      "path": "src/lib/agent/run/inventory-extraction-durable.ts",
+      "before": "6ae153793895847508763476c27bbcf55d495589f2bc01c839fb32ab39c36d4c",
+      "sha256": "807f310b6a7ea0ccbdaffe3fe0e70cb04b7a4e2693feaa5572bfabe90ab124d5",
+      "newReaders": 12,
+      "bindings": [
+        {
+          "key": "/source_5dba62efeece4a02a7f64172",
+          "line": 525,
+          "start": 19826,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b827bd1682d31fa7cb36ec14",
+          "line": 542,
+          "start": 21048,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c57c27980e27e1eccc6ba839",
+          "line": 554,
+          "start": 21891,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_947fe806d4ea4efb7bd0d080",
+          "line": 567,
+          "start": 23003,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_888e52990c5d8f583790d0c6",
+          "line": 593,
+          "start": 24952,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ae25c5fbb5c75c899193135f",
+          "line": 637,
+          "start": 27942,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2545de16a5689cbe9f515989",
+          "line": 657,
+          "start": 29289,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f09949f787cbeaa5bd16372b",
+          "line": 667,
+          "start": 30029,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bf6b36a78be0e3c6ed8a275b",
+          "line": 687,
+          "start": 31469,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9ac7f5df1074f04162c13faf",
+          "line": 724,
+          "start": 33500,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c6672310649c87fb69e8d065",
+          "line": 757,
+          "start": 35121,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5e54360783a67cc4a3c096e7",
+          "line": 776,
+          "start": 36459,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/story-timeline-extraction-durable.ts",
+      "before": "75324ea545159d225948a478d459813f1d6aba406de5729e5a83acbb41cbc8c7",
+      "sha256": "33f8ffe95845fd74b8d6baff68c18033c6d3c050ed07a731f6a02b31872f39d2",
+      "newReaders": 10,
+      "bindings": [
+        {
+          "key": "/source_ea99e2d6d2346298162ba206",
+          "line": 403,
+          "start": 15068,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7609468b727bc380f75f7dc3",
+          "line": 427,
+          "start": 16519,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_97e2bfccdf3aafec738a190f",
+          "line": 449,
+          "start": 18163,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3339b63a967498b0751aef98",
+          "line": 491,
+          "start": 20949,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_226b2e8635065aa16c476e4a",
+          "line": 510,
+          "start": 22286,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1ef83122e38ec0f6565b0492",
+          "line": 520,
+          "start": 23033,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3339b63a967498b0751aef98",
+          "line": 540,
+          "start": 24489,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3d0a84a9c500dd55400962c5",
+          "line": 581,
+          "start": 26563,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f338d99e7a2ace3e4999a080",
+          "line": 621,
+          "start": 28404,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4f26b10cf347bed9d04993a8",
+          "line": 639,
+          "start": 29753,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/export/registry-import.ts",
+      "before": "17aee8287f3ca55aeb3754e40e194d68e753d08679bda7a70343526174ad3fff",
+      "sha256": "aa795b710f0b883834b913ea8737401a43305a4eb4bb78d5350d0053e9a3fcbf",
+      "newReaders": 11,
+      "bindings": [
+        {
+          "key": "/source_8652b486fff9e879d52b0ae8",
+          "line": 299,
+          "start": 16608,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cc169d2892c831e2b8613cbe",
+          "line": 316,
+          "start": 17745,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1656f1cd9e31fc926cbf5bbc",
+          "line": 333,
+          "start": 19105,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3e0ee35f777548532a6fef6e",
+          "line": 334,
+          "start": 19243,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2e82e981f5e26a78c97c84fd",
+          "line": 335,
+          "start": 19383,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_02a79a2f1a2bb974ac266981",
+          "line": 336,
+          "start": 19540,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1656f1cd9e31fc926cbf5bbc",
+          "line": 337,
+          "start": 19725,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c9250d867707d4ae1937f1f7",
+          "line": 340,
+          "start": 19989,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6956be8bbae4be6ec26ac2ab",
+          "line": 387,
+          "start": 23069,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_8600e72b605023f4f0312be7",
+          "line": 488,
+          "start": 29226,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_97f1e3648aee5f9e0e298a8f",
+          "line": 543,
+          "start": 32889,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "requirePortableRef",
+          "parameter": "label"
+        },
+        {
+          "function": "sameOwner",
+          "parameter": "label"
+        },
+        {
+          "function": "assertOwner",
+          "parameter": "label"
+        },
+        {
+          "function": "assertSources",
+          "parameter": "label"
+        },
+        {
+          "function": "restorePortableBinaryBlob",
+          "parameter": "label"
+        },
+        {
+          "function": "remapPortableJsonIdPaths",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/avg/runtime.ts",
+      "before": "9ff53054a0d82155dad044b8817751a0c9ab722876cfa9fea6ca9ddf153df1a2",
+      "sha256": "a304d40bbbbfbd60b30bda0d89ae3a89e82bb4baf34a150ddc111eb7ba25275f",
+      "newReaders": 7,
+      "bindings": [
+        {
+          "key": "/source_49776ed97313751b81739326",
+          "line": 49,
+          "start": 2628,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7d0c643c3c6a01010af780c1",
+          "line": 98,
+          "start": 6039,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7656c60fc6f15dc0460d29d0",
+          "line": 219,
+          "start": 13611,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0ab286df4ae943f1c3bb7b5f",
+          "line": 229,
+          "start": 14490,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ea1cb0e965eba1791a3eea7d",
+          "line": 231,
+          "start": 14706,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_8f94ff031a77e6cb63441505",
+          "line": 248,
+          "start": 16037,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_34d1de69fb6817eea15ea72b",
+          "line": 250,
+          "start": 16212,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "object",
+          "parameter": "label"
+        },
+        {
+          "function": "stableKey",
+          "parameter": "label"
+        },
+        {
+          "function": "optionalKey",
+          "parameter": "label"
+        },
+        {
+          "function": "numberIn",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/reference-analysis/derived-agent-plan.ts",
+      "before": "b309524413f0ae8de1cd9d088f0f4df0c99964694b902b789604e57760236eda",
+      "sha256": "1889823b0cc314068a5f8a74863758f19a74a1a896ec3bfead9b2a20d1515e96",
+      "newReaders": 8,
+      "bindings": [
+        {
+          "key": "/source_951cbf5f8fecb1f6fc78f4d6",
+          "line": 128,
+          "start": 5950,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_259c4bc209b4eb02ebbeae06",
+          "line": 130,
+          "start": 6138,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_7801fe35a6f06dda800d9b4f",
+          "line": 134,
+          "start": 6430,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_25f5589fe5489beb5f458ae0",
+          "line": 144,
+          "start": 7115,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_809b48e444fccb892e9aebe9",
+          "line": 145,
+          "start": 7302,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_047e9d3dcbf3dd0e89cdaa8c",
+          "line": 151,
+          "start": 7785,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_e5ab2887a26668ad434618c1",
+          "line": 152,
+          "start": 7972,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_97a8fde995e9136844477d06",
+          "line": 153,
+          "start": 8164,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "cleanText",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/character-supplement-copilot.ts",
+      "before": "0890119ca414698a606b3e5048b85d8c461160b1b9ea8859c683587addf73d2f",
+      "sha256": "0df5a30d215e309b8a6c6278cc4fb1fe9cd5c6cea48ad30e75b8b69eb2220e5d",
+      "newReaders": 15,
+      "bindings": [
+        {
+          "key": "/source_6bf1820f99f92ae4b88b1b9d",
+          "line": 156,
+          "start": 6843,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6bf1820f99f92ae4b88b1b9d",
+          "line": 157,
+          "start": 7048,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6833512b66e76cde864bd19c",
+          "line": 170,
+          "start": 8156,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_592c811f60a819790a5b6e81",
+          "line": 196,
+          "start": 9297,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_592c811f60a819790a5b6e81",
+          "line": 197,
+          "start": 9431,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f99bc2cf3ffe1ae8fa2d526d",
+          "line": 199,
+          "start": 9656,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f99bc2cf3ffe1ae8fa2d526d",
+          "line": 200,
+          "start": 9811,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2acb9d2bdb98cb3a10a75e4f",
+          "line": 203,
+          "start": 10093,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_523f2bfae27328329889b171",
+          "line": 308,
+          "start": 13788,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_523f2bfae27328329889b171",
+          "line": 309,
+          "start": 13988,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4a9c53fcc07524c743d5e180",
+          "line": 314,
+          "start": 14536,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_4a9c53fcc07524c743d5e180",
+          "line": 315,
+          "start": 14762,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_9f3eeb1e9074cf5f121c4c91",
+          "line": 316,
+          "start": 14961,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_a954e2e60499b5ea13ea64bd",
+          "line": 317,
+          "start": 15183,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_da776dd500f35f33e83d1c94",
+          "line": 466,
+          "start": 22035,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "positiveInteger",
+          "parameter": "label"
+        },
+        {
+          "function": "requiredText",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/cultivation/progress.ts",
+      "before": "f05a0ebce330147c2d9d4bb7d8859ff82e7208e8db01cc67ba48a5b374bb426e",
+      "sha256": "bd74f723b78e1d328ed83a109d388b3082cff8ba52a8c2cab30e6dabc1e9e91d",
+      "newReaders": 2,
+      "bindings": [
+        {
+          "key": "/source_a2fdb790d2aa5747ba0f1639",
+          "line": 325,
+          "start": 11365,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0c39f345959a93fae5e45e77",
+          "line": 337,
+          "start": 12240,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactObjectKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/reference-derived-durable.ts",
+      "before": "0a19e50253bd6b5009d3014146e3b4bf3aecb26b96c2a27e0d7f8843832e4729",
+      "sha256": "e855a46b64a28b68dea41badd1e8b04ffae291abd91c1cdbdff848c98f557779",
+      "newReaders": 7,
+      "bindings": [
+        {
+          "key": "/source_f78389052c90c6e5dd1ed8bc",
+          "line": 308,
+          "start": 12784,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_17863f5e95d8e911fdc89b58",
+          "line": 318,
+          "start": 13452,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_27c07a0ed3a5fd1e3424c860",
+          "line": 337,
+          "start": 14698,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fc3f5b95bc03a280a12dcb78",
+          "line": 364,
+          "start": 16692,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_94f987d4cff8848e43553158",
+          "line": 371,
+          "start": 17321,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a03af31c4e2f37b88b0dfb91",
+          "line": 389,
+          "start": 18416,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_cdbf4d5dfa3039f71b741181",
+          "line": 657,
+          "start": 35354,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/worldview-field-copilot.ts",
+      "before": "e81156d2729d819f9df19dbb26e1c108d54336a90accc1a293ceb118bcbb8e91",
+      "sha256": "d17b5dfe005dfa861fbe2e3ba7ad6bd399de4f6713f5d1d68ba63c92b6d1d948",
+      "newReaders": 7,
+      "bindings": [
+        {
+          "key": "/source_8ebca9e9e551905b4baa011f",
+          "line": 349,
+          "start": 14187,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7cfd98e11cc791eb54054629",
+          "line": 414,
+          "start": 17620,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_735f9e8eea54745249a8528c",
+          "line": 441,
+          "start": 19433,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5e2a6066d23827245d2a2587",
+          "line": 470,
+          "start": 21069,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7cfd98e11cc791eb54054629",
+          "line": 523,
+          "start": 23269,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_735f9e8eea54745249a8528c",
+          "line": 549,
+          "start": 24985,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5e2a6066d23827245d2a2587",
+          "line": 578,
+          "start": 26630,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/codex-extraction-durable.ts",
+      "before": "ce8e0f67b63c00c5bf6a8806fafc58a40e5c13ec503081d3c296c85470f70880",
+      "sha256": "98516cc23da7dfdbf0f443e244ce7f666d23e5344aca3d7069486d7a0202b158",
+      "newReaders": 10,
+      "bindings": [
+        {
+          "key": "/source_f5711e316548e17bff54d177",
+          "line": 496,
+          "start": 22277,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7de86bc3921867b07c08a941",
+          "line": 526,
+          "start": 24330,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1af6ee5edf94ceb607dafdda",
+          "line": 533,
+          "start": 24905,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bf4799267ec0adb5a4702787",
+          "line": 538,
+          "start": 25405,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fbc416836ee1cf06cefab0ed",
+          "line": 560,
+          "start": 27246,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3a99591ebc25039cc9df4d6b",
+          "line": 585,
+          "start": 29711,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ed7c29ef320f721ddd89b3a4",
+          "line": 599,
+          "start": 30788,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7f2067509ea47e9e8a09b98a",
+          "line": 609,
+          "start": 31532,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ae117a1de78d2e058fed5632",
+          "line": 636,
+          "start": 33292,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_45e3406c3fdc38c2a34cfe7e",
+          "line": 708,
+          "start": 37164,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/codex-extraction-v2-contract.ts",
+      "before": "f76f8be36d3567b13e4db874b364d4c2c1097c08aa187056a7a0aaf143a3f722",
+      "sha256": "f91a2481ff87dc502f9a483587892a7d62ba43391acfdb7a90a3683d10a59064",
+      "newReaders": 12,
+      "bindings": [
+        {
+          "key": "/source_8ede04df75151236ac9c066c",
+          "line": 116,
+          "start": 7060,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6365ed87177a10ed38a72b62",
+          "line": 189,
+          "start": 12507,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_233164a10bfe1c7466fdb883",
+          "line": 199,
+          "start": 13450,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5f14a3a3a066e22ebf3eb38b",
+          "line": 217,
+          "start": 15935,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_34275a2e613310f1b4cbafab",
+          "line": 218,
+          "start": 16045,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_03ed4e4120d3a47ede6fae60",
+          "line": 221,
+          "start": 16308,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a89da17629916b56cdc0466f",
+          "line": 227,
+          "start": 16906,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d0c72fd0f069f42bb7542e40",
+          "line": 228,
+          "start": 17040,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_846a32c458ce2451ec436035",
+          "line": 233,
+          "start": 17275,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1c09eb99d8eb6577deb746fe",
+          "line": 234,
+          "start": 17403,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a13e2001e70f3baa8dd82dd2",
+          "line": 235,
+          "start": 17638,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a7ded7131e2500a0cbb803aa",
+          "line": 237,
+          "start": 17957,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "requireCodexHashV2",
+          "parameter": "label"
+        },
+        {
+          "function": "assertCodexExactObjectV2",
+          "parameter": "label"
+        },
+        {
+          "function": "natural",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/evals/creative-reliability/evidence.ts",
+      "before": "b8a441f7615794dc355ddb98717c400235484cad8f89511a0ab0efbef2874194",
+      "sha256": "9018fcb612d91ff8f94723e8d1f275810ff06bbad4637c8909df79344f9d4c20",
+      "newReaders": 13,
+      "bindings": [
+        {
+          "key": "/source_482cab1e496bc2f393767a61",
+          "line": 101,
+          "start": 4628,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_456038899cd0b0a2db674698",
+          "line": 102,
+          "start": 4748,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fefe10dc31bed0174f11c136",
+          "line": 103,
+          "start": 4866,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ae7969254fde3863b26a9159",
+          "line": 104,
+          "start": 5011,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d9ca927b3c712cd277ee5e05",
+          "line": 134,
+          "start": 6567,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0b4651a9db146c093afab0a1",
+          "line": 250,
+          "start": 13440,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c414714a841084befc84f4fa",
+          "line": 251,
+          "start": 13572,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_39c2c8e4a9d4af7a735f7894",
+          "line": 252,
+          "start": 13702,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2bc68c4f55d50b85ac89ed73",
+          "line": 253,
+          "start": 13865,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d60b90b8edc663e8401e4733",
+          "line": 308,
+          "start": 16477,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c32987ee2bb87793f5cb5f7c",
+          "line": 309,
+          "start": 16611,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_db3e73682f521d427bbbe564",
+          "line": 310,
+          "start": 16743,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a7bb90ca8c8ee0fcd805b15a",
+          "line": 311,
+          "start": 16910,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertFinite",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/prose-semantic-review.ts",
+      "before": "42726b98bfc207f74620715ec9cb992c2c70a0e529cd31b4c06a76d407a34739",
+      "sha256": "9fb3ba1ec5567a9e7bf59812bd4e4680df542c5ad0a635b5a4a23ed6c25d4c0a",
+      "newReaders": 2,
+      "bindings": [
+        {
+          "key": "/source_bc8597d97dc33a4a1c39f676",
+          "line": 181,
+          "start": 6937,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_54ae8674f29238f909a0bbc9",
+          "line": 300,
+          "start": 13103,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "nonEmptyString",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/storyline/storyline-progress.ts",
+      "before": "38ed9c230badb3cef9110cb8613d463fa8c9d60517558750cea62526acb52923",
+      "sha256": "fefdec6fbfba905a0f5ce2955487520bcb349008e91d87381129039342699e7d",
+      "newReaders": 6,
+      "bindings": [
+        {
+          "key": "/source_26b8b0df893d815b864e81a4",
+          "line": 240,
+          "start": 11115,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d02ab949e08e9240db7de668",
+          "line": 245,
+          "start": 11604,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0",
+            "p1"
+          ]
+        },
+        {
+          "key": "/source_3a54c8a9474f7d42e52d16dd",
+          "line": 325,
+          "start": 14547,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_31238cb6ae55686913d7cf46",
+          "line": 388,
+          "start": 16723,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3a54c8a9474f7d42e52d16dd",
+          "line": 444,
+          "start": 19425,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_31238cb6ae55686913d7cf46",
+          "line": 484,
+          "start": 21187,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactCandidateRecord",
+          "parameter": "label"
+        },
+        {
+          "function": "requireWrittenId",
+          "parameter": "label"
+        },
+        {
+          "function": "assertCommittedAdoptResult",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/cultivation-progress-extraction-durable.ts",
+      "before": "9c21eefa892d81ac17323a7842dbafa5112e200d13e36ccac13a7f953c50f4ce",
+      "sha256": "bb6e919cbf94a918f238c3ae5189ab6717e04b71baa687829f6df26cab8f4e96",
+      "newReaders": 8,
+      "bindings": [
+        {
+          "key": "/source_ca2c4b21947cf80eef80685d",
+          "line": 258,
+          "start": 9990,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0ad26265f566026b83f5f480",
+          "line": 264,
+          "start": 10518,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6eeec879f1c59d97f3d6c8ab",
+          "line": 274,
+          "start": 11412,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d7ef8537b97e546fbce064ca",
+          "line": 284,
+          "start": 12217,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_caa94f32a649dfadf164e340",
+          "line": 297,
+          "start": 13190,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_91bb4e07191f909c39faf2dc",
+          "line": 312,
+          "start": 14136,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_f7475ba4b43e44b0cb07c13b",
+          "line": 349,
+          "start": 16469,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b0daf65d413591257213d2d8",
+          "line": 365,
+          "start": 17284,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/prose-length-task-v2.ts",
+      "before": "ef3fc50b9d0b9118c6bd028a729dd83c2b44d3c642ef262595915284be20de54",
+      "sha256": "124f4435af3d01536a167dd438259c096840ee0609b19ccb9d02918c1c3b8906",
+      "newReaders": 7,
+      "bindings": [
+        {
+          "key": "/source_374bafe27e4a5e16a1dc17c6",
+          "line": 135,
+          "start": 10718,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a9b4b0648df8e6f53fa54d01",
+          "line": 145,
+          "start": 11782,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_20bd56b32d6354cd7d1cc3ed",
+          "line": 239,
+          "start": 21129,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_66b9fa1dcf42664a69784b1d",
+          "line": 419,
+          "start": 38909,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d61753df6dd2f02261023aeb",
+          "line": 425,
+          "start": 39617,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_97811604bc2afb59dab7dc22",
+          "line": 606,
+          "start": 56342,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_62a70c6de55f64c31819fe6a",
+          "line": 611,
+          "start": 56772,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exact",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/character-interaction/review-normalization.ts",
+      "before": "5a88631a74f74c38ff48be2ba58ec9ffd26f1d6a29f7a636da73a3f0bdd18d18",
+      "sha256": "8e44d2d798a5f029f5931b3741b18663e1db2f9fb1af379c668d6def2fb7ef93",
+      "newReaders": 10,
+      "bindings": [
+        {
+          "key": "/source_48db53c212326a2d1c960b69",
+          "line": 31,
+          "start": 3453,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_622aa9cdc3fb02931aa656c5",
+          "line": 36,
+          "start": 3852,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_bb4e6337e55152c9dd493ac0",
+          "line": 42,
+          "start": 4448,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2d5916c7510ce2193f93e957",
+          "line": 44,
+          "start": 4660,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ce3834c8ec7e4162b1a96f71",
+          "line": 54,
+          "start": 5477,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fcfc6428f1e034e63ced29a7",
+          "line": 55,
+          "start": 5597,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2aceb56abfe40a467fe1eb78",
+          "line": 60,
+          "start": 5876,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_906888b95b027a55056d8bcc",
+          "line": 67,
+          "start": 6217,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fc61b0bd8ec41d0e9e6133a1",
+          "line": 70,
+          "start": 6487,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e5747b40cfbf4583ae287abd",
+          "line": 75,
+          "start": 6856,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "message"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/foreshadow-suggestions-durable.ts",
+      "before": "0fc30bebcf95ee7ba3ed7aad499173fbd008f8baeecd6ba5d46c17929995f066",
+      "sha256": "9886fc99673a46b216c5db58eb96b7763d3d4d90e06f74c7d6bf934d500ccdfd",
+      "newReaders": 6,
+      "bindings": [
+        {
+          "key": "/source_826ba8ed094a014ab74fd05d",
+          "line": 320,
+          "start": 12197,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_726f8ed700108361745df61b",
+          "line": 332,
+          "start": 13090,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3b7cec332829d05c6a278ce4",
+          "line": 335,
+          "start": 13453,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a407a5a1ad1cd51cf04ac1d5",
+          "line": 346,
+          "start": 14330,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_88110d638e763b8fc35469eb",
+          "line": 363,
+          "start": 15455,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e9a3c94dcb7209499e705b80",
+          "line": 398,
+          "start": 17546,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/location-extraction-durable.ts",
+      "before": "baadcde81ddd393114c075d8ac6cc2f68bd63fca8f802fc7432dc992e4af1015",
+      "sha256": "cf7548b472ed9a1b66d61bd0abbf12ac806e6ebede6c6aeb4745d3efa0eaaba2",
+      "newReaders": 7,
+      "bindings": [
+        {
+          "key": "/source_cf9a797f135ad4222a9f6a10",
+          "line": 361,
+          "start": 14194,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_98de8f7271cbda6eddd59c5f",
+          "line": 375,
+          "start": 15403,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2375ab38d47c7ff2f1f671a0",
+          "line": 396,
+          "start": 16792,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_dc569a8032d2e75b71f7da80",
+          "line": 437,
+          "start": 19082,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c4a6b59d9dc7fa8bb3da9ff4",
+          "line": 447,
+          "start": 19820,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_047090664472f506613baeaa",
+          "line": 471,
+          "start": 21453,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_7d7e67e77b94f0bcec4a6293",
+          "line": 530,
+          "start": 24889,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/impact-outline-regeneration-durable.ts",
+      "before": "a4ec6455b3d87261f9de364420197a75ba09f552060a058bd7e6dca5a0d1a775",
+      "sha256": "bececa768944a822b2c0746140d81ee8e2368c9504cefe1a7ffef0269d726cc4",
+      "newReaders": 5,
+      "bindings": [
+        {
+          "key": "/source_a75571abea8ddd8043df06b9",
+          "line": 387,
+          "start": 15042,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_05b5786802ad1180b69fcf7c",
+          "line": 399,
+          "start": 15896,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_ec5827b31c005c5eb67d312b",
+          "line": 417,
+          "start": 17114,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5d6b87dd402dd51b97ddbab4",
+          "line": 437,
+          "start": 18611,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_4f05c3601419004a74b3ca09",
+          "line": 461,
+          "start": 20230,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/impact-story-timeline-regeneration-durable.ts",
+      "before": "27da52868425620f10f540afcdac98e93f0bb3b3b8386efdeba6e44ce17a93ac",
+      "sha256": "f8d40668c43a9ef2be5c4ce8191d83bb757a63e30b657b027c896e43fe922d37",
+      "newReaders": 5,
+      "bindings": [
+        {
+          "key": "/source_8853a8267bf1dd26385652ac",
+          "line": 388,
+          "start": 15589,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_493eff9e3468ff363b57f2e5",
+          "line": 404,
+          "start": 16576,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a321feb7e830f563742e947e",
+          "line": 428,
+          "start": 18074,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0bf84a9ac5315af9e8918a3b",
+          "line": 450,
+          "start": 19628,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5a687941cd734ba75b545048",
+          "line": 474,
+          "start": 21304,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/character-interaction/opening-agency.ts",
+      "before": "0f847c9d02b9f70aa12e2e1d652c6ff83a7c300ea2221ddf0e431c7a2488eb2b",
+      "sha256": "f6763c6219abc4e2c558b4eed8b3dd6422d082980f317868c8e518cd9945153c",
+      "newReaders": 8,
+      "bindings": [
+        {
+          "key": "/source_e0227ae2b1d9d74d3e1268be",
+          "line": 20,
+          "start": 1258,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9255bf533e2de1a0ea612eb3",
+          "line": 22,
+          "start": 1508,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_78e92634cebae54a56477b19",
+          "line": 24,
+          "start": 1782,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3d5b6910aba36c91f24426c7",
+          "line": 26,
+          "start": 2002,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2b8396db3e8c6013d973e379",
+          "line": 27,
+          "start": 2134,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d1db42c266a604f89d8296c4",
+          "line": 28,
+          "start": 2375,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2a1716ccc62b321dea2cfe52",
+          "line": 31,
+          "start": 2704,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_07536416b6c9feea57d7fca9",
+          "line": 33,
+          "start": 2941,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "message"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/constitution-extraction-durable.ts",
+      "before": "7aaaaf95ddc3a42ffbe394748f64dcbdeec7d4f0af239ebf3fc9bdcd68296420",
+      "sha256": "496b5fb2f6b22a4e37c5734e48645a87f8a21e0e2ca4fda0d8ac757a6b2e7d9f",
+      "newReaders": 6,
+      "bindings": [
+        {
+          "key": "/source_3ee338ee8b3e8551823edac4",
+          "line": 275,
+          "start": 10808,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_de3a75d57a2bf052e1229d36",
+          "line": 290,
+          "start": 11816,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9bf18e6aa7c7d96be52910e5",
+          "line": 295,
+          "start": 12320,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_aa8f7bf4aa0cd9e5027a782f",
+          "line": 301,
+          "start": 12863,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_d011079e05b30e10201a6c8e",
+          "line": 316,
+          "start": 13858,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_243fa7a74c388c5985434fab",
+          "line": 375,
+          "start": 17142,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/impact-dependency-readiness.ts",
+      "before": "26056bcaf8ed4e37c870845d543b0b13f060f27d6b2c7d18b4b0e78c136d3075",
+      "sha256": "4297c245d6bd665a77bb508a37f9baaf56bc5467e3a95f54a3882a8f70d76106",
+      "newReaders": 1,
+      "bindings": [
+        {
+          "key": "/source_b09a52b1ec1b985ae09b4c47",
+          "line": 46,
+          "start": 1974,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/world-map-config-durable.ts",
+      "before": "6dc069ba27b270ab8e1eb59cfd151d6838b6f078643ad32adf141f184fac1998",
+      "sha256": "d3def554b9629cea2b24faf82877de6cfda881cc8a0dfe0654ca4330c25381e8",
+      "newReaders": 2,
+      "bindings": [
+        {
+          "key": "/source_fb40bb05a87a74540564523e",
+          "line": 291,
+          "start": 11605,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0f1bd0324dc48e123766dbf4",
+          "line": 326,
+          "start": 13570,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/character-lifecycle-copilot.ts",
+      "before": "78f4f2c10a78403e829b3b41d9db6982b074b403703d2709b2439afe8b890345",
+      "sha256": "b9dcb570351d6ddf28350f373fe2801d48dd58cdb79df59dd6ded498fa824ef8",
+      "newReaders": 4,
+      "bindings": [
+        {
+          "key": "/source_9f4076701623e41111858a14",
+          "line": 169,
+          "start": 7200,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9f4076701623e41111858a14",
+          "line": 171,
+          "start": 7423,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fec81e89142b2162cc28055b",
+          "line": 203,
+          "start": 8946,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_fec81e89142b2162cc28055b",
+          "line": 204,
+          "start": 9140,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "positiveId",
+          "parameter": "label"
+        },
+        {
+          "function": "nullableId",
+          "parameter": "label"
+        },
+        {
+          "function": "status",
+          "parameter": "label"
+        },
+        {
+          "function": "text",
+          "parameter": "label"
+        },
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/power-authoring-copilot.ts",
+      "before": "cc3c1b74dcf0004bbe4b1d9f6750e655ac84b216d7efee25627dcd06cc19de62",
+      "sha256": "19394837192da216cdd37eae1e40a89ff4d11f7113d8bc03f308afb301184bb2",
+      "newReaders": 6,
+      "bindings": [
+        {
+          "key": "/source_1fb2842220759d93641bf009",
+          "line": 50,
+          "start": 3620,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_87f91aab65358c2a4e788f34",
+          "line": 51,
+          "start": 3781,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_981afa5b570af204dbc652e7",
+          "line": 86,
+          "start": 7294,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c7a759598b30b003326d538f",
+          "line": 94,
+          "start": 8154,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e4f5647228db6fdc6f204d64",
+          "line": 96,
+          "start": 8413,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_1c9ffa28433b2110f081a0ef",
+          "line": 100,
+          "start": 9037,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "object",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/product-production/failed-run-reconciliation.ts",
+      "before": "61b2c8b1c9bcb7713d67002024d39820957afcfac2431a5aa01aa388d6cf8509",
+      "sha256": "b5bf858187cb663650cde20df3e557b3268deb20c2bdf2c4bbd77e76e8736d23",
+      "newReaders": 6,
+      "bindings": [
+        {
+          "key": "/source_1be9f4419cfe27ffaad04b19",
+          "line": 27,
+          "start": 1920,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a81f2d6c16931679709aad86",
+          "line": 35,
+          "start": 2631,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b34bfb79a835303f2f8c3220",
+          "line": 44,
+          "start": 3430,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_879d8aae7b0336219695982e",
+          "line": 50,
+          "start": 3936,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_598be8f36611d93b7981c691",
+          "line": 65,
+          "start": 5249,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_82c34f4c5ff955994bdbe564",
+          "line": 76,
+          "start": 6199,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "invalid",
+          "parameter": "detail"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/product-production/text-content-revision-authority.ts",
+      "before": "f86e1049dc075ef9ebd4f2e899a0cc7e2b37d4d2079d4babd5efe2036960c769",
+      "sha256": "f249b4018ab28370f8c57661913645754fc869a8024fb6fd32ba65fac6fdde75",
+      "newReaders": 6,
+      "bindings": [
+        {
+          "key": "/source_e05240b665331a228260ec53",
+          "line": 18,
+          "start": 1711,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_5302d5cf8d03c5f8993d2123",
+          "line": 20,
+          "start": 1944,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_8aa83fe90ee9702076c3619a",
+          "line": 24,
+          "start": 2404,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_94834c596abe2c0c76dd85f4",
+          "line": 27,
+          "start": 2752,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_10607445356e461763794129",
+          "line": 31,
+          "start": 3132,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_37a2350883b1f0f012dd857b",
+          "line": 37,
+          "start": 3833,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "reject",
+          "parameter": "reason"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/emotion-beat-durable.ts",
+      "before": "ae02af35a1f3dc3472e31735fd49bfa9c84db141b91b5ce2049e93dd6bfba528",
+      "sha256": "f23eec653a05960e5457e35d730c853e1e1c7772b3afeb903a21e7a1ca4e5aea",
+      "newReaders": 4,
+      "bindings": [
+        {
+          "key": "/source_82fec3bf3b774538af4c51e2",
+          "line": 86,
+          "start": 3574,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_3c2d7691271f4d48ac1b2802",
+          "line": 107,
+          "start": 4738,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3c2d7691271f4d48ac1b2802",
+          "line": 178,
+          "start": 7893,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0b7228cbe33c63220da8041d",
+          "line": 202,
+          "start": 9530,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertExactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/run/style-learning-durable.ts",
+      "before": "069164570198c9b372fb367257c242f52b93e2252c802064a375eb2f9bee65ee",
+      "sha256": "c9735554e8a25890c3bd15ced297a1cbbdc41d8c8a6c1dfc33b23b6deebf9fd5",
+      "newReaders": 5,
+      "bindings": [
+        {
+          "key": "/source_580ef21618a33e37d3327abd",
+          "line": 261,
+          "start": 10496,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_c8df0e29a1972788229390a6",
+          "line": 271,
+          "start": 11065,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_3e54d33014340410bd9f0c48",
+          "line": 287,
+          "start": 12134,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_792087d4c3553e8bc0661134",
+          "line": 314,
+          "start": 13673,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_25a6561a3d887549e3acbeaa",
+          "line": 348,
+          "start": 15853,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/agent/worldview-field-v2-contract.ts",
+      "before": "09e7982c7eb90672b2b98dc07f5e51f5f34ac244e511c1fd2d735c7c4819c083",
+      "sha256": "ac1afe69a4574ca9656a37d2017694cc58fce6037d071bf57633bd26bb831dfc",
+      "newReaders": 5,
+      "bindings": [
+        {
+          "key": "/source_38e633a5075b599f2d2bb35e",
+          "line": 110,
+          "start": 5117,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_493e8fae5b4c5ca03f03fed9",
+          "line": 153,
+          "start": 9522,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_65de00a147abea28e4c7a9ac",
+          "line": 161,
+          "start": 10449,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_a32638a2a2baf6d2f8aa96d4",
+          "line": 200,
+          "start": 14028,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_e9fab05f23b3371897cfc7d8",
+          "line": 206,
+          "start": 14858,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertWorldviewExactKeysV2",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/ai/adapters/text-open-world-creator-artifact-edit-adapter.ts",
+      "before": "eed90c467588541f4765a0f7908f3eb496907277290fd47ad8a10e00946621e6",
+      "sha256": "c78f910d4d305bd8f01549dffaa3980652992104bbcb0b4c69f11f4a116172e6",
+      "newReaders": 2,
+      "bindings": [
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 138,
+          "start": 6756,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_0c72229b7db0e1a90413556b",
+          "line": 139,
+          "start": 6877,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "exactKeys",
+          "parameter": "label"
+        },
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "normalizedValueForField",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/product-production/task-evidence.ts",
+      "before": "52f2851b6554627d290d8c66da9d6128bdbbb26ff76bcf32fc635a35581cc244",
+      "sha256": "305ff1f6e88d1ed88d5672cdad3ffedefe7bee01a2b5e1051a2f787c0f58b648",
+      "newReaders": 5,
+      "bindings": [
+        {
+          "key": "/source_0e674b633b7df7f8d472e5e2",
+          "line": 96,
+          "start": 4368,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_2d7b6061ddabba1a8524e5cc",
+          "line": 101,
+          "start": 4734,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_99a898919b6d87c44aeef03f",
+          "line": 108,
+          "start": 5237,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_1d819d7fc721e1293e1f7e83",
+          "line": 126,
+          "start": 6406,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        },
+        {
+          "key": "/source_0fcd2b0096757033ed3d53bf",
+          "line": 132,
+          "start": 6829,
+          "kind": "project-copy-value",
+          "parameterNames": [
+            "p0"
+          ]
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "evidenceRecord",
+          "parameter": "label"
+        },
+        {
+          "function": "safeNonNegativeInteger",
+          "parameter": "label"
+        },
+        {
+          "function": "portableUsage",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 6
+    },
+    {
+      "path": "src/lib/character-interaction/opening-development.ts",
+      "before": "d267f3c846a91674548faa54235d565637a7f4fc25fc25fcaf763b2c880486e0",
+      "sha256": "362eae303904b241ba204cf548e8b5aab63ed22ff6acc7175d8c91b8c745ea0a",
+      "newReaders": 4,
+      "bindings": [
+        {
+          "key": "/source_094a7e94174ecb5b5d552285",
+          "line": 21,
+          "start": 1497,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_252e9a6da260a97be6975fd4",
+          "line": 23,
+          "start": 1726,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_293e76a37e9c4fc5e68cce84",
+          "line": 26,
+          "start": 2082,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_b7d0c12102243294b4e19d46",
+          "line": 28,
+          "start": 2412,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "fail",
+          "parameter": "message"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/prose/quality-review.ts",
+      "before": "8c74a3f83aa7647cd3a7a9deb8913b277d3b81cd1f7284f8e84763f699ff1c83",
+      "sha256": "b3dd68737f703a3663ffddb6ed35f7ab0e314768c31c11670dc3494e82c8dcf5",
+      "newReaders": 4,
+      "bindings": [
+        {
+          "key": "/source_9837ff751b32c4feeae5e693",
+          "line": 164,
+          "start": 9856,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_9837ff751b32c4feeae5e693",
+          "line": 165,
+          "start": 9971,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6981aba2e9b1476a6b066476",
+          "line": 192,
+          "start": 12926,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        },
+        {
+          "key": "/source_6981aba2e9b1476a6b066476",
+          "line": 193,
+          "start": 13037,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "record",
+          "parameter": "label"
+        },
+        {
+          "function": "keys",
+          "parameter": "label"
+        },
+        {
+          "function": "text",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    },
+    {
+      "path": "src/lib/node-authoring/graph-codec.ts",
+      "before": "5713c03fc2bf79bfe9994491bbb0e4df51814c282d752ce5b675247443350fa6",
+      "sha256": "85d82b5845abf60ceb9fef325c1180617ea3902b07a27e7b7404b8d91c7cfdae",
+      "newReaders": 1,
+      "bindings": [
+        {
+          "key": "/source_76bb381c402dda47b4aea98a",
+          "line": 36,
+          "start": 2301,
+          "kind": "project-copy-value",
+          "parameterNames": []
+        }
+      ],
+      "diagnosticHelperParameters": [
+        {
+          "function": "assertObject",
+          "parameter": "label"
+        },
+        {
+          "function": "parseAuthoringPort",
+          "parameter": "label"
+        }
+      ],
+      "machinePathFrames": 0
+    }
+  ],
+  "masterRows": 77684,
+  "masterHash": "04ea84388a90670026c5d65dc334b8cf3dc9dfc136effaaa50899d5bd58a9c44",
+  "retainedMasterCells": 466104,
+  "masterChangedCells": 0,
+  "newBindings": 742,
+  "keys": 621,
+  "diagnosticHelperParameters": 158,
+  "machinePathFrames": 28,
+  "sixLocaleReads": 3726,
+  "translationControls": 3105,
+  "runtimeProjection": {
+    "hosts": [
+      {
+        "host": "app",
+        "sourceKeys": 54493,
+        "changedFiles": []
+      },
+      {
+        "host": "player",
+        "sourceKeys": 30220,
+        "changedFiles": []
+      }
+    ],
+    "retainedCells": 508278
+  },
+  "conditionComparison": {
+    "files": 53,
+    "conditions": 5748,
+    "normalization": "Only explicit ProjectCopyText diagnostic label constructors unwrap to their original strings;all other control expressions remain identical."
+  },
+  "protectedFiles": [
+    {
+      "path": "src/lib/db/schema.ts",
+      "sha256": "7aee99fc4e025cd078d39babe8d622a7b66f74570e5e3915c5b54c2112626d23",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/registry/field-registry.ts",
+      "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/registry/project-tables.ts",
+      "sha256": "93ddda77ed91b6592b8dd01fa87e3e9e6e53da1b093748b59a299a58bde72b90",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "sha256": "5430a99d557e80b80a8e1a44ade541a4736fbd8d83ca4ac336467077a325c53b",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/registry/adopt.ts",
+      "sha256": "e388cf62bcdc7a598b34cf0e55faf4056181346e8f7450045d218a1629ea8f3b",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/product/runtime-values.ts",
+      "sha256": "cd9a0e5039b3d000522a488fc8ad3f3c43830c48c197d041e764bae1e8722da3",
+      "unchanged": true
+    }
+  ],
+  "skillRegistryDefinition": {
+    "path": "src/lib/agent/skill-registry.ts",
+    "declaration": "AGENT_SKILLS",
+    "definitionHash": "79819d5fec936189eb568a963e174c529ce9ded1aec157a084de2d20e38be899",
+    "unchanged": true
+  },
+  "consumerBoundary": {
+    "scope": "Fixed diagnostic labels through existing generated ProjectCopyError captures and proven local function/const-block-arrow helper parameters.",
+    "legacyErrorMessageJSONAndCoercion": "Retained;known project fragments retain native identity while unknown values keep original template coercion.",
+    "authorInput": "Passed through unchanged;no language detection,validation restriction,rename,translation or replacement.",
+    "businessParams": "Only parameters whose complete uses terminate in diagnostics are widened;comparisons,returns,mutation,string methods,unknown calls,mutable arrows,eval/arguments and altered wrapper structures remain excluded.",
+    "importedOrOtherHelpers": "Not assumed safe;remain queued. No source-text reverse lookup or historical error rewriting."
+  },
+  "sourceSweep": {
+    "baseCommit": "0ee5c4f25745275136e4ae779fab7bb9e3c2c79b",
+    "scope": "2893 current application TypeScript/TSX files only;not a whole-repository rescan",
+    "pendingFiles": 1443,
+    "rawPendingMarkersBeforeBatch": 23770,
+    "interpretation": "Includes already-backed definitions,protocols and unresolved source roles;not a defect count or completion percentage."
+  },
+  "irReceipt": {
+    "path": "tests/acceptance/narrative-world/ir-contract-20261211-inline-labels-v1.json",
+    "sha256": "202f0e888e18ee09f05b1c4dde5c63b2b4a61335f814298862192c15c7cb2929",
+    "previous": "tests/acceptance/narrative-world/ir-contract-20261211-typed-diagnostics-v1.json",
+    "unchangedCases": 12,
+    "currentInputHashes": 21,
+    "nonHashEvidenceUnchanged": true
+  },
+  "verification": {
+    "distinctVitest": 25,
+    "distinctNodeContracts": 19,
+    "routeChecks": 1,
+    "fullAppStrict": true,
+    "focusedTestStrict": true,
+    "sourceAndToolingLint": true,
+    "incrementalSourceGate": true,
+    "actualNetworkOrModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "corrections": [
+    "The modified wrapper negative test respects the existing parameter gate,which rejects an extra field before transformation.",
+    "Const block-arrow validators share the same complete-use proof;mutable or lexical-arguments cases stay excluded.",
+    "After extending arrow handling,only changed-source types and affected contracts were rerun;passing shared results retained."
+  ],
+  "remaining": [
+    "Other fixed copy and full prompt consumers;imported helpers,unproven label uses,original-string or transport consumers and historical context evidence recovery.",
+    "Clients,independent player,42media,locale-sensitive rules and final full-project acceptance.",
+    "Whole-source snapshot remains2856a8b29;prior667+2103 and current742 readers separately proved.",
+    "Full62553source-row reconciliation gate remains strict;foreign readiness and whole-project completion remainfalse."
+  ],
+  "delivery": {
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

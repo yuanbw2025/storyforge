@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
@@ -103,10 +104,10 @@ function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string): void {
+function assertExactKeys(row: Record<string, unknown>, keys: readonly string[], label: string | SfProjectCopyFragment): void {
   const actual = Object.keys(row)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
-    throw ((sfErrorP02) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP02}字段不在允许闭集。`, {p0: sfErrorP02}))(`${(label)}`)
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_a6e54eb748fde1ce88ff6aa2", `${sfErrorP02}字段不在允许闭集。`, {p0: sfErrorP02}))(sfCopyParameter(label))
   }
 }
 
@@ -254,13 +255,13 @@ function isCultivationRun(contractJson: unknown, chapterId?: number): boolean {
 function assertBaselineShape(value: unknown): asserts value is CultivationProgressExtractionBaselineV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_2ff54ecbc6e7a4290a664bec", '修炼进度 baseline 无效。')
   const row = value as Record<string, any>
-  assertExactKeys(row, ['version', 'chapter', 'chapterSequence', 'characters', 'systems', 'progress'], '修炼进度 baseline ')
+  assertExactKeys(row, ['version', 'chapter', 'chapterSequence', 'characters', 'systems', 'progress'], new SfProjectCopyText("/source_ca2c4b21947cf80eef80685d",'修炼进度 baseline '))
   if (row.version !== 1 || !row.chapter || typeof row.chapter !== 'object' || Array.isArray(row.chapter)
     || !Array.isArray(row.chapterSequence) || !Array.isArray(row.characters)
     || !Array.isArray(row.systems) || !Array.isArray(row.progress)) {
     throw new SfProjectCopyError("/source_3292cca0106ba63f69f71164", '修炼进度 baseline 不完整。')
   }
-  assertExactKeys(row.chapter, ['id', 'title', 'outlineNodeId', 'worldGroupId', 'content', 'updatedAt'], '修炼进度章节 baseline ')
+  assertExactKeys(row.chapter, ['id', 'title', 'outlineNodeId', 'worldGroupId', 'content', 'updatedAt'], new SfProjectCopyText("/source_0ad26265f566026b83f5f480",'修炼进度章节 baseline '))
   if (!Number.isInteger(row.chapter.id) || !Number.isInteger(row.chapter.outlineNodeId)
     || (row.chapter.worldGroupId !== null && !Number.isInteger(row.chapter.worldGroupId))
     || typeof row.chapter.title !== 'string' || typeof row.chapter.content !== 'string'
@@ -270,7 +271,7 @@ function assertBaselineShape(value: unknown): asserts value is CultivationProgre
   }
   for (const character of row.characters) {
     if (!character || typeof character !== 'object' || Array.isArray(character)) throw new SfProjectCopyError("/source_2096028a87b827fa012574e4", '修炼进度角色 baseline 无效。')
-    assertExactKeys(character, ['id', 'name', 'cultivationSystemId', 'homeWorldGroupId', 'isCrossWorld', 'updatedAt'], '修炼进度角色 baseline ')
+    assertExactKeys(character, ['id', 'name', 'cultivationSystemId', 'homeWorldGroupId', 'isCrossWorld', 'updatedAt'], new SfProjectCopyText("/source_6eeec879f1c59d97f3d6c8ab",'修炼进度角色 baseline '))
     if (!Number.isInteger(character.id) || typeof character.name !== 'string'
       || !Number.isInteger(character.cultivationSystemId)
       || (character.homeWorldGroupId !== null && !Number.isInteger(character.homeWorldGroupId))
@@ -280,7 +281,7 @@ function assertBaselineShape(value: unknown): asserts value is CultivationProgre
   }
   for (const system of row.systems) {
     if (!system || typeof system !== 'object' || Array.isArray(system)) throw new SfProjectCopyError("/source_77fc77ea6b5c609aacb4345a", '修炼体系 baseline 无效。')
-    assertExactKeys(system, ['id', 'name', 'worldGroupId', 'stages', 'stagesJson', 'updatedAt'], '修炼体系 baseline ')
+    assertExactKeys(system, ['id', 'name', 'worldGroupId', 'stages', 'stagesJson', 'updatedAt'], new SfProjectCopyText("/source_d7ef8537b97e546fbce064ca",'修炼体系 baseline '))
     if (!Number.isInteger(system.id) || typeof system.name !== 'string'
       || (system.worldGroupId !== null && !Number.isInteger(system.worldGroupId))
       || !Array.isArray(system.stages) || typeof system.stagesJson !== 'string'
@@ -293,7 +294,7 @@ function assertBaselineShape(value: unknown): asserts value is CultivationProgre
       'cultivationSystemName', 'stageId', 'stageName', 'transition', 'sourceChapterId',
       'sourceChapterTitle', 'sourceQuote', 'sourceOffset', 'trigger', 'status',
       'createdAt', 'updatedAt',
-    ], '修炼事件 baseline ')
+    ], new SfProjectCopyText("/source_caa94f32a649dfadf164e340",'修炼事件 baseline '))
     if (!Number.isInteger(progress.id) || !Number.isFinite(progress.createdAt)
       || !Number.isFinite(progress.updatedAt) || !Number.isFinite(progress.sourceOffset)) {
       throw new SfProjectCopyError("/source_ab6d927d4ed56c1fd343492a", '修炼事件 baseline 不完整。')
@@ -308,7 +309,7 @@ async function parseCandidate(value: unknown): Promise<CultivationProgressExtrac
     'version', 'kind', 'portable', 'projectId', 'worldId', 'workId', 'chapterId',
     'worldGroupId', 'baseline', 'baselineHash', 'contextManifestHash', 'contextInputHash',
     'promptTemplateHash', 'promptHash', 'modelOutputHash', 'events', 'eventsHash', 'candidateHash',
-  ], '修炼进度候选 ')
+  ], new SfProjectCopyText("/source_91bb4e07191f909c39faf2dc",'修炼进度候选 '))
   if (row.version !== 1 || row.kind !== 'cultivation-progress-extraction-candidate' || row.portable !== false
     || ![row.projectId, row.worldId, row.workId, row.chapterId].every((id: unknown) => Number.isInteger(id) && (id as number) > 0)
     || (row.worldGroupId !== null && (!Number.isInteger(row.worldGroupId) || row.worldGroupId <= 0))
@@ -345,7 +346,7 @@ async function parseCandidate(value: unknown): Promise<CultivationProgressExtrac
 function assertProjectionShape(value: unknown): asserts value is CultivationProgressExpectedProjectionV1 {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_23ca3aa721c3cbce087acaab", '修炼进度正式投影无效。')
   const row = value as Record<string, unknown>
-  assertExactKeys(row, ['formalItems', 'originalTransitions'], '修炼进度正式投影 ')
+  assertExactKeys(row, ['formalItems', 'originalTransitions'], new SfProjectCopyText("/source_f7475ba4b43e44b0cb07c13b",'修炼进度正式投影 '))
   if (!Array.isArray(row.formalItems) || !Array.isArray(row.originalTransitions)) {
     throw new SfProjectCopyError("/source_d3bc3ffda58b0a043b84d152", '修炼进度正式投影不完整。')
   }
@@ -361,7 +362,7 @@ async function parseState(value: unknown): Promise<{
     assertExactKeys(row, [
       'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'projection',
       'projectionHash', 'transitionTimestamp', 'intentHash',
-    ], '修炼进度采纳意图 ')
+    ], new SfProjectCopyText("/source_b0daf65d413591257213d2d8",'修炼进度采纳意图 '))
     if (row.version !== 1 || row.portable !== false || !Array.isArray(row.selectedIndexes)
       || !isHash(row.projectionHash) || !Number.isInteger(row.transitionTimestamp)
       || !isHash(row.intentHash)) throw new SfProjectCopyError("/source_f3b3b7c8695460e3146c5950", '修炼进度采纳意图不完整。')
