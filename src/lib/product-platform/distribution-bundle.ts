@@ -1,4 +1,3 @@
-import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   canonicalProductProductionJsonV2,
@@ -22,7 +21,6 @@ import type {
   ProductMediaBlob,
   ProductReleaseDistributionProvenanceV1,
   ProductReleaseMarketplaceProvenanceV1,
-  ProductRuntimeSession,
   WorkspaceScope,
 } from '../types'
 import { assertProductReleaseUnchanged } from '../product/releases'
@@ -83,14 +81,6 @@ export interface DeleteImportedProductReleaseResultV1 {
   deletedMediaBindingCount: number
   reclaimedBlobObjectIds: number[]
   retainedBlobObjectIds: number[]
-}
-
-interface ImportedProductReleaseRemovalV1 {
-  release: ProductRelease & { id: number; distributionProvenance: ProductReleaseDistributionProvenanceV1 }
-  sessions: ProductRuntimeSession[]
-  mediaAssetIds: number[]
-  mediaBindingIds: number[]
-  blobObjectIds: number[]
 }
 
 const MAXIMUM_DISTRIBUTION_BYTES = 256 * 1024 * 1024
@@ -396,8 +386,6 @@ export async function importLocalProductDistributionV2(input: {
   scope: WorkspaceScope
   bundle: unknown
   provenance: LocalFileImportProvenanceV1
-  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
-  installationOperationId?: string
 }): Promise<ProductRelease> {
   const scope = await resolveScope({ scope: input.scope })
   const verified = await verifiedBundle(input.bundle)
@@ -406,16 +394,11 @@ export async function importLocalProductDistributionV2(input: {
     || input.provenance?.candidateStatus !== 'eligible-for-community-submission') {
     throw new Error('[distribution] 本地文字冒险候选包来源无效')
   }
-  if (input.installationOperationId !== undefined && (!input.assertCommitAuthority ||
-    !/^op_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(input.installationOperationId))) {
-    throw new Error('[distribution] 本地包安装回执身份无效')
-  }
   return importVerifiedProductDistributionV2({
     scope,
     verified,
     productionKeyPrefix: 'local-file',
     labelSuffix: '本地导入副本',
-    assertCommitAuthority: input.assertCommitAuthority,
     distributionProvenance: {
       source: 'local-file',
       candidatePackageHash: input.provenance.candidatePackageHash,
@@ -424,15 +407,8 @@ export async function importLocalProductDistributionV2(input: {
       remoteCreatorIdentityVerified: false,
       localCopyPreserved: true,
       importedAt: Date.now(),
-      ...(input.installationOperationId !== undefined && { installationOperationId: input.installationOperationId }),
     },
   })
-}
-
-export interface LocalProductBundleInstallAuthorityV1 {
-  tables: readonly Table[]
-  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
-  recordInstall: (result: { release: ProductRelease; reused: boolean }, transaction: Transaction) => Promise<void>
 }
 
 /** Install an explicitly selected self-contained package, without inventing a
@@ -442,7 +418,6 @@ export async function importLocalProductBundleV1(input: {
   scope: WorkspaceScope
   bundle: unknown
   productType: ProductRelease['productType']
-  authority?: LocalProductBundleInstallAuthorityV1
 }): Promise<ProductRelease> {
   const bundle = structuredClone(input.bundle)
   const expectedProduct = input.productType
@@ -456,8 +431,6 @@ export async function importLocalProductBundleV1(input: {
     verified,
     productionKeyPrefix: 'local-bundle',
     labelSuffix: '本地体验包',
-    assertCommitAuthority: input.authority?.assertCommitAuthority,
-    recordInstall: input.authority,
     distributionProvenance: {
       source: 'local-bundle',
       bundleHash: verified.bundle.bundleHash,
@@ -486,40 +459,6 @@ export async function listImportedProductReleasesV1(input: {
   return imported.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
 }
 
-async function readImportedProductReleaseRemovalV1(scope: WorkspaceScope, productReleaseId: number, tx?: Transaction): Promise<ImportedProductReleaseRemovalV1> {
-  const releases = tx?.table<ProductRelease, number>(db.productReleases.name) ?? db.productReleases
-  const release = await releases.get(productReleaseId)
-  if (!release?.id || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
-    throw new Error('[distribution] 导入 ProductRelease 不存在或跨 Work')
-  }
-  if (!release.distributionProvenance) throw new Error('[distribution] 原创 ProductRelease 不允许通过导入副本入口删除')
-  const [releasedBuild, sourceBuild, currentProduction] = await Promise.all([
-    (tx?.table(db.productBuilds.name) ?? db.productBuilds).where('releasedProductReleaseId').equals(release.id).first(),
-    (tx?.table(db.productBuilds.name) ?? db.productBuilds).where('sourceProductReleaseId').equals(release.id).first(),
-    (tx?.table(db.productProductions.name) ?? db.productProductions).where('currentProductReleaseId').equals(release.id).first(),
-  ])
-  if (releasedBuild || sourceBuild || currentProduction) {
-    throw new Error('[distribution] ProductRelease 已进入本地生产血缘，必须先处理引用它的 Production/Build')
-  }
-  const instances = tx?.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name) ?? db.productRuntimeSessions
-  const assets = tx?.table<ProductMediaAsset, number>(db.productMediaAssets.name) ?? db.productMediaAssets
-  const bindings = tx?.table<ProductMediaBlob, number>(db.productMediaBlobs.name) ?? db.productMediaBlobs
-  const sessions = await instances.where('productReleaseId').equals(release.id).toArray()
-  const sessionIds = sessions.map(row => row.id).filter((id): id is number => id != null)
-  const releaseAssets = await assets.where('productReleaseId').equals(release.id).toArray()
-  const sessionAssets = sessionIds.length ? await assets.where('productRuntimeSessionId').anyOf(sessionIds).toArray() : []
-  const mediaAssetIds = [...new Set([...releaseAssets, ...sessionAssets].flatMap(row => row.id == null ? [] : [row.id]))].sort((a, b) => a - b)
-  const mediaBindings = mediaAssetIds.length ? await bindings.where('mediaAssetId').anyOf(mediaAssetIds).toArray() : []
-  return { release: { ...release, id: release.id, distributionProvenance: release.distributionProvenance }, sessions,
-    mediaAssetIds, mediaBindingIds: mediaBindings.flatMap(row => row.id == null ? [] : [row.id]).sort((a, b) => a - b),
-    blobObjectIds: [...new Set(mediaBindings.map(row => row.blobObjectId))].sort((a, b) => a - b) }
-}
-
-export async function previewImportedProductReleaseRemovalV1(input: { scope: WorkspaceScope; productReleaseId: number }) {
-  const scope = await resolveScope({ scope: input.scope })
-  return readImportedProductReleaseRemovalV1(scope, input.productReleaseId)
-}
-
 /**
  * Remove one imported local copy and the product-private runtime state that was
  * created from it. The cascade topology is derived from PROJECT_TABLES; the
@@ -530,10 +469,6 @@ export async function deleteImportedProductReleaseV1(input: {
   scope: WorkspaceScope
   productReleaseId: number
   confirmation: typeof DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1
-  authority?: {
-    verify: (current: ImportedProductReleaseRemovalV1, tx: Transaction) => Promise<void>
-    record: (current: ImportedProductReleaseRemovalV1, tx: Transaction) => Promise<void>
-  }
 }): Promise<DeleteImportedProductReleaseResultV1> {
   if (input.confirmation !== DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1) {
     throw new Error('[distribution] 删除导入副本需要明确确认')
@@ -547,30 +482,45 @@ export async function deleteImportedProductReleaseV1(input: {
     ...cascadeTables,
     db.productBuilds,
     db.productProductions,
-    ...(input.authority ? [db.snapshots] : []),
-  ), tx => {
-    const remove = async () => {
-      const current = await readImportedProductReleaseRemovalV1(scope, input.productReleaseId, tx)
-      if (input.authority) await input.authority.verify(current, tx)
-      await cascadeRegisteredReferences('productReleases', current.release.id, tx)
-      const releases = tx.table<ProductRelease, number>(db.productReleases.name)
-      await releases.delete(current.release.id)
-      if (input.authority) {
-        const remaining = await Promise.all([
-          releases.get(current.release.id),
-          tx.table(db.productRuntimeSessions.name).bulkGet(current.sessions.flatMap(row => row.id == null ? [] : [row.id])),
-          tx.table(db.productMediaAssets.name).bulkGet(current.mediaAssetIds),
-          tx.table(db.productMediaBlobs.name).bulkGet(current.mediaBindingIds),
-        ])
-        if (remaining[0] || remaining[1].some(Boolean) || remaining[2].some(Boolean) || remaining[3].some(Boolean)) {
-          throw new Error('[distribution] 导入副本或其支配记录未完成删除')
-        }
-        await input.authority.record(current, tx)
-      }
-      return { source: current.release.distributionProvenance.source, deletedSessionCount: current.sessions.length,
-        deletedMediaAssetCount: current.mediaAssetIds.length, deletedMediaBindingCount: current.mediaBindingIds.length, blobObjectIds: current.blobObjectIds }
+  ), async () => {
+    const release = await db.productReleases.get(input.productReleaseId)
+    if (!release || !await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })) {
+      throw new Error('[distribution] 导入 ProductRelease 不存在或跨 Work')
     }
-    return input.authority ? Dexie.waitFor(remove()) : remove()
+    if (!release.distributionProvenance) {
+      throw new Error('[distribution] 原创 ProductRelease 不允许通过导入副本入口删除')
+    }
+    const [releasedBuild, sourceBuild, currentProduction] = await Promise.all([
+      db.productBuilds.where('releasedProductReleaseId').equals(release.id!).first(),
+      db.productBuilds.where('sourceProductReleaseId').equals(release.id!).first(),
+      db.productProductions.where('currentProductReleaseId').equals(release.id!).first(),
+    ])
+    if (releasedBuild || sourceBuild || currentProduction) {
+      throw new Error('[distribution] ProductRelease 已进入本地生产血缘，必须先处理引用它的 Production/Build')
+    }
+
+    const sessions = await db.productRuntimeSessions.where('productReleaseId').equals(release.id!).toArray()
+    const sessionIds = sessions.map(row => row.id).filter((id): id is number => id != null)
+    const releaseAssets = await db.productMediaAssets.where('productReleaseId').equals(release.id!).toArray()
+    const sessionAssets = sessionIds.length
+      ? await db.productMediaAssets.where('productRuntimeSessionId').anyOf(sessionIds).toArray()
+      : []
+    const mediaAssets = [...releaseAssets, ...sessionAssets]
+    const mediaAssetIds = [...new Set(mediaAssets.map(row => row.id).filter((id): id is number => id != null))]
+    const mediaBindings = mediaAssetIds.length
+      ? await db.productMediaBlobs.where('mediaAssetId').anyOf(mediaAssetIds).toArray()
+      : []
+    const blobObjectIds = [...new Set(mediaBindings.map(row => row.blobObjectId))]
+
+    await cascadeRegisteredReferences('productReleases', release.id!)
+    await db.productReleases.delete(release.id!)
+    return {
+      source: release.distributionProvenance.source,
+      deletedSessionCount: sessions.length,
+      deletedMediaAssetCount: mediaAssetIds.length,
+      deletedMediaBindingCount: mediaBindings.length,
+      blobObjectIds,
+    }
   })
   const reclaimedBlobObjectIds = await discardUnreferencedMediaBlobObjectsV1({
     scope,
@@ -594,8 +544,6 @@ async function importVerifiedProductDistributionV2(input: {
   productionKeyPrefix: 'marketplace' | 'community' | 'local-file' | 'local-bundle'
   labelSuffix: string
   distributionProvenance: ProductReleaseDistributionProvenanceV1
-  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
-  recordInstall?: LocalProductBundleInstallAuthorityV1
 }): Promise<ProductRelease> {
   const { scope, verified, distributionProvenance } = input
   const { bundle, decodedMedia } = verified
@@ -603,7 +551,6 @@ async function importVerifiedProductDistributionV2(input: {
   const blobObjects: Array<Awaited<ReturnType<typeof putMediaBlobObject>>> = []
 
   try {
-    await input.assertCommitAuthority?.()
     // Stage sequentially so a failure cannot race the scoped rollback while
     // sibling writes are still completing in the background.
     for (const item of decodedMedia) {
@@ -631,9 +578,7 @@ async function importVerifiedProductDistributionV2(input: {
       db.productMediaAssets,
       db.productMediaBlobs,
       db.mediaBlobObjects,
-      ...(input.recordInstall?.tables ?? []),
-    ), async transaction => {
-    if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
+    ), async () => {
     // Staging is outside this transaction. Another failed install or GC may
     // reclaim an unreferenced object before we bind it. Recheck under the same
     // write transaction as the Release and references so no dangling binding
@@ -656,7 +601,6 @@ async function importVerifiedProductDistributionV2(input: {
       .equals(bundle.productRelease.contentHash)
       .filter(row => row.workId === scope.workId)
       .first()
-    const reused = !!release
     if (release) {
       if (!await assertRecordInScope(scope, 'productReleases', release, { owner: 'work' })
         || release.productType !== manifest.productType || release.productionKey !== productionKey
@@ -751,8 +695,6 @@ async function importVerifiedProductDistributionV2(input: {
       }
     }
 
-      if (input.recordInstall) await Dexie.Promise.resolve(input.recordInstall.recordInstall({ release, reused }, transaction))
-      if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
       return release
     })
   } catch (cause) {

@@ -60,12 +60,7 @@ describe('explicit plugin publication boundaries',()=>{
   const pkg=await installPackage(await bytes('harbor-rules'));await enablePackage(pkg,extension)
   const [{profile}]=await activePackages(extension)
   const request:ExtensionReviewRequest={scope:extension,pluginId:pkg.pluginId,digest:pkg.digest,profileId:profile.id,kind:'rule-pack',ruleId:'harbor',instruction:''}
-  const preview=await previewExtensionRulePack(request)
-  await expect(installExtensionRulePack(request, preview.hash, { tables: [], async assertCurrent() {},
-    async record() { throw new Error('回执写入失败') },
-  })).rejects.toThrow('回执写入失败')
-  expect(await db.ttrpgRulePacks.where('workId').equals(scope.workId).count()).toBe(0)
-  const ruleId=await installExtensionRulePack(request,preview.hash)
+  const preview=await previewExtensionRulePack(request), ruleId=await installExtensionRulePack(request,preview.hash)
   const sourceCatalog=await loadCurrentProductWorldSourceCatalogV1({scope,worldReleaseId:world.release.id!,productType:'ttrpg'})
   const runtimePackage=await createCurrentTtrpgRuntimePackageFixture({scope,worldRelease:world.release as typeof world.release & {id:number},sourceCatalog,playerController:'human',gmMode:'human',ruleOrigin:'saved-rule-pack',savedRulePackId:ruleId})
   expect(runtimePackage.ttrpg!.rulePack.contentHash).toBe(preview.hash)

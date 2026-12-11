@@ -701,7 +701,6 @@ export interface ProductQualityGateReceiptRecordV1 {
   receiptJson: string;
   receiptHash: string;
   createdAt: number;
-  authorOperationId?: string;
 }
 
 export type ProductEvolutionBaseV1 =
@@ -1220,8 +1219,6 @@ export interface ProductBuildArtifactRecordV1 {
   status: ProductBuildArtifactStatusV1;
   producerRunId: number | null;
   producerReceiptHash: string | null;
-  /** Opaque author request identity, outside the portable candidate hash. */
-  authorStageOperationId?: string;
   controlEpoch: number;
   inputHash: string;
   contentHash: string;

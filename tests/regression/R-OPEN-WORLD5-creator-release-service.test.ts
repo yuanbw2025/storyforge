@@ -112,22 +112,6 @@ describe('TOW-G5-10 · Creator发布服务', () => {
     expect(mocks.publish).not.toHaveBeenCalled()
   })
 
-  it('retains the MCP operation identity and transaction authority inside the native publication call', async () => {
-    const assertCommitAuthority = vi.fn(async () => {})
-    const current = prepared()
-    await publishTextOpenWorldCreatorReleaseV1({ scope, productionId: 10, prepared: current,
-      releaseLabel: '盐脊 v2', acknowledgement, authorizationNonce: 'mcp-fixture-operation',
-      commandId: 'mcp-fixture-operation', assertCommitAuthority })
-
-    expect(mocks.publish).toHaveBeenCalledWith(expect.objectContaining({ assertCommitAuthority,
-      command: expect.objectContaining({ commandId: 'mcp-fixture-operation' }),
-    }))
-    await expect(publishTextOpenWorldCreatorReleaseV1({ scope, productionId: 10, prepared: current,
-      releaseLabel: '盐脊 v2', acknowledgement: {} as typeof acknowledgement, authorizationNonce: 'mcp-no-review' }))
-      .rejects.toThrow(/四项作者确认/)
-    expect(mocks.publish).toHaveBeenCalledTimes(1)
-  })
-
   it('共享publish命令只在显式携带Creator授权时扩展精确字段合同', () => {
     const base = {
       type: 'publish' as const, commandId: 'publish.creator.fixture',

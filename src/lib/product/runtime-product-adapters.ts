@@ -578,7 +578,6 @@ export async function consumeProductRuntimeBranchPreparationV1(
 export async function createProductOwnedRuntimeBranchV1(input: {
   parent: ProductRuntimeSession; state: ProductRuntimeState; childInput: CreateProductRuntimeSessionInput
   events: ProductRuntimeEvent[]; throughSequence: number
-  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>
 }): Promise<ProductRuntimeSession | null> {
   return input.parent.kind === 'ttrpg' ? createTtrpgRuntimeOwnedBranchV1(input) : null
 }

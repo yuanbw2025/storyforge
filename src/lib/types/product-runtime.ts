@@ -1164,12 +1164,6 @@ interface ProductRuntimeSessionBase {
   runtimeHeadSequence: number;
   runtimeHeadStateJson: string;
   runtimeHeadStateHash: string;
-  /** Exact acknowledgement of a repair of this derived cache. Gameplay still follows the event log. */
-  lastRuntimeHeadRepair?: {
-    operationId: string;
-    sequence: number;
-    stateHash: string;
-  };
   /** Character-chat UI draft only; absent on old saves and never copied into a branch. */
   chatComposerDraft?: import('./character-interaction').ChatComposerDraftV1;
   parentSessionId: number | null;
@@ -1442,10 +1436,6 @@ export interface ProductRuntimeCheckpoint {
   sessionId: number;
   throughSequence: number;
   name: string;
-  /** Stable native command identity for idempotent checkpoint creation. */
-  originCommandId?: string;
-  /** Local identity for the latest separately authorized in-place repair. */
-  lastRepairOperationId?: string;
   /** Missing only on legacy rows, which readers normalize to `manual`. */
   purpose?: ProductRuntimeCheckpointPurposeV1;
   /** Required for combat/milestone lineage; forbidden for other purposes. */

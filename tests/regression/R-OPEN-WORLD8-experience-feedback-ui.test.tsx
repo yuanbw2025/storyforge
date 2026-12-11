@@ -3,8 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({ read: vi.fn(), create: vi.fn(), download: vi.fn() }))
-vi.mock('../../src/lib/open-world/experience-feedback', async importOriginal => ({
-  ...await importOriginal<typeof import('../../src/lib/open-world/experience-feedback')>(),
+vi.mock('../../src/lib/open-world/experience-feedback', () => ({
   readTextOpenWorldExperienceV1: mocks.read,
   createTextOpenWorldExperienceFeedbackV1: mocks.create,
   TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1: { narrative: '叙事与节奏' },
