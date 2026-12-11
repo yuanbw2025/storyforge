@@ -32,6 +32,12 @@ export const POWER_AUTHORING_SKILL = 'world-origin.power-authoring'
 export const POWER_AUTHORING_CATEGORY = 'agent.world-foundation.power-authoring'
 export const stalePowerSource = () => new McpActionError('conflict', 'The saved power record or its native references changed. Read its current revision.')
 
+export function assertMcpPowerRunOwner(owner: Owner) {
+  const purpose = owner.project.workspacePurpose
+  if ((purpose !== 'independent-work' && purpose !== 'world-engine') ||
+    owner.work.kind !== 'novel' || owner.work.novelProfile !== 'long') throw mcpUnavailable()
+}
+
 export async function readMcpPowerPartition(owner: Owner, worldGroupId: number | null, transaction?: Transaction) {
   if (owner.project.workspacePurpose !== 'world-engine') assertMcpOriginalAppendOwner(owner)
   const { scope } = owner
@@ -130,7 +136,7 @@ export async function readMcpPowerRecord(owner: Owner, input: Read) {
 }
 
 export async function readMcpPowerRunSource(owner: Owner, input: Source) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpPowerRunOwner(owner)
   const { powerTarget } = input
   const { partition } = await readPowerRecord(owner, powerTarget.table, powerTarget.recordId, input.worldGroupId ?? null)
   const scope = { ...partition.scope, worldGroupId: partition.worldGroupId }

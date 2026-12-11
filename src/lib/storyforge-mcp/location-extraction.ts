@@ -12,7 +12,7 @@ import { isAIConfigReady } from '../ai/config-readiness'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
@@ -32,7 +32,7 @@ export type LocationExtractionReview = {
 }
 
 async function readRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const run = await readLocationExtractionRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   if (expectedLastSequence !== undefined && run.snapshot.projection.lastSequence !== expectedLastSequence) {
     throw new McpActionError('conflict', 'Read the current native extraction sequence.')
@@ -49,7 +49,7 @@ function describeRun(run: Run) {
 
 export async function getMcpLocationExtraction(owner: Owner, runId?: number) {
   if (runId !== undefined) return describeRun(await readRun(owner, runId))
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const [source, pending, unfinished] = await Promise.all([
     previewLocationExtractionSourceV1(owner.scope).catch(() => null),
     readPendingLocationExtractionCandidateV1({ scope: owner.scope }),
@@ -62,7 +62,7 @@ export async function getMcpLocationExtraction(owner: Owner, runId?: number) {
 }
 
 export async function previewMcpLocationExtraction(owner: Owner, input: Generate): Promise<LocationExtractionReview> {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const source = await previewLocationExtractionSourceV1(owner.scope).catch(() => undefined)
   if (!source || source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', 'Read and select the current native manuscript source.')
   const config = resolveRequestConfig(useAIConfigStore.getState().config, { category: 'location.extract' }).config

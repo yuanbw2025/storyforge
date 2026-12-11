@@ -40,8 +40,7 @@ import { assertMcpHistoryKeywordCandidateReady, describeHistoryKeywordRun, histo
   type HistoryKeywordRunRequest, type McpHistoryKeywordReference } from './history-keyword-authoring'
 import { readMcpHistoryTextSource, staleHistoryText } from './history-text'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
-import { assertMcpPowerCandidateReady, POWER_AUTHORING_CATEGORY, POWER_AUTHORING_SKILL, prepareMcpPowerTask, previewMcpPowerFactEffects, readMcpPowerPartition,
+import { assertMcpPowerCandidateReady, assertMcpPowerRunOwner, POWER_AUTHORING_CATEGORY, POWER_AUTHORING_SKILL, prepareMcpPowerTask, previewMcpPowerFactEffects, readMcpPowerPartition,
   readMcpPowerRunResult, readMcpPowerRunSource, refreshMcpPowerStores, reviewMcpPowerCandidate, stalePowerSource, type McpPowerReview } from './power-authoring'
 import type { McpResult } from './receipts'
 
@@ -92,7 +91,7 @@ function worldOriginContractKind(contract: AgentRunContract) {
 }
 
 async function channelFor(owner: Owner, worldGroupId: number | null, kind: WorldOriginRunKind) {
-  if (kind === 'power') assertMcpOriginalAppendOwner(owner)
+  if (kind === 'power') assertMcpPowerRunOwner(owner)
   const partition = await (kind === 'power' ? readMcpPowerPartition(owner, worldGroupId) : getMcpHistoryPartition(owner, worldGroupId))
   const worldHistory = partition.scope.workId === undefined
   const purpose = worldHistory ? WORLD_HISTORY_MASTER_PURPOSE_V1 : MASTER_AUTHOR_CONVERSATION_PURPOSE
@@ -117,8 +116,8 @@ async function channelRuns({ scope, conversationId, worldGroupId }: Channel, kin
 }
 
 async function readRun(owner: Owner, kind: WorldOriginRunKind, runId: number, expectedLastSequence?: number) {
-  if (kind === 'power') assertMcpOriginalAppendOwner(owner)
-  const scope = getMcpHistoryAuthorScope(owner)
+  if (kind === 'power') assertMcpPowerRunOwner(owner)
+  const scope = kind === 'power' ? owner.scope : getMcpHistoryAuthorScope(owner)
   const identity = await readAgentRunV1(scope, runId).catch(() => { throw mcpUnavailable() })
   if (worldOriginContractKind(identity.contract) !== kind) throw mcpUnavailable()
   const channel = await channelFor(owner, identity.run.worldGroupId ?? null, kind)

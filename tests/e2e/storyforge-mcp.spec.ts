@@ -13834,7 +13834,12 @@ test('MCP authorizes manual power changes and verifies native cultivation remova
   } finally { await client.close() }
 })
 
-test('MCP drafts native power rules and a cultivation path with their original reference checks', async ({ page }) => {
+test('MCP drafts native power rules and a cultivation path with their original reference checks',
+  async ({ page }) => checkMcpPowerDrafting(page, 'independent-work'))
+test('MCP independent World drafts native power rules and cultivation paths with exact reference checks',
+  async ({ page }) => checkMcpPowerDrafting(page, 'world-engine'))
+
+async function checkMcpPowerDrafting(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(105_000)
   const baseUrl = 'https://power-authoring-fixture.invalid/v1'
   const model = 'power-authoring-fixture'
@@ -13879,7 +13884,7 @@ test('MCP drafts native power rules and a cultivation path with their original r
       usage: { prompt_tokens: 300, completion_tokens: 120, total_tokens: 420 } } })
   })
   await openHome(page)
-  const work = await createFixture(page, 'independent-work', '渡口长篇')
+  const work = await createFixture(page, purpose, '渡口叙事作品')
   const world = await createFixture(page, 'world-engine', '渡口独立世界')
   const seed = await page.evaluate(async ({ workProject, worldProject }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
@@ -13944,7 +13949,9 @@ test('MCP drafts native power rules and a cultivation path with their original r
   try {
     const worldTools = (await client.listTools()).tools.map(tool => tool.name)
     expect(worldTools).toContain('storyforge_world_power_record_read')
-    expect(worldTools).not.toContain('storyforge_world_power_run_start')
+    expect(worldTools).toContain('storyforge_world_power_run_start')
+    expect((await invoke(client, 'world_power_run_source', { powerTarget: { table: 'powerSystems',
+      recordId: seed.rulesId, field: 'rules' } })).state).toBe('not_available')
     const worldPaths = (await invoke(client, 'world_power_list', { table: 'cultivationSystems' })).result!.records as { recordId: number; expectedRevision: string }[]
     expect(worldPaths).toHaveLength(1)
     expect(worldPaths[0].recordId).toBe(seed.otherPathId)
@@ -14032,7 +14039,7 @@ test('MCP drafts native power rules and a cultivation path with their original r
     await expect(page.getByRole('button', { name: '新合流', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '旧合流', exact: true })).toHaveCount(0)
   } finally { await client.close() }
-})
+}
 
 test('MCP routes native keyword suggestions, fill, rewrite and refinement to their original owners', async ({ page }) => {
   test.setTimeout(120_000)
@@ -15681,7 +15688,7 @@ test('MCP edits longform and independent World locations through the native tree
     const tools = await discovered(world)
     expect(tools).toContain('storyforge_location_write')
     expect(tools).toContain('storyforge_world_map_get')
-    expect(tools).not.toContain('storyforge_location_extraction_generate')
+    expect(tools).toContain('storyforge_location_extraction_generate')
     expect((await list(world)).locations).toEqual([])
     expect((await invoke(world, 'location_read', { requestKey: 'places-foreign-read', locationId: port,
       expectedRevision: (await list(world)).expectedRevision })).state).toBe('not_available')
@@ -15724,7 +15731,12 @@ test('MCP edits longform and independent World locations through the native tree
   } finally { await world.close() }
 })
 
-test('MCP extracts exact location candidates from the saved manuscript and preserves unknown model outcomes', async ({ page }) => {
+test('MCP extracts exact location candidates from the saved manuscript and preserves unknown model outcomes',
+  async ({ page }) => checkMcpLocationExtraction(page, 'independent-work'))
+test('MCP independent World extracts native location candidates from the current Work and preserves unknown model outcomes',
+  async ({ page }) => checkMcpLocationExtraction(page, 'world-engine'))
+
+async function checkMcpLocationExtraction(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(140_000)
   const baseUrl = 'https://location-mcp.invalid/v1'
   const model = 'location-fixture-model'
@@ -15749,13 +15761,13 @@ test('MCP extracts exact location candidates from the saved manuscript and prese
     return route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }] } })
   })
   await openHome(page)
-  const scope = await page.evaluate(async () => {
+  const scope = await page.evaluate(async purpose => {
     const path = '/storyforge/src/lib/workspace/create-workspace.ts'
     const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
     const chapter = '阿澜从旧港走向潮门钟楼。她在钟楼顶层看见裂星花园，并与守钟人立下誓约。钟声落下时，全城潮水同时退去，露出了隐藏多年的古老台阶。'
     return (await createWorkspace({ name: '钟楼地点提取', description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 钟楼夜行\n' + chapter })).scope
-  })
+      { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 钟楼夜行\n' + chapter })).scope
+  }, purpose)
   await page.goto('./home/settings?project=' + scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   try {
@@ -15830,7 +15842,7 @@ test('MCP extracts exact location candidates from the saved manuscript and prese
     await waitForOperation(client, end.operationId!, 'cancelled')
     expect(dispatches).toBe(3)
   } finally { await client.close() }
-})
+}
 
 test('MCP saves the exact longform story core text through the original author editor', async ({ page }) => {
   test.setTimeout(100_000)
