@@ -1,2 +1,2 @@
 import type { ExtensionContext } from '@storyforge/plugin-sdk'
-export default { activate(ctx: ExtensionContext) { ctx.services.provide('storyforge.calendar.format', { format: input => typeof input === 'string' && /^-?\d+$/.test(input) ? (Number(input) < 0 ? `纪元前 ${Math.abs(Number(input))} 年` : `新纪 ${input} 年`) : String(input) }) } }
+export default { activate(ctx: ExtensionContext) { ctx.services.provide('storyforge.calendar.format', { format: input => typeof input === 'string' && /^-?\d+$/.test(input) ? (Number(input) < 0 ? ctx.i18n.text('/source_e376f950c3127341ce619389',{p0:Math.abs(Number(input))}) : ctx.i18n.text('/source_c8cdd1f08975f75fd064989c',{p0:input})) : String(input) }) } }

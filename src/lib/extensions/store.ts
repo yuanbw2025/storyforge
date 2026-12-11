@@ -1,4 +1,8 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import {getLang} from '../../i18n'
+import type {LangCode} from '../../i18n/catalog'
+import {prepareProjectCopyLocale, projectCopyTranslator} from '../../i18n/project-copy'
+import {localizeReferenceManifest} from './reference-copy'
 import { db } from '../db/schema'
 import { readPackage, verifyInstalledPackage } from './package'
 import { validateData } from './schema'
@@ -73,7 +77,8 @@ export async function activePackages(scope: ExtensionScope): Promise<{ profile: 
   }))
   return orderPackages(rows.map(row => row.pkg)).map(pkg => rows.find(row => row.pkg.pluginId === pkg.pluginId)!)
 }
-export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope): Promise<void> {
+export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope, locale: LangCode = getLang()): Promise<void> {
+  await prepareProjectCopyLocale(locale)
   await assertExtensionScope(scope)
   const dependencies: ExtensionPackage[] = [], seen = new Set<string>()
   async function collect(next: ExtensionPackage) {
@@ -114,7 +119,7 @@ export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope
       profile.id = await db.extensionProfiles.put(profile)
       const contract = await db.extensionContracts.where('[profileId+digest]').equals([profile.id, next.digest]).first()
       if (!contract) await db.extensionContracts.add({ ...scope, profileId: profile.id, digest: next.digest, manifest: next.manifest, createdAt: Date.now() })
-      if (fresh) for (const content of next.manifest.content ?? []) await db.extensionRecords.add({ ...scope, profileId: profile.id, pluginId: next.pluginId, key: content.key, schemaId: content.schemaId, schemaVersion: next.manifest.schemas[content.schemaId].version, generation: 1, revision: 1, payload: content.payload, chapterId: null, historyEventId: null, updatedAt: Date.now() })
+      if (fresh) for (const content of localizeReferenceManifest(next.manifest,projectCopyTranslator(locale)).content ?? []) { validateData(next.manifest.schemas[content.schemaId].schema,content.payload); await db.extensionRecords.add({ ...scope, profileId: profile.id, pluginId: next.pluginId, key: content.key, schemaId: content.schemaId, schemaVersion: next.manifest.schemas[content.schemaId].version, generation: 1, revision: 1, payload: content.payload, chapterId: null, historyEventId: null, updatedAt: Date.now() }) }
       await db.extensionOperations.add({ ...scope, profileId: profile.id, kind: 'enable', fromGeneration: profile.generation, toGeneration: profile.generation, fromDigest: next.digest, toDigest: next.digest, detail: `${next.version} · ${next.digest}`, createdAt: Date.now() })
     }
   })
@@ -185,8 +190,10 @@ export async function removeExtensionRecord(profile: ExtensionProfile, key: stri
   })
 }
 export async function upgradePackage(profile: ExtensionProfile, pkg: ExtensionPackage, definition: ExtensionDefinition): Promise<void> {
+  const locale = getLang()
   if (profile.enabled) throw new SfProjectCopyError("/source_1823813a3b942a5124889725", '升级前请先停用插件及依赖它的插件')
   if (profile.pluginId !== pkg.pluginId || (profile.worldId ? 'world' : 'work') !== pkg.manifest.owner) throw new SfProjectCopyError("/source_2c338ad6a7e8b590e1947867", '升级包身份或 owner 不一致')
+  await prepareProjectCopyLocale(locale)
   await verifyInstalledPackage(pkg)
   const priorContracts = await db.extensionContracts.where('profileId').equals(profile.id!).toArray()
   for (const [id, schema] of Object.entries(pkg.manifest.schemas)) {
@@ -204,8 +211,8 @@ export async function upgradePackage(profile: ExtensionProfile, pkg: ExtensionPa
     validateData(schema.schema, payload)
     return { ...row, id: undefined, payload: structuredClone(payload), schemaVersion: schema.version, generation: profile.generation + 1, revision: 1, updatedAt: Date.now() }
   })
-  for (const content of pkg.manifest.content ?? []) {
-    if (!rows.some(row => row.key === content.key)) nextRows.push({ ...scopeOf(profile), profileId: profile.id!, pluginId: profile.pluginId, key: content.key, schemaId: content.schemaId, schemaVersion: pkg.manifest.schemas[content.schemaId].version, generation: profile.generation + 1, revision: 1, payload: structuredClone(content.payload), chapterId: null, historyEventId: null, updatedAt: Date.now() })
+  for (const content of localizeReferenceManifest(pkg.manifest,projectCopyTranslator(locale)).content ?? []) {
+    if (!rows.some(row => row.key === content.key)) { validateData(pkg.manifest.schemas[content.schemaId].schema,content.payload); nextRows.push({ ...scopeOf(profile), profileId: profile.id!, pluginId: profile.pluginId, key: content.key, schemaId: content.schemaId, schemaVersion: pkg.manifest.schemas[content.schemaId].version, generation: profile.generation + 1, revision: 1, payload: structuredClone(content.payload), chapterId: null, historyEventId: null, updatedAt: Date.now() }) }
   }
   await db.transaction('rw', [db.projects, db.worlds, db.works, db.extensionPackages, db.extensionProfiles, db.extensionRecords, db.extensionContracts, db.extensionOperations], async () => {
     await assertExtensionScope(profile)

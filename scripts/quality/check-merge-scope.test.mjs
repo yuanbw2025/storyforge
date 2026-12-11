@@ -1737,3 +1737,12 @@ test('reference manifest and AI locale changes select exact source and stale/ado
   }
   assert.ok(!plan(['i18n/translations.json'],present).units.includes('tests/extensions/reference-manifests-language.test.tsx'))
 })
+
+test('reference default and date formatting changes select initialization and existing-input preservation without per-language business replay',()=>{
+  for(const file of ['src/lib/extensions/store.ts','src/lib/extensions/examples.ts','src/lib/extensions/reference-copy.ts','examples/plugins/calendar-service/src/index.tsx','examples/plugins/world-timeline/src/index.tsx']) {
+    const result=plan([file],present)
+    assert.ok(result.units.includes('tests/extensions/reference-defaults-language.test.tsx'),file)
+    assert.ok(result.scripts.includes('check:i18n:reference-plugins'),file)
+  }
+  assert.ok(!plan(['i18n/translations.json'],present).units.includes('tests/extensions/reference-defaults-language.test.tsx'))
+})

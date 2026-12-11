@@ -11,6 +11,7 @@
         "/views/0/title": "/source_63b1cc8c8ee92d0beca94467",
         "/flows/0/name": "/source_9303826f240f4bcb146dfc0a"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -23,6 +24,12 @@
         "/views/0/title": "/source_cb5fdeb2b861b6511c873d02",
         "/worldSemantics/0/title": "/source_c1a2a527b559c7d177a0844c"
       },
+      "defaults": {
+        "/content/0/payload/name": "/source_fe4b6afae7525d0447321a70",
+        "/content/0/payload/summary": "/source_87571fc634bd97ca84fd3e47",
+        "/content/0/payload/customs": "/source_bce1845c2c12c2b23882efcb",
+        "/content/0/payload/season": "/source_cad2a37506637a5ac2a0058c"
+      },
       "connectorTitles": {}
     },
     {
@@ -33,6 +40,7 @@
         "/name": "/source_ec51fd63fa40718e46012f09",
         "/description": "/source_8c9ce16655f524d8efeb916b"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -44,6 +52,7 @@
         "/description": "/source_861b46645b020109b28ad202",
         "/views/0/title": "/source_2baddaa3ca2ab54d95456542"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -55,6 +64,7 @@
         "/description": "/source_0d9918028eab76352972d04f",
         "/views/0/title": "/source_429b3256014adeace3122f2a"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -71,6 +81,7 @@
         "/aiTasks/0/title": "/source_8158cfff51d17a38c5afd994",
         "/aiTasks/0/instruction": "/source_59f1499dfe2a76629d8309c6"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -82,6 +93,12 @@
         "/description": "/source_c86e942fe5f1a93765aed368",
         "/views/0/title": "/source_cb5fdeb2b861b6511c873d02",
         "/worldSemantics/0/title": "/source_c1a2a527b559c7d177a0844c"
+      },
+      "defaults": {
+        "/content/0/payload/name": "/source_fe4b6afae7525d0447321a70",
+        "/content/0/payload/summary": "/source_87571fc634bd97ca84fd3e47",
+        "/content/0/payload/customs": "/source_bce1845c2c12c2b23882efcb",
+        "/content/0/payload/season": "/source_cad2a37506637a5ac2a0058c"
       },
       "connectorTitles": {}
     },
@@ -95,6 +112,7 @@
         "/views/0/title": "/source_5f9de63a846c223e108301e6",
         "/connectors/0/title": "/source_a29db38bcd5cbdeba4c8842e"
       },
+      "defaults": {},
       "connectorTitles": {
         "04ec9da5b98b99bebb76fc0303e4360d526217b1a474f53c4268ec84a5f8c44e": "/source_a29db38bcd5cbdeba4c8842e"
       }
@@ -108,6 +126,7 @@
         "/description": "/source_e9f16f39147957f388ee83ee",
         "/views/0/title": "/source_4b037086961b33dbd9dfa142"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -117,6 +136,10 @@
       "fields": {
         "/name": "/source_f7d49940720731ed10d40113",
         "/description": "/source_c7c6f32e9edec81c84cf96ed"
+      },
+      "defaults": {
+        "/content/0/payload/text": "/source_ae2b648be5aff7cd6d51cc92",
+        "/content/1/payload/text": "/source_40d81a89484f5fee1c314852"
       },
       "connectorTitles": {}
     },
@@ -129,6 +152,7 @@
         "/description": "/source_861b46645b020109b28ad202",
         "/views/0/title": "/source_2baddaa3ca2ab54d95456542"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -140,6 +164,7 @@
         "/description": "/source_477a0ba3f84310c80b3535a5",
         "/views/0/title": "/source_301ba0dd0cc235d2212e06da"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -151,6 +176,7 @@
         "/description": "/source_0d9918028eab76352972d04f",
         "/views/0/title": "/source_429b3256014adeace3122f2a"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -162,6 +188,7 @@
         "/description": "/source_477a0ba3f84310c80b3535a5",
         "/views/0/title": "/source_301ba0dd0cc235d2212e06da"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -172,6 +199,18 @@
         "/name": "/source_2263c2a4fa07ed0fe51377ca",
         "/description": "/source_bf7d69051c44d7ea5130c22d"
       },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.calendar",
+      "version": "1.0.1",
+      "manifestHash": "7bc581242289e4e0dc459e8a7cd711423c41868ec0c1d68244592c5e0620e617",
+      "fields": {
+        "/name": "/source_ec51fd63fa40718e46012f09",
+        "/description": "/source_8c9ce16655f524d8efeb916b"
+      },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -184,6 +223,7 @@
         "/views/0/title": "/source_5f9de63a846c223e108301e6",
         "/connectors/0/title": "/source_a29db38bcd5cbdeba4c8842e"
       },
+      "defaults": {},
       "connectorTitles": {
         "04ec9da5b98b99bebb76fc0303e4360d526217b1a474f53c4268ec84a5f8c44e": "/source_a29db38bcd5cbdeba4c8842e"
       }
@@ -198,6 +238,7 @@
         "/views/0/title": "/source_f275315f5ed04920bf8582a6",
         "/rulePacks/0/title": "/source_a16672fda70fa732ce5b846c"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -208,6 +249,7 @@
         "/name": "/source_2263c2a4fa07ed0fe51377ca",
         "/description": "/source_bf7d69051c44d7ea5130c22d"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -219,6 +261,19 @@
         "/description": "/source_e9f16f39147957f388ee83ee",
         "/views/0/title": "/source_4b037086961b33dbd9dfa142"
       },
+      "defaults": {},
+      "connectorTitles": {}
+    },
+    {
+      "id": "storyforge.world-timeline",
+      "version": "1.0.2",
+      "manifestHash": "c4e4113452a61dd899997bc3afebe4cb90ec7e75cc9e2213c0fe3a772253923b",
+      "fields": {
+        "/name": "/source_301ba0dd0cc235d2212e06da",
+        "/description": "/source_477a0ba3f84310c80b3535a5",
+        "/views/0/title": "/source_301ba0dd0cc235d2212e06da"
+      },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -231,6 +286,7 @@
         "/views/0/title": "/source_f275315f5ed04920bf8582a6",
         "/rulePacks/0/title": "/source_a16672fda70fa732ce5b846c"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -247,6 +303,7 @@
         "/aiTasks/0/title": "/source_8158cfff51d17a38c5afd994",
         "/aiTasks/0/instruction": "/source_59f1499dfe2a76629d8309c6"
       },
+      "defaults": {},
       "connectorTitles": {}
     },
     {
@@ -259,6 +316,7 @@
         "/views/0/title": "/source_63b1cc8c8ee92d0beca94467",
         "/flows/0/name": "/source_9303826f240f4bcb146dfc0a"
       },
+      "defaults": {},
       "connectorTitles": {}
     }
   ],
@@ -322,6 +380,18 @@
       "digest": "4863c0bc14f8d158902629b2f298fef61007ea889ce09e8ca12c7f9d5ebae885",
       "identityHash": "6d240efd2d81ad92a99be1ddc807e54420b6891285bb085cf3a724a1b6016121",
       "manifestHash": "995b4d595ffb818fd2ed80ce95c95ad5df6563b16e2654a96bf05240a7498f1f"
+    },
+    {
+      "pluginId": "storyforge.calendar",
+      "digest": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "identityHash": "6d48f1ca52f465f7f8506c33b0363bcac3f3992823086fec0106285308c9655f",
+      "manifestHash": "7bc581242289e4e0dc459e8a7cd711423c41868ec0c1d68244592c5e0620e617"
+    },
+    {
+      "pluginId": "storyforge.world-timeline",
+      "digest": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "identityHash": "729fe441b7dd112c522a0821f6592933505598414c21e970757d125d963433ce",
+      "manifestHash": "c4e4113452a61dd899997bc3afebe4cb90ec7e75cc9e2213c0fe3a772253923b"
     },
     {
       "pluginId": "storyforge.world-festivals",
@@ -395,5 +465,116 @@
       "identityHash": "ef636d81fbcd18ca488f0b4949bf8ca277a87fab34b252f13e3eba90301cbacd",
       "manifestHash": "52bfc960c64093d060fc7076d50323f3e93e9a736d1850d52090e9992b836e56"
     }
+  ],
+  "resourceKeys": [
+    "/source_05fcdf60d001eb533aeb68de",
+    "/source_073533159a5342c3bd95727e",
+    "/source_0ac919787dbebfa1aa4668a6",
+    "/source_0d9918028eab76352972d04f",
+    "/source_144af2f3e42f8e03129776cb",
+    "/source_16955ec88539d972fd1f821e",
+    "/source_1c21b74c1f6d65c13a2bdef1",
+    "/source_20c83f321dfb2529d012093f",
+    "/source_2263c2a4fa07ed0fe51377ca",
+    "/source_23b3b5fd1011bdd8af973be5",
+    "/source_251d61387112fbf6e70b73c4",
+    "/source_257427020ccdcacfb9ab2406",
+    "/source_2920c255e2d6717948589975",
+    "/source_2baddaa3ca2ab54d95456542",
+    "/source_301ba0dd0cc235d2212e06da",
+    "/source_308bd3b50288ce585cb4b334",
+    "/source_33b0e536c6c9bf315963084c",
+    "/source_33b1bd5657f3e08ca588b2ba",
+    "/source_35a27c066d19280c728bfcc5",
+    "/source_3787a70a8191fb476f8c1459",
+    "/source_3995d7ef3e994e2e10fb274e",
+    "/source_3a1c4c8ad2a02b3d7506081f",
+    "/source_3c97d955d9679d5c6ef0cb02",
+    "/source_40d81a89484f5fee1c314852",
+    "/source_420dbfbe897c49232750b389",
+    "/source_429b3256014adeace3122f2a",
+    "/source_461bc60797a4343b34a0df6f",
+    "/source_477a0ba3f84310c80b3535a5",
+    "/source_47d3ea5701de4a6ead7e8708",
+    "/source_480c1e9ad25c4d802782f1b5",
+    "/source_48100b50433be9838b2cdf7a",
+    "/source_4b037086961b33dbd9dfa142",
+    "/source_52a121ee787d9b83fd449195",
+    "/source_54058d6cef6736e9151579bf",
+    "/source_549ae058bb32e82d11d71106",
+    "/source_56758df2a6b92a1c637e311e",
+    "/source_59f1499dfe2a76629d8309c6",
+    "/source_5c49be02d7cbfd11f073c35c",
+    "/source_5c7077475b13f933f3f154d7",
+    "/source_5f11300492d0e3695bd6cdfa",
+    "/source_5f60f2484610521f8c6cacd7",
+    "/source_5f9de63a846c223e108301e6",
+    "/source_61a0fcf50645e73018b090e9",
+    "/source_62897928cb69394ab96d2e81",
+    "/source_63b1cc8c8ee92d0beca94467",
+    "/source_66b9be9744e788fa332e2006",
+    "/source_703406036a273a707d3e9291",
+    "/source_7ba8c1df82bdc7f8f48d5127",
+    "/source_7fd41f18e7507e41f0ad1b1f",
+    "/source_8158cfff51d17a38c5afd994",
+    "/source_84318c9eddef4aaa1ebb710a",
+    "/source_861b46645b020109b28ad202",
+    "/source_87571fc634bd97ca84fd3e47",
+    "/source_89c72ec9989b19f85842a27b",
+    "/source_8aa3ca79b2b5f907ebe98ef2",
+    "/source_8c9ce16655f524d8efeb916b",
+    "/source_91c0c39dab4b1bd5a10816a4",
+    "/source_9303826f240f4bcb146dfc0a",
+    "/source_97b76fe1f88e8aa299e0c3c4",
+    "/source_996e0560b892f265c2024def",
+    "/source_9a6ee23aa591a9f54270c355",
+    "/source_9ba0bdc45805a386f694a163",
+    "/source_9de2b92e946328176fd26003",
+    "/source_a16672fda70fa732ce5b846c",
+    "/source_a29db38bcd5cbdeba4c8842e",
+    "/source_ae2b648be5aff7cd6d51cc92",
+    "/source_b21fe94c55f38781b55b325d",
+    "/source_b29051d6c3f8caa417352226",
+    "/source_b324f0d28dfab56449657a74",
+    "/source_b7267bd083f992cc2b8afb72",
+    "/source_b7fb17b57c93de8ae223b1d9",
+    "/source_bce1845c2c12c2b23882efcb",
+    "/source_bf2f3471c073e0741023882b",
+    "/source_bf7d69051c44d7ea5130c22d",
+    "/source_c1a2a527b559c7d177a0844c",
+    "/source_c3353d890a844806a8ddf7ef",
+    "/source_c33a2f55ae37e0ef62ff1b83",
+    "/source_c3fa36f77c939bf662d197dc",
+    "/source_c499ec83c91d203a288b63f3",
+    "/source_c7c6f32e9edec81c84cf96ed",
+    "/source_c86e942fe5f1a93765aed368",
+    "/source_c8cdd1f08975f75fd064989c",
+    "/source_cad2a37506637a5ac2a0058c",
+    "/source_cb5fdeb2b861b6511c873d02",
+    "/source_cc23ce19f5b4568d9b720e8f",
+    "/source_d106a454bd670c68c79a785a",
+    "/source_d3b185a91d02cfd75e1816df",
+    "/source_d3c06281a7afab9d27639373",
+    "/source_d618e7299cda8caa2ddfd318",
+    "/source_db3c7d76457e9c3eee80a50d",
+    "/source_dbf00805f00fc4d82a98a06a",
+    "/source_dd24a8026f06e73318b5dcde",
+    "/source_de1a0e2be686dcfbaf1fe937",
+    "/source_de2193131fc4dd6b429637bd",
+    "/source_df638a506a9ad8191fec9a4a",
+    "/source_e376f950c3127341ce619389",
+    "/source_e45442b32f9dacb8f2e63100",
+    "/source_e7dc411e64876e32b48d448b",
+    "/source_e9f16f39147957f388ee83ee",
+    "/source_ec51fd63fa40718e46012f09",
+    "/source_ef31175860ec475f1394a3bc",
+    "/source_f156fe1768b7a9ddda5439d9",
+    "/source_f275315f5ed04920bf8582a6",
+    "/source_f6b8a6487e40fc50c9e9763c",
+    "/source_f7d49940720731ed10d40113",
+    "/source_fd011374c3dfd62e75cadfc5",
+    "/source_fd5900eabf52b0b6b6c91b3f",
+    "/source_fddc6844183853d8c1b11bcb",
+    "/source_fe4b6afae7525d0447321a70"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "schema": "storyforge.i18n.reference-plugin-origins.v1",
   "generator": "scripts/i18n/project-reference-plugins.mjs",
-  "generatorSha256": "d229d3690e04d6df4a71f344266c3ffd8730405462e13a9257fff69d7d7f3d12",
+  "generatorSha256": "e47b328e10bbfdf022aa16f01d975df972b753bda99e3ef1adfc084751163db0",
   "sources": [
     {
       "path": "examples/plugins/calendar-service/manifest.json",
-      "sha256": "c4cd70f89f925b9b70ab5ddac373212f796a5897fedf12e6f358e641e9c3f8cd"
+      "sha256": "5427d794a1420d27cabf5f805a21cfa28ef704f4b3d4bf69110ab86b51e8f587"
     },
     {
       "path": "examples/plugins/harbor-rules/manifest.json",
@@ -41,7 +41,7 @@
     },
     {
       "path": "examples/plugins/world-timeline/manifest.json",
-      "sha256": "dfbdb6f54f7f972fc234df6181cb5645d1967a00693d2a6ebfe7e17bc8fb11f7"
+      "sha256": "0421e82b246992ceab7500ab4340d61ae092451ac01c808ed0bc513423a4cee0"
     },
     {
       "path": "examples/plugins/writer-bundle/manifest.json",
@@ -52,10 +52,10 @@
       "sha256": "470403d00adf4d8d6b5417d87c9061dfc3d024b46eabbf44c0a2828431512ff0"
     },
     {
-      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin",
-      "sha256": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "path": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin",
+      "sha256": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
       "member": "manifest.json",
-      "memberSha256": "864ba38821b805748916862e6c686b068c30b90381e3fe797700ef229f67a483"
+      "memberSha256": "76e2aba4ffd8466694083aacaad221ae17e447f29db77cbf5753747cb6515bb2"
     },
     {
       "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin",
@@ -106,10 +106,10 @@
       "memberSha256": "781d145fe4bda2e3dde818c8deedfc8b76c96d2d54f93f70ac89ea4826633a21"
     },
     {
-      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin",
-      "sha256": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin",
+      "sha256": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
       "member": "manifest.json",
-      "memberSha256": "ffdd5efb7475679d5ad4aa1b4dfa079ddf055c65129c03c48aa85cc6e43c5895"
+      "memberSha256": "431266f02ebe5e97fa8e4366cf69fccb02cd21d32332b988d7d821bf4f8cd5e7"
     },
     {
       "path": "public/workshop/packages/storyforge.writer-kit-1.0.1.sfplugin",
@@ -122,6 +122,18 @@
       "sha256": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
       "member": "manifest.json",
       "memberSha256": "0059043a900fdbb43a5a5449c66c597b0791877489bc997d264c0210e2e4e853"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin",
+      "sha256": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "member": "manifest.json",
+      "memberSha256": "864ba38821b805748916862e6c686b068c30b90381e3fe797700ef229f67a483"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin",
+      "sha256": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "member": "manifest.json",
+      "memberSha256": "ffdd5efb7475679d5ad4aa1b4dfa079ddf055c65129c03c48aa85cc6e43c5895"
     },
     {
       "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin",
@@ -306,6 +318,18 @@
       "key": "/source_c7c6f32e9edec81c84cf96ed"
     },
     {
+      "path": "examples/plugins/prompt-cards/manifest.json",
+      "pointer": "/content/0/payload/text",
+      "textHash": "ae2b648be5aff7cd6d51cc92279d55a48c22a375b4f2a6e855da9098a7f8acce",
+      "key": "/source_ae2b648be5aff7cd6d51cc92"
+    },
+    {
+      "path": "examples/plugins/prompt-cards/manifest.json",
+      "pointer": "/content/1/payload/text",
+      "textHash": "40d81a89484f5fee1c314852b23e0df8b82cdf550d2df15626fdefc8f76fe242",
+      "key": "/source_40d81a89484f5fee1c314852"
+    },
+    {
       "path": "examples/plugins/research-desk/manifest.json",
       "pointer": "/name",
       "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
@@ -390,6 +414,30 @@
       "key": "/source_c1a2a527b559c7d177a0844c"
     },
     {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/content/0/payload/name",
+      "textHash": "fe4b6afae7525d0447321a70f863f5e465d75dd4abd1c28c49afb2c34c9e47e2",
+      "key": "/source_fe4b6afae7525d0447321a70"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/content/0/payload/summary",
+      "textHash": "87571fc634bd97ca84fd3e47b2cdd6b2684d5c566f1c933b19706df637aca5fe",
+      "key": "/source_87571fc634bd97ca84fd3e47"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/content/0/payload/customs",
+      "textHash": "bce1845c2c12c2b23882efcb39db1f00f4107ecb0114aaceb38b6adc7691ae84",
+      "key": "/source_bce1845c2c12c2b23882efcb"
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "pointer": "/content/0/payload/season",
+      "textHash": "cad2a37506637a5ac2a0058c0f4e56b68b935283cfe927a03d8eb65aeebbcb9d",
+      "key": "/source_cad2a37506637a5ac2a0058c"
+    },
+    {
       "path": "examples/plugins/world-timeline/manifest.json",
       "pointer": "/name",
       "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
@@ -438,13 +486,13 @@
       "key": "/source_429b3256014adeace3122f2a"
     },
     {
-      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/manifest.json",
+      "path": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin!/manifest.json",
       "pointer": "/name",
       "textHash": "ec51fd63fa40718e46012f0900436bda5669e75ee4e2a7a7a330b18fc1b6a39b",
       "key": "/source_ec51fd63fa40718e46012f09"
     },
     {
-      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/manifest.json",
+      "path": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin!/manifest.json",
       "pointer": "/description",
       "textHash": "8c9ce16655f524d8efeb916bb901fa69b82257db09b8df6afbb0c0b3ffdc9f2d",
       "key": "/source_8c9ce16655f524d8efeb916b"
@@ -558,6 +606,18 @@
       "key": "/source_c7c6f32e9edec81c84cf96ed"
     },
     {
+      "path": "public/workshop/packages/storyforge.prompt-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/text",
+      "textHash": "ae2b648be5aff7cd6d51cc92279d55a48c22a375b4f2a6e855da9098a7f8acce",
+      "key": "/source_ae2b648be5aff7cd6d51cc92"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.prompt-cards-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/content/1/payload/text",
+      "textHash": "40d81a89484f5fee1c314852b23e0df8b82cdf550d2df15626fdefc8f76fe242",
+      "key": "/source_40d81a89484f5fee1c314852"
+    },
+    {
       "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin!/manifest.json",
       "pointer": "/name",
       "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
@@ -642,19 +702,43 @@
       "key": "/source_c1a2a527b559c7d177a0844c"
     },
     {
-      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/name",
+      "textHash": "fe4b6afae7525d0447321a70f863f5e465d75dd4abd1c28c49afb2c34c9e47e2",
+      "key": "/source_fe4b6afae7525d0447321a70"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/summary",
+      "textHash": "87571fc634bd97ca84fd3e47b2cdd6b2684d5c566f1c933b19706df637aca5fe",
+      "key": "/source_87571fc634bd97ca84fd3e47"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/customs",
+      "textHash": "bce1845c2c12c2b23882efcb39db1f00f4107ecb0114aaceb38b6adc7691ae84",
+      "key": "/source_bce1845c2c12c2b23882efcb"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/season",
+      "textHash": "cad2a37506637a5ac2a0058c0f4e56b68b935283cfe927a03d8eb65aeebbcb9d",
+      "key": "/source_cad2a37506637a5ac2a0058c"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin!/manifest.json",
       "pointer": "/name",
       "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
       "key": "/source_301ba0dd0cc235d2212e06da"
     },
     {
-      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin!/manifest.json",
       "pointer": "/description",
       "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
       "key": "/source_477a0ba3f84310c80b3535a5"
     },
     {
-      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin!/manifest.json",
       "pointer": "/views/0/title",
       "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
       "key": "/source_301ba0dd0cc235d2212e06da"
@@ -688,6 +772,36 @@
       "pointer": "/views/0/title",
       "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
       "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "ec51fd63fa40718e46012f0900436bda5669e75ee4e2a7a7a330b18fc1b6a39b",
+      "key": "/source_ec51fd63fa40718e46012f09"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "8c9ce16655f524d8efeb916bb901fa69b82257db09b8df6afbb0c0b3ffdc9f2d",
+      "key": "/source_8c9ce16655f524d8efeb916b"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/name",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/description",
+      "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
+      "key": "/source_477a0ba3f84310c80b3535a5"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/manifest.json",
+      "pointer": "/views/0/title",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
     },
     {
       "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin!/manifest.json",
@@ -870,6 +984,30 @@
       "key": "/source_c1a2a527b559c7d177a0844c"
     },
     {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/name",
+      "textHash": "fe4b6afae7525d0447321a70f863f5e465d75dd4abd1c28c49afb2c34c9e47e2",
+      "key": "/source_fe4b6afae7525d0447321a70"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/summary",
+      "textHash": "87571fc634bd97ca84fd3e47b2cdd6b2684d5c566f1c933b19706df637aca5fe",
+      "key": "/source_87571fc634bd97ca84fd3e47"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/customs",
+      "textHash": "bce1845c2c12c2b23882efcb39db1f00f4107ecb0114aaceb38b6adc7691ae84",
+      "key": "/source_bce1845c2c12c2b23882efcb"
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/manifest.json",
+      "pointer": "/content/0/payload/season",
+      "textHash": "cad2a37506637a5ac2a0058c0f4e56b68b935283cfe927a03d8eb65aeebbcb9d",
+      "key": "/source_cad2a37506637a5ac2a0058c"
+    },
+    {
       "path": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin!/manifest.json",
       "pointer": "/name",
       "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
@@ -918,7 +1056,7 @@
       "key": "/source_429b3256014adeace3122f2a"
     }
   ],
-  "resourceHash": "760843c655e1e64f0762e0354662a96048e1d0231fcf5b4e801b39646b5e5985",
+  "resourceHash": "a6cfdefc2d69be7e041a733e76ed6a67873ae78f286bc520a8ca998779a2b7eb",
   "keys": [
     "/source_0d9918028eab76352972d04f",
     "/source_1c21b74c1f6d65c13a2bdef1",
@@ -927,6 +1065,7 @@
     "/source_301ba0dd0cc235d2212e06da",
     "/source_308bd3b50288ce585cb4b334",
     "/source_3c97d955d9679d5c6ef0cb02",
+    "/source_40d81a89484f5fee1c314852",
     "/source_429b3256014adeace3122f2a",
     "/source_477a0ba3f84310c80b3535a5",
     "/source_480c1e9ad25c4d802782f1b5",
@@ -936,17 +1075,21 @@
     "/source_63b1cc8c8ee92d0beca94467",
     "/source_8158cfff51d17a38c5afd994",
     "/source_861b46645b020109b28ad202",
+    "/source_87571fc634bd97ca84fd3e47",
     "/source_89c72ec9989b19f85842a27b",
     "/source_8aa3ca79b2b5f907ebe98ef2",
     "/source_8c9ce16655f524d8efeb916b",
     "/source_9303826f240f4bcb146dfc0a",
     "/source_a16672fda70fa732ce5b846c",
     "/source_a29db38bcd5cbdeba4c8842e",
+    "/source_ae2b648be5aff7cd6d51cc92",
     "/source_b7267bd083f992cc2b8afb72",
+    "/source_bce1845c2c12c2b23882efcb",
     "/source_bf7d69051c44d7ea5130c22d",
     "/source_c1a2a527b559c7d177a0844c",
     "/source_c7c6f32e9edec81c84cf96ed",
     "/source_c86e942fe5f1a93765aed368",
+    "/source_cad2a37506637a5ac2a0058c",
     "/source_cb5fdeb2b861b6511c873d02",
     "/source_cc23ce19f5b4568d9b720e8f",
     "/source_db3c7d76457e9c3eee80a50d",
@@ -955,12 +1098,87 @@
     "/source_e9f16f39147957f388ee83ee",
     "/source_ec51fd63fa40718e46012f09",
     "/source_f275315f5ed04920bf8582a6",
-    "/source_f7d49940720731ed10d40113"
+    "/source_f7d49940720731ed10d40113",
+    "/source_fe4b6afae7525d0447321a70"
+  ],
+  "bundleResourceKeys": [
+    "/source_05fcdf60d001eb533aeb68de",
+    "/source_073533159a5342c3bd95727e",
+    "/source_0ac919787dbebfa1aa4668a6",
+    "/source_144af2f3e42f8e03129776cb",
+    "/source_16955ec88539d972fd1f821e",
+    "/source_20c83f321dfb2529d012093f",
+    "/source_23b3b5fd1011bdd8af973be5",
+    "/source_251d61387112fbf6e70b73c4",
+    "/source_257427020ccdcacfb9ab2406",
+    "/source_2920c255e2d6717948589975",
+    "/source_33b0e536c6c9bf315963084c",
+    "/source_33b1bd5657f3e08ca588b2ba",
+    "/source_35a27c066d19280c728bfcc5",
+    "/source_3787a70a8191fb476f8c1459",
+    "/source_3995d7ef3e994e2e10fb274e",
+    "/source_3a1c4c8ad2a02b3d7506081f",
+    "/source_420dbfbe897c49232750b389",
+    "/source_461bc60797a4343b34a0df6f",
+    "/source_47d3ea5701de4a6ead7e8708",
+    "/source_48100b50433be9838b2cdf7a",
+    "/source_52a121ee787d9b83fd449195",
+    "/source_54058d6cef6736e9151579bf",
+    "/source_549ae058bb32e82d11d71106",
+    "/source_56758df2a6b92a1c637e311e",
+    "/source_5c49be02d7cbfd11f073c35c",
+    "/source_5c7077475b13f933f3f154d7",
+    "/source_5f11300492d0e3695bd6cdfa",
+    "/source_5f60f2484610521f8c6cacd7",
+    "/source_61a0fcf50645e73018b090e9",
+    "/source_62897928cb69394ab96d2e81",
+    "/source_66b9be9744e788fa332e2006",
+    "/source_703406036a273a707d3e9291",
+    "/source_7ba8c1df82bdc7f8f48d5127",
+    "/source_7fd41f18e7507e41f0ad1b1f",
+    "/source_84318c9eddef4aaa1ebb710a",
+    "/source_91c0c39dab4b1bd5a10816a4",
+    "/source_97b76fe1f88e8aa299e0c3c4",
+    "/source_996e0560b892f265c2024def",
+    "/source_9a6ee23aa591a9f54270c355",
+    "/source_9ba0bdc45805a386f694a163",
+    "/source_9de2b92e946328176fd26003",
+    "/source_b21fe94c55f38781b55b325d",
+    "/source_b29051d6c3f8caa417352226",
+    "/source_b324f0d28dfab56449657a74",
+    "/source_b7fb17b57c93de8ae223b1d9",
+    "/source_bf2f3471c073e0741023882b",
+    "/source_c3353d890a844806a8ddf7ef",
+    "/source_c33a2f55ae37e0ef62ff1b83",
+    "/source_c3fa36f77c939bf662d197dc",
+    "/source_c499ec83c91d203a288b63f3",
+    "/source_c8cdd1f08975f75fd064989c",
+    "/source_d106a454bd670c68c79a785a",
+    "/source_d3b185a91d02cfd75e1816df",
+    "/source_d3c06281a7afab9d27639373",
+    "/source_d618e7299cda8caa2ddfd318",
+    "/source_dbf00805f00fc4d82a98a06a",
+    "/source_dd24a8026f06e73318b5dcde",
+    "/source_de1a0e2be686dcfbaf1fe937",
+    "/source_e376f950c3127341ce619389",
+    "/source_e45442b32f9dacb8f2e63100",
+    "/source_e7dc411e64876e32b48d448b",
+    "/source_ef31175860ec475f1394a3bc",
+    "/source_f156fe1768b7a9ddda5439d9",
+    "/source_f6b8a6487e40fc50c9e9763c",
+    "/source_fd011374c3dfd62e75cadfc5",
+    "/source_fd5900eabf52b0b6b6c91b3f",
+    "/source_fddc6844183853d8c1b11bcb"
   ],
   "allLocalesValidated": true,
   "authorContentInspected": false,
+  "seedPayloadValidation": {
+    "source": "src/lib/extensions/schema.ts",
+    "sha256": "581894d156544ad3adc1943eaea55d360ad64ee064549227bc175b8c391b433f",
+    "checks": 24
+  },
   "excluded": [
-    "Original content payloads and rule assets;machine fields,ids,permissions,URLs and enum values."
+    "Existing authored records and rule assets;machine fields,ids,permissions,URLs and enum values."
   ],
   "wholeProjectAccepted": false
 }

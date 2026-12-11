@@ -4,14 +4,14 @@
   "entries": [
     {
       "id": "storyforge.calendar",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": "历法服务",
       "description": "供其他插件组合使用的历法格式服务；没有独立面板。",
       "author": "StoryForge",
       "kind": "feature",
       "owner": "world",
-      "url": "packages/storyforge.calendar-1.0.0.sfplugin",
-      "digest": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "url": "packages/storyforge.calendar-1.0.1.sfplugin",
+      "digest": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
       "dependencies": {}
     },
     {
@@ -112,16 +112,16 @@
     },
     {
       "id": "storyforge.world-timeline",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "name": "世界历史工作台",
       "description": "以可搜索的卡片年表替换历史面板，复用正式历史条目，并组合历法服务与独立设置。",
       "author": "StoryForge",
       "kind": "feature",
       "owner": "world",
-      "url": "packages/storyforge.world-timeline-1.0.1.sfplugin",
-      "digest": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "url": "packages/storyforge.world-timeline-1.0.2.sfplugin",
+      "digest": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
       "dependencies": {
-        "storyforge.calendar": "1.0.0"
+        "storyforge.calendar": "1.0.1"
       }
     },
     {
@@ -150,6 +150,32 @@
       "url": "packages/storyforge.writing-notes-1.0.1.sfplugin",
       "digest": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
       "dependencies": {}
+    },
+    {
+      "id": "storyforge.calendar",
+      "version": "1.0.0",
+      "name": "历法服务",
+      "description": "供其他插件组合使用的历法格式服务；没有独立面板。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "world",
+      "url": "packages/storyforge.calendar-1.0.0.sfplugin",
+      "digest": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "dependencies": {}
+    },
+    {
+      "id": "storyforge.world-timeline",
+      "version": "1.0.1",
+      "name": "世界历史工作台",
+      "description": "以可搜索的卡片年表替换历史面板，复用正式历史条目，并组合历法服务与独立设置。",
+      "author": "StoryForge",
+      "kind": "feature",
+      "owner": "world",
+      "url": "packages/storyforge.world-timeline-1.0.1.sfplugin",
+      "digest": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "dependencies": {
+        "storyforge.calendar": "1.0.0"
+      }
     },
     {
       "id": "storyforge.harbor-rules",

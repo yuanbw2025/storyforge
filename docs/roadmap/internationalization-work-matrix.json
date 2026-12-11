@@ -12069,6 +12069,39 @@
       "proof": "tests/fixtures/i18n/reference-plugin-manifests-integration-20261211.json",
       "remaining": "Content seeds/examples,calendar formats,rule assets,historical diagnostic presentation;other complete instructions,clients/player,media,semantic rules and full-project acceptance.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "reference-plugin-defaults-20261211",
+      "status": "verified",
+      "product": "reference-default-initialization-and-calendar-display",
+      "lifecycle": "product-development",
+      "baseCommit": "39a28e4ef",
+      "keys": 18,
+      "directReaders": 12,
+      "defaultKeys": 6,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 48,
+      "appKeys": 54598,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508890,
+      "oldRuntimeCellsChanged": 0,
+      "existingAuthorDataRewritten": false,
+      "sourceOrigins": 143,
+      "referenceVersions": 24,
+      "bundleResourceDependencies": 67,
+      "newCurrentEditableTable": false,
+      "proof": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+      "tests": {
+        "vitest": 32,
+        "node": 172,
+        "actualCalendarStaleResult": true,
+        "englishInitThenGermanPreservation": true,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Rule assets,historical diagnostics,other instructions/defaults,semantic rules,source reconciliation,clients/player,media and full-project acceptance.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12937,6 +12970,39 @@
       },
       "proof": "tests/fixtures/i18n/reference-plugin-manifests-integration-20261211.json",
       "remaining": "Content seeds/examples,calendar formats,rule assets,historical diagnostic presentation;other complete instructions,clients/player,media,semantic rules and full-project acceptance.",
+      "wholeProjectAccepted": false
+    },
+    "latestReferencePluginDefaults": {
+      "id": "reference-plugin-defaults-20261211",
+      "status": "verified",
+      "product": "reference-default-initialization-and-calendar-display",
+      "lifecycle": "product-development",
+      "baseCommit": "39a28e4ef",
+      "keys": 18,
+      "directReaders": 12,
+      "defaultKeys": 6,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 48,
+      "appKeys": 54598,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508890,
+      "oldRuntimeCellsChanged": 0,
+      "existingAuthorDataRewritten": false,
+      "sourceOrigins": 143,
+      "referenceVersions": 24,
+      "bundleResourceDependencies": 67,
+      "newCurrentEditableTable": false,
+      "proof": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+      "tests": {
+        "vitest": 32,
+        "node": 172,
+        "actualCalendarStaleResult": true,
+        "englishInitThenGermanPreservation": true,
+        "realModelCalls": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Rule assets,historical diagnostics,other instructions/defaults,semantic rules,source reconciliation,clients/player,media and full-project acceptance.",
       "wholeProjectAccepted": false
     }
   }

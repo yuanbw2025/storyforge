@@ -10,8 +10,8 @@
     "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
     "src/lib/extensions/runtime.ts": "0ab8505054350b2dc428e7ea99f0adc28e80947f08a2e4cc29c139f1d8f3d863",
     "src/lib/extensions/language.ts": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56",
-    "src/lib/extensions/reference-copy.ts": "3a79b5b1e52389bff32ef36e25d152e77363894b9d515c07bbcd9b63f7f2d9bf",
-    "src/i18n/reference-plugin-copy.json": "5ca82af5ecfc490dbe2dd5d72aa1cbaa22d93aa0ff684141428efb0495816f2f",
+    "src/lib/extensions/reference-copy.ts": "17677544af130541f0c4ae600b860c03910b75370e4e2d2fe3e268955c188dda",
+    "src/i18n/reference-plugin-copy.json": "3ef6ea39f853ae7f61da0690433432ac5dd558da3e3f6bf5d99aa449260211b1",
     "tools/plugin-sdk/cli.mjs": "a951f3d92f24d8b1ed9adfc9d1db264ca5ffcacf27863f375e3b9cc15ca56730"
   },
   "sources": {
@@ -53,11 +53,11 @@
     },
     "examples/calendar-service/manifest.json": {
       "source": "examples/plugins/calendar-service/manifest.json",
-      "sha256": "c4cd70f89f925b9b70ab5ddac373212f796a5897fedf12e6f358e641e9c3f8cd"
+      "sha256": "5427d794a1420d27cabf5f805a21cfa28ef704f4b3d4bf69110ab86b51e8f587"
     },
     "examples/calendar-service/src/index.tsx": {
       "source": "examples/plugins/calendar-service/src/index.tsx",
-      "sha256": "3a402ad66dfc021b5facdec874de20574ab2fbb3b16767e198c4917c707cced6"
+      "sha256": "b67e18d963d11d0696eaa33ff4a55503f8f12822228edeac3814c54a8eafe0ff"
     },
     "examples/harbor-rules/assets/rules.json": {
       "source": "examples/plugins/harbor-rules/assets/rules.json",
@@ -125,11 +125,11 @@
     },
     "examples/world-timeline/manifest.json": {
       "source": "examples/plugins/world-timeline/manifest.json",
-      "sha256": "dfbdb6f54f7f972fc234df6181cb5645d1967a00693d2a6ebfe7e17bc8fb11f7"
+      "sha256": "0421e82b246992ceab7500ab4340d61ae092451ac01c808ed0bc513423a4cee0"
     },
     "examples/world-timeline/src/index.tsx": {
       "source": "examples/plugins/world-timeline/src/index.tsx",
-      "sha256": "eb083c5a8eed76080017f5f586a00b1714ff89844c20d2ba0bbf3d8acc0063b3"
+      "sha256": "800eb402532a569e56adb193cec0b92ba8fde04109134794db87b8a456c860f5"
     },
     "examples/writer-bundle/manifest.json": {
       "source": "examples/plugins/writer-bundle/manifest.json",

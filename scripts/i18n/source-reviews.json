@@ -25299,29 +25299,29 @@
     },
     {
       "file": "public/workshop/catalog.json",
-      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "contentHash": "176651b36dfca4dc6b5239fe482884846132464533a6bd6a97b8b90233f20271",
       "literalHash": "c8060f3e32488ebc2bfc6fccc2fdf0a595eb4b19e5d79fd5a0142dabdb89523e",
       "count": 1,
       "category": "canonical-source",
-      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "reason": "Original reference metadata remains the immutable package/catalog identity. The exact new archive has native SDK readers and all six host resources;its UI and initialization projection are checked without rewriting stored author records.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
-          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+          "path": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+          "sha256": "afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8"
         }
       ]
     },
     {
       "file": "public/workshop/catalog.json",
-      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "contentHash": "176651b36dfca4dc6b5239fe482884846132464533a6bd6a97b8b90233f20271",
       "literalHash": "bd9b5b0ea8e37f1a818a57053c6ac873ddcea05a4a981c819a200f98a84cbcb0",
       "count": 1,
       "category": "canonical-source",
-      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "reason": "Original reference metadata remains the immutable package/catalog identity. The exact new archive has native SDK readers and all six host resources;its UI and initialization projection are checked without rewriting stored author records.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
-          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+          "path": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+          "sha256": "afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8"
         }
       ]
     },
@@ -25518,6 +25518,62 @@
         {
           "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
           "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "176651b36dfca4dc6b5239fe482884846132464533a6bd6a97b8b90233f20271",
+      "literalHash": "b92c7311f278b4a05e7e4248695a1e393d9a010a116806fda5b6feb6b009e64b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original reference metadata remains the immutable package/catalog identity. The exact new archive has native SDK readers and all six host resources;its UI and initialization projection are checked without rewriting stored author records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+          "sha256": "afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "176651b36dfca4dc6b5239fe482884846132464533a6bd6a97b8b90233f20271",
+      "literalHash": "bc84b70ff18d77bb50cff585158e8476e514c80bafb2b4ed6d34e2406ffaf895",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original reference metadata remains the immutable package/catalog identity. The exact new archive has native SDK readers and all six host resources;its UI and initialization projection are checked without rewriting stored author records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+          "sha256": "afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin",
+      "contentHash": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "literalHash": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original reference metadata remains the immutable package/catalog identity. The exact new archive has native SDK readers and all six host resources;its UI and initialization projection are checked without rewriting stored author records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+          "sha256": "afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin",
+      "contentHash": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "literalHash": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original reference metadata remains the immutable package/catalog identity. The exact new archive has native SDK readers and all six host resources;its UI and initialization projection are checked without rewriting stored author records.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-defaults-20261211.json",
+          "sha256": "afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8"
         }
       ]
     }

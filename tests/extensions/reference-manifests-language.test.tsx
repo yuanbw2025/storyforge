@@ -15,6 +15,7 @@ import type {ExtensionCatalog} from '../../src/lib/extensions/catalog'
 import manifestBindings from '../../src/i18n/reference-plugin-copy.json'
 import PluginCandidateEditor from '../../src/components/extensions/PluginCandidateEditor'
 import {db} from '../../src/lib/db/schema'
+import {validateData} from '../../src/lib/extensions/schema'
 import {seedCurrentWorkspace} from '../helpers/current-workspace'
 import {installPackage, enablePackage, extensionScope, activePackages, putExtensionRecord} from '../../src/lib/extensions/store'
 import {domainScope} from '../../src/lib/extensions/domain'
@@ -37,7 +38,7 @@ afterEach(() => {
 
 it('projects all exact reference manifests and catalog entries through six native resources while preserving machine fields and authored variants', async () => {
   const packages = await Promise.all(catalog.entries.map(async entry=>({entry,manifest:JSON.parse(await (await JSZip.loadAsync(read('public/workshop/'+entry.url))).file('manifest.json')!.async('string')) as ExtensionManifest})))
-  expect(packages).toHaveLength(22)
+  expect(packages).toHaveLength(24)
   for (const locale of locales) {
     await prepareProjectCopyLocale(locale)
     const copy = projectCopyTranslator(locale)
@@ -45,7 +46,7 @@ it('projects all exact reference manifests and catalog entries through six nativ
       const before = JSON.stringify(manifest), native = localizeReferenceManifest(manifest,copy)
       const binding = manifestBindings.manifests.find(item=>item.manifestHash===messageCatalogSourceHash(manifest))!
       const stripped = structuredClone(native) as unknown as Record<string,unknown>
-      for (const [pointer,key] of Object.entries(binding.fields)) {
+      for (const [pointer,key] of Object.entries({...binding.fields,...binding.defaults})) {
         const names = pointer.split('/').slice(1).map(s=>s.replace(/~1/g,'/').replace(/~0/g,'~'))
         let original = manifest as unknown as Record<string,unknown>, value = stripped
         for (const name of names.slice(0,-1)) {original=original[name] as Record<string,unknown>; value=value[name] as Record<string,unknown>}
@@ -53,11 +54,11 @@ it('projects all exact reference manifests and catalog entries through six nativ
         expect(value[last]).toBe(copy.text(key as `/source_${string}`))
         value[last]=original[last]
       }
+      for (const content of native.content ?? []) validateData(manifest.schemas[content.schemaId].schema,content.payload)
       expect(stripped).toEqual(manifest)
       expect(JSON.stringify(manifest)).toBe(before)
       if (locale==='zh-CN') expect(native).toEqual(manifest)
       else expect(native.name).not.toMatch(/\p{Script=Han}/u)
-      expect(native.content).toEqual(manifest.content)
       const display = localizeReferenceCatalogEntry({...entry,url:new URL(entry.url,'https://local.example/workshop/').href},copy)
       expect(display.name).toBe(native.name); expect(display.description).toBe(native.description)
       expect({...display,name:entry.name,description:entry.description}).toEqual({...entry,url:display.url})

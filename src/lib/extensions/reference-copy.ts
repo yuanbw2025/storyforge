@@ -16,7 +16,7 @@ export function localizeReferenceManifest<T extends ExtensionManifest>(manifest:
   const source = bindings.manifests.find(entry=>entry.manifestHash===identity)
   if (!source) return manifest
   const native = structuredClone(manifest)
-  for (const [pointer,key] of Object.entries(source.fields)) {
+  for (const [pointer,key] of Object.entries({...source.fields,...source.defaults})) {
     const names = pointer.split('/').slice(1).map(name=>name.replace(/~1/g,'/').replace(/~0/g,'~'))
     let parent = native as unknown as Record<string, unknown>
     for (const name of names.slice(0,-1)) parent=parent[name] as Record<string,unknown>
