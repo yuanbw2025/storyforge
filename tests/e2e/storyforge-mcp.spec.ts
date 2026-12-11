@@ -2,10 +2,11 @@ import { expect, test, type Page } from '@playwright/test'
 import { Client, StreamableHTTPClientTransport, type ClientOptions } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { createHash, randomBytes } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
 import JSZip from 'jszip'
+import { listMcpTools } from '../../scripts/storyforge-mcp/catalog.mjs'
 import { bookChapterOutline, bookFoundation, bookMemory, bookVolumeOutline, BOOK_IDEA, finale, prologue } from '../helpers/longform-book-fixture'
 import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
@@ -2648,12 +2649,16 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
   const fixture = await createFixture(page, 'independent-work', 'VS Code 实际导入')
   await page.getByRole('button', { name: '授权导入新工作区', exact: true }).click()
   await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
-  const configuration = await page.evaluate(() => (window as Window & { suiteClipboard?: string }).suiteClipboard!)
+  const copiedConfiguration = (tab: Page) => tab.evaluate(() => JSON.parse((window as Window & { suiteClipboard?: string }).suiteClipboard!) as
+    { servers: Record<string, unknown> })
+  const configuration = await copiedConfiguration(page)
+  const projectTools = listMcpTools('workspace-author', 'independent.longform').map(tool => tool.name)
   const userData = info.outputPath('editor-user-data')
   const evidence = info.outputPath('ide-evidence')
   await mkdir(resolve(userData, 'User'), { recursive: true, mode: 0o700 })
   await mkdir(evidence, { recursive: true })
-  await writeFile(resolve(userData, 'User/mcp.json'), configuration, { mode: 0o600 })
+  await writeFile(resolve(userData, 'User/mcp.json'), JSON.stringify(configuration), { mode: 0o600 })
+  await writeFile(resolve(evidence, 'project-expected-tools.json'), JSON.stringify(projectTools))
   await writeFile(resolve(userData, 'User/settings.json'), JSON.stringify({
     'telemetry.telemetryLevel': 'off', 'workbench.startupEditor': 'none',
   }))
@@ -2698,7 +2703,7 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
     expect(await waitForEvidence('preview')).toMatchObject({ state: 'awaiting_author', result: { sha256: originalSha256 } })
     await approval.getByRole('button', { name: '确认导入', exact: true }).click()
     const committed = await waitForEvidence('committed')
-    const imported = committed.result?.workspace as { projectId: number; work: { title: string } }
+    const imported = committed.result?.workspace as { projectId: number; workspaceUid: string; world: { code: string }; work: { title: string } }
     expect(imported.projectId).not.toBe(fixture.projectId)
     expect(imported.work.title).toBe('VS Code 实际导入')
     expect(await waitForEvidence('replay')).toMatchObject({ state: 'committed', operationId: request.operationId })
@@ -2714,6 +2719,34 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
     }, { sourceId: fixture.projectId, importedId: imported.projectId })
     expect(readback).toEqual({ count: 2, projectIds: [fixture.projectId, imported.projectId], rootNames: [fixture.nodeName, fixture.nodeName] })
     await writeFile(resolve(evidence, 'readback.json'), JSON.stringify({ ...readback, originalSha256 }))
+
+    await page.goto('./home/settings?project=' + imported.projectId)
+    await page.getByRole('button', { name: '授权操作当前工作区', exact: true }).click()
+    await page.getByRole('button', { name: '复制 VS Code 配置', exact: true }).click()
+    configuration.servers['storyforge-project'] = (await copiedConfiguration(page)).servers.storyforge
+    const configPath = resolve(userData, 'User/mcp.json')
+    await writeFile(configPath + '.tmp', JSON.stringify(configuration), { mode: 0o600 })
+    await rename(configPath + '.tmp', configPath)
+    await writeFile(resolve(evidence, 'project-configured.json'), JSON.stringify({ projectId: imported.projectId }))
+    await expect(picker.getByText('storyforge-project', { exact: true })).toBeVisible({ timeout: 30_000 })
+    await window.keyboard.press('Escape')
+    await expect(picker).toBeHidden()
+
+    expect(await waitForEvidence('project-catalogue')).toMatchObject({ count: projectTools.length, last: projectTools.at(-1) })
+    expect(await waitForEvidence('project-identity')).toMatchObject({ state: 'available', result: {
+      projectId: imported.projectId, workspaceUid: imported.workspaceUid, work: { title: 'VS Code 实际导入' },
+      world: { code: imported.world.code },
+    } })
+    expect(await waitForEvidence('project-request')).toMatchObject({ state: 'awaiting_author', operationId: expect.any(String) })
+    const projectApproval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(projectApproval.getByText('导出完整项目备份', { exact: true })).toBeVisible()
+    await projectApproval.getByRole('button', { name: '确认执行', exact: true }).click()
+    const exported = await waitForEvidence('project-backup')
+    expect(exported).toMatchObject({
+      workspaceUid: imported.workspaceUid,
+      worldCode: imported.world.code,
+      workTitle: 'VS Code 实际导入', matchedSha256: true, released: true,
+    })
   } finally { await close() }
 })
 
@@ -2883,7 +2916,7 @@ test('MCP restores the verified portable workspace package only for its missing 
   } finally { await client.close() }
 })
 
-test('MCP creates and appends author-selected manuscripts and exports the native workspace package', async ({ page }) => {
+test('MCP imports author-selected manuscripts and exports the latest saved author drafts', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
   let client = await connect(page, '授权导入新工作区')
@@ -2942,27 +2975,121 @@ test('MCP creates and appends author-selected manuscripts and exports the native
     expect((await invoke(client, 'work_chapter_list')).result?.chapters).toMatchObject([
       { chapterId: chapters[0].id, title: '序章 雾里' }, { chapterId: chapters[1].id }, { chapterId: chapters[2].id }, { title: '第三章 渡口' },
     ])
-    const exportRequest = await invoke(client, 'project_export_workspace_package', { requestKey: 'export-original-workspace-package' })
-    expect(exportRequest).toMatchObject({ state: 'awaiting_author' })
-    expect(exportRequest.result).toBeUndefined()
-    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
-    const exported = await waitForOperation(client, exportRequest.operationId!, 'completed')
-    const attachment = exported.result?.attachment as { id: string; sha256: string }
-    const chunks: Buffer[] = []
-    let offset: number | null = 0
-    while (offset !== null) {
-      const part = await invoke(client, 'attachment_read', { attachmentId: attachment.id, offset, length: 49_152 })
-      chunks.push(Buffer.from(part.result?.data as string, 'base64'))
-      offset = part.result?.nextOffset as number | null
+    const stageDraft = (wording: string, fail = false) => page.evaluate(async ({ chapterId, wording, fail }) => {
+      const writer = '/storyforge/src/stores/chapter.ts'
+      const coordinator = '/storyforge/src/lib/authoring/pending-edit-coordinator.ts'
+      const { useChapterStore } = await import(writer) as typeof import('../../src/stores/chapter')
+      const { registerPendingDraftFlusherV1 } = await import(coordinator) as typeof import('../../src/lib/authoring/pending-edit-coordinator')
+      const fixture = window as Window & { clearExportDraft?: () => void }
+      fixture.clearExportDraft?.()
+      fixture.clearExportDraft = registerPendingDraftFlusherV1(async () => {
+        if (fail) throw new Error('Simulated editor flush failure')
+        await useChapterStore.getState().updateChapter(chapterId, { content: '<p>' + wording + '</p>' })
+        fixture.clearExportDraft?.()
+      })
+    }, { chapterId: chapters[1].id!, wording, fail })
+    const readSaved = () => page.evaluate(async chapterId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(chapterId))?.content
+    }, chapters[1].id!)
+    const requestExport = async (tool: string, args: Record<string, unknown>) => {
+      const request = await invoke(client, tool, args)
+      expect(request).toMatchObject({ state: 'awaiting_author' })
+      expect(request.result).toBeUndefined()
+      return request.operationId!
     }
-    const raw = Buffer.concat(chunks)
-    expect(createHash('sha256').update(raw).digest('hex')).toBe(attachment.sha256)
+    const approveExport = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+
+    await stageDraft('这句尚不能保存。', true)
+    const refused = await requestExport('project_export_backup', { requestKey: 'export-backup-save-failed' })
+    await approveExport()
+    const failure = await waitForOperation(client, refused, 'failed')
+    expect(failure.message).toBe('The native StoryForge action failed. Review the application for details.')
+    expect(failure.result).toBeUndefined()
+    expect(await readSaved()).toBe(chapters[1].content)
+
+    const packageDraft = '作者把信号改成两盏蓝灯。'
+    await stageDraft(packageDraft)
+    const packageId = await requestExport('project_export_workspace_package', { requestKey: 'export-original-workspace-package' })
+    expect(await readSaved()).toBe(chapters[1].content)
+    await approveExport()
+    const exported = await waitForOperation(client, packageId, 'completed')
+    const raw = await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)
     const pkg = JSON.parse(raw.toString('utf8')) as { files: { relativePath: string; text: string }[] }
     expect(pkg).toMatchObject({ format: 'storyforge-workspace-package', version: 1, workspaceUid: stored.workspaceUid, packageHash: exported.result?.packageHash })
     const capsule = pkg.files.find(file => file.relativePath === '.storyforge/recovery/project.json')
     expect(capsule?.text).toContain('有人把旧钥匙交给船工。')
-    expect(capsule?.text).toContain('灰色堤岸亮起一盏灯。')
+    expect(capsule?.text).toContain(packageDraft)
     expect(capsule?.text).toContain('原稿的结局停在渡口。')
+
+    const backupDraft = '作者把第二盏灯移到了堤坝。'
+    await stageDraft(backupDraft)
+    const backupArgs = { requestKey: 'export-backup-latest-author-draft' }
+    const backupId = await requestExport('project_export_backup', backupArgs)
+    await approveExport()
+    const backup = await waitForOperation(client, backupId, 'completed')
+    const backupBytes = await readMcpAttachment(client, backup.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(backupBytes.toString('utf8'))).toMatchObject({
+      project: { workspaceUid: stored.workspaceUid }, chapters: expect.arrayContaining([
+        expect.objectContaining({ title: chapters[1].title, content: '<p>' + backupDraft + '</p>' }),
+      ]),
+    })
+    expect(await invoke(client, 'project_export_backup', backupArgs)).toMatchObject({
+      state: 'completed', operationId: backupId, result: { attachment: backup.result?.attachment },
+    })
+
+    const manuscriptDraft = '手稿定稿时，第二盏灯终于亮了。'
+    await stageDraft(manuscriptDraft)
+    const manuscriptId = await requestExport('work_export_text', { requestKey: 'export-manuscript-latest-draft', format: 'markdown' })
+    await approveExport()
+    const manuscriptExport = await waitForOperation(client, manuscriptId, 'completed')
+    const manuscriptBytes = await readMcpAttachment(client, manuscriptExport.result?.attachment as McpTestAttachment)
+    expect(manuscriptBytes.toString('utf8')).toContain(manuscriptDraft)
+    expect(manuscriptBytes.toString('utf8')).not.toContain(backupDraft)
+    expect(await readSaved()).toContain(manuscriptDraft)
+
+    const switchTarget = await page.evaluate(async projectId => {
+      const ownership = '/storyforge/src/lib/workspace/ownership.ts'
+      const authorization = '/storyforge/src/lib/storyforge-mcp/authorization.ts'
+      const works = '/storyforge/src/lib/workspace/works.ts'
+      const { resolveWorkspaceOwnership } = await import(ownership) as typeof import('../../src/lib/workspace/ownership')
+      const { prepareMcpGrant } = await import(authorization) as typeof import('../../src/lib/storyforge-mcp/authorization')
+      const { createWorldWork, switchActiveWork } = await import(works) as typeof import('../../src/lib/workspace/works')
+      const original = await resolveWorkspaceOwnership(projectId)
+      const { scopeKey } = await prepareMcpGrant('workspace-author', projectId)
+      const alternate = await createWorldWork(projectId, { title: '作者切换的另一部原生作品', kind: 'novel', novelProfile: 'long' })
+      const stream = Blob.prototype.stream
+      Blob.prototype.stream = function (this: Blob) {
+        if (this.type !== 'text/markdown;charset=utf-8') return stream.call(this)
+        Blob.prototype.stream = stream
+        const blob = this
+        return new ReadableStream<Uint8Array>({ async start(controller) {
+          await switchActiveWork(projectId, alternate.id!)
+          controller.enqueue(new Uint8Array(await blob.arrayBuffer()))
+          controller.close()
+        } })
+      }
+      return { scopeKey, workId: original.scope.workId, alternateId: alternate.id }
+    }, stored.projectId)
+    const staleExport = await requestExport('work_export_text', { requestKey: 'export-work-switched-during-hash', format: 'markdown' })
+    await approveExport()
+    await expect.poll(() => page.evaluate(async ({ scopeKey, operationId, projectId }) => {
+      const receipts = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
+      const ownership = '/storyforge/src/lib/workspace/ownership.ts'
+      const { readMcpReceipt } = await import(receipts) as typeof import('../../src/lib/storyforge-mcp/receipts')
+      const { resolveWorkspaceOwnership } = await import(ownership) as typeof import('../../src/lib/workspace/ownership')
+      const receipt = await readMcpReceipt(scopeKey, operationId)
+      return { state: receipt?.state, result: receipt?.result ?? null, workId: (await resolveWorkspaceOwnership(projectId)).scope.workId }
+    }, { scopeKey: switchTarget.scopeKey, operationId: staleExport, projectId: stored.projectId })).toEqual({
+      state: 'not_available', result: null, workId: switchTarget.alternateId,
+    })
+    await page.evaluate(async ({ projectId, workId }) => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await switchActiveWork(projectId, workId)
+    }, { projectId: stored.projectId, workId: switchTarget.workId })
+    expect(await invoke(client, 'operation_get', { operationId: staleExport })).toMatchObject({ state: 'not_available', operationId: staleExport })
   } finally {
     await client.close()
   }

@@ -29,7 +29,7 @@ export async function hashMcpFile(blob: Blob, signal: AbortSignal) {
 export class McpAttachments {
   private readonly files = new Map<string, { blob: Blob; info: AttachmentInfo }>()
 
-  async add(blob: Blob, filename: string, signal: AbortSignal, expectedSha256?: string) {
+  async add(blob: Blob, filename: string, signal: AbortSignal, expectedSha256?: string, assertCurrent?: () => Promise<void>) {
     if (signal.aborted) throw mcpUnavailable()
     for (const [id, entry] of this.files) {
       if (entry.info.expiresAt <= Date.now()) this.files.delete(id)
@@ -39,6 +39,7 @@ export class McpAttachments {
     if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
       throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
     }
+    if (assertCurrent) await assertCurrent()
     const info: AttachmentInfo = {
       id: 'file_' + crypto.randomUUID(), filename, mimeType: blob.type,
       size: blob.size, sha256, expiresAt: Date.now() + 10 * 60 * 1000,

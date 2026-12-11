@@ -8,7 +8,6 @@ import type { observeMcpVoice } from './native-voice'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
-import { createProjectJSONBlob } from '../export/json-file'
 import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
@@ -8510,12 +8509,9 @@ export class McpApplication {
       const { commitMcpChapterStatus } = await import('./chapter-status')
       return { state: 'committed', result: await commitMcpChapterStatus(this.auth, owner, command.args, row) }
     }
-    if (command.name === 'storyforge_work_export_text' || command.name === 'storyforge_work_release_export') {
-      const api = await import('./product-exports')
-      const file = command.name === 'storyforge_work_export_text'
-        ? await api.exportMcpManuscript(owner, command.args.format)
-        : await api.exportMcpWorkRelease(owner, command.args)
-      const { blob, filename, ...readback } = file
+    if (command.name === 'storyforge_work_release_export') {
+      const { exportMcpWorkRelease } = await import('./product-exports')
+      const { blob, filename, ...readback } = await exportMcpWorkRelease(owner, command.args)
       assertMcpAuthorization(this.auth)
       return { state: 'completed', result: {
         ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal),
@@ -8552,23 +8548,14 @@ export class McpApplication {
         ...readback, attachment: await this.attachments.add(blob, 'world-release-' + command.args.releaseId + '.txt', this.auth.signal),
       } }
     }
-    if (command.name === 'storyforge_project_export_backup') {
-      const { exportProjectJSON } = await import('../export/json-export')
-      const data = await exportProjectJSON(owner.scope.projectId)
-      assertMcpAuthorization(this.auth)
-      return { state: 'completed', result: {
-        attachment: await this.attachments.add(createProjectJSONBlob(data), owner.project.workspaceUid + '.json', this.auth.signal),
-      } }
-    }
-    if (command.name === 'storyforge_project_export_workspace_package') {
-      const { exportWorkspacePackageFromProjectV1 } = await import('../memory/workspace-projection')
-      const pkg = await exportWorkspacePackageFromProjectV1(owner.scope.projectId)
-      await readAuthorizedWorkspace(this.auth)
-      const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' })
-      return { state: 'completed', result: {
-        packageHash: pkg.packageHash, files: pkg.files.length,
-        attachment: await this.attachments.add(blob, owner.project.workspaceUid + '.storyforge.json', this.auth.signal),
-      } }
+    if (command.name === 'storyforge_work_export_text' || command.name === 'storyforge_project_export_backup'
+      || command.name === 'storyforge_project_export_workspace_package') {
+      const { exportMcpLiveWorkspace } = await import('./product-exports')
+      const { blob, filename, ...readback } = await exportMcpLiveWorkspace(owner, command)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, undefined, async () => {
+        await readAuthorizedWorkspace(this.auth)
+      })
+      return { state: 'completed', result: { ...readback, attachment } }
     }
     if (command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export') {
       const { exportMcpAtlas } = await import('./atlas')

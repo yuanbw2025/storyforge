@@ -1,3 +1,5 @@
+import type { ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { createProjectJSONBlob } from '../export/json-file'
 import type { CreationReleaseV1, WorkspaceScope } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
@@ -127,11 +129,40 @@ export async function exportMcpWorkRelease(owner: WorkspaceOwnershipResolution, 
   }
 }
 
-export async function exportMcpManuscript(owner: WorkspaceOwnershipResolution, format: 'markdown' | 'text') {
+async function exportMcpManuscript(owner: WorkspaceOwnershipResolution, format: 'markdown' | 'text') {
   if (owner.project.workspacePurpose !== 'independent-work' || effectiveWorkKind(owner.work) !== 'novel') throw mcpUnavailable()
   const api = await import('../export/text-export')
   const { blob, extension } = format === 'markdown'
     ? productFile(await api.exportProjectMarkdown(owner.scope), 'text/markdown', 'md')
     : productFile(await api.exportProjectTXT(owner.scope), 'text/plain', 'txt')
   return { blob, filename: owner.work.code + '.' + extension, revision: owner.work.updatedAt }
+}
+
+type LiveWorkspaceExport = Extract<ParsedMcpTool, { name: 'storyforge_work_export_text' | 'storyforge_project_export_backup'
+  | 'storyforge_project_export_workspace_package' }>
+
+export async function exportMcpLiveWorkspace(owner: WorkspaceOwnershipResolution, command: LiveWorkspaceExport) {
+  const { projectId } = owner.scope
+  const { workspaceUid } = owner.project
+  switch (command.name) {
+    case 'storyforge_work_export_text':
+      return exportMcpManuscript(owner, command.args.format)
+    case 'storyforge_project_export_backup': {
+      const { exportProjectJSON } = await import('../export/json-export')
+      const data = await exportProjectJSON(projectId)
+      const work = data.works.find(item => item._exportId === data.ownership.workExportId)
+      const world = data.worlds.find(item => item._exportId === data.ownership.worldExportId)
+      if (data.project.workspaceUid !== workspaceUid || work?.code !== owner.work.code || world?.code !== owner.world.code) {
+        throw mcpUnavailable()
+      }
+      return { blob: createProjectJSONBlob(data), filename: workspaceUid + '.json' }
+    }
+    case 'storyforge_project_export_workspace_package': {
+      const { exportWorkspacePackageFromProjectV1 } = await import('../memory/workspace-projection')
+      const pkg = await exportWorkspacePackageFromProjectV1(projectId)
+      if (pkg.workspaceUid !== workspaceUid) throw mcpUnavailable()
+      return { blob: new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' }),
+        filename: workspaceUid + '.storyforge.json', packageHash: pkg.packageHash, files: pkg.files.length }
+    }
+  }
 }
