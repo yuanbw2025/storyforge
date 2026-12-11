@@ -3433,6 +3433,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'gm-narration': approval.ttrpgScripted.narrationSource === 'human' ? ['提交真人叙述', 'Submit the human narration'] : ['使用规则旁白', 'Use narration from the rule result'],
         'gm-clue': ['按所选范围披露线索', 'Disclose the clue to the selected audience'],
         'gm-rest': ['为已确认的队伍完成规则化休息', 'Complete the rules-defined party rest'],
+        inventory: approval.ttrpgScripted.inventoryAction ? ({ grant: ['授予物品', 'Grant the item'], transfer: ['转移物品', 'Transfer the item'],
+          use: ['使用一次', 'Use the item once'], equip: ['装备', 'Equip the item'], unequip: ['卸下装备', 'Unequip the item'],
+          attune: ['绑定物品', 'Attune to the item'], repair: ['修理一点耐久', 'Repair one point of durability'],
+          damage: ['扣除一点耐久', 'Remove one point of durability'], remove: ['移除整组物品', 'Remove the full stack'] })[approval.ttrpgScripted.inventoryAction]
+          : ['更新指定物品', 'Update the selected item'],
         safety: approval.ttrpgScripted.detail === 'paused' ? ['使用安全暂停', 'Pause the tabletop'] : ['从安全暂停恢复', 'Resume the tabletop'],
         ending: ['采用可达结局', 'Complete the available ending'],
         'kp-generate': ['根据原生规则结果生成主持候选', 'Generate a narration candidate from the native rule result'],

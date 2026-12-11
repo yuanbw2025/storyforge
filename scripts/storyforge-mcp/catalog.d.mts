@@ -80,6 +80,9 @@ type ScriptedTableChange =
   | { kind: 'gm-narration'; actionSequence: number; narration: { source: 'human'; text: string } | { source: 'rules' } }
   | { kind: 'gm-clue'; clueKey: string; actorKey: string; visibility: 'private' | 'party' }
   | { kind: 'gm-rest'; rest: 'short-rest' | 'long-rest' }
+  | { kind: 'inventory'; operation: { kind: 'grant'; definitionRef: string; recipient: string }
+    | { kind: 'transfer'; instanceId: string; recipient: string }
+    | { kind: 'use' | 'equip' | 'unequip' | 'attune' | 'repair' | 'damage' | 'remove'; instanceId: string } }
   | { kind: 'safety'; status: 'active' | 'paused'; reason?: string }
   | { kind: 'ending'; endingKey: string }
 type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }

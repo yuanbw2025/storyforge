@@ -28583,10 +28583,11 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
   const secret = '这条回应只给主持人。'
   const fixture = await page.evaluate(async privateGoal => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
-    const [worlds, packages, builds] = await Promise.all([
+    const [worlds, packages, builds, hashes] = await Promise.all([
       load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
       load<typeof import('../helpers/current-ttrpg-runtime-package')>('/storyforge/tests/helpers/current-ttrpg-runtime-package.ts'),
       load<typeof import('../helpers/current-product-build')>('/storyforge/tests/helpers/current-product-build.ts'),
+      load<typeof import('../../src/lib/product-production/hash')>('/storyforge/src/lib/product-production/hash.ts'),
     ])
     const title = '原生剧本跑团双真人验收'
     const { scope, release: savedRelease } = await worlds.seedCurrentProductWorld(title)
@@ -28598,6 +28599,10 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
         characterName: name, sourceCharacterResourceKey: null, rankTier: 'B', privateGoal: index ? privateGoal : '找出失踪船队。',
       })) })
     const campaign = runtimePackage.ttrpg!.campaign
+    const rulePack = runtimePackage.ttrpg!.rulePack
+    const gear = rulePack.content.items.find(row => row.key === 'protective-gear')!.mechanics!
+    Object.assign(gear, { equipSlots: ['body'], requiresAttunement: true, maximumCharges: 2, maximumDurability: 5 })
+    rulePack.contentHash = await hashes.hashProductProductionValueV2(rulePack.content)
     const characters = campaign.characterTemplates.filter(row => row.role === 'player').map(row => row.characterKey)
     campaign.scenes.find(row => row.sceneKey === campaign.openingSceneKey)!.participantKeys = characters
     const reachableEnding = campaign.endings[0]
@@ -28689,6 +28694,45 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     const nonRecipient = await read('hide-private-clue-from-second-player', playAs(other))
     expect(nonRecipient.hostOptions).toBeUndefined()
     expect(nonRecipient.view.visibleClues).not.toContainEqual(expect.objectContaining({ clueKey: clue.clueKey }))
+    expect(authorHostView.inventoryOptions.definitions).toContainEqual(expect.objectContaining({ definitionRef: 'protective-gear' }))
+    const inventory = (key: string, by: Change['seat'], operation: Extract<Change['change'], { kind: 'inventory' }>['operation']) =>
+      change(key, by, { kind: 'inventory', operation })
+    const grant = { kind: 'grant', definitionRef: 'protective-gear', recipient: active.actorKey } as const
+    expect((await inventory('player-cannot-grant-rules-gear', playAs(active), grant)).state).toBe('not_available')
+    const granted = await approve(await inventory('author-grants-exact-gear', owner, grant))
+    expect(granted.result).toMatchObject({ eventType: 'ttrpg.item.changed', inventory: { action: 'grant', ownerRef: active.actorKey,
+      item: { definitionRef: grant.definitionRef, charges: 2, durability: 5, equippedSlots: [] } } })
+    const instanceId = (granted.result?.inventory as { instanceId: string }).instanceId
+    table = await loadTable()
+    expect((await inventory('other-player-cannot-bind-gear', playAs(other), { kind: 'attune', instanceId })).state).toBe('not_available')
+    expect((await inventory('owner-cannot-damage-as-player', playAs(active), { kind: 'damage', instanceId })).state).toBe('not_available')
+    const upgrades = [
+      { kind: 'attune', by: playAs(active), result: { attunedToActorRef: active.actorKey } },
+      { kind: 'equip', by: playAs(active), result: { equippedSlots: ['body'] } },
+      { kind: 'use', by: playAs(active), result: { charges: 1 } },
+      { kind: 'damage', by: host, result: { durability: 4 } },
+      { kind: 'repair', by: playAs(active), result: { durability: 5 } },
+      { kind: 'unequip', by: playAs(active), result: { equippedSlots: [] } },
+    ] as const
+    for (const { kind, by, result } of upgrades) {
+      const receipt = await approve(await inventory(`change-own-gear-${kind}`, by, { kind, instanceId }))
+      expect(receipt.result).toMatchObject({ eventType: 'ttrpg.item.changed', inventory: { instanceId, action: kind, item: result } })
+      table = await loadTable()
+    }
+    const transferRequest = await inventory('transfer-owned-gear-to-present-player', playAs(active), { kind: 'transfer', instanceId, recipient: other.actorKey })
+    const transferred = await approve(transferRequest)
+    expect(transferred.result).toMatchObject({ inventory: { instanceId, action: 'transfer', ownerRef: other.actorKey, item: null } })
+    table = await loadTable()
+    const nextHolder = await read('read-transferred-gear-as-current-owner', playAs(other))
+    expect(nextHolder.view.inventory).toContainEqual(expect.objectContaining({ itemInstanceId: instanceId, ownerRef: other.actorKey, charges: 1 }))
+    expect((await inventory('player-cannot-remove-entire-gear', playAs(other), { kind: 'remove', instanceId })).state).toBe('not_available')
+    const removed = await approve(await inventory('author-removes-exact-gear', owner, { kind: 'remove', instanceId }))
+    expect(removed.result).toMatchObject({ inventory: { instanceId, action: 'remove', item: null, removed: true } })
+    table = await loadTable()
+    await simulateMcpReplyLoss(page, transferRequest.operationId!)
+    expect((await waitForOperation(client, transferRequest.operationId!, 'committed')).result).toMatchObject({
+      eventSequence: transferred.result?.eventSequence, inventory: transferred.result?.inventory, head: table.head,
+    })
     const rested = await approve(await change('complete-native-short-rest', host, { kind: 'gm-rest', rest: 'short-rest' }))
     expect(rested.result).toMatchObject({ eventType: 'ttrpg.rest.completed', outcome: [expect.objectContaining({ kind: 'short-rest',
       actorKeys: expect.arrayContaining(fixture.characters) })] })
@@ -28805,6 +28849,7 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       action: resolved.result, response: response.result, recovered: recovered.result, chosen: chosen.result, moved: moved.result, ended: ended.result,
       privateClue: privateClue.result, shared: shared.result, recoveredClue: recoveredClue.result, rested: rested.result,
       narrated: narrated.result, fallback: fallback.result,
+      granted: granted.result, transferred: transferred.result, removed: removed.result,
     }) })
   } finally { await client.close() }
 })
