@@ -1107,7 +1107,7 @@ export async function createMasterAgentPlan(input: {
       return { phase: 'proposal', summary: typeof raw.summary === 'string' && raw.summary.trim() ? raw.summary.trim() : mt('clarifySummary'), tasks: [], workflow }
     }
     const sanitized = sanitizePlan(raw, request, workflow, instructionLocale)
-    const proposal = planningOnly ? await prepareLongformStartProposalV1(sanitized, planningScope, input.worldGroupId) : sanitized
+    const proposal = planningOnly ? await prepareLongformStartProposalV1(sanitized, planningScope, input.worldGroupId, instructionLocale) : sanitized
     const plan = await freezeMasterAgentPlanPromptsV1(await bindLongformPlanTargetsV1(proposal, { ...input, scope: input.scope }), input.projectId, instructionLocale, { scope: input.scope, worldGroupId: input.worldGroupId })
     return planningOnly ? { ...plan, phase: 'proposal' } : plan
   } catch (error) {

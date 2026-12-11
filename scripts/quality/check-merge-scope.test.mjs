@@ -1625,6 +1625,20 @@ test('builtin prompt origin coverage follows raw importers and selects narrow to
   }
 })
 
+test('minimal longform proposal changes select the captured language wrapper without per-language business runs', () => {
+  for (const file of ['src/lib/agent/longform-start-plan.ts', 'src/lib/agent/orchestrator.ts'])
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-longform-start-plan.test.ts'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-longform-start-plan.test.ts'))
+})
+
+test('runtime visual language changes select request identity, saved output and actual language switching', () => {
+  for (const file of ['src/lib/character-interaction/runtime-visual-context.ts', 'src/lib/character-interaction/runtime-visuals.ts', 'src/components/character-interaction/useChatMedia.ts', 'src/lib/registry/context-sources.ts']) {
+    const selected = plan([file], present)
+    assert.ok(selected.units.includes('tests/regression/R-CHAT-07-runtime-visuals.test.ts'))
+    assert.ok(selected.units.includes('tests/regression/R-CHAT-07-media-player.test.tsx'))
+  }
+})
+
 test('constitution extraction changes select saved-locale recovery and keep translation-only changes on resource checks', () => {
   for (const file of ['src/lib/fact-ledger/setting-assertions.ts', 'src/lib/agent/run/constitution-extraction-durable.ts', 'src/lib/registry/canon-assertion-source-registry.ts', 'src/i18n/constitution-source-labels.ts', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-constitution-extraction.test.ts'), file)

@@ -1,4 +1,10 @@
-import {afterEach, beforeEach, expect, it} from 'vitest'
+import {afterEach, beforeEach, expect, it, vi} from 'vitest'
+import {changeLanguage, setLang} from '../../src/i18n'
+import {prepareProjectCopyLocale, projectCopyTranslator} from '../../src/i18n/project-copy'
+import {act, createElement} from 'react'
+import {createRoot} from 'react-dom/client'
+import {useChatMedia, type ChatMediaView} from '../../src/components/character-interaction/useChatMedia'
+import * as visualRuntime from '../../src/lib/character-interaction/runtime-visuals'
 import {AIError} from '../../src/lib/types'
 import {db} from '../../src/lib/db/schema'
 import {seedChatMediaPlayerFixture} from '../helpers/chat-media-fixture'
@@ -14,7 +20,7 @@ import type {ChatNarrativeActionV1} from '../../src/lib/types/chat-narrative'
 import {readResumableInteractionRunsV1} from '../../src/lib/character-interaction/runtime-run-recovery'
 
 beforeEach(async () => {await db.delete(); await db.open()})
-afterEach(async () => {db.close(); await db.delete()})
+afterEach(async () => {setLang('zh-CN'); window.history.replaceState(null, '', '/'); vi.unstubAllEnvs(); vi.unstubAllGlobals(); db.close(); await db.delete()})
 
 async function playable() {
   const f = await seedChatMediaPlayerFixture({dynamic: true})
@@ -66,14 +72,54 @@ it('only illustrates committed observations and the visible speaker; future goal
 })
 
 it('persists event-owned images and receipts, does not regenerate on refresh, and restores with the save', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => {throw Error('NO_NETWORK_OR_MODEL')}))
+  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
+  expect(await changeLanguage('en')).toBe(true)
   const f = await playable(), provider = capability(), before = await readProductRuntimeStateVersion(f.sessionId)
   const releases = await db.productReleases.toArray(), worlds = await db.worldReleases.toArray()
   const jobs = await generateChatRuntimeVisualsV1({scope: f.scope, sessionId: f.sessionId, capability: provider.value})
   expect(jobs.map(job => [job.status, job.issue])).toEqual([['available', null], ['available', null], ['available', null]])
   expect(provider.outgoing).toHaveLength(3)
+  expect(provider.outgoing.every(request => String(request.body.prompt).endsWith('\nAvoid: ' + projectCopyTranslator('en').text('/source_57738bc3f2c0b97e5220dc83')))).toBe(true)
+  expect(provider.outgoing[0].body.prompt).toContain('驿站')
+  expect(provider.outgoing[0].body.prompt).not.toContain('只表现当前环境')
+  expect(provider.outgoing[1].body.prompt).not.toContain('这是单人表情立绘')
+  const savedRequests = JSON.stringify(jobs.map(job => job.request))
   expect(jobs.every(job => job.asset?.ownerKind === 'runtime' && job.asset.productRuntimeSessionId === f.sessionId && job.asset.productReleaseId === null)).toBe(true)
   db.close(); await db.open()
   expect(await readChatRuntimeVisualJobsV1(f.scope, f.sessionId)).toHaveLength(3)
+  const automaticGeneration = vi.spyOn(visualRuntime, 'generateChatRuntimeVisualsV1')
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('URL', class extends URL {static createObjectURL() {return 'blob:local-i18n-fixture'} static revokeObjectURL() {}})
+  const props = {scope: f.scope, session: (await db.productRuntimeSessions.get(f.sessionId))!, interaction: (await readProductRuntimeState(f.sessionId)).interaction!, enabled: true}
+  let media: ChatMediaView | undefined
+  function Probe() {media = useChatMedia(props); return null}
+  const host = document.createElement('div'), root = createRoot(host)
+  const settled = async (alt: string) => {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      await act(async () => {await new Promise(resolve => setTimeout(resolve, 10))})
+      if (media?.portraits.find(person => person.participantKey === 'guard')?.alt === alt) return
+    }
+    expect(media?.portraits.find(person => person.participantKey === 'guard')?.alt).toBe(alt)
+  }
+  try {
+    await act(async () => root.render(createElement(Probe)))
+    await settled(projectCopyTranslator('en').text('/source_818c9836cebe3dba97076631', {p0: '叶岑'}))
+    await act(async () => {expect(await changeLanguage('de')).toBe(true)})
+    await settled(projectCopyTranslator('de').text('/source_818c9836cebe3dba97076631', {p0: '叶岑'}))
+    expect(automaticGeneration).not.toHaveBeenCalled()
+    expect(provider.outgoing).toHaveLength(3)
+    const authoredAlt = 'Author caption 原文 {keep} 😀'
+    await db.productMediaAssets.update(jobs[1].asset!.id!, {altText: authoredAlt})
+    await act(async () => root.render(createElement(Probe, {key: 'authored-caption'})))
+    await settled(authoredAlt)
+    expect((await db.productMediaAssets.get(jobs[1].asset!.id!))!.altText).toBe(authoredAlt)
+    expect(automaticGeneration).not.toHaveBeenCalled()
+  } finally {await act(async () => root.unmount()); automaticGeneration.mockRestore()}
+  const translated = await readChatRuntimeVisualContextV1(f.scope, f.sessionId)
+  expect(translated.requests.map(request => request.key)).toEqual(jobs.map(job => job.request.key))
+  expect(translated.requests[1].alt).toBe(projectCopyTranslator('de').text('/source_818c9836cebe3dba97076631', {p0: '叶岑'}))
+  expect(JSON.stringify((await readChatRuntimeVisualJobsV1(f.scope, f.sessionId)).map(job => job.request))).toBe(savedRequests)
   await generateChatRuntimeVisualsV1({scope: f.scope, sessionId: f.sessionId, capability: provider.value})
   expect(provider.outgoing).toHaveLength(3)
   expect(await readProductRuntimeStateVersion(f.sessionId)).toEqual(before)
@@ -83,7 +129,26 @@ it('persists event-owned images and receipts, does not regenerate on refresh, an
   const restoredJobs = await readChatRuntimeVisualJobsV1({projectId: imported, workId: restored.workId!, worldId: restored.worldId!}, restored.id!)
   expect(restoredJobs.map(job => job.asset?.contentHash)).toEqual(jobs.map(job => job.asset?.contentHash))
   expect(await readResumableInteractionRunsV1({projectId: imported, workId: restored.workId!, worldId: restored.worldId!}, restored.id!)).toEqual([])
+  expect(fetch).not.toHaveBeenCalled()
 }, 30000)
+
+it('renders all six complete prompt wrappers with unchanged author values and parameters, without provider calls', async () => {
+  const author = 'Original 作者 {keep} 😀'
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
+    const copy = projectCopyTranslator(locale)
+    const samples = [
+      copy.text('/source_006f5aa73ce1510e546eddc6', {p0: author, p1: author, p2: author, p3: author, p4: author, p5: author}),
+      copy.text('/source_d96c5af46fa263e938d8c723', {p0: author}),
+      copy.text('/source_8f639df2a7c51467dc878b6f', {p0: author}),
+      copy.text('/source_cacfe3e9bf40a2a6b43e7641', {p0: author, p1: author, p2: author, p3: author, p4: author}),
+      copy.text('/source_ea978fcedb5fb7dcf8d9ce81', {p0: author, p1: author, p2: author}),
+      copy.text('/source_818c9836cebe3dba97076631', {p0: author}),
+      copy.text('/source_e67fe6d59f33090c5da1ceb3', {p0: author}),
+    ]
+    for (const text of samples) {expect(text).toContain(author); if (locale !== 'zh-CN') expect(text.split(author).join('')).not.toMatch(/\p{Script=Han}/u)}
+  }
+})
 
 it('uses reviewed visible situation observations, while private results and heard claims remain out of illustrations', async () => {
   const f = await playable(), state = (await readProductRuntimeState(f.sessionId)).interaction!, story = state.chatNarrative!

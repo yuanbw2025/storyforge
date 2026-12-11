@@ -1,4 +1,6 @@
 import type { MasterAgentPlan } from './orchestrator'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../i18n/project-copy'
 import type { OutlineNode, WorkspaceScope } from '../types'
 import { readOwnedRows } from '../workspace/scope'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
@@ -11,6 +13,7 @@ export async function prepareLongformStartProposalV1(
   plan: MasterAgentPlan,
   scope: WorkspaceScope,
   worldGroupId: number | null,
+  locale: LangCode,
 ): Promise<MasterAgentPlan> {
   if (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'prose.generate') return plan
   const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
@@ -25,22 +28,24 @@ export async function prepareLongformStartProposalV1(
       node.type === 'volume' && node.parentId === null && (node.worldGroupId ?? null) === worldGroupId,
   )
   const prose = plan.tasks[0]
+  await prepareProjectCopyLocale(locale)
+  const copy = projectCopyTranslator(locale)
   const ordinal = prose.instruction.match(/第\s*([零〇一二两三四五六七八九十百千\d]+)\s*章/)
   if (ordinal && parseAuthorOrdinalV1(ordinal[1]) !== 1) {
     return {
       ...plan,
       tasks: [],
-      summary: `当前还没有章节，未找到指定的第${ordinal[1]}章。可以先创建一个章节，或导入已有章纲；不会把要求改写到其他位置。`,
+      summary: copy.text("/source_06a0db531e6d86abcbb5d4b4", {p0: `${ordinal[1]}`}),
     }
   }
   const prefix = `start-${prose.id}`.slice(0, 50)
   const volumeId = `${prefix}-volume`
   const chapterId = `${prefix}-chapter`
-  const authorGoal = `作者本次目标：${prose.instruction}`
+  const authorGoal = copy.text("/source_cfc94620e2fc13971bdb675e", {p0: `${prose.instruction}`})
   return {
     ...plan,
     summary:
-      '这部作品还没有章节保存位置。本轮只准备一个章节，再写你指定的正文；不要求补齐世界、角色或全书大纲。请确认下面的最小计划，每份候选都由你采纳后再继续。',
+      copy.text("/source_dfeb0126b935d8ccfdf0a8e1"),
     workflow: {
       version: 1,
       workflowId: 'staged-author-confirmed',
@@ -53,7 +58,7 @@ export async function prepareLongformStartProposalV1(
               id: volumeId,
               agentId: 'outline' as const,
               skillId: 'outline.volumes' as const,
-              instruction: `只拟定 1 个卷的简短标题和一句话摘要，作为本次章节的容器；不要规划全书，不扩展其他设定。${authorGoal}`,
+              instruction: copy.text("/source_d22ff40f99ae9d9c135f41c4", {p0: `${authorGoal}`}),
               dependsOn: [],
               ...(prose.requestContext ? { requestContext: prose.requestContext } : {}),
             },
@@ -63,7 +68,7 @@ export async function prepareLongformStartProposalV1(
         id: chapterId,
         agentId: 'outline',
         skillId: 'outline.chapters',
-        instruction: `只拟定 1 个章节标题和简短场景摘要，供本次正文使用；不要生成多章或完整细纲。${authorGoal}`,
+        instruction: copy.text("/source_28128eb83468aaed1809ef5f", {p0: `${authorGoal}`}),
         dependsOn: volumes.length ? [] : [volumeId],
         ...(prose.requestContext ? { requestContext: prose.requestContext } : {}),
       },

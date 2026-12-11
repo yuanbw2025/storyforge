@@ -1,5 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {useEffect, useRef, useState} from 'react'
+import {useTranslation} from '../../i18n'
 import type {CharacterInteractionRuntimeState, ProductRuntimeSession, WorkspaceScope} from '../../lib/types'
 import {productRuntimeSourceForSessionV1, resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
 import {chatMediaFrameV1} from '../../lib/character-interaction/media-contract'
@@ -22,6 +23,7 @@ const empty = (): ChatMediaView => ({background: null, avatars: {}, portraits: [
 /** Resolves the selected save's immutable source, never a newer library release.
  * A changed save/location hides obsolete URLs synchronously, before effects run. */
 export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRuntimeSession | null; interaction: CharacterInteractionRuntimeState | null; enabled: boolean; busy?: boolean}): ChatMediaView {
+  const {lang} = useTranslation()
   const {scope, session, interaction, enabled} = input, scene = interaction?.activeScene
   const [refresh, setRefresh] = useState(0), [running, setRunning] = useState(false), [issue, setIssue] = useState('')
   const [paused, setPaused] = useState(false)
@@ -34,7 +36,7 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
     setRunning(false)
     return () => {controller.current?.abort()}
   }, [session?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- mounting/restoring a save never starts a provider request
-  const identity = JSON.stringify({enabled, scope, sessionId: session?.id, sourceHash: session?.runtimeSourceHash,
+  const identity = JSON.stringify({lang, enabled, scope, sessionId: session?.id, sourceHash: session?.runtimeSourceHash,
     releaseId: session?.productReleaseId, buildId: session?.productBuildId, sequence, refresh,
     scene: scene && {key: scene.sceneKey, location: scene.location, participants: scene.activeParticipantKeys}})
   const [loaded, setLoaded] = useState<{identity: string; view: ChatMediaView; runtimeAllowed?: boolean; count?: number; issue?: string; canRetry?: boolean}>({identity: '', view: empty()})
@@ -84,7 +86,7 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
       let background = image(frame.backgroundAssetKey), illustration: ChatImageView | null = null, count = 0, canRetry = false, currentIssue = ''
       const design = pkg.interaction?.chatVisualDesign
       if (design?.runtime.enabled) {
-        const current = await planChatRuntimeVisualsV1(design, interaction)
+        const current = await planChatRuntimeVisualsV1(design, interaction, lang)
         if (current.requests.some(request => request.kind === 'background')) background = null
         const jobs = await readChatRuntimeVisualJobsV1(scope, session.id!)
         count = jobs.length
@@ -103,7 +105,7 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
           if (!data) {missing++; continue}
           if (cancelled) return
           const url = URL.createObjectURL(new Blob([data], {type: job.asset.mimeType})); runtimeUrls.push(url)
-          const picture = {url, alt: job.asset.altText}
+          const picture = {url, alt: job.asset.altText === job.request.alt ? request.alt : job.asset.altText}
           if (request.kind === 'background') background = picture
           else if (request.kind === 'cg') illustration = picture
           else {

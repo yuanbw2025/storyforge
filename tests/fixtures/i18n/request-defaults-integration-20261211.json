@@ -1,0 +1,323 @@
+{
+  "schema": "storyforge.i18n.request-defaults-integration.v1",
+  "date": "2026-12-11",
+  "baseCommit": "229c7ba8e",
+  "scope": {
+    "lifecycle": "product-development",
+    "products": [
+      "longform-minimal-start-proposal",
+      "character-interaction-runtime-illustrations"
+    ],
+    "authoring": "Existing proposal only;author adopts prerequisites through the unchanged workflow.",
+    "runtime": "Existing reviewed-event media path;runtime instance owns new images. World/Work ownership and frozen release unchanged.",
+    "contextSource": {
+      "key": "chat.runtime-visuals",
+      "registeredReaderLocalePassed": true,
+      "newRegistration": false
+    },
+    "newFields": false,
+    "newTables": false,
+    "schemaChanged": false,
+    "migrationChanged": false,
+    "authorWorkRewriting": false
+  },
+  "sources": [
+    {
+      "path": "src/lib/agent/longform-start-plan.ts",
+      "before": "6e732da60b72695a5298f69f1fb73c0121f080d1f7d5fb9bf89468d4be7fb15d",
+      "sha256": "c913867dfcc01f2afe645b36dc2bff63ec39b219006297f34f90f0c106e5a534"
+    },
+    {
+      "path": "src/lib/agent/orchestrator.ts",
+      "before": "f5d927c2ac9d844837404b5a558d79fd31c4418e990896f508b5139a68dd4794",
+      "sha256": "84d2a39eba62b935857ed29c387bd71e8c6d2b82f074c923f1ac03be66180fc5"
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-visual-context.ts",
+      "before": "a81fe1a2594719e0b96f0e73f52fa25f454a746e07440e13228a606ef84810ab",
+      "sha256": "6ca1caa4b1b7778027d9415a4037622af0ee271624e350e7f0c41ffb27942d96"
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-visuals.ts",
+      "before": "12443932e9c9b45556bb23e1156cc9550878b6075b85313c9edb757c3d747f29",
+      "sha256": "d2647056a3e77c4d87eb539700ed17c9f9a75094f9fc65d8f3c1776499869439"
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "before": "5430a99d557e80b80a8e1a44ade541a4736fbd8d83ca4ac336467077a325c53b",
+      "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+    },
+    {
+      "path": "src/components/character-interaction/useChatMedia.ts",
+      "before": "30f9dbe7035e9bcbc350f829caf6a757f31d8a19c29bd74e017c8d5ed030a251",
+      "sha256": "49e88e46e77261c460fad12be4c0f1cda5a082d5a7a0ec3663c257475269fdbe"
+    }
+  ],
+  "directAndFragmentBindings": 14,
+  "keys": 14,
+  "localeReads": 84,
+  "translationControls": 70,
+  "sourceBindings": [
+    {
+      "file": "src/lib/agent/longform-start-plan.ts",
+      "before": "6e732da60b72695a5298f69f1fb73c0121f080d1f7d5fb9bf89468d4be7fb15d",
+      "edits": [
+        {
+          "start": 2527,
+          "end": 2581,
+          "source": "只拟定 1 个章节标题和简短场景摘要，供本次正文使用；不要生成多章或完整细纲。{p0}",
+          "key": "/source_28128eb83468aaed1809ef5f",
+          "params": [
+            "authorGoal"
+          ],
+          "value": "copy.text(\"/source_28128eb83468aaed1809ef5f\", {p0: `${authorGoal}`})",
+          "line": 66,
+          "reference": [
+            "domain:project-source",
+            "/source_28128eb83468aaed1809ef5f"
+          ]
+        },
+        {
+          "start": 2188,
+          "end": 2248,
+          "source": "只拟定 1 个卷的简短标题和一句话摘要，作为本次章节的容器；不要规划全书，不扩展其他设定。{p0}",
+          "key": "/source_d22ff40f99ae9d9c135f41c4",
+          "params": [
+            "authorGoal"
+          ],
+          "value": "copy.text(\"/source_d22ff40f99ae9d9c135f41c4\", {p0: `${authorGoal}`})",
+          "line": 56,
+          "reference": [
+            "domain:project-source",
+            "/source_d22ff40f99ae9d9c135f41c4"
+          ]
+        },
+        {
+          "start": 1722,
+          "end": 1798,
+          "source": "这部作品还没有章节保存位置。本轮只准备一个章节，再写你指定的正文；不要求补齐世界、角色或全书大纲。请确认下面的最小计划，每份候选都由你采纳后再继续。",
+          "key": "/source_dfeb0126b935d8ccfdf0a8e1",
+          "params": [],
+          "value": "copy.text(\"/source_dfeb0126b935d8ccfdf0a8e1\")",
+          "line": 43,
+          "reference": [
+            "domain:project-source",
+            "/source_dfeb0126b935d8ccfdf0a8e1"
+          ]
+        },
+        {
+          "start": 1649,
+          "end": 1678,
+          "source": "作者本次目标：{p0}",
+          "key": "/source_cfc94620e2fc13971bdb675e",
+          "params": [
+            "prose.instruction"
+          ],
+          "value": "copy.text(\"/source_cfc94620e2fc13971bdb675e\", {p0: `${prose.instruction}`})",
+          "line": 39,
+          "reference": [
+            "domain:project-source",
+            "/source_cfc94620e2fc13971bdb675e"
+          ]
+        },
+        {
+          "start": 1425,
+          "end": 1488,
+          "source": "当前还没有章节，未找到指定的第{p0}章。可以先创建一个章节，或导入已有章纲；不会把要求改写到其他位置。",
+          "key": "/source_06a0db531e6d86abcbb5d4b4",
+          "params": [
+            "ordinal[1]"
+          ],
+          "value": "copy.text(\"/source_06a0db531e6d86abcbb5d4b4\", {p0: `${ordinal[1]}`})",
+          "line": 33,
+          "reference": [
+            "domain:project-source",
+            "/source_06a0db531e6d86abcbb5d4b4"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-visual-context.ts",
+      "before": "a81fe1a2594719e0b96f0e73f52fa25f454a746e07440e13228a606ef84810ab",
+      "edits": [
+        {
+          "start": 5586,
+          "end": 5636,
+          "source": "剧情画面：{p0}",
+          "key": "/source_e67fe6d59f33090c5da1ceb3",
+          "params": [
+            "current.map(fact => fact.text).join('；')"
+          ],
+          "value": "((sfP0) => new SfProjectCopyText(\"/source_e67fe6d59f33090c5da1ceb3\", `剧情画面：${sfP0}`, {p0: sfP0}))(sfCopyParameter(current.map(fact => fact.text).join('；')))",
+          "line": 72,
+          "reference": [
+            "domain:project-source",
+            "/source_e67fe6d59f33090c5da1ceb3"
+          ]
+        },
+        {
+          "start": 5349,
+          "end": 5573,
+          "source": "{p0}\n已确认的角色造型：{p1}\n只描绘本次已审查并提交的可见结果：{p2}\n不扩写后果、不替玩家安排动作、不添加秘密或未来事件、不加文字。",
+          "key": "/source_ea978fcedb5fb7dcf8d9ce81",
+          "params": [
+            "environment",
+            "cast.map(character => `${character.name}：${character.appearance}；${character.costume}`).join('\\n')",
+            "current.map(fact => fact.text).join('\\n')"
+          ],
+          "value": "((sfP0, sfP1, sfP2) => new SfProjectCopyText(\"/source_ea978fcedb5fb7dcf8d9ce81\", `${sfP0}\\n已确认的角色造型：${sfP1}\\n只描绘本次已审查并提交的可见结果：${sfP2}\\n不扩写后果、不替玩家安排动作、不添加秘密或未来事件、不加文字。`, {p0: sfP0, p1: sfP1, p2: sfP2}))(sfCopyParameter(environment), sfCopyParameter(cast.map(character => `${character.name}：${character.appearance}；${character.costume}`).join('\\n')), sfCopyParameter(current.map(fact => fact.text).join('\\n')))",
+          "line": 71,
+          "reference": [
+            "domain:project-source",
+            "/source_ea978fcedb5fb7dcf8d9ce81"
+          ]
+        },
+        {
+          "start": 4399,
+          "end": 4425,
+          "source": "{p0} · 当前表情",
+          "key": "/source_818c9836cebe3dba97076631",
+          "params": [
+            "character.name"
+          ],
+          "value": "((sfP0) => new SfProjectCopyText(\"/source_818c9836cebe3dba97076631\", `${sfP0} · 当前表情`, {p0: sfP0}))(sfCopyParameter(character.name))",
+          "line": 58,
+          "reference": [
+            "domain:project-source",
+            "/source_818c9836cebe3dba97076631"
+          ]
+        },
+        {
+          "start": 4086,
+          "end": 4386,
+          "source": "这是单人表情立绘，不是剧情插图。正面中性站姿，只调整面部表情，双手自然空置。\n画风：{p0}\n同一人物：{p1}\n外貌锚点：{p2}\n服装锚点：{p3}\n情绪参考（含对白与旁白，仅取情绪，不绘制其中动作、物件或场所）：{p4}\n最终画面只保留同一人物的完整衣着立绘。不重演上述剧情，不增加道具、场景或其他人物，不改发色和服装。独立人物图片卡片，背景简洁自然，保留完整构图；无需透明背景、品红底、棋盘格或舞台抠图。",
+          "key": "/source_cacfe3e9bf40a2a6b43e7641",
+          "params": [
+            "design.style",
+            "character.name",
+            "character.appearance",
+            "character.costume",
+            "JSON.stringify(message.text)"
+          ],
+          "value": "((sfP0, sfP1, sfP2, sfP3, sfP4) => new SfProjectCopyText(\"/source_cacfe3e9bf40a2a6b43e7641\", `这是单人表情立绘，不是剧情插图。正面中性站姿，只调整面部表情，双手自然空置。\\n画风：${sfP0}\\n同一人物：${sfP1}\\n外貌锚点：${sfP2}\\n服装锚点：${sfP3}\\n情绪参考（含对白与旁白，仅取情绪，不绘制其中动作、物件或场所）：${sfP4}\\n最终画面只保留同一人物的完整衣着立绘。不重演上述剧情，不增加道具、场景或其他人物，不改发色和服装。独立人物图片卡片，背景简洁自然，保留完整构图；无需透明背景、品红底、棋盘格或舞台抠图。`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3, p4: sfP4}))(sfCopyParameter(design.style), sfCopyParameter(character.name), sfCopyParameter(character.appearance), sfCopyParameter(character.costume), sfCopyParameter(JSON.stringify(message.text)))",
+          "line": 57,
+          "reference": [
+            "domain:project-source",
+            "/source_cacfe3e9bf40a2a6b43e7641"
+          ]
+        },
+        {
+          "start": 3470,
+          "end": 3521,
+          "source": "{p0}\n只表现当前环境、天气、光线与物件；不画人物、不加文字，不预演未来。",
+          "key": "/source_8f639df2a7c51467dc878b6f",
+          "params": [
+            "environment"
+          ],
+          "value": "((sfP0) => new SfProjectCopyText(\"/source_8f639df2a7c51467dc878b6f\", `${sfP0}\\n只表现当前环境、天气、光线与物件；不画人物、不加文字，不预演未来。`, {p0: sfP0}))(sfCopyParameter(environment))",
+          "line": 49,
+          "reference": [
+            "domain:project-source",
+            "/source_8f639df2a7c51467dc878b6f"
+          ]
+        },
+        {
+          "start": 3031,
+          "end": 3085,
+          "source": "同一地点的布局与视觉锚点（天气与时间以当前事实为准）：{p0}",
+          "key": "/source_d96c5af46fa263e938d8c723",
+          "params": [
+            "design.scene.depiction"
+          ],
+          "value": "((sfP0) => new SfProjectCopyText(\"/source_d96c5af46fa263e938d8c723\", `同一地点的布局与视觉锚点（天气与时间以当前事实为准）：${sfP0}`, {p0: sfP0}))(sfCopyParameter(design.scene.depiction))",
+          "line": 46,
+          "reference": [
+            "domain:project-source",
+            "/source_d96c5af46fa263e938d8c723"
+          ]
+        },
+        {
+          "start": 2951,
+          "end": 3243,
+          "source": "地点：{p0}\n时间：{p1}\n画风：{p2}\n{p3}\n已确认的初始背景资料（新状态以本次事实为准）：{p4}\n当前场景中已提交的可见观察（按发生顺序，较新状态优先）：{p5}",
+          "key": "/source_006f5aa73ce1510e546eddc6",
+          "params": [
+            "scene.location",
+            "scene.timeLabel",
+            "design.style",
+            "samePlace ? `同一地点的布局与视觉锚点（天气与时间以当前事实为准）：${design.scene.depiction}` : ''",
+            "references.map(fact => fact.text).join('\\n')",
+            "sceneChanges.map(fact => fact.text).join('\\n')"
+          ],
+          "value": "((sfP0, sfP1, sfP2, sfP3, sfP4, sfP5) => new SfProjectCopyText(\"/source_006f5aa73ce1510e546eddc6\", `地点：${sfP0}\\n时间：${sfP1}\\n画风：${sfP2}\\n${sfP3}\\n已确认的初始背景资料（新状态以本次事实为准）：${sfP4}\\n当前场景中已提交的可见观察（按发生顺序，较新状态优先）：${sfP5}`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3, p4: sfP4, p5: sfP5}))(sfCopyParameter(scene.location), sfCopyParameter(scene.timeLabel), sfCopyParameter(design.style), sfCopyParameter(samePlace ? ((sfP0) => new SfProjectCopyText(\"/source_d96c5af46fa263e938d8c723\", `同一地点的布局与视觉锚点（天气与时间以当前事实为准）：${sfP0}`, {p0: sfP0}))(sfCopyParameter(design.scene.depiction)) : ''), sfCopyParameter(references.map(fact => fact.text).join('\\n')), sfCopyParameter(sceneChanges.map(fact => fact.text).join('\\n')))",
+          "line": 46,
+          "reference": [
+            "domain:project-source",
+            "/source_006f5aa73ce1510e546eddc6"
+          ]
+        }
+      ]
+    }
+  ],
+  "directKeys": [
+    "/source_894a6a5bacb2135e9f03a57f",
+    "/source_57738bc3f2c0b97e5220dc83"
+  ],
+  "master": {
+    "rows": 77684,
+    "sha256": "04ea84388a90670026c5d65dc334b8cf3dc9dfc136effaaa50899d5bd58a9c44",
+    "cells": 466104,
+    "changedCells": 0,
+    "missingCells": 0
+  },
+  "resources": {
+    "appKeys": 54489,
+    "playerKeys": 30216,
+    "retainedHostCells": 508230,
+    "changedCells": 0
+  },
+  "boundaries": {
+    "language": "Minimal proposal receives the already captured planner locale. Runtime visual generation captures current setting once and passes it through Context Gateway and freshness reads;old saved requests remain exact.",
+    "identity": "Tagged fixed text retains original strings only for existing event/request hashes. The native provider/display projection uses six-language master rows. Changing settings neither changes existing request keys nor generates images again.",
+    "authors": "Goal wording,scene/character material,dialogue and confirmed facts remain exact parameters. No input detection,Work-language option,draft replacement or output-language prohibition.",
+    "captions": "Only an unchanged generated alt uses the current native display;authored/custom saved captions remain exact. Stored assets and request text are not rewritten.",
+    "business": "Original outline prerequisites,adoption boundaries,visible facts,frame identity,privacy,one provider attempt,unknown-result handling,bounded explicit retries,receipts and media owners remain."
+  },
+  "verification": {
+    "distinctVitestCases": 15,
+    "details": "Two minimal-plan cases;9runtime visual cases including6-resource projection andone shared English generate/save/restore withGerman React display switch;4existing media-player checks. Fourteen prior passing cases retained;onlychanged English/UI case rerun after a transport-body assertion correction andcaption/automatic-call checks.",
+    "distinctNodeRoutingCases": 148,
+    "strictApp": true,
+    "strictAffectedTests": true,
+    "sourceAndToolingLint": true,
+    "sourceGate": true,
+    "builtinOriginsCheck": true,
+    "actualProviderTransport": "Injected fixture only;3image requests in the shared English success case. UI mount/language switch make0generation calls andrefresh/restoration add0requests.",
+    "externalNetworkCalls": 0,
+    "realModelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0,
+    "priorIrReceipt": {
+      "path": "tests/acceptance/narrative-world/ir-contract-20261211-inline-labels-v1.json",
+      "sha256": "202f0e888e18ee09f05b1c4dde5c63b2b4a61335f814298862192c15c7cb2929",
+      "inputHashesVerified": 21,
+      "rerunCases": 0,
+      "reason": "Every21registered input hash remains current;reuse prior12case evidence."
+    }
+  },
+  "remaining": [
+    "This14reader delta is separately proved against the unchanged source-index baseline and714origin reconciliation;not a fresh whole-repository census orcompletion percentage.",
+    "Other full generation/review/repair instruction builders,remaining defaults andhistorical exact-evidence recovery remain.",
+    "Chat visual old failure issue strings,hook failure display andthe provider adapter Avoid wrapper still need native readers;thisbatchdoesnot claimthewhole visual product isaccepted.",
+    "Other client/player surfaces,42media,875snapshot locale-rule markers andwhole-project/platform acceptance remain. Full62553source-row gate stays strict;foreignLocalesReady:false."
+  ],
+  "delivery": {
+    "stage": "local-branch-written",
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false,
+    "wholeProjectAccepted": false
+  }
+}

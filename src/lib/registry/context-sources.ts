@@ -2394,7 +2394,7 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     read: async input => {
       if (!input.productRuntimeSessionId) throw new SfProjectCopyError("/source_f11aa4859cb68464d3a3159f", '请选择当前聊天存档')
       const {readChatRuntimeVisualContextV1} = await import('../character-interaction/runtime-visual-context')
-      return JSON.stringify(await readChatRuntimeVisualContextV1(await resolveScope(input), input.productRuntimeSessionId))
+      return JSON.stringify(await readChatRuntimeVisualContextV1(await resolveScope(input), input.productRuntimeSessionId, input.locale))
     },
   },
   {

@@ -1,4 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { getLang } from '../../i18n'
+import { projectCopyTranslator } from '../../i18n/project-copy'
 import {AIError} from '../types'
 import {classifyHarnessFailureV1, type HarnessFailureClassV1} from '../agent/run/harness-failure'
 import {db} from '../db/schema'
@@ -264,14 +266,16 @@ export async function generateChatRuntimeVisualsV1(input: {
   onProgress?: () => void
 }): Promise<ChatRuntimeVisualJobV1[]> {
   input = {...input, scope: {...input.scope}}
+  const locale = getLang()
   if (locks.has(input.sessionId)) return readChatRuntimeVisualJobsV1(input.scope, input.sessionId)
   locks.add(input.sessionId)
   const action = async () => {
-    const assembled = await assembleContext({projectId: input.scope.projectId, scope: input.scope, productRuntimeSessionId: input.sessionId,
+    const assembled = await assembleContext({locale, projectId: input.scope.projectId, scope: input.scope, productRuntimeSessionId: input.sessionId,
       sourceKeys: [SOURCE], inputBudgetMaxTokens: 12000})
     if (assembled.included.join(',') !== SOURCE || assembled.trimmed.length || assembled.overBudgetAfterTrim
       || assembled.sourceEvidence?.some(source => source.delivery !== 'full')) throw new SfProjectCopyError("/source_dff810ec2a5f8b6d7c42454d", '当前画面资料无法完整读取，未调用图片服务')
     const context = JSON.parse(assembled.segments[0].content) as ChatRuntimeVisualContextV1
+    const copy = projectCopyTranslator(locale)
     const before = await readDurableVisualJobs(input.scope, input.sessionId)
     for (const saved of before) {
       if (input.signal?.aborted) return before.map(item => item.job)
@@ -293,14 +297,14 @@ export async function generateChatRuntimeVisualsV1(input: {
       rightsPolicyVersion: 'chat-runtime-visual-v1', capabilityHash: await hashCanonicalValue('chat-runtime-visual-v1'), required: true}})
     for (const request of pending) {
       if (input.signal?.aborted) break
-      const fresh = await readChatRuntimeVisualContextV1(input.scope, input.sessionId)
+      const fresh = await readChatRuntimeVisualContextV1(input.scope, input.sessionId, locale)
       if (fresh.stateHash !== context.stateHash || fresh.releaseHash !== context.releaseHash) break
       const session = await db.productRuntimeSessions.get(input.sessionId)
       if (!session) break
       const slotAttempt = jobs.filter(job => job.request.key === request.key).length + 1
       const bindingHash = await hashCanonicalValue({context, request}), skill = getAgentSkillV1(SKILL)
       let snapshot = await createAgentRunV1({scope: input.scope, productRuntimeSessionId: input.sessionId, worldGroupId: session.worldGroupId ?? null,
-        contract: {version: 1, objective: '表现当前已提交剧情，不改变角色、故事或发布版本', workflowKind: 'direct-generation',
+        contract: {version: 1, objective: copy.text('/source_894a6a5bacb2135e9f03a57f'), workflowKind: 'direct-generation',
           scope: {projectId: input.scope.projectId, worldGroupId: session.worldGroupId ?? null, runtime: {productRuntimeSessionId: input.sessionId,
             baseSequence: context.sequence, stateHash: context.stateHash, visibilityHash: await hashCanonicalValue(context), releaseHash: context.releaseHash}},
           permissions: {contextSourceKeys: [SOURCE], writeTargets: []}, runtimeBindingHash: bindingHash,
@@ -320,7 +324,7 @@ export async function generateChatRuntimeVisualsV1(input: {
       const mediaRequest: ProductMediaRequestV1 = {schema: 'storyforge.product-media-request', version: 1,
         requestId: `chat-visual-${snapshot.run.id}`, adapterId: capability.adapter.capability.adapterId, mediaClass: 'image', mediaKind: request.kind,
         requirementKey: 'chat.runtime.image', artifactKey: visualAssetKey(request.key, slotAttempt), prompt: request.prompt,
-        negativePrompt: '文字、水印、未发生的情节、额外人物、改变角色身份', count: 1,
+        negativePrompt: copy.text('/source_57738bc3f2c0b97e5220dc83'), count: 1,
         width: request.kind === 'character-expression' ? 768 : 1536, height: 1024, durationMs: null, inputHash: bindingHash,
         qualityProfile: 'internal', environment: 'production', allowedDataClasses: ['product-public-presentation'], rightsPolicyVersion: 'chat-runtime-visual-v1'}
       snapshot = (await recordAgentRunArtifactV1({scope: input.scope, runId: snapshot.run.id, productRuntimeSessionId: input.sessionId,

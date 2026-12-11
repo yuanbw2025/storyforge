@@ -180,6 +180,11 @@
           "batch": "builtin-prompt-source-reconciliation-20261211",
           "proof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
           "result": "714exact builtin origins reconciled,251templates validated;full product acceptance remains pending."
+        },
+        {
+          "batch": "request-defaults-integration-20261211",
+          "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
+          "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
         }
       ],
       "openIssues": []
@@ -319,6 +324,11 @@
           "batch": "builtin-prompt-source-reconciliation-20261211",
           "proof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
           "result": "714exact builtin origins reconciled,251templates validated;full product acceptance remains pending."
+        },
+        {
+          "batch": "request-defaults-integration-20261211",
+          "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
+          "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
         }
       ],
       "openIssues": [
@@ -473,6 +483,11 @@
           "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
           "batch": "node-context-115",
           "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
+        },
+        {
+          "batch": "request-defaults-integration-20261211",
+          "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
+          "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
         }
       ],
       "openIssues": []
@@ -726,7 +741,13 @@
         "it": "pending",
         "es": "pending"
       },
-      "evidence": [],
+      "evidence": [
+        {
+          "batch": "request-defaults-integration-20261211",
+          "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
+          "result": "14fixed readers andcapturedlanguagepaths integrated;existing author content/requests retained;fullproductacceptancepending."
+        }
+      ],
       "openIssues": []
     },
     {
@@ -11877,6 +11898,29 @@
         "Other complete instructions,defaults,historical exact-evidence recovery,client/player surfaces,42media and875snapshot locale-rule markers remain in scope.",
         "Full62553source-row acceptance gate remains unchanged;foreign locales ready:false;no whole-project/platform or release acceptance."
       ]
+    },
+    {
+      "id": "request-defaults-integration-20261211",
+      "date": "2026-12-11",
+      "baseCommit": "229c7ba8e",
+      "status": "14fixed-plan-and-runtime-visual-readers-integrated;whole-project-incomplete",
+      "scope": [
+        "5minimal longform proposal instructions/notes use captured planner locale;author task/context unchanged.",
+        "7visual wrapper/caption fragments and2new-run objective/negative-prompt reads use captured setting;existing hashes andsaved images/requests retained. React display switches withoutgeneration;customcaptions preserved."
+      ],
+      "evidence": [
+        {
+          "command": "15distinct Vitest cases,148routing checks,84locale reads/70translation controls,App/affected-testtypes,zero-warninglint,sourcegateandbuiltin projection",
+          "result": "Passed.21IRinputhashes unchanged;old12caseevidence reused.No real model/network,foregroundwindowornewbuild."
+        }
+      ],
+      "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
+      "remaining": [
+        "This14reader delta is separately proved against the unchanged source-index baseline and714origin reconciliation;not a fresh whole-repository census orcompletion percentage.",
+        "Other full generation/review/repair instruction builders,remaining defaults andhistorical exact-evidence recovery remain.",
+        "Chat visual old failure issue strings,hook failure display andthe provider adapter Avoid wrapper still need native readers;thisbatchdoesnot claimthewhole visual product isaccepted.",
+        "Other client/player surfaces,42media,875snapshot locale-rule markers andwhole-project/platform acceptance remain. Full62553source-row gate stays strict;foreignLocalesReady:false."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -12659,6 +12703,16 @@
       "foundationCommit": "a7fdd4101",
       "assets": 105,
       "compiledTemplates": 251
+    },
+    "latestRequestDefaultsBatch": {
+      "proof": "tests/fixtures/i18n/request-defaults-integration-20261211.json",
+      "baseCommit": "229c7ba8e",
+      "readers": 14,
+      "keys": 14,
+      "sourceIndexReplaced": false,
+      "masterChangedCells": 0,
+      "hostChangedCells": 0,
+      "wholeProjectAccepted": false
     }
   }
 }
