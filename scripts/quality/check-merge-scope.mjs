@@ -147,6 +147,12 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^examples\/plugins\/.+\/(?:src\/.*\.[jt]sx?|manifest\.json)$/.test(path)
+    || path === 'scripts/i18n/plugin-source-keys.mjs')) {
+    scripts.add('plugins:check-kit')
+    nodeTests.add('scripts/i18n/plugin-source-keys.test.mjs')
+    units.push('tests/extensions/reference-views-language.test.tsx')
+  }
   if (paths.some(path => /^src\/lib\/extensions\/(?:language|runtime|types)\.ts$/.test(path)
     || path === 'tools/plugin-sdk/index.d.ts')) {
     scripts.add('plugins:check-kit')

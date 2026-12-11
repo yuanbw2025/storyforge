@@ -1716,3 +1716,14 @@ test('shared runtime source text changes select actual native readers without re
   assert.ok(plan(['src/lib/registry/context-sources.ts'], present).units.includes('tests/regression/R-I18N-runtime-context.test.ts'))
   assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-runtime-context.test.ts'))
 })
+
+test('reference plugin text changes select native view and resource checks without replaying plugin data business', () => {
+  for (const file of ['examples/plugins/writing-notes/src/index.tsx', 'examples/plugins/world-festivals/manifest.json', 'scripts/i18n/plugin-source-keys.mjs']) {
+    const result = plan([file], present)
+    assert.ok(result.scripts.includes('plugins:check-kit'))
+    assert.ok(result.nodeTests.includes('scripts/i18n/plugin-source-keys.test.mjs'))
+    assert.ok(result.units.includes('tests/extensions/reference-views-language.test.tsx'))
+    assert.ok(!result.units.includes('tests/extensions/plugin-lifecycle.test.ts'))
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/extensions/reference-views-language.test.tsx'))
+})

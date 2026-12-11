@@ -2,7 +2,7 @@
   "format": 1,
   "api": 1,
   "id": "storyforge.story-board",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "故事进程看板",
   "description": "独立打包的故事事件看板；使用作品的正式时间线，保留 AI 提取与作者确认入口。",
   "author": "StoryForge",

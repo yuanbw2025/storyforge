@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { referencePluginSourceBindings } from './plugin-source-keys.mjs'
 
 export const PROJECT_COPY_BUCKETS = Object.freeze([... '0123456789abcdef'])
 
@@ -46,6 +47,11 @@ export function projectSourceResources(table, selectedKeys) {
 export function appProjectSourceKeys(root, files) {
   const directory = path.join(root, 'docs/roadmap/internationalization-source-index')
   const keys = new Set()
+  // Installed reference modules are loaded dynamically, outside the App import
+  // graph. They use the same host reader and master table; the player does not.
+  if (!files) for (const source of referencePluginSourceBindings(root)) {
+    for (const binding of source.bindings) keys.add(binding.key)
+  }
   for (const name of fs.readdirSync(directory).filter(name => name.endsWith('.json') && name !== 'index.json')) {
     const area = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'))
     for (const file of area.files) if (file.path.startsWith('src/') && !file.path.includes('!/') && (!files || files.has(file.path))) {

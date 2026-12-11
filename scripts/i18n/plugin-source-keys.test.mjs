@@ -1,0 +1,92 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import {createHash} from 'node:crypto'
+import JSZip from 'jszip'
+import {pluginSourceBindings, referencePluginSourceBindings} from './plugin-source-keys.mjs'
+import {appProjectSourceKeys} from './project-source-projection.mjs'
+import {projectResourceRows} from './registered-project-copy.mjs'
+import {messageParameters} from '../../src/i18n/message-contract.mjs'
+
+const key = '/source_91c0c39dab4b1bd5a10816a4'
+const source = `import type {ExtensionContext as Ctx} from '@storyforge/plugin-sdk'; export default {activate(ctx:Ctx) {function View(){return ctx.i18n.text('${key}')} ctx.ui.registerView('view',View)}}`
+
+test('recognizes literal SDK reads through the declared activation context and excludes other .text APIs', () => {
+  assert.deepEqual(pluginSourceBindings(source, 'index.tsx').map(({key,parameters})=>({key,parameters})), [{key,parameters:[]}])
+  assert.deepEqual(pluginSourceBindings(source.replace('@storyforge/plugin-sdk', './unrelated-sdk'), 'index.tsx'), [])
+  assert.deepEqual(pluginSourceBindings(source.replace('ctx.i18n.text', 'other.i18n.text'), 'index.tsx'), [])
+  assert.throws(()=>pluginSourceBindings(source.replace(`'${key}'`, 'dynamicKey'), 'index.tsx'), /I18N_PLUGIN_KEY_NOT_LITERAL/)
+  assert.throws(()=>pluginSourceBindings(source.replace('function View(){', 'function View(ctx){'), 'index.tsx'), /I18N_PLUGIN_CONTEXT_SHADOWED/)
+})
+
+test('projects dynamic reference-module dependencies into the App only, without executing module code', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-plugin-copy-'))
+  try {
+    fs.mkdirSync(path.join(root, 'examples/plugins/test/src'), {recursive:true})
+    fs.writeFileSync(path.join(root, 'examples/plugins/test/src/index.tsx'), source.replace('function View(){', 'throw Error("DO_NOT_EXECUTE"); function View(){'))
+    fs.mkdirSync(path.join(root, 'docs/roadmap/internationalization-source-index'), {recursive:true})
+    assert.deepEqual(appProjectSourceKeys(root), [key])
+    assert.deepEqual(appProjectSourceKeys(root, new Set()), [])
+  } finally {fs.rmSync(root, {recursive:true, force:true})}
+})
+
+test('every shipped reference read has all six master resources with its exact declared parameter contract', () => {
+  const root = path.resolve(import.meta.dirname, '../..')
+  const rows = new Map(projectResourceRows(JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json')))).map(entry=>[entry.key,entry]))
+  const files = referencePluginSourceBindings(root).filter(file=>file.bindings.length)
+  assert.equal(files.length,9)
+  const nodeTailKeys = new Set(['/source_9a6ee23aa591a9f54270c355', '/source_7ba8c1df82bdc7f8f48d5127',
+    '/source_dd24a8026f06e73318b5dcde', '/source_251d61387112fbf6e70b73c4'])
+  for (const file of files) for (const binding of file.bindings) {
+    const entry = rows.get(binding.key)
+    assert.ok(entry, file.file+':'+binding.key)
+    for (const [index, locale] of ['zh-CN','en','fr','de','it','es'].entries()) {
+      const cell = entry.row[index+2]
+      assert.deepEqual(messageParameters(cell).sort(), binding.parameters, file.file+':'+binding.key)
+      const loaded = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/project-copy', locale, binding.key[8]+'.json')))
+      assert.equal(loaded[binding.key], cell, 'App resource: '+locale+':'+binding.key)
+      // These labels keep their existing input element after the translated
+      // text. A future translation cannot silently move or drop that node.
+      if (nodeTailKeys.has(binding.key)) assert.ok(cell.endsWith('{p0}'), locale+':'+binding.key)
+    }
+  }
+})
+
+test('new reference packages retain exact metadata/data authority and bind their shipped code to the native source receipt', async () => {
+  const root = path.resolve(import.meta.dirname, '../..'), read = file => fs.readFileSync(path.join(root,file))
+  const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+  const proof = JSON.parse(read('tests/fixtures/i18n/reference-plugin-views-20261211.json'))
+  assert.equal(proof.wholeProjectAccepted,false)
+  assert.equal(sha(read('i18n/translations.json')),proof.resources.masterSha256)
+  for (const source of proof.sourceFiles) {
+    assert.equal(sha(read(source.path)),source.sha256)
+    assert.deepEqual(pluginSourceBindings(read(source.path).toString(),source.path).map(b=>b.key).sort(),source.bindings.map(b=>b.key).sort())
+  }
+  const catalog = JSON.parse(read(proof.catalog.path))
+  assert.equal(sha(read(proof.catalog.path)),proof.catalog.sha256)
+  for (const source of proof.manifests) {
+    assert.equal(sha(read(source.path)),source.sha256)
+    const manifest = JSON.parse(read(source.path)), expected = structuredClone(source.previous)
+    expected.version = '1.0.1'
+    for (const id of Object.keys(expected.dependencies)) if (proof.packages.some(pkg=>pkg.id===id)) expected.dependencies[id]='1.0.1'
+    assert.deepEqual(manifest,expected)
+  }
+  for (const pkg of proof.packages) {
+    const bytes = read(pkg.path)
+    assert.equal(sha(bytes),pkg.sha256)
+    const zip = await JSZip.loadAsync(bytes), manifest = JSON.parse(await zip.file('manifest.json').async('string'))
+    const source = proof.manifests.find(source=>source.previous.id===pkg.id)
+    assert.deepEqual(manifest,JSON.parse(read(source.path)))
+    const entry = catalog.entries.find(entry=>entry.id===pkg.id&&entry.version===pkg.version)
+    assert.equal(entry.digest,pkg.sha256); assert.equal(entry.name,manifest.name); assert.equal(entry.description,manifest.description)
+    assert.deepEqual(entry.dependencies,manifest.dependencies)
+    for (const member of pkg.members) assert.equal(sha(await zip.file(member.name).async('nodebuffer')),member.sha256)
+    if (manifest.entry) {
+      const code = await zip.file(manifest.entry).async('string')
+      const module = proof.sourceFiles.find(file=>file.path===path.posix.join(path.posix.dirname(source.path),'src/index.tsx'))
+      for (const binding of module.bindings) assert.ok(code.includes(binding.key))
+    }
+  }
+})

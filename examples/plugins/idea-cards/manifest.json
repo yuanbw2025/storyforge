@@ -2,7 +2,7 @@
   "format": 1,
   "api": 1,
   "id": "storyforge.idea-cards",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "灵感卡片 AI",
   "description": "独立声明自己的生成任务和数据格式。由熔炉保存候选、确认写入和历史回执，插件无需接触模型密钥。",
   "author": "StoryForge",

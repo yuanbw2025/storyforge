@@ -1,0 +1,1744 @@
+{
+  "schema": "storyforge.i18n.reference-plugin-views.v1",
+  "date": "2026-12-11",
+  "baseCommit": "6e88ce23a",
+  "scope": {
+    "product": "project-reference-extension-views",
+    "lifecycle": "product-development",
+    "newUISetting": false,
+    "authorContentRewriting": false,
+    "inputLanguageDetection": false,
+    "newPermissions": false,
+    "newTables": false,
+    "governedAIEntriesChanged": false,
+    "formalAdoptionChanged": false
+  },
+  "sourceFiles": [
+    {
+      "path": "examples/plugins/writing-notes/src/index.tsx",
+      "sha256": "910016b5508a42a84449ba1b1f19e9384ddd7f49f4d517a52fbd3b7fdc7959ed",
+      "previousSha256": "cc0448be2de98fcbd04366abed4cfb0261609eeed8e906acfe7d2cc0dd92ce2a",
+      "bindings": [
+        {
+          "originalStart": 912,
+          "originalEnd": 923,
+          "textHash": "33b0e536c6c9bf315963084c26e70b2355e352779ae2fef8a7dd4ef27e4d486c",
+          "key": "/source_33b0e536c6c9bf315963084c",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1018,
+          "originalEnd": 1027,
+          "textHash": "91c0c39dab4b1bd5a10816a42c240ea8936ce079d7e7239398a8619fcbcb4ee2",
+          "key": "/source_91c0c39dab4b1bd5a10816a4",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1035,
+          "originalEnd": 1055,
+          "textHash": "073533159a5342c3bd95727eaf2c1e9cc89269409c7b8474e5729fa84c3b82ba",
+          "key": "/source_073533159a5342c3bd95727e",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1080,
+          "originalEnd": 1088,
+          "textHash": "f156fe1768b7a9ddda5439d9ad9be06ce478e6552d4053414f755c2354c05a55",
+          "key": "/source_f156fe1768b7a9ddda5439d9",
+          "originalKind": "jsx-attribute",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1207,
+          "originalEnd": 1233,
+          "textHash": "c3fa36f77c939bf662d197dc4a741c8e1335004b032e285f8d5007959bc28b0c",
+          "key": "/source_c3fa36f77c939bf662d197dc",
+          "originalKind": "jsx-attribute",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1343,
+          "originalEnd": 1349,
+          "textHash": "ff509c9ba052a21c008c88b36ef5f13acc9cb693641689b35747be6daf11d9d6",
+          "key": "/source_996e0560b892f265c2024def",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1352,
+          "originalEnd": 1358,
+          "textHash": "b29051d6c3f8caa417352226dc3d82ebe13f27f48340b453fbb2d03dfc5e765b",
+          "key": "/source_b29051d6c3f8caa417352226",
+          "originalKind": "string",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/research-desk/src/index.tsx",
+      "sha256": "1e9e402951c8e3fa0d6941056f417727d0346028807a6bf4b5527c1fd106f7f2",
+      "previousSha256": "98fb7ae421c18e63465448604863e85f160ea974c84b44d3650007cae1604e4a",
+      "bindings": [
+        {
+          "originalStart": 704,
+          "originalEnd": 719,
+          "textHash": "e45442b32f9dacb8f2e63100cabca1c3396e9d93076e611822b77409b2d1b93d",
+          "key": "/source_e45442b32f9dacb8f2e63100",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1211,
+          "originalEnd": 1229,
+          "textHash": "d106a454bd670c68c79a785ad02e27cd5ce01b667262e5efbab0e27523e73d87",
+          "key": "/source_d106a454bd670c68c79a785a",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1294,
+          "originalEnd": 1305,
+          "textHash": "97b76fe1f88e8aa299e0c3c410fd6f22f1965ceb9463ba6abcf6e6ddded93f37",
+          "key": "/source_97b76fe1f88e8aa299e0c3c4",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1313,
+          "originalEnd": 1346,
+          "textHash": "3787a70a8191fb476f8c1459fcaf80a7ed0d0dc3160170a192f0e03f620b1e89",
+          "key": "/source_3787a70a8191fb476f8c1459",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1368,
+          "originalEnd": 1377,
+          "textHash": "05fcdf60d001eb533aeb68de4c41242dc7c5e7187d3eb0a9e83c2040d101cfc7",
+          "key": "/source_05fcdf60d001eb533aeb68de",
+          "originalKind": "jsx-attribute",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1443,
+          "originalEnd": 1477,
+          "textHash": "d618e7299cda8caa2ddfd3182dc470a9ec55acd5ba9fc83be51ba3e4f7a5bb34",
+          "key": "/source_d618e7299cda8caa2ddfd318",
+          "originalKind": "jsx-attribute",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1554,
+          "originalEnd": 1560,
+          "textHash": "62897928cb69394ab96d2e819aefc3ccad0544050382951f7e8b9efd3cacb9cb",
+          "key": "/source_62897928cb69394ab96d2e81",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1561,
+          "originalEnd": 1569,
+          "textHash": "bf2f3471c073e0741023882bd5bfb4fdf3ec60148c7b03c6fc45190c1b639a35",
+          "key": "/source_bf2f3471c073e0741023882b",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1729,
+          "originalEnd": 1733,
+          "textHash": "3995d7ef3e994e2e10fb274edd70ac1f355cd49568d52cf4efd3e4334ef2f9e4",
+          "key": "/source_3995d7ef3e994e2e10fb274e",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1792,
+          "originalEnd": 1798,
+          "textHash": "257427020ccdcacfb9ab2406615d1b978ba56043a06fa8331df664141308571d",
+          "key": "/source_257427020ccdcacfb9ab2406",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/idea-cards/src/index.tsx",
+      "sha256": "64f9116323ce29cb72b57900fd308a8ba0b78de33f101fcfe41ee28393989707",
+      "previousSha256": "256432b29bcd90bd53f9d703e112ace6452450390ea309ec31220dbde50db0c7",
+      "bindings": [
+        {
+          "originalStart": 454,
+          "originalEnd": 461,
+          "textHash": "9ba0bdc45805a386f694a163b107247f52c7ebdb8a4c401916fca82c9f3a4e21",
+          "key": "/source_9ba0bdc45805a386f694a163",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 469,
+          "originalEnd": 501,
+          "textHash": "54058d6cef6736e9151579bf8da80dd9dffe0fffac38a9729b2faf94c2ebc590",
+          "key": "/source_54058d6cef6736e9151579bf",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 575,
+          "originalEnd": 591,
+          "textHash": "5f60f2484610521f8c6cacd7cf6aa9e210d07b20cc72300e1278c25e94174981",
+          "key": "/source_5f60f2484610521f8c6cacd7",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 594,
+          "originalEnd": 601,
+          "textHash": "f6b8a6487e40fc50c9e9763cf7fa2900df6562359165918442cb73fc25440c8c",
+          "key": "/source_f6b8a6487e40fc50c9e9763c",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 644,
+          "originalEnd": 651,
+          "textHash": "56758df2a6b92a1c637e311e8598c7be285d27100fae7032778b356245a2883a",
+          "key": "/source_56758df2a6b92a1c637e311e",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/plot-flow/src/index.tsx",
+      "sha256": "ffa48ee0f92ee27e23c5d383a52e211fd3d6f20a4cd44c345e15c1df20a510d0",
+      "previousSha256": "5220a0f1715166ef44ed9af80a65c591aca3da7f46a5547836409a4494740e52",
+      "bindings": [
+        {
+          "originalStart": 157,
+          "originalEnd": 171,
+          "textHash": "fd011374c3dfd62e75cadfc5de7a8f184a3b5f56040db961eebdcbd3c2bbc4bd",
+          "key": "/source_fd011374c3dfd62e75cadfc5",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 183,
+          "originalEnd": 192,
+          "textHash": "16955ec88539d972fd1f821eccb2c83629cd9e5e5b878e8c26419135af6ad687",
+          "key": "/source_16955ec88539d972fd1f821e",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 200,
+          "originalEnd": 254,
+          "textHash": "b7fb17b57c93de8ae223b1d9e278e1a1420fab3d0270fc5a6f6041ef56494188",
+          "key": "/source_b7fb17b57c93de8ae223b1d9",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 266,
+          "originalEnd": 270,
+          "textHash": "5c49be02d7cbfd11f073c35c50798234290acfaba9f394897cb380a10d0a906d",
+          "key": "/source_5c49be02d7cbfd11f073c35c",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 279,
+          "originalEnd": 283,
+          "textHash": "b324f0d28dfab56449657a74652fac1598249af8b1b7c6d270a96a1de1e4f7ab",
+          "key": "/source_b324f0d28dfab56449657a74",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 292,
+          "originalEnd": 298,
+          "textHash": "61a0fcf50645e73018b090e9a3d5b0ada8c57cf239020bca490e2a321e6dd659",
+          "key": "/source_61a0fcf50645e73018b090e9",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 367,
+          "originalEnd": 374,
+          "textHash": "0ac919787dbebfa1aa4668a679b79ff7008e239602c4f10d79d0ace00462a455",
+          "key": "/source_0ac919787dbebfa1aa4668a6",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/tool-desk/src/index.tsx",
+      "sha256": "aaa72a07f1fa6267bcbd8d4c90ae6f21c1331f8f31226baa047ec29ace2df436",
+      "previousSha256": "682e46d323da36da1c60d508e50b7125a223b08d90210f9bcca6b8d36a2e76d4",
+      "bindings": [
+        {
+          "originalStart": 200,
+          "originalEnd": 204,
+          "textHash": "c499ec83c91d203a288b63f3d95c5f830d244a1fe358e0ea1641ea5bc47ef300",
+          "key": "/source_c499ec83c91d203a288b63f3",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 227,
+          "originalEnd": 236,
+          "textHash": "35a27c066d19280c728bfcc524c95e482e0e07736189bfbc7c6c2e07c4f9a7a7",
+          "key": "/source_35a27c066d19280c728bfcc5",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 244,
+          "originalEnd": 276,
+          "textHash": "b21fe94c55f38781b55b325dbce8ef579f585f1e62ca00f58f57d5b2257cdd73",
+          "key": "/source_b21fe94c55f38781b55b325d",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 287,
+          "originalEnd": 352,
+          "textHash": "9a6ee23aa591a9f54270c3558637c965ea82ea5e6fec13d1972d31c0c0c97a66",
+          "key": "/source_9a6ee23aa591a9f54270c355",
+          "originalKind": "jsx-message",
+          "parameters": 1
+        },
+        {
+          "originalStart": 423,
+          "originalEnd": 429,
+          "textHash": "fd5900eabf52b0b6b6c91b3f2cb1648ca7ffeb174e35dbbfa053530f5480a61f",
+          "key": "/source_fd5900eabf52b0b6b6c91b3f",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/harbor-rules/src/index.tsx",
+      "sha256": "c06513276eddcd4679538e4a0359672a3dc0a91625cb9ef1f17a8b79a0b449da",
+      "previousSha256": "b182ffbee3475eb739d500c98a3345ba3f116c06aa571d9da1be493ca3b41c08",
+      "bindings": [
+        {
+          "originalStart": 145,
+          "originalEnd": 154,
+          "textHash": "c3353d890a844806a8ddf7efbeeda702d462c29508a74ac0340f2b9aa24cd724",
+          "key": "/source_c3353d890a844806a8ddf7ef",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 162,
+          "originalEnd": 220,
+          "textHash": "d3b185a91d02cfd75e1816df63a6e8f0e015128e8442c7e8429419b2de97cfef",
+          "key": "/source_d3b185a91d02cfd75e1816df",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 274,
+          "originalEnd": 283,
+          "textHash": "703406036a273a707d3e92913316ecbb18d1befd5e83657b1e3e15f431e9c718",
+          "key": "/source_703406036a273a707d3e9291",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/world-timeline/src/index.tsx",
+      "sha256": "eb083c5a8eed76080017f5f586a00b1714ff89844c20d2ba0bbf3d8acc0063b3",
+      "previousSha256": "a38a841d4afd788d860d35540fb87c129176c0054460ce964323dd78623f9539",
+      "bindings": [
+        {
+          "originalStart": 1074,
+          "originalEnd": 1089,
+          "textHash": "9de2b92e946328176fd2600315114360003ca1bc12b947c26e873ce4a348a686",
+          "key": "/source_9de2b92e946328176fd26003",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1101,
+          "originalEnd": 1111,
+          "textHash": "c33a2f55ae37e0ef62ff1b837d5e763b98c82ff67baa6e943917afcd26ef0ca9",
+          "key": "/source_c33a2f55ae37e0ef62ff1b83",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1174,
+          "originalEnd": 1200,
+          "textHash": "7fd41f18e7507e41f0ad1b1fc210381de58acde45f37c9288ec4f89e5e667282",
+          "key": "/source_7fd41f18e7507e41f0ad1b1f",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1203,
+          "originalEnd": 1212,
+          "textHash": "52a121ee787d9b83fd449195a8ab465d9fee893497f4206de2870e8f4e36468f",
+          "key": "/source_52a121ee787d9b83fd449195",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1248,
+          "originalEnd": 1256,
+          "textHash": "84318c9eddef4aaa1ebb710a5e775988ef0cb964e86cd58695e091838835a983",
+          "key": "/source_84318c9eddef4aaa1ebb710a",
+          "originalKind": "jsx-attribute",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1269,
+          "originalEnd": 1281,
+          "textHash": "20c83f321dfb2529d012093f11dba28c37d7eefb459ef970074327baa17b3c92",
+          "key": "/source_20c83f321dfb2529d012093f",
+          "originalKind": "jsx-attribute",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1512,
+          "originalEnd": 1518,
+          "textHash": "b10b29ca43f2142e198d5a2f8f2248b241e369b0f6e58c933f9d3c8252aff304",
+          "key": "/source_23b3b5fd1011bdd8af973be5",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1609,
+          "originalEnd": 1629,
+          "textHash": "461bc60797a4343b34a0df6fb7e877936fc921f604f9b914a60e24ad42fb4d23",
+          "key": "/source_461bc60797a4343b34a0df6f",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1652,
+          "originalEnd": 1658,
+          "textHash": "3a1c4c8ad2a02b3d7506081ff14792ead18a4544bff436635fd9ba4c716c85fc",
+          "key": "/source_3a1c4c8ad2a02b3d7506081f",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1675,
+          "originalEnd": 1758,
+          "textHash": "7ba8c1df82bdc7f8f48d512788e544614a995ab1bd56a73b7cf006fbe4a26aa1",
+          "key": "/source_7ba8c1df82bdc7f8f48d5127",
+          "originalKind": "jsx-message",
+          "parameters": 1
+        },
+        {
+          "originalStart": 1773,
+          "originalEnd": 1855,
+          "textHash": "dd24a8026f06e73318b5dcde0836e1ba0927c3ef5c3ffcc2aba1149a8faf299b",
+          "key": "/source_dd24a8026f06e73318b5dcde",
+          "originalKind": "jsx-message",
+          "parameters": 1
+        },
+        {
+          "originalStart": 1870,
+          "originalEnd": 1970,
+          "textHash": "251d61387112fbf6e70b73c407a495208bdc8c5ae60e72722948945ec73af119",
+          "key": "/source_251d61387112fbf6e70b73c4",
+          "originalKind": "jsx-message",
+          "parameters": 1
+        },
+        {
+          "originalStart": 2046,
+          "originalEnd": 2052,
+          "textHash": "420dbfbe897c49232750b3895e7b9c4d90278820ea4528528df886ac32cf675f",
+          "key": "/source_420dbfbe897c49232750b389",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/world-festivals/src/index.tsx",
+      "sha256": "8998080a3ab3c2d0a87c7c6e76facda965acdcd022c98abaaffa2006b0c37b7d",
+      "previousSha256": "785715399a102b6fbc8ceb870ddc5eda5637aa200d681897bcd1efb3e6e4527a",
+      "bindings": [
+        {
+          "originalStart": 787,
+          "originalEnd": 791,
+          "textHash": "47d3ea5701de4a6ead7e87080197f715ce03965aec429e7f25b67c3ee99007be",
+          "key": "/source_47d3ea5701de4a6ead7e8708",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 812,
+          "originalEnd": 818,
+          "textHash": "549ae058bb32e82d11d71106c2ae7b1a1be9684df45093473d97f38aaa72ccf7",
+          "key": "/source_549ae058bb32e82d11d71106",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 831,
+          "originalEnd": 837,
+          "textHash": "66b9be9744e788fa332e20063df6cdc9ecb44911a31f30612305ea629b396377",
+          "key": "/source_66b9be9744e788fa332e2006",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 850,
+          "originalEnd": 856,
+          "textHash": "33b1bd5657f3e08ca588b2ba3d56c54bd64551cabba5beba4ed94ce8526adf9f",
+          "key": "/source_33b1bd5657f3e08ca588b2ba",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 868,
+          "originalEnd": 874,
+          "textHash": "fddc6844183853d8c1b11bcbb5be7f2ff5ddb5db15cbf84ced6082e29e61efa8",
+          "key": "/source_fddc6844183853d8c1b11bcb",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1108,
+          "originalEnd": 1112,
+          "textHash": "d3c06281a7afab9d2763937305b204250d1cea8a7d4ad4e31d5bff74522ddc38",
+          "key": "/source_d3c06281a7afab9d27639373",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1296,
+          "originalEnd": 1304,
+          "textHash": "2920c255e2d671794858997541f9982be942096688f991428ef02921456605e6",
+          "key": "/source_2920c255e2d6717948589975",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1542,
+          "originalEnd": 1556,
+          "textHash": "e7dc411e64876e32b48d448b216f55376f4abeae15e66883562ab0c6554c9052",
+          "key": "/source_e7dc411e64876e32b48d448b",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 1564,
+          "originalEnd": 1607,
+          "textHash": "dbf00805f00fc4d82a98a06ae7c1ffc7b4fb2c3da4bf633e1df86c36f97071db",
+          "key": "/source_dbf00805f00fc4d82a98a06a",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    },
+    {
+      "path": "examples/plugins/story-board/src/index.tsx",
+      "sha256": "f5dfb87cf477b2a524bb1f755173e160bd8399368d47ec59c21e2e3c08897de9",
+      "previousSha256": "d25cfd47297a759c5a19cb04fa12bdd23c2bbdd71177bbe04dd12cfda23d608b",
+      "bindings": [
+        {
+          "originalStart": 447,
+          "originalEnd": 457,
+          "textHash": "ef31175860ec475f1394a3bc20502721c01c68e4d591b8f95066e711ca7c2c2f",
+          "key": "/source_ef31175860ec475f1394a3bc",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 515,
+          "originalEnd": 547,
+          "textHash": "5c7077475b13f933f3f154d7e9eb274cd794b34fc598f32671621947465e383f",
+          "key": "/source_5c7077475b13f933f3f154d7",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 550,
+          "originalEnd": 558,
+          "textHash": "de1a0e2be686dcfbaf1fe9378bfc91d3cd25429d5aa53e0214ae9a0e0889b2ff",
+          "key": "/source_de1a0e2be686dcfbaf1fe937",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        },
+        {
+          "originalStart": 663,
+          "originalEnd": 700,
+          "textHash": "48100b50433be9838b2cdf7a1dc92eb75e029280c81c5d31ef10c6901d2d3d62",
+          "key": "/source_48100b50433be9838b2cdf7a",
+          "originalKind": "jsx-message",
+          "parameters": 2
+        },
+        {
+          "originalStart": 693,
+          "originalEnd": 699,
+          "textHash": "5f11300492d0e3695bd6cdfac32f76b982b7039415235cf93e3c9eb5b8ef1443",
+          "key": "/source_5f11300492d0e3695bd6cdfa",
+          "originalKind": "string",
+          "parameters": 0
+        },
+        {
+          "originalStart": 790,
+          "originalEnd": 820,
+          "textHash": "144af2f3e42f8e03129776cb9a320af3d812f8ed9eea06f089fd64e18f79df74",
+          "key": "/source_144af2f3e42f8e03129776cb",
+          "originalKind": "jsx-text",
+          "parameters": 0
+        }
+      ]
+    }
+  ],
+  "resources": {
+    "keys": [
+      "/source_05fcdf60d001eb533aeb68de",
+      "/source_073533159a5342c3bd95727e",
+      "/source_0ac919787dbebfa1aa4668a6",
+      "/source_144af2f3e42f8e03129776cb",
+      "/source_16955ec88539d972fd1f821e",
+      "/source_20c83f321dfb2529d012093f",
+      "/source_23b3b5fd1011bdd8af973be5",
+      "/source_251d61387112fbf6e70b73c4",
+      "/source_257427020ccdcacfb9ab2406",
+      "/source_2920c255e2d6717948589975",
+      "/source_33b0e536c6c9bf315963084c",
+      "/source_33b1bd5657f3e08ca588b2ba",
+      "/source_35a27c066d19280c728bfcc5",
+      "/source_3787a70a8191fb476f8c1459",
+      "/source_3995d7ef3e994e2e10fb274e",
+      "/source_3a1c4c8ad2a02b3d7506081f",
+      "/source_420dbfbe897c49232750b389",
+      "/source_461bc60797a4343b34a0df6f",
+      "/source_47d3ea5701de4a6ead7e8708",
+      "/source_48100b50433be9838b2cdf7a",
+      "/source_52a121ee787d9b83fd449195",
+      "/source_54058d6cef6736e9151579bf",
+      "/source_549ae058bb32e82d11d71106",
+      "/source_56758df2a6b92a1c637e311e",
+      "/source_5c49be02d7cbfd11f073c35c",
+      "/source_5c7077475b13f933f3f154d7",
+      "/source_5f11300492d0e3695bd6cdfa",
+      "/source_5f60f2484610521f8c6cacd7",
+      "/source_61a0fcf50645e73018b090e9",
+      "/source_62897928cb69394ab96d2e81",
+      "/source_66b9be9744e788fa332e2006",
+      "/source_703406036a273a707d3e9291",
+      "/source_7ba8c1df82bdc7f8f48d5127",
+      "/source_7fd41f18e7507e41f0ad1b1f",
+      "/source_84318c9eddef4aaa1ebb710a",
+      "/source_91c0c39dab4b1bd5a10816a4",
+      "/source_97b76fe1f88e8aa299e0c3c4",
+      "/source_996e0560b892f265c2024def",
+      "/source_9a6ee23aa591a9f54270c355",
+      "/source_9ba0bdc45805a386f694a163",
+      "/source_9de2b92e946328176fd26003",
+      "/source_b21fe94c55f38781b55b325d",
+      "/source_b29051d6c3f8caa417352226",
+      "/source_b324f0d28dfab56449657a74",
+      "/source_b7fb17b57c93de8ae223b1d9",
+      "/source_bf2f3471c073e0741023882b",
+      "/source_c3353d890a844806a8ddf7ef",
+      "/source_c33a2f55ae37e0ef62ff1b83",
+      "/source_c3fa36f77c939bf662d197dc",
+      "/source_c499ec83c91d203a288b63f3",
+      "/source_d106a454bd670c68c79a785a",
+      "/source_d3b185a91d02cfd75e1816df",
+      "/source_d3c06281a7afab9d27639373",
+      "/source_d618e7299cda8caa2ddfd318",
+      "/source_dbf00805f00fc4d82a98a06a",
+      "/source_dd24a8026f06e73318b5dcde",
+      "/source_de1a0e2be686dcfbaf1fe937",
+      "/source_e45442b32f9dacb8f2e63100",
+      "/source_e7dc411e64876e32b48d448b",
+      "/source_ef31175860ec475f1394a3bc",
+      "/source_f156fe1768b7a9ddda5439d9",
+      "/source_f6b8a6487e40fc50c9e9763c",
+      "/source_fd011374c3dfd62e75cadfc5",
+      "/source_fd5900eabf52b0b6b6c91b3f",
+      "/source_fddc6844183853d8c1b11bcb"
+    ],
+    "sites": 65,
+    "sixLanguageReads": 390,
+    "translationControls": 325,
+    "masterRows": 77685,
+    "masterCells": 466110,
+    "masterSha256": "5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91",
+    "masterChangedCells": 0,
+    "appKeys": 54554,
+    "playerKeys": 30217,
+    "priorAppCells": 326946,
+    "currentAppCells": 327324,
+    "addedAppCells": 378,
+    "changedExistingRuntimeCells": 0,
+    "hostRuntimeCells": 508626
+  },
+  "manifests": [
+    {
+      "path": "examples/plugins/harbor-rules/manifest.json",
+      "previousSha256": "9c4b3f62cff4b9d9e2dde4a6ccfbaf821d3489fb62e23ad5fa5791bf5b8fce55",
+      "sha256": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.harbor-rules",
+        "version": "1.0.0",
+        "name": "雾港跑团规则",
+        "description": "独立规则包示例。导入跑团规则库后由现有确定性规则引擎执行，正式发布冻结规则，升级插件不更换旧存档规则。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "work",
+        "entry": "main.js",
+        "dependencies": {},
+        "permissions": [
+          "product.rules"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "rules",
+            "title": "雾港规则包",
+            "target": "workbench",
+            "mode": "add"
+          }
+        ],
+        "schemas": {},
+        "provides": [],
+        "consumes": [],
+        "rulePacks": [
+          {
+            "id": "harbor",
+            "title": "雾港规则",
+            "asset": "assets/rules.json"
+          }
+        ]
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/idea-cards/manifest.json",
+      "previousSha256": "0076212f3a5aa436c045c269f92221ab0d28c0d31bc717f1dd3c8d6dd675cd4c",
+      "sha256": "6035e922396f07f5d553dbe6cc4a1371c05c5720733d0f4a4641fa4b114c8eb7",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.idea-cards",
+        "version": "1.0.0",
+        "name": "灵感卡片 AI",
+        "description": "独立声明自己的生成任务和数据格式。由熔炉保存候选、确认写入和历史回执，插件无需接触模型密钥。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "work",
+        "entry": "main.js",
+        "dependencies": {},
+        "permissions": [
+          "data",
+          "ai.tasks"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "ideas",
+            "title": "灵感卡片",
+            "target": "workbench",
+            "mode": "add"
+          }
+        ],
+        "schemas": {
+          "idea": {
+            "version": 1,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "description": "灵感标题"
+                },
+                "premise": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000,
+                  "description": "人物与起点"
+                },
+                "turn": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000,
+                  "description": "人物选择带来的转折"
+                }
+              },
+              "required": [
+                "title",
+                "premise",
+                "turn"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "provides": [],
+        "consumes": [],
+        "aiTasks": [
+          {
+            "id": "brainstorm",
+            "title": "构思灵感卡片",
+            "instruction": "给作者一个具体、可写的情节灵感。title 是标题，premise 是起点和人物困境，turn 是由人物主动选择引起的转折。不要把建议当作已发生的故事。",
+            "outputSchema": "idea",
+            "contextSources": [
+              "storyCore"
+            ]
+          }
+        ]
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/plot-flow/manifest.json",
+      "previousSha256": "8e382b3280602c2cba1a193a97a563fda9417eeca907437f3aaeedf099b8147c",
+      "sha256": "716fa4c732b6f57b6850427972231a219b90fab9af826c5593aa4c81b166e953",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.plot-flow",
+        "version": "1.0.0",
+        "name": "冲突驱动的情节流程",
+        "description": "把故事冲突与主线生成组合成一份可编辑流程，复用正式节点、候选确认和运行记录。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "work",
+        "dependencies": {},
+        "permissions": [
+          "flows"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "flow",
+            "title": "情节生成流程",
+            "target": "workbench",
+            "mode": "add"
+          }
+        ],
+        "schemas": {},
+        "provides": [],
+        "consumes": [],
+        "entry": "main.js",
+        "flows": [
+          {
+            "id": "conflict-to-plot",
+            "name": "从冲突到主线",
+            "nodes": [
+              {
+                "id": "conflict",
+                "templateId": "story.conflict",
+                "config": {}
+              },
+              {
+                "id": "plot",
+                "templateId": "story.main-plot",
+                "config": {}
+              }
+            ],
+            "edges": [
+              {
+                "source": "conflict",
+                "target": "plot",
+                "sourcePort": "candidate",
+                "targetPort": "context"
+              }
+            ]
+          }
+        ]
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/research-desk/manifest.json",
+      "previousSha256": "215831790f1a6deed83fe0a0da448357993818c9f4673c544c9e7a3230e64ccd",
+      "sha256": "a66ec09c67ca5bbdb073d75a13124cfbfd71f5f836675113c0a3103993654267",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.research-desk",
+        "version": "1.0.0",
+        "name": "资料检索台",
+        "description": "通过公开百科接口查询资料；选中的链接可保存到当前作品自己的插件记录中。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "work",
+        "dependencies": {},
+        "permissions": [
+          "network",
+          "data"
+        ],
+        "networkOrigins": [
+          "https://en.wikipedia.org"
+        ],
+        "views": [
+          {
+            "id": "research",
+            "title": "资料检索台",
+            "target": "workbench",
+            "mode": "add"
+          }
+        ],
+        "schemas": {
+          "note": {
+            "version": 1,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "provides": [],
+        "consumes": [],
+        "entry": "main.js"
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/story-board/manifest.json",
+      "previousSha256": "df86d299f4d32bd9a924d5d5d43418aee3dd9ed61415d75832bd1798775dad64",
+      "sha256": "dda01aec7fe476b163f8260c041a0422c9deda643edd30fed5d529a6d86960ca",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.story-board",
+        "version": "1.0.0",
+        "name": "故事进程看板",
+        "description": "独立打包的故事事件看板；使用作品的正式时间线，保留 AI 提取与作者确认入口。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "work",
+        "dependencies": {},
+        "permissions": [
+          "history.read",
+          "history.write",
+          "ai.timeline"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "board",
+            "title": "故事进程看板",
+            "target": "story-timeline",
+            "mode": "replace"
+          }
+        ],
+        "schemas": {},
+        "provides": [],
+        "consumes": [],
+        "entry": "main.js"
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/tool-desk/manifest.json",
+      "previousSha256": "e8bd2e5f6645484b651aa4215701127ba7f98eb5e52e8f685fc56cacc9d9614b",
+      "sha256": "34d2d39aa3590aee449c38d1b9c9090a8cf1b4f950b3c41a3bdd16a8d5e809e1",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.tool-desk",
+        "version": "1.0.0",
+        "name": "MCP 工具台",
+        "description": "通过标准 MCP 连接本机工具。每次执行由作者确认，长任务与结果留在熔炉记录中。需要另行配置本机桥。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "work",
+        "entry": "main.js",
+        "dependencies": {},
+        "permissions": [
+          "mcp"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "tools",
+            "title": "MCP 工具台",
+            "target": "workbench",
+            "mode": "add"
+          }
+        ],
+        "provides": [],
+        "consumes": [],
+        "schemas": {},
+        "connectors": [
+          {
+            "id": "local",
+            "title": "本机资料工具",
+            "url": "http://127.0.0.1:43127/mcp/reference",
+            "protocol": "2026-07-28",
+            "tools": [
+              "lookup"
+            ]
+          }
+        ]
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/world-festivals/manifest.json",
+      "previousSha256": "80ac05a87ed409cd2ec51757d16aab5e641738a3606b0118c06b6b65011fe9b9",
+      "sha256": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.world-festivals",
+        "version": "1.0.0",
+        "name": "世界节庆簿",
+        "description": "独立编辑节庆，将明确选择的文化设定确认到世界词条，再通过现有世界出口封存。界面布局不进入世界。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "world",
+        "entry": "main.js",
+        "dependencies": {},
+        "permissions": [
+          "data",
+          "world.publish"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "festivals",
+            "title": "世界节庆簿",
+            "target": "workbench",
+            "mode": "add"
+          }
+        ],
+        "provides": [],
+        "consumes": [],
+        "schemas": {
+          "festival": {
+            "version": 1,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "customs": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "season": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "layout": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "name",
+                "summary",
+                "customs",
+                "season",
+                "layout"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "worldSemantics": [
+          {
+            "id": "culture",
+            "title": "节庆文化",
+            "schemaId": "festival",
+            "domain": "humanity",
+            "titleField": "name",
+            "summaryField": "summary",
+            "descriptionField": "customs",
+            "fields": [
+              "season"
+            ]
+          }
+        ],
+        "content": [
+          {
+            "key": "lantern-day",
+            "schemaId": "festival",
+            "payload": {
+              "name": "归灯节",
+              "summary": "为尚未归航的人点亮一盏灯。",
+              "customs": "每年第一场海雾散去时，居民把刻着名字的灯放在岸边。没有亲人等待的船员也会获得一盏公共灯。",
+              "season": "春季海雾散去后",
+              "layout": "cards"
+            }
+          }
+        ]
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/world-timeline/manifest.json",
+      "previousSha256": "5f8a9ef449293ed001a2eccff14009b9ccc1a0702ee618f1844e21fff41688f2",
+      "sha256": "dfbdb6f54f7f972fc234df6181cb5645d1967a00693d2a6ebfe7e17bc8fb11f7",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.world-timeline",
+        "version": "1.0.0",
+        "name": "世界历史工作台",
+        "description": "以可搜索的卡片年表替换历史面板，复用正式历史条目，并组合历法服务与独立设置。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "world",
+        "dependencies": {
+          "storyforge.calendar": "1.0.0"
+        },
+        "permissions": [
+          "history.read",
+          "history.write",
+          "data",
+          "ai.history"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "timeline",
+            "title": "世界历史工作台",
+            "target": "history",
+            "mode": "replace"
+          }
+        ],
+        "schemas": {
+          "settings": {
+            "version": 1,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "provides": [],
+        "consumes": [
+          "storyforge.calendar.format"
+        ],
+        "entry": "main.js"
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/writer-bundle/manifest.json",
+      "previousSha256": "8e9dc7bc8a22845fe29ced5ad4da3404d23dca8d69061ad9e49c38e35449c5df",
+      "sha256": "9602734717027d01aaaa384685cfa252190a728f2b2d453687fb922ddcd267fd",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.writer-kit",
+        "version": "1.0.0",
+        "name": "写作起步组合包",
+        "description": "一次选择组合安装创作便笺与写作练习卡，依赖使用准确版本。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "bundle",
+        "owner": "work",
+        "dependencies": {
+          "storyforge.writing-notes": "1.0.0",
+          "storyforge.prompt-cards": "1.0.0"
+        },
+        "permissions": [],
+        "networkOrigins": [],
+        "views": [],
+        "schemas": {},
+        "provides": [],
+        "consumes": []
+      },
+      "localizedDisplayAccepted": false
+    },
+    {
+      "path": "examples/plugins/writing-notes/manifest.json",
+      "previousSha256": "0195676dfbcd5e00dbc01e9199bf7c166454f3f11d50f46d36427e105b52816a",
+      "sha256": "470403d00adf4d8d6b5417d87c9061dfc3d024b46eabbf44c0a2828431512ff0",
+      "previous": {
+        "format": 1,
+        "api": 1,
+        "id": "storyforge.writing-notes",
+        "version": "1.0.0",
+        "name": "创作便笺",
+        "description": "为每部作品保存独立便笺，验证插件自己的界面与数据；停用卸载后可重新安装找回。",
+        "author": "StoryForge",
+        "license": "MIT",
+        "kind": "feature",
+        "owner": "work",
+        "dependencies": {},
+        "permissions": [
+          "data"
+        ],
+        "networkOrigins": [],
+        "views": [
+          {
+            "id": "notes",
+            "title": "创作便笺",
+            "target": "workbench",
+            "mode": "add"
+          }
+        ],
+        "schemas": {
+          "note": {
+            "version": 1,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "provides": [],
+        "consumes": [],
+        "entry": "main.js"
+      },
+      "localizedDisplayAccepted": false
+    }
+  ],
+  "packages": [
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin",
+      "sha256": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "id": "storyforge.harbor-rules",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "537e8a42fe0fca253b1e372f6deb873635345762adb1cedaac1c4c2de185fbf7",
+          "bytes": 799
+        },
+        {
+          "name": "main.js",
+          "sha256": "492639e4cd9e2c55c9e2c35a4ef250a21b3ff38529f4ebb77c1634f5daa8a242",
+          "bytes": 4068
+        },
+        {
+          "name": "assets/rules.json",
+          "sha256": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+          "bytes": 14886
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin",
+      "sha256": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "id": "storyforge.idea-cards",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "8a83733d343786127bc4b013df8265c53075820635e86e59d68060ce8a2244ef",
+          "bytes": 1825
+        },
+        {
+          "name": "main.js",
+          "sha256": "f486313d82a2874d0e399a2a38d6848fe96dc23e994fcd550b3a2e50da316094",
+          "bytes": 5030
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin",
+      "sha256": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "id": "storyforge.plot-flow",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "2264ce5c346e0cff9cfa8452e76ae458433e283087f4323db0cc1a072c831bc5",
+          "bytes": 1162
+        },
+        {
+          "name": "main.js",
+          "sha256": "543393863f2557dc0f95d2b18ca6f33790357d0fc7a0000ba37b16691a398797",
+          "bytes": 4537
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin",
+      "sha256": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "id": "storyforge.research-desk",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "c413fa5645a588670d265c54afbc713fec03e334ba53ce44b8d9d912a309119c",
+          "bytes": 981
+        },
+        {
+          "name": "main.js",
+          "sha256": "38c0aea01dc38b640918e0d985baa897f6fe53e9390a4add72b6937b4207c85b",
+          "bytes": 6653
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin",
+      "sha256": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "id": "storyforge.story-board",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "b20a1ebed93a3af6f7f36d66a6597447db47b41d78ffb777185486217e43935e",
+          "bytes": 683
+        },
+        {
+          "name": "main.js",
+          "sha256": "aabe7b955792b56f84419650fc4115c4b60a7ed6ae626df16fe6054c6c64a438",
+          "bytes": 5010
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin",
+      "sha256": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "id": "storyforge.tool-desk",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "0e93adcc0c5495b0c140a0d2df25f48770dc151a5a8d6011af1a4abf6b9413f5",
+          "bytes": 864
+        },
+        {
+          "name": "main.js",
+          "sha256": "d5c2d88c823cfadf6a1bee82cea6eb36a707122c21c4d45de8e062c5e72474d5",
+          "bytes": 4417
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin",
+      "sha256": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "id": "storyforge.world-festivals",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "781d145fe4bda2e3dde818c8deedfc8b76c96d2d54f93f70ac89ea4826633a21",
+          "bytes": 2182
+        },
+        {
+          "name": "main.js",
+          "sha256": "1f31c438fdb726612d4f0517930771cfb6693849de38489d1f9ad2d700fc7e59",
+          "bytes": 6359
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin",
+      "sha256": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "id": "storyforge.world-timeline",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "ffdd5efb7475679d5ad4aa1b4dfa079ddf055c65129c03c48aa85cc6e43c5895",
+          "bytes": 1094
+        },
+        {
+          "name": "main.js",
+          "sha256": "6ada069e880e23c822be8f045dd0e0a83d99be1c03637547968fe236992634e3",
+          "bytes": 7325
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writer-kit-1.0.1.sfplugin",
+      "sha256": "d81fb406fe0fbaf789bbc8ce1a55684d62b5a6c493b5a7b945edcff7732ee048",
+      "id": "storyforge.writer-kit",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "a3e13c6b52f53218b196a35b7010ad77257c689ca93aa36a5dba9082e1502daf",
+          "bytes": 527
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin",
+      "sha256": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "id": "storyforge.writing-notes",
+      "version": "1.0.1",
+      "members": [
+        {
+          "name": "manifest.json",
+          "sha256": "0059043a900fdbb43a5a5449c66c597b0791877489bc997d264c0210e2e4e853",
+          "bytes": 932
+        },
+        {
+          "name": "main.js",
+          "sha256": "4f8b39ac01f092486c9ea174e44604ff95d76b8ba1e51e76cf0255144fb69841",
+          "bytes": 5729
+        }
+      ],
+      "retainedManifestCopyAndAssetsAccepted": false
+    }
+  ],
+  "catalog": {
+    "path": "public/workshop/catalog.json",
+    "sha256": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+    "previousEntriesRetained": 12,
+    "addedReferenceVersions": 10,
+    "metadataDisplayLocalized": false
+  },
+  "kits": [
+    {
+      "path": "public/workshop/developer-kit.json",
+      "sha256": "5a15803274b50a7d70df9ab31a255fdbf1621accaec676109fd572cfa18551e4",
+      "files": 68,
+      "archiveSha256": "88fd54f89d1eaf85694bb065e16e8bf3ac80e6fc8d89128970a327a4f51c8c3d"
+    },
+    {
+      "path": "public/workshop/zh-CN/developer-kit.json",
+      "sha256": "0d569429972cc8132071356d76cedd4e888c4786418d3ba9627d1daf8c3c60a7",
+      "files": 68,
+      "archiveSha256": "239be5b50b0e253dce9dcc853776a9884f5bf954e77efd8b79cc829df9411ce0"
+    },
+    {
+      "path": "public/workshop/en/developer-kit.json",
+      "sha256": "aa8f46ad913056f299866238e2de61fe7a82960cbb0881d4a23c574606120b0c",
+      "files": 68,
+      "archiveSha256": "3b9bea842b6ce8673e9696cbcbbff8776cf558c9e9e3ae90f9ff757c44ffba06"
+    },
+    {
+      "path": "public/workshop/fr/developer-kit.json",
+      "sha256": "fb65d6a954f7a5cbf9d4e6b2870f63088d05206a7c10d57fb52d4d3505847918",
+      "files": 68,
+      "archiveSha256": "51526bba087fdb0641215f90b97721c4767b6378681d9d9cedb7dfc602a40d51"
+    },
+    {
+      "path": "public/workshop/de/developer-kit.json",
+      "sha256": "0f6718d1164f27b24ae480cdedc09a89a0f588cf07e3b104da9a9cc7902d0fc0",
+      "files": 68,
+      "archiveSha256": "43f215f076f340e870221f9fce29c1288fad6fcad762ff4224a4843b89e71b2d"
+    },
+    {
+      "path": "public/workshop/it/developer-kit.json",
+      "sha256": "351d3ef148c212b64e8dfdeb9785d2b518b87bf16526170ccb48388bdf1f8426",
+      "files": 68,
+      "archiveSha256": "44606c2ab6aa1dcca91bc922748302831d65e3f5ab855bdbc11fc6c3ba3de738"
+    },
+    {
+      "path": "public/workshop/es/developer-kit.json",
+      "sha256": "5393da427f0d8a8806536d63eb5663a067ea6961a02f666fc51e8536a2911326",
+      "files": 68,
+      "archiveSha256": "c2818e56d184beedc0a6ce49a42935b5746a487eead2a4961e7b8d4c55985865"
+    }
+  ],
+  "verification": {
+    "views": {
+      "test": "tests/extensions/reference-views-language.test.tsx",
+      "cases": 1,
+      "actualReferenceViews": 9,
+      "locales": 6,
+      "saveCalls": 1,
+      "lookupCalls": 1,
+      "realModelCalls": 0,
+      "foregroundWindows": 0,
+      "authorAndInputDOMRetained": true,
+      "noSwitchTriggeredDataReload": true
+    },
+    "nodeTests": {
+      "distinct": 187,
+      "files": [
+        "scripts/i18n/plugin-source-keys.test.mjs",
+        "scripts/i18n/project-source-projection.test.mjs",
+        "scripts/quality/check-merge-scope.test.mjs",
+        "tools/plugin-sdk/catalog-entries.test.mjs",
+        "tools/plugin-sdk/kit-localization.test.mjs",
+        "scripts/i18n/check-changed-source.test.mjs"
+      ]
+    },
+    "strictTypes": true,
+    "lint": true
+  },
+  "remaining": [
+    "Reference manifest display and full AI task/schema/flow/rule instructions;calendar-format service;original project content seeds/assets.",
+    "Other complete instructions,semantic locale rules,historical source recovery,clients/player,42 media and whole-project acceptance."
+  ],
+  "sourceIndexRefreshed": false,
+  "rawReviewMarkersAreDefectCount": false,
+  "wholeProjectAccepted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "released": false,
+  "incrementalRetainedOrigins": {
+    "count": 42,
+    "acceptsLocalizedManifestOrWholePackage": false,
+    "fields": "Only existing manifest/copy values repeated in a new version/catalog/archive;version and dependency tuples change,old packages and catalog identities remain. Display remains pending.",
+    "issues": [
+      {
+        "file": "examples/plugins/harbor-rules/manifest.json",
+        "literalHash": "e6fc854ff055352f60d93e82b6e58c62f93087e3c540f2f1dbec0408e9d152bd",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/harbor-rules/manifest.json",
+        "literalHash": "a50e1364b22164e30d181dcc9adeaffd8570de611b6d8f46dd359131126f384d",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/harbor-rules/manifest.json",
+        "literalHash": "0542826503c3db5580e0b147ad2fd1df2efc285e1f7725651a3dbc3b5f21fd85",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/harbor-rules/manifest.json",
+        "literalHash": "bcfec2afc76b14093615d79c6f970d58aadae7fd0d1e6944b6173f9246305857",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "3012b00fe2afde9faac599ab51d712f606078f85dfb3521b637e6528ba82b6ca",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "c0da7046e6a8c4a2649f62d073b6e8de0b79d91260571c624b164b2fec7c0346",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "4283aefa2a226a77927b39ed53016d0a867d9b1d3c50af1862a8f28e97d4bba5",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "20de83172beadd69c74f9a5e4fab34a2b5315d79782b69a93d169420da27650c",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "ea9afd060e06de9bd98aa266ec80264b9cb9566865074331ac82f4329e0716ce",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "d48d4166717b6aeb1358ffc87bd3b1e1a3eb4871875588e5059b5fbfaf241f23",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "ae6014a0ae3084e020b5398fc9ce06be4d2df44aeef6304b70570630dc8a2cd5",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "examples/plugins/world-festivals/manifest.json",
+        "literalHash": "584a65ad00b0fd7ac7a2dbfd418285320087413bdc06f5774d4e2485c7d03ae1",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "e6fc854ff055352f60d93e82b6e58c62f93087e3c540f2f1dbec0408e9d152bd",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "a50e1364b22164e30d181dcc9adeaffd8570de611b6d8f46dd359131126f384d",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "c5a9c4ad736903285a9d08155c378c460a92d3e7f97b1b5bdcd65eee4b25108d",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "5420f0fb58c5625dd7ca7b7cbd3c74e06a91f4b0231d8c31ffda0d476dffe8c7",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "dcf684c93da22dcbab74d2a07eb1fb46942a012257704a327d01ac826b7b612e",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "a7522731be14129ae4b50c22a3d723e9c2c4dd595a3f80ab12cf50251c24cab6",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "cba9d578ce53e27f8fd5574c540cfd820e10a1cc62dfde109bde194a6f83400c",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "a17347621fd699ad815cb3e29b38fcd3be36132cc2541972e04d1b8103b20892",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "b08d027ab5dcdd3695972c0a58189d112d7c5439c126c28dff71da5f88b75e69",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "3d9d3350d22a0d04b05cd4df6321738df71a0527cd0a9b12c3c01f410195ab92",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "ba7ea75420c5884d69af0cfd875565a6e877e5e290da1c5b3b1689b947d200f4",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "333762678feee206468d61bd3efa14d9e4e3a3602aff80a6dd784ac361cf2f6b",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "3012b00fe2afde9faac599ab51d712f606078f85dfb3521b637e6528ba82b6ca",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "c0da7046e6a8c4a2649f62d073b6e8de0b79d91260571c624b164b2fec7c0346",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "c8060f3e32488ebc2bfc6fccc2fdf0a595eb4b19e5d79fd5a0142dabdb89523e",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "bd9b5b0ea8e37f1a818a57053c6ac873ddcea05a4a981c819a200f98a84cbcb0",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "fdf202ce9a7a473d2e0f9364012da1786326c5744003d20f06e522c72cfdac9b",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "211fd567d954e53300ef72465fef5b7e3f5eb38a4b75aa05b460adaeed4a2363",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "0b30d8b71da9dd4a9fd96cf4d5bec20c1669ba025e0b1fc22de98b35e10d2019",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/catalog.json",
+        "literalHash": "7491d742cb1953d9e1adf791505699845ceb3c731d49e9631211411c1d89ccf8",
+        "kind": "han-text-or-escape"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin",
+        "literalHash": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin",
+        "literalHash": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin",
+        "literalHash": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin",
+        "literalHash": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin",
+        "literalHash": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin",
+        "literalHash": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin",
+        "literalHash": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin",
+        "literalHash": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.writer-kit-1.0.1.sfplugin",
+        "literalHash": "d81fb406fe0fbaf789bbc8ce1a55684d62b5a6c493b5a7b945edcff7732ee048",
+        "kind": "binary-or-encoding-review"
+      },
+      {
+        "file": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin",
+        "literalHash": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+        "kind": "binary-or-encoding-review"
+      }
+    ]
+  }
+}

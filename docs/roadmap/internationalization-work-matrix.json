@@ -12013,6 +12013,29 @@
         "Only three concrete fixedhandoffs areaccepted here;genericdynamic text access isnot counted assource binding coverage.",
         "Other full instructions,defaults,historical recovery,client/player surfaces,42media/875snapshot locale-rule markers andwhole-project acceptance remain. Full62554source-row gate andforeign readiness remainunaccepted."
       ]
+    },
+    {
+      "id": "reference-plugin-views-20261211",
+      "status": "verified",
+      "product": "shared-reference-extension-views",
+      "lifecycle": "product-development",
+      "baseCommit": "6e88ce23a",
+      "scope": "Nine contributed views;fixed UI/action instructions;App resource dependencies;new1.0.1packages and writer bundle. Manifest display/full instructions/assets remain pending.",
+      "readers": 65,
+      "keys": 65,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 378,
+      "changedExistingRuntimeCells": 0,
+      "appKeys": 54554,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508626,
+      "authorContentRewriting": false,
+      "automaticInstalledPackageUpgrade": false,
+      "modelCalls": 0,
+      "foregroundWindows": 0,
+      "proof": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12825,6 +12848,29 @@
       "installedPackagesChanged": false,
       "masterChangedCells": 0,
       "hostChangedCells": 0,
+      "wholeProjectAccepted": false
+    },
+    "latestReferencePluginViews": {
+      "id": "reference-plugin-views-20261211",
+      "status": "verified",
+      "product": "shared-reference-extension-views",
+      "lifecycle": "product-development",
+      "baseCommit": "6e88ce23a",
+      "scope": "Nine contributed views;fixed UI/action instructions;App resource dependencies;new1.0.1packages and writer bundle. Manifest display/full instructions/assets remain pending.",
+      "readers": 65,
+      "keys": 65,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "addedAppCells": 378,
+      "changedExistingRuntimeCells": 0,
+      "appKeys": 54554,
+      "playerKeys": 30217,
+      "hostRuntimeCells": 508626,
+      "authorContentRewriting": false,
+      "automaticInstalledPackageUpgrade": false,
+      "modelCalls": 0,
+      "foregroundWindows": 0,
+      "proof": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
       "wholeProjectAccepted": false
     }
   }

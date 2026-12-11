@@ -1730,8 +1730,8 @@
     },
     "examples/harbor-rules/manifest.json": {
       "source": "examples/plugins/harbor-rules/manifest.json",
-      "sha256": "abb0bff3765a6d3d4cf2d406e6aeb9813439b6ae1d0a10f1548696e68290caa5",
-      "sourceSha256": "9c4b3f62cff4b9d9e2dde4a6ccfbaf821d3489fb62e23ad5fa5791bf5b8fce55",
+      "sha256": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
+      "sourceSha256": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
       "bindings": [
         {
           "pointer": "/name",
@@ -1774,46 +1774,15 @@
     },
     "examples/harbor-rules/src/index.tsx": {
       "source": "examples/plugins/harbor-rules/src/index.tsx",
-      "sha256": "c87c14727cef7de68114bf084a906257240fef713e4bdd4614d9bec85f197845",
-      "sourceSha256": "b182ffbee3475eb739d500c98a3345ba3f116c06aa571d9da1be493ca3b41c08",
-      "bindings": [
-        {
-          "start": 145,
-          "end": 154,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_c3353d890a844806a8ddf7ef"
-            ]
-          ]
-        },
-        {
-          "start": 162,
-          "end": 220,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_d3b185a91d02cfd75e1816df"
-            ]
-          ]
-        },
-        {
-          "start": 274,
-          "end": 283,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_703406036a273a707d3e9291"
-            ]
-          ]
-        }
-      ],
+      "sha256": "c06513276eddcd4679538e4a0359672a3dc0a91625cb9ef1f17a8b79a0b449da",
+      "sourceSha256": "c06513276eddcd4679538e4a0359672a3dc0a91625cb9ef1f17a8b79a0b449da",
+      "bindings": [],
       "retained": []
     },
     "examples/idea-cards/manifest.json": {
       "source": "examples/plugins/idea-cards/manifest.json",
-      "sha256": "0076212f3a5aa436c045c269f92221ab0d28c0d31bc717f1dd3c8d6dd675cd4c",
-      "sourceSha256": "0076212f3a5aa436c045c269f92221ab0d28c0d31bc717f1dd3c8d6dd675cd4c",
+      "sha256": "6035e922396f07f5d553dbe6cc4a1371c05c5720733d0f4a4641fa4b114c8eb7",
+      "sourceSha256": "6035e922396f07f5d553dbe6cc4a1371c05c5720733d0f4a4641fa4b114c8eb7",
       "bindings": [
         {
           "pointer": "/name",
@@ -1892,66 +1861,15 @@
     },
     "examples/idea-cards/src/index.tsx": {
       "source": "examples/plugins/idea-cards/src/index.tsx",
-      "sha256": "f9dbad960c1f7501fe5dea513dd3b7f7fe93a35e4a10d1d622eceaac84f6b58f",
-      "sourceSha256": "256432b29bcd90bd53f9d703e112ace6452450390ea309ec31220dbde50db0c7",
-      "bindings": [
-        {
-          "start": 454,
-          "end": 461,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_9ba0bdc45805a386f694a163"
-            ]
-          ]
-        },
-        {
-          "start": 469,
-          "end": 501,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_54058d6cef6736e9151579bf"
-            ]
-          ]
-        },
-        {
-          "start": 575,
-          "end": 591,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_5f60f2484610521f8c6cacd7"
-            ]
-          ]
-        },
-        {
-          "start": 594,
-          "end": 601,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_f6b8a6487e40fc50c9e9763c"
-            ]
-          ]
-        },
-        {
-          "start": 644,
-          "end": 651,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_56758df2a6b92a1c637e311e"
-            ]
-          ]
-        }
-      ],
+      "sha256": "64f9116323ce29cb72b57900fd308a8ba0b78de33f101fcfe41ee28393989707",
+      "sourceSha256": "64f9116323ce29cb72b57900fd308a8ba0b78de33f101fcfe41ee28393989707",
+      "bindings": [],
       "retained": []
     },
     "examples/plot-flow/manifest.json": {
       "source": "examples/plugins/plot-flow/manifest.json",
-      "sha256": "8e382b3280602c2cba1a193a97a563fda9417eeca907437f3aaeedf099b8147c",
-      "sourceSha256": "8e382b3280602c2cba1a193a97a563fda9417eeca907437f3aaeedf099b8147c",
+      "sha256": "716fa4c732b6f57b6850427972231a219b90fab9af826c5593aa4c81b166e953",
+      "sourceSha256": "716fa4c732b6f57b6850427972231a219b90fab9af826c5593aa4c81b166e953",
       "bindings": [
         {
           "pointer": "/name",
@@ -1994,80 +1912,9 @@
     },
     "examples/plot-flow/src/index.tsx": {
       "source": "examples/plugins/plot-flow/src/index.tsx",
-      "sha256": "87ea25bd3d36fdba7c0f6a61fdd35377231d4bf2752ed21e5b646d48fd1d434d",
-      "sourceSha256": "5220a0f1715166ef44ed9af80a65c591aca3da7f46a5547836409a4494740e52",
-      "bindings": [
-        {
-          "start": 157,
-          "end": 171,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_fd011374c3dfd62e75cadfc5"
-            ]
-          ]
-        },
-        {
-          "start": 183,
-          "end": 192,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_16955ec88539d972fd1f821e"
-            ]
-          ]
-        },
-        {
-          "start": 200,
-          "end": 254,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_b7fb17b57c93de8ae223b1d9"
-            ]
-          ]
-        },
-        {
-          "start": 266,
-          "end": 270,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_5c49be02d7cbfd11f073c35c"
-            ]
-          ]
-        },
-        {
-          "start": 279,
-          "end": 283,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_b324f0d28dfab56449657a74"
-            ]
-          ]
-        },
-        {
-          "start": 292,
-          "end": 298,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_61a0fcf50645e73018b090e9"
-            ]
-          ]
-        },
-        {
-          "start": 367,
-          "end": 374,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_0ac919787dbebfa1aa4668a6"
-            ]
-          ]
-        }
-      ],
+      "sha256": "ffa48ee0f92ee27e23c5d383a52e211fd3d6f20a4cd44c345e15c1df20a510d0",
+      "sourceSha256": "ffa48ee0f92ee27e23c5d383a52e211fd3d6f20a4cd44c345e15c1df20a510d0",
+      "bindings": [],
       "retained": []
     },
     "examples/prompt-cards/manifest.json": {
@@ -2116,8 +1963,8 @@
     },
     "examples/research-desk/manifest.json": {
       "source": "examples/plugins/research-desk/manifest.json",
-      "sha256": "215831790f1a6deed83fe0a0da448357993818c9f4673c544c9e7a3230e64ccd",
-      "sourceSha256": "215831790f1a6deed83fe0a0da448357993818c9f4673c544c9e7a3230e64ccd",
+      "sha256": "a66ec09c67ca5bbdb073d75a13124cfbfd71f5f836675113c0a3103993654267",
+      "sourceSha256": "a66ec09c67ca5bbdb073d75a13124cfbfd71f5f836675113c0a3103993654267",
       "bindings": [
         {
           "pointer": "/name",
@@ -2151,122 +1998,21 @@
     },
     "examples/research-desk/src/index.tsx": {
       "source": "examples/plugins/research-desk/src/index.tsx",
-      "sha256": "d5d7abb9f8ad0ef5d090fb5b863060fcbd61c7cf90b9b62ea49ea0135acc33ce",
-      "sourceSha256": "98fb7ae421c18e63465448604863e85f160ea974c84b44d3650007cae1604e4a",
-      "bindings": [
-        {
-          "start": 704,
-          "end": 719,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_e45442b32f9dacb8f2e63100"
-            ]
-          ]
-        },
-        {
-          "start": 1211,
-          "end": 1229,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_d106a454bd670c68c79a785a"
-            ]
-          ]
-        },
-        {
-          "start": 1294,
-          "end": 1305,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_97b76fe1f88e8aa299e0c3c4"
-            ]
-          ]
-        },
-        {
-          "start": 1313,
-          "end": 1346,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_3787a70a8191fb476f8c1459"
-            ]
-          ]
-        },
-        {
-          "start": 1368,
-          "end": 1377,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_05fcdf60d001eb533aeb68de"
-            ]
-          ]
-        },
-        {
-          "start": 1443,
-          "end": 1477,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_d618e7299cda8caa2ddfd318"
-            ]
-          ]
-        },
-        {
-          "start": 1554,
-          "end": 1560,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_62897928cb69394ab96d2e81"
-            ]
-          ]
-        },
-        {
-          "start": 1561,
-          "end": 1569,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_bf2f3471c073e0741023882b"
-            ]
-          ]
-        },
-        {
-          "start": 1729,
-          "end": 1733,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_3995d7ef3e994e2e10fb274e"
-            ]
-          ]
-        },
-        {
-          "start": 1792,
-          "end": 1798,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_257427020ccdcacfb9ab2406"
-            ]
-          ]
-        }
-      ],
+      "sha256": "1e9e402951c8e3fa0d6941056f417727d0346028807a6bf4b5527c1fd106f7f2",
+      "sourceSha256": "1e9e402951c8e3fa0d6941056f417727d0346028807a6bf4b5527c1fd106f7f2",
+      "bindings": [],
       "retained": [
         {
-          "start": 474,
-          "end": 593,
+          "start": 709,
+          "end": 828,
           "reason": "protocol-url-template"
         }
       ]
     },
     "examples/story-board/manifest.json": {
       "source": "examples/plugins/story-board/manifest.json",
-      "sha256": "df86d299f4d32bd9a924d5d5d43418aee3dd9ed61415d75832bd1798775dad64",
-      "sourceSha256": "df86d299f4d32bd9a924d5d5d43418aee3dd9ed61415d75832bd1798775dad64",
+      "sha256": "dda01aec7fe476b163f8260c041a0422c9deda643edd30fed5d529a6d86960ca",
+      "sourceSha256": "dda01aec7fe476b163f8260c041a0422c9deda643edd30fed5d529a6d86960ca",
       "bindings": [
         {
           "pointer": "/name",
@@ -2300,76 +2046,15 @@
     },
     "examples/story-board/src/index.tsx": {
       "source": "examples/plugins/story-board/src/index.tsx",
-      "sha256": "dd178fc1016ce3b039b73d91324f84eb6a8035732676ab6ee2ad5701ea516c4a",
-      "sourceSha256": "d25cfd47297a759c5a19cb04fa12bdd23c2bbdd71177bbe04dd12cfda23d608b",
-      "bindings": [
-        {
-          "start": 447,
-          "end": 457,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_ef31175860ec475f1394a3bc"
-            ]
-          ]
-        },
-        {
-          "start": 515,
-          "end": 547,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_5c7077475b13f933f3f154d7"
-            ]
-          ]
-        },
-        {
-          "start": 550,
-          "end": 558,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_de1a0e2be686dcfbaf1fe937"
-            ]
-          ]
-        },
-        {
-          "start": 663,
-          "end": 700,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_48100b50433be9838b2cdf7a"
-            ]
-          ]
-        },
-        {
-          "start": 693,
-          "end": 699,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_5f11300492d0e3695bd6cdfa"
-            ]
-          ]
-        },
-        {
-          "start": 790,
-          "end": 820,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_144af2f3e42f8e03129776cb"
-            ]
-          ]
-        }
-      ],
+      "sha256": "f5dfb87cf477b2a524bb1f755173e160bd8399368d47ec59c21e2e3c08897de9",
+      "sourceSha256": "f5dfb87cf477b2a524bb1f755173e160bd8399368d47ec59c21e2e3c08897de9",
+      "bindings": [],
       "retained": []
     },
     "examples/tool-desk/manifest.json": {
       "source": "examples/plugins/tool-desk/manifest.json",
-      "sha256": "e8bd2e5f6645484b651aa4215701127ba7f98eb5e52e8f685fc56cacc9d9614b",
-      "sourceSha256": "e8bd2e5f6645484b651aa4215701127ba7f98eb5e52e8f685fc56cacc9d9614b",
+      "sha256": "34d2d39aa3590aee449c38d1b9c9090a8cf1b4f950b3c41a3bdd16a8d5e809e1",
+      "sourceSha256": "34d2d39aa3590aee449c38d1b9c9090a8cf1b4f950b3c41a3bdd16a8d5e809e1",
       "bindings": [
         {
           "pointer": "/name",
@@ -2412,66 +2097,15 @@
     },
     "examples/tool-desk/src/index.tsx": {
       "source": "examples/plugins/tool-desk/src/index.tsx",
-      "sha256": "e4e2ad123b5200f866a386273d0657c007c70de83ba8e5d36b02f481b2596ea4",
-      "sourceSha256": "682e46d323da36da1c60d508e50b7125a223b08d90210f9bcca6b8d36a2e76d4",
-      "bindings": [
-        {
-          "start": 200,
-          "end": 204,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_c499ec83c91d203a288b63f3"
-            ]
-          ]
-        },
-        {
-          "start": 227,
-          "end": 236,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_35a27c066d19280c728bfcc5"
-            ]
-          ]
-        },
-        {
-          "start": 244,
-          "end": 276,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_b21fe94c55f38781b55b325d"
-            ]
-          ]
-        },
-        {
-          "start": 287,
-          "end": 352,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_9a6ee23aa591a9f54270c355"
-            ]
-          ]
-        },
-        {
-          "start": 423,
-          "end": 429,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_fd5900eabf52b0b6b6c91b3f"
-            ]
-          ]
-        }
-      ],
+      "sha256": "aaa72a07f1fa6267bcbd8d4c90ae6f21c1331f8f31226baa047ec29ace2df436",
+      "sourceSha256": "aaa72a07f1fa6267bcbd8d4c90ae6f21c1331f8f31226baa047ec29ace2df436",
+      "bindings": [],
       "retained": []
     },
     "examples/world-festivals/manifest.json": {
       "source": "examples/plugins/world-festivals/manifest.json",
-      "sha256": "36b11082722bd965311660bddfa41d5bf24e192faa110d9b71e4ff8fdbbf9ad7",
-      "sourceSha256": "80ac05a87ed409cd2ec51757d16aab5e641738a3606b0118c06b6b65011fe9b9",
+      "sha256": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "sourceSha256": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
       "bindings": [
         {
           "pointer": "/name",
@@ -2550,106 +2184,15 @@
     },
     "examples/world-festivals/src/index.tsx": {
       "source": "examples/plugins/world-festivals/src/index.tsx",
-      "sha256": "058c37ef10cafa920ce8dc3ae474f2d8f51909ee9d45035ad5fb85c3f907cb16",
-      "sourceSha256": "785715399a102b6fbc8ceb870ddc5eda5637aa200d681897bcd1efb3e6e4527a",
-      "bindings": [
-        {
-          "start": 787,
-          "end": 791,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_47d3ea5701de4a6ead7e8708"
-            ]
-          ]
-        },
-        {
-          "start": 812,
-          "end": 818,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_549ae058bb32e82d11d71106"
-            ]
-          ]
-        },
-        {
-          "start": 831,
-          "end": 837,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_66b9be9744e788fa332e2006"
-            ]
-          ]
-        },
-        {
-          "start": 850,
-          "end": 856,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_33b1bd5657f3e08ca588b2ba"
-            ]
-          ]
-        },
-        {
-          "start": 868,
-          "end": 874,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_fddc6844183853d8c1b11bcb"
-            ]
-          ]
-        },
-        {
-          "start": 1108,
-          "end": 1112,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_d3c06281a7afab9d27639373"
-            ]
-          ]
-        },
-        {
-          "start": 1296,
-          "end": 1304,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_2920c255e2d6717948589975"
-            ]
-          ]
-        },
-        {
-          "start": 1542,
-          "end": 1556,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_e7dc411e64876e32b48d448b"
-            ]
-          ]
-        },
-        {
-          "start": 1564,
-          "end": 1607,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_dbf00805f00fc4d82a98a06a"
-            ]
-          ]
-        }
-      ],
+      "sha256": "8998080a3ab3c2d0a87c7c6e76facda965acdcd022c98abaaffa2006b0c37b7d",
+      "sourceSha256": "8998080a3ab3c2d0a87c7c6e76facda965acdcd022c98abaaffa2006b0c37b7d",
+      "bindings": [],
       "retained": []
     },
     "examples/world-timeline/manifest.json": {
       "source": "examples/plugins/world-timeline/manifest.json",
-      "sha256": "5f8a9ef449293ed001a2eccff14009b9ccc1a0702ee618f1844e21fff41688f2",
-      "sourceSha256": "5f8a9ef449293ed001a2eccff14009b9ccc1a0702ee618f1844e21fff41688f2",
+      "sha256": "dfbdb6f54f7f972fc234df6181cb5645d1967a00693d2a6ebfe7e17bc8fb11f7",
+      "sourceSha256": "dfbdb6f54f7f972fc234df6181cb5645d1967a00693d2a6ebfe7e17bc8fb11f7",
       "bindings": [
         {
           "pointer": "/name",
@@ -2683,146 +2226,15 @@
     },
     "examples/world-timeline/src/index.tsx": {
       "source": "examples/plugins/world-timeline/src/index.tsx",
-      "sha256": "a6bc8fb627e472b5a0c2e4f4a657b7243911d94036f9c4e9e495ea5b8ca61729",
-      "sourceSha256": "a38a841d4afd788d860d35540fb87c129176c0054460ce964323dd78623f9539",
-      "bindings": [
-        {
-          "start": 1074,
-          "end": 1089,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_9de2b92e946328176fd26003"
-            ]
-          ]
-        },
-        {
-          "start": 1101,
-          "end": 1111,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_c33a2f55ae37e0ef62ff1b83"
-            ]
-          ]
-        },
-        {
-          "start": 1174,
-          "end": 1200,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_7fd41f18e7507e41f0ad1b1f"
-            ]
-          ]
-        },
-        {
-          "start": 1203,
-          "end": 1212,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_52a121ee787d9b83fd449195"
-            ]
-          ]
-        },
-        {
-          "start": 1248,
-          "end": 1256,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_84318c9eddef4aaa1ebb710a"
-            ]
-          ]
-        },
-        {
-          "start": 1269,
-          "end": 1281,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_20c83f321dfb2529d012093f"
-            ]
-          ]
-        },
-        {
-          "start": 1512,
-          "end": 1518,
-          "references": [
-            [
-              "domain:history-ui",
-              "/eventDatePending"
-            ]
-          ]
-        },
-        {
-          "start": 1609,
-          "end": 1629,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_461bc60797a4343b34a0df6f"
-            ]
-          ]
-        },
-        {
-          "start": 1652,
-          "end": 1658,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_3a1c4c8ad2a02b3d7506081f"
-            ]
-          ]
-        },
-        {
-          "start": 1675,
-          "end": 1758,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_7ba8c1df82bdc7f8f48d5127"
-            ]
-          ]
-        },
-        {
-          "start": 1773,
-          "end": 1855,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_dd24a8026f06e73318b5dcde"
-            ]
-          ]
-        },
-        {
-          "start": 1870,
-          "end": 1970,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_251d61387112fbf6e70b73c4"
-            ]
-          ]
-        },
-        {
-          "start": 2046,
-          "end": 2052,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_420dbfbe897c49232750b389"
-            ]
-          ]
-        }
-      ],
+      "sha256": "eb083c5a8eed76080017f5f586a00b1714ff89844c20d2ba0bbf3d8acc0063b3",
+      "sourceSha256": "eb083c5a8eed76080017f5f586a00b1714ff89844c20d2ba0bbf3d8acc0063b3",
+      "bindings": [],
       "retained": []
     },
     "examples/writer-bundle/manifest.json": {
       "source": "examples/plugins/writer-bundle/manifest.json",
-      "sha256": "8e9dc7bc8a22845fe29ced5ad4da3404d23dca8d69061ad9e49c38e35449c5df",
-      "sourceSha256": "8e9dc7bc8a22845fe29ced5ad4da3404d23dca8d69061ad9e49c38e35449c5df",
+      "sha256": "9602734717027d01aaaa384685cfa252190a728f2b2d453687fb922ddcd267fd",
+      "sourceSha256": "9602734717027d01aaaa384685cfa252190a728f2b2d453687fb922ddcd267fd",
       "bindings": [
         {
           "pointer": "/name",
@@ -2847,8 +2259,8 @@
     },
     "examples/writing-notes/manifest.json": {
       "source": "examples/plugins/writing-notes/manifest.json",
-      "sha256": "0195676dfbcd5e00dbc01e9199bf7c166454f3f11d50f46d36427e105b52816a",
-      "sourceSha256": "0195676dfbcd5e00dbc01e9199bf7c166454f3f11d50f46d36427e105b52816a",
+      "sha256": "470403d00adf4d8d6b5417d87c9061dfc3d024b46eabbf44c0a2828431512ff0",
+      "sourceSha256": "470403d00adf4d8d6b5417d87c9061dfc3d024b46eabbf44c0a2828431512ff0",
       "bindings": [
         {
           "pointer": "/name",
@@ -2882,92 +2294,9 @@
     },
     "examples/writing-notes/src/index.tsx": {
       "source": "examples/plugins/writing-notes/src/index.tsx",
-      "sha256": "38453bb14a9a94baeba7ca54ea8e9b04b82cbc90128cffcfa254a0bc9f12cd66",
-      "sourceSha256": "cc0448be2de98fcbd04366abed4cfb0261609eeed8e906acfe7d2cc0dd92ce2a",
-      "bindings": [
-        {
-          "start": 912,
-          "end": 923,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_33b0e536c6c9bf315963084c"
-            ]
-          ]
-        },
-        {
-          "start": 1018,
-          "end": 1027,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_91c0c39dab4b1bd5a10816a4"
-            ]
-          ]
-        },
-        {
-          "start": 1035,
-          "end": 1055,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_073533159a5342c3bd95727e"
-            ]
-          ]
-        },
-        {
-          "start": 1080,
-          "end": 1088,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_f156fe1768b7a9ddda5439d9"
-            ]
-          ]
-        },
-        {
-          "start": 1207,
-          "end": 1233,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_c3fa36f77c939bf662d197dc"
-            ]
-          ]
-        },
-        {
-          "start": 1343,
-          "end": 1349,
-          "references": [
-            [
-              "domain:node-workspace",
-              "/saving"
-            ],
-            [
-              "domain:outline-rules-ui",
-              "/saving"
-            ],
-            [
-              "domain:prompt-library",
-              "/saving"
-            ],
-            [
-              "domain:stream-ui",
-              "/saving"
-            ]
-          ]
-        },
-        {
-          "start": 1352,
-          "end": 1358,
-          "references": [
-            [
-              "domain:project-source",
-              "/source_b29051d6c3f8caa417352226"
-            ]
-          ]
-        }
-      ],
+      "sha256": "910016b5508a42a84449ba1b1f19e9384ddd7f49f4d517a52fbd3b7fdc7959ed",
+      "sourceSha256": "910016b5508a42a84449ba1b1f19e9384ddd7f49f4d517a52fbd3b7fdc7959ed",
+      "bindings": [],
       "retained": []
     },
     "guides/ai.md": {
@@ -3136,6 +2465,6 @@
   "locale": "zh-CN",
   "translationProjection": {
     "projectorSha256": "4d0be938e58e83b17a9d28d57c90fc990b0164b7ba41ca78fa55737c00cd3409",
-    "resourceHash": "123399e5d49971f2d768151f78513481f7dfe9f916b058fa44bf4fdbb398c606"
+    "resourceHash": "d69de028b88c6f963f0deb89db0306e00feb5bc7aa848990d55118b0e8870325"
   }
 }

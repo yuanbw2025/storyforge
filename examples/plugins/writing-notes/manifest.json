@@ -2,7 +2,7 @@
   "format": 1,
   "api": 1,
   "id": "storyforge.writing-notes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "创作便笺",
   "description": "为每部作品保存独立便笺，验证插件自己的界面与数据；停用卸载后可重新安装找回。",
   "author": "StoryForge",

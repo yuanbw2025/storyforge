@@ -24932,6 +24932,594 @@
           "sha256": "b9e8a4f8d881fb7b733b261e4098d65ffb6acb444adda187ad7ee4cbe4082128"
         }
       ]
+    },
+    {
+      "file": "examples/plugins/harbor-rules/manifest.json",
+      "contentHash": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
+      "literalHash": "e6fc854ff055352f60d93e82b6e58c62f93087e3c540f2f1dbec0408e9d152bd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/harbor-rules/manifest.json",
+      "contentHash": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
+      "literalHash": "a50e1364b22164e30d181dcc9adeaffd8570de611b6d8f46dd359131126f384d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/harbor-rules/manifest.json",
+      "contentHash": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
+      "literalHash": "0542826503c3db5580e0b147ad2fd1df2efc285e1f7725651a3dbc3b5f21fd85",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/harbor-rules/manifest.json",
+      "contentHash": "41605b758a60e34d404dd4006385a4339e026cb3a39b45828c309b61cc42033c",
+      "literalHash": "bcfec2afc76b14093615d79c6f970d58aadae7fd0d1e6944b6173f9246305857",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "3012b00fe2afde9faac599ab51d712f606078f85dfb3521b637e6528ba82b6ca",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "c0da7046e6a8c4a2649f62d073b6e8de0b79d91260571c624b164b2fec7c0346",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "4283aefa2a226a77927b39ed53016d0a867d9b1d3c50af1862a8f28e97d4bba5",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "20de83172beadd69c74f9a5e4fab34a2b5315d79782b69a93d169420da27650c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "ea9afd060e06de9bd98aa266ec80264b9cb9566865074331ac82f4329e0716ce",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "d48d4166717b6aeb1358ffc87bd3b1e1a3eb4871875588e5059b5fbfaf241f23",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "ae6014a0ae3084e020b5398fc9ce06be4d2df44aeef6304b70570630dc8a2cd5",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "examples/plugins/world-festivals/manifest.json",
+      "contentHash": "75db1a6e9d4c61f5acc8984d7b38265379bf04351dd85a5fe9605099f0e6804d",
+      "literalHash": "584a65ad00b0fd7ac7a2dbfd418285320087413bdc06f5774d4e2485c7d03ae1",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "e6fc854ff055352f60d93e82b6e58c62f93087e3c540f2f1dbec0408e9d152bd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "a50e1364b22164e30d181dcc9adeaffd8570de611b6d8f46dd359131126f384d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "c5a9c4ad736903285a9d08155c378c460a92d3e7f97b1b5bdcd65eee4b25108d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "5420f0fb58c5625dd7ca7b7cbd3c74e06a91f4b0231d8c31ffda0d476dffe8c7",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "dcf684c93da22dcbab74d2a07eb1fb46942a012257704a327d01ac826b7b612e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "a7522731be14129ae4b50c22a3d723e9c2c4dd595a3f80ab12cf50251c24cab6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "cba9d578ce53e27f8fd5574c540cfd820e10a1cc62dfde109bde194a6f83400c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "a17347621fd699ad815cb3e29b38fcd3be36132cc2541972e04d1b8103b20892",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "b08d027ab5dcdd3695972c0a58189d112d7c5439c126c28dff71da5f88b75e69",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "3d9d3350d22a0d04b05cd4df6321738df71a0527cd0a9b12c3c01f410195ab92",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "ba7ea75420c5884d69af0cfd875565a6e877e5e290da1c5b3b1689b947d200f4",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "333762678feee206468d61bd3efa14d9e4e3a3602aff80a6dd784ac361cf2f6b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "3012b00fe2afde9faac599ab51d712f606078f85dfb3521b637e6528ba82b6ca",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "c0da7046e6a8c4a2649f62d073b6e8de0b79d91260571c624b164b2fec7c0346",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "c8060f3e32488ebc2bfc6fccc2fdf0a595eb4b19e5d79fd5a0142dabdb89523e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "bd9b5b0ea8e37f1a818a57053c6ac873ddcea05a4a981c819a200f98a84cbcb0",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "fdf202ce9a7a473d2e0f9364012da1786326c5744003d20f06e522c72cfdac9b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "211fd567d954e53300ef72465fef5b7e3f5eb38a4b75aa05b460adaeed4a2363",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "0b30d8b71da9dd4a9fd96cf4d5bec20c1669ba025e0b1fc22de98b35e10d2019",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/catalog.json",
+      "contentHash": "a58701d2224be5cf53af16214d36e64a0b8a46d6aa9761c54f87806027986c18",
+      "literalHash": "7491d742cb1953d9e1adf791505699845ceb3c731d49e9631211411c1d89ccf8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin",
+      "contentHash": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "literalHash": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin",
+      "contentHash": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "literalHash": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin",
+      "contentHash": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "literalHash": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin",
+      "contentHash": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "literalHash": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin",
+      "contentHash": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "literalHash": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin",
+      "contentHash": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "literalHash": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin",
+      "contentHash": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "literalHash": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin",
+      "contentHash": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "literalHash": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.writer-kit-1.0.1.sfplugin",
+      "contentHash": "d81fb406fe0fbaf789bbc8ce1a55684d62b5a6c493b5a7b945edcff7732ee048",
+      "literalHash": "d81fb406fe0fbaf789bbc8ce1a55684d62b5a6c493b5a7b945edcff7732ee048",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin",
+      "contentHash": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "literalHash": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact pre-existing reference manifest metadata/assets repeated in a separately versioned package/catalog. The receipt proves unchanged human values,old identities/assets and new dynamic UI bindings. This retains source identity only;manifest,rule/content and full-package localization remain unaccepted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-plugin-views-20261211.json",
+          "sha256": "b4ff51359e27b71068ddef694cc87e28ce4f5bff79321b7a732f1bbfcbd7ec9b"
+        }
+      ]
     }
   ]
 }
