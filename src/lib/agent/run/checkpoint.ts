@@ -1,5 +1,5 @@
 import type { AgentRunOwnerScopeV1 } from './owner-scope'
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type {
   AgentRunCheckpointRecord,
@@ -424,15 +424,16 @@ export async function createAgentRunCheckpointV1(input: {
   resumePayload?: unknown
   resumePayloadArtifact?: { content: unknown }
   expectedLastSequence?: number
+  commitTables?: Table[]
   assertCommitAuthority?: (transaction: Transaction) => Promise<void>
   now?: number
 }): Promise<{ checkpoint: AgentRunCheckpointRecord & { id: number }; snapshot: AgentRunSnapshotV1 }> {
-  const artifactTables = input.resumePayloadArtifact ? [db.agentRunArtifacts] : []
+  const commitTables = [...(input.commitTables ?? []), ...(input.resumePayloadArtifact ? [db.agentRunArtifacts] : [])]
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
     'rw',
     input.productRuntimeSessionId == null
-      ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables)
-      : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
+      ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...commitTables)
+      : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...commitTables),
     async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (
