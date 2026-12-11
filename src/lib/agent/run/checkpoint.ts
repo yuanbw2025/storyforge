@@ -417,15 +417,18 @@ export async function createAgentRunCheckpointInTransactionV1(input: {
   return { checkpoint, snapshot: next }
 }
 
-export async function createAgentRunCheckpointV1(input: {
+export interface AgentRunCheckpointAuthorityV1 {
+  commitTables?: Table[]
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
+export async function createAgentRunCheckpointV1(input: AgentRunCheckpointAuthorityV1 & {
   scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
   resumePayload?: unknown
   resumePayloadArtifact?: { content: unknown }
   expectedLastSequence?: number
-  commitTables?: Table[]
-  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
   now?: number
 }): Promise<{ checkpoint: AgentRunCheckpointRecord & { id: number }; snapshot: AgentRunSnapshotV1 }> {
   const commitTables = [...(input.commitTables ?? []), ...(input.resumePayloadArtifact ? [db.agentRunArtifacts] : [])]
