@@ -24714,6 +24714,24 @@
           "sha256": "616454e661a57f4fb29907de1bd8141067805112231a999dd05e7bb0b55db07d"
         }
       ]
+    },
+    {
+      "file": "src/lib/world-engine/narrative-release-worker.ts",
+      "contentHash": "23efe9070fb3df3a820d71384d6438e1a727f40a1bf61f47911f4382f25d4c8c",
+      "literalHash": "48b9972ef5825a3730dd2205df7ad8142d4b5c67aefb95d427948c9b3ac52f82",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact diagnostic namespace prefix in ProjectCopyDiagnosticError argument1;the independently localized fragment is argument0. This ASCII transport/debug identity and its spacing must remain byte-exact,matching the legacy worker error namespace. No natural-language body or other file content is exempt.",
+      "evidence": [
+        {
+          "path": "src/i18n/project-copy-value.ts",
+          "sha256": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5"
+        },
+        {
+          "path": "tests/regression/R-I18N-diagnostic-transfer.test.tsx",
+          "sha256": "18bce9f886dd2b3380526d2f3bda7aa7b0c1a8870db6713838f3ebf87fdb0894"
+        }
+      ]
     }
   ]
 }

@@ -77,6 +77,11 @@
           "commit": "a65f59dbed4fec1d33eabd1518ec48c5fd1f2897",
           "batch": "shared-candidate-review-56",
           "result": "Actual outer click/template capture and3shared candidate components/native errors integrated.208files3137pass9existingcalibrationSkip+68Node;6languages24sourceviews;10originalhistory+1source/1productionreview flows.WholeHistory product and project remain pending."
+        },
+        {
+          "batch": "full-source-refresh-20261211",
+          "proof": "tests/fixtures/i18n/full-source-refresh-20261211.json",
+          "result": "Current49e861bd9source census:26466files/members,78929positions,43223direct reads(+3670),5347docs/1258novel origins,29101raw review markers.Zero missing source rows/translations/parse/uncollected Han.21366current file hashes and5014archive members;86derived resources separately proved.Master preserved;7retired availability keys perhost removed,508230runtime cells/12host-locale loads validated.No business/model replay;42media/875rules andwhole acceptance remain pending."
         }
       ],
       "openIssues": []
