@@ -28830,6 +28830,32 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     expect((await change('rule-does-not-run-while-paused', playAs(active), action)).state).toBe('conflict')
     await approve(await change('resume-exact-scripted-table', host, { kind: 'safety', status: 'active' }))
     table = await loadTable()
+    const deferredIntent = { kind: 'intent-disposition', actorKey: active.actorKey, actionKey: action.actionKey,
+      targetKey: null, disposition: 'queued/deferred', text: '等潮水退去以后再检查灯座。', reason: '本人选择等待下一个行动窗口。' } as const
+    expect((await change('refuse-disposition-for-another-seat', playAs(other), deferredIntent)).state).toBe('not_available')
+    expect((await change('player-cannot-formally-interrupt', playAs(active), { ...deferredIntent, disposition: 'interrupted' })).state).toBe('not_available')
+    const deferRequest = await change('record-native-voluntary-deferral', playAs(active), deferredIntent)
+    const deferred = await approve(deferRequest)
+    expect(deferred.result).toMatchObject({ eventType: 'ttrpg.intent.receipted', outcome: [expect.objectContaining({
+      terminalStatus: 'queued/deferred', rawInput: deferredIntent.text, reason: deferredIntent.reason,
+    })] })
+    table = await loadTable()
+    const interrupted = await approve(await change('record-native-host-interruption', host, { ...deferredIntent,
+      disposition: 'interrupted', reason: '守夜人的钟声打断了探查。' }))
+    expect(interrupted.result).toMatchObject({ outcome: [expect.objectContaining({ terminalStatus: 'interrupted' })] })
+    table = await loadTable()
+    const withdrawn = await approve(await change('record-native-withdrawn-draft', playAs(active), { ...deferredIntent,
+      actionKey: null, disposition: 'cancelled', reason: '本人撤回未裁决的声明。' }))
+    expect(withdrawn.result).toMatchObject({ outcome: [expect.objectContaining({ terminalStatus: 'cancelled', proposedActionKey: null })] })
+    table = await loadTable()
+    expect(JSON.stringify(await read('hide-private-intent-decision-from-unrelated-seat', playAs(other)))).not.toContain(deferredIntent.text)
+    const deferredView = await read('read-native-intent-with-no-action-committed', host)
+    expect(deferredView.view.recentActions).toHaveLength(0)
+    expect(deferredView.view.turn.activeActorKey).toBe(active.actorKey)
+    await simulateMcpReplyLoss(page, deferRequest.operationId!)
+    expect((await waitForOperation(client, deferRequest.operationId!, 'committed')).result).toMatchObject({
+      eventSequence: deferred.result?.eventSequence, outcome: deferred.result?.outcome, head: table.head,
+    })
     const rejected = await page.evaluate(async ({ head, active, action }) => {
       const path = '/storyforge/src/lib/ttrpg/runtime-api.ts'
       const { submitTtrpgActionIntentV2, readProductRuntimeStateVersion } = await import(path) as typeof import('../../src/lib/ttrpg/runtime-api')
@@ -28867,27 +28893,34 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       outcome: resolved.result?.outcome, head: table.head })
     expect((await loadTable()).head).toEqual(table.head)
 
-    await page.evaluate(async ({ head, active, host, actionSequence }) => {
-      const path = '/storyforge/src/lib/ttrpg/runtime-api.ts'
-      const { proposeTtrpgEffectChoiceV2, readProductRuntimeState } = await import(path) as typeof import('../../src/lib/ttrpg/runtime-api')
-      const state = await readProductRuntimeState(head.sessionId)
-      const action = state.ttrpg!.product!.actionHistory.find(item => item.eventSequence === actionSequence)!
-      const commandId = 'native-consequence-proposal'
-      await proposeTtrpgEffectChoiceV2({ ...head, commandId, actionSequence, gmKey: host.viewerKey, ownerActorKey: active.actorKey,
-        plan: { schema: 'storyforge.ttrpg-effect-plan', version: 2, planKey: 'choice.harbor', sourceEventId: `event.${actionSequence}`,
-          degree: action.outcome === 'automatic' ? 'success' : action.outcome, ruleRef: action.actionKey, reason: '承担调查带来的后果。',
-          audience: `actor:${active.actorKey}`, idempotencyKey: commandId, status: 'pending-choice',
-          effects: ['debt', 'reputation'].map(operation => ({ effectKey: `effect.${operation}`, family: 'social',
-            operation: operation as 'debt' | 'reputation', targetRef: active.actorKey, socialKey: 'dockers', amount: 1 })) } })
-    }, { head: table.head, active, host, actionSequence: resolved.result?.eventSequence as number })
+    const offer = { kind: 'gm-effect-propose', actionSequence: resolved.result?.eventSequence as number, ownerActorKey: active.actorKey,
+      reason: '承担调查带来的私密后果。', effects: (['debt', 'reputation'] as const).map(operation => ({
+        effectKey: `effect.${operation}`, family: 'social' as const, operation, targetRef: active.actorKey, socialKey: 'dockers', amount: 1,
+      })) } as const
+    expect((await change('player-cannot-propose-consequences', playAs(active), offer)).state).toBe('not_available')
+    expect((await change('refuse-choice-affecting-a-second-actor', host, { ...offer,
+      effects: [...offer.effects, { ...offer.effects[0], effectKey: 'effect.other', targetRef: other.actorKey }] })).state).toBe('invalid_input')
+    const offerRequest = await change('offer-exact-native-private-consequences', host, offer)
+    expect((await loadTable()).head).toEqual(table.head)
+    const offered = await approve(offerRequest)
+    const choiceKey = `action-consequence.${offer.actionSequence}`
+    expect(offered.result).toMatchObject({ eventType: 'ttrpg.effects.choice.proposed', choice: { choiceKey,
+      ownerActorKey: active.actorKey, actionSequence: offer.actionSequence, reason: offer.reason, options: expect.arrayContaining([
+        expect.objectContaining({ effectKey: 'effect.debt' }), expect.objectContaining({ effectKey: 'effect.reputation' }),
+      ]) } })
     table = await loadTable()
-    const consequence = { kind: 'choose-consequence', choiceKey: 'choice.harbor', effectKey: 'effect.debt' } as const
+    expect(JSON.stringify(await read('another-seat-cannot-see-private-effect-options', playAs(other)))).not.toContain(offer.reason)
+    const consequence = { kind: 'choose-consequence', choiceKey, effectKey: 'effect.debt' } as const
     expect((await change('host-cannot-choose-for-human', host, consequence)).state).toBe('not_available')
     const chosen = await approve(await change('confirm-one-private-consequence', playAs(active), consequence))
     expect(chosen.result).toMatchObject({ eventType: 'ttrpg.effects.applied', outcome: [expect.objectContaining({
       transitions: [expect.objectContaining({ effectKey: consequence.effectKey, targetRef: active.actorKey })],
     })] })
     table = await loadTable()
+    await simulateMcpReplyLoss(page, offerRequest.operationId!)
+    expect((await waitForOperation(client, offerRequest.operationId!, 'committed')).result).toMatchObject({
+      eventSequence: offered.result?.eventSequence, choice: offered.result?.choice, head: table.head,
+    })
     const authorText = '林舟把灯座旁的记录展开，等待同伴一起对照。'
     const narrated = await approve(await change('submit-exact-human-host-narration', host, { kind: 'gm-narration',
       actionSequence: resolved.result?.eventSequence as number, narration: { source: 'human', text: authorText } }))
@@ -28916,6 +28949,35 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
         actionSequence: pending.actionSequence, actionReceiptKey: pending.actionReceiptKey, response: 'decline', audience: 'party' }))
       table = await loadTable()
     }
+    const consequenceSource = afterFallback.hostOptions.consequence
+    expect(consequenceSource).toMatchObject({ actionSequence: nextRule.result?.eventSequence, sceneKey: table.openingSceneKey })
+    const frozenClock = (consequenceSource.clocks as Array<{ clockKey: string; initialValue: number; maximum: number }>)[0]
+    const clockKey = frozenClock?.clockKey ?? 'harbor-alarm'
+    const clockEffect = { effectKey: 'harbor.alarm', family: 'story', operation: 'clock.advance', targetRef: consequenceSource.sceneKey,
+      storyKey: clockKey, value: 2 } as const
+    const itemEffect = { effectKey: 'harbor.gear', family: 'item', operation: 'item.grant', targetRef: nextActor.actorKey,
+      itemDefinitionRef: 'protective-gear', itemInstanceRef: null, destinationRef: null, amount: 1 } as const
+    const apply = { kind: 'gm-effect-apply', actionSequence: consequenceSource.actionSequence, audience: 'party',
+      reason: '现场警报前进，队伍获得护具。', effects: [clockEffect, itemEffect] } satisfies Extract<Change['change'], { kind: 'gm-effect-apply' }>
+    expect((await change('refuse-atomic-effect-with-missing-item-definition', owner, { ...apply,
+      effects: [clockEffect, { ...itemEffect, itemDefinitionRef: 'missing-item' }] })).state).toBe('invalid_input')
+    expect((await loadTable()).head).toEqual(table.head)
+    const applyRequest = await change('apply-exact-native-atomic-effects', owner, apply)
+    const applied = await approve(applyRequest)
+    expect(applied.result).toMatchObject({ eventType: 'ttrpg.effects.applied', outcome: [expect.objectContaining({
+      sourceEventId: `event.${apply.actionSequence}`, audience: 'party', transitions: [expect.objectContaining({ effectKey: clockEffect.effectKey }),
+        expect.objectContaining({ effectKey: itemEffect.effectKey })],
+    })] })
+    table = await loadTable()
+    expect((await change('refuse-second-plan-for-same-source-action', host, apply)).state).toBe('conflict')
+    const effectResult = await page.evaluate(async ({ sessionId, key }) => {
+      const path = '/storyforge/src/lib/ttrpg/runtime-api.ts'
+      const { readProductRuntimeState } = await import(path) as typeof import('../../src/lib/ttrpg/runtime-api')
+      return (await readProductRuntimeState(sessionId)).ttrpg?.product?.effectLedger?.storyClocks[key]
+    }, { sessionId: fixture.sessionId, key: `${clockEffect.targetRef}:${clockKey}` })
+    expect(effectResult).toBe(frozenClock ? Math.min(frozenClock.maximum, frozenClock.initialValue + 2) : 2)
+    expect((await read('read-effect-granted-gear-from-real-inventory', playAs(nextActor))).view.inventory)
+      .toContainEqual(expect.objectContaining({ ownerRef: nextActor.actorKey, definitionRef: itemEffect.itemDefinitionRef }))
     const reserve = { kind: 'gm-campaign-roster', actorKey: other.actorKey, status: 'reserve', reason: '下一场由他留守灯塔。' } as const
     expect((await change('cannot-move-native-roster-mid-session', host, reserve)).state).toBe('conflict')
     const personalMemory = '这段跨场记忆只留给当前角色。'

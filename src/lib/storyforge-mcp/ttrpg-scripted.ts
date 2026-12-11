@@ -7,20 +7,22 @@ import { hashProductProductionValueV2 } from '../product-production/hash'
 import { availableTtrpgCharacterCurrencyV2 } from '../ttrpg/advancement'
 import { ttrpgCampaignNavigationV1 } from '../ttrpg/campaign-navigation'
 import { createCompleteTtrpgCharacterSheetV2 } from '../ttrpg/character-sheet'
+import { parseTtrpgEffectPlanV2 } from '../ttrpg/effect-plan'
+import { applyTtrpgEffectPlanToRuntimeV2, proposeTtrpgEffectChoiceToRuntimeV2 } from '../ttrpg/effect-runtime'
 import { parseTtrpgItemCommandV2, type TtrpgItemCommandV2 } from '../ttrpg/item-ledger'
 import { configureTtrpgSessionParticipantV2, readTtrpgSessionParticipantsV2 } from '../ttrpg/participants'
 import {
   activateTtrpgCampaignSupplementV2, advanceTtrpgCharacterV1, changeTtrpgCampaignRosterV2, changeTtrpgSafetyStatus, commitTtrpgDeterministicFallbackV1,
-  commitTtrpgHumanGmNarrationV1, commitTtrpgItemCommandV2,
+  classifyTtrpgSubmittedIntentV2, commitTtrpgEffectPlanV2, commitTtrpgHumanGmNarrationV1, commitTtrpgIntentDispositionV2, commitTtrpgItemCommandV2,
   completeTtrpgCampaignEnding, completeTtrpgCampaignSessionV2, completeTtrpgRestV2, completeTtrpgSessionZero, customizeTtrpgPlayerCharacterV1,
-  discoverTtrpgClue, openTtrpgCampaignScene,
+  discoverTtrpgClue, openTtrpgCampaignScene, proposeTtrpgEffectChoiceV2,
   recordTtrpgHumanResponseV2, recordTtrpgVersionTransitionV2, recordTtrpgWorldEvolutionV2, resolveTtrpgEffectChoiceV2,
   startTtrpgCampaignSessionV2, submitTtrpgActionIntentV2, updateTtrpgTabletopV1, type FormalTtrpgCommandEnvelope,
 } from '../ttrpg/runtime-api'
 import { loadTtrpgRuntimeContentV1 } from '../ttrpg/runtime-content'
 import { applyTtrpgTabletopOperationV1, parseTtrpgTabletopOperationV1, type TtrpgTabletopOperationV1 } from '../ttrpg/runtime-state'
 import { createTtrpgViewerProjectionV1, planTtrpgSessionRecapCommitV2 } from '../ttrpg/viewer-projection'
-import type { ProductRuntimeSession, ProductRuntimeState, TtrpgSessionParticipantRecordV2 } from '../types'
+import type { ProductRuntimeSession, ProductRuntimeState, TtrpgEffectAudienceV2, TtrpgEffectPlanV2, TtrpgSessionParticipantRecordV2 } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { recoverMcpRuntimeCheckpoint } from './runtime-checkpoints'
@@ -33,7 +35,8 @@ type CharacterBuild = Extract<Change['change'], { kind: 'character-build' }>
 type CharacterGrowth = Extract<Change['change'], { kind: 'character-grow' }>
 type CharacterOptions = McpToolArguments['storyforge_ttrpg_scripted_character_options']
 type CampaignChange = Extract<Change['change'], { kind: `gm-campaign-${string}` }>
-type HostChange = Extract<Change['change'], { kind: 'gm-narration' | 'gm-clue' | 'gm-rest' }> | CampaignChange
+type EffectChange = Extract<Change['change'], { kind: `gm-effect-${string}` }>
+type HostChange = Extract<Change['change'], { kind: 'gm-narration' | 'gm-clue' | 'gm-rest' }> | CampaignChange | EffectChange
 type Inventory = Extract<Change['change'], { kind: 'inventory' }>['operation']
 type ItemPlan = { [Kind in TtrpgItemCommandV2['kind']]: Omit<Extract<TtrpgItemCommandV2, { kind: Kind }>, 'commandId'> }[TtrpgItemCommandV2['kind']]
 type PlayChange = Exclude<Change['change'], { kind: 'session-zero' | 'configure-seat' | 'inventory' | 'tabletop' } | HostChange | CharacterBuild | CharacterGrowth>
@@ -46,6 +49,7 @@ export type ScriptedTableReview = {
   action: Change['change']['kind'] | 'read' | 'kp-generate' | 'kp-candidate' | 'kp-original' | 'kp-adopt' | 'kp-reject'
     | 'continuation-preview' | 'continuation-create' | 'character-options'
   detail?: string; text?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
+  disposition?: Extract<PlayChange, { kind: 'intent-disposition' }>['disposition']
   narrationSource?: 'human' | 'rules'
   inventoryAction?: Inventory['kind']
   tabletopOperation?: TtrpgTabletopOperationV1
@@ -213,6 +217,14 @@ function scriptedHostOptions(table: Table) {
     && !table.product.gmNarrations.some(row => row.actionSequence === latest.eventSequence)
     ? { actionSequence: latest.eventSequence, actorKey: latest.actorKey, actorName: table.characterNames.get(latest.actorKey), actionKey: latest.actionKey }
     : null
+  const effectLedger = table.product.effectLedger
+  const consequence = scene && latest?.receipt?.context.sceneKey === scene.sceneKey && effectLedger
+    && !effectLedger.entries.some(row => row.sourceEventId === `event.${latest.eventSequence}`)
+    && !effectLedger.pendingChoices.some(row => row.actionSequence === latest.eventSequence)
+    ? { actionSequence: latest.eventSequence, actionKey: latest.actionKey, actorKey: latest.actorKey, sceneKey: scene.sceneKey,
+      clocks: table.product.clockCatalog ?? [],
+      permittedClueKeys: scene.clueKeys.filter(key => table.campaign.clues.some(clue => clue.clueKey === key && clue.visibility !== 'gm-only')) }
+    : null
   const clues = table.campaign.clues.flatMap(clue => {
     if (!scene?.clueKeys.includes(clue.clueKey) || clue.visibility === 'gm-only') return []
     const discovered = table.product.discoveredClues.find(row => row.clueKey === clue.clueKey)
@@ -224,7 +236,54 @@ function scriptedHostOptions(table: Table) {
     .map(row => ({ actorKey: row.actorKey!, name: row.name }))
   const rests = active && table.product.abilityStates && table.state.ttrpg?.encounter?.status !== 'active' && recipients.length
     ? ['short-rest', 'long-rest'] as const : [] as const
-  return { narration, clues, recipients, rests }
+  return { narration, consequence, clues, recipients, rests }
+}
+
+function scriptedEffectCommand(table: Table, seat: Seat, change: EffectChange, consequence: ReturnType<typeof scriptedHostOptions>['consequence']) {
+  if (consequence?.actionSequence !== change.actionSequence) throw changed()
+  const { sceneKey, actorKey, permittedClueKeys } = consequence
+  const action = table.product.actionHistory.find(row => row.eventSequence === change.actionSequence)
+  if (!action) throw changed()
+  const proposal = change.kind === 'gm-effect-propose'
+  const ownerActorKey = proposal ? change.ownerActorKey : actorKey
+  const present = new Set(table.state.ttrpg?.turnOrder)
+  if (proposal && (!present.has(ownerActorKey) || !table.product.sessionZero.selectedCharacterKeys.includes(ownerActorKey))) throw mcpUnavailable()
+  if (change.effects.some(effect => {
+    if (effect.family === 'story' && effect.operation === 'clue.discover') {
+      return !present.has(effect.targetRef) || !permittedClueKeys.includes(effect.storyKey)
+    }
+    if (effect.family === 'story') {
+      return !present.has(effect.targetRef) && effect.targetRef !== sceneKey && effect.targetRef !== table.product.campaignKey
+    }
+    return !present.has(effect.targetRef) || (effect.family === 'item' && effect.destinationRef != null && !present.has(effect.destinationRef))
+  })) throw mcpUnavailable()
+  const audience: TtrpgEffectAudienceV2 = proposal || change.audience === 'actor' ? `actor:${ownerActorKey}` : change.audience
+  const input: Omit<TtrpgEffectPlanV2, 'idempotencyKey'> = {
+    schema: 'storyforge.ttrpg-effect-plan', version: 2, planKey: `action-consequence.${action.eventSequence}`,
+    sourceEventId: `event.${action.eventSequence}`, ruleRef: action.actionKey, degree: action.outcome === 'automatic' ? 'success' : action.outcome,
+    status: proposal ? 'pending-choice' : 'immediate', reason: change.reason, audience, effects: change.effects,
+  }
+  const eventSequence = table.summary.baseSequence + 1
+  const nativePreview = { state: table.state, rulePack: table.rulePack, eventSequence }
+  const previewKey = 'mcp-review.scripted-effect'
+  let plan: TtrpgEffectPlanV2
+  try {
+    plan = parseTtrpgEffectPlanV2({ ...input, idempotencyKey: previewKey })
+    if (proposal) {
+      proposeTtrpgEffectChoiceToRuntimeV2({ ...nativePreview, plan, ownerActorKey, actionSequence: change.actionSequence })
+      for (const effect of plan.effects) applyTtrpgEffectPlanToRuntimeV2({ ...nativePreview, plan: { ...plan, status: 'immediate', effects: [effect] } })
+    } else {
+      applyTtrpgEffectPlanToRuntimeV2({ ...nativePreview, plan })
+    }
+  } catch {
+    throw invalid('The selected effects do not form a legal native plan at this tabletop revision.')
+  }
+  return { detail: `#${action.eventSequence} · ${table.characterNames.get(ownerActorKey) ?? ownerActorKey} · ${action.actionKey}`,
+    text: JSON.stringify({ reason: plan.reason, audience: plan.audience, effects: plan.effects }, null, 2),
+    run: (envelope: FormalTtrpgCommandEnvelope) => {
+      const command = { ...envelope, plan: { ...plan, idempotencyKey: envelope.commandId }, actionSequence: action.eventSequence }
+      return proposal ? proposeTtrpgEffectChoiceV2({ ...command, ownerActorKey, gmKey: seat.viewerKey }) : commitTtrpgEffectPlanV2(command)
+    } }
 }
 
 function hostCommand(table: Table, seat: Seat, change: HostChange) {
@@ -232,6 +291,9 @@ function hostCommand(table: Table, seat: Seat, change: HostChange) {
   if (isCampaignChange(change)) return campaignCommand(table, seat.viewerKey, change)
   const options = scriptedHostOptions(table)
   switch (change.kind) {
+    case 'gm-effect-apply':
+    case 'gm-effect-propose':
+      return scriptedEffectCommand(table, seat, change, options.consequence)
     case 'gm-narration': {
       if (options.narration?.actionSequence !== change.actionSequence) throw changed()
       const { narration } = change
@@ -474,6 +536,22 @@ function playerCommand(table: Table, seat: Seat, change: PlayChange) {
           targetKey: change.targetKey, difficulty: rule?.defaultDifficulty ?? undefined,
           submittedBy: { role: seat.role === 'gm' ? 'gm' : 'player', viewerKey: seat.viewerKey } }) }
     }
+    case 'intent-disposition': {
+      const actor = view.actors.find(item => item.actorKey === change.actorKey)
+      if (!actor || (seat.role === 'player' && (actor.actorKey !== seat.actorKey || change.disposition === 'interrupted'))
+        || !table.state.ttrpg?.turnOrder.includes(actor.actorKey)) throw mcpUnavailable()
+      const target = view.actors.find(item => item.actorKey === change.targetKey)
+      const allowed = classifyTtrpgSubmittedIntentV2({ state: table.state, campaign: table.campaign, rulePack: table.rulePack,
+        actorKey: actor.actorKey, actionKey: change.actionKey, targetKey: change.targetKey })
+      if ((change.actionKey !== null && !allowed.suggestedActionKeys.includes(change.actionKey))
+        || (change.disposition !== 'cancelled' && !change.actionKey) || (change.targetKey !== null && !target)) throw mcpUnavailable()
+      const rule = table.rulePack.actions.find(item => item.key === change.actionKey)
+      return { detail: [actor.name, rule?.name, target?.name].filter(Boolean).join(' · '), text: `${change.text}\n\n${change.reason}`,
+        disposition: change.disposition,
+        run: (envelope: FormalTtrpgCommandEnvelope) => commitTtrpgIntentDispositionV2({ ...envelope, intentKey: envelope.commandId,
+          actorKey: actor.actorKey, rawInput: change.text, actionKey: change.actionKey, targetKey: change.targetKey,
+          terminalStatus: change.disposition, reason: change.reason, submittedBy: { role: seat.role === 'gm' ? 'gm' : 'player', viewerKey: seat.viewerKey } }) }
+    }
     case 'respond': {
       const pending = view.pendingHumanResponses.find(item => item.actorKey === seat.actorKey && item.actionReceiptKey === change.actionReceiptKey
         && item.actionSequence === change.actionSequence)
@@ -518,8 +596,10 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
   const { change } = input
   const setup = change.kind === 'configure-seat' || change.kind === 'session-zero' || change.kind === 'character-build'
   if (setup === table.product.sessionZero.completed) throw changed()
-  const nativeHost = change.kind === 'gm-narration' || change.kind === 'gm-clue' || change.kind === 'gm-rest' || isCampaignChange(change)
-  const authorPanel = nativeHost || change.kind === 'inventory' || change.kind === 'tabletop' || change.kind === 'character-grow'
+  const nativeHost = change.kind === 'gm-narration' || change.kind === 'gm-clue' || change.kind === 'gm-rest'
+    || change.kind === 'gm-effect-apply' || change.kind === 'gm-effect-propose' || isCampaignChange(change)
+  const authorPanel = nativeHost || change.kind === 'inventory' || change.kind === 'tabletop'
+    || change.kind === 'character-grow' || change.kind === 'intent-disposition'
   const seat = input.seat.role === 'owner' ? (authorPanel ? ownerGmSeat(table) : undefined) : humanSeat(table, input.seat, setup)
   const review = describe(table, input.seat.role, change.kind, seat)
   const witness: ScriptedTableWitness = { seat: input.seat, kind: change.kind, runtimeSourceHash: input.runtimeSourceHash,
@@ -573,7 +653,8 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
 const nativeCommandId = (operationId: string) => `mcp-scripted-table.${operationId}`
 const eventTypes = { 'session-zero': ['ttrpg.session-zero.completed'], 'scene-open': ['ttrpg.scene.opened'],
   'character-build': ['ttrpg.character.customized'], 'character-grow': ['ttrpg.character.advanced'],
-  action: ['ttrpg.rule.action.resolved', 'ttrpg.intent.receipted'], respond: ['ttrpg.human-response.recorded'],
+  action: ['ttrpg.rule.action.resolved', 'ttrpg.intent.receipted'], 'intent-disposition': ['ttrpg.intent.receipted'], respond: ['ttrpg.human-response.recorded'],
+  'gm-effect-apply': ['ttrpg.effects.applied'], 'gm-effect-propose': ['ttrpg.effects.choice.proposed'],
   'choose-consequence': ['ttrpg.effects.applied'], 'gm-narration': ['ttrpg.gm.response.recorded'], 'gm-clue': ['ttrpg.clue.discovered'],
   'gm-rest': ['ttrpg.rest.completed'], 'gm-campaign-start': ['ttrpg.campaign.session.started'],
   'gm-campaign-complete': ['ttrpg.campaign.session.completed'], 'gm-campaign-roster': ['ttrpg.campaign.roster.changed'],
@@ -599,7 +680,8 @@ export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: num
     || event.baseStateHash !== witness.baseStateHash) return undefined
   const state = await readProductRuntimeState(sessionId, event.sequence)
   if (state.lastSequence !== event.sequence) throw changed()
-  const authorPanel = witness.kind.startsWith('gm-') || witness.kind === 'inventory' || witness.kind === 'tabletop' || witness.kind === 'character-grow'
+  const authorPanel = witness.kind.startsWith('gm-') || witness.kind === 'inventory' || witness.kind === 'tabletop'
+    || witness.kind === 'character-grow' || witness.kind === 'intent-disposition'
   const seat = witness.seat.role === 'owner' ? (authorPanel ? ownerGmSeat(table) : undefined) : humanSeat(table, witness.seat, witness.kind === 'character-build')
   if (witness.kind === 'character-build') {
     if (seat?.role === 'player' && seat.actorKey !== event.targetKey) throw mcpUnavailable()
@@ -620,6 +702,12 @@ export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: num
   const checkpoint = witness.checkpointCommandId ? await recoverMcpRuntimeCheckpoint(table.session, witness.checkpointCommandId) : undefined
   const ownOutcome = [...view.recentActions, ...view.recentIntentReceipts, ...view.humanResponses, ...view.effectReceipts,
     ...view.recentNarrations, ...view.recentRests].filter(item => item.eventSequence === event.sequence)
+  if (witness.kind === 'gm-effect-propose') {
+    const choice = view.pendingEffectChoices.find(item => item.proposedEventSequence === event.sequence)
+    if (!choice) throw changed()
+    return { commandId, eventSequence: event.sequence, eventType: event.type, head: table.summary, choice }
+  }
+  if ((witness.kind === 'gm-effect-apply' || witness.kind === 'intent-disposition') && ownOutcome.length !== 1) throw changed()
   const clue = witness.kind === 'gm-clue' ? view.visibleClues.find(item => item.clueKey === event.targetKey) : undefined
   if (witness.kind === 'gm-clue' && !clue) throw changed()
   if (witness.kind === 'inventory') {

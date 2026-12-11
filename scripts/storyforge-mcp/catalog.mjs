@@ -519,6 +519,28 @@ const scriptedSeatSettings = z.strictObject({
     pvpAllowed: z.boolean(), characterDeathAllowed: z.boolean(), sessionLoggingAllowed: z.boolean(),
     generatedPortraitAllowed: z.boolean(), publicSharingAllowed: z.boolean() }).partial().refine(value => Object.keys(value).length > 0).optional(),
 }).refine(value => Object.keys(value).length > 0)
+const scriptedEffectCoordinate = { effectKey: tabletopCoordinate, targetRef: tabletopCoordinate }
+const scriptedEffectAmount = z.number().min(-1_000_000).max(1_000_000)
+const scriptedEffectPrimitive = z.discriminatedUnion('family', [
+  z.strictObject({ ...scriptedEffectCoordinate, family: z.literal('numeric'), valueKey: tabletopCoordinate, amount: scriptedEffectAmount,
+    operation: z.enum(['resource.gain', 'resource.spend', 'resource.set', 'damage', 'healing', 'stress', 'currency']) }),
+  z.strictObject({ ...scriptedEffectCoordinate, family: z.literal('condition'), conditionKey: tabletopCoordinate,
+    operation: z.enum(['condition.apply', 'condition.remove']), stacks: z.number().int().min(0).max(100), duration: z.number().int().min(1).max(10_000).nullable() }),
+  z.strictObject({ ...scriptedEffectCoordinate, family: z.literal('item'), itemDefinitionRef: tabletopCoordinate.nullable(),
+    itemInstanceRef: tabletopCoordinate.nullable(), destinationRef: tabletopCoordinate.nullable(), amount: z.number().int().min(1).max(100_000),
+    operation: z.enum(['item.grant', 'item.remove', 'item.transfer', 'item.use', 'item.damage', 'item.repair']) }),
+  z.strictObject({ ...scriptedEffectCoordinate, family: z.literal('ability'), abilityKey: tabletopCoordinate,
+    amount: z.number().int().min(0).max(100_000).nullable(), clockRef: tabletopCoordinate.nullable(),
+    operation: z.enum(['ability.unlock', 'ability.disable', 'usage.consume', 'usage.restore', 'usage.reset', 'cooldown.start', 'cooldown.clear']) }),
+  z.strictObject({ ...scriptedEffectCoordinate, family: z.literal('advancement'), advancementKey: tabletopCoordinate,
+    amount: scriptedEffectAmount, operation: z.enum(['xp', 'milestone', 'level', 'rank', 'attribute-points', 'skill-points', 'advancement.choice']) }),
+  z.strictObject({ ...scriptedEffectCoordinate, family: z.literal('social'), socialKey: tabletopCoordinate,
+    amount: scriptedEffectAmount, operation: z.enum(['reputation', 'faction', 'relationship', 'wanted', 'debt']) }),
+  z.strictObject({ ...scriptedEffectCoordinate, family: z.literal('story'), storyKey: tabletopCoordinate,
+    value: z.union([z.string().max(10_000), z.number(), z.boolean(), z.null()]),
+    operation: z.enum(['clue.discover', 'secret.reveal', 'quest.set', 'clock.advance', 'location.set', 'world-fact.candidate']) }),
+])
+const scriptedEffectReason = z.string().trim().min(1).max(4000)
 const scriptedTableChange = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('configure-seat'), seatKey: tabletopCoordinate, expectedRevision: runtimeSaveHead.baseSequence, settings: scriptedSeatSettings }),
   z.strictObject({ kind: z.literal('session-zero'), acceptedItemKeys: z.array(tabletopCoordinate).min(1).max(100),
@@ -532,9 +554,17 @@ const scriptedTableChange = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('scene-open'), sceneKey: tabletopCoordinate }),
   z.strictObject({ kind: z.literal('action'), actorKey: tabletopCoordinate, actionKey: tabletopCoordinate.nullable(), targetKey: tabletopCoordinate.nullable(),
     text: z.string().trim().min(1).max(2000) }),
+  z.strictObject({ kind: z.literal('intent-disposition'), actorKey: tabletopCoordinate,
+    actionKey: tabletopCoordinate.nullable(), targetKey: tabletopCoordinate.nullable(),
+    disposition: z.enum(['cancelled', 'queued/deferred', 'interrupted']),
+    text: z.string().trim().min(1).max(10_000), reason: scriptedEffectReason }),
   z.strictObject({ kind: z.literal('respond'), actionSequence: id, actionReceiptKey: tabletopCoordinate,
     response: z.enum(['speak', 'act-narratively', 'decline']), audience: z.enum(['party', 'gm-only']), text: z.string().trim().max(2000).optional() }),
   z.strictObject({ kind: z.literal('choose-consequence'), choiceKey: tabletopCoordinate, effectKey: tabletopCoordinate }),
+  z.strictObject({ kind: z.literal('gm-effect-apply'), actionSequence: id, reason: scriptedEffectReason,
+    audience: z.enum(['party', 'public', 'gm', 'actor']), effects: z.array(scriptedEffectPrimitive).min(1).max(100) }),
+  z.strictObject({ kind: z.literal('gm-effect-propose'), actionSequence: id, ownerActorKey: tabletopCoordinate, reason: scriptedEffectReason,
+    effects: z.array(scriptedEffectPrimitive).min(2).max(100) }),
   z.strictObject({ kind: z.literal('gm-narration'), actionSequence: id, narration: z.discriminatedUnion('source', [
     z.strictObject({ source: z.literal('human'), text: z.string().trim().min(1).max(20_000) }),
     z.strictObject({ source: z.literal('rules') }),
@@ -4392,7 +4422,7 @@ const registry = Object.freeze({
     'After author confirmation, read the native projection for the author’s host panel, selected human seat, or public spectator. Includes applicable actions and route choices at the exact saved revision.',
     { requestKey, ...scriptedTableHead, viewer: z.union([scriptedHumanSeat, z.strictObject({ role: z.enum(['owner', 'spectator']) })]) }, { readOnlyHint: true }),
   storyforge_ttrpg_scripted_table_change: tool(author, 'Perform a native scripted tabletop operation',
-    'Ask for an exact table setup, human seat decision, or native host panel operation such as campaign sessions, inventory, and tactical tabletop controls. Returns the native commit receipt and seat-visible outcome.',
+    'Ask for an exact table setup, human seat decision, or native host panel operation. The host may apply one effect plan to a frozen rule result or propose alternatives for the owning seat. Returns the native commit receipt and seat-visible outcome.',
     { requestKey, ...scriptedTableHead, seat: scriptedSeat,
       change: scriptedTableChange }, { destructiveHint: false }),
   storyforge_ttrpg_scripted_character_options: tool(workspace, 'Disclose the native scripted character builder',

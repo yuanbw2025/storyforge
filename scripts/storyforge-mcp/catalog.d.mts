@@ -70,6 +70,10 @@ type ScriptedTableHuman = { role: 'player' | 'host'; viewerKey: string }
 type ScriptedKpRun = { sessionId: number; seat: ScriptedTableHuman; runId: number }
 type ScriptedContinuation = ScriptedTableHead & { targetProductReleaseId: number; targetContentHash: string;
   seat: { role: 'owner' } | { role: 'host'; viewerKey: string } }
+type TtrpgEffectPrimitive = import('../../src/lib/types').TtrpgEffectPrimitiveV2
+type TtrpgItemEffect = Extract<TtrpgEffectPrimitive, { family: 'item' }>
+type ScriptedEffect = Exclude<TtrpgEffectPrimitive, TtrpgItemEffect> |
+  (Omit<TtrpgItemEffect, 'operation'> & { operation: Exclude<TtrpgItemEffect['operation'], 'item.equip'> })
 type ScriptedTableChange =
   { kind: 'configure-seat'; seatKey: string; expectedRevision: number;
     settings: Partial<Pick<TtrpgSessionParticipantRecordV2, 'controller' | 'assignmentState' | 'activation' | 'substitutionPolicy'>> &
@@ -80,8 +84,14 @@ type ScriptedTableChange =
   | { kind: 'character-grow'; actorKey: string; growth: { kind: 'attribute' | 'skill'; targetKey: string } | { kind: 'level' | 'rank' } }
   | { kind: 'scene-open'; sceneKey: string }
   | { kind: 'action'; actorKey: string; actionKey: string | null; targetKey: string | null; text: string }
+  | { kind: 'intent-disposition'; actorKey: string; actionKey: string | null; targetKey: string | null; text: string; reason: string;
+    disposition: 'cancelled' | 'queued/deferred' | 'interrupted' }
   | { kind: 'respond'; actionSequence: number; actionReceiptKey: string; response: 'speak' | 'act-narratively' | 'decline'; audience: 'party' | 'gm-only'; text?: string }
   | { kind: 'choose-consequence'; choiceKey: string; effectKey: string }
+  | { kind: 'gm-effect-apply'; actionSequence: number; reason: string; audience: 'party' | 'public' | 'gm' | 'actor';
+    effects: ScriptedEffect[] }
+  | { kind: 'gm-effect-propose'; actionSequence: number; ownerActorKey: string; reason: string;
+    effects: ScriptedEffect[] }
   | { kind: 'gm-narration'; actionSequence: number; narration: { source: 'human'; text: string } | { source: 'rules' } }
   | { kind: 'gm-clue'; clueKey: string; actorKey: string; visibility: 'private' | 'party' }
   | { kind: 'gm-rest'; rest: 'short-rest' | 'long-rest' }
