@@ -67,6 +67,13 @@ export interface MotionDramaStudioSnapshotV1 extends MotionDramaDraftSnapshotV1 
   sourceFreshness: Awaited<ReturnType<typeof inspectAdaptationFreshness>>
 }
 
+export function motionDramaRebuildsDownstreamV1(studio: Pick<MotionDramaDraftSnapshotV1, 'shots' | 'scenes'>,
+  stage: MotionDramaPromptStageV1, episodeNumber: number): boolean {
+  if (stage !== 'episode-outline' && stage !== 'episode-script' && stage !== 'shot-design') return false
+  return studio.shots.some(row => row.episodeNumber === episodeNumber)
+    || (stage === 'episode-outline' && studio.scenes.some(row => row.episodeNumber === episodeNumber))
+}
+
 function motionTable<T>(store: Table<T, number>, transaction?: Transaction) {
   return transaction?.table<T, number>(store.name) ?? store
 }

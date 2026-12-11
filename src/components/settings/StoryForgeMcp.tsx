@@ -2071,7 +2071,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </div>}
       {productionReview.recovery && <p>{zh ? '续验原有作者确认' : 'Resume the original author decision'}</p>}
       {productionReview.decision && <p>{productionReview.decision === 'adopt' ? (zh ? '采纳下列内容' : 'Adopt this content') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
-      {productionReview.replaceDownstream && <p className="font-medium">{zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.'}</p>}
+      {productionReview.replaceDownstream && <p className="font-medium">{approval.name === 'storyforge_motion_candidate_decide'
+        ? (zh ? '确认后先备份当前项目，再重建本集受影响的场次、分镜、参考帧关联和工具包。' : 'Approval backs up the project and rebuilds the affected scenes, shots, frame links and packs for this episode.')
+        : (zh ? '本次确认允许替换受影响的下游规划或场次。' : 'This approval permits replacement of affected downstream planning or scenes.')}</p>}
       {productionReview.image && <ApprovalMediaPreview media={productionReview.image}
         label={approval.name === 'storyforge_comic_media_select'
           ? (zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval')

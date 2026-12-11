@@ -1,7 +1,7 @@
 import { liveQuery } from 'dexie'
 import { Link, useNavigate } from 'react-router'
 import { useDialog } from '../shared/Dialog'
-import { motionInstructionDraftKeyV1, motionManualDraftKeyV1, motionPromptHistoryKeyV1, readMotionAuthorDraft,
+import { motionCandidateDraftKeyV1, motionInstructionDraftKeyV1, motionManualDraftKeyV1, motionPromptHistoryKeyV1, readMotionAuthorDraft,
   readMotionPromptHistoryV1, saveMotionAuthorDraft } from '../../lib/motion-drama/author-drafts'
 import { exportMotionMaterialBundle } from '../../lib/motion-drama/delivery'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
@@ -34,6 +34,7 @@ import {
   commitMotionDramaAssetReferenceV1,
   commitMotionDramaShotReferenceV1,
   loadMotionDramaStudioV1,
+  motionDramaRebuildsDownstreamV1,
   resyncMotionDramaSourceV1,
   setCurrentMotionDramaEpisodeV1,
   updateMotionDramaReviewIssueStatusV1,
@@ -178,7 +179,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   const showTaskCandidate = useCallback(async (runId: number, key: string, serial: number) => {
     const detail = await readMotionDramaTaskV1(taskScope, runId)
     if (!detail.candidate || (!detail.task.resuming && detail.task.status !== 'awaiting_confirmation')) throw new Error('本任务当前只能查看证据，不能作为待确认候选打开。')
-    const saved = detail.task.resuming ? null : await readMotionAuthorDraft(taskScope, `candidate:${runId}`)
+    const saved = detail.task.resuming ? null : await readMotionAuthorDraft(taskScope, motionCandidateDraftKeyV1(runId))
     if (!isCurrentScope(key) || selectionSerial.current !== serial) return
     if (visibleEpisode.current !== detail.candidate.episodeNumber) throw new Error(`任务属于第 ${detail.candidate.episodeNumber} 集，请先切换到该集；原候选和运行证据仍保留。`)
     setCandidate({ scopeKey: key, runId, stage: detail.candidate.stage, resuming: detail.task.resuming,
@@ -315,7 +316,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   const acceptCandidate = async () => {
     if (!candidate||!snapshot||busy) return
     const key = scopeKey; const selected = candidate; const capturedScope = { ...taskScope }
-    if(!selected.resuming&&['episode-outline','episode-script','shot-design'].includes(selected.stage)&&(snapshot.shots.some(row=>row.episodeNumber===selected.episodeNumber)||(selected.stage==='episode-outline'&&snapshot.scenes.some(row=>row.episodeNumber===selected.episodeNumber)))){
+    if (!selected.resuming && motionDramaRebuildsDownstreamV1(snapshot, selected.stage, selected.episodeNumber)) {
       if(!await dialog.confirm({title:'确认重建下游内容？',message:'本集已有下游内容。确认将重建受影响的场景、镜头、参考帧关联和工具包；将先下载完整备份，已冻结交付版本保留。',confirmText:'备份并确认'}))return
       if (!isCurrentScope(key)) return
       try{await downloadJSON(await exportProjectJSON(capturedScope.projectId),`${snapshot.work.title}-修改前备份.json`)}catch(c){if(isCurrentScope(key))setError(String(c));return}
@@ -334,7 +335,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
     if(!candidate||candidate.resuming)return
     const currentScope = scopeKey; const capturedScope = { ...taskScope }
     setCandidate({...candidate,text});setDraftStatus('正在保存草稿…')
-    const key=candidate.runId?`candidate:${candidate.runId}`:motionManualDraftKeyV1(candidate.stage,candidate.episodeNumber,candidate.productionRevision!)
+    const key = candidate.runId ? motionCandidateDraftKeyV1(candidate.runId) : motionManualDraftKeyV1(candidate.stage, candidate.episodeNumber, candidate.productionRevision!)
     void saveMotionAuthorDraft(capturedScope,key,text).then(()=>{if(isCurrentScope(currentScope))setDraftStatus('编辑草稿已保存')}).catch(c=>{if(isCurrentScope(currentScope)){setDraftStatus('草稿保存失败');setError(String(c))}})
   }
   const openManual=async(stage:MotionDramaPromptStageV1)=>{

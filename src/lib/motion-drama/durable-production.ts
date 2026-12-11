@@ -61,6 +61,12 @@ interface MotionDramaProfessionalIntentV1 {
   intentHash: string
 }
 
+interface MotionDramaCandidateAuthority {
+  operationId: string
+  expectedLastSequence?: number
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+}
+
 const STAGES: Record<MotionDramaPromptStageV1, { skillId: string; role: string; category: string }> = {
   'series-bible': { skillId: 'motion-drama.series-bible', role: '系列开发制片人', category: 'motion-drama.series-bible' },
   'asset-bible': { skillId: 'motion-drama.asset-bible', role: '美术与声音设定主管', category: 'motion-drama.asset-bible' },
@@ -630,12 +636,16 @@ async function candidateFresh(scope: WorkspaceScope, candidate: MotionDramaProfe
 }
 
 export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: WorkspaceScope; runId: number; authorPayload?: unknown;
-  authority?: { operationId: string; assertCommitAuthority: () => Promise<void> } }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1; receiptHash: string }> {
+  authority?: MotionDramaCandidateAuthority & { assertReviewedDraft?: (transaction: Transaction) => Promise<void> };
+}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: MotionDramaProfessionalCandidateV1; receiptHash: string }> {
   const scope = { ...input.scope }; const runId = input.runId
   let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId); const candidate = state.candidate; const step = stepId(candidate.stage); let intent = state.intent
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId) throw new Error('[motion-drama-run] 候选越过当前 Work')
   const current = await readAgentRunV1(scope, runId)
   if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('[motion-drama-run] 运行前缀已变化，请刷新后核验原采纳')
+  if (input.authority?.expectedLastSequence !== undefined && input.authority.expectedLastSequence !== current.projection.lastSequence) {
+    throw new Error('[motion-drama-run] 待确认运行已推进，请重新核对候选')
+  }
   if (taskStage(snapshot) !== candidate.stage || snapshot.projection.steps[step]?.candidateHash !== candidate.candidateHash) throw new Error('[motion-drama-run] 原候选与当前任务岗位或步骤不一致')
   if (input.authority && intent && intent.operationId !== input.authority.operationId) throw new Error('[motion-drama-run] 只能恢复原作者确认绑定的操作')
   await input.authority?.assertCommitAuthority()
@@ -651,7 +661,18 @@ export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: Wo
     const body = { version: 1 as const, kind: 'motion-drama-professional-intent' as const, candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload),
       ...(input.authority ? { operationId: input.authority.operationId } : {}) }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
-    const saved = await createAgentRunCheckpointV1({ scope: scope, runId: snapshot.run.id, resumePayload: intent }); snapshot = saved.snapshot
+    const authority = input.authority
+    const saved = await createAgentRunCheckpointV1({
+      scope, runId, resumePayload: intent, expectedLastSequence: snapshot.projection.lastSequence,
+      ...(authority && {
+        commitTables: authority.assertReviewedDraft ? [db.agentConversations, db.agentEvents] : undefined,
+        assertCommitAuthority: async transaction => {
+          await authority.assertCommitAuthority(transaction)
+          await authority.assertReviewedDraft?.(transaction)
+        },
+      }),
+    })
+    snapshot = saved.snapshot
     snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: step, candidateHash: candidate.candidateHash, decision: 'adopt' })
     snapshot = await append(scope, snapshot, 'adoption.started', { stepId: step, candidateHash: candidate.candidateHash, intentHash: intent.intentHash })
   }
@@ -696,18 +717,18 @@ export async function readPendingMotionDramaCandidateV1(scope: WorkspaceScope): 
   return null
 }
 
-export async function rejectMotionDramaProfessionalCandidateV1(scope: WorkspaceScope, runId: number, authority?: {
-  operationId: string; candidateHash: string; assertCommitAuthority: () => Promise<void>
-}): Promise<void> {
+export async function rejectMotionDramaProfessionalCandidateV1(scope: WorkspaceScope, runId: number,
+  authority?: MotionDramaCandidateAuthority & { candidateHash: string }): Promise<void> {
   let snapshot = await readAgentRunV1(scope, runId); const state = await latest(scope, runId)
   if (state.intent || snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[motion-drama-run] 候选不在等待确认状态')
   const step = stepId(state.candidate.stage)
   if (authority) {
-    await withAgentRunMutationLockV1(runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents), async () => {
+    await withAgentRunMutationLockV1(runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents), async transaction => {
       const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
-      if (state.candidate.candidateHash !== authority.candidateHash || current.projection.lastSequence !== snapshot.projection.lastSequence
+      if (state.candidate.candidateHash !== authority.candidateHash
+        || current.projection.lastSequence !== (authority.expectedLastSequence ?? snapshot.projection.lastSequence)
         || current.projection.state !== 'awaiting_confirmation') throw new Error('[motion-drama-run] 当前候选已变化')
-      await authority.assertCommitAuthority()
+      await authority.assertCommitAuthority(transaction)
       const record = async <T extends AgentRunEventTypeV1>(from: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) => {
         const event = parseAgentRunEventV1({ version: 1, runId, sequence: from.projection.lastSequence + 1, generation: from.projection.generation,
           projectId: scope.projectId, worldGroupId: from.run.worldGroupId ?? null, contractHash: from.projection.contractHash,
@@ -716,7 +737,7 @@ export async function rejectMotionDramaProfessionalCandidateV1(scope: WorkspaceS
       }
       const confirmed = await record(current, 'confirmation.recorded', { stepId: step, candidateHash: authority.candidateHash, decision: 'reject' })
       await record(confirmed, 'run.cancelled', { reason: 'author-rejected-motion-drama:' + authority.operationId })
-      await authority.assertCommitAuthority()
+      await authority.assertCommitAuthority(transaction)
     }))
     return
   }

@@ -5227,9 +5227,11 @@ export class McpApplication {
       pending.model = await captureMcpModel(motionDramaStageModelCategoryV1(command.args.stage))
     }
     if (command.name === 'storyforge_motion_candidate_read') {
-      const { requireMcpMotionCandidate } = await import('./motion')
-      const { candidate } = await requireMcpMotionCandidate(await readAuthorizedWorkspace(this.auth), command.args)
-      pending.motion = { stage: candidate.stage, episodeNumber: candidate.episodeNumber, manifestHash: candidate.sourceManifestHash }
+      const { prepareMcpMotionCandidateRead } = await import('./motion')
+      const { candidate, workingDraft, reviewHash } = await prepareMcpMotionCandidateRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motionNativeReviewHash = reviewHash
+      pending.motion = { stage: candidate.stage, episodeNumber: candidate.episodeNumber, manifestHash: candidate.sourceManifestHash,
+        targets: ['#' + command.args.runId, candidate.candidateHash], draft: workingDraft?.text }
     }
     if (command.name === 'storyforge_motion_response_read') {
       const { readMcpMotionResponse } = await import('./motion')
@@ -5249,9 +5251,11 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_motion_candidate_decide') {
       const { previewMcpMotionDecision } = await import('./motion')
-      const { current, payload } = await previewMcpMotionDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      const { current, payload, replaceDownstream, reviewHash } = await previewMcpMotionDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motionNativeReviewHash = reviewHash
       pending.motion = { stage: current.candidate.stage, episodeNumber: current.candidate.episodeNumber, manifestHash: current.candidate.sourceManifestHash,
-        decision: command.args.decision, draft: JSON.stringify(payload, null, 2), recovery: !!command.args.recoverOperationId,
+        targets: ['#' + command.args.runId, current.candidate.candidateHash], decision: command.args.decision,
+        draft: JSON.stringify(payload, null, 2), replaceDownstream, recovery: !!command.args.recoverOperationId,
       }
     }
     if (command.name === 'storyforge_motion_prompt_pack_compile') {
@@ -8240,11 +8244,13 @@ export class McpApplication {
       return { state: 'candidate_ready', result: await restoreMcpMotionCandidate(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_motion_candidate_read') {
-      const { requireMcpMotionCandidate } = await import('./motion')
-      const { metadata, candidate, authorPayload } = await requireMcpMotionCandidate(owner, command.args)
+      const { prepareMcpMotionCandidateRead } = await import('./motion')
+      const { metadata, candidate, authorPayload, workingDraft, reviewHash } = await prepareMcpMotionCandidateRead(owner, command.args)
+      if (reviewHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama candidate or draft changed during disclosure approval.')
       await readAuthorizedWorkspace(this.auth)
-      const blob = new Blob([JSON.stringify({ candidate, authorPayload })], { type: 'application/json' })
+      const blob = new Blob([JSON.stringify({ candidate, authorPayload, ...(command.args.includeWorkingDraft && { workingDraft }) })], { type: 'application/json' })
       return { state: 'completed', result: { ...metadata,
+        ...(workingDraft && { workingDraftHash: workingDraft.draftHash }),
         attachment: await this.attachments.add(blob, 'storyforge-motion-candidate-' + metadata.runId + '.json', this.auth.signal),
       } }
     }
@@ -8258,7 +8264,8 @@ export class McpApplication {
       } }
     }
     if (command.name === 'storyforge_motion_candidate_decide') {
-      return (await import('./motion')).decideMcpMotion(owner, this.auth, command.args, row.id)
+      if (!pending.motionNativeReviewHash) throw mcpUnavailable()
+      return (await import('./motion')).decideMcpMotion(owner, this.auth, command.args, row.id, pending.motionNativeReviewHash)
     }
     if (command.name === 'storyforge_motion_prompt_pack_compile') {
       const { compileMcpMotionPack } = await import('./motion')

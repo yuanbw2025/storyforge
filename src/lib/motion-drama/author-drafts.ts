@@ -7,6 +7,10 @@ export function motionManualDraftKeyV1(stage: MotionDramaPromptStageV1, episodeN
   return `manual:${stage}:${episodeNumber}:${productionRevision}`
 }
 
+export function motionCandidateDraftKeyV1(runId: number) {
+  return `candidate:${runId}`
+}
+
 export function motionInstructionDraftKeyV1(stage: MotionDramaPromptStageV1, episodeNumber: number) {
   return `instruction:${stage}:${episodeNumber}`
 }

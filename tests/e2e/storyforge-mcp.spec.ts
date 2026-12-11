@@ -7065,6 +7065,125 @@ test('MCP compiles and recovers the exact native Seedance profile selected by th
   } finally { await client.close() }
 })
 
+test('MCP adopts the exact motion-drama working draft with author approval and a native backup', async ({ page }) => {
+  test.setTimeout(90_000)
+  const baseUrl = 'https://motion-working-draft.invalid/v1'
+  const model = 'motion-working-draft-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'motion-working-draft-test',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/motion-drama-reference-release.ts'
+    const editingPath = '/storyforge/src/lib/motion-drama/editing.ts'
+    const { createMotionDramaReferenceReleaseFixtureV1 } = await import(fixturePath) as typeof import('../helpers/motion-drama-reference-release')
+    const { motionStageDraft } = await import(editingPath) as typeof import('../../src/lib/motion-drama/editing')
+    const f = await createMotionDramaReferenceReleaseFixtureV1()
+    const studio = await f.snapshot()
+    const outline = motionStageDraft(studio, 'episode-outline', []) as Record<string, unknown>
+    return { scope: f.scope, outline, releaseId: f.release.id, manifest: f.manifest, priorShots: studio.shots.length }
+  })
+  const original = { ...fixture.outline, title: '模型建议的新一集' }
+  let calls = 0
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(original) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 100, total_tokens: 200 } } })
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const before = (await invoke(client, 'motion_status')).result!
+    const start = await invoke(client, 'motion_generate', { requestKey: 'motion-working-draft-generate', stage: 'episode-outline',
+      episodeNumber: 1, adaptationRevision: before.revision, productionRevision: before.productionRevision, manifestHash: before.manifestHash })
+    expect(start.state, JSON.stringify(start)).toBe('awaiting_author')
+    await approve()
+    const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
+    const runId = Number(generated.result?.runId)
+    const { candidateHash } = generated.result?.candidate as { candidateHash: string }
+    const target = { runId, candidateHash }
+    const writeDraft = (title: string) => page.evaluate(async ({ scope, runId, value }) => {
+      const path = '/storyforge/src/lib/motion-drama/author-drafts.ts'
+      const drafts = await import(path) as typeof import('../../src/lib/motion-drama/author-drafts')
+      const raw = JSON.stringify(value, null, 2) + '\n'
+      await drafts.saveMotionAuthorDraft(scope, drafts.motionCandidateDraftKeyV1(runId), raw)
+      return raw
+    }, { scope: fixture.scope, runId, value: { ...original, title } })
+    await writeDraft('作者第一次修改')
+    const readOriginal = await invoke(client, 'motion_candidate_read', { ...target, requestKey: 'motion-working-draft-original' })
+    await approve()
+    const disclosedOriginal = await waitForOperation(client, readOriginal.operationId!, 'completed')
+    const originalFile = await readAndReleaseMcpJson(client, disclosedOriginal.result?.attachment as McpTestAttachment)
+    expect(originalFile.candidate.payload).toEqual(original)
+    expect(originalFile).not.toHaveProperty('workingDraft')
+
+    const staleDisclosure = await invoke(client, 'motion_candidate_read', { ...target, includeWorkingDraft: true, requestKey: 'motion-working-draft-stale-read' })
+    expect(staleDisclosure.state).toBe('awaiting_author')
+    await expect(dialog.getByText('作者第一次修改', { exact: false })).toBeVisible()
+    const second = await writeDraft('作者第二次修改')
+    await approve()
+    await waitForOperation(client, staleDisclosure.operationId!, 'conflict')
+    const disclose = async (requestKey: string, expectedText: string) => {
+      const request = await invoke(client, 'motion_candidate_read', { ...target, requestKey, includeWorkingDraft: true })
+      expect(request.state).toBe('awaiting_author')
+      await approve()
+      const result = await waitForOperation(client, request.operationId!, 'completed')
+      const file = await readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment)
+      expect(file.candidate.payload).toEqual(original)
+      expect(file.workingDraft).toEqual({ text: expectedText, draftHash: result.result?.workingDraftHash })
+      return file.workingDraft.draftHash as string
+    }
+    const secondHash = await disclose('motion-working-draft-second-read', second)
+    const decide = (requestKey: string, fields: Record<string, unknown>) => invoke(client, 'motion_candidate_decide', {
+      ...target, requestKey, decision: 'adopt', ...fields,
+    })
+    expect((await decide('motion-working-draft-missing-rebuild', { workingDraftHash: secondHash })).state).toBe('conflict')
+    expect((await decide('motion-working-draft-missing-hash', { allowReplaceDownstream: true })).state).toBe('conflict')
+    const staleAdoption = await decide('motion-working-draft-stale-adoption', { allowReplaceDownstream: true, workingDraftHash: secondHash })
+    expect(staleAdoption.state).toBe('awaiting_author')
+    const finalTitle = '作者最终确认的新章'
+    const final = await writeDraft(finalTitle)
+    await approve()
+    await waitForOperation(client, staleAdoption.operationId!, 'conflict')
+    expect((await invoke(client, 'motion_status')).result).toMatchObject({ productionRevision: before.productionRevision })
+
+    const finalHash = await disclose('motion-working-draft-final-read', final)
+    const adoption = await decide('motion-working-draft-adoption', { allowReplaceDownstream: true, workingDraftHash: finalHash })
+    expect(adoption.state).toBe('awaiting_author')
+    await expect(dialog.getByText('先备份当前项目', { exact: false })).toBeVisible()
+    await expect(dialog.getByText(finalTitle, { exact: false })).toBeVisible()
+    await approve()
+    const committed = await waitForOperation(client, adoption.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ runId, status: 'completed', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(committed.result)
+    const actual = await page.evaluate(async ({ scope, releaseId }) => {
+      const paths = { db: '/storyforge/src/lib/db/schema.ts', service: '/storyforge/src/lib/motion-drama/service.ts',
+        release: '/storyforge/src/lib/motion-drama/release.ts' }
+      const { db } = await import(paths.db) as typeof import('../../src/lib/db/schema')
+      const { loadMotionDramaStudioV1 } = await import(paths.service) as typeof import('../../src/lib/motion-drama/service')
+      const { readMotionDramaReleaseManifestV1 } = await import(paths.release) as typeof import('../../src/lib/motion-drama/release')
+      const studio = await loadMotionDramaStudioV1(scope)
+      const backups = await db.snapshots.where('projectId').equals(scope.projectId).filter(row => row.label === '漫剧候选重建下游前').toArray()
+      const backup = JSON.parse(backups[0]?.data ?? '{}') as import('../../src/lib/export/json-export').ProjectExportData
+      return { title: studio.episodes[0]?.title, shots: studio.shots.length, scenes: studio.scenes.length,
+        backupCount: backups.length, backupTitle: backup.motionDramaEpisodes?.[0]?.title, backupShots: backup.motionDramaShots?.length,
+        manifest: await readMotionDramaReleaseManifestV1(scope, releaseId) }
+    }, { scope: fixture.scope, releaseId: fixture.releaseId })
+    expect(actual).toEqual({ title: finalTitle, shots: 0, scenes: 0, backupCount: 1, backupTitle: fixture.outline.title,
+      backupShots: fixture.priorShots, manifest: fixture.manifest })
+    expect(calls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP checks native motion-drama media, review decisions and a released reference package', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

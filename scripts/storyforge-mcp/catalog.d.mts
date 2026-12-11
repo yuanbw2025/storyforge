@@ -1033,9 +1033,11 @@ export interface McpToolArguments {
   storyforge_motion_task_get: { runId: number }
   storyforge_motion_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
   storyforge_motion_task_recover: RequestKey & { runId: number; generation: number; lastSequence: number; candidateHash: string }
-  storyforge_motion_candidate_read: RequestKey & { runId: number; candidateHash: string }
+  storyforge_motion_candidate_read: RequestKey & { runId: number; candidateHash: string; includeWorkingDraft?: true }
   storyforge_motion_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
-  storyforge_motion_candidate_decide: McpToolArguments['storyforge_motion_candidate_read'] & { decision: 'adopt' | 'reject'; authorPayload?: string; recoverOperationId?: string }
+  storyforge_motion_candidate_decide: Omit<McpToolArguments['storyforge_motion_candidate_read'], 'includeWorkingDraft'> & {
+    decision: 'adopt' | 'reject'; authorPayload?: string; workingDraftHash?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string
+  }
   storyforge_motion_prompt_pack_compile: McpToolArguments['storyforge_motion_episode_set'] & { provider: MotionProvider; providerProfileId?: string }
   storyforge_motion_prompt_pack_read: RequestKey & { packId: number; contentHash: string }
   storyforge_motion_release_preview: { productionRevision: number; episodeNumbers: number[]; providers: MotionProvider[]; tier: 'prompt-only' | 'reference-ready'; label?: string }

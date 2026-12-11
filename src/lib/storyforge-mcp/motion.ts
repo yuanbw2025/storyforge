@@ -2,12 +2,12 @@ import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { db } from '../db/schema'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { parseMotionDramaCandidatePayloadV1 } from '../motion-drama/contracts'
-import { motionInstructionDraftKeyV1, readMotionAuthorDraft } from '../motion-drama/author-drafts'
+import { motionCandidateDraftKeyV1, motionInstructionDraftKeyV1, readMotionAuthorDraft } from '../motion-drama/author-drafts'
 import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1, listMotionMaterialTasks,
   previewMotionDramaGenerationV1, readMotionCandidateRecoveryV1, readMotionDramaTaskV1, recoverMotionDramaCandidateV1, rejectMotionDramaProfessionalCandidateV1,
   stopWaitingMotionDramaTaskV1,
@@ -15,7 +15,8 @@ import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1
 import { compileMotionDramaPromptPackV1, resolveMotionDramaProviderProfileV1, SEEDANCE_PROVIDER_PROFILE_IDS,
   verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
 import { listMotionDramaReleasesV1, previewMotionDramaReleaseV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../motion-drama/release'
-import { loadMotionDramaStudioV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1, type MotionDramaDraftSnapshotV1 } from '../motion-drama/service'
+import { loadMotionDramaStudioV1, motionDramaRebuildsDownstreamV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1,
+  type MotionDramaDraftSnapshotV1 } from '../motion-drama/service'
 import type { MotionDramaTargetSpecV1 } from '../types'
 import { MOTION_DRAMA_PROVIDER_TARGETS_V1 } from '../types/motion-drama'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -28,7 +29,7 @@ import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_motion_generate']
 type Episode = McpToolArguments['storyforge_motion_episode_set']
-type Candidate = Pick<McpToolArguments['storyforge_motion_candidate_read'], 'runId' | 'candidateHash'>
+type Candidate = McpToolArguments['storyforge_motion_candidate_read']
 type Decide = McpToolArguments['storyforge_motion_candidate_decide']
 type Response = McpToolArguments['storyforge_motion_response_read']
 type Compile = McpToolArguments['storyforge_motion_prompt_pack_compile']
@@ -224,12 +225,27 @@ export async function recoverMcpMotionGeneration(owner: Owner, runId: number) {
   return { state: 'needs_verification' as const, result }
 }
 
-export async function requireMcpMotionCandidate(owner: Owner, args: Candidate) {
+async function requireMcpMotionCandidate(owner: Owner, args: Pick<Candidate, 'runId' | 'candidateHash'>) {
   const detail = await nativeMotionTask(owner, args.runId)
   const candidate = detail.candidate
   if (!candidate) throw mcpUnavailable()
   if (candidate.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'Read the native motion-drama candidate identity.')
   return { ...detail, candidate }
+}
+
+async function readWorkingMotionDraft(owner: Owner, runId: number) {
+  const text = await readMotionAuthorDraft(owner.scope, motionCandidateDraftKeyV1(runId))
+  return text === null ? null : { text, draftHash: await hashCanonicalValue(text) }
+}
+
+export async function prepareMcpMotionCandidateRead(owner: Owner, args: Candidate) {
+  if (args.includeWorkingDraft) await flushPendingEditsV1()
+  const current = await requireMcpMotionCandidate(owner, args)
+  const workingDraft = args.includeWorkingDraft && current.task.status === 'awaiting_confirmation' && !current.task.resuming
+    ? await readWorkingMotionDraft(owner, args.runId) : null
+  const reviewHash = await hashCanonicalValue({ candidateHash: current.candidate.candidateHash,
+    lastSequence: current.task.lastSequence, draftHash: workingDraft?.draftHash })
+  return { ...current, workingDraft, reviewHash }
 }
 
 export async function readMcpMotionResponse(owner: Owner, args: Response) {
@@ -249,28 +265,53 @@ export async function readMcpMotionResponse(owner: Owner, args: Response) {
 }
 
 export async function previewMcpMotionDecision(owner: Owner, input: Decide) {
+  const freshAdoption = input.decision === 'adopt' && !input.recoverOperationId
+  if (freshAdoption) await flushPendingEditsV1()
   const current = await requireMcpMotionCandidate(owner, input)
-  if (input.decision === 'reject' && (input.authorPayload !== undefined || input.recoverOperationId)) {
-    throw new McpActionError('invalid_input', 'Reject a candidate without replacing its draft or resuming an adoption.')
+  const editsDraft = input.authorPayload !== undefined || input.workingDraftHash !== undefined
+  if (input.decision === 'reject' && (editsDraft || input.recoverOperationId || input.allowReplaceDownstream !== undefined)) {
+    throw new McpActionError('invalid_input', 'Reject only the selected candidate and leave its saved draft intact.')
   }
   if (input.recoverOperationId !== undefined) {
     if (current.decisionOperationId !== input.recoverOperationId) throw mcpUnavailable()
-    if (input.authorPayload !== undefined) throw new McpActionError('invalid_input', 'Use the original frozen edited payload for recovery.')
+    if (editsDraft || input.allowReplaceDownstream !== undefined) throw new McpActionError('invalid_input', 'Recover using the original frozen author intent.')
   } else if (!current.task.controlVerified || current.task.stoppedWaiting || current.task.status !== 'awaiting_confirmation' || current.task.candidateState === 'intent') {
     throw new McpActionError('conflict', 'The selected native candidate has advanced or requires recovery.')
   }
-  if (input.decision === 'adopt' && !input.recoverOperationId) {
-    const roots = await motionRoot(owner)
-    if (roots.production.revision !== current.candidate.productionRevision || roots.adaptation.revision !== current.candidate.adaptationRevision) {
+  let replaceDownstream = false
+  let workingDraft: Awaited<ReturnType<typeof readWorkingMotionDraft>> = null
+  let payload: unknown = current.authorPayload ?? current.candidate.payload
+  if (freshAdoption) {
+    const { candidate } = current
+    const studio = await loadMotionDramaStudioV1(owner.scope)
+    if (studio.production.revision !== candidate.productionRevision || studio.adaptation.revision !== candidate.adaptationRevision
+      || studio.production.currentEpisodeNumber !== candidate.episodeNumber || studio.adaptation.activeSourceManifestHash !== candidate.sourceManifestHash
+      || studio.sourceFreshness.status !== 'unchanged') {
       throw new McpActionError('conflict', 'The source or production changed since the selected candidate was generated.')
     }
+    replaceDownstream = motionDramaRebuildsDownstreamV1(studio, candidate.stage, candidate.episodeNumber)
+    if (replaceDownstream && !input.allowReplaceDownstream) {
+      throw new McpActionError('conflict', 'Explicitly approve a downstream rebuild before asking the author to confirm this adoption.')
+    }
+    workingDraft = await readWorkingMotionDraft(owner, input.runId)
+    if (input.workingDraftHash !== undefined && input.authorPayload !== undefined) {
+      throw new McpActionError('invalid_input', 'Choose one adoption source: the saved working draft or a JSON proposal.')
+    }
+    if (input.workingDraftHash !== undefined && workingDraft?.draftHash !== input.workingDraftHash) {
+      throw new McpActionError('conflict', 'Read the current saved motion-drama candidate draft again.')
+    }
+    const proposed = input.authorPayload ?? workingDraft?.text
+    if (proposed !== undefined) {
+      try { payload = parseMotionDramaCandidatePayloadV1(candidate.stage, JSON.parse(proposed)) }
+      catch { throw new McpActionError('invalid_input', 'Use valid JSON for the original motion-drama stage contract.') }
+      if (!editsDraft && canonicalStringify(payload) !== canonicalStringify(candidate.payload)) {
+        throw new McpActionError('conflict', 'Read and explicitly select the author’s saved working draft before adoption.')
+      }
+    }
   }
-  let payload: unknown = current.authorPayload ?? current.candidate.payload
-  if (input.authorPayload !== undefined) {
-    try { payload = parseMotionDramaCandidatePayloadV1(current.candidate.stage, JSON.parse(input.authorPayload)) }
-    catch { throw new McpActionError('invalid_input', 'The edited JSON does not satisfy the native motion-drama stage contract.') }
-  }
-  return { current, payload }
+  const reviewHash = await hashCanonicalValue({ candidateHash: current.candidate.candidateHash, lastSequence: current.task.lastSequence,
+    operationId: input.recoverOperationId, decision: input.decision, payload, draftHash: workingDraft?.draftHash, replaceDownstream })
+  return { current, payload, workingDraft, replaceDownstream, reviewHash }
 }
 
 export async function recoverMcpMotionDecision(owner: Owner, runId: number, operationId: string) {
@@ -283,14 +324,25 @@ export async function recoverMcpMotionDecision(owner: Owner, runId: number, oper
   return undefined
 }
 
-export async function decideMcpMotion(owner: Owner, auth: McpAuthorization, args: Decide, id: string) {
+export async function decideMcpMotion(owner: Owner, auth: McpAuthorization, args: Decide, id: string, reviewHash: string) {
   const reviewed = await previewMcpMotionDecision(owner, args)
+  const changed = () => new McpActionError('conflict', 'The selected motion-drama candidate or draft changed during author review.')
+  if (reviewed.reviewHash !== reviewHash) throw changed()
   const operationId = args.recoverOperationId ?? id
-  const authority = { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
-  if (args.decision === 'adopt') await adoptMotionDramaProfessionalCandidateV1({
-    scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload, authority,
-  })
-  else await rejectMotionDramaProfessionalCandidateV1(owner.scope, args.runId, { ...authority, candidateHash: args.candidateHash })
+  const authority = { operationId, expectedLastSequence: reviewed.current.task.lastSequence,
+    assertCommitAuthority: (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction) }
+  if (args.decision === 'adopt') {
+    if (reviewed.replaceDownstream) await useBackupStore.getState().createSnapshot(owner.scope.projectId, '漫剧候选重建下游前',
+      'manual', owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
+    await adoptMotionDramaProfessionalCandidateV1({ scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload,
+      authority: { ...authority, ...(!args.recoverOperationId && {
+        assertReviewedDraft: async (transaction: Transaction) => {
+          const liveDraft = await readMotionAuthorDraft(owner.scope, motionCandidateDraftKeyV1(args.runId), transaction)
+          if (liveDraft !== (reviewed.workingDraft?.text ?? null)) throw changed()
+        },
+      }) },
+    })
+  } else await rejectMotionDramaProfessionalCandidateV1(owner.scope, args.runId, { ...authority, candidateHash: args.candidateHash })
   const result = await recoverMcpMotionDecision(owner, args.runId, operationId)
   if (!result) throw Error('The original native motion-drama candidate decision could not be verified.')
   return result
