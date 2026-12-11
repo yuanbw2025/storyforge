@@ -19,6 +19,21 @@ export interface Note {
 
 export type NoteColor = 'yellow' | 'blue' | 'green' | 'pink' | 'purple' | 'orange'
 
+export type WorkNoteDetailV1 =
+  | { kind: 'chapter-author'; chapterId: number; title: string; hasText: boolean; expectedRevision: string }
+  | { kind: 'sticky'; noteId: number; chapterId: number | null; color: NoteColor; pinned: boolean;
+      updatedAt: number; hasText: boolean; expectedRevision: string }
+
+export interface WorkNoteOperationReceiptV1 {
+  operationId: string
+  scopeKey: string
+  expiresAt: number
+  result: {
+    change: 'save-chapter-author' | 'create-sticky' | 'update-sticky' | 'delete-sticky'
+    note: WorkNoteDetailV1
+  }
+}
+
 export const NOTE_COLORS: Record<NoteColor, { bg: string; text: string; label: string }> = {
   yellow: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-800 dark:text-yellow-200', label: '黄色' },
   blue:   { bg: 'bg-blue-100 dark:bg-blue-900/30',     text: 'text-blue-800 dark:text-blue-200',     label: '蓝色' },

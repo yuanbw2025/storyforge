@@ -22,6 +22,7 @@ import {
   STORYFORGE_STORES_V18,
   STORYFORGE_STORES_V19,
   STORYFORGE_STORES_V20,
+  STORYFORGE_STORES_V21,
 } from '../../src/lib/db/schema'
 import {
   assertCurrentSchemaDefinition,
@@ -29,12 +30,12 @@ import {
   REQUIRED_TABLES,
 } from '../../src/lib/db/ensure-schema'
 
-describe('CURRENT-SCHEMA · additive migration to v21', () => {
-  it('v11 snapshot is unchanged and v21 adds twelve empty stores', async () => {
+describe('CURRENT-SCHEMA · additive migration to v22', () => {
+  it('v11 snapshot is unchanged and v22 adds thirteen empty stores', async () => {
     expect(Object.keys(STORYFORGE_STORES_V11)).toHaveLength(128)
     expect(Object.keys(STORYFORGE_STORES).filter(key => !(key in STORYFORGE_STORES_V11)).sort()).toEqual([
       'ttrpgNarrativeMemories', 'worldNarrativeIndexCaches', 'worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets',
-      'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts',
+      'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts', 'workNoteOperationReceipts',
     ].sort())
     const name = `memory-v11-upgrade-${crypto.randomUUID()}`
     const old = new Dexie(name)
@@ -63,9 +64,9 @@ describe('CURRENT-SCHEMA · additive migration to v21', () => {
 
   afterEach(() => db.close())
 
-  it('数据库使用独立当前命名空间和 v21 schema', () => {
+  it('数据库使用独立当前命名空间和 v22 schema', () => {
     expect(STORYFORGE_DATABASE_NAME).toBe('storyforge-core')
-    expect(STORYFORGE_SCHEMA_VERSION).toBe(21)
+    expect(STORYFORGE_SCHEMA_VERSION).toBe(22)
     expect(db.name).toBe(STORYFORGE_DATABASE_NAME)
     expect(db.verno).toBe(STORYFORGE_SCHEMA_VERSION)
   })
@@ -89,7 +90,8 @@ describe('CURRENT-SCHEMA · additive migration to v21', () => {
       expect(Object.keys(STORYFORGE_STORES_V18).filter(key => !(key in STORYFORGE_STORES_V17))).toEqual(['worldWorkSelectionReceipts'])
       expect(Object.keys(STORYFORGE_STORES_V19).filter(key => !(key in STORYFORGE_STORES_V18))).toEqual(['extensionScopeActionReceipts'])
       expect(Object.keys(STORYFORGE_STORES_V20).filter(key => !(key in STORYFORGE_STORES_V19))).toEqual(['codexRunOperationReceipts'])
-      expect(Object.keys(STORYFORGE_STORES).filter(key => !(key in STORYFORGE_STORES_V20))).toEqual(['usageClearReceipts'])
+      expect(Object.keys(STORYFORGE_STORES_V21).filter(key => !(key in STORYFORGE_STORES_V20))).toEqual(['usageClearReceipts'])
+      expect(Object.keys(STORYFORGE_STORES).filter(key => !(key in STORYFORGE_STORES_V21))).toEqual(['workNoteOperationReceipts'])
     } finally { upgraded.close(); await upgraded.delete() }
   })
 
@@ -138,6 +140,28 @@ describe('CURRENT-SCHEMA · additive migration to v21', () => {
       expect(await upgraded.aiUsageLog.get(usageId)).toEqual({ ...usage, id: usageId })
       expect(await upgraded.codexRunOperationReceipts.get(prior.operationId)).toEqual(prior)
       expect(await upgraded.usageClearReceipts.count()).toBe(0)
+    } finally { upgraded.close(); await upgraded.delete() }
+  })
+
+  it('v21 preserves exact chapter notes, sticky notes and existing local receipts', async () => {
+    const name = `work-note-receipts-v21-${crypto.randomUUID()}`
+    const old = new Dexie(name)
+    old.version(21).stores(STORYFORGE_STORES_V21)
+    await old.open()
+    const chapter = { projectId: 1, workId: 2, content: '<p>原稿</p>', notes: '作者笔记\r\n尾部  ' }
+    const chapterId = await old.table('chapters').add(chapter)
+    const note = { projectId: 1, workId: 2, chapterId, color: 'blue', pinned: true, content: '便签🌨️', createdAt: 31, updatedAt: 37 }
+    const noteId = await old.table('notes').add(note)
+    const prior = { operationId: 'original-usage-clear', expiresAt: 39 }
+    await old.table('usageClearReceipts').add(prior)
+    old.close()
+    const upgraded = new StoryForgeDB(name)
+    try {
+      await upgraded.open()
+      expect(await upgraded.chapters.get(chapterId)).toEqual({ ...chapter, id: chapterId })
+      expect(await upgraded.notes.get(noteId)).toEqual({ ...note, id: noteId })
+      expect(await upgraded.usageClearReceipts.get(prior.operationId)).toEqual(prior)
+      expect(await upgraded.workNoteOperationReceipts.count()).toBe(0)
     } finally { upgraded.close(); await upgraded.delete() }
   })
 
@@ -323,7 +347,7 @@ describe('CURRENT-SCHEMA · additive migration to v21', () => {
     if (typeof id !== 'number') throw new Error('migration fixture requires a numeric Work primary key')
     const original=await old.table('works').get(id);old.close()
     const current=new StoryForgeDB(name)
-    try{await current.open();expect(await current.works.get(id)).toEqual(original);expect(await current.avgAuthoringDrafts.count()).toBe(0);expect(await current.avgDraftMedia.count()).toBe(0);expect(Object.keys(STORYFORGE_STORES).filter(k=>!(k in STORYFORGE_STORES_V6)).sort()).toEqual(['aiTownAuthoringDrafts','avgAuthoringDrafts','avgDraftMedia','chatAuthoringDrafts','ttrpgAuthoringDrafts','extensionPackages','extensionProfiles','extensionRecords','extensionContracts','extensionOperations','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts'].sort())}finally{current.close();await current.delete()}
+    try{await current.open();expect(await current.works.get(id)).toEqual(original);expect(await current.avgAuthoringDrafts.count()).toBe(0);expect(await current.avgDraftMedia.count()).toBe(0);expect(Object.keys(STORYFORGE_STORES).filter(k=>!(k in STORYFORGE_STORES_V6)).sort()).toEqual(['aiTownAuthoringDrafts','avgAuthoringDrafts','avgDraftMedia','chatAuthoringDrafts','ttrpgAuthoringDrafts','extensionPackages','extensionProfiles','extensionRecords','extensionContracts','extensionOperations','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts', 'workNoteOperationReceipts'].sort())}finally{current.close();await current.delete()}
   })
 
 })
@@ -340,7 +364,7 @@ it('v7 upgrades preserve author data and Brief revisions while allowing repeated
     await current.open();
     expect(await current.works.get(id as number)).toMatchObject(original);
     expect(await current.ttrpgAuthoringDrafts.count()).toBe(0);
-    expect(Object.keys(STORYFORGE_STORES).filter(k => !(k in STORYFORGE_STORES_V7)).sort()).toEqual(['ttrpgAuthoringDrafts','aiTownAuthoringDrafts','chatAuthoringDrafts','extensionPackages','extensionProfiles','extensionRecords','extensionContracts','extensionOperations','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts'].sort());
+    expect(Object.keys(STORYFORGE_STORES).filter(k => !(k in STORYFORGE_STORES_V7)).sort()).toEqual(['ttrpgAuthoringDrafts','aiTownAuthoringDrafts','chatAuthoringDrafts','extensionPackages','extensionProfiles','extensionRecords','extensionContracts','extensionOperations','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts', 'workNoteOperationReceipts'].sort());
     expect(await current.productProductionBriefs.get(briefId as number)).toEqual({ ...brief, id: briefId });
     await current.table('productProductionBriefs').add({ ...brief, id: undefined, revision: 2, authorizedAt: null });
     await expect(current.table('productProductionBriefs').add({ ...brief, id: undefined, revision: 2, briefHash: 'other' })).rejects.toThrow();
@@ -352,7 +376,7 @@ it('v8 → current adds registered stores and preserves existing work/runtime da
  const name='town-v8-migration';const old=new Dexie(name);old.version(8).stores(STORYFORGE_STORES_V8);await old.open();
  const work={projectId:1,worldId:1,kind:'ttrpg',title:'已有作品',novelProfile:null};const id=await old.table('works').add(work);
  const session={projectId:1,worldId:1,workId:id,kind:'ai-town',title:'旧存档',stateJson:'{"keep":true}'};const sid=await old.table('productRuntimeSessions').add(session);old.close();
- const current=new StoryForgeDB(name);try{await current.open();expect(await current.works.get(id as number)).toEqual({...work,id});expect(await current.productRuntimeSessions.get(sid as number)).toEqual({...session,id:sid});expect(await current.aiTownAuthoringDrafts.count()).toBe(0);expect(Object.keys(STORYFORGE_STORES).filter(k=>!(k in STORYFORGE_STORES_V8)).sort()).toEqual(['aiTownAuthoringDrafts','chatAuthoringDrafts','extensionPackages','extensionProfiles','extensionRecords','extensionContracts','extensionOperations','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts'].sort());}finally{current.close();await current.delete();}
+ const current=new StoryForgeDB(name);try{await current.open();expect(await current.works.get(id as number)).toEqual({...work,id});expect(await current.productRuntimeSessions.get(sid as number)).toEqual({...session,id:sid});expect(await current.aiTownAuthoringDrafts.count()).toBe(0);expect(Object.keys(STORYFORGE_STORES).filter(k=>!(k in STORYFORGE_STORES_V8)).sort()).toEqual(['aiTownAuthoringDrafts','chatAuthoringDrafts','extensionPackages','extensionProfiles','extensionRecords','extensionContracts','extensionOperations','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts', 'workNoteOperationReceipts'].sort());}finally{current.close();await current.delete();}
 });
 it('v7 upgrade preserves AVG drafts and adds an empty character chat store',async()=>{const name=`chat-migration-${crypto.randomUUID()}`;const old=new Dexie(name);old.version(7).stores(STORYFORGE_STORES_V7);await old.open();await old.table('avgAuthoringDrafts').add({projectId:1,worldId:1,workId:1,settingsJson:'preserve-original-bytes'});old.close();const next=new StoryForgeDB(name);try{await next.open();expect((await next.avgAuthoringDrafts.toArray())[0].settingsJson).toBe('preserve-original-bytes');expect(await next.chatAuthoringDrafts.count()).toBe(0)}finally{next.close();await next.delete()}})
 
@@ -389,7 +413,7 @@ it('v10 upgrades add plugin, memory and rebuildable cache tables, preserving man
     expect(await current.chapters.get(1)).toEqual(chapter)
     expect(await current.creationReleases.get(1)).toEqual(release)
     const added = Object.keys(STORYFORGE_STORES).filter(key=>!(key in STORYFORGE_STORES_V10)).sort()
-    expect(added).toEqual(['extensionContracts','extensionOperations','extensionPackages','extensionProfiles','extensionRecords','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts'].sort())
+    expect(added).toEqual(['extensionContracts','extensionOperations','extensionPackages','extensionProfiles','extensionRecords','ttrpgNarrativeMemories','worldNarrativeIndexCaches','worldSourceReceipts', 'workCoverDrafts', 'workCoverAssets', 'workCoverAdoptions', 'workCoverResponseBuffers', 'workspaceDeletionReceipts', 'worldWorkSelectionReceipts', 'extensionScopeActionReceipts', 'codexRunOperationReceipts', 'usageClearReceipts', 'workNoteOperationReceipts'].sort())
     for (const table of added) expect(await current.table(table).count()).toBe(0)
   } finally { current.close(); await current.delete() }
 })
