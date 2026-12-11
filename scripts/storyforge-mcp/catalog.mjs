@@ -494,6 +494,30 @@ const creatorMediaPlan = { productionId: id, buildId: id, mediaRequirementsHash:
     providerBoundAt: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() }),
 ]) }
 const tabletopReadHead = { sessionId: id, ...runtimeSaveHead, viewerKey: tabletopCoordinate }
+const scriptedTableHead = { sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash, rosterHash: hash }
+const scriptedHumanSeat = z.strictObject({ role: z.enum(['player', 'host']), viewerKey: tabletopCoordinate })
+const scriptedSeatSettings = z.strictObject({
+  controller: z.enum(['human', 'ai', 'hybrid', 'vacant']).optional(),
+  assignmentState: z.enum(['assigned', 'claimed', 'vacant', 'left']).optional(),
+  activation: z.enum(['manual', 'initiative', 'natural', 'pooled']).optional(),
+  substitutionPolicy: z.enum(['never', 'with-owner-consent', 'automatic-after-timeout']).optional(),
+  consent: z.strictObject({ aiIdentityDisclosed: z.boolean(), aiAdviceAllowed: z.boolean(), aiSubstitutionAllowed: z.boolean(),
+    pvpAllowed: z.boolean(), characterDeathAllowed: z.boolean(), sessionLoggingAllowed: z.boolean(),
+    generatedPortraitAllowed: z.boolean(), publicSharingAllowed: z.boolean() }).partial().refine(value => Object.keys(value).length > 0).optional(),
+}).refine(value => Object.keys(value).length > 0)
+const scriptedTableChange = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('configure-seat'), seatKey: tabletopCoordinate, expectedRevision: runtimeSaveHead.baseSequence, settings: scriptedSeatSettings }),
+  z.strictObject({ kind: z.literal('session-zero'), acceptedItemKeys: z.array(tabletopCoordinate).min(1).max(100),
+    characterKeys: z.array(tabletopCoordinate).min(1).max(100) }),
+  z.strictObject({ kind: z.literal('scene-open'), sceneKey: tabletopCoordinate }),
+  z.strictObject({ kind: z.literal('action'), actorKey: tabletopCoordinate, actionKey: tabletopCoordinate.nullable(), targetKey: tabletopCoordinate.nullable(),
+    text: z.string().trim().min(1).max(2000) }),
+  z.strictObject({ kind: z.literal('respond'), actionSequence: id, actionReceiptKey: tabletopCoordinate,
+    response: z.enum(['speak', 'act-narratively', 'decline']), audience: z.enum(['party', 'gm-only']), text: z.string().trim().max(2000).optional() }),
+  z.strictObject({ kind: z.literal('choose-consequence'), choiceKey: tabletopCoordinate, effectKey: tabletopCoordinate }),
+  z.strictObject({ kind: z.literal('safety'), status: z.enum(['active', 'paused']), reason: z.string().trim().max(2000).optional() }),
+  z.strictObject({ kind: z.literal('ending'), endingKey: tabletopCoordinate }),
+])
 const tabletopStageEffect = { ...tabletopReadHead, owner: z.enum(['pressure', 'situations', 'stage']),
   operationKey: tabletopCoordinate, cycleKey: tabletopCoordinate, workKey: tabletopCoordinate }
 const tabletopStageEffectRequest = z.strictObject({
@@ -4308,6 +4332,16 @@ const registry = Object.freeze({
   storyforge_ttrpg_player_open: tool(author, 'Open an exact existing local tabletop',
     'Ask the author to open the native tabletop in the connected StoryForge window. Use the bound source hash and event head from storyforge_product_runtime_get. The tabletop keeps its own player and host identity confirmation.',
     { requestKey, sessionId: id, ...runtimeSaveHead, runtimeSourceHash: hash }, { destructiveHint: false }),
+  storyforge_ttrpg_scripted_table_catalog: tool(workspace, 'Read the native scripted tabletop agreement and seats',
+    'Read the exact saved revision, frozen Session Zero agreement, roster, and current safety state. Seat-specific material needs a separate read.',
+    { sessionId: id }, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_table_read: tool(workspace, 'Disclose a native scripted tabletop view',
+    'After author confirmation, read the native projection for the selected human seat or public spectator. Includes the applicable actions and route choices at the exact saved revision.',
+    { requestKey, ...scriptedTableHead, viewer: z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('spectator') })]) }, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_table_change: tool(author, 'Perform a native scripted tabletop operation',
+    'Ask for the exact table setup or human seat decision. Supports seating, Session Zero, scenes, deterministic actions, human responses, consequences, safety, and endings. Returns the native commit receipt and seat-visible outcome.',
+    { requestKey, ...scriptedTableHead, seat: z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('owner') })]),
+      change: scriptedTableChange }, { destructiveHint: false }),
   storyforge_ttrpg_open_table_catalog: tool(workspace, 'Read the available native open tabletop seats',
     'Read the open table title, current save head and names of native seats without selecting a player or host view.',
     { sessionId: id }, { readOnlyHint: true }),
@@ -4718,6 +4752,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_community_work_', mapProducts],
   ['storyforge_community_lfg_prepare_room', ['upper.ttrpg']],
   ['storyforge_ttrpg_player_', ['world-engine', 'upper.ttrpg']],
+  ['storyforge_ttrpg_scripted_', ['world-engine', 'upper.ttrpg']],
   ['storyforge_ttrpg_production_original_', ['upper.ttrpg']],
   ['storyforge_ttrpg_production_revision_', ['upper.ttrpg']],
   ['storyforge_ttrpg_online_room_', ['upper.ttrpg']],

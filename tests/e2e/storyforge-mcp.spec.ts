@@ -28576,6 +28576,190 @@ test('MCP consumes only the approved native chat draft and applies a classic fix
   } finally { await client.close() }
 })
 
+test('MCP plays the native scripted tabletop with confirmed seats, rule receipts and private responses', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const privateGoal = '第二位真人角色的专属隐情。'
+  const secret = '这条回应只给主持人。'
+  const fixture = await page.evaluate(async privateGoal => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [worlds, packages, builds] = await Promise.all([
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
+      load<typeof import('../helpers/current-ttrpg-runtime-package')>('/storyforge/tests/helpers/current-ttrpg-runtime-package.ts'),
+      load<typeof import('../helpers/current-product-build')>('/storyforge/tests/helpers/current-product-build.ts'),
+    ])
+    const title = '原生剧本跑团双真人验收'
+    const { scope, release: savedRelease } = await worlds.seedCurrentProductWorld(title)
+    const worldRelease = { ...savedRelease, id: savedRelease.id! }
+    const sourceCatalog = await worlds.loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: worldRelease.id, productType: 'ttrpg' })
+    const runtimePackage = await packages.createCurrentTtrpgRuntimePackageFixture({ scope, worldRelease, sourceCatalog,
+      title, playerController: 'human', gmMode: 'human', seats: ['林舟', '顾遥'].map((name, index) => ({
+        seatKey: `player.${index + 1}`, label: name, role: 'player', controller: 'human', characterMode: 'quick-card',
+        characterName: name, sourceCharacterResourceKey: null, rankTier: 'B', privateGoal: index ? privateGoal : '找出失踪船队。',
+      })) })
+    const campaign = runtimePackage.ttrpg!.campaign
+    const characters = campaign.characterTemplates.filter(row => row.role === 'player').map(row => row.characterKey)
+    campaign.scenes.find(row => row.sceneKey === campaign.openingSceneKey)!.participantKeys = characters
+    const reachableEnding = campaign.endings[0]
+    reachableEnding.trigger.requiredConclusionKeys = []
+    reachableEnding.trigger.forbiddenConclusionKeys = []
+    const { session } = await builds.seedCurrentProductBuild({ scope, worldRelease, runtimePackage, title })
+    return { sessionId: session.id!, projectId: scope.projectId, characters }
+  }, privateGoal)
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = async (pending: ToolResponse, state = 'committed') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  type Read = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_ttrpg_scripted_table_read']
+  type Change = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_ttrpg_scripted_table_change']
+  type Seat = { seatKey: string; viewerKey: string; role: 'host' | 'player'; actorKey: string; revision: number }
+  const loadTable = async () => {
+    const response = await invoke(client, 'ttrpg_scripted_table_catalog', { sessionId: fixture.sessionId })
+    expect(response.state, JSON.stringify(response)).toBe('available')
+    const { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash } = response.result as Read
+    const { seats, requiredItemKeys, openingSceneKey } = response.result as { seats: Seat[]; requiredItemKeys: string[]; openingSceneKey: string }
+    return { head: { sessionId, baseSequence, baseStateHash, runtimeSourceHash, rosterHash }, seats, requiredItemKeys, openingSceneKey }
+  }
+  try {
+    let table = await loadTable()
+    const first = table.seats.find(row => row.actorKey === fixture.characters[0])!
+    const host = { role: 'host', viewerKey: table.seats.find(row => row.role === 'host')!.viewerKey } as const
+    const owner = { role: 'owner' } as const
+    const playAs = ({ viewerKey }: Seat) => ({ role: 'player' as const, viewerKey })
+    const change = (key: string, seat: Change['seat'], change: Change['change']) => invoke(client, 'ttrpg_scripted_table_change',
+      { ...table.head, requestKey: key, seat, change })
+    const askRead = (key: string, viewer: Read['viewer']) => invoke(client, 'ttrpg_scripted_table_read', { ...table.head, requestKey: key, viewer })
+    const read = async (key: string, viewer: Read['viewer']) => {
+      const result = await approve(await askRead(key, viewer), 'completed')
+      return readAndReleaseMcpJson(client, result.result!.attachment as McpTestAttachment)
+    }
+    expect((await askRead('refuse-before-session-zero', playAs(first))).state).toBe('not_available')
+    const configure = { kind: 'configure-seat', seatKey: first.seatKey, expectedRevision: first.revision,
+      settings: { assignmentState: 'claimed', consent: { sessionLoggingAllowed: false } } } as const
+    expect((await change('owner-cannot-consent-for-player', owner, configure)).state).toBe('invalid_input')
+    const zero = { kind: 'session-zero', acceptedItemKeys: table.requiredItemKeys, characterKeys: fixture.characters } as const
+    const staleZero = await change('outdated-roster-session-zero', owner, zero)
+    expect(staleZero.state, JSON.stringify(staleZero)).toBe('awaiting_author')
+    await page.evaluate(async ({ sessionId, actor }) => {
+      const path = '/storyforge/src/lib/ttrpg/participants.ts'
+      const { configureTtrpgSessionParticipantV2 } = await import(path) as typeof import('../../src/lib/ttrpg/participants')
+      await configureTtrpgSessionParticipantV2({ sessionId, seatKey: actor.seatKey, expectedRevision: actor.revision,
+        commandId: 'native-chair-preference', requestedByViewerKey: actor.viewerKey, consent: { sessionLoggingAllowed: true } })
+    }, { sessionId: fixture.sessionId, actor: first })
+    await approve(staleZero, 'conflict')
+    const newTable = await loadTable()
+    expect(newTable.head).toMatchObject({ baseSequence: table.head.baseSequence, baseStateHash: table.head.baseStateHash })
+    expect(newTable.head.rosterHash).not.toBe(table.head.rosterHash)
+    table = newTable
+    const configureRequest = await change('claim-own-seat', playAs(first), { ...configure,
+      expectedRevision: table.seats.find(row => row.seatKey === first.seatKey)!.revision })
+    const configured = await approve(configureRequest)
+    expect(configured.result?.seat).toMatchObject({ viewerKey: first.viewerKey, assignmentState: 'claimed' })
+    expect(configured.result?.seat).toHaveProperty('consent', { sessionLoggingAllowed: false })
+    await simulateMcpReplyLoss(page, configureRequest.operationId!)
+    expect((await waitForOperation(client, configureRequest.operationId!, 'committed')).result).toEqual(configured.result)
+    table = await loadTable()
+    const opened = await approve(await change('accept-exact-scripted-session-zero', host, zero))
+    expect(opened.result).toMatchObject({ eventType: 'ttrpg.session-zero.completed', head: { sessionZeroComplete: true } })
+    table = await loadTable()
+    expect((await askRead('refuse-role-substitution', { role: 'player', viewerKey: host.viewerKey })).state).toBe('not_available')
+    const scene = await approve(await change('open-frozen-scripted-first-scene', host, { kind: 'scene-open', sceneKey: table.openingSceneKey }))
+    expect(scene.result).toMatchObject({ eventType: 'ttrpg.scene.opened', scene: { sceneKey: table.openingSceneKey } })
+    table = await loadTable()
+    const hostView = await read('disclose-actual-host', host)
+    expect(JSON.stringify(hostView.view.actors)).toContain(privateGoal)
+    const active = table.seats.find(row => row.actorKey === hostView.view.turn.activeActorKey)!
+    const other = table.seats.find(row => row.role === 'player' && row.actorKey !== active.actorKey)!
+    const action = { kind: 'action', actorKey: active.actorKey, actionKey: 'investigate', targetKey: null, text: '检查灯座留下的潮痕。' } as const
+    expect((await change('refuse-another-player-action', playAs(other), action)).state).toBe('not_available')
+    const paused = await approve(await change('pause-exact-scripted-table', playAs(active), { kind: 'safety', status: 'paused', reason: '先处理安全约定。' }))
+    expect(paused.result).toMatchObject({ eventType: 'ttrpg.safety.changed', head: { safetyStatus: 'paused' } })
+    table = await loadTable()
+    expect((await change('rule-does-not-run-while-paused', playAs(active), action)).state).toBe('conflict')
+    await approve(await change('resume-exact-scripted-table', host, { kind: 'safety', status: 'active' }))
+    table = await loadTable()
+    const rejected = await page.evaluate(async ({ head, active, action }) => {
+      const path = '/storyforge/src/lib/ttrpg/runtime-api.ts'
+      const { submitTtrpgActionIntentV2, readProductRuntimeStateVersion } = await import(path) as typeof import('../../src/lib/ttrpg/runtime-api')
+      try {
+        await submitTtrpgActionIntentV2({ ...head, commandId: 'native-approval-expired-before-write', intentKey: 'expired',
+          actorKey: active.actorKey, rawInput: action.text, actionKey: action.actionKey, targetKey: action.targetKey,
+          submittedBy: { role: 'player', viewerKey: active.viewerKey },
+          assertCurrentCommit: async () => { throw new Error('approval expired at native write') } })
+        return null
+      } catch (error) {
+        return { message: (error as Error).message, version: await readProductRuntimeStateVersion(head.sessionId) }
+      }
+    }, { head: table.head, active, action })
+    expect(rejected).toMatchObject({ message: 'approval expired at native write', version: { sequence: table.head.baseSequence, stateHash: table.head.baseStateHash } })
+    const pendingAction = await change('resolve-exact-scripted-rule', playAs(active), action)
+    const resolved = await approve(pendingAction)
+    expect(resolved.result).toMatchObject({ eventType: 'ttrpg.rule.action.resolved',
+      outcome: [expect.objectContaining({ actionKey: action.actionKey, actorKey: active.actorKey })] })
+    table = await loadTable()
+    const observer = await read('read-observer-response-window', playAs(other))
+    const window = observer.view.pendingHumanResponses.find((item: { actionSequence: number }) => item.actionSequence === resolved.result?.eventSequence)
+    expect(window).toBeDefined()
+    const response = await approve(await change('record-exact-private-response', playAs(other), { kind: 'respond', actionSequence: window.actionSequence,
+      actionReceiptKey: window.actionReceiptKey, response: 'speak', audience: 'gm-only', text: secret }))
+    expect(response.result).toMatchObject({ eventType: 'ttrpg.human-response.recorded', outcome: [expect.objectContaining({ audience: 'gm-only', text: secret })] })
+    table = await loadTable()
+    expect(JSON.stringify(await read('original-response-for-host', host))).toContain(secret)
+    expect(JSON.stringify(await read('private-response-filtered-for-other-player', playAs(active)))).not.toContain(secret)
+    const publicView = JSON.stringify(await read('spectator-cannot-see-private-material', { role: 'spectator' }))
+    expect(publicView).not.toContain(secret)
+    expect(publicView).not.toContain(privateGoal)
+    await simulateMcpReplyLoss(page, pendingAction.operationId!)
+    const recovered = await waitForOperation(client, pendingAction.operationId!, 'committed')
+    expect(recovered.result).toMatchObject({ commandId: resolved.result?.commandId, eventSequence: resolved.result?.eventSequence,
+      outcome: resolved.result?.outcome, head: table.head })
+    expect((await loadTable()).head).toEqual(table.head)
+
+    await page.evaluate(async ({ head, active, host, actionSequence }) => {
+      const path = '/storyforge/src/lib/ttrpg/runtime-api.ts'
+      const { proposeTtrpgEffectChoiceV2, readProductRuntimeState } = await import(path) as typeof import('../../src/lib/ttrpg/runtime-api')
+      const state = await readProductRuntimeState(head.sessionId)
+      const action = state.ttrpg!.product!.actionHistory.find(item => item.eventSequence === actionSequence)!
+      const commandId = 'native-consequence-proposal'
+      await proposeTtrpgEffectChoiceV2({ ...head, commandId, actionSequence, gmKey: host.viewerKey, ownerActorKey: active.actorKey,
+        plan: { schema: 'storyforge.ttrpg-effect-plan', version: 2, planKey: 'choice.harbor', sourceEventId: `event.${actionSequence}`,
+          degree: action.outcome === 'automatic' ? 'success' : action.outcome, ruleRef: action.actionKey, reason: '承担调查带来的后果。',
+          audience: `actor:${active.actorKey}`, idempotencyKey: commandId, status: 'pending-choice',
+          effects: ['debt', 'reputation'].map(operation => ({ effectKey: `effect.${operation}`, family: 'social',
+            operation: operation as 'debt' | 'reputation', targetRef: active.actorKey, socialKey: 'dockers', amount: 1 })) } })
+    }, { head: table.head, active, host, actionSequence: resolved.result?.eventSequence as number })
+    table = await loadTable()
+    const consequence = { kind: 'choose-consequence', choiceKey: 'choice.harbor', effectKey: 'effect.debt' } as const
+    expect((await change('host-cannot-choose-for-human', host, consequence)).state).toBe('not_available')
+    const chosen = await approve(await change('confirm-one-private-consequence', playAs(active), consequence))
+    expect(chosen.result).toMatchObject({ eventType: 'ttrpg.effects.applied', outcome: [expect.objectContaining({
+      transitions: [expect.objectContaining({ effectKey: consequence.effectKey, targetRef: active.actorKey })],
+    })] })
+    table = await loadTable()
+    const moved = await approve(await change('move-to-next-scripted-scene', host, { kind: 'scene-open', sceneKey: 'crossroads' }))
+    expect(moved.result).toMatchObject({ eventType: 'ttrpg.scene.opened', scene: { sceneKey: 'crossroads' },
+      checkpoint: { throughSequence: table.head.baseSequence, checkpointHash: table.head.baseStateHash } })
+    table = await loadTable()
+    const crossroads = await read('disclose-accessible-native-routes', host)
+    const terminal = crossroads.routes.nextScenes[0]
+    await approve(await change('move-to-scripted-ending', host, { kind: 'scene-open', sceneKey: terminal.sceneKey }))
+    table = await loadTable()
+    const terminalView = await read('disclose-available-native-ending', host)
+    const ending = terminalView.routes.endings[0]
+    const ended = await approve(await change('confirm-exact-native-ending', host, { kind: 'ending', endingKey: ending.endingKey }))
+    expect(ended.result).toMatchObject({ eventType: 'ttrpg.campaign.ended', ending: { title: ending.title, epilogue: expect.any(String) },
+      checkpoint: { throughSequence: table.head.baseSequence, checkpointHash: table.head.baseStateHash } })
+    await test.info().attach('Native scripted tabletop receipts', { contentType: 'application/json', body: JSON.stringify({
+      configured: configured.result, opened: opened.result, scene: scene.result, paused: paused.result,
+      action: resolved.result, response: response.result, recovered: recovered.result, chosen: chosen.result, moved: moved.result, ended: ended.result,
+    }) })
+  } finally { await client.close() }
+})
+
 test('MCP opens exact native scripted and open tabletop saves while preserving seat confirmation', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

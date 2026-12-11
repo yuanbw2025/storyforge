@@ -18,6 +18,7 @@ import type { CultivationStage } from '../../src/lib/types/cultivation'
 import type { WorldGroup, WorldGroupLink } from '../../src/lib/types/world-group'
 import type { TtrpgOpenTableMessageRequestV1 } from '../../src/lib/ttrpg/open-table-conversation'
 import type { TtrpgOpenRuleRequestV1 } from '../../src/lib/ttrpg/open-rule-request-contract'
+import type { TtrpgSessionConsentPolicyV2, TtrpgSessionParticipantRecordV2 } from '../../src/lib/types/ttrpg-product'
 import type { Foreshadow } from '../../src/lib/types/foreshadow'
 import type { KnowledgeAction, KnowledgeEventStatus } from '../../src/lib/types/knowledge-ledger'
 import type { StateField } from '../../src/lib/types/state-card'
@@ -64,6 +65,19 @@ export type McpBuiltinExampleId = 'mist-harbor-avg' | 'mist-harbor-adventure' | 
 type InventoryExtractionRange = { mode: 'all' } | { mode: 'range'; startOrdinal: number; endOrdinal: number }
 type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
 type RuntimePlayerOpen = RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
+type ScriptedTableHead = RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; rosterHash: string }
+type ScriptedTableHuman = { role: 'player' | 'host'; viewerKey: string }
+type ScriptedTableChange =
+  { kind: 'configure-seat'; seatKey: string; expectedRevision: number;
+    settings: Partial<Pick<TtrpgSessionParticipantRecordV2, 'controller' | 'assignmentState' | 'activation' | 'substitutionPolicy'>> &
+      { consent?: Partial<Omit<TtrpgSessionConsentPolicyV2, 'safetyBoundariesAccepted'>> } }
+  | { kind: 'session-zero'; acceptedItemKeys: string[]; characterKeys: string[] }
+  | { kind: 'scene-open'; sceneKey: string }
+  | { kind: 'action'; actorKey: string; actionKey: string | null; targetKey: string | null; text: string }
+  | { kind: 'respond'; actionSequence: number; actionReceiptKey: string; response: 'speak' | 'act-narratively' | 'decline'; audience: 'party' | 'gm-only'; text?: string }
+  | { kind: 'choose-consequence'; choiceKey: string; effectKey: string }
+  | { kind: 'safety'; status: 'active' | 'paused'; reason?: string }
+  | { kind: 'ending'; endingKey: string }
 type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }
 type PowerRecord = { table: PowerAuthoringTargetV1['table']; worldGroupId?: number }
 type CharacterLifecycleCandidateRef = RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
@@ -1568,6 +1582,9 @@ export interface McpToolArguments {
       | { kind: 'speak'; messageId: string; sourceHash: string } }
   storyforge_chat_player_voice_transcript_read: RequestKey & RuntimeSaveHead & { sessionId: number; expectedRevision: string; transcriptHash: string }
   storyforge_ttrpg_player_open: RuntimePlayerOpen
+  storyforge_ttrpg_scripted_table_catalog: { sessionId: number }
+  storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'spectator' } }
+  storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }

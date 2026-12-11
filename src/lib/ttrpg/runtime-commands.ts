@@ -425,6 +425,7 @@ async function appendFormalTtrpgCommand(
       session: ProductRuntimeSession;
       state: ProductRuntimeState;
       event: ProductRuntimeEvent;
+      participants: import("../types").TtrpgSessionParticipantRecordV2[];
       rulePack: ReturnType<typeof parseRulePackV1>;
       campaign: TtrpgCampaignContentV1 | import("./open-contract").TtrpgCampaignContentV2;
       ttrpgContent: TtrpgRuntimeContentV2 | import("../types").TtrpgRuntimeContentV1;
@@ -670,6 +671,7 @@ async function appendFormalTtrpgCommand(
         session,
         state,
         event,
+        participants: currentParticipants,
         rulePack: frozen.rulePack,
         campaign: frozen.campaign,
         ttrpgContent: frozen.ttrpgContent,
@@ -2849,21 +2851,11 @@ export async function completeTtrpgSessionZero(
   const selectedCharacterKeys = requestedCharacterKeys.length
     ? requestedCharacterKeys
     : allPlayerCharacterKeys;
-  const participantRows = await readTtrpgSessionParticipantsV2(input.sessionId);
-  const acknowledgedCharacterKeys = participantRows.flatMap((row) =>
-    row.role === "player" &&
-    row.actorKey != null &&
-    row.controller !== "vacant" &&
-    row.assignmentState !== "vacant" &&
-    row.assignmentState !== "left"
-      ? [row.actorKey]
-      : [],
-  );
   return appendFormalTtrpgCommand({
     ...input,
     type: "ttrpg.session-zero.completed",
     intent: { acceptedItemKeys, selectedCharacterKeys, completedBy },
-    build: async ({ state, campaign }) => {
+    build: async ({ state, campaign, participants }) => {
       if (campaign.version !== 1) throw new Error("[ttrpg] open 必须使用显式真人授权的 Session Zero 入口。");
       const product = state.ttrpg?.product;
       if (!product || product.sessionZero.completed)
@@ -2891,7 +2883,7 @@ export async function completeTtrpgSessionZero(
         );
       }
       const selected = new Set(selectedCharacterKeys);
-      const activeSeats = participantRows.filter(
+      const activeSeats = participants.filter(
         (row) =>
           row.role === "gm" ||
           (row.actorKey != null && selected.has(row.actorKey)),
@@ -2930,7 +2922,11 @@ export async function completeTtrpgSessionZero(
         payload: { acceptedItemKeys, selectedCharacterKeys, completedBy },
       };
     },
-    afterCommit: async ({ event }) => {
+    afterCommit: async ({ event, participants }) => {
+      const acknowledgedCharacterKeys = participants.flatMap((row) =>
+        row.role === "player" && row.actorKey != null && row.controller !== "vacant" &&
+        row.assignmentState !== "vacant" && row.assignmentState !== "left" ? [row.actorKey] : [],
+      );
       await finalizeTtrpgSessionParticipantsV2({
         sessionId: input.sessionId,
         // Session Zero acknowledges every configured seat in the frozen
@@ -4444,6 +4440,7 @@ export async function submitTtrpgActionIntentV2(
       commandId: input.commandId,
       baseSequence: input.baseSequence,
       baseStateHash: input.baseStateHash,
+      assertCurrentCommit: input.assertCurrentCommit,
       actionKey,
       actorKey,
       targetKey,

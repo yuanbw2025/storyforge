@@ -748,6 +748,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_voice_session_control: '操作当前角色聊天语音',
   storyforge_chat_player_voice_transcript_read: '共享角色聊天的本次识别文字',
   storyforge_ttrpg_player_open: '在当前窗口打开此本机跑团存档',
+  storyforge_ttrpg_scripted_table_read: '核对席位并披露剧本跑团桌面',
+  storyforge_ttrpg_scripted_table_change: '确认指定席位的剧本跑团操作',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
@@ -3415,6 +3417,32 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{approval.chatPlayer.text}</p>
       </>}
+    </div>}
+    {approval.ttrpgScripted && <div className="mt-2 space-y-1 break-words text-sm">
+      <p>{approval.ttrpgScripted.title} · #{approval.ttrpgScripted.sequence}</p>
+      <p>{({ owner: ['本机作者', 'Local author'], host: ['真人主持席', 'Human host seat'],
+        player: ['真人玩家席', 'Human player seat'], spectator: ['公开旁观', 'Public spectator'] })[approval.ttrpgScripted.role][zh ? 0 : 1]}
+        {approval.ttrpgScripted.name && ` · ${approval.ttrpgScripted.name}`}</p>
+      <p>{({ read: ['读取此席位的桌面', 'Read the tabletop for this seat'], 'configure-seat': ['配置指定席位', 'Configure the selected seat'],
+        'session-zero': ['确认原生开团约定', 'Confirm the native opening agreement'], 'scene-open': ['进入指定场景', 'Open the selected scene'],
+        action: ['按冻结规则提交此行动', 'Submit the action under the frozen rules'], respond: ['记入本人回应', 'Record this seat’s response'],
+        'choose-consequence': ['确认指定后果', 'Choose the selected consequence'],
+        safety: approval.ttrpgScripted.detail === 'paused' ? ['使用安全暂停', 'Pause the tabletop'] : ['从安全暂停恢复', 'Resume the tabletop'],
+        ending: ['采用可达结局', 'Complete the available ending'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
+      {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
+      {approval.ttrpgScripted.audience && <p>{approval.ttrpgScripted.audience === 'gm-only'
+        ? (zh ? '仅自己与主持可见' : 'Visible only to you and the host') : (zh ? '全队可见' : 'Visible to the party')}</p>}
+      {approval.ttrpgScripted.agreement && <div className="max-h-48 space-y-1 overflow-auto rounded bg-bg-base p-2">
+        <p>{approval.ttrpgScripted.agreement.premise}</p>
+        <p>{approval.ttrpgScripted.characters?.join('、')}</p>
+        <ul className="list-disc pl-4">{approval.ttrpgScripted.agreement.consentChecklist.map(item => <li key={item}>{item}</li>)}</ul>
+        <p>{zh ? '暂停信号' : 'Pause signal'} · {approval.ttrpgScripted.agreement.pauseSignal}</p>
+        {approval.ttrpgScripted.agreement.lines.length > 0 && <p>{zh ? '不出现' : 'Lines'} · {approval.ttrpgScripted.agreement.lines.join('、')}</p>}
+        {approval.ttrpgScripted.agreement.veils.length > 0 && <p>{zh ? '淡出处理' : 'Veils'} · {approval.ttrpgScripted.agreement.veils.join('、')}</p>}
+        <p>{zh ? '随时离场' : 'Open door'} · {approval.ttrpgScripted.agreement.openDoor
+          ? (zh ? '允许' : 'Allowed') : (zh ? '需主持确认' : 'Host confirmation required')}</p>
+      </div>}
+      {approval.ttrpgScripted.text && <p className="max-h-40 overflow-auto whitespace-pre-wrap">{approval.ttrpgScripted.text}</p>}
     </div>}
     {approval.ttrpgOpen && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.ttrpgOpen.title} · #{approval.ttrpgOpen.baseSequence}</p>
