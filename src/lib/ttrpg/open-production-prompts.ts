@@ -1,3 +1,4 @@
+import { compactOutputTypeDocumentation } from './output-type-documentation'
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
@@ -46,13 +47,6 @@ function campaignProperty(key: string, locale: LangCode = 'zh-CN'): string {
   const matches = [...campaign.matchAll(new RegExp(`^  ${key}: [\\s\\S]*?(?=^  [A-Za-z][A-Za-z0-9]*[?:]|^})`, 'gm'))]
   if (matches.length !== 1) throw new Error(pt('ttrpgOpen9', { p0: key }))
   return matches[0][0]
-}
-
-/** Compact static format documentation only. Keep quoted literals intact;
- * no project text, source read or required field passes through this formatter. */
-function compactOutputTypeDocumentation(text: string): string {
-  return text.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
-    (_match, literal: string | undefined) => literal ?? ' ').replace(/[ \t]+/g, ' ').replace(/^ +| +$/gm, '').trim()
 }
 
 /** A self-contained TypeScript description of the JSON wire output. The root

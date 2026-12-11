@@ -25778,6 +25778,552 @@
           "sha256": "d3dbf341cc74f5adf786b7437ef62b8c36c4ae5e3afbc0247d3afff1d3e52504"
         }
       ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "3c55da88080e863eae933d9ff0dffee0eaa41de1c1dc98b5e68d45f1039e7412",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "70b17ff07bef5b525cd5ecb5264adbaa81f214805a887b0f413746495afbbcd2",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "52708dd233116ab9cc9569ca64554530abd602ac592462d5a93f2a738ee92756",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "1395119d26b2e2b5b4c534d6c87db32030b788aed8e008ec58941682557ddbc0",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "e521bb67b5128a6ccc9c9543aea831bdcaf08110b902a00506d5a4be456ad04c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "3b4086912c47c08b6a69367f52fdde399f4ee7d3700cab063c7319330e1089c6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "5ccfd3b91c53beb92e6ff5b85c169c2118e9cc3cb332bc65ce50e0c24a22de62",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "f8cd2be6a74156cb9c40f086bb80a3624e9bb65715554a1f913f84d61a98671a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "772b1aea9c15dcb0ac5c1fed4776a996efc1387b079e0ec8b0a56eea67ceecb8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "8a522b06516078778c2230401b2e26d2b7c2a201dcc9903307418b6e98a170dd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "09d80a57b3532b7a7597454a8804991dc96dd3b2225ff0408528901c7a9fe2ef",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "903793c4bbd7e35bb6c60378ffc844d8740d183911e229ecc621524308ee095c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "1ee0bbec7592f89a55046c37a6f2b9f518c633853219ddf6d884d437808370c8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "22bbc50fdb12ee40d04f12ad08bbc8bb559612c84f0ef7432665d941fdb07281",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "470c300038b79c170f19c10e3759b4ca8027e9bd863841a9d5993375c958cf1a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "79b0365523bd9fb7d9c3e48137d689e2a2ec0c655e74ce8b3958d5000d27b520",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "fa1f508afd55c034f6019e4c73197c9c5f67a4e6d9a1d63840995cb97b51489c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "42be81acab77782ee68df1e286a9872bb25715902107043b3310331528c643b6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "47070aab06886cac07d159232871c6e029da02128b816e695ed91ab8f708a278",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "931e9edcfd14aeb5a8be9628af2771f9ada7a9ff23c73a7e9cd12ffbbe705ca6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "cbc682d7ca6a795b8df0d7aa08118201d981e233aadf54926153f3abbc800986",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "8919c3e09b4a8221cb3f8130fece415cd3d28522fb22d9106c6e954f12d8b3c8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "13141ef53213dd61fb0c17698974374c2cc8f29fbd8ac94411f75064c05d75df",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "e2be3f3a8a42b5d1e342a6f19e03366e012729f6a50242c5ff217d72d382c842",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "92d915d35f9cdcbc79b3f77da2de6a5f0ab18c90a0cc1c477d2a6e7ea29a80cd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "66666d9de28b7e763f3398ff5afd94d3e7aa531de3e56b7e12b592b0b0f6109c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "547a1be2dd40601bf2900f50f5a82966fe9de62512afea68ed5d0546dc833fdb",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "7404a4ab53aa4555ef39e49937bbbdd11ced5ea699844db192140f1754c9b68b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "8812ad821d6b7623896c6fdd2c01e90dc568131e4841529aa9123d0d208358ef",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "29722d91875e9a1f00d0a0bfdaa309df89d137fac27a9ff2bb6b97de6da6d7dd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "80d3bbcb15d2c8a1388256d9200a1e6a8438c0d3026a9652e62e3f829de7b31f",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "bfff6500cd6a8668ed9e7219ce7ecfd8987e3dda9e8a9ecfc5dc9e18bf31c991",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "924f9803b81f7eb6da7999bce951afa3e67def395aa238446bf1047c5f01bea3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "d5f8877f3e324dda1ad3955cc4873e24a42f3334f33a86197a252ce856c5af42",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "099a0332e2e7dc4f38d2ee38ffbb88349656ffaa70dab0d8c0a83f464f19adba",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "b37da4fe794de2150481bfc70dcdbbf5a7b03b607cbb5f98b430ae12e1aefd74",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "dc9272c1c5e42d37035c94f042a62bfb9ddd07497f17a7c0bcde201b2feb1724",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "81dda7a1eee58dab5178db057a1a613eb880bf681f22c5a8fb6caaddb2f45008",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-messages.ts",
+      "contentHash": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17",
+      "literalHash": "f41ac33b5478d68466695f3f4cfb4bb2f74619179f722b3ab4496acd93e12bdf",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original message witness moved from the original preparation into the shared native instruction builder. Every witness lies inside a verified literal-key formatProjectCopyText legacy frame; all six resources and controls are checked. Only no-locale historical reconstruction uses the original frame.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+          "sha256": "ef99af88ad38f5037fa405c122dd286757d4b0bea99d81a96c3bfa04ec05147b"
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,6 @@
+import { ttrpgOpenRuntimeFixedInstructionV1, type TtrpgOpenFixedInstructionKindV1 } from './open-runtime-messages'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { estimateTokens } from '../ai/context-budget'
@@ -20,6 +23,20 @@ import { ttrpgOpenEntityModelMessagesV1, reviewTtrpgOpenEntityModelDeliveryV1, T
 import { selectTtrpgOpenCommonOracleInventoryV1, ttrpgOpenCommonOracleMessagesV1 } from './open-common-oracle-delivery'
 import { TTRPG_OPEN_COMMON_ORACLE_INPUT_V1 } from './open-common-oracle-request'
 
+/** Decode the known project message frame, keeping arbitrary author text verbatim. */
+export function readTtrpgOpenRuntimeUserInputV1(message: string, packet: string, locale?: LangCode): string | undefined {
+  let prefix = '【真人输入】\n', suffix = `\n\n【角色授权上下文】\n${packet}`
+  if (locale !== undefined) {
+    const parts = projectCopyTranslator(locale).parts('/source_8a92f34c4b8c9734f94893cb', {p0: '', p1: packet})
+    const slots = parts.flatMap((part, index) => part.kind === 'parameter' && part.name === 'p0' ? [index] : [])
+    if (slots.length !== 1) throw new Error('I18N_TTRPG_MESSAGE_FRAME_INVALID')
+    prefix = parts.slice(0, slots[0]).map(part => part.text).join('')
+    suffix = parts.slice(slots[0] + 1).map(part => part.text).join('')
+  }
+  return message.length >= prefix.length + suffix.length && message.startsWith(prefix) && message.endsWith(suffix)
+    ? message.slice(prefix.length, suffix.length ? -suffix.length : undefined) : undefined
+}
+
 export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
   scope: WorkspaceScope; sessionId: number; actorKey: string; skillId: string; stepId: string
   evidence: TtrpgOpenInputEvidenceV1; snapshot: AgentRunSnapshotV1; bodies: Readonly<Record<string, string>>
@@ -27,7 +44,12 @@ export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
 }) {
   const e = input.evidence, receipt = e.contextSelection
   const modern = input.sourceKeys.some(key => /Context$/.test(key) || key === 'ttrpgOpenCommonOracleInput' || key === 'ttrpgOpenEntityInput' || key === 'ttrpgOpenBriefInput' || key === 'ttrpgOpenSituationInput' || key === 'ttrpgOpenPublicSituationInput')
-  const rendered = JSON.parse(input.bodies[e.preflight.promptHash]) as { contextSelection?: unknown; messages: Array<{ role: string; content: string }> }
+  const rendered = JSON.parse(input.bodies[e.preflight.promptHash]) as { contextSelection?: unknown; instructionLocale?: LangCode; messages: Array<{ role: string; content: string }> }
+  const locale = rendered.instructionLocale
+  if (locale !== undefined) {
+    if (!isLangCode(locale)) throw new Error('I18N_TTRPG_INSTRUCTION_LOCALE_INVALID')
+    await prepareProjectCopyLocale(locale)
+  }
   if (!modern) {
     if (receipt !== undefined || e.contextAssembly !== undefined || rendered.contextSelection !== undefined) throw new SfProjectCopyError("/source_3c7254b90cee352e95b485c8", '[ttrpg-context] 历史协议不可伪装新情境回执')
     return
@@ -37,16 +59,17 @@ export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
     eventType: 'ttrpg.context.assembled', receiptHash: receipt.receiptHash })) throw new SfProjectCopyError("/source_da30ebbce8c591719247eaaa", '[ttrpg-context] E14 装配记录与原请求回执不一致')
   const { receiptHash, ...body } = receipt
   const definition = ttrpgOpenModelPurposeForSkillV1(input.skillId), binding = input.snapshot.contract.executionBindings?.find(binding => binding.stepId === input.stepId)
-  if (definition.purpose === 'common-oracle-interpret' && canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenCommonOracleMessagesV1(e.preflight.contextPacket.content))) throw new SfProjectCopyError("/source_1ee75462a96d8b5cbccc9c98", '共同事实原消息夹带登记共同资料之外的文本')
+  if (binding?.instructionLocale !== undefined && binding.instructionLocale !== locale) throw new Error('I18N_TTRPG_INSTRUCTION_LOCALE_INVALID')
+  if (definition.purpose === 'common-oracle-interpret' && canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenCommonOracleMessagesV1(e.preflight.contextPacket.content, locale))) throw new SfProjectCopyError("/source_1ee75462a96d8b5cbccc9c98", '共同事实原消息夹带登记共同资料之外的文本')
   if (definition.purpose === 'entity-proposal') {
-    if (!input.call?.entityProposal || canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenEntityModelMessagesV1(e.preflight.contextPacket.content))) throw new SfProjectCopyError("/source_377fdef832b83060f02470b4", '[ttrpg-entity] 原实体请求夹带登记资料之外的消息')
+    if (!input.call?.entityProposal || canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenEntityModelMessagesV1(e.preflight.contextPacket.content, locale))) throw new SfProjectCopyError("/source_377fdef832b83060f02470b4", '[ttrpg-entity] 原实体请求夹带登记资料之外的消息')
     reviewTtrpgOpenEntityModelDeliveryV1(input.call.entityProposal, e.preflight.artifacts.filter(ref => ref.role === 'source-snapshot').map(ref => {
       const wrapper = JSON.parse(input.bodies[ref.contentHash]) as { content: string }
       return { sourceKey: ref.sourceKey, resourceKey: ref.resourceKey, content: wrapper.content }
     }))
   }
   if (definition.purpose === 'public-situation-proposal'
-    && canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenPublicSituationMessagesV1(e.preflight.contextPacket.content))) {
+    && canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenPublicSituationMessagesV1(e.preflight.contextPacket.content, locale))) {
     throw new SfProjectCopyError("/source_9ea6840d13126a645d851000", '[ttrpg-public-situation] 原始公开请求夹带登记资料之外的消息')
   }
   const baseline = input.snapshot.contract.scope.runtime
@@ -71,19 +94,22 @@ export async function verifyTtrpgOpenContextSelectionEvidenceV1(input: {
   if (!runtime?.openRun) throw new SfProjectCopyError("/source_aeda16834c90330f826b2322", '[ttrpg-context] 原团局已关闭')
   const context = await loadTtrpgOpenModelContextV1({ ...input, skillId: input.skillId })
   const user = rendered.messages.filter(message => message.role === 'user')
-  const suffix = `\n\n【角色授权上下文】\n${e.preflight.contextPacket.content}`
   let rawInput: string
   if (definition.purpose === 'common-oracle-interpret') rawInput = TTRPG_OPEN_COMMON_ORACLE_INPUT_V1
   else if (definition.purpose === 'entity-proposal') rawInput = TTRPG_OPEN_ENTITY_MODEL_INPUT_V1
   else if (definition.purpose === 'public-situation-proposal') {
     const grant = runtime.openRun.coordination.epochs.find(e => e.epochKey === runtime.openRun!.coordination.activeEpochKey)?.publicSituation
-    if (!grant || canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenPublicSituationMessagesV1(e.preflight.contextPacket.content))) {
+    if (!grant || canonicalStringify(rendered.messages) !== canonicalStringify(ttrpgOpenPublicSituationMessagesV1(e.preflight.contextPacket.content, locale))) {
       throw new SfProjectCopyError("/source_ea1a37568b9d37644a7c7e68", '[ttrpg-public-situation] 消息不得附加登记资料之外的私域输入')
     }
     rawInput = grant.basis.sharedRequest.text
   } else {
-    if (user.length !== 1 || !user[0].content.startsWith('【真人输入】\n') || !user[0].content.endsWith(suffix)) throw new SfProjectCopyError("/source_0608f277b36c2c1a0e37ea86", '[ttrpg-context] 原始模型消息与实际 Gateway 内容不一致')
-    rawInput = user[0].content.slice('【真人输入】\n'.length, -suffix.length)
+    const originalInput = user.length === 1 ? readTtrpgOpenRuntimeUserInputV1(user[0].content, e.preflight.contextPacket.content, locale) : undefined
+    if (originalInput === undefined) throw new SfProjectCopyError("/source_0608f277b36c2c1a0e37ea86", '[ttrpg-context] 原始模型消息与实际 Gateway 内容不一致')
+    const fixedKind: TtrpgOpenFixedInstructionKindV1 | undefined = input.call?.oracleInterpretation?.runtimeReferencePolicy ? 'oracle-instance'
+      : input.call?.supportSlot?.runtimeReferencePolicy ? 'normalization-instance' : undefined
+    if (fixedKind && originalInput !== ttrpgOpenRuntimeFixedInstructionV1(fixedKind, locale)) throw new Error('I18N_TTRPG_INSTRUCTION_INPUT_MISMATCH')
+    rawInput = fixedKind ? ttrpgOpenRuntimeFixedInstructionV1(fixedKind) : originalInput
   }
   const inventory = []
   for (const sourceKey of input.sourceKeys) {

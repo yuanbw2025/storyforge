@@ -12165,6 +12165,36 @@
       },
       "remaining": "Frozen production Brief native presentation/request projection, world semantic defaults, history diagnostics, source role reconciliation, other instructions/defaults, clients/player, media and full acceptance.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "open-ttrpg-instructions-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "b678763a9",
+      "product": "ttrpg",
+      "lifecycle": "product-development;S2-design/S3-runtime-instruction-presentation",
+      "runtimePurposes": 10,
+      "sourceOrigins": 88,
+      "keys": 90,
+      "nativeReads": 91,
+      "localeResourceReads": 540,
+      "translationControlChecks": 450,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "existingWorkOrRuleRewriting": false,
+      "frozenOriginalRequestsRetained": true,
+      "proof": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+      "tests": {
+        "vitestDistinct": 64,
+        "appTypeErrors": 0,
+        "affectedTestTypeErrors": 0,
+        "unchangedHelperTypeErrors": 36,
+        "externalModels": 0,
+        "externalNetwork": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Data-protocol fixed descriptions; other source-role reconciliation, instructions/defaults, clients/player, 42 media, 875 rule markers and whole-project acceptance.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12200,7 +12230,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,686 行、466,116 格、六列缺译 0；原 77,685 行逐字保留，只补“运动”技能的六语言准确译名。当前源码复核为 26,542 文件/归档成员、78,914 处文案、43,617 处直接读取、5,347 处文档及 1,972 处模板原定义证明，漏归表和未收集汉字片段均为 0。27,978 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,599/30,219 key、508,908 个运行格，原生 972 格保持。最终 62,555 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、875 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,686 行、466,116 格、六列缺译 0；原 77,685 行逐字保留，只补“运动”技能的六语言准确译名。当前源码复核为 26,542 文件/归档成员、78,914 处文案、43,617 处直接读取、5,347 处文档及 1,972 处模板原定义证明，漏归表和未收集汉字片段均为 0。27,978 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,599/30,219 key、508,908 个运行格，原生 972 格保持。最终 62,555 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、875 个规则标记及整体验收仍未完成，外语 ready:false。 开放跑团本批90key/91read单列，十种运行用途和设计完整指令已接入；总表及运行格不变，不将来源快照伪报为最新全仓。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -13163,6 +13193,36 @@
         "reusedSourceReviewFiles": 176,
         "mediaOrArchiveReviewFiles": 215
       },
+      "wholeProjectAccepted": false
+    },
+    "latestOpenTtrpgInstructions": {
+      "id": "open-ttrpg-instructions-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "b678763a9",
+      "product": "ttrpg",
+      "lifecycle": "product-development;S2-design/S3-runtime-instruction-presentation",
+      "runtimePurposes": 10,
+      "sourceOrigins": 88,
+      "keys": 90,
+      "nativeReads": 91,
+      "localeResourceReads": 540,
+      "translationControlChecks": 450,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "existingWorkOrRuleRewriting": false,
+      "frozenOriginalRequestsRetained": true,
+      "proof": "tests/fixtures/i18n/open-ttrpg-instructions-20261211.json",
+      "tests": {
+        "vitestDistinct": 64,
+        "appTypeErrors": 0,
+        "affectedTestTypeErrors": 0,
+        "unchangedHelperTypeErrors": 36,
+        "externalModels": 0,
+        "externalNetwork": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Data-protocol fixed descriptions; other source-role reconciliation, instructions/defaults, clients/player, 42 media, 875 rule markers and whole-project acceptance.",
       "wholeProjectAccepted": false
     }
   }

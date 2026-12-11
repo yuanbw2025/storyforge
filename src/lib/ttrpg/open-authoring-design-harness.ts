@@ -1,4 +1,7 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { getLang } from '../../i18n'
+import { isLangCode, type LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment, formatProjectCopyText as sfTtrpgText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** One explicit S2 request. Exact raw output is durable before parsing.
@@ -48,6 +51,7 @@ function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP
 
 interface RequestEvidence {
   schema: typeof EVIDENCE; version: 1; source: TtrpgOpenAuthoringDesignSourceV1; request: TtrpgOpenAuthoringDesignRequestV1
+  instructionLocale?: LangCode
   modelIdentity: { provider: string; model: string }; messages: ChatMessage[]; readResourceKeys: string[]; requestBindingHash: string
   preflight: ContextGatewayPreflightEvidenceV1; manifest: ContextManifestV2
   selector: ContextGatewayExecutionV1['selector']; sufficiency: ContextGatewayExecutionV1['sufficiency']
@@ -90,9 +94,10 @@ function assertRun(snapshot: AgentRunSnapshotV1): void {
   if (snapshot.run.productRuntimeSessionId != null || snapshot.run.productBuildId != null || binding?.version !== 2
     || !profile || binding.formalEntry?.entryId !== profile.entryId || snapshot.contract.executionBindings?.length !== 1) fail(new SfProjectCopyText("/source_656483e1603ec03e44b0b5aa",'不是当前作品的设计请求'))
 }
-async function bindingHash(input: Pick<RequestEvidence, 'source' | 'request' | 'messages' | 'modelIdentity' | 'readResourceKeys'>) {
+async function bindingHash(input: Pick<RequestEvidence, 'source' | 'request' | 'messages' | 'modelIdentity' | 'readResourceKeys' | 'instructionLocale'>) {
   return hashCanonicalValue({ sourceBasisHash: input.source.basisHash, request: input.request, messages: input.messages,
-    modelIdentity: input.modelIdentity, readResourceKeys: input.readResourceKeys })
+    modelIdentity: input.modelIdentity, readResourceKeys: input.readResourceKeys,
+    ...(input.instructionLocale === undefined ? {} : { instructionLocale: input.instructionLocale }) })
 }
 async function snapshotsWithSchema<T>(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, schema: string) {
   const found: { value: T; hash: string }[] = []
@@ -111,6 +116,9 @@ async function frozen(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1) {
   const result = await snapshotsWithSchema<RequestEvidence>(scope, snapshot, EVIDENCE)
   if (!result || result.value.version !== 1 || result.value.requestBindingHash !== snapshot.contract.runtimeBindingHash
     || await bindingHash(result.value) !== result.value.requestBindingHash) fail(new SfProjectCopyText("/source_997e61c39d9e0b2c42fd148f",'冻结请求证据不完整或已变化，不能重发'))
+  const locale = result.value.instructionLocale
+  const binding = snapshot.contract.executionBindings?.find(row => row.stepId === STEP)
+  if (locale !== undefined && !isLangCode(locale) || locale !== binding?.instructionLocale) throw new Error('I18N_TTRPG_INSTRUCTION_LOCALE_INVALID')
   return result
 }
 
@@ -236,16 +244,18 @@ export async function generateTtrpgOpenAuthoringDesignCandidateV1(input: {
   runAI?: (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
   onPrepared?: (runId: number) => void
 }): Promise<TtrpgOpenAuthoringDesignCandidateV1> {
+  const locale = getLang()
   assertCurrentProductEntryV1('upper.ttrpg')
-  return withTtrpgOpenDesignOwnerV1(input.scope, () => generateOwned(input))
+  return withTtrpgOpenDesignOwnerV1(input.scope, () => generateOwned(input, locale))
 }
-async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoringDesignCandidateV1>[0]): Promise<TtrpgOpenAuthoringDesignCandidateV1> {
+async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoringDesignCandidateV1>[0], locale: LangCode): Promise<TtrpgOpenAuthoringDesignCandidateV1> {
   const request = parseTtrpgOpenAuthoringDesignRequestV1(input.request), profile = ttrpgOpenDesignProfileV1(request.sections)
   const skill = getAgentSkillV1(profile.skillId), outputBudget = requireFixedBudgetValueV1(profile.maxOutputTokens)
   if (outputBudget !== requireFixedBudgetValueV1(skill.maxOutputTokens)) fail(new SfProjectCopyText("/source_3dc490edd07e141fe678970a",'登记的设计容量与本次分区不一致；尚未发送请求'))
   usesRuleRefs(skill.id, skill.promptVersion)
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_0afe7af9d0c013e0e1e1e015",'请先配置现有 AI 连接'))
-  const basisAssembly = await assembleContext({ projectId: input.scope.projectId, scope: input.scope,
+  await prepareProjectCopyLocale(locale)
+  const basisAssembly = await assembleContext({ locale, projectId: input.scope.projectId, scope: input.scope,
     sourceKeys: [SOURCE], ttrpgAuthoringDesignRevision: input.revision, inputBudgetTokens: 24_000 })
   if (basisAssembly.included.length !== 1 || basisAssembly.trimmed.length || basisAssembly.overBudgetAfterTrim) fail(new SfProjectCopyText("/source_388fc2b156d7aeea2b8744f9",'作者来源未能完整交付'))
   const source = JSON.parse(basisAssembly.segments[0].content) as TtrpgOpenAuthoringDesignSourceV1
@@ -258,7 +268,7 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
   retained.push(...source.settings.openAuthoring.factPolicy.flatMap(item => item.fact.sourceResourceRefs))
   const mandatoryResourceKeys = [...new Set([...boundary.mandatoryResourceKeys, ...retained])]
   if (mandatoryResourceKeys.some(key => !allowedResourceKeys.includes(key))) fail(new SfProjectCopyText("/source_4e02331c788902c389d82391",'已选出口缺少必读或保留设计来源；请明确修改出口范围'))
-  const gateway = await executeContextGatewayV1({ skill, scope: input.scope, resourceScope: boundary.sourceScope,
+  const gateway = await executeContextGatewayV1({ locale, skill, scope: input.scope, resourceScope: boundary.sourceScope,
     accessPolicyOverride: source.sourcePlan.gatewayPolicy, allowedResourceKeys, mandatoryResourceKeys,
     mandatoryFullResourceKeys: [...new Set([...boundary.mandatoryFullResourceKeys, ...retained])],
     targetResourceKeys: boundary.targetResourceKeys.filter(key => selected.has(key)),
@@ -268,13 +278,13 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
   if (!readResourceKeys.length || readResourceKeys.some(key => !selected.has(key))) fail(new SfProjectCopyText("/source_e416e19ed864e61bf81feed6",'世界实际读取未满足已选出口范围'))
   const worldText = await renderTtrpgOpenDesignWorldReadsV1(gateway), worldTokens = estimateTokens(worldText)
   const messages = buildTtrpgOpenAuthoringDesignMessagesV1({ request, authorContext: basisAssembly.text,
-    worldContext: worldText, readResourceKeys, ruleRefs: ttrpgOpenDesignRuleRefsV1(source.rulePack) })
+    worldContext: worldText, readResourceKeys, ruleRefs: ttrpgOpenDesignRuleRefsV1(source.rulePack) }, locale)
   const meta = { category: CATEGORY, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const, configOverrides: { maxTokens: outputBudget } }
   const resolved = input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : null
   const modelIdentity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
-  const requestBindingHash = await bindingHash({ source, request, messages, modelIdentity, readResourceKeys })
-  const binding = { stepId: STEP, ...await createAgentSkillExecutionBindingV2(skill, {
+  const requestBindingHash = await bindingHash({ source, request, messages, modelIdentity, readResourceKeys, instructionLocale: locale })
+  const binding = { stepId: STEP, instructionLocale: locale, ...await createAgentSkillExecutionBindingV2(skill, {
     writeTargets: [{ table: 'ttrpgAuthoringDrafts', fields: ['settingsJson'], mode: 'author-confirmed' }],
   }), formalEntry: await freezeFormalAIEntryBindingV1(profile.entryId) }
   await assertTtrpgOpenAuthoringDesignSourceCurrentV1(source)
@@ -304,11 +314,11 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
       projectId: input.scope.projectId, worldGroupId: null, declaredSourceKeys: [...binding.contextSourceKeys], assembled, readerVersion: TTRPG_OPEN_DESIGN_PROMPT_VERSION_V3 })
     const manifest = await createContextManifestV2FromV1({ manifest: manifestV1, scope: input.scope })
     const preflight = await recordContextGatewayPreflightEvidenceV1({ scope: input.scope, runId: snapshot.run.id, stepId: STEP, attempt: 1,
-      contextPacket: gateway.contextPacket, selector: gateway.selector, renderedRequest: { messages, modelIdentity },
+      contextPacket: gateway.contextPacket, selector: gateway.selector, renderedRequest: { messages, modelIdentity, instructionLocale: locale },
       sourceSnapshots: [...gateway.sourceSnapshots, { sourceKey: SOURCE, content: source }], toolTranscript: gateway.toolTranscript,
       expectedLastSequence: snapshot.projection.lastSequence })
     snapshot = preflight.snapshot
-    const evidence: RequestEvidence = { schema: EVIDENCE, version: 1, source, request, modelIdentity, messages, readResourceKeys, requestBindingHash,
+    const evidence: RequestEvidence = { schema: EVIDENCE, version: 1, instructionLocale: locale, source, request, modelIdentity, messages, readResourceKeys, requestBindingHash,
       manifest, preflight: preflight.evidence, selector: gateway.selector, sufficiency: gateway.sufficiency, retrievalTrace: gateway.retrievalTrace,
       gatewayVersionHash: gateway.contextPacket.gatewayVersionHash, policyHash: gateway.contextPacket.policyHash }
     const recordedRequest = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId: STEP, attempt: 1,
@@ -426,7 +436,7 @@ async function materialize(input: { scope: WorkspaceScope; runId: number }): Pro
         return { status: 'ready', output: proposals, editableText: JSON.stringify(proposals), validFragments: [], rejectedFragments: [], issues: [], assumptions: [] }
       } catch (error) { return { status: 'blocked', output: null, editableText: '', validFragments: [], rejectedFragments: [], assumptions: [],
         issues: [createCreativeIssueV1({ code: invalidUsage ? 'ttrpg-design-budget' : 'ttrpg-design-protocol', path: '$', message: error instanceof Error ? error.message : String(error), disposition: 'blocking', action: 'edit' })] } }
-    }, buildRepairMessages: () => fail(new SfProjectCopyText("/source_a989a62771de90fb2b758c81",'本次请求不授权自动修复')), budget: new AgentTeamBudgetTracker('expanded'), callLabel: '原设计回答解析',
+    }, buildRepairMessages: () => fail(new SfProjectCopyText("/source_a989a62771de90fb2b758c81",'本次请求不授权自动修复')), budget: new AgentTeamBudgetTracker('expanded'), callLabel: sfTtrpgText(evidence.instructionLocale, '/source_611643a1d69dcea9769de387', '原设计回答解析'),
     maxOutputTokens: requireFixedBudgetValueV1(snapshot.contract.budget.maxOutputTokens), qualityMode: 'economy', modelIdentity: evidence.modelIdentity, canonEvidenceRefs: [`source-plan:${evidence.source.sourcePlan.planHash}`] })
   if (!metadata || metadata.value.durationMs == null) creative.artifact.callEvidence[0].latencyMs = null
   const body: Omit<TtrpgOpenAuthoringDesignCandidateV1, 'candidateHash'> = { schema: CANDIDATE, version: 1, portable: false, runId: input.runId, requestArtifactHash: retained.hash,
