@@ -11858,7 +11858,16 @@ test('MCP runs and reviews all four native volume and chapter outline targets', 
   } finally { releaseHeld(); await client.close() }
 })
 
-test('MCP generates native outlines across volumes, resumes partial adoption and stops the original batch', async ({ page }) => {
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP generates native outlines across volumes, resumes partial adoption and stops the original batch in ' + purpose,
+    async ({ page }) => checkMcpOutlineBatch(page, purpose))
+  test('MCP runs the native batch scene outlines one author decision at a time in ' + purpose,
+    async ({ page }) => checkMcpSceneOutlineBatch(page, purpose))
+  test('MCP advances the original fine-grained outline session and adopts only its complete candidate in ' + purpose,
+    async ({ page }) => checkMcpFineGrainedOutline(page, purpose))
+}
+
+async function checkMcpOutlineBatch(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(125_000)
   const model = 'mcp-outline-batch-fixture'
   const baseUrl = 'https://mcp-outline-batch-fixture.invalid/v1'
@@ -11889,8 +11898,8 @@ test('MCP generates native outlines across volumes, resumes partial adoption and
       usage: { prompt_tokens: 260, completion_tokens: 90, total_tokens: 350 } } })
   })
   await openHome(page)
-  const work = await createFixture(page, 'independent-work', '雾港往返')
-  const other = await createFixture(page, 'independent-work', '隔离长篇的卷')
+  const work = await createFixture(page, purpose, '雾港往返')
+  const other = await createFixture(page, purpose, '隔离作品的卷')
   const addVolumes = (projectId: number, names: string[]) => page.evaluate(async ({ projectId, names }) => {
     const path = '/storyforge/src/stores/outline.ts', scopePath = '/storyforge/src/lib/workspace/scope.ts'
     const { useOutlineStore } = await import(path) as typeof import('../../src/stores/outline')
@@ -12013,7 +12022,7 @@ test('MCP generates native outlines across volumes, resumes partial adoption and
     releaseStopRequest()
     await client.close()
   }
-})
+}
 
 test('MCP applies exact scene outline edits without silently creating or replacing related text', async ({ page }) => {
   test.setTimeout(150_000)
@@ -12087,7 +12096,7 @@ test('MCP applies exact scene outline edits without silently creating or replaci
   } finally { await client.close() }
 })
 
-test('MCP runs the native batch scene outlines one author decision at a time', async ({ page }) => {
+async function checkMcpSceneOutlineBatch(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(120_000)
   const baseUrl = 'https://mcp-batch-scenes.invalid/v1'
   const model = 'mcp-batch-scenes-fixture'
@@ -12113,14 +12122,14 @@ test('MCP runs the native batch scene outlines one author decision at a time', a
       usage: { prompt_tokens: 260, completion_tokens: 95, total_tokens: 355 } } })
   })
   await openHome(page)
-  const seeded = await page.evaluate(async () => {
+  const seeded = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', outlinePath = '/storyforge/src/stores/outline.ts'
     const detailPath = '/storyforge/src/stores/detailed-outline.ts'
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
     const { useDetailedOutlineStore } = await import(detailPath) as typeof import('../../src/stores/detailed-outline')
     const make = (title: string) => createWorkspace({ name: title, description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+      { purpose, kind: 'novel', novelProfile: 'long' })
     const work = await make('批量细纲 MCP 原生验收'), other = await make('另一个作品的细纲')
     const tree = useOutlineStore.getState()
     const seed = async (scope: (typeof work)['scope'], titles: string[]) => {
@@ -12138,7 +12147,7 @@ test('MCP runs the native batch scene outlines one author decision at a time', a
     await drafts.editScene(saved.id!, { kind: 'add', scene: { sceneId: 'native-existing-scene', title: '保留原场景', summary: '原内容',
       characterIds: [], pace: 'medium', location: '', conflict: '', notes: '', estimatedWords: 300 } }, work.scope, '码头传来求援信号。')
     return { projectId: work.scope.projectId, existing, one, two, three, foreign, existingDetail: saved.id }
-  })
+  }, purpose)
   const settings = './home/settings?project=' + seeded.projectId
   await page.goto(settings)
   let client = await connect(page, '授权操作当前工作区')
@@ -12231,9 +12240,9 @@ test('MCP runs the native batch scene outlines one author decision at a time', a
     expect((await get(last.runId)).chapters[0]).toMatchObject({ state: 'failed', sceneCount: 0, decision: 'reject' })
     expect(calls).toBe(3)
   } finally { await client.close() }
-})
+}
 
-test('MCP advances the original fine-grained outline session and adopts only its complete candidate', async ({ page }) => {
+async function checkMcpFineGrainedOutline(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(120_000)
   const baseUrl = 'https://mcp-fine-outline.invalid/v1', model = 'mcp-fine-outline-fixture'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -12262,12 +12271,12 @@ test('MCP advances the original fine-grained outline session and adopts only its
     await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 260, completion_tokens: 95, total_tokens: 355 } } })
   })
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', outlinePath = '/storyforge/src/stores/outline.ts'
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
     const make = (title: string) => createWorkspace({ name: title, description: '', genres: [], status: 'drafting', targetWordCount: 20_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+      { purpose, kind: 'novel', novelProfile: 'long' })
     const original = await make('分块章纲 MCP 验收'), other = await make('另一个作品的卷')
     const add = (scope: typeof original.scope, title: string, order: number) => useOutlineStore.getState().addNode({ projectId: scope.projectId,
       type: 'volume', parentId: null, title, order, summary: '一封旧信把船工引回停用的渡口。' }, scope)
@@ -12275,7 +12284,7 @@ test('MCP advances the original fine-grained outline session and adopts only its
     const stopVolumeId = await add(original.scope, '灯塔卷', 1)
     const foreignId = await add(other.scope, '异作品卷', 0)
     return { projectId: original.scope.projectId, volumeId, stopVolumeId, foreignId }
-  })
+  }, purpose)
   const settings = './home/settings?project=' + fixture.projectId
   await page.goto(settings)
   let client = await connect(page, '授权操作当前工作区')
@@ -12364,7 +12373,7 @@ test('MCP advances the original fine-grained outline session and adopts only its
     releaseModel()
     await client.close()
   }
-})
+}
 
 test('MCP generates an exact scene outline candidate through the shared native Harness', async ({ page }) => {
   test.setTimeout(150_000)
@@ -17551,8 +17560,6 @@ test('MCP edits the native independent World manuscript and isolates each narrat
   try {
     const tools = (await client.listTools()).tools.map(tool => tool.name)
     expect(tools).toEqual(expect.arrayContaining(['storyforge_work_outline_write', 'storyforge_work_chapter_save', 'storyforge_work_export_text']))
-    expect(tools).not.toContain('storyforge_work_outline_batch_start')
-    expect(tools).not.toContain('storyforge_work_scene_outline_batch_start')
     expect(tools).not.toContain('storyforge_work_chapter_after_run')
     const volume = await approved('work_outline_write', 'world-narrative-volume', {
       expectedRevision: await outlineRevision(), change: { type: 'add', kind: 'volume', parentId: null, title: '潮门卷', summary: '' },
