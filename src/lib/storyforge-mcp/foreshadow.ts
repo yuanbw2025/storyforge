@@ -10,7 +10,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
 
 type Owner = WorkspaceOwnershipResolution
@@ -27,13 +27,13 @@ const newForeshadow = { name: '新伏笔', type: 'chekhov', status: 'planned', d
   plantChapterId: null, resolveChapterId: null, echoChapterIds: '[]' } satisfies Omit<Foreshadow, 'projectId' | 'id' | 'createdAt' | 'updatedAt'>
 
 async function foreshadowRows(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   return (await readOwnedRows<Foreshadow>(owner.scope, 'foreshadows', { owner: 'work' }))
     .filter((row): row is Saved => row.id !== undefined).sort((left, right) => left.id - right.id)
 }
 
 async function requireForeshadow(owner: Owner, id: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const row = await db.foreshadows.get(id)
   if (!row || !await assertRecordInScope(owner.scope, 'foreshadows', row, { owner: 'work' })) throw mcpUnavailable()
   return { ...row, id }
@@ -89,7 +89,7 @@ export async function previewMcpForeshadowWrite(owner: Owner, input: Write) {
 }
 
 export async function recoverMcpForeshadowWrite(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const saved = proof?.receipt.foreshadowChange
   return saved && proof ? { changed: true, ...saved, expectedRevision: proof.receipt.postStateHash,

@@ -17,19 +17,16 @@ import { buildChapterTaskRequestV2 } from '../ai/adapters/chapter-adapter'
 import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveTaskLengthPlanV1 } from '../ai/author-length-intent'
 import { hashChapterText } from '../ai/chapter-memory/text-normalization'
 import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
-import { db } from '../db/schema'
-import { workPath } from '../home/catalog'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { resolveCanonicalOutlineAncestry } from '../outline/canonical-outline-walk'
 import { prepareProseGatewayAssemblyV1 } from '../prose/gateway-context'
 import type { Character, CreativeRules, OutlineNode } from '../types'
 import { countWords, htmlToPlainText, normalizeProseForEditorV1, plainTextToHtml } from '../utils/html'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
-import { effectiveNovelProfile } from '../workspace/work-kind'
+import { readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
-import { describeMcpChapter, readMcpChapter } from './chapters'
+import { assertMcpNarrativeWorkbenchOwner, describeMcpChapter, mcpChapterEditorPath, readMcpChapter, readOwnedMcpNovelChapter } from './chapters'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
 type Owner = WorkspaceOwnershipResolution
@@ -42,10 +39,8 @@ type CandidateRef = McpToolArguments['storyforge_work_prose_candidate_read']
 type Response = McpToolArguments['storyforge_work_prose_response_read']
 
 export async function chapterFor(owner: Owner, chapterId: number) {
-  if (owner.project.workspacePurpose !== 'independent-work' || effectiveNovelProfile(owner.work) !== 'long') throw mcpUnavailable()
-  const chapter = await db.chapters.get(chapterId)
-  if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()
-  return chapter
+  assertMcpNarrativeWorkbenchOwner(owner)
+  return readOwnedMcpNovelChapter(owner, chapterId)
 }
 
 function resolveProseLength(input: Generate) {
@@ -62,7 +57,7 @@ function resolveProseLength(input: Generate) {
 }
 
 export async function previewMcpProseGeneration(owner: Owner, args: Generate) {
-  await chapterFor(owner, args.chapterId)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const { chapter, detail } = await readMcpChapter(owner, args)
   const nodes = await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' })
   const byId = new Map(nodes.flatMap(node => node.id == null ? [] : [[node.id, node] as const]))
@@ -75,7 +70,7 @@ export async function previewMcpProseGeneration(owner: Owner, args: Generate) {
   const lengthPlan = resolveProseLength(args)
   const approvalHash = await hashCanonicalValue({ expectedRevision: detail.expectedRevision, outline, contentRevision, lengthPlan })
   return { chapter, title: outline.title || detail.title, outline, worldGroupId, contentRevision, lengthPlan, approvalHash, existing,
-    path: workPath(owner, 'chapters-list') + '&chapter=' + outline.id }
+    path: mcpChapterEditorPath(owner, outline.id) }
 }
 
 export function proseModelCategory(operation: Generate['operation']) {

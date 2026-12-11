@@ -13,8 +13,8 @@ import {
 import { workPath } from '../home/catalog'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
 
 export const FORESHADOW_MODEL_CATEGORY = 'foreshadow.suggest'
 type Owner = WorkspaceOwnershipResolution
@@ -27,7 +27,7 @@ type Abandon = McpToolArguments['storyforge_work_foreshadow_abandon']
 const changed = () => new McpActionError('conflict', 'The native foreshadowing source, run or candidate changed. Read its current revision.')
 
 export async function getMcpForeshadowSuggestionSource(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const source = await readForeshadowSuggestionSourceV1({ scope: owner.scope, worldGroupId: null })
   return { title: owner.work.title, ...source }
 }
@@ -66,7 +66,7 @@ export async function generateMcpForeshadowSuggestions(owner: Owner, auth: McpAu
 }
 
 export async function getMcpForeshadowSuggestionRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const run = await readForeshadowSuggestionRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const { snapshot, candidate } = run
   if (expectedLastSequence !== undefined && snapshot.projection.lastSequence !== expectedLastSequence) throw changed()

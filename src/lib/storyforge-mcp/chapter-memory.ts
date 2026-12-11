@@ -8,12 +8,12 @@ import { chapterReconciliationForeshadowDraftV1, isPlanReconciliationCurrent, is
   loadChapterPlanSnapshot, saveChapterPlanReconciliationReview } from '../ai/chapter-memory/plan-reconciliation'
 import { getChapterDerivedMemoryStatus } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
-import { workPath } from '../home/catalog'
 import type { ChapterPlanReconciliation, Foreshadow } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
+import { mcpChapterEditorPath } from './chapters'
 import { chapterFor } from './prose'
 
 type Owner = WorkspaceOwnershipResolution
@@ -42,7 +42,7 @@ export async function readMcpChapterMemory(owner: Owner, chapterId: number) {
     title, outline: { id: outline.id, summary: outline.summary, updatedAt: outline.updatedAt }, plan: plan.planSourceHash, artifact })
   const summary = { chapterId, title, outlineNodeId: outline.id, expectedRevision, summaryState: status.summary, handoffState: status.handoff,
     reviewState: artifact.planReconciliation?.reviewStatus ?? 'missing', reviewCurrent, downstreamCurrent,
-    path: `${workPath(owner, 'chapters-list')}&chapter=${outline.id}` }
+    path: mcpChapterEditorPath(owner, outline.id) }
   const review: ChapterMemoryConsent = { title, hasSummary: Boolean(artifact.summary), hasHandoff: Boolean(artifact.continuityHandoff),
     hasReconciliation: Boolean(artifact.planReconciliation) }
   return { artifact, outline, summary, review }
