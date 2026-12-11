@@ -2182,8 +2182,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <p>{zh ? '搜索词' : 'Search text'} · {approval.search.query}</p>
     </div>}
     {approval.metadata && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{zh ? '新名称' : 'New title'} · {approval.metadata.title}</p>
-      <p>{approval.metadata.description || (zh ? '简介将被清空' : 'The description will be cleared')}</p>
+      {approval.metadata.title !== undefined && <p>{zh ? '新名称' : 'New title'} · {approval.metadata.title}</p>}
+      {approval.metadata.description !== undefined && <p>{approval.metadata.description || (zh ? '简介将被清空' : 'The description will be cleared')}</p>}
     </div>}
     {approval.appearance && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{APPEARANCE_NAMES[approval.appearance.typographyProperty ?? approval.appearance.setting][zh ? 'zh' : 'en']}</p>

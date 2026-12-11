@@ -503,7 +503,7 @@ export interface McpApproval {
   format?: string
   view?: string
   search?: { query: string; kind?: string }
-  metadata?: { title: string; description: string }
+  metadata?: { title?: string; description?: string }
   derivation?: { worldName: string; publish: boolean; sourcePreviewHash: string }
   atlas?: AtlasConsent
   shortNovel?: ShortNovelConsent
@@ -2141,7 +2141,9 @@ export class McpApplication {
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
     const completesLongform = row.name === 'storyforge_longform_completion_commit'
     const updatesWorkInfo = row.name === 'storyforge_work_info_update'
-    if ((editsNotes || changesChapterStatus || completesLongform || updatesWorkInfo) && ['running', 'needs_verification', 'failed'].includes(row.state)) {
+    const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
+    if ((editsNotes || changesChapterStatus || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
+      && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
       const { recoverMcpWorkEdit } = await import('./work-edit-receipts')
@@ -2149,7 +2151,8 @@ export class McpApplication {
       if (edit && ((editsNotes && 'note' in edit)
         || (changesChapterStatus && edit.change === 'set-chapter-status')
         || (completesLongform && edit.change === 'complete-longform')
-        || (updatesWorkInfo && edit.change === 'set-work-info'))) {
+        || (updatesWorkInfo && edit.change === 'set-work-info')
+        || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata'))) {
         const committed = { state: 'committed' as const, result: edit, message: undefined }
         await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
         return { ...committed, operationId: row.id }
@@ -3873,9 +3876,9 @@ export class McpApplication {
       pending.target = resolveMcpProjectSection(await readAuthorizedWorkspace(this.auth), command.args.sectionId).label
     }
     if (command.name === 'storyforge_workspace_update_metadata') {
-      const { assertMcpWorkspaceMetadataRevision } = await import('./workspace')
+      const { checkMcpWorkspaceMetadataChange } = await import('./workspace')
       const owner = await readAuthorizedWorkspace(this.auth)
-      assertMcpWorkspaceMetadataRevision(owner, command.args.expectedUpdatedAt)
+      checkMcpWorkspaceMetadataChange(owner, command.args)
       pending.target = owner.project.workspacePurpose === 'world-engine' ? owner.world.name : owner.work.title
     }
     if (command.name === 'storyforge_work_info_update' || command.name === 'storyforge_work_info_description_read') {
@@ -6287,7 +6290,7 @@ export class McpApplication {
         || command.name === 'storyforge_world_map_paint_mode_change'
         || command.name === 'storyforge_short_novel_release_publish'
         || command.name === 'storyforge_longform_completion_commit'
-        || command.name === 'storyforge_work_info_update'
+        || command.name === 'storyforge_work_info_update' || command.name === 'storyforge_workspace_update_metadata'
         || command.name === 'storyforge_short_novel_authoring_write'
         || command.name === 'storyforge_short_novel_expand'
         || command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || command.name === 'storyforge_device_usage_clear'
@@ -8806,7 +8809,7 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_workspace_update_metadata') {
       const { updateMcpWorkspaceMetadata } = await import('./workspace')
-      return { state: 'committed', result: await updateMcpWorkspaceMetadata(this.auth, owner, command.args) }
+      return { state: 'committed', result: await updateMcpWorkspaceMetadata(this.auth, owner, command.args, row) }
     }
     if (command.name === 'storyforge_work_info_update') {
       const { commitMcpWorkInfo } = await import('./work-info')

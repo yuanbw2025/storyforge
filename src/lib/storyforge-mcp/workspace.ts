@@ -1,10 +1,26 @@
+import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
+import { db } from '../db/schema'
 import { createWorkspace } from '../workspace/create-workspace'
 import { workPath } from '../home/catalog'
-import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, McpActionError, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
+import {
+  assertMcpAuthorization, assertWorkspaceCommitAuthority, describeMcpWorkspace, guardMcpTransaction,
+  isMcpProjectWork, McpActionError, mcpUnavailable, workspaceProduct, type McpAuthorization,
+} from './authorization'
 import { readMcpWorkspaceByUid } from './backup'
+import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 import { worldMapMcpPath } from './world-map'
+
+type MetadataRequest = McpToolArguments['storyforge_workspace_update_metadata']
+type MetadataPatch = Pick<MetadataRequest, 'title' | 'description'>
+
+export type McpWorkspaceMetadataResult = {
+  change: 'set-workspace-metadata'
+  workspace: ReturnType<typeof describeMcpWorkspace>
+  path: string
+  written: MetadataPatch
+}
 
 export function mcpWorkspaceView(owner: WorkspaceOwnershipResolution, page: McpToolArguments['storyforge_workspace_open']['page']) {
   switch (page) {
@@ -17,42 +33,74 @@ export function mcpWorkspaceView(owner: WorkspaceOwnershipResolution, page: McpT
   }
 }
 
-export function assertMcpWorkspaceMetadataRevision(owner: WorkspaceOwnershipResolution, expectedUpdatedAt: number) {
-  const current = owner.project.workspacePurpose === 'world-engine' ? owner.world.updatedAt : owner.work.updatedAt
+function workspaceMetadata(owner: WorkspaceOwnershipResolution) {
+  const { project, work, world } = owner
+  return project.workspacePurpose === 'world-engine'
+    ? { title: world.name, description: world.description, updatedAt: world.updatedAt }
+    : { title: work.title, description: work.description, updatedAt: work.updatedAt }
+}
+
+function assertMetadataRevision(current: number, expectedUpdatedAt: number) {
   if (current !== expectedUpdatedAt) {
     throw new McpActionError('conflict', 'The work or world metadata changed. Read the current workspace before requesting the edit.')
+  }
+}
+
+export function checkMcpWorkspaceMetadataChange(owner: WorkspaceOwnershipResolution, { expectedUpdatedAt, title, description }: MetadataRequest) {
+  if (title === undefined && description === undefined) {
+    throw new McpActionError('invalid_input', 'Choose at least one metadata field to change.')
+  }
+  assertMetadataRevision(workspaceMetadata(owner).updatedAt, expectedUpdatedAt)
+  return {
+    ...(title !== undefined && { title }),
+    ...(description !== undefined && { description }),
   }
 }
 
 export async function updateMcpWorkspaceMetadata(
   auth: McpAuthorization,
   owner: WorkspaceOwnershipResolution,
-  args: McpToolArguments['storyforge_workspace_update_metadata'],
+  args: MetadataRequest,
+  operation: { id: string; expiresAt: number },
 ) {
-  assertMcpWorkspaceMetadataRevision(owner, args.expectedUpdatedAt)
   const { scope } = owner
-  if (owner.project.workspacePurpose === 'world-engine') {
-    const { updateWorldDraftMetadata } = await import('../world-engine/draft')
-    await updateWorldDraftMetadata(scope, { name: args.title, description: args.description }, args.expectedUpdatedAt,
-      async world => {
-        await assertWorkspaceCommitAuthority(auth)
-        assertMcpWorkspaceMetadataRevision({ ...owner, world }, args.expectedUpdatedAt)
+  return applyMcpWorkEditWithReceipt(async () => {
+    const result = await recoverMcpWorkEdit(auth, operation.id)
+    return result?.change === 'set-workspace-metadata' ? result : undefined
+  }, async () => {
+    const patch = checkMcpWorkspaceMetadataChange(owner, args)
+    const previous = workspaceMetadata(owner)
+    const assertCurrent = async (row: { updatedAt: number }, transaction: Transaction) => {
+      guardMcpTransaction(auth, transaction)
+      await assertWorkspaceCommitAuthority(auth, transaction)
+      assertMetadataRevision(row.updatedAt, args.expectedUpdatedAt)
+    }
+    const record = async (transaction: Transaction) => {
+      const refreshed = await resolveWorkspaceOwnership(scope.projectId, transaction)
+      if (!isMcpProjectWork(refreshed.work) || workspaceProduct(refreshed) !== auth.product) throw mcpUnavailable()
+      const actual = workspaceMetadata(refreshed)
+      if (actual.title !== (patch.title ?? previous.title) || actual.description !== (patch.description ?? previous.description)
+        || actual.updatedAt <= previous.updatedAt) throw Error('The committed metadata could not be verified.')
+      await recordMcpWorkEdit(auth, transaction, operation, {
+        change: 'set-workspace-metadata', workspace: describeMcpWorkspace(refreshed), path: workPath(refreshed),
+        written: {
+          ...(patch.title !== undefined && { title: actual.title }),
+          ...(patch.description !== undefined && { description: actual.description }),
+        },
       })
-  } else {
-    const { updateActiveWork } = await import('../workspace/works')
-    await updateActiveWork(scope.projectId, { title: args.title, description: args.description }, scope, async work => {
-      await assertWorkspaceCommitAuthority(auth)
-      assertMcpWorkspaceMetadataRevision({ ...owner, work }, args.expectedUpdatedAt)
-    })
-  }
-  const refreshed = await readAuthorizedWorkspace(auth)
-  const actual = refreshed.project.workspacePurpose === 'world-engine' ? {
-    title: refreshed.world.name, description: refreshed.world.description,
-  } : { title: refreshed.work.title, description: refreshed.work.description }
-  if (actual.title !== args.title || actual.description !== args.description) {
-    throw new Error('The committed metadata could not be verified.')
-  }
-  return { workspace: describeMcpWorkspace(refreshed), path: workPath(refreshed) }
+    }
+    const tables = [db.workNoteOperationReceipts]
+    if (owner.project.workspacePurpose === 'world-engine') {
+      const { updateWorldDraftMetadata } = await import('../world-engine/draft')
+      await updateWorldDraftMetadata(scope, { name: patch.title, description: patch.description }, args.expectedUpdatedAt,
+        assertCurrent, { tables, record })
+    } else {
+      const { updateActiveWork } = await import('../workspace/works')
+      await updateActiveWork(scope.projectId, patch, scope, assertCurrent, {
+        tables, record: (_work, transaction) => record(transaction),
+      })
+    }
+  })
 }
 
 export async function createMcpWorkspace(

@@ -409,7 +409,7 @@ export interface McpToolArguments {
   storyforge_workspace_section_list: Record<string, never>
   storyforge_workspace_section_open: RequestKey & { sectionId: string }
   storyforge_workspace_search: RequestKey & { query: string; kind?: 'all' | 'works' | 'worlds' | 'chapters' | 'characters' | 'settings' }
-  storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title: string; description: string }
+  storyforge_workspace_update_metadata: RequestKey & { expectedUpdatedAt: number; title?: string; description?: string }
   storyforge_work_info_get: Record<string, never>
   storyforge_work_info_description_read: RequestKey & { expectedUpdatedAt: number }
   storyforge_work_info_update: RequestKey & { expectedUpdatedAt: number;

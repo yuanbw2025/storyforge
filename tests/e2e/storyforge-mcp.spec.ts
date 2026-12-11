@@ -23752,6 +23752,140 @@ test('MCP updates native metadata using the exact work or world owner and reject
   }
 })
 
+test('MCP saves one native metadata field across all six project kinds and recovers the exact edit', async ({ page }) => {
+  test.setTimeout(110_000)
+  await openHome(page)
+  const fixtures = await createNativeProjectFixtures(page)
+  const legacyDescription = '  旧版简介保持原样。\n\n这里有作者保留的尾随空格。  \n'
+  await page.evaluate(async ({ fixtures, legacyDescription }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    for (const fixture of fixtures) {
+      if (fixture.kind === 'world') await db.worlds.update(fixture.scope.worldId, { description: legacyDescription })
+      else await db.works.update(fixture.scope.workId, { description: legacyDescription })
+    }
+  }, { fixtures, legacyDescription })
+  const readRows = (scope: typeof fixtures[number]['scope']) => page.evaluate(async scope => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const [project, world, works] = await Promise.all([
+      db.projects.get(scope.projectId), db.worlds.get(scope.worldId), db.works.where('projectId').equals(scope.projectId).toArray(),
+    ])
+    return { project, world, works }
+  }, scope)
+  const receiptFault = (enabled: boolean) => page.evaluate(async enabled => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const fixture = window as Window & { restoreMetadataReceiptWriter?: () => void }
+    if (enabled) {
+      const fail = () => { throw new DOMException('isolated metadata receipt failure', 'QuotaExceededError') }
+      db.workNoteOperationReceipts.hook('creating').subscribe(fail)
+      fixture.restoreMetadataReceiptWriter = () => db.workNoteOperationReceipts.hook('creating').unsubscribe(fail)
+    } else {
+      fixture.restoreMetadataReceiptWriter?.()
+      delete fixture.restoreMetadataReceiptWriter
+    }
+  }, enabled)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  let longformEdit: string | undefined
+  for (const fixture of fixtures) {
+    const { kind, scope } = fixture
+    const independentWorld = kind === 'world'
+    const exercisesRecovery = independentWorld || kind === 'longform'
+    await page.evaluate(async scope => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await switchActiveWork(scope.projectId, scope.workId)
+    }, scope)
+    const settings = './home/settings?project=' + scope.projectId
+    await page.goto(settings)
+    const initial = await readRows(scope)
+    const revision = independentWorld ? initial.world!.updatedAt : initial.works.find(work => work.id === scope.workId)!.updatedAt
+    const title = fixture.title + '新名'
+    const request = { requestKey: 'rename-project-' + kind, expectedUpdatedAt: revision, title }
+    if (kind === 'longform') {
+      const reader = await connect(page, '授权读取当前工作区')
+      try { expect((await invoke(reader, 'workspace_update_metadata', request)).state).toBe('not_available') }
+      finally { await reader.close() }
+      await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    }
+    let client = await connect(page, '授权操作当前工作区')
+    const apply = async (request: Record<string, unknown>, state: string) => {
+      const pending = await invoke(client, 'workspace_update_metadata', request)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, pending.operationId!, state)
+    }
+    try {
+      if (exercisesRecovery) {
+        expect((await invoke(client, 'workspace_update_metadata', {
+          requestKey: 'metadata-missing-field-' + kind, expectedUpdatedAt: revision,
+        })).state).toBe('invalid_input')
+        await receiptFault(true)
+        try {
+          await apply({ ...request, requestKey: 'metadata-rollback-' + kind }, 'needs_verification')
+        } finally { await receiptFault(false) }
+        expect(await readRows(scope)).toEqual(initial)
+      }
+      if (kind === 'short-novel') {
+        expect(longformEdit).toBeDefined()
+        expect((await invoke(client, 'operation_get', { operationId: longformEdit })).state).toBe('not_available')
+      }
+
+      const pending = await invoke(client, 'workspace_update_metadata', request)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog.getByText('新名称 · ' + title, { exact: true })).toBeVisible()
+      await expect(dialog.getByText('简介将被清空', { exact: true })).toHaveCount(0)
+      expect(await readRows(scope)).toEqual(initial)
+      await approve()
+      const renamed = await waitForOperation(client, pending.operationId!, 'committed')
+      expect(renamed.result?.written).toEqual({ title })
+      expect(JSON.stringify(renamed)).not.toContain('旧版简介保持原样')
+      expect((await invoke(client, 'workspace_get')).result).toEqual(renamed.result?.workspace)
+      const actual = await readRows(scope)
+      const updatedAt = independentWorld ? actual.world!.updatedAt : actual.works.find(work => work.id === scope.workId)!.updatedAt
+      expect(updatedAt).toBeGreaterThan(revision)
+      expect(actual).toEqual({
+        project: initial.project,
+        world: independentWorld ? { ...initial.world, name: title, updatedAt } : initial.world,
+        works: independentWorld ? initial.works : initial.works.map(work => work.id === scope.workId ? { ...work, title, updatedAt } : work),
+      })
+      if (kind === 'longform') longformEdit = pending.operationId
+      if (exercisesRecovery) {
+        const description = independentWorld ? '' : '后续只改这条作品简介。'
+        const note = await invoke(client, 'workspace_update_metadata', {
+          requestKey: 'description-only-' + kind, expectedUpdatedAt: updatedAt, description,
+        })
+        expect(note.state).toBe('awaiting_author')
+        await expect(dialog.getByText(/^新名称 ·/)).toHaveCount(0)
+        await expect(dialog.getByText(description || '简介将被清空', { exact: true })).toBeVisible()
+        await approve()
+        expect((await waitForOperation(client, note.operationId!, 'committed')).result?.written).toEqual({ description })
+        const latest = await readRows(scope)
+        const current = independentWorld ? latest.world : latest.works.find(work => work.id === scope.workId)
+        expect(current).toMatchObject({ [independentWorld ? 'name' : 'title']: title, description })
+        await simulateMcpReplyLoss(page, pending.operationId!)
+        await client.close()
+        await page.goto(settings)
+        client = await connect(page, '授权操作当前工作区')
+        expect(await waitForOperation(client, pending.operationId!, 'committed')).toEqual(renamed)
+        expect(await invoke(client, 'workspace_update_metadata', request)).toEqual(renamed)
+        expect(await readRows(scope)).toEqual(latest)
+      }
+    } finally { await client.close() }
+  }
+  await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+  await expect(page.getByRole('button', { name: '授权浏览本机作品列表', exact: true })).toBeVisible()
+  const library = await connect(page, '授权浏览本机作品列表')
+  try {
+    const listed = await invoke(library, 'library_list', { query: '新名' })
+    expect(listed.result?.items).toEqual(expect.arrayContaining(fixtures.map(fixture =>
+      expect.objectContaining({ title: fixture.title + '新名', kind: fixture.kind }))))
+    expect(listed.result?.total).toBe(fixtures.length)
+  } finally { await library.close() }
+})
+
 for (const purpose of ['independent-work', 'world-engine'] as const) {
   test('MCP renders requested atlas layers and exports only the exact valid local basemap for ' + purpose, async ({ page }) => {
     await checkNativeAtlasExports(page, purpose)
