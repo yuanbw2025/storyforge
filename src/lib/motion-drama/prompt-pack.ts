@@ -66,11 +66,11 @@ const PROVIDER_PROFILES: Record<Exclude<MotionDramaProviderTargetV1, 'seedance'>
   },
 }
 
-function resolveProviderProfile(provider: MotionDramaProviderTargetV1, requested?: string): MotionDramaPromptPackManifestV2['providerProfile'] {
-  if (provider !== 'seedance') return PROVIDER_PROFILES[provider]
+export function resolveMotionDramaProviderProfileV1(provider: MotionDramaProviderTargetV1, requested?: string): MotionDramaPromptPackManifestV2['providerProfile'] {
+  if (provider !== 'seedance') return structuredClone(PROVIDER_PROFILES[provider])
   const id = requested ?? SEEDANCE_PROVIDER_PROFILE_IDS[0]
   if (!SEEDANCE_PROVIDER_PROFILE_IDS.includes(id as SeedanceProviderProfileId)) throw new Error('[motion-drama-pack] Seedance 能力画像无效')
-  return SEEDANCE_PROFILES[id as SeedanceProviderProfileId]
+  return structuredClone(SEEDANCE_PROFILES[id as SeedanceProviderProfileId])
 }
 
 function stableKeyTail(stableKey: string): string {
@@ -346,7 +346,7 @@ export async function compileMotionDramaPromptPackV1(input: { scope: WorkspaceSc
   }
   const promptVersions = Object.fromEntries(await Promise.all(MOTION_DRAMA_PROMPT_STAGES_V1.map(async stage => [stage, (await resolveMotionDramaPromptV1(roots.scope, stage, input.episodeNumber)).contentHash]))) as Record<MotionDramaPromptStageV1, string>
   const target = structuredClone(roots.adaptation.targetSpec as MotionDramaTargetSpecV1)
-  const profile = structuredClone(resolveProviderProfile(input.provider, input.providerProfileId))
+  const profile = resolveMotionDramaProviderProfileV1(input.provider, input.providerProfileId)
   const subjectLabels = new Map(subjects.map(subject => [subject.stableKey, subject.label]))
   const compiledShots: MotionDramaPromptPackManifestV2['shots'] = shots.map((shot, index) => {
     const shotReferences = references.filter(row => row.shotKey === shot.stableKey && row.role !== 'start-frame')

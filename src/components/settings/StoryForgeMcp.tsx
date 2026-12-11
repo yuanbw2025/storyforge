@@ -2047,6 +2047,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {zh ? '集号' : 'Episode'} {productionReview.episodeNumber}</>}
         {productionReview.provider && <> · {productionReview.provider}</>}</p>
+      {productionReview.providerProfile && <p>{productionReview.providerProfile.label} · {productionReview.providerProfile.id}</p>}
       {productionReview.sourceCount !== undefined && <p>{zh ? '冻结来源单元数' : 'Frozen source units'} · {productionReview.sourceCount}</p>}
       {productionReview.promptVersionHash && <p className="break-all">{zh ? '提示词版本校验值' : 'Prompt version hash'} · {productionReview.promptVersionHash}</p>}
       {approval.model && <p>{zh ? '所列模型将读取下面的冻结来源，可能产生费用。格式有误时，原生流程最多尝试修复一次。'

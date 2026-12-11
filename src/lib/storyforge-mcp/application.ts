@@ -261,6 +261,7 @@ type AdaptationActionConsent = { stage: string; instruction?: string; manifestHa
   targets?: string[]; decision?: 'adopt' | 'reject'; draft?: string; replaceDownstream?: boolean; recovery?: boolean;
   publication?: { label: string; version: number; sceneCount?: number; pageCount?: number; warnings: string[] }; episodeNumber?: number;
   sourceCount?: number; promptVersionHash?: string; provider?: string; visualInspection?: boolean; visualReviewPath?: string;
+  providerProfile?: { id: string; label: string };
   rights?: McpToolArguments['storyforge_comic_media_upload']['rights']; image?: Blob;
   imageGeneration?: { warnings: string[]; count: number; width: number; height: number; regenerate: boolean; sentReferences: number } }
 const APPROVAL_TIME_MS = 5 * 60 * 1000
@@ -5256,13 +5257,14 @@ export class McpApplication {
     if (command.name === 'storyforge_motion_prompt_pack_compile') {
       const { prepareMcpMotionPack } = await import('./motion')
       const pack = await prepareMcpMotionPack(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motionNativeReviewHash = pack.reviewHash
       pending.motion = { stage: 'compile-prompt-pack', episodeNumber: command.args.episodeNumber, targets: pack.shots, manifestHash: pack.manifestHash,
-        provider: command.args.provider }
+        provider: command.args.provider, providerProfile: pack.providerProfile }
     }
     if (command.name === 'storyforge_motion_prompt_pack_read') {
       const { readMcpMotionPack } = await import('./motion')
       const { metadata } = await readMcpMotionPack(await readAuthorizedWorkspace(this.auth), command.args)
-      pending.motion = { stage: 'read-prompt-pack', episodeNumber: metadata.episodeNumber, provider: metadata.provider }
+      pending.motion = { stage: 'read-prompt-pack', episodeNumber: metadata.episodeNumber, provider: metadata.provider, providerProfile: metadata.providerProfile }
     }
     if (command.name === 'storyforge_motion_release_publish') {
       const { checkMcpMotionRelease } = await import('./motion')
@@ -8260,7 +8262,8 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_motion_prompt_pack_compile') {
       const { compileMcpMotionPack } = await import('./motion')
-      return { state: 'committed', result: await compileMcpMotionPack(owner, this.auth, command.args, row.id) }
+      if (!pending.motionNativeReviewHash) throw mcpUnavailable()
+      return { state: 'committed', result: await compileMcpMotionPack(owner, this.auth, command.args, row.id, pending.motionNativeReviewHash) }
     }
     if (command.name === 'storyforge_motion_prompt_pack_read') {
       const { readMcpMotionPack } = await import('./motion')

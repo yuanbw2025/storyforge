@@ -12,7 +12,8 @@ import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1
   previewMotionDramaGenerationV1, readMotionCandidateRecoveryV1, readMotionDramaTaskV1, recoverMotionDramaCandidateV1, rejectMotionDramaProfessionalCandidateV1,
   stopWaitingMotionDramaTaskV1,
 } from '../motion-drama/durable-production'
-import { compileMotionDramaPromptPackV1, verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
+import { compileMotionDramaPromptPackV1, resolveMotionDramaProviderProfileV1, SEEDANCE_PROVIDER_PROFILE_IDS,
+  verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
 import { listMotionDramaReleasesV1, previewMotionDramaReleaseV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../motion-drama/release'
 import { loadMotionDramaStudioV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1, type MotionDramaDraftSnapshotV1 } from '../motion-drama/service'
 import type { MotionDramaTargetSpecV1 } from '../types'
@@ -66,6 +67,7 @@ export async function readMcpMotionStatus(owner: Owner) {
   return { ...source, productionId: studio.production.id, productionRevision: studio.production.revision,
     episodeNumber: studio.production.currentEpisodeNumber, phase: studio.production.phase, sourceFreshness: studio.sourceFreshness.status,
     episodeCount: (studio.adaptation.targetSpec as MotionDramaTargetSpecV1).episodeCount, providerTargets: MOTION_DRAMA_PROVIDER_TARGETS_V1,
+    seedanceProviderProfiles: SEEDANCE_PROVIDER_PROFILE_IDS.map(id => resolveMotionDramaProviderProfileV1('seedance', id)),
     episodes: studio.episodes.map(row => ({ key: row.stableKey, title: row.title, episodeNumber: row.episodeNumber })),
     assets: studio.assets.map(row => ({ key: row.stableKey, label: row.label, kind: row.kind })),
     shots: studio.shots.map(row => ({ key: row.stableKey, episodeNumber: row.episodeNumber, sceneKey: row.sceneKey, order: row.order, revision: row.revision,
@@ -296,12 +298,20 @@ export async function decideMcpMotion(owner: Owner, auth: McpAuthorization, args
 
 export async function prepareMcpMotionPack(owner: Owner, args: Compile) {
   const roots = await prepareMcpMotionEpisode(owner, args)
+  if (args.providerProfileId !== undefined && (args.provider !== 'seedance'
+    || !SEEDANCE_PROVIDER_PROFILE_IDS.some(id => id === args.providerProfileId))) {
+    throw new McpActionError('invalid_input', 'Choose a Seedance profile from the current native motion-drama status.')
+  }
+  const providerProfile = resolveMotionDramaProviderProfileV1(args.provider, args.providerProfileId)
   const studio = await loadMotionDramaStudioV1(owner.scope)
   const shots = studio.shots.filter(shot => shot.episodeNumber === args.episodeNumber)
-  if (roots.production.revision !== studio.production.revision || !shots.length || shots.some(shot => !shot.videoPrompt.trim())) {
+  if (roots.production.revision !== studio.production.revision || studio.adaptation.revision !== roots.adaptation.revision
+    || studio.sourceFreshness.status !== 'unchanged' || !shots.length
+    || shots.some(shot => !shot.imagePrompt.trim() || !shot.videoPrompt.trim())) {
     throw new McpActionError('conflict', 'Confirm the episode’s image and video prompts before compiling a native pack.')
   }
-  return { shots: shots.map(shot => shot.stableKey), manifestHash: roots.adaptation.activeSourceManifestHash }
+  const review = { shots: shots.map(shot => shot.stableKey), manifestHash: roots.adaptation.activeSourceManifestHash, providerProfile }
+  return { ...review, reviewHash: await hashCanonicalValue(review) }
 }
 
 export async function readMcpMotionPack(owner: Owner, args: Pack) {
@@ -313,7 +323,7 @@ export async function readMcpMotionPack(owner: Owner, args: Pack) {
   const manifest = await verifyMotionDramaPromptPackV1(pack)
   const { contentHash, provider, version, episodeNumber, maturity, sourceRevision } = pack
   return { content: pack.manifestJson, metadata: { packId: args.packId, contentHash, provider, version, episodeNumber, maturity,
-    sourceRevision, shots: manifest.shots.length } }
+    sourceRevision, shots: manifest.shots.length, ...(manifest.version === 2 && { providerProfile: manifest.providerProfile }) } }
 }
 
 export async function recoverMcpMotionPack(owner: Owner, operationId: string) {
@@ -324,11 +334,13 @@ export async function recoverMcpMotionPack(owner: Owner, operationId: string) {
   return { ...result.metadata, snapshotId: proof.snapshotId }
 }
 
-export async function compileMcpMotionPack(owner: Owner, auth: McpAuthorization, args: Compile, operationId: string) {
-  await prepareMcpMotionPack(owner, args)
+export async function compileMcpMotionPack(owner: Owner, auth: McpAuthorization, args: Compile, operationId: string, reviewHash: string) {
+  const reviewed = await prepareMcpMotionPack(owner, args)
+  if (reviewed.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The selected native episode or provider profile changed during author review.')
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '编译漫剧制作包前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await compileMotionDramaPromptPackV1({ scope: owner.scope, episodeNumber: args.episodeNumber, provider: args.provider,
+    providerProfileId: args.provider === 'seedance' ? reviewed.providerProfile.id : undefined,
     expectedProductionRevision: args.productionRevision,
     recordPack: pack => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
       operationId, changedRecords: 1, changeCount: 1, postStateHash: pack.contentHash,

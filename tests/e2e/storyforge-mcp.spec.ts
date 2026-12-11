@@ -6992,6 +6992,79 @@ test('MCP runs native motion-drama preproduction, delivers provider packs and st
   }
 })
 
+test('MCP compiles and recovers the exact native Seedance profile selected by the author', async ({ page }) => {
+  await openHome(page)
+  const scope = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/motion-drama-reference-release.ts'
+    const { createMotionDramaReferenceReleaseFixtureV1 } = await import(path) as typeof import('../helpers/motion-drama-reference-release')
+    return (await createMotionDramaReferenceReleaseFixtureV1({ promptOnly: true })).scope
+  })
+  await page.goto('./home/settings?project=' + scope.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  try {
+    const defaultProfile = 'seedance-2.5-2026-07'
+    const compatibilityProfile = 'seedance-2.0-2026-02'
+    const initial = (await invoke(client, 'motion_status')).result!
+    expect(initial.seedanceProviderProfiles).toEqual([
+      expect.objectContaining({ id: defaultProfile }),
+      expect.objectContaining({ id: compatibilityProfile, limits: expect.objectContaining({ maxDurationSeconds: 15, maxImages: 9 }) }),
+    ])
+    const args = { provider: 'seedance', episodeNumber: 1, productionRevision: initial.productionRevision }
+    expect((await invoke(client, 'motion_prompt_pack_compile', {
+      ...args, providerProfileId: 'unavailable-profile', requestKey: 'motion-profile-unknown',
+    })).state).toBe('invalid_input')
+    expect((await invoke(client, 'motion_prompt_pack_compile', {
+      ...args, provider: 'runway', providerProfileId: compatibilityProfile, requestKey: 'motion-profile-wrong-provider',
+    })).state).toBe('invalid_input')
+    const stale = await invoke(client, 'motion_prompt_pack_compile', {
+      ...args, providerProfileId: compatibilityProfile, requestKey: 'motion-profile-stale',
+    })
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog.getByText(compatibilityProfile, { exact: false })).toBeVisible()
+    await page.evaluate(async scope => {
+      const service = '/storyforge/src/lib/motion-drama/service.ts'
+      const compiler = '/storyforge/src/lib/motion-drama/prompt-pack.ts'
+      const { loadMotionDramaStudioV1 } = await import(service) as typeof import('../../src/lib/motion-drama/service')
+      const { compileMotionDramaPromptPackV1 } = await import(compiler) as typeof import('../../src/lib/motion-drama/prompt-pack')
+      const { production } = await loadMotionDramaStudioV1(scope)
+      await compileMotionDramaPromptPackV1({ scope, episodeNumber: 1, provider: 'seedance', expectedProductionRevision: production.revision })
+    }, scope)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+
+    const before = (await invoke(client, 'motion_status')).result!
+    const compile = await invoke(client, 'motion_prompt_pack_compile', {
+      ...args, productionRevision: before.productionRevision, providerProfileId: compatibilityProfile, requestKey: 'motion-profile-compatibility',
+    })
+    expect(compile.state).toBe('awaiting_author')
+    await expect(dialog.getByText(compatibilityProfile, { exact: false })).toBeVisible()
+    await approve()
+    const committed = await waitForOperation(client, compile.operationId!, 'committed')
+    expect(committed.result).toMatchObject({ provider: 'seedance', episodeNumber: 1,
+      providerProfile: { id: compatibilityProfile, limits: { maxDurationSeconds: 15, maxImages: 9 } } })
+    await simulateMcpReplyLoss(page, compile.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, compile.operationId!, 'committed')).result).toEqual(committed.result)
+    const packs = (await invoke(client, 'motion_status')).result!.packs as { packId: number; contentHash: string }[]
+    expect(packs).toHaveLength(3)
+    for (const pack of packs) {
+      const request = await invoke(client, 'motion_prompt_pack_read', { packId: pack.packId, contentHash: pack.contentHash, requestKey: 'motion-profile-original-' + pack.packId })
+      expect(request.state).toBe('awaiting_author')
+      const expectedProfile = pack.packId === committed.result?.packId ? compatibilityProfile : defaultProfile
+      await expect(dialog.getByText(expectedProfile, { exact: false })).toBeVisible()
+      await approve()
+      const disclosed = await waitForOperation(client, request.operationId!, 'completed')
+      const file = await readMcpAttachment(client, disclosed.result?.attachment as McpTestAttachment)
+      expect(createHash('sha256').update(file).digest('hex')).toBe(pack.contentHash)
+      expect(JSON.parse(file.toString()).providerProfile.id).toBe(expectedProfile)
+    }
+  } finally { await client.close() }
+})
+
 test('MCP checks native motion-drama media, review decisions and a released reference package', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)
