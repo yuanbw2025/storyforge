@@ -124,6 +124,41 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
 
+  it.each(['voronoi', 'atlas'] as const)('requests direct JSON from Agnes for the native %s map', async mode => {
+    const fixture = await seed()
+    const atlasDraft = mode === 'atlas'
+    const expectedBody = {
+      response_format: { type: 'json_object' },
+      chat_template_kwargs: { enable_thinking: false },
+    }
+    const authorizeModelDispatch = vi.fn(async () => undefined)
+    const fetchMap = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, request) => {
+      const body = JSON.parse(String(request?.body))
+      expect(body).toMatchObject(expectedBody)
+      expect(body).not.toHaveProperty('max_tokens')
+      expect(authorizeModelDispatch).toHaveBeenCalledOnce()
+      const content = atlasDraft
+        ? JSON.stringify({ mapName: '潮钟界', features: [['land', '陆地', 0, '0,0 120,0 100,80'], ['city', '旧潮港', 1, '88,40']] })
+        : response()
+      return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }] })
+    })
+
+    const generated = await generateWorldMapConfigCandidateV1({
+      scope: fixture.scope,
+      worldGroupId: fixture.worldGroupId,
+      worldNodeId: fixture.worldNodeId,
+      atlasDraft,
+      aiConfig: { provider: 'agnes', model: 'agnes-2.5-flash', apiKey: 'fixture-key',
+        baseUrl: 'https://apihub.agnes-ai.com/v1', temperature: 0, maxTokens: 0 },
+      authorizeModelDispatch,
+    })
+
+    expect(fetchMap).toHaveBeenCalledOnce()
+    expect(generated.snapshot.projection.state).toBe('awaiting_confirmation')
+    expect(generated.candidate.mapConfig.mapName).toBe('潮钟界')
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
   it('提交时撤销外部授权会回滚正式地图写入', async () => {
     const fixture = await seed()
     const generated = await generate(fixture)

@@ -1,6 +1,7 @@
 import Dexie, { type Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
-import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../../ai/client'
+import { supportsAgnesThinkingModeV1 } from '../../ai/agnes-parameters'
+import { chat, resolveRequestConfig, type AICallMeta, type ChatRequestOptions, type ChatResult } from '../../ai/client'
 import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from '../../ai/codex-transport'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../../ai/model-capacity'
 import {
@@ -482,12 +483,16 @@ export async function generateWorldMapConfigCandidateV1(input: {
       contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
     }
     const authorize = input.authorizeModelDispatch
-    const resolution = authorize && aiConfig ? resolveRequestConfig(aiConfig, meta) : undefined
+    const resolution = aiConfig && !input.runAI ? resolveRequestConfig(aiConfig, meta) : undefined
+    // These Agnes models can consume the entire response budget on reasoning
+    // before producing the closed JSON object the native map parser requires.
+    const requestOptions: ChatRequestOptions | undefined = resolution && supportsAgnesThinkingModeV1(resolution.config)
+      ? { responseFormat: 'json_object', thinkingMode: 'disabled' }
+      : input.atlasDraft ? { responseFormat: 'json_object' } : undefined
     if (authorize && resolution) dispatch = { beforeModelDispatch: () => authorize(resolution.config) }
     raw = await (input.runAI
       ? input.runAI(prompt.messages)
-      : chat(prompt.messages, aiConfig!, meta, input.signal, dispatch,
-        input.atlasDraft ? { responseFormat: 'json_object' } : undefined, resolution))
+      : chat(prompt.messages, aiConfig!, meta, input.signal, dispatch, requestOptions, resolution))
   } catch (error) {
     if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch)) {
       await append(input.scope, snapshot, 'run.cancelled', { reason: 'world-map-model-dispatch-prevented' })
