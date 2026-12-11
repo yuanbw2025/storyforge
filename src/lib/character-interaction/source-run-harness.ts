@@ -1,4 +1,4 @@
-import type { Transaction } from 'dexie'
+import type { Table, Transaction } from 'dexie'
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { readChatDraftV1 } from './draft-service'
 import {resolveRequestConfig, type ChatResult} from '../ai/client'
@@ -50,6 +50,16 @@ export interface ChatSourceRunViewV1<R, C = ChatSourceReviewContextV1> {
   failure?: CodexTerminalFailureV1
 }
 export type ChatSourceRunBoundaryV1 = 'prepared' | 'model.requested' | 'response.saved' | 'model.responded' | 'candidate.persisted' | 'failure.saved' | 'failure.recorded'
+export interface ChatSourceRunRecoveryV1 {
+  expectedLastSequence: number
+  assertCurrent: () => Promise<void>
+}
+export interface ChatSourceAdoptionAuthorityV1 {
+  operationId: string
+  expectedLastSequence: number
+  tables: readonly Table[]
+  assertCommit: (transaction: Transaction) => Promise<void>
+}
 export interface ChatSourceRunProtocolV1<R, Q = ChatSourceReviewRequestV1, C = ChatSourceReviewContextV1> {
   step: string; skill: string; entry: string; category: string; kind: string; verifier: string; lockKey: string
   prompt: string | ((promptVersion: string) => string); objective: string; criterion: string; writeTargets: AgentRunWriteTargetV1[]
@@ -214,9 +224,11 @@ async function latest(scope: WorkspaceScope) {
   const row = (await reviewRuns(scope))[0]
   return row ? read(scope, row.id!) : null
 }
-async function recover(scope: WorkspaceScope, runId: number) {
+async function recover(scope: WorkspaceScope, runId: number, options?: ChatSourceRunRecoveryV1) {
   return withLock(scope, true, async () => {
     const {snapshot, payload} = await load(scope, runId)
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原资料整理已变化')
+    await options?.assertCurrent()
     if (!terminal.has(snapshot.projection.state)) await finish(scope, snapshot, payload)
     return read(scope, runId)
   })

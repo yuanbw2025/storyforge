@@ -554,6 +554,7 @@ interface PendingRequest {
   townAuthoring?: TownAuthoringConsent
   townBuild?: TownBuildConsent
   chatAuthoring?: ChatAuthoringConsent
+  chatSourceContextHash?: string
   chatConsultation?: ChatConsultationConsent
   chatBuild?: ChatBuildConsent
   chatExperience?: ChatExperienceExportConsent
@@ -2727,6 +2728,11 @@ export class McpApplication {
           result = { state: 'available', result: (await readMcpChatAuthoring(owner!)).summary }
           break
         }
+        case 'storyforge_chat_authoring_source_run_get': {
+          const { getMcpChatSourceRun } = await import('./chat-source-authoring')
+          result = await getMcpChatSourceRun(owner!, command.args.task, command.args.runId)
+          break
+        }
         case 'storyforge_chat_authoring_consult_get': {
           const { getMcpChatConsultation } = await import('./chat-consultation')
           result = await getMcpChatConsultation(owner!, command.args.runId)
@@ -4566,13 +4572,26 @@ export class McpApplication {
       if (native) return { state: 'committed', operationId: row.id, result: native }
     }
     if (row.name === 'storyforge_chat_authoring_save' || row.name === 'storyforge_chat_authoring_world_select' ||
-      row.name === 'storyforge_chat_authoring_source_review_confirm' || row.name === 'storyforge_chat_authoring_card_import') {
+      row.name === 'storyforge_chat_authoring_source_review_confirm' || row.name === 'storyforge_chat_authoring_card_import' ||
+      (row.name === 'storyforge_chat_authoring_source_edit' && row.nativeRunId === undefined)) {
       const { recoverMcpChatAuthoring } = await import('./chat-authoring')
       const native = await recoverMcpChatAuthoring(await readAuthorizedWorkspace(this.auth), row.id)
       if (native && (row.name !== 'storyforge_chat_authoring_card_import' ||
         (row.nativeSourceSha256 && native.importedCard?.origin.contentHash === row.nativeSourceSha256))) {
         return { state: 'committed', operationId: row.id, result: native }
       }
+    }
+    if (row.nativeChatSourceTask && row.nativeRunId && (row.name === 'storyforge_chat_authoring_source_run_start' ||
+      row.name === 'storyforge_chat_authoring_source_run_control' || row.name === 'storyforge_chat_authoring_source_edit')) {
+      const native = await import('./chat-source-authoring')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (row.name === 'storyforge_chat_authoring_source_edit') {
+        const proof = await native.recoverMcpChatSourceAdoption(owner, row.nativeChatSourceTask, row.nativeRunId, row.id)
+        if (proof) return { state: 'committed', operationId: row.id, result: proof }
+      } else if (row.name === 'storyforge_chat_authoring_source_run_control') {
+        const ended = await native.recoverMcpChatSourceEnd(owner, row.nativeChatSourceTask, row.nativeRunId, row.id)
+        if (ended) return { ...ended, operationId: row.id }
+      } else return { ...await native.getMcpChatSourceRun(owner, row.nativeChatSourceTask, row.nativeRunId), operationId: row.id }
     }
     if (row.nativeRunId && !this.executing.has(row.id) && (row.name === 'storyforge_chat_authoring_consult_adopt' ||
       row.name === 'storyforge_chat_authoring_consult_end' || row.name === 'storyforge_chat_authoring_consult_generate')) {
@@ -7737,6 +7756,33 @@ export class McpApplication {
       const { previewMcpChatCardImport } = await import('./chat-authoring')
       pending.chatAuthoring = (await previewMcpChatCardImport(await readAuthorizedWorkspace(this.auth), command.args)).consent
     }
+    if (command.name === 'storyforge_chat_authoring_source_run_start' || command.name === 'storyforge_chat_authoring_source_run_read' ||
+      command.name === 'storyforge_chat_authoring_source_run_control' || command.name === 'storyforge_chat_authoring_source_edit' ||
+      command.name === 'storyforge_chat_authoring_source_state_read') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const native = await import('./chat-source-authoring')
+      if (command.name === 'storyforge_chat_authoring_source_run_start') {
+        const { title, label, review, contextHash } = await native.previewMcpChatSourceStart(owner, command.args)
+        pending.target = title
+        pending.chatSourceContextHash = contextHash
+        pending.model = await captureMcpModel(native.mcpChatSourceModelCategory(command.args.action.task), owner.scope.projectId)
+        pending.authorText = { field: { label, value: JSON.stringify(review, null, 2) } }
+      } else if (command.name === 'storyforge_chat_authoring_source_run_read') {
+        const read = await native.readMcpChatSourceOutput(owner, command.args)
+        pending.target = read.title
+        pending.authorText = { field: { label: `${read.label} · #${read.summary.runId}`, value: read.value } }
+      } else if (command.name === 'storyforge_chat_authoring_source_state_read') {
+        const read = await native.readMcpChatSourceState(owner, command.args)
+        pending.target = read.title
+        pending.authorText = { field: { label: read.kind === 'role-profiles' ? '已保存的人物整理' : '已确认的事实与知情范围', value: read.value } }
+      } else {
+        const { title, label, review } = command.name === 'storyforge_chat_authoring_source_edit' ? await native.previewMcpChatSourceEdit(owner, command.args)
+          : await native.previewMcpChatSourceControl(owner, command.args)
+        pending.target = title
+        pending.authorText = { field: { label, value: JSON.stringify(review, null, 2),
+          ...(command.name === 'storyforge_chat_authoring_source_run_control' && { proposed: command.args.action === 'end' ? '结束本次资料整理。' : '恢复已经留存的原结果。' }) } }
+      }
+    }
     if (command.name === 'storyforge_chat_experience_import' || command.name === 'storyforge_chat_experience_export') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const { assertMcpChatExperienceOwner, previewMcpChatExperienceExport } = await import('./chat-experience')
@@ -8640,6 +8686,11 @@ export class McpApplication {
           nativeRuntimeSessionId: command.args.sessionId, nativeRunId: command.args.runId,
           ...(command.name === 'storyforge_chat_player_narrative_select' && { nativeChatNarrativeOption: command.args.optionKey }),
         } : {}),
+      ...(command.name === 'storyforge_chat_authoring_source_run_start' ? { nativeChatSourceTask: command.args.action.task } : {}),
+      ...(command.name === 'storyforge_chat_authoring_source_run_control' ? { nativeChatSourceTask: command.args.task } : {}),
+      ...(command.name === 'storyforge_chat_authoring_source_edit' && 'runId' in command.args.action ? {
+        nativeRunId: command.args.action.runId, nativeChatSourceTask: command.args.action.kind === 'adopt-role-profile' ? 'role-profile' as const : 'source-unit-confirmation' as const,
+      } : {}),
       ...(command.name === 'storyforge_adventure_player_model_decide' ? { nativeAdventureDecision: command.args.decision } : {}),
       ...(command.name === 'storyforge_town_player_reply_decide' || command.name === 'storyforge_town_player_reply_end'
         ? { nativeRunId: command.args.runId, nativeChatReplyDecision: command.name === 'storyforge_town_player_reply_end' ? 'discard' as const : command.args.decision } : {}),
@@ -9117,6 +9168,8 @@ export class McpApplication {
         || command.name === 'storyforge_chat_player_draft_save' || command.name === 'storyforge_chat_player_draft_send'
         || command.name === 'storyforge_chat_authoring_save' || command.name === 'storyforge_chat_authoring_world_select'
         || command.name === 'storyforge_chat_authoring_source_review_confirm'
+        || command.name === 'storyforge_chat_authoring_source_run_start' || command.name === 'storyforge_chat_authoring_source_run_control'
+        || command.name === 'storyforge_chat_authoring_source_edit'
         || command.name === 'storyforge_chat_authoring_card_import'
         || command.name === 'storyforge_chat_experience_import'
         || command.name === 'storyforge_chat_player_upgrade_copy'
@@ -12279,6 +12332,33 @@ export class McpApplication {
       await bindRun(command.args.runId)
       if (command.name === 'storyforge_chat_authoring_consult_end') return native.endMcpChatConsultation(owner, this.auth, command.args, row.id)
       return { state: 'committed', result: await native.adoptMcpChatConsultation(owner, this.auth, command.args, row.id) }
+    }
+    if (command.name === 'storyforge_chat_authoring_source_run_start' || command.name === 'storyforge_chat_authoring_source_run_read' ||
+      command.name === 'storyforge_chat_authoring_source_run_control' || command.name === 'storyforge_chat_authoring_source_edit' ||
+      command.name === 'storyforge_chat_authoring_source_state_read') {
+      const native = await import('./chat-source-authoring')
+      if (command.name === 'storyforge_chat_authoring_source_run_start') {
+        const contextHash = pending.chatSourceContextHash
+        if (!contextHash) throw mcpUnavailable()
+        return native.startMcpChatSourceRun(owner, this.auth, command.args, contextHash, pending.model, async nativeRunId => {
+          await assertWorkspaceCommitAuthority(this.auth)
+          if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) throw mcpUnavailable()
+        })
+      }
+      if (command.name === 'storyforge_chat_authoring_source_run_control') return native.controlMcpChatSourceRun(owner, this.auth, command.args, row.id)
+      if (command.name === 'storyforge_chat_authoring_source_edit') return { state: 'committed', result: await native.editMcpChatSource(owner, this.auth, command.args, row.id) }
+      if (command.name === 'storyforge_chat_authoring_source_state_read') {
+        const read = await native.readMcpChatSourceState(owner, command.args)
+        await readAuthorizedWorkspace(this.auth)
+        const attachment = await this.attachments.add(new Blob([read.value], { type: 'application/json' }),
+          `storyforge-chat-${read.kind}.json`, this.auth.signal, read.hash)
+        return { state: 'completed', result: { kind: read.kind, revision: read.revision, attachment } }
+      }
+      const read = await native.readMcpChatSourceOutput(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([read.value], { type: read.mime }), read.filename, this.auth.signal,
+        command.args.output === 'candidate' ? undefined : command.args.expectedHash)
+      return { state: 'completed', result: { ...read.summary, output: command.args.output, attachment } }
     }
     if (command.name === 'storyforge_chat_authoring_consult_candidate_read' || command.name === 'storyforge_chat_authoring_consult_response_read' ||
       command.name === 'storyforge_chat_authoring_consult_legacy_read') {

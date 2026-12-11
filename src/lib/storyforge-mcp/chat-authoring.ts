@@ -1,7 +1,7 @@
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
-import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { DEFAULT_CHAT_SETTINGS_V2, DEFAULT_CHAT_SETTINGS_V3, parseChatAuthoringSettings,
   type ChatAuthoringDraftV1, type ChatAuthoringSettings } from '../character-interaction/authoring-contract'
 import { loadChatBackgroundOptionsV1 } from '../character-interaction/background-source'
@@ -91,8 +91,9 @@ async function summarize(draft: ChatAuthoringDraftV1, title: string, transaction
   const worldReleaseHash = release?.contentHash ?? null
   const sourcePurposeHash = sourcePurpose?.evidenceHash ?? null
   const settings = parseChatAuthoringSettings(JSON.parse(settingsJson))
-  const expectedRevision = await hashCanonicalValue({ draftId, title, revision, worldReleaseId, worldReleaseHash, sourcePurposeHash,
-    productionId, settingsJson, conversationJson, roleProfilesJson, sourceUnitsJson })
+  const state = { draftId, title, revision, worldReleaseId, worldReleaseHash, sourcePurposeHash,
+    productionId, settingsJson, conversationJson, roleProfilesJson, sourceUnitsJson }
+  const expectedRevision = transaction ? hashCanonicalValueInTransactionV1(state) : await hashCanonicalValue(state)
   return { draftId, title, revision, expectedRevision, settingsVersion: settings.version, worldReleaseId, worldReleaseHash, sourcePurposeHash,
     productionId, reviewedProjectionHash: settings.version === 1 ? null : settings.sourceReview?.projectionHash ?? null }
 }
@@ -123,7 +124,7 @@ function sourceScope(owner: Owner, draft: ChatAuthoringDraftV1) {
     purpose: product, proof: draft.sourcePurpose }
 }
 
-async function commitAuthority(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number,
+export async function prepareMcpChatDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number,
   source?: Awaited<ReturnType<typeof prepareWorldSourcePurposeCasV1>>, importedCharacter?: ChatPrivateCharacterV1) {
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存角色聊天方案前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
@@ -218,7 +219,7 @@ export async function previewMcpChatAuthoringSave(owner: Owner, input: Save) {
 export async function saveMcpChatAuthoring(owner: Owner, auth: McpAuthorization, input: Save, operationId: string) {
   const current = await previewMcpChatAuthoringSave(owner, input)
   const source = current.draft.worldReleaseId ? await prepareWorldSourcePurposeCasV1(sourceScope(owner, current.draft)) : undefined
-  const { authority, snapshotId } = await commitAuthority(owner, auth, current.summary, operationId, input.title === undefined ? 1 : 2, source)
+  const { authority, snapshotId } = await prepareMcpChatDraftCommit(owner, auth, current.summary, operationId, input.title === undefined ? 1 : 2, source)
   await saveChatDraftV1(owner.scope, current.draft.revision, current.settings, input.title, authority)
   return readCommitted(auth, operationId, snapshotId)
 }
@@ -242,7 +243,7 @@ export async function previewMcpChatWorldSelection(owner: Owner, input: Select) 
 export async function selectMcpChatWorld(owner: Owner, auth: McpAuthorization, input: Select, operationId: string, approvedPurpose: string) {
   const current = await previewMcpChatWorldSelection(owner, input)
   if (current.proof.evidenceHash !== approvedPurpose) throw changed()
-  const { authority, snapshotId } = await commitAuthority(owner, auth, current.summary, operationId, 1)
+  const { authority, snapshotId } = await prepareMcpChatDraftCommit(owner, auth, current.summary, operationId, 1)
   await selectChatWorldV1(owner.scope, current.draft.revision, input.releaseId, input.sourceDeclarationHash, {
     assertSource: proof => {
       assertMcpAuthorization(auth)
@@ -304,7 +305,7 @@ export async function previewMcpChatSourceReview(owner: Owner, input: Confirm) {
 export async function confirmMcpChatSourceReview(owner: Owner, auth: McpAuthorization, input: Confirm, operationId: string) {
   const current = await previewMcpChatSourceReview(owner, input)
   const source = await prepareWorldSourcePurposeCasV1(sourceScope(owner, current.draft))
-  const { authority, snapshotId } = await commitAuthority(owner, auth, current.summary, operationId, 1, source)
+  const { authority, snapshotId } = await prepareMcpChatDraftCommit(owner, auth, current.summary, operationId, 1, source)
   await confirmChatSourceReviewV1(owner.scope, current.draft.revision, current.review, authority)
   return readCommitted(auth, operationId, snapshotId)
 }
@@ -336,7 +337,7 @@ export async function importMcpChatCard(owner: Owner, auth: McpAuthorization, in
     input.expectedSha256 && file.digest !== input.expectedSha256) throw changed()
   const character = confirmChatCharacterCardPreviewV1(file.card, input.identity)
   const settings = { ...current.settings, privateCharacters: [...(current.settings.privateCharacters ?? []), character] }
-  const { authority, snapshotId } = await commitAuthority(owner, auth, current.summary, operationId, 1, undefined, character)
+  const { authority, snapshotId } = await prepareMcpChatDraftCommit(owner, auth, current.summary, operationId, 1, undefined, character)
   await saveChatDraftV1(owner.scope, current.draft.revision, settings, undefined, authority)
   const actual = await readCommitted(auth, operationId, snapshotId)
   if (actual.importedCard?.origin.contentHash !== file.digest || actual.importedCard.characterKey !== character.characterKey) throw changed()

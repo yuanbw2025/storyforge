@@ -11,7 +11,7 @@ import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { avgSoundPublisherFixtureV2 } from '../helpers/avg-sound-publisher-fixture'
 import { AVG_LOCAL_VOICE_IDS_V1, AVG_LOCAL_VOICE_MODEL_V1, AVG_LOCAL_VOICE_REVISION_V1 } from '../../src/lib/avg/voice-local-profile'
 import { AVG_VOICE_REVIEW_CRITERIA_V1 } from '../../src/lib/avg/voice-review-contract'
-import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
+import { installBrowserServiceCapacityFixtureV1, prepareBrowserFixtureAIConfigV1, registerBrowserFixtureAIConfigV1 } from './helpers/browser-ai-config'
 import { installChatVoiceFixture, seedChatVoiceRuntime, type VoiceWindow } from './helpers/character-chat-voice'
 import { openLongformLeaf } from './helpers/longform-navigation'
 import { launchIsolatedVsCode } from './helpers/vscode-display'
@@ -25163,6 +25163,220 @@ test('MCP confirms native multi-character authoring and frozen source visibility
     expect(changedScope.result).toMatchObject({ revision: 4, reviewedProjectionHash: null })
     expect((await confirm('reject-old-classification-after-chat-cast-change')).state).toBe('conflict')
     expect((await getReleases())[0].manifestJson).toBe(original.manifest)
+  } finally { await client.close() }
+})
+
+test('MCP carries chat source analysis, role profiles and exact fact permissions through native author confirmation', async ({ page }) => {
+  test.setTimeout(135_000)
+  const baseUrl = 'https://mcp-chat-source-authoring.invalid/v1'
+  registerBrowserFixtureAIConfigV1(page, { provider: 'openai', model: 'test', apiKey: 'isolated-test-key', baseUrl, maxTokens: 6000 })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('p', 'return import(p)')
+    const { seedChatSourceUnitConfirmationFixture, sourceUnitAuthorizationReportFixture } = await load('/storyforge/tests/helpers/chat-source-unit-confirmation.ts') as typeof import('../helpers/chat-source-unit-confirmation')
+    const { sourceUnitsReviewFixture } = await load('/storyforge/tests/helpers/chat-source-units.ts') as typeof import('../helpers/chat-source-units')
+    const { seedChatRoleProfileFixture } = await load('/storyforge/tests/helpers/chat-role-profile.ts') as typeof import('../helpers/chat-role-profile')
+    const drafts = await load('/storyforge/src/lib/character-interaction/draft-service.ts') as typeof import('../../src/lib/character-interaction/draft-service')
+    const { db } = await load('/storyforge/src/lib/db/schema.ts') as typeof import('../../src/lib/db/schema')
+    const facts = await seedChatSourceUnitConfirmationFixture(), other = await seedChatRoleProfileFixture()
+    const actor = facts.projection.characters.find(row => row.label === '林舟')!
+    const personality = actor.fragments.find(row => row.pointer === '/personality')!
+    const review = structuredClone(facts.review)
+    const hidden = review.classifications.find(row => row.fragmentKey === facts.fragment.fragmentKey)!
+    hidden.visibility = 'author-only'; hidden.purpose = 'knowledge'; hidden.audienceKeys = []; delete hidden.discovery
+    const trait = review.classifications.find(row => row.fragmentKey === personality.fragmentKey)!
+    trait.visibility = 'participants'; trait.audienceKeys = [actor.resourceKey]; trait.purpose = 'motivation'
+    const draft = await drafts.confirmChatSourceReviewV1(facts.scope, facts.draft.revision, review)
+    const projection = await drafts.loadChatSourceProjectionV1(facts.scope, draft.revision)
+    const roleSource = { projectionHash: projection.projectionHash, fragmentKeys: [personality.fragmentKey], actorKey: actor.resourceKey }
+    const roleCandidate = { traits: [{ kind: 'value', text: '「原生候选」遇事先调查，再坚持自己的判断。',
+      evidence: [{ fragmentKey: personality.fragmentKey, quote: '谨慎而固执' }] }] }
+    return { scope: facts.scope, otherProjectId: other.scope.projectId, roleSource, roleCandidate, factCandidate: facts.candidate,
+      factSource: { projectionHash: projection.projectionHash, fragmentKeys: [facts.fragment.fragmentKey] }, permissions: facts.permissions,
+      factReview: sourceUnitsReviewFixture(facts.candidate), permissionReview: sourceUnitAuthorizationReportFixture(facts.candidate, facts.permissions),
+      worlds: await db.worldReleases.toArray(), settings: draft.settingsJson }
+  })
+  const { scope, roleSource, roleCandidate, factSource, factCandidate, permissions } = fixture
+  type Task = 'source-suggestions' | 'role-profile' | 'source-units' | 'source-units-review' | 'source-unit-confirmation'
+  const calls: Array<{ task: Task; prompt: string; raw: string }> = []
+  let next: Task = 'source-suggestions', loseResponse = false
+  const suggestions = { suggestions: [{ fragmentKey: roleSource.fragmentKeys[0], purpose: 'motivation', caution: 'ordinary',
+    interpretation: '以角色自己已知的原文区分价值观和当前状态。', evidenceQuotes: ['谨慎而固执'] }] }
+  await page.route('https://mcp-chat-source-authoring.invalid/**', async route => {
+    const text = route.request().postDataJSON().messages[1].content as string
+    const content = next === 'source-suggestions' ? suggestions : next === 'role-profile' ? roleCandidate
+      : next === 'source-units' ? factCandidate : next === 'source-units-review' ? fixture.factReview : fixture.permissionReview
+    const raw = JSON.stringify(content, null, 2)
+    calls.push({ task: next, prompt: text, raw })
+    if (loseResponse) await route.abort('failed')
+    else await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: raw }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+  })
+  await page.goto(`./home/settings?project=${scope.projectId}`)
+  await prepareBrowserFixtureAIConfigV1(page)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const base = () => invoke(client, 'chat_authoring_get').then(result => result.result?.expectedRevision)
+  const getRun = (task: Task, runId?: number) => invoke(client, 'chat_authoring_source_run_get', { task, ...(runId && { runId }) })
+  const start = async (task: Task, source: object, extra: object = {}, expectedState = 'candidate_ready') => {
+    next = task
+    const count = calls.length
+    const pending = await invoke(client, 'chat_authoring_source_run_start', { requestKey: `start-${task}-${count}`,
+      expectedRevision: await base(), action: { task, source, ...extra } })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect(calls).toHaveLength(count)
+    await expect(dialog).toContainText('整理或复核')
+    await approve()
+    const finished = await waitForOperation(client, pending.operationId!, expectedState, 12_000)
+    await expect.poll(() => calls.length).toBe(count + 1)
+    return finished.result!
+  }
+  const disclose = async (task: Task, run: Record<string, unknown>, output: 'response' | 'candidate') => {
+    const pending = await invoke(client, 'chat_authoring_source_run_read', { requestKey: `read-${run.runId}-${output}`,
+      task, runId: run.runId, expectedLastSequence: run.lastSequence, output, expectedHash: run[output === 'response' ? 'responseHash' : 'candidateHash'] })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect(pending.result).toBeUndefined()
+    await approve()
+    const finished = await waitForOperation(client, pending.operationId!, 'completed', 10_000)
+    const attachment = finished.result?.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, attachment)
+    expect((await invoke(client, 'attachment_release', { attachmentId: attachment.id })).state).toBe('completed')
+    return bytes.toString('utf8')
+  }
+  const saved = async (kind: 'role-profiles' | 'source-units', label: string) => {
+    const pending = await invoke(client, 'chat_authoring_source_state_read', { requestKey: label, kind, expectedRevision: await base() })
+    expect(pending.state).toBe('awaiting_author')
+    await approve()
+    const finished = await waitForOperation(client, pending.operationId!, 'completed', 10_000)
+    return readAndReleaseMcpJson(client, finished.result?.attachment as McpTestAttachment)
+  }
+  const edit = async (requestKey: string, action: object) => {
+    const pending = await invoke(client, 'chat_authoring_source_edit', { requestKey, expectedRevision: await base(), action })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'committed', 12_000)
+  }
+  try {
+    const initial = await base()
+    const rejected = await invoke(client, 'chat_authoring_source_run_start', { requestKey: 'refuse-secret-to-chat-actor',
+      expectedRevision: initial, action: { task: 'source-suggestions', source: { ...roleSource, fragmentKeys: [...roleSource.fragmentKeys, ...factSource.fragmentKeys] } } })
+    expect(rejected.state).toBe('invalid_input')
+    expect(calls).toHaveLength(0)
+
+    const suggestion = await start('source-suggestions', roleSource)
+    expect(suggestion).toMatchObject({ status: 'ready', expectedRevision: initial })
+    expect(JSON.stringify(suggestion)).not.toContain(suggestions.suggestions[0].interpretation)
+    expect(await disclose('source-suggestions', suggestion, 'response')).toBe(calls[0].raw)
+    expect(JSON.parse(await disclose('source-suggestions', suggestion, 'candidate')).suggestions).toEqual(suggestions)
+    expect((await getRun('role-profile', suggestion.runId as number)).state).toBe('not_available')
+    expect(await base()).toBe(initial)
+
+    const role = await start('role-profile', roleSource)
+    const reviewedRole = { traits: [{ ...roleCandidate.traits[0], text: '作者整理：先凭自己的见闻核对线索，再坚持判断。' }] }
+    expect((await invoke(client, 'chat_authoring_source_edit', { requestKey: 'refuse-wrong-chat-role-candidate', expectedRevision: initial,
+      action: { kind: 'adopt-role-profile', runId: role.runId, expectedLastSequence: role.lastSequence, candidateHash: '0'.repeat(64), candidate: reviewedRole } })).state).toBe('conflict')
+    expect(await saved('role-profiles', 'before-approved-role')).toBeNull()
+    const appliedRole = await edit('adopt-edited-chat-role', { kind: 'adopt-role-profile', runId: role.runId, expectedLastSequence: role.lastSequence,
+      candidateHash: role.candidateHash, candidate: reviewedRole })
+    expect(appliedRole.result).toMatchObject({ actorKey: roleSource.actorKey, task: 'role-profile', runId: role.runId })
+    expect(await saved('role-profiles', 'after-approved-role')).toMatchObject({ profiles: [{ actorKey: roleSource.actorKey, candidate: reviewedRole }] })
+    for (const call of calls) {
+      expect(call.prompt).not.toContain('铜印被掌柜拿去')
+      expect(call.prompt).not.toContain('authorLabel')
+      expect(call.prompt).not.toContain('audienceKeys')
+    }
+
+    const generated = await start('source-units', factSource)
+    expect(JSON.parse(await disclose('source-units', generated, 'candidate')).candidate).toEqual(factCandidate)
+    const interpretation = await start('source-units-review', factSource, { candidate: factCandidate })
+    expect(JSON.parse(await disclose('source-units-review', interpretation, 'candidate'))).toMatchObject({ passed: true, submittedCandidate: factCandidate })
+    const confirmation = await start('source-unit-confirmation', factSource, { candidate: factCandidate, permissions })
+    expect(JSON.parse(await disclose('source-unit-confirmation', confirmation, 'candidate'))).toMatchObject({ passed: true, submittedPermissions: permissions })
+    expect(await saved('source-units', 'before-approved-fact-scope')).toBeNull()
+    const appliedFacts = await edit('adopt-exact-chat-source-permissions', { kind: 'adopt-source-units', runId: confirmation.runId,
+      expectedLastSequence: confirmation.lastSequence, candidateHash: confirmation.candidateHash })
+    expect(appliedFacts.result).toMatchObject({ runId: confirmation.runId, task: 'source-unit-confirmation', fragmentKeys: factSource.fragmentKeys })
+    expect(await saved('source-units', 'after-approved-fact-scope')).toMatchObject({ bundles: [{ candidate: factCandidate, permissions }] })
+    expect(calls.map(call => call.task)).toEqual(['source-suggestions', 'role-profile', 'source-units', 'source-units-review', 'source-unit-confirmation'])
+
+    const native = await page.evaluate(async scope => {
+      const load = new Function('p', 'return import(p)')
+      const { readChatDraftV1 } = await load('/storyforge/src/lib/character-interaction/draft-service.ts')
+      const { db } = await load('/storyforge/src/lib/db/schema.ts')
+      const { chatRoleProfileCompilerInput } = await load('/storyforge/tests/helpers/chat-role-profile.ts')
+      const { prepareChatNarrativeCompilerSourceV1 } = await load('/storyforge/src/lib/product-production/product-module-compilers.ts')
+      const draft = await readChatDraftV1(scope)
+      const source = prepareChatNarrativeCompilerSourceV1(await chatRoleProfileCompilerInput(scope)).content
+      return { settings: draft.settingsJson, units: source.knowledge.filter((row: { source: { unit?: unknown } }) => row.source.unit).length,
+        worlds: await db.worldReleases.toArray() }
+    }, scope)
+    expect(native).toEqual({ settings: fixture.settings, units: 3, worlds: fixture.worlds })
+
+    await simulateMcpReplyLoss(page, appliedRole.operationId!)
+    await simulateMcpReplyLoss(page, appliedFacts.operationId!)
+    await client.close()
+    await page.reload()
+    await prepareBrowserFixtureAIConfigV1(page)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await waitForOperation(client, appliedRole.operationId!, 'committed')).toEqual(appliedRole)
+    expect(await waitForOperation(client, appliedFacts.operationId!, 'committed')).toEqual(appliedFacts)
+    expect(calls).toHaveLength(5)
+
+    const manual = { traits: [{ ...reviewedRole.traits[0], text: '手工复核后保留同一人物的谨慎判断。' }] }
+    await edit('manual-chat-role-profile', { kind: 'confirm-role-profile', source: roleSource, candidate: manual })
+    expect(await saved('role-profiles', 'manual-profile-native-readback')).toMatchObject({ profiles: [{ candidate: manual }] })
+    const removedRole = await edit('remove-saved-chat-role-profile', { kind: 'remove-role-profile', actorKey: roleSource.actorKey })
+    await simulateMcpReplyLoss(page, removedRole.operationId!)
+    expect(await waitForOperation(client, removedRole.operationId!, 'committed')).toEqual(removedRole)
+    expect(await saved('role-profiles', 'removed-profile-native-readback')).toMatchObject({ profiles: [] })
+    await edit('remove-saved-chat-fact-bundle', { kind: 'remove-source-units', fragmentKeys: factSource.fragmentKeys })
+    expect(await saved('source-units', 'removed-facts-native-readback')).toMatchObject({ bundles: [] })
+
+    const retainedId = await page.evaluate(async ({ scope, roleSource, suggestions }) => {
+      const load = new Function('p', 'return import(p)')
+      const { readChatDraftV1 } = await load('/storyforge/src/lib/character-interaction/draft-service.ts')
+      const { generateChatSourceReviewSuggestionsV1 } = await load('/storyforge/src/lib/character-interaction/source-review-harness.ts')
+      const draft = await readChatDraftV1(scope)
+      let retainedId: number | undefined
+      try {
+        await generateChatSourceReviewSuggestionsV1({ scope, request: { ...roleSource, draftRevision: draft.revision },
+          runAI: async () => JSON.stringify(suggestions), onBoundary: (boundary: string, runId: number) => {
+            if (boundary === 'response.saved') { retainedId = runId; throw new Error('isolated interruption after retention') }
+          } })
+      } catch (error) { if (!retainedId) throw error }
+      return retainedId!
+    }, { scope, roleSource, suggestions })
+    const preserved = await getRun('source-suggestions', retainedId)
+    expect(preserved.result).toMatchObject({ status: 'pending', candidateHash: null })
+    const recovery = await invoke(client, 'chat_authoring_source_run_control', { action: 'recover', task: 'source-suggestions',
+      runId: retainedId, expectedLastSequence: preserved.result?.lastSequence, requestKey: 'recover-preserved-source-reply' })
+    expect(recovery.state).toBe('awaiting_author')
+    await approve()
+    const recovered = await waitForOperation(client, recovery.operationId!, 'candidate_ready')
+    expect(await disclose('source-suggestions', recovered.result!, 'response')).toBe(JSON.stringify(suggestions))
+    expect(calls).toHaveLength(5)
+
+    loseResponse = true
+    const unknown = await start('source-suggestions', roleSource, {}, 'needs_verification')
+    expect(unknown.status).toBe('unknown')
+    const blocked = await invoke(client, 'chat_authoring_source_run_start', { requestKey: 'refuse-hidden-chat-source-retry', expectedRevision: await base(),
+      action: { task: 'source-suggestions', source: roleSource } })
+    expect(blocked.state).toBe('conflict')
+    const end = await invoke(client, 'chat_authoring_source_run_control', { action: 'end', task: 'source-suggestions', runId: unknown.runId,
+      expectedLastSequence: unknown.lastSequence, requestKey: 'end-unknown-chat-source-run' })
+    expect(end.state).toBe('awaiting_author')
+    await approve()
+    const ended = await waitForOperation(client, end.operationId!, 'cancelled')
+    await simulateMcpReplyLoss(page, end.operationId!)
+    expect((await waitForOperation(client, end.operationId!, 'cancelled')).result).toMatchObject({ runId: ended.result?.runId })
+    expect(calls).toHaveLength(6)
+
+    await client.close()
+    await page.goto(`./home/settings?project=${fixture.otherProjectId}`)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await getRun('role-profile', role.runId as number)).state).toBe('not_available')
+    expect((await invoke(client, 'operation_get', { operationId: appliedFacts.operationId })).state).toBe('not_available')
   } finally { await client.close() }
 })
 

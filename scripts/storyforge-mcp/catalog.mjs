@@ -91,6 +91,12 @@ const feedbackReceipt = { feedbackId: uuidId, expectedRevision: hash }
 const longformDraftRun = { runId: id, expectedLastSequence: id }
 const chatRecordKey = z.string().min(1).max(240)
 const chatSaveHead = { sessionId: id, baseSequence: z.number().int().nonnegative(), baseStateHash: hash }
+const chatSourceTask = z.enum(['source-suggestions', 'role-profile', 'source-units', 'source-units-review', 'source-unit-confirmation'])
+const chatSourceFragmentKeys = z.array(z.string().min(1).max(1000)).min(1).max(12).refine(keys => new Set(keys).size === keys.length)
+const chatSourceActorKey = z.string().min(1).max(500)
+const chatSourceSelection = z.strictObject({ projectionHash: hash, fragmentKeys: chatSourceFragmentKeys })
+const chatSourceCandidate = z.record(z.string(), z.json())
+const chatSourceRunHead = { task: chatSourceTask, runId: id, expectedLastSequence: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER) }
 const chatRecordOffset = z.number().int().nonnegative().optional()
 const longformDraftPart = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('outline') }),
@@ -3864,6 +3870,38 @@ const registry = Object.freeze({
   storyforge_chat_authoring_source_review_confirm: tool(author, 'Confirm the exact author classifications for this chat Work',
     'Confirm the purpose and visibility of exact projected fragments. This native author decision does not start production.',
     { requestKey, expectedRevision: hash, review: z.record(z.string(), z.json()) }, { destructiveHint: true }),
+  storyforge_chat_authoring_source_run_get: tool(workspace, 'Read a native character chat source or role analysis',
+    'Read one original run or the latest run of the requested task in this Work, including its state, revision and available evidence hashes.',
+    { task: chatSourceTask, runId: id.optional() }, { readOnlyHint: true }),
+  storyforge_chat_authoring_source_run_start: tool(author, 'Run native source analysis for the exact selected chat fragments',
+    'Confirm one model call for source suggestions, a role profile, fact units, independent interpretation review, or exact fact and permission review. Saved source fragments and the selected perspective determine what the model reads.',
+    { requestKey, expectedRevision: hash, action: z.discriminatedUnion('task', [
+      z.strictObject({ task: z.literal('source-suggestions'), source: chatSourceSelection.extend({ actorKey: chatSourceActorKey.optional() }) }),
+      z.strictObject({ task: z.literal('role-profile'), source: chatSourceSelection.extend({ actorKey: chatSourceActorKey }) }),
+      z.strictObject({ task: z.literal('source-units'), source: chatSourceSelection }),
+      z.strictObject({ task: z.literal('source-units-review'), source: chatSourceSelection, candidate: chatSourceCandidate }),
+      z.strictObject({ task: z.literal('source-unit-confirmation'), source: chatSourceSelection, candidate: chatSourceCandidate,
+        permissions: z.array(chatSourceCandidate).max(192) }),
+    ]) }, { destructiveHint: false }),
+  storyforge_chat_authoring_source_run_read: tool(workspace, 'Disclose the exact output of one native chat source run',
+    'Ask the author to share the original response bytes, the verified structured candidate or report, or a retained native failure. Use the corresponding exact output hash and sequence.',
+    { requestKey, ...chatSourceRunHead, output: z.enum(['response', 'candidate', 'failure']), expectedHash: hash }, { readOnlyHint: true }),
+  storyforge_chat_authoring_source_run_control: tool(author, 'Recover or end an original chat source analysis',
+    'Recover a retained response or failure without another model call, or author-confirm ending the exact unresolved or unadopted run.',
+    { requestKey, ...chatSourceRunHead, action: z.enum(['recover', 'end']) }, { destructiveHint: false }),
+  storyforge_chat_authoring_source_state_read: tool(workspace, 'Disclose the saved chat role profiles or authorized facts',
+    'Ask the author to disclose the exact native role interpretations or confirmed fact bundles at the current draft revision.',
+    { requestKey, expectedRevision: hash, kind: z.enum(['role-profiles', 'source-units']) }, { readOnlyHint: true }),
+  storyforge_chat_authoring_source_edit: tool(author, 'Commit an explicit chat source or role decision',
+    'Review and save a manual role profile, adopt a native role candidate or an independently reviewed fact and permission set, or remove a selected saved profile or fact bundle.',
+    { requestKey, expectedRevision: hash, action: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('confirm-role-profile'), source: chatSourceSelection.extend({ actorKey: chatSourceActorKey }), candidate: chatSourceCandidate }),
+      z.strictObject({ kind: z.literal('remove-role-profile'), actorKey: chatSourceActorKey }),
+      z.strictObject({ kind: z.literal('remove-source-units'), fragmentKeys: chatSourceFragmentKeys }),
+      z.strictObject({ kind: z.literal('adopt-role-profile'), runId: id, expectedLastSequence: chatSourceRunHead.expectedLastSequence,
+        candidateHash: hash, candidate: chatSourceCandidate }),
+      z.strictObject({ kind: z.literal('adopt-source-units'), runId: id, expectedLastSequence: chatSourceRunHead.expectedLastSequence, candidateHash: hash }),
+    ]) }, { destructiveHint: true }),
   storyforge_chat_authoring_card_import: tool(author, 'Import an author-selected Character Card V2 as a private chat character',
     'Choose a local JSON or PNG inside StoryForge. The author confirms the native mapping and the character’s identity in this Work before saving.',
     { requestKey, expectedRevision: hash, identity: z.string().min(1).max(2000).refine(value => !!value.trim()), expectedSha256: hash.optional() }, { destructiveHint: true }),

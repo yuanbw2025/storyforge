@@ -45,6 +45,11 @@ export type McpGrantScope = 'library' | 'project-create' | 'project-import' | 'w
 export const MCP_GRANT_SCOPES: readonly McpGrantScope[]
 
 type RequestKey = { requestKey: string }
+type ChatSourceTask = 'source-suggestions' | 'role-profile' | 'source-units' | 'source-units-review' | 'source-unit-confirmation'
+type ChatSourceSelection = { projectionHash: string; fragmentKeys: string[] }
+type ChatSourceActorSelection = ChatSourceSelection & { actorKey: string }
+type ChatSourceJson = Record<string, Json>
+type ChatSourceRunHead = { task: ChatSourceTask; runId: number; expectedLastSequence: number }
 type TtrpgProductionRevisionAnchor = { artifactKey: 'ttrpg.open.source-facts' | 'ttrpg.open.rule-system' | 'ttrpg.open.situation-layer'; sourceHash: string }
 type ScreenplaySceneReference = { sceneId: number; revision: number }
 type ScreenplaySceneEdit = { kind: 'create-from-card'; cardKey: string }
@@ -1399,6 +1404,22 @@ export interface McpToolArguments {
   storyforge_chat_authoring_source_options: McpToolArguments['storyforge_chat_authoring_read']
   storyforge_chat_authoring_source_review_read: McpToolArguments['storyforge_chat_authoring_read']
   storyforge_chat_authoring_source_review_confirm: McpToolArguments['storyforge_chat_authoring_read'] & { review: Record<string, Json> }
+  storyforge_chat_authoring_source_run_get: { task: ChatSourceTask; runId?: number }
+  storyforge_chat_authoring_source_run_start: RequestKey & { expectedRevision: string; action:
+    { task: 'source-suggestions'; source: ChatSourceSelection & { actorKey?: string } }
+    | { task: 'role-profile'; source: ChatSourceActorSelection }
+    | { task: 'source-units'; source: ChatSourceSelection }
+    | { task: 'source-units-review'; source: ChatSourceSelection; candidate: ChatSourceJson }
+    | { task: 'source-unit-confirmation'; source: ChatSourceSelection; candidate: ChatSourceJson; permissions: ChatSourceJson[] } }
+  storyforge_chat_authoring_source_run_read: RequestKey & ChatSourceRunHead & { output: 'response' | 'candidate' | 'failure'; expectedHash: string }
+  storyforge_chat_authoring_source_run_control: RequestKey & ChatSourceRunHead & { action: 'recover' | 'end' }
+  storyforge_chat_authoring_source_state_read: RequestKey & { expectedRevision: string; kind: 'role-profiles' | 'source-units' }
+  storyforge_chat_authoring_source_edit: RequestKey & { expectedRevision: string; action:
+    { kind: 'confirm-role-profile'; source: ChatSourceActorSelection; candidate: ChatSourceJson }
+    | { kind: 'remove-role-profile'; actorKey: string }
+    | { kind: 'remove-source-units'; fragmentKeys: string[] }
+    | { kind: 'adopt-role-profile'; runId: number; expectedLastSequence: number; candidateHash: string; candidate: ChatSourceJson }
+    | { kind: 'adopt-source-units'; runId: number; expectedLastSequence: number; candidateHash: string } }
   storyforge_chat_authoring_card_import: McpToolArguments['storyforge_chat_authoring_read'] & { identity: string; expectedSha256?: string }
   storyforge_chat_authoring_consult_get: { runId?: number }
   storyforge_chat_authoring_consult_generate: McpToolArguments['storyforge_chat_authoring_read'] & { question: string; priorRunId?: number;
