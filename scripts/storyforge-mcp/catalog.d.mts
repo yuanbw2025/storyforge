@@ -77,6 +77,9 @@ type ScriptedTableChange =
   | { kind: 'action'; actorKey: string; actionKey: string | null; targetKey: string | null; text: string }
   | { kind: 'respond'; actionSequence: number; actionReceiptKey: string; response: 'speak' | 'act-narratively' | 'decline'; audience: 'party' | 'gm-only'; text?: string }
   | { kind: 'choose-consequence'; choiceKey: string; effectKey: string }
+  | { kind: 'gm-narration'; actionSequence: number; narration: { source: 'human'; text: string } | { source: 'rules' } }
+  | { kind: 'gm-clue'; clueKey: string; actorKey: string; visibility: 'private' | 'party' }
+  | { kind: 'gm-rest'; rest: 'short-rest' | 'long-rest' }
   | { kind: 'safety'; status: 'active' | 'paused'; reason?: string }
   | { kind: 'ending'; endingKey: string }
 type CharacterLifecycleSource = CharacterLifecycleTaskInputV1 & { worldGroupId?: number }
@@ -1584,7 +1587,7 @@ export interface McpToolArguments {
   storyforge_chat_player_voice_transcript_read: RequestKey & RuntimeSaveHead & { sessionId: number; expectedRevision: string; transcriptHash: string }
   storyforge_ttrpg_player_open: RuntimePlayerOpen
   storyforge_ttrpg_scripted_table_catalog: { sessionId: number }
-  storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'spectator' } }
+  storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'owner' } | { role: 'spectator' } }
   storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
   storyforge_ttrpg_scripted_kp_generate: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman; actionSequence: number; objective: string }
   storyforge_ttrpg_scripted_kp_get: ScriptedKpRun

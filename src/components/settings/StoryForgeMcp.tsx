@@ -3430,6 +3430,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'session-zero': ['确认原生开团约定', 'Confirm the native opening agreement'], 'scene-open': ['进入指定场景', 'Open the selected scene'],
         action: ['按冻结规则提交此行动', 'Submit the action under the frozen rules'], respond: ['记入本人回应', 'Record this seat’s response'],
         'choose-consequence': ['确认指定后果', 'Choose the selected consequence'],
+        'gm-narration': approval.ttrpgScripted.narrationSource === 'human' ? ['提交真人叙述', 'Submit the human narration'] : ['使用规则旁白', 'Use narration from the rule result'],
+        'gm-clue': ['按所选范围披露线索', 'Disclose the clue to the selected audience'],
+        'gm-rest': ['为已确认的队伍完成规则化休息', 'Complete the rules-defined party rest'],
         safety: approval.ttrpgScripted.detail === 'paused' ? ['使用安全暂停', 'Pause the tabletop'] : ['从安全暂停恢复', 'Resume the tabletop'],
         ending: ['采用可达结局', 'Complete the available ending'],
         'kp-generate': ['根据原生规则结果生成主持候选', 'Generate a narration candidate from the native rule result'],
@@ -3438,8 +3441,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
         'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
       {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
-      {approval.ttrpgScripted.audience && <p>{approval.ttrpgScripted.audience === 'gm-only'
-        ? (zh ? '仅自己与主持可见' : 'Visible only to you and the host') : (zh ? '全队可见' : 'Visible to the party')}</p>}
+      {approval.ttrpgScripted.audience && <p>{({ 'gm-only': ['仅自己与主持可见', 'Visible only to you and the host'],
+        'clue-recipient': ['仅指定玩家和主持可见', 'Visible to the selected player and the host'],
+        party: ['全队可见', 'Visible to the party'] })[approval.ttrpgScripted.audience][zh ? 0 : 1]}</p>}
       {approval.ttrpgScripted.agreement && <div className="max-h-48 space-y-1 overflow-auto rounded bg-bg-base p-2">
         <p>{approval.ttrpgScripted.agreement.premise}</p>
         <p>{approval.ttrpgScripted.characters?.join('、')}</p>

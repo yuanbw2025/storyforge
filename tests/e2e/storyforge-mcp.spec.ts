@@ -28674,6 +28674,25 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     expect(JSON.stringify(hostView.view.actors)).toContain(privateGoal)
     const active = table.seats.find(row => row.actorKey === hostView.view.turn.activeActorKey)!
     const other = table.seats.find(row => row.role === 'player' && row.actorKey !== active.actorKey)!
+    const authorHostView = await read('disclose-native-author-host-controls', owner)
+    const clue = authorHostView.hostOptions.clues.find((row: { visibility: string[] }) => row.visibility.includes('private'))
+    expect(clue).toBeDefined()
+    const discloseClue = { kind: 'gm-clue', clueKey: clue.clueKey, actorKey: active.actorKey, visibility: 'private' } as const
+    expect((await change('player-cannot-disclose-native-clue', playAs(active), discloseClue)).state).toBe('not_available')
+    const clueRequest = await change('author-discloses-exact-clue-to-one-player', owner, discloseClue)
+    const privateClue = await approve(clueRequest)
+    expect(privateClue.result).toMatchObject({ eventType: 'ttrpg.clue.discovered',
+      outcome: [{ clueKey: clue.clueKey, actorKey: active.actorKey, visibility: 'private' }] })
+    table = await loadTable()
+    const recipientView = await read('read-private-clue-as-recipient', playAs(active))
+    expect(recipientView.view.visibleClues).toContainEqual(expect.objectContaining({ clueKey: clue.clueKey, visibility: 'private' }))
+    const nonRecipient = await read('hide-private-clue-from-second-player', playAs(other))
+    expect(nonRecipient.hostOptions).toBeUndefined()
+    expect(nonRecipient.view.visibleClues).not.toContainEqual(expect.objectContaining({ clueKey: clue.clueKey }))
+    const rested = await approve(await change('complete-native-short-rest', host, { kind: 'gm-rest', rest: 'short-rest' }))
+    expect(rested.result).toMatchObject({ eventType: 'ttrpg.rest.completed', outcome: [expect.objectContaining({ kind: 'short-rest',
+      actorKeys: expect.arrayContaining(fixture.characters) })] })
+    table = await loadTable()
     const action = { kind: 'action', actorKey: active.actorKey, actionKey: 'investigate', targetKey: null, text: '检查灯座留下的潮痕。' } as const
     expect((await change('refuse-another-player-action', playAs(other), action)).state).toBe('not_available')
     const paused = await approve(await change('pause-exact-scripted-table', playAs(active), { kind: 'safety', status: 'paused', reason: '先处理安全约定。' }))
@@ -28740,6 +28759,34 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       transitions: [expect.objectContaining({ effectKey: consequence.effectKey, targetRef: active.actorKey })],
     })] })
     table = await loadTable()
+    const authorText = '林舟把灯座旁的记录展开，等待同伴一起对照。'
+    const narrated = await approve(await change('submit-exact-human-host-narration', host, { kind: 'gm-narration',
+      actionSequence: resolved.result?.eventSequence as number, narration: { source: 'human', text: authorText } }))
+    expect(narrated.result).toMatchObject({ eventType: 'ttrpg.gm.response.recorded',
+      outcome: [expect.objectContaining({ text: authorText, source: 'human-gm' })] })
+    table = await loadTable()
+    const shared = await approve(await change('reveal-same-clue-to-the-party', host, { ...discloseClue, visibility: 'party' }))
+    expect(shared.result).toMatchObject({ eventType: 'ttrpg.clue.discovered', outcome: [expect.objectContaining({ clueKey: clue.clueKey, visibility: 'party' })] })
+    table = await loadTable()
+    await simulateMcpReplyLoss(page, clueRequest.operationId!)
+    const recoveredClue = await waitForOperation(client, clueRequest.operationId!, 'committed')
+    expect(recoveredClue.result).toMatchObject({ eventSequence: privateClue.result?.eventSequence, outcome: privateClue.result?.outcome, head: table.head })
+    const nextView = await read('read-next-exact-rule-turn', host)
+    const nextActor = table.seats.find(row => row.actorKey === nextView.view.turn.activeActorKey)!
+    const nextRule = await approve(await change('resolve-rule-for-native-fallback', playAs(nextActor), { ...action, actorKey: nextActor.actorKey }))
+    table = await loadTable()
+    const fallback = await approve(await change('use-native-rule-narration-no-model', owner, { kind: 'gm-narration',
+      actionSequence: nextRule.result?.eventSequence as number, narration: { source: 'rules' } }))
+    expect(fallback.result).toMatchObject({ eventType: 'ttrpg.gm.response.recorded',
+      outcome: [expect.objectContaining({ text: expect.any(String), source: 'deterministic-fallback' })] })
+    table = await loadTable()
+    const afterFallback = await read('read-next-action-observers', host)
+    for (const pending of afterFallback.view.pendingHumanResponses) {
+      const responder = table.seats.find(row => row.actorKey === pending.actorKey)!
+      await approve(await change('defer-native-observer-' + responder.seatKey, playAs(responder), { kind: 'respond',
+        actionSequence: pending.actionSequence, actionReceiptKey: pending.actionReceiptKey, response: 'decline', audience: 'party' }))
+      table = await loadTable()
+    }
     const moved = await approve(await change('move-to-next-scripted-scene', host, { kind: 'scene-open', sceneKey: 'crossroads' }))
     expect(moved.result).toMatchObject({ eventType: 'ttrpg.scene.opened', scene: { sceneKey: 'crossroads' },
       checkpoint: { throughSequence: table.head.baseSequence, checkpointHash: table.head.baseStateHash } })
@@ -28756,6 +28803,8 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     await test.info().attach('Native scripted tabletop receipts', { contentType: 'application/json', body: JSON.stringify({
       configured: configured.result, opened: opened.result, scene: scene.result, paused: paused.result,
       action: resolved.result, response: response.result, recovered: recovered.result, chosen: chosen.result, moved: moved.result, ended: ended.result,
+      privateClue: privateClue.result, shared: shared.result, recoveredClue: recoveredClue.result, rested: rested.result,
+      narrated: narrated.result, fallback: fallback.result,
     }) })
   } finally { await client.close() }
 })
