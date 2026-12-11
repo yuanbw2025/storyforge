@@ -5,8 +5,10 @@ import { validUpdateOperationId, validUpdateVersion } from './update-receipts.mj
 /** @typedef {import('./update-receipts.mjs').UpdatePhase} ClientUpdatePhase */
 /** @typedef {ReturnType<typeof import('./update-receipts.mjs').createDesktopUpdateReceipts>} UpdateReceipts */
 
-/** @param {{app:any,window:any,ipcMain:any,dialog:any,origin:string,approveExit:()=>void|(()=>void),autoUpdater:any,platform?:NodeJS.Platform,receipts?:UpdateReceipts,assertUpdateGrant?:(token:string)=>void}} options */
-export function installUpdater({ app, window, ipcMain, dialog, origin, approveExit, autoUpdater, platform = process.platform,
+/** @param {{app:any,window:any,ipcMain:any,dialog:any,origin:string,
+ * prepareExit:(installOperationId:string|undefined)=>Promise<import('./restart-readiness.mjs').RestartReadiness|undefined>,
+ * approveExit:()=>void|(()=>void),autoUpdater:any,platform?:NodeJS.Platform,receipts?:UpdateReceipts,assertUpdateGrant?:(token:string)=>void}} options */
+export function installUpdater({ app, window, ipcMain, dialog, origin, prepareExit, approveExit, autoUpdater, platform = process.platform,
   receipts, assertUpdateGrant }) {
   autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = false
@@ -126,18 +128,24 @@ export function installUpdater({ app, window, ipcMain, dialog, origin, approveEx
     if (response !== 1) return result(request, 'install', 'cancelled', offer.version)
     if (state !== offer) return { ...state, updateOutcome: 'changed' }
     if (request) assertUpdateGrant?.(request.browserToken)
+    const prepared = await prepareExit(request?.operationId)
+    if (!prepared?.isCurrent()) {
+      prepared?.resume()
+      return { ...state, updateOutcome: 'busy' }
+    }
     let beganHandoff = false
-    let stoppedByAuthorization = false
+    let handoffBlocked = false
     function beforeInstall() {
       try {
-        if (state !== offer || beganHandoff) throw Error('Update offer changed')
+        if (!prepared?.isCurrent() || state !== offer || beganHandoff) throw Error('Update offer or restart readiness changed')
         if (request) assertUpdateGrant?.(request.browserToken)
-      } catch (error) { stoppedByAuthorization = true; throw error }
+      } catch (error) { handoffBlocked = true; throw error }
       result(request, 'install', 'accepted', offer.version)
       const resume = approveExit()
       failInstallerHandoff = () => {
         failInstallerHandoff = undefined
         if (typeof resume === 'function') resume()
+        prepared.resume()
         try { result(request, 'install', 'failed', offer.version) }
         catch { /* The accepted receipt remains available for verification. */ }
       }
@@ -150,7 +158,8 @@ export function installUpdater({ app, window, ipcMain, dialog, origin, approveEx
       if (!beganHandoff || !failInstallerHandoff) throw Error('Native installer did not open')
     } catch {
       failInstallerHandoff?.()
-      if (stoppedByAuthorization) return { ...state, updateOutcome: 'changed' }
+      prepared.resume()
+      if (handoffBlocked) return { ...state, updateOutcome: 'changed' }
       set({ status: 'error', error: '无法打开已校验的安装包，请重新检查并下载更新。当前版本仍可使用。' })
       return result(request, 'install', 'failed', offer.version)
     }

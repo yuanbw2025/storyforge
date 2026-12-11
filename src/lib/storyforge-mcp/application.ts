@@ -11,7 +11,7 @@ import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
 import type { WorldPackageManifest } from '../types/world-sharing'
 import { indicateMapChanged } from '../world-map/update-events'
-import type { McpAuthorWindow } from './author-window'
+import { trackDesktopMcpApproval, type McpAuthorWindow } from './author-window'
 import type { describeMcpTextChanges } from './author-text'
 import type { previewMcpAppearance } from './appearance'
 import type { McpModelConnectionDraft, McpModelSettingsReview } from './model-settings'
@@ -5631,7 +5631,6 @@ export class McpApplication {
     if (command.name === 'storyforge_device_model_connection_edit' && !modelConnectionDraft) return
     if (command.name === 'storyforge_device_cloud_backup_control' && command.args.change.kind === 'connect' && !githubConnectionDraft?.token.trim()) return
     if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
-    this.executing.add(id)
     const identify = {
       ...(pending.outlineBatchRecovery ? { nativeOutlineBatch: pending.outlineBatchRecovery } : {}),
       ...(pending.chapterOpeningIntent ? { nativeChapterOpening: pending.chapterOpeningIntent } : {}),
@@ -5770,6 +5769,12 @@ export class McpApplication {
       ...(command.name === 'storyforge_longform_candidate_change' ? { nativeLongformCandidate: { eventId: command.args.candidateEventId,
         worldGroupId: command.args.worldGroupId, change: command.args.change.kind } } : {}),
     }
+    const finishDesktopApproval = trackDesktopMcpApproval(id, command.name === 'storyforge_device_update_control' && command.args.action === 'install')
+    if (!finishDesktopApproval) {
+      this.onFailure('StoryForge is preparing to restart. Review the operation when the window is ready.')
+      return
+    }
+    this.executing.add(id)
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
       updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
     let geographyClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
@@ -6075,6 +6080,7 @@ export class McpApplication {
     } finally {
       geographyClipboard?.cancel()
       this.executing.delete(id)
+      finishDesktopApproval()
       if (paintController) {
         this.atlasPaintRequests.delete(id)
         settlePaint()

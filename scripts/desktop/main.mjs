@@ -10,6 +10,7 @@ import { createMacUpdater, createArchUpdater } from './mac-updater.mjs'
 import { installHttpTransport } from './http-transport.mjs'
 import { installFileSystemPermissions } from './file-system-permissions.mjs'
 import { installDesktopStoryForgeMcp } from './storyforge-mcp.mjs'
+import { installDesktopRestartReadiness } from './restart-readiness.mjs'
 import { readStoryForgeGalleryOrigin } from '../storyforge-mcp/community-gallery.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
@@ -73,6 +74,8 @@ else {
       window: mainWindow, ipcMain, origin, stdio: join(root, '../storyforge-mcp/stdio.mjs'),
       galleryOrigin: await readStoryForgeGalleryOrigin(webRoot),
     })
+    const restartReadiness = installDesktopRestartReadiness({ window: mainWindow, ipcMain, origin,
+      setInvocationsPaused: desktopMcp.setInvocationsPaused })
     ipcMain.handle('client-diagnostics:read', event => {
       if (!event.senderFrame || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== origin) throw new Error('Invalid diagnostics caller')
       return diagnostics.read()
@@ -98,22 +101,47 @@ else {
       if (!url.startsWith(origin + '/storyforge/')) { event.preventDefault(); openExternal(url) }
     })
     mainWindow.webContents.on('will-attach-webview', event => event.preventDefault())
+    let confirmingExit = false
+    /** @type {import('./restart-readiness.mjs').RestartReadiness | undefined} */
+    let manualExit
+    function cancelManualExit() {
+      if (!manualExit) return
+      manualExit.resume()
+      manualExit = undefined
+      exitApproved = false
+    }
+    mainWindow.webContents.on('will-prevent-unload', cancelManualExit)
     mainWindow.on('close', event => {
       if (exitApproved || backgroundSmoke) return
       event.preventDefault()
+      if (confirmingExit) return
+      confirmingExit = true
       void dialog.showMessageBox(mainWindow, {
         type: 'question', buttons: ['继续使用', '退出'], defaultId: 0, cancelId: 0,
         message: '退出 StoryForge？', detail: '请先确认编辑已保存、生成任务已结束。退出会中断仍在运行的任务。',
-      }).then(({ response }) => { if (response === 1) { exitApproved = true; app.quit() } })
+      }).then(async ({ response }) => {
+        if (response !== 1) return
+        const prepared = await restartReadiness.prepare(undefined)
+        if (!prepared?.isCurrent()) {
+          prepared?.resume()
+          if (!mainWindow.isDestroyed()) await dialog.showMessageBox(mainWindow, {
+            type: 'info', message: 'StoryForge 仍在保存编辑或等待已确认的操作完成。', detail: '作品窗口会继续运行。处理完成后可再次退出。',
+          })
+          return
+        }
+        manualExit = prepared
+        exitApproved = true
+        app.quit()
+      }).catch(cancelManualExit).finally(() => { confirmingExit = false })
     })
     const packageUpdater = /** @type {Partial<Record<NodeJS.Platform, typeof createMacUpdater>>} */ ({ darwin: createMacUpdater, linux: createArchUpdater })[process.platform]
     const autoUpdater = packageUpdater ? packageUpdater({ app, shell }) : updater.autoUpdater
     installUpdater({ app, window: mainWindow, ipcMain, dialog, origin, autoUpdater,
       receipts: createDesktopUpdateReceipts(app.getPath('userData')), assertUpdateGrant: desktopMcp.assertUpdateGrant,
+      prepareExit: restartReadiness.prepare,
       approveExit: () => {
-        desktopMcp?.setInvocationsPaused(true)
         exitApproved = true
-        return () => { desktopMcp?.setInvocationsPaused(false); exitApproved = false }
+        return () => { exitApproved = false }
       },
     })
     mainWindow.on('unresponsive', () => diagnostics.record('NativeUnresponsive', { process: 'renderer', reason: 'unresponsive' }))

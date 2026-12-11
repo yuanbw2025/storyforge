@@ -29,6 +29,11 @@ export interface ClientUpdateReceipt {
   recordedAt: number
 }
 
+export interface DesktopRestartRequest {
+  id: string
+  installOperationId?: string
+}
+
 export interface ClientBridge {
   diagnosticContext?(value: { enabled: boolean; trail: import('../diagnostics/diagnostic-context').DiagnosticStep[] }): Promise<void>
   http?: import('./android-fetch').NativeHttp
@@ -40,6 +45,7 @@ export interface ClientBridge {
   download(request?: ClientUpdateRequest): Promise<ClientUpdateState>
   install(request?: ClientUpdateRequest): Promise<ClientUpdateState>
   updateReceipt?(operationId: string, browserToken: string): Promise<ClientUpdateReceipt | null>
+  onRestartPreparation?(prepare: (request: DesktopRestartRequest) => Promise<boolean>, resume: (id: string) => void): () => void
   subscribe(listener: (state: ClientUpdateState) => void): (() => void) | Promise<() => void>
 }
 declare global { interface Window { storyforgeClient?: ClientBridge } }

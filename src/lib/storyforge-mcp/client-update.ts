@@ -84,6 +84,9 @@ export async function executeMcpClientUpdate(auth: McpAuthorization, token: stri
   const { action, expected } = await reviewMcpClientUpdate(auth, token, input)
   assertMcpAuthorization(auth)
   const native: ClientUpdateState = await bridge[action]({ browserToken: token, operationId, expected })
+  if (action === 'install' && native.updateOutcome === 'busy') {
+    throw new McpActionError('conflict', 'StoryForge is still saving edits or waiting for an approved operation. Review your work before installing.')
+  }
   if (native.updateOutcome === 'changed' || native.updateOutcome === 'busy') throw changedUpdateOffer()
   return await readMcpClientUpdateReceipt(auth, token, operationId) ?? unverifiedUpdate()
 }

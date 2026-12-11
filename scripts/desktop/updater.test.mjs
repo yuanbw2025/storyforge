@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { installUpdater } from './updater.mjs'
+import { installDesktopRestartReadiness } from './restart-readiness.mjs'
 import { createDesktopUpdateReceipts } from './update-receipts.mjs'
 import { createStoryForgeMcpBroker } from '../storyforge-mcp/broker.mjs'
 
@@ -22,21 +23,36 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
     autoDownload: true, autoInstallOnAppQuit: true, allowDowngrade: true, allowPrerelease: true,
   })
   const mainFrame = { url: 'http://localhost:17831/storyforge/' }
-  const window = { isDestroyed: () => false, webContents: { mainFrame, send() {} } }
+  const webContents = Object.assign(new EventEmitter(), { mainFrame,
+    send(/** @type {string} */ channel, /** @type {{id:string, installOperationId?:string}} */ message) {
+      if (channel === 'client-restart:prepare') onPrepare(message)
+    },
+  })
+  const window = Object.assign(new EventEmitter(), { isDestroyed: () => false, webContents })
+  const ipcMain = Object.assign(new EventEmitter(), {
+    handle: (/** @type {string} */ key, /** @type {(sender:unknown,...args:unknown[])=>any} */ callback) => handlers.set(key, callback),
+  })
+  const event = { sender: webContents, senderFrame: mainFrame }
+  const replyReadiness = (/** @type {string} */ id, /** @type {boolean} */ ready, sender = event) =>
+    ipcMain.emit('client-restart:ready', sender, id, ready)
+  let onPrepare = (/** @type {{id:string, installOperationId?:string}} */ request) => {
+    queueMicrotask(() => replyReadiness(request.id, true))
+  }
   const broker = createStoryForgeMcpBroker()
   const grant = broker.open(window, 'device-client-update')
   const store = directory ? createDesktopUpdateReceipts(directory) : undefined
+  const readiness = installDesktopRestartReadiness({ window, ipcMain, origin: 'http://localhost:17831',
+    setInvocationsPaused: broker.setInvocationsPaused })
   let response = 0
   let onDialog = () => {}
   let beforeLaunch = () => {}
   installUpdater({
     app: { isPackaged: true, getVersion: () => version, quit: () => calls.push('quit') }, window, origin: 'http://localhost:17831',
-    ipcMain: { handle: (/** @type {string} */ key, /** @type {(sender:unknown,...args:unknown[])=>any} */ callback) => handlers.set(key, callback) },
+    ipcMain,
     dialog: { showMessageBox: async () => { onDialog(); return { response } } },
+    prepareExit: readiness.prepare,
     approveExit: () => {
       calls.push('approve-exit')
-      broker.setInvocationsPaused(true)
-      return () => broker.setInvocationsPaused(false)
     }, autoUpdater, platform,
     receipts: store && failTerminalReceipt ? { ...store, put: row => {
       if (row.phase === 'handed-off') throw new Error('Fixture terminal receipt write failure')
@@ -44,8 +60,8 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
     } } : store,
     assertUpdateGrant: token => broker.assertBrowserScope(token, window, 'device-client-update'),
   })
-  const event = { sender: window.webContents, senderFrame: mainFrame }
   return { autoUpdater, calls, event, broker, grant, owner: window, allow: () => { response = 1 },
+    replyReadiness, setPrepareHook: (/** @type {typeof onPrepare} */ callback) => { onPrepare = callback },
     setDialogHook: (/** @type {()=>void} */ callback) => { onDialog = callback },
     setBeforeLaunch: (/** @type {()=>void} */ callback) => { beforeLaunch = callback },
     invoke: (/** @type {string} */ method, /** @type {unknown} */ sender = event, /** @type {unknown[]} */ ...args) => {
@@ -152,6 +168,71 @@ test('desktop update rejects a grant revoked during confirmation or while verify
   assert.equal((await f.invoke('install', f.event, { browserToken: fresh, operationId: installId, expected: { ...expected, status: 'downloaded' } })).updateOutcome, 'changed')
   assert.equal(createDesktopUpdateReceipts(directory).get(installId), undefined)
   assert.deepEqual(f.calls, ['check', 'download'])
+})
+
+test('desktop updater pauses intake while waiting for the original author window before any installer handoff', async t => {
+  const directory = receiptDirectory(t)
+  const f = fixture('darwin', { directory })
+  const { browserToken, accessToken } = f.grant
+  f.allow()
+  await f.invoke('check')
+  await f.invoke('download')
+  const receiving = f.broker.receive(browserToken, f.owner)
+  const claimed = f.broker.invoke(accessToken, 'storyforge_device_update_status', {})
+  const delivery = await receiving
+  assert.ok(delivery)
+  const started = new Promise(resolve => f.setPrepareHook(resolve))
+  const install = f.invoke('install', f.event, { browserToken, operationId: installId,
+    expected: { currentVersion: '4.0.0', version: '4.0.1', status: 'downloaded' } })
+  const attempt = await started
+  assert.equal(attempt.installOperationId, installId)
+  assert.equal((await f.broker.invoke(accessToken, 'storyforge_device_update_status', {})).state, 'application_unavailable')
+  assert.equal(f.invoke('receipt', f.event, installId, browserToken), null)
+  f.replyReadiness(attempt.id, true, { ...f.event, senderFrame: { ...f.event.senderFrame } })
+  f.replyReadiness('old-readiness-acknowledgement', true)
+  assert.deepEqual(f.calls, ['check', 'download'])
+  f.broker.reply(browserToken, f.owner, { deliveryId: delivery.deliveryId, result: { state: 'available' } })
+  assert.deepEqual(await claimed, { state: 'available' })
+  f.replyReadiness(attempt.id, true)
+  assert.equal((await install).updateOutcome, 'handed-off')
+  assert.deepEqual(f.calls, ['check', 'download', 'approve-exit', 'open-installer', 'quit'])
+})
+
+test('a blocked author readiness keeps the downloaded update and creates no native handoff receipt', async t => {
+  const directory = receiptDirectory(t)
+  const f = fixture('win32', { directory })
+  f.allow()
+  await f.invoke('check')
+  await f.invoke('download')
+  f.setPrepareHook(request => f.replyReadiness(request.id, false))
+  const request = { browserToken: f.grant.browserToken, operationId: installId,
+    expected: { currentVersion: '4.0.0', version: '4.0.1', status: 'downloaded' } }
+  const result = await f.invoke('install', f.event, request)
+  assert.equal(result.updateOutcome, 'busy')
+  assert.equal(result.status, 'downloaded')
+  assert.equal(f.invoke('receipt', f.event, installId, request.browserToken), null)
+  assert.deepEqual(f.calls, ['check', 'download'])
+  assert.ok(f.broker.open(f.owner, 'library'))
+})
+
+test('navigating away invalidates the original author window readiness', async t => {
+  const directory = receiptDirectory(t)
+  const f = fixture('darwin', { directory })
+  f.allow()
+  await f.invoke('check')
+  await f.invoke('download')
+  const started = new Promise(resolve => f.setPrepareHook(resolve))
+  const install = f.invoke('install', f.event, { browserToken: f.grant.browserToken, operationId: installId,
+    expected: { currentVersion: '4.0.0', version: '4.0.1', status: 'downloaded' } })
+  const attempt = await started
+  f.owner.webContents.emit('did-start-navigation', { isMainFrame: true, isInPlace: true })
+  assert.throws(() => f.broker.open(f.owner, 'library'), /preparing to restart/)
+  f.owner.webContents.emit('did-start-navigation', { isMainFrame: true, isInPlace: false })
+  f.replyReadiness(attempt.id, true)
+  assert.equal((await install).updateOutcome, 'busy')
+  assert.equal(createDesktopUpdateReceipts(directory).get(installId), undefined)
+  assert.deepEqual(f.calls, ['check', 'download'])
+  assert.ok(f.broker.open(f.owner, 'library'))
 })
 
 test('a native Windows installer error restores the MCP broker and supersedes its handoff receipt', async t => {

@@ -52,6 +52,12 @@ async function requestPersistentStorage() {
 }
 
 async function bootstrap() {
+  if (window.storyforgeClient?.onRestartPreparation) {
+    const { McpAuthorWindow } = await import('./lib/storyforge-mcp/author-window')
+    const restartWindow = new McpAuthorWindow()
+    const unsubscribe = restartWindow.listenForDesktopRestart()
+    import.meta.hot?.dispose(() => { unsubscribe(); restartWindow.close() })
+  }
   if (window.storyforgeClient?.http) {
     const { installDesktopFetch } = await import('./lib/platform/desktop-fetch')
     installDesktopFetch()
