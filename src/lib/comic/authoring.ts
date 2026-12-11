@@ -3,7 +3,7 @@ import { db } from '../db/schema'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { assertComicTargetSpecV1 } from '../adaptation/contracts'
 import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
-import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
+import { readWorkAuthorDraftEventsV1, writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
 import type { AdaptationProject, ComicPage, ComicPanel, ComicTargetSpecV1, ComicVisualSubject, ComicVisualSubjectAuthorDraftV1, WorkspaceScope } from '../types'
 export { defaultComicTargetSpec } from '../adaptation/target-defaults'
 export async function requireComicAuthorRoot(input:WorkspaceScope,transaction?:Transaction) {
@@ -20,6 +20,10 @@ export function comicVisualSubjectDraftKeyV1(subject: Pick<ComicVisualSubject, '
 
 export function comicCandidateDraftKeyV1(runId: number) { return `candidate:${runId}` }
 
+export function comicAuthorDraftChannelV1(key: string) {
+  return { purpose: 'comic-author-draft:' + key, title: '漫画编辑草稿' }
+}
+
 export function readComicCandidateDraftV1(savedText: string | null, original: unknown, originalSelection = original) {
   let draft: { text?: string; accepted?: string[]; visualConfirmed?: boolean } | null = null
   try {
@@ -33,6 +37,18 @@ export function readComicCandidateDraftV1(savedText: string | null, original: un
   }
 }
 
+export function encodeComicCandidateDraftV1(text: string, accepted: readonly string[], visualConfirmed: boolean) {
+  return JSON.stringify({ comicAuthorCandidate: 1, text, accepted, visualConfirmed })
+}
+
+export function comicCandidateKeysAfterEditV1(previousText: string, text: string, accepted: ReadonlySet<string>) {
+  try {
+    const previous = new Set(candidateDraftItemKeysV1(JSON.parse(previousText)))
+    const current = candidateDraftItemKeysV1(JSON.parse(text))
+    return new Set(current.filter(key => accepted.has(key) || !previous.has(key)))
+  } catch { return accepted }
+}
+
 export function comicVisualSubjectDraftV1(subject: ComicVisualSubject): ComicVisualSubjectAuthorDraftV1 {
   const { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status } = subject
   return { stableKey, kind, characterId, locationRefKey, label, design: structuredClone(design), sourceUnitIds: [...sourceUnitIds], status }
@@ -41,14 +57,12 @@ export function comicVisualSubjectDraftV1(subject: ComicVisualSubject): ComicVis
 /** Drafts are Work-owned author events, never a second copy of confirmed comic fields. */
 export async function readComicAuthorDraft(scope:WorkspaceScope,key:string,transaction?:Transaction):Promise<string|null> {
  await requireComicAuthorRoot(scope,transaction)
- const conversation=await readActiveAgentConversationV1(scope,`comic-author-draft:${key}`,null,transaction)
- if(conversation?.id==null)return null
- const rows=await readAgentEvents(conversation.id,scope,transaction);return rows[rows.length-1]?.content??null
+ const rows = await readWorkAuthorDraftEventsV1(scope, comicAuthorDraftChannelV1(key).purpose, transaction)
+ return rows[rows.length - 1]?.content ?? null
 }
 export async function saveComicAuthorDraft(scope:WorkspaceScope,key:string,content:string) {
  await requireComicAuthorRoot(scope)
- const c=await getOrCreateAgentConversation({projectId:scope.projectId,scope,worldGroupId:null,purpose:`comic-author-draft:${key}`,title:'漫画编辑草稿'})
- await appendAgentEvent({projectId:scope.projectId,scope,conversationId:c.id!,kind:'message',role:'user',content})
+ await writeWorkAuthorDraftEventV1(scope, comicAuthorDraftChannelV1(key), content)
 }
 export async function updateComicTargetSpecV1(input:{scope:WorkspaceScope;expectedRevision:number;targetSpec:ComicTargetSpecV1}) {
  assertComicTargetSpecV1(input.targetSpec);const {root}=await requireComicAuthorRoot(input.scope)

@@ -39,7 +39,7 @@ import {
 import { isAIConfigReady, getAIConfigRequiredMessage } from '../../lib/ai/config-readiness'
 import { useAIConfigStore } from '../../stores/ai-config'
 import ShortNovelFields from './ShortNovelFields'
-import { readShortAuthorDraft, readShortNovelChapterPlanFormV1, saveShortAuthorDraft, shortNovelAuthorDraftKeyV1 } from '../../lib/short-novel/author-drafts'
+import { readShortAuthorDraft, readShortNovelChapterPlanFormV1, saveShortAuthorDraft, shortNovelAuthorDraftKeyV1, shortNovelCandidateDraftKeyV1 } from '../../lib/short-novel/author-drafts'
 import { queueCandidateDraftV1, flushCandidateDraftsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { walkOutlineChaptersInCanonicalOrder } from '../../lib/outline/canonical-outline-walk'
@@ -111,7 +111,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const initialChapter = outlineChapters.find(chapter => chapter.outlineNode.id === initialOutlineNodeId)
   const selectedChapterKey = chosenChapterKey ?? (initialChapter ? `chapter-${initialChapter.ordinal}` : 'chapter-1')
   const [selectedIssueKey, setSelectedIssueKey] = useState<string | null>(null)
-  const [candidate, setCandidate] = useState<{ runId: number; kind: ShortNovelArtifactKindV1; draftId: string; text: string } | null>(null)
+  const [candidate, setCandidate] = useState<{ runId: number; kind: ShortNovelArtifactKindV1; draftKey: string; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState('')
@@ -139,8 +139,9 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     void reload(!activeStage).then(async () => {
       const pending = await readPendingShortNovelCandidateV1({ scope })
       if (!pending || cancelled) return
-      const saved = await readShortAuthorDraft(scope, `candidate:${pending.candidate.modelOutputHash}:${pending.candidate.productionRevision}`)
-      if (!cancelled) setCandidate({ runId: pending.snapshot.run.id, kind: pending.candidate.artifactKind, draftId: `${pending.candidate.modelOutputHash}:${pending.candidate.productionRevision}`, text: saved ?? JSON.stringify(pending.candidate.payload, null, 2) })
+      const draftKey = shortNovelCandidateDraftKeyV1(pending.candidate)
+      const saved = await readShortAuthorDraft(scope, draftKey)
+      if (!cancelled) setCandidate({ runId: pending.snapshot.run.id, kind: pending.candidate.artifactKind, draftKey, text: saved ?? JSON.stringify(pending.candidate.payload, null, 2) })
     }).catch(cause => setError(cause instanceof Error ? cause.message : '短篇工作台初始化失败'))
     return () => { cancelled = true; activeGeneration.current?.abort() }
   }, [reload, scope, activeStage])
@@ -168,7 +169,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const persistDraft = (key:string, text:string) => queueCandidateDraftV1({key:draftPrefix+key,draft:text,debounceMs:400,persist:value=>saveShortAuthorDraft(scope,key,value),onError:cause=>setError(cause.message)})
   const editText = (text:string) => { editRevision.current++; setEditorText(text); persistDraft(draftKey, JSON.stringify({text,instruction})) }
   const editInstruction = (value:string) => { editRevision.current++; setInstruction(value); persistDraft(draftKey, JSON.stringify({text:editorText,instruction:value})) }
-  const editCandidate = (text:string) => { if(candidate) { setCandidate({...candidate,text}); persistDraft(`candidate:${candidate.draftId}`,text) } }
+  const editCandidate = (text:string) => { if(candidate) { setCandidate({...candidate,text}); persistDraft(candidate.draftKey,text) } }
 
   const act = async (operation: () => Promise<unknown>, followPhase = true) => {
     if (busy) return
@@ -187,7 +188,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     try {
       await flushPendingEditsV1()
       const generated = await generateShortNovelCandidateV1({ scope, artifactKind: kind, chapterKey: options.chapterKey, issueKey: options.issueKey, authorInstruction: [instruction, ['brief', 'story-design', 'scene-plan'].includes(kind) ? `作者正在编辑的未确认草稿（请保留已填需求，补全空缺）：\n${editorText}` : ''].filter(Boolean).join('\n\n'), aiConfig, signal: controller.signal })
-      setCandidate({ runId: generated.snapshot.run.id, kind, draftId: `${generated.candidate.modelOutputHash}:${generated.candidate.productionRevision}`, text: JSON.stringify(generated.candidate.payload, null, 2) })
+      setCandidate({ runId: generated.snapshot.run.id, kind, draftKey: shortNovelCandidateDraftKeyV1(generated.candidate), text: JSON.stringify(generated.candidate.payload, null, 2) })
     } catch (cause) {
       if (controller.signal.aborted) setError(timedOut ? '本次生成超过 90 秒，已安全停止；没有内容写入正式作品。' : '本次生成已取消；没有内容写入正式作品。')
       else setError(cause instanceof Error ? cause.message : 'AI 候选生成失败')

@@ -1,5 +1,6 @@
-import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
+import { getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
 import { readActiveAgentConversationV1 } from '../agent/conversation-channel'
+import { writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
 import type { ShortNovelChapterPlanV1, WorkspaceScope } from '../types'
 import type { ShortNovelManuscriptSnapshotV1 } from './service'
 
@@ -28,17 +29,24 @@ export function shortNovelAuthorDraftKeyV1(stage: string, productionRevision: nu
   return stage + ':r' + productionRevision
 }
 
+export function shortNovelCandidateDraftKeyV1(candidate: { modelOutputHash: string; productionRevision: number }) {
+  return `candidate:${candidate.modelOutputHash}:${candidate.productionRevision}`
+}
+
+export function shortNovelAuthorDraftChannelV1(key: string) {
+  return { purpose: 'short-author-draft:' + key, title: '短篇编辑草稿' }
+}
+
 /** Author working text, never confirmed Canon; reuses registered Work-owned event lifecycle. */
 export async function readShortAuthorDraft(scope: WorkspaceScope, key: string, existingOnly = false): Promise<string | null> {
-  const purpose = 'short-author-draft:' + key
+  const channel = shortNovelAuthorDraftChannelV1(key)
   const conversation = existingOnly
-    ? await readActiveAgentConversationV1(scope, purpose, null)
-    : await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null, purpose, title: '短篇编辑草稿' })
+    ? await readActiveAgentConversationV1(scope, channel.purpose, null)
+    : await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null, ...channel })
   if (!conversation?.id) return null
   const rows = await readAgentEvents(conversation.id, scope)
   return rows.length ? rows[rows.length-1].content : null
 }
 export async function saveShortAuthorDraft(scope: WorkspaceScope, key: string, content: string) {
-  const conversation = await getOrCreateAgentConversation({ projectId:scope.projectId, scope, worldGroupId:null, purpose:`short-author-draft:${key}`, title:'短篇编辑草稿' })
-  await appendAgentEvent({projectId:scope.projectId,scope,conversationId:conversation.id!,kind:'message',role:'user',content})
+  await writeWorkAuthorDraftEventV1(scope, shortNovelAuthorDraftChannelV1(key), content)
 }

@@ -2,7 +2,7 @@ import { liveQuery } from 'dexie'
 import {useDialog} from '../shared/Dialog'
 import {downloadJSON,exportProjectJSON} from '../../lib/export/json-export'
 import ComicFields from './ComicFields'
-import { comicCandidateDraftKeyV1, readComicAuthorDraft, readComicCandidateDraftV1, saveComicAuthorDraft } from '../../lib/comic/authoring'
+import { comicCandidateDraftKeyV1, comicCandidateKeysAfterEditV1, encodeComicCandidateDraftV1, readComicAuthorDraft, readComicCandidateDraftV1, saveComicAuthorDraft } from '../../lib/comic/authoring'
 import { candidateDraftItemKeysV1, flushCandidateDraftsV1, queueCandidateDraftV1, selectCandidateDraftItemsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import {registerPendingDraftFlusherV1,flushPendingEditsV1} from '../../lib/authoring/pending-edit-coordinator'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -166,8 +166,14 @@ export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pag
 
   const openIssues = useMemo(() => issues.filter(row => row.status === 'open' && (!row.panelKey || row.panelKey === panelKey) && row.pageKey === pageKey), [issues, pageKey, panelKey])
   const candidateRows = useMemo(() => { if (!candidate) return []; try { const parsed = JSON.parse(candidate.text); return Array.isArray(parsed) ? parsed : [] } catch { return [] } }, [candidate])
-  const persistCandidateState=(text:string,selected:Set<string>,visualConfirmed:boolean)=>{if(!candidate||candidate.recovering)return;queueCandidateDraftV1({key:draftPrefix+candidate.runId,draft:JSON.stringify({comicAuthorCandidate:1,text,accepted:[...selected],visualConfirmed}),debounceMs:200,persist:body=>saveComicAuthorDraft({ ...taskScope },comicCandidateDraftKeyV1(candidate.runId),body),onError:c=>{if(isCurrentScope(scopeKey))setError(c.message)}})}
-  const editCandidate=(text:string)=>{if(!candidate||candidate.recovering)return;setCandidate({...candidate,text});let next=accepted;try{const old=candidateDraftItemKeysV1(JSON.parse(candidate.text));next=new Set(candidateDraftItemKeysV1(JSON.parse(text)).filter(k=>accepted.has(k)||!old.includes(k)));setAccepted(next)}catch{/* keep incomplete draft */}persistCandidateState(text,next,authorVisualInspectionConfirmed)}
+  const persistCandidateState=(text:string,selected:ReadonlySet<string>,visualConfirmed:boolean)=>{if(!candidate||candidate.recovering)return;queueCandidateDraftV1({key:draftPrefix+candidate.runId,draft:encodeComicCandidateDraftV1(text,[...selected],visualConfirmed),debounceMs:200,persist:body=>saveComicAuthorDraft({ ...taskScope },comicCandidateDraftKeyV1(candidate.runId),body),onError:c=>{if(isCurrentScope(scopeKey))setError(c.message)}})}
+  const editCandidate = (text: string) => {
+    if (!candidate || candidate.recovering) return
+    const selected = comicCandidateKeysAfterEditV1(candidate.text, text, accepted)
+    setCandidate({ ...candidate, text })
+    if (selected !== accepted) setAccepted(new Set(selected))
+    persistCandidateState(text, selected, authorVisualInspectionConfirmed)
+  }
   const run = async (stage: ComicProfessionalStageV1) => {
     if (busy || candidate || (activeGeneration.current?.key === scopeKey && !activeGeneration.current.stopped)) return
     const config = { ...aiConfig }

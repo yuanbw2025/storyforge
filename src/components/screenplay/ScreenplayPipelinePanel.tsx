@@ -1,6 +1,6 @@
 import ScreenplayFields from './ScreenplayFields'
 import { useDialog } from '../shared/Dialog'
-import { readScreenplayAuthorDraft, readScreenplayCandidateDraftV1, saveScreenplayAuthorDraft, screenplayCandidateDraftKeyV1 } from '../../lib/screenplay/author-drafts'
+import { encodeScreenplayCandidateDraftV1, readScreenplayAuthorDraft, readScreenplayCandidateDraftV1, saveScreenplayAuthorDraft, screenplayCandidateDraftKeyV1 } from '../../lib/screenplay/author-drafts'
 import { candidateDraftItemKeysV1, queueCandidateDraftV1, flushCandidateDraftsV1, selectCandidateDraftItemsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { listScreenplayTasksV1, closeScreenplayTaskV1 } from '../../lib/screenplay/durable-production'
@@ -104,7 +104,7 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
   }, [scope])
 
   useEffect(()=>{
-    if(candidate && !candidate.recovering)queueCandidateDraftV1({key:draftPrefix+candidate.draftKey,draft:JSON.stringify({text:candidate.text,keys:[...acceptedKeys]}),debounceMs:250,persist:content=>saveScreenplayAuthorDraft(scope,candidate.draftKey,content),onError:c=>setError(c.message)})
+    if(candidate && !candidate.recovering)queueCandidateDraftV1({key:draftPrefix+candidate.draftKey,draft:encodeScreenplayCandidateDraftV1(candidate.text,[...acceptedKeys]),debounceMs:250,persist:content=>saveScreenplayAuthorDraft(scope,candidate.draftKey,content),onError:c=>setError(c.message)})
   },[candidate,acceptedKeys,draftPrefix,scope])
 
   const openIssuesForTarget = useMemo(() => issues.filter(issue => issue.status === 'open' && issue.sceneKey === targetSceneKey), [issues, targetSceneKey])

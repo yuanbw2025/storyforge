@@ -1,6 +1,6 @@
 import type { Transaction } from 'dexie'
-import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import { coordinatePendingEditV1 } from '../authoring/pending-edit-coordinator'
+import { readWorkAuthorDraftEventsV1, writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
 import type { MotionDramaPromptStageV1, WorkspaceScope } from '../types'
 
 export function motionManualDraftKeyV1(stage: MotionDramaPromptStageV1, episodeNumber: number, productionRevision: number) {
@@ -19,10 +19,12 @@ export function motionPromptHistoryKeyV1(stage: MotionDramaPromptStageV1, overri
   return `prompt-history:${stage}:${overrideScope}:${episodeNumber}`
 }
 
+export function motionAuthorDraftChannelV1(key: string) {
+  return { purpose: 'motion-author-draft:' + key, title: '漫剧素材编辑草稿' }
+}
+
 export async function readMotionAuthorDraft(scope: WorkspaceScope, key: string, transaction?: Transaction): Promise<string | null> {
-  const conversation = await readActiveAgentConversationV1(scope, `motion-author-draft:${key}`, null, transaction)
-  if (conversation?.id == null) return null
-  const rows = await readAgentEvents(conversation.id, scope, transaction)
+  const rows = await readWorkAuthorDraftEventsV1(scope, motionAuthorDraftChannelV1(key).purpose, transaction)
   return rows[rows.length - 1]?.content ?? null
 }
 
@@ -35,9 +37,7 @@ export async function readMotionPromptHistoryV1(scope: WorkspaceScope, key: stri
 }
 
 export async function writeMotionAuthorDraftV1(scope: WorkspaceScope, key: string, content: string, transaction?: Transaction) {
-  const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null,
-    purpose: `motion-author-draft:${key}`, title: '漫剧素材编辑草稿' }, transaction)
-  await appendAgentEvent({ projectId: scope.projectId, scope, conversationId: conversation.id!, kind: 'message', role: 'user', content }, transaction)
+  await writeWorkAuthorDraftEventV1(scope, motionAuthorDraftChannelV1(key), content, transaction)
 }
 
 export function saveMotionAuthorDraft(scope: WorkspaceScope, key: string, content: string) {

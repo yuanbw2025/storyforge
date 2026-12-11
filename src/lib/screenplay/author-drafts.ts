@@ -1,6 +1,6 @@
 import type { Transaction } from 'dexie'
 import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
-import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
+import { readWorkAuthorDraftEventsV1, writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
 import type { ScreenplayScene, WorkspaceScope } from '../types'
 
 export function editableScreenplaySceneV1(scene: ScreenplayScene) {
@@ -38,14 +38,19 @@ export function readScreenplayCandidateDraftV1(savedText: string | null, origina
   return { text: draft?.text ?? JSON.stringify(original, null, 2), keys: draft?.keys ?? candidateDraftItemKeysV1(original) }
 }
 
+export function encodeScreenplayCandidateDraftV1(text: string, keys: readonly string[]) {
+  return JSON.stringify({ text, keys })
+}
+
+export function screenplayAuthorDraftChannelV1(key: string) {
+  return { purpose: 'screenplay-author-draft:' + key, title: '剧本编辑草稿' }
+}
+
 /** Author working text, never confirmed Canon; reuses registered Work-owned event lifecycle. */
 export async function readScreenplayAuthorDraft(scope: WorkspaceScope, key: string, transaction?: Transaction): Promise<string | null> {
-  const conversation = await readActiveAgentConversationV1(scope, `screenplay-author-draft:${key}`, null, transaction)
-  if (conversation?.id == null) return null
-  const rows = await readAgentEvents(conversation.id, scope, transaction)
-  return rows.length ? rows[rows.length-1].content : null
+  const rows = await readWorkAuthorDraftEventsV1(scope, screenplayAuthorDraftChannelV1(key).purpose, transaction)
+  return rows[rows.length - 1]?.content ?? null
 }
 export async function saveScreenplayAuthorDraft(scope: WorkspaceScope, key: string, content: string, transaction?: Transaction) {
-  const conversation = await getOrCreateAgentConversation({ projectId:scope.projectId, scope, worldGroupId:null, purpose:`screenplay-author-draft:${key}`, title:'剧本编辑草稿' }, transaction)
-  await appendAgentEvent({projectId:scope.projectId,scope,conversationId:conversation.id!,kind:'message',role:'user',content}, transaction)
+  await writeWorkAuthorDraftEventV1(scope, screenplayAuthorDraftChannelV1(key), content, transaction)
 }
