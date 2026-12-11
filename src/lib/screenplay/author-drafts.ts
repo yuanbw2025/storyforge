@@ -1,4 +1,5 @@
 import type { Transaction } from 'dexie'
+import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
 import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import type { ScreenplayScene, WorkspaceScope } from '../types'
 
@@ -26,6 +27,15 @@ export function restoreScreenplaySceneDraftV1(scene: ScreenplayScene, draft: Ret
 
 export function screenplaySceneDraftKeyV1(scene: ScreenplayScene) {
   return `scene:${scene.stableKey}:r${scene.revision}`
+}
+
+export function screenplayCandidateDraftKeyV1(candidate: { stage: string; modelOutputHash: string; adaptationRevision: number }) {
+  return `candidate:${candidate.stage}:${candidate.modelOutputHash}:${candidate.adaptationRevision}`
+}
+
+export function readScreenplayCandidateDraftV1(savedText: string | null, original: unknown) {
+  const draft = savedText ? JSON.parse(savedText) as { text?: string; keys?: string[] } | null : null
+  return { text: draft?.text ?? JSON.stringify(original, null, 2), keys: draft?.keys ?? candidateDraftItemKeysV1(original) }
 }
 
 /** Author working text, never confirmed Canon; reuses registered Work-owned event lifecycle. */

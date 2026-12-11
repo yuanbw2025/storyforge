@@ -5,6 +5,8 @@ import { useBackupStore } from '../../stores/backup'
 import { listAdaptationAnalysisV1 } from '../adaptation/analysis'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
+import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
+import { comicCandidateDraftKeyV1, readComicAuthorDraft, readComicCandidateDraftV1 } from '../comic/authoring'
 import { adoptComicProfessionalCandidateV1, generateComicProfessionalCandidateV1, listComicProfessionalTasksV1,
   parseComicProfessionalPayloadV1, previewComicProfessionalGenerationV1, readComicCandidateRecoveryV1, readComicProfessionalTaskV1, recoverComicProfessionalCandidateV1,
   rejectComicProfessionalCandidateV1, stopWaitingComicProfessionalTaskV1,
@@ -19,12 +21,13 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { captureMcpCandidateDraft, guardMcpCandidateIntent, selectMcpCandidateEdit } from './candidate-draft'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 import { outlineMcpAuthority } from './outline'
 
 type Owner = WorkspaceOwnershipResolution
 type Generate = McpToolArguments['storyforge_comic_generate']
-type Candidate = Pick<McpToolArguments['storyforge_comic_candidate_read'], 'runId' | 'candidateHash'>
+type Candidate = McpToolArguments['storyforge_comic_candidate_read']
 type Decide = McpToolArguments['storyforge_comic_candidate_decide']
 type Response = McpToolArguments['storyforge_comic_response_read']
 type Stop = McpToolArguments['storyforge_comic_task_stop_waiting']
@@ -276,11 +279,21 @@ export async function recoverMcpComicGeneration(owner: Owner, runId: number) {
   return { state: 'needs_verification' as const, result }
 }
 
-export async function requireMcpComicCandidate(owner: Owner, args: Candidate) {
+async function requireMcpComicCandidate(owner: Owner, args: Pick<Candidate, 'runId' | 'candidateHash'>) {
   const detail = await comicTask(owner, args.runId)
   if (!detail.candidate) throw mcpUnavailable()
   if (detail.candidate.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'Read the current native comic candidate identity.')
   return { ...detail, candidate: detail.candidate }
+}
+
+export async function prepareMcpComicCandidateRead(owner: Owner, args: Candidate) {
+  if (args.includeWorkingDraft) await flushPendingEditsV1()
+  const current = await requireMcpComicCandidate(owner, args)
+  const workingDraft = args.includeWorkingDraft && current.task.status === 'awaiting_confirmation' && !current.task.resuming
+    ? await captureMcpCandidateDraft(() => readComicAuthorDraft(owner.scope, comicCandidateDraftKeyV1(args.runId))) : null
+  const reviewHash = await hashCanonicalValue({ candidateHash: current.candidate.candidateHash, authorPayload: current.authorPayload,
+    draftHash: workingDraft?.draftHash })
+  return { ...current, workingDraft, reviewHash }
 }
 
 export async function readMcpComicResponse(owner: Owner, args: Response) {
@@ -300,19 +313,22 @@ export async function readMcpComicResponse(owner: Owner, args: Response) {
 }
 
 export async function previewMcpComicDecision(owner: Owner, args: Decide) {
+  const adoptNew = args.decision === 'adopt' && !args.recoverOperationId
+  if (adoptNew) await flushPendingEditsV1()
   const current = await requireMcpComicCandidate(owner, args)
-  if (args.decision === 'reject' && (args.authorPayload !== undefined || args.allowReplaceDownstream || args.recoverOperationId)) {
-    throw new McpActionError('invalid_input', 'Reject a candidate without changing its payload or author intent.')
+  const editsDraft = args.authorPayload !== undefined || args.workingDraftHash !== undefined
+  if (args.decision === 'reject' && (editsDraft || args.allowReplaceDownstream !== undefined || args.recoverOperationId)) {
+    throw new McpActionError('invalid_input', 'Reject the selected candidate and preserve its saved draft.')
   }
   if (args.recoverOperationId) {
     if (current.decisionOperationId !== args.recoverOperationId) throw mcpUnavailable()
-    if (args.authorPayload !== undefined || args.allowReplaceDownstream !== undefined) {
+    if (editsDraft || args.allowReplaceDownstream !== undefined) {
       throw new McpActionError('invalid_input', 'Recovery reuses the original frozen author intent.')
     }
   } else if (!current.task.controlVerified || current.task.status !== 'awaiting_confirmation' || current.task.candidateState === 'intent') {
     throw new McpActionError('conflict', 'The native candidate advanced or requires recovery.')
   }
-  if (args.decision === 'adopt' && !args.recoverOperationId) {
+  if (adoptNew) {
     const root = await comicRoot(owner)
     if (root.revision !== current.candidate.adaptationRevision || root.activeSourceManifestHash !== current.candidate.sourceManifestHash
       || (await inspectAdaptationFreshness(root.id)).status !== 'unchanged') {
@@ -322,12 +338,16 @@ export async function previewMcpComicDecision(owner: Owner, args: Decide) {
   if (args.allowReplaceDownstream && !['script-adaptation', 'page-rhythm', 'panel-plan', 'visual-bible'].includes(current.candidate.stage)) {
     throw new McpActionError('invalid_input', 'This native stage has no downstream replacement option.')
   }
-  let payload = current.authorPayload ?? current.candidate.payload
-  if (args.authorPayload !== undefined) {
-    try { payload = parseComicProfessionalPayloadV1(current.candidate.stage, JSON.parse(args.authorPayload)) }
-    catch { throw new McpActionError('invalid_input', 'The edited JSON does not satisfy the original comic stage contract.') }
-  }
-  return { current, payload, visualInspection: args.decision === 'adopt' && !args.recoverOperationId && current.candidate.stage === 'visual-continuity-review' }
+  const draftKey = comicCandidateDraftKeyV1(args.runId)
+  const workingDraft = adoptNew ? await captureMcpCandidateDraft(() => readComicAuthorDraft(owner.scope, draftKey)) : null
+  const payload = adoptNew ? selectMcpCandidateEdit({
+    ...args, original: current.candidate.payload, workingDraft, decode: readComicCandidateDraftV1,
+    validate: value => parseComicProfessionalPayloadV1(current.candidate.stage, value),
+  }) : current.authorPayload ?? current.candidate.payload
+  const visualInspection = adoptNew && current.candidate.stage === 'visual-continuity-review'
+  const reviewHash = await hashCanonicalValue({ candidateHash: current.candidate.candidateHash, lastSequence: current.task.lastSequence,
+    decision: args.decision, resume: args.recoverOperationId, replaceDownstream: args.allowReplaceDownstream, visualInspection, payload, draftHash: workingDraft?.draftHash })
+  return { current, payload, visualInspection, draftKey, workingDraft, reviewHash }
 }
 
 export async function recoverMcpComicDecision(owner: Owner, runId: number, operationId: string) {
@@ -342,19 +362,23 @@ export async function recoverMcpComicDecision(owner: Owner, runId: number, opera
   return undefined
 }
 
-export async function decideMcpComic(owner: Owner, auth: McpAuthorization, args: Decide, id: string, visualInspectionConfirmed: boolean) {
+export async function decideMcpComic(owner: Owner, auth: McpAuthorization, args: Decide, id: string, visualInspectionConfirmed: boolean, approvedHash: string) {
   const reviewed = await previewMcpComicDecision(owner, args)
+  if (reviewed.reviewHash !== approvedHash) throw new McpActionError('conflict', 'The native comic candidate or working draft changed during approval.')
   if (reviewed.visualInspection && !visualInspectionConfirmed) throw new McpActionError('invalid_input', 'The author must confirm that they inspected the original comic art.')
   const operationId = args.recoverOperationId ?? id
-  const authority = { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
+  const authority = { operationId, expectedLastSequence: reviewed.current.task.lastSequence,
+    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
   if (args.decision === 'adopt' && args.allowReplaceDownstream && !args.recoverOperationId) {
     await snapshotComicAction(owner, auth, '漫画下游草稿替换前')
   }
-  if (args.decision === 'adopt') await adoptComicProfessionalCandidateV1({
-    scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload, allowReplaceDownstream: args.allowReplaceDownstream,
-    authorVisualInspectionConfirmed: reviewed.visualInspection && visualInspectionConfirmed, authority,
-  })
-  else await rejectComicProfessionalCandidateV1(owner.scope, args.runId, { ...authority, candidateHash: args.candidateHash })
+  if (args.decision === 'adopt') {
+    const checkpoint = args.recoverOperationId ? undefined : guardMcpCandidateIntent(auth, reviewed.workingDraft?.text ?? null,
+      transaction => readComicAuthorDraft(owner.scope, reviewed.draftKey, transaction), db.adaptationProjects)
+    await adoptComicProfessionalCandidateV1({ scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload,
+      allowReplaceDownstream: args.allowReplaceDownstream, authorVisualInspectionConfirmed: reviewed.visualInspection && visualInspectionConfirmed,
+      authority: { ...authority, checkpoint } })
+  } else await rejectComicProfessionalCandidateV1(owner.scope, args.runId, { ...authority, candidateHash: args.candidateHash })
   const result = await recoverMcpComicDecision(owner, args.runId, operationId)
   if (!result) throw Error('The native comic author decision could not be verified.')
   return result

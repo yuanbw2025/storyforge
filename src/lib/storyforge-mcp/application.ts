@@ -4170,9 +4170,12 @@ export class McpApplication {
       pending.screenplay = { stage: 'publish', manifestHash: draft.sourceManifestHash, publication: draft }
     }
     if (command.name === 'storyforge_screenplay_candidate_read') {
-      const { requireMcpScreenplayCandidate } = await import('./screenplay')
-      const { candidate } = await requireMcpScreenplayCandidate(await readAuthorizedWorkspace(this.auth), command.args)
-      pending.screenplay = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash }
+      const { prepareMcpScreenplayCandidateRead } = await import('./screenplay')
+      const { candidate, workingDraft, intent, reviewHash } = await prepareMcpScreenplayCandidateRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplayReviewHash = reviewHash
+      pending.screenplay = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash,
+        targets: ['#' + command.args.runId, candidate.candidateHash],
+        draft: workingDraft?.text ?? (command.args.format === 'frozen-author-payload' ? JSON.stringify(intent?.authorPayload, null, 2) : undefined) }
     }
     if (command.name === 'storyforge_screenplay_task_close') {
       const { previewMcpScreenplayTaskClose } = await import('./screenplay')
@@ -4182,8 +4185,10 @@ export class McpApplication {
     if (command.name === 'storyforge_screenplay_candidate_decide') {
       const { previewMcpScreenplayDecision } = await import('./screenplay')
       const reviewed = await previewMcpScreenplayDecision(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.screenplayReviewHash = reviewed.reviewHash
       pending.screenplay = { stage: reviewed.current.candidate.stage, manifestHash: reviewed.current.candidate.sourceManifestHash,
         decision: command.args.decision, draft: JSON.stringify(reviewed.payload, null, 2), replaceDownstream: reviewed.replaceDownstream,
+        targets: ['#' + command.args.runId, reviewed.current.candidate.candidateHash],
         recovery: command.args.recoverOperationId !== undefined,
       }
     }
@@ -5135,9 +5140,11 @@ export class McpApplication {
         targets: ['#' + command.args.runId, candidate.candidateHash] }
     }
     if (command.name === 'storyforge_comic_candidate_read') {
-      const { requireMcpComicCandidate } = await import('./comic')
-      const { candidate } = await requireMcpComicCandidate(await readAuthorizedWorkspace(this.auth), command.args)
-      pending.comic = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash }
+      const { prepareMcpComicCandidateRead } = await import('./comic')
+      const { candidate, workingDraft, reviewHash } = await prepareMcpComicCandidateRead(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.comicReviewHash = reviewHash
+      pending.comic = { stage: candidate.stage, manifestHash: candidate.sourceManifestHash,
+        targets: ['#' + command.args.runId, candidate.candidateHash], draft: workingDraft?.text }
     }
     if (command.name === 'storyforge_comic_response_read') {
       const { readMcpComicResponse } = await import('./comic')
@@ -5147,10 +5154,11 @@ export class McpApplication {
     if (command.name === 'storyforge_comic_candidate_decide') {
       const { previewMcpComicDecision } = await import('./comic')
       const comicOwner = await readAuthorizedWorkspace(this.auth)
-      const { current, payload, visualInspection } = await previewMcpComicDecision(comicOwner, command.args)
+      const { current, payload, visualInspection, reviewHash } = await previewMcpComicDecision(comicOwner, command.args)
+      pending.comicReviewHash = reviewHash
       pending.comic = { stage: current.candidate.stage, manifestHash: current.candidate.sourceManifestHash,
         decision: command.args.decision, draft: JSON.stringify(payload, null, 2), recovery: !!command.args.recoverOperationId,
-        targets: [...current.candidate.targetPageKeys, ...current.candidate.targetPanelKeys, ...current.candidate.targetIssueKeys],
+        targets: ['#' + command.args.runId, current.candidate.candidateHash, ...current.candidate.targetPageKeys, ...current.candidate.targetPanelKeys, ...current.candidate.targetIssueKeys],
         replaceDownstream: command.args.allowReplaceDownstream, visualInspection,
         visualReviewPath: visualInspection ? '/comic/preview?work=' + comicOwner.scope.workId : undefined }
     }
@@ -6853,15 +6861,17 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_screenplay_candidate_read') {
       const { discloseMcpScreenplayCandidate } = await import('./screenplay')
-      const { metadata, blob } = await discloseMcpScreenplayCandidate(owner, command.args)
+      if (!pending.screenplayReviewHash) throw mcpUnavailable()
+      const { metadata, blob } = await discloseMcpScreenplayCandidate(owner, command.args, pending.screenplayReviewHash)
       await readAuthorizedWorkspace(this.auth)
-      const ext = command.args.format === 'candidate' ? '.json' : '.txt'
+      const ext = command.args.format === 'model-response' ? '.txt' : '.json'
       return { state: 'completed', result: { ...metadata,
         attachment: await this.attachments.add(blob, 'storyforge-screenplay-' + metadata.runId + ext, this.auth.signal),
       } }
     }
     if (command.name === 'storyforge_screenplay_candidate_decide') {
-      return (await import('./screenplay')).decideMcpScreenplay(owner, this.auth, command.args, row.id)
+      if (!pending.screenplayReviewHash) throw mcpUnavailable()
+      return (await import('./screenplay')).decideMcpScreenplay(owner, this.auth, command.args, row.id, pending.screenplayReviewHash)
     }
     if (command.name === 'storyforge_screenplay_task_close') {
       const { closeMcpScreenplayTask } = await import('./screenplay')
@@ -8206,11 +8216,13 @@ export class McpApplication {
       return { state: 'candidate_ready', result: await restoreMcpComicCandidate(owner, this.auth, command.args, row.id) }
     }
     if (command.name === 'storyforge_comic_candidate_read') {
-      const { requireMcpComicCandidate } = await import('./comic')
-      const { metadata, candidate, authorPayload } = await requireMcpComicCandidate(owner, command.args)
+      const { prepareMcpComicCandidateRead } = await import('./comic')
+      const { metadata, candidate, authorPayload, workingDraft, reviewHash } = await prepareMcpComicCandidateRead(owner, command.args)
+      if (reviewHash !== pending.comicReviewHash) throw new McpActionError('conflict', 'The native comic candidate or working draft changed during disclosure.')
       await readAuthorizedWorkspace(this.auth)
-      const blob = new Blob([JSON.stringify({ candidate, authorPayload })], { type: 'application/json' })
+      const blob = new Blob([JSON.stringify({ candidate, authorPayload, ...(command.args.includeWorkingDraft && { workingDraft }) })], { type: 'application/json' })
       return { state: 'completed', result: { ...metadata,
+        ...(workingDraft && { workingDraftHash: workingDraft.draftHash }),
         attachment: await this.attachments.add(blob, 'storyforge-comic-candidate-' + metadata.runId + '.json', this.auth.signal),
       } }
     }
@@ -8224,7 +8236,8 @@ export class McpApplication {
       } }
     }
     if (command.name === 'storyforge_comic_candidate_decide') {
-      return (await import('./comic')).decideMcpComic(owner, this.auth, command.args, row.id, visualInspectionConfirmed)
+      if (!pending.comicReviewHash) throw mcpUnavailable()
+      return (await import('./comic')).decideMcpComic(owner, this.auth, command.args, row.id, visualInspectionConfirmed, pending.comicReviewHash)
     }
     if (command.name === 'storyforge_motion_generate') {
       const { generateMcpMotion } = await import('./motion')

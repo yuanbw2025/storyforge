@@ -2,6 +2,7 @@ import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { assertComicTargetSpecV1 } from '../adaptation/contracts'
+import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
 import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import type { AdaptationProject, ComicPage, ComicPanel, ComicTargetSpecV1, ComicVisualSubject, ComicVisualSubjectAuthorDraftV1, WorkspaceScope } from '../types'
 export { defaultComicTargetSpec } from '../adaptation/target-defaults'
@@ -16,6 +17,21 @@ export async function requireComicAuthorRoot(input:WorkspaceScope,transaction?:T
 export function comicPanelDraftKeyV1(panel: Pick<ComicPanel, 'id' | 'revision'>) { return `panel:${panel.id}:r${panel.revision}` }
 export function comicPageSummaryDraftKeyV1(page: Pick<ComicPage, 'id' | 'revision'>) { return `page:${page.id}:summary:r${page.revision}` }
 export function comicVisualSubjectDraftKeyV1(subject: Pick<ComicVisualSubject, 'id' | 'revision'>) { return `subject:${subject.id}:r${subject.revision}` }
+
+export function comicCandidateDraftKeyV1(runId: number) { return `candidate:${runId}` }
+
+export function readComicCandidateDraftV1(savedText: string | null, original: unknown, originalSelection = original) {
+  let draft: { text?: string; accepted?: string[]; visualConfirmed?: boolean } | null = null
+  try {
+    const parsed = savedText ? JSON.parse(savedText) : null
+    if (parsed?.comicAuthorCandidate === 1) draft = parsed
+  } catch { /* The earlier workbench stored the raw JSON text. */ }
+  return {
+    text: draft?.text ?? savedText ?? JSON.stringify(original, null, 2),
+    keys: draft?.accepted ?? candidateDraftItemKeysV1(originalSelection),
+    visualConfirmed: draft?.visualConfirmed === true,
+  }
+}
 
 export function comicVisualSubjectDraftV1(subject: ComicVisualSubject): ComicVisualSubjectAuthorDraftV1 {
   const { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status } = subject

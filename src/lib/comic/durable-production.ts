@@ -28,7 +28,8 @@ import { db } from '../db/schema'
 import { assembleContext } from '../registry/assemble-context'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
-import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, resumeVerifiedAgentRunCheckpointInTransactionV1 } from '../agent/run/checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, resumeVerifiedAgentRunCheckpointInTransactionV1,
+  type AgentRunCheckpointAuthorityV1 } from '../agent/run/checkpoint'
 import { createContextManifestFromAssemblyV1 } from '../agent/run/context-manifest'
 import { appendAgentRunEventV1, createAgentRunV1, readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -882,7 +883,7 @@ async function adoptComicBriefAtomically(
       ...(input.authority ? { operationId: input.authority.operationId } : {}),
       candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
-    loaded = (await createAgentRunCheckpointV1({ scope: input.scope, runId: loaded.run.id,
+    loaded = (await createAgentRunCheckpointV1({ ...input.authority?.checkpoint, scope: input.scope, runId: loaded.run.id,
       expectedLastSequence: loaded.projection.lastSequence, resumePayload: intent })).snapshot
   }
   const frozen = intent
@@ -985,6 +986,8 @@ function validComicAuthorOperation(value: unknown): value is string {
 interface ComicAuthorAuthorityV1 {
   operationId: string
   assertCommitAuthority: () => Promise<void>
+  expectedLastSequence?: number
+  checkpoint?: AgentRunCheckpointAuthorityV1
 }
 
 export async function adoptComicProfessionalCandidateV1(input: { scope: WorkspaceScope; runId: number; allowReplaceDownstream?: boolean; authorPayload?: ComicProfessionalPayloadV1; authorVisualInspectionConfirmed?: boolean; authority?: ComicAuthorAuthorityV1; onDurableBoundary?: (boundary: 'adoption.started' | 'formal.written' | 'adoption.committed' | 'verification.accepted', snapshot: AgentRunSnapshotV1) => void | Promise<void> }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ComicProfessionalCandidateV1; receiptHash: string }> {
@@ -995,6 +998,9 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId) throw new Error('[comic-run] 候选越过当前 Work')
   const current = await readAgentRunV1(scope, runId)
   if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new Error('[comic-run] 运行前缀已变化，请刷新后核验原采纳')
+  if (input.authority?.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.authority.expectedLastSequence) {
+    throw new Error('[comic-run] 待确认运行已推进，请重新核对候选')
+  }
   if (taskStage(snapshot) !== candidate.stage || snapshot.projection.steps[stepId]?.candidateHash !== candidate.candidateHash) throw new Error('[comic-run] 原候选与当前任务岗位或步骤不一致')
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   // A nonportable imported intent is evidence, never fresh write authority.
@@ -1021,7 +1027,9 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
       authorVisualInspectionConfirmed: candidate.stage === 'visual-continuity-review' && input.authorVisualInspectionConfirmed === true,
     }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
-    const saved = await createAgentRunCheckpointV1({ scope, runId, expectedLastSequence: snapshot.projection.lastSequence, resumePayload: intent })
+    const saved = await createAgentRunCheckpointV1({
+      ...input.authority?.checkpoint, scope, runId, expectedLastSequence: snapshot.projection.lastSequence, resumePayload: intent,
+    })
     snapshot = saved.snapshot
   }
   if (snapshot.projection.state === 'awaiting_confirmation') {
@@ -1132,7 +1140,8 @@ export async function rejectComicProfessionalCandidateV1(
     await withAgentRunMutationLockV1(runId, () => db.transaction('rw', agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents), async () => {
       const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
       if (taskStage(current) !== state.candidate.stage || current.projection.steps[stepId]?.candidateHash !== authority.candidateHash
-        || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.state !== 'awaiting_confirmation') {
+        || current.projection.lastSequence !== (authority.expectedLastSequence ?? snapshot.projection.lastSequence)
+        || current.projection.state !== 'awaiting_confirmation') {
         throw new Error('[comic-run] 当前候选已变化')
       }
       await authority.assertCommitAuthority()

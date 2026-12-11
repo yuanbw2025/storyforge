@@ -31,7 +31,7 @@ import { assembleContext } from '../registry/assemble-context'
 import { readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
-import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, type AgentRunCheckpointAuthorityV1 } from '../agent/run/checkpoint'
 import { createContextManifestFromAssemblyV1 } from '../agent/run/context-manifest'
 import { appendAgentRunEventV1, appendAgentRunEventWithSettlementInTransactionV1, agentRunScopeTransactionTablesV1,
   createAgentRunV1, readAgentRunV1, readVerifiedAgentRunInTransactionV1, withAgentRunMutationLockV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -807,7 +807,7 @@ async function adoptScreenplayBriefAtomically(
       ...(input.authority ? { operationId: input.authority.operationId } : {}),
       candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
-    loaded = (await createAgentRunCheckpointV1({ scope: input.scope, runId: loaded.run.id,
+    loaded = (await createAgentRunCheckpointV1({ ...input.authority?.checkpoint, scope: input.scope, runId: loaded.run.id,
       expectedLastSequence: loaded.projection.lastSequence, resumePayload: intent })).snapshot
   }
   const frozen = intent
@@ -908,13 +908,16 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
   runId: number
   authorPayload?: ScreenplayProfessionalPayloadV1
   allowReplaceDownstream?: boolean
-  authority?: { operationId: string; assertCommitAuthority: () => Promise<void> }
+  authority?: { operationId: string; assertCommitAuthority: () => Promise<void>; expectedLastSequence?: number; checkpoint?: AgentRunCheckpointAuthorityV1 }
   onDurableBoundary?: (boundary: 'adoption.started' | 'formal.written' | 'adoption.committed' | 'verification.accepted', snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ScreenplayProfessionalCandidateV1; receiptHash: string }> {
   input = { ...input, scope: { ...input.scope },
     authorPayload: input.authorPayload === undefined ? undefined : structuredClone(input.authorPayload) }
   let snapshot = await readAgentRunV1(input.scope, input.runId); const state = await latest(input.scope, input.runId); const candidate = state.candidate
   if (candidate.projectId !== input.scope.projectId || candidate.worldId !== input.scope.worldId || candidate.workId !== input.scope.workId) throw new Error('[screenplay-run] 候选越过当前 Work')
+  if (input.authority?.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.authority.expectedLastSequence) {
+    throw new Error('[screenplay-run] 待确认运行已推进，请重新核对候选')
+  }
   const config = STAGES[candidate.stage]; let intent = state.intent
   if (input.authority && intent && intent.operationId !== input.authority.operationId) {
     throw new Error('[screenplay-run] 只能恢复原作者确认绑定的操作')
@@ -937,6 +940,7 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
         ...(input.authority ? { operationId: input.authority.operationId } : {}), candidate, authorPayload, authorPayloadHash: await hashCanonicalValue(authorPayload) }
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
       const saved = await createAgentRunCheckpointV1({
+        ...input.authority?.checkpoint,
         scope: input.scope, runId: snapshot.run.id, resumePayload: intent,
         expectedLastSequence: snapshot.projection.lastSequence,
       }); snapshot = saved.snapshot
@@ -1016,7 +1020,7 @@ export async function rejectScreenplayProfessionalCandidateV1(scope: WorkspaceSc
 }
 
 export async function rejectScreenplayProfessionalCandidateWithAuthorityV1(input: {
-  scope: WorkspaceScope; runId: number; candidateHash: string; operationId: string; assertCommitAuthority: () => Promise<void>
+  scope: WorkspaceScope; runId: number; candidateHash: string; operationId: string; assertCommitAuthority: () => Promise<void>; expectedLastSequence?: number
 }) {
   const run = await readScreenplayProfessionalRunV1(input.scope, input.runId)
   if (run.intent || run.candidate.candidateHash !== input.candidateHash) throw new Error('[screenplay-run] 候选不在指定确认边界')
@@ -1024,7 +1028,7 @@ export async function rejectScreenplayProfessionalCandidateWithAuthorityV1(input
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
     scopeTransactionTables(...agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents)), async () => {
       let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-      if (snapshot.projection.state !== 'awaiting_confirmation' || snapshot.projection.lastSequence !== run.snapshot.projection.lastSequence
+      if (snapshot.projection.state !== 'awaiting_confirmation' || snapshot.projection.lastSequence !== (input.expectedLastSequence ?? run.snapshot.projection.lastSequence)
         || snapshot.projection.steps[stepId]?.candidateHash !== input.candidateHash) throw new Error('[screenplay-run] 候选已变化')
       await input.assertCommitAuthority()
       snapshot = await appendBriefEvent(input.scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: input.candidateHash, decision: 'reject' })

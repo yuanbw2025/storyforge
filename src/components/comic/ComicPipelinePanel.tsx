@@ -2,8 +2,8 @@ import { liveQuery } from 'dexie'
 import {useDialog} from '../shared/Dialog'
 import {downloadJSON,exportProjectJSON} from '../../lib/export/json-export'
 import ComicFields from './ComicFields'
-import {readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring'
-import {queueCandidateDraftV1,flushCandidateDraftsV1} from '../../lib/agent/candidate-draft-coordinator'
+import { comicCandidateDraftKeyV1, readComicAuthorDraft, readComicCandidateDraftV1, saveComicAuthorDraft } from '../../lib/comic/authoring'
+import { candidateDraftItemKeysV1, flushCandidateDraftsV1, queueCandidateDraftV1, selectCandidateDraftItemsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import {registerPendingDraftFlusherV1,flushPendingEditsV1} from '../../lib/authoring/pending-edit-coordinator'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Play, RefreshCw, Sparkles, X } from 'lucide-react'
@@ -42,8 +42,6 @@ function comicTaskStatus(task: ComicProfessionalTaskV1): string {
   if (task.status === 'awaiting_confirmation') return task.stoppedWaiting ? '晚到候选' : '等待作者确认'
   return ({ completed: '已完成', failed: '运行失败', cancelled: '运行已结束', paused: '运行已暂停', planned: '准备中', running: '处理中', verifying: '核验中', recovering: '恢复中', recovery_required: '需要核验' } as Record<string, string>)[task.status] ?? task.status
 }
-function payloadKeys(payload: unknown): string[] { return Array.isArray(payload) ? payload.flatMap(item => item && typeof item === 'object' && typeof item.stableKey === 'string' ? [item.stableKey] : []) : [] }
-
 export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pages, panels, subjectCount, onChanged, stages }: Props) {
   const scopeKey = `${scope.projectId}:${scope.worldId}:${scope.workId}`
   const taskScope = useMemo(() => ({ projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId }), [scope.projectId, scope.worldId, scope.workId])
@@ -91,14 +89,13 @@ export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pag
   const showTaskCandidate = useCallback(async (runId: number, key: string, serial: number) => {
     const detail = await readComicProfessionalTaskV1(taskScope, runId)
     if (!detail.candidate || (!detail.task.resuming && detail.task.status !== 'awaiting_confirmation')) throw new Error('本任务当前只能查看证据，不能作为待确认候选打开。')
-    const saved = detail.task.resuming ? null : await readComicAuthorDraft(taskScope, `candidate:${runId}`)
-    let draft: { text?: string; accepted?: string[]; visualConfirmed?: boolean } | null = null
-    try { const parsed = saved ? JSON.parse(saved) : null; if (parsed?.comicAuthorCandidate === 1) draft = parsed } catch { /* Existing raw author drafts remain readable. */ }
+    const saved = detail.task.resuming ? null : await readComicAuthorDraft(taskScope, comicCandidateDraftKeyV1(runId))
+    const draft = readComicCandidateDraftV1(saved, detail.authorPayload ?? detail.candidate.payload, detail.candidate.payload)
     if (!isCurrentScope(key) || selectionSerial.current !== serial) return
     setCandidate({ scopeKey: key, runId, stage: detail.candidate.stage, recovering: detail.task.resuming,
-      text: draft?.text ?? saved ?? JSON.stringify(detail.authorPayload ?? detail.candidate.payload, null, 2) })
-    setAccepted(new Set(draft?.accepted ?? payloadKeys(detail.candidate.payload)))
-    setAuthorVisualInspectionConfirmed(draft?.visualConfirmed === true)
+      text: draft.text })
+    setAccepted(new Set(draft.keys))
+    setAuthorVisualInspectionConfirmed(draft.visualConfirmed)
     setExpanded(true)
   }, [isCurrentScope, taskScope])
   useEffect(() => {
@@ -169,8 +166,8 @@ export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pag
 
   const openIssues = useMemo(() => issues.filter(row => row.status === 'open' && (!row.panelKey || row.panelKey === panelKey) && row.pageKey === pageKey), [issues, pageKey, panelKey])
   const candidateRows = useMemo(() => { if (!candidate) return []; try { const parsed = JSON.parse(candidate.text); return Array.isArray(parsed) ? parsed : [] } catch { return [] } }, [candidate])
-  const persistCandidateState=(text:string,selected:Set<string>,visualConfirmed:boolean)=>{if(!candidate||candidate.recovering)return;queueCandidateDraftV1({key:draftPrefix+candidate.runId,draft:JSON.stringify({comicAuthorCandidate:1,text,accepted:[...selected],visualConfirmed}),debounceMs:200,persist:body=>saveComicAuthorDraft({ ...taskScope },`candidate:${candidate.runId}`,body),onError:c=>{if(isCurrentScope(scopeKey))setError(c.message)}})}
-  const editCandidate=(text:string)=>{if(!candidate||candidate.recovering)return;setCandidate({...candidate,text});let next=accepted;try{const old=payloadKeys(JSON.parse(candidate.text));next=new Set(payloadKeys(JSON.parse(text)).filter(k=>accepted.has(k)||!old.includes(k)));setAccepted(next)}catch{/* keep incomplete draft */}persistCandidateState(text,next,authorVisualInspectionConfirmed)}
+  const persistCandidateState=(text:string,selected:Set<string>,visualConfirmed:boolean)=>{if(!candidate||candidate.recovering)return;queueCandidateDraftV1({key:draftPrefix+candidate.runId,draft:JSON.stringify({comicAuthorCandidate:1,text,accepted:[...selected],visualConfirmed}),debounceMs:200,persist:body=>saveComicAuthorDraft({ ...taskScope },comicCandidateDraftKeyV1(candidate.runId),body),onError:c=>{if(isCurrentScope(scopeKey))setError(c.message)}})}
+  const editCandidate=(text:string)=>{if(!candidate||candidate.recovering)return;setCandidate({...candidate,text});let next=accepted;try{const old=candidateDraftItemKeysV1(JSON.parse(candidate.text));next=new Set(candidateDraftItemKeysV1(JSON.parse(text)).filter(k=>accepted.has(k)||!old.includes(k)));setAccepted(next)}catch{/* keep incomplete draft */}persistCandidateState(text,next,authorVisualInspectionConfirmed)}
   const run = async (stage: ComicProfessionalStageV1) => {
     if (busy || candidate || (activeGeneration.current?.key === scopeKey && !activeGeneration.current.stopped)) return
     const config = { ...aiConfig }
@@ -194,7 +191,7 @@ export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pag
       })
       if (isCurrentScope(operation.key) && activeGeneration.current === operation && !operation.stopped) {
         setCandidate({ scopeKey: operation.key, runId: generated.snapshot.run.id, stage, text: JSON.stringify(generated.candidate.payload, null, 2) })
-        setAccepted(new Set(payloadKeys(generated.candidate.payload))); setAuthorVisualInspectionConfirmed(false)
+        setAccepted(new Set(candidateDraftItemKeysV1(generated.candidate.payload))); setAuthorVisualInspectionConfirmed(false)
       }
     } catch (cause) {
       if (isCurrentScope(operation.key) && activeGeneration.current === operation && !operation.stopped) setError(cause instanceof Error ? cause.message : '专业阶段生成失败')
@@ -219,8 +216,7 @@ export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pag
         await downloadJSON(await exportProjectJSON(capturedScope.projectId), '漫画采纳前备份.json'); allowReplaceDownstream = true
       }
       if (!isCurrentScope(key)) return
-      const parsed = JSON.parse(selected.text) as ComicProfessionalPayloadV1
-      const authorPayload = Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object' && accepted.has((item as { stableKey: string }).stableKey)) : parsed
+      const authorPayload = selectCandidateDraftItemsV1(selected.text, accepted)
       await adoptComicProfessionalCandidateV1({ scope: capturedScope, runId: selected.runId, allowReplaceDownstream, authorPayload: selected.recovering ? undefined : authorPayload as ComicProfessionalPayloadV1, authorVisualInspectionConfirmed })
       if (isCurrentScope(key)) { setCandidate(null); setAccepted(new Set()); setAuthorVisualInspectionConfirmed(false); await reload(); if (isCurrentScope(key)) await onChanged() }
     } catch (cause) {

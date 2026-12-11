@@ -5891,6 +5891,177 @@ test('MCP closes the original screenplay task and restores the original comic ch
   } finally { allowScreenplayLoss(); await client.close() }
 })
 
+test('MCP reads and adopts only the checked items from saved screenplay and comic workbench drafts', async ({ page }) => {
+  test.setTimeout(100_000)
+  const baseUrl = 'https://adaptation-checked-draft.invalid/v1'
+  const model = 'adaptation-checked-draft-fixture'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'adaptation-checked-draft-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  let modelCalls = 0
+  let modelPayload: unknown
+  await page.route(baseUrl + '/chat/completions', async route => {
+    modelCalls++
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(modelPayload) }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 110, completion_tokens: 70, total_tokens: 180 } } })
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspace = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const adaptation = '/storyforge/src/lib/adaptation/source-manifest.ts'
+    const targets = '/storyforge/src/lib/adaptation/target-defaults.ts'
+    const { createWorkspace } = await import(workspace) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createAdaptation } = await import(adaptation) as typeof import('../../src/lib/adaptation/source-manifest')
+    const { defaultComicTargetSpec, defaultScreenplayTargetSpec } = await import(targets) as typeof import('../../src/lib/adaptation/target-defaults')
+    const { scope } = await createWorkspace({ name: '原作｜北码头', description: '', genres: [], status: 'drafting', targetWordCount: 10_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 北码头\n信使在雨里捡起一张船票，把它放进外套口袋。' })
+    const source = { sourceScope: scope, sourceWorkId: scope.workId, sourceSelection: { mode: 'entire-work' } as const }
+    const screenplay = await createAdaptation({ ...source, title: '剧本｜北码头', medium: 'screenplay', targetSpec: defaultScreenplayTargetSpec() })
+    const comic = await createAdaptation({ ...source, title: '漫画｜北码头', medium: 'comic', targetSpec: defaultComicTargetSpec() })
+    return { screenplay: screenplay.scope, comic: comic.scope }
+  })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  let other: { runId: number; candidateHash: string } | undefined
+  for (const medium of ['screenplay', 'comic'] as const) {
+    const scope = fixture[medium]
+    await page.evaluate(async ({ projectId, workId }) => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { switchActiveWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await switchActiveWork(projectId, workId)
+    }, scope)
+    await page.goto('./home/settings?project=' + scope.projectId)
+    let client = await connect(page, '授权操作当前工作区')
+    try {
+      if (other) expect((await invoke(client, 'comic_candidate_read', {
+        ...other, includeWorkingDraft: true, requestKey: 'adaptation-workbench-cross-work',
+      })).state).toBe('not_available')
+      const initial = (await invoke(client, medium + '_status')).result!
+      const unit = (initial.sourceUnits as { sourceKind: string; sourceUnitKey: string }[]).find(row => row.sourceKind === 'chapter')!.sourceUnitKey
+      const keys = medium === 'screenplay' ? ['fact.arrival', 'fact.pocket'] : ['fact_arrival', 'fact_pocket']
+      const original = [ '信使在雨里捡起一张船票。', '信使把船票放进外套口袋。' ].map((statement, index) => ({
+        stableKey: keys[index], kind: 'event', statement, sourceUnitKeys: [unit], subjectKeys: ['messenger'], confidence: 1,
+      }))
+      modelPayload = original
+      const requested = await invoke(client, medium + '_generate', { requestKey: medium + '-workbench-generate', stage: 'source-analysis',
+        adaptationRevision: initial.revision, manifestHash: initial.manifestHash, sourceUnitKeys: [unit] })
+      expect(requested.state, JSON.stringify(requested)).toBe('awaiting_author')
+      await approve()
+      const generated = (await waitForOperation(client, requested.operationId!, 'candidate_ready')).result!
+      const runId = Number(generated.runId)
+      const candidateHash = String(medium === 'screenplay' ? generated.candidateHash : (generated.candidate as { candidateHash: string }).candidateHash)
+      const target = { runId, candidateHash }
+
+      const writeDraft = (statement: string) => page.evaluate(async ({ medium, scope, runId, items, keys }) => {
+        const text = JSON.stringify(items, null, 2)
+        if (medium === 'screenplay') {
+          const file = '/storyforge/src/lib/screenplay/author-drafts.ts'
+          const runFile = '/storyforge/src/lib/screenplay/durable-production.ts'
+          const drafts = await import(file) as typeof import('../../src/lib/screenplay/author-drafts')
+          const { readScreenplayProfessionalRunV1 } = await import(runFile) as typeof import('../../src/lib/screenplay/durable-production')
+          const { candidate } = await readScreenplayProfessionalRunV1(scope, runId)
+          const raw = JSON.stringify({ text, keys }) + '\n'
+          await drafts.saveScreenplayAuthorDraft(scope, drafts.screenplayCandidateDraftKeyV1(candidate), raw)
+          return raw
+        }
+        const file = '/storyforge/src/lib/comic/authoring.ts'
+        const drafts = await import(file) as typeof import('../../src/lib/comic/authoring')
+        const raw = JSON.stringify({ comicAuthorCandidate: 1, text, accepted: keys, visualConfirmed: false }) + '\n'
+        await drafts.saveComicAuthorDraft(scope, drafts.comicCandidateDraftKeyV1(runId), raw)
+        return raw
+      }, { medium, scope, runId, items: [{ ...original[0], statement }, original[1]], keys: keys.slice(0, 1) })
+      const read = (requestKey: string, working: boolean) => invoke(client, medium + '_candidate_read', {
+        ...target, requestKey, ...(medium === 'screenplay' ? { format: working ? 'working-draft' : 'candidate' }
+          : working ? { includeWorkingDraft: true } : {}),
+      })
+      const discloseDraft = async (key: string, raw: string) => {
+        const pending = await read(key, true)
+        expect(pending.state).toBe('awaiting_author')
+        await approve()
+        const result = (await waitForOperation(client, pending.operationId!, 'completed')).result!
+        const attachment = result.attachment as McpTestAttachment
+        if (medium === 'screenplay') {
+          expect((await readMcpAttachment(client, attachment)).toString()).toBe(raw)
+        } else {
+          const json = await readAndReleaseMcpJson(client, attachment)
+          expect(json.workingDraft).toEqual({ text: raw, draftHash: result.workingDraftHash })
+          expect(json.candidate.payload).toEqual(original)
+        }
+        return String(result.workingDraftHash)
+      }
+      await writeDraft('作者第一稿保留拾票动作。')
+      const originalRequest = await read(medium + '-workbench-original', false)
+      expect(originalRequest.state).toBe('awaiting_author')
+      await approve()
+      const originalResult = (await waitForOperation(client, originalRequest.operationId!, 'completed')).result!
+      const originalJson = await readAndReleaseMcpJson(client, originalResult.attachment as McpTestAttachment)
+      expect(medium === 'screenplay' ? originalJson.payload : originalJson.candidate.payload).toEqual(original)
+      expect(originalJson).not.toHaveProperty('workingDraft')
+      if (medium === 'screenplay') {
+        const answer = await invoke(client, 'screenplay_candidate_read', { ...target, requestKey: 'screenplay-workbench-model-response', format: 'model-response' })
+        expect(answer.state).toBe('awaiting_author')
+        await approve()
+        const response = (await waitForOperation(client, answer.operationId!, 'completed')).result!
+        const bytes = await readMcpAttachment(client, response.attachment as McpTestAttachment)
+        expect(bytes.toString()).toBe(JSON.stringify(original))
+      }
+      const staleRead = await read(medium + '-workbench-stale-read', true)
+      expect(staleRead.state).toBe('awaiting_author')
+      const second = await writeDraft('作者第二稿明确票在雨里。')
+      await approve()
+      await waitForOperation(client, staleRead.operationId!, 'conflict')
+      const workingDraftHash = await discloseDraft(medium + '-workbench-read', second)
+      const decide = (requestKey: string, draftHash?: string) => invoke(client, medium + '_candidate_decide', {
+        ...target, requestKey, decision: 'adopt', workingDraftHash: draftHash,
+      })
+      expect((await decide(medium + '-workbench-no-hash')).state).toBe('conflict')
+      const stale = await decide(medium + '-workbench-stale-adopt', workingDraftHash)
+      expect(stale.state).toBe('awaiting_author')
+      const statement = '作者定稿写明信使在灯下捡起船票。'
+      const final = await writeDraft(statement)
+      await approve()
+      await waitForOperation(client, stale.operationId!, 'conflict')
+      expect((await invoke(client, medium + '_status')).result?.counts).toMatchObject({ facts: 0 })
+      const nextHash = await discloseDraft(medium + '-workbench-read-latest', final)
+      const adopt = await decide(medium + '-workbench-adopt', nextHash)
+      expect(adopt.state).toBe('awaiting_author')
+      await expect(dialog.getByText(statement, { exact: false })).toBeVisible()
+      await expect(dialog.getByText('信使把船票放进外套口袋。', { exact: false })).toHaveCount(0)
+      await approve()
+      const committed = await waitForOperation(client, adopt.operationId!, 'committed')
+      await simulateMcpReplyLoss(page, adopt.operationId!)
+      await client.close()
+      await page.reload()
+      client = await connect(page, '授权操作当前工作区')
+      expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(committed.result)
+      const actual = await page.evaluate(async scope => {
+        const dbFile = '/storyforge/src/lib/db/schema.ts'
+        const analysis = '/storyforge/src/lib/adaptation/analysis.ts'
+        const { db } = await import(dbFile) as typeof import('../../src/lib/db/schema')
+        const { listAdaptationAnalysisV1 } = await import(analysis) as typeof import('../../src/lib/adaptation/analysis')
+        const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
+        const native = await listAdaptationAnalysisV1({ scope, adaptationProjectId: root!.id! })
+        return native.facts.map(({ stableKey, statement }) => ({ stableKey, statement }))
+      }, scope)
+      expect(actual).toEqual([{ stableKey: keys[0], statement }])
+      const frozen = medium === 'screenplay'
+        ? await invoke(client, 'screenplay_candidate_read', { ...target, requestKey: 'screenplay-workbench-frozen', format: 'frozen-author-payload' })
+        : await read('comic-workbench-frozen', false)
+      expect(frozen.state).toBe('awaiting_author')
+      await approve()
+      const authorship = (await waitForOperation(client, frozen.operationId!, 'completed')).result!
+      const frozenJson = await readAndReleaseMcpJson(client, authorship.attachment as McpTestAttachment)
+      expect(medium === 'screenplay' ? frozenJson : frozenJson.authorPayload).toEqual([{ ...original[0], statement }])
+      if (medium === 'screenplay') other = target
+    } finally { await client.close() }
+  }
+  expect(modelCalls).toBe(2)
+})
+
 test('MCP uses the original screenplay pipeline from frozen source through two reviews and native publication', async ({ page }) => {
   test.setTimeout(240_000)
   const baseUrl = 'https://screenplay-mcp.invalid/v1'

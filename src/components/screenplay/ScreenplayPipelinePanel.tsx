@@ -1,7 +1,7 @@
 import ScreenplayFields from './ScreenplayFields'
 import { useDialog } from '../shared/Dialog'
-import { readScreenplayAuthorDraft, saveScreenplayAuthorDraft } from '../../lib/screenplay/author-drafts'
-import { queueCandidateDraftV1, flushCandidateDraftsV1 } from '../../lib/agent/candidate-draft-coordinator'
+import { readScreenplayAuthorDraft, readScreenplayCandidateDraftV1, saveScreenplayAuthorDraft, screenplayCandidateDraftKeyV1 } from '../../lib/screenplay/author-drafts'
+import { candidateDraftItemKeysV1, queueCandidateDraftV1, flushCandidateDraftsV1, selectCandidateDraftItemsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { listScreenplayTasksV1, closeScreenplayTaskV1 } from '../../lib/screenplay/durable-production'
 import { downloadJSON, exportProjectJSON } from '../../lib/export/json-export'
@@ -37,10 +37,6 @@ const STAGE_LABELS: Record<ScreenplayProfessionalStageV1, string> = {
   'decision-pass': '4 删改决定', 'beat-sheet': '5 Beat Sheet', 'scene-card': '6 Scene Cards',
   'scene-draft': '7 逐场写作', 'grounding-review': '8 来源审查', 'dramaturgy-review': '9 戏剧审查',
   'targeted-rewrite': '10 定点修订',
-}
-
-function payloadKeys(payload: unknown): string[] {
-  return Array.isArray(payload) ? payload.flatMap(item => item && typeof item === 'object' && typeof item.stableKey === 'string' ? [item.stableKey] : []) : []
 }
 
 export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits, scenes, onChanged, allowedStages, beforeAction }: Props) {
@@ -97,13 +93,12 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
     let cancelled = false
     void readPendingScreenplayProfessionalCandidateV1(scope).then(async pending => {
       if (!pending || cancelled) return
-      const draftKey=`candidate:${pending.candidate.stage}:${pending.candidate.modelOutputHash}:${pending.candidate.adaptationRevision}`
+      const draftKey = screenplayCandidateDraftKeyV1(pending.candidate)
       const savedText = pending.recovering ? null : await readScreenplayAuthorDraft(scope, draftKey)
       if(cancelled)return
-      const saved = savedText ? JSON.parse(savedText) : null
-      const text = saved?.text ?? JSON.stringify(pending.authorPayload ?? pending.candidate.payload, null, 2)
+      const { text, keys } = readScreenplayCandidateDraftV1(savedText, pending.authorPayload ?? pending.candidate.payload)
       setCandidate({ runId: pending.snapshot.run.id, stage: pending.candidate.stage, text, draftKey, recovering: pending.recovering })
-      setAcceptedKeys(new Set(saved?.keys ?? payloadKeys(pending.authorPayload ?? pending.candidate.payload)))
+      setAcceptedKeys(new Set(keys))
     }).catch(() => undefined)
     return () => { cancelled = true; activeGeneration.current?.abort() }
   }, [scope])
@@ -138,8 +133,8 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
         targetIssueKeys: stage === 'targeted-rewrite' ? openIssuesForTarget.filter(issue=>!excludedIssues.has(issue.stableKey)).map(issue => issue.stableKey) : undefined,
         signal: controller.signal,
       })
-      setCandidate({ runId: generated.snapshot.run.id, stage, draftKey:`candidate:${stage}:${generated.candidate.modelOutputHash}:${generated.candidate.adaptationRevision}`, text: JSON.stringify(generated.candidate.payload, null, 2) })
-      setAcceptedKeys(new Set(payloadKeys(generated.candidate.payload)))
+      setCandidate({ runId: generated.snapshot.run.id, stage, draftKey: screenplayCandidateDraftKeyV1(generated.candidate), text: JSON.stringify(generated.candidate.payload, null, 2) })
+      setAcceptedKeys(new Set(candidateDraftItemKeysV1(generated.candidate.payload)))
     } catch (cause) {
       if (controller.signal.aborted) setError(timedOut ? '本次生成超过 90 秒，已安全停止；没有内容写入正式剧本。' : '本次生成已取消；没有内容写入正式剧本。')
       else setError(cause instanceof Error ? cause.message : '专业阶段生成失败')
@@ -155,8 +150,7 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
     setBusy(true); setError('')
     try {
       beforeAction?.(); await flushPendingEditsV1()
-      const parsed = JSON.parse(candidate.text) as ScreenplayProfessionalPayloadV1
-      const authorPayload = Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object' && acceptedKeys.has((item as { stableKey: string }).stableKey)) : parsed
+      const authorPayload = selectCandidateDraftItemsV1(candidate.text, acceptedKeys)
       if(!candidate.recovering&&candidate.stage==='source-analysis'&&(counts.edges||counts.decisions)){
         if(!await dialog.confirm({title:'更新原作事实',message:'采纳事实会清除依赖它的因果关系与删改决定，需要重新确认改编规划。已有剧本场景保留。',confirmText:'备份并采纳'}))return
         await downloadJSON(await exportProjectJSON(scope.projectId),'原作事实修改前备份.json')

@@ -984,9 +984,9 @@ export interface McpToolArguments {
   storyforge_screenplay_candidate_get: { runId: number }
   storyforge_screenplay_task_get: { runId: number }
   storyforge_screenplay_task_close: RequestKey & { runId: number; generation: number; lastSequence: number }
-  storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' }
+  storyforge_screenplay_candidate_read: RequestKey & { runId: number; candidateHash: string; format: 'candidate' | 'model-response' | 'working-draft' | 'frozen-author-payload' }
   storyforge_screenplay_candidate_decide: RequestKey & { runId: number; candidateHash: string; decision: 'adopt' | 'reject';
-    authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
+    authorPayload?: string; workingDraftHash?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
   storyforge_comic_media_generate: RequestKey & { target: ComicMediaTarget; rights: ComicMediaRights; imageModel?: string;
     allowLimitedConsistency?: boolean; regenerate?: boolean }
   storyforge_comic_media_list: Record<string, never>
@@ -1008,10 +1008,10 @@ export interface McpToolArguments {
   storyforge_comic_task_get: { runId: number }
   storyforge_comic_task_stop_waiting: RequestKey & { runId: number; generation: number; lastSequence: number }
   storyforge_comic_task_recover: RequestKey & { runId: number; generation: number; lastSequence: number; candidateHash: string }
-  storyforge_comic_candidate_read: RequestKey & { runId: number; candidateHash: string }
+  storyforge_comic_candidate_read: RequestKey & { runId: number; candidateHash: string; includeWorkingDraft?: true }
   storyforge_comic_response_read: RequestKey & { runId: number; expectedLastSequence: number; attempt: number }
-  storyforge_comic_candidate_decide: McpToolArguments['storyforge_comic_candidate_read'] & {
-    decision: 'adopt' | 'reject'; authorPayload?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
+  storyforge_comic_candidate_decide: Omit<McpToolArguments['storyforge_comic_candidate_read'], 'includeWorkingDraft'> & {
+    decision: 'adopt' | 'reject'; authorPayload?: string; workingDraftHash?: string; allowReplaceDownstream?: boolean; recoverOperationId?: string }
   storyforge_motion_status: Record<string, never>
   storyforge_motion_episode_set: RequestKey & { episodeNumber: number; productionRevision: number }
   storyforge_motion_manual_read: RequestKey & MotionRevision & { stage: MotionStage }

@@ -6,7 +6,9 @@ import { listAdaptationAnalysisV1 } from '../adaptation/analysis'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
+import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
+import { readScreenplayAuthorDraft, readScreenplayCandidateDraftV1, screenplayCandidateDraftKeyV1 } from '../screenplay/author-drafts'
 import {
   adoptScreenplayProfessionalCandidateV1, closeScreenplayTaskV1, generateScreenplayProfessionalCandidateV1, listScreenplayTasksV1,
   parseScreenplayProfessionalPayloadV1, previewScreenplayProfessionalSelectionV1, readScreenplayProfessionalRunV1, readScreenplayProfessionalTaskV1,
@@ -19,6 +21,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { captureMcpCandidateDraft, guardMcpCandidateIntent, selectMcpCandidateEdit } from './candidate-draft'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 import { outlineMcpAuthority } from './outline'
 
@@ -30,6 +33,7 @@ type SceneStatus = McpToolArguments['storyforge_screenplay_scene_status']
 type ReleasePreview = McpToolArguments['storyforge_screenplay_release_preview']
 type Publish = McpToolArguments['storyforge_screenplay_release_publish']
 type CandidateReference = Pick<McpToolArguments['storyforge_screenplay_candidate_read'], 'runId' | 'candidateHash'>
+type ReadCandidate = McpToolArguments['storyforge_screenplay_candidate_read']
 type Decide = McpToolArguments['storyforge_screenplay_candidate_decide']
 type Close = McpToolArguments['storyforge_screenplay_task_close']
 const closeFingerprint = (operationId: string) => hashCanonicalValueInTransactionV1({ screenplayTaskClose: operationId })
@@ -272,7 +276,7 @@ export async function closeMcpScreenplayTask(owner: Owner, auth: McpAuthorizatio
   return result
 }
 
-export async function requireMcpScreenplayCandidate(owner: Owner, args: CandidateReference) {
+async function requireMcpScreenplayCandidate(owner: Owner, args: CandidateReference) {
   const current = await nativeScreenplayRun(owner, args.runId)
   if (current.metadata.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'The screenplay candidate identity changed.')
   return current
@@ -313,8 +317,29 @@ export async function recoverMcpScreenplayGeneration(owner: Owner, runId: number
   return undefined
 }
 
-export async function discloseMcpScreenplayCandidate(owner: Owner, args: McpToolArguments['storyforge_screenplay_candidate_read']) {
-  const { candidate, metadata, snapshot } = await requireMcpScreenplayCandidate(owner, args)
+export async function prepareMcpScreenplayCandidateRead(owner: Owner, args: ReadCandidate) {
+  if (args.format === 'working-draft') await flushPendingEditsV1()
+  const current = await requireMcpScreenplayCandidate(owner, args)
+  const draftKey = screenplayCandidateDraftKeyV1(current.candidate)
+  const workingDraft = args.format === 'working-draft' && !current.intent && current.metadata.runState === 'awaiting_confirmation'
+    ? await captureMcpCandidateDraft(() => readScreenplayAuthorDraft(owner.scope, draftKey)) : null
+  if ((args.format === 'working-draft' && !workingDraft) || (args.format === 'frozen-author-payload' && !current.intent)) throw mcpUnavailable()
+  const reviewHash = await hashCanonicalValue({ format: args.format, candidateHash: current.candidate.candidateHash,
+    draftHash: workingDraft?.draftHash, intentHash: args.format === 'frozen-author-payload' ? current.intent?.intentHash : undefined })
+  return { ...current, workingDraft, reviewHash }
+}
+
+export async function discloseMcpScreenplayCandidate(owner: Owner, args: ReadCandidate, approvedHash: string) {
+  const { candidate, metadata, snapshot, workingDraft, intent, reviewHash } = await prepareMcpScreenplayCandidateRead(owner, args)
+  if (reviewHash !== approvedHash) throw new McpActionError('conflict', 'The native screenplay candidate or working draft changed during disclosure.')
+  if (args.format === 'working-draft' && workingDraft) {
+    return { metadata: { ...metadata, workingDraftHash: workingDraft.draftHash },
+      blob: new Blob([workingDraft.text], { type: 'application/json' }) }
+  }
+  if (args.format === 'frozen-author-payload' && intent) {
+    return { metadata: { ...metadata, authorPayloadHash: intent.authorPayloadHash },
+      blob: new Blob([JSON.stringify(intent.authorPayload)], { type: 'application/json' }) }
+  }
   if (args.format === 'candidate') return { metadata, blob: new Blob([JSON.stringify(candidate)], { type: 'application/json' }) }
   const stepId = 'screenplay-professional:' + candidate.stage
   const modelResult = snapshot.events.find(event => event.type === 'model.responded' && event.payload.stepId === stepId
@@ -332,31 +357,38 @@ export async function discloseMcpScreenplayCandidate(owner: Owner, args: McpTool
 }
 
 export async function previewMcpScreenplayDecision(owner: Owner, args: Decide) {
+  const adoptNew = args.decision === 'adopt' && !args.recoverOperationId
+  if (adoptNew) await flushPendingEditsV1()
   const current = await requireMcpScreenplayCandidate(owner, args)
-  if (args.decision === 'reject' && (args.authorPayload !== undefined || args.recoverOperationId || args.allowReplaceDownstream)) {
-    throw new McpActionError('invalid_input', 'Rejection does not accept edited content or replacement authorization.')
+  const editsDraft = args.authorPayload !== undefined || args.workingDraftHash !== undefined
+  if (args.decision === 'reject' && (editsDraft || args.recoverOperationId || args.allowReplaceDownstream !== undefined)) {
+    throw new McpActionError('invalid_input', 'Reject the selected candidate and preserve its saved draft.')
   }
   if (args.recoverOperationId !== undefined) {
     if (current.intent?.operationId !== args.recoverOperationId) throw mcpUnavailable()
-    if (args.authorPayload !== undefined || args.allowReplaceDownstream !== undefined) {
+    if (editsDraft || args.allowReplaceDownstream !== undefined) {
       throw new McpActionError('invalid_input', 'Resume the original exact intent without supplying new content or permission.')
     }
   } else if (current.intent || current.metadata.runState !== 'awaiting_confirmation') {
     throw new McpActionError('conflict', 'This native candidate already has a decision or a resumable author intent.')
   }
-  if (args.decision === 'adopt' && args.recoverOperationId === undefined) {
+  if (adoptNew) {
     const root = await screenplayRoot(owner)
     if (root.revision !== current.candidate.adaptationRevision || root.activeSourceManifestHash !== current.candidate.sourceManifestHash
       || (await inspectAdaptationFreshness(root.id)).status !== 'unchanged') {
       throw new McpActionError('conflict', 'The source or screenplay revision has changed since this candidate was generated.')
     }
   }
-  let payload = current.intent?.authorPayload ?? current.candidate.payload
-  if (args.authorPayload !== undefined) {
-    try { payload = parseScreenplayProfessionalPayloadV1(current.candidate.stage, JSON.parse(args.authorPayload)) }
-    catch { throw new McpActionError('invalid_input', 'The edited JSON does not satisfy the native screenplay stage contract.') }
-  }
-  return { current, payload, replaceDownstream: current.intent?.allowReplaceDownstream ?? args.allowReplaceDownstream ?? false }
+  const draftKey = screenplayCandidateDraftKeyV1(current.candidate)
+  const workingDraft = adoptNew ? await captureMcpCandidateDraft(() => readScreenplayAuthorDraft(owner.scope, draftKey)) : null
+  const payload = adoptNew ? selectMcpCandidateEdit({
+    ...args, original: current.candidate.payload, workingDraft, decode: readScreenplayCandidateDraftV1,
+    validate: value => parseScreenplayProfessionalPayloadV1(current.candidate.stage, value),
+  }) : current.intent?.authorPayload ?? current.candidate.payload
+  const replaceDownstream = current.intent?.allowReplaceDownstream ?? args.allowReplaceDownstream ?? false
+  const reviewHash = await hashCanonicalValue({ candidateHash: current.candidate.candidateHash, lastSequence: current.snapshot.projection.lastSequence,
+    decision: args.decision, resume: args.recoverOperationId, replaceDownstream, payload, draftHash: workingDraft?.draftHash })
+  return { current, payload, replaceDownstream, draftKey, workingDraft, reviewHash }
 }
 
 export async function recoverMcpScreenplayDecision(owner: Owner, runId: number, operationId: string) {
@@ -369,16 +401,21 @@ export async function recoverMcpScreenplayDecision(owner: Owner, runId: number, 
   return undefined
 }
 
-export async function decideMcpScreenplay(owner: Owner, auth: McpAuthorization, args: Decide, id: string) {
+export async function decideMcpScreenplay(owner: Owner, auth: McpAuthorization, args: Decide, id: string, approvedHash: string) {
   const reviewed = await previewMcpScreenplayDecision(owner, args)
+  if (reviewed.reviewHash !== approvedHash) throw new McpActionError('conflict', 'The native screenplay candidate or working draft changed during approval.')
   const operationId = args.recoverOperationId ?? id
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
+  const expectedLastSequence = reviewed.current.snapshot.projection.lastSequence
   if (args.decision === 'reject') await rejectScreenplayProfessionalCandidateWithAuthorityV1({
-    scope: owner.scope, runId: args.runId, candidateHash: args.candidateHash, operationId, assertCommitAuthority,
+    scope: owner.scope, runId: args.runId, candidateHash: args.candidateHash, operationId, assertCommitAuthority, expectedLastSequence,
   })
-  else await adoptScreenplayProfessionalCandidateV1({ scope: owner.scope, runId: args.runId,
-    authorPayload: reviewed.payload, allowReplaceDownstream: reviewed.replaceDownstream, authority: { operationId, assertCommitAuthority },
-  })
+  else {
+    const checkpoint = args.recoverOperationId ? undefined : guardMcpCandidateIntent(auth, reviewed.workingDraft?.text ?? null,
+      transaction => readScreenplayAuthorDraft(owner.scope, reviewed.draftKey, transaction))
+    await adoptScreenplayProfessionalCandidateV1({ scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload,
+      allowReplaceDownstream: reviewed.replaceDownstream, authority: { operationId, assertCommitAuthority, expectedLastSequence, checkpoint } })
+  }
   const result = await recoverMcpScreenplayDecision(owner, args.runId, operationId)
   if (!result) throw Error('The native screenplay outcome could not be read back.')
   return result
