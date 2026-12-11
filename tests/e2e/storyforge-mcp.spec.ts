@@ -4175,7 +4175,12 @@ test('MCP imports author-selected manuscripts and exports the latest saved autho
   }
 })
 
-test('MCP freezes an XLSX original, parses its native reference candidate and adopts it after separate approvals', async ({ page }) => {
+test('MCP freezes an XLSX original, parses its native reference candidate and adopts it after separate approvals',
+  async ({ page }) => checkMcpReferenceDocumentImport(page, 'independent-work'))
+test('MCP independent World archives an XLSX original and adopts the native Work reference',
+  async ({ page }) => checkMcpReferenceDocumentImport(page, 'world-engine'))
+
+async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(150_000)
   const model = 'storyforge-document-fixture'
   const baseUrl = 'http://localhost:1234/v1'
@@ -4194,8 +4199,8 @@ test('MCP freezes an XLSX original, parses its native reference candidate and ad
     }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
   })
   await openHome(page)
-  const work = await createFixture(page, 'independent-work', '文档归属的长篇')
-  const foreign = await createFixture(page, 'independent-work', '不应读取文档的长篇')
+  const work = await createFixture(page, purpose, '文档归属的长篇')
+  const foreign = await createFixture(page, purpose, '不应读取文档的长篇')
   await page.goto('./home/settings?project=' + work.projectId)
   let client = await connect(page, '授权操作当前工作区')
   try {
@@ -4303,13 +4308,18 @@ test('MCP freezes an XLSX original, parses its native reference candidate and ad
     expect((await invoke(client, 'document_import_original_export', { sessionId, requestKey: 'native-foreign-original' })).state).toBe('not_available')
     expect((await invoke(client, 'document_reference_list')).result).toEqual({ references: [], nextAfterReferenceId: null })
   } finally { await client.close() }
-})
+}
 
-test('MCP discloses and activates the exact native bookshelf analysis version', async ({ page }) => {
+test('MCP discloses and activates the exact native bookshelf analysis version',
+  async ({ page }) => checkMcpBookshelfRecords(page, 'independent-work'))
+test('MCP independent World discloses and activates the exact native bookshelf analysis version',
+  async ({ page }) => checkMcpBookshelfRecords(page, 'world-engine'))
+
+async function checkMcpBookshelfRecords(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(90_000)
   await openHome(page)
-  const current = await createFixture(page, 'independent-work', '带参考书架的长篇')
-  const other = await createFixture(page, 'independent-work', '另一部作品的参考书架')
+  const current = await createFixture(page, purpose, '带参考书架的长篇')
+  const other = await createFixture(page, purpose, '另一部作品的参考书架')
   const summary = '倒叙在第二个场景交还视角。'
   const { referenceId, keptReferenceId, runId, firstRunId } = await page.evaluate(async ({ projectId, summary }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
@@ -4371,6 +4381,24 @@ test('MCP discloses and activates the exact native bookshelf analysis version', 
     await waitForOperation(client, stale.operationId!, 'conflict')
     const updated = await invoke(client, 'document_reference_analysis_get', identity)
     expect(updated.result).toMatchObject({ status: 'ready', activeRunId: firstRunId })
+    if (purpose === 'world-engine') {
+      const interrupted = await invoke(client, 'document_reference_analysis_activate', { ...identity,
+        requestKey: 'world-bookshelf-activation-receipt-failure', expectedRevision: updated.result?.activationRevision })
+      expect(interrupted.state).toBe('awaiting_author')
+      await page.evaluate(async () => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        const refuseReceipt = (changes: object) => {
+          if (!Reflect.get(changes, 'authorEditReceipt')?.referenceAnalysisActivation) return
+          db.snapshots.hook('updating').unsubscribe(refuseReceipt)
+          throw Error('Fixture refused the native reference activation receipt.')
+        }
+        db.snapshots.hook('updating').subscribe(refuseReceipt)
+      })
+      await confirm()
+      await waitForOperation(client, interrupted.operationId!, 'needs_verification', 12_000)
+      expect((await invoke(client, 'document_reference_analysis_get', identity)).result).toEqual(updated.result)
+    }
     const activate = await invoke(client, 'document_reference_analysis_activate', { ...identity, requestKey: 'native-bookshelf-activate',
       expectedRevision: updated.result?.activationRevision })
     expect(activate.state).toBe('awaiting_author')
@@ -4480,9 +4508,14 @@ test('MCP discloses and activates the exact native bookshelf analysis version', 
     expect((await invoke(client, 'document_reference_read', { requestKey: 'bookshelf-refuse-foreign-metadata',
       referenceId: keptReferenceId, expectedUpdatedAt: 1 })).state).toBe('not_available')
   } finally { await client.close() }
-})
+}
 
-test('MCP saves the author-selected bookshelf source and resumes its native analysis after reload', async ({ page }) => {
+test('MCP saves the author-selected bookshelf source and resumes its native analysis after reload',
+  async ({ page }) => checkMcpBookshelfAnalysis(page, 'independent-work'))
+test('MCP independent World resumes native bookshelf source analysis after reload',
+  async ({ page }) => checkMcpBookshelfAnalysis(page, 'world-engine'))
+
+async function checkMcpBookshelfAnalysis(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(75_000)
   const baseUrl = 'http://localhost:1234/v1'
   const model = 'storyforge-reference-fixture'
@@ -4504,7 +4537,7 @@ test('MCP saves the author-selected bookshelf source and resumes its native anal
   })
 
   await openHome(page)
-  const { projectId } = await createFixture(page, 'independent-work', '从原稿拆书的长篇')
+  const { projectId } = await createFixture(page, purpose, '从原稿拆书的长篇')
   const referenceId = await page.evaluate(async projectId => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
     const { useReferenceStore } = await load<typeof import('../../src/stores/reference')>('/storyforge/src/stores/reference.ts')
@@ -4558,9 +4591,14 @@ test('MCP saves the author-selected bookshelf source and resumes its native anal
     expect(JSON.parse(bytes.toString('utf8')).chunks).toMatchObject([{ narrativeStyle: analysis }])
     expect(bytes.toString('utf8')).not.toContain(prepare.operationId)
   } finally { await client.close() }
-})
+}
 
-test('MCP discloses original bookshelf synthesis and settles the author’s native candidate decisions', async ({ page }) => {
+test('MCP discloses original bookshelf synthesis and settles the author’s native candidate decisions',
+  async ({ page }) => checkMcpBookshelfSynthesis(page, 'independent-work'))
+test('MCP independent World discloses native bookshelf synthesis and author decisions',
+  async ({ page }) => checkMcpBookshelfSynthesis(page, 'world-engine'))
+
+async function checkMcpBookshelfSynthesis(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(90_000)
   const baseUrl = 'http://localhost:1234/v1'
   const model = 'storyforge-reference-derived-fixture'
@@ -4585,7 +4623,7 @@ test('MCP discloses original bookshelf synthesis and settles the author’s nati
   })
 
   await openHome(page)
-  const { projectId } = await createFixture(page, 'independent-work', '值夜人的长篇')
+  const { projectId } = await createFixture(page, purpose, '值夜人的长篇')
   const source = await page.evaluate(async ({ projectId, narrative, craft }) => {
     const storePath = '/storyforge/src/stores/reference.ts'
     const lifecyclePath = '/storyforge/src/lib/reference-analysis/lifecycle.ts'
@@ -4708,7 +4746,7 @@ test('MCP discloses original bookshelf synthesis and settles the author’s nati
     expect(await persisted()).toMatchObject({ versionCharacters: null, activeCharacters: null })
     expect(calls).toBe(2)
   } finally { await client.close() }
-})
+}
 
 test('MCP reads the immutable world outlet and its original evidence for the authorized world', async ({ page }) => {
   test.setTimeout(120_000)
@@ -10834,6 +10872,151 @@ test('MCP replaces only the approved live chapter selection through the native e
   } finally { await client.close() }
 })
 
+test('MCP independent World learns and calibrates the exact Work style after separate author decisions', async ({ page }) => {
+  test.setTimeout(120_000)
+  const baseUrl = 'https://world-style-mcp.invalid/v1', model = 'world-native-style'
+  const chapterText = '灯在涨潮前熄了。值守的人把湿绳绕回石柱。'
+  const calibrationSource = '守门人朝河里看，起了风。'
+  const calibrated = '守门人拢起衣领。风沿着河面过来了。'
+  const profileText = [
+    '## 用词习惯\n- 用普通动词描写近处的动作，避免依赖抽象情绪词。',
+    '## 句式与节奏\n- 先写一件可见的事，动作完成后单独停顿。',
+    '## 对话风格\n- 对话稀疏，用来往的动作和留白交代关系。',
+    '## 描写与画面\n- 让光线、物件和声音指明人物所在的位置。',
+    '## 标志性表达\n- 短句用来落定动作，较长的句子只承接前因。',
+    '## 倾向与禁忌\n- 少用概括性的情绪解释，保留读者自行判断的空间。',
+  ].join('\n\n')
+  const learningReply = ' \r\n' + profileText + '\r\n '
+  const calibrationReply = ' \r\n' + calibrated + '\r\n '
+  let learningCalls = 0, calibrationCalls = 0
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'world-style-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    const request = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
+    expect(request.model).toBe(model)
+    const prompt = request.messages.map(message => message.content).join('\n')
+    let content = learningReply
+    if (prompt.includes(calibrationSource)) {
+      expect(prompt).toContain('让光线、物件和声音指明人物所在的位置')
+      calibrationCalls++
+      content = calibrationReply
+    } else {
+      expect(prompt).toContain(chapterText)
+      expect(prompt).not.toContain('未润色的独有句子')
+      learningCalls++
+    }
+    await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }],
+      usage: { prompt_tokens: 100, completion_tokens: 75, total_tokens: 175 } } })
+  })
+  await openHome(page)
+  const seed = await page.evaluate(async chapterText => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const worksPath = '/storyforge/src/lib/workspace/works.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+    const { createWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+    const { scope } = await createWorkspace({ name: '潮岸文风', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
+      { purpose: 'world-engine', kind: 'novel', novelProfile: 'long',
+        importedNovelText: `第一章 灯暗\n${chapterText.repeat(8)}\n\n第二章 新稿\n未润色的独有句子。` })
+    const [eligible, draft] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
+    await db.chapters.update(eligible.id!, { status: 'polished' })
+    const sibling = await createWorldWork(scope.projectId, { title: '同一个世界的另一部叙事作品', kind: 'novel', novelProfile: 'long' })
+    return { scope, eligibleId: eligible.id!, draftId: draft.id!, siblingId: sibling.id! }
+  }, chapterText)
+  const settings = './home/settings?project=' + seed.scope.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approved = async (pending: ToolResponse, state: string) => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const readFile = async (pending: ToolResponse) => {
+    const disclosed = await approved(pending, 'completed')
+    const file = disclosed.result!.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, file)
+    await invoke(client, 'attachment_release', { attachmentId: file.id })
+    return bytes.toString('utf8')
+  }
+  const status = async () => (await invoke(client, 'work_style_status')).result!
+  const profileRevision = async () => ((await status()).profile as { revision: string }).revision
+  try {
+    const before = await status()
+    expect(before).toMatchObject({ chapters: [{ chapterId: seed.eligibleId, status: 'polished' }], profile: null })
+    expect((before.chapters as Array<{ chapterId: number }>).map(chapter => chapter.chapterId)).not.toContain(seed.draftId)
+    const samples = { chapterIds: [seed.eligibleId] }
+    const preview = await invoke(client, 'work_style_preview', samples)
+    expect(preview.result?.chapters).toMatchObject([{ chapterId: seed.eligibleId }])
+    const start = { ...samples, inputHash: preview.result?.inputHash, requestKey: 'world-work-style-learn' }
+    expect((await invoke(client, 'work_style_start', { ...start, inputHash: '0'.repeat(64),
+      requestKey: 'world-work-style-stale-corpus' })).state).toBe('conflict')
+    const requested = await invoke(client, 'work_style_start', start)
+    expect(learningCalls).toBe(0)
+    const candidate = await approved(requested, 'candidate_ready')
+    expect((await status()).profile).toBeNull()
+    const run = (await invoke(client, 'work_style_run', { runId: candidate.result?.runId })).result!
+    expect(run).toMatchObject({ state: 'awaiting_confirmation', candidateHash: candidate.result?.candidateHash })
+    expect(await readFile(await invoke(client, 'work_style_read', { runId: run.runId, requestKey: 'world-work-style-candidate',
+      artifact: { kind: 'candidate', candidateHash: run.candidateHash } }))).toBe(profileText)
+    expect(await readFile(await invoke(client, 'work_style_read', { runId: run.runId, requestKey: 'world-work-style-original',
+      artifact: { kind: 'original', contentHash: run.originalHash } }))).toBe(learningReply)
+    const adoption = await approved(await invoke(client, 'work_style_control', { requestKey: 'world-work-style-adopt',
+      runId: run.runId, expectedLastSequence: run.lastSequence, decision: { kind: 'adopt', candidateHash: run.candidateHash } }), 'committed')
+    expect(adoption.result).toMatchObject({ runId: run.runId, decision: 'adopt', receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, adoption.operationId!)
+    expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adoption.result)
+
+    const calibration = { sourceText: calibrationSource, profileRevision: await profileRevision() }
+    const review = await invoke(client, 'work_style_calibration_preview', calibration)
+    const calibrationRequest = await invoke(client, 'work_style_calibration_start', { ...calibration,
+      requestKey: 'world-work-style-calibrate', inputHash: review.result?.inputHash })
+    expect(calibrationCalls).toBe(0)
+    const draft = (await approved(calibrationRequest, 'candidate_ready')).result!
+    const draftRef = { draftId: draft.draftId, draftHash: draft.draftHash }
+    expect(await readFile(await invoke(client, 'work_style_calibration_read', { ...draftRef, part: 'draft',
+      requestKey: 'world-style-disclose-draft' }))).toBe(calibrated)
+    expect(await readFile(await invoke(client, 'work_style_calibration_read', { ...draftRef, part: 'original',
+      requestKey: 'world-style-disclose-calibration-original' }))).toBe(calibrationReply)
+    expect((await status()).profile).toMatchObject({ sampleCount: 1, revisionPairCount: 0, calibrationCount: 0 })
+    const saveFeedback = { ...draftRef, profileRevision: calibration.profileRevision, requestKey: 'world-style-save-feedback',
+      save: { kind: 'feedback', verdict: 'closer', note: '句子从动作开始。' } }
+    await approved(await invoke(client, 'work_style_calibration_save', saveFeedback), 'committed')
+    expect((await invoke(client, 'work_style_calibration_save', { ...saveFeedback,
+      requestKey: 'world-style-stale-feedback' })).state).toBe('conflict')
+    await approved(await invoke(client, 'work_style_calibration_save', { ...draftRef, profileRevision: await profileRevision(),
+      requestKey: 'world-style-save-pair', save: { kind: 'pair', note: '保留人物的动作。' } }), 'committed')
+    await approved(await invoke(client, 'work_style_profile_change', { expectedRevision: await profileRevision(),
+      requestKey: 'world-style-disable-profile', edit: { kind: 'enabled', enabled: false } }), 'committed')
+    const disclosure = await invoke(client, 'work_style_profile_read', { expectedRevision: await profileRevision(),
+      requestKey: 'world-style-disclose-saved-profile' })
+    const saved = JSON.parse(await readFile(disclosure))
+    expect(saved).toMatchObject({ workId: seed.scope.workId, enabled: false, profile: profileText, sampleCount: 1 })
+    expect(JSON.parse(saved.calibrationFeedback)).toMatchObject([{ verdict: 'closer', note: '句子从动作开始。' }])
+    expect(JSON.parse(saved.revisionPairs)).toMatchObject([{ beforeText: calibrationSource, afterText: calibrated, authorNote: '保留人物的动作。' }])
+
+    await page.evaluate(async ({ scope, siblingId }) => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { selectWorldWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await selectWorldWork(scope, { kind: 'activate', workId: siblingId })
+    }, seed)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await status()).profile).toBeNull()
+    expect((await invoke(client, 'work_style_run', { runId: run.runId })).state).toBe('not_available')
+    expect((await invoke(client, 'work_style_profile_read', { expectedRevision: calibration.profileRevision,
+      requestKey: 'world-sibling-profile-denial' })).state).toBe('not_available')
+    expect(learningCalls).toBe(1)
+    expect(calibrationCalls).toBe(1)
+  } finally { await client.close() }
+})
+
 test('MCP changes the native chapter status and preserves the reviewed manuscript and derived state', async ({ page }) => {
   test.setTimeout(90_000)
   await page.addInitScript(() => {
@@ -16532,7 +16715,12 @@ test('MCP removes an original character with native reference cleanup and an ato
   } finally { await client.close() }
 })
 
-test('MCP document adoption merges same-name role text into its original native character', async ({ page }) => {
+test('MCP document adoption merges same-name role text into its original native character',
+  async ({ page }) => checkMcpDocumentCharacterMerge(page, 'independent-work'))
+test('MCP independent World imports source text into the original native character',
+  async ({ page }) => checkMcpDocumentCharacterMerge(page, 'world-engine'))
+
+async function checkMcpDocumentCharacterMerge(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(85_000)
   const baseUrl = 'https://storyforge-character-document-fixture.invalid/v1'
   const model = 'storyforge-character-document-fixture'
@@ -16555,8 +16743,8 @@ test('MCP document adoption merges same-name role text into its original native 
     ] }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
   })
   await openHome(page)
-  const work = await createFixture(page, 'independent-work', '桥下钟声')
-  const foreign = await createFixture(page, 'independent-work', '另一个钟匠')
+  const work = await createFixture(page, purpose, '桥下钟声')
+  const foreign = await createFixture(page, purpose, '另一个钟匠')
   const seed = (projectId: number, background: string) => page.evaluate(async ({ projectId, background }) => {
     const path = '/storyforge/src/stores/character.ts'
     const { useCharacterStore } = await import(path) as typeof import('../../src/stores/character')
@@ -16619,7 +16807,7 @@ test('MCP document adoption merges same-name role text into its original native 
     expect((await waitForOperation(client, committed.operationId!, 'committed')).result).toEqual(committed.result)
     expect(calls).toBe(1)
   } finally { await client.close() }
-})
+}
 
 test('MCP saves native character relationships and binds confirmation to both World-owned endpoints', async ({ page }) => {
   test.setTimeout(70_000)

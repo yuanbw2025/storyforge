@@ -10,7 +10,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_work_style_profile_read']
@@ -28,7 +28,7 @@ const changed = () => new McpActionError('conflict', 'The native style profile o
 export const styleProfileRevision = (profile: UserStyleProfile | null) => sha256Text(JSON.stringify(profile))
 
 export async function currentStyleProfile(owner: Owner, expectedRevision: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const [row, ...duplicates] = await readOwnedRows<UserStyleProfile>(owner.scope, 'userStyleProfiles', { owner: 'work' })
   if (!row?.id || duplicates.length) throw mcpUnavailable()
   if (await styleProfileRevision(row) !== expectedRevision) throw changed()
@@ -72,7 +72,7 @@ export async function previewMcpStyleProfileChange(owner: Owner, input: Change) 
 }
 
 export async function recoverMcpStyleProfileChange(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   if (proof?.receipt.styleProfileChange) return { ...proof.receipt.styleProfileChange, revision: proof.receipt.postStateHash,
     snapshotId: proof.snapshotId }

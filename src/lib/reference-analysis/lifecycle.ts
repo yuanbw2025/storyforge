@@ -61,11 +61,18 @@ function constrainUsageScope(
   return usageScope
 }
 
-async function requireReference(referenceId: number): Promise<{ ref: Reference; scope: WorkspaceScope }> {
-  const existingRecord = await db.references.get(referenceId)
+async function resolveAnalysisWorkScope(projectId: number, transaction?: Transaction) {
+  if (!transaction) return resolveScopeLike(projectId)
+  const project = await transaction.table(db.projects.name).get(projectId)
+  return resolveHistoryWorkAuthorScopeV1({ projectId, worldId: project?.activeWorldId, workId: project?.activeWorkId }, transaction)
+}
+
+async function requireReference(referenceId: number, transaction?: Transaction): Promise<{ ref: Reference; scope: WorkspaceScope }> {
+  const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
+  const existingRecord = await references.get(referenceId)
   if (!existingRecord?.id) throw new Error('参考资料不存在')
-  const scope = await resolveScopeLike(existingRecord.projectId)
-  const ref = await db.references.get(referenceId)
+  const scope = await resolveAnalysisWorkScope(existingRecord.projectId, transaction)
+  const ref = await references.get(referenceId)
   if (!ref?.id || !await assertRecordInScope(scope, 'references', ref, { owner: 'work' })) {
     throw new Error('参考资料不存在或不属于当前作品')
   }
@@ -81,10 +88,7 @@ async function requireRun(runId: number, transaction?: Transaction): Promise<{
   const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
   const existingRecord = await runs.get(runId)
   if (!existingRecord?.id) throw new Error('分析版本不存在')
-  const project = transaction ? await transaction.table(db.projects.name).get(existingRecord.projectId) : undefined
-  const scope = transaction
-    ? await resolveHistoryWorkAuthorScopeV1({ projectId: existingRecord.projectId, worldId: project?.activeWorldId, workId: project?.activeWorkId }, transaction)
-    : await resolveScopeLike(existingRecord.projectId)
+  const scope = await resolveAnalysisWorkScope(existingRecord.projectId, transaction)
   const run = await runs.get(runId)
   if (!run?.id || !await assertRecordInScope(scope, 'referenceAnalysisRuns', run, { owner: 'work' })) {
     throw new Error('分析版本不存在或不属于当前作品')
@@ -94,6 +98,11 @@ async function requireRun(runId: number, transaction?: Transaction): Promise<{
     throw new Error('分析版本引用的参考资料不存在或越过当前作品')
   }
   return { run, ref, scope }
+}
+
+function readAnalysisRows<T>(scope: WorkspaceScope, table: 'referenceAnalysisRuns' | 'referenceChunkAnalysis', transaction?: Transaction) {
+  return transaction ? readOwnedRowsInTransactionV1<T>(transaction, scope, table, { owner: 'work' })
+    : readOwnedRows<T>(scope, table, { owner: 'work' })
 }
 
 export interface ReferenceAnalysisFirstStartGuardV1 {
@@ -220,18 +229,19 @@ export async function createReferenceAnalysisRun(
   return { ...row, id: runId }
 }
 
-export async function listReferenceAnalysisRuns(referenceId: number): Promise<ReferenceAnalysisRun[]> {
-  const { scope } = await requireReference(referenceId)
-  const runs = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
+export async function listReferenceAnalysisRuns(referenceId: number, transaction?: Transaction): Promise<ReferenceAnalysisRun[]> {
+  const { scope } = await requireReference(referenceId, transaction)
+  const runs = (await readAnalysisRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', transaction))
     .filter(run => run.referenceId === referenceId)
   return runs.sort((a, b) => b.version - a.version)
 }
 
 export async function getActiveReferenceAnalysisRun(
   referenceId: number,
+  transaction?: Transaction,
 ): Promise<ReferenceAnalysisRun | undefined> {
-  const { scope } = await requireReference(referenceId)
-  return (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
+  const { scope } = await requireReference(referenceId, transaction)
+  return (await readAnalysisRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', transaction))
     .filter(run => run.referenceId === referenceId)
     .find(run => run.status === 'active')
 }
@@ -239,13 +249,14 @@ export async function getActiveReferenceAnalysisRun(
 export async function getReferenceAnalysisRunChunks(
   referenceId: number,
   analysisRunId?: number,
+  transaction?: Transaction,
 ): Promise<ReferenceChunkAnalysis[]> {
-  const { scope } = await requireReference(referenceId)
+  const { scope } = await requireReference(referenceId, transaction)
   const run = analysisRunId
-    ? (await requireRun(analysisRunId)).run
-    : await getActiveReferenceAnalysisRun(referenceId)
+    ? (await requireRun(analysisRunId, transaction)).run
+    : await getActiveReferenceAnalysisRun(referenceId, transaction)
   if (run && run.referenceId !== referenceId) return []
-  const chunks = await readOwnedRows<ReferenceChunkAnalysis>(scope, 'referenceChunkAnalysis', { owner: 'work' })
+  const chunks = await readAnalysisRows<ReferenceChunkAnalysis>(scope, 'referenceChunkAnalysis', transaction)
   return chunks
     .filter(chunk => run?.id != null && chunk.analysisRunId === run.id)
     .sort((left, right) => left.chunkIndex - right.chunkIndex)
@@ -462,7 +473,7 @@ export async function activateReferenceAnalysisRun(runId: number, guard?: Refere
       throw new Error('只有已完成版本可以激活')
     }
     const now = Math.max(Date.now(), target.updatedAt + 1, ref.updatedAt + 1)
-    const runs = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
+    const runs = (await readAnalysisRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', transaction))
       .filter(run => run.referenceId === target.referenceId)
     for (const run of runs) {
       if (!run.id || run.id === runId || run.status !== 'active') continue

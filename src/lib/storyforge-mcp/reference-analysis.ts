@@ -1,8 +1,8 @@
-import Dexie, { type Transaction } from 'dexie'
+import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useReferenceStore } from '../../stores/reference'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { activateReferenceAnalysisRun, createReferenceAnalysisRun, diffReferenceAnalysisChunks, getReferenceAnalysisRunChunks,
   listReferenceAnalysisRuns, readReferenceAnalysisChunkPlanV1 } from '../reference-analysis/lifecycle'
@@ -13,9 +13,9 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { hashMcpFile } from './attachments'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, captureMcpModel, hashMcpModelConfig } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type Version = McpToolArguments['storyforge_document_reference_analysis_get']
@@ -26,7 +26,7 @@ const pageSize = 25
 const changed = () => new McpActionError('conflict', 'The native bookshelf analysis changed. Inspect the current version again.')
 
 async function readReference(owner: Owner, referenceId: number, transaction?: Transaction) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const table = transaction?.table<Reference, number>(db.references.name) ?? db.references
   const reference = await table.get(referenceId)
   if (!reference?.id || !await assertRecordInScope(owner.scope, 'references', reference, { owner: 'work' })) throw mcpUnavailable()
@@ -50,28 +50,28 @@ export async function listMcpReferenceAnalyses(owner: Owner, { referenceId, offs
 
 const reportTables = () => scopeTransactionTables(db.references, db.referenceAnalysisRuns, db.referenceChunkAnalysis)
 
-async function readReport(owner: Owner, { referenceId, runId }: Version) {
-  const reference = await readReference(owner, referenceId)
-  const versions = await listReferenceAnalysisRuns(referenceId)
+async function readReport(owner: Owner, { referenceId, runId }: Version, transaction: Transaction) {
+  const reference = await readReference(owner, referenceId, transaction)
+  const versions = await listReferenceAnalysisRuns(referenceId, transaction)
   const run = versions.find(item => item.id === runId)
   if (!run) throw mcpUnavailable()
   const activeVersions = versions.filter(item => item.status === 'active')
   const active = activeVersions[0]
-  const chunks = await getReferenceAnalysisRunChunks(referenceId, runId)
-  const activeChunks = active?.id && active.id !== runId ? await getReferenceAnalysisRunChunks(referenceId, active.id) : []
+  const chunks = await getReferenceAnalysisRunChunks(referenceId, runId, transaction)
+  const activeChunks = active?.id && active.id !== runId ? await getReferenceAnalysisRunChunks(referenceId, active.id, transaction) : []
   const report = { run, chunks }
-  const reportRevision = await Dexie.waitFor(hashCanonicalValue(report))
-  const activationRevision = await Dexie.waitFor(hashCanonicalValue({ reportRevision, reference, activeVersions, activeChunks }))
+  const reportRevision = hashCanonicalValueInTransactionV1(report)
+  const activationRevision = hashCanonicalValueInTransactionV1({ reportRevision, reference, activeVersions, activeChunks })
   return { reference, report, activeVersionCount: activeVersions.length, view: { referenceId, ...describe(run), activeRunId: active?.id ?? null, reportRevision,
     activationRevision, diff: run.status === 'ready' ? diffReferenceAnalysisChunks(activeChunks, chunks) : undefined } }
 }
 
 export async function getMcpReferenceAnalysis(owner: Owner, input: Version) {
-  return db.transaction('r', reportTables(), async () => (await readReport(owner, input)).view)
+  return db.transaction('r', reportTables(), async transaction => (await readReport(owner, input, transaction)).view)
 }
 
-async function checkRevision(owner: Owner, input: Revision, action: 'read' | 'activate' | 'resume') {
-  const { reference, report, view, activeVersionCount } = await readReport(owner, input)
+async function checkRevision(owner: Owner, input: Revision, action: 'read' | 'activate' | 'resume', transaction: Transaction) {
+  const { reference, report, view, activeVersionCount } = await readReport(owner, input, transaction)
   if (input.expectedRevision !== (action === 'activate' ? view.activationRevision : view.reportRevision)) throw changed()
   if (action === 'activate' && !['ready', 'superseded'].includes(report.run.status)) {
     throw new McpActionError('conflict', 'Only a completed inactive analysis can be activated.')
@@ -85,7 +85,7 @@ async function checkRevision(owner: Owner, input: Revision, action: 'read' | 'ac
 export type McpReferenceAnalysisReview = Awaited<ReturnType<typeof checkRevision>>['review']
 
 export async function previewMcpReferenceAnalysis(owner: Owner, input: Revision, action: 'read' | 'activate' | 'resume') {
-  return db.transaction('r', reportTables(), async () => (await checkRevision(owner, input, action)).review)
+  return db.transaction('r', reportTables(), async transaction => (await checkRevision(owner, input, action, transaction)).review)
 }
 
 export async function previewMcpReferenceSource(owner: Owner, input: Prepare) {
@@ -163,14 +163,14 @@ export async function resumeMcpReferenceAnalysis(owner: Owner, auth: McpAuthoriz
 export async function discloseMcpReferenceAnalysis(owner: Owner, auth: McpAuthorization, input: Revision) {
   return db.transaction('r', reportTables(), async transaction => {
     await assertWorkspaceCommitAuthority(auth, transaction)
-    const { report } = await checkRevision(owner, input, 'read')
+    const { report } = await checkRevision(owner, input, 'read', transaction)
     await assertWorkspaceCommitAuthority(auth, transaction)
     return new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
   })
 }
 
 export async function recoverMcpReferenceActivation(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   if (proof?.receipt.referenceAnalysisActivation) {
     return { ...proof.receipt.referenceAnalysisActivation, status: 'active', snapshotId: proof.snapshotId,
@@ -186,11 +186,12 @@ export async function commitMcpReferenceActivation(owner: Owner, auth: McpAuthor
   await activateReferenceAnalysisRun(input.runId, {
     transactionTables: [db.referenceChunkAnalysis, db.snapshots],
     assertCurrent: async transaction => {
+      guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)
-      await checkRevision(owner, input, 'activate')
+      await checkRevision(owner, input, 'activate', transaction)
     },
     record: async (saved, reference, transaction) => {
-      const postStateHash = await Dexie.waitFor(hashCanonicalValue({ saved, reference }))
+      const postStateHash = hashCanonicalValueInTransactionV1({ saved, reference })
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 2 + review.activeVersionCount,
         changeCount: 1, postStateHash, referenceAnalysisActivation: { referenceId: input.referenceId, runId: input.runId,
           version: saved.version, previousRunId: review.activeRunId } }, transaction)

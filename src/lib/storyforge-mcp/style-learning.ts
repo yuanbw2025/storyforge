@@ -12,7 +12,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readOwnedRows } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { styleProfileRevision } from './style-profile'
 
 type Owner = WorkspaceOwnershipResolution
@@ -32,7 +32,7 @@ export interface McpStyleReview {
 const changed = () => new McpActionError('conflict', 'The authorized Work’s style-learning input or run changed. Inspect it again.')
 
 export async function readMcpStyleStatus(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const [chapters, profiles] = await Promise.all([
     readOwnedRows<Chapter>(owner.scope, 'chapters', { owner: 'work' }),
     readOwnedRows<UserStyleProfile>(owner.scope, 'userStyleProfiles', { owner: 'work' }),
@@ -53,7 +53,7 @@ export async function readMcpStyleStatus(owner: Owner) {
 }
 
 export async function previewMcpStyle(owner: Owner, input: Preview) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const { baseline, inputHash } = await previewStyleLearningInputV1(owner.scope, input.chapterIds)
   const chapters = baseline.chapters.map(chapter => ({ chapterId: chapter.id, title: chapter.title, sampleWords: chapter.sampleWords }))
   return { inputHash, chapters, sourcePairCount: parseStyleRevisionPairs(baseline.profile.revisionPairs ?? undefined).length,
@@ -69,7 +69,7 @@ export async function reviewMcpStyleStart(owner: Owner, input: Start): Promise<M
 }
 
 async function styleRun(owner: Owner, runId: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   return readStyleLearningRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
 }
 

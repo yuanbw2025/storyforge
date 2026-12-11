@@ -23,7 +23,7 @@ import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_document_import_prepare']['target']
@@ -58,7 +58,7 @@ export async function prepareMcpDocument(file: File, signal: AbortSignal) {
 export type PreparedMcpDocument = Awaited<ReturnType<typeof prepareMcpDocument>>
 
 export async function checkMcpDocumentTarget(owner: Owner, target: Target) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if (target.kind === 'reference') return { kind: target.kind, depth: target.depth ?? 'quick' }
   const worldGroupId = target.worldGroupId ?? null
   await verifyImportProjectTargetGroupV1(owner.scope, worldGroupId).catch(() => { throw mcpUnavailable() })
@@ -84,14 +84,14 @@ function describeSession(owner: Owner, session: ImportSession) {
 }
 
 async function readMcpDocumentSession(owner: Owner, sessionId: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const row = await db.importSessions.get(sessionId)
   if (!row?.id || !belongsToWork(owner, row)) throw mcpUnavailable()
   return { ...row, id: row.id }
 }
 
 export async function listMcpDocumentImports(owner: Owner, beforeSessionId?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const items = await db.importSessions.where('projectId').equals(owner.scope.projectId).reverse()
     .filter(session => belongsToWork(owner, session) && (beforeSessionId === undefined || (session.id ?? 0) < beforeSessionId))
     .limit(26).toArray()
@@ -112,7 +112,7 @@ export async function getMcpDocumentImport(owner: Owner, { sessionId, offset = 0
 }
 
 export async function readMcpPreparedDocument(owner: Owner, admissionUid: string, expectedSha256: string, signal: AbortSignal) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const session = await db.importSessions.where('projectId').equals(owner.scope.projectId)
     .filter(row => row.admissionUid === admissionUid && belongsToWork(owner, row)).first()
   if (!session?.id || session.originalSha256 !== expectedSha256) return undefined
@@ -300,7 +300,7 @@ function describeReference(reference: Reference) {
 }
 
 export async function listMcpDocumentReferences(owner: Owner, afterReferenceId = 0) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const owned = await readOwnedRows<Reference>(owner.scope, 'references', { owner: 'work' })
   const items = owned.filter(reference => (reference.id ?? 0) > afterReferenceId)
     .sort((a, b) => a.id! - b.id!).slice(0, 26)
