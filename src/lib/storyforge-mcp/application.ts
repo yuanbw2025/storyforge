@@ -204,6 +204,15 @@ type DocumentConsent = {
   characterMatches?: { id: number; name: string }[]
 }
 type AuthorTextFieldConsent = { label: string; value?: string; proposed?: string; remove?: true }
+type EntityRenameConsent = {
+  target: McpToolArguments['storyforge_work_entity_rename_preview']['entity']
+  workTitle: string
+  oldName: string
+  newName: string
+  snapshotId?: number
+  impact?: Pick<import('../editor/entity-rename').EntityRenamePreview,
+    'chapterReplacementCount' | 'structuredCounts' | 'manualReview' | 'warnings'>
+}
 type AuthorTextConsent = {
   query?: string
   replacement?: string
@@ -214,6 +223,7 @@ type AuthorTextConsent = {
   wholeWord?: boolean
   useRegex?: boolean
   manuscript?: Awaited<ReturnType<typeof import('./manuscript-replace').describeMcpManuscriptReplaceTarget>>
+  entityRename?: EntityRenameConsent
   changes?: ReturnType<typeof describeMcpTextChanges>
   protectedNames?: string[]
   unchanged?: boolean
@@ -358,6 +368,8 @@ interface PendingRequest {
   workNoteApprovalRevision?: string
   replacementUndoReviewHash?: string
   manuscriptReplacement?: Awaited<ReturnType<typeof import('./manuscript-replace').prepareMcpManuscriptReplacement>>
+  entityRenamePreview?: Awaited<ReturnType<typeof import('./entity-rename').prepareMcpEntityRename>>
+  entityRenameUndo?: Awaited<ReturnType<typeof import('./entity-rename').prepareMcpEntityRenameUndo>>
   outline?: OutlineReview
   outlineReviewHash?: string
   outlineGeneration?: McpOutlineGenerationReview
@@ -1924,6 +1936,16 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpTextReplacementHistory(owner!, command.args.beforeSnapshotId) }
           break
         }
+        case 'storyforge_work_entity_rename_list': {
+          const { listMcpEntityRenameTargets } = await import('./entity-rename')
+          result = { state: 'available', result: await listMcpEntityRenameTargets(owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_entity_rename_history': {
+          const { listMcpEntityRenameHistory } = await import('./entity-rename')
+          result = { state: 'available', result: await listMcpEntityRenameHistory(owner!, command.args.beforeSnapshotId) }
+          break
+        }
         case 'storyforge_device_feedback_list': {
           const { listMcpFeedback } = await import('./feedback')
           result = { state: 'available', result: listMcpFeedback(this.auth) }
@@ -3114,6 +3136,14 @@ export class McpApplication {
       const actual = await readMcpTextReplacementUndo(await readAuthorizedWorkspace(this.auth), row.nativeSnapshotId, row.id)
       if (actual) return { state: 'committed', operationId: row.id, result: actual }
     }
+    if (row.name === 'storyforge_work_entity_rename_apply' || row.name === 'storyforge_work_entity_rename_undo' && row.nativeSnapshotId) {
+      if (this.executing.has(row.id)) return result
+      const api = await import('./entity-rename')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const actual = row.name === 'storyforge_work_entity_rename_apply' ? await api.recoverMcpEntityRename(owner, row.id)
+        : await api.recoverMcpEntityRenameUndo(owner, row.nativeSnapshotId!, row.id)
+      if (actual) return { state: 'committed', operationId: row.id, result: actual }
+    }
     if (row.name === 'storyforge_work_outline_write') {
       const { recoverMcpOutlineWrite } = await import('./outline')
       const actual = await recoverMcpOutlineWrite(await readAuthorizedWorkspace(this.auth), row.id)
@@ -4084,6 +4114,39 @@ export class McpApplication {
 
   private async prepareManuscriptAndNodeReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
     const { receipt: row } = pending
+    if (command.name === 'storyforge_work_entity_rename_preview') {
+      const { describeMcpEntityRenameTarget } = await import('./entity-rename')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const entity = await describeMcpEntityRenameTarget(owner, command.args.entity)
+      pending.authorText = { entityRename: { target: command.args.entity, workTitle: owner.work.title, oldName: entity.name,
+        newName: command.args.newName.normalize('NFKC').trim() } }
+    }
+    if (command.name === 'storyforge_work_entity_rename_apply') {
+      const { previewOperationId, previewHash, entity, newName } = command.args
+      const original = await readMcpReceipt(this.auth.scopeKey, previewOperationId)
+      if (original?.name !== 'storyforge_work_entity_rename_preview' || original.state !== 'completed') throw mcpUnavailable()
+      if ((original.result as { previewHash?: string } | undefined)?.previewHash !== previewHash
+        || original.inputHash !== await hashCanonicalValue({ requestKey: original.requestKey, entity, newName })) {
+        throw new McpActionError('conflict', 'Use the exact name and target of the approved entity rename preview.')
+      }
+      const api = await import('./entity-rename')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const preview = await api.prepareMcpEntityRename(owner, this.auth, command.args)
+      pending.entityRenamePreview = preview
+      const { chapterReplacementCount, structuredCounts, manualReview, warnings } = preview
+      pending.authorText = { entityRename: { target: entity, workTitle: owner.work.title, oldName: preview.entity.name, newName: preview.newName,
+        impact: { chapterReplacementCount, structuredCounts, manualReview, warnings } },
+      changes: api.describeMcpEntityRenameChanges(preview.changes) }
+    }
+    if (command.name === 'storyforge_work_entity_rename_undo') {
+      const api = await import('./entity-rename')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const saved = await api.prepareMcpEntityRenameUndo(owner, this.auth, command.args)
+      pending.entityRenameUndo = saved
+      pending.authorText = { entityRename: { target: saved.patch.entity, workTitle: owner.work.title,
+        oldName: saved.patch.newName, newName: saved.patch.oldName, snapshotId: saved.snapshotId },
+      changes: api.describeMcpEntityRenameChanges(saved.patch.changes, 'undo') }
+    }
     if (command.name === 'storyforge_work_manuscript_replace_preview' || command.name === 'storyforge_work_manuscript_replace_apply') {
       const api = await import('./manuscript-replace')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -5974,7 +6037,8 @@ export class McpApplication {
       ...(command.name === 'storyforge_project_snapshot_restore' ? {
         nativeSnapshotId: command.args.snapshotId, nativeSourceSha256: command.args.sourceSha256,
       } : {}),
-      ...(command.name === 'storyforge_work_text_replace_undo' ? { nativeSnapshotId: command.args.snapshotId } : {}),
+      ...(command.name === 'storyforge_work_text_replace_undo' || command.name === 'storyforge_work_entity_rename_undo'
+        ? { nativeSnapshotId: command.args.snapshotId } : {}),
       ...(command.name === 'storyforge_world_map_paint_adopt' && pending.atlasPaint ? {
         nativeAtlasPaintTarget: {
           worldNodeId: pending.atlasPaint.worldNodeId, expectedRevision: pending.atlasPaint.expectedRevision,
@@ -6370,6 +6434,7 @@ export class McpApplication {
         || command.name === 'storyforge_motion_release_publish'
         || command.name === 'storyforge_work_text_replace_apply' || command.name === 'storyforge_work_text_replace_undo'
         || command.name === 'storyforge_work_manuscript_replace_apply'
+        || command.name === 'storyforge_work_entity_rename_apply' || command.name === 'storyforge_work_entity_rename_undo'
         || command.name === 'storyforge_project_snapshot_create'
         || command.name === 'storyforge_project_auto_snapshot_retry' || command.name === 'storyforge_project_cloud_backup_upload'
         || row?.nativeCommunityReceipt || row?.nativeFeedback
@@ -8599,6 +8664,31 @@ export class McpApplication {
       const { editMcpMotionPrompt } = await import('./motion-prompt')
       if (!pending.motionNativeReviewHash) throw mcpUnavailable()
       return { state: 'committed', result: await editMcpMotionPrompt(owner, this.auth, command.args, row.id, pending.motionNativeReviewHash) }
+    }
+    if (command.name === 'storyforge_work_entity_rename_preview') {
+      const { previewMcpEntityRename } = await import('./entity-rename')
+      const { preview, previewHash } = await previewMcpEntityRename(owner, this.auth, command.args)
+      const approved = pending.authorText?.entityRename
+      if (!approved || preview.entity.name !== approved.oldName || preview.newName !== approved.newName) {
+        throw new McpActionError('conflict', 'The selected entity changed after the author reviewed it.')
+      }
+      const { baseline: _baseline, ...details } = preview
+      const result = { previewHash, entity: preview.entity, newName: preview.newName, blockers: preview.blockers,
+        changedRecords: preview.changes.length, chapterReplacements: preview.chapterReplacementCount, manualReviewCount: preview.manualReview.length }
+      const blob = new Blob([JSON.stringify({ ...details, previewHash })], { type: 'application/json' })
+      const attachment = await this.attachments.add(blob, 'storyforge-entity-rename-preview.json', this.auth.signal, undefined,
+        async () => { await readAuthorizedWorkspace(this.auth) })
+      return { state: 'completed', result: { ...result, attachment } }
+    }
+    if (command.name === 'storyforge_work_entity_rename_apply') {
+      if (!pending.entityRenamePreview) throw mcpUnavailable()
+      const { applyMcpEntityRename } = await import('./entity-rename')
+      return { state: 'committed', result: await applyMcpEntityRename(owner, this.auth, row.id, command.args, pending.entityRenamePreview) }
+    }
+    if (command.name === 'storyforge_work_entity_rename_undo') {
+      if (!pending.entityRenameUndo) throw mcpUnavailable()
+      const { undoMcpEntityRename } = await import('./entity-rename')
+      return { state: 'committed', result: await undoMcpEntityRename(owner, this.auth, row.id, command.args, pending.entityRenameUndo) }
     }
     if (command.name === 'storyforge_work_manuscript_replace_preview') {
       const api = await import('./manuscript-replace')

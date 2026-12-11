@@ -204,6 +204,15 @@ export interface SnapshotRegisteredReplacementV1 {
   undo?: { operationId: string; savedAt: number; postStateHash: string }
 }
 
+/** 原生智能改名写回同一快照的精确撤销补丁与本机回执。 */
+export interface SnapshotEntityRenameV1 {
+  version: 1
+  patch: import('../editor/entity-rename').EntityRenameUndoPatch
+  patchHash: string
+  chapterReplacements: number
+  undo?: { operationId: string; savedAt: number; postStateHash: string }
+}
+
 /** 项目快照 — 自动/手动备份 */
 export interface Snapshot {
   id?: number
@@ -220,4 +229,5 @@ export interface Snapshot {
   creationOperationId?: string
   authorEditReceipt?: SnapshotAuthorEditReceiptV1
   registeredReplacement?: SnapshotRegisteredReplacementV1
+  entityRename?: SnapshotEntityRenameV1
 }

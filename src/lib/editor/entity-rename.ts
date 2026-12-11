@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   Character,
@@ -97,6 +98,11 @@ export interface ExecuteEntityRenameArgs {
   expectedBaseline: string
   createSnapshot: (projectId: number, label: string, type: 'auto' | 'manual') => Promise<number>
   label: string
+  boundary?: {
+    assertCommitAuthority: (transaction: Transaction) => Promise<void>
+    assertReviewedPreview: (preview: EntityRenamePreview) => void
+    record: (result: ExecuteEntityRenameResult, transaction: Transaction) => Promise<void>
+  }
 }
 
 export interface ExecuteEntityRenameResult {
@@ -105,6 +111,15 @@ export interface ExecuteEntityRenameResult {
   chapterReplacements: number
   undoPatch: EntityRenameUndoPatch
 }
+
+interface EntityRenameUndoBoundary {
+  assertCommitAuthority: (transaction: Transaction) => Promise<void>
+  assertReviewedPatch: (transaction: Transaction) => Promise<void>
+  record: (transaction: Transaction) => Promise<void>
+}
+
+export class EntityRenameConflict extends Error {}
+export class EntityRenameTargetUnavailable extends Error {}
 
 const ENTITY_KIND_LABELS: Record<RenamableEntityKind, string> = {
   character: '角色',
@@ -283,7 +298,7 @@ export async function buildEntityRenamePreview(
   const scope = await resolveScopeLike(scopeInput)
   const { entities, characters, categories, codexEntries, locations } = await projectEntities(scope)
   const entity = targetEntity(entities, target)
-  if (!entity) throw new Error('目标实体不存在或不属于当前项目')
+  if (!entity) throw new EntityRenameTargetUnavailable('目标实体不存在或不属于当前项目')
 
   const blockers: string[] = []
   const warnings: string[] = []
@@ -483,7 +498,7 @@ async function assertCurrentScope(scope: WorkspaceScope): Promise<void> {
   // as authority after a dialog or snapshot has awaited another action.
   const project = await db.projects.get(scope.projectId)
   if (project?.activeWorldId !== scope.worldId || project.activeWorkId !== scope.workId) {
-    throw new Error('改名作用域已切换，请回到原作品并重新预览')
+    throw new EntityRenameConflict('改名作用域已切换，请回到原作品并重新预览')
   }
   await resolveScope({ scope })
 }
@@ -497,14 +512,14 @@ async function getRecord(
 
 async function assertRecordState(scope: WorkspaceScope, change: EntityRenameRecordChange, side: 'before' | 'after'): Promise<void> {
   const current = await getRecord(change.target, change.id)
-  if (!current) throw new Error(`记录已不存在：${change.target} #${change.id}`)
-  if (!await assertRecordInScope(scope, change.target, current)) throw new Error(`记录已离开本次改名作用域：${change.target} #${change.id}`)
+  if (!current) throw new EntityRenameConflict(`记录已不存在：${change.target} #${change.id}`)
+  if (!await assertRecordInScope(scope, change.target, current)) throw new EntityRenameConflict(`记录已离开本次改名作用域：${change.target} #${change.id}`)
   const field = getTableSpec(change.target).resourceIdentity?.field
-  if (!field || current[field] !== change.resourceUid) throw new Error(`记录身份已变化：${change.target} #${change.id}，请重新预览`)
+  if (!field || current[field] !== change.resourceUid) throw new EntityRenameConflict(`记录身份已变化：${change.target} #${change.id}，请重新预览`)
   const expected = change[side]
   for (const [field, value] of Object.entries(expected)) {
     if (!sameValue(current[field], value)) {
-      throw new Error(`记录已被修改：${change.target} #${change.id}.${field}，请重新预览`)
+      throw new EntityRenameConflict(`记录已被修改：${change.target} #${change.id}.${field}，请重新预览`)
     }
   }
 }
@@ -544,65 +559,84 @@ export async function executeEntityRename(
   const workspaceScope = await resolveScope({ projectId: args.projectId, scope: args.scope })
   await assertCurrentScope(workspaceScope)
   const preview = await buildEntityRenamePreview(workspaceScope, args.entity, args.newName)
-  if (preview.baseline !== args.expectedBaseline) throw new Error('项目数据已变化，请重新预览后再执行')
-  if (preview.blockers.length) throw new Error(preview.blockers.join('；'))
+  if (preview.baseline !== args.expectedBaseline) throw new EntityRenameConflict('项目数据已变化，请重新预览后再执行')
+  if (preview.blockers.length) throw new EntityRenameConflict(preview.blockers.join('；'))
+  args.boundary?.assertReviewedPreview(preview)
 
   const snapshotId = await args.createSnapshot(args.projectId, args.label, 'manual')
-  await db.transaction('rw', transactionTablesFor('importProject'), async () => {
+  return db.transaction('rw', transactionTablesFor('importProject'), async transaction => {
+    if (args.boundary) await args.boundary.assertCommitAuthority(transaction)
     await assertCurrentScope(workspaceScope)
     const current = await buildEntityRenamePreview(workspaceScope, args.entity, args.newName)
     if (current.baseline !== args.expectedBaseline || current.blockers.length) {
-      throw new Error('创建快照后项目数据发生变化，已取消改名，请重新预览')
+      throw new EntityRenameConflict('创建快照后项目数据发生变化，已取消改名，请重新预览')
     }
+    args.boundary?.assertReviewedPreview(current)
     for (const change of current.changes) await applyChange(args.projectId, workspaceScope, change, 'after')
-  })
-
-  return {
-    snapshotId,
-    changedRecords: preview.changes.length,
-    chapterReplacements: preview.chapterReplacementCount,
-    undoPatch: {
-      label: `${args.label} · 快照 #${snapshotId}`,
+    const result: ExecuteEntityRenameResult = {
       snapshotId,
-      projectId: args.projectId,
-      scope: workspaceScope,
-      entity: args.entity,
-      oldName: preview.entity.name,
-      newName: preview.newName,
-      changes: preview.changes,
-    },
+      changedRecords: current.changes.length,
+      chapterReplacements: current.chapterReplacementCount,
+      undoPatch: {
+        label: `${args.label} · 快照 #${snapshotId}`,
+        snapshotId,
+        projectId: args.projectId,
+        scope: workspaceScope,
+        entity: args.entity,
+        oldName: current.entity.name,
+        newName: current.newName,
+        changes: current.changes,
+      },
+    }
+    if (args.boundary) {
+      for (const change of current.changes) await assertRecordState(workspaceScope, change, 'after')
+      await args.boundary.record(result, transaction)
+      await args.boundary.assertCommitAuthority(transaction)
+    }
+    return result
+  })
+}
+
+async function assertUndoShape(patch: EntityRenameUndoPatch, scope: WorkspaceScope) {
+  const reversePreview = await buildEntityRenamePreview(scope, patch.entity, patch.oldName)
+  if (reversePreview.blockers.length) {
+    throw new EntityRenameConflict(`${reversePreview.blockers.join('；')}，请改用项目快照恢复`)
+  }
+  const changeShape = (change: EntityRenameRecordChange) => JSON.stringify({
+    target: change.target,
+    id: change.id,
+    fields: Array.from(new Set([...Object.keys(change.before), ...Object.keys(change.after)])).sort(),
+  })
+  const expectedShapes = patch.changes.map(changeShape).sort()
+  const currentShapes = reversePreview.changes.map(changeShape).sort()
+  if (!sameValue(expectedShapes, currentShapes)) {
+    throw new EntityRenameConflict('改名后新增了相关正文或结构化记录，请改用项目快照恢复')
   }
 }
 
-export async function undoEntityRename(patch: EntityRenameUndoPatch): Promise<number> {
-  if (!patch.scope) throw new Error('撤销记录缺少原作品作用域，请使用项目快照恢复')
+export async function reviewEntityRenameUndoV1(patch: EntityRenameUndoPatch): Promise<void> {
   const workspaceScope = await resolveScope({ projectId: patch.projectId, scope: patch.scope })
   await assertCurrentScope(workspaceScope)
-  await db.transaction('rw', transactionTablesFor('importProject'), async () => {
+  await assertUndoShape(patch, workspaceScope)
+  for (const change of patch.changes) await assertRecordState(workspaceScope, change, 'after')
+}
+
+export async function undoEntityRename(patch: EntityRenameUndoPatch, boundary?: EntityRenameUndoBoundary): Promise<number> {
+  if (!patch.scope) throw new EntityRenameConflict('撤销记录缺少原作品作用域，请使用项目快照恢复')
+  const workspaceScope = await resolveScope({ projectId: patch.projectId, scope: patch.scope })
+  await assertCurrentScope(workspaceScope)
+  await db.transaction('rw', transactionTablesFor('importProject'), async transaction => {
+    if (boundary) await boundary.assertCommitAuthority(transaction)
     await assertCurrentScope(workspaceScope)
-    const reversePreview = await buildEntityRenamePreview(
-      workspaceScope,
-      patch.entity,
-      patch.oldName,
-    )
-    if (reversePreview.blockers.length) {
-      throw new Error(`${reversePreview.blockers.join('；')}，请改用项目快照恢复`)
-    }
-    const changeShape = (change: EntityRenameRecordChange) => JSON.stringify({
-      target: change.target,
-      id: change.id,
-      fields: Array.from(new Set([
-        ...Object.keys(change.before),
-        ...Object.keys(change.after),
-      ])).sort(),
-    })
-    const expectedShapes = patch.changes.map(changeShape).sort()
-    const currentShapes = reversePreview.changes.map(changeShape).sort()
-    if (!sameValue(expectedShapes, currentShapes)) {
-      throw new Error('改名后新增了相关正文或结构化记录，请改用项目快照恢复')
-    }
+    if (boundary) await boundary.assertReviewedPatch(transaction)
+    await assertUndoShape(patch, workspaceScope)
     for (const change of [...patch.changes].reverse()) {
       await applyChange(patch.projectId, workspaceScope, change, 'before')
+    }
+    if (boundary) {
+      for (const change of patch.changes) await assertRecordState(workspaceScope, change, 'before')
+      await boundary.record(transaction)
+      await boundary.assertCommitAuthority(transaction)
     }
   })
   return patch.changes.length

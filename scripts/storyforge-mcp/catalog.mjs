@@ -49,6 +49,11 @@ const manuscriptReplace = {
   useRegex: z.boolean().optional(),
 }
 const manuscriptReplacement = z.string().max(200_000)
+const entityRenameKind = z.enum(['character', 'location', 'codexEntry'])
+const entityRenameInput = {
+  entity: z.strictObject({ kind: entityRenameKind, id }),
+  newName: z.string().trim().min(1).max(200),
+}
 const workNoteTarget = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('chapter-author'), chapterId: id }),
   z.strictObject({ kind: z.literal('sticky'), noteId: id }),
@@ -2925,6 +2930,21 @@ const registry = Object.freeze({
   storyforge_work_manuscript_replace_apply: tool(author, 'Apply reviewed replacements to the native manuscript',
     'Use the completed preview operation, its hash and the same query, target and options. Ask the author to confirm the exact changes. StoryForge creates the native recovery snapshot before replacing text.',
     { requestKey, ...manuscriptReplace, replacement: manuscriptReplacement, previewOperationId: opId, previewHash: hash }, { destructiveHint: true }),
+  storyforge_work_entity_rename_list: tool(workspace, 'List entities supported by native smart rename',
+    'List characters, important locations or codex entries in the authorized World. Use an entity kind and ID to request its native impact preview.',
+    { kind: entityRenameKind.optional(), offset }, { readOnlyHint: true }),
+  storyforge_work_entity_rename_preview: tool(author, 'Preview the native impact of renaming a StoryForge entity',
+    'After author approval, return exact manuscript matches, structured updates, warnings, blockers and free text that needs manual review.',
+    { requestKey, ...entityRenameInput }, { readOnlyHint: true }),
+  storyforge_work_entity_rename_apply: tool(author, 'Apply the exact reviewed native entity rename',
+    'Use the original preview operation and hash. The author reviews the entity and scope. StoryForge creates a native snapshot before changing the World record and its references in the active Work.',
+    { requestKey, ...entityRenameInput, previewOperationId: opId, previewHash: hash }, { destructiveHint: true }),
+  storyforge_work_entity_rename_history: tool(workspace, 'List saved smart-rename receipts for the current Work',
+    'Read committed rename and undo receipts by native snapshot. Use the exact saved post-state hash to request an undo.',
+    { beforeSnapshotId: id.optional() }, { readOnlyHint: true }),
+  storyforge_work_entity_rename_undo: tool(author, 'Undo an exact native entity rename',
+    'Ask the author to restore the original name and changed fields. StoryForge stops if the records, entity identity or reviewed impact have since changed.',
+    { requestKey, snapshotId: id, postStateHash: hash }, { destructiveHint: true }),
   storyforge_work_run_list: tool(workspace, 'List the authorized work’s creation runs',
     'Read durable authoring task states for the current work, newest run first. Continue with nextBeforeRunId.',
     { beforeRunId: id.optional() }, { readOnlyHint: true }),
@@ -3234,6 +3254,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_append_original', ['independent.longform']],
   ['storyforge_work_text_replace_', mapProducts],
   ['storyforge_work_manuscript_replace_', mapProducts],
+  ['storyforge_work_entity_rename_', mapProducts],
   ['storyforge_location_extraction_', ['independent.longform']],
   ['storyforge_location_', mapProducts],
   ['storyforge_geography_', mapProducts],

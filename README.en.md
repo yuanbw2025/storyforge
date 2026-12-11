@@ -201,6 +201,8 @@ Manuscript consistency checks use the chapter editor's Fast Guard and Deep Audit
 
 In a long novel or an independent world's narrative Work, use `storyforge_work_manuscript_replace_preview` to find text or preview replacement in one occurrence, one chapter, or the entire manuscript. Submit the original preview and parameters to request replacement. After author approval, StoryForge saves a snapshot before writing. Replacement history keeps the receipt and supports undo while the affected text still matches the saved result.
 
+Smart rename supports characters, locations and codex entries. Request the native impact preview to review manuscript matches, structured references and items that need manual review. After the author confirms, StoryForge takes a snapshot and updates the World record and the affected fields in the active Work. Rename history keeps the receipt so you can request an undo after reconnecting.
+
 Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.
 
 Choose **Authorize device appearance changes** to let a client read the current language, theme, workspace opacity, and the editor's font, font size, line spacing and paragraph spacing. The author confirms each change in StoryForge. Typography preferences stay on this device and apply to open editors.

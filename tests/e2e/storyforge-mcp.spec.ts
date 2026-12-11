@@ -11128,6 +11128,209 @@ test('MCP saves reviewed chapter formatting and restores a registered text repla
   } finally { await client.close() }
 })
 
+test('MCP renames native characters, places and codex entries with scoped previews, atomic receipts and undo', async ({ page }) => {
+  test.setTimeout(140_000)
+  await openHome(page)
+  const f = await page.evaluate(async () => {
+    const database = '/storyforge/src/lib/db/schema.ts'
+    const workspaces = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const works = '/storyforge/src/lib/workspace/works.ts'
+    const owners = '/storyforge/src/lib/workspace/scope.ts'
+    const { db } = await import(database) as typeof import('../../src/lib/db/schema')
+    const { createWorkspace } = await import(workspaces) as typeof import('../../src/lib/workspace/create-workspace')
+    const { createWorldWork } = await import(works) as typeof import('../../src/lib/workspace/works')
+    const { stampNewRecord } = await import(owners) as typeof import('../../src/lib/workspace/scope')
+    const base = { description: '', genres: [], status: 'drafting' as const, targetWordCount: 20_000 }
+    const long = (await createWorkspace({ ...base, name: '芦岸手稿' },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })).scope
+    const world = (await createWorkspace({ ...base, name: '渡海世界' },
+      { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })).scope
+    const sibling = await createWorldWork(long.projectId, { title: '同世界另一作品', kind: 'novel', novelProfile: 'long' })
+    const date = { createdAt: 1, updatedAt: 1 }
+    const chapter = async (scope: typeof long, order: number, content: string, summary = '') => {
+      const title = '手稿 ' + order
+      const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId: scope.projectId,
+        parentId: null, type: 'chapter' as const, title, summary, order, ...date,
+      }, { owner: 'work' }))
+      const chapterId = await db.chapters.add(stampNewRecord(scope, 'chapters', { projectId: scope.projectId,
+        outlineNodeId, title, content, wordCount: 25, notes: '', status: 'draft' as const, order, ...date,
+      }, { owner: 'work' }))
+      return { outlineNodeId, chapterId }
+    }
+    const knownCharacter = (name: string) => db.characters.add(stampNewRecord(long, 'characters', { projectId: long.projectId,
+      name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral', shortDescription: '',
+      appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '[]', arc: '', ...date,
+    }, { owner: 'world' }))
+    const person = await knownCharacter('岚渡')
+    const longer = await knownCharacter('岚渡塔')
+    const linked = await db.temporalFacts.add(stampNewRecord(long, 'temporalFacts', { projectId: long.projectId,
+      characterId: person, subjectName: '岚渡', predicate: 'location', factKind: 'state', value: '河口',
+      sourceType: 'manual', status: 'confirmed', locked: false, sourceQuote: '岚渡在河口', ...date,
+    }, { owner: 'work' }))
+    const local = await chapter(long, 0, '<p><strong>岚渡</strong>过门，岚渡塔留在原处。</p>', '章纲复核保留岚渡。')
+    const adjacent = await chapter({ ...long, workId: sibling.id! }, 0, '<p>此处岚渡独自等船。</p>')
+    const place = await db.importantLocations.add(stampNewRecord(world, 'importantLocations', { projectId: world.projectId,
+      name: '铜桥', tags: '[]', description: '', significance: '', parentId: null, sortOrder: 0, ...date,
+    }, { owner: 'world' }))
+    const faction = await db.codexCategories.add(stampNewRecord(world, 'codexCategories', { projectId: world.projectId,
+      domain: 'humanity', parentId: null, name: '势力', builtInKey: 'faction', fieldSchema: '[]', order: 0, ...date,
+    }, { owner: 'world' }))
+    const entry = await db.codexEntries.add(stampNewRecord(world, 'codexEntries', { projectId: world.projectId,
+      categoryId: faction, name: '昼行会', summary: '', description: '', fields: '{}', order: 0, ...date,
+    }, { owner: 'world' }))
+    const factionCard = await db.stateCards.add(stampNewRecord(world, 'stateCards', { projectId: world.projectId,
+      category: 'faction', entityName: '昼行会', fields: '[]', ...date,
+    }, { owner: 'work' }))
+    const placeStory = await chapter(world, 0, '<p>人们从铜桥出发。</p>')
+    const factionStory = await chapter(world, 1, '<p>昼行会整理船册。</p>')
+    return { long, world, local, adjacent, person, longer, linked, place, entry, factionCard, placeStory, factionStory }
+  })
+  const readSaved = () => page.evaluate(async f => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return {
+      person: (await db.characters.get(f.person))?.name, local: (await db.chapters.get(f.local.chapterId))?.content,
+      adjacent: (await db.chapters.get(f.adjacent.chapterId))?.content, outline: (await db.outlineNodes.get(f.local.outlineNodeId))?.summary,
+      fact: (await db.temporalFacts.get(f.linked))?.subjectName, quote: (await db.temporalFacts.get(f.linked))?.sourceQuote,
+      place: (await db.importantLocations.get(f.place))?.name, placeText: (await db.chapters.get(f.placeStory.chapterId))?.content,
+      entry: (await db.codexEntries.get(f.entry))?.name, entryText: (await db.chapters.get(f.factionStory.chapterId))?.content,
+      faction: (await db.stateCards.get(f.factionCard))?.entityName,
+    }
+  }, f)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  type Rename = { entity: { kind: 'character' | 'location' | 'codexEntry'; id: number }; newName: string }
+  const preview = async (client: Client, input: Rename, requestKey: string) => {
+    const request = await invoke(client, 'work_entity_rename_preview', { ...input, requestKey })
+    expect(request.state).toBe('awaiting_author')
+    await approve()
+    const result = await waitForOperation(client, request.operationId!, 'completed')
+    const artifact = await readAndReleaseMcpJson(client, result.result?.attachment as McpTestAttachment)
+    return { result, artifact, proof: { previewOperationId: result.operationId, previewHash: result.result?.previewHash } }
+  }
+  const apply = (client: Client, input: Rename, review: Awaited<ReturnType<typeof preview>>, requestKey: string) =>
+    invoke(client, 'work_entity_rename_apply', { ...input, ...review.proof, requestKey })
+  const undo = (client: Client, result: ToolResponse, requestKey: string) => invoke(client, 'work_entity_rename_undo', {
+    requestKey, snapshotId: result.result?.snapshotId, postStateHash: result.result?.postStateHash,
+  })
+  const original = await readSaved()
+  let savedPerson!: ToolResponse
+  await page.goto('./home/settings?project=' + f.long.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invoke(client, 'work_entity_rename_list', { kind: 'character' })).result?.entities).toMatchObject([
+      { kind: 'character', id: f.person, name: '岚渡' }, { kind: 'character', id: f.longer, name: '岚渡塔' },
+    ])
+    const person: Rename = { entity: { kind: 'character', id: f.person }, newName: '顾灯' }
+    expect((await invoke(client, 'work_entity_rename_preview', { entity: { kind: 'location', id: f.place },
+      newName: '外界地点', requestKey: 'reject-foreign-world-rename' })).state).toBe('not_available')
+    const taken = { ...person, newName: '岚渡塔' }
+    const blocked = await preview(client, taken, 'preview-blocked-entity-rename')
+    expect(blocked.result.result?.blockers).toEqual([expect.stringContaining('已被其他实体')])
+    expect((await apply(client, taken, blocked, 'refuse-colliding-entity-name')).state).toBe('conflict')
+
+    const oldReview = await preview(client, person, 'preview-rename-before-manual-change')
+    expect(oldReview.artifact).toMatchObject({ chapterReplacementCount: 1, manualReview: expect.arrayContaining([
+      { source: '大纲', label: '手稿 0', detail: '标题或摘要含旧名称' },
+    ]), changes: expect.arrayContaining([expect.objectContaining({
+      target: 'temporalFacts', id: f.linked, after: { subjectName: '顾灯' },
+    })]) })
+    expect((await apply(client, { ...person, newName: '另一个名字' }, oldReview, 'reject-substituted-entity-rename')).state).toBe('conflict')
+    const stale = await apply(client, person, oldReview, 'rename-stale-manual-review')
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async scope => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const owner = '/storyforge/src/lib/workspace/scope.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const { stampNewRecord } = await import(owner) as typeof import('../../src/lib/workspace/scope')
+      await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', { projectId: scope.projectId,
+        parentId: null, type: 'chapter' as const, title: '后来增加的自由文本', summary: '岚渡在此线索中出现。', order: 2, createdAt: 1, updatedAt: 1,
+      }, { owner: 'work' }))
+    }, f.long)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await readSaved()).toEqual(original)
+
+    const fresh = await preview(client, person, 'preview-confirmed-original-entity')
+    expect(fresh.artifact.manualReview).toEqual(expect.arrayContaining([expect.objectContaining({ label: '后来增加的自由文本' })]))
+    const fault = await apply(client, person, fresh, 'entity-rename-receipt-failure')
+    expect(fault.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fixture = window as Window & { clearRenameFault?: () => void; renameReceiptFaults?: number }
+      fixture.renameReceiptFaults = 0
+      const fail = (changes: object) => {
+        if (!Object.hasOwn(changes, 'entityRename')) return
+        fixture.renameReceiptFaults = (fixture.renameReceiptFaults ?? 0) + 1
+        throw Error('isolated native rename receipt fault')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+      fixture.clearRenameFault = () => db.snapshots.hook('updating').unsubscribe(fail)
+    })
+    try {
+      await approve()
+      await waitForOperation(client, fault.operationId!, 'needs_verification')
+      expect(await page.evaluate(() => (window as Window & { renameReceiptFaults?: number }).renameReceiptFaults)).toBe(1)
+      expect(await readSaved()).toEqual(original)
+      expect((await invoke(client, 'work_entity_rename_history')).result?.renames).toEqual([])
+    } finally {
+      await page.evaluate(() => (window as Window & { clearRenameFault?: () => void }).clearRenameFault?.())
+    }
+    const request = await apply(client, person, fresh, 'commit-confirmed-original-entity')
+    expect(request.state).toBe('awaiting_author')
+    await expect(dialog.getByText('岚渡 → 顾灯', { exact: true })).toBeVisible()
+    await approve()
+    savedPerson = await waitForOperation(client, request.operationId!, 'committed')
+    expect(savedPerson.result).toMatchObject({ oldName: '岚渡', newName: '顾灯', changedRecords: 3, chapterReplacements: 1 })
+    expect(await readSaved()).toEqual({ ...original, person: '顾灯', fact: '顾灯', local: '<p><strong>顾灯</strong>过门，岚渡塔留在原处。</p>' })
+    await simulateMcpReplyLoss(page, request.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: request.operationId })).toEqual(savedPerson)
+    await page.evaluate(async chapterId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.chapters.update(chapterId, { content: '<p><strong>顾灯</strong>后来留下了作者新稿。</p>' })
+    }, f.local.chapterId)
+    expect((await undo(client, savedPerson, 'refuse-undo-after-later-draft')).state).toBe('conflict')
+    expect((await readSaved()).local).toContain('作者新稿')
+  } finally { await client.close() }
+
+  await page.goto('./home/settings?project=' + f.world.projectId)
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await undo(client, savedPerson, 'reject-undo-from-other-world')).state).toBe('not_available')
+    const place: Rename = { entity: { kind: 'location', id: f.place }, newName: '北港' }
+    const placeReview = await preview(client, place, 'preview-world-place-rename')
+    const placeRequest = await apply(client, place, placeReview, 'commit-world-place-rename')
+    expect(placeRequest.state).toBe('awaiting_author')
+    await approve()
+    const placeSaved = await waitForOperation(client, placeRequest.operationId!, 'committed')
+    const entry: Rename = { entity: { kind: 'codexEntry', id: f.entry }, newName: '候潮会' }
+    const entryReview = await preview(client, entry, 'preview-world-faction-rename')
+    const entryRequest = await apply(client, entry, entryReview, 'commit-world-faction-rename')
+    expect(entryRequest.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, entryRequest.operationId!, 'committed')
+    expect(await readSaved()).toMatchObject({ place: '北港', placeText: '<p>人们从北港出发。</p>',
+      entry: '候潮会', entryText: '<p>候潮会整理船册。</p>', faction: '候潮会' })
+    const request = await undo(client, placeSaved, 'undo-world-place-rename')
+    expect(request.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '撤销改名', exact: true }).click()
+    const undone = await waitForOperation(client, request.operationId!, 'committed')
+    expect(undone.result).toMatchObject({ restoredName: '铜桥', originalOperationId: placeRequest.operationId })
+    await simulateMcpReplyLoss(page, request.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: request.operationId })).toEqual(undone)
+    expect((await invoke(client, 'work_entity_rename_history')).result?.renames).toMatchObject([
+      { snapshotId: expect.any(Number), state: 'active', newName: '候潮会' },
+      { snapshotId: placeSaved.result?.snapshotId, state: 'undone', undo: { operationId: request.operationId } },
+    ])
+    expect(await readSaved()).toMatchObject({ place: original.place, placeText: original.placeText, entry: '候潮会', faction: '候潮会' })
+  } finally { await client.close() }
+})
+
 test('MCP searches and replaces the native manuscript by occurrence, chapter or book and recovers the edit', async ({ page }) => {
   test.setTimeout(125_000)
   await openHome(page)

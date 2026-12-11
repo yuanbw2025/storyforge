@@ -488,6 +488,9 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_text_replace_undo: '核对并撤销批量文字替换',
   storyforge_work_manuscript_replace_preview: '核对正文查找与替换范围',
   storyforge_work_manuscript_replace_apply: '确认正文替换',
+  storyforge_work_entity_rename_preview: '请求智能实体改名预览',
+  storyforge_work_entity_rename_apply: '确认智能实体改名',
+  storyforge_work_entity_rename_undo: '确认撤销智能改名',
   storyforge_work_world_derive: '从小说派生独立世界',
   storyforge_work_release_export: '导出作品发布版本',
   storyforge_adaptation_create: '冻结原作范围并创建改编作品',
@@ -748,9 +751,11 @@ function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<Mcp
 }
 
 const STORY_GENERATION_MODE = { expand: ['扩展', 'Expand'], rewrite: ['重写', 'Rewrite'], polish: ['润色', 'Polish'] } as const
+const RENAME_ENTITY_KIND = { character: ['角色', 'Character'], location: ['地点', 'Location'], codexEntry: ['词条', 'Codex entry'] } as const
 
 function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorText']>; zh: boolean }) {
   const fields = edit.field ? [edit.field] : edit.fields ?? []
+  const rename = edit.entityRename
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     {fields.map(field => <div key={field.label}>
       <p className="font-medium">{field.label}</p>
@@ -770,6 +775,19 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
     </div>}
     {edit.candidateDecision && <p>{edit.candidateDecision === 'adopt' ? (zh ? '采纳此候选。' : 'Adopt this candidate.')
       : (zh ? '拒绝此候选。' : 'Reject this candidate.')}</p>}
+    {rename && <div className="space-y-1">
+      <p>{rename.workTitle} · {RENAME_ENTITY_KIND[rename.target.kind][zh ? 0 : 1]} #{rename.target.id}</p>
+      <p>{rename.oldName} → {rename.newName}</p>
+      {rename.impact && <>
+        <p>{zh ? `正文命中 ${rename.impact.chapterReplacementCount} 处` : `${rename.impact.chapterReplacementCount} manuscript matches`}</p>
+        <ul>{rename.impact.structuredCounts.map(item => <li key={item.label}>{item.label} · {item.count}</li>)}</ul>
+        {!!rename.impact.manualReview.length && <details>
+          <summary>{zh ? `需人工复核 ${rename.impact.manualReview.length} 条` : `${rename.impact.manualReview.length} items need manual review`}</summary>
+          <ul>{rename.impact.manualReview.map(item => <li key={item.source + item.label + item.detail}>{item.source} · {item.label} · {item.detail}</li>)}</ul>
+        </details>}
+        {rename.impact.warnings.map(warning => <p key={warning}>{warning}</p>)}
+      </>}
+    </div>}
     {edit.query !== undefined && <dl className="space-y-1">
       <div><dt className="inline font-medium">{zh ? '查找' : 'Find'} · </dt><dd className="inline whitespace-pre-wrap">{edit.query}</dd></div>
       {edit.replacement !== undefined && <div><dt className="inline font-medium">{zh ? '替换为' : 'Replace with'} · </dt>
@@ -792,7 +810,9 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
         {edit.comparePolish.warnings.map(({ quote, reason }, index) => <li key={index}>{quote} · {reason}</li>)}
       </ul>}
     </div>}
-    {edit.replacementUndo ? <p>{zh ? `按原快照 #${edit.replacementUndo.snapshotId} 恢复以下字段。替换后相关字段发生变化时，应用会停止撤销。`
+    {rename?.snapshotId ? <p>{zh ? `按原快照 #${rename.snapshotId} 恢复以下字段。相关字段或引用变化时，应用会保留后续编辑。`
+      : `Restore the fields below from snapshot #${rename.snapshotId}. StoryForge preserves later edits if the fields or references have changed.`}</p>
+      : edit.replacementUndo ? <p>{zh ? `按原快照 #${edit.replacementUndo.snapshotId} 恢复以下字段。替换后相关字段发生变化时，应用会停止撤销。`
       : `Restore the fields below from the original replacement receipt for snapshot #${edit.replacementUndo.snapshotId}. StoryForge stops if an affected field has changed.`}</p>
       : edit.changes && <p>{zh ? '确认后先保存项目快照，再写入以下改动。' : 'Approval saves a workspace snapshot before committing these changes.'}</p>}
     {edit.changes?.map((change, index) => <details key={change.target + ':' + change.id} open={index === 0}>
@@ -2805,6 +2825,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
+            : approval.authorText?.entityRename?.snapshotId ? (zh ? '撤销改名' : 'Undo rename')
             : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en'] ?? (filePicker ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
       </button>
