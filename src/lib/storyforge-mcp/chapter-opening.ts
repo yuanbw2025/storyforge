@@ -7,10 +7,8 @@ import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { findMountedChapterEditor } from '../editor/mounted-chapter-editor'
 import { readShortNovelProductionV1 } from '../short-novel/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { effectiveNovelProfile } from '../workspace/work-kind'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { describeMcpChapter, mcpChapterEditorPath } from './chapters'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpEditableNovel, assertMcpNovelOwner, describeMcpChapter, isMcpIndependentShortNovel, mcpChapterEditorPath } from './chapters'
 import { readMcpOutlineTree } from './outline'
 
 type Owner = WorkspaceOwnershipResolution
@@ -30,15 +28,11 @@ export type McpChapterOpeningIntent = {
 }
 
 const openingConflict = () => new McpActionError('conflict', 'The saved chapter outline or manuscript changed. Read the current revision before continuing.')
-const isShortNovel = (owner: Owner) => owner.project.workspacePurpose === 'independent-work'
-  && owner.work.kind === 'novel' && effectiveNovelProfile(owner.work) === 'short'
 
 export async function prepareMcpChapterOpen(owner: Owner, input: OpenChapter) {
-  const shortNovel = isShortNovel(owner)
-  if (!shortNovel) {
-    assertMcpOriginalAppendOwner(owner)
-    await flushPendingEditsV1()
-  }
+  assertMcpNovelOwner(owner)
+  const shortNovel = isMcpIndependentShortNovel(owner)
+  if (!shortNovel) await flushPendingEditsV1()
   const opening = await readChapterOpeningV1(owner.scope, input.outlineNodeId)
   if (!opening) throw mcpUnavailable()
   let expectedRevision: string
@@ -81,11 +75,8 @@ export async function waitForMcpChapterEditor(owner: Owner, chapterId: number | 
 }
 
 export async function readMcpChapterOpening(owner: Owner, intent: McpChapterOpeningIntent) {
-  if (isShortNovel(owner)) {
-    if (intent.manuscript.kind !== 'existing') return undefined
-  } else {
-    assertMcpOriginalAppendOwner(owner)
-  }
+  assertMcpNovelOwner(owner)
+  if (isMcpIndependentShortNovel(owner) && intent.manuscript.kind !== 'existing') return undefined
   const { manuscript, outlineNodeId } = intent
   const opening = await readChapterOpeningV1(owner.scope, outlineNodeId)
   const row = opening?.chapter
@@ -95,17 +86,19 @@ export async function readMcpChapterOpening(owner: Owner, intent: McpChapterOpen
 }
 
 export async function openMcpChapter(owner: Owner, auth: McpAuthorization, input: OpenChapter, intent: McpChapterOpeningIntent, approvedHash: string) {
+  const shortNovel = isMcpIndependentShortNovel(owner)
   const plan = await prepareMcpChapterOpen(owner, input)
   if (plan.hash !== approvedHash || intent.outlineNodeId !== input.outlineNodeId || intent.openEditor !== plan.review.openEditor) throw openingConflict()
   const { manuscript } = intent
-  if (!isShortNovel(owner)) {
+  if (!shortNovel) {
     try {
       await useChapterStore.getState().getOrCreateByOutlineNode(owner.scope.projectId, input.outlineNodeId, undefined, {
         scope: owner.scope, expectedOutline: plan.outline, expectedChapterId: manuscript.kind === 'existing' ? manuscript.chapterId : null,
         newChapterUid: manuscript.kind === 'new' ? manuscript.resourceUid : undefined,
         async assertCommitAuthority(transaction) {
           guardMcpTransaction(auth, transaction)
-          await assertWorkspaceCommitAuthority(auth, transaction)
+          await assertMcpEditableNovel(auth, owner, transaction)
+          if ((await readMcpOutlineTree(owner)).expectedRevision !== input.expectedRevision) throw openingConflict()
         },
       })
     } catch (error) {
@@ -116,6 +109,6 @@ export async function openMcpChapter(owner: Owner, auth: McpAuthorization, input
   const actual = await readMcpChapterOpening(owner, intent)
   await assertWorkspaceCommitAuthority(auth)
   if (!actual) throw Error('The original chapter opening could not be verified.')
-  if (isShortNovel(owner) && input.expectedRevision !== actual.chapter.expectedRevision) throw openingConflict()
+  if (shortNovel && input.expectedRevision !== actual.chapter.expectedRevision) throw openingConflict()
   return actual
 }

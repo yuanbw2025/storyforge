@@ -11,8 +11,8 @@ import { normalizeDetailedScenes } from '../types/detailed-outline'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
-import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpEditableNovel, assertMcpNovelOutlineOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type WriteScene = McpToolArguments['storyforge_work_scene_outline_write']
@@ -32,7 +32,7 @@ function sceneHash(node: OutlineNode, detail: DetailedOutline | undefined) {
 }
 
 async function loadSceneOutline(owner: Owner, nodeId: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNovelOutlineOwner(owner)
   const node = await db.outlineNodes.get(nodeId)
   if (node?.type !== 'chapter' || !await assertRecordInScope(owner.scope, 'outlineNodes', node, { owner: 'work' })) throw mcpUnavailable()
   const rows = await db.detailedOutlines.where('outlineNodeId').equals(nodeId).toArray()
@@ -121,7 +121,9 @@ export async function writeMcpSceneOutline(owner: Owner, auth: McpAuthorization,
   await useDetailedOutlineStore.getState().editScene(undefined, edit, owner.scope, node.summary, {
     outlineNodeId: args.nodeId,
     assertBefore: async () => {
-      await assertWorkspaceCommitAuthority(auth)
+      const transaction = Dexie.currentTransaction!
+      guardMcpTransaction(auth, transaction)
+      await assertMcpEditableNovel(auth, owner, transaction)
       const actual = await buildSceneReview(owner, args)
       if (canonicalStringify(actual.review) !== canonicalStringify(review)) throw new McpActionError('conflict', 'Scene changes require new author review.')
     },

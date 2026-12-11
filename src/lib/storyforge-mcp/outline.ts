@@ -2,7 +2,7 @@ import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useOutlineStore, type ReviewedOutlineWrite } from '../../stores/outline'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { normalizeOutlineNode } from '../outline/normalize'
@@ -13,7 +13,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpEditableNovel, assertMcpNovelOutlineOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type ReadOutline = McpToolArguments['storyforge_work_outline_read']
@@ -54,12 +54,12 @@ function readTransaction<T>(read: () => Promise<T>) {
 }
 
 export async function readMcpOutlineTree(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNovelOutlineOwner(owner)
   const rows = (await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' }))
     .map(normalizeOutlineNode).sort((a, b) => a.id! - b.id!)
-  const expectedRevision = await Dexie.waitFor(hashCanonicalValue(rows.map(row => ({
+  const expectedRevision = hashCanonicalValueInTransactionV1(rows.map(row => ({
     ...outlineLabel(row), summary: row.summary, updatedAt: row.updatedAt,
-  }))))
+  })))
   return { rows, expectedRevision }
 }
 
@@ -225,7 +225,9 @@ export async function writeMcpOutline(owner: Owner, auth: McpAuthorization, oper
   )
   const review: ReviewedOutlineWrite = {
     assertBefore: async () => {
-      await outlineMcpAuthority(auth).assertCommitAuthority(Dexie.currentTransaction ?? undefined)
+      const transaction = Dexie.currentTransaction!
+      guardMcpTransaction(auth, transaction)
+      await assertMcpEditableNovel(auth, owner, transaction)
       ensureReview((await buildReview(owner, args)).reviewHash)
     },
     verifyAfter: async (outlineChange) => {

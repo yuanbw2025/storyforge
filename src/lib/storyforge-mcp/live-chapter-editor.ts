@@ -9,7 +9,7 @@ import type { Chapter } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { describeMcpChapter } from './chapters'
+import { assertMcpNovelOwner, describeMcpChapter } from './chapters'
 import { readMcpReceipt, type McpResult } from './receipts'
 
 type SelectionInput = McpToolArguments['storyforge_work_editor_read_selection']
@@ -51,6 +51,7 @@ function changedEditor() {
 }
 
 async function readOwnedChapter(auth: McpAuthorization, owner: Owner, chapterId: number) {
+  assertMcpNovelOwner(owner)
   assertMcpAuthorization(auth)
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(owner.scope, 'chapters', chapter, { owner: 'work' })) throw mcpUnavailable()

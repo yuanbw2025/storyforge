@@ -4,6 +4,7 @@ import type { CreationReleaseV1, WorkspaceScope } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { effectiveWorkKind } from '../workspace/work-kind'
 import { McpActionError, mcpUnavailable } from './authorization'
+import { assertMcpNovelOwner } from './chapters'
 
 const FORMATS = {
   'short-novel': ['json', 'markdown', 'text'],
@@ -130,7 +131,7 @@ export async function exportMcpWorkRelease(owner: WorkspaceOwnershipResolution, 
 }
 
 async function exportMcpManuscript(owner: WorkspaceOwnershipResolution, format: 'markdown' | 'text') {
-  if (owner.project.workspacePurpose !== 'independent-work' || effectiveWorkKind(owner.work) !== 'novel') throw mcpUnavailable()
+  assertMcpNovelOwner(owner)
   const api = await import('../export/text-export')
   const { blob, extension } = format === 'markdown'
     ? productFile(await api.exportProjectMarkdown(owner.scope), 'text/markdown', 'md')

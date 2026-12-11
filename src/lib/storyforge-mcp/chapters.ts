@@ -13,11 +13,21 @@ import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
 export function assertMcpNovelOwner(owner: WorkspaceOwnershipResolution) {
-  if (owner.project.workspacePurpose !== 'independent-work' || effectiveWorkKind(owner.work) !== 'novel') throw mcpUnavailable()
+  const purpose = owner.project.workspacePurpose
+  if ((purpose !== 'independent-work' && purpose !== 'world-engine') || effectiveWorkKind(owner.work) !== 'novel') throw mcpUnavailable()
+}
+
+export function isMcpIndependentShortNovel(owner: WorkspaceOwnershipResolution) {
+  return owner.project.workspacePurpose === 'independent-work' && effectiveNovelProfile(owner.work) === 'short'
+}
+
+export function assertMcpNovelOutlineOwner(owner: WorkspaceOwnershipResolution) {
+  assertMcpNovelOwner(owner)
+  if (owner.project.workspacePurpose === 'independent-work' && effectiveNovelProfile(owner.work) !== 'long') throw mcpUnavailable()
 }
 
 export function mcpChapterEditorPath(owner: WorkspaceOwnershipResolution, outlineNodeId: number) {
-  const work = effectiveNovelProfile(owner.work) === 'short' ? '&work=' + owner.scope.workId : ''
+  const work = isMcpIndependentShortNovel(owner) ? '&work=' + owner.scope.workId : ''
   return `${workPath(owner, 'chapters-list')}${work}&chapter=${outlineNodeId}`
 }
 
@@ -27,11 +37,11 @@ export async function assertMcpEditableNovel(auth: McpAuthorization, owner: Work
   await assertWorkspaceCommitAuthority(auth, transaction)
   const work = await transaction.table<Work, number>(db.works.name).get(owner.scope.workId)
   const profile = effectiveNovelProfile(owner.work)
-  if (!work || work.projectId !== owner.scope.projectId || work.worldId !== owner.scope.worldId
+  if (!work || work.code !== owner.work.code || work.projectId !== owner.scope.projectId || work.worldId !== owner.scope.worldId
     || effectiveWorkKind(work) !== 'novel' || effectiveNovelProfile(work) !== profile) {
     throw new McpActionError('conflict', 'The original novel no longer has the reviewed authoring mode.')
   }
-  if (profile === 'short') {
+  if (isMcpIndependentShortNovel(owner)) {
     const production = await readShortNovelProductionV1(owner.scope)
     if (!production || production.phase === 'complete') throw new McpActionError('conflict', 'Reopen the short novel draft in StoryForge before editing it.')
   }

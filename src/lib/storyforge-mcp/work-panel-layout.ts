@@ -4,12 +4,14 @@ import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { findMountedWorkPanelLayout, type WorkPanelLayoutKind } from '../editor/mounted-panel-layout'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpNovelOwner } from './chapters'
 
 type Change = McpToolArguments['storyforge_work_layout_change']
 const instances = new WeakMap<object, string>()
 const changedLayout = () => new McpActionError('conflict', 'Read the current visible panel layout before requesting its change.')
 
 function captureLayout(auth: McpAuthorization, owner: WorkspaceOwnershipResolution, panel: WorkPanelLayoutKind) {
+  assertMcpNovelOwner(owner)
   assertMcpAuthorization(auth)
   const layout = findMountedWorkPanelLayout(owner.scope, panel)
   const state = layout?.read()

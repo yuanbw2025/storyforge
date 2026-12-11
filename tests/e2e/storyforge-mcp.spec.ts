@@ -17387,6 +17387,180 @@ test('MCP runs the native story arc Skill for one stage and preserves its origin
   } finally { await client.close() }
 })
 
+test('MCP edits the native independent World manuscript and isolates each narrative Work', async ({ page }) => {
+  test.setTimeout(110_000)
+  await openHome(page)
+  const seed = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const worksPath = '/storyforge/src/lib/workspace/works.ts'
+    const [{ createWorkspace }, { createWorldWork }] = await Promise.all([
+      import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(worksPath) as Promise<typeof import('../../src/lib/workspace/works')>,
+    ])
+    const { scope } = await createWorkspace({
+      name: '独立世界叙事验收', description: '', genres: [], status: 'drafting', targetWordCount: 30_000,
+    }, { purpose: 'world-engine', kind: 'novel', novelProfile: 'long' })
+    const sibling = await createWorldWork(scope.projectId, { title: '同世界的另一部作品' })
+    return { scope, siblingId: sibling.id! }
+  })
+  const settings = './home/settings?project=' + seed.scope.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = (label = '确认执行') => dialog.getByRole('button', { name: label, exact: true }).click()
+  const approved = async (tool: string, requestKey: string, args: Record<string, unknown>, state = 'committed', label?: string) => {
+    const pending = await invoke(client, tool, { requestKey, ...args })
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await confirm(label)
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const outlineRevision = async () => (await invoke(client, 'work_outline_list')).result?.expectedRevision
+  const node = (result: ToolResponse) => (result.result?.outlineChange as { changedNodeIds: number[] }).changedNodeIds[0]
+  const manuscript = async () => {
+    const listed = await invoke(client, 'work_chapter_list')
+    expect(listed.state).toBe('available')
+    const [{ chapterId, expectedRevision }] = listed.result?.chapters as { chapterId: number; expectedRevision: string }[]
+    return { chapterId, expectedRevision }
+  }
+  const attachment = async (result: ToolResponse) => {
+    const file = result.result?.attachment as McpTestAttachment
+    const bytes = await readMcpAttachment(client, file)
+    expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+    return bytes.toString('utf8')
+  }
+  const title = '北海门'
+  const summary = '潮汐到来前，守门人留下短笺。'
+  const editor = page.locator('.tiptap-editor')
+  try {
+    const tools = (await client.listTools()).tools.map(tool => tool.name)
+    expect(tools).toEqual(expect.arrayContaining(['storyforge_work_outline_write', 'storyforge_work_chapter_save', 'storyforge_work_export_text']))
+    expect(tools).not.toContain('storyforge_work_outline_generation_start')
+    expect(tools).not.toContain('storyforge_work_scene_outline_generate')
+    expect(tools).not.toContain('storyforge_work_chapter_after_run')
+    const volume = await approved('work_outline_write', 'world-narrative-volume', {
+      expectedRevision: await outlineRevision(), change: { type: 'add', kind: 'volume', parentId: null, title: '潮门卷', summary: '' },
+    })
+    const outline = await approved('work_outline_write', 'world-narrative-outline', {
+      expectedRevision: await outlineRevision(), change: { type: 'add', kind: 'chapter', parentId: node(volume), title, summary },
+    })
+    const outlineNodeId = node(outline)
+    await simulateMcpReplyLoss(page, outline.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: outline.operationId })).toEqual(outline)
+    expect(await attachment(await approved('work_outline_read', 'world-narrative-outline-summary', {
+      nodeId: outlineNodeId, expectedRevision: await outlineRevision(),
+    }, 'completed'))).toBe(summary)
+    const sceneScope = { nodeId: outlineNodeId }
+    const sceneBefore = await invoke(client, 'work_scene_outline_get', sceneScope)
+    expect(sceneBefore.result).toMatchObject({ detailId: null, sceneIds: [] })
+    const sceneTitle = '守门人留下口信'
+    const scene = await approved('work_scene_outline_write', 'world-narrative-add-scene', {
+      ...sceneScope, expectedRevision: sceneBefore.result?.expectedRevision,
+      change: { type: 'add', scene: { title: sceneTitle, goal: '等到第二次退潮' } },
+    })
+    const sceneChange = scene.result?.detailedSceneChange as { sceneId: string }
+    expect(scene.result).toMatchObject({ detailedSceneChange: { action: 'add', outlineNodeId, detailId: expect.any(Number) } })
+    const sceneAfter = await invoke(client, 'work_scene_outline_get', sceneScope)
+    expect(sceneAfter.result).toMatchObject({ sceneIds: [sceneChange.sceneId] })
+    const readScenes = async (requestKey: string, expectedRevision: unknown) => JSON.parse(await attachment(await approved(
+      'work_scene_outline_read', requestKey, { ...sceneScope, expectedRevision }, 'completed',
+    )))
+    expect(await readScenes('world-narrative-read-scene', sceneAfter.result?.expectedRevision)).toMatchObject({
+      scenes: [{ sceneId: sceneChange.sceneId, title: sceneTitle, goal: '等到第二次退潮' }],
+    })
+    expect((await invoke(client, 'work_scene_outline_write', {
+      ...sceneScope, requestKey: 'world-narrative-stale-scene', expectedRevision: sceneBefore.result?.expectedRevision,
+      change: { type: 'remove', sceneId: sceneChange.sceneId },
+    })).state).toBe('conflict')
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toEqual([])
+    const open = await approved('work_chapter_open', 'world-narrative-open', { outlineNodeId, expectedRevision: await outlineRevision() })
+    expect(open.result).toMatchObject({ created: true, editorOpened: true })
+    await expect(page).toHaveURL(new RegExp('/world/story\\?project=' + seed.scope.projectId + '&module=chapters-list&chapter=' + outlineNodeId + '$'))
+    await expect(editor).toBeVisible()
+    const first = await manuscript()
+    expect((await invoke(client, 'work_editor_status')).result).toMatchObject({ chapterId: first.chapterId, title, mode: 'richtext' })
+    const layout = await invoke(client, 'work_layout_get', { panel: 'chapters' })
+    const changed = await approved('work_layout_change', 'world-narrative-collapse', {
+      panel: 'chapters', expectedRevision: layout.result?.revision, change: { kind: 'collapse' },
+    }, 'completed')
+    expect(changed.result).toMatchObject({ workId: seed.scope.workId, collapsed: true, changed: true })
+
+    const saved = await approved('work_chapter_save', 'world-narrative-save', {
+      ...first, body: { format: 'markdown', content: '**北门**还亮着。' },
+    })
+    await expect(editor).toContainText('北门还亮着。')
+    await editor.evaluate(element => {
+      const surface = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      surface.commands.setTextSelection({ from: 3, to: surface.state.doc.content.size - 1 })
+    })
+    const editorTarget = async () => ({ chapterId: first.chapterId, expectedEditorRevision: (await invoke(client, 'work_editor_status')).result?.revision })
+    const selected = await approved('work_editor_read_selection', 'world-narrative-selection',
+      await editorTarget(), 'completed', '共享选中文字')
+    expect(selected.result?.savedTarget).toBeUndefined()
+    expect(await attachment(selected)).toBe('还亮着。')
+    expect((await approved('work_editor_replace_selection', 'world-narrative-replace-selection', {
+      ...await editorTarget(), replacement: '已关上。',
+    }, 'committed', '确认替换选区')).result).toMatchObject({ chapter: { chapterId: first.chapterId } })
+    await expect(editor).toContainText('北门已关上。')
+    await approved('work_editor_history', 'world-narrative-undo-selection', {
+      ...await editorTarget(), action: 'undo',
+    }, 'committed', '撤销一步')
+    await expect(editor).toContainText('北门还亮着。')
+    const reviewed = await manuscript()
+    expect(reviewed.expectedRevision).not.toBe(first.expectedRevision)
+    expect((await approved('work_chapter_status_change', 'world-narrative-reviewed', { ...reviewed, status: 'revised' })).result)
+      .toMatchObject({ chapter: { chapterId: first.chapterId, status: 'revised' } })
+    const target = { kind: 'chapter-author', chapterId: first.chapterId }
+    const note = await invoke(client, 'work_note_get', { target })
+    const noteText = '勿改口信。\n等到第二次退潮。'
+    await approved('work_note_change', 'world-narrative-note', { change: {
+      ...target, kind: 'save-chapter-author', expectedRevision: note.result?.expectedRevision, text: noteText,
+    } })
+    const savedNote = await invoke(client, 'work_note_get', { target })
+    expect(await attachment(await approved('work_note_read', 'world-narrative-note-original', {
+      target, expectedRevision: savedNote.result?.expectedRevision,
+    }, 'completed'))).toBe(noteText)
+    expect(await attachment(await approved('work_chapter_read', 'world-narrative-chapter-original', {
+      ...await manuscript(), format: 'html',
+    }, 'completed'))).toBe('<p><strong>北门</strong>还亮着。</p>')
+    const exported = await attachment(await approved('work_export_text', 'world-narrative-manuscript', { format: 'markdown' }, 'completed'))
+    expect(exported).toContain('**北门**还亮着。')
+
+    const queued = await invoke(client, 'work_chapter_save', { ...await manuscript(), requestKey: 'world-narrative-after-scope-change',
+      body: { format: 'text', content: '切换作品后不应写入' } })
+    expect(queued.state).toBe('awaiting_author')
+    const activate = ({ scope, workId }: { scope: typeof seed.scope; workId: number }) => page.evaluate(async ({ scope, workId }) => {
+      const path = '/storyforge/src/lib/workspace/works.ts'
+      const { selectWorldWork } = await import(path) as typeof import('../../src/lib/workspace/works')
+      await selectWorldWork(scope, { kind: 'activate', workId })
+    }, { scope, workId })
+    await activate({ scope: seed.scope, workId: seed.siblingId })
+    await confirm()
+    expect((await invoke(client, 'work_chapter_list')).state).toBe('not_available')
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'operation_get', { operationId: saved.operationId })).state).toBe('not_available')
+    expect((await invoke(client, 'work_chapter_list')).result?.chapters).toEqual([])
+    expect((await invoke(client, 'work_note_get', { target })).state).toBe('not_available')
+    expect((await invoke(client, 'work_scene_outline_get', sceneScope)).state).toBe('not_available')
+    await activate({ scope: { ...seed.scope, workId: seed.siblingId }, workId: seed.scope.workId })
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'operation_get', { operationId: queued.operationId })).state).toBe('not_available')
+    await simulateMcpReplyLoss(page, saved.operationId!)
+    expect(await invoke(client, 'operation_get', { operationId: saved.operationId })).toEqual(saved)
+    expect(await attachment(await approved('work_chapter_read', 'world-narrative-reopened-original', {
+      ...await manuscript(), format: 'html',
+    }, 'completed'))).toBe('<p><strong>北门</strong>还亮着。</p>')
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权读取当前工作区')
+    expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_outline_write')
+    expect(await manuscript()).toMatchObject({ chapterId: first.chapterId })
+  } finally { await client.close() }
+})
+
 test('MCP uses the native whole-chapter review node and revises only its approved range', async ({ page }) => {
   test.setTimeout(95_000)
   const baseUrl = 'https://storyforge-node-review.invalid/v1'
