@@ -252,6 +252,8 @@ export interface McpToolArguments {
     { action: 'pause-after-step' | 'stop-current-request'; generation: number } | { action: 'end'; expectedLastSequence: number } }
   storyforge_longform_draft_adopt: RequestKey & { runId: number; expectedLastSequence: number; candidateHash: string }
   storyforge_longform_book_list: { worldGroupId?: number; beforeRunId?: number }
+  storyforge_longform_completion_preview: Record<string, never>
+  storyforge_longform_completion_commit: RequestKey & { expectedContentHash: string }
   storyforge_longform_book_get: { runId: number; evidenceOffset?: number }
   storyforge_longform_book_start: RequestKey & { worldGroupId?: number; instruction?: string; targetWords?: number; chapterWords?: number }
   storyforge_longform_book_continue: RequestKey & { runId: number; expectedRevision: string }

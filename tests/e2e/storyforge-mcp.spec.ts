@@ -5084,6 +5084,95 @@ test('MCP protects native work and workspace deletion and recovers the committed
   }
 })
 
+test('MCP completes the reviewed longform manuscript only after its native backup', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', '雾港全书验收')
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  let client = await connect(page, '授权读取当前工作区')
+  let downloads = 0
+  page.on('download', () => { downloads++ })
+  const preview = () => invoke(client, 'longform_completion_preview')
+  const complete = (requestKey: string, expectedContentHash: unknown) => invoke(client, 'longform_completion_commit', { requestKey, expectedContentHash })
+  try {
+    const empty = await preview()
+    expect(empty.result).toMatchObject({ ready: false, chapterCount: 0 })
+    expect((await complete('completion-read-only', empty.result?.contentHash)).state).toBe('not_available')
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await complete('completion-empty', empty.result?.contentHash)).state).toBe('conflict')
+    const [chapterId, workId] = await page.evaluate(async projectId => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const ownership = '/storyforge/src/lib/workspace/scope.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      const { resolveScope, stampNewRecord } = await import(ownership) as typeof import('../../src/lib/workspace/scope')
+      const scope = await resolveScope({ projectId })
+      const outlineNodeId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', {
+        type: 'chapter', parentId: null, order: 0, title: '终章', summary: '越过最后一座灯塔', createdAt: 1, updatedAt: 1,
+      }, { owner: 'work' }) as import('../../src/lib/types').OutlineNode)
+      const chapterId = await db.chapters.add(stampNewRecord(scope, 'chapters', {
+        outlineNodeId, title: '终章', content: '<p>尾声原稿。</p>', wordCount: 5, status: 'final', order: 0, notes: '', createdAt: 1, updatedAt: 1,
+      }, { owner: 'work' }) as import('../../src/lib/types').Chapter)
+      return [chapterId, scope.workId]
+    }, fixture.projectId)
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认作品完成并备份', exact: true }).click()
+    const ready = await preview()
+    expect(ready.result).toMatchObject({ workId, ready: true, chapterCount: 1, unfinishedRuns: 0 })
+    const stale = await complete('completion-stale-author-edit', ready.result?.contentHash)
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog.getByText('我已核对全书目标、结局、卷章覆盖与必要修订，确认当前作品可以交付。', { exact: true })).toBeVisible()
+    const finalText = '<p>归航以后，全城的灯一盏接一盏亮了。</p>'
+    await page.evaluate(async ({ chapterId, finalText }) => {
+      const path = '/storyforge/src/stores/chapter.ts'
+      const { useChapterStore } = await import(path) as typeof import('../../src/stores/chapter')
+      await useChapterStore.getState().updateChapter(chapterId, { content: finalText })
+    }, { chapterId, finalText })
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(downloads).toBe(0)
+
+    const reviewed = await preview()
+    expect(reviewed.result?.contentHash).not.toBe(ready.result?.contentHash)
+    const failed = await complete('completion-receipt-write-fails', reviewed.result?.contentHash)
+    expect(failed.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const rejectReceipt = () => {
+        db.workNoteOperationReceipts.hook('creating').unsubscribe(rejectReceipt)
+        throw Error('Injected completion receipt failure')
+      }
+      db.workNoteOperationReceipts.hook('creating').subscribe(rejectReceipt)
+    })
+    await Promise.all([page.waitForEvent('download'), approve()])
+    await waitForOperation(client, failed.operationId!, 'needs_verification')
+    expect(await preview()).toEqual(reviewed)
+
+    const input = { requestKey: 'completion-native-backup', expectedContentHash: reviewed.result?.contentHash }
+    const requested = await invoke(client, 'longform_completion_commit', input)
+    expect(requested.state).toBe('awaiting_author')
+    const [backup] = await Promise.all([page.waitForEvent('download'), approve()])
+    const bytes = await readFile(await backup.path())
+    const document = JSON.parse(bytes.toString('utf8'))
+    expect(document).toMatchObject({ works: [expect.objectContaining({ title: '雾港全书验收', status: reviewed.result?.status })],
+      chapters: expect.arrayContaining([expect.objectContaining({ content: finalText })]) })
+    expect(document).not.toHaveProperty('workNoteOperationReceipts')
+    const marked = await waitForOperation(client, requested.operationId!, 'committed')
+    expect(marked.result).toMatchObject({ workId, status: 'completed', reviewedContentHash: input.expectedContentHash,
+      backup: { filename: backup.suggestedFilename(), size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') } })
+    expect((await preview()).result).toMatchObject({ workId, status: 'completed' })
+    await simulateMcpReplyLoss(page, requested.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: requested.operationId })).toEqual(marked)
+    expect(await invoke(client, 'longform_completion_commit', input)).toEqual(marked)
+    expect(downloads).toBe(2)
+  } finally { await client.close() }
+})
+
 test('MCP expands the same short novel after a native backup and hands access to its longform scope', async ({ page }) => {
   await openHome(page)
   const fixture = await page.evaluate(async () => {
@@ -8505,14 +8594,56 @@ test('MCP confirms native short-novel forms, resolves review issues and reopens 
     expect(exportBefore.state).toBe('awaiting_author')
     await approve()
     const frozen = await waitForOperation(client, exportBefore.operationId!, 'completed')
-    const originalVersion = JSON.parse((await readMcpAttachment(client, frozen.result?.attachment as McpTestAttachment)).toString('utf8'))
+    const originalVersionBytes = await readMcpAttachment(client, frozen.result?.attachment as McpTestAttachment)
+    const originalVersion = JSON.parse(originalVersionBytes.toString('utf8'))
     expect(originalVersion.production.brief.premise).toBe(brief.premise)
     expect(originalVersion.chapters[0].contentHtml).toContain(passage)
 
     const changed = await current()
+    const transfer = await invoke(client, 'short_novel_expansion_preview')
+    const expand = await invoke(client, 'short_novel_expand', { requestKey: 'short-history-expand', expectedRevision: transfer.result?.revision })
+    expect(expand.state).toBe('awaiting_author')
+    await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: '备份并扩写', exact: true }).click()])
+    await waitForOperation(client, expand.operationId!, 'committed')
+    await client.close()
+    await page.goto(settings(fixture.scope.projectId))
+    client = await connect(page, '授权操作当前工作区')
+
+    const releaseIdentity = { releaseId: release.result?.releaseId, releaseHash: release.result?.releaseHash }
+    const historical = await invoke(client, 'work_release_list')
+    expect(historical).toMatchObject({ state: 'available', result: { formats: ['json', 'markdown', 'text'],
+      releases: [expect.objectContaining({ ...releaseIdentity, productKind: 'short-novel' })] } })
+    expect((await invoke(client, 'work_release_list', { beforeVersion: 1 })).result).toMatchObject({ releases: [] })
+    expect((await invoke(client, 'work_release_export', { ...releaseIdentity, format: 'json',
+      requestKey: 'short-history-incorrect-hash', releaseHash: '0'.repeat(64) })).state).toBe('conflict')
+
+    const exportedFormats: { label: string; bytes: Buffer }[] = []
+    for (const [format, label] of [['json', 'JSON'], ['markdown', 'MD'], ['text', 'TXT']]) {
+      const file = await invoke(client, 'work_release_export', { ...releaseIdentity, format, requestKey: 'short-history-' + format })
+      expect(file.state).toBe('awaiting_author')
+      await approve()
+      const archived = await waitForOperation(client, file.operationId!, 'completed')
+      const bytes = await readMcpAttachment(client, archived.result?.attachment as McpTestAttachment)
+      if (format === 'json') expect(bytes.equals(originalVersionBytes)).toBe(true)
+      exportedFormats.push({ label, bytes })
+    }
+
+    const versionPage = await page.context().newPage()
+    try {
+      await versionPage.goto('./workspace/' + fixture.scope.projectId + '?module=version-history')
+      await versionPage.getByText('扩写前的短篇版本', { exact: true }).click()
+      for (const { label, bytes } of exportedFormats) {
+        const [native] = await Promise.all([versionPage.waitForEvent('download'),
+          versionPage.getByRole('button', { name: '下载 ' + label, exact: true }).click()])
+        expect(bytes.equals(await readFile(await native.path()))).toBe(true)
+      }
+    } finally { await versionPage.close() }
+
     await client.close()
     await page.goto(settings(fixture.other.projectId))
     client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'work_release_export', { ...releaseIdentity, format: 'json', requestKey: 'short-history-other-work' })).state)
+      .toBe('not_available')
     expect((await invoke(client, 'operation_get', { operationId: reopened.operationId })).state).toBe('not_available')
     expect((await write({ ...reopen, requestKey: 'short-form-cross-work', sourceHash: changed.sourceHash })).state).toBe('conflict')
     expect((await current()).phase).toBe('intent')

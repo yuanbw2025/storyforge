@@ -1220,6 +1220,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpWorkReleases(owner!, command.args.beforeVersion) }
           break
         }
+        case 'storyforge_longform_completion_preview': {
+          const { inspectMcpLongformCompletion } = await import('./longform-completion')
+          result = { state: 'available', result: await inspectMcpLongformCompletion(owner!) }
+          break
+        }
         case 'storyforge_adaptation_source_options': {
           const { listMcpAdaptationSourceOptions } = await import('./adaptation')
           result = { state: 'available', result: await listMcpAdaptationSourceOptions(owner!, command.args) }
@@ -2114,13 +2119,17 @@ export class McpApplication {
     if (row.state === 'running' && voice) {
       return { ...result, result: voice.read() }
     }
+    const editsNotes = row.name === 'storyforge_work_note_change'
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
-    if ((row.name === 'storyforge_work_note_change' || changesChapterStatus) && ['running', 'needs_verification', 'failed'].includes(row.state)) {
+    const completesLongform = row.name === 'storyforge_longform_completion_commit'
+    if ((editsNotes || changesChapterStatus || completesLongform) && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
       const { recoverMcpWorkEdit } = await import('./work-edit-receipts')
       const edit = await recoverMcpWorkEdit(this.auth, row.id)
-      if (edit && (edit.change === 'set-chapter-status') === changesChapterStatus) {
+      if (edit && ((editsNotes && 'note' in edit)
+        || (changesChapterStatus && edit.change === 'set-chapter-status')
+        || (completesLongform && edit.change === 'complete-longform'))) {
         const committed = { state: 'committed' as const, result: edit, message: undefined }
         await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
         return { ...committed, operationId: row.id }
@@ -4063,6 +4072,14 @@ export class McpApplication {
       const { prepareMcpChapterStatus } = await import('./chapter-status')
       const preview = await prepareMcpChapterStatus(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
       pending.authorText = { field: preview }
+    }
+    if (command.name === 'storyforge_longform_completion_commit') {
+      const { inspectMcpLongformCompletion } = await import('./longform-completion')
+      const preview = await inspectMcpLongformCompletion(await readAuthorizedWorkspace(this.auth), command.args.expectedContentHash)
+      pending.authorText = { field: { label: preview.title,
+        value: `${preview.chapterCount} 个章纲 · ${preview.words.toLocaleString()} 字 · 目标 ${preview.targetWordCount.toLocaleString()} 字`,
+        proposed: '我已核对全书目标、结局、卷章覆盖与必要修订，确认当前作品可以交付。',
+      } }
     }
     if (command.name === 'storyforge_work_note_change') {
       const { prepareMcpWorkNoteChange } = await import('./work-notes')
@@ -6220,6 +6237,7 @@ export class McpApplication {
         || command.name === 'storyforge_project_snapshot_delete' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_world_map_paint_adopt' || command.name === 'storyforge_world_map_paint_remove'
         || command.name === 'storyforge_short_novel_release_publish'
+        || command.name === 'storyforge_longform_completion_commit'
         || command.name === 'storyforge_short_novel_authoring_write'
         || command.name === 'storyforge_short_novel_expand'
         || command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select' || command.name === 'storyforge_device_usage_clear'
@@ -8752,12 +8770,18 @@ export class McpApplication {
       const { commitMcpChapterStatus } = await import('./chapter-status')
       return { state: 'committed', result: await commitMcpChapterStatus(this.auth, owner, command.args, row) }
     }
+    if (command.name === 'storyforge_longform_completion_commit') {
+      const { commitMcpLongformCompletion } = await import('./longform-completion')
+      return { state: 'committed', result: await commitMcpLongformCompletion(this.auth, owner, command.args.expectedContentHash, row) }
+    }
     if (command.name === 'storyforge_work_release_export') {
-      const { exportMcpWorkRelease } = await import('./product-exports')
+      const { authorizeMcpWorkExport, exportMcpWorkRelease } = await import('./product-exports')
       const { blob, filename, ...readback } = await exportMcpWorkRelease(owner, command.args)
       assertMcpAuthorization(this.auth)
       return { state: 'completed', result: {
-        ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal),
+        ...readback, attachment: await this.attachments.add(blob, filename, this.auth.signal, undefined, async () => {
+          await authorizeMcpWorkExport(await readAuthorizedWorkspace(this.auth), command.args)
+        }),
       } }
     }
     if (command.name === 'storyforge_world_revision_freeze') {

@@ -201,6 +201,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_layout_change: '调整当前作品的可见侧栏',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
   storyforge_work_chapter_status_change: '修改章节状态',
+  storyforge_longform_completion_commit: '全书验收与交付',
   storyforge_work_note_read: '共享作者笔记或便签原文',
   storyforge_work_note_change: '修改作者笔记或便签',
   storyforge_work_outline_read: '披露已保存的大纲摘要',
@@ -2750,6 +2751,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.workshop?.kind === 'safe-mode' ? (approval.workshop.enabled ? (zh ? '开启工坊安全模式' : 'Enable Workshop safe mode')
               : (zh ? '退出工坊安全模式' : 'Exit Workshop safe mode'))
             : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
+            : approval.name === 'storyforge_longform_completion_commit' ? (zh ? '确认作品完成并备份' : 'Confirm completion and back up')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
               replace: zh ? '确认替换选区' : 'Replace selection',

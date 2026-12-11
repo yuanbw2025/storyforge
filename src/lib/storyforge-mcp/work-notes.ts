@@ -145,7 +145,7 @@ export async function commitMcpWorkNoteChange(auth: McpAuthorization, owner: Own
   })
   return applyMcpWorkEditWithReceipt(async () => {
     const result = await recoverMcpWorkEdit(auth, operation.id)
-    return result?.change !== 'set-chapter-status' ? result : undefined
+    return result && 'note' in result ? result : undefined
   }, async () => {
     if (change.kind === 'save-chapter-author') {
       await useChapterStore.getState().updateChapter(change.chapterId, { notes: change.text }, { scope, authority: authority(chapterDetail) })

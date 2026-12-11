@@ -2,7 +2,7 @@ import type { ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { createProjectJSONBlob } from '../export/json-file'
 import type { CreationReleaseV1, WorkspaceScope } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
+import { effectiveWorkKind } from '../workspace/work-kind'
 import { McpActionError, mcpUnavailable } from './authorization'
 
 const FORMATS = {
@@ -18,7 +18,7 @@ export type ProductExportFormat = typeof FORMATS[ReleaseKind][number]
 function releaseKind(owner: WorkspaceOwnershipResolution): ReleaseKind {
   if (owner.project.workspacePurpose !== 'independent-work') throw mcpUnavailable()
   const kind = effectiveWorkKind(owner.work)
-  if (kind === 'novel' && effectiveNovelProfile(owner.work) === 'short') return 'short-novel'
+  if (kind === 'novel') return 'short-novel'
   if (kind === 'screenplay' || kind === 'comic' || kind === 'motion-drama') return kind
   throw mcpUnavailable()
 }
