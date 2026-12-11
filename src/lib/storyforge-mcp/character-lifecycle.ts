@@ -20,7 +20,7 @@ import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './autho
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { MCP_MASTER_CONVERSATION, readMcpMasterAuthoringRun, readMcpMasterAuthoringSource } from './master-authoring'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 const skill = 'character.lifecycle' as const
 export const CHARACTER_LIFECYCLE_MCP_MODEL = 'agent.character.lifecycle'
@@ -34,7 +34,7 @@ type Decide = McpToolArguments['storyforge_character_lifecycle_decide']
 const changed = () => new McpActionError('conflict', 'Read the current native character status, evidence or candidate revision.')
 
 export async function getMcpCharacterLifecycleSource(owner: Owner, input: Source) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if (input.evidenceChapterId == null && input.evidenceStoryArcId == null) {
     throw new McpActionError('invalid_input', 'Select a native chapter or story arc as evidence.')
   }
@@ -104,7 +104,7 @@ export async function startMcpCharacterLifecycle(owner: Owner, auth: McpAuthoriz
 }
 
 export async function readMcpCharacterLifecycleRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const native = await readMcpMasterAuthoringRun(owner, skill, runId, expectedLastSequence)
   if (!native.task.characterLifecycleRequest) throw mcpUnavailable()
   return { ...native, summary: { ...native.summary, target: native.task.characterLifecycleRequest } }

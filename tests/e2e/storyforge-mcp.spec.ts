@@ -16418,7 +16418,12 @@ test('MCP uses the native character supplement Skill and saves only the approved
   } finally { await client.close() }
 })
 
-test('MCP records the native character lifecycle candidate, original reply and approved status', async ({ page }) => {
+test('MCP records the native character lifecycle candidate, original reply and approved status',
+  async ({ page }) => checkMcpCharacterLifecycle(page, 'independent-work'))
+test('MCP independent World records native character status with exact group and Work evidence',
+  async ({ page }) => checkMcpCharacterLifecycle(page, 'world-engine'))
+
+async function checkMcpCharacterLifecycle(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(100_000)
   const baseUrl = 'https://character-lifecycle-mcp.invalid/v1'
   const model = 'character-lifecycle-fixture'
@@ -16429,24 +16434,35 @@ test('MCP records the native character lifecycle candidate, original reply and a
   }, { baseUrl, model })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
   await openHome(page)
-  const project = await createFixture(page, 'independent-work', '潮港角色状态')
-  const other = await createFixture(page, 'independent-work', '另一个角色故事')
-  const addOutlineEvidence = async (projectId: number) => page.evaluate(async id => {
+  const project = await createFixture(page, purpose, '潮港角色状态')
+  const other = await createFixture(page, purpose, '另一个角色故事')
+  const addOutlineEvidence = async (projectId: number) => page.evaluate(async ({ id, purpose }) => {
     const path = '/storyforge/src/stores/story-arc.ts'
     const { useStoryArcStore } = await import(path) as typeof import('../../src/stores/story-arc')
-    return useStoryArcStore.getState().addArc({ projectId: id, name: '守塔人离开码头', type: 'main',
+    let groupId: number | null = null
+    if (purpose === 'world-engine') {
+      const groupsPath = '/storyforge/src/stores/world-group.ts'
+      const { useWorldGroupStore } = await import(groupsPath) as typeof import('../../src/stores/world-group')
+      const groups = useWorldGroupStore.getState()
+      await groups.enableMultiWorld(id, { async assertCurrent() {}, async record() {} })
+      groupId = await groups.ensurePrimaryGroup(id)
+    }
+    const arcId = await useStoryArcStore.getState().addArc({ projectId: id, worldGroupId: groupId, name: '守塔人离开码头', type: 'main',
       description: '灯码头暂时关闭，守塔人在终场留下离开的原因。', stages: '[]' }, id)
-  }, projectId)
-  const evidenceStoryArcId = await addOutlineEvidence(project.projectId)
+    return { arcId, groupId }
+  }, { id: projectId, purpose })
+  const { arcId: evidenceStoryArcId, groupId } = await addOutlineEvidence(project.projectId)
   const foreignArc = await addOutlineEvidence(other.projectId)
-  await page.goto('./home/settings?project=' + project.projectId)
-  const client = await connect(page, '授权操作当前工作区')
+  const settings = './home/settings?project=' + project.projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
   try {
     const roster = await invoke(client, 'character_list')
     const adding = await invoke(client, 'character_create', { requestKey: 'lifecycle-create-real-character',
-      expectedRevision: roster.result?.expectedRevision, name: '潮港守塔人', axes: { roleWeight: 'main', moralAxis: 'good', orderAxis: 'lawful' } })
+      expectedRevision: roster.result?.expectedRevision, name: '潮港守塔人', axes: { roleWeight: 'main', moralAxis: 'good', orderAxis: 'lawful' },
+      ...(groupId !== null && { fields: { homeWorldGroupId: groupId } }) })
     await approve()
     const created = await waitForOperation(client, adding.operationId!, 'committed')
     const characterId = created.result?.characterId
@@ -16456,12 +16472,20 @@ test('MCP records the native character lifecycle candidate, original reply and a
     let calls = 0
     await page.route(baseUrl + '/chat/completions', async route => {
       calls++
-      expect(route.request().postDataJSON()).toMatchObject({ model })
+      const request = route.request().postDataJSON()
+      expect(request).toMatchObject({ model })
+      expect(JSON.stringify(request.messages)).toContain('灯码头暂时关闭')
       await route.fulfill({ json: { choices: [{ message: { content: raw }, finish_reason: 'stop' }],
         usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 } } })
     })
-    const input = { characterId, targetStatus: 'inactive', evidenceChapterId: null, evidenceStoryArcId }
-    expect((await invoke(client, 'character_lifecycle_source', { ...input, evidenceStoryArcId: foreignArc })).state).toBe('not_available')
+    const evidence = { characterId, targetStatus: 'inactive', evidenceChapterId: null, evidenceStoryArcId }
+    if (groupId !== null) {
+      expect((await invoke(client, 'character_lifecycle_source', evidence)).result).toMatchObject({ requiresGroup: true, sourceHash: null })
+      expect((await invoke(client, 'character_lifecycle_source', { ...evidence, worldGroupId: foreignArc.groupId })).state).toBe('not_available')
+      expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_cover_get')
+    }
+    const input = { ...evidence, ...(groupId !== null && { worldGroupId: groupId }) }
+    expect((await invoke(client, 'character_lifecycle_source', { ...input, evidenceStoryArcId: foreignArc.arcId })).state).toBe('not_available')
     const source = await invoke(client, 'character_lifecycle_source', input)
     expect(source.result).toMatchObject({ sourceHash: expect.any(String), review: { currentStatus: 'active', characterId } })
     const started = await invoke(client, 'character_lifecycle_generate', { ...input, sourceHash: source.result?.sourceHash,
@@ -16505,9 +16529,36 @@ test('MCP records the native character lifecycle candidate, original reply and a
       const { db } = await import(module) as typeof import('../../src/lib/db/schema')
       return (await db.characters.get(Number(id)))?.statusReason
     }, characterId)).toBe(reason)
+    if (purpose === 'world-engine') {
+      await page.evaluate(async projectId => {
+        const worksPath = '/storyforge/src/lib/workspace/works.ts'
+        const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+        const { createWorldWork, selectWorldWork } = await import(worksPath) as typeof import('../../src/lib/workspace/works')
+        const { resolveScopeLike } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+        const scope = await resolveScopeLike(projectId)
+        const sibling = await createWorldWork(projectId, { title: '同世界另一个故事', kind: 'novel', novelProfile: 'long' })
+        await selectWorldWork(scope, { kind: 'activate', workId: sibling.id! })
+      }, project.projectId)
+      await client.close()
+      await page.goto(settings)
+      client = await connect(page, '授权操作当前工作区')
+      expect((await invoke(client, 'character_lifecycle_get', { runId })).state).toBe('not_available')
+      expect((await invoke(client, 'character_lifecycle_source', input)).state).toBe('not_available')
+      const visible = (await invoke(client, 'character_list')).result?.characters as { characterId: number; expectedRevision: string }[]
+      const shared = visible.find(row => row.characterId === characterId)
+      expect(shared).toBeDefined()
+      const read = await invoke(client, 'character_read', { characterId, expectedRevision: shared?.expectedRevision,
+        requestKey: 'lifecycle-shared-world-character' })
+      expect(read.state).toBe('awaiting_author')
+      await approve()
+      const disclosed = await waitForOperation(client, read.operationId!, 'completed')
+      const file = disclosed.result?.attachment as McpTestAttachment
+      expect(JSON.parse((await readMcpAttachment(client, file)).toString('utf8'))).toMatchObject({ id: characterId, narrativeStatus: 'inactive' })
+      await invoke(client, 'attachment_release', { attachmentId: file.id })
+    }
     expect(calls).toBe(1)
   } finally { await client.close() }
-})
+}
 
 test('MCP saves original character records and rejects outdated or foreign character changes', async ({ page }) => {
   test.setTimeout(120_000)
