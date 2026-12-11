@@ -229,6 +229,8 @@ describe('WORLD-1 地图空间约束布局', () => {
     expect(prompt).toContain('pointCount：整数，范围 5000 至 20000')
     expect(prompt).toContain('stateCount：整数，范围 2 至 15')
     expect(prompt).toContain('少于 2 个时，保留已有名称')
+    expect(prompt).toContain('直接省略 evidenceQuote 键')
+    expect(prompt).toContain('不能填 null 或空字符串')
   })
 
   it('约束坐标会落实到真实陆地首都，国家规模进入扩张模型', () => {

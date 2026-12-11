@@ -32,7 +32,7 @@ async function seed(suffix = '') {
   const created = await seedCurrentWorkspace(`地图治理${suffix}`)
   const { projectId, worldId, workId } = created.scope
   const worldGroupId = await db.worldGroups.add({
-    projectId, worldId, name: '主世界', order: 0, createdAt: now, updatedAt: now,
+    projectId, worldId, name: '主世界', description: '', type: 'primary', order: 0, createdAt: now, updatedAt: now,
   }) as number
   await db.worldviews.add({
     projectId, worldId, worldGroupId,

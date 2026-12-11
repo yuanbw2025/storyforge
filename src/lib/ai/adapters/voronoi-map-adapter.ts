@@ -210,7 +210,8 @@ ${MAP_NUMBER_GUIDANCE}
 - **数量以用户为准**：stateCount 在允许范围内按已登记势力的数量填写。少于 ${MAP_NUMBER_LIMITS.stateCount[0]} 个时，保留已有名称，补足程序地图需要的显示项，补充的空间实体用 source="inferred"。超出显示上限的名称仍保留在 spatialEntities。stateNames 和 burgNames 的条目数均不得少于 stateCount，城池优先保留原有名称。
 - 用户没给、但地图需要的元素（还缺多少城镇名、地形走向、温湿度档、大陆数等），你**在不与用户已给内容冲突的前提下合理补全**——这是补全，不是覆盖。
 - 用户明确写出的国家、聚落、要塞、山脉、河流、区域和地标放入 spatialEntities；明确写出的相对方位、远近或里程放入 spatialRelations。关系两端必须先出现在 spatialEntities 中。
-- source="explicit" 时 evidenceQuote 必须是下方用户资料里可以逐字搜索到的连续原文，不得改写、拼接或伪造；没有逐字证据就必须标记 source="inferred" 且不要伪造证据。
+- source="explicit" 时 evidenceQuote 必须是下方用户资料里可以逐字搜索到的连续原文，保留原标点和空格，不得改写、拼接或伪造。没有逐字证据时标记 source="inferred"，直接省略 evidenceQuote 键。
+- 一条空间关系至少提供 direction、distanceTier 或成对的 distanceValue 与 distanceUnit。只有归属或流入关系而没有可填写的方向或距离时，将地点保留在实体列表中，省略该关系。没有值的可选属性直接省略，不能填 null 或空字符串。没有空间实体或空间关系时，对应数组填 []。
 - 用户明确提供世界/疆域横向尺寸时才输出 mapWidthKm，并同时给出逐字 mapWidthEvidenceQuote；不要把面积、人口或你的推测当成横向尺寸。
 - 不要输出 x/y、经纬度、数据库 ID 或多边形；不要为了凑关系而覆盖用户设定。冲突关系都保留给本地诊断。
 
