@@ -75,6 +75,9 @@ type ScriptedTableChange =
     settings: Partial<Pick<TtrpgSessionParticipantRecordV2, 'controller' | 'assignmentState' | 'activation' | 'substitutionPolicy'>> &
       { consent?: Partial<Omit<TtrpgSessionConsentPolicyV2, 'safetyBoundariesAccepted'>> } }
   | { kind: 'session-zero'; acceptedItemKeys: string[]; characterKeys: string[] }
+  | { kind: 'character-build'; actorKey: string; name: string; description: string; attributes: Record<string, number>;
+    identity?: Partial<Omit<import('../../src/lib/types').TtrpgCharacterSheetV2['identity'], 'name' | 'relationships' | 'worldBindings'>> }
+  | { kind: 'character-grow'; actorKey: string; growth: { kind: 'attribute' | 'skill'; targetKey: string } | { kind: 'level' | 'rank' } }
   | { kind: 'scene-open'; sceneKey: string }
   | { kind: 'action'; actorKey: string; actionKey: string | null; targetKey: string | null; text: string }
   | { kind: 'respond'; actionSequence: number; actionReceiptKey: string; response: 'speak' | 'act-narratively' | 'decline'; audience: 'party' | 'gm-only'; text?: string }
@@ -1603,6 +1606,7 @@ export interface McpToolArguments {
   storyforge_ttrpg_scripted_table_catalog: { sessionId: number }
   storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'owner' } | { role: 'spectator' } }
   storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
+  storyforge_ttrpg_scripted_character_options: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; actorKey: string }
   storyforge_ttrpg_scripted_kp_generate: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman; actionSequence: number; objective: string }
   storyforge_ttrpg_scripted_kp_get: ScriptedKpRun
   storyforge_ttrpg_scripted_kp_read: RequestKey & ScriptedKpRun & { expectedLastSequence: number;

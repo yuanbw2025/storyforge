@@ -7440,6 +7440,10 @@ export class McpApplication {
         pending.ttrpgScriptedWitness = witness
       }
     }
+    if (command.name === 'storyforge_ttrpg_scripted_character_options') {
+      const { prepareMcpScriptedCharacterOptions } = await import('./ttrpg-scripted')
+      pending.ttrpgScripted = (await prepareMcpScriptedCharacterOptions(await readAuthorizedWorkspace(this.auth), command.args)).review
+    }
     if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_read'
       || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
       const native = await import('./ttrpg-scripted-kp')
@@ -13031,6 +13035,16 @@ export class McpApplication {
         patch: { nativeRuntimeSessionId: command.args.sessionId, nativeTtrpgScripted: witness } })
       if (!saved) throw mcpUnavailable()
       return { state: 'committed', result: await executeMcpScriptedTableChange(owner, this.auth, command.args, row.id, review, witness) }
+    }
+    if (command.name === 'storyforge_ttrpg_scripted_character_options') {
+      const { prepareMcpScriptedCharacterOptions } = await import('./ttrpg-scripted')
+      const { review, build } = await prepareMcpScriptedCharacterOptions(owner, command.args)
+      if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(review))
+        throw new McpActionError('conflict', 'The selected scripted character changed after author review.')
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([JSON.stringify(build)], { type: 'application/json' }),
+        'storyforge-scripted-character-builder.json', this.auth.signal)
+      return { state: 'completed', result: { sessionId: command.args.sessionId, actorKey: build.actorKey, attachment } }
     }
     if (command.name === 'storyforge_ttrpg_scripted_kp_generate' || command.name === 'storyforge_ttrpg_scripted_kp_decide') {
       const { executeMcpScriptedKpStart, executeMcpScriptedKpDecision } = await import('./ttrpg-scripted-kp')

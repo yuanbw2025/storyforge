@@ -4,13 +4,16 @@ import { db } from '../db/schema'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { createProductRuntimeCheckpoint, readProductRuntimeState, readProductRuntimeStateVersion, readVerifiedProductRuntimeHeadV1 } from '../product/runtime-core'
 import { hashProductProductionValueV2 } from '../product-production/hash'
+import { availableTtrpgCharacterCurrencyV2 } from '../ttrpg/advancement'
 import { ttrpgCampaignNavigationV1 } from '../ttrpg/campaign-navigation'
+import { createCompleteTtrpgCharacterSheetV2 } from '../ttrpg/character-sheet'
 import { parseTtrpgItemCommandV2, type TtrpgItemCommandV2 } from '../ttrpg/item-ledger'
 import { configureTtrpgSessionParticipantV2, readTtrpgSessionParticipantsV2 } from '../ttrpg/participants'
 import {
-  activateTtrpgCampaignSupplementV2, changeTtrpgCampaignRosterV2, changeTtrpgSafetyStatus, commitTtrpgDeterministicFallbackV1,
+  activateTtrpgCampaignSupplementV2, advanceTtrpgCharacterV1, changeTtrpgCampaignRosterV2, changeTtrpgSafetyStatus, commitTtrpgDeterministicFallbackV1,
   commitTtrpgHumanGmNarrationV1, commitTtrpgItemCommandV2,
-  completeTtrpgCampaignEnding, completeTtrpgCampaignSessionV2, completeTtrpgRestV2, completeTtrpgSessionZero, discoverTtrpgClue, openTtrpgCampaignScene,
+  completeTtrpgCampaignEnding, completeTtrpgCampaignSessionV2, completeTtrpgRestV2, completeTtrpgSessionZero, customizeTtrpgPlayerCharacterV1,
+  discoverTtrpgClue, openTtrpgCampaignScene,
   recordTtrpgHumanResponseV2, recordTtrpgVersionTransitionV2, recordTtrpgWorldEvolutionV2, resolveTtrpgEffectChoiceV2,
   startTtrpgCampaignSessionV2, submitTtrpgActionIntentV2, updateTtrpgTabletopV1, type FormalTtrpgCommandEnvelope,
 } from '../ttrpg/runtime-api'
@@ -26,11 +29,14 @@ type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_ttrpg_scripted_table_read']
 type Change = McpToolArguments['storyforge_ttrpg_scripted_table_change']
 type ConfigureSeat = Extract<Change['change'], { kind: 'configure-seat' }>
+type CharacterBuild = Extract<Change['change'], { kind: 'character-build' }>
+type CharacterGrowth = Extract<Change['change'], { kind: 'character-grow' }>
+type CharacterOptions = McpToolArguments['storyforge_ttrpg_scripted_character_options']
 type CampaignChange = Extract<Change['change'], { kind: `gm-campaign-${string}` }>
 type HostChange = Extract<Change['change'], { kind: 'gm-narration' | 'gm-clue' | 'gm-rest' }> | CampaignChange
 type Inventory = Extract<Change['change'], { kind: 'inventory' }>['operation']
 type ItemPlan = { [Kind in TtrpgItemCommandV2['kind']]: Omit<Extract<TtrpgItemCommandV2, { kind: Kind }>, 'commandId'> }[TtrpgItemCommandV2['kind']]
-type PlayChange = Exclude<Change['change'], { kind: 'session-zero' | 'configure-seat' | 'inventory' | 'tabletop' } | HostChange>
+type PlayChange = Exclude<Change['change'], { kind: 'session-zero' | 'configure-seat' | 'inventory' | 'tabletop' } | HostChange | CharacterBuild | CharacterGrowth>
 type Seat = TtrpgSessionParticipantRecordV2
 type ConfigurableConsent = keyof NonNullable<ConfigureSeat['settings']['consent']>
 type Agreement = Awaited<ReturnType<typeof loadTtrpgRuntimeContentV1>>['campaign']['sessionZero']
@@ -38,7 +44,7 @@ type Agreement = Awaited<ReturnType<typeof loadTtrpgRuntimeContentV1>>['campaign
 export type ScriptedTableReview = {
   title: string; sequence: number; role: Read['viewer']['role'] | 'owner'; name: string
   action: Change['change']['kind'] | 'read' | 'kp-generate' | 'kp-candidate' | 'kp-original' | 'kp-adopt' | 'kp-reject'
-    | 'continuation-preview' | 'continuation-create'
+    | 'continuation-preview' | 'continuation-create' | 'character-options'
   detail?: string; text?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
   narrationSource?: 'human' | 'rules'
   inventoryAction?: Inventory['kind']
@@ -147,6 +153,30 @@ export async function prepareMcpScriptedTableRead(owner: Owner, input: Read) {
   const inventoryOptions = seat ? { recipients: inventoryRecipients(table, view),
     definitions: seat.role === 'gm' ? table.rulePack.items.map(item => ({ definitionRef: item.key, title: item.name })) : undefined } : undefined
   return { review: describe(table, input.viewer.role, 'read', seat), view: { ...table.summary, view, routes, hostOptions, inventoryOptions } }
+}
+
+function editableCharacter(table: Table, actorKey: string, seat?: Seat) {
+  if (table.product.sessionZero.completed || table.state.ttrpg?.scene) throw changed()
+  if (seat?.role === 'player' && seat.actorKey !== actorKey) throw mcpUnavailable()
+  const template = table.campaign.characterTemplates.find(row => row.characterKey === actorKey && row.role === 'player')
+  const entity = table.state.entities[actorKey]
+  if (!template || !entity) throw mcpUnavailable()
+  const attributes = table.rulePack.attributes.map(rule => ({ key: rule.key, title: rule.name, minimum: rule.minimum, maximum: rule.maximum,
+    value: typeof entity.attributes[rule.key] === 'number' ? Number(entity.attributes[rule.key]) : template.attributes[rule.key] }))
+  const budget = table.rulePack.attributes.reduce((sum, rule) => sum + template.attributes[rule.key], 0)
+  const saved = table.product.characterCustomizations.find(row => row.characterKey === actorKey)
+  const card = saved?.characterSheet ?? template.characterSheet ?? createCompleteTtrpgCharacterSheetV2({ template, rulePack: table.rulePack })
+  return { name: entity.name, description: saved?.description ?? template.description, attributes, budget, card }
+}
+
+export async function prepareMcpScriptedCharacterOptions(owner: Owner, input: CharacterOptions) {
+  const table = await readTable(owner, input.sessionId)
+  assertHead(table, input)
+  const seat = input.seat.role === 'owner' ? undefined : humanSeat(table, input.seat, true)
+  const build = editableCharacter(table, input.actorKey, seat)
+  return { review: { ...describe(table, input.seat.role, 'character-options', seat), detail: build.name },
+    build: { actorKey: input.actorKey, name: build.name, description: build.description,
+      attributes: build.attributes, budget: build.budget, card: build.card } }
 }
 
 function reviewSeatSettings(table: Table, seat: Seat | undefined, change: ConfigureSeat) {
@@ -386,6 +416,37 @@ function tabletopCommand(table: Table, seat: Seat, operation: TtrpgTabletopOpera
     run: (envelope: FormalTtrpgCommandEnvelope) => updateTtrpgTabletopV1({ ...envelope, role, actorKey, operation }) }
 }
 
+function characterBuildCommand(table: Table, change: CharacterBuild, seat?: Seat) {
+  const current = editableCharacter(table, change.actorKey, seat)
+  if (Object.keys(change.attributes).length !== current.attributes.length || current.attributes.some(rule => {
+    const value = change.attributes[rule.key]
+    return !Number.isInteger(value) || value < rule.minimum || value > rule.maximum
+  }) || Object.values(change.attributes).reduce((sum, value) => sum + value, 0) !== current.budget) {
+    throw invalid('Use the frozen character attribute limits and exact starting budget.')
+  }
+  return { detail: `${current.name} · ${current.budget} 点`, text: JSON.stringify({ name: change.name, description: change.description,
+    attributes: change.attributes, identity: change.identity }, null, 2),
+    run: (envelope: FormalTtrpgCommandEnvelope) => customizeTtrpgPlayerCharacterV1({ ...envelope, characterKey: change.actorKey,
+      name: change.name, description: change.description, attributes: change.attributes, identity: change.identity }) }
+}
+
+function characterGrowthCommand(table: Table, change: CharacterGrowth, seat: Seat) {
+  if (table.product.ending || table.product.safety.status !== 'active') throw changed()
+  if (seat.role === 'player' && seat.actorKey !== change.actorKey) throw mcpUnavailable()
+  const actor = projectTable(table, table.state, seat).actors.find(row => row.actorKey === change.actorKey && row.role === 'player')
+  if (!actor || !table.product.sessionZero.selectedCharacterKeys.includes(change.actorKey)) throw mcpUnavailable()
+  const { kind } = change.growth
+  const targetKey = 'targetKey' in change.growth ? change.growth.targetKey : kind
+  const advancement = table.rulePack.advancement
+  const cost = { attribute: advancement.attributeIncreaseCost, skill: advancement.skillIncreaseCost,
+    level: advancement.levelIncreaseCost, rank: advancement.rankIncreaseCost }[kind] ?? advancement.attributeIncreaseCost
+  if (availableTtrpgCharacterCurrencyV2(table.product, change.actorKey) < cost) throw changed()
+  const target = kind === 'attribute' ? table.rulePack.attributes.find(row => row.key === targetKey)?.name
+    : kind === 'skill' ? table.rulePack.actions.find(row => row.key === targetKey)?.name : kind === 'rank' ? '阶位' : '等级'
+  return { detail: `${actor.name} · ${target ?? targetKey} · ${cost} ${advancement.currencyName}`,
+    run: (envelope: FormalTtrpgCommandEnvelope) => advanceTtrpgCharacterV1({ ...envelope, characterKey: change.actorKey, kind, targetKey }) }
+}
+
 function playerCommand(table: Table, seat: Seat, change: PlayChange) {
   const view = projectTable(table, table.state, seat)
   if (table.product.ending || (table.product.safety.status === 'paused' && change.kind !== 'safety')) throw changed()
@@ -455,10 +516,10 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
   assertHead(table, input)
   if (table.session.status !== 'active') throw mcpUnavailable()
   const { change } = input
-  const setup = change.kind === 'configure-seat' || change.kind === 'session-zero'
+  const setup = change.kind === 'configure-seat' || change.kind === 'session-zero' || change.kind === 'character-build'
   if (setup === table.product.sessionZero.completed) throw changed()
   const nativeHost = change.kind === 'gm-narration' || change.kind === 'gm-clue' || change.kind === 'gm-rest' || isCampaignChange(change)
-  const authorPanel = nativeHost || change.kind === 'inventory' || change.kind === 'tabletop'
+  const authorPanel = nativeHost || change.kind === 'inventory' || change.kind === 'tabletop' || change.kind === 'character-grow'
   const seat = input.seat.role === 'owner' ? (authorPanel ? ownerGmSeat(table) : undefined) : humanSeat(table, input.seat, setup)
   const review = describe(table, input.seat.role, change.kind, seat)
   const witness: ScriptedTableWitness = { seat: input.seat, kind: change.kind, runtimeSourceHash: input.runtimeSourceHash,
@@ -481,6 +542,10 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
       run: (envelope: FormalTtrpgCommandEnvelope) => completeTtrpgSessionZero({ ...envelope, acceptedItemKeys: change.acceptedItemKeys,
         selectedCharacterKeys: change.characterKeys, completedBy: seat?.viewerKey ?? 'local-owner' }) }
   }
+  if (change.kind === 'character-build') {
+    const { run, ...reviewed } = characterBuildCommand(table, change, seat)
+    return { table, review: { ...review, ...reviewed }, witness, run, checkpointName: undefined }
+  }
   if (!seat || (seat.actorKey && !table.product.sessionZero.selectedCharacterKeys.includes(seat.actorKey))) throw mcpUnavailable()
   if (nativeHost) {
     const { run, ...reviewed } = hostCommand(table, seat, change)
@@ -494,6 +559,10 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
     const { run, ...reviewed } = tabletopCommand(table, seat, change.operation)
     return { table, review: { ...review, ...reviewed }, witness, run, checkpointName: undefined }
   }
+  if (change.kind === 'character-grow') {
+    const { run, ...reviewed } = characterGrowthCommand(table, change, seat)
+    return { table, review: { ...review, ...reviewed }, witness, run, checkpointName: undefined }
+  }
   const { run, checkpointName, ...reviewed } = playerCommand(table, seat, change)
   if (checkpointName) witness.checkpointCommandId = `mcp-scripted-checkpoint.${await hashProductProductionValueV2({
     sessionId: input.sessionId, baseStateHash: input.baseStateHash, change,
@@ -503,6 +572,7 @@ export async function prepareMcpScriptedTableChange(owner: Owner, input: Change)
 
 const nativeCommandId = (operationId: string) => `mcp-scripted-table.${operationId}`
 const eventTypes = { 'session-zero': ['ttrpg.session-zero.completed'], 'scene-open': ['ttrpg.scene.opened'],
+  'character-build': ['ttrpg.character.customized'], 'character-grow': ['ttrpg.character.advanced'],
   action: ['ttrpg.rule.action.resolved', 'ttrpg.intent.receipted'], respond: ['ttrpg.human-response.recorded'],
   'choose-consequence': ['ttrpg.effects.applied'], 'gm-narration': ['ttrpg.gm.response.recorded'], 'gm-clue': ['ttrpg.clue.discovered'],
   'gm-rest': ['ttrpg.rest.completed'], 'gm-campaign-start': ['ttrpg.campaign.session.started'],
@@ -529,9 +599,24 @@ export async function recoverMcpScriptedTableChange(owner: Owner, sessionId: num
     || event.baseStateHash !== witness.baseStateHash) return undefined
   const state = await readProductRuntimeState(sessionId, event.sequence)
   if (state.lastSequence !== event.sequence) throw changed()
-  const authorPanel = witness.kind.startsWith('gm-') || witness.kind === 'inventory' || witness.kind === 'tabletop'
-  const seat = witness.seat.role === 'owner' ? (authorPanel ? ownerGmSeat(table) : undefined) : humanSeat(table, witness.seat)
+  const authorPanel = witness.kind.startsWith('gm-') || witness.kind === 'inventory' || witness.kind === 'tabletop' || witness.kind === 'character-grow'
+  const seat = witness.seat.role === 'owner' ? (authorPanel ? ownerGmSeat(table) : undefined) : humanSeat(table, witness.seat, witness.kind === 'character-build')
+  if (witness.kind === 'character-build') {
+    if (seat?.role === 'player' && seat.actorKey !== event.targetKey) throw mcpUnavailable()
+    const character = state.ttrpg?.product?.characterCustomizations.find(row => row.characterKey === event.targetKey)
+    if (!character?.characterSheet || character.customizedAtSequence !== event.sequence) throw changed()
+    return { commandId, eventSequence: event.sequence, eventType: event.type, head: table.summary, character: {
+      actorKey: character.characterKey, name: character.name, description: character.description, card: character.characterSheet,
+    } }
+  }
   const view = projectTable(table, state, seat)
+  if (witness.kind === 'character-grow') {
+    const actor = view.actors.find(row => row.actorKey === event.targetKey)
+    if (!actor) throw changed()
+    const { kind, targetKey, cost, before, after } = JSON.parse(event.payloadJson)
+    return { commandId, eventSequence: event.sequence, eventType: event.type, head: table.summary,
+      growth: { actorKey: actor.actorKey, kind, targetKey, cost, before, after, card: actor.characterSheet } }
+  }
   const checkpoint = witness.checkpointCommandId ? await recoverMcpRuntimeCheckpoint(table.session, witness.checkpointCommandId) : undefined
   const ownOutcome = [...view.recentActions, ...view.recentIntentReceipts, ...view.humanResponses, ...view.effectReceipts,
     ...view.recentNarrations, ...view.recentRests].filter(item => item.eventSequence === event.sequence)

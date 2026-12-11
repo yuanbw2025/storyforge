@@ -28647,6 +28647,21 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       return readAndReleaseMcpJson(client, result.result!.attachment as McpTestAttachment)
     }
     expect((await askRead('refuse-before-session-zero', playAs(first))).state).toBe('not_available')
+    const cardInput = { ...table.head, seat: playAs(first), actorKey: first.actorKey }
+    expect((await invoke(client, 'ttrpg_scripted_character_options', { ...cardInput, requestKey: 'refuse-another-prestart-character-card',
+      actorKey: fixture.characters[1] })).state).toBe('not_available')
+    const builder = await approve(await invoke(client, 'ttrpg_scripted_character_options', { ...cardInput, requestKey: 'read-exact-prestart-character-card' }), 'completed')
+    const currentCard = await readAndReleaseMcpJson(client, builder.result!.attachment as McpTestAttachment)
+    const privateCardNote = '这个车卡隐情只给本人和主持。'
+    const availableAttributes = Object.fromEntries(currentCard.attributes.map((row: { key: string; value: number }) => [row.key, row.value]))
+    const build = { kind: 'character-build', actorKey: first.actorKey, name: currentCard.name, description: '原生角色卡的明确背景。',
+      attributes: availableAttributes, identity: { privateKnowledge: [privateCardNote] } } as const
+    expect((await change('refuse-invalid-frozen-character-budget', playAs(first), { ...build,
+      attributes: { ...availableAttributes, extraPoint: 1 } })).state).toBe('invalid_input')
+    const built = await approve(await change('save-exact-player-private-character-card', playAs(first), build))
+    expect(built.result).toMatchObject({ eventType: 'ttrpg.character.customized', character: { actorKey: first.actorKey,
+      description: build.description, card: { identity: { privateKnowledge: [privateCardNote] }, rules: { attributes: availableAttributes } } } })
+    table = await loadTable()
     const configure = { kind: 'configure-seat', seatKey: first.seatKey, expectedRevision: first.revision,
       settings: { assignmentState: 'claimed', consent: { sessionLoggingAllowed: false } } } as const
     expect((await change('owner-cannot-consent-for-player', owner, configure)).state).toBe('invalid_input')
@@ -28687,8 +28702,33 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     expect((await change('refuse-duplicate-active-campaign-session', host, { kind: 'gm-campaign-start' })).state).toBe('conflict')
     const hostView = await read('disclose-actual-host', host)
     expect(JSON.stringify(hostView.view.actors)).toContain(privateGoal)
+    expect(JSON.stringify(hostView.view.actors)).toContain(privateCardNote)
     const active = table.seats.find(row => row.actorKey === hostView.view.turn.activeActorKey)!
     const other = table.seats.find(row => row.role === 'player' && row.actorKey !== active.actorKey)!
+    const nonCardOwner = table.seats.find(row => row.role === 'player' && row.actorKey !== first.actorKey)!
+    expect(JSON.stringify(await read('withhold-another-characters-private-card-fields', playAs(nonCardOwner)))).not.toContain(privateCardNote)
+    const growth = { kind: 'character-grow', actorKey: first.actorKey, growth: { kind: 'skill', targetKey: 'investigate' } } as const
+    expect((await change('refuse-unearned-growth-points', playAs(first), growth)).state).toBe('conflict')
+    expect((await change('refuse-spending-for-another-player', playAs(nonCardOwner), growth)).state).toBe('not_available')
+    await page.evaluate(async ({ head, actorKey }) => {
+      const path = '/storyforge/src/lib/ttrpg/runtime-api.ts'
+      const { commitTtrpgEffectPlanV2, readProductRuntimeState } = await import(path) as typeof import('../../src/lib/ttrpg/runtime-api')
+      const state = await readProductRuntimeState(head.sessionId)
+      const advancementKey = state.ttrpg!.product!.advancement.currencyKey
+      const commandId = 'native-scripted-point-award'
+      await commitTtrpgEffectPlanV2({ ...head, commandId, plan: { schema: 'storyforge.ttrpg-effect-plan', version: 2,
+        planKey: commandId, sourceEventId: `event.${head.baseSequence}`, degree: 'success', ruleRef: 'growth', reason: '确认角色成长额度。',
+        audience: `actor:${actorKey}`, idempotencyKey: commandId, status: 'immediate', effects: [{ effectKey: 'award.growth',
+          family: 'advancement', operation: 'xp', targetRef: actorKey, advancementKey, amount: 8 }] } })
+    }, { head: table.head, actorKey: first.actorKey })
+    table = await loadTable()
+    const grown = await approve(await change('spend-own-native-growth-points', playAs(first), growth))
+    expect(grown.result).toMatchObject({ eventType: 'ttrpg.character.advanced', growth: { actorKey: first.actorKey, kind: 'skill',
+      targetKey: 'investigate', cost: expect.any(Number), before: expect.any(Number), after: expect.any(Number) } })
+    const advanced = grown.result?.growth as { before: number; after: number; card: { rules: { skills: Record<string, number> } } }
+    expect(advanced.after).toBe(advanced.before + 1)
+    expect(advanced.card.rules.skills.investigate).toBe(advanced.after)
+    table = await loadTable()
     const authorHostView = await read('disclose-native-author-host-controls', owner)
     const tabletop = (key: string, by: Change['seat'], operation: Extract<Change['change'], { kind: 'tabletop' }>['operation']) =>
       change(key, by, { kind: 'tabletop', operation })
@@ -28959,6 +28999,7 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       campaignStarted: campaignStarted.result, completed: completed.result, rotated: rotated.result, nextSession: nextSession.result, reinstated: reinstated.result,
       supplement: supplement.result, worldCandidate: proposal.result, worldReview: reviewedProposal.result, transitionPlan: continuation.result, worldAfter,
       tokenMoved: tokenMoved.result, hidden: hidden.result, revealedFog: revealedFog.result, layerOff: layerOff.result,
+      built: built.result, grown: grown.result,
     }) })
   } finally { await client.close() }
 })

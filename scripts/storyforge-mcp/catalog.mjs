@@ -499,6 +499,17 @@ const scriptedHumanSeat = z.strictObject({ role: z.enum(['player', 'host']), vie
 const scriptedKpRun = { sessionId: id, seat: scriptedHumanSeat, runId: id }
 const scriptedContinuation = { ...scriptedTableHead, targetProductReleaseId: id, targetContentHash: hash,
   seat: z.union([z.strictObject({ role: z.literal('owner') }), z.strictObject({ role: z.literal('host'), viewerKey: tabletopCoordinate })]) }
+const scriptedSeat = z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('owner') })])
+const scriptedIdentityText = z.string().max(20_000).optional()
+const scriptedIdentityList = z.array(z.string().max(2000)).max(100).optional()
+const scriptedCharacterIdentity = z.strictObject({
+  pronouns: scriptedIdentityText, gender: scriptedIdentityText, age: scriptedIdentityText,
+  ancestry: scriptedIdentityText, occupation: scriptedIdentityText, origin: scriptedIdentityText, appearance: scriptedIdentityText,
+  background: scriptedIdentityText, shortTermGoal: scriptedIdentityText, longTermGoal: scriptedIdentityText,
+  portrayal: scriptedIdentityText, voice: scriptedIdentityText, personalityTraits: scriptedIdentityList, beliefs: scriptedIdentityList,
+  flaws: scriptedIdentityList, fears: scriptedIdentityList, desires: scriptedIdentityList, boundaries: scriptedIdentityList,
+  publicKnowledge: scriptedIdentityList, privateKnowledge: scriptedIdentityList, safetyNotes: scriptedIdentityList, sampleLines: scriptedIdentityList,
+})
 const scriptedSeatSettings = z.strictObject({
   controller: z.enum(['human', 'ai', 'hybrid', 'vacant']).optional(),
   assignmentState: z.enum(['assigned', 'claimed', 'vacant', 'left']).optional(),
@@ -512,6 +523,12 @@ const scriptedTableChange = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('configure-seat'), seatKey: tabletopCoordinate, expectedRevision: runtimeSaveHead.baseSequence, settings: scriptedSeatSettings }),
   z.strictObject({ kind: z.literal('session-zero'), acceptedItemKeys: z.array(tabletopCoordinate).min(1).max(100),
     characterKeys: z.array(tabletopCoordinate).min(1).max(100) }),
+  z.strictObject({ kind: z.literal('character-build'), actorKey: tabletopCoordinate, name: z.string().trim().min(1).max(300),
+    description: z.string().trim().min(1).max(20_000), attributes: z.record(tabletopCoordinate, z.number().int()),
+    identity: scriptedCharacterIdentity.optional() }),
+  z.strictObject({ kind: z.literal('character-grow'), actorKey: tabletopCoordinate, growth: z.union([
+    z.strictObject({ kind: z.enum(['attribute', 'skill']), targetKey: tabletopCoordinate }), z.strictObject({ kind: z.enum(['level', 'rank']) }),
+  ]) }),
   z.strictObject({ kind: z.literal('scene-open'), sceneKey: tabletopCoordinate }),
   z.strictObject({ kind: z.literal('action'), actorKey: tabletopCoordinate, actionKey: tabletopCoordinate.nullable(), targetKey: tabletopCoordinate.nullable(),
     text: z.string().trim().min(1).max(2000) }),
@@ -4376,8 +4393,11 @@ const registry = Object.freeze({
     { requestKey, ...scriptedTableHead, viewer: z.union([scriptedHumanSeat, z.strictObject({ role: z.enum(['owner', 'spectator']) })]) }, { readOnlyHint: true }),
   storyforge_ttrpg_scripted_table_change: tool(author, 'Perform a native scripted tabletop operation',
     'Ask for an exact table setup, human seat decision, or native host panel operation such as campaign sessions, inventory, and tactical tabletop controls. Returns the native commit receipt and seat-visible outcome.',
-    { requestKey, ...scriptedTableHead, seat: z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('owner') })]),
+    { requestKey, ...scriptedTableHead, seat: scriptedSeat,
       change: scriptedTableChange }, { destructiveHint: false }),
+  storyforge_ttrpg_scripted_character_options: tool(workspace, 'Disclose the native scripted character builder',
+    'With author confirmation, read the authorized character’s current card, frozen attribute limits, and exact starting budget before Session Zero.',
+    { requestKey, ...scriptedTableHead, seat: scriptedSeat, actorKey: tabletopCoordinate }, { readOnlyHint: true }),
   storyforge_ttrpg_scripted_kp_generate: tool(author, 'Request one native scripted KP narration candidate',
     'Ask the author to approve the actual native model and one narration objective for the most recent rule result. The native run saves the original response and the candidate. Adoption needs a separate confirmation.',
     { requestKey, ...scriptedTableHead, seat: scriptedHumanSeat, actionSequence: id, objective: z.string().trim().min(1).max(2000) }, { destructiveHint: false }),

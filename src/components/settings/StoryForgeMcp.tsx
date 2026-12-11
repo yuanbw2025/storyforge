@@ -750,6 +750,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_player_open: '在当前窗口打开此本机跑团存档',
   storyforge_ttrpg_scripted_table_read: '核对席位并披露剧本跑团桌面',
   storyforge_ttrpg_scripted_table_change: '确认指定席位的剧本跑团操作',
+  storyforge_ttrpg_scripted_character_options: '披露原生角色卡和起始点数',
   storyforge_ttrpg_scripted_kp_generate: '使用原生模型生成剧本跑团主持候选',
   storyforge_ttrpg_scripted_kp_read: '披露剧本跑团主持候选或模型原答',
   storyforge_ttrpg_scripted_kp_decide: '确认原生剧本跑团主持候选的采用决定',
@@ -3430,6 +3431,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {approval.ttrpgScripted.name && ` · ${approval.ttrpgScripted.name}`}</p>
       <p>{({ read: ['读取此席位的桌面', 'Read the tabletop for this seat'], 'configure-seat': ['配置指定席位', 'Configure the selected seat'],
         'session-zero': ['确认原生开团约定', 'Confirm the native opening agreement'], 'scene-open': ['进入指定场景', 'Open the selected scene'],
+        'character-options': ['披露此角色的当前车卡资料', 'Disclose this character’s current builder data'],
+        'character-build': ['保存下列角色卡内容', 'Save the character card shown below'],
+        'character-grow': ['按冻结规则使用角色成长点', 'Spend the character’s growth points under the frozen rules'],
         action: ['按冻结规则提交此行动', 'Submit the action under the frozen rules'], respond: ['记入本人回应', 'Record this seat’s response'],
         'choose-consequence': ['确认指定后果', 'Choose the selected consequence'],
         'gm-narration': approval.ttrpgScripted.narrationSource === 'human' ? ['提交真人叙述', 'Submit the human narration'] : ['使用规则旁白', 'Use narration from the rule result'],
