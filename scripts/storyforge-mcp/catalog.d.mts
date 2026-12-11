@@ -523,7 +523,7 @@ export interface McpToolArguments {
     | { type: 'edit'; nodeId: number; title: string; summary: string }
     | { type: 'move'; nodeId: number; parentId: number | null; position: number }
     | { type: 'reorder'; nodeIds: number[] }
-    | { type: 'remove'; nodeId: number } }
+    | { type: 'remove' | 'clear-volume-chapters'; nodeId: number } }
   storyforge_work_outline_generation_get: { runId?: number }
   storyforge_work_outline_generation_start: RequestKey & ExpectedRevision & { instruction?: string;
     prompt?: McpToolArguments['storyforge_history_text_run_start']['prompt'];

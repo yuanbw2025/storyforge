@@ -393,6 +393,7 @@ const outlineChange = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('move'), nodeId: id, parentId: id.nullable(), position: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }),
   z.strictObject({ type: z.literal('reorder'), nodeIds: z.array(id).min(1).max(5_000) }),
   z.strictObject({ type: z.literal('remove'), nodeId: id }),
+  z.strictObject({ type: z.literal('clear-volume-chapters'), nodeId: id }),
 ])
 const sceneId = z.string().min(1).max(180)
 const sceneTaskText = z.string().max(8_000)
@@ -1413,7 +1414,7 @@ const registry = Object.freeze({
     'After author approval, read the named outline node and its exact saved summary. Both the authorized Work and its outline revision must match.',
     { requestKey, nodeId: id, expectedRevision: hash }, { readOnlyHint: true }),
   storyforge_work_outline_write: tool(author, 'Apply an author-reviewed change to the native novel outline',
-    'Ask the author to approve one add, edit, move, complete sibling reorder or subtree removal for the exact saved outline revision. A native backup precedes the change. Removing a subtree uses the native chapter and scene-outline deletion lifecycle.',
+    'Ask the author to approve an add, edit, move, complete sibling reorder, subtree removal or clearing the chapters of one volume at the exact saved outline revision. For clearing, use the volume ID. A native backup precedes the change. Removal uses the native chapter and scene-outline deletion lifecycle.',
     { requestKey, expectedRevision: hash, change: outlineChange }, { destructiveHint: true }),
   storyforge_work_outline_generation_get: tool(workspace, 'Check original volume or chapter outline generation',
     'Find the live run or most recent pending candidate, or inspect one exact native run in the current Work.',

@@ -781,12 +781,14 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
 const OUTLINE_ACTION_TITLES = {
   add: ['新增节点', 'Add node'], edit: ['修改大纲', 'Edit outline'], move: ['移动章节', 'Move chapter'],
   reorder: ['调整同级顺序', 'Reorder siblings'], remove: ['删除节点及其下级内容', 'Remove node and its descendants'],
+  'clear-volume-chapters': ['清空本卷章节', 'Clear chapters in this volume'],
 } as const
 
 function OutlineChangeReview({ outline, zh }: { outline: NonNullable<McpApproval['outline']>; zh: boolean }) {
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p className="font-medium">{OUTLINE_ACTION_TITLES[outline.action][zh ? 0 : 1]}</p>
     <p>{zh ? '确认后先保存项目快照，再提交大纲改动。' : 'Approval saves a workspace snapshot before committing the outline change.'}</p>
+    {outline.volume && <p>{zh ? '目标卷' : 'Target volume'} · {outline.volume.title} · #{outline.volume.nodeId}</p>}
     {outline.parent && <p>{zh ? '上级节点' : 'Parent'} · {outline.parent}</p>}
     {outline.worldGroup && <p>{zh ? '世界分组' : 'World group'} · {outline.worldGroup}</p>}
     {outline.position !== undefined && <p>{zh ? '目标位置' : 'Destination position'} · {outline.position + 1}</p>}

@@ -6,6 +6,7 @@ import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import { normalizeOutlineNode } from '../outline/normalize'
+import { getDescendantChapters, isTopLevelVolumeNode } from '../outline/selectors'
 import type { OutlineGenerationAuthorityV1 } from '../outline/candidate-lifecycle'
 import type { OutlineNode } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -43,6 +44,7 @@ export interface OutlineReview {
   position?: number
   before?: { title: string; summary: string }
   after?: { title: string; summary: string }
+  volume?: { nodeId: number; title: string }
   chapterCount?: number
   detailedOutlineCount?: number
 }
@@ -126,6 +128,7 @@ async function buildReview(owner: Owner, args: WriteOutline) {
   checkRevision(args.expectedRevision, expectedRevision)
   const review: OutlineReview = { action: change.type, entries: node ? [outlineLabel(node)] : [] }
   let dependentRecords: unknown = null
+  let deletionRoots: number[] = []
   if (change.type === 'add' || change.type === 'move') {
     assertPlacement(change.type === 'add' ? change.kind : node!.type, parent)
     review.parent = parent?.title
@@ -163,9 +166,22 @@ async function buildReview(owner: Owner, args: WriteOutline) {
       review.entries = order.map(outlineLabel)
       break
     }
-    case 'remove': {
-      const subtree = descendants(rows, node!)
-      const ids = subtree.map(item => item.id!)
+    case 'remove':
+    case 'clear-volume-chapters': {
+      const root = node!
+      const clearChapters = change.type === 'clear-volume-chapters'
+      if (clearChapters && !isTopLevelVolumeNode(root)) throw new McpActionError('invalid_input', 'Choose a top-level volume to clear its chapters.')
+      const affected = clearChapters ? getDescendantChapters(rows, root.id!) : descendants(rows, root)
+      const ids = affected.map(item => item.id!)
+      if (clearChapters) {
+        if (ids.length === 0) throw new McpActionError('invalid_input', 'This volume has no chapters to clear.')
+        const selected = new Set(ids)
+        if (rows.some(row => row.type !== 'chapter' && row.parentId != null && selected.has(row.parentId))) {
+          throw new McpActionError('conflict', 'Repair the outline structure before clearing this volume.')
+        }
+        review.volume = { nodeId: root.id!, title: root.title }
+      }
+      deletionRoots = clearChapters ? ids : [root.id!]
       const [chapters, details] = await Promise.all([
         db.chapters.where('outlineNodeId').anyOf(ids).sortBy('id'),
         db.detailedOutlines.where('outlineNodeId').anyOf(ids).sortBy('id'),
@@ -176,7 +192,7 @@ async function buildReview(owner: Owner, args: WriteOutline) {
       for (const detail of details) {
         if (!await assertRecordInScope(owner.scope, 'detailedOutlines', detail, { owner: 'work' })) throw mcpUnavailable()
       }
-      review.entries = subtree.map(outlineLabel)
+      review.entries = affected.map(outlineLabel)
       review.chapterCount = chapters.length
       review.detailedOutlineCount = details.length
       dependentRecords = { chapters, details }
@@ -184,7 +200,7 @@ async function buildReview(owner: Owner, args: WriteOutline) {
     }
   }
   const reviewHash = await Dexie.waitFor(hashCanonicalValue({ expectedRevision, change, review, dependentRecords }))
-  return { review, reviewHash }
+  return { review, reviewHash, deletionRoots }
 }
 
 export function previewMcpOutlineWrite(owner: Owner, args: WriteOutline) {
@@ -202,13 +218,14 @@ export async function writeMcpOutline(owner: Owner, auth: McpAuthorization, oper
   const ensureReview = (actual: string) => {
     if (actual !== reviewHash) throw new McpActionError('conflict', 'The outline or related chapters changed after author review.')
   }
-  ensureReview((await previewMcpOutlineWrite(owner, args)).reviewHash)
+  const plan = await previewMcpOutlineWrite(owner, args)
+  ensureReview(plan.reviewHash)
   const snapshotId = await useBackupStore.getState().createSnapshot(
     scope.projectId, '大纲修改前', 'manual', project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) },
   )
   const review: ReviewedOutlineWrite = {
     assertBefore: async () => {
-      await assertWorkspaceCommitAuthority(auth)
+      await outlineMcpAuthority(auth).assertCommitAuthority(Dexie.currentTransaction ?? undefined)
       ensureReview((await buildReview(owner, args)).reviewHash)
     },
     verifyAfter: async (outlineChange) => {
@@ -220,6 +237,17 @@ export async function writeMcpOutline(owner: Owner, auth: McpAuthorization, oper
       if (args.change.type === 'add' || args.change.type === 'edit') {
         const saved = byId.get(outlineChange.changedNodeIds[0])
         if (saved?.title !== args.change.title || saved.summary !== args.change.summary) throw Error('The reviewed outline text was not saved.')
+      }
+      if (args.change.type === 'clear-volume-chapters') {
+        const removed = new Set(outlineChange.removedNodeIds)
+        if (!byId.has(args.change.nodeId) || removed.size !== plan.deletionRoots.length || plan.deletionRoots.some(id => !removed.has(id))) {
+          throw Error('The selected volume did not clear its reviewed chapters.')
+        }
+        const [remainingChapters, remainingDetails] = await Promise.all([
+          db.chapters.where('outlineNodeId').anyOf(plan.deletionRoots).count(),
+          db.detailedOutlines.where('outlineNodeId').anyOf(plan.deletionRoots).count(),
+        ])
+        if (remainingChapters || remainingDetails) throw Error('The reviewed manuscripts or scene outlines remain in the project.')
       }
       const changedRecords = outlineChange.changedNodeIds.length + outlineChange.removedNodeIds.length
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
@@ -245,7 +273,8 @@ export async function writeMcpOutline(owner: Owner, auth: McpAuthorization, oper
       await api.reorderNodes(change.nodeIds, scope, review)
       break
     case 'remove':
-      await api.deleteNodes([change.nodeId], scope, review)
+    case 'clear-volume-chapters':
+      await api.deleteNodes(plan.deletionRoots, scope, review)
       break
   }
   const actual = await recoverMcpOutlineWrite(owner, operationId)

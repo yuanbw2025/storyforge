@@ -9010,6 +9010,139 @@ test('MCP revises the native outline and verifies manuscript cascades and recove
   } finally { await client.close() }
 })
 
+test('MCP clears exactly the reviewed native volume chapters and recovers the original result', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const databasePath = '/storyforge/src/lib/db/schema.ts'
+    const outlinePath = '/storyforge/src/stores/outline.ts'
+    const detailPath = '/storyforge/src/stores/detailed-outline.ts'
+    const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(databasePath) as typeof import('../../src/lib/db/schema')
+    const { useOutlineStore } = await import(outlinePath) as typeof import('../../src/stores/outline')
+    const { useDetailedOutlineStore } = await import(detailPath) as typeof import('../../src/stores/detailed-outline')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+        importedNovelText: '第一章 灯船\n小船驶过白塔。\n第二章 潮门\n暗潮卷动铜铃。\n第三章 远丘\n此稿留给下一卷。' })
+    const { scope } = await create('清卷验收长篇')
+    const other = await create('同名章节的另一个作品')
+    const roots = await db.outlineNodes.where('projectId').equals(scope.projectId).sortBy('id')
+    const [direct, nested, retained] = roots.filter(node => node.type === 'chapter')
+    const api = useOutlineStore.getState()
+    const add = (type: 'volume' | 'storyBlock', title: string, parentId: number | null) => api.addNode({
+      projectId: scope.projectId, parentId, type, title, order: 0, summary: '',
+    }, scope)
+    const volume = await add('volume', '需要清空的卷', null)
+    const emptyVolume = await add('volume', '备用空卷', null)
+    const block = await add('storyBlock', '本卷故事块', volume)
+    await api.moveNodeToParent(direct.id!, volume, 0, scope)
+    await api.moveNodeToParent(nested.id!, block, 0, scope)
+    const chapters = [direct.id!, nested.id!, retained.id!]
+    const manuscripts = await Promise.all(chapters.map(id => db.chapters.where('outlineNodeId').equals(id).first()))
+    const details = await Promise.all(chapters.map(id => useDetailedOutlineStore.getState().getOrCreate(scope, id)))
+    const foreignVolume = await api.addNode({
+      projectId: other.scope.projectId, parentId: null, type: 'volume', title: '其他作品的卷', order: 0, summary: '',
+    }, other.scope)
+    const foreignChapter = await db.chapters.where('projectId').equals(other.scope.projectId).first()
+    return { scope, volume, emptyVolume, block, chapters, manuscripts: manuscripts.map(row => row!.id!),
+      details: details.map(row => row.id!), foreignVolume, foreignChapter: foreignChapter!.id! }
+  })
+  await page.goto('./home/settings?project=' + fixture.scope.projectId)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const current = async () => (await invoke(client, 'work_outline_list')).result as {
+    expectedRevision: string; nodes: { nodeId: number; kind: string; parentId: number | null }[]
+  }
+  const request = (requestKey: string, expectedRevision: string, nodeId = fixture.volume) => ({
+    requestKey, expectedRevision, change: { type: 'clear-volume-chapters', nodeId },
+  })
+  const nativeRows = async () => page.evaluate(async seed => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const manuscriptIds = [...seed.manuscripts, seed.foreignChapter]
+    const chapters = await db.chapters.bulkGet(manuscriptIds)
+    const details = await db.detailedOutlines.bulkGet(seed.details)
+    return { manuscripts: chapters.map(row => row?.id ?? null), details: details.map(row => row?.id ?? null) }
+  }, fixture)
+  try {
+    const initial = await current()
+    for (const [target, state] of [[fixture.foreignVolume, 'not_available'], [fixture.chapters[0], 'invalid_input'], [fixture.emptyVolume, 'invalid_input']] as const) {
+      expect((await invoke(client, 'work_outline_write', request('clear-volume-unavailable-' + target, initial.expectedRevision, target))).state).toBe(state)
+    }
+    const before = await nativeRows()
+    const stale = await invoke(client, 'work_outline_write', request('clear-volume-stale-review', initial.expectedRevision))
+    expect(stale.state).toBe('awaiting_author')
+    await expect(dialog.getByText('清空本卷章节', { exact: true })).toBeVisible()
+    await expect(dialog.getByText('目标卷 · 需要清空的卷 · #' + fixture.volume, { exact: true })).toBeVisible()
+    await expect(dialog.getByText(/随同删除的正文与场景细纲 · 2 \/ 2/)).toBeVisible()
+    await expect(dialog.getByText(new RegExp('灯船 · #' + fixture.chapters[0] + '$'))).toBeVisible()
+    await expect(dialog.getByText(new RegExp('潮门 · #' + fixture.chapters[1] + '$'))).toBeVisible()
+    await page.evaluate(async ({ scope, details }) => {
+      const path = '/storyforge/src/stores/detailed-outline.ts'
+      const { useDetailedOutlineStore } = await import(path) as typeof import('../../src/stores/detailed-outline')
+      await useDetailedOutlineStore.getState().save(details[1], { openingHook: '审批期间作者补写的衔接。' }, scope)
+    }, fixture)
+    expect((await current()).expectedRevision).toBe(initial.expectedRevision)
+    await approve()
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    expect(await nativeRows()).toEqual(before)
+
+    const interrupted = await invoke(client, 'work_outline_write', request('clear-volume-native-receipt-failure', initial.expectedRevision))
+    expect(interrupted.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (change: Record<string, unknown>) => {
+        if (!('authorEditReceipt' in change)) return
+        db.snapshots.hook('updating').unsubscribe(fail)
+        throw Error('Injected native outline receipt failure')
+      }
+      db.snapshots.hook('updating').subscribe(fail)
+    })
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    expect(await nativeRows()).toEqual(before)
+    expect(await current()).toEqual(initial)
+
+    const originalRequest = request('clear-exact-volume-chapters', initial.expectedRevision)
+    const pending = await invoke(client, 'work_outline_write', originalRequest)
+    expect(pending.state).toBe('awaiting_author')
+    await approve()
+    const committed = await waitForOperation(client, pending.operationId!, 'committed')
+    expect(committed.result?.outlineChange).toEqual({ changedNodeIds: [],
+      removedNodeIds: expect.arrayContaining(fixture.chapters.slice(0, 2)) })
+    expect((committed.result?.outlineChange as { removedNodeIds: number[] }).removedNodeIds).toHaveLength(2)
+    expect(await nativeRows()).toEqual({ manuscripts: [null, null, fixture.manuscripts[2], fixture.foreignChapter],
+      details: [null, null, fixture.details[2]] })
+    const cleared = await current()
+    expect(cleared.nodes).toEqual(initial.nodes.filter(node => !fixture.chapters.slice(0, 2).includes(node.nodeId)))
+    expect(cleared.nodes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ nodeId: fixture.volume, kind: 'volume' }),
+      expect.objectContaining({ nodeId: fixture.block, parentId: fixture.volume, kind: 'storyBlock' }),
+    ]))
+    expect(cleared.expectedRevision).toBe(committed.result?.expectedRevision)
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: pending.operationId })).toEqual(committed)
+    expect(await invoke(client, 'work_outline_write', originalRequest)).toEqual(committed)
+    const snapshotId = committed.result?.snapshotId
+    const snapshot = await invoke(client, 'project_snapshot_get', { snapshotId })
+    const exportBackup = await invoke(client, 'project_snapshot_export', {
+      requestKey: 'clear-volume-original-backup', snapshotId, sourceSha256: snapshot.result?.sourceSha256,
+    })
+    expect(exportBackup.state).toBe('awaiting_author')
+    await approve()
+    const exported = await waitForOperation(client, exportBackup.operationId!, 'completed')
+    const bytes = await readMcpAttachment(client, exported.result?.attachment as McpTestAttachment)
+    expect(bytes.toString('utf8')).toContain('暗潮卷动铜铃。')
+    expect(bytes.toString('utf8')).toContain('审批期间作者补写的衔接。')
+  } finally { await client.close() }
+})
+
 test('MCP runs and reviews all four native volume and chapter outline targets', async ({ page }) => {
   test.setTimeout(120_000)
   const model = 'mcp-outline-generation-fixture'
