@@ -1,15 +1,16 @@
 import { db } from '../db/schema'
-import { hashCanonicalValue } from '../agent/run/hash'
+import type { Transaction } from 'dexie'
+import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import type { AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { workPath } from '../home/catalog'
 import { worldModulePath } from '../../components/world-engine/navigation'
 import type { WorldNode } from '../types'
 import { effectiveNovelProfile } from '../workspace/work-kind'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { assertRecordInScope, readOwnedRows, readWorkContentRevisionRowsInTransactionV1 } from '../workspace/scope'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { mcpUnavailable, McpActionError } from './authorization'
 
-type Node = WorldNode & { id: number }
+import type { SavedWorldNode as Node } from '../world-map/authoring-commands'
 
 function assertMapProduct(owner: WorkspaceOwnershipResolution) {
   if (owner.project.workspacePurpose !== 'world-engine'
@@ -32,7 +33,7 @@ export async function readMcpMapNode(owner: WorkspaceOwnershipResolution, worldN
 }
 
 export function mapMcpRevision(node: Node) {
-  return hashCanonicalValue({ id: node.id, name: node.name, updatedAt: node.updatedAt, config: node.mapConfigJSON ?? null })
+  return hashCanonicalValueInTransactionV1({ id: node.id, name: node.name, updatedAt: node.updatedAt, config: node.mapConfigJSON ?? null })
 }
 
 export async function ensureMapRevision(node: Node, expected: string) {
@@ -55,6 +56,24 @@ export async function readNativeMapCandidate(owner: WorkspaceOwnershipResolution
   })
 }
 
+export async function readMcpMapTree(owner: WorkspaceOwnershipResolution, transaction?: Transaction) {
+  assertMapProduct(owner)
+  const projectTable = transaction?.table(db.projects.name) ?? db.projects
+  const [project, rows] = await Promise.all([
+    projectTable.get(owner.scope.projectId),
+    transaction ? readWorkContentRevisionRowsInTransactionV1<WorldNode>(transaction, owner.scope, 'worldNodes', { owner: 'world' })
+      : readOwnedRows<WorldNode>(owner.scope, 'worldNodes', { owner: 'world' }),
+  ])
+  if (!project) throw mcpUnavailable()
+  const all = rows.filter((node): node is Node => node.id != null).sort((left, right) => left.id - right.id)
+  const enabled = !!project.enableMultiWorld
+  const visible = all.filter(node => enabled || node.worldGroupId == null)
+  const treeRevision = hashCanonicalValueInTransactionV1({ worldId: owner.scope.worldId, enabled,
+    nodes: visible.map(({ id, parentId, name, sortOrder, worldGroupId, updatedAt }) =>
+      ({ id, parentId, name, sortOrder, worldGroupId: worldGroupId ?? null, updatedAt })) })
+  return { all, visible, enabled, treeRevision }
+}
+
 export async function readMcpMap(owner: WorkspaceOwnershipResolution, input: { worldNodeId?: number; afterNodeId?: number }) {
   const path = worldMapMcpPath(owner)
   if (input.worldNodeId != null) {
@@ -69,13 +88,13 @@ export async function readMcpMap(owner: WorkspaceOwnershipResolution, input: { w
       } : null,
     }
   }
-  const nodes = await readOwnedRows<WorldNode>(owner.scope, 'worldNodes', { owner: 'world' })
-  const visible = nodes.filter((node): node is Node => node.id != null && node.id > (input.afterNodeId ?? 0)
-    && (owner.project.enableMultiWorld || node.worldGroupId == null)).sort((a, b) => a.id - b.id)
-  const page = visible.slice(0, 40)
+  const tree = await readMcpMapTree(owner)
+  const remaining = tree.visible.filter(node => node.id > (input.afterNodeId ?? 0))
+  const page = remaining.slice(0, 40)
   return {
-    path,
-    nodes: page.map(node => ({ id: node.id, name: node.name, groupId: node.worldGroupId ?? null, hasSavedMap: Boolean(node.mapConfigJSON) })),
-    nextAfterNodeId: visible.length > page.length ? page[page.length - 1]?.id : null,
+    path, treeRevision: tree.treeRevision,
+    nodes: page.map(node => ({ id: node.id, parentId: node.parentId, name: node.name, sortOrder: node.sortOrder,
+      groupId: node.worldGroupId ?? null, hasSavedMap: Boolean(node.mapConfigJSON) })),
+    nextAfterNodeId: remaining.length > page.length ? page[page.length - 1]?.id : null,
   }
 }

@@ -1739,6 +1739,11 @@ export interface McpToolArguments {
   storyforge_product_release_list: { productType?: ProductType; beforeReleaseId?: number }
   storyforge_product_release_export: RequestKey & Release
   storyforge_world_map_get: { worldNodeId?: number; afterNodeId?: number }
+  storyforge_world_map_manual_change: RequestKey & ExpectedRevision & { change:
+    | { action: 'create-node'; parentId: number | null; worldGroupId?: number; name: string }
+    | (WorldNode & { action: 'rename-node'; name: string })
+    | (WorldNode & { action: 'remove-node' | 'regenerate' })
+    | (WorldNode & { action: 'scale'; kmPerPixel: number }) }
   storyforge_world_map_generate: RequestKey & WorldNode & ExpectedRevision & { mode: 'voronoi' | 'atlas' }
   storyforge_world_map_adopt: RequestKey & Candidate
   storyforge_world_map_reject: RequestKey & Candidate

@@ -20900,6 +20900,127 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
   }
 })
 
+test('MCP edits the native world tree and procedural map with scoped author approval', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  const novel = await createFixture(page, 'independent-work', '原生世界树长篇')
+  const world = await createFixture(page, 'world-engine', '原生独立世界树')
+  const groups = await page.evaluate(async ({ projectId, worldNodeId }) => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { useWorldGroupStore } = await load<typeof import('../../src/stores/world-group')>('/storyforge/src/stores/world-group.ts')
+    const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
+    const store = useWorldGroupStore.getState()
+    await store.enableMultiWorld(projectId, { async assertCurrent() {}, async record() {} })
+    const primary = (await db.worldNodes.get(worldNodeId))?.worldGroupId
+    if (!primary) throw new Error('Native multi-world migration did not assign the root.')
+    const other = await store.createGroup({ projectId, name: '相邻分组', type: 'parallel', description: '', order: 1 })
+    return { primary, other }
+  }, world)
+  const readRows = (ids: number[]) => page.evaluate(async selected => {
+    const source = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(source) as typeof import('../../src/lib/db/schema')
+    return db.worldNodes.bulkGet(selected)
+  }, ids)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  type Change = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_world_map_manual_change']['change']
+  const invokeChange = (client: Client, requestKey: string, expectedRevision: unknown, change: Change) =>
+    invoke(client, 'world_map_manual_change', { requestKey, expectedRevision, change })
+  const nodeRevision = async (client: Client, worldNodeId: number) =>
+    (await invoke(client, 'world_map_get', { worldNodeId })).result?.revision
+  const treeRevision = async (client: Client) => (await invoke(client, 'world_map_get')).result?.treeRevision
+  const execute = async (client: Client, pending: ToolResponse, final = 'committed') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, final, 10_000)
+  }
+  await page.goto('./home/settings?project=' + novel.projectId)
+  const reader = await connect(page, '授权读取当前工作区')
+  try {
+    expect((await invokeChange(reader, 'read-grant-cannot-rename-node', await nodeRevision(reader, novel.worldNodeId),
+      { action: 'rename-node', worldNodeId: novel.worldNodeId, name: '越权' })).state).toBe('not_available')
+  } finally { await reader.close() }
+  await page.reload()
+  let client = await connect(page, '授权操作当前工作区')
+  try {
+    expect((await invokeChange(client, 'foreign-project-node-rejected', await nodeRevision(client, novel.worldNodeId),
+      { action: 'remove-node', worldNodeId: world.worldNodeId })).state).toBe('not_available')
+    const before = await treeRevision(client)
+    const creation = await invokeChange(client, 'create-author-map-branch', before,
+      { action: 'create-node', parentId: novel.worldNodeId, name: '试绘群岛' })
+    expect(creation.state).toBe('awaiting_author')
+    await expect(dialog.getByText('新建世界节点 · 试绘群岛', { exact: true })).toBeVisible()
+    expect(await treeRevision(client)).toBe(before)
+    const created = await execute(client, creation)
+    const mapId = Number(created.result?.worldNodeId)
+    expect((await readRows([mapId]))[0]).toMatchObject({ parentId: novel.worldNodeId, name: '试绘群岛' })
+    expect((await invokeChange(client, 'different-node-on-old-topology', before,
+      { action: 'create-node', parentId: novel.worldNodeId, name: '旧树' })).state).toBe('conflict')
+    await simulateMcpReplyLoss(page, creation.operationId!)
+    expect((await waitForOperation(client, creation.operationId!, 'committed')).result).toEqual(created.result)
+    const savedRename = await execute(client, await invokeChange(client, 'rename-real-world-tree-node',
+      await nodeRevision(client, mapId), { action: 'rename-node', worldNodeId: mapId, name: '回风群岛' }))
+    expect((await readRows([mapId]))[0]?.name).toBe('回风群岛')
+    const child = await execute(client, await invokeChange(client, 'create-native-world-tree-descendant', await treeRevision(client),
+      { action: 'create-node', parentId: mapId, name: '灯台位面' }))
+    const childId = Number(child.result?.worldNodeId)
+    const savedSeed = await execute(client, await invokeChange(client, 'regenerate-map-from-saved-seed', savedRename.result?.revision,
+      { action: 'regenerate', worldNodeId: mapId }))
+    expect(savedSeed.result?.seed).toMatch(/^[a-f0-9-]{36}$/)
+    const scale = await execute(client, await invokeChange(client, 'set-native-map-scale', savedSeed.result?.revision,
+      { action: 'scale', worldNodeId: mapId, kmPerPixel: 5 }))
+    const savedMap = await execute(client, await invoke(client, 'world_map_export_native', { worldNodeId: mapId,
+      expectedRevision: scale.result?.revision, requestKey: 'verify-original-procedural-config', format: 'json' }), 'completed')
+    const bytes = await readMcpAttachment(client, savedMap.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(bytes.toString())).toEqual({ seed: savedSeed.result?.seed, kmPerPixel: 5 })
+    await page.evaluate(async ({ sourceId, targetId }) => {
+      const path = '/storyforge/src/stores/world-node.ts'
+      const { useWorldNodeStore } = await import(path) as typeof import('../../src/stores/world-node')
+      await useWorldNodeStore.getState().addPortal(sourceId, { targetWorldId: targetId, name: '往灯台', x: 1, y: 2 })
+    }, { sourceId: novel.worldNodeId, targetId: childId })
+    const remove = await invokeChange(client, 'remove-exact-native-world-subtree', await nodeRevision(client, mapId),
+      { action: 'remove-node', worldNodeId: mapId })
+    await expect(dialog.getByText(/灯台位面/)).toBeVisible()
+    await expect(dialog.getByText('将解除传送门引用的节点', { exact: true })).toBeVisible()
+    expect((await readRows([mapId, childId])).every(Boolean)).toBe(true)
+    const removed = await execute(client, remove)
+    expect(removed.result).toMatchObject({ deletedNodeIds: [mapId, childId], updatedPortalNodeIds: [novel.worldNodeId] })
+    const [root, deletedMap, deletedChild] = await readRows([novel.worldNodeId, mapId, childId])
+    expect(JSON.parse(root?.portalsJSON ?? '[]')).toEqual([])
+    expect(deletedMap).toBeUndefined()
+    expect(deletedChild).toBeUndefined()
+    await simulateMcpReplyLoss(page, remove.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    expect((await waitForOperation(client, remove.operationId!, 'committed')).result).toEqual(removed.result)
+  } finally { await client.close() }
+
+  await page.goto('./home/settings?project=' + world.projectId)
+  client = await connect(page, '授权操作当前工作区')
+  try {
+    const revision = await treeRevision(client)
+    expect((await invokeChange(client, 'cross-group-map-parent-denied', revision,
+      { action: 'create-node', parentId: world.worldNodeId, worldGroupId: groups.other, name: '越级子世界' })).state).toBe('not_available')
+    const child = await execute(client, await invokeChange(client, 'independent-world-group-child', revision,
+      { action: 'create-node', parentId: world.worldNodeId, worldGroupId: groups.primary, name: '独立世界副地图' }))
+    const nodeId = Number(child.result?.worldNodeId)
+    const change = await invokeChange(client, 'independent-world-config-uses-exact-head', child.result?.revision,
+      { action: 'scale', worldNodeId: nodeId, kmPerPixel: 2 })
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/world-node.ts'
+      const { useWorldNodeStore } = await import(path) as typeof import('../../src/stores/world-node')
+      await useWorldNodeStore.getState().updateNode(id, { name: '同时更新的名称' })
+    }, nodeId)
+    await execute(client, change, 'conflict')
+    expect((await readRows([nodeId]))[0]).toMatchObject({ parentId: world.worldNodeId, worldGroupId: groups.primary, name: '同时更新的名称' })
+    const procedure = await execute(client, await invokeChange(client, 'draw-independent-world-procedural-map',
+      await nodeRevision(client, nodeId), { action: 'regenerate', worldNodeId: nodeId }))
+    expect((await invoke(client, 'world_map_get', { worldNodeId: nodeId })).result).toMatchObject({
+      groupId: groups.primary, hasSavedMap: true, revision: procedure.result?.revision,
+    })
+  } finally { await client.close() }
+})
+
 test('MCP recovers only the original native world map rejection after a lost reply', async ({ page }) => {
   test.setTimeout(65_000)
   await openHome(page)

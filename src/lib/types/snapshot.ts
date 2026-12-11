@@ -53,6 +53,15 @@ export interface SnapshotAuthorEditReceiptV1 {
     title: string; reused: boolean; assetCount: number }
   outlineChange?: { changedNodeIds: number[]; removedNodeIds: number[] }
   locationChange?: { locationId: number; removedLocationIds: number[] }
+  worldMapManualChange?: {
+    action: 'create-node' | 'rename-node' | 'remove-node' | 'regenerate' | 'scale'
+    worldGroupId: number | null
+    worldNodeId: number
+    deletedNodeIds: number[]
+    updatedPortalNodeIds: number[]
+    seed?: string
+    kmPerPixel?: number
+  }
   geographyChange?: { recordId: number; worldGroupId: number | null; nodeId: string | null; removedNodeIds: string[]; locationCount: number }
   codexEntryChange?: { entryId: number; categoryId: number; worldGroupId: number | null; action: 'add' | 'edit' | 'remove';
     affected: { table: string; id: number }[] }

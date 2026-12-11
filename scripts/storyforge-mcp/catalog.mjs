@@ -4736,6 +4736,17 @@ const registry = Object.freeze({
   storyforge_world_map_get: tool(workspace, 'Read the authorized world map',
     'List map nodes in the authorized workspace or read a specific node, its revision, native source and pending candidate. Supports both long-form and independent world workspaces.',
     { worldNodeId: id.optional(), afterNodeId: id.optional() }, { readOnlyHint: true }),
+  storyforge_world_map_manual_change: tool(author, 'Change the native world tree or procedural map',
+    'Create, rename or remove a world tree node, regenerate a procedural map with a saved seed, or set its scale without a model call. Use the tree revision for creation and the node revision for other actions. Removal previews its subtree and incoming portal changes.',
+    { requestKey, expectedRevision: hash, change: z.discriminatedUnion('action', [
+      z.strictObject({ action: z.literal('create-node'), parentId: id.nullable(), worldGroupId: id.optional(), name: z.string().trim().min(1).max(300) }),
+      z.strictObject({ action: z.literal('rename-node'), ...worldNode, name: z.string().trim().min(1).max(300) }),
+      z.strictObject({ action: z.literal('remove-node'), ...worldNode }),
+      z.strictObject({ action: z.literal('regenerate'), ...worldNode }),
+      z.strictObject({ action: z.literal('scale'), ...worldNode, kmPerPixel: z.union([
+        z.literal(0.1), z.literal(0.5), z.literal(1), z.literal(2), z.literal(5), z.literal(10), z.literal(50),
+      ]) }),
+    ]) }, { destructiveHint: true }),
   storyforge_world_map_generate: tool(author, 'Generate a native world map candidate',
     'Ask the author to allow the registered StoryForge map run using its configured model and world sources. Generation returns a candidate and never adopts it automatically.',
     { requestKey, ...worldNode, expectedRevision: hash, mode: z.enum(['voronoi', 'atlas']) }),

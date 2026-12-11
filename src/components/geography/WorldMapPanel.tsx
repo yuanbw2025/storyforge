@@ -21,8 +21,8 @@ import {
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import { atlasViewOwnerKey } from '../../lib/authoring/atlas-view-cache'
 import type { Project, WorkspaceScope } from '../../lib/types'
-import type { MapGenConfig } from '../../lib/world-map/engine'
-import { WORLD_MAP_CHANGED } from '../../lib/world-map/update-events'
+import { applyWorldNodeChange, readWorldMapConfiguration, type WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
+import { indicateMapChanged, WORLD_MAP_CHANGED } from '../../lib/world-map/update-events'
 import WorldTreeSidebar from './WorldTreeSidebar'
 
 // Voronoi 地图引擎组件懒加载
@@ -36,7 +36,7 @@ const WorldAtlasPreview = lazy(() => import('./WorldAtlasPreview'))
 type ViewMode = 'atlas' | 'voronoi' | 'saved'
 
 export default function WorldMapPanel({ project }: Props) {
-  const { nodes, activeWorldId, loadNodes, ensureRootWorld, updateNode } = useWorldNodeStore()
+  const { nodes, activeWorldId, loadNodes, ensureRootWorld } = useWorldNodeStore()
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
   const aiConfig = useAIConfigStore(state => state.config)
 
@@ -45,11 +45,7 @@ export default function WorldMapPanel({ project }: Props) {
 
   // 当前活跃世界的 Voronoi 配置
   const activeNode = nodes.find(node => node.id === activeWorldId)
-  const configJSON = activeNode?.mapConfigJSON
-  const voronoiConfig = useMemo<MapGenConfig | undefined>(() => {
-    if (!configJSON) return undefined
-    try { return JSON.parse(configJSON) } catch { return undefined }
-  }, [configJSON])
+  const voronoiConfig = useMemo(() => activeNode ? readWorldMapConfiguration(activeNode) : undefined, [activeNode])
   const savedAtlas = Boolean(voronoiConfig?.atlasDraft || voronoiConfig?.atlasReference)
   const viewMode = requestedView === 'saved' ? (atlasPreferred || savedAtlas ? 'atlas' : 'voronoi') : requestedView
   const [scope, setScope] = useState<WorkspaceScope | null>(null)
@@ -239,13 +235,13 @@ export default function WorldMapPanel({ project }: Props) {
     }
   }
 
-  const handleMapConfigChange = useCallback(async (patch: Partial<MapGenConfig>) => {
-    const nextConfig = { ...(voronoiConfig ?? {}), ...patch }
-    if (!activeWorldId) throw new Error('请先选择地图所属世界')
-    await updateNode(activeWorldId, { mapConfigJSON: JSON.stringify(nextConfig) })
-    // The scoped node store drives the active-node effect; do not apply a late
-    // completion to another world selected while this write was in flight.
-  }, [activeWorldId, updateNode, voronoiConfig])
+  const handleMapConfigChange = useCallback(async (change: WorldMapConfigurationChange) => {
+    if (!scope || !activeWorldId) throw new Error('请先选择地图所属世界')
+    if (!await applyWorldNodeChange(scope, { kind: 'config', id: activeWorldId, change })) {
+      throw new Error('选中的地图已改变，请重新打开核对。')
+    }
+    indicateMapChanged(scope.projectId)
+  }, [activeWorldId, scope])
 
   const saveReference = async (atlasReference: NonNullable<MapGenConfig['atlasReference']>) => {
     if (!scope || !activeNode?.id || !activeNode.mapConfigJSON) throw Error('地图配置尚未就绪。')

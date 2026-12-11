@@ -796,6 +796,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_hosting_change: '核对本轮跑团自动主持决定',
   storyforge_ttrpg_open_finish_turn: '结束当前跑团轮次的原生授权',
   storyforge_ttrpg_open_safety_change: '确认跑团安全暂停或恢复及原因',
+  storyforge_world_map_manual_change: '核对世界树或地图修改',
   storyforge_world_map_generate: '生成世界地图候选',
   storyforge_world_map_adopt: '采纳世界地图候选',
   storyforge_world_map_reject: '拒绝世界地图候选',
@@ -2444,6 +2445,29 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.before, null, 2)}</pre></div>}
       {approval.worldStructure.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.after, null, 2)}</pre></div>}
+    </div>}
+    {approval.worldMapManual && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
+      <p className="font-medium">{({
+        'create-node': zh ? '新建世界节点' : 'Create a world node',
+        'rename-node': zh ? '重命名世界节点' : 'Rename a world node',
+        'remove-node': zh ? '移除世界节点及子节点' : 'Remove a world node and its descendants',
+        regenerate: zh ? '保存新种子并重新绘制地图' : 'Save a new seed and redraw the map',
+        scale: zh ? '保存地图比例尺' : 'Save the map scale',
+      })[approval.worldMapManual.action]} · {approval.worldMapManual.name}</p>
+      {approval.worldMapManual.groupName && <p>{zh ? '世界分组' : 'World group'} · {approval.worldMapManual.groupName}</p>}
+      {approval.worldMapManual.parentName && <p>{zh ? '父节点' : 'Parent node'} · {approval.worldMapManual.parentName}</p>}
+      {approval.worldMapManual.priorName && <p>{zh ? '原名称' : 'Previous name'} · {approval.worldMapManual.priorName}</p>}
+      {approval.worldMapManual.kmPerPixel !== undefined && <p>
+        {approval.worldMapManual.previousScale ?? (zh ? '自动' : 'Automatic')} → {approval.worldMapManual.kmPerPixel} km/px
+      </p>}
+      {!!approval.worldMapManual.subtree?.length && <div>
+        <p>{zh ? '将移除的节点' : 'Nodes to remove'}</p>
+        <ul>{approval.worldMapManual.subtree.map(node => <li key={node.id}>#{node.id} · {node.name}</li>)}</ul>
+      </div>}
+      {!!approval.worldMapManual.portalSources?.length && <div>
+        <p>{zh ? '将解除传送门引用的节点' : 'Nodes losing portal references'}</p>
+        <ul>{approval.worldMapManual.portalSources.map(node => <li key={node.id}>#{node.id} · {node.name}</li>)}</ul>
+      </div>}
     </div>}
     {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
     {approval.geography && <GeographyReview geography={approval.geography} zh={zh} />}

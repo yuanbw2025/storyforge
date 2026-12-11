@@ -322,6 +322,7 @@ type ImpactRebuildConsent = import('./impact-rebuild').ImpactRebuildConsent
 type ChapterMemoryConsent = import('./chapter-memory').ChapterMemoryConsent
 type ChapterMemoryGenerationConsent = import('./chapter-memory-generation').ChapterMemoryGenerationConsent
 type WorldStructureConsent = import('./world-structure').WorldStructureReview
+type WorldMapManualConsent = import('./world-map-manual').McpWorldMapManualReview
 type LocationExtractionConsent = import('./location-extraction').LocationExtractionReview
 type CodexProductionConsent = import('./codex-production').CodexProductionReview
 type ProseConsent = { title: string; path?: string; operation?: 'generate' | 'continue';
@@ -465,7 +466,9 @@ interface PendingRequest {
   storyTimelineApprovalHash?: string
   storyTimelineExtraction?: StoryTimelineExtractionConsent
   worldStructure?: WorldStructureConsent
+  worldMapManual?: WorldMapManualConsent
   worldStructureApprovalHash?: string
+  worldMapManualApprovalHash?: string
   powerManual?: import('./power-manual').McpPowerManualReview
   powerManualApproval?: { hash: string; stageId?: string }
   worldRules?: import('./world-rules').McpWorldRulesReview
@@ -691,6 +694,7 @@ export interface McpApproval {
   storyTimeline?: StoryTimelineConsent
   storyTimelineExtraction?: StoryTimelineExtractionConsent
   worldStructure?: WorldStructureConsent
+  worldMapManual?: WorldMapManualConsent
   powerManual?: import('./power-manual').McpPowerManualReview
   worldRules?: import('./world-rules').McpWorldRulesReview
   locationExtraction?: LocationExtractionConsent
@@ -1117,7 +1121,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, productBlocker, productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia, ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldExperienceFeedback, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgScripted, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, mapPath, model, chatVisualModel, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, builtinExample, workCoverImage, coverImageReview, shortNovel, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, productBrief, productStart, productPublish, productRuntime, productBlocker, productResume, productTaskEvidence, productQuality, productPlaytest, productPerformance, productMedia, ttrpgProductionOriginal, ttrpgProductionRevision, openWorldPlayer, openWorldExperienceFeedback, openWorldCreator, avgAction, avgAuthoring, adventurePlayer, adventureAuthorReview, adventureContentRevision, adventureVisual, adventurePackage, townPlayer, townAuthoring, townBuild, chatAuthoring, chatConsultation, chatBuild, chatExperience, chatUpgrade, chatPlayer, ttrpgOpen, ttrpgScripted, ttrpgSave, sharing, folderBinding, folderReviewPaths, folderProposedText, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, communityLfgChange, communityLfgRoom, onlineSetup, onlineCommand, onlineConnection, onlineManagement, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       model: modelPreview(model ?? chatVisualModel ?? comicImageReview?.model),
       mapMode: command.name === 'storyforge_world_map_generate' ? command.args.mode : undefined,
@@ -1233,6 +1237,7 @@ export class McpApplication {
       storyTimeline,
       storyTimelineExtraction,
       worldStructure,
+      worldMapManual,
       powerManual,
       worldRules,
       locationExtraction,
@@ -3688,6 +3693,12 @@ export class McpApplication {
       const { recoverMcpForeshadowSuggestion } = await import('./foreshadow-suggestions')
       const action = row.name === 'storyforge_work_foreshadow_generate' ? 'generate' : row.nativeForeshadowDecision
       if (action) return { ...await recoverMcpForeshadowSuggestion(await readAuthorizedWorkspace(this.auth), row.nativeRunId, action), operationId: row.id }
+    }
+    if (row.name === 'storyforge_world_map_manual_change' &&
+      ['running', 'needs_verification'].includes(row.state) && !this.executing.has(row.id)) {
+      const { recoverMcpWorldMapManual } = await import('./world-map-manual')
+      const result = await recoverMcpWorldMapManual(await readAuthorizedWorkspace(this.auth), row.id)
+      if (result) return { state: 'committed', result, operationId: row.id }
     }
     if (row.name === 'storyforge_world_structure_change') {
       const { recoverMcpWorldStructure } = await import('./world-structure')
@@ -7051,6 +7062,14 @@ export class McpApplication {
       pending.motion = { stage: 'publish', manifestHash: preview.sourceManifestHash, publication: preview,
         targets: preview.episodes.map(episode => String(episode)), provider: preview.providers.join(' / '), instruction: preview.tier }
     }
+    if (command.name === 'storyforge_world_map_manual_change') {
+      const { previewMcpWorldMapManual } = await import('./world-map-manual')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { review, approvalHash } = await previewMcpWorldMapManual(owner, command.args)
+      pending.worldMapManual = review
+      pending.worldMapManualApprovalHash = approvalHash
+      pending.mapPath = worldMapMcpPath(owner)
+    }
     if ('worldNodeId' in command.args) {
       const owner = await readAuthorizedWorkspace(this.auth)
       const node = await readMcpMapNode(owner, command.args.worldNodeId)
@@ -9287,6 +9306,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_story_timeline_generate' || command.name === 'storyforge_work_story_timeline_resume'
         || command.name === 'storyforge_work_story_timeline_adopt' || command.name === 'storyforge_work_story_timeline_abandon'
         || command.name === 'storyforge_world_structure_change'
+        || command.name === 'storyforge_world_map_manual_change'
         || command.name === 'storyforge_world_power_change' || command.name === 'storyforge_world_power_remove'
         || command.name === 'storyforge_world_rules_change' || command.name === 'storyforge_world_rules_remove'
         || command.name === 'storyforge_world_rules_draft_retry' || command.name === 'storyforge_world_rules_draft_discard'
@@ -10642,6 +10662,11 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify(original)], { type: 'application/json' })
       return { state: 'completed', result: { kind: command.args.kind, itemId: original.id, expectedRevision: command.args.expectedRevision, path,
         attachment: await this.attachments.add(blob, `storyforge-world-${command.args.kind}-${original.id}.json`, this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_world_map_manual_change') {
+      if (!pending.worldMapManualApprovalHash) throw mcpUnavailable()
+      const { applyMcpWorldMapManual } = await import('./world-map-manual')
+      return { state: 'committed', result: await applyMcpWorldMapManual(owner, this.auth, command.args, row.id, pending.worldMapManualApprovalHash) }
     }
     if (command.name === 'storyforge_world_structure_change') {
       const { applyMcpWorldStructure } = await import('./world-structure')

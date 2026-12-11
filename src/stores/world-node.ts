@@ -11,6 +11,7 @@ import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { WorldNode, WorldPortal } from '../lib/types'
 import { parseWorldPortals, stringifyWorldPortals } from '../lib/utils/world-portals'
+import { applyWorldNodeChange } from '../lib/world-map/authoring-commands'
 import {
   assertRecordInScope,
   readOwnedRows,
@@ -88,76 +89,28 @@ export const useWorldNodeStore = create<WorldNodeStore>((set, get) => ({
   setActiveWorld: (id) => set({ activeWorldId: id }),
 
   createNode: async (data) => {
-    const now = Date.now()
     const scope = await resolveScopeLike(data.projectId)
-    if (data.parentId != null) {
-      const parent = await db.worldNodes.get(data.parentId)
-      if (!parent || !await assertRecordInScope(scope, 'worldNodes', parent, { owner: 'world' })) {
-        throw new Error('[WorldNode] 父节点不属于当前 World')
-      }
-    }
-    // 多世界模式下，新节点自动归属当前世界组（若调用方未显式指定）
-    const worldGroupId = data.worldGroupId !== undefined
-      ? data.worldGroupId
-      : get().activeWorldGroupId
-    const row = stampNewRecord(scope, 'worldNodes', {
-      ...data, worldGroupId, createdAt: now, updatedAt: now,
-    } as WorldNode, { owner: 'world' }) as WorldNode
-    const id = await db.worldNodes.add(row)
+    const worldGroupId = data.worldGroupId === undefined ? get().activeWorldGroupId : data.worldGroupId
+    const result = await applyWorldNodeChange(scope, { kind: 'create', data: { ...data, worldGroupId } })
+    if (!result) throw new Error('[WorldNode] 无法创建世界节点')
     await get().loadNodes(scope, get().activeWorldGroupId)
-    return id
+    return result.nodeId
   },
 
   updateNode: async (id, patch) => {
     const existingNode = await db.worldNodes.get(id)
     if (!existingNode) return
     const scope = await resolveScopeLike(existingNode.projectId)
-    const current = await db.worldNodes.get(id)
-    if (!current || !await assertRecordInScope(scope, 'worldNodes', current, { owner: 'world' })) return
-    if (patch.parentId != null) {
-      const parent = await db.worldNodes.get(patch.parentId)
-      if (!parent || !await assertRecordInScope(scope, 'worldNodes', parent, { owner: 'world' })) return
-    }
-    await db.worldNodes.update(id, { ...patch, updatedAt: Date.now() })
-    await get().loadNodes(scope, get().activeWorldGroupId)
+    const result = await applyWorldNodeChange(scope, { kind: 'update', id, patch })
+    if (result) await get().loadNodes(scope, get().activeWorldGroupId)
   },
 
   deleteNode: async (id) => {
     const existingNode = await db.worldNodes.get(id)
     if (!existingNode) return
     const scope = await resolveScopeLike(existingNode.projectId)
-    const node = await db.worldNodes.get(id)
-    if (!node || !await assertRecordInScope(scope, 'worldNodes', node, { owner: 'world' })) return
-
-    const allNodes = await readOwnedRows<WorldNode>(scope, 'worldNodes', { owner: 'world' })
-
-    const toDelete = new Set<number>()
-    const collect = (parentId: number) => {
-      toDelete.add(parentId)
-      for (const n of allNodes) {
-        if (n.parentId === parentId && n.id != null) {
-          collect(n.id)
-        }
-      }
-    }
-    collect(id)
-
-    await db.transaction('rw', db.worldNodes, async () => {
-      const deleteIds = [...toDelete]
-      const remaining = allNodes.filter(n => n.id != null && !toDelete.has(n.id))
-      for (const n of remaining) {
-        const portals = parseWorldPortals(n.portalsJSON)
-        const filtered = portals.filter(p => !toDelete.has(p.targetWorldId))
-        if (filtered.length !== portals.length && n.id != null) {
-          await db.worldNodes.update(n.id, {
-            portalsJSON: stringifyWorldPortals(filtered),
-            updatedAt: Date.now(),
-          })
-        }
-      }
-      await db.worldNodes.bulkDelete(deleteIds)
-    })
-    await get().loadNodes(scope, get().activeWorldGroupId)
+    const result = await applyWorldNodeChange(scope, { kind: 'delete', id })
+    if (result) await get().loadNodes(scope, get().activeWorldGroupId)
   },
 
   moveNode: async (id, newParentId) => {

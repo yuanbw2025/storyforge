@@ -8,6 +8,7 @@ import { Loader2, RefreshCw, Download, Info, Settings2, Map } from 'lucide-react
 import { generateMap, renderMap, STYLE_PRESET_LABELS } from '../../lib/world-map/engine'
 import { BIOMES } from '../../lib/world-map/engine/climate'
 import { createVoronoiPng, DEFAULT_VORONOI_MAP_LAYERS } from '../../lib/world-map/png-export'
+import type { WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
 import type {
   MapGenConfig, VoronoiMapData, MapStylePreset, LayerVisibility,
 } from '../../lib/world-map/engine'
@@ -15,7 +16,7 @@ import type {
 interface Props {
   config?: Partial<MapGenConfig>
   onMapGenerated?: (data: VoronoiMapData) => void
-  onConfigChange?: (patch: Partial<MapGenConfig>) => void | Promise<void>
+  onConfigChange?: (change: WorldMapConfigurationChange) => void | Promise<void>
   readOnly?: boolean
 }
 
@@ -51,7 +52,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     try {
       // Persist the exact random seed before rendering it, so refresh reproduces
       // the author's confirmed map. Failed writes keep the previous map visible.
-      await onConfigChange({seed: crypto.randomUUID()})
+      await onConfigChange({ action: 'regenerate' })
     } catch (cause) { setError(`保存地图失败：${cause instanceof Error ? cause.message : String(cause)}`) }
     finally { setSaving(false) }
   }
@@ -255,7 +256,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     if (saving || generating) return
     setSaving(true)
     try {
-    await onConfigChange?.({ kmPerPixel: newVal })
+    await onConfigChange?.({ action: 'scale', kmPerPixel: newVal })
     kmPerPixelRef.current = newVal
     setKmPerPixel(newVal)
     const current = mapDataRef.current
