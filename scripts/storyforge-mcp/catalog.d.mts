@@ -1567,6 +1567,7 @@ export interface McpToolArguments {
     action: { kind: 'listen' | 'finish' | 'pause' | 'resume' | 'stop' | 'confirm-transcript' | 'discard-transcript' }
       | { kind: 'speak'; messageId: string; sourceHash: string } }
   storyforge_chat_player_voice_transcript_read: RequestKey & RuntimeSaveHead & { sessionId: number; expectedRevision: string; transcriptHash: string }
+  storyforge_ttrpg_player_open: RuntimePlayerOpen
   storyforge_ttrpg_open_table_catalog: { sessionId: number }
   storyforge_ttrpg_open_table_read: RequestKey & { sessionId: number; baseSequence: number; baseStateHash: string;
     viewerKey: string; role: 'player' | 'host' }

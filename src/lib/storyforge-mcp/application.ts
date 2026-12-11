@@ -7385,6 +7385,11 @@ export class McpApplication {
       const { runtime } = await prepareMcpProductPlayerOpen(await readAuthorizedWorkspace(this.auth), command.name, command.args)
       pending.target = runtime.title
     }
+    if (command.name === 'storyforge_ttrpg_player_open') {
+      const { prepareMcpTtrpgPlayerOpen } = await import('./ttrpg-player-open')
+      const { runtime } = await prepareMcpTtrpgPlayerOpen(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+    }
     if (command.name === 'storyforge_open_world_player_open') {
       const { prepareMcpOpenWorldPlayerOpen } = await import('./open-world-player')
       const { runtime } = await prepareMcpOpenWorldPlayerOpen(await readAuthorizedWorkspace(this.auth), command.args)
@@ -12011,6 +12016,20 @@ export class McpApplication {
       if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', 'Save the pending edits in this StoryForge window before opening the player.')
       await this.navigateToNativeView(approved.path)
       const result = await readMcpOpenedProductPlayer(reviewedOwner, approved,
+        () => !this.auth.signal.aborted && this.isNativeViewOpen(approved.path))
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
+    }
+    if (command.name === 'storyforge_ttrpg_player_open') {
+      const { flushPendingEditsV1 } = await import('../authoring/pending-edit-coordinator')
+      const { hasActiveBeforeUnloadWarning } = await import('../../hooks/useBeforeUnload')
+      const { prepareMcpTtrpgPlayerOpen, readMcpOpenedTtrpgPlayer } = await import('./ttrpg-player-open')
+      await flushPendingEditsV1()
+      const reviewedOwner = await readAuthorizedWorkspace(this.auth)
+      const approved = await prepareMcpTtrpgPlayerOpen(reviewedOwner, command.args)
+      if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', 'Save the pending edits in this StoryForge window before opening the tabletop.')
+      await this.navigateToNativeView(approved.path)
+      const result = await readMcpOpenedTtrpgPlayer(reviewedOwner, approved,
         () => !this.auth.signal.aborted && this.isNativeViewOpen(approved.path))
       await readAuthorizedWorkspace(this.auth)
       return { state: 'completed', result }

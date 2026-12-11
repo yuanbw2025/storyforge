@@ -28576,6 +28576,117 @@ test('MCP consumes only the approved native chat draft and applies a classic fix
   } finally { await client.close() }
 })
 
+test('MCP opens exact native scripted and open tabletop saves while preserving seat confirmation', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const publicLine = '本桌只有这一条公开讨论。'
+  const privateLine = '这条暗线只给提问者和真人主持核对。'
+  const fixtures = await page.evaluate(async publicLine => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [open, scripted, world, table] = await Promise.all([
+      load<typeof import('../helpers/open-ttrpg-session')>('/storyforge/tests/helpers/open-ttrpg-session.ts'),
+      load<typeof import('../helpers/current-product-runtime-internal')>('/storyforge/tests/helpers/current-product-runtime-internal.ts'),
+      load<typeof import('../helpers/current-product-world')>('/storyforge/tests/helpers/current-product-world.ts'),
+      load<typeof import('../../src/lib/ttrpg/open-table-service')>('/storyforge/src/lib/ttrpg/open-table-service.ts'),
+    ])
+    const publicTable = await open.readyOpenTtrpgSessionV1('开放跑团已存版本', runtime => {
+      runtime.ttrpg!.campaign.gmMode = 'human'
+      runtime.ttrpg!.campaign.runtimePolicy.enabled = false
+      runtime.ttrpg!.campaign.characterTemplates[1].controller = 'hybrid'
+    }, undefined, true)
+    const player = { scope: publicTable.scope, sessionId: publicTable.sessionId, viewerKey: open.OPEN_HUMAN_VIEWER }
+    await table.sendTtrpgOpenTableMessageV1({ ...player, submissionKey: 'open-save-public-setup',
+      request: { kind: 'rules-question', audience: 'party', text: publicLine } })
+    const { scope, release } = await world.seedCurrentProductWorld('剧本跑团已有试玩世界')
+    const sourceCatalog = await world.loadCurrentProductWorldSourceCatalogV1({ scope, worldReleaseId: release.id!, productType: 'ttrpg' })
+    const preview = await scripted.createCurrentProductBuildPreviewFixture({ scope, worldRelease: { ...release, id: release.id! },
+      sourceCatalog, title: '剧本跑团已有试玩' })
+    return { open: { session: publicTable.session, player }, scripted: preview.session }
+  }, publicLine)
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = async (client: Client, pending: ToolResponse, state = 'completed') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, state)
+  }
+  const head = async (client: Client, sessionId: number) => {
+    const read = await invoke(client, 'product_runtime_get', { sessionId })
+    expect(read.state).toBe('available')
+    return { sessionId, baseSequence: read.result?.sequence, baseStateHash: read.result?.stateHash, runtimeSourceHash: read.result?.runtimeSourceHash }
+  }
+  let openReceipt: unknown, scriptedReceipt: unknown
+  await page.goto('./home/settings?project=' + fixtures.open.session.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  try {
+    let current = await head(client, fixtures.open.session.id!)
+    const request = (requestKey: string) => invoke(client, 'ttrpg_player_open', { ...current, requestKey })
+    if (process.env.VITE_ENABLE_TTRPG_OPEN_PREVIEW !== '1') expect((await request('refuse-hidden-open-tabletop')).state).toBe('not_available')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/ttrpg/open-preview-preferences.ts'
+      const { saveTtrpgOpenPreviewEnabledV1 } = await import(path) as typeof import('../../src/lib/ttrpg/open-preview-preferences')
+      saveTtrpgOpenPreviewEnabledV1(true)
+    })
+    expect((await invoke(client, 'ttrpg_player_open', { ...current, sessionId: fixtures.scripted.id, requestKey: 'refuse-other-table-owner' })).state).toBe('not_available')
+    expect((await invoke(client, 'ttrpg_player_open', { ...current, viewerKey: 'viewer.gm', requestKey: 'reject-seat-selection-at-opening' })).state).toBe('invalid_input')
+    const settings = page.url()
+    const stale = await request('table-advanced-after-opening-review')
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async ({ player, text }) => {
+      const path = '/storyforge/src/lib/ttrpg/open-table-service.ts'
+      const { sendTtrpgOpenTableMessageV1 } = await import(path) as typeof import('../../src/lib/ttrpg/open-table-service')
+      await sendTtrpgOpenTableMessageV1({ ...player, submissionKey: 'open-save-private-question',
+        request: { kind: 'rules-question', audience: 'host-private', text } })
+    }, { player: fixtures.open.player, text: privateLine })
+    await confirm(client, stale, 'conflict')
+    await expect(page).toHaveURL(settings)
+
+    current = await head(client, fixtures.open.session.id!)
+    const opened = await confirm(client, await request('open-this-existing-open-table'))
+    const path = `/play/session/${current.sessionId}`
+    expect(opened.result).toMatchObject({ path, runtime: { ...current, format: 'open', releaseId: fixtures.open.session.productReleaseId } })
+    await expect(page).toHaveURL(new RegExp(`/play/session/${current.sessionId}$`))
+    await expect(page.getByLabel('我的角色', { exact: true })).toHaveValue('')
+    await expect(page.getByLabel('我的主持席位', { exact: true })).toHaveValue('')
+    await expect(page.getByText(privateLine, { exact: true })).toHaveCount(0)
+
+    await page.getByLabel('我的角色', { exact: true }).selectOption('viewer.seat.companion.1')
+    await page.getByRole('button', { name: '确认身份并进入', exact: true }).click()
+    const discussion = page.getByTestId('ttrpg-open-table-conversation')
+    await discussion.locator('summary').click()
+    await expect(discussion.getByText(publicLine, { exact: true })).toBeVisible()
+    await expect(discussion.getByText(privateLine, { exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: '交接给另一位玩家', exact: true }).click()
+    await page.getByLabel('我的主持席位', { exact: true }).selectOption('viewer.gm')
+    await page.getByLabel('我是本桌真人主持，已了解安全约定，可以查看主持专用资料。', { exact: true }).check()
+    await page.getByRole('button', { name: '确认主持身份并进入', exact: true }).click()
+    await expect(page.getByTestId('ttrpg-open-host-table')).toBeVisible()
+    await discussion.locator('summary').click()
+    await expect(discussion.getByText(privateLine, { exact: true })).toBeVisible()
+    expect(await head(client, current.sessionId)).toEqual(current)
+    const draft = discussion.getByLabel('讨论内容', { exact: true })
+    await draft.fill('当前主持尚未提交的文字')
+    await confirm(client, await request('keep-unsent-host-discussion'), 'conflict')
+    await expect(draft).toHaveValue('当前主持尚未提交的文字')
+    await draft.fill('')
+    expect((await request('open-this-existing-open-table')).result).toEqual(opened.result)
+    openReceipt = opened.result
+  } finally { await client.close() }
+
+  await page.goto('./home/settings?project=' + fixtures.scripted.projectId)
+  const scriptedClient = await connect(page, '授权操作当前工作区')
+  try {
+    const current = await head(scriptedClient, fixtures.scripted.id!)
+    const opened = await confirm(scriptedClient, await invoke(scriptedClient, 'ttrpg_player_open', { ...current, requestKey: 'open-existing-scripted-build-preview' }))
+    expect(opened.result).toMatchObject({ path: `/play/session/${current.sessionId}`,
+      runtime: { ...current, format: 'scripted', buildId: fixtures.scripted.productBuildId } })
+    await expect(page.getByTestId('ttrpg-play-table')).toBeVisible()
+    expect(await head(scriptedClient, current.sessionId)).toEqual(current)
+    scriptedReceipt = opened.result
+  } finally { await scriptedClient.close() }
+  expect(page.context().pages()).toEqual([page])
+  await test.info().attach('Native loaded tabletop saves', { contentType: 'application/json', body: JSON.stringify({ openReceipt, scriptedReceipt }) })
+})
+
 test('MCP records independent human tabletop consent, opens play and restores a verified checkpoint', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => localStorage.setItem('storyforge:ttrpg:open-preview:v1', '1'))

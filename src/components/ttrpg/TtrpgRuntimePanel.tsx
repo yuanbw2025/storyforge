@@ -8,6 +8,7 @@ import { useTtrpgRuntimePlayerStore } from '../../stores/ttrpg-runtime-player'
 import { useDialog } from '../shared/Dialog'
 import TtrpgCampaignGuide from './TtrpgCampaignGuide'
 import TtrpgPlayTable from './TtrpgPlayTable'
+import { localTtrpgTablePath } from '../../lib/ttrpg/local-table-navigation'
 import TtrpgOpenSavePanel from './TtrpgOpenSavePanel'
 
 /**
@@ -116,7 +117,7 @@ export default function TtrpgRuntimePanel(props: {
           <TtrpgPlayTable key={selected.id} session={selected} state={store.runtimeState}
             scope={props.workspaceScope} onChanged={() => store.select(selected.id!)} onCheckpoint={name => store.checkpoint(name)} onBusyChange={setPlaying} />
         </fieldset>}
-        <Link to={`/play/session/${selected.id}`} className="inline-flex text-sm text-accent">打开沉浸游玩页面 →</Link>
+        {selected.id != null && <Link to={localTtrpgTablePath(selected.id)} className="inline-flex text-sm text-accent">打开沉浸游玩页面 →</Link>}
         {(!openRun || openPreview) && <button className="text-xs text-text-muted underline underline-offset-4" onClick={() => setToolsOpen(value => !value)}>{openRun ? (toolsOpen ? '收起存档工具' : '存档与分支') : (toolsOpen ? '收起主持工具' : '主持、联机与存档工具')}</button>}
         {openRun ? <>
           {(props.authorPanel === 'room' || props.initialOnlineHandoff) && <section role="status"><p>开放跑团的联机桌面尚未开放。当前冒险与进度已保留，请返回游玩页继续。</p></section>}

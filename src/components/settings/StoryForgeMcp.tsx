@@ -747,6 +747,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_chat_player_open: '打开此角色聊天存档',
   storyforge_chat_player_voice_session_control: '操作当前角色聊天语音',
   storyforge_chat_player_voice_transcript_read: '共享角色聊天的本次识别文字',
+  storyforge_ttrpg_player_open: '在当前窗口打开此本机跑团存档',
   storyforge_ttrpg_open_table_read: '核对本人实际席位并披露跑团桌面',
   storyforge_ttrpg_open_seat_claim: '本人确认跑团席位和安全约定',
   storyforge_ttrpg_open_start: '核对全员确认的跑团开局约定',
