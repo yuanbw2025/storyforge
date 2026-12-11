@@ -11,16 +11,16 @@ import { parseAgentEventPayload } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { checkMcpLongformGroup } from './longform-draft'
+import { checkMcpMasterAuthoringGroup } from './master-authoring'
 import { nativeVoiceInstanceId, observeMcpVoice } from './native-voice'
 
 type VoiceRead = McpToolArguments['storyforge_longform_voice_status']
 type VoiceChange = McpToolArguments['storyforge_longform_voice_change']
 type VoiceTranscriptRead = McpToolArguments['storyforge_longform_voice_transcript_read']
-const changed = () => new McpActionError('conflict', 'Review the current voice session, source and settings in the authorized longform panel again.')
+const changed = () => new McpActionError('conflict', 'Review the current voice session, source and settings in the authorized authoring panel again.')
 
 async function readTarget(owner: WorkspaceOwnershipResolution, worldGroupId: number | null): Promise<LongformVoiceTarget> {
-  await checkMcpLongformGroup(owner, worldGroupId)
+  await checkMcpMasterAuthoringGroup(owner, worldGroupId)
   const conversation = await readActiveAgentConversationV1(owner.scope, MASTER_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
   if (conversation?.id == null) throw mcpUnavailable()
   return { scope: owner.scope, worldGroupId, conversationId: conversation.id }

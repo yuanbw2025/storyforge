@@ -5,13 +5,24 @@ import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import { findResumableMasterAgentRunV1, restoreMasterAgentCandidatesV1, runDurableMasterAgentPlanV1 } from '../agent/run/master-durable'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
+import { db } from '../db/schema'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { parseAgentEventPayload, type WorldGroup } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { readOwnedRows } from '../workspace/scope'
+import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { McpActionError, mcpUnavailable } from './authorization'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 export const MCP_MASTER_CONVERSATION = 'master-authoring'
+
+export async function checkMcpMasterAuthoringGroup(owner: WorkspaceOwnershipResolution, worldGroupId: number | null) {
+  assertMcpNarrativeWorkbenchOwner(owner)
+  if (Boolean(owner.project.enableMultiWorld) !== (worldGroupId !== null)) throw mcpUnavailable()
+  if (worldGroupId !== null) {
+    const group = await db.worldGroups.get(worldGroupId)
+    if (!group || !await assertRecordInScope(owner.scope, 'worldGroups', group, { owner: 'world' })) throw mcpUnavailable()
+  }
+}
 
 export async function hasMcpMasterAuthorDecision(owner: WorkspaceOwnershipResolution,
   input: { runId: number; conversationId: number; candidateEventId?: number; operationId: string }) {

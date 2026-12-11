@@ -80,13 +80,16 @@ export default function ChatCopilotPanel({
   const followLatest = useRef(true)
   const messages = copilot.events.filter((event) => event.kind === 'message')
   const conversationId = copilot.authorConversationId
-  const longformDraftTarget = useMemo(() => {
-    if (project.workspacePurpose !== 'independent-work' || activeWork?.kind !== 'novel' || activeWork.novelProfile !== 'long'
+  const copilotTarget = useMemo(() => {
+    const narrativeWork = activeWork?.kind === 'novel' && (project.workspacePurpose === 'world-engine'
+      || project.workspacePurpose === 'independent-work' && activeWork.novelProfile === 'long')
+    if (!narrativeWork
       || project.id == null || project.activeWorldId == null || project.activeWorkId == null || conversationId == null
       || activeWork.id !== project.activeWorkId || Boolean(project.enableMultiWorld) !== (worldGroupId != null)) return null
     return { scope: { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }, worldGroupId, conversationId }
   }, [activeWork?.id, activeWork?.kind, activeWork?.novelProfile, conversationId,
     project.id, project.activeWorldId, project.activeWorkId, project.enableMultiWorld, project.workspacePurpose, worldGroupId])
+  const longformDraftTarget = project.workspacePurpose === 'independent-work' ? copilotTarget : null
   const latestReply = [...messages].reverse().find((event) => event.role === 'assistant')
   const voice = useCompanionVoice(
     `${project.id}:${activeWork?.id}:${worldGroupId}:${conversationId}`,
@@ -110,13 +113,13 @@ export default function ChatCopilotPanel({
     }
   })
   useEffect(() => {
-    if (!longformDraftTarget) return
+    if (!copilotTarget) return
     const visible = () => {
       const panel = panelRef.current
       return Boolean(panel && !document.hidden && panel.getClientRects().length && getComputedStyle(panel).visibility === 'visible')
     }
     return registerMountedLongformVoice({
-      target: longformDraftTarget,
+      target: copilotTarget,
       session: () => visible() ? currentSession() : null,
       canDictate: () => !voiceSettingsOpen.current && Boolean(microphoneRef.current?.getClientRects().length)
         && microphoneRef.current?.disabled === false,
@@ -125,7 +128,7 @@ export default function ChatCopilotPanel({
       showSettings: showVoiceSettings,
       source: eventId => voiceSource.current(eventId),
     })
-  }, [currentSession, longformDraftTarget, showVoiceSettings])
+  }, [currentSession, copilotTarget, showVoiceSettings])
   const pose = companionPose(voice.state.phase, copilot.busy, copilot.pendingCandidates.length > 0, !!(copilot.error || voice.state.error))
   const recording = ['requesting', 'listening', 'transcribing'].includes(voice.state.phase)
   useEffect(() => { setExtractSource(null) }, [project.id, activeWork?.id, worldGroupId])

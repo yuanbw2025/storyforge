@@ -3,7 +3,6 @@ import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision
 import { getOrCreateAgentConversation, readActiveAgentConversationV1 } from '../agent/conversation-channel'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { db } from '../db/schema'
-import { assertRecordInScope } from '../workspace/scope'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -19,6 +18,8 @@ import { chapterStep, describeLongformDraftModelV1, MAX_DRAFT_ATTEMPTS, PLAN_STE
   type LongformDraftModelReviewV1 } from '../agent/run/longform-draft-writing'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { hashMcpFile, type McpAttachments } from './attachments'
+import { checkMcpMasterAuthoringGroup } from './master-authoring'
+import { assertMcpOriginalAppendOwner } from './original-import'
 import type { McpResult } from './receipts'
 
 type Owner = WorkspaceOwnershipResolution
@@ -33,12 +34,8 @@ const changed = () => new McpActionError('conflict', 'The draft, conversation or
 const defaults = { chapterCount: DEFAULT_LONGFORM_DRAFT_CHAPTERS, wordsPerChapter: DEFAULT_LONGFORM_DRAFT_CHAPTER_WORDS }
 
 export async function checkMcpLongformGroup(owner: Owner, worldGroupId: number | null) {
-  if (owner.project.workspacePurpose !== 'independent-work' || owner.work.kind !== 'novel' || owner.work.novelProfile !== 'long'
-    || Boolean(owner.project.enableMultiWorld) !== (worldGroupId != null)) throw mcpUnavailable()
-  if (worldGroupId != null) {
-    const group = await db.worldGroups.get(worldGroupId)
-    if (!group || !await assertRecordInScope(owner.scope, 'worldGroups', group, { owner: 'world' })) throw mcpUnavailable()
-  }
+  assertMcpOriginalAppendOwner(owner)
+  await checkMcpMasterAuthoringGroup(owner, worldGroupId)
 }
 
 export async function listMcpLongformDrafts(owner: Owner, input: McpToolArguments['storyforge_longform_draft_list']) {

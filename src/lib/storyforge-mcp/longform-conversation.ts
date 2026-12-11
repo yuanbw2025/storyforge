@@ -20,7 +20,7 @@ import { parseAgentEventPayload, type AgentEvent } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { hashMcpFile, type McpAttachments } from './attachments'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { checkMcpLongformGroup } from './longform-draft'
+import { checkMcpMasterAuthoringGroup } from './master-authoring'
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import type { McpResult } from './receipts'
 
@@ -40,7 +40,7 @@ const eventPayload = (event: AgentEvent) => parseAgentEventPayload<ConversationO
 const CONVERSATION_PAGE_SIZE = 30
 
 export async function readMcpLongformConversationSnapshot(owner: Owner, worldGroupId: number | null) {
-  await checkMcpLongformGroup(owner, worldGroupId)
+  await checkMcpMasterAuthoringGroup(owner, worldGroupId)
   const conversation = await readActiveAgentConversationV1(owner.scope, MASTER_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
   const events = conversation?.id == null ? [] : await readAgentEvents(conversation.id, owner.scope)
   const revision = await hashCanonicalValue({ scope: owner.scope, worldGroupId, conversationId: conversation?.id ?? null, events })

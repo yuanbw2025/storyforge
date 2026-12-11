@@ -4800,7 +4800,18 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
   }
 })
 
-test('MCP edits, adopts and rejects native Luniang candidates with chapter handoff', async ({ page }) => {
+async function openMcpAuthoringCopilot(page: Page, purpose: 'independent-work' | 'world-engine') {
+  const open = purpose === 'world-engine' ? page.getByRole('button', { name: '打开 AI 对话副驾' })
+    : page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true })
+  await open.click()
+}
+
+test('MCP edits, adopts and rejects native Luniang candidates with chapter handoff',
+  async ({ page }) => checkMcpCopilotCandidates(page, 'independent-work'))
+test('MCP independent World reviews native copilot candidates and saves the exact approved chapter',
+  async ({ page }) => checkMcpCopilotCandidates(page, 'world-engine'))
+
+async function checkMcpCopilotCandidates(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(90_000)
   const baseUrl = 'https://mcp-native-candidate.invalid/v1'
   const config = { provider: 'ollama' as const, baseUrl, model: 'isolated-candidate', temperature: 0, maxTokens: 8000, contextWindow: 100_000 }
@@ -4837,7 +4848,7 @@ test('MCP edits, adopts and rejects native Luniang candidates with chapter hando
     await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 150, completion_tokens: 250, total_tokens: 400 } } })
   })
   await openHome(page)
-  const fixture = await createFixture(page, 'independent-work', '炉娘候选验收')
+  const fixture = await createFixture(page, purpose, '炉娘候选验收')
   const { scope, outlineId } = await page.evaluate(async projectId => {
     const scopePath = '/storyforge/src/lib/workspace/scope.ts'
     const adoptionPath = '/storyforge/src/lib/registry/adopt.ts'
@@ -4892,7 +4903,7 @@ test('MCP edits, adopts and rejects native Luniang candidates with chapter hando
   const openAgent = async (requestKey: string) => {
     const opened = await invoke(client, 'workspace_open', { requestKey, page: 'workbench' })
     await wait(await confirm(opened, '确认执行'), 'completed')
-    await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+    await openMcpAuthoringCopilot(page, purpose)
     await expect.poll(() => readVoice()).toMatchObject({ state: 'available', result: { phase: 'idle', canSpeak: true } })
   }
   const spoken = () => page.evaluate(() => Reflect.get(window, '__mcpCandidateSpeech') as string[])
@@ -4969,9 +4980,14 @@ test('MCP edits, adopts and rejects native Luniang candidates with chapter hando
     expect(await formal()).toEqual({ chapter, characterCount: 0 })
     expect(requests).toEqual(['plan', 'prose', 'plan', 'character'])
   } finally { await client.close() }
-})
+}
 
-test('MCP controls the visible Luniang voice session and discloses only the separately approved native transcript', async ({ page }) => {
+test('MCP controls the visible Luniang voice session and discloses only the separately approved native transcript',
+  async ({ page }) => checkMcpCopilotVoice(page, 'independent-work'))
+test('MCP independent World controls the mounted copilot voice session and protects its original transcript',
+  async ({ page }) => checkMcpCopilotVoice(page, 'world-engine'))
+
+async function checkMcpCopilotVoice(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(80_000)
   const transcript = '沿着旧堤去看灯塔。'
   const speech = '留一盏灯给夜归的人。'
@@ -5041,14 +5057,14 @@ test('MCP controls the visible Luniang voice session and discloses only the sepa
     } })
   }, { transcript })
   await openHome(page)
-  const fixture = await page.evaluate(async ({ speech }) => {
+  const fixture = await page.evaluate(async ({ speech, purpose }) => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const channelPath = '/storyforge/src/lib/agent/conversation-channel.ts'
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { appendAgentEvent, getOrCreateAgentConversation, MASTER_AUTHOR_CONVERSATION_PURPOSE } =
       await import(channelPath) as typeof import('../../src/lib/agent/conversation-channel')
     const { scope } = await createWorkspace({ name: '原生语音权限验收', description: '', genres: [], status: 'drafting', targetWordCount: 6000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long' })
+      { purpose, kind: 'novel', novelProfile: 'long' })
     const conversation = await getOrCreateAgentConversation({
       scope, projectId: scope.projectId, worldGroupId: null, purpose: MASTER_AUTHOR_CONVERSATION_PURPOSE,
     })
@@ -5059,7 +5075,7 @@ test('MCP controls the visible Luniang voice session and discloses only the sepa
     const reply = await add('assistant', '**' + speech + '**')
     const hidden = await add('assistant', '仅供核对的运行记录。', { kind: 'harness-lifecycle' })
     return { projectId: scope.projectId, conversationId: conversation.id, userId: user.id, replyId: reply.id, hiddenId: hidden.id }
-  }, { speech })
+  }, { speech, purpose })
   const settings = './home/settings?project=' + fixture.projectId
   await page.goto(settings)
   const pairing = page.waitForResponse(response => response.url().endsWith('/__storyforge_mcp/v1/browser/open') && response.ok())
@@ -5082,7 +5098,7 @@ test('MCP controls the visible Luniang voice session and discloses only the sepa
     expect(open.state).toBe('awaiting_author')
     await approve('确认执行')
     await waitForOperation(client, open.operationId!, 'completed')
-    await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+    await openMcpAuthoringCopilot(page, purpose)
     const input = page.getByRole('textbox', { name: '告诉主 Agent 你的目标' })
     await expect(input).toBeEnabled()
     await expect.poll(read).toMatchObject({ state: 'available', result: { phase: 'idle', canListen: true, conversationId: fixture.conversationId } })
@@ -5248,7 +5264,7 @@ test('MCP controls the visible Luniang voice session and discloses only the sepa
       const { streams } = Reflect.get(window, '__mcpVoiceMedia') as { streams: MediaStream[] }
       return streams.length === 2 && streams.every(stream => stream.getTracks().every(track => track.readyState === 'ended'))
     })).toBe(true)
-    await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+    await openMcpAuthoringCopilot(page, purpose)
     await expect(input).toBeEnabled()
     await input.fill('撤销连接前的原有输入')
     await page.evaluate(() => { Reflect.get(window, '__mcpVoiceMedia').encoded = false })
@@ -5292,9 +5308,14 @@ test('MCP controls the visible Luniang voice session and discloses only the sepa
     releaseLate()
     await client.close().catch(() => undefined)
   }
-})
+}
 
-test('MCP uses the native Luniang conversation and starts production only from the approved plan', async ({ page }) => {
+test('MCP uses the native Luniang conversation and starts production only from the approved plan',
+  async ({ page }) => checkMcpCopilotConversation(page, 'independent-work'))
+test('MCP independent World uses the native copilot conversation and author-approved plan',
+  async ({ page }) => checkMcpCopilotConversation(page, 'world-engine'))
+
+async function checkMcpCopilotConversation(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(90_000)
   const baseUrl = 'https://mcp-native-conversation.invalid/v1'
   const config = { provider: 'ollama' as const, baseUrl, model: 'isolated-conversation', temperature: 0, maxTokens: 4000, contextWindow: 100_000 }
@@ -5319,8 +5340,8 @@ test('MCP uses the native Luniang conversation and starts production only from t
       usage: { prompt_tokens: 50, completion_tokens: 30, total_tokens: 80 } } }).catch(error => { if (!late) throw error })
   })
   await openHome(page)
-  const work = await createFixture(page, 'independent-work', '炉娘会谈验收作品')
-  const other = await createFixture(page, 'independent-work', '炉娘会谈隔离作品')
+  const work = await createFixture(page, purpose, '炉娘会谈验收作品')
+  const other = await createFixture(page, purpose, '炉娘会谈隔离作品')
   const settings = (projectId: number) => './home/settings?project=' + projectId
   await page.goto(settings(work.projectId))
   let client = await connect(page, '授权操作当前工作区')
@@ -5466,7 +5487,7 @@ test('MCP uses the native Luniang conversation and starts production only from t
     expect(requests).toHaveLength(7)
     expect(requests[6].messages).toContain('创建第二名候选角色。')
   } finally { releaseLate(); await client.close() }
-})
+}
 
 test('MCP pauses, resumes, discloses and adopts the native Luniang full-book draft', async ({ page }) => {
   test.setTimeout(95_000)
