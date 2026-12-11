@@ -1,5 +1,6 @@
+import type { Text } from '@codemirror/state'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { WorkspaceScope } from '../types'
-import type { LongformMarkdownEditorModeV1 } from './longform-markdown-session'
 
 export type ChapterEditorHistoryAction = 'undo' | 'redo'
 
@@ -8,10 +9,8 @@ export interface MountedChapterReplacement {
   apply(): boolean
 }
 
-export interface ChapterEditorSurfaceState {
+export type ChapterEditorSurfaceState = {
   instance: object
-  document: object
-  mode: LongformMarkdownEditorModeV1
   html: string
   sourceRevision?: number
   baselineEpoch?: number
@@ -19,7 +18,7 @@ export interface ChapterEditorSurfaceState {
   selection: { from: number; to: number; text: string } | null
   undoDepth: number
   redoDepth: number
-}
+} & ({ mode: 'richtext'; document: ProseMirrorNode } | { mode: 'source' | 'preview'; document: Text })
 
 interface MountedChapterEditor {
   scope: WorkspaceScope

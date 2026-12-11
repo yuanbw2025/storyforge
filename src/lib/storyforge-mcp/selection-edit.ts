@@ -20,6 +20,7 @@ import { readOwnedRows } from '../workspace/scope'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { describeMcpChapter, readMcpChapter } from './chapters'
+import { readMcpApprovedEditorSelection } from './live-chapter-editor'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
 import { outlineMcpAuthority } from './outline'
 import { chapterFor } from './prose'
@@ -85,7 +86,7 @@ export async function getMcpSelectionEdit(owner: Owner, { chapterId, runId }: Mc
   return id ? describe(await requireRun(owner, chapterId, id)) : { run: null }
 }
 
-export async function prepareMcpSelectionStart(owner: Owner, input: Start) {
+export async function prepareMcpSelectionStart(owner: Owner, auth: McpAuthorization, input: Start) {
   await flushPendingEditsV1()
   const { chapter } = await readMcpChapter(owner, input)
   await chapterFor(owner, input.chapterId)
@@ -98,9 +99,14 @@ export async function prepareMcpSelectionStart(owner: Owner, input: Start) {
   const instruction = input.instruction?.trim() || undefined
   let selection
   try {
-    selection = resolveSelectionEditTargetV1(chapter.content, input.target)
+    selection = input.target.kind === 'approved-editor-selection'
+      ? await readMcpApprovedEditorSelection(auth, input.target.operationId, chapter, input.expectedRevision)
+      : resolveSelectionEditTargetV1(chapter.content, input.target)
     validateSelectionEditTargetV1(selection, action)
-  } catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose an exact saved excerpt.') }
+  } catch (error) {
+    if (error instanceof McpActionError) throw error
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose an exact saved excerpt.')
+  }
   const nodes = await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' })
   const byId = new Map(nodes.flatMap(node => node.id ? [[node.id, node] as const] : []))
   const outline = byId.get(chapter.outlineNodeId)
@@ -128,7 +134,7 @@ export async function startMcpSelectionEdit(owner: Owner, auth: McpAuthorization
   recordRunId: (runId: number) => Promise<void>): Promise<McpResult> {
   const key = lockId(owner, input.chapterId)
   const execute = async () => {
-    const plan = await prepareMcpSelectionStart(owner, input)
+    const plan = await prepareMcpSelectionStart(owner, auth, input)
     if (plan.hash !== expected) throw conflict('The saved selection or prompt changed during author review.')
     const config = useAIConfigStore.getState().config
     const resolution = resolveRequestConfig(config, { category: plan.category, projectId: owner.scope.projectId })

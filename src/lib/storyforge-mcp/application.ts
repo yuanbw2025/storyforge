@@ -6855,7 +6855,7 @@ export class McpApplication {
       const api = await import('./selection-edit')
       const owner = await readAuthorizedWorkspace(this.auth)
       if (command.name === 'storyforge_work_prose_selection_start') {
-        const plan = await api.prepareMcpSelectionStart(owner, command.args)
+        const plan = await api.prepareMcpSelectionStart(owner, this.auth, command.args)
         pending.selectionEdit = plan.review
         pending.selectionEditApprovalHash = plan.hash
         pending.model = await captureMcpModel(plan.category, owner.scope.projectId)
@@ -9089,10 +9089,11 @@ export class McpApplication {
           await update({ state: outcome.state, result: outcome.result, message: outcome.message })
         } else {
           const owner = await readAuthorizedWorkspace(this.auth)
-          const { text, ...selection } = await operations.readMcpLiveChapterSelection(this.auth, owner, command.args)
+          const { text, savedSelection, ...selection } = await operations.readMcpLiveChapterSelection(this.auth, owner, command.args)
           const attachment = await this.attachments.add(new Blob([text], { type: 'text/plain;charset=utf-8' }),
             `storyforge-chapter-${selection.chapterId}-selection.txt`, this.auth.signal)
-          await update({ state: 'completed', result: { ...selection, attachment } })
+          await update({ state: 'completed', nativeEditorSelection: savedSelection, result: { ...selection, attachment,
+            ...(savedSelection && { savedTarget: { kind: 'approved-editor-selection', operationId: id } }) } })
         }
         return
       }

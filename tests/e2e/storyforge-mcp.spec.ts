@@ -7956,6 +7956,7 @@ test('MCP reads the mounted chapter selection and uses native rich-text and Mark
       await approve('共享选中文字')
       const disclosed = await waitForOperation(client, selection.operationId!, 'completed')
       expect(disclosed.result).toMatchObject({ chapterId: first.chapterId, mode: 'richtext', saved: false, from: 1 })
+      expect(disclosed.result?.savedTarget).toBeUndefined()
       expect((await readMcpAttachment(client, disclosed.result!.attachment as McpTestAttachment)).toString()).toBe(selectedDraft)
       expect(await savedText(first.chapterId)).toBe(original)
     } finally { await otherWindow.close() }
@@ -7998,7 +7999,8 @@ test('MCP reads the mounted chapter selection and uses native rich-text and Mark
     await expect(dialog.getByLabel('将共享的选中文字')).toHaveText('源码')
     await approve('共享选中文字')
     const mapped = await waitForOperation(client, previewSelection.operationId!, 'completed')
-    expect(mapped.result).toMatchObject({ from: expect.any(Number), to: expect.any(Number), mode: 'preview', saved: true })
+    expect(mapped.result).toMatchObject({ from: expect.any(Number), to: expect.any(Number), mode: 'preview', saved: true,
+      savedTarget: { kind: 'approved-editor-selection', operationId: previewSelection.operationId } })
     expect(Number(mapped.result?.to) - Number(mapped.result?.from)).toBe(2)
 
     const markdownUndo = await history('live-editor-cm-undo', first.chapterId, 'undo')
@@ -9607,7 +9609,40 @@ test('MCP runs the native exact selection edits, read-only check, and whole-chap
   try {
     expect((await start('polish', 'selection-cross-work', seed.foreignId)).state).toBe('not_available')
     expect((await start('polish', 'selection-ambiguous', seed.chapterId, { kind: 'quote', text: quote })).state).toBe('invalid_input')
-    const pending = await start('polish', 'selection-second-quote', seed.chapterId, { kind: 'quote', text: quote, occurrence: 2 })
+    const chapters = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; outlineNodeId: number }[]
+    const outlineNodeId = chapters.find(chapter => chapter.chapterId === seed.chapterId)!.outlineNodeId
+    await settle(await invoke(client, 'work_chapter_open', { requestKey: 'selection-native-editor-open', outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true }), 'completed')
+    const editor = page.locator('.tiptap-editor')
+    await expect(editor).toContainText('第二处写着')
+    const nativeRange = await editor.evaluate((element, text) => {
+      const actual = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      let from = 0
+      actual.state.doc.descendants((node, position) => {
+        if (node.isText && node.text?.startsWith('第二处写着')) from = position + node.text.indexOf(text)
+      })
+      if (from <= 0) throw Error('The native editor did not contain the second excerpt.')
+      const range = { from, to: from + text.length }
+      actual.commands.setTextSelection(range)
+      return range
+    }, quote)
+    const editorState = await invoke(client, 'work_editor_status')
+    const selection = await invoke(client, 'work_editor_read_selection', { requestKey: 'selection-disclose-second-exact',
+      chapterId: seed.chapterId, expectedEditorRevision: editorState.result?.revision })
+    expect(selection.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '共享选中文字', exact: true }).click()
+    const disclosed = await waitForOperation(client, selection.operationId!, 'completed')
+    const target = disclosed.result?.savedTarget as Record<string, unknown>
+    expect(target).toEqual({ kind: 'approved-editor-selection', operationId: selection.operationId })
+    expect(disclosed.result).toMatchObject({ ...nativeRange, savedChapterRevision: await revision(seed.chapterId) })
+    expect((await readMcpAttachment(client, disclosed.result!.attachment as McpTestAttachment)).toString()).toBe(quote)
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await start('polish', 'selection-approved-incorrect-chapter', seed.wholeId, target)).state).toBe('conflict')
+    expect((await start('polish', 'selection-native-range-wrong-text', seed.chapterId,
+      { kind: 'editor-range', ...nativeRange, text: '不一致' })).state).toBe('invalid_input')
+    const pending = await start('polish', 'selection-second-quote', seed.chapterId, target)
     await expect(dialog.getByText(quote, { exact: true })).toBeVisible()
     expect(modelCalls).toBe(0)
     const generated = await settle(pending, 'candidate_ready')
@@ -9618,12 +9653,15 @@ test('MCP runs the native exact selection edits, read-only check, and whole-chap
     client = await connect(page, '授权操作当前工作区')
     expect((await waitForOperation(client, generated.operationId!, 'candidate_ready')).result).toMatchObject({ runId: generated.result!.runId })
     const polish = await readState()
+    expect(polish.range).toMatchObject(nativeRange)
     expect(await disclose(polish, { kind: 'response', artifactHash: polish.responses[0] }, 'selection-exact-provider')).toBe(outputs[0])
     expect((await decide({ ...polish, lastSequence: polish.lastSequence - 1 }, 'adopt', 'selection-old-sequence')).state).toBe('conflict')
     const adopted = await settle(await decide(polish, 'adopt', 'selection-adopt-original'), 'committed')
     expect(adopted.result).toMatchObject({ receiptHash: expect.any(String), saved: { chapterId: seed.chapterId } })
     const afterPolish = html.replace('第二处写着' + quote, '第二处写着' + outputs[0].trim())
     expect(await currentHtml()).toBe(afterPolish)
+    expect((await start('polish', 'selection-old-approved-target', seed.chapterId, target)).state).toBe('conflict')
+    expect(modelCalls).toBe(1)
     await simulateMcpReplyLoss(page, adopted.operationId!)
     expect((await waitForOperation(client, adopted.operationId!, 'committed')).result).toMatchObject({ receiptHash: adopted.result!.receiptHash })
     for (const action of ['expand', 'condense', 'rewrite', 'check', 'deai']) {

@@ -1077,7 +1077,7 @@ export interface McpToolArguments {
   storyforge_work_prose_selection_get: { chapterId: number; runId?: number }
   storyforge_work_prose_selection_start: RequestKey & ExpectedRevision & { chapterId: number; action: 'polish' | 'expand' | 'condense' | 'rewrite' | 'check' | 'deai';
     target: { kind: 'quote'; text: string; occurrence?: number } | { kind: 'editor-range'; from: number; to: number; text: string }
-      | { kind: 'chapter' }; instruction?: string }
+      | { kind: 'approved-editor-selection'; operationId: string } | { kind: 'chapter' }; instruction?: string }
   storyforge_work_prose_selection_read: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number;
     part: { kind: 'source' | 'candidate'; candidateHash: string } | { kind: 'response'; artifactHash: string } }
   storyforge_work_prose_selection_change: RequestKey & { chapterId: number; runId: number; expectedLastSequence: number;

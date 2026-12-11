@@ -3,13 +3,14 @@ import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { findMountedChapterEditor, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState, type MountedChapterReplacement } from '../editor/mounted-chapter-editor'
 import { normalizeRichEditorHTMLV1 } from '../editor/rich-editor-schema'
+import { editorSelectionMatchesSavedChapterV1, readSavedSelectionRangeV1 } from '../editor/selection-edit-document'
 import { readShortNovelProductionV1 } from '../short-novel/service'
 import type { Chapter } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { describeMcpChapter } from './chapters'
-import type { McpResult } from './receipts'
+import { readMcpReceipt, type McpResult } from './receipts'
 
 type SelectionInput = McpToolArguments['storyforge_work_editor_read_selection']
 type HistoryInput = McpToolArguments['storyforge_work_editor_history']
@@ -28,6 +29,15 @@ export interface McpEditorSaveIntent {
   contentHash: string
   savedEditorResult?: ReturnType<typeof editorStatus> & { action: ChapterEditorHistoryAction; chapterId: number; contentHash: string; saved: true }
   savedChapter?: Awaited<ReturnType<typeof describeMcpChapter>>
+}
+
+export interface McpSavedEditorSelection {
+  chapterId: number
+  savedChapterRevision: string
+  sourceContentHash: string
+  textHash: string
+  from: number
+  to: number
 }
 
 function objectId(value: object) {
@@ -102,11 +112,33 @@ export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner:
 export type PreparedMcpLiveChapterEditor = Awaited<ReturnType<typeof prepareMcpLiveChapterEditor>>
 
 export async function readMcpLiveChapterSelection(auth: McpAuthorization, owner: Owner, input: SelectionInput) {
-  const { state, status } = await captureReviewedEditor(auth, owner, input)
+  const { state, status, chapter } = await captureReviewedEditor(auth, owner, input)
   if (!state.selection) throw mcpUnavailable()
   const { from, to, text } = state.selection
+  const savedChapterRevision = status.savedChapterRevision
+  let savedSelection: McpSavedEditorSelection | undefined
+  if (savedChapterRevision && auth.capability === 'workspace-author' && auth.product === 'independent.longform') {
+    const projected = state.mode === 'richtext' ? state.document : state.html
+    if (editorSelectionMatchesSavedChapterV1(chapter.content, projected, state.selection)) {
+      savedSelection = { chapterId: status.chapterId, savedChapterRevision, sourceContentHash: hash(chapter.content), textHash: hash(text), from, to }
+    }
+  }
   return { text, from, to, chapterId: status.chapterId, mode: status.mode, saved: status.saved,
-    sourceContentHash: hash(state.html), savedChapterRevision: status.savedChapterRevision }
+    sourceContentHash: hash(state.html), savedChapterRevision, savedSelection }
+}
+
+export async function readMcpApprovedEditorSelection(auth: McpAuthorization, operationId: string, chapter: Chapter, chapterRevision: string) {
+  assertMcpAuthorization(auth)
+  const operation = await readMcpReceipt(auth.scopeKey, operationId)
+  assertMcpAuthorization(auth)
+  if (operation?.name !== 'storyforge_work_editor_read_selection' || operation.state !== 'completed') throw mcpUnavailable()
+  const proof = operation.nativeEditorSelection
+  if (!proof || proof.chapterId !== chapter.id || proof.savedChapterRevision !== chapterRevision || proof.sourceContentHash !== hash(chapter.content)) {
+    throw new McpActionError('conflict', 'Share the editor selection from this saved chapter revision before requesting a model edit.')
+  }
+  const selection = readSavedSelectionRangeV1(chapter.content, proof)
+  if (hash(selection.text) !== proof.textHash) throw mcpUnavailable()
+  return selection
 }
 
 export async function recoverMcpLiveChapterEdit(auth: McpAuthorization, owner: Owner, intent: McpEditorSaveIntent) {
