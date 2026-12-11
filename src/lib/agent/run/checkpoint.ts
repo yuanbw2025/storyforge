@@ -541,18 +541,18 @@ export async function beginAgentRunRecoveryV1(input: AgentRunRecoveryStartV1): P
     productRuntimeSessionId == null
       ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables)
       : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
-    () => beginAgentRunRecoveryInTransactionV1(input),
+    async transaction => await beginAgentRunRecoveryInTransactionV1(input, transaction),
   ))
 }
 
-async function beginAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryStartV1): Promise<AgentRunRecoveryPlanV1> {
+async function beginAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryStartV1, transaction: Transaction): Promise<AgentRunRecoveryPlanV1> {
   const { productRuntimeSessionId } = input
   const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
   if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复开始的实例 owner 不匹配')
   const checkpoint = await latestCheckpoint(input.runId)
   if (!checkpoint) fail('checkpoint_missing', '运行没有可用检查点')
   const verified = await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
-  return beginVerifiedRecovery({ checkpoint, snapshot, ...verified }, input.expectedLastSequence, input.now)
+  return beginVerifiedRecovery({ checkpoint, snapshot, ...verified }, input.expectedLastSequence, input.now, transaction)
 }
 
 async function beginVerifiedRecovery(verified: VerifiedAgentRunCheckpointV1, expectedLastSequence?: number, now?: number,
@@ -604,11 +604,11 @@ export async function completeAgentRunRecoveryV1(input: AgentRunRecoveryFinishV1
     productRuntimeSessionId == null
       ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables)
       : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
-    () => completeAgentRunRecoveryInTransactionV1(input),
+    async transaction => await completeAgentRunRecoveryInTransactionV1(input, transaction),
   ))
 }
 
-async function completeAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryFinishV1): Promise<AgentRunSnapshotV1> {
+async function completeAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryFinishV1, transaction: Transaction): Promise<AgentRunSnapshotV1> {
   const { productRuntimeSessionId } = input
   const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
   if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复完成的实例 owner 不匹配')
@@ -624,7 +624,7 @@ async function completeAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryFi
     fail('checkpoint_stale', '恢复完成引用的不是最新检查点')
   }
   await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
-  return appendVerifiedRecoveryCompletion(snapshot, checkpoint.checkpointHash, input.now)
+  return appendVerifiedRecoveryCompletion(snapshot, checkpoint.checkpointHash, input.now, transaction)
 }
 
 function appendVerifiedRecoveryCompletion(snapshot: AgentRunSnapshotV1, checkpointHash: string, now?: number, transaction?: Transaction) {
