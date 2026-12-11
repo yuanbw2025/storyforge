@@ -6,6 +6,7 @@ import { build } from 'esbuild'
 import { validateMessageCatalogs, messageParameters } from '../../src/i18n/message-contract.mjs'
 import { createHash } from 'node:crypto'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
+import {collectLiveSourceCoverage} from './source-coverage.mjs'
 
 export const LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 export const SOURCE_COLLECTION_CATALOG = 'domain:project-source'
@@ -142,8 +143,8 @@ export function tableFromCatalogs(groups, previous) {
         before && !same(before[2],source) ? null : before && before[index + 3] != null ? before[index + 3] : maps[locale].get(key) ?? null)])
     }
   }
-  // Collection rows have no runtime catalog yet. Refreshing registered runtime
-  // resources must preserve both their source and any in-progress translations.
+  // Collection rows also feed source projections and must retain their history
+  // when registered catalogs are refreshed.
   const pending = new Set()
   for (const row of previous?.rows ?? []) if (row[0] === SOURCE_COLLECTION_CATALOG) {
     validateRow(row)
@@ -153,11 +154,13 @@ export function tableFromCatalogs(groups, previous) {
   return structuredClone({ version: 1, columns, rows })
 }
 
-export function catalogsFromTable(table, groups) {
+export function catalogsFromTable(table, groups, acceptedSourceKeys = new Set()) {
   if (table.version !== 1 || !same(table.columns, columns) || !Array.isArray(table.rows)) throw Error('Invalid translation table header')
   const known = new Map(groups.map(group => [group.id, group]))
   const values = new Map(groups.map(group => [group.id, Object.fromEntries(LOCALES.map(locale => [locale, {}]))]))
   const seen = new Set()
+  const sourceKeys = new Set(table.rows.filter(row=>row?.[0]===SOURCE_COLLECTION_CATALOG).map(row=>row[1]))
+  if (!(acceptedSourceKeys instanceof Set) || [...acceptedSourceKeys].some(key => !sourceKeys.has(key))) throw Error('Invalid source coverage acceptance')
   const missing = []
   const unbound = []
   for (const row of table.rows) {
@@ -165,7 +168,7 @@ export function catalogsFromTable(table, groups) {
     const [id, key] = row, identity = id + '\0' + key, group = known.get(id)
     if (seen.has(identity)) throw Error('Unknown or duplicate translation key: ' + id + key)
     if (id === SOURCE_COLLECTION_CATALOG) {
-      seen.add(identity); unbound.push(id + key)
+      seen.add(identity); if(!acceptedSourceKeys.has(key))unbound.push(id + key)
       for (const [index, locale] of LOCALES.entries()) if (row[index + 2] == null) missing.push(id + key + ':' + locale)
       continue
     }
@@ -299,7 +302,15 @@ async function main() {
     return
   }
   if (!['--check', '--write', '--write-native', '--check-native'].includes(mode)) throw Error('Use --extract, --refresh, --write, --write-native, --check-native or --check')
-  const { values, missing, unbound } = catalogsFromTable(read(file), groups)
+  const table=read(file)
+  let coverage
+  if(mode==='--check'||mode==='--write'){
+    const {projectResourceRows}=await import('./registered-project-copy.mjs')
+    const at=process.argv.indexOf('--source-snapshot'),snapshotOutput=at<0?undefined:process.argv[at+1]
+    if(at>=0&&!snapshotOutput)throw Error('Missing --source-snapshot output path')
+    coverage=collectLiveSourceCoverage(defaultRoot,table,new Map(projectResourceRows(table).map(row=>[row.key,row])),{snapshotOutput})
+  }
+  const { values, missing, unbound } = catalogsFromTable(table, groups,coverage?.acceptedSourceKeys)
   if (mode === '--write-native' || mode === '--check-native') {
     if (!values.has('domain:native-client') || missing.some(key => key.startsWith('domain:native-client/'))) throw Error('I18N_NATIVE_CLIENT_TRANSLATION_MISSING')
     const differences = projectNativeClientResources(defaultRoot, values.get('domain:native-client'), read(path.join(defaultRoot, 'src/i18n/catalog.json')), mode === '--write-native')
@@ -308,7 +319,7 @@ async function main() {
       wholeProjectAccepted: false, unboundSourceRows: unbound.length }))
     return
   }
-  if (mode === '--write' && unbound.length) throw Error(`Complete collection, translation and runtime binding before generating resources: ${unbound.length} unbound source rows`)
+  if (mode === '--write' && (unbound.length || !coverage.complete)) throw Error(`Complete collection, translation and runtime binding before generating resources: ${unbound.length} unresolved source rows; ${coverage.summary.unresolvedOccurrences} occurrences; ${coverage.summary.mediaPending} media; ${coverage.summary.localeRulesPending} language rules`)
   const differences = []
   for (const group of groups) {
     for (const locale of LOCALES) if (!same(group.values[locale], values.get(group.id)[locale])) differences.push(group.id + ':' + locale)
@@ -331,9 +342,10 @@ async function main() {
     const next=JSON.stringify(manifest,null,2)+'\n'
     if(fs.readFileSync(file,'utf8')!==next)fs.writeFileSync(file,next)
   }
-  console.log(JSON.stringify({ rows: read(file).rows.length, missingTranslations: missing.length, unboundSourceRows: unbound.length, catalogDifferences: differences.length }))
-  if (mode === '--check' && (missing.length || differences.length || unbound.length)) {
+  console.log(JSON.stringify({ rows: table.rows.length, missingTranslations: missing.length, unboundSourceRows: unbound.length, catalogDifferences: differences.length,sourceCoverage:coverage?.summary }))
+  if (mode === '--check' && (missing.length || differences.length || unbound.length || !coverage.complete)) {
     if (differences.length) console.error('Regenerate runtime catalogs: ' + differences.join(', '))
+    if(coverage.errors.length)console.error('Source coverage errors: '+coverage.errors.slice(0,8).join(', '))
     process.exitCode = 1
   }
 }

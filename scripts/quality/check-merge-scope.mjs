@@ -115,6 +115,7 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/check-changed-source.test.mjs')
   }
   if(paths.some(path=>path==='i18n/translations.json' || /^scripts\/i18n\/translation-table(?:\.test)?\.mjs$/.test(path)))nodeTests.add('scripts/i18n/translation-table.test.mjs')
+  if(paths.some(path=>path==='i18n/translations.json' || /^scripts\/i18n\/(?:translation-table|source-coverage|collect-source-text)(?:\.test)?\.mjs$/.test(path)))nodeTests.add('scripts/i18n/source-coverage.test.mjs')
   if(paths.some(path=>/^showcase\/motion-drama\//.test(path)||/^src\/(?:components\/motion-drama\/|lib\/motion-drama\/|i18n\/(?:domains\/motion-|motion-))/.test(path)||path==='src/pages/MotionMaterialsPage.tsx')) {
     // English exercises the common pipeline; all columns retain resource checks.
     // Browser/layout acceptance remains an explicit headless run when relevant.

@@ -659,12 +659,22 @@ test('aggregates both isolated failures, continues ordinary work and preserves e
   ]))
 })
 
-test('documentation and workflow-only changes avoid dependency installation', () => {
-  assert.equal(plan(['README.md'], present).npm, false)
+test('generated README editions retain their source checks while ordinary documents and workflows avoid dependency installation', () => {
+  const readme = plan(['README.md'], present)
+  assert.ok(readme.scripts.includes('check:i18n:readmes'))
+  assert.ok(readme.nodeTests.includes('scripts/i18n/project-readmes.test.mjs'))
+  assert.equal(plan(['docs/CONTEXT-ROUTING.md'], present).npm, false)
   const workflow = plan(['.github/workflows/ci.yml'], present)
   assert.equal(workflow.npm, false)
   assert.deepEqual(workflow.nodeTests, ['scripts/quality/check-merge-scope.test.mjs'])
   assert.equal(plan(['website-docs/en/index.md'], present).docs, true)
+})
+
+test('source coverage follows collection and master changes without selecting application business tests', () => {
+  for (const file of ['i18n/translations.json', 'scripts/i18n/collect-source-text.mjs', 'scripts/i18n/source-coverage.mjs', 'scripts/i18n/translation-table.mjs']) {
+    assert.ok(plan([file], present).nodeTests.includes('scripts/i18n/source-coverage.test.mjs'), file)
+  }
+  assert.equal(plan(['scripts/i18n/source-coverage.mjs'], present).units.length, 0)
 })
 
 test('shared message contracts in src ESM remain application dependencies for scoped consumer tests', () => {

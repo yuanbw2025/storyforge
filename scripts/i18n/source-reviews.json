@@ -26642,6 +26642,482 @@
           "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
         }
       ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "1b685ff21d53880d9532c1c56328bc3c213bb6d1e50be51ce6afeeb7945df252",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "8e12cb307a814b2b0cadb79becf298eec4f4a36066f5c6faa940ad99d9508d8e",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "52370e859e0db8ed60f4961e0a0847d83679c034b1cfe6a943626fc1d7e23652",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "ad46dfe894d243dd5eecb6feb7654ef7b2140f2593c0e81c893f0f9ad2a58bdc",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "3c5d8c78280a0e8e62061c325f999135cb7309582b509602ff1b549942ac1624",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "100312b92a8fcfb3bfd721cee31c5a06e87d5d0ea3abde4e17eb36a6b7aee0f4",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "876b6e357eddfb5e3d5bed27f688025868bafc13a0aa734e02c22289881d3407",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "34843c7891c6c2b77d871244d31067d29d33a17203ff5d8357c897309a80cc23",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "e433420b89e1addbe1eb7bd2eabc9ade68ca4a2b16895acf0e8410d6567a3798",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "5df29496bf880968500f134f2488f332c881b0526953a189b3d27941b2c49053",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "7d855669892852e34f13174480bb5719dea807ea1eb7ea3741b1f493f36e19ae",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "50839d75b99e5779edf941b9c67f3a03a46b932628080e91d70da7defd8793e3",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "c051f7f45c564867bc5658055c0691db6147266836d6f753926099adbd11d983",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "34eae9fc9200c4a41130d186af4a696f816f6a8cdf8aaa600161a046c955c5e7",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "4b3caeeb76206143eb2d5d725c089b4f2363487ebb04495d7b2aed4150d4d0f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "9b74ae297b41c623921e95f679ea9d632445be9b8ec322e4c4ae273a1cd563eb",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "bcd430bd1d2ed3f0fcfbaa90762349a630f04f76ef12531b26ee1d3869000f6b",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "dc16ec1d0754be25046b49a816d69b85cfcb6028dfba50c96cb89dd513b1a464",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "0ac5b111e99ed46921b6c050e1041a8681ef5e3172fb3138bd55606526c47a75",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "8d02d9c648191eb64f643bf24c8573fe92f7023c93e6bf774a4014435a2c0a12",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "cb1f3e9ceae759e49e33f5e52466a8efa3501185d4401cb52a3af7a5d902cc01",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "196f1fc71b9335cb3cdc125a2b161dbe994851167219d9b375b1e727d839be96",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "4db799353360996d3c662ae023e9d5a63ce0ca408e57519f1da37a5d0785cec7",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "30a309d29b316692225467373539b41432eef345ec0736fac5aff6c787a1257d",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "a0ba026f6a66f70eedd8f814e8cc70e885f08630bf0f67be33abfc5b5171e1e8",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "7ecdc520f326ef3b0a650e09c987f6d6127c64551c1423d8081762bb696610cd",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "3473d8b8bec725c08641cca1b0263d447e01ce40b857dab6ff32d66260c8fc1b",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "ce9b294ab0d2a00fba5e548e037a53aca1f489ff7fb7a6be86b4ec37bd50fad5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "8ab6b2198d2aa8187e1e0634127e24ee569a6f091781753d384fab1414866d98",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "fc2fe8756cf8cd82d1ba168447e578ff74eff77821d862513cf312e493873734",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "ce48750b0096bb28c5aaee8c54719fdccfb31389479e830694981be3b9715b80",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "c579abcc2cb55f6280519b1bb83765c7c4b07d20b7ff801fc568560d2fffedb0",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "9b5181621a869b4b9cc982bca34060a34157ebde8dbeae4ece6964fa36ba5b93",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
+    },
+    {
+      "file": "i18n/readme-anchor-identities.json",
+      "contentHash": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1",
+      "literalHash": "5530c65d3d0f449d087a07a48720082ffd607df8b54a3af8d34b6716ed4d9575",
+      "count": 4,
+      "category": "machine-contract",
+      "reason": "Exact legacy heading URL identities only: root addresses, source section addresses and retained HTML anchors. These values are hidden navigation identities, not rendered copy. The checked README projection retains the reviewed addresses in all native editions; new or changed text requires a new review.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-readme-manifest.json",
+          "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
+        }
+      ]
     }
   ]
 }

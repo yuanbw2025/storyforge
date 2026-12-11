@@ -1189,10 +1189,14 @@ function main() {
   const reconcileNovelPrompts = args.includes('--reconcile-novel-prompts')
   const reconcileBuiltinPrompts = args.includes('--reconcile-builtin-prompts')
   const reconcileCanonical = args.includes('--reconcile-canonical-presentations')
-  if (reconcileDocuments && !writeIndex) throw new Error('I18N_DOCUMENT_RECONCILIATION_REQUIRES_INDEX_ONLY')
-  if (reconcileNovelPrompts && !writeIndex) throw new Error('I18N_NOVEL_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
-  if (reconcileBuiltinPrompts && !writeIndex) throw new Error('I18N_BUILTIN_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
-  if (reconcileCanonical && !writeIndex) throw new Error('I18N_CANONICAL_RECONCILIATION_REQUIRES_INDEX_ONLY')
+  const snapshotArg = args.indexOf('--snapshot'), snapshotFile = snapshotArg < 0 ? undefined : args[snapshotArg + 1]
+  if (snapshotArg >= 0 && (!snapshotFile || !path.isAbsolute(snapshotFile)
+    || path.relative(root,snapshotFile).split(path.sep)[0] !== '..')) throw new Error('I18N_SNAPSHOT_OUTSIDE_REPOSITORY_REQUIRED')
+  if (snapshotFile && write) throw new Error('I18N_SOURCE_SNAPSHOT_MUST_NOT_REWRITE_TABLE')
+  if (reconcileDocuments && !writeIndex && !snapshotFile) throw new Error('I18N_DOCUMENT_RECONCILIATION_REQUIRES_INDEX_ONLY')
+  if (reconcileNovelPrompts && !writeIndex && !snapshotFile) throw new Error('I18N_NOVEL_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
+  if (reconcileBuiltinPrompts && !writeIndex && !snapshotFile) throw new Error('I18N_BUILTIN_PROMPT_RECONCILIATION_REQUIRES_INDEX_ONLY')
+  if (reconcileCanonical && !writeIndex && !snapshotFile) throw new Error('I18N_CANONICAL_RECONCILIATION_REQUIRES_INDEX_ONLY')
   if (write && writeIndex) throw new Error('I18N_COLLECTION_WRITE_MODE_CONFLICT')
   const pendingReportArg = args.indexOf('--pending-report')
   const pendingReport = pendingReportArg < 0 ? undefined : args[pendingReportArg + 1]
@@ -1200,7 +1204,7 @@ function main() {
   const inventoryArg = args.indexOf('--inventory')
   if (inventoryArg < 0 || !args[inventoryArg + 1]) throw new Error('Usage: collect-source-text.mjs --inventory /absolute/inventory.json [--write | --write-index]')
   const inventory = JSON.parse(fs.readFileSync(args[inventoryArg + 1], 'utf8'))
-  const tableFile = path.join(root, 'i18n/translations.json'), table = JSON.parse(fs.readFileSync(tableFile, 'utf8'))
+  const tableFile = path.join(root, 'i18n/translations.json'), tableBytes = fs.readFileSync(tableFile), table = JSON.parse(tableBytes)
   const tableByIdentity = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   const entries = new Map(inventory.files.map(entry => [entry.path, entry]))
   // Generated reports and the unbound output scaffold are not source inputs;
@@ -1367,6 +1371,15 @@ function main() {
     unclassifiedMediaFiles: result.indexed.filter(file => ['binary-archive-or-media-review', 'font-or-icon-review'].includes(file.disposition) && !file.mediaReview).length,
     reusedSourceReviewFiles: result.indexed.filter(file => file.existingReviews).length,
     mediaOrArchiveReviewFiles: result.indexed.filter(file => /review$/.test(file.disposition)).length }
+  if (snapshotFile) {
+    if (sha(fs.readFileSync(tableFile)) !== sha(tableBytes)) throw new Error('I18N_SOURCE_SNAPSHOT_TABLE_CHANGED')
+    fs.writeFileSync(snapshotFile,JSON.stringify({schema:'storyforge.i18n.live-source-snapshot.v1',
+      collectorHash:sha(fs.readFileSync(fileURLToPath(import.meta.url))),masterHash:sha(tableBytes),
+      head:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),
+      requested:{documents:reconcileDocuments,novelPrompts:reconcileNovelPrompts,builtinPrompts:reconcileBuiltinPrompts,canonicalPresentations:reconcileCanonical},
+      inputs:files.filter(file=>!file.container).map(({path,sha256,status,archiveMembers})=>({path,sha256,status,...(archiveMembers?{archiveMembers}:{})})),
+      summary,projectionProofs,indexed:result.indexed})+'\n',{flag:'wx'})
+  }
   if (writeIndex && missingSourceRows.length) {
     process.stdout.write(JSON.stringify(summary, null, 2) + '\n')
     throw new Error('I18N_INDEX_MASTER_ROWS_MISSING:' + missingSourceRows.length)

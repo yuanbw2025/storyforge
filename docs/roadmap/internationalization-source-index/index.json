@@ -1,21 +1,21 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
+  "head": "c39d9268846347823a5275b6c2af55e4db07e052",
   "sourceState": "working-copy-content-hashes",
-  "inventoryBaseHead": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
+  "inventoryBaseHead": "c39d9268846347823a5275b6c2af55e4db07e052",
   "phase": "binding-unbound-source-table",
   "table": "i18n/translations.json",
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26618,
-    "chineseFiles": 14698,
+    "files": 26643,
+    "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2703,
-    "occurrences": 79855,
-    "newTableRows": 62260,
+    "occurrences": 79856,
+    "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 22935,
+    "bindingReviewOccurrences": 22936,
     "boundTableLookupOccurrences": 45616,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 1972,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5828,
-    "retainedCodeTokens": 85824,
+    "retainedCodeTokens": 85826,
     "localeRuleReviewTokens": 874,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -34,7 +34,7 @@
     "classifiedMediaFiles": 190,
     "mediaRequiringLocalizedResources": 44,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 179,
+    "reusedSourceReviewFiles": 181,
     "mediaOrArchiveReviewFiles": 217
   },
   "projectionProofs": {
@@ -70,9 +70,35 @@
         "wholeProjectAccepted": false
       }
     },
+    "publicReadmes": {
+      "manifest": "docs/roadmap/internationalization-readme-manifest.json",
+      "manifestHash": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23",
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "canonicalFiles": 1,
+      "canonicalBindings": 224,
+      "verifiedOrigins": 224,
+      "translatedPages": 5,
+      "validation": {
+        "script": "scripts/i18n/project-readmes.mjs",
+        "args": [
+          "--check"
+        ]
+      },
+      "scope": {
+        "exactOrigins": true,
+        "wholeProjectAccepted": false
+      }
+    },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "144660ed30fd93b1892faae136c9f5cb598303bcb70dd8a63fb839d7c57f4a17",
+      "manifestHash": "9c3f21e35cb064d250921d39809e15fdb51a9cd6a4fe1924dd1b85fa5d597c72",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -99,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "d38c8ee7da28c83bd575700493865c9d368087dce2a51ef73a831863ce494d6d",
+      "manifestHash": "f810da8b309d07d7c45768a7f0269ef82936077555d0b0caf8e4852487109d70",
       "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
       "locales": [
         "zh-CN",
@@ -234,7 +260,7 @@
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "c6e528194d0d0d72bcf5016f910c9791954f3cf3972817ff57ebaf27285138be",
+        "manifestHash": "78928017d77373bab4926ea6e5282aed4c0d13fc1e2c4f8b20b83f5ee1d00e49",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -600,32 +626,6 @@
           }
         ]
       }
-    },
-    "publicReadmes": {
-      "manifest": "docs/roadmap/internationalization-readme-manifest.json",
-      "manifestHash": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23",
-      "locales": [
-        "zh-CN",
-        "en",
-        "fr",
-        "de",
-        "it",
-        "es"
-      ],
-      "canonicalFiles": 1,
-      "canonicalBindings": 224,
-      "verifiedOrigins": 224,
-      "translatedPages": 5,
-      "validation": {
-        "script": "scripts/i18n/project-readmes.mjs",
-        "args": [
-          "--check"
-        ]
-      },
-      "scope": {
-        "exactOrigins": true,
-        "wholeProjectAccepted": false
-      }
     }
   },
   "areas": [
@@ -659,5 +659,27 @@
       "README.it.md",
       "README.es.md"
     ]
+  },
+  "coverageSnapshot": {
+    "schema": "storyforge.i18n.live-source-snapshot.v1",
+    "collectorHash": "95ce843f71c467fb851c4386b0d566dd2593277e7a0aa30530a146b35d9a2db6",
+    "masterHash": "614635c6bbb570fa9bcb2d758cca9ce9020b3b3b63f5f1c2210ef44c1424d5a8",
+    "physicalInputs": 21602,
+    "sourceCoverage": {
+      "collectedSourceRows": 62902,
+      "coveredSourceRows": 45279,
+      "unresolvedSourceRows": 17623,
+      "retainedUnusedTranslationRows": 634,
+      "sourceOccurrences": 79856,
+      "boundOccurrences": 55655,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 22936,
+      "missingTranslations": 0,
+      "localeRulesPending": 874,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    }
   }
 }
