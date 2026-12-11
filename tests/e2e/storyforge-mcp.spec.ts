@@ -3566,6 +3566,19 @@ test('MCP edits, adopts and rejects native Luniang candidates with chapter hando
   const baseUrl = 'https://mcp-native-candidate.invalid/v1'
   const config = { provider: 'ollama' as const, baseUrl, model: 'isolated-candidate', temperature: 0, maxTokens: 8000, contextWindow: 100_000 }
   await page.addInitScript(config => localStorage.setItem('storyforge-ai-config', JSON.stringify(config)), config)
+  await page.addInitScript(() => {
+    const spoken: string[] = []
+    Object.defineProperty(window, '__mcpCandidateSpeech', { value: spoken })
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      getVoices: () => [], addEventListener: () => {}, removeEventListener: () => {}, cancel: () => {},
+      speak(utterance: SpeechSynthesisUtterance) {
+        if (!navigator.userActivation.isActive) throw new Error('Playback needs author activation')
+        spoken.push(utterance.text)
+        utterance.onstart?.({} as SpeechSynthesisEvent)
+        queueMicrotask(() => utterance.onend?.({} as SpeechSynthesisEvent))
+      },
+    } })
+  })
   await installBrowserServiceCapacityFixtureV1(page, config, 100_000)
   const draft = '雨停以后，邮差发现信箱里有一封来自自己的信。他推开值班室的门，将信放在灯下。'
     + '信上的日期还没有到来，他决定追查邮戳，却发现登记簿已经被人撕去一页。'.repeat(6)
@@ -3636,10 +3649,33 @@ test('MCP edits, adopts and rejects native Luniang candidates with chapter hando
     return { chapter: await db.chapters.where('outlineNodeId').equals(outlineId).first(),
       characterCount: await db.characters.where('projectId').equals(projectId).count() }
   }, { projectId: scope.projectId, outlineId })
+  const readVoice = (eventId?: number) => invoke(client, 'longform_voice_status', eventId === undefined ? {} : { eventId })
+  const openAgent = async (requestKey: string) => {
+    const opened = await invoke(client, 'workspace_open', { requestKey, page: 'workbench' })
+    await wait(await confirm(opened, '确认执行'), 'completed')
+    await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+    await expect.poll(() => readVoice()).toMatchObject({ state: 'available', result: { phase: 'idle', canSpeak: true } })
+  }
+  const spoken = () => page.evaluate(() => Reflect.get(window, '__mcpCandidateSpeech') as string[])
   try {
+    await openAgent('open-agent-for-original-candidate-speech')
     const ref = await produce(proseRequest, 'native-prose-candidate')
     const original = await candidate(ref)
     expect(original).toMatchObject({ state: 'awaiting_confirmation', allowed: ['edit', 'adopt', 'reject'] })
+    await expect.poll(() => readVoice(ref.candidateEventId)).toMatchObject({
+      state: 'available', result: { source: { kind: 'prose-candidate', eventId: ref.candidateEventId, characters: draft.length } },
+    })
+    const voice = await readVoice(ref.candidateEventId)
+    const source = voice.result?.source as { eventId: number; sourceHash: string }
+    const speech = await invoke(client, 'longform_voice_change', { requestKey: 'play-exact-pending-prose',
+      expectedRevision: voice.result?.revision, action: { kind: 'speak', eventId: source.eventId, sourceHash: source.sourceHash } })
+    expect(speech.state).toBe('awaiting_author')
+    expect(await spoken()).toEqual([])
+    const played = await wait(await confirm(speech, '确认语音操作'), 'completed')
+    expect(played.result).toMatchObject({ played: true, source })
+    expect((await spoken()).join('')).toBe(draft)
+    expect(await candidate(ref)).toEqual(original)
+    expect((await formal()).chapter).toBeUndefined()
     const authorText = draft + '\n作者补充：邮差把裂开的封蜡收进怀表盖。'
     const editId = await confirm(await change(ref, original, 'edit-native-prose-candidate', { kind: 'edit', draft: authorText }), '确认保存候选修改')
     const edited = await wait(editId, 'completed')
@@ -3680,9 +3716,12 @@ test('MCP edits, adopts and rejects native Luniang candidates with chapter hando
     await simulateMcpReplyLoss(page, adoptId)
     expect((await wait(adoptId, 'committed')).result).toEqual(committed.result)
     expect(requests).toEqual(['plan', 'prose'])
+    await openAgent('open-agent-after-reading-and-adopting-candidate')
+    expect((await readVoice(ref.candidateEventId)).state).toBe('not_available')
 
     const rejectRef = await produce(characterRequest, 'native-rejected-character')
     const pending = await candidate(rejectRef)
+    expect((await readVoice(rejectRef.candidateEventId)).state).toBe('not_available')
     const rejectionId = await confirm(await change(rejectRef, pending, 'reject-native-character', { kind: 'reject', reason: '作者保留原人物计划。' }), '确认拒绝候选')
     const rejected = await wait(rejectionId, 'completed')
     expect(rejected.result).toMatchObject({ confirmation: 'reject', runState: 'cancelled' })
