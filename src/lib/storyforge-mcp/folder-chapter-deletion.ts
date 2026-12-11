@@ -9,8 +9,7 @@ import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import {
   assertWorkspaceCommitAuthority, guardMcpTransaction, isMcpProjectWork, McpActionError, mcpUnavailable, type McpAuthorization,
 } from './authorization'
-import { assertMcpBoundFolderAuthority } from './folder-snapshot'
-import { readMcpWorkspaceFolderCheck } from './folder-sync'
+import { assertMcpMemoryFolderWriteAuthority, assertMcpMemoryWorkspaceEnabled, readMcpWorkspaceFolderCheck } from './folder-sync'
 import { recordMcpWorkEdit, recoverMcpWorkEdit, type WorkEditOperationReceiptV1 } from './work-edit-receipts'
 
 type Owner = WorkspaceOwnershipResolution
@@ -80,6 +79,7 @@ export async function reviewMcpFolderChapterDeletion(owner: Owner, auth: McpAuth
     const receipt = await readDeletion(auth, origin.originalOperationId)
     if (!receipt || receipt.completion) throw mcpUnavailable()
     await verifyMissingChapterDeletionReadbackV1(receipt.deletion, handle, expectedPlanHash).catch(() => { throw changed() })
+    assertMcpMemoryWorkspaceEnabled()
     chapters = receipt.deletion.chapters.map(({ relativePath, title, workId }) => ({ relativePath, title, workTitle: workTitles.get(workId) ?? '' }))
   } else {
     try {
@@ -111,7 +111,7 @@ export async function commitMcpFolderChapterDeletion(owner: Owner, auth: McpAuth
   reviewed: ReviewedMcpFolderChapterDeletion, operation: Operation) {
   const { handle, origin } = reviewed
   const originalId = origin?.originalOperationId ?? operation.id
-  const assertFolder = () => assertMcpBoundFolderAuthority(owner, auth, handle)
+  const assertFolder = () => assertMcpMemoryFolderWriteAuthority(owner, auth, handle)
   const run = async () => {
     await assertCreationWorkspace(owner, auth)
     await assertFolder()
@@ -132,9 +132,15 @@ export async function commitMcpFolderChapterDeletion(owner: Owner, auth: McpAuth
             tables: [db.workNoteOperationReceipts],
             async assertBeforeDelete(transaction) {
               guardMcpTransaction(auth, transaction)
+              assertMcpMemoryWorkspaceEnabled()
               await assertCreationWorkspace(owner, auth, transaction)
+              assertMcpMemoryWorkspaceEnabled()
             },
-            record: (deletion, transaction) => recordMcpWorkEdit(auth, transaction, operation, { change: 'delete-missing-chapter-files', deletion }),
+            async record(deletion, transaction) {
+              assertMcpMemoryWorkspaceEnabled()
+              await recordMcpWorkEdit(auth, transaction, operation, { change: 'delete-missing-chapter-files', deletion })
+              assertMcpMemoryWorkspaceEnabled()
+            },
           },
         })
         receipt = await readDeletion(auth, originalId)

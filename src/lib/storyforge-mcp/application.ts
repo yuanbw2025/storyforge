@@ -3749,6 +3749,8 @@ export class McpApplication {
         command.name === 'storyforge_project_folder_bind' ? command.args.expectedBound : true) }
     }
     if (command.name === 'storyforge_project_import_folder') {
+      const { assertMcpMemoryWorkspaceEnabled } = await import('./folder-sync')
+      assertMcpMemoryWorkspaceEnabled()
       const originalId = command.args.recoverOperationId
       if (originalId) {
         const row = await this.findOperation(originalId)
@@ -6794,6 +6796,8 @@ export class McpApplication {
         ? await native.readMcpWorkspaceFolderCandidates(owner, this.auth, expectedPlanHash, handle, !!command.args.includeConflicts) : undefined
       const attachment = await this.attachments.add(new Blob([JSON.stringify(candidates ?? report)], { type: 'application/json' }),
         candidates ? 'storyforge-workspace-folder-candidates.json' : 'storyforge-workspace-folder-check.json', this.auth.signal)
+      try { native.assertMcpMemoryWorkspaceEnabled() }
+      catch (error) { this.attachments.release(attachment.id); throw error }
       return { state: 'completed', result: { ...status, attachment } }
     }
     if (command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_world_map_paint_import') {

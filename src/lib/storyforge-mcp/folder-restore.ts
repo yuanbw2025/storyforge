@@ -7,6 +7,7 @@ import {
 import { bindCreatedProjectStorageWorkspace } from '../storage/project-storage-workspace'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import type { McpReceipt } from './receipts'
+import { assertMcpMemoryWorkspaceEnabled } from './folder-sync'
 import { readMcpPendingWorkspacePackage, readMcpWorkspacePackageImport } from './workspace-package'
 
 interface FolderRestoreSource {
@@ -67,8 +68,10 @@ export async function readMcpFolderRestoreCheckpoint(
 
 export async function prepareMcpFolderRestore(auth: McpAuthorization, handle: FileSystemDirectoryHandle, origin?: McpFolderRestoreOrigin) {
   assertMcpAuthorization(auth)
+  assertMcpMemoryWorkspaceEnabled()
   if (!await folderPermissionGranted(handle, false)) throw mcpUnavailable()
   if (origin?.handle && !await origin.handle.isSameEntry(handle)) throw differentSource()
+  assertMcpMemoryWorkspaceEnabled()
   const { preview, sourceSha256 } = await inspectFolder(handle)
   const selected = { workspaceUid: preview.workspaceUid, packageHash: preview.packageHash, sourceSha256 }
   let resumePhase: 'directory-binding' | 'restoring-database' | undefined
@@ -91,6 +94,7 @@ export async function prepareMcpFolderRestore(auth: McpAuthorization, handle: Fi
     readProjectFolderBindingRevision(preview.workspaceUid), loadProjectFolderHandle({ workspaceUid: preview.workspaceUid }),
   ])
   assertMcpAuthorization(auth)
+  assertMcpMemoryWorkspaceEnabled()
   return { handle, preview: { ...preview, resumePhase }, selected, origin, expectedBindingRevision, previousBinding }
 }
 
@@ -100,11 +104,13 @@ export async function importMcpFolder(auth: McpAuthorization, prepared: Prepared
   const { handle, preview, selected, expectedBindingRevision } = prepared
   const origin = prepared.origin ?? { ...selected, operationId, handle }
   assertMcpAuthorization(auth)
+  assertMcpMemoryWorkspaceEnabled()
   if (!await folderPermissionGranted(handle, false)) throw mcpUnavailable()
   if (preview.alreadyExists && !preview.resumePhase) throw new McpActionError('conflict', 'The original workspace already exists.')
   if (await readProjectFolderBindingRevision(origin.workspaceUid) !== expectedBindingRevision) {
     throw new McpActionError('conflict', 'The native directory binding changed after review.')
   }
+  assertMcpMemoryWorkspaceEnabled()
   if (preview.resumePhase === 'directory-binding') {
     const reviewed = await inspectFolder(handle)
     if (reviewed.preview.packageHash !== selected.packageHash || reviewed.sourceSha256 !== selected.sourceSha256) throw differentSource()
@@ -115,7 +121,10 @@ export async function importMcpFolder(auth: McpAuthorization, prepared: Prepared
       operationId,
       sourceSha256: origin.sourceSha256,
       recoverOperationId: prepared.origin?.operationId,
-      assertCommitAuthority: () => assertMcpAuthorization(auth),
+      assertCommitAuthority: () => {
+        assertMcpAuthorization(auth)
+        assertMcpMemoryWorkspaceEnabled()
+      },
     } }).catch(error => {
       if (error instanceof Error && (error.message.includes('恢复目录在确认后变化')
         || error.message.includes('LocalWorkspace 已存在') || error.message.includes('待核对恢复'))) throw differentSource()
@@ -126,6 +135,7 @@ export async function importMcpFolder(auth: McpAuthorization, prepared: Prepared
   if (!database) throw Error('The native restored workspace could not be verified.')
   if (!await folderPermissionGranted(handle, false)) throw mcpUnavailable()
   assertMcpAuthorization(auth)
+  assertMcpMemoryWorkspaceEnabled()
   try {
     await bindCreatedProjectStorageWorkspace(database.workspace.projectId, handle, auth.signal, {
       originalOperationId: origin.operationId, completionOperationId: operationId, expectedRevision: expectedBindingRevision,

@@ -439,6 +439,14 @@ async function waitForOperation(client: Client, operationId: string, state: stri
   return result!
 }
 
+async function setMemoryWorkspace(page: Page, enabled: boolean) {
+  await page.evaluate(async enabled => {
+    const module = '/storyforge/src/lib/memory/runtime.ts'
+    const { setMemoryEngineeringRuntimeEnabledV1 } = await import(module) as typeof import('../../src/lib/memory/runtime')
+    setMemoryEngineeringRuntimeEnabledV1(enabled)
+  }, enabled)
+}
+
 async function saveCandidateWorkingDraft(client: Client, page: Page, tool: string, args: Record<string, unknown>) {
   const request = await invoke(client, tool, args)
   expect(request.state, JSON.stringify(request)).toBe('awaiting_author')
@@ -1672,6 +1680,24 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     const report = await waitForOperation(client, exportPlan.operationId!, 'completed')
     const planBytes = await readMcpAttachment(client, report.result?.attachment as McpTestAttachment)
     expect(JSON.parse(planBytes.toString('utf8'))).toMatchObject({ plan: { planHash }, zeroModelCalls: true })
+    const disabledSync = await invoke(client, 'project_folder_sync', { requestKey: 'folder-sync-disabled-after-review', expectedPlanHash: planHash })
+    expect(disabledSync.state).toBe('awaiting_author')
+    await setMemoryWorkspace(page, false)
+    await confirm.click()
+    await waitForOperation(client, disabledSync.operationId!, 'not_available')
+    expect((await invoke(client, 'project_folder_check')).state).toBe('not_available')
+    expect((await invoke(client, 'project_folder_file_candidates', { requestKey: 'folder-candidates-disabled', expectedPlanHash: planHash })).state).toBe('not_available')
+    expect(await page.evaluate(async () => {
+      const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle('独立作者目录')
+      try {
+        await directory.getDirectoryHandle('.storyforge')
+        return true
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'NotFoundError') return false
+        throw error
+      }
+    })).toBe(false)
+    await setMemoryWorkspace(page, true)
     const syncing = await invoke(client, 'project_folder_sync', { requestKey: 'folder-native-plan-sync', expectedPlanHash: planHash })
     expect(syncing.state).toBe('awaiting_author')
     await confirm.click()
@@ -1741,6 +1767,7 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     const resolvedPlan = (resolved.result?.receipt as { planId: string }).planId
     expect(await useFile(path)).toContain('最终由作者保留的项目标题')
     expect(await useFile(`.storyforge/history/${resolvedPlan}/${path}`)).toContain('归档旧文件正文。')
+    await setMemoryWorkspace(page, false)
     const start = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-first-save', expectedSha256: null })
     expect(start.state).toBe('awaiting_author')
     await expect(dialog.getByText('文件夹快照属主 · 独立作者目录', { exact: true })).toBeVisible()
@@ -1756,6 +1783,7 @@ test('MCP writes and reads back the native snapshot in the author-bound folder',
     expect(observed.size).toBe(Buffer.byteLength(payload, 'utf8'))
     expect(JSON.parse(payload).project.workspaceUid).toBe(result.result?.workspaceUid)
     expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(observed)
+    await setMemoryWorkspace(page, true)
     expect((await invoke(client, 'project_folder_snapshot_save', { requestKey: 'wrong-native-folder-revision', expectedSha256: null })).state).toBe('conflict')
     const outdated = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'folder-native-stale-confirmation', expectedSha256: observed.sha256 })
     expect(outdated.state).toBe('awaiting_author')
@@ -1909,6 +1937,14 @@ test('MCP deletes the reviewed missing chapter files with native archives and re
     await writeOriginal(false)
     const currentPlan = (await check()).result?.planHash
 
+    const disabledDeletion = await ask('chapter-deletion-disabled-after-review', currentPlan)
+    expect(disabledDeletion.state).toBe('awaiting_author')
+    await setMemoryWorkspace(page, false)
+    await approve()
+    await waitForOperation(client, disabledDeletion.operationId!, 'not_available')
+    expect(await readNative()).toEqual(before)
+    await setMemoryWorkspace(page, true)
+
     await setFault('database')
     try {
       const rollback = await ask('folder-deletion-receipt-rollback', currentPlan)
@@ -1987,6 +2023,9 @@ test('MCP restores the original workspace from a selected native recovery folder
   }, fixture.projectId)
   let client = await connect(page, '授权导入新工作区')
   try {
+    await setMemoryWorkspace(page, false)
+    expect((await invoke(client, 'project_import_folder', { requestKey: 'native-folder-restore-disabled' })).state).toBe('not_available')
+    await setMemoryWorkspace(page, true)
     const start = await invoke(client, 'project_import_folder', { requestKey: 'native-folder-restore-first' })
     expect(start.state).toBe('awaiting_author')
     const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
