@@ -719,6 +719,7 @@ export function legalizeProductionModelProtocolDefaultsV1(
   taskKey: string,
   payload: JsonRecord,
   options: {
+    instructionLocale?: LangCode
     narrativeStatePolicy?: 'preserve-validated' | 'empty-unregistered'
     allowedSourceResourceKeys?: readonly string[]
     narrativeArcSceneKeys?: readonly (readonly string[])[]
@@ -829,7 +830,7 @@ export function legalizeProductionModelProtocolDefaultsV1(
         // paid review solely because one OpenAI-compatible response omitted
         // this advisory field. The default remains owner-neutral and every
         // later repair is still routed from the frozen detail evidence.
-        normalized.recommendation = '保持冻结架构与未受影响内容，修正上述已登记问题。'
+        normalized.recommendation = sfDefaultSourceText(options.instructionLocale, "/source_257692de9afef0bac6c61ce5", '保持冻结架构与未受影响内容，修正上述已登记问题。')
         defaultedFields.push(`issues[${index}].recommendation<-neutral-review-guidance`)
       }
       if (typeof normalized.severity === 'string') {
@@ -902,10 +903,10 @@ export function legalizeProductionModelProtocolDefaultsV1(
       executionMode: humanRouteKinds.has(kind)
         ? 'human-playtest'
         : browserRouteKinds.has(kind) ? 'real-browser' : 'deterministic-autoplay',
-      objective: `验证 ${kind} 路线的玩家操作、状态变化与最终结果可执行且可追踪。`,
-      steps: ['从绑定当前 Build 的新会话开始，按该路线执行并保存关键界面与事件日志证据。'],
+      objective: ((sfDefaultP0) => sfDefaultSourceText(options.instructionLocale, "/source_787af5c8a984a56642eceea6", `验证 ${sfDefaultP0} 路线的玩家操作、状态变化与最终结果可执行且可追踪。`, {p0:sfDefaultP0}))(kind),
+      steps: [sfDefaultSourceText(options.instructionLocale, "/source_c6054187098e266eec6bcb42", '从绑定当前 Build 的新会话开始，按该路线执行并保存关键界面与事件日志证据。')],
       expectedAssertions: [
-        '路线执行结果与当前 Build、RuntimePackage 和事件日志一致，且没有软锁或越权写入。',
+        sfDefaultSourceText(options.instructionLocale, "/source_fc666c4d0840e0876631f00b", '路线执行结果与当前 Build、RuntimePackage 和事件日志一致，且没有软锁或越权写入。'),
       ],
       evidenceRefs: [browserRouteKinds.has(kind)
         ? `runtime.browser-validation#${kind}`
@@ -985,16 +986,16 @@ export function legalizeProductionModelProtocolDefaultsV1(
         participantRole: 'independent-player',
         routeKind: 'golden-route',
         timingRequired: true,
-        prompts: ['记录真实游玩时长、理解障碍、无聊点、选择感与情绪变化。'],
-        passCriteria: ['从新会话完整抵达结局，真实时长达到 Brief 验收区间且没有阻塞问题。'],
+        prompts: [sfDefaultSourceText(options.instructionLocale, "/source_e9f6f390f3437acc738a2c57", '记录真实游玩时长、理解障碍、无聊点、选择感与情绪变化。')],
+        passCriteria: [sfDefaultSourceText(options.instructionLocale, "/source_b184784d3bd85095b1f1b6c8", '从新会话完整抵达结局，真实时长达到 Brief 验收区间且没有阻塞问题。')],
       }
     const defaultAlternateSession = {
         sessionKey: 'human.author-alternate',
         participantRole: 'author',
         routeKind: 'alternate-route',
         timingRequired: false,
-        prompts: ['核对替代路线、失败推进与主路线之间的持续状态差异。'],
-        passCriteria: ['替代路线可完成，关键选择具有可见后果且与冻结事实一致。'],
+        prompts: [sfDefaultSourceText(options.instructionLocale, "/source_d8aedf5a8040869b23cc70da", '核对替代路线、失败推进与主路线之间的持续状态差异。')],
+        passCriteria: [sfDefaultSourceText(options.instructionLocale, "/source_38b70f306cb474cd5a0a70bb", '替代路线可完成，关键选择具有可见后果且与冻结事实一致。')],
       }
     if (Array.isArray(next.humanSessions)) {
       const allowed = [
@@ -1023,11 +1024,11 @@ export function legalizeProductionModelProtocolDefaultsV1(
           defaultedFields.push(`humanSessions[${index}].timingRequired<-human-session-contract`)
         }
         if (!Array.isArray(item.prompts) || item.prompts.length === 0) {
-          item.prompts = ['记录理解障碍、无聊点、选择与后果感受以及结局反馈。']
+          item.prompts = [sfDefaultSourceText(options.instructionLocale, "/source_4adc8ca1ee360b61761d0344", '记录理解障碍、无聊点、选择与后果感受以及结局反馈。')]
           defaultedFields.push(`humanSessions[${index}].prompts<-human-session-contract`)
         }
         if (!Array.isArray(item.passCriteria) || item.passCriteria.length === 0) {
-          item.passCriteria = ['从新会话完整抵达结局且没有未关闭的阻塞问题。']
+          item.passCriteria = [sfDefaultSourceText(options.instructionLocale, "/source_f46b59034152cc1cbcca003d", '从新会话完整抵达结局且没有未关闭的阻塞问题。')]
           defaultedFields.push(`humanSessions[${index}].passCriteria<-human-session-contract`)
         }
         return [item]
@@ -2343,7 +2344,7 @@ export function legalizeProductionModelProtocolDefaultsV1(
         ].filter((value): value is string => typeof value === 'string').join('\n')
         if (assignedTitle && !actionSurface.includes(assignedTitle)
           && typeof stageRecord.objective === 'string' && stageRecord.objective.trim()) {
-          stageRecord.objective = `在${assignedTitle}，${stageRecord.objective.trim()}`
+          stageRecord.objective = ((sfDefaultP0,sfDefaultP1) => sfDefaultSourceText(options.instructionLocale, "/source_db9f67988878cedba46a466c", `在${sfDefaultP0}，${sfDefaultP1}`, {p0:sfDefaultP0,p1:sfDefaultP1}))(assignedTitle,stageRecord.objective.trim())
           defaultedFields.push(
             `entries[${index}].stages[${stageIndex}].objective<-frozen-location-anchor`,
           )
@@ -7166,6 +7167,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
     input.task.taskKey, input.contextText, parsedRaw, input.authorDraftJson ? 'author-draft' : 'model',
   )
   const legalized = legalizeProductionModelProtocolDefaultsV1(input.task.taskKey, repairMergedRaw, {
+    instructionLocale,
     narrativeStatePolicy: options.brief.intent.productType === 'text-adventure'
       ? 'empty-unregistered'
       : 'preserve-validated',

@@ -1563,6 +1563,12 @@ test('source label readers keep shared coverage and do not add per-language busi
   }
 })
 
+test('production defaults use one shared resource and protocol check', () => {
+  for (const file of ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts', 'i18n/translations.json']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-production-protocol-defaults.test.ts'), file)
+  }
+})
+
 test('render helper caption changes select their actual form display check', () => {
   for (const file of ['src/components/ai-town/AuthorSettings.tsx', 'src/components/ttrpg/TtrpgProductionWizard.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-render-helper-captions.test.tsx'))

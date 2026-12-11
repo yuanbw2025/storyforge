@@ -12225,6 +12225,32 @@
       },
       "remaining": "Full source-role reconciliation; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance. No push, merge, deployment or release.",
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "production-protocol-default-copy-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "b454ad0a3",
+      "product": "shared-production",
+      "lifecycle": "product-development;fixed-protocol-default-presentation",
+      "keys": 11,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "existingWorkRewriting": false,
+      "proof": "tests/fixtures/i18n/production-protocol-default-copy-20261211.json",
+      "tests": {
+        "vitestDistinct": 6,
+        "newPureSixLocaleCases": 1,
+        "oldChineseDefaultAndProtocolCases": 5,
+        "nodeRoute": 1,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "modelCalls": 0,
+        "network": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Full source index is still the declared earlier working-copy snapshot. Other instructions/defaults, source roles, clients/player, 42 media and 875 language-rule markers remain.",
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -13283,6 +13309,32 @@
         "foregroundWindows": 0
       },
       "remaining": "Full source-role reconciliation; other fixed instructions/defaults, clients/player, 42 media, 875 language-rule markers and whole-project acceptance. No push, merge, deployment or release.",
+      "wholeProjectAccepted": false
+    },
+    "latestProductionProtocolDefaultCopy": {
+      "id": "production-protocol-default-copy-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "b454ad0a3",
+      "product": "shared-production",
+      "lifecycle": "product-development;fixed-protocol-default-presentation",
+      "keys": 11,
+      "locales": 6,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "existingWorkRewriting": false,
+      "proof": "tests/fixtures/i18n/production-protocol-default-copy-20261211.json",
+      "tests": {
+        "vitestDistinct": 6,
+        "newPureSixLocaleCases": 1,
+        "oldChineseDefaultAndProtocolCases": 5,
+        "nodeRoute": 1,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "modelCalls": 0,
+        "network": 0,
+        "foregroundWindows": 0
+      },
+      "remaining": "Full source index is still the declared earlier working-copy snapshot. Other instructions/defaults, source roles, clients/player, 42 media and 875 language-rule markers remain.",
       "wholeProjectAccepted": false
     }
   }

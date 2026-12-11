@@ -23023,7 +23023,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "f637dbf3d90a38888435294ce484b314dae698b0428d51c91987795a31ed1a6d",
+      "contentHash": "27f9f999bf2c480534c1dbfc837b580abbb21c7084351d3451e89c6e4a63cbfd",
       "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
       "count": 1,
       "category": "machine-contract",
@@ -23040,6 +23040,10 @@
         {
           "path": "tests/fixtures/i18n/current-source-technical-review-20261211.json",
           "sha256": "e7597c731c0b0a22835f21205912efffc78912e9ef602d8c4e2779fef6e8574a"
+        },
+        {
+          "path": "tests/fixtures/i18n/production-protocol-default-copy-20261211.json",
+          "sha256": "ea9438d52d1d188af21fb4ccf55cbc065071078debd98a2fc5afedde3548ff6e"
         }
       ]
     },

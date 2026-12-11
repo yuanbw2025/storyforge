@@ -229,6 +229,7 @@ export function plan(paths, exists = existsSync) {
     || /^src\/lib\/narrative-domain\//.test(path) || /^src\/lib\/world-engine\/narrative-/.test(path)
     || path === 'src/lib/consistency/world-impact.ts')) units.push('tests/regression/R-I18N-forwarded-diagnostics.test.ts')
   if (sourceLabels || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-source-labels.test.ts')
+  if (paths.some(path => ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts', 'i18n/translations.json'].includes(path))) units.push('tests/regression/R-I18N-production-protocol-defaults.test.ts')
   if (registryCaptionSource || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-field-captions.test.ts')
   if (paths.some(path => ['src/i18n/registered-field-captions.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts', 'src/i18n/editor-ui.ts'].includes(path))) units.push('tests/regression/R-I18N-registry-caption-surfaces.test.tsx')
   if (paths.includes('src/lib/editor/registered-text-replacement.ts')) units.push('tests/regression/R-EDITOR6-registered-replacement.test.ts')
