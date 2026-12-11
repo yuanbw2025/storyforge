@@ -36,7 +36,8 @@ const actionEvidence = new WeakMap<TestInfo, {
 }>()
 
 if (mcpActionCoverage) {
-  test.afterEach(async ({}, info) => {
+  test.afterEach(async () => {
+    const info = test.info()
     const coverage = actionEvidence.get(info)
     actionEvidence.delete(info)
     if (!coverage) return
@@ -3353,10 +3354,9 @@ test('MCP imports author-selected manuscripts and exports the latest saved autho
       Blob.prototype.stream = function (this: Blob) {
         if (this.type !== 'text/markdown;charset=utf-8') return stream.call(this)
         Blob.prototype.stream = stream
-        const blob = this
-        return new ReadableStream<Uint8Array>({ async start(controller) {
+        return new ReadableStream<Uint8Array>({ start: async controller => {
           await switchActiveWork(projectId, alternate.id!)
-          controller.enqueue(new Uint8Array(await blob.arrayBuffer()))
+          controller.enqueue(new Uint8Array(await this.arrayBuffer()))
           controller.close()
         } })
       }
