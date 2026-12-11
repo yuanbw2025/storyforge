@@ -93,12 +93,14 @@ function matchScore(input: string, action: AdventureActionDefinition): number {
 export function parseAdventurePlayerCommand(
   input: string,
   actions: AdventureActionAvailability[],
+  displayedCommands: Partial<Record<AdventureSystemCommand, string>> = {},
 ): AdventurePlayerCommandResult {
   const normalized = compact(input.trim())
   if (!normalized) return { kind: 'unknown', suggestions: actions.filter(item => item.available).slice(0, 4).map(item => item.action.label) }
 
   for (const [command, aliases] of Object.entries(SYSTEM_COMMANDS) as Array<[AdventureSystemCommand, string[]]>) {
-    if (aliases.some(alias => compact(alias) === normalized)) return { kind: 'system', command }
+    if (aliases.some(alias => compact(alias) === normalized)
+      || displayedCommands[command] && compact(displayedCommands[command]) === normalized) return { kind: 'system', command }
   }
 
   if (/^\d+$/.test(normalized)) {

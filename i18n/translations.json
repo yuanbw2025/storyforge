@@ -849531,6 +849531,26 @@
       "Affinität zu {p0} um {p1} gesunken",
       "Affinità con {p0} diminuita di {p1}",
       "La afinidad con {p0} disminuyó en {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_76237d707f6f956dd7e4fb9d",
+      "你可以直接输入行动，例如“观察{p0}”“询问人物”“前往下一个地点”。也可输入数字执行下方快捷指令，或输入“{p1}、{p2}、{p3}、{p4}、{p5}、{p6}”。",
+      "You can enter an action directly, such as “examine {p0}”, “question a character”, or “go to the next location”. You can also enter a number to run one of the shortcuts below, or type “{p1}”, “{p2}”, “{p3}”, “{p4}”, “{p5}”, or “{p6}”.",
+      "Vous pouvez saisir directement une action, par exemple « observer {p0} », « interroger un personnage » ou « aller au lieu suivant ». Vous pouvez aussi saisir un numéro pour exécuter l’une des commandes rapides ci-dessous, ou taper « {p1} », « {p2} », « {p3} », « {p4} », « {p5} » ou « {p6} ».",
+      "Du kannst direkt eine Aktion eingeben, etwa „{p0} betrachten“, „eine Figur befragen“ oder „zum nächsten Ort gehen“. Du kannst auch eine Zahl eingeben, um einen der Schnellbefehle unten auszuführen, oder „{p1}“, „{p2}“, „{p3}“, „{p4}“, „{p5}“ oder „{p6}“ eingeben.",
+      "Puoi digitare direttamente un’azione, come «osserva {p0}», «fai domande a un personaggio» o «vai al luogo successivo». Puoi anche digitare un numero per eseguire uno dei comandi rapidi qui sotto, oppure digitare «{p1}», «{p2}», «{p3}», «{p4}», «{p5}» o «{p6}».",
+      "Puedes escribir directamente una acción, como «observa {p0}», «pregunta a un personaje» o «ve a la siguiente ubicación». También puedes introducir un número para ejecutar uno de los comandos rápidos de abajo, o escribir «{p1}», «{p2}», «{p3}», «{p4}», «{p5}» o «{p6}»."
+    ],
+    [
+      "domain:project-source",
+      "/source_52c8150fb9a80d500b3ef65c",
+      "当前没有可执行的行动。输入“{p0}”或“{p1}”检查进度。",
+      "No actions are currently available. Enter “{p0}” or “{p1}” to check your progress.",
+      "Aucune action n’est disponible pour le moment. Saisissez « {p0} » ou « {p1} » pour consulter votre progression.",
+      "Derzeit sind keine Aktionen verfügbar. Gib „{p0}“ oder „{p1}“ ein, um deinen Fortschritt zu prüfen.",
+      "Al momento non ci sono azioni disponibili. Digita «{p0}» o «{p1}» per controllare i progressi.",
+      "No hay acciones disponibles en este momento. Escribe «{p0}» o «{p1}» para consultar tu progreso."
     ]
   ]
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfPlayerText, captureProjectCopyParameter as sfPlayerParameter, type ProjectCopyFragment as PlayerCopyFragment } from "../../i18n/project-copy-value"
 import { textOpenWorldPlayerIssueFieldCopyV1 } from '../../i18n/open-world-player-errors.generated'
 import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { renderProjectUiMessage } from '../../i18n/project-message-state'
@@ -56,9 +57,9 @@ type ExecuteResult =
 interface PendingConfirmation {
   sessionKey: string | number
   request: TextOpenWorldPlayerCraftingEconomyExecuteRequestV1
-  heading: string
-  summary: string[]
-  submitLabel: string
+  heading: string | PlayerCopyFragment
+  summary: Array<string | PlayerCopyFragment>
+  submitLabel: string | PlayerCopyFragment
 }
 
 interface RequestOutcome {
@@ -108,10 +109,10 @@ function publicError(error: unknown): string | ProjectCopyFragment {
     error,
     surface: 'runtime-operation',
   })
-  if (issue?.code === 'TOW-PLAYER-STALE') return '交易状态已变化，请重新确认。'
-  if (issue?.code === 'TOW-PLAYER-UNKNOWN-RESULT') return '上一项交易结果尚未确认，请先核对当前存档。'
+  if (issue?.code === 'TOW-PLAYER-STALE') return new SfPlayerText("/source_ea0aec5e94ac259c4960536a", '交易状态已变化，请重新确认。')
+  if (issue?.code === 'TOW-PLAYER-UNKNOWN-RESULT') return new SfPlayerText("/source_5a116887f85e74316d57fb07", '上一项交易结果尚未确认，请先核对当前存档。')
   if (issue?.state === 'blocking-error') return textOpenWorldPlayerIssueFieldCopyV1(issue, 'message')
-  return '请求未能完成，请确认当前状态后重试。'
+  return new SfPlayerText("/source_47d468592b7354da0a2e3f9a", '请求未能完成，请确认当前状态后重试。')
 }
 
 function unavailableText(reasons: Array<{ message: string }>): string {
@@ -252,7 +253,7 @@ function ConfirmationDialog(props: {
         <div>
           <small className="text-[9px] tracking-wide text-warning"><SfProjectMessage id="/source_6c4e75250fc7db5635f33dc1" /></small>
           <h2 id="text-open-world-crafting-economy-confirm-title" className="mt-1 font-serif text-xl">
-            {props.confirmation.heading}
+            {renderProjectUiMessage(props.confirmation.heading)()}
           </h2>
         </div>
         <button
@@ -266,7 +267,7 @@ function ConfirmationDialog(props: {
         </button>
       </header>
       <ul id="text-open-world-crafting-economy-confirm-summary" className="mt-4 grid gap-2 rounded border border-border/70 bg-bg-base/60 p-3 text-xs">
-        {props.confirmation.summary.map((line, index) => <li key={index}>{line}</li>)}
+        {props.confirmation.summary.map((line, index) => <li key={index}>{renderProjectUiMessage(line)()}</li>)}
       </ul>
       <p className="mt-3 text-[10px] leading-5 text-text-muted">
         <SfProjectMessage id="/source_5a400fe180564ef168f2925f" /></p>
@@ -284,7 +285,7 @@ function ConfirmationDialog(props: {
           onClick={props.onConfirm}
           data-testid="text-open-world-crafting-economy-confirm-submit"
           className="min-h-10 rounded bg-accent px-4 py-2 text-xs text-white disabled:cursor-not-allowed disabled:opacity-45"
-        >{props.busy ? <SfProjectMessage2 id="/source_18931020ad52e63a09e01c7e" /> : props.confirmation.submitLabel}</button>
+        >{props.busy ? <SfProjectMessage2 id="/source_18931020ad52e63a09e01c7e" /> : renderProjectUiMessage(props.confirmation.submitLabel)()}</button>
       </div>
     </div>
   </section>
@@ -404,15 +405,15 @@ export default function TextOpenWorldCraftingEconomyPanel(
     label: string
     count: number
   }> = [
-    { kind: 'all', label: '全部', count: props.projection.crafting.learnedRecipes.length },
+    { kind: 'all', label: getSfHelperCopy().text("/source_d1be592b3d51d16781c3dee9"), count: props.projection.crafting.learnedRecipes.length },
     {
       kind: 'available',
-      label: '可制作',
+      label: getSfHelperCopy().text("/source_643fd70eccf4284fe537e2ad"),
       count: props.projection.crafting.learnedRecipes.filter(entry => entry.available).length,
     },
     {
       kind: 'materials-insufficient',
-      label: '材料不足',
+      label: getSfHelperCopy().text("/source_ee99da5f8a5cf2e48a3e0910"),
       count: props.projection.crafting.learnedRecipes.filter(entry => (
         entry.unavailableReasons.some(reason => reason.code === 'materials-insufficient')
       )).length,
@@ -452,7 +453,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
         sessionKey: props.sessionKey,
         request: pending.request,
         receipt: null,
-        error: '游戏状态已经变化，请重新选择数量并确认。',
+        error: new SfPlayerText("/source_636600911ec13f231349b746", '游戏状态已经变化，请重新选择数量并确认。'),
       })
       return
     }
@@ -489,7 +490,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
           receipt: requestsEqual(receipt.request, request) ? receipt : null,
           error: requestsEqual(receipt.request, request)
             ? null
-            : '返回结果不属于本次请求，已停止显示。',
+            : new SfPlayerText("/source_6a2d0acf6639ccb7b2929205", '返回结果不属于本次请求，已停止显示。'),
         })
       })
       .catch(error => {
@@ -767,13 +768,13 @@ export default function TextOpenWorldCraftingEconomyPanel(
               }
               openConfirmation(event, {
                 request,
-                heading: `确认制作“${recipe.title}”`,
-                submitLabel: '确认制作',
+                heading: ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_e020c342b5ad4d214d680132", `确认制作“${sfPlayerP0}”`, {p0:sfPlayerP0}))(sfPlayerParameter(recipe.title)),
+                submitLabel: new SfPlayerText("/source_3e26949400a74a3e1c0ccbd6", '确认制作'),
                 summary: [
-                  `数量：${effectiveQuantity} 份`,
-                  `产物：${recipe.outputs.map(output => `${output.title} ×${output.quantity * effectiveQuantity}`).join('、')}`,
-                  `材料：${recipe.ingredients.map(ingredient => `${ingredient.title} ×${ingredient.requiredQuantity * effectiveQuantity}`).join('、') || '无'}`,
-                  `耗时：${recipe.timeCostMinutes * effectiveQuantity} 分钟`,
+                  ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_579c2771f29b95d2d616c8a5", `数量：${sfPlayerP0} 份`, {p0:sfPlayerP0}))(sfPlayerParameter(effectiveQuantity)),
+                  ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_0969eb05579273a425e0f20a", `产物：${sfPlayerP0}`, {p0:sfPlayerP0}))(sfPlayerParameter(recipe.outputs.map(output => `${output.title} ×${output.quantity * effectiveQuantity}`).join('、'))),
+                  ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_85fa3850035c978c1ae9a69f", `材料：${sfPlayerP0}`, {p0:sfPlayerP0}))(sfPlayerParameter(recipe.ingredients.map(ingredient => `${ingredient.title} ×${ingredient.requiredQuantity * effectiveQuantity}`).join('、') || new SfPlayerText("/source_0193b9e6f777d7fa3d073be9", '无'))),
+                  ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_eb2710b5e26603c488bdadbe", `耗时：${sfPlayerP0} 分钟`, {p0:sfPlayerP0}))(sfPlayerParameter(recipe.timeCostMinutes * effectiveQuantity)),
                 ],
               })
             }}
@@ -888,7 +889,7 @@ export default function TextOpenWorldCraftingEconomyPanel(
             </div>}
             <div className="mt-4 grid gap-3">
               <QuantityControl
-                label={tradeView === 'buy' ? '买入' : '卖出'}
+                label={tradeView === 'buy' ? getSfHelperCopy().text("/source_a1557ec3b0779ac2d5b7b7da") : getSfHelperCopy().text("/source_fb28ba14091d4ffa528d7035")}
                 value={effectiveQuantity}
                 maximum={tradeItem.maximumQuantity}
                 disabled={actionBusy || !vendor.available || !tradeItem.available || !tradeItem.action?.available || tradeItem.unitPrice == null || props.projection.compatibility.economyReadOnly}
@@ -916,17 +917,17 @@ export default function TextOpenWorldCraftingEconomyPanel(
                   }
                   openConfirmation(event, {
                     request,
-                    heading: `确认${tradeView === 'buy' ? '买入' : '卖出'}“${tradeItem.title}”`,
-                    submitLabel: `确认${tradeView === 'buy' ? '买入' : '卖出'}`,
+                    heading: ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>,sfPlayerP1: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_24e9bb4c526d2fc003fa7ec8", `确认${sfPlayerP0}“${sfPlayerP1}”`, {p0:sfPlayerP0,p1:sfPlayerP1}))(sfPlayerParameter(tradeView === 'buy' ? new SfPlayerText("/source_a1557ec3b0779ac2d5b7b7da", '买入') : new SfPlayerText("/source_fb28ba14091d4ffa528d7035", '卖出')),sfPlayerParameter(tradeItem.title)),
+                    submitLabel: ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_1b1d3b2b93632c7183d93112", `确认${sfPlayerP0}`, {p0:sfPlayerP0}))(sfPlayerParameter(tradeView === 'buy' ? new SfPlayerText("/source_a1557ec3b0779ac2d5b7b7da", '买入') : new SfPlayerText("/source_fb28ba14091d4ffa528d7035", '卖出'))),
                     summary: [
-                      `商店：${vendor.title}（${vendor.merchantName}）`,
-                      `数量：${effectiveQuantity}`,
-                      `商店库存：${tradeItem.stock.label}`,
-                      `当前关系：${vendor.attitude.label}`,
-                      `关系倍率：${relationshipModifier ? `${relationshipModifier.label} ${relationshipModifier.display}` : '本方向无单独关系修正'}`,
-                      `单价：${tradeItem.unitPrice} ${props.projection.currency.label}`,
-                      `总价：${tradeItem.unitPrice * effectiveQuantity} ${props.projection.currency.label}`,
-                      `当前持有：${props.projection.currency.amount} ${props.projection.currency.label}`,
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>,sfPlayerP1: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_8d447a2fff50b2c272e3d785", `商店：${sfPlayerP0}（${sfPlayerP1}）`, {p0:sfPlayerP0,p1:sfPlayerP1}))(sfPlayerParameter(vendor.title),sfPlayerParameter(vendor.merchantName)),
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_ce6d86a9f262c326960d22a0", `数量：${sfPlayerP0}`, {p0:sfPlayerP0}))(sfPlayerParameter(effectiveQuantity)),
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_af72464f2b2f7e485afbd9b7", `商店库存：${sfPlayerP0}`, {p0:sfPlayerP0}))(sfPlayerParameter(tradeItem.stock.label)),
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_b2bc230a83df75cb735bd7b1", `当前关系：${sfPlayerP0}`, {p0:sfPlayerP0}))(sfPlayerParameter(vendor.attitude.label)),
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_7d886743d2a0c173c91c162a", `关系倍率：${sfPlayerP0}`, {p0:sfPlayerP0}))(sfPlayerParameter(relationshipModifier ? `${relationshipModifier.label} ${relationshipModifier.display}` : new SfPlayerText("/source_9c9a659f41044493aa33f114", '本方向无单独关系修正'))),
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>,sfPlayerP1: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_d2ba18ae49479c6d63a479e6", `单价：${sfPlayerP0} ${sfPlayerP1}`, {p0:sfPlayerP0,p1:sfPlayerP1}))(sfPlayerParameter(tradeItem.unitPrice),sfPlayerParameter(props.projection.currency.label)),
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>,sfPlayerP1: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_4bcba95fbb066dede8c8c6ab", `总价：${sfPlayerP0} ${sfPlayerP1}`, {p0:sfPlayerP0,p1:sfPlayerP1}))(sfPlayerParameter(tradeItem.unitPrice * effectiveQuantity),sfPlayerParameter(props.projection.currency.label)),
+                      ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>,sfPlayerP1: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_be1f309b49c60c10c8f77eba", `当前持有：${sfPlayerP0} ${sfPlayerP1}`, {p0:sfPlayerP0,p1:sfPlayerP1}))(sfPlayerParameter(props.projection.currency.amount),sfPlayerParameter(props.projection.currency.label)),
                     ],
                   })
                 }}

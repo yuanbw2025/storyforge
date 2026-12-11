@@ -1,0 +1,1217 @@
+{
+  "schema": "storyforge.i18n.player-console-confirmations.v1",
+  "baseCommit": "71b95eeb877ceb3318543206eaa285c11acc8f19",
+  "status": "complete-within-recorded-batch-only",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "f7e9f8e23bfb2fa6598be8f147a59a47d04d5ea4e85d6cacc9dfae67308a6436",
+    "rows": 78033,
+    "cells": 468198,
+    "oldCellsRetained": 468186,
+    "addedFullFrameCells": 12,
+    "missingTranslationCells": 0,
+    "catalogDifferences": 0
+  },
+  "sourceRolesResolved": 100,
+  "addedNativeCommandLabelReadSites": 7,
+  "existingKeysAndNewFrames": 99,
+  "sixLocaleControlCells": 594,
+  "sourceBindings": [
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "before": "6f7f822f06c82824e1a8be520964c3365fddb5041d100adf9442852510e16af4",
+      "after": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "bindings": [
+        {
+          "start": 4153,
+          "end": 4158,
+          "line": 105,
+          "key": "/source_308d62ba2360e3484962e916",
+          "mode": "value"
+        },
+        {
+          "start": 4171,
+          "end": 4176,
+          "line": 105,
+          "key": "/source_ae47da87f93440fc473b609b",
+          "mode": "value"
+        },
+        {
+          "start": 4186,
+          "end": 4191,
+          "line": 105,
+          "key": "/source_dc9591e56d502b436c29bdd2",
+          "mode": "value"
+        },
+        {
+          "start": 4204,
+          "end": 4209,
+          "line": 105,
+          "key": "/source_33d8af75535e9295398dd96d",
+          "reference": [
+            "domain:product-production",
+            "/completed36"
+          ],
+          "mode": "value"
+        },
+        {
+          "start": 4219,
+          "end": 4224,
+          "line": 105,
+          "key": "/source_7e9ef4d39655399e914a443b",
+          "mode": "value"
+        },
+        {
+          "start": 4289,
+          "end": 4295,
+          "line": 111,
+          "key": "/source_0b95b54ec517f20732f38559",
+          "mode": "value"
+        },
+        {
+          "start": 4303,
+          "end": 4309,
+          "line": 111,
+          "key": "/source_0d6bd4839248f0b6834ac7ca",
+          "mode": "value"
+        },
+        {
+          "start": 4319,
+          "end": 4324,
+          "line": 111,
+          "key": "/source_f7ccd74dafa4ab74f19672a6",
+          "mode": "value"
+        },
+        {
+          "start": 4332,
+          "end": 4338,
+          "line": 111,
+          "key": "/source_26f8bab12774ef29e6ddecef",
+          "mode": "value"
+        },
+        {
+          "start": 4349,
+          "end": 4355,
+          "line": 112,
+          "key": "/source_db2ba2cef35f7a89106c8648",
+          "mode": "value"
+        },
+        {
+          "start": 4368,
+          "end": 4374,
+          "line": 112,
+          "key": "/source_cf1d63ca0674fa846ff876e3",
+          "mode": "value"
+        },
+        {
+          "start": 4384,
+          "end": 4389,
+          "line": 112,
+          "key": "/source_d7d7dc7675edc36e62e14ff1",
+          "mode": "value"
+        },
+        {
+          "start": 4399,
+          "end": 4404,
+          "line": 112,
+          "key": "/source_e98071919732ddc548228e2b",
+          "mode": "value"
+        },
+        {
+          "start": 4414,
+          "end": 4418,
+          "line": 113,
+          "key": "/source_7af33ef9444a32d30b79e075",
+          "mode": "value"
+        },
+        {
+          "start": 4433,
+          "end": 4439,
+          "line": 113,
+          "key": "/source_f4e4973dfd759335ed51948a",
+          "mode": "value"
+        },
+        {
+          "start": 4456,
+          "end": 4462,
+          "line": 113,
+          "key": "/source_1a324ed4c63267c9eff391c6",
+          "mode": "value"
+        },
+        {
+          "start": 4476,
+          "end": 4480,
+          "line": 113,
+          "key": "/source_c2a6d9504eb3103e8e070a66",
+          "mode": "value"
+        },
+        {
+          "start": 4490,
+          "end": 4496,
+          "line": 114,
+          "key": "/source_75ddbf814769c8db6b017735",
+          "mode": "value"
+        },
+        {
+          "start": 4504,
+          "end": 4509,
+          "line": 114,
+          "key": "/source_06058b2f3e3de5e41556301d",
+          "mode": "value"
+        },
+        {
+          "start": 4517,
+          "end": 4523,
+          "line": 114,
+          "key": "/source_ff0ca521ba08975305859f1c",
+          "mode": "value"
+        },
+        {
+          "start": 4533,
+          "end": 4540,
+          "line": 114,
+          "key": "/source_d7432a39e4b2375ef8e78722",
+          "mode": "value"
+        },
+        {
+          "start": 4550,
+          "end": 4554,
+          "line": 115,
+          "key": "/source_86e7ba554eed12a0b30fa1c7",
+          "mode": "value"
+        },
+        {
+          "start": 4570,
+          "end": 4576,
+          "line": 115,
+          "key": "/source_599ecf4ab33edb15a2f8320a",
+          "mode": "value"
+        },
+        {
+          "start": 4587,
+          "end": 4591,
+          "line": 115,
+          "key": "/source_f262badacb76ab43faaefdb3",
+          "mode": "value"
+        },
+        {
+          "start": 4602,
+          "end": 4606,
+          "line": 115,
+          "key": "/source_ff1d8cb95582c06ebf6b8ba4",
+          "mode": "value"
+        },
+        {
+          "start": 4618,
+          "end": 4622,
+          "line": 116,
+          "key": "/source_132411ba41da7354ea72dc84",
+          "mode": "value"
+        },
+        {
+          "start": 4633,
+          "end": 4637,
+          "line": 116,
+          "key": "/source_7be26791835e9622f9be593c",
+          "mode": "value"
+        },
+        {
+          "start": 4648,
+          "end": 4652,
+          "line": 116,
+          "key": "/source_d15e59749f17c37c3c952996",
+          "mode": "value"
+        },
+        {
+          "start": 4664,
+          "end": 4668,
+          "line": 116,
+          "key": "/source_67cbf2377909f865ee97e443",
+          "mode": "value"
+        },
+        {
+          "start": 4678,
+          "end": 4683,
+          "line": 116,
+          "key": "/source_ec0a608c206de292892babc1",
+          "mode": "value"
+        },
+        {
+          "start": 5253,
+          "end": 5283,
+          "line": 133,
+          "key": "/source_d38444d26cec6a8eb1305d7a",
+          "mode": "text"
+        },
+        {
+          "start": 9450,
+          "end": 9454,
+          "line": 220,
+          "key": "/source_f63fecd6a525b4704b917704",
+          "reference": [
+            "domain:product-production",
+            "/production599"
+          ],
+          "mode": "text"
+        },
+        {
+          "start": 12500,
+          "end": 12540,
+          "line": 282,
+          "key": "/source_a747f2308e1bf133cafb0f84",
+          "mode": "text"
+        },
+        {
+          "start": 12897,
+          "end": 12903,
+          "line": 288,
+          "key": "/source_b5f7da66552071885256ed21",
+          "mode": "text"
+        },
+        {
+          "start": 12933,
+          "end": 12939,
+          "line": 289,
+          "key": "/source_6c692427ddd763b9bbad97c6",
+          "reference": [
+            "domain:product-production",
+            "/executor554"
+          ],
+          "mode": "text"
+        },
+        {
+          "start": 12972,
+          "end": 12978,
+          "line": 290,
+          "key": "/source_29d4b3415d30d706a99100de",
+          "mode": "text"
+        },
+        {
+          "start": 23929,
+          "end": 23945,
+          "line": 468,
+          "key": "/source_82bb9067b4892733222bff96",
+          "mode": "text"
+        },
+        {
+          "start": 29516,
+          "end": 29525,
+          "line": 576,
+          "key": "/source_74f06dac8c6d4425f9275c23",
+          "mode": "value"
+        },
+        {
+          "start": 29561,
+          "end": 29649,
+          "line": 577,
+          "key": "/source_95c97b282a14e52116946df2",
+          "mode": "value",
+          "replacementKey": "/source_76237d707f6f956dd7e4fb9d"
+        },
+        {
+          "start": 30050,
+          "end": 30150,
+          "line": 581,
+          "key": "/source_5ffc621ca64a7d8c6b8759ff",
+          "mode": "value"
+        },
+        {
+          "start": 30088,
+          "end": 30096,
+          "line": 581,
+          "key": "/source_eb58a45eadf4ef486c4a6139",
+          "mode": "value"
+        },
+        {
+          "start": 30113,
+          "end": 30134,
+          "line": 581,
+          "key": "/source_c71bb41111ab9a8f00e74702",
+          "mode": "value"
+        },
+        {
+          "start": 30137,
+          "end": 30148,
+          "line": 581,
+          "key": "/source_ba776a90bdccc5d36bca4d7b",
+          "mode": "value"
+        },
+        {
+          "start": 30224,
+          "end": 30435,
+          "line": 584,
+          "key": "/source_3cf464a7516ff453070ca2cf",
+          "mode": "value"
+        },
+        {
+          "start": 30407,
+          "end": 30414,
+          "line": 584,
+          "key": "/source_c9e2c95a15555924f773cc01",
+          "mode": "value"
+        },
+        {
+          "start": 30444,
+          "end": 30474,
+          "line": 585,
+          "key": "/source_b4e5f811a63a1ec7f6e175b6",
+          "mode": "value"
+        },
+        {
+          "start": 30512,
+          "end": 30698,
+          "line": 586,
+          "key": "/source_34ba4f83a5b73de62f24a24d",
+          "mode": "value"
+        },
+        {
+          "start": 30658,
+          "end": 30677,
+          "line": 586,
+          "key": "/source_5c7466d407638bfd19017e34",
+          "mode": "value"
+        },
+        {
+          "start": 31103,
+          "end": 31112,
+          "line": 591,
+          "key": "/source_8bd7ac70166122c30ee4ad70",
+          "mode": "value"
+        },
+        {
+          "start": 31171,
+          "end": 31260,
+          "line": 592,
+          "key": "/source_8b28597dd4a0af142aaa1907",
+          "mode": "value"
+        },
+        {
+          "start": 31263,
+          "end": 31280,
+          "line": 592,
+          "key": "/source_e73f12ddc9b5e6e31f3f6635",
+          "mode": "value"
+        },
+        {
+          "start": 31314,
+          "end": 31350,
+          "line": 594,
+          "key": "/source_0dc7bc3ae29ee0c8342e89ff",
+          "mode": "value"
+        },
+        {
+          "start": 31642,
+          "end": 31656,
+          "line": 602,
+          "key": "/source_4bc1ec07d180ffce734984a2",
+          "mode": "value"
+        },
+        {
+          "start": 32541,
+          "end": 32555,
+          "line": 624,
+          "key": "/source_4bc1ec07d180ffce734984a2",
+          "mode": "value"
+        },
+        {
+          "start": 32714,
+          "end": 32755,
+          "line": 631,
+          "key": "/source_336fec0015330901acbb54d8",
+          "mode": "value"
+        },
+        {
+          "start": 32941,
+          "end": 32992,
+          "line": 638,
+          "key": "/source_c356674be94cfd9b0f4d4a28",
+          "mode": "value"
+        },
+        {
+          "start": 33003,
+          "end": 33032,
+          "line": 639,
+          "key": "/source_b56ff231f9459964abe91e3d",
+          "mode": "value",
+          "replacementKey": "/source_52c8150fb9a80d500b3ef65c"
+        },
+        {
+          "start": 52297,
+          "end": 52301,
+          "line": 794,
+          "key": "/source_f63fecd6a525b4704b917704",
+          "reference": [
+            "domain:product-production",
+            "/production599"
+          ],
+          "mode": "text"
+        },
+        {
+          "start": 52318,
+          "end": 52324,
+          "line": 794,
+          "key": "/source_f0b22db4e2d8ac1767331e0c",
+          "reference": [
+            "domain:character-ui",
+            "/relationships"
+          ],
+          "mode": "text"
+        },
+        {
+          "start": 53098,
+          "end": 53104,
+          "line": 794,
+          "key": "/source_f0b22db4e2d8ac1767331e0c",
+          "reference": [
+            "domain:character-ui",
+            "/relationships"
+          ],
+          "mode": "text"
+        },
+        {
+          "start": 63828,
+          "end": 63834,
+          "line": 834,
+          "key": "/source_3db5511544a2f34a62002958",
+          "mode": "text"
+        },
+        {
+          "start": 64063,
+          "end": 64121,
+          "line": 838,
+          "key": "/source_4940d614c40ce5232fdd2f3f",
+          "mode": "text"
+        },
+        {
+          "start": 64446,
+          "end": 64470,
+          "line": 842,
+          "key": "/source_d11e39edf7d8aa95150bf324",
+          "mode": "text"
+        },
+        {
+          "start": 64473,
+          "end": 64478,
+          "line": 842,
+          "key": "/source_18170ddaa10a86cd2aa9b3a6",
+          "mode": "text"
+        },
+        {
+          "start": 64943,
+          "end": 64950,
+          "line": 849,
+          "key": "/source_863ee4f5f0f7edb9cd9b1b41",
+          "mode": "text"
+        },
+        {
+          "start": 65022,
+          "end": 65052,
+          "line": 851,
+          "key": "/source_8974b0cab4886476a978f2d9",
+          "mode": "text"
+        },
+        {
+          "start": 65108,
+          "end": 65117,
+          "line": 853,
+          "key": "/source_da230b52e711fa5e575ddb78",
+          "mode": "text"
+        },
+        {
+          "start": 65762,
+          "end": 65791,
+          "line": 862,
+          "key": "/source_4e122cdb1ea0761c4a57f830",
+          "mode": "text"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+      "before": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4",
+      "after": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578",
+      "bindings": [
+        {
+          "start": 4362,
+          "end": 4378,
+          "line": 111,
+          "key": "/source_ea0aec5e94ac259c4960536a",
+          "mode": "value"
+        },
+        {
+          "start": 4437,
+          "end": 4460,
+          "line": 112,
+          "key": "/source_5a116887f85e74316d57fb07",
+          "mode": "value"
+        },
+        {
+          "start": 4572,
+          "end": 4592,
+          "line": 114,
+          "key": "/source_47d468592b7354da0a2e3f9a",
+          "mode": "value"
+        },
+        {
+          "start": 18242,
+          "end": 18246,
+          "line": 407,
+          "key": "/source_d1be592b3d51d16781c3dee9",
+          "reference": [
+            "domain:character-ui",
+            "/all"
+          ],
+          "mode": "text"
+        },
+        {
+          "start": 18350,
+          "end": 18355,
+          "line": 410,
+          "key": "/source_643fd70eccf4284fe537e2ad",
+          "mode": "text"
+        },
+        {
+          "start": 18516,
+          "end": 18522,
+          "line": 415,
+          "key": "/source_ee99da5f8a5cf2e48a3e0910",
+          "mode": "text"
+        },
+        {
+          "start": 19843,
+          "end": 19865,
+          "line": 455,
+          "key": "/source_636600911ec13f231349b746",
+          "mode": "value"
+        },
+        {
+          "start": 20972,
+          "end": 20992,
+          "line": 492,
+          "key": "/source_6a2d0acf6639ccb7b2929205",
+          "mode": "value"
+        },
+        {
+          "start": 37980,
+          "end": 38003,
+          "line": 770,
+          "key": "/source_e020c342b5ad4d214d680132",
+          "mode": "value"
+        },
+        {
+          "start": 38034,
+          "end": 38040,
+          "line": 771,
+          "key": "/source_3e26949400a74a3e1c0ccbd6",
+          "mode": "value"
+        },
+        {
+          "start": 38087,
+          "end": 38114,
+          "line": 773,
+          "key": "/source_579c2771f29b95d2d616c8a5",
+          "mode": "value"
+        },
+        {
+          "start": 38134,
+          "end": 38239,
+          "line": 774,
+          "key": "/source_0969eb05579273a425e0f20a",
+          "mode": "value"
+        },
+        {
+          "start": 38259,
+          "end": 38395,
+          "line": 775,
+          "key": "/source_85fa3850035c978c1ae9a69f",
+          "mode": "value"
+        },
+        {
+          "start": 38390,
+          "end": 38393,
+          "line": 775,
+          "key": "/source_0193b9e6f777d7fa3d073be9",
+          "reference": [
+            "domain:product-production",
+            "/production534"
+          ],
+          "mode": "value"
+        },
+        {
+          "start": 38415,
+          "end": 38468,
+          "line": 776,
+          "key": "/source_eb2710b5e26603c488bdadbe",
+          "mode": "value"
+        },
+        {
+          "start": 48559,
+          "end": 48563,
+          "line": 891,
+          "key": "/source_a1557ec3b0779ac2d5b7b7da",
+          "mode": "text"
+        },
+        {
+          "start": 48566,
+          "end": 48570,
+          "line": 891,
+          "key": "/source_fb28ba14091d4ffa528d7035",
+          "mode": "text"
+        },
+        {
+          "start": 50450,
+          "end": 50510,
+          "line": 919,
+          "key": "/source_24e9bb4c526d2fc003fa7ec8",
+          "mode": "value"
+        },
+        {
+          "start": 50477,
+          "end": 50481,
+          "line": 919,
+          "key": "/source_a1557ec3b0779ac2d5b7b7da",
+          "mode": "value"
+        },
+        {
+          "start": 50484,
+          "end": 50488,
+          "line": 919,
+          "key": "/source_fb28ba14091d4ffa528d7035",
+          "mode": "value"
+        },
+        {
+          "start": 50545,
+          "end": 50585,
+          "line": 920,
+          "key": "/source_1b1d3b2b93632c7183d93112",
+          "reference": [
+            "domain:comic-ui",
+            "/msg_16fc57e5da"
+          ],
+          "mode": "value"
+        },
+        {
+          "start": 50572,
+          "end": 50576,
+          "line": 920,
+          "key": "/source_a1557ec3b0779ac2d5b7b7da",
+          "mode": "value"
+        },
+        {
+          "start": 50579,
+          "end": 50583,
+          "line": 920,
+          "key": "/source_fb28ba14091d4ffa528d7035",
+          "mode": "value"
+        },
+        {
+          "start": 50640,
+          "end": 50684,
+          "line": 922,
+          "key": "/source_8d447a2fff50b2c272e3d785",
+          "mode": "value"
+        },
+        {
+          "start": 50708,
+          "end": 50733,
+          "line": 923,
+          "key": "/source_ce6d86a9f262c326960d22a0",
+          "mode": "value"
+        },
+        {
+          "start": 50757,
+          "end": 50788,
+          "line": 924,
+          "key": "/source_af72464f2b2f7e485afbd9b7",
+          "mode": "value"
+        },
+        {
+          "start": 50812,
+          "end": 50843,
+          "line": 925,
+          "key": "/source_b2bc230a83df75cb735bd7b1",
+          "mode": "value"
+        },
+        {
+          "start": 50867,
+          "end": 50978,
+          "line": 926,
+          "key": "/source_7d886743d2a0c173c91c162a",
+          "mode": "value"
+        },
+        {
+          "start": 50964,
+          "end": 50976,
+          "line": 926,
+          "key": "/source_9c9a659f41044493aa33f114",
+          "mode": "value"
+        },
+        {
+          "start": 51002,
+          "end": 51064,
+          "line": 927,
+          "key": "/source_d2ba18ae49479c6d63a479e6",
+          "mode": "value"
+        },
+        {
+          "start": 51088,
+          "end": 51170,
+          "line": 928,
+          "key": "/source_4bcba95fbb066dede8c8c6ab",
+          "mode": "value"
+        },
+        {
+          "start": 51194,
+          "end": 51271,
+          "line": 929,
+          "key": "/source_be1f309b49c60c10c8f77eba",
+          "mode": "value"
+        }
+      ]
+    }
+  ],
+  "commandRows": {
+    "newKeys": [
+      "/source_76237d707f6f956dd7e4fb9d",
+      "/source_52c8150fb9a80d500b3ef65c"
+    ],
+    "labels": {
+      "help": [
+        "/source_a57cfcb8428da4085ea1de04",
+        "帮助"
+      ],
+      "status": [
+        "/source_e0a17c9963046f3ca48d2f61",
+        "状态"
+      ],
+      "inventory": [
+        "/source_015845346aa9dc94f515bee8",
+        "背包"
+      ],
+      "skills": [
+        "/source_99aea2f9131ad6dad0e5f8ee",
+        "技能"
+      ],
+      "quests": [
+        "/source_f63fecd6a525b4704b917704",
+        "任务"
+      ],
+      "history": [
+        "/source_9fad24e2c377ee89a4eafece",
+        "记录"
+      ],
+      "saves": [
+        "/source_c73a6774d91ca0f610a2d634",
+        "存档"
+      ]
+    },
+    "oldCellsPreserved": true,
+    "manualFullFrames": 12,
+    "source": "Single master table; command identities stay in the parser, visible names are passed by the current UI."
+  },
+  "commandVerification": {
+    "baseRows": 78031,
+    "masterRows": 78033,
+    "oldCellsRetained": 468186,
+    "newCells": 12,
+    "aliasChecks": 42,
+    "frameChecks": 12,
+    "legacyChecks": 72,
+    "authorValuesUnchanged": true,
+    "modelCalls": 0
+  },
+  "currentSourceFiles": [
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "0291535f3c027010474e2ca0899b122cbc51346a9a324be0c24ea262b2613f24"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "708f63e6258ffff3285c2aae659685c29caa7c3646c890f156bfe04c7515767d"
+    },
+    {
+      "path": "src/components/text-game/AdventureGamePlayer.tsx",
+      "sha256": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
+      "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
+    },
+    {
+      "path": "src/i18n/project-copy-player/catalog.json",
+      "sha256": "08b36d4433d74be3369aa90ee7456a7012083e952b19f62411e6b402d0597c91"
+    },
+    {
+      "path": "src/i18n/project-copy-player/de/5.json",
+      "sha256": "e9d405e905eff29a362cf11b6898c434ff45dbdf130ae12b185a3cecc09f3de5"
+    },
+    {
+      "path": "src/i18n/project-copy-player/de/7.json",
+      "sha256": "99906625fdfaea434c401c8e0ac2a15cbbada588fdf2e8f998d51461c15144dc"
+    },
+    {
+      "path": "src/i18n/project-copy-player/de/9.json",
+      "sha256": "28ba108f515e9a3c21a3da6248d5cba4b2e04a6ccd5fd60c99263802ff3f1461"
+    },
+    {
+      "path": "src/i18n/project-copy-player/de/b.json",
+      "sha256": "5d9d7aed108d91c16f2f44b3cc668cbaff82a2cbfbd27d32e8611e5b1e11f6ce"
+    },
+    {
+      "path": "src/i18n/project-copy-player/de/f.json",
+      "sha256": "947685cf9f2ad3ae29e95688d2090d05b34a1de6b3b9b6bac16e5151d39e8d1c"
+    },
+    {
+      "path": "src/i18n/project-copy-player/en/5.json",
+      "sha256": "420a0d8779af0bc4c99a3dba200a825cc06e9d21364a25e13ec38613ac16022b"
+    },
+    {
+      "path": "src/i18n/project-copy-player/en/7.json",
+      "sha256": "4a3ffe23c34a462b03a72a07100fcc4a9b501f3e19c128cb0d31b11f2960a436"
+    },
+    {
+      "path": "src/i18n/project-copy-player/en/9.json",
+      "sha256": "282de1ca058708fbb0a92e0d0d3d2183e89979cccd34e6c8dc93f9f7d00fa973"
+    },
+    {
+      "path": "src/i18n/project-copy-player/en/b.json",
+      "sha256": "8da10c328eb6a0aca2d3964d3f9caf912d1dfd83043fe3935ec3b0d3aa1cc0ca"
+    },
+    {
+      "path": "src/i18n/project-copy-player/en/f.json",
+      "sha256": "11344b12540d58e3872e2974793187ab181765ba1b634f5d3ba7947cf06cebfb"
+    },
+    {
+      "path": "src/i18n/project-copy-player/es/5.json",
+      "sha256": "9f64238836ba49e0619219b6b3781f723b941cc0a643480a5fbff007ee5b578a"
+    },
+    {
+      "path": "src/i18n/project-copy-player/es/7.json",
+      "sha256": "f8795d7bc07624c9d25617a3bc07d5cab72bb198ceb63fac12e79ad360771c4a"
+    },
+    {
+      "path": "src/i18n/project-copy-player/es/9.json",
+      "sha256": "aa8a97593d34fe8dfca57468fef2b027a642e3fe304ae54bbe55307533d27d03"
+    },
+    {
+      "path": "src/i18n/project-copy-player/es/b.json",
+      "sha256": "28bda3407be7d3f4085995c0c1cc1ffcb92e840383de034aada9ae6579944b13"
+    },
+    {
+      "path": "src/i18n/project-copy-player/es/f.json",
+      "sha256": "e0e9f2c29cafc745513369b35c17a08ab5b31803dfe06f8fac3a943869572ea6"
+    },
+    {
+      "path": "src/i18n/project-copy-player/fr/5.json",
+      "sha256": "5cdef78b5cc958b67b1d6382fd3dff83247a2fa4d5c5b5195be238830b917f40"
+    },
+    {
+      "path": "src/i18n/project-copy-player/fr/7.json",
+      "sha256": "fa3fd56013788ddc1cf32d362e41f0e37f8103f99582a63e333a78cda9648615"
+    },
+    {
+      "path": "src/i18n/project-copy-player/fr/9.json",
+      "sha256": "6acb229109c56254ffa48cf43e5a97abb31f3d1842a89eba63fc0e37780c1b8d"
+    },
+    {
+      "path": "src/i18n/project-copy-player/fr/b.json",
+      "sha256": "a22d6c6f36c25ab472d130bc038bc9e03adc81badf225beb6ba1384ee563f417"
+    },
+    {
+      "path": "src/i18n/project-copy-player/fr/f.json",
+      "sha256": "7042f176c1ef20a8d773f71469e294d0bae4933debc8032048da8821af98bb90"
+    },
+    {
+      "path": "src/i18n/project-copy-player/it/5.json",
+      "sha256": "2725761df2e2b540b49e5971ab59abf957979a3c642f999e0958ab1e917f0142"
+    },
+    {
+      "path": "src/i18n/project-copy-player/it/7.json",
+      "sha256": "5e118185509530ec0500f8c30e62c1a43bec4066526a0a277ab9740081dc9a5e"
+    },
+    {
+      "path": "src/i18n/project-copy-player/it/9.json",
+      "sha256": "da0655e75f28e6a0a7d01e033fe28b4fc68b07ac2ca42124cea3d8d9d44ebfaf"
+    },
+    {
+      "path": "src/i18n/project-copy-player/it/b.json",
+      "sha256": "b2f8b58e3273ebf038f61fc39119709fb559947927a1e728f416e736e006c0f6"
+    },
+    {
+      "path": "src/i18n/project-copy-player/it/f.json",
+      "sha256": "4c7eaf6f2f71bf4d7fc4affd57054ac6a5912a97805a696e799793afa8140903"
+    },
+    {
+      "path": "src/i18n/project-copy-player/zh-CN/5.json",
+      "sha256": "9dc7f36265b3aa1f8fbdecce8cf3205fc242a44dbc3f39511b61e3f14813b14b"
+    },
+    {
+      "path": "src/i18n/project-copy-player/zh-CN/7.json",
+      "sha256": "27e1032792933f4d8948284462ff3fc8655beeb02b3bd71405c11801d81fbf66"
+    },
+    {
+      "path": "src/i18n/project-copy-player/zh-CN/9.json",
+      "sha256": "9479bc2ee1ee8980dbb08f9c125bdd8198e52cc2899fe839066d4ab19469e368"
+    },
+    {
+      "path": "src/i18n/project-copy-player/zh-CN/b.json",
+      "sha256": "913e0e717f63ebe8dadf6b6b554f469d83bb7e938ccb47f0b260d1727c4e17ba"
+    },
+    {
+      "path": "src/i18n/project-copy-player/zh-CN/f.json",
+      "sha256": "76b34c0232c0084ca7b1df242ee5a396043642d24fd84f5e4a32cc50029d4f38"
+    },
+    {
+      "path": "src/i18n/project-copy/catalog.json",
+      "sha256": "c6773ec514e6b5218c0f61b69b584fa4787fdfaddde09df9e84bfccaf0e36ffe"
+    },
+    {
+      "path": "src/i18n/project-copy/de/0.json",
+      "sha256": "b1ed94a7dfa864bf884d5ea1b79c55ddfacf7574d59d1f4a015af296d2e572e0"
+    },
+    {
+      "path": "src/i18n/project-copy/de/1.json",
+      "sha256": "15496ce304d01a7d8bebebfa9db0d437e1ac8a146fb3a12946b319c3a6741b25"
+    },
+    {
+      "path": "src/i18n/project-copy/de/5.json",
+      "sha256": "59e68456e62dc37fb10cd958feb5bd614cd9b42a47d81a21d6afe5d56df016be"
+    },
+    {
+      "path": "src/i18n/project-copy/de/7.json",
+      "sha256": "f7bcf530d6702ba3d8ac3a71ed44dae97ee9a08def560a04454d1880e5241e47"
+    },
+    {
+      "path": "src/i18n/project-copy/de/9.json",
+      "sha256": "7c604d92783917aac79c40dea2886bf127dfde88a89e86af183dc9f4510fde56"
+    },
+    {
+      "path": "src/i18n/project-copy/de/b.json",
+      "sha256": "45fbf1d07c62d574b6309f6e185c2f7e79d4cd8da9208405070d10a37a75c16e"
+    },
+    {
+      "path": "src/i18n/project-copy/en/0.json",
+      "sha256": "1a2d856263d95c1d0ad93849e605b71a3ac8efadb6e14982dc3c080554e73682"
+    },
+    {
+      "path": "src/i18n/project-copy/en/1.json",
+      "sha256": "f1ee5af709dbde889001bc1063487f8ab69d6495c838f50fbcf90bbf1268f807"
+    },
+    {
+      "path": "src/i18n/project-copy/en/5.json",
+      "sha256": "37334edd92f1b51daa888d1b1643b93deb2eb5d1c098d271f08ddfad478d8659"
+    },
+    {
+      "path": "src/i18n/project-copy/en/7.json",
+      "sha256": "7a6dd1cbbc8f9588e310a961dbd1a03476db6ead53d81b2833d13c0695674ed0"
+    },
+    {
+      "path": "src/i18n/project-copy/en/9.json",
+      "sha256": "1cdbb47567d6079d023c35d80e468ad70af6cd0bf09f6f3113a2f967b1aabd5e"
+    },
+    {
+      "path": "src/i18n/project-copy/en/b.json",
+      "sha256": "bcf3a9ff20889a6214b9c9a2f8444e856d6fd74548014b0c5da499fde9c9321f"
+    },
+    {
+      "path": "src/i18n/project-copy/es/0.json",
+      "sha256": "e9744277517c6fc9580f4183adb5786afcd15f476b97006bd00041d0399f891b"
+    },
+    {
+      "path": "src/i18n/project-copy/es/1.json",
+      "sha256": "7dadcc3f120447d2d895f98bc91425c9aaa8554b2767436c7f8df3153c9f87e7"
+    },
+    {
+      "path": "src/i18n/project-copy/es/5.json",
+      "sha256": "fa41af219aa0564f93898670a3458c151922c4aa7a8969e5ca12e5e66535e26e"
+    },
+    {
+      "path": "src/i18n/project-copy/es/7.json",
+      "sha256": "f92e605e0dd5a0dc0a9dc3a074b8e54163fb03db679fe714f581a2eb55db69a6"
+    },
+    {
+      "path": "src/i18n/project-copy/es/9.json",
+      "sha256": "2187b9bf7d98ec05be06aaa990c50cf6af602d6be17b2995c3a4b4df598922e4"
+    },
+    {
+      "path": "src/i18n/project-copy/es/b.json",
+      "sha256": "feef10411a75f4ee22d289b6fc77ad5e7f6d07d7e7112ec29df6fd21c6aec7f2"
+    },
+    {
+      "path": "src/i18n/project-copy/fr/0.json",
+      "sha256": "7b5f025aad6f29d762ef2d0a566ac609f9fcac5939b39388074788d6b1085000"
+    },
+    {
+      "path": "src/i18n/project-copy/fr/1.json",
+      "sha256": "a5bb6ec87c8c53d89b3cfc4d649754e4cc3d5c5337909e88ef820eee4099bf2e"
+    },
+    {
+      "path": "src/i18n/project-copy/fr/5.json",
+      "sha256": "30c04392f5d4eccde617ec6a9917a33764b5e9f1fc76ea70c16f647439b5c5b8"
+    },
+    {
+      "path": "src/i18n/project-copy/fr/7.json",
+      "sha256": "aa15b72b20ef5030743e99bcf90572bd094f4278133d509e828f64ae731ec89c"
+    },
+    {
+      "path": "src/i18n/project-copy/fr/9.json",
+      "sha256": "47ff5a8f5a29eb77daea5bdbbc2aca1860d585e3634fc67b36ac1748f2d3186b"
+    },
+    {
+      "path": "src/i18n/project-copy/fr/b.json",
+      "sha256": "ba5dc48135c4efb1ae41d5454dbb692aa2144eb57fe581bb888bbfb2b5c5b3ba"
+    },
+    {
+      "path": "src/i18n/project-copy/it/0.json",
+      "sha256": "9ef80adb59673c20aa1334eb5766c2bf2d4cc94a4a4eadd1ee4a412b7536c6df"
+    },
+    {
+      "path": "src/i18n/project-copy/it/1.json",
+      "sha256": "3d5fe4d98ab9d9498afa711121543c6bb3a103c3bc2098b7b2e93201ad6b452e"
+    },
+    {
+      "path": "src/i18n/project-copy/it/5.json",
+      "sha256": "ad7f5b682fcdd0272d6fe504e1df872cc850b6bcbc94460b67d0f2435505050f"
+    },
+    {
+      "path": "src/i18n/project-copy/it/7.json",
+      "sha256": "6b6161540fc62ace53cd9bb18e9677a369b5d5666aeba5f1274579527df14355"
+    },
+    {
+      "path": "src/i18n/project-copy/it/9.json",
+      "sha256": "ac831ac1c10beb562045ceffd6192ad577400bfd7820cab513d0b345a232cdfb"
+    },
+    {
+      "path": "src/i18n/project-copy/it/b.json",
+      "sha256": "e5afae63105e40297ed2589333c573572f572ebb787bf5e25a09a48312ba7c7e"
+    },
+    {
+      "path": "src/i18n/project-copy/zh-CN/0.json",
+      "sha256": "81246c8cf23f744b3f24e99feb9fd39d1beabce0a6b0fa8797ddb94fe219d1b8"
+    },
+    {
+      "path": "src/i18n/project-copy/zh-CN/1.json",
+      "sha256": "64add9f765b5b6a6c8ca07b988b7d39745842109d0bc6f1fbe5a54695aac7ec7"
+    },
+    {
+      "path": "src/i18n/project-copy/zh-CN/5.json",
+      "sha256": "bca86040667e71869a2443f713f8ff04fc0222267ea8dbca46559b3f73b99c29"
+    },
+    {
+      "path": "src/i18n/project-copy/zh-CN/7.json",
+      "sha256": "840d62ca9d15ce19766ec283f27b6a4fac246e462338291f6b4dd23d4c539379"
+    },
+    {
+      "path": "src/i18n/project-copy/zh-CN/9.json",
+      "sha256": "558e6c3aad024b2e4cafdd54b4a3206b14404a0671e28acb934516f48bf561e3"
+    },
+    {
+      "path": "src/i18n/project-copy/zh-CN/b.json",
+      "sha256": "e44abd1717298039e1dc505faf0b98529ff688b44f529b71eed079a21903f70f"
+    },
+    {
+      "path": "src/lib/adventure/player-experience.ts",
+      "sha256": "af1aefddf884a420a17d2a8d41009d0d9f294210859b0debe8b0c5f946521b66"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD4-crafting-economy-ui.test.tsx",
+      "sha256": "886f9f4d145b35e72a215af251919bf1b0ca3dd2d7007d7525543a51f56c3be6"
+    },
+    {
+      "path": "tests/regression/R-TEXTADV2-player-ui.test.tsx",
+      "sha256": "aa1a4b785c2a7e767dd515a01ebb1bb32a2cb39be1962615daf89f9cd896142e"
+    }
+  ],
+  "sourceSummary": {
+    "files": 26618,
+    "chineseFiles": 14698,
+    "projectFilesWithOccurrences": 2703,
+    "occurrences": 79855,
+    "newTableRows": 62260,
+    "reusedOccurrences": 51684,
+    "parseErrorFiles": 0,
+    "bindingReviewOccurrences": 23159,
+    "boundTableLookupOccurrences": 45616,
+    "boundDocumentProjectionOccurrences": 5417,
+    "boundNativePromptProjectionOccurrences": 1972,
+    "boundCanonicalPresentationOccurrences": 2426,
+    "retainedHistoricalOriginalOccurrences": 1263,
+    "sourceRowsNotInMaster": 0,
+    "sourceRowsMissingTranslationCells": 0,
+    "englishSourceOccurrences": 5828,
+    "retainedCodeTokens": 85824,
+    "localeRuleReviewTokens": 874,
+    "uncollectedHanLines": 0,
+    "uncollectedHanSpans": 0,
+    "archiveMembers": 5041,
+    "offlineOcrImages": 158,
+    "offlineOcrImagesWithHan": 61,
+    "classifiedMediaFiles": 190,
+    "mediaRequiringLocalizedResources": 44,
+    "unclassifiedMediaFiles": 0,
+    "reusedSourceReviewFiles": 179,
+    "mediaOrArchiveReviewFiles": 217
+  },
+  "checks": {
+    "distinctUiCases": 2,
+    "liveLanguageSwitch": true,
+    "appStrictTypesPassed": true,
+    "finalChangedProductTypeDiagnostics": 0,
+    "existingTestDiagnostics": 6,
+    "newTestDiagnostics": 0,
+    "typeComparison": "types-comparison-final.json: final product sources and original versus changed test files; same six prior diagnostics, no added diagnostics.",
+    "zeroWarningAppAndToolLint": true,
+    "sixLocaleResourceCheck": true,
+    "canonicalSourceCheck": true,
+    "parameterChecks": true,
+    "changedSourceGate": "Exact new diagnostic originals reviewed against these current source hashes and native bindings; no file-level exemption.",
+    "repeatPolicy": "Only the console case reran after its initial selector correction and actual command-alias change. Passed crafting case reused. No per-locale business/model runs."
+  },
+  "runtime": {
+    "appKeys": 54850,
+    "playerKeys": 30248,
+    "cells": 510588,
+    "nativeCells": 1044
+  },
+  "invariants": {
+    "authorValuesUnchanged": true,
+    "workFieldsRewritten": false,
+    "inputLanguageDetectionAdded": false,
+    "workLanguageSettingAdded": false,
+    "globalLanguageOnly": true,
+    "requestsAndGuardsPreserved": true,
+    "modelCalls": 0,
+    "foregroundWindows": 0
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-player-console-confirmations-v1/AdventureGamePlayer.tsx.before",
+        "bytes": 76603,
+        "sha256": "6f7f822f06c82824e1a8be520964c3365fddb5041d100adf9442852510e16af4",
+        "rebuildFrom": "71b95eeb8:src/components/text-game/AdventureGamePlayer.tsx"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-player-console-confirmations-v1/TextOpenWorldCraftingEconomyPanel.tsx.before",
+        "bytes": 53861,
+        "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4",
+        "rebuildFrom": "71b95eeb8:src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx"
+      }
+    ],
+    "removedBytes": 130464,
+    "sharedDependenciesUntouched": true,
+    "evidenceAndUniqueWorkPreserved": true
+  },
+  "remaining": {
+    "sourceRoleMarkers": 23159,
+    "media": 44,
+    "localeRuleMarkers": 874,
+    "finalSourceRowGate": 62899,
+    "foreignLocalesReady": false,
+    "wholeProjectAccepted": false,
+    "pushed": false,
+    "merged": false,
+    "deployed": false,
+    "released": false
+  }
+}

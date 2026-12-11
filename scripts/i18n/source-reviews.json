@@ -26502,6 +26502,146 @@
           "sha256": "d92dd0b6ecfd1d8385404fa7fe4db02d01f7d2f132edd54561baef60ec88df92"
         }
       ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "a57cfcb8428da4085ea1de04cb094d2cc158c1e63a5769e51056f0dc73f1d38a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "6320b4a8722a851fb99566e4eac1cfd4b93bc684b3a33d9f5cae37a116b8c734",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "015845346aa9dc94f515bee8810b3a1dc4ed6f24fbbd434402ab8c8c0d59979f",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "99aea2f9131ad6dad0e5f8eeea0746886e0de673cb2c9cae977e7e39f1889d54",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "c73a6774d91ca0f610a2d6340e5b56139d47ee0408b8bb7431fb62eee624cc76",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "9fad24e2c377ee89a4eafece1f2d252243911209f7c737564a81780e64abfb40",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "944263f223daec19a00c588f34415c49e58628d3d5c0885661ffca35e5c6e445",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "3d3ec3cf61ad162bfd9d81605ac1db5260597a6d7315d99572dc94ec826e9363",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "9c5f09cea3cc3af5b27e93d5ba858ed44274aec858e24c8a6d2a3441c1ddba8e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AdventureGamePlayer.tsx",
+      "contentHash": "4d9aa8f87f9954971b9905f188325a4b34f14379ba6df3871adba2996aa462c0",
+      "literalHash": "10d71a3d5747db958877fe0429c993b01a164c700273281d853bff06400c328d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact originals of table-bound software captions and full command frames; the current native reader, complete six-language resources and source-role collection are recorded in the attached proof. Author values and existing matching rules remain unchanged.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+          "sha256": "b0cd8f71da699e4530387f10f3ff0c313fbde6834bffe921b27dac46cb69354e"
+        }
+      ]
     }
   ]
 }

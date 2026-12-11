@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfPlayerText, captureProjectCopyParameter as sfPlayerParameter, type ProjectCopyFragment as PlayerCopyFragment, projectCopyParts as playerCopyParts, joinProjectCopyMessages as joinPlayerCopyMessages } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -101,19 +102,29 @@ interface AdventureNarrativePlayback {
   visibleCharacters: number
 }
 
-const QUEST_STATUS: Record<string, string> = {
-  locked: '未解锁', available: '可接取', active: '进行中', completed: '已完成', failed: '已失败',
+const SYSTEM_COMMAND_LABELS = {
+  help: new SfPlayerText("/source_a57cfcb8428da4085ea1de04", "帮助"),
+  status: new SfPlayerText("/source_e0a17c9963046f3ca48d2f61", "状态"),
+  inventory: new SfPlayerText("/source_015845346aa9dc94f515bee8", "背包"),
+  skills: new SfPlayerText("/source_99aea2f9131ad6dad0e5f8ee", "技能"),
+  quests: new SfPlayerText("/source_f63fecd6a525b4704b917704", "任务"),
+  history: new SfPlayerText("/source_9fad24e2c377ee89a4eafece", "记录"),
+  saves: new SfPlayerText("/source_c73a6774d91ca0f610a2d634", "存档"),
+} satisfies Record<AdventureSystemCommand, PlayerCopyFragment>
+
+const QUEST_STATUS: Record<string, PlayerCopyFragment> = {
+  locked: new SfPlayerText("/source_308d62ba2360e3484962e916", '未解锁'), available: new SfPlayerText("/source_ae47da87f93440fc473b609b", '可接取'), active: new SfPlayerText("/source_dc9591e56d502b436c29bdd2", '进行中'), completed: new SfPlayerText("/source_33d8af75535e9295398dd96d", '已完成'), failed: new SfPlayerText("/source_7e9ef4d39655399e914a443b", '已失败'),
 }
 
 
 
-const COMMON_LABELS: Record<string, string> = {
-  notice: '失物告示', gate: '集市门闩', ledger: '档案簿', lock: '档案柜锁',
-  grate: '水渠格栅', mechanism: '水渠机关', keeper: '守钟人', beacon: '旧灯塔',
-  rope: '旧绳', 'brass-key': '黄铜钥匙', 'ledger-page': '档案抄页', 'lamp-oil': '灯油',
-  herb: '水渠草药', seal: '旧印章', gear: '备用齿轮', letter: '未寄出的信',
-  coin: '港币', 'bell-shard': '潮汐钟片', observe: '观察', agility: '灵巧',
-  reason: '推理', empathy: '共情', wounded: '受伤', inspired: '振奋', wanted: '被通缉',
+const COMMON_LABELS: Record<string, PlayerCopyFragment> = {
+  notice: new SfPlayerText("/source_0b95b54ec517f20732f38559", '失物告示'), gate: new SfPlayerText("/source_0d6bd4839248f0b6834ac7ca", '集市门闩'), ledger: new SfPlayerText("/source_f7ccd74dafa4ab74f19672a6", '档案簿'), lock: new SfPlayerText("/source_26f8bab12774ef29e6ddecef", '档案柜锁'),
+  grate: new SfPlayerText("/source_db2ba2cef35f7a89106c8648", '水渠格栅'), mechanism: new SfPlayerText("/source_cf1d63ca0674fa846ff876e3", '水渠机关'), keeper: new SfPlayerText("/source_d7d7dc7675edc36e62e14ff1", '守钟人'), beacon: new SfPlayerText("/source_e98071919732ddc548228e2b", '旧灯塔'),
+  rope: new SfPlayerText("/source_7af33ef9444a32d30b79e075", '旧绳'), 'brass-key': new SfPlayerText("/source_f4e4973dfd759335ed51948a", '黄铜钥匙'), 'ledger-page': new SfPlayerText("/source_1a324ed4c63267c9eff391c6", '档案抄页'), 'lamp-oil': new SfPlayerText("/source_c2a6d9504eb3103e8e070a66", '灯油'),
+  herb: new SfPlayerText("/source_75ddbf814769c8db6b017735", '水渠草药'), seal: new SfPlayerText("/source_06058b2f3e3de5e41556301d", '旧印章'), gear: new SfPlayerText("/source_ff0ca521ba08975305859f1c", '备用齿轮'), letter: new SfPlayerText("/source_d7432a39e4b2375ef8e78722", '未寄出的信'),
+  coin: new SfPlayerText("/source_86e7ba554eed12a0b30fa1c7", '港币'), 'bell-shard': new SfPlayerText("/source_599ecf4ab33edb15a2f8320a", '潮汐钟片'), observe: new SfPlayerText("/source_f262badacb76ab43faaefdb3", '观察'), agility: new SfPlayerText("/source_ff1d8cb95582c06ebf6b8ba4", '灵巧'),
+  reason: new SfPlayerText("/source_132411ba41da7354ea72dc84", '推理'), empathy: new SfPlayerText("/source_7be26791835e9622f9be593c", '共情'), wounded: new SfPlayerText("/source_d15e59749f17c37c3c952996", '受伤'), inspired: new SfPlayerText("/source_67cbf2377909f865ee97e443", '振奋'), wanted: new SfPlayerText("/source_ec0a608c206de292892babc1", '被通缉'),
 }
 
 function presentationText(value: string | undefined): string {
@@ -128,10 +139,17 @@ function presentationText(value: string | undefined): string {
     .trim()
 }
 
-function friendlyName(title: string | undefined, key: string): string {
+function friendlyNameCopy(title: string | undefined, key: string): string | PlayerCopyFragment {
   const value = presentationText(title)
-  if (/^(?:item|object)\.(?:main|side)\./u.test(key) && value.endsWith('所需物')) return `任务物品 · ${value.slice(0, -3)}`
+  if (/^(?:item|object)\.(?:main|side)\./u.test(key) && value.endsWith('所需物')) {
+    const suffix = value.slice(0, -3)
+    return new SfPlayerText("/source_d38444d26cec6a8eb1305d7a", `任务物品 · ${suffix}`, {p0:suffix})
+  }
   return !value || value.toLowerCase() === key.toLowerCase() ? COMMON_LABELS[key] ?? value ?? key : value
+}
+
+function friendlyName(title: string | undefined, key: string): string {
+  return renderSfFeedback(friendlyNameCopy(title, key))()
 }
 
 function friendlyDescription(description: string | undefined, key: string, kind: 'object' | 'item' | 'ability' | 'condition'): string {
@@ -217,7 +235,7 @@ export default function AdventureGamePlayer(props: {
  const sfDisplayCopy2=useSfDisplayCopy2()
 const ACTION_KIND = {
   look: sfDisplayCopy2.text("/source_f262badacb76ab43faaefdb3"), move: sfDisplayCopy2.text("/source_fc6bb436b8caf08ba08a057e"), talk: sfDisplayCopy2.text("/source_3f5dc7fad0c0607533a3d657"), take: sfDisplayCopy2.text("/source_4e55da4c683579688d71fe41"), give: sfDisplayCopy2.text("/source_030bcd64664935f70c2c3602"), use: sfDisplayCopy2.text("/source_cdfd0b34e4918648910bd74b"),
-  inspect: sfDisplayCopy2.text("/source_cd69d24f7b529097dc1a1d19"), attempt: sfDisplayCopy2.text("/source_58a823852f8a9b10d8f8f2d5"), rest: sfDisplayCopy2.text("/source_e08574120d3b42a0ce54472f"), 'quest-action': '任务',
+  inspect: sfDisplayCopy2.text("/source_cd69d24f7b529097dc1a1d19"), attempt: sfDisplayCopy2.text("/source_58a823852f8a9b10d8f8f2d5"), rest: sfDisplayCopy2.text("/source_e08574120d3b42a0ce54472f"), 'quest-action': getSfHelperCopy().text("/source_f63fecd6a525b4704b917704"),
 } as const
 
  const sfDisplayCopy=useSfDisplayCopy()
@@ -233,7 +251,7 @@ const ACTION_KIND = {
   const [panel, setPanel] = useState<AdventurePanel>(null)
   const [immersive, setImmersive] = useState(false)
   const [commandText, setCommandText] = useState('')
-  const [consoleResponse, setConsoleResponse] = useState<{ command: string; text: string } | null>(null)
+  const [consoleResponse, setConsoleResponse] = useState<{ command: string; text: string | PlayerCopyFragment } | null>(null)
   const [narrativePlayback, setNarrativePlayback] = useState<AdventureNarrativePlayback | null>(null)
   const [commandHistory, setCommandHistory] = useState<string[]>([])
   const [historyCursor, setHistoryCursor] = useState(-1)
@@ -279,15 +297,15 @@ const ACTION_KIND = {
     ? 'ProductRelease v' + selectedRelease.version
     : selected?.productBuildId != null
       ? store.selectedSourceSessionId === selected.id && store.selectedBuildNumber != null
-        ? 'Build 预览 #' + store.selectedBuildNumber : getSfHelperCopy2().text("/source_5428c621d3b9f695891f0046")
+        ? getSfHelperCopy().text("/source_a747f2308e1bf133cafb0f84", {p0:(store.selectedBuildNumber)}) : getSfHelperCopy2().text("/source_5428c621d3b9f695891f0046")
       : getSfHelperCopy2().text("/source_6aed12b8e08f2778b09b032e")
   const adventure = store.runtimeState.adventure
   const manifest = store.selectedManifest
   const adventureV2 = manifest?.adventure.version === 2 ? manifest.adventure : null
   const questGroups = ([
-    { key: 'main', title: '主线任务' },
-    { key: 'side', title: '支线任务' },
-    { key: 'ambient', title: '区域事件' },
+    { key: 'main', title: getSfHelperCopy().text("/source_b5f7da66552071885256ed21") },
+    { key: 'side', title: getSfHelperCopy().text("/source_6c692427ddd763b9bbad97c6") },
+    { key: 'ambient', title: getSfHelperCopy().text("/source_29d4b3415d30d706a99100de") },
   ] as const).map(group => ({
     ...group,
     quests: (adventure?.quests ?? []).filter(quest => {
@@ -465,7 +483,7 @@ const ACTION_KIND = {
       if (!active || mediaVerificationKeys.current.has(verificationKey)) return
       mediaVerificationKeys.current.add(verificationKey)
       void store.preloadMedia().then(result => {
-        if (!active) throw new DOMException('播放器已离开当前 Build', 'AbortError')
+        if (!active) throw new DOMException(getSfHelperCopy().text("/source_82bb9067b4892733222bff96"), 'AbortError')
         setMediaUrls(current => ({ ...current, ...result.urls }))
         setMediaFailures(result.failures)
         return verifyProductMediaRuntimeUrlsV1({
@@ -572,26 +590,26 @@ const ACTION_KIND = {
     finally { unsubscribe() }
   }
 
-  const systemResponse = (command: AdventureSystemCommand): string => {
-    if (!adventure || !manifest || !location) return '冒险尚未就绪。'
-    if (command === 'help') return `你可以直接输入行动，例如“观察${locationTitle}”“询问人物”“前往下一个地点”。也可输入数字执行下方快捷指令，或输入“状态、背包、技能、任务、记录、存档”。`
+  const systemResponse = (command: AdventureSystemCommand): string | PlayerCopyFragment => {
+    if (!adventure || !manifest || !location) return new SfPlayerText("/source_74f06dac8c6d4425f9275c23", '冒险尚未就绪。')
+    if (command === 'help') return new SfPlayerText("/source_76237d707f6f956dd7e4fb9d", `你可以直接输入行动，例如“观察${locationTitle}”“询问人物”“前往下一个地点”。也可输入数字执行下方快捷指令，或输入“${SYSTEM_COMMAND_LABELS.status}、${SYSTEM_COMMAND_LABELS.inventory}、${SYSTEM_COMMAND_LABELS.skills}、${SYSTEM_COMMAND_LABELS.quests}、${SYSTEM_COMMAND_LABELS.history}、${SYSTEM_COMMAND_LABELS.saves}”。`, {p0:locationTitle,p1:SYSTEM_COMMAND_LABELS.status,p2:SYSTEM_COMMAND_LABELS.inventory,p3:SYSTEM_COMMAND_LABELS.skills,p4:SYSTEM_COMMAND_LABELS.quests,p5:SYSTEM_COMMAND_LABELS.history,p6:SYSTEM_COMMAND_LABELS.saves})
     if (command === 'status') {
       const resources = Object.entries(adventure.resources).map(([key, value]) => `${manifest.adventure.resources.find(item => item.key === key)?.title ?? key} ${value}`).join('；')
       const conditions = adventure.conditions.map(item => manifest.adventure.conditions.find(value => value.key === item.conditionKey)?.title ?? item.conditionKey).join('、')
-      return `当前位置：${locationTitle}。${resources || '暂无资源状态'}。${conditions ? `当前状态：${conditions}。` : '当前没有异常状态。'}`
+      return ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>,sfPlayerP1: ReturnType<typeof sfPlayerParameter>,sfPlayerP2: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_5ffc621ca64a7d8c6b8759ff", `当前位置：${sfPlayerP0}。${sfPlayerP1}。${sfPlayerP2}`, {p0:sfPlayerP0,p1:sfPlayerP1,p2:sfPlayerP2}))(sfPlayerParameter(locationTitle),sfPlayerParameter(resources || new SfPlayerText("/source_eb58a45eadf4ef486c4a6139", '暂无资源状态')),sfPlayerParameter(conditions ? ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_c71bb41111ab9a8f00e74702", `当前状态：${sfPlayerP0}。`, {p0:sfPlayerP0}))(sfPlayerParameter(conditions)) : new SfPlayerText("/source_ba776a90bdccc5d36bca4d7b", '当前没有异常状态。')))
     }
     if (command === 'inventory') return playerItems.length
-      ? `背包：${playerItems.map(item => `${friendlyName(manifest.adventure.items.find(value => value.key === item.itemKey)?.title, item.itemKey)} ×${item.quantity}${item.state === 'equipped' ? '（已装备）' : ''}`).join('；')}。`
-      : '背包是空的。调查场景、完成任务或与人物交谈可能获得物品。'
-    if (command === 'skills') return `能力：${visibleAbilities.map(item => `${friendlyName(item.definition.title, item.definition.key)} ${item.effective}${item.effective !== item.base ? `（基础 ${item.base}）` : ''}`).join('；')}。`
-    if (command === 'quests') return adventure.quests.map(quest => {
+      ? ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_3cf464a7516ff453070ca2cf", `背包：${sfPlayerP0}。`, {p0:sfPlayerP0}))(sfPlayerParameter(joinPlayerCopyMessages(playerItems.map(item => playerCopyParts(["",friendlyNameCopy(manifest.adventure.items.find(value => value.key === item.itemKey)?.title, item.itemKey)," ×",`${item.quantity}`,"",item.state === 'equipped' ? new SfPlayerText("/source_c9e2c95a15555924f773cc01", '（已装备）') : '',""])), '；')))
+      : new SfPlayerText("/source_b4e5f811a63a1ec7f6e175b6", '背包是空的。调查场景、完成任务或与人物交谈可能获得物品。')
+    if (command === 'skills') return ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_34ba4f83a5b73de62f24a24d", `能力：${sfPlayerP0}。`, {p0:sfPlayerP0}))(sfPlayerParameter(joinPlayerCopyMessages(visibleAbilities.map(item => playerCopyParts([friendlyNameCopy(item.definition.title, item.definition.key), ` ${item.effective}`, item.effective !== item.base ? ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_5c7466d407638bfd19017e34", `（基础 ${sfPlayerP0}）`, {p0:sfPlayerP0}))(sfPlayerParameter(item.base)) : ''])), '；')))
+    if (command === 'quests') return joinPlayerCopyMessages(adventure.quests.map(quest => {
       const definition = manifest.adventure.quests.find(item => item.key === quest.questKey)
       const completed = quest.objectives.filter(item => item.completed).length
-      return `${presentationText(definition?.title) || quest.questKey}（${QUEST_STATUS[quest.status]}，${completed}/${quest.objectives.length}）`
-    }).join('；') || '当前没有任务。'
-    if (command === 'history') return transcript.length ? `已经完成 ${transcript.length} 次行动。最近一次是“${transcript[transcript.length - 1]?.actionLabel}”。` : '冒险刚刚开始，还没有行动记录。'
+      return playerCopyParts([presentationText(definition?.title) || quest.questKey, "（", QUEST_STATUS[quest.status], `，${completed}/${quest.objectives.length}）`])
+    }), '；') || new SfPlayerText("/source_8bd7ac70166122c30ee4ad70", '当前没有任务。')
+    if (command === 'history') return transcript.length ? ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>,sfPlayerP1: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_8b28597dd4a0af142aaa1907", `已经完成 ${sfPlayerP0} 次行动。最近一次是“${sfPlayerP1}”。`, {p0:sfPlayerP0,p1:sfPlayerP1}))(sfPlayerParameter(transcript.length),sfPlayerParameter(transcript[transcript.length - 1]?.actionLabel)) : new SfPlayerText("/source_e73f12ddc9b5e6e31f3f6635", '冒险刚刚开始，还没有行动记录。')
     setPanel('saves')
-    return '已打开存档与时间线。正式行动会自动保存，也可以为当前时刻建立检查点。'
+    return new SfPlayerText("/source_0dc7bc3ae29ee0c8342e89ff", '已打开存档与时间线。正式行动会自动保存，也可以为当前时刻建立检查点。')
   }
 
   const executeAction = async (actionKey: string) => {
@@ -599,7 +617,7 @@ const ACTION_KIND = {
     setConsoleResponse(null)
     const entry = actions.find(item => item.action.key === actionKey)
     if (!entry?.available) {
-      setConsoleResponse({ command: actionKey, text: entry?.reason || '这个行动当前还不能执行。' })
+      setConsoleResponse({ command: actionKey, text: entry?.reason || new SfPlayerText("/source_4bc1ec07d180ffce734984a2", '这个行动当前还不能执行。') })
       return
     }
     await run(() => entry.action.narrativeChoiceKey
@@ -614,29 +632,29 @@ const ACTION_KIND = {
     setCommandHistory(current => [...current.filter(item => item !== value), value].slice(-30))
     setHistoryCursor(-1)
     setCommandText('')
-    const parsed = parseAdventurePlayerCommand(value, /^\d+$/.test(value) ? commandSuggestions : actions)
+    const parsed = parseAdventurePlayerCommand(value, /^\d+$/.test(value) ? commandSuggestions : actions, Object.fromEntries(Object.entries(SYSTEM_COMMAND_LABELS).map(([command, label]) => [command, renderSfFeedback(label)()])))
     if (parsed.kind === 'system') {
       setConsoleResponse({ command: value, text: systemResponse(parsed.command) })
       return
     }
     if (parsed.kind === 'action') {
       if (!parsed.available) {
-        setConsoleResponse({ command: value, text: parsed.reason || '这个行动当前还不能执行。' })
+        setConsoleResponse({ command: value, text: parsed.reason || new SfPlayerText("/source_4bc1ec07d180ffce734984a2", '这个行动当前还不能执行。') })
         return
       }
       await executeAction(parsed.action.key)
       return
     }
     if (aiReady) {
-      setConsoleResponse({ command: value, text: '主 Agent 正在把这句话映射为当前世界允许的正式行动；确认后才会改变存档。' })
+      setConsoleResponse({ command: value, text: new SfPlayerText("/source_336fec0015330901acbb54d8", '主 Agent 正在把这句话映射为当前世界允许的正式行动；确认后才会改变存档。') })
       await run(() => store.generateIntent(value, resolved.config))
       return
     }
     setConsoleResponse({
       command: value,
       text: parsed.suggestions.length
-        ? `当前没有理解这条指令。你可以尝试：${parsed.suggestions.join('、')}。`
-        : '当前没有可执行的行动。输入“状态”或“任务”检查进度。',
+        ? ((sfPlayerP0: ReturnType<typeof sfPlayerParameter>) => new SfPlayerText("/source_c356674be94cfd9b0f4d4a28", `当前没有理解这条指令。你可以尝试：${sfPlayerP0}。`, {p0:sfPlayerP0}))(sfPlayerParameter(parsed.suggestions.join('、')))
+        : new SfPlayerText("/source_52c8150fb9a80d500b3ef65c", `当前没有可执行的行动。输入“${SYSTEM_COMMAND_LABELS.status}”或“${SYSTEM_COMMAND_LABELS.quests}”检查进度。`, {p0:SYSTEM_COMMAND_LABELS.status,p1:SYSTEM_COMMAND_LABELS.quests}),
     })
   }
 
@@ -767,7 +785,7 @@ const ACTION_KIND = {
               {!playback && entry.commandId === lastAction?.commandId && aiReady && <button className="adventure-console-polish" disabled={store.busy || generating} onClick={() => void run(() => store.narrateLastResult(resolved.config))}><SfProjectMessage id="/source_50d73a5a0a5c17e836d660b6" params={{p0: (<Sparkles />)}} /></button>}
             </article>
           })}
-          {consoleResponse && <article className="adventure-console-entry adventure-console-response"><header className="adventure-player-command"><span>&gt;</span><strong>{consoleResponse.command}</strong><small><SfProjectMessage id="/source_6e8609c039265b71184d9bd3" /></small></header><div className="adventure-console-prose"><p className="adventure-system-response">{consoleResponse.text}</p></div></article>}
+          {consoleResponse && <article className="adventure-console-entry adventure-console-response"><header className="adventure-player-command"><span>&gt;</span><strong>{consoleResponse.command}</strong><small><SfProjectMessage id="/source_6e8609c039265b71184d9bd3" /></small></header><div className="adventure-console-prose"><p className="adventure-system-response">{renderSfFeedback(consoleResponse.text)()}</p></div></article>}
           {generating && <article className="adventure-console-system"><Loader2 /><p><SfProjectMessage id="/source_db16325fdd2492b295722dc7" /></p><button onClick={() => void store.cancelGeneration()}><SfProjectMessage id="/source_6ca323c058497231b4d39cc1" params={{p0: (<Square />)}} /></button></article>}
           {store.pendingIntent && !store.loading && store.pendingIntent.productRuntimeSessionId === store.selectedSessionId && <article className="adventure-console-intent"><small><SfProjectMessage id="/source_9313cbdffd78d8249861ee3d" /></small><strong>{presentationText(manifest.adventure.actions.find(item => item.key === store.pendingIntent?.actionKey)?.label) || store.pendingIntent.actionKey}</strong><p>{presentationText(store.pendingIntent.rationale)}</p><div><button onClick={() => void run(() => store.adoptPendingIntent()).then(current => { if (current) setConsoleResponse(null) })}><SfProjectMessage id="/source_e4883091c6426510117bfe77" params={{p0: (<Check />)}} /></button><button onClick={() => void run(() => store.rejectPendingIntent())}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button></div></article>}
           {!!store.recoverableRunIds.length && <details className="adventure-console-recovery"><summary><SfProjectMessage id="/source_a699c7cff60576a7fd62a9d9" /></summary><p><SfProjectMessage id="/source_61e81a9ff8a792f4dae1aa86" /></p>{store.recoverableRunIds.map(runId => <button key={runId} disabled={store.busy || generating} onClick={() => void run(() => store.resumeRun(runId))}><SfProjectMessage id="/source_898c658668723155089cacbe" params={{p0: (runId)}} /></button>)}</details>}
@@ -791,7 +809,7 @@ const ACTION_KIND = {
 
     <nav className="adventure-mobile-dock" aria-label={sfProjectCopy.text("/source_14cede2695920dd2377fd63e")}><button onClick={() => setPanel(adventureV2 ? 'character' : 'inventory')}>{adventureV2 ? <CircleDot /> : <Backpack />}<span>{adventureV2 ? <SfProjectMessage5 id="/source_652dfd4991d7042808ccbb66" /> : <SfProjectMessage2 id="/source_015845346aa9dc94f515bee8" />}</span></button><button onClick={() => setPanel('inventory')}><Backpack /><span><SfProjectMessage id="/source_015845346aa9dc94f515bee8" /></span></button><button onClick={() => setPanel('skills')}><WandSparkles /><span><SfProjectMessage id="/source_99aea2f9131ad6dad0e5f8ee" /></span></button><button onClick={() => setPanel('quests')}><ScrollText /><span><SfProjectMessage4 id="/source_f63fecd6a525b4704b917704" /></span></button><button onClick={() => setPanel('saves')}><Save /><span><SfProjectMessage id="/source_c73a6774d91ca0f610a2d634" /></span></button></nav>
 
-    {panel && <div className="adventure-panel-backdrop" role="presentation"><section className="adventure-panel" aria-label={{ character: sfDisplayCopy.text("/source_c7102e1adeb8f51ec5d6024e"), world: sfDisplayCopy.text("/source_1212aaef24b0e7a624722baa"), inventory: sfDisplayCopy.text("/source_015845346aa9dc94f515bee8"), equipment: sfDisplayCopy.text("/source_144a327039fee815aaee2481"), skills: sfDisplayCopy.text("/source_99aea2f9131ad6dad0e5f8ee"), quests: '任务', relationships: '人物关系', journal: sfDisplayCopy.text("/source_6723157517d7f8f73adcb220"), ending: sfDisplayCopy.text("/source_2b07f2d178c4cbfb0dc58e0e"), accessibility: sfDisplayCopy.text("/source_aedb9b1215e831f3a3d38aec"), saves: sfDisplayCopy.text("/source_5afb05e7b51fd6281acdd4b6") }[panel]}><header><div><small><SfProjectMessage id="/source_a7ea294fd3aaa53650684951" /></small><h2>{{ character: sfDisplayCopy.text("/source_c7102e1adeb8f51ec5d6024e"), world: sfDisplayCopy.text("/source_a5fb1a2379fec7d6af0bb118"), inventory: sfDisplayCopy.text("/source_92729b0634c51309c8fedbd0"), equipment: sfDisplayCopy.text("/source_3c70df282590dd4d680d1861"), skills: sfDisplayCopy.text("/source_2bfe01930ef900ae72a0e8cf"), quests: sfDisplayCopy.text("/source_325d4c93af0f3029c34ad146"), relationships: '人物关系', journal: sfDisplayCopy.text("/source_6723157517d7f8f73adcb220"), ending: sfDisplayCopy.text("/source_2b07f2d178c4cbfb0dc58e0e"), accessibility: sfDisplayCopy.text("/source_aedb9b1215e831f3a3d38aec"), saves: sfDisplayCopy.text("/source_5afb05e7b51fd6281acdd4b6") }[panel]}</h2></div><button aria-label={sfProjectCopy.text("/source_e453bb7ac8e1856af3f803a2")} onClick={() => setPanel(null)}><X /></button></header><div className="adventure-panel-content">
+    {panel && <div className="adventure-panel-backdrop" role="presentation"><section className="adventure-panel" aria-label={{ character: sfDisplayCopy.text("/source_c7102e1adeb8f51ec5d6024e"), world: sfDisplayCopy.text("/source_1212aaef24b0e7a624722baa"), inventory: sfDisplayCopy.text("/source_015845346aa9dc94f515bee8"), equipment: sfDisplayCopy.text("/source_144a327039fee815aaee2481"), skills: sfDisplayCopy.text("/source_99aea2f9131ad6dad0e5f8ee"), quests: getSfHelperCopy().text("/source_f63fecd6a525b4704b917704"), relationships: getSfHelperCopy().text("/source_f0b22db4e2d8ac1767331e0c"), journal: sfDisplayCopy.text("/source_6723157517d7f8f73adcb220"), ending: sfDisplayCopy.text("/source_2b07f2d178c4cbfb0dc58e0e"), accessibility: sfDisplayCopy.text("/source_aedb9b1215e831f3a3d38aec"), saves: sfDisplayCopy.text("/source_5afb05e7b51fd6281acdd4b6") }[panel]}><header><div><small><SfProjectMessage id="/source_a7ea294fd3aaa53650684951" /></small><h2>{{ character: sfDisplayCopy.text("/source_c7102e1adeb8f51ec5d6024e"), world: sfDisplayCopy.text("/source_a5fb1a2379fec7d6af0bb118"), inventory: sfDisplayCopy.text("/source_92729b0634c51309c8fedbd0"), equipment: sfDisplayCopy.text("/source_3c70df282590dd4d680d1861"), skills: sfDisplayCopy.text("/source_2bfe01930ef900ae72a0e8cf"), quests: sfDisplayCopy.text("/source_325d4c93af0f3029c34ad146"), relationships: getSfHelperCopy().text("/source_f0b22db4e2d8ac1767331e0c"), journal: sfDisplayCopy.text("/source_6723157517d7f8f73adcb220"), ending: sfDisplayCopy.text("/source_2b07f2d178c4cbfb0dc58e0e"), accessibility: sfDisplayCopy.text("/source_aedb9b1215e831f3a3d38aec"), saves: sfDisplayCopy.text("/source_5afb05e7b51fd6281acdd4b6") }[panel]}</h2></div><button aria-label={sfProjectCopy.text("/source_e453bb7ac8e1856af3f803a2")} onClick={() => setPanel(null)}><X /></button></header><div className="adventure-panel-content">
       {panel === 'character' && adventureV2 && <div className="adventure-system-grid"><article>{characterPortraitAsset && mediaUrls[characterPortraitAsset.assetKey] && <figure className="adventure-panel-portrait"><img src={mediaUrls[characterPortraitAsset.assetKey]} alt={characterPortraitAsset.altText} /></figure>}<small><SfProjectMessage id="/source_1d14abae95a5cff274cc41b2" /></small><strong><SfProjectMessage id="/source_6b57b05483510ae5d2446234" params={{p0: (playerIdentity?.name ?? getSfHelperCopy2().text("/source_991e63fe292063b64ae00e6a")), p1: (adventure.abilities[adventureV2.progression.levelAbilityKey] ?? 1)}} /></strong><p>{playerIdentity?.description}</p><dl>{adventureV2.resources.filter(item => item.role !== 'clock').map(item => <div key={item.key}><dt>{item.title}</dt><dd>{adventure.resources[item.key]} / {item.maximum}</dd></div>)}</dl></article><article><small><SfProjectMessage id="/source_f3172014991f17329a10c32b" /></small><dl>{visibleAbilities.filter(item => abilityRole(item.definition.key) === 'stat').map(item => <div key={item.definition.key}><dt>{item.definition.title}</dt><dd>{item.effective}{item.effective !== item.base ? <SfProjectMessage2 id="/source_51a8f5a47656c72b4c812a05" params={{p0: (`${(item.effective - item.base)}`)}} /> : ''}</dd></div>)}</dl></article></div>}
       {panel === 'world' && adventureV2 && <div className="adventure-system-grid">{adventureV2.regions.map(region => <article key={region.key}><small>{region.key === currentRegion?.key ? <SfProjectMessage2 id="/source_e2de392a7e519e1b03747722" /> : <SfProjectMessage2 id="/source_7ed163702774b878472ba159" />}</small><strong>{region.title}</strong><p>{region.description}</p>{adventureV2.areas.filter(area => area.regionKey === region.key).map(area => <section key={area.key}><b>{area.title}</b>{adventureV2.locations.filter(item => item.areaKey === area.key).map((item, index) => { const move = actions.find(candidate => candidate.available && candidate.action.kind === 'move' && candidate.action.targetKey === item.key); const revealed = item.key === adventure.currentLocationKey || adventure.visitedLocationKeys.includes(item.key) || move != null; return <span className="adventure-map-location" key={item.key}><i>{item.key === adventure.currentLocationKey ? '●' : adventure.visitedLocationKeys.includes(item.key) ? '○' : '◇'}</i>{revealed ? item.title : <SfProjectMessage2 id="/source_0249938665c634e4de2e75c7" params={{p0: (`${(index + 1)}`)}} />}{move && item.key !== adventure.currentLocationKey && <button onClick={() => void executeAction(move.action.key)}><SfProjectMessage id="/source_fa96079c3b2f73415ff50926" /></button>}</span> })}</section>)}</article>)}</div>}
       {panel === 'inventory' && <div className="adventure-inventory-grid">{playerItems.map(item => { const definition = manifest.adventure.items.find(value => value.key === item.itemKey); const itemActions = actions.filter(candidate => candidate.action.targetKey === item.itemKey && ['use', 'give'].includes(candidate.action.kind)); return <article key={`${item.itemKey}:${item.state}`}><i>{itemIcon(definition?.tags ?? [], item.itemKey)}</i><div><small>{item.state === 'equipped' ? <SfProjectMessage2 id="/source_a68821c6195f910352ff4baa" /> : definition?.consumable ? <SfProjectMessage2 id="/source_31080e04777a024f35b41ff6" /> : <SfProjectMessage2 id="/source_495e45f3df830ef1ed66bed2" />}</small><strong>{friendlyName(definition?.title, item.itemKey)}</strong><p>{friendlyDescription(definition?.description, item.itemKey, 'item')}</p>{itemActions.length > 0 && <span className="adventure-item-actions">{itemActions.map(action => <button key={action.action.key} disabled={!action.available} title={!action.available ? presentationText(action.reason) : undefined} onClick={() => void executeAction(action.action.key)}>{presentationText(action.action.label)}</button>)}</span>}{itemActions.some(action => !action.available) && <small className="adventure-item-action-reason">{itemActions.filter(action => !action.available).map(action => presentationText(action.reason)).filter(Boolean).join('；')}</small>}</div><b>×{item.quantity}</b></article> })}{!playerItems.length && <div className="adventure-empty"><SfProjectMessage id="/source_a2ab843056184800c662a8f9" /></div>}</div>}
@@ -831,35 +849,35 @@ const ACTION_KIND = {
             ))
             const alreadyCompleted = !action.repeatable && adventure.completedActionKeys.includes(action.key)
             const available = atCurrentLocation && requirementsMet && !alreadyCompleted
-            let ruleLabel = '无需判定'
+            let ruleLabel = getSfHelperCopy().text("/source_3db5511544a2f34a62002958")
             if (action.rule.kind === 'resource-payment') {
               const rule = action.rule
               const resource = manifest.adventure.resources.find(item => item.key === rule.resourceKey)
-              ruleLabel = `消耗 ${resource?.title ?? rule.resourceKey} ${rule.amount}`
+              ruleLabel = getSfHelperCopy().text("/source_4940d614c40ce5232fdd2f3f", {p0:(resource?.title ?? rule.resourceKey),p1:(rule.amount)})
             } else if (action.rule.kind === 'threshold' || action.rule.kind === 'random') {
               const rule = action.rule
               const ability = manifest.adventure.abilities.find(item => item.key === rule.abilityKey)
-              ruleLabel = `${ability?.title ?? rule.abilityKey} ${rule.kind === 'random' ? rule.expression + '，难度 ' : '门槛 '}${rule.difficulty}`
+              ruleLabel = `${ability?.title ?? rule.abilityKey} ${rule.kind === 'random' ? getSfHelperCopy().text("/source_d11e39edf7d8aa95150bf324", {p0:(rule.expression)}) : getSfHelperCopy().text("/source_18170ddaa10a86cd2aa9b3a6")}${rule.difficulty}`
             }
             const failureForward = action.failureEffects.some(effect => effect.op === 'complete-objective'
               && effect.questKey === quest.questKey && effect.objectiveKey === activeObjective?.objectiveKey)
             const failureStopsQuest = action.failureEffects.some(effect => effect.op === 'fail-quest'
               && effect.questKey === quest.questKey)
             const statusLabel = available
-              ? '现在可执行'
+              ? getSfHelperCopy().text("/source_863ee4f5f0f7edb9cd9b1b41")
               : !atCurrentLocation && actionLocation
-                ? `前往${actionLocation.title}后尝试`
+                ? getSfHelperCopy().text("/source_8974b0cab4886476a978f2d9", {p0:(actionLocation.title)})
                 : alreadyCompleted
-                  ? '该路线已经结算'
+                  ? getSfHelperCopy().text("/source_da230b52e711fa5e575ddb78")
                   : action.unavailableText
             return [{ action, actionLocation, available, ruleLabel, statusLabel, failureForward, failureStopsQuest }]
           })
           const firstRouteLocation = objectiveRoutes.find(route => route.actionLocation)?.actionLocation
           return <article className={'status-' + quest.status} key={quest.questKey}>
-            <header><span>{QUEST_STATUS[quest.status]}</span><strong>{definition?.title ?? quest.questKey}</strong></header>
+            <header><span>{QUEST_STATUS[quest.status] && renderSfFeedback(QUEST_STATUS[quest.status])()}</span><strong>{definition?.title ?? quest.questKey}</strong></header>
             <p>{definition?.description}</p>
             {activeObjective && <div className="adventure-quest-current">
-              <small>{activeStage ? '当前阶段 · ' + activeStage.title : <SfProjectMessage2 id="/source_d1672f5617feea027dcbf1cb" />}</small>
+              <small>{activeStage ? getSfHelperCopy().text("/source_4e122cdb1ea0761c4a57f830", {p0:(activeStage.title)}) : <SfProjectMessage2 id="/source_d1672f5617feea027dcbf1cb" />}</small>
               <b>{activeDefinition?.title ?? activeObjective.objectiveKey}</b>
               {firstRouteLocation && <span><SfProjectMessage id="/source_f442530d2cebb41885d1007d" params={{p0: (firstRouteLocation.title)}} /></span>}
             </div>}

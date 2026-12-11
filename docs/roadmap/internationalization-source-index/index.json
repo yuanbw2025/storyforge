@@ -11,12 +11,12 @@
     "files": 26618,
     "chineseFiles": 14698,
     "projectFilesWithOccurrences": 2703,
-    "occurrences": 79848,
+    "occurrences": 79855,
     "newTableRows": 62260,
-    "reusedOccurrences": 51586,
+    "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 23259,
-    "boundTableLookupOccurrences": 45509,
+    "bindingReviewOccurrences": 23159,
+    "boundTableLookupOccurrences": 45616,
     "boundDocumentProjectionOccurrences": 5417,
     "boundNativePromptProjectionOccurrences": 1972,
     "boundCanonicalPresentationOccurrences": 2426,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5828,
-    "retainedCodeTokens": 85632,
+    "retainedCodeTokens": 85824,
     "localeRuleReviewTokens": 874,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -175,7 +175,7 @@
           },
           {
             "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-            "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+            "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
           }
         ]
       },
@@ -228,13 +228,13 @@
           },
           {
             "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-            "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+            "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
           }
         ]
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "d5298d5d024537e5126ca4d115e76774b90ac7ab4e823a29e4d3116f0a11dda4",
+        "manifestHash": "c6e528194d0d0d72bcf5016f910c9791954f3cf3972817ff57ebaf27285138be",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -623,16 +623,12 @@
     "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
   ],
   "latestIntegrationRefresh": {
-    "proof": "tests/fixtures/i18n/player-surface-copy-20261212.json",
-    "scope": "Seven exact player presentation sources, including one generated field reader. Classifier decision bytes and author/session/receipt data retained. Original full inventory header remains; this is an incremental source refresh.",
+    "proof": "tests/fixtures/i18n/player-console-confirmations-20261212.json",
+    "scope": "Two exact player UI sources and their pure command parser. Existing console responses and confirmation text use current-language table readers; original author/session/receipt data retained. Original full inventory header remains; this is an incremental source refresh.",
     "changedSourceFiles": [
+      "src/components/text-game/AdventureGamePlayer.tsx",
       "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-      "src/components/text-game/TextOpenWorldMapPanel.tsx",
-      "src/components/text-game/TextOpenWorldPlayerStateNotice.tsx",
-      "src/components/text-game/TextOpenWorldRuntimeAIFailureNotice.tsx",
-      "src/components/text-game/TextOpenWorldScenePanel.tsx",
-      "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
-      "src/i18n/open-world-player-errors.generated.ts"
+      "src/lib/adventure/player-experience.ts"
     ]
   }
 }

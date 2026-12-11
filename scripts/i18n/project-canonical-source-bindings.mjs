@@ -31,7 +31,7 @@ const reviewedConsumers={
   },
   {
     "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-    "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+    "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
   }
 ],
   runtimeAIFailures: [
@@ -53,7 +53,7 @@ const reviewedConsumers={
   },
   {
     "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
-    "sha256": "ae7b26d93c5c3d53a87428991deee6c2606462cd77e8cf19a647271c719d00d4"
+    "sha256": "a95323bfb181565ab7e724d6f403076ac2da6d6a8a88ae0da36d22d21ad3f578"
   }
 ],
   "preview": [

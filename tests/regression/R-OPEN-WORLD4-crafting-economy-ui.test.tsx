@@ -1,6 +1,8 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changeLanguage, prepareLocale } from '../../src/i18n'
+import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import TextOpenWorldCraftingEconomyPanel from '../../src/components/text-game/TextOpenWorldCraftingEconomyPanel'
 import type {
   TextOpenWorldPlayerCraftingEconomyExecuteRequestV1,
@@ -9,6 +11,10 @@ import type {
 } from '../../src/lib/open-world/player-crafting-economy'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+beforeAll(async () => {
+  for (const locale of ['zh-CN', 'en', 'de'] as const) await prepareLocale(locale)
+}, 20_000)
 
 function projection(
   sessionId = 71,
@@ -272,6 +278,47 @@ describe('Text Open World G4-10 · 制作、商店和交易 UI', () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     host.remove()
+  })
+
+  it('keeps an open crafting or trade confirmation current in the selected language without changing its request', async () => {
+    const oldUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    const input = projection(), before = JSON.stringify(input), onExecute = vi.fn()
+    const copy = (locale: 'en' | 'de') => projectCopyTranslator(locale)
+    try {
+      await changeLanguage('en')
+      await act(async () => root.render(createElement(TextOpenWorldCraftingEconomyPanel, {
+        sessionKey: 'i18n-open-confirmation', projection: input, busy: false, onExecute,
+      })))
+      const quantity = host.querySelector<HTMLInputElement>('[data-testid="text-open-world-crafting-economy-quantity"]')!
+      await act(async () => setNumber(quantity, 2))
+      await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="text-open-world-craft-submit"]')!.click())
+      const dialog = host.querySelector('[role="alertdialog"]')!
+      expect(dialog.querySelector('h2')?.textContent).toBe(copy('en').text('/source_e020c342b5ad4d214d680132', { p0: '盐露药剂' }))
+      await act(async () => { await changeLanguage('de') })
+      expect(host.querySelector('[role="alertdialog"]')).toBe(dialog)
+      expect(dialog.querySelector('h2')?.textContent).toBe(copy('de').text('/source_e020c342b5ad4d214d680132', { p0: '盐露药剂' }))
+      expect(dialog.textContent).toContain(copy('de').text('/source_579c2771f29b95d2d616c8a5', { p0: '2' }))
+      expect(dialog.textContent).toContain('盐晶 ×4')
+      expect(host.querySelector('[data-testid="text-open-world-crafting-economy-quantity"]')).toBe(quantity)
+      expect(quantity.value).toBe('2')
+      expect(onExecute).not.toHaveBeenCalled()
+      await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="text-open-world-crafting-economy-confirm-submit"]')!.click())
+      expect(onExecute).toHaveBeenCalledExactlyOnceWith({sessionId:71, expectedBaseSequence:4, kind:'craft', actionKey:'action.private.craft-tonic', targetKey:'recipe.private.tonic', quantity:2})
+      await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="text-open-world-shop-tab"]')!.click())
+      await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="text-open-world-trade-submit"]')!.click())
+      const trade = host.querySelector('[role="alertdialog"]')!
+      expect(trade.textContent).toContain('盐灯杂货铺')
+      await act(async () => { await changeLanguage('en') })
+      expect(host.querySelector('[role="alertdialog"]')).toBe(trade)
+      expect(trade.querySelector('h2')?.textContent).toBe(copy('en').text('/source_24e9bb4c526d2fc003fa7ec8', {p0:copy('en').text('/source_a1557ec3b0779ac2d5b7b7da'),p1:'盐晶'}))
+      expect(trade.textContent).not.toContain('关系倍率：')
+      expect(JSON.stringify(input)).toBe(before)
+      expect(onExecute).toHaveBeenCalledTimes(1)
+    } finally {
+      await changeLanguage('zh-CN')
+      history.replaceState(null, '', oldUrl)
+    }
   })
 
   it('两组水平页签支持方向键、Home 与 End，并始终只保留一个顺序焦点', async () => {
