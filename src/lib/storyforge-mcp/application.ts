@@ -5,7 +5,7 @@ import type { McpClientUpdateReview } from './client-update'
 import type { PreparedMcpLiveChapterEditor } from './live-chapter-editor'
 import type { McpVoiceTranscript } from './longform-voice'
 import type { observeMcpVoice } from './native-voice'
-import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
+import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs, workshopToolInputSchema } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { generateWorkCode, generateWorkspaceUid } from '../memory/identity'
@@ -44,7 +44,10 @@ import type { DetailedSceneReview } from './scene-outline'
 import type { PreparedMcpWorldPackage } from './world-sharing'
 import type { PreparedMcpWorkspacePackage } from './workspace-package'
 import type { prepareMcpWorldviewGeneration } from './worldview'
-import { getOrStartMcpReceipt, mcpReceiptResult, readMcpReceipt, readMcpReceiptByRequest, updateMcpReceipt, type McpReceipt, type McpResult } from './receipts'
+import {
+  getOrStartMcpReceipt, mcpPendingSchemaIssue, mcpReceiptResult, readMcpReceipt, readMcpReceiptByRequest,
+  readMcpReceiptForStatus, supportsMcpReceipt, updateMcpReceipt, type McpReceipt, type McpResult,
+} from './receipts'
 import {
   ensureMapRevision, nativeMapRun, readMcpMap, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath,
 } from './world-map'
@@ -2021,7 +2024,7 @@ export class McpApplication {
   }
 
   private async findOperation(id: string) {
-    const row = await readMcpReceipt(this.auth.scopeKey, id)
+    const row = await readMcpReceiptForStatus(this.auth.scopeKey, id)
     if (!row || !isProjectMcpTool(row.name)) return undefined
     if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner === 'work') return undefined
     return row
@@ -2058,6 +2061,12 @@ export class McpApplication {
 
   private async inspect(row: McpReceipt): Promise<McpResult> {
     const result = mcpReceiptResult(row)
+    if (!supportsMcpReceipt(row)) return result
+    if (row.state === 'awaiting_author' && row.actionSchemaHash) {
+      const definition = this.receiptActionDefinition(row.name)
+      const issue = mcpPendingSchemaIssue(row, definition && await hashCanonicalValue(definition.inputSchema))
+      if (issue) return issue
+    }
     const voice = this.voiceActivities.get(row.id)
     if (row.state === 'running' && voice) {
       return { ...result, result: voice.read() }
@@ -3348,9 +3357,28 @@ export class McpApplication {
     return { state: 'needs_verification', operationId: row.id, message: 'Check the native StoryForge result before attempting this action again.' }
   }
 
+  private receiptActionDefinition(name: string) {
+    if (name === 'storyforge_extension_workflow_copy') {
+      return { title: 'Copy Workshop workflow', inputSchema: workshopToolInputSchema }
+    }
+    return listMcpTools(this.auth.capability, this.auth.product).find(tool => tool.name === name)
+  }
+
   private async queue(command: RequestedCommand): Promise<McpResult> {
-    const inputHash = await hashCanonicalValue(command.args)
+    const definition = this.receiptActionDefinition(command.name)
+    if (!definition) throw mcpUnavailable()
+    const [inputHash, actionSchemaHash] = await Promise.all([
+      hashCanonicalValue(command.args), hashCanonicalValue(definition.inputSchema),
+    ])
     const scopeKey = this.auth.scopeKey
+    const prior = await readMcpReceiptByRequest(scopeKey, command.name, command.args.requestKey)
+    const requestIssue = (row: McpReceipt): McpResult | undefined => {
+      if (!supportsMcpReceipt(row)) return mcpReceiptResult(row)
+      if (row.inputHash !== inputHash) return { state: 'conflict', message: 'This request key is already bound to different input.' }
+      return mcpPendingSchemaIssue(row, actionSchemaHash)
+    }
+    const priorIssue = prior && requestIssue(prior)
+    if (priorIssue) return priorIssue
     let workspaceDeletion: McpWorkspaceDeletionReview | undefined
     let worldWorkSelection: McpWorldWorkSelectionReview | undefined
     let usageClear: McpUsageClearReview | undefined
@@ -3363,9 +3391,6 @@ export class McpApplication {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
     }
-    const prior = command.name === 'storyforge_workspace_delete' || command.name === 'storyforge_world_work_select'
-      || command.name === 'storyforge_device_usage_clear' || command.name === 'storyforge_device_update_control' || isLiveEditorCommand
-      ? await readMcpReceiptByRequest(this.auth.scopeKey, command.name, command.args.requestKey) : undefined
     if (!prior && command.name === 'storyforge_workspace_delete') {
       const { inspectMcpWorkspaceDeletion } = await import('./workspace-deletion')
       workspaceDeletion = await inspectMcpWorkspaceDeletion(this.auth, command.args.target, command.args.expectedRevision)
@@ -3387,11 +3412,10 @@ export class McpApplication {
       liveEditor = await prepareMcpLiveChapterEditor(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
     }
     const row = prior ?? await getOrStartMcpReceipt({
-      scopeKey, name: command.name, requestKey: command.args.requestKey, inputHash,
+      scopeKey, name: command.name, requestKey: command.args.requestKey, inputHash, actionSchemaHash,
     })
-    if (row.inputHash !== inputHash) {
-      return { state: 'conflict', message: 'This request key is already bound to different input.' }
-    }
+    const issue = requestIssue(row)
+    if (issue) return issue
     if (row.state !== 'awaiting_author' || this.pending.has(row.id) || row.createdAt + APPROVAL_TIME_MS <= Date.now()) {
       return this.inspect(row)
     }
@@ -3401,8 +3425,7 @@ export class McpApplication {
     if (this.pending.size >= MAX_PENDING_APPROVALS) {
       throw new McpActionError('conflict', 'Review the pending requests in StoryForge before adding another.')
     }
-    const title = workshopWorkflow ? 'Copy Workshop workflow' : listMcpTools(this.auth.capability, this.auth.product).find(tool => tool.name === command.name)!.title
-    const pending: PendingRequest = { command, receipt: row, title, workshopWorkflow, clientUpdate, liveEditor,
+    const pending: PendingRequest = { command, receipt: row, title: definition.title, workshopWorkflow, clientUpdate, liveEditor,
       target: workshopWorkflow?.review.workTitle ?? this.auth.workspace?.title }
     if (command.name === 'storyforge_extension_open') {
       const { openMcpExtensionScope } = await import('./workshop-scope')
@@ -5534,6 +5557,7 @@ export class McpApplication {
     assertMcpAuthorization(this.auth)
     const target = await this.findOperation(id)
     if (!target) throw mcpUnavailable()
+    if (!supportsMcpReceipt(target)) return mcpReceiptResult(target)
     const paint = this.atlasPaintRequests.get(id)
     if (paint) {
       await readAuthorizedWorkspace(this.auth)
@@ -5569,6 +5593,7 @@ export class McpApplication {
     const row = await this.findOperation(id)
     if (!row || (row.name !== 'storyforge_extension_tool_start' && row.name !== 'storyforge_extension_tool_task')) throw mcpUnavailable()
     await readAuthorizedWorkspace(this.auth)
+    if (!supportsMcpReceipt(row)) return mcpReceiptResult(row)
     const active = this.extensionToolWaits.get(id)
     if (!active) return this.getOperation(id)
     active.controller.abort()
@@ -5761,6 +5786,7 @@ export class McpApplication {
       if (command.name === 'storyforge_geography_image_prompt_copy') geographyClipboard = beginNativeClipboardTextWrite()
       const started = await updateMcpReceipt({
         id, scopeKey, expectedState: 'awaiting_author',
+        expectedActionSchemaHash: pending.receipt.actionSchemaHash ?? null,
         patch: { state: 'running', ...identify },
       })
       this.pending.delete(id)

@@ -11,7 +11,7 @@ const descriptor = z.strictObject({
   flowId: z.string().regex(contributionPattern),
 })
 const argumentsSchema = z.strictObject({ requestKey: z.string().regex(/^[A-Za-z0-9._-]{8,128}$/) })
-const inputSchema = z.toJSONSchema(argumentsSchema)
+export const workshopToolInputSchema = z.toJSONSchema(argumentsSchema)
 
 /** @typedef {z.infer<typeof descriptor>} WorkshopTool */
 
@@ -58,7 +58,7 @@ export function listPublishedMcpWorkshopTools(grant) {
   return workshopTools(grant.workshopTools).map(({ name, pluginId, flowId }) => ({
     name, title: 'Copy Workshop workflow ' + pluginId + '/' + flowId,
     description: 'Request author approval to create an editable copy of this enabled native workflow. Starting the graph is a separate action.',
-    inputSchema: /** @type {Record<string, unknown> & {type: 'object'}} */ (inputSchema),
+    inputSchema: /** @type {Record<string, unknown> & {type: 'object'}} */ (workshopToolInputSchema),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   }))
 }

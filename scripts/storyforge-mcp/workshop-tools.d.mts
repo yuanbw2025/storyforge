@@ -5,6 +5,7 @@ export interface WorkshopTool {
 }
 
 export const WORKSHOP_TOOL_CHUNK_SIZE: number
+export const workshopToolInputSchema: Record<string, unknown> & { type: 'object' }
 export function allowsMcpWorkshopTools(scope: unknown, product: unknown): boolean
 export function isMcpWorkshopToolName(name: string): boolean
 export function parseMcpWorkshopToolArgs(input: unknown): { requestKey: string } | undefined

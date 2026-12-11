@@ -382,8 +382,8 @@ async function waitForOperation(client: Client, operationId: string, state: stri
   return result!
 }
 
-async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'running' | 'conflict' = 'running') {
-  await page.evaluate(async ({ operationId, state }) => {
+async function changeMcpReceiptFixture(page: Page, operationId: string, patch: Record<string, unknown>) {
+  await page.evaluate(async ({ operationId, patch }) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const opening = indexedDB.open('storyforge-external-mcp')
       opening.onsuccess = () => resolve(opening.result)
@@ -396,10 +396,14 @@ async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'run
         tx.onabort = () => reject(tx.error)
         const store = tx.objectStore('receipts')
         const existing = store.get(operationId)
-        existing.onsuccess = () => store.put({ ...existing.result, state, result: undefined, message: undefined })
+        existing.onsuccess = () => store.put({ ...existing.result, ...patch })
       })
     } finally { database.close() }
-  }, { operationId, state })
+  }, { operationId, patch })
+}
+
+async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'running' | 'conflict' = 'running') {
+  await changeMcpReceiptFixture(page, operationId, { state, result: undefined, message: undefined })
 }
 
 async function createFixture(page: Page, purpose: 'independent-work' | 'world-engine', title: string) {
@@ -2807,6 +2811,81 @@ test('MCP imports a user-selected native backup once and recovers its real works
   } finally {
     await client.close()
   }
+})
+
+test('MCP preserves the original backup operation across receipt versions and blocks incompatible approval', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const fixture = await createFixture(page, 'independent-work', '跨版本的原始备份')
+  const bytes = Buffer.from(JSON.stringify(fixture.backup))
+  let client = await connect(page, '授权导入新工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const ask = (args: { requestKey: string }) => invoke(client, 'project_import_backup', args)
+  const status = (operationId: string) => invoke(client, 'operation_get', { operationId })
+  const approve = () => dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+  const selectFile = async (name: string) => {
+    await dialog.getByLabel('选择 MCP 导入备份').setInputFiles({ name, mimeType: 'application/json', buffer: bytes })
+    await expect(dialog.getByText(name, { exact: true })).toBeVisible()
+  }
+  const savedCount = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.projects.count()
+  })
+  const stored = (id: string) => page.evaluate(async id => {
+    const auth = '/storyforge/src/lib/storyforge-mcp/authorization.ts'
+    const journal = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
+    const { prepareMcpGrant } = await import(auth) as typeof import('../../src/lib/storyforge-mcp/authorization')
+    const { readMcpReceiptForStatus } = await import(journal) as typeof import('../../src/lib/storyforge-mcp/receipts')
+    const { scopeKey } = await prepareMcpGrant('project-import')
+    return readMcpReceiptForStatus(scopeKey, id)
+  }, id)
+
+  try {
+    const incompatibleKey = { requestKey: 'backup-unknown-receipt-version' }
+    const incompatible = (await ask(incompatibleKey)).operationId!
+    await selectFile('unknown-format.json')
+    expect(await stored(incompatible)).toMatchObject({ schemaVersion: 1, build: expect.any(String), actionSchemaHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await changeMcpReceiptFixture(page, incompatible, { schemaVersion: 2, result: { nextVersionPrivateBody: 'not authorized for this reader' } })
+    const paused = await status(incompatible)
+    expect(paused).toMatchObject({ state: 'needs_verification', operationId: incompatible, message: expect.stringContaining('incompatible StoryForge format') })
+    expect(paused.result).toBeUndefined()
+    expect(await ask(incompatibleKey)).toEqual(paused)
+    expect(await invoke(client, 'operation_cancel', { operationId: incompatible })).toEqual(paused)
+    await approve()
+    await expect(dialog).toBeHidden()
+    expect(await savedCount()).toBe(1)
+    expect(await stored(incompatible)).toMatchObject({ schemaVersion: 2, state: 'awaiting_author' })
+
+    const changedKey = { requestKey: 'backup-different-action-schema' }
+    const changed = (await ask(changedKey)).operationId!
+    await selectFile('changed-tool-schema.json')
+    const oldSchema = 'a'.repeat(64)
+    expect((await stored(changed))?.actionSchemaHash).not.toBe(oldSchema)
+    await changeMcpReceiptFixture(page, changed, { actionSchemaHash: oldSchema })
+    const changedStatus = await status(changed)
+    expect(changedStatus).toMatchObject({ state: 'needs_verification', operationId: changed, message: expect.stringContaining('different tool schema') })
+    expect(await ask(changedKey)).toEqual(changedStatus)
+    await approve()
+    await expect(dialog).toBeHidden()
+    expect(await savedCount()).toBe(1)
+    expect(await stored(changed)).toMatchObject({ actionSchemaHash: oldSchema, state: 'awaiting_author' })
+
+    const legacyKey = { requestKey: 'backup-legacy-completed-operation' }
+    const legacy = (await ask(legacyKey)).operationId!
+    await selectFile('legacy-backup.json')
+    await approve()
+    const committed = await waitForOperation(client, legacy, 'committed')
+    await changeMcpReceiptFixture(page, legacy, { schemaVersion: undefined, actionSchemaHash: undefined, build: 'legacy', state: 'running', result: undefined })
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权导入新工作区')
+    expect(await status(legacy)).toEqual(committed)
+    expect(await ask(legacyKey)).toEqual(committed)
+    expect(await status(incompatible)).toEqual(paused)
+    expect(await status(changed)).toEqual(changedStatus)
+    expect(await savedCount()).toBe(2)
+  } finally { await client.close() }
 })
 
 test('MCP restores the verified portable workspace package only for its missing native identity', async ({ page }) => {

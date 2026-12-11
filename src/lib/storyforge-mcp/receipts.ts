@@ -2,6 +2,9 @@ import Dexie, { type Table } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 
 const RETENTION_MS = 24 * 60 * 60 * 1000
+// V1 only adds metadata to the legacy row. A future incompatible format must
+// preserve the request index and leave a non-executable status for older readers.
+const RECEIPT_SCHEMA_VERSION = 1
 
 export type McpState = 'available' | 'not_available' | 'invalid_input' | 'conflict' |
   'awaiting_author' | 'running' | 'candidate_ready' | 'committed' | 'completed' |
@@ -25,6 +28,8 @@ export interface McpReceipt {
   updatedAt: number
   expiresAt: number
   build: string
+  schemaVersion?: number
+  actionSchemaHash?: string
   result?: object
   message?: string
   nativeWorkspaceUid?: string
@@ -102,7 +107,21 @@ journal.version(1).stores({
 })
 const receipts: Table<McpReceipt, string> = journal.table('receipts')
 
-type NewReceipt = Pick<McpReceipt, 'scopeKey' | 'name' | 'requestKey' | 'inputHash'>
+type NewReceipt = Pick<McpReceipt, 'scopeKey' | 'name' | 'requestKey' | 'inputHash'> & { actionSchemaHash: string }
+
+export function supportsMcpReceipt(row: McpReceipt): boolean {
+  // Unversioned rows from earlier builds use the same receipt body as V1.
+  if (row.schemaVersion === undefined) return row.actionSchemaHash === undefined
+  return row.schemaVersion === RECEIPT_SCHEMA_VERSION
+    && typeof row.actionSchemaHash === 'string' && /^[a-f0-9]{64}$/.test(row.actionSchemaHash)
+}
+
+export function mcpPendingSchemaIssue(row: McpReceipt, actionSchemaHash?: string): McpResult | undefined {
+  if (row.state === 'awaiting_author' && row.actionSchemaHash && row.actionSchemaHash !== actionSchemaHash) {
+    return { state: 'needs_verification', operationId: row.id,
+      message: 'This unapproved operation uses a different tool schema. Review a new request in this StoryForge version.' }
+  }
+}
 
 export async function getOrStartMcpReceipt(input: NewReceipt): Promise<McpReceipt> {
   return journal.transaction('rw', receipts, async () => {
@@ -114,15 +133,22 @@ export async function getOrStartMcpReceipt(input: NewReceipt): Promise<McpReceip
       ...input, id: 'op_' + crypto.randomUUID(), state: 'awaiting_author',
       createdAt: now, updatedAt: now, expiresAt: now + RETENTION_MS,
       build: typeof __STORYFORGE_BUILD_SHA__ === 'undefined' ? 'local' : __STORYFORGE_BUILD_SHA__,
+      schemaVersion: RECEIPT_SCHEMA_VERSION,
     }
     await receipts.add(row)
     return row
   })
 }
 
-export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpReceipt | undefined> {
+/** Status lookups retain an incompatible row's original ID so it cannot look like a missing operation. */
+export async function readMcpReceiptForStatus(scopeKey: string, id: string): Promise<McpReceipt | undefined> {
   const row = await receipts.get(id)
   return row?.scopeKey === scopeKey && row.expiresAt > Date.now() ? row : undefined
+}
+
+export async function readMcpReceipt(scopeKey: string, id: string): Promise<McpReceipt | undefined> {
+  const row = await readMcpReceiptForStatus(scopeKey, id)
+  return row && supportsMcpReceipt(row) ? row : undefined
 }
 
 export async function readMcpReceiptByRequest(scopeKey: string, name: string, requestKey: string, now = Date.now()): Promise<McpReceipt | undefined> {
@@ -150,11 +176,14 @@ export async function updateMcpReceipt(input: {
   id: string
   scopeKey: string
   expectedState: McpState
+  /** null binds approval to an original unversioned receipt with no action hash. */
+  expectedActionSchemaHash?: string | null
   patch: ReceiptUpdate
 }): Promise<McpReceipt | undefined> {
   return journal.transaction('rw', receipts, async () => {
     const row = await readMcpReceipt(input.scopeKey, input.id)
-    if (!row || row.state !== input.expectedState) return
+    if (!row || row.state !== input.expectedState
+      || (input.expectedActionSchemaHash !== undefined && (row.actionSchemaHash ?? null) !== input.expectedActionSchemaHash)) return
     const now = Date.now()
     const next = { ...row, ...input.patch, updatedAt: now, expiresAt: now + RETENTION_MS }
     await receipts.put(next)
@@ -163,6 +192,10 @@ export async function updateMcpReceipt(input: {
 }
 
 export function mcpReceiptResult(row: McpReceipt): McpResult {
+  if (!supportsMcpReceipt(row)) {
+    return { state: 'needs_verification', operationId: row.id,
+      message: 'This receipt uses an incompatible StoryForge format. Keep the operation ID and check it in a compatible version.' }
+  }
   return {
     state: row.state,
     operationId: row.id,
