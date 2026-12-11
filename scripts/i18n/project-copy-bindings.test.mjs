@@ -91,3 +91,20 @@ test('explicit instruction locale formatting retains exact legacy frames and rej
   assert.deepEqual(scan(prefix + `function shadow(fmt){return fmt('en','${key}','你好',{p0:name})}`), [])
   assert.deepEqual(scan(`import {formatProjectCopyText as fmt} from '../other';fmt('en','${key}','你好',{p0:name})`), [])
 })
+
+test('complete literal concatenation frames retain source and parameters while dynamic or changed frames remain rejected', () => {
+  const prefix = `import {formatProjectCopyText as fmt,ProjectCopyError as CopyError} from '../i18n/project-copy-value'; `
+  for (const frame of ['"你好" + `，${name}`', '("你好" + `，${name}`)']) {
+    const source = prefix + `fmt('en','${key}',${frame},{p0:name});new CopyError('${key}',${frame},{p0:name})`
+    const result = collect(source)
+    assert.deepEqual(result.rows, [row])
+    assert.equal(result.indexed[0].occurrences.length, 2)
+    assert.ok(result.indexed[0].occurrences.every(o => o.diagnosticSourceHash === sha(original)))
+    assert.deepEqual(result.indexed[0].uncollectedHanSpans, [])
+  }
+  for (const frame of ['"你好"+name', '1+`你好，${name}`', 'getPrefix()+`，${name}`', 'ok?"你好":"再见"']) {
+    assert.throws(() => scan(prefix + `fmt('en','${key}',${frame},{p0:name})`), /DIAGNOSTIC_DYNAMIC/)
+  }
+  const wrong = prefix + "fmt('en','" + key + "',\"已改变\" + `，${name}`,{p0:name})"
+  assert.throws(() => collect(wrong), /DIAGNOSTIC_CHANGED/)
+})

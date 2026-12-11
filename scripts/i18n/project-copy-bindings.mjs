@@ -66,6 +66,15 @@ export function collectProjectCopyBindings(tree) {
     return names.sort()
   }
   const bindings = []
+  // Complete instructions may be authored as adjacent literal/template
+  // segments. Every operand must already be a string frame: a variable,
+  // numeric expression or arbitrary dynamic concatenation stays rejected.
+  function staticMessageFrame(node) {
+    if (ts.isParenthesizedExpression(node)) return staticMessageFrame(node.expression)
+    return ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)
+      || ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken
+        && staticMessageFrame(node.left) && staticMessageFrame(node.right)
+  }
   function add(node, key, params, kind) {
     if (!key || !ts.isStringLiteralLike(key) || !/^\/source_[a-f0-9]{24}$/.test(key.text)) throw Error('I18N_PROJECT_BINDING_KEY_INVALID')
     bindings.push({ start: node.getStart(tree), end: node.end, line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
@@ -80,7 +89,7 @@ export function collectProjectCopyBindings(tree) {
       if (node.arguments.length < 3 || node.arguments.length > 4) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
       add(node, node.arguments[1], parameters(node.arguments[3]), 'project-copy-format')
       const legacy = node.arguments[2]
-      if (!ts.isStringLiteralLike(legacy) && !ts.isTemplateExpression(legacy)) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_DYNAMIC')
+      if (!staticMessageFrame(legacy)) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_DYNAMIC')
       bindings.at(-1).legacyStart = legacy.getStart(tree)
       bindings.at(-1).legacyEnd = legacy.end
     }
@@ -89,7 +98,7 @@ export function collectProjectCopyBindings(tree) {
       if (!node.arguments || node.arguments.length < 2 || node.arguments.length > 3) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
       add(node, node.arguments[0], parameters(node.arguments[2]), imported(node.expression, 'project-copy-value', 'ProjectCopyError') ? 'project-copy-error' : 'project-copy-value')
       const legacy = node.arguments[1]
-      if (!ts.isStringLiteralLike(legacy) && !ts.isTemplateExpression(legacy)) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_DYNAMIC')
+      if (!staticMessageFrame(legacy)) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_DYNAMIC')
       bindings.at(-1).legacyStart = legacy.getStart(tree)
       bindings.at(-1).legacyEnd = legacy.end
     }
