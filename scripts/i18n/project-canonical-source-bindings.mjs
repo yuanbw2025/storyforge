@@ -4,6 +4,8 @@ import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {reconcileReferenceSourceBindings} from './project-reference-source-bindings.mjs'
+import {reconcileKitSourceBindings} from './project-kit-source-bindings.mjs'
 
 const locales=['zh-CN','en','fr','de','it','es']
 const hash=value=>createHash('sha256').update(value).digest('hex')
@@ -156,6 +158,8 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
   if(name!=='preview'&&manifest.generatorHash!==hash(fs.readFileSync(path.join(root,profile.script))))fail()
   result[name]={...bindCheckedCanonicalSources(indexed,name,manifest,hash(bytes)),reviewedConsumers:reviewedConsumers[name]}
  }
+ result.referencePlugins=reconcileReferenceSourceBindings(root,indexed)
+ result.developerKit=reconcileKitSourceBindings(root,indexed)
  return result
 }
 
@@ -196,7 +200,8 @@ function reconcileExistingIndex(root) {
  if(before.bindingReviewOccurrences!==index.summary.bindingReviewOccurrences
   ||before.boundCanonicalPresentationOccurrences!==index.summary.boundCanonicalPresentationOccurrences)fail()
  const proof=reconcileCanonicalSourceBindings(root,files)
- if(Object.values(proof).some(p=>p.canonicalBindings!==p.verifiedOrigins))fail()
+ if(Object.values(proof).some(p=>p.canonicalBindings!==p.verifiedOrigins
+  ||(p.retainedBindings??0)!==(p.retainedOrigins??0)))fail()
  index.summary=canonicalIndexSummary(index.summary,files)
  index.projectionProofs={...index.projectionProofs,canonicalPresentations:proof}
  const outputs=[...areas.map(area=>({file:area.file,before:area.bytes,after:serializeCanonicalSourceArea(area.value)})),

@@ -1651,6 +1651,39 @@ test('canonical source audits keep active consumer and exact-origin checks on re
   }
 })
 
+test('reference source audits follow the actual presenter, request, publication and proof closure', () => {
+  for (const file of [
+    'scripts/i18n/project-reference-source-bindings.mjs', 'src/i18n/reference-plugin-copy.json',
+    'docs/roadmap/internationalization-reference-plugin-manifest.json',
+    'src/lib/extensions/reference-copy.ts', 'src/lib/extensions/ai-run.ts', 'src/lib/extensions/ai-registry.ts',
+    'src/lib/extensions/flows.ts', 'src/lib/extensions/runtime.ts', 'src/lib/extensions/store.ts',
+    'src/lib/extensions/publication.ts', 'src/pages/WorkshopPage.tsx',
+    'src/components/extensions/ExtensionSurface.tsx', 'src/components/extensions/PluginAITasks.tsx',
+    'src/components/extensions/PluginTools.tsx', 'src/components/extensions/PluginPublicationReview.tsx',
+    'tests/fixtures/i18n/reference-plugin-rules-20261211.json',
+  ]) {
+    const checks=plan([file],present)
+    assert.ok(checks.scripts.includes('check:i18n:canonical-bindings'),file)
+    assert.ok(checks.nodeTests.includes('scripts/i18n/project-reference-source-bindings.test.mjs'),file)
+  }
+  assert.ok(!plan(['src/components/Unrelated.tsx'],present).nodeTests.includes('scripts/i18n/project-reference-source-bindings.test.mjs'))
+})
+
+test('native kit source audits follow compiler inputs, all editions and localized download readers', () => {
+  for (const file of [
+    'scripts/i18n/project-kit-source-bindings.mjs', 'tools/plugin-sdk/kit-localization.mjs',
+    'tools/plugin-sdk/authoring/SKILL.md', 'tools/plugin-sdk/build-developer-kit.mjs',
+    'examples/plugins/idea-cards/manifest.json', 'public/workshop/en/developer-kit.json',
+    'website-docs/public/downloads/workshop/fr/storyforge-plugin-author.zip',
+    'website-docs/es/workshop/develop.md', 'website-docs/.vitepress/project-doc-markdown.mjs',
+  ]) {
+    const checks=plan([file],present)
+    assert.ok(checks.scripts.includes('check:i18n:canonical-bindings'),file)
+    assert.ok(checks.nodeTests.includes('scripts/i18n/project-kit-source-bindings.test.mjs'),file)
+  }
+  assert.ok(!plan(['src/components/Unrelated.tsx'],present).nodeTests.includes('scripts/i18n/project-kit-source-bindings.test.mjs'))
+})
+
 test('fixed feedback and explicit AVG notice contracts select identity, parent and generator checks without per-locale production replay', () => {
   const generator = plan(['scripts/i18n/bind-project-error-states.mjs'], present)
   assert.ok(generator.nodeTests.includes('scripts/i18n/bind-project-error-states.test.mjs'))

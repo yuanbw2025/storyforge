@@ -165,6 +165,29 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-artifact-captions.test.mjs')
   }
   const canonicalSourceBindings = paths.some(path => ['scripts/i18n/project-canonical-source-bindings.mjs', 'scripts/i18n/project-canonical-source-bindings.test.mjs', 'scripts/i18n/registered-source-labels.mjs', 'scripts/i18n/collect-source-text.mjs', 'src/i18n/registered-context.ts', 'src/lib/registry/context-sources.ts', 'src/lib/registry/assemble-context.ts', 'src/lib/agent/context-gateway-input.ts', 'src/lib/agent/run/history-agent-durable.ts', 'src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx', 'src/lib/open-world/creator-artifact-governance.ts'].includes(path) || /^ui-preview\/src\/.*\.[jt]sx?$/.test(path))
+  const referenceSourceBindings = paths.some(path => [
+    'scripts/i18n/project-reference-source-bindings.mjs', 'scripts/i18n/project-reference-source-bindings.test.mjs',
+    'scripts/i18n/project-reference-plugins.mjs', 'src/i18n/reference-plugin-copy.json',
+    'docs/roadmap/internationalization-reference-plugin-manifest.json',
+  ].includes(path) || /^src\/(?:lib\/extensions\/(?:reference-copy|ai-run|ai-registry|flows|runtime|store|publication)|pages\/WorkshopPage|components\/extensions\/(?:ExtensionSurface|PluginAITasks|PluginTools|PluginPublicationReview))\.tsx?$/.test(path)
+    || /^tests\/fixtures\/i18n\/reference-plugin-(?:views|manifests-integration|defaults|rules)-20261211\.json$/.test(path))
+  if (referenceSourceBindings) {
+    scripts.add('check:i18n:canonical-bindings')
+    nodeTests.add('scripts/i18n/project-reference-source-bindings.test.mjs')
+  }
+  const kitSourceBindings = paths.some(path => [
+    'scripts/i18n/project-kit-source-bindings.mjs', 'scripts/i18n/project-kit-source-bindings.test.mjs',
+    'tools/plugin-sdk/build-developer-kit.mjs', 'tools/plugin-sdk/kit-localization.mjs',
+    'scripts/i18n/project-documents.mjs', 'website-docs/.vitepress/project-doc-markdown.mjs',
+    'website-docs/.vitepress/i18n-source-manifest.json', 'docs/guides/PLUGIN-DEVELOPMENT.md',
+    'tools/mcp-bridge/README.md', 'docs/roadmap/PLUGIN-WORKSHOP-V1.md', 'tools/plugin-sdk/index.d.ts', 'LICENSE',
+  ].includes(path) || /^(?:tools\/plugin-sdk\/authoring|examples\/plugins)\//.test(path)
+    || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/(?:zh-CN\/|en\/|fr\/|de\/|it\/|es\/)?(?:developer-kit\.json|developer-prompt\.txt|storyforge-plugin-author\.zip)$/.test(path)
+    || /^website-docs\/(?:en\/|fr\/|de\/|it\/|es\/)?workshop\/.*\.md$/.test(path))
+  if (kitSourceBindings) {
+    scripts.add('check:i18n:canonical-bindings')
+    nodeTests.add('scripts/i18n/project-kit-source-bindings.test.mjs')
+  }
   if (canonicalSourceBindings || paths.includes('i18n/translations.json')) {
     scripts.add('check:i18n:canonical-bindings')
     nodeTests.add('scripts/i18n/project-canonical-source-bindings.test.mjs')

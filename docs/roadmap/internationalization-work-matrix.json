@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：合入主干 128faf66b 的工作副本补漏。总表 78,023 行、468,138 格，六列缺译 0、运行词典差异 0；保留全部旧行，旧行只按主干更新两条账号提示。App/播放器为 54,840/30,247 key、510,522 个运行格，原生 1,044 格不变。合并后完整扫描及四文件准确增量记录 26,618 文件/归档成员、79,789 个来源位置；直接读取 45,303、文档 5,417、原生模板定义 1,972、原生元数据证明 1,393、历史原件 1,263。漏归表、缺译、解析错误、未收集汉字片段均为 0；仍有 24,441 个来源角色待审标记，这不是缺译数或完成比例。44 项媒资仍需本地化，874 个语言规则标记与最终整体验收待办；62,889 来源行最终门仍阻断，外语 ready:false。",
+    "translationStatus": "2026-12-12 当前：合入主干 128faf66b 的工作副本补漏。总表 78,023 行、468,138 格，六列缺译 0、运行词典差异 0；保留全部旧行，旧行只按主干更新两条账号提示。App/播放器为 54,840/30,247 key、510,522 个运行格，原生 1,044 格不变。合并后完整扫描及四文件准确增量记录 26,618 文件/归档成员、79,789 个来源位置；直接读取 45,303、文档 5,417、原生模板定义 1,972、原生元数据证明 2,367，另保留两处经逐字验证的协议 URL 模板、历史原件 1,263。漏归表、缺译、解析错误、未收集汉字片段均为 0；仍有 23,465 个来源角色待审标记，这不是缺译数或完成比例。44 项媒资仍需本地化，874 个语言规则标记与最终整体验收待办；62,889 来源行最终门仍阻断，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -14953,6 +14953,14 @@
       "masterRows": 78023,
       "missingCells": 0,
       "remainingSourceRoleMarkers": 24441,
+      "mediaPending": 44,
+      "wholeProjectAccepted": false
+    },
+    "latestReferenceSourceClosure": {
+      "proof": "tests/fixtures/i18n/reference-source-closure-20261212.json",
+      "status": "complete-within-recorded-batch-only",
+      "newlyResolvedSourceRoles": 976,
+      "remainingSourceRoleMarkers": 23465,
       "mediaPending": 44,
       "wholeProjectAccepted": false
     }
