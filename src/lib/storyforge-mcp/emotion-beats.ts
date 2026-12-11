@@ -10,7 +10,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = Pick<McpToolArguments['storyforge_work_emotion_read'], 'chapterId' | 'expectedRevision'>
@@ -32,7 +32,7 @@ async function chapterAndCard(owner: Owner, chapterId: number) {
 }
 
 export async function readMcpEmotionBeatStatus(owner: Owner, chapterId: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const { source, card } = await chapterAndCard(owner, chapterId)
   return { source, card, summary: { chapterId, chapterTitle: source.title, outlineNodeId: source.outlineNodeId, worldGroupId: source.worldGroupId,
     cardId: card?.id ?? null, origin: card?.source ?? null, expectedRevision: await hashRevision({ source, card }),
@@ -59,7 +59,7 @@ export async function previewMcpEmotionBeatChange(owner: Owner, input: Write) {
 }
 
 export async function recoverMcpEmotionBeatChange(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const change = proof?.receipt.emotionBeatChange
   return change && proof ? { changed: true, ...change, snapshotId: proof.snapshotId, expectedRevision: proof.receipt.postStateHash,

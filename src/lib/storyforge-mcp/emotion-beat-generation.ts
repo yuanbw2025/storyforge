@@ -14,7 +14,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { readMcpEmotionBeatStatus, type EmotionBeatReview } from './emotion-beats'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 export const EMOTION_BEAT_MODEL_CATEGORY = 'emotion.beat'
 type Owner = WorkspaceOwnershipResolution
@@ -64,7 +64,7 @@ export async function generateMcpEmotionBeats(owner: Owner, auth: McpAuthorizati
 }
 
 export async function getMcpEmotionRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const native = await readEmotionBeatRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const { snapshot, candidate, chapterId } = native
   const { lastSequence, state, terminalReceiptHash } = snapshot.projection

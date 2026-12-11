@@ -20815,7 +20815,12 @@ async function checkMcpNativeForeshadowing(page: Page, purpose: 'independent-wor
   } finally { await client.close() }
 }
 
-test('MCP preserves original cultivation progress evidence, resumes frozen adoption and reprojects a confirmed removal', async ({ page }) => {
+test('MCP preserves original cultivation progress evidence, resumes frozen adoption and reprojects a confirmed removal',
+  async ({ page }) => checkMcpCultivationProgress(page, 'independent-work'))
+test('MCP independent World tracks cultivation progress from native evidence and confirmed removal',
+  async ({ page }) => checkMcpCultivationProgress(page, 'world-engine'))
+
+async function checkMcpCultivationProgress(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(155_000)
   const baseUrl = 'https://cultivation-progress-mcp.invalid/v1', model = 'cultivation-progress-native-model'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -20824,12 +20829,12 @@ test('MCP preserves original cultivation progress evidence, resumes frozen adopt
   }, { baseUrl, model })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 128_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const dbPath = '/storyforge/src/lib/db/schema.ts', workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { scope } = await createWorkspace({ name: '孤帆剑录', description: '', genres: ['幻想'], status: 'drafting', targetWordCount: 8000 }, {
-      purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      purpose, kind: 'novel', novelProfile: 'long',
       importedNovelText: '第一章 炼体\n夜雨过后，林舟静候了整整一夜，终于正式踏入炼体境，才握住墙角的长剑。\n\n第二章 剑胎\n雷声滚过山谷，林舟承受九次雷击，终于正式凝成剑胎，缓步走回山门。',
     })
     const { projectId, worldId, workId } = scope
@@ -20841,7 +20846,7 @@ test('MCP preserves original cultivation progress evidence, resumes frozen adopt
       homeWorldGroupId: null, isCrossWorld: false, createdAt: now, updatedAt: now } as import('../../src/lib/types').Character)
     const chapters = await db.chapters.where('projectId').equals(projectId).filter(row => row.workId === workId).sortBy('order')
     return { projectId, systemId, characterId, chapters: chapters.map(row => row.id!) }
-  })
+  }, purpose)
   const firstEvent = { characterId: fixture.characterId, cultivationSystemId: fixture.systemId, stageId: 'body', trigger: '静候了整整一夜', quote: '正式踏入炼体境' }
   const secondEvent = { ...firstEvent, stageId: 'sword', trigger: '承受九次雷击', quote: '正式凝成剑胎' }
   const raw = [firstEvent, secondEvent].map(event => JSON.stringify({ events: [event] }, null, 2) + '\n')
@@ -21028,7 +21033,7 @@ test('MCP preserves original cultivation progress evidence, resumes frozen adopt
     expect((await list()).result?.events).toMatchObject([{ eventId: events[1].eventId, transition: 'enter' }])
     expect(calls).toBe(5)
   } finally { await client.close() }
-})
+}
 
 test('MCP uses the native foreshadowing Skill, discloses the original answer and adopts selected suggestions',
   async ({ page }) => checkMcpNativeForeshadowSuggestions(page, 'independent-work'))
@@ -21842,10 +21847,15 @@ async function checkMcpStateCards(page: Page, purpose: 'independent-work' | 'wor
   } finally { await client.close() }
 }
 
-test('MCP saves and removes exact native emotion beats for the authorized chapter', async ({ page }) => {
+test('MCP saves and removes exact native emotion beats for the authorized chapter',
+  async ({ page }) => checkMcpEmotionBeatAuthoring(page, 'independent-work'))
+test('MCP independent World saves native emotion beats for the authorized chapter',
+  async ({ page }) => checkMcpEmotionBeatAuthoring(page, 'world-engine'))
+
+async function checkMcpEmotionBeatAuthoring(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(110_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const emotionPath = '/storyforge/src/stores/emotion-beat.ts'
@@ -21853,14 +21863,14 @@ test('MCP saves and removes exact native emotion beats for the authorized chapte
     const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
     const { useEmotionBeatStore } = await import(emotionPath) as typeof import('../../src/stores/emotion-beat')
     const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 雪地\n脚印通往北门。\n\n第二章 暖炕\n人回到孤灯旁。' })).scope
+      { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 雪地\n脚印通往北门。\n\n第二章 暖炕\n人回到孤灯旁。' })).scope
     const scope = await make('冬夜节拍'), other = await make('另一本书')
     const [first, second] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     const foreign = (await db.chapters.where('projectId').equals(other.projectId).first())!
     const neighbor = await useEmotionBeatStore.getState().saveCard({ projectId: scope.projectId, chapterId: second.id!, chapterTitle: second.title,
       overallArc: '暖意回升', beats: [], source: 'manual' })
     return { scope, firstId: first.id, secondId: second.id, outlineId: first.outlineNodeId, otherId: foreign.id, neighbor }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -21917,9 +21927,14 @@ test('MCP saves and removes exact native emotion beats for the authorized chapte
     expect((await status()).result?.cardId).toBeNull()
     expect((await status(fixture.secondId)).result?.cardId).toBe(fixture.neighbor)
   } finally { await client.close() }
-})
+}
 
-test('MCP uses the native emotion beat model, preserves its answer and waits for author adoption', async ({ page }) => {
+test('MCP uses the native emotion beat model, preserves its answer and waits for author adoption',
+  async ({ page }) => checkMcpEmotionBeatGeneration(page, 'independent-work'))
+test('MCP independent World generates native emotion beats with exact responses and author adoption',
+  async ({ page }) => checkMcpEmotionBeatGeneration(page, 'world-engine'))
+
+async function checkMcpEmotionBeatGeneration(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(150_000)
   const baseUrl = 'https://emotion-beat-mcp.invalid/v1', model = 'native-emotion-beat-model'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -21946,18 +21961,18 @@ test('MCP uses the native emotion beat model, preserves its answer and waits for
       usage: { prompt_tokens: 75, completion_tokens: 92, total_tokens: 167 } } })
   })
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
     const { scope } = await createWorkspace({ name: '交钥匙的人', description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      { purpose, kind: 'novel', novelProfile: 'long',
         importedNovelText: '第一章 港区\n前一章交出的银钥匙留在盐工手里。\n\n第二章 钟楼\n守门人摇响了铜钟。' })
     const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     await db.outlineNodes.update(chapters[1].outlineNodeId, { summary: '听见目标章的铜钟之后，两人去找原钥匙。' })
     return { scope, chapterId: chapters[1].id }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -22032,7 +22047,7 @@ test('MCP uses the native emotion beat model, preserves its answer and waits for
     expect(calls).toBe(2)
     expect((await state()).result).toMatchObject({ cardId: saved.result?.cardId, origin: 'ai' })
   } finally { await client.close() }
-})
+}
 
 test('MCP shares the native scene research report, exact disclosure and cancellation', async ({ page }) => {
   test.setTimeout(120_000)
@@ -22169,7 +22184,12 @@ test('MCP shares the native scene research report, exact disclosure and cancella
   } finally { await worldClient.close() }
 })
 
-test('MCP resumes the original consistency report and discloses the verified chapter citations', async ({ page }) => {
+test('MCP resumes the original consistency report and discloses the verified chapter citations',
+  async ({ page }) => checkMcpConsistencyReport(page, 'independent-work'))
+test('MCP independent World resumes native consistency checks and discloses verified chapter citations',
+  async ({ page }) => checkMcpConsistencyReport(page, 'world-engine'))
+
+async function checkMcpConsistencyReport(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(75_000)
   const baseUrl = 'https://chapter-audit-mcp.invalid/v1'
   const model = 'chapter-audit-fixture-model'
@@ -22180,7 +22200,7 @@ test('MCP resumes the original consistency report and discloses the verified cha
   }, { baseUrl, model })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
   await openHome(page)
-  const { projectId } = await createFixture(page, 'independent-work', '港口的人名册')
+  const { projectId } = await createFixture(page, purpose, '港口的人名册')
   const firstQuote = '纪梅把铜灯挂在码头。'
   const secondQuote = '记梅取下了码头的铜灯。'
   const body = `<p>${firstQuote}</p><p>${secondQuote}</p>`
@@ -22279,7 +22299,7 @@ test('MCP resumes the original consistency report and discloses the verified cha
     expect(historical.result).toMatchObject({ current: false, reportAvailable: true, receiptHash: verified.result?.receiptHash })
     expect(calls).toBe(1)
   } finally { await client.close() }
-})
+}
 
 test('MCP binds the native inspiration template, uses the current local draft and restores the Work default', async ({ page }) => {
   test.setTimeout(70_000)
@@ -22866,7 +22886,12 @@ test('MCP exports original inspiration Markdown and applies native single-world 
   } finally { await multiClient.close() }
 })
 
-test('MCP discloses the native whole-chapter review and applies only the approved revision', async ({ page }) => {
+test('MCP discloses the native whole-chapter review and applies only the approved revision',
+  async ({ page }) => checkMcpQualityReview(page, 'independent-work'))
+test('MCP independent World runs native quality review and applies only the approved revision',
+  async ({ page }) => checkMcpQualityReview(page, 'world-engine'))
+
+async function checkMcpQualityReview(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(80_000)
   const baseUrl = 'https://native-quality-mcp.invalid/v1'
   const model = 'native-quality-fixture-model'
@@ -22883,20 +22908,20 @@ test('MCP discloses the native whole-chapter review and applies only the approve
   const untouched = '码头的蓝布还在风中。'
   const initialHtml = `<p>${original}</p><p>${untouched}</p>`
   const revisedHtml = `<p>${changed}</p><p>${untouched}</p>`
-  const fixture = await page.evaluate(async ({ original, untouched, initialHtml }) => {
+  const fixture = await page.evaluate(async ({ original, untouched, initialHtml, purpose }) => {
     const path = '/storyforge/src/lib/workspace/create-workspace.ts'
     const dbPath = '/storyforge/src/lib/db/schema.ts'
     const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
     const { scope } = await createWorkspace({ name: '蓝布码头', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      { purpose, kind: 'novel', novelProfile: 'long',
         importedNovelText: `第一章 港口\n${original}\n\n${untouched}\n\n第二章 瞭望台\n另一盏灯亮了。` })
     const chapters = await db.chapters.where('projectId').equals(scope.projectId).toArray()
     const chapterId = chapters.find(chapter => chapter.content.includes(original))!.id!
     await db.chapters.update(chapterId, { content: initialHtml, wordCount: original.length + untouched.length })
     return { projectId: scope.projectId, chapterId,
       otherChapterId: chapters.find(chapter => chapter.content.includes('另一盏灯亮了。'))!.id! }
-  }, { original, untouched, initialHtml })
+  }, { original, untouched, initialHtml, purpose })
   let issueId = ''
   const replies: string[] = []
   await page.route(baseUrl + '/chat/completions', async route => {
@@ -23009,12 +23034,17 @@ test('MCP discloses the native whole-chapter review and applies only the approve
     expect(historical.result).toMatchObject({ current: false, reportHash: result.reportHash })
     expect(replies).toHaveLength(3)
   } finally { await client.close() }
-})
+}
 
-test('MCP discloses chapter impact evidence and verifies the exact native author review', async ({ page }) => {
+test('MCP discloses chapter impact evidence and verifies the exact native author review',
+  async ({ page }) => checkMcpImpactReview(page, 'independent-work'))
+test('MCP independent World reads native edit impact and records only the selected author review',
+  async ({ page }) => checkMcpImpactReview(page, 'world-engine'))
+
+async function checkMcpImpactReview(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(120_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const dbPath = '/storyforge/src/lib/db/schema.ts'
     const factsPath = '/storyforge/src/lib/fact-ledger/fact-ledger.ts'
@@ -23022,7 +23052,7 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
     const { adoptFactCandidates, confirmFactCandidate, listFacts } = await import(factsPath) as typeof import('../../src/lib/fact-ledger/fact-ledger')
     const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      { purpose, kind: 'novel', novelProfile: 'long',
         importedNovelText: '第一章 石阶\n钟工在北墙挂着蓝布。巡守攀上塔顶。\n\n第二章 河岸\n钟工没有回河岸。' })
     const { scope } = await create('钟工的北墙')
     const foreign = await create('另一份手稿')
@@ -23041,7 +23071,7 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
     if (!(await confirmFactCandidate(factId)).confirmed || !(await confirmFactCandidate(lockedId)).confirmed) throw Error('Test facts were not confirmed.')
     await db.temporalFacts.update(lockedId, { locked: true })
     return { scope, chapterId, nextChapterId: chapters[1].id, foreignChapterId: foreignChapter!.id, quote, factId, lockedId }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -23134,21 +23164,26 @@ test('MCP discloses chapter impact evidence and verifies the exact native author
     await simulateMcpReplyLoss(page, change.operationId!)
     expect((await waitForOperation(client, change.operationId!, 'committed')).result).toEqual(applied.result)
   } finally { await client.close() }
-})
+}
 
-test('MCP verifies a saved impact handoff and continues the same native replan after an interrupted receipt', async ({ page }) => {
+test('MCP verifies a saved impact handoff and continues the same native replan after an interrupted receipt',
+  async ({ page }) => checkMcpImpactHandoff(page, 'independent-work'))
+test('MCP independent World verifies native impact handoff and recovers the original replan',
+  async ({ page }) => checkMcpImpactHandoff(page, 'world-engine'))
+
+async function checkMcpImpactHandoff(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(135_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts', dbPath = '/storyforge/src/lib/db/schema.ts'
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
     const { scope } = await createWorkspace({ name: '雪桥两章', description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      { purpose, kind: 'novel', novelProfile: 'long',
         importedNovelText: '第一章 雪桥\n巡守在桥上遗失一把锡钥匙。\n\n第二章 沉船\n守灯人打开舱门，发现里面没有任何钥匙。' })
     const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     return { scope, sourceId: chapters[0].id!, targetId: chapters[1].id!, targetNodeId: chapters[1].outlineNodeId }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -23277,23 +23312,28 @@ test('MCP verifies a saved impact handoff and continues the same native replan a
         receiptHash: (finished.result.replan as { receiptHash: string }).receiptHash,
       }) })
   } finally { await client.close() }
-})
+}
 
-test('MCP adopts or discards an exact native impact patch for the downstream outline', async ({ page }) => {
+test('MCP adopts or discards an exact native impact patch for the downstream outline',
+  async ({ page }) => checkMcpImpactPatch(page, 'independent-work'))
+test('MCP independent World adopts native outline repairs after approval',
+  async ({ page }) => checkMcpImpactPatch(page, 'world-engine'))
+
+async function checkMcpImpactPatch(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(120_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const dbPath = '/storyforge/src/lib/db/schema.ts'
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
     const { scope } = await createWorkspace({ name: '旱桥档案', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      { purpose, kind: 'novel', novelProfile: 'long',
         importedNovelText: '第一章 旱桥\n桥下看见红色新桩。\n\n第二章 堤岸\n工匠随后巡视北堤。' })
     const [source, downstream] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     await db.outlineNodes.update(downstream.outlineNodeId, { summary: '工匠先去北堤。' })
     return { projectId: scope.projectId, source, downstream }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -23360,9 +23400,14 @@ test('MCP adopts or discards an exact native impact patch for the downstream out
     await simulateMcpReplyLoss(page, adoption.operationId!)
     expect((await waitForOperation(client, adoption.operationId!, 'committed')).result).toEqual(adopted.result)
   } finally { await client.close() }
-})
+}
 
-test('MCP regenerates an outline and a timeline from the original impact plan and resumes an approved write', async ({ page }) => {
+test('MCP regenerates an outline and a timeline from the original impact plan and resumes an approved write',
+  async ({ page }) => checkMcpImpactRegeneration(page, 'independent-work'))
+test('MCP independent World regenerates approved outline and timeline changes from the original impact plan',
+  async ({ page }) => checkMcpImpactRegeneration(page, 'world-engine'))
+
+async function checkMcpImpactRegeneration(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(115_000)
   const baseUrl = 'https://impact-regeneration-fixture.invalid/v1'
   const model = 'impact-regeneration-fixture'
@@ -23390,7 +23435,7 @@ test('MCP regenerates an outline and a timeline from the original impact plan an
     await route.fulfill({ json: { choices: [{ message: { content: original }, finish_reason: 'stop' }], usage: { prompt_tokens: 250, completion_tokens: 65, total_tokens: 315 } } })
   })
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
     const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
     const { createWorkspace } = await load<typeof import('../../src/lib/workspace/create-workspace')>('/storyforge/src/lib/workspace/create-workspace.ts')
@@ -23402,7 +23447,7 @@ test('MCP regenerates an outline and a timeline from the original impact plan an
     const { beginImpactManualCorrectionV1, completeImpactManualCorrectionV1 } = await load<typeof import('../../src/lib/agent/run/impact-manual-correction-durable')>('/storyforge/src/lib/agent/run/impact-manual-correction-durable.ts')
     const { executeImpactPostCorrectionReplanV1 } = await load<typeof import('../../src/lib/agent/run/impact-post-correction-replan-durable')>('/storyforge/src/lib/agent/run/impact-post-correction-replan-durable.ts')
     const { scope } = await createWorkspace({ name: '旧港的潮门改稿', description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      { purpose, kind: 'novel', novelProfile: 'long',
         importedNovelText: '第一章 旧港\n潮门只开启一半，钟声穿过旧港。\n\n第二章 侦察队\n侦察队抵达旧港，确认潮门只开启一半。' })
     const [source, target] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     const now = Date.now(), projectId = scope.projectId, sourceId = source.id!, targetId = target.id!
@@ -23428,7 +23473,7 @@ test('MCP regenerates an outline and a timeline from the original impact plan an
     const dependency = replan.output.plan.items.find(item => item.action === 'review-downstream-chapter' && item.recordId === targetId)!
     await executeImpactAuthorReviewV1({ scope, worldGroupId: null, plan: replan.output.plan, itemId: dependency.id, decision: 'acknowledged', note: '已复核侦察队的章节原文。' })
     return { projectId, sourceId, targetId, targetNodeId: target.outlineNodeId, eventId, parentRunId: replan.snapshot.run.id }
-  })
+  }, purpose)
   const activeSource = { chapterId: fixture.sourceId }
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   await page.goto('./home/settings?project=' + fixture.projectId)
@@ -23506,12 +23551,17 @@ test('MCP regenerates an outline and a timeline from the original impact plan an
     }
     expect(requests).toEqual(['outline', 'timeline'])
   } finally { await client.close() }
-})
+}
 
-test('MCP resumes the native impact rebuild from the exact local checkpoint after a rolled-back cache write', async ({ page }) => {
+test('MCP resumes the native impact rebuild from the exact local checkpoint after a rolled-back cache write',
+  async ({ page }) => checkMcpImpactRebuild(page, 'independent-work'))
+test('MCP independent World resumes the native impact rebuild after a rolled-back cache write',
+  async ({ page }) => checkMcpImpactRebuild(page, 'world-engine'))
+
+async function checkMcpImpactRebuild(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(120_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const dbPath = '/storyforge/src/lib/db/schema.ts'
     const retrievalPath = '/storyforge/src/lib/retrieval/retrieval.ts'
@@ -23519,13 +23569,13 @@ test('MCP resumes the native impact rebuild from the exact local checkpoint afte
     const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
     const { ensureLocalNarrativeIndexV1 } = await import(retrievalPath) as typeof import('../../src/lib/retrieval/retrieval')
     const { scope } = await createWorkspace({ name: '桥下的木尺', description: '', genres: [], status: 'drafting', targetWordCount: 12_000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      { purpose, kind: 'novel', novelProfile: 'long',
         importedNovelText: '第一章 木尺\n守门人把水印画在木尺上。\n\n第二章 下游\n老工匠寻找第三支标杆。' })
     const [chapter, nextChapter] = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     await ensureLocalNarrativeIndexV1({ projectId: scope.projectId, scope })
     await db.chapters.update(chapter.id!, { content: '<p>守门人把新刻度画在铁尺上。</p>', updatedAt: Date.now() })
     return { projectId: scope.projectId, chapterId: chapter.id!, nextChapterId: nextChapter.id! }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -23603,7 +23653,7 @@ test('MCP resumes the native impact rebuild from the exact local checkpoint afte
     await simulateMcpReplyLoss(page, finish.operationId!)
     expect((await waitForOperation(client, finish.operationId!, 'committed')).result).toEqual(completed.result)
   } finally { await removeFault(); await client.close() }
-})
+}
 
 test('MCP discloses native chapter memory and saves selected reconciliation without changing other decisions',
   async ({ page }) => checkMcpNativeChapterMemoryReview(page, 'independent-work'))

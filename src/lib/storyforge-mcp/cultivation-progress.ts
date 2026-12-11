@@ -23,7 +23,7 @@ import { updateActiveWork } from '../workspace/works'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { chapterFor } from './prose'
 
 export const CULTIVATION_PROGRESS_MODEL_CATEGORY = 'cultivation.progress'
@@ -52,7 +52,7 @@ function eventRevision(row: CultivationProgress, path: Awaited<ReturnType<typeof
 }
 
 export async function listMcpCultivationProgress(owner: Owner, input: List) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if (input.characterId != null && !await assertRecordInScope(owner.scope, 'characters', await db.characters.get(input.characterId), { owner: 'world' })) {
     throw mcpUnavailable()
   }
@@ -79,7 +79,7 @@ export async function listMcpCultivationProgress(owner: Owner, input: List) {
 }
 
 export async function readMcpCultivationProgressRecord(owner: Owner, input: RecordRequest) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const event = await db.cultivationProgress.get(input.eventId)
   if (!event || !await assertRecordInScope(owner.scope, 'cultivationProgress', event, { owner: 'work' })) throw mcpUnavailable()
   if (await eventRevision(event, await readCultivationProgressPathV1(owner.scope, event)) !== input.expectedRevision) throw changed()
@@ -116,7 +116,7 @@ export async function removeMcpCultivationProgress(owner: Owner, auth: McpAuthor
 }
 
 export function previewMcpCultivationProgressContext(owner: Owner, input: ContextSetting): CultivationProgressConsent {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if (owner.work.updatedAt !== input.expectedUpdatedAt) throw changed()
   return { title: owner.work.title, context: { enabled: Boolean(owner.work.includeCultivationProgressInAI), requested: input.enabled } }
 }
@@ -150,7 +150,7 @@ export async function saveMcpCultivationProgressContext(owner: Owner, auth: McpA
 }
 
 export async function getMcpCultivationProgressSource(owner: Owner, chapterId: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const chapter = await chapterFor(owner, chapterId)
   const outline = await db.outlineNodes.get(chapter.outlineNodeId)
   if (!outline || !await assertRecordInScope(owner.scope, 'outlineNodes', outline, { owner: 'work' })) throw mcpUnavailable()
@@ -185,7 +185,7 @@ export async function generateMcpCultivationProgress(owner: Owner, auth: McpAuth
 }
 
 export async function getMcpCultivationProgressRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const run = await readCultivationProgressExtractionRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const { snapshot, chapterId, candidate, selectedIndexes } = run
   const { state, lastSequence, terminalReceiptHash } = snapshot.projection
