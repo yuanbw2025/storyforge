@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { textRevisionRecoveryPreservesVisualContractV1, verifiedTextRevisionVisualCarryTaskKeysV1 } from '../../src/lib/product-production/text-content-revision-authority'
 import { installReferenceExtensionRules } from '../helpers/extension-rule-pack'
 import { disablePackage, uninstallPackage } from '../../src/lib/extensions/store'
@@ -300,6 +301,7 @@ async function fixture(qualityProfile: 'prototype' | 'commercial-candidate' = 'p
 }
 
 async function fixtureForProduct(productType: ProductionProductKindV1, options?: {
+  locale?: Parameters<typeof draftProductProductionBriefV3>[0]['locale']
   pluginRules?: boolean
   scale?: 'scene' | 'short-arc' | 'chapter'
   visualLevel?: 'none' | 'key-scenes'
@@ -321,6 +323,7 @@ async function fixtureForProduct(productType: ProductionProductKindV1, options?:
   const suggestions = await suggestProductStartingPoints({ scope: owned.scope, worldReleaseId: release.id! })
   const chatCatalog = productType === 'character-interaction' ? await loadProductProductionConsultationSourceV2({scope:owned.scope,worldReleaseId:release.id!}) : null
   const brief = await draftProductProductionBriefV3({
+    ...(options?.locale ? { locale: options.locale } : {}),
     scope: owned.scope, worldReleaseId: release.id!, suggestionKey: suggestions.suggestions[0].suggestionKey,
     productType, qualityProfile: options?.qualityProfile ?? 'prototype', scale: options?.scale ?? 'scene',
     visualLevel: options?.visualLevel ?? (productType === 'text-adventure' ? 'key-scenes' : 'none'), audioLevel: 'none',
@@ -3459,8 +3462,9 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
   })
 
   it('商业文字冒险先编译独立视觉圣经，未确认角色锚点时绝不允许开始出图', async () => {
+    await prepareProjectCopyLocale('en')
     const owned = await fixtureForProduct('text-adventure', {
-      scale: 'short-arc', visualLevel: 'key-scenes', qualityProfile: 'commercial-candidate',
+      scale: 'short-arc', visualLevel: 'key-scenes', qualityProfile: 'commercial-candidate', locale: 'en',
     })
     const briefHash = await hashProductProductionValueV2(owned.brief)
     const plan = await createProductProductionPlanV3({ buildNumber: 1, briefHash, brief: owned.brief })
@@ -3525,6 +3529,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     let acceptedQuadrants: string[] = []
     const observedImages: Array<{ artifactKey: string; contentHash: string; byteLength: number }> = []
     const runVision: ProductionVisionRunnerV1 = async request => {
+      expect(request.instructionLocale).toBe('en')
+      expect(request.system).not.toMatch(/\p{Script=Han}/u)
       expect(request.images).toHaveLength(1)
       const decodedQuadrants = decodeVisionPreflightQuadrants(request.images[0].data)
       expect(request.images[0].contentHash).toBe(await sha256MediaData(request.images[0].data))
@@ -3784,7 +3790,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
   })
 
   it('独立 Visual QA Director 实际接收冻结图片 key/hash，并由逐项证据派生审图结论', async () => {
-    const owned = await fixtureForProduct('text-adventure', { visualLevel: 'key-scenes' })
+    await prepareProjectCopyLocale('en')
+    const owned = await fixtureForProduct('text-adventure', { visualLevel: 'key-scenes', locale: 'en' })
     const briefHash = await hashProductProductionValueV2(owned.brief)
     const plan = await createProductProductionPlanV3({ buildNumber: 1, briefHash, brief: owned.brief })
     const plannedTask = plan.tasks.find(item => item.taskKey === 'media.visual-quality-review.batch-1')!
@@ -3832,6 +3839,8 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     const bindingHash = 'd'.repeat(64)
     const seen: Array<{ artifactKey: string; contentHash: string; byteLength: number }> = []
     const runVision: ProductionVisionRunnerV1 = async request => {
+      expect(request.instructionLocale).toBe('en')
+      expect(request.system.startsWith('You are the visual QA director')).toBe(true)
       seen.push(...request.images.map(image => ({
         artifactKey: image.artifactKey, contentHash: image.contentHash, byteLength: image.data.byteLength,
       })))
@@ -3853,7 +3862,6 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
               ? {
                   severity: 'warning', category: 'artifact',
                   detail: '单项问题被 Provider 折叠为对象。',
-                  recommendation: '保留诊断并规范化为数组。',
                 }
               : [],
           })),
@@ -3920,7 +3928,7 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
           reviews: expect.arrayContaining([
             expect.objectContaining({
               artifactKey: imageKeys[0],
-              issues: [expect.objectContaining({ detail: '单项问题被 Provider 折叠为对象。' })],
+              issues: [expect.objectContaining({ detail: '单项问题被 Provider 折叠为对象。', recommendation: 'Fix the issues above and rerun independent visual QA.' })],
             }),
           ]),
         },

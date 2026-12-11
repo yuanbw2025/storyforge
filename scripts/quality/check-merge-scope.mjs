@@ -138,6 +138,10 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts',
+    'i18n/translations.json'].includes(path) || /^src\/i18n\/project-copy\/.*\.json$/.test(path))) {
+    units.push('tests/regression/R-I18N-production-vision.test.ts')
+  }
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
     'src/lib/character-interaction/runtime.ts', 'src/lib/ttrpg/runtime-state.ts',
     'src/lib/node-authoring/graph-codec.ts'].includes(path))) units.push('tests/regression/R-I18N-inline-diagnostic-labels.test.ts')

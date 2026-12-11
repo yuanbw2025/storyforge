@@ -84,6 +84,14 @@ test('inline diagnostic labels retain shared runtime checks without per-language
   assert.ok(!plan(['src/i18n/project-copy/de/a.json'], present).units.includes('tests/regression/R-I18N-inline-diagnostic-labels.test.ts'))
 })
 
+test('production vision instructions retain pure six-locale resource checks without repeating provider workflows for table edits', () => {
+  for (const file of ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts',
+    'i18n/translations.json', 'src/i18n/project-copy/fr/a.json']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-production-vision.test.ts'), file)
+  }
+  assert.ok(!plan(['src/i18n/project-copy/fr/a.json'], present).units.includes('tests/regression/R-PRODUCTPROD1F-production-executor.test.ts'))
+})
+
 test('AVG Start captures the chosen locale only when its actual authorization path changes', () => {
   for (const path of ['src/lib/avg/assembly-service.ts', 'src/components/avg/AssemblyWorkbench.tsx', 'src/lib/product-production/service.ts', 'src/lib/product-production/commands.ts']) {
     assert.ok(plan([path], present).units.includes('tests/regression/R-I18N-avg-start.test.ts'), path)

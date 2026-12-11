@@ -1,3 +1,4 @@
+import { formatProjectCopyText as sfVisionSourceText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -453,6 +454,35 @@ function productionInstructionTextV1(locale: LangCode, key: ProductProductionKey
   ]))
   return productProductionText(locale, key, values)
 }
+
+export function productProductionVisionPreflightSystemV1(locale?: LangCode): string {
+  return sfVisionSourceText(locale, "/source_90a080e3d39a1c76e8c0c954", '你是图片输入能力验证器。必须实际观察唯一附图的四个纯色色块。' +
+      '每个色块只允许使用标签 black、blue、cyan、green、magenta、red、white、yellow；' +
+      '四个色块必须选择四个互不重复的标签。' +
+      '输出只能是一个 JSON 对象，且只能包含 schema、version、observedQuadrants 三个字段；' +
+      'schema 必须是 storyforge.text-adventure-vision-capability-preflight-model-output，version 必须是 1。' +
+      'observedQuadrants 必须是长度为 4 的字符串数组，位置依次代表左上、右上、左下、右下。' +
+      '看不到图片或无法确定时必须报错，不得猜测、解释或输出其他字段。')
+}
+
+export function productProductionVisualReviewSystemV1(locale: LangCode | undefined, expected: ReadonlyMap<string, string>, exactReviewContracts: unknown, exactReviewSkeleton: unknown): string {
+  return ((sfVisionP0,sfVisionP1,sfVisionP2,sfVisionP3) => sfVisionSourceText(locale, "/source_886d835d5897114cc9604ad4", '你是独立于美术总监和图片生成 Provider 的文字冒险 Visual QA Director。' +
+      '你必须实际观察随请求附带的每张图片，并依据登记上下文逐项检查：需求匹配、角色身份连续、整体风格连续、构图可读性、明显畸形或伪影、文字水印、剧情剧透和替代文本。' +
+      '不得修改图片、世界事实、视觉圣经、权利或发布状态；不确定时使用 human-review。' +
+      '无文字约束禁止实际字母、数字、可读字词、伪文字、符文与签名，不禁止无标签的几何示意图、机械结构图或电路连线；不能仅因图形有可理解的工程含义就判作文字。若确实观察到字形，请指出其所在位置和具体形态，不要把约束原句当成像素证据。' +
+      '当来源道具包含名册、名牌或缝名，但同图合同明确禁字时，应接受保留该物件且用空白、磨损或抽象缝线呈现的无字方案；不得要求补回姓名或伪字来满足道具身份。写满人名的笔记可以合拢，封面必须空白；内容存在于未展示的内页，不得因封面没有人名而扣分或要求返修。被划掉的名牌以空白磨损表面呈现即合规，不需要人工另行确认禁字规则。' +
+      '输出只能是一个 JSON 对象，字段精确为：' +
+      '{"schema":"storyforge.text-adventure-visual-quality-model-output","version":1,"reviews":[{' +
+      '"artifactKey":"media.visual.001","contentHash":"64位hash","verdict":"accept|revise|replace|human-review",' +
+      '"scores":{"requirementFit":1,"identityContinuity":1,"styleContinuity":1,"composition":1,"technicalCleanliness":1},' +
+      '"issues":[{"severity":"warning|blocking","category":"identity|setting|style|composition|spoiler|artifact|text|accessibility","detail":"...","recommendation":"..."}]}]}。' +
+      `必须恰好覆盖这些图片 key/hash，不能漏项、重复或改写：${sfVisionP0}。` +
+      `本批每张图片的冻结审查合同=${sfVisionP1}。必须按相同 artifactKey 逐项对照，不能拿别的图片或全局印象代替。角色立绘的头部、冻结外观中应存在的肢体或要求中的身份物件被裁掉，擅自补画冻结外观明确缺失的肢体，或固定角色硬约束与像素明显冲突时，属于需要返修的问题；角色立绘不得用“全身图细节太小”替缺失的硬约束开脱。对于 cg/background 中合理远景或侧景的角色，只要求身份、体型、发色、服装轮廓、明确残障和关键道具不矛盾；疤痕、首饰或习惯动作等微小锚点因构图尺度不可确认时最多列 warning，不得单独导致 revise。只有 warning 而没有 blocking 问题时 verdict 必须为 accept。` +
+      `reviews 必须严格包含 ${sfVisionP2} 项；先复制这一骨架再填判断：${sfVisionP3}。` +
+      '每张图最多列 3 条 issues，每条 detail 和 recommendation 各不超过 160 字；通过时 issues 必须是空数组。' +
+      '不要输出思考过程或 JSON 之外的文字。评分只能是 1–5 整数；存在明显身份错误、需求错位、严重畸形、不可接受剧透或伪文字时不得 verdict=accept。', {p0:sfVisionP0,p1:sfVisionP1,p2:sfVisionP2,p3:sfVisionP3}))(`${(JSON.stringify([...expected]))}`,`${(JSON.stringify(exactReviewContracts))}`,`${(expected.size)}`,`${(JSON.stringify(exactReviewSkeleton))}`)
+}
+
 
 function fail(message: string | SfProjectCopyFragment): never {
   throw ((sfErrorP0) => new SfProjectCopyError("/source_35356b9875781d4aefc04e33", `[product-production-executor] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
@@ -9152,6 +9182,7 @@ async function executeTextAdventureVisionCapabilityPreflightTask(
   input: ProductProductionTaskExecutionInputV1,
   options: Pick<ProductionExecutorOptionsV1, 'category' | 'runVision' | 'brief'>,
 ): Promise<ProductProductionTaskExecutionResultV1> {
+  const instructionLocale = options.brief.instructionLocale
   const startedAt = performance.now()
   const requirementKey = input.task.capabilityRequirementKeys[0]
   const binding = input.capabilityBindings.find(item => item.requirementKey === requirementKey)
@@ -9172,18 +9203,12 @@ async function executeTextAdventureVisionCapabilityPreflightTask(
   const imageData = challenge.imageData
   const imageContentHash = await sha256MediaData(imageData)
   const response = await options.runVision({
-    ...(options.brief.instructionLocale ? { instructionLocale: options.brief.instructionLocale } : {}),
+    ...(instructionLocale ? { instructionLocale } : {}),
     projectId: input.scope.projectId,
     requirementKey,
     category: options.category,
     expectedCapabilityHash: binding.bindingHash,
-    system: '你是图片输入能力验证器。必须实际观察唯一附图的四个纯色色块。' +
-      '每个色块只允许使用标签 black、blue、cyan、green、magenta、red、white、yellow；' +
-      '四个色块必须选择四个互不重复的标签。' +
-      '输出只能是一个 JSON 对象，且只能包含 schema、version、observedQuadrants 三个字段；' +
-      'schema 必须是 storyforge.text-adventure-vision-capability-preflight-model-output，version 必须是 1。' +
-      'observedQuadrants 必须是长度为 4 的字符串数组，位置依次代表左上、右上、左下、右下。' +
-      '看不到图片或无法确定时必须报错，不得猜测、解释或输出其他字段。',
+    system: productProductionVisionPreflightSystemV1(instructionLocale),
     contextText: input.contextText,
     images: [{
       artifactKey: 'media.vision-preflight.fixture', contentHash: imageContentHash,
@@ -9281,7 +9306,7 @@ function visualReviewScore(value: unknown, label: string | SfProjectCopyFragment
   return Number(value)
 }
 
-function parseVisualReviewIssuesV1(value: unknown, label: string | SfProjectCopyFragment) {
+function parseVisualReviewIssuesV1(value: unknown, label: string | SfProjectCopyFragment, locale?: LangCode) {
   // Some OpenAI-compatible vision providers collapse a one-item JSON array
   // into the item object even when the requested schema is explicit. A
   // single issue object still preserves every quality signal, so normalize
@@ -9296,7 +9321,7 @@ function parseVisualReviewIssuesV1(value: unknown, label: string | SfProjectCopy
   return entries.map((entry, index) => {
     const issue = { ...record(entry, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)])) }
     if (issue.recommendation == null) {
-      issue.recommendation = '修正上述问题，并重新执行独立 Visual QA。'
+      issue.recommendation = sfVisionSourceText(locale,"/source_146b333cfaa63438e9ad8689",'修正上述问题，并重新执行独立 Visual QA。')
     }
     exactKeys(issue, ['severity', 'category', 'detail', 'recommendation'], sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     return {
@@ -9308,7 +9333,7 @@ function parseVisualReviewIssuesV1(value: unknown, label: string | SfProjectCopy
   })
 }
 
-function parseMultimodalVisualReviewsV1(value: unknown, expected: Map<string, string>) {
+function parseMultimodalVisualReviewsV1(value: unknown, expected: Map<string, string>, locale?: LangCode) {
   const row = record(value, 'visualReviewModelOutput')
   exactKeys(row, ['schema', 'version', 'reviews'], 'visualReviewModelOutput')
   // The accepted Artifact always reconstructs the canonical wrapper below.
@@ -9355,7 +9380,7 @@ function parseMultimodalVisualReviewsV1(value: unknown, expected: Map<string, st
         composition: visualReviewScore(scores.composition, sfCopyPath(["",".composition"],[sfCopyParameter(artifactKey)])),
         technicalCleanliness: visualReviewScore(scores.technicalCleanliness, sfCopyPath(["",".technicalCleanliness"],[sfCopyParameter(artifactKey)])),
       },
-      issues: parseVisualReviewIssuesV1(review.issues, sfCopyPath(["",".issues"],[sfCopyParameter(artifactKey)])),
+      issues: parseVisualReviewIssuesV1(review.issues, sfCopyPath(["",".issues"],[sfCopyParameter(artifactKey)]), locale),
       reviewSource: 'multimodal-model' as const,
     }
   })
@@ -9531,6 +9556,7 @@ async function executeTextAdventureVisualQualityReviewTask(
   input: ProductProductionTaskExecutionInputV1,
   options: Pick<ProductionExecutorOptionsV1, 'brief' | 'category' | 'runVision'>,
 ): Promise<ProductProductionTaskExecutionResultV1> {
+  const instructionLocale = options.brief.instructionLocale
   const startedAt = performance.now()
   const mediaAuditArtifact = artifactRecord(input, 'media.audit')
   const mediaAudit = parseTextAdventureMediaAuditArtifactV1(artifactPayload(input, 'media.audit'))
@@ -9636,8 +9662,8 @@ async function executeTextAdventureVisualQualityReviewTask(
         verdict: 'human-review', scores: null,
         issues: [{
           severity: 'warning', category: 'artifact',
-          detail: `当前多模态审查协议不接收 ${artifact.mimeType ?? 'unknown'}；必须由真人逐图确认。`,
-          recommendation: '使用受支持的 PNG/JPEG/WebP 替换，或完成真人审图回执。',
+          detail: ((sfVisionFeedbackP0)=>sfVisionSourceText(instructionLocale,"/source_72b4db2be0aa52944abb1d7d",`当前多模态审查协议不接收 ${sfVisionFeedbackP0}；必须由真人逐图确认。`, {p0:sfVisionFeedbackP0}))(`${(artifact.mimeType ?? 'unknown')}`),
+          recommendation: sfVisionSourceText(instructionLocale,"/source_f19d2f3c03f90a2b7236a64b",'使用受支持的 PNG/JPEG/WebP 替换，或完成真人审图回执。'),
         }],
         reviewSource: 'deterministic-fallback',
       })
@@ -9686,24 +9712,10 @@ async function executeTextAdventureVisualQualityReviewTask(
       },
       issues: [],
     }))
-    const system = '你是独立于美术总监和图片生成 Provider 的文字冒险 Visual QA Director。' +
-      '你必须实际观察随请求附带的每张图片，并依据登记上下文逐项检查：需求匹配、角色身份连续、整体风格连续、构图可读性、明显畸形或伪影、文字水印、剧情剧透和替代文本。' +
-      '不得修改图片、世界事实、视觉圣经、权利或发布状态；不确定时使用 human-review。' +
-      '无文字约束禁止实际字母、数字、可读字词、伪文字、符文与签名，不禁止无标签的几何示意图、机械结构图或电路连线；不能仅因图形有可理解的工程含义就判作文字。若确实观察到字形，请指出其所在位置和具体形态，不要把约束原句当成像素证据。' +
-      '当来源道具包含名册、名牌或缝名，但同图合同明确禁字时，应接受保留该物件且用空白、磨损或抽象缝线呈现的无字方案；不得要求补回姓名或伪字来满足道具身份。写满人名的笔记可以合拢，封面必须空白；内容存在于未展示的内页，不得因封面没有人名而扣分或要求返修。被划掉的名牌以空白磨损表面呈现即合规，不需要人工另行确认禁字规则。' +
-      '输出只能是一个 JSON 对象，字段精确为：' +
-      '{"schema":"storyforge.text-adventure-visual-quality-model-output","version":1,"reviews":[{' +
-      '"artifactKey":"media.visual.001","contentHash":"64位hash","verdict":"accept|revise|replace|human-review",' +
-      '"scores":{"requirementFit":1,"identityContinuity":1,"styleContinuity":1,"composition":1,"technicalCleanliness":1},' +
-      '"issues":[{"severity":"warning|blocking","category":"identity|setting|style|composition|spoiler|artifact|text|accessibility","detail":"...","recommendation":"..."}]}]}。' +
-      `必须恰好覆盖这些图片 key/hash，不能漏项、重复或改写：${JSON.stringify([...expected])}。` +
-      `本批每张图片的冻结审查合同=${JSON.stringify(exactReviewContracts)}。必须按相同 artifactKey 逐项对照，不能拿别的图片或全局印象代替。角色立绘的头部、冻结外观中应存在的肢体或要求中的身份物件被裁掉，擅自补画冻结外观明确缺失的肢体，或固定角色硬约束与像素明显冲突时，属于需要返修的问题；角色立绘不得用“全身图细节太小”替缺失的硬约束开脱。对于 cg/background 中合理远景或侧景的角色，只要求身份、体型、发色、服装轮廓、明确残障和关键道具不矛盾；疤痕、首饰或习惯动作等微小锚点因构图尺度不可确认时最多列 warning，不得单独导致 revise。只有 warning 而没有 blocking 问题时 verdict 必须为 accept。` +
-      `reviews 必须严格包含 ${expected.size} 项；先复制这一骨架再填判断：${JSON.stringify(exactReviewSkeleton)}。` +
-      '每张图最多列 3 条 issues，每条 detail 和 recommendation 各不超过 160 字；通过时 issues 必须是空数组。' +
-      '不要输出思考过程或 JSON 之外的文字。评分只能是 1–5 整数；存在明显身份错误、需求错位、严重畸形、不可接受剧透或伪文字时不得 verdict=accept。'
+    const system = productProductionVisualReviewSystemV1(instructionLocale, expected, exactReviewContracts, exactReviewSkeleton)
     try {
       const response = await options.runVision({
-        ...(options.brief.instructionLocale ? { instructionLocale: options.brief.instructionLocale } : {}),
+        ...(instructionLocale ? { instructionLocale } : {}),
         projectId: input.scope.projectId, requirementKey, category: options.category,
         expectedCapabilityHash: binding.bindingHash,
         system, contextText: input.contextText, images: visionImages,
@@ -9714,7 +9726,7 @@ async function executeTextAdventureVisualQualityReviewTask(
       }
       modelReviews = normalizeTextAdventureVisualReviewPolicyV1({
         reviews: parseMultimodalVisualReviewsV1(
-          parseProductionModelJsonObjectV1(response.output, input.task.taskKey), expected,
+          parseProductionModelJsonObjectV1(response.output, input.task.taskKey), expected, instructionLocale,
         ),
         requirements: mediaRequirements.visual,
       })
@@ -9732,8 +9744,8 @@ async function executeTextAdventureVisualQualityReviewTask(
         verdict: 'human-review' as const, scores: null,
         issues: [{
           severity: 'warning' as const, category: 'artifact' as const,
-          detail: '多模态 Provider 在有界重试后仍未返回可验证审图结果。',
-          recommendation: '完成人工逐图审查，或更换支持图片输入的已登记模型后重试。',
+          detail: sfVisionSourceText(instructionLocale,"/source_e1e9692bfed60ac4ebcfa51f",'多模态 Provider 在有界重试后仍未返回可验证审图结果。'),
+          recommendation: sfVisionSourceText(instructionLocale,"/source_3294f70f403225b0c7d3c46b",'完成人工逐图审查，或更换支持图片输入的已登记模型后重试。'),
         }],
         reviewSource: 'deterministic-fallback' as const,
       }))

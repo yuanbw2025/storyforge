@@ -289,6 +289,11 @@
           "commit": "b4893ef9ebd0f53660c62999a02ca5728b1e6aa0",
           "batch": "node-context-115",
           "result": "14six-language RAG messages;captured Node source locale/resource bytes,actual native read fingerprints and parent-linked field witnesses.47new cases,461files/7803passed assertions,140Node;strict types/lint,726pins,426preserved receipts and unchanged outcomes. Full UI/enum/other-product/model/native acceptance pending."
+        },
+        {
+          "batch": "production-vision-20261211",
+          "proof": "tests/fixtures/i18n/production-vision-integration-20261211.json",
+          "result": "2complete vision/preflight instructions and5fixed feedback consumers use frozen Brief language;7existing keys.Master/runtime cells,138other functions and1623conditions preserved.4distinct Vitest,1routing,strict types/lint/source gate;legacy/order6cases;21IR input hashes unchanged and reused.Other instructions and whole project remain pending."
         }
       ],
       "openIssues": [
