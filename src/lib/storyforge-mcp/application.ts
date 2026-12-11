@@ -263,7 +263,8 @@ type TtrpgProductionOriginalConsent = import('./ttrpg-production-original').McpT
 type TtrpgProductionRevisionConsent = Awaited<ReturnType<typeof import('./ttrpg-production-revision').reviewMcpTtrpgRevision>>
   | ({ kind: 'source' } & Awaited<ReturnType<typeof import('./ttrpg-production-revision').readMcpTtrpgRevisionSource>>['summary'])
 type OpenWorldPlayerConsent = { location: string; label: string; description: string; baseSequence: number; quantity?: number;
-  subject?: string; price?: { amount: number; currency: string }; branchCount?: number }
+  subject?: string; price?: { amount: number; currency: string }; branchCount?: number;
+  media?: { mimeType: string; byteSize: number; assetHash: string } }
 type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?: string; license?: string; warnings?: string[];
   draftHash?: string; sequence?: number; changes?: string[]; draft?: object; briefHash?: string;
   briefRevision?: number; productBoundary?: object; confirmBrief?: boolean; confirmPreflight?: boolean;
@@ -2500,6 +2501,11 @@ export class McpApplication {
         case 'storyforge_open_world_player_view': {
           const { readMcpOpenWorldPlayer } = await import('./open-world-player')
           result = { state: 'available', result: await readMcpOpenWorldPlayer(owner!, command.args) }
+          break
+        }
+        case 'storyforge_open_world_player_media_list': {
+          const { listMcpOpenWorldPlayerMedia } = await import('./open-world-player-media')
+          result = { state: 'available', result: await listMcpOpenWorldPlayerMedia(owner!, command.args.sessionId) }
           break
         }
         case 'storyforge_open_world_player_experience':
@@ -7380,6 +7386,12 @@ export class McpApplication {
       pending.target = runtime.title
       pending.openWorldPlayer = review
     }
+    if (command.name === 'storyforge_open_world_player_media_read') {
+      const { previewMcpOpenWorldPlayerMedia } = await import('./open-world-player-media')
+      const { runtime, review } = await previewMcpOpenWorldPlayerMedia(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.target = runtime.title
+      pending.openWorldPlayer = review
+    }
     if (command.name === 'storyforge_open_world_player_resume') {
       const { checkMcpOpenWorldResume } = await import('./open-world-player')
       const { current, review } = await checkMcpOpenWorldResume(await readAuthorizedWorkspace(this.auth), command.args)
@@ -12013,6 +12025,12 @@ export class McpApplication {
       await readAuthorizedWorkspace(this.auth)
       const attachment = await this.attachments.add(blob, filename, this.auth.signal)
       return { state: 'completed', result: { runId: command.args.runId, digest, attachment } }
+    }
+    if (command.name === 'storyforge_open_world_player_media_read') {
+      const { readMcpOpenWorldPlayerMedia } = await import('./open-world-player-media')
+      const { runtime, asset, blob, filename } = await readMcpOpenWorldPlayerMedia(owner, this.auth, command.args)
+      const attachment = await this.attachments.add(blob, filename, this.auth.signal, asset.assetHash)
+      return { state: 'completed', result: { ...runtime, slotKey: command.args.slotKey, asset, attachment } }
     }
     if (command.name === 'storyforge_open_world_player_head_repair') {
       const { repairMcpOpenWorldRuntimeHead } = await import('./open-world-saves')

@@ -47,11 +47,12 @@ export async function readOpenWorldSession(owner: Owner, sessionId: number) {
   if (session.kind !== 'text-open-world') throw mcpUnavailable()
   const head = await readVerifiedProductRuntimeHeadV1(session)
   const projection = head.state.textOpenWorld
-  if (projection) assertTextOpenWorldVNextProjectionBindingV1(projection, await verifyTextOpenWorldVNextSessionBindingV1(session))
+  const binding = projection ? await verifyTextOpenWorldVNextSessionBindingV1(session) : null
+  if (binding) assertTextOpenWorldVNextProjectionBindingV1(projection, binding)
   const runtime = { sessionId, title: session.title, status: session.status, releaseId: session.productReleaseId,
     buildId: session.productBuildId, runtimeSourceHash: session.runtimeSourceHash,
     baseSequence: head.sequence, baseStateHash: head.stateHash }
-  return { session, projection, runtime, legacy: head.state.openWorld }
+  return { session, projection, runtime, binding, legacy: head.state.openWorld }
 }
 
 export function projectActionAvailability(projection: TextOpenWorldSessionProjectionV1) {

@@ -1956,6 +1956,228 @@ test('MCP uses the native narrative director preference and reads back the origi
   } finally { await client.close() }
 })
 
+test('MCP discloses only the original native open world frame media at the reviewed save head', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const [
+      { db }, { createTextOpenWorldProductRuntimePackageFixtureV1, createGovernedTextOpenWorldSessionFixtureV1 },
+      { createTextOpenWorldVNextFixture }, { createFixtureProductReleaseManifestV1 }, { createTextOpenWorldInstance },
+      { putMediaBlobObject, sha256MediaData }, { hashProductProductionValueV2 },
+    ] = await Promise.all([
+      load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts'),
+      load<typeof import('../helpers/text-open-world-product-session')>('/storyforge/tests/helpers/text-open-world-product-session.ts'),
+      load<typeof import('../helpers/text-open-world-vnext-fixture')>('/storyforge/tests/helpers/text-open-world-vnext-fixture.ts'),
+      load<typeof import('../helpers/product-release-v1')>('/storyforge/tests/helpers/product-release-v1.ts'),
+      load<typeof import('../../src/lib/product/runtime-instances')>('/storyforge/src/lib/product/runtime-instances.ts'),
+      load<typeof import('../../src/lib/product-production/media-blob-store')>('/storyforge/src/lib/product-production/media-blob-store.ts'),
+      load<typeof import('../../src/lib/product-production/hash')>('/storyforge/src/lib/product-production/hash.ts'),
+    ])
+    const original = await createGovernedTextOpenWorldSessionFixtureV1({
+      name: '盐港原图工作区', textOpenWorldVNext: createTextOpenWorldVNextFixture(),
+    })
+    const foreign = await createGovernedTextOpenWorldSessionFixtureV1({
+      name: '异作品存档', textOpenWorldVNext: createTextOpenWorldVNextFixture(),
+    })
+    const pkg = createTextOpenWorldProductRuntimePackageFixtureV1(createTextOpenWorldVNextFixture())
+    const inner = pkg.textOpenWorldVNext!
+    type Slot = Pick<import('../../src/lib/types').TextOpenWorldPresentationModuleV1['mediaSlots'][number],
+      'key' | 'kind' | 'consumerRef' | 'required' | 'assetKey' | 'altText' | 'fallbackText'>
+    const presentation = inner.modules.presentation.payload as { mediaSlots: Slot[] }
+    const encoded: Record<string, number[]> = {}
+    const assets: import('../../src/lib/types').FrozenRuntimeMediaAssetV2[] = []
+    const portSlot = 'media.background.location.salt-port'
+    const ridgeSlot = 'media.background.location.ridge-channel'
+    const portraitSlot = 'media.portrait.actor.caretaker'
+    for (const image of [
+      { slotKey: portSlot, kind: 'background', label: '盐港原始背景', color: '#f00' },
+      { slotKey: ridgeSlot, kind: 'background', label: '断脊渠口原始背景', color: '#00f' },
+      { slotKey: portraitSlot, kind: 'portrait', label: '岑阿婆原始立绘', color: '#0f0' },
+    ] as const) {
+      const canvas = document.createElement('canvas')
+      canvas.height = canvas.width = 2
+      const context = canvas.getContext('2d')!
+      context.fillStyle = image.color
+      context.fillRect(0, 0, 2, 2)
+      const pixels = Uint8Array.from(atob(canvas.toDataURL().split(',')[1]!), char => char.charCodeAt(0))
+      const hash = await sha256MediaData(pixels.buffer)
+      const assetKey = 'image.' + image.slotKey
+      encoded[image.slotKey] = [...pixels]
+      assets.push({ assetKey, name: image.label, version: 1, kind: image.kind === 'portrait' ? 'character-pose' : 'background',
+        mimeType: 'image/png', byteSize: pixels.byteLength, width: 2, height: 2, durationMs: null, contentHash: hash, blobContentHash: hash,
+        source: 'engineering-fixture', license: 'test-only', altText: image.label, characterTag: '', sceneTag: '' })
+      presentation.mediaSlots.push({ key: image.slotKey, kind: image.kind, required: true, assetKey,
+        consumerRef: image.slotKey, altText: image.label, fallbackText: image.label + '的文字说明' })
+    }
+    inner.mediaManifest.slotKeys = presentation.mediaSlots.map(slot => slot.key)
+    inner.mediaManifest.requiredSlotKeys = presentation.mediaSlots.filter(slot => slot.required).map(slot => slot.key)
+    inner.modules.presentation.contentHash = await hashProductProductionValueV2(presentation)
+    pkg.presentation = { version: 1, cues: [], assets }
+    pkg.definition.enabledCapabilities.push('presentation')
+    const manifest = await createFixtureProductReleaseManifestV1({ runtimePackage: pkg, productionKey: original.release.productionKey,
+      releaseVersion: 2, parentRelease: { releaseUid: original.manifest.lineage.releaseUid, releaseHash: original.manifest.releaseIdentityHash } })
+    const scope = original.scope, now = Date.now(), releaseHash = await hashProductProductionValueV2(manifest)
+    const releaseId = await db.productReleases.add({ ...scope, productType: 'text-open-world', productionKey: original.release.productionKey,
+      worldReleaseId: null, version: 2, label: '盐港原图 v2', manifestJson: JSON.stringify(manifest), contentHash: releaseHash, createdAt: now })
+    for (const [index, slotKey] of [portSlot, ridgeSlot, portraitSlot].entries()) {
+      const asset = assets[index]!
+      const blob = await putMediaBlobObject({ scope, data: Uint8Array.from(encoded[slotKey]!).buffer,
+        mimeType: asset.mimeType, expectedContentHash: asset.contentHash })
+      const { blobContentHash: _blobHash, ...metadata } = asset
+      const mediaAssetId = await db.productMediaAssets.add({ ...scope, ...metadata, ownerKind: 'release', productType: 'text-open-world',
+        productReleaseId: releaseId, productRuntimeSessionId: null, createdAt: now, updatedAt: now })
+      await db.productMediaBlobs.add({ ...scope, mediaAssetId, blobObjectId: blob.id!, data: null, createdAt: now })
+    }
+    const title = '玩家原图存档'
+    const session = await createTextOpenWorldInstance({ scope, productReleaseId: releaseId, title })
+    return { projectId: scope.projectId, sessionId: session.id!, foreignSessionId: foreign.session.id!, oldSessionId: original.session.id!,
+      releaseId, releaseHash, title, portSlot, ridgeSlot, portraitSlot, encoded }
+  })
+  await page.goto('./home/settings?project=' + fixture.projectId)
+  const client = await connect(page, '授权读取当前工作区')
+  const player = await page.context().newPage()
+  try {
+    const listed = () => invoke(client, 'open_world_player_media_list', { sessionId: fixture.sessionId })
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const initial = await listed()
+    const head = { sessionId: fixture.sessionId, runtimeSourceHash: initial.result?.runtimeSourceHash,
+      baseSequence: initial.result?.baseSequence, baseStateHash: initial.result?.baseStateHash }
+    const hash = (slotKey: string) => createHash('sha256').update(Buffer.from(fixture.encoded[slotKey]!)).digest('hex')
+    const request = (slotKey: string, requestKey: string, assetHash = hash(slotKey)) =>
+      invoke(client, 'open_world_player_media_read', { ...head, slotKey, requestKey, assetHash })
+    expect(initial).toMatchObject({ state: 'available', result: { releaseId: fixture.releaseId, location: '盐港广场', visuals: [
+      { slotKey: fixture.portSlot, kind: 'background', asset: { assetHash: hash(fixture.portSlot), mimeType: 'image/png' } },
+      { slotKey: fixture.portraitSlot, kind: 'portrait', subject: '岑阿婆', asset: { assetHash: hash(fixture.portraitSlot) } },
+    ] } })
+    expect((await invoke(client, 'open_world_player_media_list', { sessionId: fixture.oldSessionId })).result?.visuals).toEqual([])
+    expect((await invoke(client, 'open_world_player_media_list', { sessionId: fixture.foreignSessionId })).state).toBe('not_available')
+    expect((await request(fixture.ridgeSlot, 'hidden-open-world-frame')).state).toBe('not_available')
+    expect((await request(fixture.portSlot, 'wrong-open-world-image', '0'.repeat(64))).state).toBe('conflict')
+    const rejected = await request(fixture.portraitSlot, 'decline-open-world-portrait')
+    expect(rejected.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    expect((await waitForOperation(client, rejected.operationId!, 'cancelled')).result?.attachment).toBeUndefined()
+
+    await player.goto(`./openworld/runtime?project=${fixture.projectId}&mode=play`)
+    const save = player.getByRole('region', { name: '正式存档' }).locator('.open-world-save-open').filter({ hasText: fixture.title })
+    await save.click()
+    await expect(player.getByTestId('text-open-world-runtime-source')).toContainText('PRODUCT RELEASE v2 · 已固定')
+    const browserOriginals = new Map<string, number[]>()
+    for (const [slotKey, alt] of [[fixture.portSlot, '盐港原始背景'], [fixture.portraitSlot, '岑阿婆原始立绘']]) {
+      const image = player.getByRole('img', { name: alt, exact: true })
+      await expect(image).toBeVisible()
+      browserOriginals.set(slotKey, await image.evaluate(async (element: HTMLImageElement) =>
+        Array.from(new Uint8Array(await (await fetch(element.src)).arrayBuffer()))))
+    }
+    await player.close()
+    for (const [slotKey, browserBytes] of browserOriginals) {
+      const disclosure = await request(slotKey, 'disclose-native-frame-' + slotKey)
+      expect(disclosure.state).toBe('awaiting_author')
+      expect(disclosure.result?.attachment).toBeUndefined()
+      await expect(dialog).toContainText(hash(slotKey))
+      await confirm()
+      const disclosed = await waitForOperation(client, disclosure.operationId!, 'completed')
+      const file = disclosed.result?.attachment as McpTestAttachment
+      expect(file).toMatchObject({ mimeType: 'image/png', sha256: hash(slotKey) })
+      expect(await readMcpAttachment(client, file)).toEqual(Buffer.from(browserBytes))
+      expect((await invoke(client, 'operation_get', { operationId: disclosure.operationId })).result).toEqual(disclosed.result)
+      expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+    }
+
+    const stale = await request(fixture.portSlot, 'open-world-media-after-moving')
+    expect(stale.state).toBe('awaiting_author')
+    await page.evaluate(async sessionId => {
+      const path = '/storyforge/src/lib/open-world/action-executor.ts'
+      const { executeTextOpenWorldActionV1 } = await import(path) as typeof import('../../src/lib/open-world/action-executor')
+      await executeTextOpenWorldActionV1({ sessionId, actionKey: 'action.travel-port-ridge', targetKey: 'location.ridge-channel', confirmed: true })
+    }, fixture.sessionId)
+    await confirm()
+    expect((await waitForOperation(client, stale.operationId!, 'conflict')).result?.attachment).toBeUndefined()
+    expect(await listed()).toMatchObject({ state: 'available', result: { location: '断脊渠口', visuals: [{ slotKey: fixture.ridgeSlot }] } })
+
+    const exported = await invoke(client, 'product_release_export', {
+      releaseId: fixture.releaseId, releaseHash: fixture.releaseHash, requestKey: 'export-version-with-exact-native-frame-media',
+    })
+    expect(exported.state).toBe('awaiting_author')
+    await confirm()
+    const bundle = await readAndReleaseMcpJson(client,
+      (await waitForOperation(client, exported.operationId!, 'completed')).result?.attachment as McpTestAttachment)
+    expect(bundle.productRelease.contentHash).toBe(fixture.releaseHash)
+    expect(bundle.media.map((entry: { asset: { contentHash: string }; dataBase64: string }) => {
+      expect(createHash('sha256').update(Buffer.from(entry.dataBase64, 'base64')).digest('hex')).toBe(entry.asset.contentHash)
+      return entry.asset.contentHash
+    }).sort()).toEqual(Object.keys(fixture.encoded).map(hash).sort())
+    await test.info().attach('Native release media identities', { contentType: 'application/json',
+      body: JSON.stringify({ releaseHash: fixture.releaseHash, runtimeSourceHash: head.runtimeSourceHash, bundleHash: bundle.bundleHash,
+        media: Object.keys(fixture.encoded).map(slotKey => ({ slotKey, sha256: hash(slotKey) })) }) })
+  } finally {
+    await player.close()
+    await client.close()
+  }
+})
+
+test('MCP reads an original image from a governed open world Creator Build before publication', async ({ page }) => {
+  test.setTimeout(160_000)
+  await openHome(page)
+  const target = await page.evaluate(async () => {
+    const path = '/storyforge/tests/helpers/sfqa105-creator-source-refs.ts'
+    const { seedSfqa105GovernedBuild } = await import(path) as typeof import('../helpers/sfqa105-creator-source-refs')
+    const { scope, productionId, buildId } = await seedSfqa105GovernedBuild({ includeComparisonHashes: false })
+    return { ...scope, productionId, buildId }
+  })
+  await page.goto('./home/settings?project=' + target.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const player = await page.context().newPage()
+  try {
+    const { productionId, buildId } = target
+    const build = { productionId, buildId }
+    const preview = await invoke(client, 'open_world_creator_play_preview', build)
+    expect(preview.state, JSON.stringify(preview)).toBe('available')
+    expect(await invoke(client, 'open_world_creator_quality', build)).toMatchObject({
+      state: 'available', result: { hardGatesPassed: true, releaseQualityReady: false },
+    })
+    expect((await invoke(client, 'open_world_creator_release_preview', build)).state).toBe('conflict')
+    const play = await invoke(client, 'open_world_creator_play', { ...build, requestKey: 'play-governed-creator-media-preview',
+      previewHash: preview.result?.previewHash, expectedPackageHash: preview.result?.packageHash })
+    expect(play.state, JSON.stringify(play)).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const committed = await waitForOperation(client, play.operationId!, 'committed', 45_000)
+    const sessionId = committed.result?.sessionId
+    const view = await invoke(client, 'open_world_player_media_list', { sessionId })
+    expect(view).toMatchObject({ state: 'available', result: { releaseId: null, buildId, runtimeSourceHash: preview.result?.packageHash } })
+    type Visual = { slotKey: string; kind: string; altText: string; asset: { assetKey: string; assetHash: string } | null }
+    const background = (view.result?.visuals as Visual[]).find(visual => visual.kind === 'background')
+    expect(background?.asset).toBeTruthy()
+    await player.goto(`./openworld/runtime?project=${target.projectId}&work=${target.workId}&session=${sessionId}&mode=play`)
+    await expect(player.getByTestId('text-open-world-runtime-source')).toContainText('BUILD PREVIEW', { timeout: 30_000 })
+    const image = player.getByTestId('text-open-world-main-view').getByRole('img', { name: background!.altText, exact: true })
+    await expect(image).toBeVisible({ timeout: 20_000 })
+    const original = await image.evaluate(async (element: HTMLImageElement) =>
+      Array.from(new Uint8Array(await (await fetch(element.src)).arrayBuffer())))
+    await player.close()
+    const disclosure = await invoke(client, 'open_world_player_media_read', { sessionId, requestKey: 'disclose-governed-creator-background',
+      runtimeSourceHash: view.result?.runtimeSourceHash, baseSequence: view.result?.baseSequence, baseStateHash: view.result?.baseStateHash,
+      slotKey: background!.slotKey, assetHash: background!.asset!.assetHash })
+    expect(disclosure.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const result = await waitForOperation(client, disclosure.operationId!, 'completed')
+    expect(result.result).toMatchObject({ buildId, releaseId: null, asset: background!.asset })
+    const file = result.result?.attachment as McpTestAttachment
+    expect(await readMcpAttachment(client, file)).toEqual(Buffer.from(original))
+    expect((await invoke(client, 'attachment_release', { attachmentId: file.id })).state).toBe('completed')
+    expect((await invoke(client, 'product_release_list', { productType: 'text-open-world' })).result?.releases).toEqual([])
+    await test.info().attach('Native Build preview media identity', { contentType: 'application/json',
+      body: JSON.stringify({ buildId, packageHash: preview.result?.packageHash, previewHash: preview.result?.previewHash,
+        slotKey: background!.slotKey, sha256: file.sha256, qualityGateReady: false }) })
+  } finally {
+    await player.close()
+    await client.close()
+  }
+})
+
 test('MCP migrates an actual open world save into a compatible immutable release branch', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)
