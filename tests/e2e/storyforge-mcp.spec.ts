@@ -8134,6 +8134,146 @@ test('MCP replaces only the approved live chapter selection through the native e
   } finally { await client.close() }
 })
 
+test('MCP preserves native chapter author notes and sticky notes with recoverable Work receipts', async ({ page }) => {
+  test.setTimeout(110_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const createModule = '/storyforge/src/lib/workspace/create-workspace.ts', dbModule = '/storyforge/src/lib/db/schema.ts', noteModule = '/storyforge/src/stores/note.ts'
+    const [{ createWorkspace }, { db }, { useNoteStore }] = await Promise.all([import(createModule), import(dbModule), import(noteModule)]) as
+      [typeof import('../../src/lib/workspace/create-workspace'), typeof import('../../src/lib/db/schema'), typeof import('../../src/stores/note')]
+    const create = (name: string, novelProfile: 'long' | 'short') => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 8_000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile, ...(novelProfile === 'long' && { importedNovelText: '第一章 夜港\n归舟不见。\n第二章 雨地\n仍有灯。' }) })
+    const first = (await create('作者笔记验收', 'long')).scope
+    const foreign = (await create('连接范围外的笔记', 'long')).scope
+    const short = (await create('短篇可写草稿', 'short')).scope
+    const chapterOf = async (workId: number) => (await db.chapters.filter(row => (row as { workId?: number }).workId === workId).first())!
+    const [chapter, foreignChapter, shortChapter] = await Promise.all([chapterOf(first.workId), chapterOf(foreign.workId), chapterOf(short.workId)])
+    await db.chapters.update(chapter.id!, { notes: '最早的作者笔记。' })
+    const foreignNoteId = await useNoteStore.getState().addNote(foreign.projectId, '私有便签', foreignChapter.id, 'yellow', foreign)
+    return { first, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId, foreignChapterId: foreignChapter.id!,
+      foreignNoteId, short, shortChapterId: shortChapter.id! }
+  })
+  const settings = (projectId: number) => './home/settings?project=' + projectId
+  await page.goto(settings(fixture.first.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const chapter = { kind: 'chapter-author', chapterId: fixture.chapterId }
+  const sticky = (noteId: number) => ({ kind: 'sticky', noteId })
+  const chapterFilter = { kind: 'chapter', chapterId: fixture.chapterId }
+  const get = (target: object) => invoke(client, 'work_note_get', { target })
+  const list = (filter: object) => invoke(client, 'work_note_list', { filter })
+  const change = (requestKey: string, edit: object) => invoke(client, 'work_note_change', { requestKey, change: edit })
+  const settle = async (pending: ToolResponse, expected = 'committed') => {
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    expect(pending.result).toBeUndefined()
+    await approve()
+    return waitForOperation(client, pending.operationId!, expected)
+  }
+  const disclose = async (target: object, requestKey: string) => {
+    const preview = await get(target)
+    const requested = await invoke(client, 'work_note_read', { requestKey, target, expectedRevision: preview.result?.expectedRevision })
+    const shared = await settle(requested, 'completed')
+    return (await readMcpAttachment(client, shared.result!.attachment as McpTestAttachment)).toString('utf8')
+  }
+  const nativeText = '  岸边备忘🌨️\r\n\r\n下一行保持尾空白  '
+  const noteText = '便签上的原样文本 e\u0301\r\n第二行  '
+  const revisedNote = noteText + '\r\n补记后保留尾空白  '
+  try {
+    expect((await get(sticky(fixture.foreignNoteId))).state).toBe('not_available')
+    expect((await get({ kind: 'chapter-author', chapterId: fixture.foreignChapterId })).state).toBe('not_available')
+    expect((await list({ kind: 'chapter', chapterId: fixture.foreignChapterId })).state).toBe('not_available')
+    expect((await change('note-create-foreign-chapter', { kind: 'create-sticky', chapterId: fixture.foreignChapterId, text: '越权' })).state).toBe('not_available')
+    expect(JSON.stringify(await get(chapter))).not.toContain('最早的作者笔记')
+
+    const saved = await settle(await change('note-native-chapter-save', { kind: 'save-chapter-author', chapterId: fixture.chapterId,
+      expectedRevision: (await get(chapter)).result?.expectedRevision, text: nativeText }))
+    expect(saved.result).toMatchObject({ change: 'save-chapter-author', note: { chapterId: fixture.chapterId } })
+    expect(await disclose(chapter, 'note-native-chapter-share')).toBe(nativeText)
+    const create = await change('note-native-create-chapter-sticky', { kind: 'create-sticky', chapterId: fixture.chapterId, text: noteText, color: 'yellow' })
+    await expect(dialog.getByText(/夜港.*新建章节便签/)).toBeVisible()
+    expect((await list(chapterFilter)).result?.notes).toEqual([])
+    const created = await settle(create)
+    const noteId = (created.result?.note as { noteId: number }).noteId
+    expect(await disclose(sticky(noteId), 'note-native-sticky-share')).toBe(noteText)
+
+    const workNote = await settle(await change('note-native-create-work-sticky', { kind: 'create-sticky', text: '项目通用补记', color: 'purple' }))
+    const workNoteId = (workNote.result?.note as { noteId: number }).noteId
+    expect((await list({ kind: 'work' })).result?.notes).toMatchObject([{ noteId: workNoteId, chapterId: null, color: 'purple' }])
+
+    const rename = async (requestKey: string) => change(requestKey, { kind: 'update-sticky', noteId,
+      expectedRevision: (await get(sticky(noteId))).result?.expectedRevision, color: 'blue', pinned: true, text: revisedNote })
+    const late = await rename('note-native-stale-change')
+    await page.evaluate(async ({ noteId, scope }) => {
+      const noteModule = '/storyforge/src/stores/note.ts'
+      const { useNoteStore } = await import(noteModule) as typeof import('../../src/stores/note')
+      await useNoteStore.getState().updateNote(noteId, { color: 'pink' }, { scope })
+    }, { noteId, scope: fixture.first })
+    await settle(late, 'conflict')
+    const faulty = await rename('note-native-commit-receipt-failure')
+    await page.evaluate(async () => {
+      const dbModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+      const fail = () => { throw new DOMException('isolated note receipt quota', 'QuotaExceededError') }
+      db.workNoteOperationReceipts.hook('creating', fail)
+      Object.assign(window, { restoreNoteReceiptWriter: () => db.workNoteOperationReceipts.hook('creating').unsubscribe(fail) })
+    })
+    await settle(faulty, 'failed')
+    await page.evaluate(() => (window as Window & { restoreNoteReceiptWriter: () => void }).restoreNoteReceiptWriter())
+    expect((await get(sticky(noteId))).result).toMatchObject({ color: 'pink', pinned: false })
+    const updated = await settle(await rename('note-native-retry-approved'))
+    expect(await disclose(sticky(noteId), 'note-native-edited-sticky-share')).toBe(revisedNote)
+    const displayed = (await list({ kind: 'all' })).result?.notes as { noteId: number }[]
+    expect(displayed.map(note => note.noteId)).toEqual([noteId, workNoteId])
+
+    await settle(await invoke(client, 'work_chapter_open', { requestKey: 'note-native-open-editor', outlineNodeId: fixture.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true }), 'completed')
+    await expect(page.getByLabel('章节作者笔记')).toContainText('岸边备忘')
+    await page.getByRole('button', { name: '便签', exact: true }).click()
+    const notes = page.getByLabel('章节便签面板')
+    await notes.getByRole('button', { name: '本章', exact: true }).click()
+    await expect(notes).toContainText('便签上的原样文本')
+    await expect(notes.getByRole('button', { name: '便签颜色蓝色' })).toBeVisible()
+    await expect(notes.getByRole('button', { name: '取消置顶' })).toBeVisible()
+    const backup = await settle(await invoke(client, 'project_export_backup', { requestKey: 'note-native-portable-backup' }), 'completed')
+    const backupBytes = (await readMcpAttachment(client, backup.result!.attachment as McpTestAttachment)).toString('utf8')
+    expect(backupBytes).toContain('下一行保持尾空白')
+    expect(backupBytes).toContain('便签上的原样文本')
+    expect(backupBytes).not.toContain('workNoteOperationReceipts')
+    expect(backupBytes).not.toContain(updated.operationId)
+
+    const deletion = await change('note-native-delete-sticky', { kind: 'delete-sticky', noteId, expectedRevision: (await get(sticky(noteId))).result?.expectedRevision })
+    await expect(dialog.getByText('确认后删除这条便签。', { exact: true })).toBeVisible()
+    const deleted = await settle(deletion)
+    await expect(notes).not.toContainText('便签上的原样文本')
+    expect((await get(sticky(noteId))).state).toBe('not_available')
+    for (const original of [created, updated, deleted]) await simulateMcpReplyLoss(page, original.operationId!)
+    await client.close()
+    await page.goto(settings(fixture.first.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    for (const original of [created, updated, deleted]) expect(await invoke(client, 'operation_get', { operationId: original.operationId })).toEqual(original)
+    expect((await list({ kind: 'all' })).result?.notes).toMatchObject([{ noteId: workNoteId }])
+    expect(await disclose(chapter, 'note-native-chapter-reopen-share')).toBe(nativeText)
+
+    await client.close()
+    await page.goto(settings(fixture.short.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    const shortTarget = { kind: 'chapter-author', chapterId: fixture.shortChapterId }
+    const shortEdit = async (request: string, text: string) => change(request, { kind: 'save-chapter-author', chapterId: fixture.shortChapterId,
+      expectedRevision: (await get(shortTarget)).result?.expectedRevision, text })
+    await settle(await shortEdit('note-native-edit-short-draft', '短篇的备忘'))
+    const freezing = await shortEdit('note-native-short-frozen-in-review', '不应写入封存短篇')
+    await page.evaluate(async workId => {
+      const dbModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(dbModule) as typeof import('../../src/lib/db/schema')
+      const production = await db.shortNovelProductions.where('workId').equals(workId).first()
+      await db.shortNovelProductions.update(production!.id!, { phase: 'complete' })
+    }, fixture.short.workId)
+    await settle(freezing, 'conflict')
+    expect(await disclose(shortTarget, 'note-native-short-frozen-read')).toBe('短篇的备忘')
+  } finally { await client.close() }
+})
+
 test('MCP saves reviewed chapter formatting and restores a registered text replacement through native history', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)

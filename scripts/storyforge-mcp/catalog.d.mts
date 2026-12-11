@@ -34,6 +34,14 @@ import type { WorkspaceDeletionTargetV1 } from '../../src/lib/types/project'
 import type { Json } from '../../src/lib/extensions/types'
 import type { OnlineRoomCommandKindV1 } from '../../src/lib/online/room-authority'
 import type { ScreenplayScene } from '../../src/lib/types/screenplay'
+import type { NoteColor } from '../../src/lib/types/note'
+
+type WorkNoteTarget = { kind: 'chapter-author'; chapterId: number } | { kind: 'sticky'; noteId: number }
+type WorkNoteChange =
+  | { kind: 'save-chapter-author'; chapterId: number; expectedRevision: string; text: string }
+  | { kind: 'create-sticky'; chapterId?: number; text: string; color?: NoteColor }
+  | { kind: 'update-sticky'; noteId: number; expectedRevision: string; text?: string; color?: NoteColor; pinned?: boolean }
+  | { kind: 'delete-sticky'; noteId: number; expectedRevision: string }
 
 type CreatorEditKey = { productionId: number; buildId: number; snapshotHash: string; artifactKey: string; entityIdentity: string | null }
 
@@ -622,6 +630,11 @@ export interface McpToolArguments {
   storyforge_work_chapter_read: RequestKey & ExpectedRevision & { chapterId: number; format: 'html' | 'markdown' | 'text' }
   storyforge_work_chapter_open: RequestKey & ExpectedRevision & { outlineNodeId: number; openEditor?: boolean }
   storyforge_work_chapter_save: RequestKey & ExpectedRevision & { chapterId: number; workflow?: 'compare-polish'; body: { format: 'text' | 'markdown'; content: string } }
+  storyforge_work_note_list: { filter?: { kind: 'all' | 'work' } | { kind: 'chapter'; chapterId: number };
+    cursor?: { afterNoteId: number; expectedRevision: string } }
+  storyforge_work_note_get: { target: WorkNoteTarget }
+  storyforge_work_note_read: RequestKey & ExpectedRevision & { target: WorkNoteTarget }
+  storyforge_work_note_change: RequestKey & { change: WorkNoteChange }
   storyforge_story_core_fields: Record<string, never>
   storyforge_story_core_field_read: RequestKey & ExpectedRevision & StoryCoreField
   storyforge_story_core_field_save: McpToolArguments['storyforge_story_core_field_read'] & { value: string }

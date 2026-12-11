@@ -225,6 +225,8 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_editor_replace_selection: '替换当前正文选区',
   storyforge_work_layout_change: '调整当前作品的可见侧栏',
   storyforge_work_chapter_save: '保存作者确认的长篇正文',
+  storyforge_work_note_read: '共享作者笔记或便签原文',
+  storyforge_work_note_change: '修改作者笔记或便签',
   storyforge_work_outline_read: '披露已保存的大纲摘要',
   storyforge_story_core_field_read: '披露选定的故事核心字段',
   storyforge_story_core_field_save: '保存作者确认的故事核心字段',
@@ -1073,6 +1075,7 @@ function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorT
       <p className="font-medium">{edit.field.label}</p>
       <p>{zh ? '已保存内容' : 'Saved text'}</p>
       <pre className="whitespace-pre-wrap">{edit.field.value ?? (zh ? '尚未填写' : 'Empty')}</pre>
+      {edit.field.remove && <p>{zh ? '确认后删除这条便签。' : 'Confirm to delete this sticky note.'}</p>}
       {edit.field.proposed !== undefined && <div>
         <p>{zh ? '拟保存内容' : 'Proposed text'}</p>
         <pre className="whitespace-pre-wrap">{edit.field.proposed || (zh ? '清空' : 'Clear')}</pre>

@@ -42,6 +42,19 @@ const communitySelection = z.discriminatedUnion('kind', [
 const opId = z.string().regex(new RegExp('^op_' + uuid + '$'))
 const attachmentId = z.string().regex(new RegExp('^file_' + uuid + '$'))
 const requestKey = z.string().regex(/^[A-Za-z0-9._-]{8,128}$/)
+const workNoteTarget = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('chapter-author'), chapterId: id }),
+  z.strictObject({ kind: z.literal('sticky'), noteId: id }),
+])
+const workNoteColor = z.enum(['yellow', 'blue', 'green', 'pink', 'purple', 'orange'])
+const workNoteText = z.string().max(40_000)
+const workNoteChange = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('save-chapter-author'), chapterId: id, expectedRevision: hash, text: workNoteText }),
+  z.strictObject({ kind: z.literal('create-sticky'), chapterId: id.optional(), text: workNoteText, color: workNoteColor.optional() }),
+  z.strictObject({ kind: z.literal('update-sticky'), noteId: id, expectedRevision: hash, text: workNoteText.optional(),
+    color: workNoteColor.optional(), pinned: z.boolean().optional() }),
+  z.strictObject({ kind: z.literal('delete-sticky'), noteId: id, expectedRevision: hash }),
+])
 const referenceDerivedLane = { referenceId: id, analysisRunId: id, mode: z.enum(['summary', 'characters']) }
 const lfgId = z.string().regex(/^[A-Za-z0-9_.:-]{1,200}$/)
 const lfgLocale = z.string().trim().min(1).max(40)
@@ -1750,6 +1763,20 @@ const registry = Object.freeze({
     { requestKey, chapterId: id, expectedRevision: hash, workflow: z.literal('compare-polish').optional(),
       body: z.strictObject({ format: z.enum(['text', 'markdown']), content: z.string() }) },
     { destructiveHint: true }),
+  storyforge_work_note_list: tool(workspace, 'List the authorized novel’s sticky notes',
+    'Read native pinned order, color and chapter association. Filter to one chapter or to work-wide notes. Note text is shared separately after author approval.',
+    { filter: z.discriminatedUnion('kind', [z.strictObject({ kind: z.enum(['all', 'work']) }),
+      z.strictObject({ kind: z.literal('chapter'), chapterId: id })]).optional(),
+    cursor: z.strictObject({ afterNoteId: id, expectedRevision: hash }).optional() }, { readOnlyHint: true }),
+  storyforge_work_note_get: tool(workspace, 'Inspect a chapter author note or sticky note',
+    'Read the exact local record identity and revision in the authorized work. Use work_note_read to request the original text.',
+    { target: workNoteTarget }, { readOnlyHint: true }),
+  storyforge_work_note_read: tool(workspace, 'Disclose the original author note or sticky note text',
+    'After author approval, return the original text bytes in an attachment at the selected revision.',
+    { requestKey, target: workNoteTarget, expectedRevision: hash }, { readOnlyHint: true }),
+  storyforge_work_note_change: tool(author, 'Save an author note or change a native sticky note',
+    'Ask the author to approve a chapter author note edit, or to create, edit, recolor, pin, unpin or remove a native sticky note. The saved result belongs to the original Work.',
+    { requestKey, change: workNoteChange }, { destructiveHint: true }),
   storyforge_story_core_fields: tool(workspace, 'List the registered story core fields in the authorized long novel',
     'Discover the original seven fields and their exact current revisions. A missing story core is left uncreated.',
     {}, { readOnlyHint: true }),
@@ -4952,6 +4979,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_world_structure_', mapProducts],
   ['storyforge_world_work_', ['world-engine']],
   ['storyforge_work_chapter_', novelProducts],
+  ['storyforge_work_note_', novelProducts],
   ['storyforge_work_editor_', novelProducts],
   ['storyforge_work_layout_', novelProducts],
   ['storyforge_work_export_text', novelProducts],

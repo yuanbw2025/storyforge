@@ -211,7 +211,7 @@ type AuthorTextConsent = {
   protectedNames?: string[]
   unchanged?: boolean
   comparePolish?: { warnings: { quote: string; reason: string }[] }
-  field?: { label: string; value?: string; proposed?: string }
+  field?: { label: string; value?: string; proposed?: string; remove?: true }
   generation?: Pick<McpToolArguments['storyforge_story_core_generate'], 'mode'> & { instruction?: string }
   candidateDecision?: McpToolArguments['storyforge_story_core_candidate_decide']['decision']
 }
@@ -409,6 +409,7 @@ interface PendingRequest {
   document?: DocumentConsent
   documentApprovalHash?: string
   authorText?: AuthorTextConsent
+  workNoteApprovalRevision?: string
   replacementUndoReviewHash?: string
   outline?: OutlineReview
   outlineReviewHash?: string
@@ -1657,6 +1658,16 @@ export class McpApplication {
         case 'storyforge_work_chapter_list': {
           const { listMcpChapters } = await import('./chapters')
           result = { state: 'available', result: await listMcpChapters(owner!, command.args.afterChapterId) }
+          break
+        }
+        case 'storyforge_work_note_list': {
+          const { listMcpWorkNotes } = await import('./work-notes')
+          result = { state: 'available', result: await listMcpWorkNotes(this.auth, owner!, command.args) }
+          break
+        }
+        case 'storyforge_work_note_get': {
+          const { getMcpWorkNote } = await import('./work-notes')
+          result = { state: 'available', result: await getMcpWorkNote(this.auth, owner!, command.args.target) }
           break
         }
         case 'storyforge_work_editor_status': {
@@ -3085,6 +3096,17 @@ export class McpApplication {
     }
     const mediaScan = this.productMediaScans.get(row.id)
     if (row.state === 'running' && mediaScan) return { ...result, result: { progress: mediaScan.progress } }
+    if (row.name === 'storyforge_work_note_change' && ['running', 'needs_verification', 'failed'].includes(row.state)) {
+      if (this.executing.has(row.id)) return result
+      await readAuthorizedWorkspace(this.auth)
+      const { recoverMcpWorkNoteChange } = await import('./work-notes')
+      const note = await recoverMcpWorkNoteChange(this.auth, row.id)
+      if (note) {
+        const committed = { state: 'committed' as const, result: note, message: undefined }
+        await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
+        return { ...committed, operationId: row.id }
+      }
+    }
     if ((row.name === 'storyforge_work_editor_history' || row.name === 'storyforge_work_editor_replace_selection')
       && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
@@ -5847,6 +5869,17 @@ export class McpApplication {
       const { readMcpChapter } = await import('./chapters')
       const { detail } = await readMcpChapter(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, detail.title].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_work_note_read') {
+      const { readMcpWorkNote } = await import('./work-notes')
+      const note = await readMcpWorkNote(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: { label: note.label, value: note.text } }
+    }
+    if (command.name === 'storyforge_work_note_change') {
+      const { prepareMcpWorkNoteChange } = await import('./work-notes')
+      const prepared = await prepareMcpWorkNoteChange(this.auth, await readAuthorizedWorkspace(this.auth), command.args.change)
+      pending.authorText = { field: prepared.review }
+      pending.workNoteApprovalRevision = prepared.revision
     }
     if (command.name === 'storyforge_work_outline_read') {
       const { readMcpOutline } = await import('./outline')
@@ -11917,6 +11950,19 @@ export class McpApplication {
       return { state: 'completed', result: {
         chapter: detail, attachment: await this.attachments.add(blob, filename, this.auth.signal),
       } }
+    }
+    if (command.name === 'storyforge_work_note_read') {
+      const { readMcpWorkNote } = await import('./work-notes')
+      const { detail, text } = await readMcpWorkNote(this.auth, owner, command.args)
+      const id = detail.kind === 'sticky' ? detail.noteId : detail.chapterId
+      const attachment = await this.attachments.add(new Blob([text], { type: 'text/plain;charset=utf-8' }),
+        `storyforge-${detail.kind}-note-${id}.txt`, this.auth.signal)
+      return { state: 'completed', result: { note: detail, attachment } }
+    }
+    if (command.name === 'storyforge_work_note_change') {
+      if (!pending.workNoteApprovalRevision) throw mcpUnavailable()
+      const { commitMcpWorkNoteChange } = await import('./work-notes')
+      return { state: 'committed', result: await commitMcpWorkNoteChange(this.auth, owner, command.args.change, pending.workNoteApprovalRevision, row) }
     }
     if (command.name === 'storyforge_work_export_text' || command.name === 'storyforge_work_release_export') {
       const api = await import('./product-exports')
