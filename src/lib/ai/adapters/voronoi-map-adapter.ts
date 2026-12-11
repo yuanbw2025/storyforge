@@ -40,6 +40,20 @@ const VALID_DISTANCE_TIERS: SpatialDistanceTier[] = [
   'adjacent', 'near', 'medium', 'far', 'very-far',
 ]
 const VALID_DISTANCE_UNITS: SpatialDistanceUnit[] = ['km', 'li', 'day', 'month']
+const MAP_NUMBER_LIMITS = {
+  pointCount: [5_000, 20_000, true],
+  landRatio: [0.15, 0.8, false],
+  continentCount: [1, 5, true],
+  stateCount: [2, 15, true],
+  burgDensity: [0.1, 1.5, false],
+  temperatureShift: [-20, 20, false],
+  precipitationFactor: [0.2, 3, false],
+  mapWidthKm: [1, 1_000_000, false],
+  distanceValue: [0.001, 10_000_000, false],
+} as const
+const MAP_NUMBER_GUIDANCE = Object.entries(MAP_NUMBER_LIMITS).map(([field, [min, max, integer]]) =>
+  `- ${field}：${integer ? '整数' : '数字'}，范围 ${min} 至 ${max}（含端点）`,
+).join('\n')
 
 export const VORONOI_MAP_PROMPT_VERSION_V1 = 'world-map-config-v1' as const
 
@@ -103,6 +117,9 @@ export function buildVoronoiMapPrompt(
 **严格要求**：
 1. 返回**纯 JSON**，不要用 markdown 包裹，不要添加解释文字
 2. JSON 必须能被 JSON.parse() 直接解析
+3. 必须遵守以下引擎数值范围。说明中带证据的可选字段仅在资料支持时输出。
+
+${MAP_NUMBER_GUIDANCE}
 
 **参数说明**：
 {
@@ -190,7 +207,7 @@ export function buildVoronoiMapPrompt(
 
 **【铁律 · 必须尊重用户已设定的内容】**：
 - 用户在上文写明的**势力 / 国家名**，必须原样放进 stateNames；写明的**城池 / 重镇 / 重要地点名**（含「城池重镇」「已登记词条」「已设定地点」里的），必须原样放进 burgNames；写明的**山川 / 河流名**（含「山川水系」「词条」里的），必须原样放进 riverNames。**一个都不许漏、不许改名。**
-- **数量以用户为准**：用户写了几个势力，stateCount 就按几个（再适当±）；用户列了多少城池，burgNames 至少要含全这些。
+- **数量以用户为准**：stateCount 在允许范围内按已登记势力的数量填写。少于 ${MAP_NUMBER_LIMITS.stateCount[0]} 个时，保留已有名称，补足程序地图需要的显示项，补充的空间实体用 source="inferred"。超出显示上限的名称仍保留在 spatialEntities。stateNames 和 burgNames 的条目数均不得少于 stateCount，城池优先保留原有名称。
 - 用户没给、但地图需要的元素（还缺多少城镇名、地形走向、温湿度档、大陆数等），你**在不与用户已给内容冲突的前提下合理补全**——这是补全，不是覆盖。
 - 用户明确写出的国家、聚落、要塞、山脉、河流、区域和地标放入 spatialEntities；明确写出的相对方位、远近或里程放入 spatialRelations。关系两端必须先出现在 spatialEntities 中。
 - source="explicit" 时 evidenceQuote 必须是下方用户资料里可以逐字搜索到的连续原文，不得改写、拼接或伪造；没有逐字证据就必须标记 source="inferred" 且不要伪造证据。
@@ -294,8 +311,8 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
   const parsed: unknown = JSON.parse(cleaned)
   assertExactObjectKeys(parsed, STRICT_TOP_LEVEL_KEYS, STRICT_REQUIRED_KEYS, '地图配置')
 
-  const stateCount = strictNumber(parsed.stateCount, 'stateCount', 2, 15, true)
-  const stateNames = strictNames(parsed.stateNames, 'stateNames', 15)
+  const stateCount = strictNumber(parsed.stateCount, 'stateCount', ...MAP_NUMBER_LIMITS.stateCount)
+  const stateNames = strictNames(parsed.stateNames, 'stateNames', MAP_NUMBER_LIMITS.stateCount[1])
   const burgNames = strictNames(parsed.burgNames, 'burgNames', 100)
   const riverNames = strictNames(parsed.riverNames, 'riverNames', 100)
   if (stateNames.length < stateCount) throw new Error('stateNames 数量不得少于 stateCount。')
@@ -359,7 +376,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     }
     const distanceValue = value.distanceValue === undefined
       ? undefined
-      : strictNumber(value.distanceValue, 'relation.distanceValue', 0.001, 10_000_000)
+      : strictNumber(value.distanceValue, 'relation.distanceValue', ...MAP_NUMBER_LIMITS.distanceValue)
     if (value.direction === undefined && value.distanceTier === undefined && distanceValue === undefined) {
       throw new Error('空间关系至少需要方向、距离档或精确距离之一。')
     }
@@ -399,13 +416,13 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     height: 800,
     seed: strictText(parsed.seed, 'seed', 200),
     mapName: strictText(parsed.mapName, 'mapName', 200),
-    pointCount: strictNumber(parsed.pointCount, 'pointCount', 5_000, 20_000, true),
-    landRatio: strictNumber(parsed.landRatio, 'landRatio', 0.15, 0.8),
-    continentCount: strictNumber(parsed.continentCount, 'continentCount', 1, 5, true),
+    pointCount: strictNumber(parsed.pointCount, 'pointCount', ...MAP_NUMBER_LIMITS.pointCount),
+    landRatio: strictNumber(parsed.landRatio, 'landRatio', ...MAP_NUMBER_LIMITS.landRatio),
+    continentCount: strictNumber(parsed.continentCount, 'continentCount', ...MAP_NUMBER_LIMITS.continentCount),
     stateCount,
-    burgDensity: strictNumber(parsed.burgDensity, 'burgDensity', 0.1, 1.5),
-    temperatureShift: strictNumber(parsed.temperatureShift, 'temperatureShift', -20, 20),
-    precipitationFactor: strictNumber(parsed.precipitationFactor, 'precipitationFactor', 0.2, 3),
+    burgDensity: strictNumber(parsed.burgDensity, 'burgDensity', ...MAP_NUMBER_LIMITS.burgDensity),
+    temperatureShift: strictNumber(parsed.temperatureShift, 'temperatureShift', ...MAP_NUMBER_LIMITS.temperatureShift),
+    precipitationFactor: strictNumber(parsed.precipitationFactor, 'precipitationFactor', ...MAP_NUMBER_LIMITS.precipitationFactor),
     heightmapTemplate: parsed.heightmapTemplate,
     namingStyle: parsed.namingStyle,
     stateNames,
@@ -414,7 +431,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     spatialEntities,
     spatialRelations,
     ...(parsed.mapWidthKm === undefined ? {} : {
-      mapWidthKm: strictNumber(parsed.mapWidthKm, 'mapWidthKm', 1, 1_000_000),
+      mapWidthKm: strictNumber(parsed.mapWidthKm, 'mapWidthKm', ...MAP_NUMBER_LIMITS.mapWidthKm),
       mapWidthEvidenceQuote,
     }),
   }
