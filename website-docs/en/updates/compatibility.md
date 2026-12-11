@@ -1,5 +1,11 @@
 # Versions, upgrades, and data compatibility
 
+## 2026-12-11 · Model notices and source-build requirements
+
+The latest stable package remains **v4.0.12** below, with the same pinned source and publication time. The official `qwen-max` retirement advisory ([#978](https://github.com/yuanbw2025/storyforge/pull/978)) and build-dependency fix ([#982](https://github.com/yuanbw2025/storyforge/pull/982)) landed later in mainline and are outside that fixed release.
+
+The current source route uses **Node.js 24.15.0 or a later 24.x patch**. Check `node --version` and run `npm ci` when updating dependencies. Installers and portable packages do not require a separate Node installation. The build fix is limited to node-gyp and two packaging tools’ tar dependencies, without changing work data, signing identity, database v16 or full-backup v20. The model advisory preserves connections and task presets; authors verify and select their own replacements. Follow [source installation](/en/getting-started/install) and [model settings](/en/getting-started/model-config#qwen-retirement-plan).
+
 ## 2026-12-05 · Mainline after v4.0.12
 
 The latest stable package remains **v4.0.12** below. Complete text requests (#934/#936), local Codex global-instruction compatibility (#937), shared local login/recovery (#939/#940/#956/#967), all-written-chapter planning (#945) and companion whole-book drafting (#963/#965) landed afterward in mainline. Follow their guides after updating source; no new package date is announced here.

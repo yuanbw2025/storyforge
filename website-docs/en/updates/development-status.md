@@ -1,5 +1,20 @@
 # Pending development and branch audit
 
+## December 11: town implementation, MCP split and local follow-ups
+
+From successful baseline `7622444d` to mainline `b21280a5`, the audit enumerated all 371 local branches and 38 worktrees, including two detached checkouts; 14 had uncommitted state. Ancestry, stable patches, net file changes, remote reachability and open PRs were checked. Mainline model/build changes are in the [changelog](/en/updates/changelog); the latest stable package remains v4.0.12. The following is development outside mainline; commit counts are not feature or acceptance counts.
+
+| Branch | Observed state and deduplication |
+| --- | --- |
+| `feat/ai-town-development-20261204` | Clean at `c5aa8c0e`, with six mainline-unique patches not pushed. The previous six contract drafts became branch commits, alongside pixel-town authoring/simulation, frozen-world selection/reading, AI suggestions for opening fields and world-aware prompts. Unmerged, with no open PR found; existing town operating guides are unchanged |
+| `feat/storyforge-external-mcp-20261202` | Pushed at `f19479c5`, still unmerged, with 114 new unmerged non-merge commits since the last audit. Observed native adapters cover screenplay/comic/motion-comic, AVG media/production, text adventure, open world, tabletop characters/maps/sessions/decisions/media. Twelve further uncommitted paths concern tabletop proposals and approval wiring. No open PR; no formal MCP operating guide is inferred |
+| `feat/storyforge-project-mcp-20261211` | New split pushed at `6615e789`, inheriting the MCP history with just one extra project-authoring scope filter commit; it is not counted as a second complete implementation. Four map-panel/node/authoring-command paths remain uncommitted. Unmerged, with no open PR found; the source branch’s broad tool list does not establish this split’s available scope |
+| `feat/i18n-implementation-20261127` | `b82ac7ed`, with 570 mainline-unique non-merge patches, including 49 added since the previous audit. Observed changes cover full prompts, native errors/network validation, reference plugins and runtime-media instructions. Fifty-three uncommitted paths concern plugin catalogs, language resources and developer kits among others. Local follow-ups remain unpushed; they do not enable new documentation-site languages |
+| `feat/luniang-3d-20261118` | `65e6380d`, with one new unpushed seated-study mirroring/stroke-legibility commit; 11 local commits and 430 uncommitted art/project paths remain. Private assets and test files do not establish a finished companion experience |
+| `refactor/chat-content-development-plan-20261030` | Mainline synchronized, but the four historical patches still have zero net files against their merge base. Two uncommitted paths concern world-resource browsing and Character Chat. Large historical synchronization diffs are not new product features |
+
+Map [#915](https://github.com/yuanbw2025/storyforge/pull/915) remains an open draft; local follow-ups and dirty state remain separate. #574 is deduplicated against merged tabletop consumers, and #675 only archives traffic. The new Android-layout worktree is clean at an already merged baseline; its branch name does not prove a layout fix. AVG layout, original-source import, feedback and old extraction/release/history remnants remain subject to prior snapshots and actual differences. This maintenance does not commit, push, merge or clean other development. Historical text follows.
+
 ## December 7: MCP pushed, town planning still uncommitted
 
 This round enumerated 365 local branches and 36 worktrees (including two detached), with uncommitted state in 13. Mainline has only traffic archival merges since the last successful maintenance, with no new mainline product feature or package release. The latest stable version remains v4.0.12.
