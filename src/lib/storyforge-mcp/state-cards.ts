@@ -10,7 +10,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = Pick<McpToolArguments['storyforge_work_state_read'], 'cardId' | 'expectedRevision' | 'view'>
@@ -31,7 +31,7 @@ async function stateMeta(card: StateCard) {
 }
 
 export async function listMcpStateCards(owner: Owner, afterCardId?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const rows = (await stateCards(owner)).filter((row): row is StateCard & { id: number } => row.id !== undefined).sort((a, b) => a.id - b.id)
   if (afterCardId !== undefined && !rows.some(row => row.id === afterCardId)) throw mcpUnavailable()
   const matching = rows.filter(row => afterCardId === undefined || row.id > afterCardId)
@@ -41,7 +41,7 @@ export async function listMcpStateCards(owner: Owner, afterCardId?: number) {
 }
 
 export async function readMcpStateCard(owner: Owner, input: Read) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const row = await db.stateCards.get(input.cardId)
   if (!row || !await assertRecordInScope(owner.scope, 'stateCards', row, { owner: 'work' })) throw mcpUnavailable()
   const meta = await stateMeta(row)
@@ -51,7 +51,7 @@ export async function readMcpStateCard(owner: Owner, input: Read) {
 }
 
 export async function previewMcpStateChange(owner: Owner, input: Write) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const { change } = input
   let entity: string, fields: string
   let current: StateCard | undefined
@@ -87,7 +87,7 @@ export async function previewMcpStateChange(owner: Owner, input: Write) {
 }
 
 export async function recoverMcpStateChange(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const saved = proof?.receipt.stateCardChange
   return saved && proof ? { changed: true, ...saved, expectedRevision: proof.receipt.postStateHash,
@@ -121,7 +121,7 @@ export async function writeMcpStateCard(owner: Owner, auth: McpAuthorization, in
 }
 
 export async function previewMcpStateExport(owner: Owner, expectedRevision?: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const cards = await stateCards(owner)
   const damagedCardIds = cards.filter(card => !inspectStateFields(card.fields).ok).map(card => card.id!)
   const ready = cards.some(card => card.category === 'character') && damagedCardIds.length === 0

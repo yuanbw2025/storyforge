@@ -21144,22 +21144,27 @@ async function checkMcpNativeForeshadowSuggestions(page: Page, purpose: 'indepen
   } finally { await client.close() }
 }
 
-test('MCP updates the native story timeline against the real longform chapter and preserves neighboring events', async ({ page }) => {
+test('MCP updates the native story timeline against the real longform chapter and preserves neighboring events',
+  async ({ page }) => checkMcpStoryTimelineEdits(page, 'independent-work'))
+test('MCP independent World edits the native story timeline without changing neighboring events',
+  async ({ page }) => checkMcpStoryTimelineEdits(page, 'world-engine'))
+
+async function checkMcpStoryTimelineEdits(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(120_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const { createWorkspace } = await import(workspacePath) as typeof import('../../src/lib/workspace/create-workspace')
     const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
     const seed = async (name: string) => {
       const { scope } = await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-        { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 岸台\n修船人点灯。' })
+        { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 岸台\n修船人点灯。' })
       const chapter = await db.chapters.where('projectId').equals(scope.projectId).filter(row => row.workId === scope.workId).first()
       return { scope, chapterId: chapter!.id!, originalText: chapter!.content }
     }
     return { current: await seed('信使纪年'), other: await seed('另一本冒险') }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.current.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -21222,9 +21227,14 @@ test('MCP updates the native story timeline against the real longform chapter an
       return (await db.chapters.get(id))?.content
     }, fixture.current.chapterId)).toBe(fixture.current.originalText)
   } finally { await client.close() }
-})
+}
 
-test('MCP resumes a native story timeline checkpoint, discloses each model answer and confirms chapter replacement', async ({ page }) => {
+test('MCP resumes a native story timeline checkpoint, discloses each model answer and confirms chapter replacement',
+  async ({ page }) => checkMcpStoryTimelineExtraction(page, 'independent-work'))
+test('MCP independent World continues the native story timeline extraction and confirms chapter replacement',
+  async ({ page }) => checkMcpStoryTimelineExtraction(page, 'world-engine'))
+
+async function checkMcpStoryTimelineExtraction(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(150_000)
   const baseUrl = 'https://story-timeline-mcp.invalid/v1', model = 'story-timeline-original-model'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -21249,7 +21259,7 @@ test('MCP resumes a native story timeline checkpoint, discloses each model answe
       usage: { prompt_tokens: 50, completion_tokens: 50, total_tokens: 100 } } })
   })
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const timelinePath = '/storyforge/src/stores/story-timeline.ts'
@@ -21257,7 +21267,7 @@ test('MCP resumes a native story timeline checkpoint, discloses each model answe
     const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
     const { useStoryTimelineStore } = await import(timelinePath) as typeof import('../../src/stores/story-timeline')
     const { scope } = await createWorkspace({ name: '白塔年表', description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: `第一章 河灯\n${'破浪信号从北岸传来，年轻信使解开缆绳。'.repeat(5)}\n\n第二章 白塔\n${'塔上的守夜人在石窗旁读回信，清晨的鸟掠过城墙。'.repeat(5)}` })
+      { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: `第一章 河灯\n${'破浪信号从北岸传来，年轻信使解开缆绳。'.repeat(5)}\n\n第二章 白塔\n${'塔上的守夜人在石窗旁读回信，清晨的鸟掠过城墙。'.repeat(5)}` })
     const chapters = await db.chapters.where('projectId').equals(scope.projectId).filter(row => row.workId === scope.workId).sortBy('order')
     const store = useStoryTimelineStore.getState()
     for (const [index, chapter] of chapters.entries()) {
@@ -21267,7 +21277,7 @@ test('MCP resumes a native story timeline checkpoint, discloses each model answe
     await store.addEvent({ projectId: scope.projectId, title: '独立手记', storyTime: '', description: '', importance: 1,
       chapterId: null, chapterTitle: '', order: 2 }, scope)
     return { scope, chapters: chapters.map(chapter => ({ id: chapter.id, title: chapter.title })) }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -21365,12 +21375,17 @@ test('MCP resumes a native story timeline checkpoint, discloses each model answe
     expect(calls).toEqual([0, 1, 0])
     expect((await list()).result?.events).toHaveLength(2)
   } finally { await client.close() }
-})
+}
 
-test('MCP confirms native character knowledge at its chapter boundary and discloses false beliefs without Canon truth', async ({ page }) => {
+test('MCP confirms native character knowledge at its chapter boundary and discloses false beliefs without Canon truth',
+  async ({ page }) => checkMcpChapterKnowledge(page, 'independent-work'))
+test('MCP independent World confirms native character knowledge and projects it at chapter start',
+  async ({ page }) => checkMcpChapterKnowledge(page, 'world-engine'))
+
+async function checkMcpChapterKnowledge(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(130_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const characterPath = '/storyforge/src/stores/character.ts'
@@ -21380,13 +21395,13 @@ test('MCP confirms native character knowledge at its chapter boundary and disclo
     const add = (projectId: number, name: string) => addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
       homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
     const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 夜航\n塔外有人。\n\n第二章 潮下\n短笛传出消息。' })).scope
+      { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 夜航\n塔外有人。\n\n第二章 潮下\n短笛传出消息。' })).scope
     const scope = await make('河上误会'), foreign = await make('异书')
     const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     const foreignChapter = await db.chapters.where('projectId').equals(foreign.projectId).first()
     return { scope, first: chapters[0].id!, second: chapters[1].id!, foreignChapter: foreignChapter!.id!,
       character: await add(scope.projectId, '岸灯人'), foreignCharacter: await add(foreign.projectId, '外地旅人') }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -21461,12 +21476,17 @@ test('MCP confirms native character knowledge at its chapter boundary and disclo
     expect((await waitForOperation(client, reject.operationId!, 'committed')).result?.status).toBe('rejected')
     expect((await source(fixture.second)).result?.expectedRevision).toBe(projected.result?.expectedRevision)
   } finally { await client.close() }
-})
+}
 
-test('MCP preserves native item movement sources and verifies the approved total for each holder', async ({ page }) => {
+test('MCP preserves native item movement sources and verifies the approved total for each holder',
+  async ({ page }) => checkMcpItemMovements(page, 'independent-work'))
+test('MCP independent World verifies native item movements and holder totals',
+  async ({ page }) => checkMcpItemMovements(page, 'world-engine'))
+
+async function checkMcpItemMovements(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(130_000)
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const characterPath = '/storyforge/src/stores/character.ts'
@@ -21478,7 +21498,7 @@ test('MCP preserves native item movement sources and verifies the approved total
     const add = (projectId: number, name: string) => addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
       homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
     const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 栈桥\n秋潮带来一个新的信物。' })).scope
+      { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 栈桥\n秋潮带来一个新的信物。' })).scope
     const scope = await make('秋潮信物'), foreign = await make('外地信物')
     const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
     const left = await add(scope.projectId, '北岸人'), right = await add(scope.projectId, '南岸人'), other = await add(foreign.projectId, '异地人')
@@ -21486,7 +21506,7 @@ test('MCP preserves native item movement sources and verifies the approved total
       heldByName: '北岸人', characterId: left, chapterId: chapter.id, chapterTitle: chapter.title, note: ' 原始手记\n保留最后一个空格。 ' })
     await addEntry({ projectId: scope.projectId, itemName: '信物', action: 'gain', quantity: 7, heldByName: '南岸人', characterId: right })
     return { scope, chapter: { id: chapter.id, title: chapter.title }, original, left, right, other }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -21549,9 +21569,14 @@ test('MCP preserves native item movement sources and verifies the approved total
       expect.objectContaining({ characterId: fixture.left, quantity: 1 }), expect.objectContaining({ characterId: fixture.right, quantity: 8 }),
     ]))
   } finally { await client.close() }
-})
+}
 
-test('MCP extracts inventory from an exact native chapter range and applies only approved movements', async ({ page }) => {
+test('MCP extracts inventory from an exact native chapter range and applies only approved movements',
+  async ({ page }) => checkMcpItemExtraction(page, 'independent-work'))
+test('MCP independent World extracts inventory from the exact saved chapter range',
+  async ({ page }) => checkMcpItemExtraction(page, 'world-engine'))
+
+async function checkMcpItemExtraction(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(150_000)
   const baseUrl = 'https://inventory-mcp.invalid/v1', model = 'native-inventory-extract-model'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -21582,7 +21607,7 @@ test('MCP extracts inventory from an exact native chapter range and applies only
       usage: { prompt_tokens: 65, completion_tokens: 55, total_tokens: 120 } } })
   })
   await openHome(page)
-  const fixture = await page.evaluate(async () => {
+  const fixture = await page.evaluate(async purpose => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const characterPath = '/storyforge/src/stores/character.ts'
@@ -21592,7 +21617,7 @@ test('MCP extracts inventory from an exact native chapter range and applies only
     const { addCharacter } = (await import(characterPath) as typeof import('../../src/stores/character')).useCharacterStore.getState()
     const { addEntry } = (await import(itemPath) as typeof import('../../src/stores/item-ledger')).useItemLedgerStore.getState()
     const { scope } = await createWorkspace({ name: '风港物品', description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: `第一章 远帆\n${'红围巾在帆上摇摆，守夜人看见有新的船驶近北港。'.repeat(5)}\n\n第二章 蓝龛\n${'石龛只有蓝色倒影，船守终于拿到等待多时的管风盒。'.repeat(5)}` })
+      { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: `第一章 远帆\n${'红围巾在帆上摇摆，守夜人看见有新的船驶近北港。'.repeat(5)}\n\n第二章 蓝龛\n${'石龛只有蓝色倒影，船守终于拿到等待多时的管风盒。'.repeat(5)}` })
     const chapters = await db.chapters.where('projectId').equals(scope.projectId).sortBy('order')
     const character = await addCharacter({ projectId: scope.projectId, name: '船守', roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
       homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
@@ -21600,7 +21625,7 @@ test('MCP extracts inventory from an exact native chapter range and applies only
       chapterId: chapter.id, chapterTitle: chapter.title, itemName: index === 0 ? '范围外的信物' : '被替换的旧盒', action: 'gain', quantity: 1 })
     await addEntry({ projectId: scope.projectId, characterId: character, heldByName: '船守', itemName: '无章节手工存货', action: 'gain', quantity: 4 })
     return { scope, character, chapter: { id: chapters[1].id, title: chapters[1].title } }
-  })
+  }, purpose)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -21703,14 +21728,19 @@ test('MCP extracts inventory from an exact native chapter range and applies only
     expect(chapterCalls).toEqual([2, 2, 1, 2])
     expect((await list()).result?.entries).toHaveLength(3)
   } finally { await client.close() }
-})
+}
 
-test('MCP repairs the exact native state card fields and returns the same export as the StoryForge panel', async ({ page }) => {
+test('MCP repairs the exact native state card fields and returns the same export as the StoryForge panel',
+  async ({ page }) => checkMcpStateCards(page, 'independent-work'))
+test('MCP independent World repairs native state card fields and returns the original panel export',
+  async ({ page }) => checkMcpStateCards(page, 'world-engine'))
+
+async function checkMcpStateCards(page: Page, purpose: 'independent-work' | 'world-engine') {
   test.setTimeout(135_000)
   await openHome(page)
   const damaged = '[ { "key" : "体力", "value" : "走了一天" }, null ]'
   const repaired = '[\n  { "key": "体力", "value": "仍可继续    " }\n]'
-  const fixture = await page.evaluate(async damagedFields => {
+  const fixture = await page.evaluate(async ({ damagedFields, purpose }) => {
     const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
     const schemaPath = '/storyforge/src/lib/db/schema.ts'
     const scopePath = '/storyforge/src/lib/workspace/scope.ts'
@@ -21722,7 +21752,7 @@ test('MCP repairs the exact native state card fields and returns the same export
     const add = (projectId: number, name: string) => addCharacter({ projectId, name, roleWeight: 'main', moralAxis: 'neutral', orderAxis: 'neutral',
       homeWorldGroupId: null, isCrossWorld: false, shortDescription: '', appearance: '', personality: '', background: '', motivation: '', abilities: '', relationships: '', arc: '' })
     const make = async (name: string) => (await createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 30000 },
-      { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 山路\n石阶保存着路上的记忆。' })).scope
+      { purpose, kind: 'novel', novelProfile: 'long', importedNovelText: '第一章 山路\n石阶保存着路上的记忆。' })).scope
     const scope = await make('山路传灯'), other = await make('别的作品')
     await add(scope.projectId, '问路人')
     const newCharacterId = await add(scope.projectId, '信使')
@@ -21733,7 +21763,7 @@ test('MCP repairs the exact native state card fields and returns the same export
     const cardId = await db.stateCards.add(row)
     return { scope, cardId, newCharacterId, foreignCharacterId, chapterId: chapter.id, originalContent: chapter.content,
       originalUid: Reflect.get(row, 'ragDocumentId') }
-  }, damaged)
+  }, { damagedFields: damaged, purpose })
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
@@ -21810,7 +21840,7 @@ test('MCP repairs the exact native state card fields and returns the same export
     expect(Buffer.concat(chunks)).toEqual(exported)
     expect(download.suggestedFilename()).toBe('山路传灯_角色状态卡.txt')
   } finally { await client.close() }
-})
+}
 
 test('MCP saves and removes exact native emotion beats for the authorized chapter', async ({ page }) => {
   test.setTimeout(110_000)

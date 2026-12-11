@@ -10,7 +10,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type List = McpToolArguments['storyforge_work_inventory_list']
@@ -51,7 +51,7 @@ async function movementMeta(row: ItemLedgerEntry) {
 }
 
 export async function listMcpInventory(owner: Owner, input: List) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if (input.characterId !== undefined) await getHolder(owner, input.characterId)
   const rows = (await readAll(owner)).filter(row => input.characterId === undefined || row.characterId === input.characterId)
   if (input.afterEntryId !== undefined && !rows.some(row => row.id === input.afterEntryId)) throw mcpUnavailable()
@@ -62,7 +62,7 @@ export async function listMcpInventory(owner: Owner, input: List) {
 }
 
 export async function readMcpInventoryTotals(owner: Owner, input: Totals) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if (input.characterId !== undefined) await getHolder(owner, input.characterId)
   const groups = aggregateInventory(await readAll(owner), input.characterId).map(({ entries, ...total }) => {
     const firstEntryId = entries.reduce((first, entry) => Math.min(first, entry.id!), Number.MAX_SAFE_INTEGER)
@@ -76,7 +76,7 @@ export async function readMcpInventoryTotals(owner: Owner, input: Totals) {
 }
 
 export async function readMcpInventoryMovement(owner: Owner, input: Read) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const row = await db.itemLedger.get(input.entryId)
   if (!row || !await assertRecordInScope(owner.scope, 'itemLedger', row, { owner: 'work' })) throw mcpUnavailable()
   const meta = await movementMeta(row)
@@ -95,7 +95,7 @@ function affectedTotals(entries: ItemLedgerEntry[], targets: ItemLedgerEntry[]):
 }
 
 export async function previewMcpInventoryChange(owner: Owner, input: Write) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const { change } = input
   const current = change.action === 'create' ? undefined : (await readMcpInventoryMovement(owner, change)).row
   const movements = await readAll(owner)
@@ -121,7 +121,7 @@ export async function previewMcpInventoryChange(owner: Owner, input: Write) {
 }
 
 export async function recoverMcpInventoryChange(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const saved = proof?.receipt.itemLedgerChange
   return saved && proof ? { changed: true, ...saved, expectedRevision: proof.receipt.postStateHash, snapshotId: proof.snapshotId,

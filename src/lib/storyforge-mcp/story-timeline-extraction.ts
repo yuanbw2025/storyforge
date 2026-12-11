@@ -16,7 +16,7 @@ import type { AIConfig } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 export const STORY_TIMELINE_MODEL_CATEGORY = 'story.timeline'
 type Owner = WorkspaceOwnershipResolution
@@ -45,13 +45,13 @@ function extractionError(error: unknown): never {
 }
 
 export async function getMcpStoryTimelineExtractionSource(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const source = await readStoryTimelineExtractionSourceV1(owner.scope).catch(extractionError)
   return { title: owner.work.title, ...source }
 }
 
 export async function getMcpStoryTimelineExtractionRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const run = await readStoryTimelineExtractionRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const { snapshot, candidate } = run
   const { lastSequence, state, terminalReceiptHash } = snapshot.projection

@@ -16,7 +16,7 @@ import type { AIConfig } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, hashMcpModelConfig, type captureMcpModel } from './model'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 export const INVENTORY_MODEL_CATEGORY = 'inventory.extract'
 type Owner = WorkspaceOwnershipResolution
@@ -45,13 +45,13 @@ function extractionError(error: unknown): never {
 }
 
 export async function getMcpInventoryExtractionSource(owner: Owner, range: InventoryExtractionRequestV1) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const source = await readInventoryExtractionSourceV1(owner.scope, range).catch(extractionError)
   return { title: owner.work.title, ...source }
 }
 
 export async function getMcpInventoryExtractionRun(owner: Owner, runId: number, expectedLastSequence?: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const run = await readInventoryExtractionRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   const { snapshot, candidate } = run
   const { lastSequence, state, terminalReceiptHash } = snapshot.projection

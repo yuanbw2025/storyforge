@@ -10,7 +10,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
 
 type Owner = WorkspaceOwnershipResolution
@@ -26,13 +26,13 @@ const changed = () => new McpActionError('conflict', 'The native story timeline 
 const defaultEvent = { title: '新事件', importance: 2 }
 
 async function timelineRows(owner: Owner) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   return (await readOwnedRows<StoryTimelineEvent>(owner.scope, 'storyTimelineEvents', { owner: 'work' }))
     .filter((row): row is Saved => row.id !== undefined).sort((left, right) => left.order - right.order || left.id - right.id)
 }
 
 async function requireEvent(owner: Owner, id: number) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const row = await db.storyTimelineEvents.get(id)
   if (!row || !await assertRecordInScope(owner.scope, 'storyTimelineEvents', row, { owner: 'work' })) throw mcpUnavailable()
   return { ...row, id }
@@ -83,7 +83,7 @@ export async function previewMcpStoryTimelineChange(owner: Owner, input: Write) 
 }
 
 export async function recoverMcpStoryTimelineChange(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const saved = proof?.receipt.storyTimelineChange
   return saved && proof ? { changed: true, ...saved, expectedRevision: proof.receipt.postStateHash,

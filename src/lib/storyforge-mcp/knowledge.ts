@@ -13,7 +13,7 @@ import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
-import { assertMcpOriginalAppendOwner } from './original-import'
+import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 
 type Owner = WorkspaceOwnershipResolution
 type List = McpToolArguments['storyforge_work_knowledge_list']
@@ -51,7 +51,7 @@ async function eventMetadata(event: KnowledgeLedgerEntry) {
 }
 
 export async function listMcpKnowledge(owner: Owner, input: List) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if (input.characterId !== undefined && !await findKnowledgeCharacter(owner, input.characterId)) throw mcpUnavailable()
   const rows = (await listKnowledgeEvents(owner.scope, input.status)).filter((row): row is KnowledgeLedgerEntry & { id: number } =>
     row.id !== undefined && (input.characterId === undefined || row.characterId === input.characterId)).sort((a, b) => a.id - b.id)
@@ -63,7 +63,7 @@ export async function listMcpKnowledge(owner: Owner, input: List) {
 }
 
 export async function readMcpKnowledge(owner: Owner, input: Read) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const event = await db.knowledgeLedger.get(input.eventId)
   if (!event || !await assertRecordInScope(owner.scope, 'knowledgeLedger', event, { owner: 'work' })) throw mcpUnavailable()
   const meta = await eventMetadata(event)
@@ -75,7 +75,7 @@ export async function readMcpKnowledge(owner: Owner, input: Read) {
 }
 
 export async function previewMcpKnowledgeWrite(owner: Owner, input: Create | Decide) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   if ('decision' in input) {
     const { event, review, meta } = await readMcpKnowledge(owner, input)
     if (!REVIEWABLE_KNOWLEDGE_STATUSES.includes(event.status) ||
@@ -95,7 +95,7 @@ export async function previewMcpKnowledgeWrite(owner: Owner, input: Create | Dec
 }
 
 export async function recoverMcpKnowledgeWrite(owner: Owner, operationId: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const proof = await readMcpSnapshotAuthorProof(owner, operationId)
   const saved = proof?.receipt.knowledgeChange
   return saved && proof ? { ...saved, expectedRevision: proof.receipt.postStateHash, snapshotId: proof.snapshotId,
@@ -127,7 +127,7 @@ export async function writeMcpKnowledge(owner: Owner, auth: McpAuthorization, in
 }
 
 export async function projectMcpChapterKnowledge(owner: Owner, input: Projection, expectedRevision?: string) {
-  assertMcpOriginalAppendOwner(owner)
+  assertMcpNarrativeWorkbenchOwner(owner)
   const { character, chapter, projection } = await db.transaction('r', scopeTransactionTables(db.characters, db.chapters, db.knowledgeLedger, db.outlineNodes), async () => {
     const character = await findKnowledgeCharacter(owner, input.characterId)
     const chapter = await findKnowledgeChapter(owner, input.chapterId)
