@@ -12915,6 +12915,47 @@
         "uncollected": 0
       },
       "remaining": "Other compiler defaults, complete instructions/context surfaces, source-role closure, clients/player/media/rules and whole-project acceptance remain unfinished."
+    },
+    {
+      "id": "scene-public-material-localization-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "sourceFiles": 1,
+      "fixedBindings": 92,
+      "resourceKeys": 91,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "proof": "tests/fixtures/i18n/scene-public-material-localization-20261211.json",
+      "checks": {
+        "distinctVitest": 5,
+        "pureDisclosureLegacyAndCapacity": 3,
+        "actualBoundedDispatcherAndAuthorDraft": 2,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 546,
+        "businessAstEquivalent": true,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceCensus": {
+        "head": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "files": 26574,
+        "occurrences": 79139,
+        "bound": 44592,
+        "pendingRoles": 24917,
+        "missingSourceRows": 0,
+        "missingCells": 0,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      "remaining": [
+        "Other compiler defaults, candidate UI notes, canonical roles and complete project prompts remain unfinished.",
+        "The 24,917 requires-review markers are source roles, not missing translations or a completion percentage.",
+        "The final source-row gate, 42 media items, 874 rule markers, client/player and whole-project acceptance remain open; language readiness stays false.",
+        "No push, merge, deployment or release."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -13069,7 +13110,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批对两条英文原文的其它五列保留准确 schema/version 字段写法，共修正 10 格。文字开放世界 21 份制作器及共享包装、默认指令新增 291 处读取、复用 276 key；30 份应用/类型源码单列增量。App/播放器现为 54,615/30,238 key、509,118 个运行格，原有运行格仅同步这 20 格，播放器另补同表 6 格；原生 972 格保持。全仓清单仍是已声明的 17d296e02 工作副本快照：26,567 文件/归档成员、79,139 处文案、25,463 个来源角色待审标记，并非当前完成比例。最终 62,556 来源行覆盖门、其它指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批新增 92 处场景公开材料读取、复用 91 key，总表和各宿主运行资源保持。全仓来源清单已刷新为基线 b81fdd170 的工作副本散列快照：26,574 文件/归档成员、79,139 处文案、44,592 处直接读取、5,347 处文档、1,972 处原生模板定义、1,048 处原生元数据定义证明，另有 1,263 处历史原件按现行政策保留。漏归表、缺译、未收集汉字片段及解析错误均为 0；24,917 个来源角色待审标记不是缺译数或完成比例。App/播放器为 54,615/30,238 key、509,118 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -13546,11 +13587,43 @@
       "masterChangedByRefresh": false,
       "masterHistoricalRowsRetained": true,
       "remainingProof": "Other exact definitions/consumers,project chains,client/player/media/rules and whole-project acceptance remain. The 28native reader/5technical classifications after the base snapshot are separately proved.",
-      "proof": "tests/fixtures/i18n/novel-prompt-source-reconciliation-20261211.json",
+      "proof": "tests/fixtures/i18n/scene-public-material-localization-20261211.json",
       "currentProof": "tests/fixtures/i18n/builtin-prompt-source-reconciliation-20261211.json",
       "exactFiveSourceReconciliation": true,
       "postSnapshotNativeAndTechnicalDeltasRemainSeparate": true,
-      "earlierRevalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261211-novel.json"
+      "earlierRevalidationProof": "tests/fixtures/i18n/source-token-revalidation-20261211-novel.json",
+      "head": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+      "state": "working-copy-content-hashes",
+      "summary": {
+        "files": 26574,
+        "chineseFiles": 14676,
+        "projectFilesWithOccurrences": 2688,
+        "occurrences": 79139,
+        "newTableRows": 61920,
+        "reusedOccurrences": 50497,
+        "parseErrorFiles": 0,
+        "bindingReviewOccurrences": 24917,
+        "boundTableLookupOccurrences": 44592,
+        "boundDocumentProjectionOccurrences": 5347,
+        "boundNativePromptProjectionOccurrences": 1972,
+        "boundCanonicalPresentationOccurrences": 1048,
+        "retainedHistoricalOriginalOccurrences": 1263,
+        "sourceRowsNotInMaster": 0,
+        "sourceRowsMissingTranslationCells": 0,
+        "englishSourceOccurrences": 5823,
+        "retainedCodeTokens": 82727,
+        "localeRuleReviewTokens": 874,
+        "uncollectedHanLines": 0,
+        "uncollectedHanSpans": 0,
+        "archiveMembers": 5041,
+        "offlineOcrImages": 158,
+        "offlineOcrImagesWithHan": 61,
+        "classifiedMediaFiles": 188,
+        "mediaRequiringLocalizedResources": 42,
+        "unclassifiedMediaFiles": 0,
+        "reusedSourceReviewFiles": 177,
+        "mediaOrArchiveReviewFiles": 215
+      }
     },
     "previewCatalogProjection": {
       "manifest": "docs/roadmap/internationalization-preview-catalog-manifest.json",
@@ -14405,6 +14478,47 @@
         "uncollected": 0
       },
       "remaining": "Other compiler defaults, complete instructions/context surfaces, source-role closure, clients/player/media/rules and whole-project acceptance remain unfinished."
+    },
+    "latestScenePublicMaterial": {
+      "id": "scene-public-material-localization-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "sourceFiles": 1,
+      "fixedBindings": 92,
+      "resourceKeys": 91,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "proof": "tests/fixtures/i18n/scene-public-material-localization-20261211.json",
+      "checks": {
+        "distinctVitest": 5,
+        "pureDisclosureLegacyAndCapacity": 3,
+        "actualBoundedDispatcherAndAuthorDraft": 2,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 546,
+        "businessAstEquivalent": true,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceCensus": {
+        "head": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "files": 26574,
+        "occurrences": 79139,
+        "bound": 44592,
+        "pendingRoles": 24917,
+        "missingSourceRows": 0,
+        "missingCells": 0,
+        "parseErrors": 0,
+        "uncollected": 0
+      },
+      "remaining": [
+        "Other compiler defaults, candidate UI notes, canonical roles and complete project prompts remain unfinished.",
+        "The 24,917 requires-review markers are source roles, not missing translations or a completion percentage.",
+        "The final source-row gate, 42 media items, 874 rule markers, client/player and whole-project acceptance remain open; language readiness stays false.",
+        "No push, merge, deployment or release."
+      ]
     }
   }
 }

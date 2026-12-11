@@ -1,0 +1,1172 @@
+{
+  "schema": "storyforge.i18n.scene-public-material-localization.v1",
+  "baseCommit": "b81fdd170",
+  "date": "2026-12-11",
+  "scope": {
+    "product": "text-open-world",
+    "lifecycle": "product-development",
+    "stage": "S3 read-only model writing-material projection",
+    "entry": "Captured task instructionLocale -> actual scene fragment projection and matching duplicate-choice examples",
+    "owner": "Canonical author Context, stored artifacts, candidate/adoption authority, keys, field/schema versions and data ownership are unchanged.",
+    "language": "Read only project-provided scene purposes, role descriptions, action labels/descriptions and title wrappers through the single translation table. Author labels, names, objectives, descriptions and source material remain exact.",
+    "optionalApis": "The existing verification/repair projection helpers accept an optional explicit locale; ordinary author-repair UI callers and their contract notes are still separate remaining work."
+  },
+  "fixedBindings": 92,
+  "resourceKeys": 91,
+  "origins": [
+    {
+      "start": 71054,
+      "end": 71073,
+      "line": 1114,
+      "key": "/source_528287a93389bd5b4e9e067f",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71060,
+          "end": 71071,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71076,
+      "end": 71105,
+      "line": 1114,
+      "key": "/source_ce562019e6796141114b8c8b",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71085,
+          "end": 71103,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71180,
+      "end": 71209,
+      "line": 1115,
+      "key": "/source_2b52df64aefffcbdeebe9168",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71189,
+          "end": 71207,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71273,
+      "end": 71292,
+      "line": 1116,
+      "key": "/source_d4abc69fe33f6bdf8dd41e92",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71279,
+          "end": 71290,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71295,
+      "end": 71324,
+      "line": 1116,
+      "key": "/source_762f78d4a490d48371832428",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71304,
+          "end": 71322,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71386,
+      "end": 71404,
+      "line": 1117,
+      "key": "/source_3b2aba60e3e8128cbbcdf6c0",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71390,
+          "end": 71400,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71407,
+      "end": 71436,
+      "line": 1117,
+      "key": "/source_17d8f3941505dc7b865a3ae3",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71416,
+          "end": 71434,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71518,
+      "end": 71547,
+      "line": 1118,
+      "key": "/source_618ee1e735f25db3da15d8d0",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71527,
+          "end": 71545,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 71573,
+      "end": 71602,
+      "line": 1119,
+      "key": "/source_136d562832a5fab8c024e377",
+      "kind": "template",
+      "scope": "safeSceneTitle",
+      "paramLocations": [
+        {
+          "start": 71582,
+          "end": 71600,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 73153,
+      "end": 73187,
+      "line": 1144,
+      "key": "/source_52aa9cb1285e500731ac9d9f",
+      "kind": "string",
+      "scope": "safeScenePurpose"
+    },
+    {
+      "start": 73247,
+      "end": 73281,
+      "line": 1145,
+      "key": "/source_64e852800183ebbb69f996b7",
+      "kind": "string",
+      "scope": "safeScenePurpose"
+    },
+    {
+      "start": 73333,
+      "end": 73369,
+      "line": 1146,
+      "key": "/source_f6ba5e858cc8d273c38e1579",
+      "kind": "string",
+      "scope": "safeScenePurpose"
+    },
+    {
+      "start": 73420,
+      "end": 73458,
+      "line": 1147,
+      "key": "/source_df95c1dfe6e77038f4645c33",
+      "kind": "string",
+      "scope": "safeScenePurpose"
+    },
+    {
+      "start": 73514,
+      "end": 73555,
+      "line": 1148,
+      "key": "/source_544e5f571ade2003dab628d8",
+      "kind": "string",
+      "scope": "safeScenePurpose"
+    },
+    {
+      "start": 73609,
+      "end": 73635,
+      "line": 1149,
+      "key": "/source_eb5aa408841dfa0732f3e375",
+      "kind": "string",
+      "scope": "safeScenePurpose"
+    },
+    {
+      "start": 73645,
+      "end": 73661,
+      "line": 1150,
+      "key": "/source_ba83c1f50ed330fc32ae7464",
+      "kind": "string",
+      "scope": "safeScenePurpose"
+    },
+    {
+      "start": 74189,
+      "end": 74197,
+      "line": 1162,
+      "key": "/source_023a171f7dceded3f649fa37",
+      "kind": "string",
+      "scope": "safeActorPublicProfile"
+    },
+    {
+      "start": 74200,
+      "end": 74206,
+      "line": 1162,
+      "key": "/source_6ccd16d2232839707fac0111",
+      "kind": "string",
+      "scope": "safeActorPublicProfile"
+    },
+    {
+      "start": 74231,
+      "end": 74252,
+      "line": 1163,
+      "key": "/source_848fba7a4db1cb5b6bb57773",
+      "kind": "string",
+      "scope": "safeActorPublicProfile"
+    },
+    {
+      "start": 74267,
+      "end": 74287,
+      "line": 1164,
+      "key": "/source_a33acc2b16e190b9d774e65c",
+      "kind": "string",
+      "scope": "safeActorPublicProfile"
+    },
+    {
+      "start": 74321,
+      "end": 74338,
+      "line": 1165,
+      "key": "/source_e9bf231d539bf9e5ed5022e7",
+      "kind": "string",
+      "scope": "safeActorPublicProfile"
+    },
+    {
+      "start": 75209,
+      "end": 75227,
+      "line": 1188,
+      "key": "/source_3b2aba60e3e8128cbbcdf6c0",
+      "kind": "template",
+      "scope": "safeActionPublicWritingMaterial",
+      "paramLocations": [
+        {
+          "start": 75213,
+          "end": 75223,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 75230,
+      "end": 75239,
+      "line": 1188,
+      "key": "/source_3be853facd98c1f696a54463",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75260,
+      "end": 75290,
+      "line": 1189,
+      "key": "/source_d45711fdd3107924e5f69ed1",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75372,
+      "end": 75391,
+      "line": 1193,
+      "key": "/source_26cbccff013e5e0c0e7fa6d1",
+      "kind": "template",
+      "scope": "safeActionPublicWritingMaterial",
+      "paramLocations": [
+        {
+          "start": 75378,
+          "end": 75389,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 75394,
+      "end": 75402,
+      "line": 1193,
+      "key": "/source_6d01e93f7aa275eec7fabb0c",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75421,
+      "end": 75437,
+      "line": 1194,
+      "key": "/source_9692cfe69ee10b12ffe3a84d",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75514,
+      "end": 75535,
+      "line": 1197,
+      "key": "/source_8c98677d60e66755746186e8",
+      "kind": "template",
+      "scope": "safeActionPublicWritingMaterial",
+      "paramLocations": [
+        {
+          "start": 75522,
+          "end": 75533,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 75538,
+      "end": 75548,
+      "line": 1197,
+      "key": "/source_1e4cd4bfb49124cc72f9285c",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75567,
+      "end": 75584,
+      "line": 1198,
+      "key": "/source_b7080e1139a07cc716b1ec15",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75661,
+      "end": 75680,
+      "line": 1201,
+      "key": "/source_19e8b2b271f4cfbd3e6af6c4",
+      "kind": "template",
+      "scope": "safeActionPublicWritingMaterial",
+      "paramLocations": [
+        {
+          "start": 75667,
+          "end": 75678,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 75683,
+      "end": 75691,
+      "line": 1201,
+      "key": "/source_ff102b65822d1689ccdb1ec4",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75710,
+      "end": 75724,
+      "line": 1202,
+      "key": "/source_4bc75f195647006e7ae73bf4",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75800,
+      "end": 75820,
+      "line": 1205,
+      "key": "/source_fdd97e1763bb0c18a9f62622",
+      "kind": "template",
+      "scope": "safeActionPublicWritingMaterial",
+      "paramLocations": [
+        {
+          "start": 75805,
+          "end": 75816,
+          "kind": "PropertyAccessExpression"
+        }
+      ]
+    },
+    {
+      "start": 75823,
+      "end": 75833,
+      "line": 1205,
+      "key": "/source_2f991dedd58a264d744804ca",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75852,
+      "end": 75870,
+      "line": 1206,
+      "key": "/source_8879f6bcd4f555f05d6f4a5d",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75987,
+      "end": 75991,
+      "line": 1209,
+      "key": "/source_fc6bb436b8caf08ba08a057e",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 75993,
+      "end": 76010,
+      "line": 1209,
+      "key": "/source_aa91fa2177483f0633c7f20b",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76026,
+      "end": 76033,
+      "line": 1210,
+      "key": "/source_a004038e8f1b249f9eb7e3ed",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76035,
+      "end": 76051,
+      "line": 1210,
+      "key": "/source_e78fd1e2ecaa99e15b5f1890",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76074,
+      "end": 76080,
+      "line": 1211,
+      "key": "/source_c52ce43fa6b5e3cb5e5eaf6f",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76082,
+      "end": 76098,
+      "line": 1211,
+      "key": "/source_12f5c8f31221130b1a9c25f1",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76115,
+      "end": 76119,
+      "line": 1212,
+      "key": "/source_f262badacb76ab43faaefdb3",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76121,
+      "end": 76137,
+      "line": 1212,
+      "key": "/source_ea33a59bb85cc973b0e8b6af",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76158,
+      "end": 76162,
+      "line": 1213,
+      "key": "/source_cd69d24f7b529097dc1a1d19",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76164,
+      "end": 76180,
+      "line": 1213,
+      "key": "/source_fac574a35da59089fa5d31d7",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76194,
+      "end": 76200,
+      "line": 1214,
+      "key": "/source_deaac3025a0632a832ce6a9d",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76202,
+      "end": 76218,
+      "line": 1214,
+      "key": "/source_3de86f474174f1261686c312",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76231,
+      "end": 76237,
+      "line": 1215,
+      "key": "/source_708bfb0d0883edff0b08af3e",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76239,
+      "end": 76253,
+      "line": 1215,
+      "key": "/source_979af9b0f354502b9d2ebc7f",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76268,
+      "end": 76274,
+      "line": 1216,
+      "key": "/source_5a11a3386d025f09752b29f5",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76276,
+      "end": 76288,
+      "line": 1216,
+      "key": "/source_6d4a5854a6e0da18098a287a",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76305,
+      "end": 76311,
+      "line": 1217,
+      "key": "/source_b32acdfa21fcf76c682590ff",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76313,
+      "end": 76325,
+      "line": 1217,
+      "key": "/source_5fc33899f7564e2a0981d2a1",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76339,
+      "end": 76345,
+      "line": 1218,
+      "key": "/source_688dd0a33bf4f0dc9ecac071",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76347,
+      "end": 76361,
+      "line": 1218,
+      "key": "/source_bdf4844e6ccf2428f81936a8",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76374,
+      "end": 76378,
+      "line": 1219,
+      "key": "/source_cc6f86bd41a680f6c7d5a9de",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76380,
+      "end": 76394,
+      "line": 1219,
+      "key": "/source_6d002d657a5be1634b395fe5",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76408,
+      "end": 76412,
+      "line": 1220,
+      "key": "/source_75c59b86251bed2bc66b1736",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76414,
+      "end": 76429,
+      "line": 1220,
+      "key": "/source_5ec0a0948a5383ceae07d778",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76444,
+      "end": 76448,
+      "line": 1221,
+      "key": "/source_da2dadcd3ff9c5bc455a1fb2",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76450,
+      "end": 76466,
+      "line": 1221,
+      "key": "/source_2c7e07cb4b094f2454949e3c",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76490,
+      "end": 76498,
+      "line": 1222,
+      "key": "/source_798854674507edd2c31723b6",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76500,
+      "end": 76515,
+      "line": 1222,
+      "key": "/source_83aca5d5d222d2bdf6591d8f",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76539,
+      "end": 76545,
+      "line": 1223,
+      "key": "/source_f09db611687814521c861958",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76547,
+      "end": 76563,
+      "line": 1223,
+      "key": "/source_5e7cc193a75bb1fdd9636df2",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76579,
+      "end": 76583,
+      "line": 1224,
+      "key": "/source_2f6b0db7ddab870db198d22b",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76585,
+      "end": 76596,
+      "line": 1224,
+      "key": "/source_691a09f7d5efb93a79dc14dd",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76620,
+      "end": 76624,
+      "line": 1225,
+      "key": "/source_8226ca02ff365b0793dc16f8",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76626,
+      "end": 76642,
+      "line": 1225,
+      "key": "/source_d9403d0f80e450a8248f1d4b",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76657,
+      "end": 76661,
+      "line": 1226,
+      "key": "/source_bf54293096de7ac294a2904f",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76663,
+      "end": 76679,
+      "line": 1226,
+      "key": "/source_f4afcaa4ed380f4898e41233",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76696,
+      "end": 76700,
+      "line": 1227,
+      "key": "/source_7ca9107d16c7d8127738b662",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76702,
+      "end": 76715,
+      "line": 1227,
+      "key": "/source_3bacca386dce7762df32ed30",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76730,
+      "end": 76738,
+      "line": 1228,
+      "key": "/source_b6e3a2cca211731a809a8be3",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76740,
+      "end": 76756,
+      "line": 1228,
+      "key": "/source_0dba0d93027766092730a5e6",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76770,
+      "end": 76774,
+      "line": 1229,
+      "key": "/source_fff33732fc978a09a1bbdd36",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76776,
+      "end": 76791,
+      "line": 1229,
+      "key": "/source_0e08d0fddfa009389cc1136a",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76808,
+      "end": 76812,
+      "line": 1230,
+      "key": "/source_5deb2cab4e507de028924230",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76814,
+      "end": 76828,
+      "line": 1230,
+      "key": "/source_b61269ee0cfda974c3b4750e",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76842,
+      "end": 76846,
+      "line": 1231,
+      "key": "/source_ce9b12499c47175931fbe735",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76848,
+      "end": 76860,
+      "line": 1231,
+      "key": "/source_cff0b8a5f2aefd02b762d5d2",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76875,
+      "end": 76881,
+      "line": 1232,
+      "key": "/source_b0fbffb28b87c6c41744348e",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76883,
+      "end": 76894,
+      "line": 1232,
+      "key": "/source_664119125b313dc4fc2d8cc7",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76911,
+      "end": 76919,
+      "line": 1233,
+      "key": "/source_004040294a3f977c1e2f0fa2",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76921,
+      "end": 76932,
+      "line": 1233,
+      "key": "/source_4231baecaca656f2c146e6d3",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76946,
+      "end": 76952,
+      "line": 1234,
+      "key": "/source_5ea11db9fc7fc4dcf809f06c",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76954,
+      "end": 76965,
+      "line": 1234,
+      "key": "/source_56dfe2b8e97660f0e7b63b31",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76988,
+      "end": 76994,
+      "line": 1235,
+      "key": "/source_c6edd66fbf00f8c9dc39df89",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 76996,
+      "end": 77010,
+      "line": 1235,
+      "key": "/source_444afb61b42ca0165c2b86fe",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 77149,
+      "end": 77157,
+      "line": 1240,
+      "key": "/source_9b6b9ca06113e50135761fc8",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    },
+    {
+      "start": 77172,
+      "end": 77191,
+      "line": 1240,
+      "key": "/source_9d101ca8d991f6f27f8de91e",
+      "kind": "string",
+      "scope": "safeActionPublicWritingMaterial"
+    }
+  ],
+  "forwardedCalls": [
+    {
+      "callee": "safeActorPublicProfile",
+      "line": 1408
+    },
+    {
+      "callee": "safeActionPublicWritingMaterial",
+      "line": 1418
+    },
+    {
+      "callee": "safeSceneTitle",
+      "line": 1491
+    },
+    {
+      "callee": "safeScenePurpose",
+      "line": 1492
+    },
+    {
+      "callee": "createTextOpenWorldSceneScriptsModelContextV1",
+      "line": 1584
+    },
+    {
+      "callee": "createTextOpenWorldSceneScriptsModelContextV1",
+      "line": 1628
+    },
+    {
+      "callee": "safeActionPublicWritingMaterial",
+      "line": 2314
+    },
+    {
+      "callee": "createTextOpenWorldSceneScriptsModelContextV1",
+      "line": 3118
+    },
+    {
+      "callee": "createTextOpenWorldSceneScriptsModelContextV1",
+      "line": 3144
+    }
+  ],
+  "source": {
+    "file": "src/lib/open-world/scene-scripts-production.ts",
+    "beforeHash": "9a1c4e6828e48a7cc2f80f96d6418548501143305ee674dc1b2db02f210e6ff7",
+    "afterHash": "402763f7f1f31d919383dc04a56b811f9d913c85203beaaf9bbc3faa8f668f1c"
+  },
+  "businessEquivalence": {
+    "file": "src/lib/open-world/scene-scripts-production.ts",
+    "baseCommit": "b81fdd170",
+    "beforeHash": "9a1c4e6828e48a7cc2f80f96d6418548501143305ee674dc1b2db02f210e6ff7",
+    "afterHash": "402763f7f1f31d919383dc04a56b811f9d913c85203beaaf9bbc3faa8f668f1c",
+    "scope": "Whole producer source after removing only the 92 fixed-message reads, five optional pure-helper locale parameters, two optional presentation inputs and nine metadata handoffs. Canonical context construction, data identities and compilation remain unchanged.",
+    "valid": true
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "e130207046b3b3883b15fe47ad536099a717da64a356e27d47961b6e6d9dfcb2",
+    "rows": 77687,
+    "cells": 466122,
+    "missing": 0,
+    "changedCells": 0
+  },
+  "runtime": {
+    "appKeys": 54615,
+    "playerKeys": 30238,
+    "cells": 509118,
+    "changedCells": 0,
+    "nativeChangedCells": 0
+  },
+  "sourceCensus": {
+    "head": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+    "state": "working-copy-content-hashes",
+    "inventorySha256": "cf4a627a049774512a38851d55de816964f33d3c4eb3415e6af37a93924ae3a9",
+    "inventoryBytes": 111748683,
+    "inventorySummary": {
+      "files": 21546,
+      "hanFiles": 13560,
+      "hanLines": 428220,
+      "localeFiles": 1196,
+      "pathHanFiles": 138,
+      "manualReviewFiles": 652,
+      "readErrors": 0,
+      "areas": {
+        "root-and-other": {
+          "files": 48,
+          "hanFiles": 26,
+          "hanLines": 84451,
+          "localeFiles": 5,
+          "reviewFiles": 0
+        },
+        "github-and-distribution": {
+          "files": 27,
+          "hanFiles": 19,
+          "hanLines": 380,
+          "localeFiles": 0,
+          "reviewFiles": 0
+        },
+        "native-clients": {
+          "files": 125,
+          "hanFiles": 16,
+          "hanLines": 201,
+          "localeFiles": 13,
+          "reviewFiles": 28
+        },
+        "engineering-documents": {
+          "files": 117,
+          "hanFiles": 98,
+          "hanLines": 29175,
+          "localeFiles": 22,
+          "reviewFiles": 6
+        },
+        "assets-examples-packages": {
+          "files": 154,
+          "hanFiles": 41,
+          "hanLines": 847,
+          "localeFiles": 9,
+          "reviewFiles": 88
+        },
+        "tooling-services": {
+          "files": 307,
+          "hanFiles": 125,
+          "hanLines": 2156,
+          "localeFiles": 86,
+          "reviewFiles": 0
+        },
+        "website-and-preview": {
+          "files": 233,
+          "hanFiles": 64,
+          "hanLines": 2812,
+          "localeFiles": 5,
+          "reviewFiles": 55
+        },
+        "application": {
+          "files": 2619,
+          "hanFiles": 1915,
+          "hanLines": 37952,
+          "localeFiles": 203,
+          "reviewFiles": 19
+        },
+        "language-resources": {
+          "files": 983,
+          "hanFiles": 150,
+          "hanLines": 17361,
+          "localeFiles": 191,
+          "reviewFiles": 0
+        },
+        "ai-context-governance": {
+          "files": 388,
+          "hanFiles": 300,
+          "hanLines": 14522,
+          "localeFiles": 99,
+          "reviewFiles": 0
+        },
+        "tests-and-fixtures": {
+          "files": 15607,
+          "hanFiles": 10006,
+          "hanLines": 221437,
+          "localeFiles": 554,
+          "reviewFiles": 373
+        },
+        "public-knowledge-base": {
+          "files": 938,
+          "hanFiles": 800,
+          "hanLines": 16926,
+          "localeFiles": 9,
+          "reviewFiles": 83
+        }
+      }
+    },
+    "indexPath": "docs/roadmap/internationalization-source-index/index.json",
+    "indexSha256": "15d3512a7a089832bb4ac865f37105f3685756ac18e9f16f6c5a828b9f859db8",
+    "summary": {
+      "files": 26574,
+      "chineseFiles": 14676,
+      "projectFilesWithOccurrences": 2688,
+      "occurrences": 79139,
+      "newTableRows": 61920,
+      "reusedOccurrences": 50497,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 24917,
+      "boundTableLookupOccurrences": 44592,
+      "boundDocumentProjectionOccurrences": 5347,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 1048,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5823,
+      "retainedCodeTokens": 82727,
+      "localeRuleReviewTokens": 874,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 188,
+      "mediaRequiringLocalizedResources": 42,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 177,
+      "mediaOrArchiveReviewFiles": 215
+    },
+    "priorSnapshotHead": "17d296e029e8dbf110b69559ba92e1e11c49dac5",
+    "newDirectBindingsSincePriorSnapshot": 546,
+    "scope": "Full working-copy discovery refreshed on b81fdd170 including this source change. Later documentation and this engineering receipt are outside the snapshot, not product copy."
+  },
+  "resourceCheck": {
+    "reads": 546,
+    "invalid": 0,
+    "reviewRequired": 0,
+    "authorParameter": "Original mixed-language author name and brace-like strings passed through without recursive interpolation"
+  },
+  "checks": {
+    "distinctVitest": 5,
+    "pureDisclosureLegacyAndCapacity": 3,
+    "actualBoundedDispatcherAndAuthorDraft": 2,
+    "nodeAffectedRoute": 1,
+    "pureSixLocaleResourceReads": 546,
+    "businessAstEquivalent": true,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0
+  },
+  "tests": [
+    {
+      "file": "tests/regression/R-OPEN-WORLD-G4-11A-scene-model-disclosure.test.ts",
+      "scope": "Three actual pure disclosure/capacity/legacy cases. The existing disclosure case now also checks English scene/action/actor fixed descriptions, preserved original names/objectives/source text, unchanged source Context, original permitted field sets and forbidden/future/private material. Other languages read resources only."
+    },
+    {
+      "file": "tests/regression/R-OPEN-WORLD3-experience-design.test.ts",
+      "scope": "Two selected existing formal bounded P9 dispatcher and governed/legacy author aggregate draft cases; zero external model requests."
+    }
+  ],
+  "failureAndCorrection": {
+    "evidence": "disclosure-tests.log",
+    "reason": "The added English actor assertion initially used the base fixture instead of its existing extended actor fixture; corrected to actorContext. Only that failed case was rerun; the two already-passed pure cases were reused. No bound, timeout, permission or assertion was relaxed."
+  },
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261211-open-world-defaults-v1",
+  "evidence": {
+    "types.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "disclosure-tests.log": {
+      "sha256": "cde27636355d188eed9a1cc33065aee7266504766f8f8dfc7d27e03b34932cf8"
+    },
+    "disclosure-accepted.log": {
+      "sha256": "fc4dab55a9b23b25c57848724db1b1f2e412c6a3c012169a01464e5fc0b539a4"
+    },
+    "production-tests.log": {
+      "sha256": "a77b18432a1ac11c97a8e74b5e617ed7879714d5d0da46f1a3febe86d129466b"
+    },
+    "lint.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tooling-lint.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "route.log": {
+      "sha256": "2fce80a79216fe5f2d0a9acd0323ce5ac9f01020cb15274cb4e8f25b75c0f734"
+    },
+    "projection.log": {
+      "sha256": "97ffbc6d409021ca89964d8b8848f4341b97ba796486bf999b4b91348031b3d5"
+    },
+    "projection-after-census.log": {
+      "sha256": "97ffbc6d409021ca89964d8b8848f4341b97ba796486bf999b4b91348031b3d5"
+    },
+    "collection.log": {
+      "sha256": "e8cc7fde60b9e41d9889a83f7970434205bdb59818275cae43d2e3e5963e1bdc"
+    },
+    "inventory.log": {
+      "sha256": "a6146e897b30ac67d5a6537f277288c026c0acc2cfe3636b60a25f298c09122b"
+    }
+  },
+  "limitations": [
+    "Other compiler defaults, candidate UI notes, canonical roles and complete project prompts remain unfinished.",
+    "The 24,917 requires-review markers are source roles, not missing translations or a completion percentage.",
+    "The final source-row gate, 42 media items, 874 rule markers, client/player and whole-project acceptance remain open; language readiness stays false.",
+    "No push, merge, deployment or release."
+  ],
+  "cleanup": {
+    "ownedDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261211-open-world-defaults-v1",
+    "ownership": "Created by this task; inventory and collector handles exited and lsof reported no open files. Source index, receipts, accepted/failure logs, remaining queue and reusable verifier retained.",
+    "removed": [
+      {
+        "name": "inventory.json",
+        "bytes": 111748683,
+        "allocatedBytesBefore": 111751168
+      },
+      {
+        "name": "plan.json",
+        "bytes": 61287,
+        "allocatedBytesBefore": 61440
+      },
+      {
+        "name": "pending-sample.json",
+        "bytes": 55210,
+        "allocatedBytesBefore": 57344
+      },
+      {
+        "name": "business-equivalence.json",
+        "bytes": 548,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "plan.mjs",
+        "bytes": 2289,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "apply.mjs",
+        "bytes": 4067,
+        "allocatedBytesBefore": 4096
+      },
+      {
+        "name": "record.mjs",
+        "bytes": 9537,
+        "allocatedBytesBefore": 12288
+      }
+    ],
+    "logicalBytesRemoved": 111881621,
+    "allocatedBytesBefore": 111894528
+  }
+}

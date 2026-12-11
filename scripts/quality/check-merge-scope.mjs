@@ -284,6 +284,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.includes('src/lib/agent/context-compression.ts')) units.push('tests/regression/R-I18N-context-compression.test.ts')
   const openWorldInstructionLanguage = paths.some(path => /^src\/lib\/open-world\/(?:.+-production|experience-design|gameplay-ruleset|story-architecture|region-skeleton|player-build|presentation-profile|source-curation|production-executor|production-model-protocol)\.ts$/.test(path))
   if (openWorldInstructionLanguage) units.push('tests/regression/R-I18N-open-world-production-wire.test.ts')
+  if (paths.includes('src/lib/open-world/scene-scripts-production.ts')) units.push('tests/regression/R-OPEN-WORLD-G4-11A-scene-model-disclosure.test.ts')
   if (paths.some(path => ['src/components/text-game/TextOpenWorldCreatorProductionStart.tsx', 'src/lib/open-world/creator-production-start.ts', 'src/lib/product-production/scheduler.ts'].includes(path))) {
     units.push('tests/regression/R-OPEN-WORLD5-creator-production-start.test.ts', 'tests/regression/R-OPEN-WORLD5-creator-production-start-ui.test.tsx')
   }

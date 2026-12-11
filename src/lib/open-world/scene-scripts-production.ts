@@ -1095,6 +1095,7 @@ async function parseContext(value: string): Promise<TextOpenWorldSceneScriptsInp
 function safeSceneTitle(
   context: TextOpenWorldSceneScriptsInputContextV1,
   demand: TextOpenWorldSceneDemandV1,
+  locale?: LangCode,
 ): string {
   const quest = demand.questKey
     ? context.questDesignDocuments.quests.find(candidate => candidate.key === demand.questKey)
@@ -1111,12 +1112,12 @@ function safeSceneTitle(
   const event = demand.randomEventKey
     ? context.directorDecks.randomEvents.find(candidate => candidate.key === demand.randomEventKey)
     : null
-  if (demand.sourceKind === 'quest-offer') return quest ? `委托：${quest.title}` : `任务委托场景${demand.sceneNumber}`
-  if (demand.sourceKind === 'quest-objective') return objective?.title ?? `任务目标场景${demand.sceneNumber}`
-  if (demand.sourceKind === 'quest-resolution') return quest ? `收束：${quest.title}` : `任务收束场景${demand.sceneNumber}`
-  if (demand.sourceKind === 'actor-dialogue') return actor ? `与${actor.name}交谈` : `角色对话场景${demand.sceneNumber}`
-  if (demand.sourceKind === 'location-interaction') return interaction?.title ?? `地点交互场景${demand.sceneNumber}`
-  return event?.title ?? `地区事件场景${demand.sceneNumber}`
+  if (demand.sourceKind === 'quest-offer') return quest ? ((sfPublicMaterialP0) => sfProductionInstructionText(locale, "/source_528287a93389bd5b4e9e067f", `委托：${sfPublicMaterialP0}`, {p0:sfPublicMaterialP0}))(`${(quest.title)}`) : ((sfPublicMaterialP02) => sfProductionInstructionText(locale, "/source_ce562019e6796141114b8c8b", `任务委托场景${sfPublicMaterialP02}`, {p0:sfPublicMaterialP02}))(`${(demand.sceneNumber)}`)
+  if (demand.sourceKind === 'quest-objective') return objective?.title ?? ((sfPublicMaterialP03) => sfProductionInstructionText(locale, "/source_2b52df64aefffcbdeebe9168", `任务目标场景${sfPublicMaterialP03}`, {p0:sfPublicMaterialP03}))(`${(demand.sceneNumber)}`)
+  if (demand.sourceKind === 'quest-resolution') return quest ? ((sfPublicMaterialP04) => sfProductionInstructionText(locale, "/source_d4abc69fe33f6bdf8dd41e92", `收束：${sfPublicMaterialP04}`, {p0:sfPublicMaterialP04}))(`${(quest.title)}`) : ((sfPublicMaterialP05) => sfProductionInstructionText(locale, "/source_762f78d4a490d48371832428", `任务收束场景${sfPublicMaterialP05}`, {p0:sfPublicMaterialP05}))(`${(demand.sceneNumber)}`)
+  if (demand.sourceKind === 'actor-dialogue') return actor ? ((sfPublicMaterialP06) => sfProductionInstructionText(locale, "/source_3b2aba60e3e8128cbbcdf6c0", `与${sfPublicMaterialP06}交谈`, {p0:sfPublicMaterialP06}))(`${(actor.name)}`) : ((sfPublicMaterialP07) => sfProductionInstructionText(locale, "/source_17d8f3941505dc7b865a3ae3", `角色对话场景${sfPublicMaterialP07}`, {p0:sfPublicMaterialP07}))(`${(demand.sceneNumber)}`)
+  if (demand.sourceKind === 'location-interaction') return interaction?.title ?? ((sfPublicMaterialP08) => sfProductionInstructionText(locale, "/source_618ee1e735f25db3da15d8d0", `地点交互场景${sfPublicMaterialP08}`, {p0:sfPublicMaterialP08}))(`${(demand.sceneNumber)}`)
+  return event?.title ?? ((sfPublicMaterialP09) => sfProductionInstructionText(locale, "/source_136d562832a5fab8c024e377", `地区事件场景${sfPublicMaterialP09}`, {p0:sfPublicMaterialP09}))(`${(demand.sceneNumber)}`)
 }
 
 function safeCurrentObjective(
@@ -1140,18 +1141,19 @@ function safeCurrentObjective(
     : null
 }
 
-function safeScenePurpose(demand: TextOpenWorldSceneDemandV1): string {
-  if (demand.sourceKind === 'quest-objective') return '依据currentObjective呈现当前任务目标与正式行动。'
-  if (demand.sourceKind === 'location-interaction') return '依据interactionKey引用的公开交互呈现当前地点行动。'
-  if (demand.sourceKind === 'random-event') return '依据randomEventKey引用的公开事件材料呈现当前地区事件。'
-  if (demand.sourceKind === 'quest-offer') return '依据questKey与currentObjective呈现当前任务委托。'
-  if (demand.sourceKind === 'quest-resolution') return '依据questKey与currentObjective呈现已经完成的任务收束。'
-  if (demand.sourceKind === 'actor-dialogue') return '依据角色公开身份呈现当前对话入口与可用正式行动。'
-  return '呈现当前场景与可用正式行动。'
+function safeScenePurpose(demand: TextOpenWorldSceneDemandV1, locale?: LangCode): string {
+  if (demand.sourceKind === 'quest-objective') return sfProductionInstructionText(locale, "/source_52aa9cb1285e500731ac9d9f", '依据currentObjective呈现当前任务目标与正式行动。')
+  if (demand.sourceKind === 'location-interaction') return sfProductionInstructionText(locale, "/source_64e852800183ebbb69f996b7", '依据interactionKey引用的公开交互呈现当前地点行动。')
+  if (demand.sourceKind === 'random-event') return sfProductionInstructionText(locale, "/source_f6ba5e858cc8d273c38e1579", '依据randomEventKey引用的公开事件材料呈现当前地区事件。')
+  if (demand.sourceKind === 'quest-offer') return sfProductionInstructionText(locale, "/source_df95c1dfe6e77038f4645c33", '依据questKey与currentObjective呈现当前任务委托。')
+  if (demand.sourceKind === 'quest-resolution') return sfProductionInstructionText(locale, "/source_544e5f571ade2003dab628d8", '依据questKey与currentObjective呈现已经完成的任务收束。')
+  if (demand.sourceKind === 'actor-dialogue') return sfProductionInstructionText(locale, "/source_eb5aa408841dfa0732f3e375", '依据角色公开身份呈现当前对话入口与可用正式行动。')
+  return sfProductionInstructionText(locale, "/source_ba83c1f50ed330fc32ae7464", '呈现当前场景与可用正式行动。')
 }
 
 function safeActorPublicProfile(
   actor: TextOpenWorldSceneScriptsInputContextV1['npcRuntimeCatalog']['actors'][number],
+  locale?: LangCode,
 ) {
   const hasService = (actor.serviceKeys?.length ?? 0) > 0
   return {
@@ -1159,10 +1161,10 @@ function safeActorPublicProfile(
     // fields, and runtime tier/mode are not diegetic public identity. Everything
     // here is therefore a neutral description derived only from service presence.
     source: 'governed-runtime-public-profile' as const,
-    roleTitle: hasService ? '公共服务角色' : '当地角色',
-    narrativeFunction: '回应当前场景列出的公开交互与正式行动。',
-    routine: '在当前地点按已公开状态提供简短回应。',
-    serviceNeeds: hasService ? ['提供当前场景已登记的公共服务。'] : [],
+    roleTitle: hasService ? sfProductionInstructionText(locale, "/source_023a171f7dceded3f649fa37", '公共服务角色') : sfProductionInstructionText(locale, "/source_6ccd16d2232839707fac0111", '当地角色'),
+    narrativeFunction: sfProductionInstructionText(locale, "/source_848fba7a4db1cb5b6bb57773", '回应当前场景列出的公开交互与正式行动。'),
+    routine: sfProductionInstructionText(locale, "/source_a33acc2b16e190b9d774e65c", '在当前地点按已公开状态提供简短回应。'),
+    serviceNeeds: hasService ? [sfProductionInstructionText(locale, "/source_e9bf231d539bf9e5ed5022e7", '提供当前场景已登记的公共服务。')] : [],
   }
 }
 
@@ -1170,6 +1172,7 @@ function safeActionPublicWritingMaterial(
   context: TextOpenWorldSceneScriptsInputContextV1,
   demand: TextOpenWorldSceneDemandV1,
   action: TextOpenWorldSceneActionSourceV1,
+  locale?: LangCode,
 ): { label: string; description: string } {
   const objective = demand.objectiveKey
     ? context.questDesignDocuments.objectives.find(candidate => candidate.key === demand.objectiveKey)
@@ -1185,59 +1188,59 @@ function safeActionPublicWritingMaterial(
   }
   if (action.category === 'talk') {
     return {
-      label: actor ? `与${actor.name}交谈` : '与当前角色交谈',
-      description: '与当前角色交谈，只呈现其在当前场景愿意公开的信息或服务。',
+      label: actor ? ((sfPublicMaterialP010) => sfProductionInstructionText(locale, "/source_3b2aba60e3e8128cbbcdf6c0", `与${sfPublicMaterialP010}交谈`, {p0:sfPublicMaterialP010}))(`${(actor.name)}`) : sfProductionInstructionText(locale, "/source_3be853facd98c1f696a54463", '与当前角色交谈'),
+      description: sfProductionInstructionText(locale, "/source_d45711fdd3107924e5f69ed1", '与当前角色交谈，只呈现其在当前场景愿意公开的信息或服务。'),
     }
   }
   if (action.category === 'accept-quest') return {
-    label: quest ? `接受：${quest.title}` : '接受当前任务',
-    description: '接受当前场景已经公开的任务。',
+    label: quest ? ((sfPublicMaterialP011) => sfProductionInstructionText(locale, "/source_26cbccff013e5e0c0e7fa6d1", `接受：${sfPublicMaterialP011}`, {p0:sfPublicMaterialP011}))(`${(quest.title)}`) : sfProductionInstructionText(locale, "/source_6d01e93f7aa275eec7fabb0c", '接受当前任务'),
+    description: sfProductionInstructionText(locale, "/source_9692cfe69ee10b12ffe3a84d", '接受当前场景已经公开的任务。'),
   }
   if (action.category === 'restart-quest') return {
-    label: quest ? `重新接取：${quest.title}` : '重新接取当前任务',
-    description: '通过当前公开入口重新接取任务。',
+    label: quest ? ((sfPublicMaterialP012) => sfProductionInstructionText(locale, "/source_8c98677d60e66755746186e8", `重新接取：${sfPublicMaterialP012}`, {p0:sfPublicMaterialP012}))(`${(quest.title)}`) : sfProductionInstructionText(locale, "/source_1e4cd4bfb49124cc72f9285c", '重新接取当前任务'),
+    description: sfProductionInstructionText(locale, "/source_b7080e1139a07cc716b1ec15", '通过当前公开入口重新接取任务。'),
   }
   if (action.category === 'abandon-quest') return {
-    label: quest ? `放弃：${quest.title}` : '放弃当前任务',
-    description: '放弃当前允许放弃的任务。',
+    label: quest ? ((sfPublicMaterialP013) => sfProductionInstructionText(locale, "/source_19e8b2b271f4cfbd3e6af6c4", `放弃：${sfPublicMaterialP013}`, {p0:sfPublicMaterialP013}))(`${(quest.title)}`) : sfProductionInstructionText(locale, "/source_ff102b65822d1689ccdb1ec4", '放弃当前任务'),
+    description: sfProductionInstructionText(locale, "/source_4bc75f195647006e7ae73bf4", '放弃当前允许放弃的任务。'),
   }
   if (action.category === 'claim-reward') return {
-    label: quest ? `领取${quest.title}奖励` : '领取当前任务奖励',
-    description: '领取当前已经完成任务的公开奖励。',
+    label: quest ? ((sfPublicMaterialP014) => sfProductionInstructionText(locale, "/source_fdd97e1763bb0c18a9f62622", `领取${sfPublicMaterialP014}奖励`, {p0:sfPublicMaterialP014}))(`${(quest.title)}`) : sfProductionInstructionText(locale, "/source_2f991dedd58a264d744804ca", '领取当前任务奖励'),
+    description: sfProductionInstructionText(locale, "/source_8879f6bcd4f555f05d6f4a5d", '领取当前已经完成任务的公开奖励。'),
   }
   const generic: Partial<Record<TextOpenWorldActionDefinitionV1['category'], [string, string]>> = {
-    move: ['移动', '移动到当前场景允许到达的位置。'],
-    travel: ['前往目的地', '沿当前可用道路前往指定地点。'],
-    'fast-travel': ['快速旅行', '前往已经到访并解锁的旅行点。'],
-    observe: ['观察', '观察当前地点已经公开的环境。'],
-    investigate: ['调查', '调查当前地点已经公开的线索。'],
-    take: ['拿取物品', '拿取当前场景允许取得的物品。'],
-    use: ['使用物品', '使用当前场景指定的物品。'],
-    equip: ['装备物品', '装备当前指定的物品。'],
-    unequip: ['卸下装备', '卸下当前指定的装备。'],
-    drop: ['丢弃物品', '丢弃当前允许丢弃的物品。'],
-    buy: ['购买', '向当前商店购买可用商品。'],
-    sell: ['出售', '向当前商店出售可交易物品。'],
-    craft: ['制作', '使用当前已学习配方制作物品。'],
-    'quest-action': ['推进当前任务', '按当前已公开条件推进任务。'],
-    'start-combat': ['开始战斗', '进入当前场景已经公开的战斗。'],
-    escape: ['逃跑', '尝试离开当前战斗。'],
-    'attack-actor': ['攻击', '攻击当前允许成为目标的角色。'],
-    steal: ['偷窃', '尝试从当前允许的目标处偷窃。'],
-    deceive: ['欺骗', '尝试欺骗当前交互目标。'],
-    crime: ['实施犯罪行为', '执行当前允许判定的犯罪行为。'],
-    rest: ['休息', '休息并让世界时间继续推进。'],
-    respawn: ['复活', '在当前可用的安全点恢复。'],
-    read: ['阅读', '阅读当前可见的记录。'],
-    track: ['追踪任务', '更新当前任务追踪。'],
-    untrack: ['取消追踪任务', '取消当前任务追踪。'],
-    save: ['保存进度', '保存当前游戏进度。'],
-    'load-branch': ['读取存档', '读取当前可用的存档分支。'],
+    move: [sfProductionInstructionText(locale, "/source_fc6bb436b8caf08ba08a057e", '移动'), sfProductionInstructionText(locale, "/source_aa91fa2177483f0633c7f20b", '移动到当前场景允许到达的位置。')],
+    travel: [sfProductionInstructionText(locale, "/source_a004038e8f1b249f9eb7e3ed", '前往目的地'), sfProductionInstructionText(locale, "/source_e78fd1e2ecaa99e15b5f1890", '沿当前可用道路前往指定地点。')],
+    'fast-travel': [sfProductionInstructionText(locale, "/source_c52ce43fa6b5e3cb5e5eaf6f", '快速旅行'), sfProductionInstructionText(locale, "/source_12f5c8f31221130b1a9c25f1", '前往已经到访并解锁的旅行点。')],
+    observe: [sfProductionInstructionText(locale, "/source_f262badacb76ab43faaefdb3", '观察'), sfProductionInstructionText(locale, "/source_ea33a59bb85cc973b0e8b6af", '观察当前地点已经公开的环境。')],
+    investigate: [sfProductionInstructionText(locale, "/source_cd69d24f7b529097dc1a1d19", '调查'), sfProductionInstructionText(locale, "/source_fac574a35da59089fa5d31d7", '调查当前地点已经公开的线索。')],
+    take: [sfProductionInstructionText(locale, "/source_deaac3025a0632a832ce6a9d", '拿取物品'), sfProductionInstructionText(locale, "/source_3de86f474174f1261686c312", '拿取当前场景允许取得的物品。')],
+    use: [sfProductionInstructionText(locale, "/source_708bfb0d0883edff0b08af3e", '使用物品'), sfProductionInstructionText(locale, "/source_979af9b0f354502b9d2ebc7f", '使用当前场景指定的物品。')],
+    equip: [sfProductionInstructionText(locale, "/source_5a11a3386d025f09752b29f5", '装备物品'), sfProductionInstructionText(locale, "/source_6d4a5854a6e0da18098a287a", '装备当前指定的物品。')],
+    unequip: [sfProductionInstructionText(locale, "/source_b32acdfa21fcf76c682590ff", '卸下装备'), sfProductionInstructionText(locale, "/source_5fc33899f7564e2a0981d2a1", '卸下当前指定的装备。')],
+    drop: [sfProductionInstructionText(locale, "/source_688dd0a33bf4f0dc9ecac071", '丢弃物品'), sfProductionInstructionText(locale, "/source_bdf4844e6ccf2428f81936a8", '丢弃当前允许丢弃的物品。')],
+    buy: [sfProductionInstructionText(locale, "/source_cc6f86bd41a680f6c7d5a9de", '购买'), sfProductionInstructionText(locale, "/source_6d002d657a5be1634b395fe5", '向当前商店购买可用商品。')],
+    sell: [sfProductionInstructionText(locale, "/source_75c59b86251bed2bc66b1736", '出售'), sfProductionInstructionText(locale, "/source_5ec0a0948a5383ceae07d778", '向当前商店出售可交易物品。')],
+    craft: [sfProductionInstructionText(locale, "/source_da2dadcd3ff9c5bc455a1fb2", '制作'), sfProductionInstructionText(locale, "/source_2c7e07cb4b094f2454949e3c", '使用当前已学习配方制作物品。')],
+    'quest-action': [sfProductionInstructionText(locale, "/source_798854674507edd2c31723b6", '推进当前任务'), sfProductionInstructionText(locale, "/source_83aca5d5d222d2bdf6591d8f", '按当前已公开条件推进任务。')],
+    'start-combat': [sfProductionInstructionText(locale, "/source_f09db611687814521c861958", '开始战斗'), sfProductionInstructionText(locale, "/source_5e7cc193a75bb1fdd9636df2", '进入当前场景已经公开的战斗。')],
+    escape: [sfProductionInstructionText(locale, "/source_2f6b0db7ddab870db198d22b", '逃跑'), sfProductionInstructionText(locale, "/source_691a09f7d5efb93a79dc14dd", '尝试离开当前战斗。')],
+    'attack-actor': [sfProductionInstructionText(locale, "/source_8226ca02ff365b0793dc16f8", '攻击'), sfProductionInstructionText(locale, "/source_d9403d0f80e450a8248f1d4b", '攻击当前允许成为目标的角色。')],
+    steal: [sfProductionInstructionText(locale, "/source_bf54293096de7ac294a2904f", '偷窃'), sfProductionInstructionText(locale, "/source_f4afcaa4ed380f4898e41233", '尝试从当前允许的目标处偷窃。')],
+    deceive: [sfProductionInstructionText(locale, "/source_7ca9107d16c7d8127738b662", '欺骗'), sfProductionInstructionText(locale, "/source_3bacca386dce7762df32ed30", '尝试欺骗当前交互目标。')],
+    crime: [sfProductionInstructionText(locale, "/source_b6e3a2cca211731a809a8be3", '实施犯罪行为'), sfProductionInstructionText(locale, "/source_0dba0d93027766092730a5e6", '执行当前允许判定的犯罪行为。')],
+    rest: [sfProductionInstructionText(locale, "/source_fff33732fc978a09a1bbdd36", '休息'), sfProductionInstructionText(locale, "/source_0e08d0fddfa009389cc1136a", '休息并让世界时间继续推进。')],
+    respawn: [sfProductionInstructionText(locale, "/source_5deb2cab4e507de028924230", '复活'), sfProductionInstructionText(locale, "/source_b61269ee0cfda974c3b4750e", '在当前可用的安全点恢复。')],
+    read: [sfProductionInstructionText(locale, "/source_ce9b12499c47175931fbe735", '阅读'), sfProductionInstructionText(locale, "/source_cff0b8a5f2aefd02b762d5d2", '阅读当前可见的记录。')],
+    track: [sfProductionInstructionText(locale, "/source_b0fbffb28b87c6c41744348e", '追踪任务'), sfProductionInstructionText(locale, "/source_664119125b313dc4fc2d8cc7", '更新当前任务追踪。')],
+    untrack: [sfProductionInstructionText(locale, "/source_004040294a3f977c1e2f0fa2", '取消追踪任务'), sfProductionInstructionText(locale, "/source_4231baecaca656f2c146e6d3", '取消当前任务追踪。')],
+    save: [sfProductionInstructionText(locale, "/source_5ea11db9fc7fc4dcf809f06c", '保存进度'), sfProductionInstructionText(locale, "/source_56dfe2b8e97660f0e7b63b31", '保存当前游戏进度。')],
+    'load-branch': [sfProductionInstructionText(locale, "/source_c6edd66fbf00f8c9dc39df89", '读取存档'), sfProductionInstructionText(locale, "/source_444afb61b42ca0165c2b86fe", '读取当前可用的存档分支。')],
   }
   const material = generic[action.category]
   return material
     ? { label: material[0], description: material[1] }
-    : { label: '执行当前行动', description: '执行当前场景列出的确定性系统行动。' }
+    : { label: sfProductionInstructionText(locale, "/source_9b6b9ca06113e50135761fc8", '执行当前行动'), description: sfProductionInstructionText(locale, "/source_9d101ca8d991f6f27f8de91e", '执行当前场景列出的确定性系统行动。') }
 }
 
 function safeSceneActionTargets(
@@ -1338,6 +1341,7 @@ function draftParsingContext(
 export async function createTextOpenWorldSceneScriptsModelContextV1(
   context: TextOpenWorldSceneScriptsInputContextV1,
   slice?: TextOpenWorldSceneScriptsModelContextSliceV1,
+  locale?: LangCode,
 ): Promise<TextOpenWorldSceneScriptsInputContextV1 | Record<string, unknown>> {
   if (!governedKnowledge(context)) return context
   if (context.sceneDemands.length > TEXT_OPEN_WORLD_MAX_GOVERNED_SCENES_V1) {
@@ -1405,7 +1409,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
       name: actor.name,
       factionKey: actor.factionKey,
       ...(slice.kind === 'scene' && view.sceneDemands[0]?.sourceKind === 'actor-dialogue'
-        ? { publicProfile: safeActorPublicProfile(actor) }
+        ? { publicProfile: safeActorPublicProfile(actor, locale) }
         : {}),
     })),
     quests: selectByKeys(context.questDesignDocuments.quests, questKeys, '任务').map(quest => ({
@@ -1415,7 +1419,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
     })),
     actions: selectByKeys(context.questDesignDocuments.actions, actionKeys, new SfProjectCopyText("/source_a49a9c5f38692f1d881fa86b",'Action')).map(action => {
       const sceneDemand = view.sceneDemands[0] ?? fail(new SfProjectCopyText("/source_0d331b73aef0ddd003901468",'共享表现模型请求不得读取Action正文'))
-      const material = safeActionPublicWritingMaterial(context, sceneDemand, action)
+      const material = safeActionPublicWritingMaterial(context, sceneDemand, action, locale)
       return {
         actionKey: action.key,
         label: material.label,
@@ -1488,8 +1492,8 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
         participantKeys: [...demand.participantKeys],
         actionKeys: [...demand.actionKeys],
         choiceCount: demand.choiceCount,
-        suggestedTitle: safeSceneTitle(context, demand),
-        purpose: safeScenePurpose(demand),
+        suggestedTitle: safeSceneTitle(context, demand, locale),
+        purpose: safeScenePurpose(demand, locale),
         currentObjective: objective ? {
           objectiveKey: objective.key,
           title: objective.title,
@@ -1553,6 +1557,7 @@ export type TextOpenWorldSceneScriptsVerifiedModelBoundaryV1 =
  * bytes equal one deterministic per-Scene or shared projection rebuilt from
  * the frozen durable context. */
 export async function verifyTextOpenWorldSceneScriptsModelRequestBoundaryV1(input: {
+  locale?: LangCode
   durableContextText: string
   modelContextText: string
 }): Promise<TextOpenWorldSceneScriptsVerifiedModelBoundaryV1> {
@@ -1581,7 +1586,7 @@ export async function verifyTextOpenWorldSceneScriptsModelRequestBoundaryV1(inpu
     return fail(new SfProjectCopyText("/source_71ca0b78641c606dc0371ca9",'P9 governed-v3每次模型请求最多包含一个Scene'))
   }
   const expected = canonicalProductProductionJsonV2(
-    await createTextOpenWorldSceneScriptsModelContextV1(context, slice),
+    await createTextOpenWorldSceneScriptsModelContextV1(context, slice, input.locale),
   )
   if (input.modelContextText !== expected) fail(new SfProjectCopyText("/source_4f63ccc0529e8da80104204a",'P9模型请求不等于冻结Context导出的安全投影'))
   return slice
@@ -1594,6 +1599,7 @@ export type SceneScriptsRepairSectionV1 = typeof SCENE_SCRIPTS_REPAIR_SECTIONS_V
  * public writing material. They are neither a new model request nor a copy of
  * the durable source envelope. Model projection and frozen hashes stay intact. */
 export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: {
+  locale?: LangCode
   contextText: string
   section: SceneScriptsRepairSectionV1
   page: number
@@ -1625,7 +1631,7 @@ export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: 
     rows = await Promise.all(context.sceneDemands.slice(start, end).map(async demand => ({
       sceneNumber: demand.sceneNumber,
       writingMaterial: governedKnowledge(context)
-        ? await createTextOpenWorldSceneScriptsModelContextV1(context, { kind: 'scene', sceneIndex: start })
+        ? await createTextOpenWorldSceneScriptsModelContextV1(context, { kind: 'scene', sceneIndex: start }, input.locale)
         : { scene: { ...demand }, toneGuide: [...context.experienceContract.toneGuide],
             actions: demand.actionKeys.map(key => { const action = actionByKey(context, key)
               return { actionKey: key, label: action.label, description: action.description } }) },
@@ -2311,7 +2317,7 @@ function prompts(context: TextOpenWorldSceneScriptsInputContextV1, locale?: Lang
       const demand = context.sceneDemands[0]!
       const actionEvidence = context.questDesignDocuments.governance.actionPathEvidenceReady === true
       const publicLabels = demand.actionKeys.map(key => (
-        safeActionPublicWritingMaterial(context, demand, actionByKey(context, key)).label
+        safeActionPublicWritingMaterial(context, demand, actionByKey(context, key), locale).label
       ))
       const duplicateSafeChoices = new Set(publicLabels).size < publicLabels.length
         ? publicLabels.map((label, index) => {
@@ -3115,7 +3121,7 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
       outputTokens = 0
     } else if (!governedKnowledge(context)) {
       // Historical durable v1/v2 runs keep their exact single-call contract.
-      const modelContext = await createTextOpenWorldSceneScriptsModelContextV1(context)
+      const modelContext = await createTextOpenWorldSceneScriptsModelContextV1(context, undefined, execution.instructionLocale)
       const modelContextText = canonicalProductProductionJsonV2(modelContext)
       const prompt = prompts(context, execution.instructionLocale)
       const model = await runModel({
@@ -3141,7 +3147,7 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
       assertTextOpenWorldSceneRequestBudgetV1(context.sceneDemands.length, execution.task.budgetReservation.modelCalls)
       const fragmentBases = await Promise.all(slices.map(async (slice, index) => {
         const parsingContext = draftParsingContext(context, slice)
-        const modelContext = await createTextOpenWorldSceneScriptsModelContextV1(context, slice)
+        const modelContext = await createTextOpenWorldSceneScriptsModelContextV1(context, slice, execution.instructionLocale)
         const contextText = canonicalProductProductionJsonV2(modelContext)
         const prompt = prompts(parsingContext, execution.instructionLocale)
         const weight = fragmentOutputWeight(parsingContext)
