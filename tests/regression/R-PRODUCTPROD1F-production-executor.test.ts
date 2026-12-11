@@ -1,4 +1,5 @@
 import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { productProductionText } from '../../src/i18n/product-production'
 import { textRevisionRecoveryPreservesVisualContractV1, verifiedTextRevisionVisualCarryTaskKeysV1 } from '../../src/lib/product-production/text-content-revision-authority'
 import { installReferenceExtensionRules } from '../helpers/extension-rule-pack'
 import { disablePackage, uninstallPackage } from '../../src/lib/extensions/store'
@@ -267,11 +268,12 @@ function decodeVisionPreflightQuadrants(data: ArrayBuffer): string[] {
   })
 }
 
-async function fixture(qualityProfile: 'prototype' | 'commercial-candidate' = 'prototype') {
+async function fixture(qualityProfile: 'prototype' | 'commercial-candidate' = 'prototype', locale?: Parameters<typeof draftProductProductionBriefV3>[0]['locale']) {
   const owned = await seedCurrentProductWorld('formal-executor')
   const release = owned.release
   const suggestions = await suggestProductStartingPoints({ scope: owned.scope, worldReleaseId: release.id! })
   const brief = await draftProductProductionBriefV3({
+    ...(locale ? { locale } : {}),
     scope: owned.scope, worldReleaseId: release.id!, suggestionKey: suggestions.suggestions[0].suggestionKey,
     productType: 'avg', qualityProfile, scale: 'scene', visualLevel: 'key-scenes', audioLevel: 'music-sfx',
     requiredFacts: ['冻结世界事实保持一致'], forbiddenChanges: ['不得写回世界正式表'],
@@ -4583,7 +4585,8 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
   }, 30_000)
 
   it('商业候选通过可信中继生成可验证 PNG/MP3，且执行请求与冻结证据不含 API Key', async () => {
-    const owned = await fixture('commercial-candidate')
+    await prepareProjectCopyLocale('en')
+    const owned = await fixture('commercial-candidate', 'en')
     const textRequirement = owned.brief.capabilityRequirements.find(item => item.mediaClass === 'text')!
     const textBindingHash = await hashProductProductionValueV2({ provider: 'existing-global-config' })
     const outputs = modelOutputs(
@@ -4593,7 +4596,7 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       owned.brief.intent.playerRole,
     )
     const runText: ProductionTextRunnerV1 = async request => {
-      const taskKey = Object.keys(outputs).find(key => request.system.includes(`任务=${key}。`)) as keyof typeof outputs
+      const taskKey = Object.keys(outputs).find(key => request.system.includes(productProductionText('en', 'executor441', { p0: key }))) as keyof typeof outputs
       if (!taskKey) throw new Error('unknown formal model task')
       return {
         output: JSON.stringify(outputs[taskKey]), usage: { inputTokens: 100, outputTokens: 100 },
@@ -4608,6 +4611,14 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
     }
     const relayCalls: RedactedMediaTransportRequestV1[] = []
     const mediaCapabilities = await relayCapabilities(owned.brief, relayCalls)
+    const imageRequests: Parameters<ResolvedProductMediaCapabilityV1['adapter']['generate']>[0][] = []
+    for (const [key, resolved] of mediaCapabilities) mediaCapabilities.set(key, {
+      ...resolved,
+      adapter: { ...resolved.adapter, async generate(request, transport, signal) {
+        if (request.mediaClass === 'image') imageRequests.push(structuredClone(request))
+        return resolved.adapter.generate(request, transport, signal)
+      } },
+    })
     const capabilityBindings = [
       { requirementKey: textRequirement.requirementKey, adapterId: 'configured-text.v1', bindingHash: textBindingHash },
       ...[...mediaCapabilities.values()].map(item => item.binding),
@@ -4620,15 +4631,17 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
       }),
       capabilityBindings,
     })
-    expect(projection.terminal).toBe(true)
+    expect(projection.terminal, JSON.stringify({ projection, build: await db.productBuilds.get(projection.buildId) })).toBe(true)
     expect(relayCalls).toHaveLength(6)
+    expect(imageRequests).toHaveLength(2)
+    expect(imageRequests.every(request => typeof request.negativePrompt === 'string' && !/\p{Script=Han}/u.test(request.negativePrompt))).toBe(true)
     expect(JSON.stringify(relayCalls)).not.toMatch(/api[-_]?key|authorization|bearer\s|sk-/i)
     const characterImageCall = relayCalls.find(call => call.adapterId === 'openai.gpt-image-2.v1'
-      && String(call.body.prompt).includes('冻结角色锚点'))
+      && String(call.body.prompt).includes('Frozen character anchors'))
     expect(characterImageCall?.body.prompt).toContain('保持角色身份、年龄段与核心视觉特征')
     const backgroundImageCall = relayCalls.find(call => call.adapterId === 'openai.gpt-image-2.v1'
-      && !String(call.body.prompt).includes('冻结角色锚点'))
-    expect(backgroundImageCall?.body.prompt).toContain('不得出现任何人物、肖像、人形、倒影、剪影或照片')
+      && !String(call.body.prompt).includes('Frozen character anchors'))
+    expect(backgroundImageCall?.body.prompt).toContain('empty background for a separate standing character')
     const build = (await db.productBuilds.get(projection.buildId))!
     expect(build.status).toBe('preview-ready')
     const media = await db.productBuildArtifacts.where('buildId').equals(build.id!).toArray()

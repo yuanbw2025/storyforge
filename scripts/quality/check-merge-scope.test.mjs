@@ -88,6 +88,7 @@ test('production vision instructions retain pure six-locale resource checks with
   for (const file of ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts',
     'i18n/translations.json', 'src/i18n/project-copy/fr/a.json']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-production-vision.test.ts'), file)
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-image-instructions.test.ts'), file)
   }
   assert.ok(!plan(['src/i18n/project-copy/fr/a.json'], present).units.includes('tests/regression/R-PRODUCTPROD1F-production-executor.test.ts'))
 })

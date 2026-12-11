@@ -294,6 +294,11 @@
           "batch": "production-vision-20261211",
           "proof": "tests/fixtures/i18n/production-vision-integration-20261211.json",
           "result": "2complete vision/preflight instructions and5fixed feedback consumers use frozen Brief language;7existing keys.Master/runtime cells,138other functions and1623conditions preserved.4distinct Vitest,1routing,strict types/lint/source gate;legacy/order6cases;21IR input hashes unchanged and reused.Other instructions and whole project remain pending."
+        },
+        {
+          "batch": "image-instructions-20261211",
+          "proof": "tests/fixtures/i18n/image-instructions-integration-20261211.json",
+          "result": "84fixed image/provider/repair readers,77existing keys;462native reads,385controls,39legacy cases,14distinct Vitest and1route pass.24separator availability cells added;allmaster/old runtime cells,135other functions and1623conditions preserved.English relay retains author/frozen values.21IR inputs unchanged and reused;canonical blueprints,semantic rules and whole-project acceptance remain pending."
         }
       ],
       "openIssues": [

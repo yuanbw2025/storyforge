@@ -141,6 +141,7 @@ export function plan(paths, exists = existsSync) {
   if (paths.some(path => ['src/lib/product-production/production-executor.ts', 'src/i18n/project-copy-value.ts',
     'i18n/translations.json'].includes(path) || /^src\/i18n\/project-copy\/.*\.json$/.test(path))) {
     units.push('tests/regression/R-I18N-production-vision.test.ts')
+    units.push('tests/regression/R-I18N-image-instructions.test.ts')
   }
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
     'src/lib/character-interaction/runtime.ts', 'src/lib/ttrpg/runtime-state.ts',

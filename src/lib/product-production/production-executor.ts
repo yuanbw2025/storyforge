@@ -1,3 +1,4 @@
+import { formatProjectCopyText as sfImageSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfVisionSourceText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -2845,11 +2846,11 @@ export function isolateCharacterProviderPromptV1(prompt: string, fallback: strin
 }
 
 export function productMediaCharacterPresentationConstraintV1(
-  mediaKind: ProductMediaKind,
+  mediaKind: ProductMediaKind, locale?: LangCode,
 ): string {
   return mediaKind === 'character-pose' || mediaKind === 'character-expression'
-    ? '角色需透明背景以供舞台自动合成。'
-    : '这是完整叙事场景；角色必须融入场景，禁止透明背景、角色卡、拼贴、分屏或舞台立绘排布。'
+    ? sfImageSourceText(locale,"/source_08a0a3713d54abeb788283e9",'角色需透明背景以供舞台自动合成。')
+    : sfImageSourceText(locale,"/source_402ebfa2bad1e7a06272657e",'这是完整叙事场景；角色必须融入场景，禁止透明背景、角色卡、拼贴、分屏或舞台立绘排布。')
 }
 
 function glyphSafeTextAdventureItemPromptV1(prompt: string): string {
@@ -8116,17 +8117,17 @@ async function generateProviderMedia(input: {
 
 export function productImageNegativePromptV1(
   productType: ProductionProductKindV1,
-  repairRequiresGlyphSuppression = false,
+  repairRequiresGlyphSuppression = false, locale?: LangCode,
 ): string {
   return [
-    '第三方角色、商标、水印、签名、在世艺术家风格',
+    sfImageSourceText(locale,"/source_8f52c492d026a3539ceb62e7",'第三方角色、商标、水印、签名、在世艺术家风格'),
     ...(productType === 'text-adventure'
-      ? ['可读文字、汉字、字母、数字、伪文字、乱码、题字、标签、字形状纹样']
+      ? [sfImageSourceText(locale,"/source_c8e74fa2e7e12df964c56d66",'可读文字、汉字、字母、数字、伪文字、乱码、题字、标签、字形状纹样')]
       : []),
     ...(repairRequiresGlyphSuppression
-      ? ['all text, letters, numbers, pseudo-text, runes, labels, logos, signatures, character-like marks']
+      ? [sfImageSourceText(locale,"/source_cc59b31335223688a8b7e106",'all text, letters, numbers, pseudo-text, runes, labels, logos, signatures, character-like marks')]
       : []),
-  ].join('；')
+  ].join(sfImageSourceText(locale,"/source_01d93ab8adeeb0d35f076697",'；'))
 }
 
 export function productImageRequestNegativePromptV1(input: {
@@ -8134,15 +8135,15 @@ export function productImageRequestNegativePromptV1(input: {
   repairRequiresGlyphSuppression?: boolean
   repairNegativePrompt?: string
   glyphSafeMapNegativePrompt?: string
-}): string {
+}, locale?: LangCode): string {
   return [
     productImageNegativePromptV1(
       input.productType,
-      input.repairRequiresGlyphSuppression ?? false,
+      input.repairRequiresGlyphSuppression ?? false, locale,
     ),
     input.repairNegativePrompt,
     input.glyphSafeMapNegativePrompt,
-  ].filter(value => value?.trim()).join('；')
+  ].filter(value => value?.trim()).join(sfImageSourceText(locale,"/source_01d93ab8adeeb0d35f076697",'；'))
 }
 
 export function textAdventureVisualRepairCastConstraintV1(input: {
@@ -8159,7 +8160,7 @@ export function textAdventureVisualRepairCastConstraintV1(input: {
     publicIdentity: string
     visualAnchor: string
   }>
-}): { promptSuffix: string; promptOverride: string; negativePromptSuffix: string } {
+}, locale?: LangCode): { promptSuffix: string; promptOverride: string; negativePromptSuffix: string } {
   const targetCharacters = input.anchorRefs?.length
     ? input.characters.filter(character => input.anchorRefs!.some(reference => (
         reference === character.key
@@ -8215,116 +8216,116 @@ export function textAdventureVisualRepairCastConstraintV1(input: {
   // its rendering instead of substituting an unrelated canned composition.
   const sceneSpecificPrompt = input.repairEvidence && input.scenePrompt && !needsPureEnvironment
     && input.mediaKind !== 'character-pose' && input.mediaKind !== 'character-expression'
-    ? `${input.scenePrompt}\n只返修画面表现，保持上述冻结事件、人物与物品身份，不改变地点、行动或结局后果。`
+    ? ((sfImageP0)=>sfImageSourceText(locale,"/source_f1827cafc4af988487217291",`${sfImageP0}\n只返修画面表现，保持上述冻结事件、人物与物品身份，不改变地点、行动或结局后果。`,{p0:sfImageP0}))(`${(input.scenePrompt)}`)
     : ''
   const characterPoseIdentityRepair = input.mediaKind === 'character-pose'
     && targetCharacters.length === 1
     && /身份|外观|锚点|错位|错误|缺失|不符/.test(input.repairEvidence)
-    ? `Transparent-background three-quarter-body concept art of exactly one character, ${targetCharacters[0].name}, ${targetCharacters[0].publicIdentity}. Frozen visual identity: ${targetCharacters[0].visualAnchor}. Show the head, face, torso, all and only the limbs that actually exist in the frozen identity, and every registered identity prop clearly from head to mid-thigh. Use a clean asymmetrical pose and plain unmarked clothing surfaces. No other character, scenery, poster, frame, writing, letters, numbers, runes, labels, logo, signature, or invented identity prop.`
+    ? ((sfImageP02,sfImageP1,sfImageP2)=>sfImageSourceText(locale,"/source_9727376ab8e4cfb9d47376f9",`Transparent-background three-quarter-body concept art of exactly one character, ${sfImageP02}, ${sfImageP1}. Frozen visual identity: ${sfImageP2}. Show the head, face, torso, all and only the limbs that actually exist in the frozen identity, and every registered identity prop clearly from head to mid-thigh. Use a clean asymmetrical pose and plain unmarked clothing surfaces. No other character, scenery, poster, frame, writing, letters, numbers, runes, labels, logo, signature, or invented identity prop.`,{p0:sfImageP02,p1:sfImageP1,p2:sfImageP2}))(`${(targetCharacters[0].name)}`,`${(targetCharacters[0].publicIdentity)}`,`${(targetCharacters[0].visualAnchor)}`)
     : ''
   const needsMechanicalCasketShape = /机械记忆匣/.test(`${input.scenePrompt ?? ''}\n${input.repairEvidence}`)
     && /(?:圆柱|圆盘|圆形|手持工具|钥匙|匣\/盒|盒形|可开合)/.test(input.repairEvidence)
   const promptSuffix = [
     ...targetCharacters.filter(character => /右手.{0,4}(?:两|二|2)(?:根|个)?(?:手)?指.{0,8}铜/.test(character.visualAnchor))
-      .map(character => `「${character.name}」的右手结构必须清晰：仅两根手指是小型铜义指，其余三根手指、整个手掌、手背、手腕和前臂全部是自然人类皮肤。EXACT ANATOMY for ${character.name}: one ordinary human right hand with exactly TWO copper finger prostheses; the other THREE fingers, entire palm, back of hand, wrist and forearm are living human flesh. No metal glove, metal palm, mechanical hand or mechanical forearm. Keep all five fingers individually visible and separated.`),
+      .map(character => ((sfImageP03,sfImageP12)=>sfImageSourceText(locale,"/source_1c2b6e4e2577d0b28e7584f4",`「${sfImageP03}」的右手结构必须清晰：仅两根手指是小型铜义指，其余三根手指、整个手掌、手背、手腕和前臂全部是自然人类皮肤。EXACT ANATOMY for ${sfImageP12}: one ordinary human right hand with exactly TWO copper finger prostheses; the other THREE fingers, entire palm, back of hand, wrist and forearm are living human flesh. No metal glove, metal palm, mechanical hand or mechanical forearm. Keep all five fingers individually visible and separated.`,{p0:sfImageP03,p1:sfImageP12}))(`${(character.name)}`,`${(character.name)}`)),
     playerOnlyLostMentorScene && player && lostMentor
-      ? `本次返修严格采用单角色构图，唯一可见角色是「${player.name}」：${player.publicIdentity}；` +
-        `视觉锚点：${player.visualAnchor}。「${lostMentor.name}」是失踪导师，不得以人物、肖像、倒影、剪影或幻影入画，` +
-        '只能通过已经留在现场的无字遗留物和环境痕迹表达其缺席。'
+      ? ((sfImageP04,sfImageP13,sfImageP22,sfImageP3)=>sfImageSourceText(locale,"/source_c0b7b8e3a47c0fb1ac33f2fa",`本次返修严格采用单角色构图，唯一可见角色是「${sfImageP04}」：${sfImageP13}；` +
+        `视觉锚点：${sfImageP22}。「${sfImageP3}」是失踪导师，不得以人物、肖像、倒影、剪影或幻影入画，` +
+        '只能通过已经留在现场的无字遗留物和环境痕迹表达其缺席。',{p0:sfImageP04,p1:sfImageP13,p2:sfImageP22,p3:sfImageP3}))(`${(player.name)}`,`${(player.publicIdentity)}`,`${(player.visualAnchor)}`,`${(lostMentor.name)}`)
       : namedNpc
-      ? `本次返修的对峙 NPC 冻结为已登记角色「${namedNpc.name}」：${namedNpc.publicIdentity}；` +
-        `视觉锚点：${namedNpc.visualAnchor}。画面只能出现主角与「${namedNpc.name}」两名有身份角色，` +
-        '采用面对面或隔着关键物件的对峙构图，禁止群像海报排布、无身份第三人和自由发明服饰。'
+      ? ((sfImageP05,sfImageP14,sfImageP23,sfImageP32)=>sfImageSourceText(locale,"/source_d155543a4f6a71b53fce0d12",`本次返修的对峙 NPC 冻结为已登记角色「${sfImageP05}」：${sfImageP14}；` +
+        `视觉锚点：${sfImageP23}。画面只能出现主角与「${sfImageP32}」两名有身份角色，` +
+        '采用面对面或隔着关键物件的对峙构图，禁止群像海报排布、无身份第三人和自由发明服饰。',{p0:sfImageP05,p1:sfImageP14,p2:sfImageP23,p3:sfImageP32}))(`${(namedNpc.name)}`,`${(namedNpc.publicIdentity)}`,`${(namedNpc.visualAnchor)}`,`${(namedNpc.name)}`)
       : '',
     banMagenta
-      ? '所有发光部件只使用中性暖白或低饱和淡金色；角色固有色保持自然，不添加彩色轮廓光。'
+      ? sfImageSourceText(locale,"/source_088faf4d737cb9e9df89db0a",'所有发光部件只使用中性暖白或低饱和淡金色；角色固有色保持自然，不添加彩色轮廓光。')
       : '',
     banUnregisteredShoulderArmor
-      ? '肩部造型保持简洁，只呈现冻结角色锚点明确登记的服装，不增加额外护甲或醒目装饰。'
+      ? sfImageSourceText(locale,"/source_d8280274fd4a448db75b5db2",'肩部造型保持简洁，只呈现冻结角色锚点明确登记的服装，不增加额外护甲或醒目装饰。')
       : '',
     banUnregisteredSleeveMark
-      ? '外套袖口必须是没有图案、徽章、字形或装饰纹样的纯色布料，只保留自然缝线与褶皱。'
+      ? sfImageSourceText(locale,"/source_b3a9057e258237ed712b1e95",'外套袖口必须是没有图案、徽章、字形或装饰纹样的纯色布料，只保留自然缝线与褶皱。')
       : '',
     needsCleanCutout
-      ? '输出边缘干净、无残色的单一完整角色剪影；角色之外必须为真实透明区域。'
+      ? sfImageSourceText(locale,"/source_616ec4b9ce6d3959bd323c13",'输出边缘干净、无残色的单一完整角色剪影；角色之外必须为真实透明区域。')
       : '',
     needsLeftEyebrowScar
-      ? '身份识别锚点必须清晰可见：左眉上有一条细长、已愈合、轮廓明确且与肤色有清晰明暗差的旧疤，不能被头发、阴影或妆容遮住。PROMINENT IDENTITY DETAIL: a clearly visible thin healed scar crosses the character anatomical LEFT eyebrow (viewer-right in a frontal view).'
+      ? sfImageSourceText(locale,"/source_b8bcb3d879cadcaa64897e52",'身份识别锚点必须清晰可见：左眉上有一条细长、已愈合、轮廓明确且与肤色有清晰明暗差的旧疤，不能被头发、阴影或妆容遮住。PROMINENT IDENTITY DETAIL: a clearly visible thin healed scar crosses the character anatomical LEFT eyebrow (viewer-right in a frontal view).')
       : '',
     needsMissingRightArm
-      ? '角色在肩部以下完全失去解剖学右臂，右肩形成清楚的空袖断端与大片负空间；整个人物总共只能有一条手臂，只能用仍存在的左臂完成动作。ANATOMICAL CONSTRAINT: one arm total; the right shoulder ends in a pinned empty sleeve stump with visible negative space; no right arm, no right hand, no prosthetic; only the left arm performs the action.'
+      ? sfImageSourceText(locale,"/source_95e3fe3637ea18f46198efd8",'角色在肩部以下完全失去解剖学右臂，右肩形成清楚的空袖断端与大片负空间；整个人物总共只能有一条手臂，只能用仍存在的左臂完成动作。ANATOMICAL CONSTRAINT: one arm total; the right shoulder ends in a pinned empty sleeve stump with visible negative space; no right arm, no right hand, no prosthetic; only the left arm performs the action.')
       : '',
     needsSingleIcePick
-      ? '身份装备严格为一把折叠冰镐，并且只在角色单侧肩后或手中出现一次；另一侧轮廓完全空出，不出现第二把、交叉双镐或重复工具。EXACTLY ONE folded ice pick in the entire image; no duplicate tool.'
+      ? sfImageSourceText(locale,"/source_a68925be264957745ed8f4f2",'身份装备严格为一把折叠冰镐，并且只在角色单侧肩后或手中出现一次；另一侧轮廓完全空出，不出现第二把、交叉双镐或重复工具。EXACTLY ONE folded ice pick in the entire image; no duplicate tool.')
       : '',
     needsMechanicalCasketShape
-      ? '机械记忆匣必须是明确可开合、内部有容纳空间的盒形或匣形机械容器，主体宽度和长度明显大于厚度；绝不能画成钥匙、圆柱棒、手柄或手持工具。MECHANICAL CASKET: a box-shaped hinged container, not a key or cylindrical tool.'
+      ? sfImageSourceText(locale,"/source_83778ded976f7d6fb3a78dc6",'机械记忆匣必须是明确可开合、内部有容纳空间的盒形或匣形机械容器，主体宽度和长度明显大于厚度；绝不能画成钥匙、圆柱棒、手柄或手持工具。MECHANICAL CASKET: a box-shaped hinged container, not a key or cylindrical tool.')
       : '',
   ].filter(Boolean).join('\n')
   return {
     promptSuffix: promptSuffix ? `\n${promptSuffix}` : '',
     promptOverride: playerOnlyLostMentorScene && player && lostMentor
-      ? `电影感横幅海洋奇幻与机械遗迹插画。叙事目标：${input.scenePrompt ?? `${player.name}独自醒来并发现导师留下的线索`}。` +
-        `画面严格只有一个可见角色「${player.name}」，${player.publicIdentity}，${player.visualAnchor}；表现其刚刚睁眼、起身或检查无字遗留物的动作。` +
-        `失踪导师「${lostMentor.name}」绝不能作为人物、肖像、倒影、剪影、幻影或第二角色出现，只能由现场遗物与空位体现缺席。` +
-        '单一连续叙事场景，不是静物展示、海报、角色卡、拼贴画或分屏；所有纸张、器物与墙面保持无字。'
+      ? ((sfImageP06,sfImageP15,sfImageP24,sfImageP33,sfImageP4)=>sfImageSourceText(locale,"/source_7ef8b0f915e4d1ba0af78136",`电影感横幅海洋奇幻与机械遗迹插画。叙事目标：${sfImageP06}。` +
+        `画面严格只有一个可见角色「${sfImageP15}」，${sfImageP24}，${sfImageP33}；表现其刚刚睁眼、起身或检查无字遗留物的动作。` +
+        `失踪导师「${sfImageP4}」绝不能作为人物、肖像、倒影、剪影、幻影或第二角色出现，只能由现场遗物与空位体现缺席。` +
+        '单一连续叙事场景，不是静物展示、海报、角色卡、拼贴画或分屏；所有纸张、器物与墙面保持无字。',{p0:sfImageP06,p1:sfImageP15,p2:sfImageP24,p3:sfImageP33,p4:sfImageP4}))(`${(input.scenePrompt ?? ((sfImageP07)=>sfImageSourceText(locale,"/source_f27c75760bd7237439ee7b36",`${sfImageP07}独自醒来并发现导师留下的线索`,{p0:sfImageP07}))(`${(player.name)}`))}`,`${(player.name)}`,`${(player.publicIdentity)}`,`${(player.visualAnchor)}`,`${(lostMentor.name)}`)
       : namedNpc && player
-      ? `电影感横幅海洋奇幻与机械遗迹插画。叙事目标：${input.scenePrompt ?? '关键真相揭露的对峙时刻'}。` +
-        `画面严格只有两名已登记角色：角色 A「${player.name}」，${player.publicIdentity}，${player.visualAnchor}；` +
-        `角色 B「${namedNpc.name}」，${namedNpc.publicIdentity}，${namedNpc.visualAnchor}。` +
+      ? ((sfImageP08,sfImageP16,sfImageP25,sfImageP34,sfImageP42,sfImageP5,sfImageP6)=>sfImageSourceText(locale,"/source_c3611942f16742adc83ca2a7",`电影感横幅海洋奇幻与机械遗迹插画。叙事目标：${sfImageP08}。` +
+        `画面严格只有两名已登记角色：角色 A「${sfImageP16}」，${sfImageP25}，${sfImageP34}；` +
+        `角色 B「${sfImageP42}」，${sfImageP5}，${sfImageP6}。` +
         '人物姿态、动作和道具只依据上述冻结叙事，不额外制造对峙或加入新物件。' +
-        '单一连续场景构图，不是海报、角色卡、拼贴画、分屏或群像。服饰、道具与背景全部服从冻结身份与视觉锚点。'
+        '单一连续场景构图，不是海报、角色卡、拼贴画、分屏或群像。服饰、道具与背景全部服从冻结身份与视觉锚点。',{p0:sfImageP08,p1:sfImageP16,p2:sfImageP25,p3:sfImageP34,p4:sfImageP42,p5:sfImageP5,p6:sfImageP6}))(`${(input.scenePrompt ?? sfImageSourceText(locale,"/source_c57204a039e14285069f7b83",'关键真相揭露的对峙时刻'))}`,`${(player.name)}`,`${(player.publicIdentity)}`,`${(player.visualAnchor)}`,`${(namedNpc.name)}`,`${(namedNpc.publicIdentity)}`,`${(namedNpc.visualAnchor)}`)
       : sceneSpecificPrompt
       ? sceneSpecificPrompt
       : needsMissingRightArm && input.mediaKind === 'character-pose'
       ? (() => {
           const character = targetCharacters.find(candidate => /失去右臂/.test(candidate.visualAnchor))
           return character
-            ? `Transparent-background frontal three-quarter-body identity concept art of exactly one adult character, ${character.name}, ${character.publicIdentity}; ${character.visualAnchor}. ` +
+            ? ((sfImageP09,sfImageP17,sfImageP26)=>sfImageSourceText(locale,"/source_c532ac60342b72348c4d15a2",`Transparent-background frontal three-quarter-body identity concept art of exactly one adult character, ${sfImageP09}, ${sfImageP17}; ${sfImageP26}. ` +
               'Show the character from head to mid-thigh with both shoulders visible and only a slight turn, so anatomical left and right are unambiguous. The anatomical RIGHT side appears on the viewer\'s LEFT: the right shoulder terminates at the torso in a small flat triangular sewn empty sleeve cap. A large uninterrupted column of transparent negative space remains from that shoulder to mid-thigh. ' +
-              'The character has exactly one visible arm in the entire image: the anatomical LEFT arm appears on the viewer\'s RIGHT, relaxed against the side, ending in one visible left hand. Clothing and props must match the frozen identity above, without adding any new item. No cup, cloth, tool, weapon, handheld object, hidden limb, crossed pose, or cropped shoulder. Every cloth and bell surface is smooth and blank.'
+              'The character has exactly one visible arm in the entire image: the anatomical LEFT arm appears on the viewer\'s RIGHT, relaxed against the side, ending in one visible left hand. Clothing and props must match the frozen identity above, without adding any new item. No cup, cloth, tool, weapon, handheld object, hidden limb, crossed pose, or cropped shoulder. Every cloth and bell surface is smooth and blank.',{p0:sfImageP09,p1:sfImageP17,p2:sfImageP26}))(`${(character.name)}`,`${(character.publicIdentity)}`,`${(character.visualAnchor)}`)
             : ''
         })()
       : characterPoseIdentityRepair
       ? characterPoseIdentityRepair
       : needsPureEnvironment
-      ? `宽幅海洋奇幻环境概念图。${input.scenePrompt ?? '冰封岩礁、苍白盐雾与远处铜制机械潮钟塔组成北境环境。'}` +
+      ? ((sfImageP010)=>sfImageSourceText(locale,"/source_c0c39faac0812258d03ea851",`宽幅海洋奇幻环境概念图。${sfImageP010}` +
         '画面是无人到访的纯环境远景：前景、中景、远景全部服从上述已冻结地点、气候和物件，不新增地貌或建筑。' +
-        '视觉重心是地貌、气候和机械遗迹，不设置可供人物站立的前景舞台，不出现角色、肖像、雕像、人形、剪影、倒影或照片。所有建筑与器物表面保持无字。'
+        '视觉重心是地貌、气候和机械遗迹，不设置可供人物站立的前景舞台，不出现角色、肖像、雕像、人形、剪影、倒影或照片。所有建筑与器物表面保持无字。',{p0:sfImageP010}))(`${(input.scenePrompt ?? sfImageSourceText(locale,"/source_ce1ca847b868fa81bc012b3c",'冰封岩礁、苍白盐雾与远处铜制机械潮钟塔组成北境环境。'))}`)
       : '',
     negativePromptSuffix: [
       ...(banMilitary
-        ? ['现实军服、大檐帽、肩章、军用徽章、持斧军人、长柄斧、枪械、modern military uniform, peaked cap, epaulets, soldier, axe, weapon']
+        ? [sfImageSourceText(locale,"/source_ff4ba79bf6f7fb75864c3842",'现实军服、大檐帽、肩章、军用徽章、持斧军人、长柄斧、枪械、modern military uniform, peaked cap, epaulets, soldier, axe, weapon')]
         : []),
-      ...(banUnknownCast ? ['未登记角色、无身份群众、第三人物、unregistered character, anonymous extra'] : []),
+      ...(banUnknownCast ? [sfImageSourceText(locale,"/source_57560f35d7238be517b3d966",'未登记角色、无身份群众、第三人物、unregistered character, anonymous extra')] : []),
       ...(banMagenta
-        ? ['品红色、洋红色、粉紫色、粉色光晕、紫色轮廓光、magenta, pink glow, purple rim light']
+        ? [sfImageSourceText(locale,"/source_3853cec5f1f4d4b9c923e208",'品红色、洋红色、粉紫色、粉色光晕、紫色轮廓光、magenta, pink glow, purple rim light')]
         : []),
       ...(banUnregisteredShoulderArmor
-        ? ['额外肩甲、金色肩部装饰、醒目肩章、extra shoulder armor, gold shoulder ornament']
+        ? [sfImageSourceText(locale,"/source_b4027fb1b1eda86f162e62b3",'额外肩甲、金色肩部装饰、醒目肩章、extra shoulder armor, gold shoulder ornament')]
         : []),
       ...(banUnregisteredSleeveMark
-        ? ['袖口图案、袖章、徽章、Logo、伪文字、sleeve emblem, sleeve logo, sleeve glyph']
+        ? [sfImageSourceText(locale,"/source_be46c0d9367f96dbbefa6e02",'袖口图案、袖章、徽章、Logo、伪文字、sleeve emblem, sleeve logo, sleeve glyph')]
         : []),
       ...(needsMissingRightArm
-        ? ['右臂、右手、双臂、两条手臂、义肢、假肢、完整右衣袖、肩扛工具、冰镐、鹤嘴锄、斧、武器、第二枚银铃、刻字银铃、right arm, right hand, two arms, second arm, prosthetic arm, full right sleeve, shoulder tool, ice pick, pickaxe, axe, weapon, second bell, engraved bell']
+        ? [sfImageSourceText(locale,"/source_d010dcf7bbc8dc34ec4f4e44",'右臂、右手、双臂、两条手臂、义肢、假肢、完整右衣袖、肩扛工具、冰镐、鹤嘴锄、斧、武器、第二枚银铃、刻字银铃、right arm, right hand, two arms, second arm, prosthetic arm, full right sleeve, shoulder tool, ice pick, pickaxe, axe, weapon, second bell, engraved bell')]
         : []),
       ...(needsPureEnvironment
-        ? ['人物、角色、女性、男性、旅行者、观察者、人形、肖像、雕像、剪影、倒影、照片、character, person, woman, man, traveler, human figure, silhouette, portrait, statue, reflection']
+        ? [sfImageSourceText(locale,"/source_b34dfacdd050eb16707503c2",'人物、角色、女性、男性、旅行者、观察者、人形、肖像、雕像、剪影、倒影、照片、character, person, woman, man, traveler, human figure, silhouette, portrait, statue, reflection')]
         : []),
       ...(needsSingleIcePick
-        ? ['第二把冰镐、双冰镐、交叉冰镐、重复工具、second ice pick, two ice picks, crossed ice picks, duplicate tool']
+        ? [sfImageSourceText(locale,"/source_9bda814b5494d3fa649596b2",'第二把冰镐、双冰镐、交叉冰镐、重复工具、second ice pick, two ice picks, crossed ice picks, duplicate tool')]
         : []),
       ...(playerOnlyLostMentorScene && lostMentor
-        ? [`${lostMentor.name}本人、导师肖像、导师倒影、导师剪影、导师幻影、第二角色、静物展示、mentor portrait, mentor reflection, mentor silhouette, second character, still life`]
+        ? [((sfImageP011)=>sfImageSourceText(locale,"/source_9e0298db8f03bd06d8dfc15d",`${sfImageP011}本人、导师肖像、导师倒影、导师剪影、导师幻影、第二角色、静物展示、mentor portrait, mentor reflection, mentor silhouette, second character, still life`,{p0:sfImageP011}))(`${(lostMentor.name)}`)]
         : []),
       ...(needsMechanicalCasketShape
-        ? ['钥匙、圆柱工具、棒状工具、手柄、key, cylindrical tool, rod, handle']
+        ? [sfImageSourceText(locale,"/source_c389cb3021449a5437fc28f1",'钥匙、圆柱工具、棒状工具、手柄、key, cylindrical tool, rod, handle')]
         : []),
       ...(needsCleanCutout
-        ? ['彩色边缘、残色、光晕、辉光、伪影、color fringe, halo, glow, background residue']
+        ? [sfImageSourceText(locale,"/source_e2814326fe7c3932975a0198",'彩色边缘、残色、光晕、辉光、伪影、color fringe, halo, glow, background residue')]
         : []),
-    ].join('；'),
+    ].join(sfImageSourceText(locale,"/source_01d93ab8adeeb0d35f076697",'；')),
   }
 }
 
@@ -8338,50 +8339,50 @@ export function textAdventureVisualRepairCastConstraintV1(input: {
 export function textAdventureGlyphSafeMapRepairPromptV1(input: {
   originalPrompt: string
   palette: readonly [string, string, string]
-}): string {
+}, locale?: LangCode): string {
   const prompt = input.originalPrompt
   if (!/地图|map|区域.{0,8}关系/i.test(prompt)) return ''
   const regions = [
-    /东端|东侧|eastern?/i.test(prompt) ? 'one distinct region at the eastern edge' : '',
-    /西北端|西北侧|northwestern?/i.test(prompt) ? 'one distinct region at the northwestern edge' : '',
-    /中央|中心|central|center/i.test(prompt) ? 'a central island group' : '',
-    /东南角|东南侧|southeastern?/i.test(prompt) ? 'open sea at the southeastern edge' : '',
+    /东端|东侧|eastern?/i.test(prompt) ? sfImageSourceText(locale,"/source_19e6812ab4601a96698f4f62",'one distinct region at the eastern edge') : '',
+    /西北端|西北侧|northwestern?/i.test(prompt) ? sfImageSourceText(locale,"/source_9943e28453c8a8abd5eb8612",'one distinct region at the northwestern edge') : '',
+    /中央|中心|central|center/i.test(prompt) ? sfImageSourceText(locale,"/source_d82bc2a11a514556b044896f",'a central island group') : '',
+    /东南角|东南侧|southeastern?/i.test(prompt) ? sfImageSourceText(locale,"/source_f5a631bc69d624d559cc811a",'open sea at the southeastern edge') : '',
   ].filter(Boolean)
-  const route = /虚线|dotted|dashed/i.test(prompt) ? 'thin dotted route' : 'thin visual route'
+  const route = /虚线|dotted|dashed/i.test(prompt) ? sfImageSourceText(locale,"/source_5b4c0f4f8a5f0b913f897874",'thin dotted route') : sfImageSourceText(locale,"/source_531a9b9261d2d38fe63b5499",'thin visual route')
   const arrow = /箭头|方向|arrow/i.test(prompt)
-    ? 'Add exactly one thin pale-gold direction arrow made only from one line and one arrowhead.'
+    ? sfImageSourceText(locale,"/source_64ef7eb56e52022e1d563b5f",'The route ends in exactly one small pale-gold triangular arrowhead.')
     : ''
   return [
-    'STRICT MINIMAL FLAT-VECTOR UI TOPOLOGY DIAGRAM ON A UNIFORM RECTANGULAR COLOR FIELD.',
-    `Fill the entire canvas with one opaque dark navy color ${input.palette[0]}.`,
-    `Inside the central fifty percent place ${regions.length >= 3 ? regions.join(', ') : 'three clearly separated small irregular land shapes'}. Render those three shapes only in muted blue-gray ${input.palette[1]}.`,
-    `Draw one ${route} in pale blue ${input.palette[2]} that visits each land shape once. Place one tiny solid-brass cloche pictogram at the first third of that route, one at the middle, and one at the last third. These three cloche pictograms are the complete symbol set.`,
-    arrow.replace('Add exactly one thin pale-gold direction arrow made only from one line and one arrowhead.', 'The route ends in exactly one small pale-gold triangular arrowhead.'),
-    'Each land shape is one smooth pebble-like silhouette with a hard flat edge. The complete outer fifty percent and every corner show only the same opaque dark navy background. The finished graphic is a sparse modern UI topology asset made solely from three land shapes, one dotted route, three cloche pictograms, and one route arrowhead.',
+    sfImageSourceText(locale,"/source_f30617fc88464dca81ec8281",'STRICT MINIMAL FLAT-VECTOR UI TOPOLOGY DIAGRAM ON A UNIFORM RECTANGULAR COLOR FIELD.'),
+    ((sfImageP012)=>sfImageSourceText(locale,"/source_f83dad8db841739537874d50",`Fill the entire canvas with one opaque dark navy color ${sfImageP012}.`,{p0:sfImageP012}))(`${(input.palette[0])}`),
+    ((sfImageP013,sfImageP18)=>sfImageSourceText(locale,"/source_b3da7601d24c5f698466e10e",`Inside the central fifty percent place ${sfImageP013}. Render those three shapes only in muted blue-gray ${sfImageP18}.`,{p0:sfImageP013,p1:sfImageP18}))(`${(regions.length >= 3 ? regions.join(', ') : sfImageSourceText(locale,"/source_3e9e87b72f0d458416391b44",'three clearly separated small irregular land shapes'))}`,`${(input.palette[1])}`),
+    ((sfImageP014,sfImageP19)=>sfImageSourceText(locale,"/source_dedbaa892c76da104a43407b",`Draw one ${sfImageP014} in pale blue ${sfImageP19} that visits each land shape once. Place one tiny solid-brass cloche pictogram at the first third of that route, one at the middle, and one at the last third. These three cloche pictograms are the complete symbol set.`,{p0:sfImageP014,p1:sfImageP19}))(`${(route)}`,`${(input.palette[2])}`),
+    arrow,
+    sfImageSourceText(locale,"/source_74f9cabe37851d518f1c311f",'Each land shape is one smooth pebble-like silhouette with a hard flat edge. The complete outer fifty percent and every corner show only the same opaque dark navy background. The finished graphic is a sparse modern UI topology asset made solely from three land shapes, one dotted route, three cloche pictograms, and one route arrowhead.'),
   ].filter(Boolean).join(' ')
 }
 
-export function positiveImageRepairDirectiveV1(recommendation: string, category: string): string {
+export function positiveImageRepairDirectiveV1(recommendation: string, category: string, locale?: LangCode): string {
   if (category === 'text') {
-    return '将所有原本承载字符的区域重绘为大面积、材质连续、没有刻痕的平滑空白表面；信息只通过轮廓、体积、色块、铆钉和自然磨损表达，装饰元素不得排列成重复笔画、刻度、表盘或字符形状'
+    return sfImageSourceText(locale,"/source_2106adcce92377cd5f31940b",'将所有原本承载字符的区域重绘为大面积、材质连续、没有刻痕的平滑空白表面；信息只通过轮廓、体积、色块、铆钉和自然磨损表达，装饰元素不得排列成重复笔画、刻度、表盘或字符形状')
   }
   if (/(?:无人物|纯环境|移除.{0,8}(?:人物|角色))/.test(recommendation)) {
-    return '使用无人到访的纯环境远景构图，前景、中景和远景仅保留地貌、天气与机械建筑，视觉重心完全落在环境本身'
+    return sfImageSourceText(locale,"/source_b449f49bdbf6366358d5f7ab",'使用无人到访的纯环境远景构图，前景、中景和远景仅保留地貌、天气与机械建筑，视觉重心完全落在环境本身')
   }
   if (/(?:单座|一座).{0,12}(?:钟|塔)|(?:钟|塔).{0,12}(?:单座|一座)/.test(recommendation)) {
-    return '画面只设置一座孤立的老潮钟塔作为唯一建筑主体，并以盐雾遮住部分轮廓；钟体采用没有表盘、数字或刻度的纯机械外壳'
+    return sfImageSourceText(locale,"/source_2e84e6653ca80693bb37f8ec",'画面只设置一座孤立的老潮钟塔作为唯一建筑主体，并以盐雾遮住部分轮廓；钟体采用没有表盘、数字或刻度的纯机械外壳')
   }
   if (/(?:仅保留|只保留|保留|留下).{0,8}(?:三个|3个).{0,12}(?:岛屿|岛)|Exactly three island/i.test(recommendation)) {
-    return '海面上严格只出现三个彼此分离的单一不规则岛形，每个区域只有一个连续陆地轮廓，不附带任何副岛、礁点或碎片'
+    return sfImageSourceText(locale,"/source_e78afd7761dd0079b88f68db",'海面上严格只出现三个彼此分离的单一不规则岛形，每个区域只有一个连续陆地轮廓，不附带任何副岛、礁点或碎片')
   }
   if (/(?:移除|去除|删除).{0,12}(?:边框|装饰框)|无边缘元素|No decorative frame/i.test(recommendation)) {
-    return '海洋底色自然延伸到画布四边，四周保持开阔空白，不设置边框、角花、冰晶饰边、嵌套小图或罗盘花饰'
+    return sfImageSourceText(locale,"/source_f0d1d8a682721db8cb40a426",'海洋底色自然延伸到画布四边，四周保持开阔空白，不设置边框、角花、冰晶饰边、嵌套小图或罗盘花饰')
   }
   if (/(?:仅保留|只保留|保留).{0,8}(?:一把|单件).{0,8}冰镐|一把折叠冰镐/.test(recommendation)) {
-    return '身份装备严格为一把折叠冰镐，并只在角色单侧肩后或手中出现一次；另一侧轮廓完全空出'
+    return sfImageSourceText(locale,"/source_e07f77fae771cecbf4967be9",'身份装备严格为一把折叠冰镐，并只在角色单侧肩后或手中出现一次；另一侧轮廓完全空出')
   }
   if (/三分之二身|头部至大腿中部|膝盖以上/.test(recommendation)) {
-    return '采用严格三分之二身构图，只呈现头部至大腿中部，头顶与左右轮廓留出安全边距，脚部不进入画面'
+    return sfImageSourceText(locale,"/source_d85e036aee8c4fead694f53d",'采用严格三分之二身构图，只呈现头部至大腿中部，头顶与左右轮廓留出安全边距，脚部不进入画面')
   }
   return recommendation
     .split(/[；。\n]+/)
@@ -8389,26 +8390,26 @@ export function positiveImageRepairDirectiveV1(recommendation: string, category:
     .filter(Boolean)
     .map(value => {
       if (/(?:去除|移除|删除).*(?:伤疤|疤痕|划痕)/.test(value) && /左眉.*细疤/.test(value)) {
-        return '面部皮肤保持自然完整，只呈现冻结锚点明确登记的左眉细疤'
+        return sfImageSourceText(locale,"/source_8c200229523e8022c5d4317c",'面部皮肤保持自然完整，只呈现冻结锚点明确登记的左眉细疤')
       }
       if (/(?:去除|移除|删除).*眼镜/.test(value)) {
-        return '面部与双眼清晰裸露，只呈现冻结锚点明确登记的配饰'
+        return sfImageSourceText(locale,"/source_93e2253e8c376c74490f9651",'面部与双眼清晰裸露，只呈现冻结锚点明确登记的配饰')
       }
       const replacement = value.match(/(?:替换为|调整为|改为|改用)(.+)$/)?.[1]?.trim()
-      return replacement ? `使用${replacement}` : value
+      return replacement ? ((sfImageP015)=>sfImageSourceText(locale,"/source_e1b5ae8aaf0e81c43f3e62a5",`使用${sfImageP015}`,{p0:sfImageP015}))(`${(replacement)}`) : value
     })
     .filter(value => !/去除|移除|清除|禁止|不得|不要|避免|消除|无文字|伪文字|汉字/.test(value))
-    .join('；')
+    .join(sfImageSourceText(locale,"/source_01d93ab8adeeb0d35f076697",'；'))
 }
 
 /** Render narrative text-bearing props without contradicting the frozen
  * no-glyph image contract. The source facts and runtime prose stay intact. */
-export function glyphSafeTextAdventureProviderPromptV1(prompt: string): string {
+export function glyphSafeTextAdventureProviderPromptV1(prompt: string, locale?: LangCode): string {
   return prompt
-    .replace(/(?:写满|写有|记满)(?:人名|名字|姓名)的防水笔记/gu, '封面空白且页面合拢的防水笔记')
-    .replace(/(?:缝满|缝着|写满)(?:失去意义的)?(?:名字|人名|姓名)/gu, '留有零散不成字的短线缝痕')
-    .replace(/(?:密密麻麻的)?手写(?:名字|人名|姓名)痕迹/gu, '零散不成字的短线痕迹')
-    .replace(/(?:母亲)?(?:名字|姓名)(?:被)?(?:划掉|划去|擦去)的旧名牌/gu, '表面自然磨损且完全空白的旧名牌')
+    .replace(/(?:写满|写有|记满)(?:人名|名字|姓名)的防水笔记/gu, sfImageSourceText(locale,"/source_973ea1070bbba0c0fc8113aa",'封面空白且页面合拢的防水笔记'))
+    .replace(/(?:缝满|缝着|写满)(?:失去意义的)?(?:名字|人名|姓名)/gu, sfImageSourceText(locale,"/source_06c69444ea5afce61908cd5c",'留有零散不成字的短线缝痕'))
+    .replace(/(?:密密麻麻的)?手写(?:名字|人名|姓名)痕迹/gu, sfImageSourceText(locale,"/source_d31508a4f47c2eef9a91ae5b",'零散不成字的短线痕迹'))
+    .replace(/(?:母亲)?(?:名字|姓名)(?:被)?(?:划掉|划去|擦去)的旧名牌/gu, sfImageSourceText(locale,"/source_6cb4ae843b0eef22f6c98712",'表面自然磨损且完全空白的旧名牌'))
 }
 
 export async function textAdventureVisualAnchorConfirmationHashV1(
@@ -8429,6 +8430,7 @@ async function executeVisualTask(input: ProductProductionTaskExecutionInputV1, o
   brief: ProductProductionBriefV3
   mediaCapabilities: ReadonlyMap<string, ResolvedProductMediaCapabilityV1>
 }): Promise<ProductProductionTaskExecutionResultV1> {
+  const instructionLocale = options.brief.instructionLocale
   const startedAt = performance.now()
   const cast = options.brief.textAdventure
     ? parseTextAdventureCastBibleArtifactV1({
@@ -8452,7 +8454,7 @@ async function executeVisualTask(input: ProductProductionTaskExecutionInputV1, o
       cast,
       expectedAssetKeys: requirements.visual.map(requirement => requirement.artifactKey),
     })
-    visualStyleContract = `冻结美术风格：${visualBible.style}。色板：${visualBible.palette.join('、')}。构图：${visualBible.compositionRules.join('；')}。连续性：${visualBible.continuityRules.join('；')}。\n`
+    visualStyleContract = ((sfImageP016,sfImageP110,sfImageP27,sfImageP35)=>sfImageSourceText(instructionLocale,"/source_5b57e21787cf7889adda6ea6",`冻结美术风格：${sfImageP016}。色板：${sfImageP110}。构图：${sfImageP27}。连续性：${sfImageP35}。\n`,{p0:sfImageP016,p1:sfImageP110,p2:sfImageP27,p3:sfImageP35}))(`${(visualBible.style)}`,`${(visualBible.palette.join(sfImageSourceText(instructionLocale,"/source_9341296c7b92b6a860d539cf",'、')))}`,`${(visualBible.compositionRules.join(sfImageSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))}`,`${(visualBible.continuityRules.join(sfImageSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))}`)
     parseTextAdventureMediaAnchorDecisionArtifactV1({
       value: artifactPayload(input, 'media.anchor-decision'),
       visualBible,
@@ -8491,21 +8493,21 @@ async function executeVisualTask(input: ProductProductionTaskExecutionInputV1, o
       ))
     )) ?? []
     const characterFallback = options.brief.intent.productType === 'character-interaction' ? requirement.prompt : requirementCharacters.length === 1
-      ? `单人角色锚点立绘，唯一角色：${requirementCharacters[0].name}，${requirementCharacters[0].publicIdentity}；视觉锚点：${requirementCharacters[0].visualAnchor}`
-      : `单人角色锚点立绘，角色身份：${options.brief.intent.playerRole}`
+      ? ((sfImageP017,sfImageP111,sfImageP28)=>sfImageSourceText(instructionLocale,"/source_2aab70466bcf89232fb9a446",`单人角色锚点立绘，唯一角色：${sfImageP017}，${sfImageP111}；视觉锚点：${sfImageP28}`,{p0:sfImageP017,p1:sfImageP111,p2:sfImageP28}))(`${(requirementCharacters[0].name)}`,`${(requirementCharacters[0].publicIdentity)}`,`${(requirementCharacters[0].visualAnchor)}`)
+      : ((sfImageP018)=>sfImageSourceText(instructionLocale,"/source_6e95a94a423d7712545261cc",`单人角色锚点立绘，角色身份：${sfImageP018}`,{p0:sfImageP018}))(`${(options.brief.intent.playerRole)}`)
     const governedPrompt = isAgnesCharacter
       ? isolateCharacterProviderPromptV1(requirement.prompt, characterFallback)
       : requirement.mediaKind === 'background' && hasStandaloneCharacterArt && requirement.characterAnchorRefs.length === 0
-        ? `${requirement.prompt}\n这是独立角色立绘背后的纯空景素材：不得出现任何人物、肖像、人形、倒影、剪影或照片。`
+        ? ((sfImageP019)=>sfImageSourceText(instructionLocale,"/source_d464fdd2224de4df224143a6",`${sfImageP019}\n这是独立角色立绘背后的纯空景素材：不得出现任何人物、肖像、人形、倒影、剪影或照片。`,{p0:sfImageP019}))(`${(requirement.prompt)}`)
         : requirement.prompt
     const baseProviderPrompt = requirement.characterAnchorRefs.length
-      ? `${governedPrompt}\n冻结角色锚点：${requirement.characterAnchorRefs.join('、')}。` +
-        `必须遵守：${requirement.hardConstraints.join('；')}。若前文描述与这些冻结约束冲突，以冻结约束为唯一权威并主动修正。` +
-        (usesChatImageCards ? '图片在独立人物卡片中展示，保留完整原图；使用简洁自然背景，无需透明或色键底。' : productMediaCharacterPresentationConstraintV1(requirement.mediaKind)) +
-        (isAgnesCharacter
-          ? '这是单人角色立绘素材，不是场景、海报或角色卡：画布只能有一个完整角色；必须完整保留提示指定的头部、冻结外观中实际存在的肢体、身份物件和身体取景，严禁补画冻结外观明确缺失的肢体；头顶及左右轮廓留出至少 8% 安全边距，禁止裁掉头部。禁止灯塔、风景、文字、边框、光效和装饰元素。' +
-            '不得把透明背景画成棋盘格、网格或光栅；若无法直接输出真实 alpha，角色以外的每一个像素都只能是纯品红 #FF00FF，禁止阴影、纹理、渐变和杂色。'
-          : '')
+      ? ((sfImageP020,sfImageP112,sfImageP29,sfImageP36,sfImageP43)=>sfImageSourceText(instructionLocale,"/source_127641cc5b02e5eb0d6aadb3",`${sfImageP020}\n冻结角色锚点：${sfImageP112}。` +
+        `必须遵守：${sfImageP29}。若前文描述与这些冻结约束冲突，以冻结约束为唯一权威并主动修正。` +
+        `${sfImageP36}` +
+        `${sfImageP43}`,{p0:sfImageP020,p1:sfImageP112,p2:sfImageP29,p3:sfImageP36,p4:sfImageP43}))(`${(governedPrompt)}`,`${(requirement.characterAnchorRefs.join(sfImageSourceText(instructionLocale,"/source_9341296c7b92b6a860d539cf",'、')))}`,`${(requirement.hardConstraints.join(sfImageSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))}`,(''+((usesChatImageCards ? sfImageSourceText(instructionLocale,"/source_96c3ef57edbe45df757462d1",'图片在独立人物卡片中展示，保留完整原图；使用简洁自然背景，无需透明或色键底。') : productMediaCharacterPresentationConstraintV1(requirement.mediaKind, instructionLocale)))),(''+((isAgnesCharacter
+          ? sfImageSourceText(instructionLocale,"/source_8ccea26cc9c1e6107029773b",'这是单人角色立绘素材，不是场景、海报或角色卡：画布只能有一个完整角色；必须完整保留提示指定的头部、冻结外观中实际存在的肢体、身份物件和身体取景，严禁补画冻结外观明确缺失的肢体；头顶及左右轮廓留出至少 8% 安全边距，禁止裁掉头部。禁止灯塔、风景、文字、边框、光效和装饰元素。' +
+            '不得把透明背景画成棋盘格、网格或光栅；若无法直接输出真实 alpha，角色以外的每一个像素都只能是纯品红 #FF00FF，禁止阴影、纹理、渐变和杂色。')
+          : ''))))
       : governedPrompt
     const repairFeedbackArtifact = input.inputArtifacts.find(artifact => (
       artifact.artifactKey === 'media.repair-feedback'
@@ -8558,13 +8560,13 @@ async function executeVisualTask(input: ProductProductionTaskExecutionInputV1, o
         const noGlyphOverride = category === 'text' || /文字|字符|汉字|字形|伪字|数字|字母|罗马|英文|符文|可读/.test(detail)
           ? true : false
         if (noGlyphOverride) repairRequiresGlyphSuppression = true
-        const directive = positiveImageRepairDirectiveV1(recommendation, category)
+        const directive = positiveImageRepairDirectiveV1(recommendation, category, instructionLocale)
         return directive
           ? [`${issueIndex + 1}. [${text(issue.severity, 'severity', 20)} / ${category}] ${directive}`]
           : []
       })
-      repairInstruction = `\n本次是受 Visual QA 约束的全新候选，继续遵守原始需求、视觉圣经和角色锚点。` +
-        (issueInstructions.length ? `正向修复目标：\n${issueInstructions.join('\n')}` : '')
+      repairInstruction = ((sfImageP021)=>sfImageSourceText(instructionLocale,"/source_cd531f26231208fa6560196e",`\n本次是受 Visual QA 约束的全新候选，继续遵守原始需求、视觉圣经和角色锚点。` +
+        `${sfImageP021}`,{p0:sfImageP021}))((''+((issueInstructions.length ? ((sfImageP022)=>sfImageSourceText(instructionLocale,"/source_9f27648a7b283d116eed3352",`正向修复目标：\n${sfImageP022}`,{p0:sfImageP022}))(`${(issueInstructions.join('\n'))}`) : ''))))
       repairEvidence = rawEvidence.join('\n')
     }
     const repairCastConstraint = textAdventureVisualRepairCastConstraintV1({
@@ -8573,24 +8575,24 @@ async function executeVisualTask(input: ProductProductionTaskExecutionInputV1, o
       scenePrompt: requirement.prompt,
       anchorRefs: requirement.characterAnchorRefs,
       characters: cast?.characters ?? [],
-    })
+    }, instructionLocale)
     const glyphSafeMapPrompt = repairFeedbackArtifact && requirement.sceneTag === 'region-map'
       ? textAdventureGlyphSafeMapRepairPromptV1({
           originalPrompt: requirement.prompt,
           palette: requirement.palette,
-        })
+        }, instructionLocale)
       : ''
     const glyphSafeMapNegativePrompt = glyphSafeMapPrompt
-      ? '地球、世界地图、地球仪、真实大陆、真实海岸线、北美洲、南美洲、欧洲、非洲、亚洲、大洋洲、罗盘玫瑰、第二个箭头、第二条路线、装饰边框、嵌套小图、雪花、冰晶、角花、刻度、圆盘、光晕、碎岛、卫星岛、Earth, world map, globe, real continent, real coastline, compass rose, duplicate arrow, second route, decorative border, inset map, snowflake, ice crystal, corner ornament, tick marks, dial, glow, satellite islet, extra island'
+      ? sfImageSourceText(instructionLocale,"/source_776534bbef4d30af6e8057fb",'地球、世界地图、地球仪、真实大陆、真实海岸线、北美洲、南美洲、欧洲、非洲、亚洲、大洋洲、罗盘玫瑰、第二个箭头、第二条路线、装饰边框、嵌套小图、雪花、冰晶、角花、刻度、圆盘、光晕、碎岛、卫星岛、Earth, world map, globe, real continent, real coastline, compass rose, duplicate arrow, second route, decorative border, inset map, snowflake, ice crystal, corner ornament, tick marks, dial, glow, satellite islet, extra island')
       : ''
     const providerPromptOverride = repairCastConstraint.promptOverride || glyphSafeMapPrompt
     const rawProviderPrompt = `${visualStyleContract}${providerPromptOverride || baseProviderPrompt}` +
       `${repairInstruction}${repairCastConstraint.promptSuffix}` + (repairRequiresGlyphSuppression
       ? providerPromptOverride
-        ? '\nABSOLUTE SURFACE DESIGN: every manufactured surface is one uninterrupted field of blank material. Communicate all information only through large non-repeating silhouettes, color blocks, light, volume, rivets, and natural wear.'
-        : '\nABSOLUTE REPAIR CONSTRAINT: blank artifact surfaces; no readable text, letters, numbers, pseudo-text, runes, labels, logos, signatures, or character-like marks. Do not replace forbidden text with invented glyphs.'
+        ? sfImageSourceText(instructionLocale,"/source_7d5ab0af4d994430eae89b49",'\nABSOLUTE SURFACE DESIGN: every manufactured surface is one uninterrupted field of blank material. Communicate all information only through large non-repeating silhouettes, color blocks, light, volume, rivets, and natural wear.')
+        : sfImageSourceText(instructionLocale,"/source_f73eff56d06c1bb231eb8458",'\nABSOLUTE REPAIR CONSTRAINT: blank artifact surfaces; no readable text, letters, numbers, pseudo-text, runes, labels, logos, signatures, or character-like marks. Do not replace forbidden text with invented glyphs.')
       : '')
-    const providerPrompt = cast ? glyphSafeTextAdventureProviderPromptV1(rawProviderPrompt) : rawProviderPrompt
+    const providerPrompt = cast ? glyphSafeTextAdventureProviderPromptV1(rawProviderPrompt, instructionLocale) : rawProviderPrompt
     if (repairFeedbackArtifact && requirement.sceneTag === 'region-map') {
       const bytes = await deterministicRegionMapPngV1(requirement)
       const blob = await putMediaBlobObject({
@@ -8653,7 +8655,7 @@ async function executeVisualTask(input: ProductProductionTaskExecutionInputV1, o
         repairRequiresGlyphSuppression,
         repairNegativePrompt: repairCastConstraint.negativePromptSuffix,
         glyphSafeMapNegativePrompt,
-      }),
+      }, instructionLocale),
       width: requirement.width, height: requirement.height,
       durationMs: null, index,
     })
@@ -9697,8 +9699,8 @@ async function executeTextAdventureVisualQualityReviewTask(
       return {
         artifactKey: image.artifactKey, contentHash: image.contentHash,
         mediaKind: requirement.mediaKind, sceneTag: requirement.sceneTag,
-        prompt: glyphSafeTextAdventureProviderPromptV1(requirement.prompt),
-        altText: glyphSafeTextAdventureProviderPromptV1(requirement.altText),
+        prompt: glyphSafeTextAdventureProviderPromptV1(requirement.prompt, instructionLocale),
+        altText: glyphSafeTextAdventureProviderPromptV1(requirement.altText, instructionLocale),
         requestedSize: [requirement.width, requirement.height],
         characterAnchorRefs: requirement.characterAnchorRefs,
         hardConstraints: requirement.hardConstraints,
