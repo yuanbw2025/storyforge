@@ -422,6 +422,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       return {
         ready: true,
         value: projectTextOpenWorldPlayerCombatV1({
+          locale: notificationLocale,
           sessionId: selectedSessionId,
           projection,
           events: store.events,
@@ -434,7 +435,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       // same-Session prefix aligns, combat remains read-only and fail-closed.
       return { ready: false, value: null }
     }
-  }, [projection, projectionSequence, projectedActions, selectedSessionId, store.checkpoints, store.events])
+  }, [notificationLocale, projection, projectionSequence, projectedActions, selectedSessionId, store.checkpoints, store.events])
   const combatProjection = combatProjectionResult.value
   const craftingEconomyProjectionResult = useMemo(() => {
     if (!projection || selectedSessionId == null) return { ready: true, value: null }

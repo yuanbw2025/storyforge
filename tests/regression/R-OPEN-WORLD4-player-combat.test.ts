@@ -1,4 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import { createTextOpenWorldActionRegistryV1 } from '../../src/lib/open-world/action-registry'
 import { ensureTextOpenWorldCombatRetryCheckpointV1, inspectTextOpenWorldCheckpointV1 } from '../../src/lib/open-world/checkpoints'
@@ -74,6 +75,7 @@ async function currentProjection(sessionId: number) {
 }
 
 describe('Text Open World vNext · disclosure-safe player combat projection', () => {
+  beforeAll(() => prepareProjectCopyLocale('en'), 20_000)
   beforeEach(async () => { await db.delete(); await db.open() })
   afterAll(() => db.close())
 
@@ -154,6 +156,33 @@ describe('Text Open World vNext · disclosure-safe player combat projection', ()
     })).toThrow('事件序号不连续')
   })
 
+  it('reads English combat captions without changing cooldown eligibility, author labels or the source projection', () => {
+    const projection = activeProjection(createTextOpenWorldVNextFixture())
+    projection.state.player.skillResource = 1
+    if (!projection.state.combat || !('version' in projection.state.combat)) throw new Error('MODERN_COMBAT_REQUIRED')
+    projection.state.combat.cooldownUntilRoundBySkillKey!['skill.power-strike'] = 3
+    const actions = projectedActions(projection), original = JSON.stringify({ projection, actions })
+    const input = { sessionId: 1, projection, events: [], projectedActions: actions }
+    const legacy = projectTextOpenWorldPlayerCombatV1(input)!
+    const native = projectTextOpenWorldPlayerCombatV1({ ...input, locale: 'en' })!
+    const controls = (value: typeof native) => ({
+      identity: value.operationIdentity,
+      mode: value.mode,
+      phase: [value.phase.round, value.phase.playerTurn, value.phase.waitingForSettlement],
+      actors: [value.player, ...value.enemies].map(actor => [actor.combatantKey, actor.label, actor.currentHealth, actor.maximumHealth, actor.activeActor]),
+      actions: value.actions.map(({ label, description, unavailableReasons, effectDetails, ...action }) => ({ ...action, label, description })),
+    })
+    expect(controls(native)).toEqual(controls(legacy))
+    expect(native.phase.statusLabel).not.toMatch(/\p{Script=Han}/u)
+    expect(native.phase.phaseLabel).not.toMatch(/\p{Script=Han}/u)
+    const skill = native.actions.find(action => action.group === 'skill')!
+    expect(skill.unavailableReasons).toHaveLength(2)
+    expect(skill.unavailableReasons.join(' ')).not.toMatch(/\p{Script=Han}/u)
+    expect(skill.unavailableReasons.join(' ')).toContain('2')
+    expect(skill.unavailableReasons.join(' ')).toContain('1')
+    expect(JSON.stringify({ projection, actions })).toBe(original)
+  })
+
   it('只从当前战斗实例的canonical终态事件生成行动日志，且忽略Projection头之后的数据', async () => {
     const runtimePackage = createTextOpenWorldVNextFixture()
     ;(runtimePackage.modules.actions.payload as any).actions
@@ -189,6 +218,18 @@ describe('Text Open World vNext · disclosure-safe player combat projection', ()
     expect(visibleText).not.toMatch(/enemy\.1\.|action\.|effect\.|command\.|skill\.|criticalDrawValue|sourceRefs/)
     expect(result.log.filter(entry => entry.tone === 'enemy').map(entry => entry.actionLabel))
       .toEqual(['敌方使用挥击', '敌方使用挥击'])
+    const native = projectTextOpenWorldPlayerCombatV1({
+      sessionId: session.id!, projection: current.projection,
+      events: [...current.events, futureGarbage], projectedActions: current.actions, locale: 'en',
+    })!
+    const nativePlayer = native.log.find(entry => entry.tone === 'player')!
+    expect(nativePlayer.summary).toContain(': Use ')
+    expect(nativePlayer.summary).toContain('Damage to 盐鬣犬 2:')
+    expect(nativePlayer.summary).not.toContain('点伤害')
+    expect(native.log.filter(entry => entry.tone === 'enemy').map(entry => entry.actionLabel))
+      .toEqual(['The enemy uses 挥击', 'The enemy uses 挥击'])
+    expect(native.log.map(entry => [entry.id, entry.eventSequence, entry.round, entry.tone]))
+      .toEqual(result.log.map(entry => [entry.id, entry.eventSequence, entry.round, entry.tone]))
     // Projection only: the frozen label and event evidence retain their original spelling.
     expect(JSON.stringify(current.projection.runtimePackage)).toBe(frozenPackage)
     expect(JSON.stringify(current.events)).toBe(originalEvents)
@@ -247,6 +288,15 @@ describe('Text Open World vNext · disclosure-safe player combat projection', ()
     expect(result.reward.items.some(item => item.label === '经验 +100000')).toBe(false)
     expect(result.reward.items.some(item => item.label.startsWith('盐晶 × '))).toBe(true)
     expect(result.log.filter(entry => entry.tone === 'reward')).toHaveLength(1)
+    const native = projectTextOpenWorldPlayerCombatV1({
+      sessionId: session.id!, projection: current.projection, events: current.events,
+      projectedActions: current.actions, locale: 'en',
+    })!
+    expect(native.reward.title).toBe('渠口伏兽奖励')
+    expect(native.reward.items.some(item => item.label.includes('36100'))).toBe(true)
+    expect(native.reward.items.some(item => item.label.includes('100000'))).toBe(false)
+    expect(native.reward.items.map(item => item.kind)).toEqual(result.reward.items.map(item => item.kind))
+    expect(native.log.find(entry => entry.tone === 'reward')?.summary).not.toMatch(/\p{Script=Han}/u)
 
     const checkpoint = await createTextOpenWorldCheckpointV1({
       sessionId: session.id!,

@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：六语言总表 78,036 行、468,216 格，缺译 0、运行词典差异 0；保留原 78,033 行及全部旧格，仅补齐三条现行文档登记文案。App/播放器仍为 54,850/30,248 key、510,588 个运行格，原生 1,044 格不变。本次重新盘点 26,643 个含归档成员的文件记录、79,856 个来源位置，解析失败、未收集汉字及未归表来源均为 0。已经接通的来源仍为直接读取 45,616、文档 5,641、原生模板定义 1,972、原生元数据 2,426，另保留历史原件 1,263 和两处协议模板。真实未决为 22,936 个来源角色，涉及 17,623 个来源行；不是缺译数或完成比例。44 项媒资、874 个语言规则标记仍各自阻断最终门，外语 ready:false。",
+    "translationStatus": "2026-12-12 当前：六语言总表 78,041 行、468,246 格，缺译 0；App/播放器为 54,854/30,248 key、510,612 个运行格，原生 1,044 格不变。本批战斗显示链路的 109 个原固定文案角色全部接表，当前模块 162 个准确读取、无剩余固定文案来源；五条完整框架补齐六列，三条旧外文框架修正拼接，旧中文原列全部保留。最近全仓盘点加本次两文件准确刷新记录 79,862 处来源；仍有 22,827 个其它来源角色、44 项媒资、873 个语言规则标记与最终整体验收待处理。该数字不是缺译或完成率，外语 ready:false；完整国际化尚未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15028,6 +15028,44 @@
       "sourceIndexRefreshed": true,
       "existingRuntimeBehaviorUnchanged": true,
       "sourceGate": "failed-for-real-pending-work"
+    },
+    "latestPlayerCombatCopy": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/player-combat-copy-20261212.json",
+      "master": {
+        "path": "i18n/translations.json",
+        "sha256": "14af18cfbdf1cfb80970fc5d5cd3b8118e33153cc79aed68f5929d4f56b89cf7",
+        "rows": 78041,
+        "cells": 468246,
+        "newRows": 5,
+        "newCells": 30,
+        "correctedForeignCells": 15,
+        "oldCellsRetained": 468201,
+        "originalSourceCellsChanged": 0,
+        "missingTranslations": 0
+      },
+      "sourceCoverage": {
+        "collectedSourceRows": 62907,
+        "coveredSourceRows": 45366,
+        "unresolvedSourceRows": 17541,
+        "retainedUnusedTranslationRows": 635,
+        "sourceOccurrences": 79862,
+        "boundOccurrences": 55770,
+        "retainedOriginalOccurrences": 1265,
+        "unresolvedOccurrences": 22827,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 44,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false,
+        "observation": "Prior full repository collection plus two exact current-source replacements and checked native proof refresh; not a new whole-repository live scan."
+      },
+      "remainingSourceRoles": 22827,
+      "remainingLocaleRules": 873,
+      "remainingMedia": 44,
+      "wholeRepositoryRescanned": false,
+      "wholeProjectAccepted": false
     }
   }
 }

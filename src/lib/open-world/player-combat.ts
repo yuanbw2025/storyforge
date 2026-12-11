@@ -1,3 +1,5 @@
+import type { LangCode } from "../../i18n/catalog"
+import { formatProjectCopyText as sfCombatText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
@@ -54,9 +56,9 @@ function unique(values: Array<string | null | undefined>): string[] {
 
 function modifierDetails(
   modifiers: ReadonlyArray<{ stat: 'attack' | 'defense' | 'skillPower' | 'criticalChanceBasisPoints'; amount: number }>,
-  stacks = 1,
+  stacks = 1, locale?: LangCode
 ): string[] {
-  const labels = { attack: '攻击', defense: '防御', skillPower: '技能威力', criticalChanceBasisPoints: '暴击率' } as const
+  const labels = { attack: sfCombatText(locale,"/source_8226ca02ff365b0793dc16f8",'攻击'), defense: sfCombatText(locale,"/source_75ba7a572706c98eaf57aab1",'防御'), skillPower: sfCombatText(locale,"/source_05c2291b6b4b5d795678c566",'技能威力'), criticalChanceBasisPoints: sfCombatText(locale,"/source_d4b0baf9557a144096efeb17",'暴击率') } as const
   return modifiers.map(modifier => {
     const amount = modifier.amount * stacks
     const value = modifier.stat === 'criticalChanceBasisPoints'
@@ -70,35 +72,35 @@ function skillMechanicDetails(input: {
   skill: TextOpenWorldParsedModulesV1['progression']['skills'][number] | null
   actionKind: 'basic-attack' | 'skill' | 'item' | 'escape' | 'enemy-skill'
   modules: TextOpenWorldParsedModulesV1
-}): string[] {
+}, locale?: LangCode): string[] {
   if (!input.skill || input.modules.progression.version !== 2) return []
   const skill = input.skill as Extract<TextOpenWorldParsedModulesV1['progression'], { version: 2 }>['skills'][number]
   const mechanic = skill.mechanic
   const attributeLabel = skill.scalingAttribute == null ? null
     : input.modules.progression.rules.attributes[skill.scalingAttribute].label
   if (mechanic.kind === 'attack') {
-    if (input.actionKind === 'basic-attack') return ['使用当前攻击力进行伤害结算']
+    if (input.actionKind === 'basic-attack') return [sfCombatText(locale,"/source_8d802c8d56fc3501686e88b7",'使用当前攻击力进行伤害结算')]
     const resolution = input.modules.combat.skillResolutions.find(candidate => candidate.skillKey === skill.key)
       ?? fail(new SfProjectCopyText("/source_e2c6906fcef2dba1780cc44a",'攻击技能缺少公开伤害公式'))
-    const scaled = `${attributeLabel ?? '成长属性'} × ${resolution.powerNumerator}/${resolution.powerDenominator}`
-    return [`伤害基础：${scaled}${resolution.flatDamage ? ` + ${resolution.flatDamage}` : ''} + 技能威力`]
+    const scaled = `${attributeLabel ?? sfCombatText(locale,"/source_52bc534bb32a00772d59a83c",'成长属性')} × ${resolution.powerNumerator}/${resolution.powerDenominator}`
+    return [((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_dfc6ed94b8bd17e51018c81f",`伤害基础：${sfCombatP0}${sfCombatP1} + 技能威力`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(scaled)}`,`${(resolution.flatDamage ? ` + ${resolution.flatDamage}` : '')}`)]
   }
   if (mechanic.kind === 'recovery' || mechanic.kind === 'resource') {
-    const scaled = `${attributeLabel ?? '成长属性'} × ${mechanic.scalingNumerator}/${mechanic.scalingDenominator}`
-    return [`${mechanic.kind === 'recovery' ? '生命恢复' : '技能资源恢复'}：${mechanic.baseAmount} + ${scaled} + 技能威力（受上限裁剪）`]
+    const scaled = `${attributeLabel ?? sfCombatText(locale,"/source_52bc534bb32a00772d59a83c",'成长属性')} × ${mechanic.scalingNumerator}/${mechanic.scalingDenominator}`
+    return [((sfCombatP0,sfCombatP1,sfCombatP2)=>sfCombatText(locale,"/source_842271355e8def8fc7a7a7a8",`${sfCombatP0}：${sfCombatP1} + ${sfCombatP2} + 技能威力（受上限裁剪）`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2}))(`${(mechanic.kind === 'recovery' ? sfCombatText(locale,"/source_7906c24a2121c8d0fe1ae261",'生命恢复') : sfCombatText(locale,"/source_77d1c2bc5c5e54bbae76f97f",'技能资源恢复'))}`,`${(mechanic.baseAmount)}`,`${(scaled)}`)]
   }
   if (mechanic.kind === 'status') {
     const status = input.modules.progression.statuses.find(candidate => candidate.key === mechanic.statusKey)
       ?? fail(new SfProjectCopyText("/source_3aa008e2eb6f90b3c4fab304",'状态技能缺少公开状态定义'))
     const duration = status.duration.clock === 'combat'
-      ? '持续至本场战斗结束'
-      : `持续目标接下来的 ${status.duration.turns} 个自身行动`
-    const reapply = status.reapplyPolicy === 'reject' ? '已有时不重复施加'
-      : status.reapplyPolicy === 'refresh' ? '再次施放会刷新持续时间'
-        : `可以叠加，最多 ${status.maxStacks} 层`
-    return [`施加“${status.title}”`, duration, reapply, ...modifierDetails(status.modifiers)]
+      ? sfCombatText(locale,"/source_0c5b00e591b94ad8b7f5feaa",'持续至本场战斗结束')
+      : ((sfCombatP0)=>sfCombatText(locale,"/source_87bb02494cbeffa26bb82a7a",`持续目标接下来的 ${sfCombatP0} 个自身行动`,{p0:sfCombatP0}))(`${(status.duration.turns)}`)
+    const reapply = status.reapplyPolicy === 'reject' ? sfCombatText(locale,"/source_9e0b0779876d5214d54b3f90",'已有时不重复施加')
+      : status.reapplyPolicy === 'refresh' ? sfCombatText(locale,"/source_6eb347c2d7a38a60df5ab50e",'再次施放会刷新持续时间')
+        : ((sfCombatP0)=>sfCombatText(locale,"/source_cf94dcb02a657f18c409be8c",`可以叠加，最多 ${sfCombatP0} 层`,{p0:sfCombatP0}))(`${(status.maxStacks)}`)
+    return [((sfCombatP0)=>sfCombatText(locale,"/source_a0c45a21ec7f584c1398d737",`施加“${sfCombatP0}”`,{p0:sfCombatP0}))(`${(status.title)}`), duration, reapply, ...modifierDetails(status.modifiers, undefined, locale)]
   }
-  return modifierDetails(mechanic.modifiers)
+  return modifierDetails(mechanic.modifiers, undefined, locale)
 }
 
 export type TextOpenWorldPlayerCombatModeV1 =
@@ -347,48 +349,49 @@ function safeActionReasons(input: {
   playerTurn: boolean
   learnedSkillKeys: readonly string[]
   skillResource: number
-}): string[] {
+}, locale?: LangCode): string[] {
   const reasons: Array<string | null> = []
-  if (input.readOnly) reasons.push('此旧版战斗只提供状态与记录查看。')
-  if (input.pending) reasons.push('上一项行动正在由系统结算。')
-  else if (!input.playerTurn) reasons.push('当前不是你的行动回合。')
+  if (input.readOnly) reasons.push(sfCombatText(locale,"/source_654a3e37b40750168b173d55",'此旧版战斗只提供状态与记录查看。'))
+  if (input.pending) reasons.push(sfCombatText(locale,"/source_cd0e5b561532c3deb0d20578",'上一项行动正在由系统结算。'))
+  else if (!input.playerTurn) reasons.push(sfCombatText(locale,"/source_78035b07420a87afd9bdfaa8",'当前不是你的行动回合。'))
   const marker = [...input.action.action.costEffectKeys, ...input.action.action.successEffectKeys]
     .map(effectKey => input.modules.actions.effects.find(effect => effect.key === effectKey))
     .find((effect): effect is Extract<TextOpenWorldEffectDefinitionV1, { operation: 'perform-combat-action' }> => effect?.operation === 'perform-combat-action')
   const skill = marker?.payload.skillKey
     ? input.modules.progression.skills.find(candidate => candidate.key === marker.payload.skillKey)
     : null
+  const remaining = skill
+    ? Math.max(0, (input.combat.cooldownUntilRoundBySkillKey?.[skill.key] ?? 0) - input.combat.round) : 0
   if (skill) {
     if (!input.learnedSkillKeys.includes(skill.key)) {
-      reasons.push('尚未学会这个技能。')
+      reasons.push(sfCombatText(locale,"/source_d6abe0ca29eb81263d6bd101",'尚未学会这个技能。'))
     }
-    const remaining = Math.max(0, (input.combat.cooldownUntilRoundBySkillKey?.[skill.key] ?? 0) - input.combat.round)
-    if (remaining > 0) reasons.push(`技能冷却中，还需 ${remaining} 回合。`)
+    if (remaining > 0) reasons.push(((sfCombatP0)=>sfCombatText(locale,"/source_579bceb7c4ec3000f1c703d1",`技能冷却中，还需 ${sfCombatP0} 回合。`,{p0:sfCombatP0}))(`${(remaining)}`))
   }
   input.action.unavailableReasons.forEach(reason => {
     if (reason.code === 'skill-unavailable') {
-      if (skill && input.action.available === false && !reasons.some(item => item?.includes('技能冷却'))) {
-        reasons.push('当前资源、冷却或使用条件不允许施放该技能。')
+      if (skill && input.action.available === false && remaining === 0) {
+        reasons.push(sfCombatText(locale,"/source_3582731ea322e0d1be115e75",'当前资源、冷却或使用条件不允许施放该技能。'))
       }
       return
     }
-    if (reason.code === 'condition-failed') reasons.push(reason.message || '当前条件不允许执行该行动。')
-    else if (reason.code === 'condition-unknown') reasons.push('行动条件仍在核对。')
-    else if (reason.code === 'item-unavailable') reasons.push('背包中没有可使用的该道具。')
-    else if (reason.code === 'no-valid-target') reasons.push('当前没有可选择的有效目标。')
-    else if (reason.code === 'defeated') reasons.push('战败后不能继续战斗。')
-    else if (reason.code === 'combat-state') reasons.push('当前战斗阶段不允许执行该行动。')
-    else if (reason.code === 'actor-scope') reasons.push('当前不能由玩家执行该行动。')
-    else if (reason.code === 'wrong-location') reasons.push('当前位置不能执行该行动。')
-    else if (reason.code === 'once-consumed') reasons.push('该行动已经执行过。')
-    else if (reason.code === 'cooldown') reasons.push('该行动仍在冷却。')
-    else if (reason.code === 'scene-unavailable') reasons.push('该行动所属场景当前不可用。')
-    else if (reason.code === 'recipe-unavailable' || reason.code === 'materials-insufficient') reasons.push('当前不满足该行动所需条件。')
-    else if (reason.code === 'route-closed') reasons.push('当前路线不可用。')
+    if (reason.code === 'condition-failed') reasons.push(reason.message || sfCombatText(locale,"/source_315caee86240752fe221c368",'当前条件不允许执行该行动。'))
+    else if (reason.code === 'condition-unknown') reasons.push(sfCombatText(locale,"/source_5c466477115aea47b62a9244",'行动条件仍在核对。'))
+    else if (reason.code === 'item-unavailable') reasons.push(sfCombatText(locale,"/source_523c0eaf804b8b223b7a947f",'背包中没有可使用的该道具。'))
+    else if (reason.code === 'no-valid-target') reasons.push(sfCombatText(locale,"/source_e8c80b31541414eebee5cd7b",'当前没有可选择的有效目标。'))
+    else if (reason.code === 'defeated') reasons.push(sfCombatText(locale,"/source_c58af836185b0bacf288cd34",'战败后不能继续战斗。'))
+    else if (reason.code === 'combat-state') reasons.push(sfCombatText(locale,"/source_de02f7d3b824084e6307a640",'当前战斗阶段不允许执行该行动。'))
+    else if (reason.code === 'actor-scope') reasons.push(sfCombatText(locale,"/source_a940766ccaa42736579d4848",'当前不能由玩家执行该行动。'))
+    else if (reason.code === 'wrong-location') reasons.push(sfCombatText(locale,"/source_2490cbd178d8bcd32aab85f0",'当前位置不能执行该行动。'))
+    else if (reason.code === 'once-consumed') reasons.push(sfCombatText(locale,"/source_0c7b531b4a32254b5d143689",'该行动已经执行过。'))
+    else if (reason.code === 'cooldown') reasons.push(sfCombatText(locale,"/source_421c93da1f48681eb9eb8e95",'该行动仍在冷却。'))
+    else if (reason.code === 'scene-unavailable') reasons.push(sfCombatText(locale,"/source_7f9db7625a403452e78fa8f0",'该行动所属场景当前不可用。'))
+    else if (reason.code === 'recipe-unavailable' || reason.code === 'materials-insufficient') reasons.push(sfCombatText(locale,"/source_4c5d06d3b588965aa47f00cb",'当前不满足该行动所需条件。'))
+    else if (reason.code === 'route-closed') reasons.push(sfCombatText(locale,"/source_6d90a61de6ee23f35f543ea9",'当前路线不可用。'))
   })
   if (skill && input.skillResource < skill.resourceCost && input.action.available === false
     && input.action.unavailableReasons.some(reason => reason.code === 'skill-unavailable')) {
-    reasons.push(`技能资源不足：需要 ${skill.resourceCost} 点，当前有 ${input.skillResource} 点。`)
+    reasons.push(((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_5f2eec196f0628680edd2b70",`技能资源不足：需要 ${sfCombatP0} 点，当前有 ${sfCombatP1} 点。`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(skill.resourceCost)}`,`${(input.skillResource)}`))
   }
   return unique(reasons)
 }
@@ -412,7 +415,7 @@ function objectNumber(value: unknown, field: string): number | null {
 function safeEffectChangeDetail(
   change: TextOpenWorldEffectChangeV1,
   effect: TextOpenWorldEffectDefinitionV1,
-  modules: TextOpenWorldParsedModulesV1,
+  modules: TextOpenWorldParsedModulesV1, locale?: LangCode
 ): string | null {
   if (change.effectKey !== effect.key || change.operation !== effect.operation) {
     fail(new SfProjectCopyText("/source_e6aaba427e18732d64f743f9",'Effect变化记录没有匹配冻结定义'))
@@ -424,22 +427,24 @@ function safeEffectChangeDetail(
   if (effect.operation === 'change-player-resource') {
     const delta = effectQuantityDelta(change)
     if (delta == null) fail(new SfProjectCopyText("/source_b8215f8fce0a2afeffdd88d0",'资源变化回执不是数值差异'))
-    const resource = effect.payload.resource === 'health' ? '生命' : '技能资源'
-    return delta === 0 ? `${resource}没有变化（已达上限）`
-      : `${resource}${delta > 0 ? '恢复' : '消耗'} ${Math.abs(delta)} 点`
+    const resource = effect.payload.resource === 'health' ? sfCombatText(locale,"/source_45bc77bc1c58d0449b9b35c5",'生命') : sfCombatText(locale,"/source_a9a673140eec8b10119ffc8f",'技能资源')
+    return delta === 0 ? ((sfCombatP0)=>sfCombatText(locale,"/source_c83e2effdb19e75539f4af55",`${sfCombatP0}没有变化（已达上限）`,{p0:sfCombatP0}))(`${(resource)}`)
+      : delta > 0
+        ? ((p0,p1)=>sfCombatText(locale,"/source_5a5572d24eb15c67fc0e1f9b",`${p0}恢复 ${p1} 点`,{p0,p1}))(resource,`${Math.abs(delta)}`)
+        : ((p0,p1)=>sfCombatText(locale,"/source_b7d9c8943caee6f0bb1ba701",`${p0}消耗 ${p1} 点`,{p0,p1}))(resource,`${Math.abs(delta)}`)
   }
   if (effect.operation === 'remove-item') {
     const delta = effectQuantityDelta(change)
     if (delta == null || delta > 0) fail(new SfProjectCopyText("/source_46334aa1ad0209c66a691a00",'物品移除回执不是合法数量差异'))
-    return item(effect.payload.itemKey) ? `消耗 ${item(effect.payload.itemKey)} × ${Math.abs(delta)}` : '消耗了一件物品'
+    return item(effect.payload.itemKey) ? ((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_a8d55e225937d173ff2b02cc",`消耗 ${sfCombatP0} × ${sfCombatP1}`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(item(effect.payload.itemKey))}`,`${(Math.abs(delta))}`) : sfCombatText(locale,"/source_1ac9897844e1011735fef2c3",'消耗了一件物品')
   }
-  if (effect.operation === 'apply-status') return status(effect.payload.statusKey) ? `获得状态：${status(effect.payload.statusKey)}` : '角色状态发生变化'
-  if (effect.operation === 'remove-status') return status(effect.payload.statusKey) ? `移除状态：${status(effect.payload.statusKey)}` : '角色状态发生变化'
+  if (effect.operation === 'apply-status') return status(effect.payload.statusKey) ? ((sfCombatP0)=>sfCombatText(locale,"/source_748be870000a11442e3a4867",`获得状态：${sfCombatP0}`,{p0:sfCombatP0}))(`${(status(effect.payload.statusKey))}`) : sfCombatText(locale,"/source_7f8052ce7552bf8166e888ef",'角色状态发生变化')
+  if (effect.operation === 'remove-status') return status(effect.payload.statusKey) ? ((sfCombatP0)=>sfCombatText(locale,"/source_a72d8e80d8d2087d1e4f605c",`移除状态：${sfCombatP0}`,{p0:sfCombatP0}))(`${(status(effect.payload.statusKey))}`) : sfCombatText(locale,"/source_7f8052ce7552bf8166e888ef",'角色状态发生变化')
   if (effect.operation === 'grant-experience') {
     const applied = objectNumber(change.after, 'appliedExperience')
       ?? ((objectNumber(change.after, 'experience') ?? Number.NaN) - (objectNumber(change.before, 'experience') ?? Number.NaN))
     if (!Number.isFinite(applied) || applied < 0) fail(new SfProjectCopyText("/source_62f182f885685ebc28946611",'经验变化回执无效'))
-    return `经验 +${applied}`
+    return ((sfCombatP0)=>sfCombatText(locale,"/source_96ce3716c5f3e810a50ca6ed",`经验 +${sfCombatP0}`,{p0:sfCombatP0}))(`${(applied)}`)
   }
   if (effect.operation === 'change-currency') {
     const delta = effectQuantityDelta(change)
@@ -449,21 +454,21 @@ function safeEffectChangeDetail(
   if (effect.operation === 'grant-item') {
     const delta = effectQuantityDelta(change)
     if (delta == null || delta < 0) fail(new SfProjectCopyText("/source_07205e3337c0b8f202b87091",'物品授予回执不是合法数量差异'))
-    return item(effect.payload.itemKey) ? `${item(effect.payload.itemKey)} × ${delta}` : '获得物品'
+    return item(effect.payload.itemKey) ? `${item(effect.payload.itemKey)} × ${delta}` : sfCombatText(locale,"/source_67f449f00d9c6ea6f4db2839",'获得物品')
   }
-  if (effect.operation === 'learn-skill') return skill(effect.payload.skillKey) ? `学会技能：${skill(effect.payload.skillKey)}` : '学会新技能'
-  if (effect.operation === 'learn-recipe') return recipe(effect.payload.recipeKey) ? `学会配方：${recipe(effect.payload.recipeKey)}` : '学会新配方'
+  if (effect.operation === 'learn-skill') return skill(effect.payload.skillKey) ? ((sfCombatP0)=>sfCombatText(locale,"/source_533d15164b48f0f97f76bbd0",`学会技能：${sfCombatP0}`,{p0:sfCombatP0}))(`${(skill(effect.payload.skillKey))}`) : sfCombatText(locale,"/source_642cbb94d8a03bc9b256a6cd",'学会新技能')
+  if (effect.operation === 'learn-recipe') return recipe(effect.payload.recipeKey) ? ((sfCombatP0)=>sfCombatText(locale,"/source_927a2df788d262c1e7d4654f",`学会配方：${sfCombatP0}`,{p0:sfCombatP0}))(`${(recipe(effect.payload.recipeKey))}`) : sfCombatText(locale,"/source_64107c6dd3f2fc6624788987",'学会新配方')
   return null
 }
 
 function rewardItems(
   payload: TextOpenWorldEffectsAppliedEventPayloadV1,
-  modules: TextOpenWorldParsedModulesV1,
+  modules: TextOpenWorldParsedModulesV1, locale?: LangCode
 ): TextOpenWorldPlayerCombatRewardV1['items'] {
   const effects = new Map(payload.plan.effects.map(effect => [effect.key, effect]))
   return payload.receipt.changes.flatMap(change => {
     const effect = effects.get(change.effectKey) ?? fail(new SfProjectCopyText("/source_41437838b0ade35a713d8db6",'奖励变化没有对应冻结Effect'))
-    const label = safeEffectChangeDetail(change, effect, modules)
+    const label = safeEffectChangeDetail(change, effect, modules, locale)
     if (!label) return []
     const kind = effect.operation === 'grant-experience' ? 'experience'
       : effect.operation === 'change-currency' ? 'currency'
@@ -484,18 +489,21 @@ function logForAction(input: {
   modules: TextOpenWorldParsedModulesV1
   labels: Map<string, string>
   playerName: string
-}): TextOpenWorldPlayerCombatLogEntryV1 {
+}, locale?: LangCode): TextOpenWorldPlayerCombatLogEntryV1 {
   const action = input.modules.actions.actions.find(candidate => candidate.key === input.authorization.actionKey)
     ?? fail(new SfProjectCopyText("/source_11f1dc3814cf18fe7e8b0eed",'战斗日志引用未知Action'))
   const skill = input.modules.progression.skills.find(candidate => candidate.key === input.authorization.skillKey)
   // Older frozen packages used the technical skill key in this generated label.
   // Project the known combat skill's title without rewriting the action or receipt.
   const actionLabel = skill && action.label === `敌方使用${skill.key}`
-    ? `敌方使用${skill.title}` : action.label
+    ? ((sfCombatP0)=>sfCombatText(locale,"/source_afa10f56a2f50f0ee0490c18",`敌方使用${sfCombatP0}`,{p0:sfCombatP0}))(`${(skill.title)}`) : action.label
   const normalizedActionLabel = actionLabel.replace(/^敌方/, '').replace(/^战斗中/, '')
-  const actionPhrase = /^(使用|施放|发动|执行)/.test(normalizedActionLabel)
+  const actionTitle = skill && action.label === `敌方使用${skill.key}` ? skill.title : action.label
+  const actionPhrase = locale !== undefined && locale !== 'zh-CN'
+    ? sfCombatText(locale,"/source_e1b5ae8aaf0e81c43f3e62a5",`使用${actionTitle}`,{p0:actionTitle})
+    : /^(使用|施放|发动|执行)/.test(normalizedActionLabel)
     ? normalizedActionLabel
-    : `使用${normalizedActionLabel}`
+    : ((sfCombatP0)=>sfCombatText(locale,"/source_e1b5ae8aaf0e81c43f3e62a5",`使用${sfCombatP0}`,{p0:sfCombatP0}))(`${(normalizedActionLabel)}`)
   const actorLabel = input.authorization.actorCombatantKey === 'player'
     ? input.playerName
     : input.labels.get(input.authorization.actorCombatantKey) ?? fail(new SfProjectCopyText("/source_64949eb4fce6eae33054426f",'战斗日志行动者不存在'))
@@ -521,51 +529,51 @@ function logForAction(input: {
   const statusOutcome = (resolution: NonNullable<TextOpenWorldCombatActionAuthorizationV1['statusResolutions']>[number]) => {
     const target = combatantLabel(resolution.targetCombatantKey)
     const definition = statusDefinition(resolution.statusKey)
-    if (resolution.outcome === 'applied') return `${target}获得状态“${definition.title}”`
-    if (resolution.outcome === 'refreshed') return `${target}刷新状态“${definition.title}”的持续时间`
-    if (resolution.outcome === 'stacked') return `${target}的状态“${definition.title}”叠加至 ${resolution.afterStatus?.stacks ?? 1} 层`
-    if (resolution.outcome === 'max-stacks') return `${target}的状态“${definition.title}”已达叠层上限`
-    return `${target}已具有状态“${definition.title}”，本次未重复施加`
+    if (resolution.outcome === 'applied') return ((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_98bfd49aa9e9a0b6a723d4d1",`${sfCombatP0}获得状态“${sfCombatP1}”`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(target)}`,`${(definition.title)}`)
+    if (resolution.outcome === 'refreshed') return ((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_1dca707af292b83755baf1dd",`${sfCombatP0}刷新状态“${sfCombatP1}”的持续时间`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(target)}`,`${(definition.title)}`)
+    if (resolution.outcome === 'stacked') return ((sfCombatP0,sfCombatP1,sfCombatP2)=>sfCombatText(locale,"/source_892d64b3727c343b061d3178",`${sfCombatP0}的状态“${sfCombatP1}”叠加至 ${sfCombatP2} 层`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2}))(`${(target)}`,`${(definition.title)}`,`${(resolution.afterStatus?.stacks ?? 1)}`)
+    if (resolution.outcome === 'max-stacks') return ((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_e343849f66d1732df468c965",`${sfCombatP0}的状态“${sfCombatP1}”已达叠层上限`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(target)}`,`${(definition.title)}`)
+    return ((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_5d0bd0980d5e63e321f1e76c",`${sfCombatP0}已具有状态“${sfCombatP1}”，本次未重复施加`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(target)}`,`${(definition.title)}`)
   }
   const details = unique([
     ...resolutions.map(resolution => {
       const target = resolution.targetCombatantKey === 'player'
         ? input.playerName
-        : input.labels.get(resolution.targetCombatantKey) ?? '目标'
-      return `${target}：生命 ${resolution.beforeHealth} → ${resolution.afterHealth}，受到 ${resolution.appliedDamage} 点伤害${resolution.critical ? '（暴击）' : ''}`
+        : input.labels.get(resolution.targetCombatantKey) ?? sfCombatText(locale,"/source_f5b7125eeea90e2cde0d13f0",'目标')
+      return ((sfCombatP0,sfCombatP1,sfCombatP2,sfCombatP3,sfCombatP4)=>sfCombatText(locale,"/source_301c52d320824cc280474b8e",`${sfCombatP0}：生命 ${sfCombatP1} → ${sfCombatP2}，受到 ${sfCombatP3} 点伤害${sfCombatP4}`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2,p3:sfCombatP3,p4:sfCombatP4}))(`${(target)}`,`${(resolution.beforeHealth)}`,`${(resolution.afterHealth)}`,`${(resolution.appliedDamage)}`,`${(resolution.critical ? sfCombatText(locale,"/source_2c443fe2ad250295f95c8625",'（暴击）') : '')}`)
     }),
     ...recoveryResolutions.map(resolution => {
-      const capped = resolution.appliedRecovery < resolution.requestedRecovery ? '（已按上限封顶）' : ''
-      return `${combatantLabel(resolution.targetCombatantKey)}：生命 ${resolution.beforeHealth} → ${resolution.afterHealth}，恢复 ${resolution.appliedRecovery} 点${capped}`
+      const capped = resolution.appliedRecovery < resolution.requestedRecovery ? sfCombatText(locale,"/source_e8c9f4c1226779fb21529b6c",'（已按上限封顶）') : ''
+      return ((sfCombatP0,sfCombatP1,sfCombatP2,sfCombatP3,sfCombatP4)=>sfCombatText(locale,"/source_5f432291315c5267c6a2a985",`${sfCombatP0}：生命 ${sfCombatP1} → ${sfCombatP2}，恢复 ${sfCombatP3} 点${sfCombatP4}`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2,p3:sfCombatP3,p4:sfCombatP4}))(`${(combatantLabel(resolution.targetCombatantKey))}`,`${(resolution.beforeHealth)}`,`${(resolution.afterHealth)}`,`${(resolution.appliedRecovery)}`,`${(capped)}`)
     }),
     ...resourceResolutions.map(resolution => {
-      const capped = resolution.appliedRecovery < resolution.requestedRecovery ? '（已按上限封顶）' : ''
-      return `${combatantLabel(resolution.targetCombatantKey)}：技能资源 ${resolution.beforeSkillResource} → ${resolution.afterSkillResource}，恢复 ${resolution.appliedRecovery} 点${capped}`
+      const capped = resolution.appliedRecovery < resolution.requestedRecovery ? sfCombatText(locale,"/source_e8c9f4c1226779fb21529b6c",'（已按上限封顶）') : ''
+      return ((sfCombatP0,sfCombatP1,sfCombatP2,sfCombatP3,sfCombatP4)=>sfCombatText(locale,"/source_19963f6f6b274e8cd4e10bd1",`${sfCombatP0}：技能资源 ${sfCombatP1} → ${sfCombatP2}，恢复 ${sfCombatP3} 点${sfCombatP4}`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2,p3:sfCombatP3,p4:sfCombatP4}))(`${(combatantLabel(resolution.targetCombatantKey))}`,`${(resolution.beforeSkillResource)}`,`${(resolution.afterSkillResource)}`,`${(resolution.appliedRecovery)}`,`${(capped)}`)
     }),
     ...statusResolutions.map(statusOutcome),
     ...(input.authorization.expiredStatusKeys ?? []).map(statusKey => (
-      `${actorLabel}的状态“${statusDefinition(statusKey).title}”已到期`
+      ((sfCombatP0,sfCombatP1)=>sfCombatText(locale,"/source_ae4fe0fa57255ffab22c44df",`${sfCombatP0}的状态“${sfCombatP1}”已到期`,{p0:sfCombatP0,p1:sfCombatP1}))(`${(actorLabel)}`,`${(statusDefinition(statusKey).title)}`)
     )),
     ...input.payload.receipt.changes.map(change => {
       const effect = input.payload.plan.effects.find(candidate => candidate.key === change.effectKey)
         ?? fail(new SfProjectCopyText("/source_7d512d439fe36556924d3fde",'战斗变化没有对应冻结Effect'))
-      return safeEffectChangeDetail(change, effect, input.modules)
+      return safeEffectChangeDetail(change, effect, input.modules, locale)
     }),
-    defeated.length ? `${defeated.join('、')} 已被击败` : null,
+    defeated.length ? ((sfCombatP0)=>sfCombatText(locale,"/source_51f2ab0504060804e248e594",`${sfCombatP0} 已被击败`,{p0:sfCombatP0}))(`${(defeated.join(sfCombatText(locale,"/source_855440075fd36db52ef358c3",'、')))}`) : null,
   ])
   const summary = damage > 0
-    ? `${actorLabel}${actionPhrase}，对${targetLabels.join('、')}造成 ${damage} 点伤害${critical ? '，触发暴击' : ''}。`
+    ? ((sfCombatP0,sfCombatP1,sfCombatP2,sfCombatP3,sfCombatP4)=>sfCombatText(locale,"/source_59ade808df1619dfb539b6fc",`${sfCombatP0}${sfCombatP1}，对${sfCombatP2}造成 ${sfCombatP3} 点伤害${sfCombatP4}。`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2,p3:sfCombatP3,p4:sfCombatP4}))(`${(actorLabel)}`,`${(actionPhrase)}`,`${(targetLabels.join(sfCombatText(locale,"/source_855440075fd36db52ef358c3",'、')))}`,`${(damage)}`,`${(critical ? sfCombatText(locale,"/source_1f9092b73af8b56f711b39d1",'，触发暴击') : '')}`)
     : recoveryResolutions.length
-      ? `${actorLabel}${actionPhrase}，恢复 ${recoveredHealth} 点生命。`
+      ? ((sfCombatP0,sfCombatP1,sfCombatP2)=>sfCombatText(locale,"/source_39b729e64550fbfcb405d1e5",`${sfCombatP0}${sfCombatP1}，恢复 ${sfCombatP2} 点生命。`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2}))(`${(actorLabel)}`,`${(actionPhrase)}`,`${(recoveredHealth)}`)
       : resourceResolutions.length
-        ? `${actorLabel}${actionPhrase}，恢复 ${recoveredResource} 点技能资源。`
+        ? ((sfCombatP0,sfCombatP1,sfCombatP2)=>sfCombatText(locale,"/source_848732fd51b2da9ccaa2e803",`${sfCombatP0}${sfCombatP1}，恢复 ${sfCombatP2} 点技能资源。`,{p0:sfCombatP0,p1:sfCombatP1,p2:sfCombatP2}))(`${(actorLabel)}`,`${(actionPhrase)}`,`${(recoveredResource)}`)
         : statusResolutions.length
-          ? `${actorLabel}${actionPhrase}，${statusResolutions.some(resolution => ['applied', 'refreshed', 'stacked'].includes(resolution.outcome)) ? '状态效果已经结算' : '状态没有发生变化'}。`
+          ? ((p0,p1,p2)=>sfCombatText(locale,"/source_ec265101ed4e7627ca31716e",`${p0}${p1}，${p2}。`,{p0,p1,p2}))(actorLabel,actionPhrase,statusResolutions.some(resolution => ['applied', 'refreshed', 'stacked'].includes(resolution.outcome)) ? sfCombatText(locale,"/source_3ede150861f3acbddecf4f46",'状态效果已经结算') : sfCombatText(locale,"/source_8c8b085be0d374d7c6670511",'状态没有发生变化'))
     : input.authorization.actionKind === 'escape'
-      ? `${actorLabel}尝试脱离战斗。`
+      ? ((sfCombatP0)=>sfCombatText(locale,"/source_6d4f27944df4385a3559c723",`${sfCombatP0}尝试脱离战斗。`,{p0:sfCombatP0}))(`${(actorLabel)}`)
       : input.authorization.actionKind === 'item'
-        ? `${actorLabel}${actionPhrase}。`
-        : `${actorLabel}${actionPhrase}${targetLabels.length ? `，目标是${targetLabels.join('、')}` : ''}。`
+        ? ((p0,p1)=>sfCombatText(locale,"/source_3ccfff7f96a441fb564e5805",`${p0}${p1}。`,{p0,p1}))(actorLabel,actionPhrase)
+        : ((p0,p1,p2)=>sfCombatText(locale,"/source_6c3dcd2fcd5dc2de964abbc5",`${p0}${p1}${p2}。`,{p0,p1,p2}))(actorLabel,actionPhrase,targetLabels.length ? ((sfCombatP0)=>sfCombatText(locale,"/source_3d6ff2f61a6c39fa551e39f3",`，目标是${sfCombatP0}`,{p0:sfCombatP0}))(`${(targetLabels.join(sfCombatText(locale,"/source_855440075fd36db52ef358c3",'、')))}`) : '')
   return {
     id: `text-open-world-combat-log:${input.sessionId}:${input.event.sequence}`,
     eventSequence: input.event.sequence,
@@ -578,14 +586,14 @@ function logForAction(input: {
   }
 }
 
-function statusLabel(status: 'active' | 'victory' | 'defeat' | 'escaped'): string {
-  return status === 'active' ? '战斗进行中' : status === 'victory' ? '战斗胜利' : status === 'defeat' ? '战斗失败' : '已经脱离战斗'
+function statusLabel(status: 'active' | 'victory' | 'defeat' | 'escaped', locale?: LangCode): string {
+  return status === 'active' ? sfCombatText(locale,"/source_3096a4b06544d9d7a2ec2864",'战斗进行中') : status === 'victory' ? sfCombatText(locale,"/source_7c4828c731a3085a7c193bf6",'战斗胜利') : status === 'defeat' ? sfCombatText(locale,"/source_1715161c2e757e05232bbd05",'战斗失败') : sfCombatText(locale,"/source_ad334257d6e578b5af02286e",'已经脱离战斗')
 }
 
-function phaseLabel(phase: TextOpenWorldCombatRuntimeStateV1['phase']): string {
+function phaseLabel(phase: TextOpenWorldCombatRuntimeStateV1['phase'], locale?: LangCode): string {
   const labels: Record<TextOpenWorldCombatRuntimeStateV1['phase'], string> = {
-    started: '遭遇开始', 'round-start': '回合开始', 'actor-turn': '行动阶段',
-    'action-resolved': '行动结算', 'round-end': '回合结束', terminal: '战斗结束',
+    started: sfCombatText(locale,"/source_e2f0e2afc3e2d4fe6056b823",'遭遇开始'), 'round-start': sfCombatText(locale,"/source_e8ffbc807924e36ccb10b774",'回合开始'), 'actor-turn': sfCombatText(locale,"/source_e08c4f09de13f0996ca28e11",'行动阶段'),
+    'action-resolved': sfCombatText(locale,"/source_2fc97d3b748518929b324b85",'行动结算'), 'round-end': sfCombatText(locale,"/source_1283a150cc42b67b6188f72f",'回合结束'), terminal: sfCombatText(locale,"/source_626542d72c0ed3c10324d843",'战斗结束'),
   }
   return labels[phase]
 }
@@ -594,7 +602,7 @@ function combatStatuses(input: {
   combat: TextOpenWorldModernCombatRuntimeStateV1
   combatantKey: string
   modules: TextOpenWorldParsedModulesV1
-}): TextOpenWorldPlayerCombatantV1['statuses'] {
+}, locale?: LangCode): TextOpenWorldPlayerCombatantV1['statuses'] {
   const progression = input.modules.progression
   if (input.combat.version !== 2 || progression.version !== 2) return []
   const ordinal = input.combat.actorTurnOrdinalByCombatantKey[input.combatantKey]
@@ -614,10 +622,10 @@ function combatStatuses(input: {
       stacks: instance.stacks,
       remainingTurns,
       effectDetails: [
-        ...modifierDetails(definition.modifiers, instance.stacks),
+        ...modifierDetails(definition.modifiers, instance.stacks, locale),
         remainingTurns == null
-          ? '持续至本场战斗结束'
-          : `剩余 ${remainingTurns} 个自身行动`,
+          ? sfCombatText(locale,"/source_0c5b00e591b94ad8b7f5feaa",'持续至本场战斗结束')
+          : ((sfCombatP0)=>sfCombatText(locale,"/source_0d09054356317c8972773f54",`剩余 ${sfCombatP0} 个自身行动`,{p0:sfCombatP0}))(`${(remainingTurns)}`),
       ],
     }
   })
@@ -629,12 +637,14 @@ function combatStatuses(input: {
  * condition keys, hashes, random draw data, source refs or raw internal reasons.
  */
 export function projectTextOpenWorldPlayerCombatV1(input: {
+  locale?: LangCode
   sessionId: number
   projection: TextOpenWorldSessionProjectionV1 | unknown
   events: readonly ProductRuntimeEvent[]
   projectedActions: readonly TextOpenWorldActionAvailabilityV1[]
   checkpoints?: readonly ProductRuntimeCheckpoint[]
 }): TextOpenWorldPlayerCombatProjectionV1 | null {
+  const locale = input.locale
   if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const projection = parseTextOpenWorldSessionProjectionV1(input.projection)
   const combat = projection.state.combat
@@ -660,11 +670,11 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
   const readOnly = !numericResolution
   const pending = projection.protocol.pendingCommandId != null
   const compatibilityNotice = !modern
-    ? '此存档使用旧版战斗状态，只能查看遭遇与结果；不会伪造生命、回合或行动记录。'
+    ? sfCombatText(locale,"/source_49d6dd39012e5baa78cdf548",'此存档使用旧版战斗状态，只能查看遭遇与结果；不会伪造生命、回合或行动记录。')
     : modules.actions.version < 10
-      ? '此存档保留旧版回合状态，但没有冻结的四类战斗操作，只能查看。'
+      ? sfCombatText(locale,"/source_3d5d3235a02e455a07d41c4c",'此存档保留旧版回合状态，但没有冻结的四类战斗操作，只能查看。')
       : !numericResolution
-        ? '此存档没有可验证的数值结算与自动奖励证据，战斗界面以只读方式兼容。'
+        ? sfCombatText(locale,"/source_584d5699574a6cc65fac9d6c",'此存档没有可验证的数值结算与自动奖励证据，战斗界面以只读方式兼容。')
         : null
   const labels = modernCombat ? combatantLabels(modernCombat, modules) : new Map<string, string>()
   const playerName = modules.actors.player.identity.name
@@ -700,7 +710,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
         playerTurn,
         learnedSkillKeys: projection.state.player.learnedSkillKeys,
         skillResource: projection.state.player.skillResource,
-      })
+      }, locale)
       return {
         actionKey: projected.action.key,
         group,
@@ -712,7 +722,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
         cooldownTurns: skill?.cooldownTurns ?? 0,
         cooldownRemainingTurns,
         quantity: marker.payload.itemKey ? inventoryQuantities[marker.payload.itemKey] ?? 0 : null,
-        effectDetails: skillMechanicDetails({ skill, actionKind: marker.payload.kind, modules }),
+        effectDetails: skillMechanicDetails({ skill, actionKind: marker.payload.kind, modules }, locale),
         targetMode,
         validEnemyTargetKeys: targetMode === 'single-enemy'
           ? projected.validTargetKeys.filter(key => labels.has(key) && modernCombat?.enemies.some(enemy => enemy.combatantKey === key && !enemy.defeated))
@@ -763,7 +773,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
         modules,
         labels,
         playerName,
-      }))
+      }, locale))
       return
     }
     if (authorization?.kind === 'combat-transition' && currentInstanceKey && authorization.instanceKey === currentInstanceKey
@@ -773,9 +783,9 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
         id: `text-open-world-combat-log:${input.sessionId}:${terminal.event.sequence}`,
         eventSequence: terminal.event.sequence,
         round: authorization.afterRound,
-        actorLabel: '系统',
-        actionLabel: statusLabel(authorization.afterStatus),
-        summary: statusLabel(authorization.afterStatus),
+        actorLabel: sfCombatText(locale,"/source_424b80e4db01c117d0fae6ed",'系统'),
+        actionLabel: statusLabel(authorization.afterStatus, locale),
+        summary: statusLabel(authorization.afterStatus, locale),
         details: [],
         tone,
       })
@@ -785,15 +795,15 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       if (authorization.rewardKey !== encounter.rewardContractKey || terminal.payload.outcome !== 'success') fail(new SfProjectCopyText("/source_e89420014326b067c10549cb",'战斗奖励日志证据不一致'))
       const contract = modules.items.rewardContracts.find(candidate => candidate.key === authorization.rewardKey)
         ?? fail(new SfProjectCopyText("/source_d44dd504eb56dd0ce34a7913",'战斗奖励合同缺失'))
-      const items = rewardItems(terminal.payload, modules)
+      const items = rewardItems(terminal.payload, modules, locale)
       reward = { status: 'granted', title: contract.title, items, eventSequence: terminal.event.sequence }
       log.push({
         id: `text-open-world-combat-log:${input.sessionId}:${terminal.event.sequence}`,
         eventSequence: terminal.event.sequence,
         round: modernCombat?.round ?? null,
-        actorLabel: '系统',
-        actionLabel: '战斗奖励',
-        summary: '战斗奖励已按正式记录结算。',
+        actorLabel: sfCombatText(locale,"/source_424b80e4db01c117d0fae6ed",'系统'),
+        actionLabel: sfCombatText(locale,"/source_90b4a34a35fb1db4efd80e22",'战斗奖励'),
+        summary: sfCombatText(locale,"/source_56ebb4d6f7f34ce5bfec7fa3",'战斗奖励已按正式记录结算。'),
         details: items.map(item => item.label),
         tone: 'reward',
       })
@@ -808,9 +818,9 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
     if (!point && action.available) fail(new SfProjectCopyText("/source_394cf971c8591fd22d667483",'可用复活Action没有已解锁安全点'))
     return [{
       actionKey: action.action.key,
-      title: point ? `在${point.title}恢复` : action.action.label,
+      title: point ? ((sfCombatP0)=>sfCombatText(locale,"/source_f75a2da89a929c00058d71c4",`在${sfCombatP0}恢复`,{p0:sfCombatP0}))(`${(point.title)}`) : action.action.label,
       available: action.available && point != null,
-      unavailableReasons: action.available && point ? [] : ['该安全复活点尚未解锁。'],
+      unavailableReasons: action.available && point ? [] : [sfCombatText(locale,"/source_984934756ea1dec278564a1f",'该安全复活点尚未解锁。')],
     }]
   })
   const actorLabel = modernCombat?.activeCombatantKey
@@ -821,11 +831,11 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       : combat.status
   const result = combat.status === 'active' ? { status: 'none' as const, title: null, text: null }
     : combat.status === 'victory'
-      ? { status: 'victory' as const, title: '战斗胜利', text: encounter.victoryText }
+      ? { status: 'victory' as const, title: sfCombatText(locale,"/source_7c4828c731a3085a7c193bf6",'战斗胜利'), text: encounter.victoryText }
       : combat.status === 'defeat'
-        ? { status: 'defeat' as const, title: '战斗失败', text: encounter.defeatText }
-        : { status: 'escaped' as const, title: '已经脱离战斗', text: '你已经退出这场遭遇，世界状态与既有消耗仍然保留。' }
-  const battlePlayerStatuses = modernCombat ? combatStatuses({ combat: modernCombat, combatantKey: 'player', modules }) : []
+        ? { status: 'defeat' as const, title: sfCombatText(locale,"/source_1715161c2e757e05232bbd05",'战斗失败'), text: encounter.defeatText }
+        : { status: 'escaped' as const, title: sfCombatText(locale,"/source_ad334257d6e578b5af02286e",'已经脱离战斗'), text: sfCombatText(locale,"/source_b1bd4571c2808a5bf6281a61",'你已经退出这场遭遇，世界状态与既有消耗仍然保留。') }
+  const battlePlayerStatuses = modernCombat ? combatStatuses({ combat: modernCombat, combatantKey: 'player', modules }, locale) : []
   const battlePlayerStatusKeys = modernCombat?.version === 2
     ? new Set((modernCombat.statusInstancesByCombatantKey.player ?? []).map(instance => instance.statusKey))
     : new Set<string>()
@@ -852,11 +862,11 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
       description: encounter.description,
       openingText: encounter.openingText,
       recommendedLevel: encounter.recommendedLevel,
-      intensityLabel: encounter.intensity === 'boss' ? '首领战' : encounter.intensity === 'dangerous' ? '危险遭遇' : '普通遭遇',
+      intensityLabel: encounter.intensity === 'boss' ? sfCombatText(locale,"/source_9e12f4d80feec754721caca9",'首领战') : encounter.intensity === 'dangerous' ? sfCombatText(locale,"/source_41521294eaa11cb154579a21",'危险遭遇') : sfCombatText(locale,"/source_d95c19483c9bf899e264cd83",'普通遭遇'),
     },
     phase: {
-      statusLabel: statusLabel(combat.status),
-      phaseLabel: modernCombat ? phaseLabel(modernCombat.phase) : '旧版战斗记录',
+      statusLabel: statusLabel(combat.status, locale),
+      phaseLabel: modernCombat ? phaseLabel(modernCombat.phase, locale) : sfCombatText(locale,"/source_4246a4a7b9d9babc244938ce",'旧版战斗记录'),
       round: modernCombat?.round ?? null,
       actorLabel,
       playerTurn,
@@ -901,7 +911,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
         healthRatio: enemy.maximumHealth > 0 ? enemy.currentHealth / enemy.maximumHealth : 0,
         defeated: enemy.defeated,
         activeActor: modernCombat.activeCombatantKey === enemy.combatantKey,
-        statuses: combatStatuses({ combat: modernCombat, combatantKey: enemy.combatantKey, modules }),
+        statuses: combatStatuses({ combat: modernCombat, combatantKey: enemy.combatantKey, modules }, locale),
       }
     }) : [],
     actions,
@@ -911,7 +921,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
     recovery: {
       retryAvailable: combat.status === 'defeat' && life.combatRetryCheckpointIds.length > 0,
       retryUnavailableReason: combat.status !== 'defeat' ? null
-        : life.combatRetryCheckpointIds.length ? null : '没有通过校验的战前重试点；仍可读档或在已解锁安全点恢复。',
+        : life.combatRetryCheckpointIds.length ? null : sfCombatText(locale,"/source_a50ebec90c858a404cd928bb",'没有通过校验的战前重试点；仍可读档或在已解锁安全点恢复。'),
       respawnActions: combat.status === 'defeat' ? respawnActions : [],
     },
   }

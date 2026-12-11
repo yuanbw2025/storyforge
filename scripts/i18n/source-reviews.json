@@ -27118,6 +27118,48 @@
           "sha256": "ce8d52a898bd947cef7bff3598053e0dfd83466097ae40622aed86bc36c1ea23"
         }
       ]
+    },
+    {
+      "file": "src/lib/open-world/player-combat.ts",
+      "contentHash": "5c61c3d78e7235a6b2ae4d6c5ce4dae87cbe674abb29067ef8931920a68d7b33",
+      "literalHash": "3bfb2eeb90901d113191d2b08b10f2eab8f2329d057c0027ed2e83e205768b4f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact legacy enemy skill label identity comparison, used solely to recognize the original frozen generated label. No author text is translated or rewritten. The attached readonly native combat proof records this boundary.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-combat-copy-20261212.json",
+          "sha256": "f32f1c660fe7d8bd3146dcf65e17c3e4230e38c0fcfe5851f98125dcc6d3cdc3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-combat.ts",
+      "contentHash": "5c61c3d78e7235a6b2ae4d6c5ce4dae87cbe674abb29067ef8931920a68d7b33",
+      "literalHash": "cdfd0b34e4918648910bd74bb862cf6076871cdf7fb6c6571a8a5bda78e9b942",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original fragment of a verified table-bound combat display message. Current source collection and all six parameter columns are recorded in the attached proof; unrelated literals receive no exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-combat-copy-20261212.json",
+          "sha256": "f32f1c660fe7d8bd3146dcf65e17c3e4230e38c0fcfe5851f98125dcc6d3cdc3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-combat.ts",
+      "contentHash": "5c61c3d78e7235a6b2ae4d6c5ce4dae87cbe674abb29067ef8931920a68d7b33",
+      "literalHash": "08dddeac1319d6e86030da25fdd0bdb54b81e3a0edf3b5a02a4f0af7e514057c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact original fragment of a verified table-bound combat display message. Current source collection and all six parameter columns are recorded in the attached proof; unrelated literals receive no exemption.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/player-combat-copy-20261212.json",
+          "sha256": "f32f1c660fe7d8bd3146dcf65e17c3e4230e38c0fcfe5851f98125dcc6d3cdc3"
+        }
+      ]
     }
   ]
 }

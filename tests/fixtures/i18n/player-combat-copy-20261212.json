@@ -1,0 +1,175 @@
+{
+  "schema": "storyforge.i18n.player-combat-copy-integration.v1",
+  "baseCommit": "83872de72e4162856d5c3efdf14fc053db5fceba",
+  "status": "complete-within-recorded-readonly-display-chain-only",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "14af18cfbdf1cfb80970fc5d5cd3b8118e33153cc79aed68f5929d4f56b89cf7",
+    "rows": 78041,
+    "cells": 468246,
+    "newRows": 5,
+    "newCells": 30,
+    "correctedForeignCells": 15,
+    "oldCellsRetained": 468201,
+    "originalSourceCellsChanged": 0,
+    "missingTranslations": 0
+  },
+  "sourceRefresh": {
+    "files": [
+      {
+        "path": "src/lib/open-world/player-combat.ts",
+        "before": {
+          "sha256": "8bb136bdfca387d3c0b7a0763855c6aca796f9c35bd920578a3f7d86836c94f8",
+          "occurrences": 156,
+          "pending": 109,
+          "bound": 47
+        },
+        "after": {
+          "sha256": "5c61c3d78e7235a6b2ae4d6c5ce4dae87cbe674abb29067ef8931920a68d7b33",
+          "occurrences": 162,
+          "pending": 0,
+          "bound": 162
+        }
+      },
+      {
+        "path": "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
+        "before": {
+          "sha256": "6ad1f7f870a1ff348687c33b4dbda45ba71428680c1c7ac3d75292cd278dd914",
+          "occurrences": 77,
+          "pending": 0,
+          "bound": 77
+        },
+        "after": {
+          "sha256": "f8a07cb86c0adb486f364922e91191b51f220240002a32f29edab41dec77fa65",
+          "occurrences": 77,
+          "pending": 0,
+          "bound": 77
+        }
+      }
+    ],
+    "summary": {
+      "files": 26643,
+      "chineseFiles": 14707,
+      "projectFilesWithOccurrences": 2703,
+      "occurrences": 79862,
+      "newTableRows": 62268,
+      "reusedOccurrences": 51684,
+      "parseErrorFiles": 0,
+      "bindingReviewOccurrences": 22827,
+      "boundTableLookupOccurrences": 45731,
+      "boundDocumentProjectionOccurrences": 5641,
+      "boundNativePromptProjectionOccurrences": 1972,
+      "boundCanonicalPresentationOccurrences": 2426,
+      "retainedHistoricalOriginalOccurrences": 1263,
+      "sourceRowsNotInMaster": 0,
+      "sourceRowsMissingTranslationCells": 0,
+      "englishSourceOccurrences": 5828,
+      "retainedCodeTokens": 86056,
+      "localeRuleReviewTokens": 873,
+      "uncollectedHanLines": 0,
+      "uncollectedHanSpans": 0,
+      "archiveMembers": 5041,
+      "offlineOcrImages": 158,
+      "offlineOcrImagesWithHan": 61,
+      "classifiedMediaFiles": 190,
+      "mediaRequiringLocalizedResources": 44,
+      "unclassifiedMediaFiles": 0,
+      "reusedSourceReviewFiles": 181,
+      "mediaOrArchiveReviewFiles": 217
+    },
+    "wholeRepositoryRescanned": false
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62907,
+    "coveredSourceRows": 45366,
+    "unresolvedSourceRows": 17541,
+    "retainedUnusedTranslationRows": 635,
+    "sourceOccurrences": 79862,
+    "boundOccurrences": 55770,
+    "retainedOriginalOccurrences": 1265,
+    "unresolvedOccurrences": 22827,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 44,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false,
+    "observation": "Prior full repository collection plus two exact current-source replacements and checked native proof refresh; not a new whole-repository live scan."
+  },
+  "resources": [
+    {
+      "host": "app",
+      "sourceKeys": 54854,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 444777,
+      "bindingComplete": false
+    },
+    {
+      "host": "player",
+      "sourceKeys": 30248,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 273667,
+      "bindingComplete": false
+    }
+  ],
+  "sixColumnChecks": {
+    "keys": 150,
+    "locales": 6,
+    "resourceAndParameterChecks": 900,
+    "authorParameterRemainsLiteral": true
+  },
+  "checks": {
+    "targetedVitest": {
+      "passed": 6,
+      "skippedUnrelatedCheckpointLifecycle": 1,
+      "englishUsesSameExistingEventAndRewardReceipts": true
+    },
+    "applicationTypes": "passed",
+    "changedSourceAndTestLint": "passed-no-warnings",
+    "nativeSourceReconciliation": "passed-current-definitions-and-consumers",
+    "resourceProjection": "passed-no-differences",
+    "diffWhitespace": "passed",
+    "actualBrowserOrModelCalls": 0
+  },
+  "inputs": [
+    {
+      "path": "src/lib/open-world/player-combat.ts",
+      "sha256": "5c61c3d78e7235a6b2ae4d6c5ce4dae87cbe674abb29067ef8931920a68d7b33"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
+      "sha256": "f8a07cb86c0adb486f364922e91191b51f220240002a32f29edab41dec77fa65"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD4-player-combat.test.ts",
+      "sha256": "c8122a8d57b420902b977301a2901c31c877beb5337a1fe20b51485a115335a8"
+    }
+  ],
+  "boundaries": [
+    "The single existing locale setting is passed into the readonly combat view, which recomputes on language changes.",
+    "All 109 old unresolved combat captions are connected to the same master; current module has 162 verified native lookups and no unresolved fixed-text origins.",
+    "Cooldown display deduplication follows the same actual remaining-turn value; translated prose never selects eligibility.",
+    "Five whole frames replace detached resource verbs and punctuation-only concatenation; three existing foreign summary frames gain complete actor/action separation.",
+    "Canonical packages, author titles, event receipts, quantities, eligibility, targeting and persisted state are unchanged; original Chinese rendering is retained.",
+    "Only the known frozen enemy skill label receives a software display projection; author action labels remain verbatim.",
+    "No input language detection, forced output language, new work-language setting, product creation or save migration."
+  ],
+  "cleanup": {
+    "removedBytes": 117998,
+    "removed": [
+      "player-combat.before.ts",
+      "player.before.tsx"
+    ],
+    "verifiedAgainstGit": "83872de72e4162856d5c3efdf14fc053db5fceba",
+    "processUseChecked": true,
+    "receiptsAndFinalSourceRetained": true
+  },
+  "wholeProjectAccepted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false
+}

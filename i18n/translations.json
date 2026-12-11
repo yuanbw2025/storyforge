@@ -567516,11 +567516,11 @@
       "domain:project-source",
       "/source_59ade808df1619dfb539b6fc",
       "{p0}{p1}，对{p2}造成 {p3} 点伤害{p4}。",
-      "{p0}{p1}, dealing {p3} damage to {p2}{p4}.",
-      "{p0}{p1}, infligeant à {p2} des dégâts à hauteur de {p3}{p4}.",
-      "{p0}{p1} und fügt {p2} {p3} Schaden zu{p4}.",
-      "{p0}{p1}, infliggendo a {p2} danni pari a {p3}{p4}.",
-      "{p0}{p1} e inflige a {p2} una cantidad de daño igual a {p3}{p4}."
+      "{p0}: {p1}. Damage to {p2}: {p3}{p4}.",
+      "{p0} : {p1}. Dégâts infligés à {p2} : {p3}{p4}.",
+      "{p0}: {p1}. Schaden an {p2}: {p3}{p4}.",
+      "{p0}: {p1}. Danni inflitti a {p2}: {p3}{p4}.",
+      "{p0}: {p1}. Daño a {p2}: {p3}{p4}."
     ],
     [
       "domain:project-source",
@@ -567536,21 +567536,21 @@
       "domain:project-source",
       "/source_39b729e64550fbfcb405d1e5",
       "{p0}{p1}，恢复 {p2} 点生命。",
-      "{p0}{p1}. HP recovered: {p2}.",
-      "{p0}{p1}. PV récupérés : {p2}.",
-      "{p0}{p1}. Regenerierte TP: {p2}.",
-      "{p0}{p1}. PF recuperati: {p2}.",
-      "{p0}{p1}. PV recuperados: {p2}."
+      "{p0}: {p1}. HP recovered: {p2}.",
+      "{p0} : {p1}. PV récupérés : {p2}.",
+      "{p0}: {p1}. Wiederhergestellte TP: {p2}.",
+      "{p0}: {p1}. PF recuperati: {p2}.",
+      "{p0}: {p1}. PV recuperados: {p2}."
     ],
     [
       "domain:project-source",
       "/source_848732fd51b2da9ccaa2e803",
       "{p0}{p1}，恢复 {p2} 点技能资源。",
-      "{p0}{p1}, restoring skill resource points: {p2}.",
-      "{p0}{p1}, avec récupération de points de ressource de compétence : {p2}.",
-      "{p0}{p1}, dabei aufgefüllte Fertigkeitsressourcenpunkte: {p2}.",
-      "{p0}{p1}, con recupero di punti risorsa abilità: {p2}.",
-      "{p0}{p1}, con recuperación de puntos de recurso de habilidad: {p2}."
+      "{p0}: {p1}. Skill resource recovered: {p2}.",
+      "{p0} : {p1}. Ressource de compétence récupérée : {p2}.",
+      "{p0}: {p1}. Wiederhergestellte Fertigkeitsressource: {p2}.",
+      "{p0}: {p1}. Risorsa abilità recuperata: {p2}.",
+      "{p0}: {p1}. Recurso de habilidad recuperado: {p2}."
     ],
     [
       "domain:project-source",
@@ -849581,6 +849581,56 @@
       "- `docs/AI-FUNCTIONS-MANUAL.semantic.md`: Manuell verfasste semantische Anmerkungen zum generierten Verzeichnis.\n- `docs/CONSISTENCY-COVERAGE-MAP.md`: Status der Gegenbeispiele zur Konsistenz des Kanons.\n- `docs/audits/NOVEL-PROMPT-CRAFT-20260927.md`: Vergleich öffentlicher Quellen für die Prompts der Romanwerkstatt, Konzeption eigener Inhalte und Validierungsprotokolle; ersetzt weder den Produktvertrag noch die Zertifizierung der Modellqualität.\n- `docs/audits/SYSTEM-FICTION-Q01-BASELINE.md`: Eigene Q01-Beispiele für System-Fiction, Modelle und Budgets, Bewertungsanker, tatsächlich gestellte Anfragen und Abschlusskriterien. Das Dokument enthält das Versuchsprotokoll und die Nachweise, ersetzt aber weder eine literarische Beurteilung durch Menschen noch eine Plattformabnahme.\n- `docs/audits/SYSTEM-FICTION-Q02-TECHNIQUE-CARDS.md`: Sieben Kategorien von Techniken der System-Fiction, eigene Positiv- und Negativbeispiele, Zuordnung zu Phasen und Kalibrierung anhand einer kleinen Stichprobe; ersetzt keine Qualitätsabnahme durch Menschen.\n- `docs/audits/CURRENT-ARCHITECTURE-AUDIT-20260903.md`: Projektweite Prüfung der durchgängigen Architektur im aktuellen Codebaum; ersetzt weder konkrete Produktpläne noch eine Qualitätszertifizierung.\n- `docs/audits/PROJECT-QUALITY-AUDIT-20261029-ARCHIVE.md` und `docs/audits/evidence/quality-audit-20261029/original-task-plan.json`: L4-Prüfarchiv zur festen Baseline, ursprünglicher Plan mit 144 Punkten und Index der späteren Zusammenführungen zum Nachschlagen der Nachweise für das jeweilige Datum.\n- `docs/roadmap/INDEPENDENT-CREATION-PLAN-AUDIT.md`: Nachweise aus der Prüfung von Abgrenzung, gemeinsamer Grundlage und Zweigisolierung der drei Fachpläne für unabhängiges Schaffen; ersetzt diese Pläne nicht.\n- `docs/roadmap/MOTION-DRAMA-PLAN-AUDIT.md`: Nachweise zum Abgleich des Vorproduktionsplans für das Motion-Comic-Drama mit den aktuellen Branchenabläufen und zu seiner Überarbeitung.\n- `docs/audits/TEXT-OPEN-WORLD-CAPABILITY-AUDIT-20260906.md`: Momentaufnahme der Funktionsprüfung zu Beginn der Arbeiten an der textbasierten offenen Welt; dient nur als Umsetzungsnachweis. Für die aktuelle Implementierung sind Code, Tests und Funktionsbaseline maßgeblich.\n- `docs/audits/GAME-PRODUCT-LIFECYCLE-COMPLETENESS-REVIEW-20260927.md`: Die beiden Lebenszyklen des Spielprodukts, die aktuellen durchgängigen S1/S2/S3-Abläufe, bereichsübergreifende Lücken, Übernahmeentscheidungen und nachgelagerte Validierungsaufgaben. Die sieben Grundsätze sind in L0/L1/L2 eingeflossen. Dieses Dokument bleibt eine L4-Begründung und ein Prüfnachweis zur Umsetzung; es ersetzt keine übergeordneten Regeln und erklärt die Umsetzung nicht für abgeschlossen.\n- `docs/audits/AVG-PRODUCTION-RESEARCH-20261013.md`: Historische Aufarbeitung der drei AVG-Produktionsabläufe, Vergleich mit führenden fertigen Titeln, Codebaseline, professionelle Methoden, Funktionsmatrix und Bewertungsforschung. Gehört zu L4; für die Umsetzung sind nun AVG.md sowie die Fachpläne und Arbeitspaketkarten maßgeblich. Das Dokument erklärt nicht, dass die Generierungsergebnisse oder das Werk kommerziell abgenommen wurden.\n- `docs/audits/AVG-PROFESSIONAL-METHODS-20261013.md`: Interviews zu den Methoden der kreativen Leitungen von AVG-Produktionen, Beobachtungen offizieller Werbeeinzelbilder, Generierungsmethoden, Schnittstellen für Referenzbilder und Lizenzen, Entwürfe professioneller Skill-Methoden sowie eigene Positiv- und Negativbeispiele. Es handelt sich um L4-Forschung und nicht kalibrierte Vorschläge, nicht um Nachweise für registrierte Rollen, eine vollständige Untersuchung von Spielszenen, tatsächliche Generierung oder die Abnahme des Werks.\n- `docs/audits/evidence/avg-scenes-20261013/public-frame-observations.json`: Index der öffentlichen Videoquellen, Timecodes, Einzelbild-Hashes und des Beobachtungsumfangs für die oben genannte AVG-Forschung; enthält keine kommerziellen Quellbilder und ist weder ein Medienverzeichnis des Produkts noch ein Generierungsbeleg oder eine Abnahme des Werks.\n- `docs/audits/evidence/avg-final-acceptance-20261026/acceptance-receipt.json`: Liefer- und Abnahmenachweise zur abschließenden AVG-Integration mit den tatsächlichen Medien-Hashes, dem vollständigen Backup, der Wiederherstellung nach dem Produktionsstopp, den ursprünglichen Fehlern und den Ergebnissen ihrer Behebung. Dies sind L4-Nachweise; ausstehende Prüfungen bleiben offen. Der Fertigstellungsgrad des Produktdesigns, des eigenständigen Hörerlebnisses oder der künstlerischen Ausarbeitung für die kommerzielle Veröffentlichung wird dadurch nicht höher eingestuft.\n- `docs/audits/AVG-SYSTEMS-AND-MEDIA-RESEARCH-20261013.md`: Vergleich kommerzieller AVG-Mechaniken für Dialoge, Gegenstände und Beweismittel, Spielstände und optionale Interaktionen; alle Medienfamilien, Baselines für reale Referenzen, Sprachaufnahmen und automatische Konfiguration, Vertragsentwürfe und Validierungsaufgaben. Diese L4-Forschung belegt nicht, dass die dedizierten Systeme, die automatische Generierung oder die kommerzielle Abnahme abgeschlossen sind.\n- `docs/audits/evidence/avg-systems-media-20261013/official-manual-observation.json`: Index der Quellen, Hashes und des Beobachtungsumfangs für die offiziellen Abbildungen zur PS4-Steuerung von The Great Ace Attorney; enthält keine Originalbilder und ist weder ein Nachweis tatsächlicher Spielbedienung noch ein Produktabnahmebeleg.",
       "- `docs/AI-FUNCTIONS-MANUAL.semantic.md`: annotazioni semantiche redatte a mano per l’elenco generato.\n- `docs/CONSISTENCY-COVERAGE-MAP.md`: stato dei controesempi relativi alla coerenza del canone.\n- `docs/audits/NOVEL-PROMPT-CRAFT-20260927.md`: confronto tra fonti pubbliche per i prompt del Laboratorio di romanzi, progettazione di contenuti originali e registrazione delle verifiche; non sostituisce il contratto di prodotto né la certificazione della qualità dei modelli.\n- `docs/audits/SYSTEM-FICTION-Q01-BASELINE.md`: campioni originali di narrativa di sistema per Q01, modelli e budget, riferimenti per la valutazione, richieste effettive e criteri di completamento. Costituisce il protocollo e la documentazione dell’esperimento; non sostituisce la valutazione letteraria umana né l’accettazione da parte della piattaforma.\n- `docs/audits/SYSTEM-FICTION-Q02-TECHNIQUE-CARDS.md`: sette categorie di tecniche di narrativa di sistema, esempi positivi e negativi originali, associazione alle fasi e calibrazione su un piccolo campione; non sostituisce la verifica di accettazione della qualità da parte di persone.\n- `docs/audits/CURRENT-ARCHITECTURE-AUDIT-20260903.md`: verifica a livello di progetto della copertura architetturale da un capo all’altro nell’albero del codice attuale; non sostituisce i piani di prodotto specifici né la certificazione della qualità.\n- `docs/audits/PROJECT-QUALITY-AUDIT-20261029-ARCHIVE.md` e `docs/audits/evidence/quality-audit-20261029/original-task-plan.json`: archivio L4 della revisione della baseline fissa, piano originale di 144 voci e indice delle successive unioni, per risalire alle evidenze della data corrispondente.\n- `docs/roadmap/INDEPENDENT-CREATION-PLAN-AUDIT.md`: risultati della verifica dei confini, della base condivisa e dell’isolamento dei rami per i tre piani dedicati alla creazione indipendente; non sostituisce tali piani.\n- `docs/roadmap/MOTION-DRAMA-PLAN-AUDIT.md`: evidenze del confronto tra il piano di preproduzione del fumetto animato e i processi attuali del settore, con le relative revisioni.\n- `docs/audits/TEXT-OPEN-WORLD-CAPABILITY-AUDIT-20260906.md`: quadro delle funzionalità all’avvio dei lavori sul mondo aperto testuale; serve solo come evidenza dell’implementazione. Per l’implementazione attuale fanno fede il codice, i test e la baseline delle funzionalità.\n- `docs/audits/GAME-PRODUCT-LIFECYCLE-COMPLETENESS-REVIEW-20260927.md`: i due cicli di vita del prodotto di gioco, i flussi attuali S1/S2/S3 dall’inizio alla fine, le lacune trasversali, le decisioni di adozione e le attività di verifica successive. I sette principi sono stati integrati in L0/L1/L2; il documento resta una motivazione e un’evidenza L4 della verifica dell’implementazione, senza sostituire le regole di livello superiore né dichiarare completata l’implementazione.\n- `docs/audits/AVG-PRODUCTION-RESEARCH-20261013.md`: ricostruzione storica dei tre flussi di produzione AVG, confronto con i principali titoli finiti, baseline del codice, metodi professionali, matrice delle funzionalità e ricerca sulla valutazione. Il documento rientra in L4; l’implementazione passa ad AVG.md, ai piani dedicati e alle schede dei pacchetti di lavoro. Non dichiara completata l’accettazione commerciale dei risultati generati o dell’opera.\n- `docs/audits/AVG-PROFESSIONAL-METHODS-20261013.md`: interviste sui metodi dei responsabili creativi di AVG, osservazioni di fotogrammi promozionali ufficiali, metodi di generazione, interfacce per le immagini di riferimento e licenze, bozze di metodi professionali per gli Skill ed esempi positivi e negativi originali. Si tratta di ricerca L4 e di proposte non calibrate, non di prove che i ruoli siano registrati, che la ricerca sulle scene di gioco sia completa, che sia avvenuta una generazione effettiva o che l’opera sia stata accettata.\n- `docs/audits/evidence/avg-scenes-20261013/public-frame-observations.json`: indice delle fonti video pubbliche, dei codici temporali, degli hash dei fotogrammi e dell’ambito di osservazione per la ricerca AVG di cui sopra; non contiene immagini sorgente commerciali e non costituisce un inventario delle risorse multimediali del prodotto, una ricevuta di generazione o un’accettazione dell’opera.\n- `docs/audits/evidence/avg-final-acceptance-20261026/acceptance-receipt.json`: evidenze di consegna e accettazione dell’integrazione finale AVG, con gli hash effettivi delle risorse multimediali, il backup completo, il ripristino dopo l’arresto della produzione, gli errori iniziali e gli esiti delle correzioni. Sono evidenze L4; le verifiche incomplete restano in sospeso e non innalzano il grado di completamento della progettazione del prodotto, dell’esperienza di ascolto autonoma o della finitura artistica per il mercato.\n- `docs/audits/AVG-SYSTEMS-AND-MEDIA-RESEARCH-20261013.md`: confronto tra le meccaniche commerciali AVG per dialoghi, oggetti e prove, salvataggi e interazioni facoltative; tutte le famiglie di risorse multimediali, baseline per riferimenti reali, doppiaggio e configurazione automatica, bozze di contratto e attività di verifica. Questa ricerca L4 non dimostra che i sistemi dedicati, la generazione automatica o l’accettazione commerciale siano stati completati.\n- `docs/audits/evidence/avg-systems-media-20261013/official-manual-observation.json`: indice delle fonti, degli hash e dell’ambito di osservazione delle illustrazioni ufficiali dei comandi PS4 di The Great Ace Attorney; non contiene le immagini originali e non è né un resoconto di sessioni di gioco effettive né una ricevuta di accettazione del prodotto.",
       "- `docs/AI-FUNCTIONS-MANUAL.semantic.md`: anotaciones semánticas redactadas a mano para el inventario generado.\n- `docs/CONSISTENCY-COVERAGE-MAP.md`: estado de los contraejemplos de coherencia del canon.\n- `docs/audits/NOVEL-PROMPT-CRAFT-20260927.md`: comparación de fuentes públicas para los prompts del Taller de novelas, diseño de contenido original y registro de validación; no sustituye el contrato del producto ni la certificación de la calidad de los modelos.\n- `docs/audits/SYSTEM-FICTION-Q01-BASELINE.md`: muestras originales de ficción de sistema para Q01, modelos y presupuestos, referencias de evaluación, solicitudes reales y criterios de finalización. Aporta el protocolo experimental y sus evidencias, pero no sustituye la evaluación literaria humana ni la aceptación por parte de la plataforma.\n- `docs/audits/SYSTEM-FICTION-Q02-TECHNIQUE-CARDS.md`: siete categorías de técnicas de ficción de sistema, ejemplos positivos y negativos originales, correspondencia con las etapas y calibración con una muestra pequeña; no sustituye la validación de la calidad por parte de personas.\n- `docs/audits/CURRENT-ARCHITECTURE-AUDIT-20260903.md`: auditoría del proyecto que examina la cobertura de extremo a extremo de la arquitectura en el árbol de código actual; no sustituye los planes específicos del producto ni la certificación de calidad.\n- `docs/audits/PROJECT-QUALITY-AUDIT-20261029-ARCHIVE.md` y `docs/audits/evidence/quality-audit-20261029/original-task-plan.json`: archivo L4 de revisión de la línea base fija, plan original de 144 elementos e índice de fusiones posteriores, para consultar las evidencias de la fecha correspondiente.\n- `docs/roadmap/INDEPENDENT-CREATION-PLAN-AUDIT.md`: evidencias de la revisión de los límites, la base común y el aislamiento de las ramas de los tres planes específicos de creación independiente; no sustituye dichos planes.\n- `docs/roadmap/MOTION-DRAMA-PLAN-AUDIT.md`: evidencias del contraste del plan de preproducción del cómic animado con los procesos actuales del sector y de las revisiones resultantes.\n- `docs/audits/TEXT-OPEN-WORLD-CAPABILITY-AUDIT-20260906.md`: estado de las capacidades al iniciarse el trabajo en el mundo abierto de texto; solo sirve como evidencia de implementación. Para la implementación actual, prevalecen el código, las pruebas y la línea base de capacidades.\n- `docs/audits/GAME-PRODUCT-LIFECYCLE-COMPLETENESS-REVIEW-20260927.md`: los dos ciclos de vida del producto de juego, los procesos vigentes S1/S2/S3 de principio a fin, las carencias transversales, las decisiones de adopción y las tareas posteriores de validación. Los siete principios ya se han incorporado a L0/L1/L2; este documento sigue siendo una justificación y una evidencia de auditoría de implementación de nivel L4, sin sustituir reglas de nivel superior ni afirmar que la implementación esté completa.\n- `docs/audits/AVG-PRODUCTION-RESEARCH-20261013.md`: revisión histórica de los tres procesos de producción de AVG, comparación con títulos terminados de referencia, línea base del código, métodos profesionales, matriz de capacidades e investigación sobre evaluación. Pertenece a L4; la implementación pasa a regirse por AVG.md y por los planes específicos y las fichas de paquetes de trabajo. No afirma que se haya completado la aceptación comercial de los resultados generados ni de la obra.\n- `docs/audits/AVG-PROFESSIONAL-METHODS-20261013.md`: entrevistas sobre los métodos de los responsables creativos de AVG, observaciones de fotogramas promocionales oficiales, métodos de generación, interfaces de imágenes de referencia y licencias, borradores de métodos profesionales para los Skills y ejemplos positivos y negativos originales. Es investigación L4 con propuestas sin calibrar; no acredita puestos registrados, una investigación exhaustiva de las escenas de juego, una generación real ni la aceptación de la obra.\n- `docs/audits/evidence/avg-scenes-20261013/public-frame-observations.json`: índice de fuentes de vídeo públicas, códigos de tiempo, hashes de los fotogramas y alcance de las observaciones de la investigación de AVG anterior; no contiene imágenes fuente comerciales ni constituye un inventario de recursos multimedia del producto, un comprobante de generación o una aceptación de la obra.\n- `docs/audits/evidence/avg-final-acceptance-20261026/acceptance-receipt.json`: evidencias de entrega y aceptación de la integración final de AVG, con los hashes reales de los recursos multimedia, la copia de seguridad completa, la recuperación tras el cierre de producción, los fallos originales y los resultados de las correcciones. Son evidencias L4; las verificaciones incompletas siguen pendientes y no elevan el grado de acabado del diseño del producto, de la experiencia de escucha por separado ni del acabado artístico para el mercado.\n- `docs/audits/AVG-SYSTEMS-AND-MEDIA-RESEARCH-20261013.md`: comparación de mecánicas comerciales de AVG para diálogos, objetos y pruebas, partidas guardadas e interacciones opcionales; catálogo completo de familias de recursos multimedia, líneas base para referencias reales, doblaje y configuración automática, borradores de contratos y tareas de validación. Esta investigación L4 no acredita que se hayan completado los sistemas específicos, la generación automática ni la aceptación comercial.\n- `docs/audits/evidence/avg-systems-media-20261013/official-manual-observation.json`: índice de fuentes, hashes y alcance de observación de las ilustraciones oficiales de los controles para PS4 de The Great Ace Attorney; no contiene las imágenes originales y no es un registro de juego real ni un comprobante de aceptación del producto."
+    ],
+    [
+      "domain:project-source",
+      "/source_ec265101ed4e7627ca31716e",
+      "{p0}{p1}，{p2}。",
+      "{p0}: {p1}. {p2}.",
+      "{p0} : {p1}. {p2}.",
+      "{p0}: {p1}. {p2}.",
+      "{p0}: {p1}. {p2}.",
+      "{p0}: {p1}. {p2}."
+    ],
+    [
+      "domain:project-source",
+      "/source_3ccfff7f96a441fb564e5805",
+      "{p0}{p1}。",
+      "{p0}: {p1}.",
+      "{p0} : {p1}.",
+      "{p0}: {p1}.",
+      "{p0}: {p1}.",
+      "{p0}: {p1}."
+    ],
+    [
+      "domain:project-source",
+      "/source_6c3dcd2fcd5dc2de964abbc5",
+      "{p0}{p1}{p2}。",
+      "{p0}: {p1}{p2}.",
+      "{p0} : {p1}{p2}.",
+      "{p0}: {p1}{p2}.",
+      "{p0}: {p1}{p2}.",
+      "{p0}: {p1}{p2}."
+    ],
+    [
+      "domain:project-source",
+      "/source_5a5572d24eb15c67fc0e1f9b",
+      "{p0}恢复 {p1} 点",
+      "{p0} restored: {p1} points",
+      "{p0} : récupération de {p1} points",
+      "{p0}: {p1} Punkte wiederhergestellt",
+      "{p0}: recupero di {p1} punti",
+      "{p0}: recuperación de {p1} puntos"
+    ],
+    [
+      "domain:project-source",
+      "/source_b7d9c8943caee6f0bb1ba701",
+      "{p0}消耗 {p1} 点",
+      "{p0} spent: {p1} points",
+      "{p0} : consommation de {p1} points",
+      "{p0}: {p1} Punkte verbraucht",
+      "{p0}: consumo di {p1} punti",
+      "{p0}: consumo de {p1} puntos"
     ]
   ]
 }
