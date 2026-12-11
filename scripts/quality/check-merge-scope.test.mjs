@@ -8,6 +8,15 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('adventure compiler copy changes retain native interaction and public-copy boundaries without replaying production for translation-only edits', () => {
+  for (const file of ['src/lib/adventure/production-compiler.ts', 'src/lib/product-production/public-copy.ts', 'src/lib/product-production/context.ts']) {
+    const result = plan([file], present)
+    assert.ok(result.units.includes('tests/regression/R-TEXTADV-showcase-guidance.test.ts'), file)
+    assert.ok(result.units.includes('tests/regression/R-PRODUCTPROD1J-public-copy.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-TEXTADV-showcase-guidance.test.ts'))
+})
+
 test('scene revision locale handoff retains author-draft and stale-language UI checks', () => {
   for (const file of ['src/lib/open-world/catalog-author-repair.ts', 'src/lib/open-world/scene-scripts-production.ts', 'src/components/product/ProductProductionStudio.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-PRODUCTPROD1E-recovery-policy-ui.test.tsx'), file)

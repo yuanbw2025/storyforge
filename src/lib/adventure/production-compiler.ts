@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText as sfCompilerText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TextAdventureQuestScriptArtifact } from './quest-settlement'
@@ -78,6 +80,7 @@ export type TextAdventureDecisionEchoPresentationV1 = {
  * absent merely because the runtime package has not been assembled yet.
  */
 export function textAdventureDecisionEchoPresentationV1(input: {
+  locale?: LangCode
   decisionPrompt: string
   optionLabel: string
   optionCost: string
@@ -88,12 +91,12 @@ export function textAdventureDecisionEchoPresentationV1(input: {
   const cost = /[。！？]$/u.test(input.optionCost.trim())
     ? input.optionCost.trim() : `${input.optionCost.trim()}。`
   return {
-    label: `回响：${input.optionLabel}`,
-    description: `此前的决定正在改变「${input.sceneTitle}」的局面。`,
-    successText: input.authoredText ?? `来到「${input.sceneTitle}」，你先前面对“${input.decisionPrompt}”时选择“${input.optionLabel}”的后果显现。${cost}眼前的冲突“${input.sceneConflict}”因此出现了只属于这条路线的回应。`,
-    costlySuccessText: `「${input.sceneTitle}」再次让你感到“${input.optionLabel}”留下的代价。`,
-    failureText: '这段回响没有发生。',
-    unavailableText: '只有作出对应决定后，才能看见这段回响。',
+    label: ((sfCompilerP0) => sfCompilerText(input.locale, "/source_9a0ca8e6d3ff407317feac94", `回响：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(input.optionLabel)}`),
+    description: ((sfCompilerP0) => sfCompilerText(input.locale, "/source_777962d947752391db58c2d1", `此前的决定正在改变「${sfCompilerP0}」的局面。`, {p0:sfCompilerP0}))(`${(input.sceneTitle)}`),
+    successText: input.authoredText ?? ((sfCompilerP0,sfCompilerP1,sfCompilerP2,sfCompilerP3,sfCompilerP4) => sfCompilerText(input.locale, "/source_7b4297845663123e01cb167a", `来到「${sfCompilerP0}」，你先前面对“${sfCompilerP1}”时选择“${sfCompilerP2}”的后果显现。${sfCompilerP3}眼前的冲突“${sfCompilerP4}”因此出现了只属于这条路线的回应。`, {p0:sfCompilerP0,p1:sfCompilerP1,p2:sfCompilerP2,p3:sfCompilerP3,p4:sfCompilerP4}))(`${(input.sceneTitle)}`,`${(input.decisionPrompt)}`,`${(input.optionLabel)}`,`${(cost)}`,`${(input.sceneConflict)}`),
+    costlySuccessText: ((sfCompilerP0,sfCompilerP1) => sfCompilerText(input.locale, "/source_1722a35a09297a98f23dd0c6", `「${sfCompilerP0}」再次让你感到“${sfCompilerP1}”留下的代价。`, {p0:sfCompilerP0,p1:sfCompilerP1}))(`${(input.sceneTitle)}`,`${(input.optionLabel)}`),
+    failureText: sfCompilerText(input.locale, "/source_bbec318338749f792d5bb101", '这段回响没有发生。'),
+    unavailableText: sfCompilerText(input.locale, "/source_a18c20df0ce76d0e18e696f0", '只有作出对应决定后，才能看见这段回响。'),
   }
 }
 
@@ -130,14 +133,14 @@ export function compileTextAdventureInteractionV1(input: {
   const profiles: FrozenInteractionRuntimeV2['profiles'] = npcs.map((character, index) => ({
     participantKey: participantKeyForCastIndex(index), characterKey: character.key,
     name: character.name, roleLabel: character.publicIdentity,
-    voiceRules: `${character.voice}\n动机：${character.motivation}\n不得知晓：${character.forbiddenKnowledge.join('；')}`,
+    voiceRules: ((sfCompilerP0,sfCompilerP1,sfCompilerP2) => sfCompilerText(input.brief.instructionLocale, "/source_755f2385444dd2eb8de6b9f4", `${sfCompilerP0}\n动机：${sfCompilerP1}\n不得知晓：${sfCompilerP2}`, {p0:sfCompilerP0,p1:sfCompilerP1,p2:sfCompilerP2}))(`${(character.voice)}`,`${(character.motivation)}`,`${(character.forbiddenKnowledge.join('；'))}`),
     initialKnowledge: character.initialKnowledge.map((content, knowledgeIndex) => ({
       key: `knowledge.cast.${pad(index)}.${pad(knowledgeIndex)}`,
       content, visibility: 'public' as const, importance: knowledgeIndex === 0 ? 100 : 70,
     })),
     relationshipDimensions: [
-      { key: 'trust', label: '信任', minimum: -100, maximum: 100, initial: 0, largeChangeThreshold: 20 },
-      { key: 'respect', label: '尊重', minimum: -100, maximum: 100, initial: 0, largeChangeThreshold: 20 },
+      { key: 'trust', label: sfCompilerText(input.brief.instructionLocale, "/source_d1cd931be84cce03c36980c1", '信任'), minimum: -100, maximum: 100, initial: 0, largeChangeThreshold: 20 },
+      { key: 'respect', label: sfCompilerText(input.brief.instructionLocale, "/source_ede29e6ed2aee23820c68dee", '尊重'), minimum: -100, maximum: 100, initial: 0, largeChangeThreshold: 20 },
     ],
     maxMemoryEntries: Math.max(40, Math.min(240, input.brief.scale.targetPlayMinutes * 2)),
   }))
@@ -163,28 +166,28 @@ export function compileTextAdventureInteractionV1(input: {
       const profile = profiles.find(item => item.participantKey === participantKey)!
       return [{
         ruleKey: `relationship.cast.${pad(sceneIndex)}.${pad(participantIndex)}.listen`,
-        label: `倾听${profile.name}`, playerText: `请${profile.name}说清眼前局面，并尊重其知识边界。`,
+        label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_bec364d1a64411add3cda778", `倾听${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(profile.name)}`), playerText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_efd35e1253b4948324ba739c", `请${sfCompilerP0}说清眼前局面，并尊重其知识边界。`, {p0:sfCompilerP0}))(`${(profile.name)}`),
         fromParticipantKey: participantKey, toParticipantKey: 'player', dimensionKey: 'trust' as const,
-        delta: 2, reason: '玩家认真倾听并承认对方的处境。', significantEventKey: null,
+        delta: 2, reason: sfCompilerText(input.brief.instructionLocale, "/source_3336061565a92210d8e70242", '玩家认真倾听并承认对方的处境。'), significantEventKey: null,
       }, {
         ruleKey: `relationship.cast.${pad(sceneIndex)}.${pad(participantIndex)}.press`,
-        label: `追问${profile.name}`, playerText: `要求${profile.name}立即回应与当前目标直接相关的问题。`,
+        label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_03938e271b786d12a70493d5", `追问${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(profile.name)}`), playerText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_56cf97610faff30ee81cf11d", `要求${sfCompilerP0}立即回应与当前目标直接相关的问题。`, {p0:sfCompilerP0}))(`${(profile.name)}`),
         fromParticipantKey: participantKey, toParticipantKey: 'player', dimensionKey: 'respect' as const,
-        delta: -1, reason: '玩家以压力换取即时信息。', significantEventKey: null,
+        delta: -1, reason: sfCompilerText(input.brief.instructionLocale, "/source_87220dfe4ab6d71f49dfad12", '玩家以压力换取即时信息。'), significantEventKey: null,
       }]
     })
     return {
       sceneKey: `scene.${pad(sceneIndex)}`, title: node.title,
       purpose: sceneCard?.purpose ?? node.summary,
-      location: sceneCard ? `地点编号 ${sceneCard.locationOrdinal}` : `叙事场景：${node.title}`,
-      timeLabel: sceneIndex === 0 ? '故事开始时' : `主线场景 ${sceneIndex + 1}`,
+      location: sceneCard ? ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_48a319c4a9c7dda520e1e522", `地点编号 ${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(sceneCard.locationOrdinal)}`) : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_1964a9475baa5e50d00f5278", `叙事场景：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(node.title)}`),
+      timeLabel: sceneIndex === 0 ? sfCompilerText(input.brief.instructionLocale, "/source_486439db8f4515110f6b645e", '故事开始时') : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_230fd5c2557c8298b9499229", `主线场景 ${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(sceneIndex + 1)}`),
       participantKeys,
       publicKnowledgeKeys: participantKeys.flatMap(participantKey => (
         profiles.find(profile => profile.participantKey === participantKey)?.initialKnowledge.map(item => item.key) ?? []
       )),
       goals: [sceneCard?.conflict ?? node.summary, ...outgoing.map(choice => choice.text)].filter(Boolean).slice(0, 8),
-      endingConditions: outgoing.map(choice => `玩家确认选择：${choice.text}`).slice(0, 8),
-      safetyBoundaries: [...input.brief.intent.contentBoundaries, '角色不得知道其 forbiddenKnowledge 中的事实', '不替玩家决定感受或行动'],
+      endingConditions: outgoing.map(choice => ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_fdd5305bd0ae400e4efe5ca0", `玩家确认选择：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(choice.text)}`)).slice(0, 8),
+      safetyBoundaries: [...input.brief.intent.contentBoundaries, sfCompilerText(input.brief.instructionLocale, "/source_af2af5e1e58ed7395e4a61b1", '角色不得知道其 forbiddenKnowledge 中的事实'), sfCompilerText(input.brief.instructionLocale, "/source_644764ec9f79fe57c28a3b43", '不替玩家决定感受或行动')],
       relationshipRules, openingNodeKey: node.key, endingNodeKey: endingNode?.key ?? endings[0]?.key ?? null,
       maxTurns: Math.max(8, Math.min(80, Math.ceil(input.brief.scale.targetPlayMinutes / nonEndingNodes.length) * 4)),
       directorBudget: Math.max(1, Math.min(participantKeys.length * 2, 12)), order: sceneIndex,
@@ -243,7 +246,7 @@ export function compileTextAdventureModuleV2(
     location.sceneKeys.push(sceneKey)
     return {
       key: sceneKey, locationKey: location.key,
-      title: narrativeNode?.title ?? `${location.title} · 场景 ${index + 1}`,
+      title: narrativeNode?.title ?? ((sfCompilerP0,sfCompilerP1) => sfCompilerText(input.brief.instructionLocale, "/source_54883948f7dbfd6113eae9c8", `${sfCompilerP0} · 场景 ${sfCompilerP1}`, {p0:sfCompilerP0,p1:sfCompilerP1}))(`${(location.title)}`,`${(index + 1)}`),
       description: narrativeNode?.summary ?? location.description,
       actionKeys: [], tags: narrativeNode ? [`narrative:${narrativeNode.key}`] : ['exploration'],
     }
@@ -260,7 +263,7 @@ export function compileTextAdventureModuleV2(
 
   const abilities: AdventureContentV2['abilities'] = input.systems.abilities.map(item => ({ ...item, group: item.role }))
   if (!abilities.some(item => item.key === 'ability.level')) abilities.unshift({
-    key: 'ability.level', title: '等级', description: '角色的总体成长阶段。', role: 'stat', group: 'progression',
+    key: 'ability.level', title: sfCompilerText(input.brief.instructionLocale, "/source_337717173807004592120874", '等级'), description: sfCompilerText(input.brief.instructionLocale, "/source_880444df7204ee6932c55bd7", '角色的总体成长阶段。'), role: 'stat', group: 'progression',
     initial: 1, minimum: 1, maximum: 50,
   })
   const abilityKeys = new Set(abilities.map(item => item.key))
@@ -285,27 +288,27 @@ export function compileTextAdventureModuleV2(
   const objects: AdventureContentV2['objects'] = locations.map((location, index) => ({
     key: `object.journal.${pad(index)}`, locationKey: location.key,
     sceneKey: firstSceneForLocation.get(location.key) ?? null,
-    title: `${location.title}的现场记录`, description: `记录${location.description}`, tags: ['world-detail', 'journal'],
+    title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_a4e5489070a8626b7461c40a", `${sfCompilerP0}的现场记录`, {p0:sfCompilerP0}))(`${(location.title)}`), description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_c667915dfdffdfa42755becc", `记录${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(location.description)}`), tags: ['world-detail', 'journal'],
   }))
   const sourceArtifacts = input.sourceCatalog?.artifacts ?? []
   sourceArtifacts.forEach((artifact, index) => {
     const location = locations[index % locations.length]
     const itemKey = `item.world.${pad(index)}`
     items.push({
-      key: itemKey, title: artifact.name, description: artifact.description || `来自冻结世界的物品：${artifact.name}`,
+      key: itemKey, title: artifact.name, description: artifact.description || ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_35eae42387ef63f94c0998b3", `来自冻结世界的物品：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(artifact.name)}`),
       tags: ['world-artifact', `source:${artifact.resourceKey}`], stackable: false, consumable: false,
       category: 'key', equipmentSlotKey: null, modifiers: [], usableActionKey: null,
     })
     objects.push({
       key: `object.world.${pad(index)}`, locationKey: location.key,
       sceneKey: firstSceneForLocation.get(location.key) ?? null,
-      title: artifact.name, description: artifact.description || `来自冻结世界的物品：${artifact.name}`,
+      title: artifact.name, description: artifact.description || ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_35eae42387ef63f94c0998b3", `来自冻结世界的物品：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(artifact.name)}`),
       tags: ['world-artifact', `source:${artifact.resourceKey}`],
     })
   })
   if (sourceArtifacts.length === 0) items.push({
-    key: 'item.product.field-notes', title: '现场记录页',
-    description: `一页由本次冒险整理出的${locations[0].title}现场记录；它只属于当前产品，不会被当作冻结世界事实。`,
+    key: 'item.product.field-notes', title: sfCompilerText(input.brief.instructionLocale, "/source_7346c2f8fa23d8568669d464", '现场记录页'),
+    description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_a7865f3f641cb1e74737b6ef", `一页由本次冒险整理出的${sfCompilerP0}现场记录；它只属于当前产品，不会被当作冻结世界事实。`, {p0:sfCompilerP0}))(`${(locations[0].title)}`),
     tags: ['product-private', 'journal'], stackable: false, consumable: false,
     category: 'key', equipmentSlotKey: null, modifiers: [], usableActionKey: null,
   })
@@ -334,7 +337,7 @@ export function compileTextAdventureModuleV2(
   for (const decision of input.arcPlan.decisions) for (const option of decision.options) {
     if (!conditions.some(condition => condition.key === option.persistentEffectKey)) conditions.push({
       key: option.persistentEffectKey, title: option.label,
-      description: `决定代价：${option.cost}`, tags: ['narrative-decision'],
+      description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_4f002ddd52592af0224dadeb", `决定代价：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(option.cost)}`), tags: ['narrative-decision'],
     })
   }
   const mainQuest = input.mainQuestPlan.quests[0]
@@ -350,12 +353,12 @@ export function compileTextAdventureModuleV2(
   }))
   for (const objective of mainQuest.objectives) {
     conditions.push({
-      key: objectiveCompletionConditionKey(objective.key), title: `${objective.title}已完成`,
+      key: objectiveCompletionConditionKey(objective.key), title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_6a25e2975c4054d318ac4ca5", `${sfCompilerP0}已完成`, {p0:sfCompilerP0}))(`${(objective.title)}`),
       description: objective.narrativePurpose, tags: ['main-objective'],
     })
     for (const alternative of objective.alternatives) for (const effectKey of alternative.persistentEffectKeys) {
       if (!conditions.some(condition => condition.key === effectKey)) conditions.push({
-        key: effectKey, title: `${objective.title}的持久后果`,
+        key: effectKey, title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_63e3153610fcb9acd5a700da", `${sfCompilerP0}的持久后果`, {p0:sfCompilerP0}))(`${(objective.title)}`),
         description: alternative.successConsequence, tags: ['mainline-consequence'],
       })
     }
@@ -366,8 +369,8 @@ export function compileTextAdventureModuleV2(
   const mainScriptByObjective = new Map(input.questScript.mainObjectiveScripts.map(script => [script.objectiveKey, script]))
   const npcCharacters = input.cast.characters.filter(character => character.role !== 'player')
   const mainActionLabel: Record<TextAdventureQuestPlanArtifactV1['quests'][number]['objectives'][number]['alternatives'][number]['actionKind'], string> = {
-    look: '观察', move: '前往', talk: '交谈', take: '取得', give: '交付', use: '使用',
-    inspect: '检查', attempt: '尝试', rest: '休整', 'quest-action': '执行',
+    look: sfCompilerText(input.brief.instructionLocale, "/source_f262badacb76ab43faaefdb3", '观察'), move: sfCompilerText(input.brief.instructionLocale, "/source_fa96079c3b2f73415ff50926", '前往'), talk: sfCompilerText(input.brief.instructionLocale, "/source_3f5dc7fad0c0607533a3d657", '交谈'), take: sfCompilerText(input.brief.instructionLocale, "/source_03ecfee0d013719b0575b4e1", '取得'), give: sfCompilerText(input.brief.instructionLocale, "/source_030bcd64664935f70c2c3602", '交付'), use: sfCompilerText(input.brief.instructionLocale, "/source_cdfd0b34e4918648910bd74b", '使用'),
+    inspect: sfCompilerText(input.brief.instructionLocale, "/source_978e275133d14c1c4f0dc2f1", '检查'), attempt: sfCompilerText(input.brief.instructionLocale, "/source_58a823852f8a9b10d8f8f2d5", '尝试'), rest: sfCompilerText(input.brief.instructionLocale, "/source_e08574120d3b42a0ce54472f", '休整'), 'quest-action': sfCompilerText(input.brief.instructionLocale, "/source_32c8d373afe083288422a6f2", '执行'),
   }
   orderedMainObjectives.forEach((objective, objectiveIndex) => {
     const scene = sceneForArcKey.get(objective.sceneKeys[0])
@@ -394,9 +397,9 @@ export function compileTextAdventureModuleV2(
     const createsQuestItem = !settlementObjective || itemBinding?.kind === 'quest'
     if (questItemKey && createsQuestItem) {
       const useAlternative = objective.alternatives.find(alternative => alternative.actionKind === 'use')
-      const itemTitle = itemBinding?.kind === 'quest' ? itemBinding.title : `任务物品 · ${objective.title}`
+      const itemTitle = itemBinding?.kind === 'quest' ? itemBinding.title : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_d38444d26cec6a8eb1305d7a", `任务物品 · ${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(objective.title)}`)
       const itemDescription = itemBinding?.kind === 'quest' ? itemBinding.description
-        : `用于“${objective.title}”。收集后可在背包中查看，或用于对应的任务行动。`
+        : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_d5da1c3d4dcc257b0a4a4604", `用于“${sfCompilerP0}”。收集后可在背包中查看，或用于对应的任务行动。`, {p0:sfCompilerP0}))(`${(objective.title)}`)
       items.push({
         key: questItemKey,
         title: itemTitle,
@@ -414,15 +417,15 @@ export function compileTextAdventureModuleV2(
         locationKey: scene.locationKey,
         sceneKey: scene.key,
         title: itemTitle,
-        description: itemBinding?.kind === 'quest' ? itemDescription : `完成“${objective.title}”前可以取得的任务物品。`,
+        description: itemBinding?.kind === 'quest' ? itemDescription : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_fd77b74b79efd4aec3abe37d", `完成“${sfCompilerP0}”前可以取得的任务物品。`, {p0:sfCompilerP0}))(`${(objective.title)}`),
         tags: ['quest', `objective:${objective.key}`],
       })
       if (itemActionKinds.has('give') || itemActionKinds.has('use')) {
         registerAction({
           key: `action.prepare.${objective.key}`,
           kind: 'take',
-          label: settlementObjective ? `取得：${itemTitle}` : '收集任务物品',
-          description: settlementObjective ? itemDescription : `先把完成“${objective.title}”所需的物品收入背包。`,
+          label: settlementObjective ? ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_f25a8db22e689e8ef35f358d", `取得：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(itemTitle)}`) : sfCompilerText(input.brief.instructionLocale, "/source_233e8f51ba937e689a309aab", '收集任务物品'),
+          description: settlementObjective ? itemDescription : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_9d765e997887c8741e4a6931", `先把完成“${sfCompilerP0}”所需的物品收入背包。`, {p0:sfCompilerP0}))(`${(objective.title)}`),
           locationKey: scene.locationKey,
           targetKey: `object.main.${objective.key}`,
           requirements: [
@@ -439,10 +442,10 @@ export function compileTextAdventureModuleV2(
             claimKey: `claim.main.${objective.key}`,
           }],
           costlySuccessEffects: [], failureEffects: [],
-          successText: settlementObjective ? `你把${itemTitle}收进背包。` : `你把“${objective.title}”需要的任务物品收进背包。`,
-          costlySuccessText: settlementObjective ? `你取得了${itemTitle}。` : `你付出代价，取得了“${objective.title}”需要的任务物品。`,
-          failureText: settlementObjective ? `你暂时无法取得${itemTitle}。` : `你暂时无法取得“${objective.title}”需要的任务物品。`,
-          unavailableText: '该任务物品已经取得、目标尚未开放，或你不在对应场景。',
+          successText: settlementObjective ? ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_4a2c1eb133c32e408f081870", `你把${sfCompilerP0}收进背包。`, {p0:sfCompilerP0}))(`${(itemTitle)}`) : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_616cff4ed1f094fc53ea9151", `你把“${sfCompilerP0}”需要的任务物品收进背包。`, {p0:sfCompilerP0}))(`${(objective.title)}`),
+          costlySuccessText: settlementObjective ? ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_7f76e9c4cb3bbb48bc87364d", `你取得了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(itemTitle)}`) : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_19df418ea621c3ad81956b85", `你付出代价，取得了“${sfCompilerP0}”需要的任务物品。`, {p0:sfCompilerP0}))(`${(objective.title)}`),
+          failureText: settlementObjective ? ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_da3996f1c716141ec5670340", `你暂时无法取得${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(itemTitle)}`) : ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_fec8fdf1bb3a965f7b9276b5", `你暂时无法取得“${sfCompilerP0}”需要的任务物品。`, {p0:sfCompilerP0}))(`${(objective.title)}`),
+          unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_e2af1ae59c55010d17ddbb7c", '该任务物品已经取得、目标尚未开放，或你不在对应场景。'),
           repeatable: false, narrativeChoiceKey: null, interaction: null,
         }, scene.key)
       }
@@ -494,7 +497,7 @@ export function compileTextAdventureModuleV2(
       registerAction({
         key: `action.main.${alternative.key}`, kind: alternative.actionKind,
         label: `${mainActionLabel[alternative.actionKind]}：${objective.title}`,
-        description: `${objective.narrativePurpose}\n代价：${alternative.cost}`,
+        description: ((sfCompilerP0,sfCompilerP1) => sfCompilerText(input.brief.instructionLocale, "/source_6a11ac5f81f74c533f8ec36e", `${sfCompilerP0}\n代价：${sfCompilerP1}`, {p0:sfCompilerP0,p1:sfCompilerP1}))(`${(objective.narrativePurpose)}`,`${(alternative.cost)}`),
         locationKey: scene.locationKey,
         requirements: [
           { questKey: mainQuestKey, questStatus: 'active' },
@@ -524,7 +527,7 @@ export function compileTextAdventureModuleV2(
         successText: script.successText,
         costlySuccessText: script.costlySuccessText,
         failureText: script.failureForwardText,
-        unavailableText: '这项目标尚未轮到、已经完成，或当前不在对应场景。',
+        unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_2bbe1ab7dcd82112e08316d7", '这项目标尚未轮到、已经完成，或当前不在对应场景。'),
         repeatable: false, narrativeChoiceKey: null, interaction,
         targetKey: alternative.actionKind === 'move'
           ? scene.locationKey
@@ -553,14 +556,14 @@ export function compileTextAdventureModuleV2(
     const locationKey = locationForNode.get(node.key) ?? entryLocationKey
     const sceneKey = sceneForNode.get(node.key)?.key
     registerAction({
-      key: `action.look.${node.key}`, kind: 'look', label: `观察：${node.title}`,
-      description: node.summary || `重新确认${node.title}的局面。`, locationKey, targetKey: null,
+      key: `action.look.${node.key}`, kind: 'look', label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_13f1b9ab5e34ed012d9f2f66", `观察：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(node.title)}`),
+      description: node.summary || ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_799e1c07247cb5932f335556", `重新确认${sfCompilerP0}的局面。`, {p0:sfCompilerP0}))(`${(node.title)}`), locationKey, targetKey: null,
       requirements: [{ narrativePath: '__storyforge.currentNarrativeNodeKey', narrativeEquals: node.key }],
       rule: { kind: 'automatic' }, successEffects: [{ op: 'change-resource', resourceKey: clock.key, delta: 2 }],
       costlySuccessEffects: [], failureEffects: [],
       successText: input.narrative.beats.filter(beat => beat.nodeKey === node.key).map(beat => beat.text).join('\n') || node.summary,
-      costlySuccessText: `你花费更多时间理解了${node.title}。`, failureText: `你暂时没有看清${node.title}。`,
-      unavailableText: '当前无法观察。', repeatable: true, narrativeChoiceKey: null, interaction: null,
+      costlySuccessText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_20b6cc9fbf0f56fb3f4f4c2e", `你花费更多时间理解了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(node.title)}`), failureText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_b5abd4330d9a34db48ba1bb5", `你暂时没有看清${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(node.title)}`),
+      unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_3c8bd304afa39f4a2c44dc7a", '当前无法观察。'), repeatable: true, narrativeChoiceKey: null, interaction: null,
     }, sceneKey)
     outgoing.forEach((choice, choiceIndex) => {
       const targetLocationKey = locationForNode.get(choice.targetNodeKey)
@@ -568,7 +571,7 @@ export function compileTextAdventureModuleV2(
       const endingConditionKey = endingNodeKeys.has(choice.targetNodeKey)
         ? `condition.ending.${choice.targetNodeKey}` : null
       if (endingConditionKey && !conditions.some(item => item.key === endingConditionKey)) conditions.push({
-        key: endingConditionKey, title: `通往${choice.text}`, description: `玩家通过行动链选择了${choice.text}。`, tags: ['ending-route'],
+        key: endingConditionKey, title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_463aecc4a5b2c86f97ffc30c", `通往${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(choice.text)}`), description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_827493deafcafdcb34d5f04a", `玩家通过行动链选择了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(choice.text)}`), tags: ['ending-route'],
       })
       const effects: AdventureEffect[] = [
         ...(targetLocationKey ? [{ op: 'enter-location' as const, locationKey: targetLocationKey }] : []),
@@ -585,7 +588,7 @@ export function compileTextAdventureModuleV2(
       registerAction({
         key: `action.choice.${choice.choiceKey}`, kind: targetLocationKey ? 'move' : 'quest-action',
         label: conciseTextAdventureActionLabelV1(choice.text),
-        description: choice.description || `推进主线：${choice.text}`, locationKey,
+        description: choice.description || ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_7874142782277fa8d31ad901", `推进主线：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(choice.text)}`), locationKey,
         targetKey: targetLocationKey ?? null, requirements: [
           { narrativePath: '__storyforge.currentNarrativeNodeKey', narrativeEquals: choice.sourceNodeKey },
           ...mainQuest.objectives.filter(objective => objective.sceneKeys.some(sceneKey => (
@@ -599,8 +602,8 @@ export function compileTextAdventureModuleV2(
         ],
         rule: { kind: 'automatic' }, successEffects: effects, costlySuccessEffects: [], failureEffects: [],
         successText: input.narrative.beats.filter(beat => beat.nodeKey === choice.targetNodeKey).map(beat => beat.text).join('\n') || choice.description || choice.text,
-        costlySuccessText: `你付出代价后决定${choice.text}。`, failureText: `你暂时无法${choice.text}。`,
-        unavailableText: choice.unavailableReason || '当前条件不允许这个选择。', repeatable: false,
+        costlySuccessText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_b4d4f58a3584a1e780fd068e", `你付出代价后决定${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(choice.text)}`), failureText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_edfb03d9379bfe8794320700", `你暂时无法${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(choice.text)}`),
+        unavailableText: choice.unavailableReason || sfCompilerText(input.brief.instructionLocale, "/source_f4080db3325d9c09b0011111", '当前条件不允许这个选择。'), repeatable: false,
         narrativeChoiceKey: choice.choiceKey, interaction: null,
       }, sceneKey)
     })
@@ -618,6 +621,7 @@ export function compileTextAdventureModuleV2(
         fail(((sfDetailP011,sfDetailP1)=>new SfProjectCopyText("/source_c5dd9b9b18b6d177561c02da",`决定回响没有 Runtime 场景:${sfDetailP011}->${sfDetailP1}`,{p0:sfDetailP011,p1:sfDetailP1}))(sfCopyParameter(decision.key),sfCopyParameter(echoSceneKey)))
       }
       const echo = textAdventureDecisionEchoPresentationV1({
+        locale: input.brief.instructionLocale,
         decisionPrompt: decision.prompt,
         optionLabel: option.label,
         optionCost: option.cost,
@@ -686,14 +690,14 @@ export function compileTextAdventureModuleV2(
         category: bundle.bundleKind, initialStatus: bundle.bundleKind === 'side' ? 'available' : 'active', prerequisites: [],
         stages: bundle.bundleKind === 'side'
           ? [
-              { key: intakeStageKey, title: `接触：${entry.title}`, objectiveKeys: [intakeObjectiveKey] },
+              { key: intakeStageKey, title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_0c2d0a64057d4879e12d53a9", `接触：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(entry.title)}`), objectiveKeys: [intakeObjectiveKey] },
               ...compiledStages.map(({ key, title, objectiveKeys }) => ({ key, title, objectiveKeys })),
             ]
           : compiledStages.map(({ key, title, objectiveKeys }) => ({ key, title, objectiveKeys })),
         objectives: bundle.bundleKind === 'side'
           ? [
               {
-                key: intakeObjectiveKey, stageKey: intakeStageKey, title: `了解并接下：${entry.title}`,
+                key: intakeObjectiveKey, stageKey: intakeStageKey, title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_708087cc0096ceb687ceed5a", `了解并接下：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(entry.title)}`),
                 optional: false, alternativeActionKeys: [acceptActionKey],
               },
               ...compiledStages.map(({ key, stage }) => ({
@@ -714,9 +718,9 @@ export function compileTextAdventureModuleV2(
         rewardEffects, completionNodeKey: null, failureNodeKey: null,
       })
       if (bundle.bundleKind === 'side') registerAction({
-        key: acceptActionKey, kind: 'quest-action', label: `接取：${entry.title}`,
+        key: acceptActionKey, kind: 'quest-action', label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_fd4836cb7e5fa078fd33fd12", `接取：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(entry.title)}`),
         description: entry.hook.includes(intakeLocation.title)
-          ? entry.hook : `${entry.hook}\n地点：${intakeLocation.title}`,
+          ? entry.hook : ((sfCompilerP0,sfCompilerP1) => sfCompilerText(input.brief.instructionLocale, "/source_883f5e995ab099bf606db311", `${sfCompilerP0}\n地点：${sfCompilerP1}`, {p0:sfCompilerP0,p1:sfCompilerP1}))(`${(entry.hook)}`,`${(intakeLocation.title)}`),
         locationKey: intakeLocation.key, targetKey: null,
         requirements: [{ questKey, questStatus: 'available' }], rule: { kind: 'automatic' },
         successEffects: [
@@ -725,9 +729,9 @@ export function compileTextAdventureModuleV2(
           { op: 'change-resource', resourceKey: clock.key, delta: 1 },
         ],
         costlySuccessEffects: [], failureEffects: [],
-        successText: `${entry.hook}\n【系统】新任务：${entry.title}`,
-        costlySuccessText: `你接下了${entry.title}，但需要重新安排时间。`,
-        failureText: `你暂时无法接取${entry.title}。`, unavailableText: '这项支线已经接取或结束。',
+        successText: ((sfCompilerP0,sfCompilerP1) => sfCompilerText(input.brief.instructionLocale, "/source_f788d8ce847acfdb7d0dbe26", `${sfCompilerP0}\n【系统】新任务：${sfCompilerP1}`, {p0:sfCompilerP0,p1:sfCompilerP1}))(`${(entry.hook)}`,`${(entry.title)}`),
+        costlySuccessText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_1ba816071326bd19336175e4", `你接下了${sfCompilerP0}，但需要重新安排时间。`, {p0:sfCompilerP0}))(`${(entry.title)}`),
+        failureText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_8a7a3afd8e7be7fd4fa14d03", `你暂时无法接取${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(entry.title)}`), unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_8fc21ebddcf3a42cd6cbdf5f", '这项支线已经接取或结束。'),
         repeatable: false, narrativeChoiceKey: null, interaction: null,
       })
       const storyletActionKeys = bundle.bundleKind === 'side' ? [acceptActionKey] : []
@@ -744,7 +748,7 @@ export function compileTextAdventureModuleV2(
           : null
         conditions.push({
           key: conditionKey,
-          title: `${entry.title} · ${stage.title}已回应`,
+          title: ((sfCompilerP0,sfCompilerP1) => sfCompilerText(input.brief.instructionLocale, "/source_cb2e13128b15feb064e57fa6", `${sfCompilerP0} · ${sfCompilerP1}已回应`, {p0:sfCompilerP0,p1:sfCompilerP1}))(`${(entry.title)}`,`${(stage.title)}`),
           description: stage.failureText,
           tags: [bundle.bundleKind, 'quest-stage'],
         })
@@ -759,8 +763,8 @@ export function compileTextAdventureModuleV2(
         if (useItemKey) {
           items.push({
             key: useItemKey,
-            title: `任务物品 · ${stage.title}`,
-            description: `用于完成“${stage.objective}”的任务物品。`,
+            title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_d38444d26cec6a8eb1305d7a", `任务物品 · ${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(stage.title)}`),
+            description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_4559944af081008fd9ca0efb", `用于完成“${sfCompilerP0}”的任务物品。`, {p0:sfCompilerP0}))(`${(stage.objective)}`),
             tags: ['quest', bundle.bundleKind, `stage:${stage.key}`],
             stackable: false,
             consumable: false,
@@ -774,16 +778,16 @@ export function compileTextAdventureModuleV2(
             key: objectKey,
             locationKey: location.key,
             sceneKey: firstSceneForLocation.get(location.key) ?? null,
-            title: `任务物品 · ${stage.title}`,
-            description: `完成“${stage.objective}”前可以取得的任务物品。`,
+            title: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_d38444d26cec6a8eb1305d7a", `任务物品 · ${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(stage.title)}`),
+            description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_fd77b74b79efd4aec3abe37d", `完成“${sfCompilerP0}”前可以取得的任务物品。`, {p0:sfCompilerP0}))(`${(stage.objective)}`),
             tags: ['quest', bundle.bundleKind, `stage:${stage.key}`],
           })
           const prepareActionKey = `action.prepare.${bundle.bundleKind}.${entry.key}.${stage.key}`
           registerAction({
             key: prepareActionKey,
             kind: 'take',
-            label: '收集任务物品',
-            description: `把完成“${stage.objective}”所需的物品收入背包。`,
+            label: sfCompilerText(input.brief.instructionLocale, "/source_233e8f51ba937e689a309aab", '收集任务物品'),
+            description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_ceb2b947b5a203a2fb74784e", `把完成“${sfCompilerP0}”所需的物品收入背包。`, {p0:sfCompilerP0}))(`${(stage.objective)}`),
             locationKey: location.key,
             targetKey: objectKey,
             requirements: stageRequirements,
@@ -794,10 +798,10 @@ export function compileTextAdventureModuleV2(
             }],
             costlySuccessEffects: [],
             failureEffects: [],
-            successText: `你取得了完成“${stage.objective}”所需的物品。`,
-            costlySuccessText: `你付出代价后取得了完成“${stage.objective}”所需的物品。`,
-            failureText: `你暂时无法取得完成“${stage.objective}”所需的物品。`,
-            unavailableText: '该任务物品已经取得，或任务尚未进入对应阶段。',
+            successText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_d88a9e219def9756a53f158f", `你取得了完成“${sfCompilerP0}”所需的物品。`, {p0:sfCompilerP0}))(`${(stage.objective)}`),
+            costlySuccessText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_cb7170f411c00c5b9d1dbcc5", `你付出代价后取得了完成“${sfCompilerP0}”所需的物品。`, {p0:sfCompilerP0}))(`${(stage.objective)}`),
+            failureText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_f454a6750c8c949aa7fe1e9e", `你暂时无法取得完成“${sfCompilerP0}”所需的物品。`, {p0:sfCompilerP0}))(`${(stage.objective)}`),
+            unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_b2630a85d3ec478a85c62760", '该任务物品已经取得，或任务尚未进入对应阶段。'),
             repeatable: false,
             narrativeChoiceKey: null,
             interaction: null,
@@ -812,7 +816,7 @@ export function compileTextAdventureModuleV2(
         registerAction({
           key: actionKey,
           kind: stageScript.actionKind,
-          label: `${bundle.bundleKind === 'side' ? '推进' : '处理'}：${entry.title} · ${stage.title}`,
+          label: `${bundle.bundleKind === 'side' ? sfCompilerText(input.brief.instructionLocale, "/source_613bad0b175bfec467d58d0e", '推进') : sfCompilerText(input.brief.instructionLocale, "/source_dfcdbc8562e99b2416864d00", '处理')}：${entry.title} · ${stage.title}`,
           description: `${stage.objective}\n${entry.description}`,
           locationKey: location.key,
           targetKey: useItemKey,
@@ -834,7 +838,7 @@ export function compileTextAdventureModuleV2(
           successText: stageScript.successText,
           costlySuccessText: stageScript.costlySuccessText,
           failureText: stageScript.failureForwardText,
-          unavailableText: '这段内容当前尚未满足条件，或前一阶段尚未完成。',
+          unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_21fe71c1110086edff2eed37", '这段内容当前尚未满足条件，或前一阶段尚未完成。'),
           repeatable: false,
           narrativeChoiceKey: null,
           interaction: null,
@@ -855,45 +859,45 @@ export function compileTextAdventureModuleV2(
   sourceArtifacts.forEach((artifact, index) => {
     const location = locations[index % locations.length]
     registerAction({
-      key: `action.take.world.${pad(index)}`, kind: 'take', label: `取得：${artifact.name}`,
-      description: artifact.description || `把${artifact.name}收入背包。`, locationKey: location.key,
+      key: `action.take.world.${pad(index)}`, kind: 'take', label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_f25a8db22e689e8ef35f358d", `取得：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(artifact.name)}`),
+      description: artifact.description || ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_47fe83372805bf8febce1adc", `把${sfCompilerP0}收入背包。`, {p0:sfCompilerP0}))(`${(artifact.name)}`), locationKey: location.key,
       targetKey: `object.world.${pad(index)}`, requirements: [], rule: { kind: 'automatic' },
       successEffects: [{ op: 'gain-item', itemKey: `item.world.${pad(index)}`, quantity: 1, claimKey: `claim.world.${pad(index)}` }],
-      costlySuccessEffects: [], failureEffects: [], successText: `你取得了${artifact.name}。`,
-      costlySuccessText: `你付出代价后取得了${artifact.name}。`, failureText: `${artifact.name}暂时无法取得。`,
-      unavailableText: `${artifact.name}已经被取走。`, repeatable: false, narrativeChoiceKey: null, interaction: null,
+      costlySuccessEffects: [], failureEffects: [], successText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_7f76e9c4cb3bbb48bc87364d", `你取得了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(artifact.name)}`),
+      costlySuccessText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_039e736730f06359bc44d00f", `你付出代价后取得了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(artifact.name)}`), failureText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_dab48f37fa077b5c618a0cca", `${sfCompilerP0}暂时无法取得。`, {p0:sfCompilerP0}))(`${(artifact.name)}`),
+      unavailableText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_963ff6cefe0587669fe0e154", `${sfCompilerP0}已经被取走。`, {p0:sfCompilerP0}))(`${(artifact.name)}`), repeatable: false, narrativeChoiceKey: null, interaction: null,
     })
   })
   if (sourceArtifacts.length === 0) registerAction({
-    key: 'action.take.product.field-notes', kind: 'take', label: '取得：现场记录页',
-    description: `把${locations[0].title}的现场记录页收入背包。`, locationKey: entryLocationKey,
+    key: 'action.take.product.field-notes', kind: 'take', label: sfCompilerText(input.brief.instructionLocale, "/source_175fbd9269d21ddc43cf303d", '取得：现场记录页'),
+    description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_f5d9bcea43055423307f090d", `把${sfCompilerP0}的现场记录页收入背包。`, {p0:sfCompilerP0}))(`${(locations[0].title)}`), locationKey: entryLocationKey,
     targetKey: 'object.journal.001', requirements: [], rule: { kind: 'automatic' },
     successEffects: [{
       op: 'gain-item', itemKey: 'item.product.field-notes', quantity: 1,
       claimKey: 'claim.product.field-notes',
     }],
-    costlySuccessEffects: [], failureEffects: [], successText: '你把现场记录页收入了背包。',
-    costlySuccessText: '你费了些功夫才收好现场记录页。', failureText: '现场记录页暂时无法取得。',
-    unavailableText: '现场记录页已经被取走。', repeatable: false, narrativeChoiceKey: null, interaction: null,
+    costlySuccessEffects: [], failureEffects: [], successText: sfCompilerText(input.brief.instructionLocale, "/source_fb359b3e3ea6988e3189ba0b", '你把现场记录页收入了背包。'),
+    costlySuccessText: sfCompilerText(input.brief.instructionLocale, "/source_beba68a3a9dbd6ef862f73bc", '你费了些功夫才收好现场记录页。'), failureText: sfCompilerText(input.brief.instructionLocale, "/source_090cf1913ca0acb5ca081c74", '现场记录页暂时无法取得。'),
+    unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_72b5fce9f0ad4396a61e82f3", '现场记录页已经被取走。'), repeatable: false, narrativeChoiceKey: null, interaction: null,
   }, firstSceneForLocation.get(entryLocationKey))
   input.systems.starterEquipment.forEach(equipment => {
     registerAction({
-      key: `action.equip.${equipment.key}`, kind: 'use', label: `装备：${equipment.title}`,
+      key: `action.equip.${equipment.key}`, kind: 'use', label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_415243b2f8d2a0c0cbea7f1b", `装备：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(equipment.title)}`),
       description: equipment.description, locationKey: entryLocationKey, targetKey: equipment.key,
       requirements: [{ itemKey: equipment.key, itemQuantity: 1, itemState: 'carried' }], rule: { kind: 'automatic' },
       successEffects: [{ op: 'change-item-state', itemKey: equipment.key, state: 'equipped' }],
-      costlySuccessEffects: [], failureEffects: [], successText: `你装备了${equipment.title}。`,
-      costlySuccessText: `你勉强装备了${equipment.title}。`, failureText: `你暂时无法装备${equipment.title}。`,
-      unavailableText: '装备不在背包中或槽位已被占用。', repeatable: true, narrativeChoiceKey: null, interaction: null,
+      costlySuccessEffects: [], failureEffects: [], successText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_081f0f6d512f875dbbf03a24", `你装备了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(equipment.title)}`),
+      costlySuccessText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_7d5f66801dfa233d3abc76bf", `你勉强装备了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(equipment.title)}`), failureText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_3d92f0d8024c63fc4738999f", `你暂时无法装备${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(equipment.title)}`),
+      unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_219776106cbb4fb02d0c387f", '装备不在背包中或槽位已被占用。'), repeatable: true, narrativeChoiceKey: null, interaction: null,
     }, firstSceneForLocation.get(entryLocationKey))
     registerAction({
-      key: `action.unequip.${equipment.key}`, kind: 'use', label: `卸下：${equipment.title}`,
-      description: `把${equipment.title}从装备槽收回背包。`, locationKey: entryLocationKey, targetKey: equipment.key,
+      key: `action.unequip.${equipment.key}`, kind: 'use', label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_569ec9dbe97bdd8a55f138b2", `卸下：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(equipment.title)}`),
+      description: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_078a32742f5553cf105222cd", `把${sfCompilerP0}从装备槽收回背包。`, {p0:sfCompilerP0}))(`${(equipment.title)}`), locationKey: entryLocationKey, targetKey: equipment.key,
       requirements: [{ itemKey: equipment.key, itemQuantity: 1, itemState: 'equipped' }], rule: { kind: 'automatic' },
       successEffects: [{ op: 'change-item-state', itemKey: equipment.key, state: 'carried' }],
-      costlySuccessEffects: [], failureEffects: [], successText: `你卸下了${equipment.title}。`,
-      costlySuccessText: `你花了一些时间卸下${equipment.title}。`, failureText: `你暂时无法卸下${equipment.title}。`,
-      unavailableText: '装备不在背包中。', repeatable: true, narrativeChoiceKey: null, interaction: null,
+      costlySuccessEffects: [], failureEffects: [], successText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_490163a971140302497f42f9", `你卸下了${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(equipment.title)}`),
+      costlySuccessText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_608f8c2e53b66dd26f86f342", `你花了一些时间卸下${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(equipment.title)}`), failureText: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_52b3cee172400d5bd82a8f71", `你暂时无法卸下${sfCompilerP0}。`, {p0:sfCompilerP0}))(`${(equipment.title)}`),
+      unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_67d8f5b22e234919b44b68d2", '装备不在背包中。'), repeatable: true, narrativeChoiceKey: null, interaction: null,
     }, firstSceneForLocation.get(entryLocationKey))
   })
 
@@ -906,14 +910,14 @@ export function compileTextAdventureModuleV2(
     && !/^产品角色\s*\d+$/u.test(interactionProfile.name.trim())
     ? interactionProfile : null
   if (interactionScene && interactionRule && authoredInteractionProfile) registerAction({
-    key: 'action.talk.opening', kind: 'talk', label: `交谈：${authoredInteractionProfile.name}`,
-    description: '在冻结角色事实和知识边界内推进关系与当前目标。', locationKey: entryLocationKey,
+    key: 'action.talk.opening', kind: 'talk', label: ((sfCompilerP0) => sfCompilerText(input.brief.instructionLocale, "/source_36f7677e5d221fbeceacffaa", `交谈：${sfCompilerP0}`, {p0:sfCompilerP0}))(`${(authoredInteractionProfile.name)}`),
+    description: sfCompilerText(input.brief.instructionLocale, "/source_3f92a619b34e38e652058b60", '在冻结角色事实和知识边界内推进关系与当前目标。'), locationKey: entryLocationKey,
     targetKey: null, requirements: [{
       narrativePath: '__storyforge.currentNarrativeNodeKey', narrativeEquals: interactionScene.openingNodeKey,
     }], rule: { kind: 'automatic' },
     successEffects: [{ op: 'change-resource', resourceKey: clock.key, delta: 3 }], costlySuccessEffects: [], failureEffects: [],
-    successText: '这段对话留下了可回放的关系与知识证据。', costlySuccessText: '对话推进，但关系付出代价。',
-    failureText: '对方暂时拒绝继续。', unavailableText: '当前无法开始这段对话。', repeatable: true,
+    successText: sfCompilerText(input.brief.instructionLocale, "/source_20b9faefa5a66ce8a1d29e82", '这段对话留下了可回放的关系与知识证据。'), costlySuccessText: sfCompilerText(input.brief.instructionLocale, "/source_75f9f471a1a9088fd64a0e97", '对话推进，但关系付出代价。'),
+    failureText: sfCompilerText(input.brief.instructionLocale, "/source_c76702a215157437905fa70b", '对方暂时拒绝继续。'), unavailableText: sfCompilerText(input.brief.instructionLocale, "/source_03887f58014aa49fc11d338d", '当前无法开始这段对话。'), repeatable: true,
     narrativeChoiceKey: null, interaction: {
       participantKey: authoredInteractionProfile.participantKey, sceneKey: interactionScene.sceneKey, ruleKey: interactionRule.ruleKey,
     },
@@ -947,7 +951,7 @@ export function compileTextAdventureModuleV2(
       levelAbilityKey: 'ability.level', experienceResourceKey: experience.key,
       skillPointResourceKey: skillPoints.key, experienceThresholds,
     },
-    clock: { resourceKey: clock.key, dayLengthMinutes: 1440, startLabel: '冒险开始' },
+    clock: { resourceKey: clock.key, dayLengthMinutes: 1440, startLabel: sfCompilerText(input.brief.instructionLocale, "/source_ce6df1f09ffd7098a3578dda", '冒险开始') },
     storylets, endings,
     media: { mode: contract.media.mode, fallback: 'text-only', assetKeys: [] },
   })

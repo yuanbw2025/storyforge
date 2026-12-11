@@ -1152,6 +1152,7 @@ export async function readTextAdventureQualityInputsV1(input: AssembleContextInp
           const sceneCard = sceneCardByKey.get(value)
           if (!sceneCard) return []
           const presentation = textAdventureDecisionEchoPresentationV1({
+            locale: input.locale,
             decisionPrompt: contextText(decision.prompt, 100),
             optionLabel: contextText(option.label, 90),
             optionCost: contextText(option.cost, 90),

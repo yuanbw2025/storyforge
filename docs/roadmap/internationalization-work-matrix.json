@@ -14656,6 +14656,48 @@
         "No full source census rerun. Current exact hashes are recorded here; no pending roles are removed.",
         "Final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
       ]
+    },
+    "latestTextAdventureCompilerCopy": {
+      "id": "text-adventure-compiler-copy-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "proof": "tests/fixtures/i18n/text-adventure-compiler-copy-20261212.json",
+      "fixedReads": 124,
+      "resourceKeys": 117,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "checks": {
+        "distinctVitest": 5,
+        "sharedFormalPipelineAndEnglishCompilerQualityRead": 1,
+        "echoBoundary": 1,
+        "publicCopyBoundaries": 2,
+        "interactionDisclosure": 1,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 702,
+        "translationControls": 620,
+        "strictAppTypeDiagnostics": 0,
+        "extendedHistoricTestTypes": "Not rerun or claimed; this change uses the repository tsconfig.json application gate.",
+        "lintWarnings": 0,
+        "sourceUnreviewedAddedLiterals": 0,
+        "canonicalProfilesPassed": 4,
+        "appKeys": 54615,
+        "playerKeys": 30238,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0,
+        "evidence": "Actual shared formal text-adventure fixture and runtime parse; one in-memory English compile and one registered English quality read from the same accepted source. Machine action/effect/identity and author input equality checked. No per-language production replay."
+      },
+      "sourceIndex": {
+        "snapshotHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+        "occurrences": 79139,
+        "bound": 44716,
+        "pendingRoles": 24449
+      },
+      "remaining": [
+        "The shared context reader still has 66 existing fixed-text roles to integrate; this patch only synchronizes its echo call.",
+        "Other product defaults/full instructions and actual readers, source roles, clients/player, 42 media items, 874 language-rule markers and whole-project acceptance remain incomplete.",
+        "The final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+      ]
     }
   }
 }

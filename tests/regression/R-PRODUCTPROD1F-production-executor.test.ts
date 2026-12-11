@@ -1,4 +1,5 @@
 import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { readTextAdventureQualityInputsV1 } from '../../src/lib/product-production/context'
 import { productProductionText } from '../../src/i18n/product-production'
 import { textRevisionRecoveryPreservesVisualContractV1, verifiedTextRevisionVisualCarryTaskKeysV1 } from '../../src/lib/product-production/text-content-revision-authority'
 import { installReferenceExtensionRules } from '../helpers/extension-rule-pack'
@@ -93,6 +94,7 @@ import {
 import { analyzeTextAdventureRouteQualityV1 } from '../../src/lib/adventure/quality-analysis'
 import {
   compileTextAdventureModuleV2,
+  compileTextAdventureInteractionV1,
   type TextAdventureProductionCompilerInputV1,
   conciseTextAdventureActionLabelV1,
   textAdventureDecisionEchoPresentationV1,
@@ -1690,12 +1692,13 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     )).toBe('取得：观潮台：停摆的测潮钟与三枚碎镜 · 贴近观潮台的裂纹镜片…')
   })
 
-  it('决定回响在审查投影与运行编译之间复用同一份玩家可见文案', () => {
-    const echo = textAdventureDecisionEchoPresentationV1({
+  it('决定回响在审查投影与运行编译之间复用同一份玩家可见文案', async () => {
+    const input = {
       decisionPrompt: '是否公开失踪者名单', optionLabel: '先保护仍在岛上的家属',
       optionCost: '你暂时失去公开证词的机会', sceneTitle: '回声议事厅',
       sceneConflict: '守灯人要求你解释为何隐去名单',
-    })
+    }
+    const original = JSON.stringify(input), echo = textAdventureDecisionEchoPresentationV1(input)
     expect(echo).toEqual(expect.objectContaining({
       label: '回响：先保护仍在岛上的家属',
       description: '此前的决定正在改变「回声议事厅」的局面。',
@@ -1703,6 +1706,21 @@ describe('R-PRODUCTPROD-1F · provider JSON response normalization', () => {
     }))
     expect(echo.successText).toContain('你先前面对“是否公开失踪者名单”')
     expect(echo.successText).toContain('眼前的冲突“守灯人要求你解释为何隐去名单”')
+    await prepareProjectCopyLocale('en')
+    const native = textAdventureDecisionEchoPresentationV1({ ...input, locale: 'en' })
+    expect(native.label).toContain(input.optionLabel)
+    expect(native.label.replace(input.optionLabel, '')).not.toMatch(/\p{Script=Han}/u)
+    expect(native.failureText).not.toMatch(/\p{Script=Han}/u)
+    expect(native.unavailableText).not.toMatch(/\p{Script=Han}/u)
+    let frame = native.successText
+    for (const value of Object.values(input)) {
+      expect(native.successText).toContain(value)
+      frame = frame.replace(value, '')
+    }
+    expect(frame).not.toMatch(/\p{Script=Han}/u)
+    const authoredText = 'Author 原回响 {keep} / texte libre 😀'
+    expect(textAdventureDecisionEchoPresentationV1({ ...input, locale: 'en', authoredText }).successText).toBe(authoredText)
+    expect(JSON.stringify(input)).toBe(original)
   })
 
   it('失踪导师场景返修只画主角，并把导师限制为遗留物表达', () => {
@@ -8796,6 +8814,56 @@ describe('R-PRODUCTPROD-1F · configured formal production executor', () => {
         ambientEvents: payload('content.adventure-ambient-events'),
         sourceCatalog: { artifacts: [{ resourceKey: 'artifact:bell-key', name: '原调音钥匙', description: '冻结来源中的唯一钥匙。' }] },
       } as TextAdventureProductionCompilerInputV1
+      await prepareProjectCopyLocale('en')
+      const originalCompilation = JSON.stringify(compilation)
+      const nativeInput = structuredClone(compilation)
+      nativeInput.brief.instructionLocale = 'en'
+      nativeInput.interaction = compileTextAdventureInteractionV1(nativeInput)
+      const baseline = compileTextAdventureModuleV2(compilation), native = compileTextAdventureModuleV2(nativeInput)
+      expect(native.abilities.find(item => item.key === 'ability.level')!.title).not.toMatch(/\p{Script=Han}/u)
+      expect(native.clock.startLabel).not.toMatch(/\p{Script=Han}/u)
+      expect(native.scenes.map(scene => ({ key: scene.key, title: scene.title })))
+        .toEqual(baseline.scenes.map(scene => ({ key: scene.key, title: scene.title })))
+      expect(native.actions.map(action => ({
+        key: action.key, kind: action.kind, locationKey: action.locationKey, targetKey: action.targetKey,
+        requirements: action.requirements, rule: action.rule, successEffects: action.successEffects,
+        costlySuccessEffects: action.costlySuccessEffects, failureEffects: action.failureEffects,
+        repeatable: action.repeatable, narrativeChoiceKey: action.narrativeChoiceKey, interaction: action.interaction,
+      }))).toEqual(baseline.actions.map(action => ({
+        key: action.key, kind: action.kind, locationKey: action.locationKey, targetKey: action.targetKey,
+        requirements: action.requirements, rule: action.rule, successEffects: action.successEffects,
+        costlySuccessEffects: action.costlySuccessEffects, failureEffects: action.failureEffects,
+        repeatable: action.repeatable, narrativeChoiceKey: action.narrativeChoiceKey, interaction: action.interaction,
+      })))
+      expect(native.initialInventory).toEqual(baseline.initialInventory)
+      const nativeInteractionProfiles = (interaction: TextAdventureProductionCompilerInputV1['interaction']) => interaction.profiles.map(profile => ({
+        participantKey: profile.participantKey, characterKey: profile.characterKey, name: profile.name,
+        roleLabel: profile.roleLabel, initialKnowledge: profile.initialKnowledge, maxMemoryEntries: profile.maxMemoryEntries,
+        dimensions: profile.relationshipDimensions.map(dimension => ({
+          key: dimension.key, minimum: dimension.minimum, maximum: dimension.maximum,
+          initial: dimension.initial, largeChangeThreshold: dimension.largeChangeThreshold,
+        })),
+      }))
+      expect(nativeInteractionProfiles(nativeInput.interaction)).toEqual(nativeInteractionProfiles(compilation.interaction))
+      for (const profile of nativeInput.interaction.profiles) {
+        expect(profile.relationshipDimensions.map(dimension => dimension.label).join(' ')).not.toMatch(/\p{Script=Han}/u)
+        const character = nativeInput.cast.characters.find(row => row.key === profile.characterKey)!
+        expect(profile.name).toBe(character.name)
+        for (const value of [character.voice, character.motivation, ...character.forbiddenKnowledge]) expect(profile.voiceRules).toContain(value)
+      }
+      expect(JSON.stringify(compilation)).toBe(originalCompilation)
+      const nativeQuality = JSON.parse(await readTextAdventureQualityInputsV1({
+        scope: owned.scope, projectId: owned.scope.projectId, productProductionId: owned.productionId,
+        productBuildId: build.id!, productProductionTaskKey: 'content.adventure-quality-review.structure',
+        productArtifactKeys: reviewArtifacts.map(artifact => artifact.artifactKey), locale: 'en',
+      })) as { graphFacts: { echoTextDictionary: string[]; decisionChoiceBindings: Array<{
+        decisionKey: string; options: Array<{ optionKey: string; echoes: Array<{ actionKey: string; labelTextRef: number }> }>
+      }> } }
+      const nativeBinding = nativeQuality.graphFacts.decisionChoiceBindings[0]!.options[0]!.echoes[0]!
+      const nativeAction = native.actions.find(action => action.key === nativeBinding.actionKey)!
+      const nativeLabel = nativeQuality.graphFacts.echoTextDictionary[nativeBinding.labelTextRef]!
+      expect(nativeLabel).toContain(compilation.arcPlan.decisions[0]!.options[0]!.label)
+      expect(nativeAction.label).toBe(conciseTextAdventureActionLabelV1(nativeLabel))
       const echoedOption = compilation.arcPlan.decisions[0].options[0]
       for (const sceneKey of echoedOption.echoSceneKeys) {
         const action = runtimePackage.adventure!.actions.find(action => action.key ===

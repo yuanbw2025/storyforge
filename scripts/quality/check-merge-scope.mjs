@@ -288,6 +288,9 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-OPEN-WORLD3-production-model-protocol.test.ts')
   }
   if (paths.includes('src/lib/open-world/scene-scripts-production.ts')) units.push('tests/regression/R-OPEN-WORLD-G4-11A-scene-model-disclosure.test.ts')
+  if (paths.some(path => ['src/lib/adventure/production-compiler.ts', 'src/lib/product-production/public-copy.ts', 'src/lib/product-production/context.ts'].includes(path))) {
+    units.push('tests/regression/R-TEXTADV-showcase-guidance.test.ts', 'tests/regression/R-PRODUCTPROD1J-public-copy.test.ts')
+  }
   if (paths.some(path => ['src/lib/open-world/catalog-author-repair.ts', 'src/lib/open-world/scene-scripts-production.ts', 'src/components/product/ProductProductionStudio.tsx'].includes(path))) {
     units.push('tests/regression/R-PRODUCTPROD1E-recovery-policy-ui.test.tsx')
   }
