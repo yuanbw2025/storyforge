@@ -80,6 +80,10 @@ type ScriptedTableChange =
   | { kind: 'gm-narration'; actionSequence: number; narration: { source: 'human'; text: string } | { source: 'rules' } }
   | { kind: 'gm-clue'; clueKey: string; actorKey: string; visibility: 'private' | 'party' }
   | { kind: 'gm-rest'; rest: 'short-rest' | 'long-rest' }
+  | { kind: 'gm-campaign-start'; title?: string }
+  | { kind: 'gm-campaign-complete'; sessionKey: string; publicSupplement?: string;
+    memory?: { audience: 'party' | 'gm-only'; summary: string } | { audience: 'actor'; actorKey: string; summary: string } }
+  | { kind: 'gm-campaign-roster'; actorKey: string; status: 'active' | 'reserve' | 'retired'; reason: string }
   | { kind: 'inventory'; operation: { kind: 'grant'; definitionRef: string; recipient: string }
     | { kind: 'transfer'; instanceId: string; recipient: string }
     | { kind: 'use' | 'equip' | 'unequip' | 'attune' | 'repair' | 'damage' | 'remove'; instanceId: string } }

@@ -80,8 +80,8 @@ import {
   readTtrpgSessionParticipantsV2,
 } from "../../lib/ttrpg/participants";
 import {
-  createTtrpgAutomaticSessionRecapsV2,
   createTtrpgViewerProjectionV1,
+  planTtrpgSessionRecapCommitV2,
   type TtrpgViewerProjectionV1,
   type TtrpgViewerRoleV1,
 } from "../../lib/ttrpg/viewer-projection";
@@ -5280,18 +5280,16 @@ export default function TtrpgCampaignGuide(props: {
                           const version = await readProductRuntimeStateVersion(
                             props.session.id!,
                           );
-                          const automaticRecaps =
-                            createTtrpgAutomaticSessionRecapsV2({
-                              state: props.state,
-                              campaign,
-                              rulePack,
-                              sessionKey: activeCampaignSession.sessionKey,
-                              participantKeys:
-                                activeCampaignSession.participantKeys,
-                            });
-                          const publicSummary = automaticRecaps.publicSummary;
-                          const authorSupplement =
-                            campaignSessionSummary.trim();
+                          const recap = planTtrpgSessionRecapCommitV2({
+                            state: props.state,
+                            campaign,
+                            rulePack,
+                            sessionKey: activeCampaignSession.sessionKey,
+                            participantKeys: activeCampaignSession.participantKeys,
+                            completionSequence: version.sequence + 1,
+                            publicSupplement: campaignSessionSummary,
+                            memory: { summary: campaignMemorySummary, audience: campaignMemoryAudience },
+                          });
                           await completeTtrpgCampaignSessionV2({
                             sessionId: props.session.id!,
                             commandId: commandId(
@@ -5303,32 +5301,7 @@ export default function TtrpgCampaignGuide(props: {
                             baseSequence: version.sequence,
                             baseStateHash: version.stateHash,
                             sessionKey: activeCampaignSession.sessionKey,
-                            summary: authorSupplement
-                              ? `${publicSummary}\n主持补充：${authorSupplement}`.slice(
-                                  0,
-                                  20_000,
-                                )
-                              : publicSummary,
-                            memories: [
-                              ...automaticRecaps.memories,
-                              ...(campaignMemorySummary.trim()
-                                ? [
-                                    {
-                                      memoryKey: `memory.${activeCampaignSession.sessionKey}.${version.sequence + 1}`,
-                                      subjectKey:
-                                        campaignMemoryAudience.startsWith(
-                                          "actor:",
-                                        )
-                                          ? campaignMemoryAudience.slice(
-                                              "actor:".length,
-                                            )
-                                          : product.campaignKey,
-                                      summary: campaignMemorySummary.trim(),
-                                      audience: campaignMemoryAudience,
-                                    },
-                                  ]
-                                : []),
-                            ],
+                            ...recap,
                             gmKey: "gm",
                           });
                           setCampaignSessionSummary("");

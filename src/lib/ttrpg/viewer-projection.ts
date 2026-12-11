@@ -616,13 +616,13 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
       {
         memoryKey: `memory.${input.sessionKey}.auto.party`,
         subjectKey: product.campaignKey,
-        summary: publicSummary,
+        summary: publicSummary.slice(0, 4_000),
         audience: "party",
       },
       {
         memoryKey: `memory.${input.sessionKey}.auto.gm`,
         subjectKey: product.campaignKey,
-        summary: gmSummary,
+        summary: gmSummary.slice(0, 4_000),
         audience: "gm-only",
       },
       ...input.participantKeys.map(characterKey => ({
@@ -631,11 +631,30 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
         summary: summarizeTtrpgSessionFactRecapV2(createTtrpgViewerProjectionV1({
           state: input.state, campaign: input.campaign, rulePack: input.rulePack,
           role: "player", actorKey: characterKey,
-        }).recap),
+        }).recap).slice(0, 4_000),
         audience: `actor:${characterKey}` as const,
       })),
     ],
   };
+}
+
+export function planTtrpgSessionRecapCommitV2(input: Parameters<typeof createTtrpgAutomaticSessionRecapsV2>[0] & {
+  completionSequence: number;
+  publicSupplement?: string;
+  memory?: Pick<TtrpgViewerProjectionV1["continuity"]["memories"][number], "summary" | "audience">;
+}) {
+  const automatic = createTtrpgAutomaticSessionRecapsV2(input);
+  const supplement = input.publicSupplement?.trim();
+  const summary = supplement ? `${automatic.publicSummary}\n主持补充：${supplement}`.slice(0, 20_000) : automatic.publicSummary;
+  const memories = [...automatic.memories];
+  const manual = input.memory?.summary.trim();
+  if (input.memory && manual) {
+    const { audience } = input.memory;
+    memories.push({ memoryKey: `memory.${input.sessionKey}.${input.completionSequence}`,
+      subjectKey: audience.startsWith("actor:") ? audience.slice("actor:".length) : input.campaign.campaignKey,
+      summary: manual, audience });
+  }
+  return { summary, memories };
 }
 
 function fail(message: string): never {

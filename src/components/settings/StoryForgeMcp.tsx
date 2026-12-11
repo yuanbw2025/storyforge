@@ -3433,6 +3433,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'gm-narration': approval.ttrpgScripted.narrationSource === 'human' ? ['提交真人叙述', 'Submit the human narration'] : ['使用规则旁白', 'Use narration from the rule result'],
         'gm-clue': ['按所选范围披露线索', 'Disclose the clue to the selected audience'],
         'gm-rest': ['为已确认的队伍完成规则化休息', 'Complete the rules-defined party rest'],
+        'gm-campaign-start': ['宣布长期战役本场开始', 'Start this campaign session'],
+        'gm-campaign-complete': ['结束本场并保存下列公开回顾', 'Complete this session and save the public recap below'],
+        'gm-campaign-roster': ['调整下场的活动角色编组', 'Change the roster for the next session'],
         inventory: approval.ttrpgScripted.inventoryAction ? ({ grant: ['授予物品', 'Grant the item'], transfer: ['转移物品', 'Transfer the item'],
           use: ['使用一次', 'Use the item once'], equip: ['装备', 'Equip the item'], unequip: ['卸下装备', 'Unequip the item'],
           attune: ['绑定物品', 'Attune to the item'], repair: ['修理一点耐久', 'Repair one point of durability'],
@@ -3446,6 +3449,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
         'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
       {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
+      {approval.ttrpgScripted.action === 'gm-campaign-start' && <p>{approval.ttrpgScripted.characters?.join('、')}</p>}
       {approval.ttrpgScripted.audience && <p>{({ 'gm-only': ['仅自己与主持可见', 'Visible only to you and the host'],
         'clue-recipient': ['仅指定玩家和主持可见', 'Visible to the selected player and the host'],
         party: ['全队可见', 'Visible to the party'] })[approval.ttrpgScripted.audience][zh ? 0 : 1]}</p>}
@@ -3460,6 +3464,11 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           ? (zh ? '允许' : 'Allowed') : (zh ? '需主持确认' : 'Host confirmation required')}</p>
       </div>}
       {approval.ttrpgScripted.text && <p className="max-h-40 overflow-auto whitespace-pre-wrap">{approval.ttrpgScripted.text}</p>}
+      {approval.ttrpgScripted.campaignMemory && <div className="max-h-40 overflow-auto rounded bg-bg-base p-2">
+        <p>{({ actor: zh ? `仅角色 ${approval.ttrpgScripted.campaignMemory.name}` : `Only ${approval.ttrpgScripted.campaignMemory.name}`,
+          'gm-only': zh ? '仅主持回忆' : 'Host-only memory', party: zh ? '全队回忆' : 'Party memory' })[approval.ttrpgScripted.campaignMemory.audience]}</p>
+        <p className="whitespace-pre-wrap">{approval.ttrpgScripted.campaignMemory.summary}</p>
+      </div>}
     </div>}
     {approval.ttrpgOpen && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.ttrpgOpen.title} · #{approval.ttrpgOpen.baseSequence}</p>

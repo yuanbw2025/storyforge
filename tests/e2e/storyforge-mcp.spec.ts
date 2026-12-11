@@ -28675,6 +28675,12 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
     const scene = await approve(await change('open-frozen-scripted-first-scene', host, { kind: 'scene-open', sceneKey: table.openingSceneKey }))
     expect(scene.result).toMatchObject({ eventType: 'ttrpg.scene.opened', scene: { sceneKey: table.openingSceneKey } })
     table = await loadTable()
+    expect((await change('player-cannot-start-native-campaign-session', playAs(first), { kind: 'gm-campaign-start' })).state).toBe('not_available')
+    const campaignStarted = await approve(await change('start-exact-first-campaign-session', owner, { kind: 'gm-campaign-start', title: '调查潮门的第一场' }))
+    expect(campaignStarted.result).toMatchObject({ eventType: 'ttrpg.campaign.session.started', campaign: { activeSessionKey: 'session.1',
+      session: { sessionKey: 'session.1', title: '调查潮门的第一场', participantKeys: expect.arrayContaining(fixture.characters) } } })
+    table = await loadTable()
+    expect((await change('refuse-duplicate-active-campaign-session', host, { kind: 'gm-campaign-start' })).state).toBe('conflict')
     const hostView = await read('disclose-actual-host', host)
     expect(JSON.stringify(hostView.view.actors)).toContain(privateGoal)
     const active = table.seats.find(row => row.actorKey === hostView.view.turn.activeActorKey)!
@@ -28831,6 +28837,34 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
         actionSequence: pending.actionSequence, actionReceiptKey: pending.actionReceiptKey, response: 'decline', audience: 'party' }))
       table = await loadTable()
     }
+    const reserve = { kind: 'gm-campaign-roster', actorKey: other.actorKey, status: 'reserve', reason: '下一场由他留守灯塔。' } as const
+    expect((await change('cannot-move-native-roster-mid-session', host, reserve)).state).toBe('conflict')
+    const personalMemory = '这段跨场记忆只留给当前角色。'
+    const completeRequest = await change('save-exact-native-campaign-recap', host, { kind: 'gm-campaign-complete', sessionKey: 'session.1',
+      publicSupplement: '大家在灯塔会合。', memory: { audience: 'actor', actorKey: active.actorKey, summary: personalMemory } })
+    const completed = await approve(completeRequest)
+    expect(completed.result).toMatchObject({ eventType: 'ttrpg.campaign.session.completed', campaign: { activeSessionKey: null,
+      session: { sessionKey: 'session.1', status: 'completed', summary: expect.stringContaining('大家在灯塔会合。') },
+      memories: expect.arrayContaining([expect.objectContaining({ audience: `actor:${active.actorKey}`, summary: personalMemory }),
+        expect.objectContaining({ audience: 'party' }), expect.objectContaining({ audience: 'gm-only' })]) } })
+    table = await loadTable()
+    expect((await read('read-only-personal-campaign-memory', playAs(active))).view.continuity.memories).toContainEqual(expect.objectContaining({ summary: personalMemory }))
+    expect(JSON.stringify(await read('hide-campaign-memory-from-other-seat', playAs(other)))).not.toContain(personalMemory)
+    const rotated = await approve(await change('put-confirmed-role-on-native-reserve', host, reserve))
+    expect(rotated.result).toMatchObject({ eventType: 'ttrpg.campaign.roster.changed', roster: { characterKey: other.actorKey, status: 'reserve' } })
+    table = await loadTable()
+    await simulateMcpReplyLoss(page, completeRequest.operationId!)
+    expect((await waitForOperation(client, completeRequest.operationId!, 'committed')).result).toMatchObject({
+      eventSequence: completed.result?.eventSequence, campaign: completed.result?.campaign, head: table.head,
+    })
+    const nextSession = await approve(await change('start-campaign-with-confirmed-active-roster', host, { kind: 'gm-campaign-start' }))
+    expect(nextSession.result).toMatchObject({ campaign: { session: { sessionKey: 'session.2', title: '第 2 场', participantKeys: [active.actorKey] } } })
+    table = await loadTable()
+    await approve(await change('finish-second-native-campaign-session', host, { kind: 'gm-campaign-complete', sessionKey: 'session.2' }))
+    table = await loadTable()
+    const reinstated = await approve(await change('rejoin-originally-confirmed-player', host, { ...reserve, status: 'active' }))
+    expect(reinstated.result).toMatchObject({ roster: { characterKey: other.actorKey, status: 'active' } })
+    table = await loadTable()
     const moved = await approve(await change('move-to-next-scripted-scene', host, { kind: 'scene-open', sceneKey: 'crossroads' }))
     expect(moved.result).toMatchObject({ eventType: 'ttrpg.scene.opened', scene: { sceneKey: 'crossroads' },
       checkpoint: { throughSequence: table.head.baseSequence, checkpointHash: table.head.baseStateHash } })
@@ -28850,6 +28884,7 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
       privateClue: privateClue.result, shared: shared.result, recoveredClue: recoveredClue.result, rested: rested.result,
       narrated: narrated.result, fallback: fallback.result,
       granted: granted.result, transferred: transferred.result, removed: removed.result,
+      campaignStarted: campaignStarted.result, completed: completed.result, rotated: rotated.result, nextSession: nextSession.result, reinstated: reinstated.result,
     }) })
   } finally { await client.close() }
 })

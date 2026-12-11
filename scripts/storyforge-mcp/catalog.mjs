@@ -522,6 +522,14 @@ const scriptedTableChange = z.discriminatedUnion('kind', [
   ]) }),
   z.strictObject({ kind: z.literal('gm-clue'), clueKey: tabletopCoordinate, actorKey: tabletopCoordinate, visibility: z.enum(['private', 'party']) }),
   z.strictObject({ kind: z.literal('gm-rest'), rest: z.enum(['short-rest', 'long-rest']) }),
+  z.strictObject({ kind: z.literal('gm-campaign-start'), title: z.string().trim().max(300).optional() }),
+  z.strictObject({ kind: z.literal('gm-campaign-complete'), sessionKey: tabletopCoordinate, publicSupplement: z.string().trim().max(20_000).optional(),
+    memory: z.union([
+      z.strictObject({ audience: z.enum(['party', 'gm-only']), summary: z.string().trim().min(1).max(4000) }),
+      z.strictObject({ audience: z.literal('actor'), actorKey: tabletopCoordinate, summary: z.string().trim().min(1).max(4000) }),
+    ]).optional() }),
+  z.strictObject({ kind: z.literal('gm-campaign-roster'), actorKey: tabletopCoordinate,
+    status: z.enum(['active', 'reserve', 'retired']), reason: z.string().trim().min(1).max(2000) }),
   z.strictObject({ kind: z.literal('inventory'), operation: z.union([
     z.strictObject({ kind: z.literal('grant'), definitionRef: tabletopCoordinate, recipient: tabletopCoordinate }),
     z.strictObject({ kind: z.literal('transfer'), instanceId: tabletopCoordinate, recipient: tabletopCoordinate }),
@@ -4351,7 +4359,7 @@ const registry = Object.freeze({
     'After author confirmation, read the native projection for the author’s host panel, selected human seat, or public spectator. Includes applicable actions and route choices at the exact saved revision.',
     { requestKey, ...scriptedTableHead, viewer: z.union([scriptedHumanSeat, z.strictObject({ role: z.enum(['owner', 'spectator']) })]) }, { readOnlyHint: true }),
   storyforge_ttrpg_scripted_table_change: tool(author, 'Perform a native scripted tabletop operation',
-    'Ask for an exact table setup, human seat decision, or native host panel operation such as narration, authorized clues, party rest, and inventory. Returns the native commit receipt and seat-visible outcome.',
+    'Ask for an exact table setup, human seat decision, or native host panel operation such as narration, clues, inventory, rests, and campaign sessions. Returns the native commit receipt and seat-visible outcome.',
     { requestKey, ...scriptedTableHead, seat: z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('owner') })]),
       change: scriptedTableChange }, { destructiveHint: false }),
   storyforge_ttrpg_scripted_kp_generate: tool(author, 'Request one native scripted KP narration candidate',
