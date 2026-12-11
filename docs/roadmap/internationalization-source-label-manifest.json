@@ -3,7 +3,7 @@
   "sources": [
     {
       "path": "src/lib/registry/context-sources.ts",
-      "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+      "sha256": "53571e8ad6fdf417d7cb128e3e972e6e2507119fe0116cefc2e0c57201b81935"
     },
     {
       "path": "src/i18n/registered-context.ts",
@@ -13,7 +13,7 @@
   "generatorHash": "4f3db8e45adee8a6ed93b2565173abd6ad79457d00e26486220459f25269ac81",
   "runtime": {
     "path": "src/i18n/registered-source-labels.generated.ts",
-    "sha256": "fc1e2808f904694ef3ce4cbb964e40cc8da1cea6ce4ad0f0909a8c67f7168859"
+    "sha256": "5a28f9d59931ae8d278323814a05532d6f57491c49107a97bf5347e5a4706be1"
   },
   "entries": [
     {
@@ -1835,12 +1835,27 @@
       "resourceSourceHash": "c2f38c851ad57a36ea1d53c8ba638f3b6b0f72aeda8c2b7341270a5ac7dcee06"
     },
     {
+      "sourceKey": "longformDraftPredecessors",
+      "sourceHash": "a26bee0edf4bbf0fc6a95e95f34bff92b72ddde09ef7b36e01da9f1e284a258c",
+      "origin": {
+        "start": 229287,
+        "end": 229302,
+        "line": 3351,
+        "textHash": "56cc16a3fab979344d0863d100ef4d0c69ef498eb2dfbed7555f665095e76a37"
+      },
+      "key": "/source_56cc16a3fab979344d0863d1",
+      "reference": [
+        "domain:project-source",
+        "/source_56cc16a3fab979344d0863d1"
+      ]
+    },
+    {
       "sourceKey": "documentImportCodexCategories",
       "sourceHash": "74d1279387df55b4d6a7b1f05a650418a9b7988f62949e89696ec9e06babf009",
       "origin": {
-        "start": 229291,
-        "end": 229306,
-        "line": 3351,
+        "start": 229653,
+        "end": 229668,
+        "line": 3361,
         "textHash": "77a047baf1f44f57bf29872b35f9c694e07951d4ab4322b2f3740381d522f58d"
       },
       "key": "/source_91bc5e6934e9da6839063288",
@@ -1853,9 +1868,9 @@
       "sourceKey": "codexExtractionProgressV2",
       "sourceHash": "6f3faf9673df25bca32a5b18ae324562b9df011b67c24f343ea4f019cb360e32",
       "origin": {
-        "start": 230780,
-        "end": 230804,
-        "line": 3376,
+        "start": 231142,
+        "end": 231166,
+        "line": 3386,
         "textHash": "7cb58f5deead12ae6b6f8c6a0b81c74f6f98a17a1b8b57566c5a0042dfc3c7a8"
       },
       "key": "/source_ec45ebe27b8e2ad47dabb6ac",
@@ -1868,9 +1883,9 @@
       "sourceKey": "codexExtractionBaseline",
       "sourceHash": "a56ed6add9b5da0b91b20ece182bffef05628e6e9a6060c12201843531ee130f",
       "origin": {
-        "start": 231320,
-        "end": 231339,
-        "line": 3386,
+        "start": 231682,
+        "end": 231701,
+        "line": 3396,
         "textHash": "73df06f58e17b3594c8404215cfb606568064f3c569d08c642b103c3416b2848"
       },
       "key": "/source_39e19d913e25537661d65d30",
@@ -1883,9 +1898,9 @@
       "sourceKey": "historyAgentBaseline",
       "sourceHash": "68bd119553a00b459dcf775c4bbfd3098fd3cc43ed05a80c95c85a9a3b7a32cd",
       "origin": {
-        "start": 231858,
-        "end": 231875,
-        "line": 3404,
+        "start": 232220,
+        "end": 232237,
+        "line": 3414,
         "textHash": "ba4f22303eb3cfe5441ecbb254db90e7aa76ec3cbf8cd0086a6c80ee9bed7c9f"
       },
       "existingReader": true,
@@ -1900,9 +1915,9 @@
       "sourceKey": "referenceAnalysisPrivateChunk",
       "sourceHash": "0ae1247a48f8d8ffa6f60574c25163314ca324828c29a9004b9550169201584a",
       "origin": {
-        "start": 232677,
-        "end": 232692,
-        "line": 3427,
+        "start": 233039,
+        "end": 233054,
+        "line": 3437,
         "textHash": "0bcdc79c7a02b21272959a9df38081686efa00c12b6ca962bbc762bc2a4fcca7"
       },
       "key": "/source_fb2c56baf3c9dfe4e5736789",
@@ -1915,9 +1930,9 @@
       "sourceKey": "referenceDerivedBaseline",
       "sourceHash": "029d1a3cefde4b8f8cbac6aa9d14b60f8c5dfd9ad5a194b98184da3da8fa63c9",
       "origin": {
-        "start": 233444,
-        "end": 233465,
-        "line": 3445,
+        "start": 233806,
+        "end": 233827,
+        "line": 3455,
         "textHash": "39e4597180ee60aaa41070ba45c77b90c4b4134b605451de1b1fda12d3d51af7"
       },
       "key": "/source_9b2f8f99d12e373ec86ab511",
@@ -1930,9 +1945,9 @@
       "sourceKey": "styleLearningBaseline",
       "sourceHash": "6db616f0f11867202fe93cc906a95ca5b7ee3862a4a0645765308208e9945aac",
       "origin": {
-        "start": 234234,
-        "end": 234246,
-        "line": 3467,
+        "start": 234596,
+        "end": 234608,
+        "line": 3477,
         "textHash": "5712c21141b9a167306cc37936b2c6632443f039629bb57780f97a7f95d7958f"
       },
       "existingReader": true,
@@ -1947,9 +1962,9 @@
       "sourceKey": "priorOutlineCandidate",
       "sourceHash": "9a73c6d9d90265a7c18f0e55055753b430ff4890ccdec10e8f6c9378f1727bb6",
       "origin": {
-        "start": 234656,
-        "end": 234668,
-        "line": 3482,
+        "start": 235018,
+        "end": 235030,
+        "line": 3492,
         "textHash": "17597644bd7d4270019f8e8ce04ac1e2528b5f5204ed486869782917300bb4a5"
       },
       "key": "/source_7ce72f96651b5318a8a324e4",
@@ -1962,9 +1977,9 @@
       "sourceKey": "chapterContent",
       "sourceHash": "568645d6e7a1212efe25fa35882ccbb41666cdc3cc854f7a0af5e0b559f6150b",
       "origin": {
-        "start": 234965,
-        "end": 234971,
-        "line": 3493,
+        "start": 235327,
+        "end": 235333,
+        "line": 3503,
         "textHash": "825a37d0fe31c86c925a31e7efcc592e31181633571cfc5954898faac086129e"
       },
       "key": "/source_e28fdf09bb85455ecccf32d0",
@@ -1977,9 +1992,9 @@
       "sourceKey": "cultivationProgressExtractionBaseline",
       "sourceHash": "1132ad53479cc1f08d153c0f8cec2e459b6a5e604256ebdf4849626f36da16bb",
       "origin": {
-        "start": 235438,
-        "end": 235461,
-        "line": 3507,
+        "start": 235800,
+        "end": 235823,
+        "line": 3517,
         "textHash": "89510410d43535da102d4c4f33df757c09e032d86e304865bf3643678c5c7257"
       },
       "key": "/source_4a6cfa8e09b887422756f28b",
@@ -1992,9 +2007,9 @@
       "sourceKey": "contextMemo",
       "sourceHash": "0e69f2d0ad3e769cba5eaef2cf58d6ffb67c073d2ffd2fa0d18f106baebe0611",
       "origin": {
-        "start": 235875,
-        "end": 235882,
-        "line": 3523,
+        "start": 236237,
+        "end": 236244,
+        "line": 3533,
         "textHash": "6d0fe26f97a40209191f9f0ce0e55f1a68ada660f3973cf463f06c37d52ec778"
       },
       "key": "/source_e37a7ad9cd2aaecef3eb0ef4",
@@ -2007,9 +2022,9 @@
       "sourceKey": "chapterOutline",
       "sourceHash": "7ede9feafc4d7dd8a0e296facc4ebb78c97086e63cc56c10b82e871e799d9ce7",
       "origin": {
-        "start": 236075,
-        "end": 236083,
-        "line": 3532,
+        "start": 236437,
+        "end": 236445,
+        "line": 3542,
         "textHash": "6b904d49b3e1b99aa2fe823dcecede3d68bcb116ef92e275a34b9d5a62d8db0a"
       },
       "existingReader": true,
@@ -2024,9 +2039,9 @@
       "sourceKey": "adjacentChapterOutlines",
       "sourceHash": "78596b4a7c3794fea454d40bc12b2e608d8d8d5babb4bdeffdb2a5f106863241",
       "origin": {
-        "start": 236446,
-        "end": 236452,
-        "line": 3543,
+        "start": 236808,
+        "end": 236814,
+        "line": 3553,
         "textHash": "314c05b2091d8f0eaf172bf02c441e087acb34647b91f3027d6535176f7556ea"
       },
       "existingReader": true,
@@ -2041,9 +2056,9 @@
       "sourceKey": "existingVolumeOutlines",
       "sourceHash": "a47acfbd00ff8b66f16e7d7f6f30814d6f86673a049c4a7a92e72284cff0d8be",
       "origin": {
-        "start": 236807,
-        "end": 236814,
-        "line": 3554,
+        "start": 237169,
+        "end": 237176,
+        "line": 3564,
         "textHash": "621851f86e18162d5f7d929087041049b81bcef32adddb2c91b77a3d9d5ae397"
       },
       "existingReader": true,
@@ -2058,9 +2073,9 @@
       "sourceKey": "outlineSummaries",
       "sourceHash": "c89022e7855d4c1f391e51918e9977ec899579ea5dfea464687b9cb6199c015a",
       "origin": {
-        "start": 237082,
-        "end": 237095,
-        "line": 3563,
+        "start": 237444,
+        "end": 237457,
+        "line": 3573,
         "textHash": "e133a644b30ba3074abfcd018a06338b1913558cdbd75addbcbc6dba500b499c"
       },
       "existingReader": true,
@@ -2075,9 +2090,9 @@
       "sourceKey": "writtenChapters",
       "sourceHash": "5b3de8eed51b92cf60c62ddc65aed1e53c0a977e89a2d2b3193e93883111ab97",
       "origin": {
-        "start": 237428,
-        "end": 237442,
-        "line": 3573,
+        "start": 237790,
+        "end": 237804,
+        "line": 3583,
         "textHash": "d9dc25d749b82c52c9f77d8b66a872672e07e2ee16619ee306cdadbef27cbc4b"
       },
       "existingReader": true,
@@ -2092,9 +2107,9 @@
       "sourceKey": "writtenChapterProgress",
       "sourceHash": "27839f1744423dec6b454898e8bb5e3130cbac0058b0c4bbb7f75433abf33160",
       "origin": {
-        "start": 237781,
-        "end": 237791,
-        "line": 3583,
+        "start": 238143,
+        "end": 238153,
+        "line": 3593,
         "textHash": "aee0d6fd59035df4c833becc1927d0fd7c92e79afa5a0a6576bcb075829c6d81"
       },
       "existingReader": true,
@@ -2109,9 +2124,9 @@
       "sourceKey": "currentFacts",
       "sourceHash": "216fbde1123a08892d748e9efd2e1030a9574a672833269f6ab07d685201feca",
       "origin": {
-        "start": 238155,
-        "end": 238171,
-        "line": 3594,
+        "start": 238517,
+        "end": 238533,
+        "line": 3604,
         "textHash": "1da3a6700386fdc835329b7ca2026534e4a04eb61708495f3814b04c07d6dc43"
       },
       "existingReader": true,
@@ -2126,9 +2141,9 @@
       "sourceKey": "canonAssertions",
       "sourceHash": "73b183bf730340cede197be4a626777a429800e12ca34ed39979a9a231ebd2a6",
       "origin": {
-        "start": 238494,
-        "end": 238509,
-        "line": 3604,
+        "start": 238856,
+        "end": 238871,
+        "line": 3614,
         "textHash": "34496d5a89ea4ca4d4bd9352eaffae5f7df438661e4e7f9072053188f2f94879"
       },
       "existingReader": true,
@@ -2143,9 +2158,9 @@
       "sourceKey": "constitutionScanSources",
       "sourceHash": "f6eb03d93426f8c5c796d596f80fa9e2e2213f5befc65a6d4e863411083a104f",
       "origin": {
-        "start": 239934,
-        "end": 239946,
-        "line": 3633,
+        "start": 240296,
+        "end": 240308,
+        "line": 3643,
         "textHash": "8940e92fe9887152cb71a15a273611817a0f323d7fd66327eda1c440d18ca67f"
       },
       "existingReader": true,
@@ -2160,9 +2175,9 @@
       "sourceKey": "characterKnowledge",
       "sourceHash": "1d67ce394aff536ca943088d3bf5e8975e00c48e263cf271a8595e2a53db84bb",
       "origin": {
-        "start": 240196,
-        "end": 240212,
-        "line": 3643,
+        "start": 240558,
+        "end": 240574,
+        "line": 3653,
         "textHash": "1ded6f7908c11a6adb15c0cd823c263c13587dc085074e44827369f0b8a6eae9"
       },
       "existingReader": true,
@@ -2177,9 +2192,9 @@
       "sourceKey": "retrievedPassages",
       "sourceHash": "4d8409718175cb555928f8ad46a910c6d7911d0cb62299abf29b4d749f7970ee",
       "origin": {
-        "start": 240754,
-        "end": 240773,
-        "line": 3662,
+        "start": 241116,
+        "end": 241135,
+        "line": 3672,
         "textHash": "2ac44cc818e4129851e6eef972d22b7da60d68bca402251ba7ca5fb07026c14f"
       },
       "existingReader": true,
@@ -2194,9 +2209,9 @@
       "sourceKey": "consistencyReport",
       "sourceHash": "0ca6957e35bfd728337677652b8d5bd968d570d783f330104588f46955522b97",
       "origin": {
-        "start": 241124,
-        "end": 241131,
-        "line": 3672,
+        "start": 241486,
+        "end": 241493,
+        "line": 3682,
         "textHash": "2b98aa3d03ab555b6702d846dcd58b87daab19942c9338b7d79ad64a9f5d7c33"
       },
       "key": "/source_2b7ee478383061fc789e95f6",
@@ -2209,9 +2224,9 @@
       "sourceKey": "consistencyDossier",
       "sourceHash": "601fd00ed6f677c9726d6f2ccc0b48fec444cd1e744acc59173116430315fb2a",
       "origin": {
-        "start": 241634,
-        "end": 241643,
-        "line": 3686,
+        "start": 241996,
+        "end": 242005,
+        "line": 3696,
         "textHash": "26846777a1fe0388c6a91fb870af09bd6221aea44913018f1ce40ecc724a6658"
       },
       "existingReader": true,
@@ -2226,9 +2241,9 @@
       "sourceKey": "detailedOutline",
       "sourceHash": "0f781a423caef4443f5a82451537c537b97539d62e9943bef04828326928ac04",
       "origin": {
-        "start": 242464,
-        "end": 242476,
-        "line": 3710,
+        "start": 242826,
+        "end": 242838,
+        "line": 3720,
         "textHash": "963bab8180006387f54a93cf39e3c0b702e673563d98c15a8e9deff474162c4b"
       },
       "existingReader": true,
@@ -2243,9 +2258,9 @@
       "sourceKey": "previousChapterEnding",
       "sourceHash": "206ea09ae11e2c84011ef2a0d574b37361a7824285f107e51a195f6343a05344",
       "origin": {
-        "start": 242810,
-        "end": 242822,
-        "line": 3720,
+        "start": 243172,
+        "end": 243184,
+        "line": 3730,
         "textHash": "a45f6bff66953cbe13a589b0db4e1259328f535b76cae9c53c6361440c8e05f2"
       },
       "existingReader": true,
@@ -2260,9 +2275,9 @@
       "sourceKey": "chapterContinuityHandoff",
       "sourceHash": "976e186bb1f24f1e50fb7fa8e4d8360d6aaf210210e4d80503fe6764b1cd82b5",
       "origin": {
-        "start": 243348,
-        "end": 243361,
-        "line": 3732,
+        "start": 243710,
+        "end": 243723,
+        "line": 3742,
         "textHash": "18c876e8da3484dd25fc3fb97234117cd1ed83d471cd50b62d420657fdeb5d3c"
       },
       "existingReader": true,
@@ -2277,9 +2292,9 @@
       "sourceKey": "previousPlanReconciliation",
       "sourceHash": "7d047accafb239df819f8a4860dd5b0d34c0fc0d251b84501df99b2cefbe786d",
       "origin": {
-        "start": 243681,
-        "end": 243691,
-        "line": 3744,
+        "start": 244043,
+        "end": 244053,
+        "line": 3754,
         "textHash": "ddfd207f88d2b798804ab1f457ff81ad10e97e22c603cd1697c63b685ced6acd"
       },
       "existingReader": true,
@@ -2294,9 +2309,9 @@
       "sourceKey": "recentChapterSummaries",
       "sourceHash": "36ea898c5719ddd5986414aaaafb4cd7915713f31233fd4e256cc1e8e2653d85",
       "origin": {
-        "start": 244018,
-        "end": 244031,
-        "line": 3756,
+        "start": 244380,
+        "end": 244393,
+        "line": 3766,
         "textHash": "7a158e283a414899948ec0f7561f40c8c2b4f33347db6fc6f52bbf5c9189125f"
       },
       "existingReader": true,
@@ -2311,9 +2326,9 @@
       "sourceKey": "worldviewFieldBaselineV2",
       "sourceHash": "a6a7c9fb5a731ca6be379a9efad458920c67b8f31e1baba3e0768c759d84bfb6",
       "origin": {
-        "start": 244324,
-        "end": 244338,
-        "line": 3766,
+        "start": 244686,
+        "end": 244700,
+        "line": 3776,
         "textHash": "1c95399479b8b6802d578dc363779c4984d4a6fe077c48a8915fb2b19055ae29"
       },
       "key": "/source_f61b004943e0d79467091aab",
@@ -2326,9 +2341,9 @@
       "sourceKey": "worldviewFieldContextV2",
       "sourceHash": "5a5e06e119d2b3415cafa5d6556e9ae30470ba6fb141d062ec396a1d245da8b6",
       "origin": {
-        "start": 244994,
-        "end": 245010,
-        "line": 3777,
+        "start": 245356,
+        "end": 245372,
+        "line": 3787,
         "textHash": "edcd61e9b84a33ff81e8b2fa290b1d8f5aaf56bdada115cb607abc361d2273fb"
       },
       "key": "/source_c560099b646deac521b63ed5",
@@ -2341,9 +2356,9 @@
       "sourceKey": "worldview",
       "sourceHash": "565e3e832dfde1f73c327b7080cd8e0ae1d468e4abf058ede784826f3a262465",
       "origin": {
-        "start": 245429,
-        "end": 245434,
-        "line": 3786,
+        "start": 245791,
+        "end": 245796,
+        "line": 3796,
         "textHash": "dc08b79120fa142b6a1757c6dc74efc1a1d7c93bd60b61fc9b77bd7429696af2"
       },
       "existingReader": true,
@@ -2358,9 +2373,9 @@
       "sourceKey": "geography",
       "sourceHash": "8ea746c72dc707454e380b5afb6efb2029f48c83793188ea5cc6d4578a0631c5",
       "origin": {
-        "start": 245866,
-        "end": 245872,
-        "line": 3799,
+        "start": 246228,
+        "end": 246234,
+        "line": 3809,
         "textHash": "4040501abc4648d9b8a94b1dea86ce3ca7541e6396db5d2cf3877946d05b6cc2"
       },
       "key": "/source_841e2b9583a8617d076bd700",
@@ -2373,9 +2388,9 @@
       "sourceKey": "storyCore",
       "sourceHash": "b580bd2e6e3e3ccc3a9a9c35f876e23b61dfb193087d595df50180fe494593dc",
       "origin": {
-        "start": 246139,
-        "end": 246145,
-        "line": 3809,
+        "start": 246501,
+        "end": 246507,
+        "line": 3819,
         "textHash": "957e90891e5db711160f572b3a00281b7d159f94f77590224ee701014669ee96"
       },
       "existingReader": true,
@@ -2390,9 +2405,9 @@
       "sourceKey": "activeNarrativeBlueprint",
       "sourceHash": "140f824c17eef669e466c4aab170a641b6aece20f5d15a0d5703b5586a914d74",
       "origin": {
-        "start": 246538,
-        "end": 246548,
-        "line": 3821,
+        "start": 246900,
+        "end": 246910,
+        "line": 3831,
         "textHash": "9d428d06b81960b0cdc421d9c2ac91b79b72710bf785946696f4281fbba54550"
       },
       "existingReader": true,
@@ -2407,9 +2422,9 @@
       "sourceKey": "characterDrivenPlan",
       "sourceHash": "8a9d45e0515a52da41fb6dae31ef804dc15f160bf0f10fd100afde63d22d3920",
       "origin": {
-        "start": 246757,
-        "end": 246765,
-        "line": 3831,
+        "start": 247119,
+        "end": 247127,
+        "line": 3841,
         "textHash": "fb97f92b999f1e3b1a025cf8c914a5735b730654cf737b185683e5976cde73d6"
       },
       "existingReader": true,
@@ -2424,9 +2439,9 @@
       "sourceKey": "powerSystem",
       "sourceHash": "424d20a2de702e73441efb0ba7b09071ded4fb9aca28c58f76456996eb84adbe",
       "origin": {
-        "start": 247087,
-        "end": 247098,
-        "line": 3846,
+        "start": 247449,
+        "end": 247460,
+        "line": 3856,
         "textHash": "2f2dad053ee251e006425be5c35c80d93705cd6dc9005492401e6c3341d9becd"
       },
       "existingReader": true,
@@ -2441,9 +2456,9 @@
       "sourceKey": "codex",
       "sourceHash": "a80b1c020d36a626ac799c823c1e08813c0c84ebba3c2a45de4a84c6a962bc7e",
       "origin": {
-        "start": 247781,
-        "end": 247787,
-        "line": 3864,
+        "start": 248143,
+        "end": 248149,
+        "line": 3874,
         "textHash": "e350d0fa11af7a1abaf2a4c98702b61951a6ca4ca99a53cbb6d8235cc9391dbc"
       },
       "key": "/source_887ff71385492dc5e9c38b10",
@@ -2456,9 +2471,9 @@
       "sourceKey": "characters",
       "sourceHash": "cccd4b7b4272f6adf68494d24bdad40e2c615fdd6cf154631db07a52ebe21d00",
       "origin": {
-        "start": 248078,
-        "end": 248084,
-        "line": 3874,
+        "start": 248440,
+        "end": 248446,
+        "line": 3884,
         "textHash": "e9589f55a2908aaced631e4df544251c1b0926b982f547ce60b1be72d9b6e6b5"
       },
       "existingReader": true,
@@ -2473,9 +2488,9 @@
       "sourceKey": "targetCharacter",
       "sourceHash": "5f06713b08ba9df8aff633d7612d0beb642e66dbea46ebde194699a2c79de518",
       "origin": {
-        "start": 248411,
-        "end": 248423,
-        "line": 3884,
+        "start": 248773,
+        "end": 248785,
+        "line": 3894,
         "textHash": "825991a3415ce2072f32dd90accd8c3605ab60fdeaa21338520c298ad2ec5a9f"
       },
       "existingReader": true,
@@ -2490,9 +2505,9 @@
       "sourceKey": "creativeRules",
       "sourceHash": "13c0fdf92e5ddf4701c7ddcc303c7576d66abf9f45d7f70a7f247684bdadd445",
       "origin": {
-        "start": 248698,
-        "end": 248704,
-        "line": 3896,
+        "start": 249060,
+        "end": 249066,
+        "line": 3906,
         "textHash": "5b85b669808a9a24fb09902975fe75e5f8b136b93f8ad607ab050aa85461dc37"
       },
       "existingReader": true,
@@ -2507,9 +2522,9 @@
       "sourceKey": "worldRules",
       "sourceHash": "3242baae02bf71b5f6b9533057a5dbbea6a95014e059412cff2be40a910739a1",
       "origin": {
-        "start": 248990,
-        "end": 248999,
-        "line": 3905,
+        "start": 249352,
+        "end": 249361,
+        "line": 3915,
         "textHash": "5cda22f1a3e36a994c0ad86068e11da4ca254ede9fc462be47d081ae2a171054"
       },
       "existingReader": true,
@@ -2524,9 +2539,9 @@
       "sourceKey": "historical",
       "sourceHash": "c79efcf732b2e470ca9b829c767d69c15d5de73818d99ee465099a7fbeaab51c",
       "origin": {
-        "start": 249347,
-        "end": 249354,
-        "line": 3918,
+        "start": 249709,
+        "end": 249716,
+        "line": 3928,
         "textHash": "8f127c3b9b1686140f3b59f67deec615a9e41f5b3c0adcaaf65f5c3bb39745da"
       },
       "existingReader": true,
@@ -2541,9 +2556,9 @@
       "sourceKey": "locations",
       "sourceHash": "5906d1fca9b921999a55b071ae6bb07c8f181982ac4bf2ec43e654f4e6db3e02",
       "origin": {
-        "start": 249662,
-        "end": 249668,
-        "line": 3928,
+        "start": 250024,
+        "end": 250030,
+        "line": 3938,
         "textHash": "9a5fdc6b9fe3ae757ad510ac830b723e8f58e3cb8b671ac80da7dc0d3b9883a2"
       },
       "existingReader": true,
@@ -2558,9 +2573,9 @@
       "sourceKey": "foreshadows",
       "sourceHash": "a652298938c5aeaeae18b83ceed82804d0e4f7b8b96485fa30e7d90fc42de03d",
       "origin": {
-        "start": 249925,
-        "end": 249931,
-        "line": 3937,
+        "start": 250287,
+        "end": 250293,
+        "line": 3947,
         "textHash": "7c31661bc0ee847053262770aa8b38b922ce5289fdb9cb213f402d726214cade"
       },
       "existingReader": true,
@@ -2575,9 +2590,9 @@
       "sourceKey": "foreshadowSuggestionBaseline",
       "sourceHash": "d06669b1530dfe3d5d0ecec6027bcd45b205364514e9cc7604d3da85122ed8d6",
       "origin": {
-        "start": 250217,
-        "end": 250227,
-        "line": 3946,
+        "start": 250579,
+        "end": 250589,
+        "line": 3956,
         "textHash": "888b9bc6a9059a0e554989e3b964b500596bf81b894c3ac3b74507eba348a2a6"
       },
       "key": "/source_ddbc54b8c44163bad1d82d8b",
@@ -2590,9 +2605,9 @@
       "sourceKey": "storyArcs",
       "sourceHash": "34392246624beed9fbf94103e1580da8ddc6df1305ae180888f3c04e23fc7024",
       "origin": {
-        "start": 250525,
-        "end": 250530,
-        "line": 3959,
+        "start": 250887,
+        "end": 250892,
+        "line": 3969,
         "textHash": "51c2247145c16c1033f8305cc26d15b8eb13804f1ee78bc5ecde7f01992ded15"
       },
       "existingReader": true,
@@ -2607,9 +2622,9 @@
       "sourceKey": "storylineProgress",
       "sourceHash": "d10cdfb6b5d9ced239e65ea0d6c433ec74a0552cf1d44f8a5043899726cb4601",
       "origin": {
-        "start": 250786,
-        "end": 250801,
-        "line": 3968,
+        "start": 251148,
+        "end": 251163,
+        "line": 3978,
         "textHash": "76aa1df31e2d5bba610098791de24105eaa92952b675c2206af0abd89496a23d"
       },
       "existingReader": true,
@@ -2624,9 +2639,9 @@
       "sourceKey": "cultivationProgress",
       "sourceHash": "610ea89f16f1289ba324376b690f58df52c1d1feed6500082a9acdb316ddbc06",
       "origin": {
-        "start": 251120,
-        "end": 251133,
-        "line": 3978,
+        "start": 251482,
+        "end": 251495,
+        "line": 3988,
         "textHash": "3eaf55bbc762e21cdd3987eee4d2a5982a00487d627bb7090f1d48c547a1cb79"
       },
       "existingReader": true,
@@ -2641,9 +2656,9 @@
       "sourceKey": "emotionBeats",
       "sourceHash": "aac5d0d017b8f67958bdabc46d3cf04afb8a78d0c0ea26307dee16009d48fe2f",
       "origin": {
-        "start": 251561,
-        "end": 251567,
-        "line": 3996,
+        "start": 251923,
+        "end": 251929,
+        "line": 4006,
         "textHash": "0c132d3dd97df9942be8caf354bb8715bcfede60d3d0ed337a4d5d7caf8e2898"
       },
       "key": "/source_a71c23689357c8f499f2083c",
@@ -2656,9 +2671,9 @@
       "sourceKey": "stateCards",
       "sourceHash": "bdb142e1b22f4a0ac184c795a2a153e799522dc841eba1ad4ac996dca7dfe886",
       "origin": {
-        "start": 251825,
-        "end": 251830,
-        "line": 4006,
+        "start": 252187,
+        "end": 252192,
+        "line": 4016,
         "textHash": "9c17110fa620873662a3b083d08e6859373b6038ed79939aa7a610e1fd6e1eef"
       },
       "key": "/source_6e45ab7e1322b2a595093a71",
@@ -2671,9 +2686,9 @@
       "sourceKey": "itemLedger",
       "sourceHash": "b5ec9991a1582532c6b12a55c467fc6e3e069e0ffd591983cf81a2d272a83f80",
       "origin": {
-        "start": 252087,
-        "end": 252093,
-        "line": 4015,
+        "start": 252449,
+        "end": 252455,
+        "line": 4025,
         "textHash": "c782fbc1ae69866362be54251d2b583883409cf3b91ee0786d6d284cceb9d7b6"
       },
       "existingReader": true,
@@ -2688,9 +2703,9 @@
       "sourceKey": "heldItems",
       "sourceHash": "f1c88d3dbc3d646a327a3046332b0671da1f36bdd7f18e53c5b56e48a9070c64",
       "origin": {
-        "start": 252249,
-        "end": 252258,
-        "line": 4024,
+        "start": 252611,
+        "end": 252620,
+        "line": 4034,
         "textHash": "7e7d3542fa84e63ec14548d1f575196b2f6182eef03def8722f1a7c7782dc905"
       },
       "existingReader": true,
@@ -2705,9 +2720,9 @@
       "sourceKey": "storyTimeline",
       "sourceHash": "17450d0a66ab022eaffc88dfe9ac0063beb604814909cbd415b17c0997ff941a",
       "origin": {
-        "start": 252701,
-        "end": 252707,
-        "line": 4044,
+        "start": 253063,
+        "end": 253069,
+        "line": 4054,
         "textHash": "3b2c3e4a3fd3cd4347dd18a4da61e63ec59de731656c62d30083105a85dadbeb"
       },
       "existingReader": true,
@@ -2722,9 +2737,9 @@
       "sourceKey": "storyTimelineTarget",
       "sourceHash": "3d345ca259d9a2634c0fe276565da34fdf95e49705a77e777c73334277bdf1e7",
       "origin": {
-        "start": 252969,
-        "end": 252979,
-        "line": 4053,
+        "start": 253331,
+        "end": 253341,
+        "line": 4063,
         "textHash": "6b888bf963a4940d4d76b5680ad79966f96522414e616ea12a3608d3b4b7025e"
       },
       "existingReader": true,
@@ -2739,9 +2754,9 @@
       "sourceKey": "characterRelations",
       "sourceHash": "9b38de813c3ee1e0845ae20570222e995962cf83cd486893c2ac7f0a0b011a24",
       "origin": {
-        "start": 253411,
-        "end": 253417,
-        "line": 4064,
+        "start": 253773,
+        "end": 253779,
+        "line": 4074,
         "textHash": "302e27a62121acc450d16a41f19f99dbfbba1e3e4dd2eca16ee765a83c0c7af5"
       },
       "existingReader": true,
@@ -2756,9 +2771,9 @@
       "sourceKey": "references",
       "sourceHash": "6c1632b5b441e6e3d03321fb2e1033d71c75436a536553e954a48e2d6261b89e",
       "origin": {
-        "start": 253713,
-        "end": 253719,
-        "line": 4074,
+        "start": 254075,
+        "end": 254081,
+        "line": 4084,
         "textHash": "2ff3c6e33eb9d668c6bf12ee47e5fe99e20ba679e0ef98726f160d013d12d91e"
       },
       "key": "/source_1d2fa84c408135ccd87e8f9c",
@@ -2771,9 +2786,9 @@
       "sourceKey": "userStyleProfile",
       "sourceHash": "875567cf3cc6ad41d848519b90049620370384dde61de22362c26e189aeba968",
       "origin": {
-        "start": 254034,
-        "end": 254040,
-        "line": 4085,
+        "start": 254396,
+        "end": 254402,
+        "line": 4095,
         "textHash": "61f038bfdf773507e99dc39acf8d5a6b77ab836fabc3f48c43c66facdf0912ea"
       },
       "key": "/source_43b9cb8d7d6ea72e19d196dd",
@@ -2786,9 +2801,9 @@
       "sourceKey": "inspirationWorkspace",
       "sourceHash": "0bc4fbec4dd49fef00e4fdd531daceee4559358ba6009c5834d6716ef434a359",
       "origin": {
-        "start": 254305,
-        "end": 254314,
-        "line": 4095,
+        "start": 254667,
+        "end": 254676,
+        "line": 4105,
         "textHash": "82e96b3d396f8858e85033082c1ec6864b209178326186948ed2184a9ffdee11"
       },
       "existingReader": true,
@@ -2803,9 +2818,9 @@
       "sourceKey": "characterFacts",
       "sourceHash": "b43941f72fcae1fa866c18baa3a6725dafd04eccedfac287b362cb82608b9b13",
       "origin": {
-        "start": 254792,
-        "end": 254802,
-        "line": 4113,
+        "start": 255154,
+        "end": 255164,
+        "line": 4123,
         "textHash": "c5d16c3e933bc4c89d44be443f9a0e00ed16439ce76bdcda419d142756281c53"
       },
       "existingReader": true,
@@ -2820,9 +2835,9 @@
       "sourceKey": "characterPassages",
       "sourceHash": "75cd0b87bd6c5fb743db6de74d581083859a733af67df5c4c5bb3737e6ef5df2",
       "origin": {
-        "start": 255224,
-        "end": 255234,
-        "line": 4124,
+        "start": 255586,
+        "end": 255596,
+        "line": 4134,
         "textHash": "a6291c8705795bc0fa8cf3e2202a4ba63083a788cc44cda430a397530a02b7f8"
       },
       "existingReader": true,

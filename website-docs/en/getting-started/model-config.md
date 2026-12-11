@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="model-and-api-configuration" class="project-doc-anchor" aria-hidden="true"></span>Model and API configuration {#模型与-api-配置}
 
+## <span id="current-trunk-complete-reference-and-actual-service-error" class="project-doc-anchor" aria-hidden="true"></span>Current trunk: complete reference and actual service error {#当前主干-完整资料与实际服务错误}
+
+New requests no longer use model capacity metadata, old Token reservations, or 4k default values of unknown capacity as grounds for software-side rejection, truncation, cumulative stopping, or candidate ineligibility. Material selection, content length, and authorization for this run's cost and invocations are still confirmed by you; Token metering continues to be logged. The provider's own context, output, balance, and rate limits may still reject requests; the interface retains actual errors, and does not silently shorten the original text or resend as a result.
+
+When a large document fails, first check the errors and source scope of the original run. Adjust the current materials or connection only when a service rejection is explicit; when the result is unknown, retain the original task first. Image/voice format, reference image licensing, and media package limits are not the same as the text Token quota and will not be fully canceled by this change. The date entries below reflect behavior at that time; see the [compatibility notes](/en/updates/compatibility) for the current version scope.
+
 ## <span id="connect-one-text-service-then-route-tasks" class="project-doc-anchor" aria-hidden="true"></span><span id="set-up-a-text-connection-first-then-choose-a-model-for-the-task" class="project-doc-anchor" aria-hidden="true"></span>Set up a text connection first, then choose a model for the task {#先接通一条文本连接-再给任务选模型}
 
 1. Open model configuration from “General settings” and choose a provider you already have access to. If you need a compatible local service, first check that it is running.
@@ -9,14 +15,14 @@
 4. In “Task model routing”, assign a saved preset to writing, extraction, analysis, review or the corresponding agent. Without an assignment, the global model is usually used. A dedicated cloud preset that lacks a key or has been deleted may also trigger a fallback, so check the actual connection before running the task. If Codex sign-in or connection fails, execution stops without falling back to a paid API.
 5. Run the target task once with a short piece of non-private test material. Check the output, the model actually used and the usage record before using it for long tasks. A connection test does not replace tests of structured output, image or voice capabilities.
 
-| Setting | What to enter / how to tell |
+| Setting | What to fill in / How to judge |
 | --- | --- |
-| Base URL | The current provider’s API base URL; for a local service, use the address it actually listens on |
-| Model | The exact model your account can call; an old value still shown in the interface does not mean the model is still available |
-| Task preset | The saved connection you want this type of task to use; simply changing the display name in the dropdown is not enough |
-| Context input tier | Affects how the task prepares its materials; it does not increase the provider’s actual context window |
-| Output | New requests are now handled according to service capacity; do not look for the old `maxTokens` slider, which has been removed |
-| Images / voice / embeddings | Configure each in its own section; a text connection does not automatically provide these capabilities |
+| Base URL | The base address of the current provider's interface; local services use the address they actually listen on |
+| Model | The exact model number callable by the account; the interface retaining an old value does not mean the model is still available |
+| Task Preset | The saved connection intended for this type of task, not just changing the dropdown display name |
+| Context Input Tier | Affects how the task prepares materials; it does not expand the provider's actual window |
+| Output | Executed according to the author's explicit consumption constraints and the service's actual limits; the old `maxTokens` slider has been removed |
+| Images / Voice / Embeds | Configured separately via the respective entry points; text connections do not automatically grant these capabilities |
 
 If there’s an authentication, permissions, balance, or rate-limit issue, or if the outcome is unknown, first check the actual error and the original task. Don’t troubleshoot by raising the limit, switching between multiple services, or repeatedly clicking Generate. Enter keys only in Settings, never in works or feedback.
 
@@ -41,7 +47,7 @@ A successful connection test only means this check passed. It does not guarantee
 
 ## <span id="codex-with-a-local-chatgpt-login" class="project-doc-anchor" aria-hidden="true"></span><span id="local-chatgpt-sign-in-for-codex" class="project-doc-anchor" aria-hidden="true"></span>Local ChatGPT sign-in for Codex {#codex-本机-chatgpt-登录}
 
-This feature ships with the Codex provider development branch; see the [development log](/en/updates/development-status) for merge and deployment status. It connects to local text generation and cannot be used directly in the fully static online version.
+This local connection is now part of the main branch. See the [compatibility notes](/en/updates/compatibility) for the scope of the current package. It is a local text generation connection and cannot be used directly in the pure static online version.
 
 1. Install a version of Codex CLI that supports the current isolation protocol (minimum: 0.162.0; currently tested: 0.162.0-alpha.2) and sign in locally with your ChatGPT account. If you're already signed in, you usually don't need to sign in again. Simply opening the project with Codex does not replace checking the connection.
 2. Run `npm run dev` in the StoryForge project directory. You can also run `npm run build` followed by `npm run preview`. The service must be able to find `codex` on PATH. If it can't, install the CLI or set `STORYFORGE_CODEX_BIN` to the path of the executable.
@@ -51,11 +57,33 @@ This feature ships with the Codex provider development branch; see the [developm
 
 Login is managed by Codex; StoryForge does not store login tokens. API Key login mode will be rejected. Insufficient quota or connection failures will not automatically switch to another paid API. \"Stop Connection\" will not log out of the Codex account; it can reconnect on the next check or generation.
 
-Subscriptions come with usage quotas and model access restrictions; they do not mean free or unlimited use. This channel accepts only text and structured output and does not yet support model evaluations that track API costs. Images, audio, and vector embeddings require separate configuration. Temperature and the API output token limit do not apply to this channel; the local context budget still applies. Long-running tasks, batch production, and literary quality need to be validated separately, and a subscription does not automatically waive spending limits.
+Subscriptions have quota and model access limits; they do not mean free or unlimited. This channel accepts only text and structured output; model evaluation with API cost statistics is not yet supported. Images, audio, and vector embeddings require separate configuration. Temperature and API output token limits do not apply to this channel. Text is no longer pre-trimmed or rejected based on software-side capacity metadata; actual service limits remain in effect. Long-running tasks, batch production, and literary quality require separate verification; cost budget requirements are not automatically waived by the subscription.
 
 After refreshing or losing the connection, check the “Recent Requests” panel first. The local service retains the status and response text for up to 100 requests for up to 24 hours (it does not store input prompts or login credentials). Anything you copy still needs to be reviewed and accepted through the original workflow. If the service restarts, it marks unfinished requests as “Result Unknown” and does not resend them automatically. Recovery records are not included in work backups.
 
 Keep the original browser address and port, and don’t mistake a change of address for a data migration. Manuscripts in IndexedDB are not shared across origins. Before switching, follow the [backup guide](/en/guides/backup-restore) to protect your work. Based on the [OpenAI app-server documentation](https://learn.chatgpt.com/docs/app-server), this feature is limited to connections from local personal or open-source apps and is not intended for use as a hosted commercial API or a shared subscription pool.
+
+### <span id="when-global-codex-instructions-exist" class="project-doc-anchor" aria-hidden="true"></span>When Global Codex Instructions Exist {#已有-codex-全局指令时}
+
+The default connection still verifies isolation state. If an error explicitly points out that global Codex instructions already exist, first verify that this file indeed contains the content you want to inherit for this creative session, then explicitly set `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1` in the **environment that starts the local service** and restart that service. For example, on macOS/Linux use `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1 npm run dev`; in PowerShell, first run `$env:STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS='1'`, then run `npm run dev`.
+
+This switch allows only a single matching Codex global instruction source; it does not open arbitrary instructions from the project directory, nor can it be enabled via web pages or request parameters. The actual model, provider, and unexpected instruction sources are verified separately; upon failure, the original error is retained rather than switching to a paid service. Reference [#937](https://github.com/yuanbw2025/storyforge/pull/937).
+
+## Qwen Official Retirement Plan: Verify First, Then Switch on Your Own {#qwen-retirement-plan}
+
+The current main branch, under “General Settings → AI Model Configuration,” displays a deprecation schedule for the **official Tongyi Qwen connection’s `qwen-max`**. Verification shows [Alibaba Cloud’s official statement](https://help.aliyun.com/zh/model-studio/model-depreciation) specifies: **new purchases stop on December 30, 2026, and service ceases on March 1, 2027**, subject to official actual changes. Stopping new purchases and stopping service are separate milestones; the deprecation notice will not disable the model early or modify your saved configurations.
+
+![Actual model setting: qwen-max retirement plan for the official Qwen connection](/images/tutorials/settings/qwen-retirement-plan.png)
+
+Screenshot of the actual settings page from trunk `b21280a5`, using a separate blank browser, with no keys filled in or models invoked.
+
+1. Open “AI Model Configuration”, check the provider, Base URL, and model ID; having the same name does not prove that a private relay address is the official service.
+2. Upon seeing the “Official Discontinuation Plan”, click “Official Notice” to verify your account's region, applicable service, and latest date. Arrangements for custom relay services must be confirmed with that service; lack of notification does not prove the model version is still available.
+3. Keep the original preset and save a copy of the alternative connection. Fill in the alternative model according to the account's actual permissions, explicitly run a connection test, then verify the target task with a small amount of non-private material; the test will consume the corresponding service quota.
+4. After confirming the output meets the task requirements, manually switch the global configuration and task routing that needs to be changed. Saving the new preset will not automatically replace all tasks; continue to verify which model the task is actually using.
+5. When the original task reports an error, keep the error and execution logs, check the service status, and decide how to proceed; do not troubleshoot by repeatedly resending or deleting the work.
+
+This reminder was merged into the main branch by [#978](https://github.com/yuanbw2025/storyforge/pull/978); see [Version compatibility](/en/updates/compatibility) for installer scope.
 
 ## <span id="local-and-custom-services" class="project-doc-anchor" aria-hidden="true"></span>Local and custom services {#本地与自定义服务}
 

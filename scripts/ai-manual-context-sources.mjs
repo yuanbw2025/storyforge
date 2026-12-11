@@ -149,8 +149,8 @@ export function readStaticContextSources(sourcePath) {
     if (budgetExpression.kind === ts.SyntaxKind.NullKeyword) {
       // B21a/B20b：manualText 是 L0 全文来源，改为按本次任务的请求预算参与装配，
       // 不再携带固定 100k 应用额度；请求级准入与总窗口仍约束它。
-      const completeTaskBudgetKeys = ['referenceDerivedBaseline', 'referenceAnalysisPrivateChunk', 'references', 'manualText']
-      if (!completeTaskBudgetKeys.includes(key) && !expectedVersion) fail(source, budgetExpression, key, 'complete task budget is restricted to registered reference executors')
+      const completeTaskBudgetKeys = ['referenceDerivedBaseline', 'referenceAnalysisPrivateChunk', 'references', 'manualText', 'longformDraftPredecessors']
+      if (!completeTaskBudgetKeys.includes(key) && !expectedVersion) fail(source, budgetExpression, key, 'complete task budget requires a registered full source')
       return { key, label: text('label', key), scope: text('scope', key), layer: text('layer', key),
         budget: key === 'references' ? '按请求容量选读' : key === 'manualText' ? '按任务请求预算全文交付' : '完整任务基线', ...selectionMetadata }
     }

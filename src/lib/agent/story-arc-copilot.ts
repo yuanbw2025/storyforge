@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertModelDispatchGuardV1, modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
@@ -452,7 +453,9 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
 }
 
 type StoryArcSourceRowV1 = NonNullable<StoryArcCopilotSnapshot['arcs']>[number]
-function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRowV1): StoryArcCopilotCandidate[] {
+function parseStoryArcCandidateRowsV1(
+  rows: unknown[], target?: StoryArcSourceRowV1, format: 'editor' | 'whole-book' = 'editor',
+): StoryArcCopilotCandidate[] {
   const retainedStages = target ? parseAuthorStoryStagesV1(target.stages) : []
   if (rows.length < 1 || rows.length > MAX_ARCS) {
     throw ((sfErrorP07) => new SfProjectCopyError("/source_f8bd58b684ce4a212a37045d", `故事线候选数量必须在 1-${sfErrorP07} 之间。`, {p0: sfErrorP07}))(`${(MAX_ARCS)}`)
@@ -466,7 +469,10 @@ function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRo
     if (source.type !== 'main' && source.type !== 'sub') {
       throw ((sfErrorP05) => new SfProjectCopyError("/source_6b29f5eb73662f7eef2f7243", `故事线候选第 ${sfErrorP05} 项.type 必须是 main 或 sub。`, {p0: sfErrorP05}))(`${(index + 1)}`)
     }
-    if (!Array.isArray(source.stages) || source.stages.length < (target ? 0 : 3) || source.stages.length > (target ? retainedStages.length + 7 : 7)) {
+    const minStages = target ? 0 : format === 'whole-book' ? 1 : 3
+    const maxStages = format === 'whole-book' ? Infinity : retainedStages.length + 7
+    if (!Array.isArray(source.stages) || source.stages.length < minStages || source.stages.length > maxStages) {
+      if (format === 'whole-book') throw ((sfErrorP019) => new SfProjectCopyError2("/source_f1799e03b6e63137601d1917", `故事线候选第 ${sfErrorP019} 项需要至少一个实际阶段。`, {p0: sfErrorP019}))(`${(index + 1)}`)
       throw ((sfErrorP04) => new SfProjectCopyError("/source_22d13caf6360b2107226818c", `故事线候选第 ${sfErrorP04} 项.stages 超出范围：新故事线须有3-7个阶段，变换可保留既有阶段并最多新增7个。`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     const stages = source.stages.map((stage, stageIndex) => parseStage(stage, index, stageIndex, retainedStages.find(row => row.id === stage?.stageId)))
@@ -494,7 +500,9 @@ function parseStoryArcCandidateRowsV1(rows: unknown[], target?: StoryArcSourceRo
   return candidates
 }
 
-export function parseStoryArcCandidateDraft(draft: string): StoryArcCopilotCandidate[] {
+export function parseStoryArcCandidateDraft(
+  draft: string, format: 'editor' | 'whole-book' = 'editor',
+): StoryArcCopilotCandidate[] {
   return parseStructuredOutputV1({
     raw: draft,
     contract: {
@@ -504,7 +512,7 @@ export function parseStoryArcCandidateDraft(draft: string): StoryArcCopilotCandi
       root: 'array',
       maxChars: MAX_CANDIDATE_CHARS,
     },
-    parse: value => parseStoryArcCandidateRowsV1(value as unknown[]),
+    parse: value => parseStoryArcCandidateRowsV1(value as unknown[], undefined, format),
   })
 }
 

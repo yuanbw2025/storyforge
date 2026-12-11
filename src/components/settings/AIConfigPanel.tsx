@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfModelListMessageState, preserveProjectUiMessage as preserveSfModelListMessage } from '../../i18n/project-message-state'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
@@ -16,7 +17,7 @@ import { hasUnmatchedSessionCredentialV1, useAIConfigStore, type TestResult } fr
 import EmbeddingConfigCard from './EmbeddingConfigCard'
 import type { AIConfig, AIProvider } from '../../lib/types'
 import { PROVIDER_MODELS } from '../../lib/types'
-import { allowsSamplingTemperature, getModelRetirement } from '../../lib/ai/provider-model-lifecycle'
+import { allowsSamplingTemperature, getModelRetirement, getModelRetirementPlan } from '../../lib/ai/provider-model-lifecycle'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import { useDialog } from '../shared/Dialog'
 import { fetchOpenAIModels } from '../../lib/ai/model-list'
@@ -135,6 +136,7 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS.map(option => ({ ...option, ..
 
   const currentProviderInfo = sfDisplayProviderOptions.find((p) => p.value === config.provider)
   const modelRetirement = getModelRetirement(config)
+  const modelRetirementPlan = getModelRetirementPlan(config)
   const supportsTemperature = allowsSamplingTemperature(config)
   const editingPreset = editingPresetId ? presets.find(p => p.id === editingPresetId) : null
 
@@ -462,6 +464,9 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS.map(option => ({ ...option, ..
               {modelListError && <p className="mt-1 text-xs text-amber-400">{modelListError}</p>}
               {modelRetirement && (
                 <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary"><SfProjectMessage id="/source_40967f51714d6eaeb34b3263" params={{p0: (modelRetirement.retiredOn), p1: (' '), p2: (<a href={modelRetirement.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline"><SfProjectMessage id="/source_00908f074bddf66ad83829a1" /></a>)}} /></p>
+              )}
+              {modelRetirementPlan && (
+                <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary"><SfProjectMessage3 id="/source_d7291c7ceafa89fb9802483b" params={{p0: (modelRetirementPlan.stopsNewPurchasesOn), p1: (modelRetirementPlan.retiresOn), p2: (' '), p3: (<a href={modelRetirementPlan.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline"><SfProjectMessage3 id="/source_00908f074bddf66ad83829a1" /></a>)}} /></p>
               )}
               {config.provider === 'ollama' && (
                 <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_9069f3c884f2173448a0881c" /></p>

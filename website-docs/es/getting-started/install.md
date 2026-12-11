@@ -27,6 +27,17 @@ La primera vez que uses la nueva versión del código fuente o un paquete de ins
 En Ajustes, «Cuenta de StoryForge» te permite cambiar de cuenta y cerrar sesión. La cuenta no sincroniza automáticamente las obras locales con otros dispositivos. Cambiar de cuenta no aísla ni elimina las obras que ya están en este dispositivo. Si compartes el dispositivo, utiliza cuentas independientes del sistema operativo. Si no puedes iniciar sesión, elige «Abrir primero las obras locales existentes» para acceder a tu espacio de trabajo y seguir guardando y exportando. No borres los datos de la aplicación para solucionar problemas de inicio de sesión.
 
 
+## <span id="compartir-el-inicio-de-sesion-local-entre-puertos-del-codigo-fuente-y-escritorio" class="project-doc-anchor" aria-hidden="true"></span>Compartir el inicio de sesión local entre puertos del código fuente y escritorio {#源码多端口与桌面共用本机登录}
+
+El servicio de código fuente, el paquete portable y el servicio local de escritorio que incorporan esta corrección del tronco pueden compartir la caché de la cuenta del **usuario del SO actual**. Las sesiones de inicio existentes se restauran tras un reinicio normal del servicio; cambiar de rama o de puerto no requiere volver a autenticarse. Las páginas web alojadas normales y Android siguen usando el almacenamiento de inicio de sesión original.
+
+- El uso compartido de cuenta no implica el uso compartido de obras: las bibliotecas de obras y la configuración del modelo en direcciones y puertos del navegador distintos siguen siendo independientes. Exportar antes de migrar; no depender de cambiar el puerto para recuperar obras.
+- Salvar se guardará el estado de salida; las ventanas antiguas no pueden recuperar credenciales ya salidas; otras ventanas actualizan la identidad al volver al primer plano. En ordenadores compartidos, usar usuarios de sistema propios.
+- El botón «Enviar código» de la página de inicio de sesión muestra indicaciones de envío, enfriamiento y validez proporcionadas por el servicio. Tras actualizar la misma pestaña, se puede continuar escribiendo el código de la solicitud original; el código en sí no se guarda. La velocidad de llegada del correo electrónico sigue dependiendo del servicio de correo real.
+- Si falla la escritura de la caché de la cuenta, el error se mantiene. Comprobar primero el estado del almacenamiento local; no borrar obras ni solicitar repetidamente el código de verificación para la resolución de problemas.
+
+Consulten las PR [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) y [#956](https://github.com/yuanbw2025/storyforge/pull/956) para la implementación y las correcciones posteriores de recuperación.
+
 ## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="version-estable-actual-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Versión estable actual: v4.0.12 {#当前稳定版-v4-0-12}
 
 Descarga la [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) y verifícala con `SHA256SUMS.txt`. En Arch x86_64, usa `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; en otras distribuciones de Linux, puedes usar el ZIP portátil. Antes de actualizar, guarda los cambios y exporta una copia de seguridad completa. Conserva el directorio de usuario al sustituir la aplicación. Consulta [Compatibilidad entre versiones](/es/updates/compatibility) para más detalles.
@@ -92,7 +103,7 @@ El archivo `SHA256SUMS.txt` de la página de la versión permite comprobar la in
 
 ## <span id="developers-or-other-architectures-run-the-source" class="project-doc-anchor" aria-hidden="true"></span><span id="para-desarrolladores-u-otras-arquitecturas-usar-el-codigo-fuente" class="project-doc-anchor" aria-hidden="true"></span>Para desarrolladores u otras arquitecturas: usar el código fuente {#开发者或其他架构-使用源码}
 
-Usa Node.js 24 y npm, como en la CI del proyecto:
+El tronco actual utiliza **Node.js 24.15.0 o una versión de parche posterior de 24.x** y npm. Primero, ejecute `node --version` para verificar; cumplir con la versión principal "24" pero con un parche desactualizado aún puede no cumplir con los requisitos de dependencias de compilación. Después de actualizar Node, vuelva a abrir la terminal y ejecute `npm ci` en el directorio de origen:
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git

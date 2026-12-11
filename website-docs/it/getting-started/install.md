@@ -27,6 +27,17 @@ Al primo utilizzo della nuova versione del codice sorgente o di un pacchetto di 
 In Impostazioni, «Account StoryForge» consente di cambiare account e di disconnettersi. L’account non sincronizza automaticamente le opere locali con altri dispositivi e il cambio di account non isola né cancella le opere già presenti su questo dispositivo. Se condividi il dispositivo, usa account separati del sistema operativo. Se l’accesso non riesce, seleziona «Apri prima le opere locali esistenti» per accedere all’area di lavoro esistente e continuare a salvare ed esportare. Non cancellare i dati dell’app per risolvere problemi di accesso.
 
 
+## <span id="condividere-l-accesso-locale-tra-porte-del-codice-sorgente-e-desktop" class="project-doc-anchor" aria-hidden="true"></span>Condividere l’accesso locale tra porte del codice sorgente e desktop {#源码多端口与桌面共用本机登录}
+
+Il servizio del codice sorgente, il pacchetto portatile e il servizio locale desktop che incorporano questa correzione principale possono condividere la cache dell'account dell'**utente del SO attuale**. Le autenticazioni esistenti vengono ripristinate dopo un normale riavvio del servizio; il cambio di ramo o di porta non richiede una nuova autenticazione. Le pagine web ospitate normali e Android utilizzano ancora l'archiviazione di accesso originale.
+
+- La condivisione dell'account non implica la condivisione dei lavori: le librerie dei lavori e le impostazioni del modello su indirizzi e porta del browser diversi rimangono indipendenti. Esportare prima di migrare; non fare affidamento sul cambio della porta per recuperare i lavori.
+- L'uscita salva lo stato di uscita; le finestre vecchie non possono ripristinare le credenziali già uscite; le altre finestre aggiornano l'identità quando tornano in primo piano. Per i computer condivisi, usare utenti di sistema separati.
+- Il pulsante "Invia codice" nella pagina di accesso mostra indicazioni di invio in corso, raffreddamento e validità fornite dal servizio. Dopo l'aggiornamento della stessa scheda, è possibile continuare a inserire il codice della richiesta originale; il codice stesso non viene salvato. La velocità di arrivo delle email dipende ancora dal servizio email effettivo.
+- Quando la scrittura della cache dell'account non riesce, l'errore viene mantenuto. Prima verificare lo stato dello storage locale; non eliminare i lavori o richiedere ripetutamente il codice di verifica per la risoluzione dei problemi.
+
+Vedi le PR [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) e [#956](https://github.com/yuanbw2025/storyforge/pull/956) per l'implementazione e le successive correzioni di ripristino.
+
 ## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="versione-stabile-attuale-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Versione stabile attuale: v4.0.12 {#当前稳定版-v4-0-12}
 
 Scarica la [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) e verificala con `SHA256SUMS.txt`. Su Arch x86_64 usa `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; sulle altre distribuzioni Linux puoi usare lo ZIP portatile. Prima di aggiornare, salva le modifiche ed esporta un backup completo. Conserva la directory utente quando sostituisci l’applicazione. Per i dettagli, consulta la pagina [Compatibilità tra versioni](/it/updates/compatibility).
@@ -92,7 +103,7 @@ Il file `SHA256SUMS.txt` nella pagina del rilascio consente di verificare l’in
 
 ## <span id="developers-or-other-architectures-run-the-source" class="project-doc-anchor" aria-hidden="true"></span><span id="per-sviluppatori-o-altre-architetture-usare-il-codice-sorgente" class="project-doc-anchor" aria-hidden="true"></span>Per sviluppatori o altre architetture: usare il codice sorgente {#开发者或其他架构-使用源码}
 
-Usa Node.js 24 e npm, come nella CI del progetto:
+L'attuale trunk utilizza **Node.js 24.15.0 o una versione di patch 24.x successiva** e npm. In primo luogo, esegui `node --version` per verificare; soddisfare la versione principale "24" ma con una patch obsoleta potrebbe non soddisfare i requisiti delle dipendenze di build. Dopo aver aggiornato Node, riapri il terminale ed esegui `npm ci` nella directory del sorgente:
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git

@@ -25,6 +25,37 @@ async function mockTransport(page: Page) {
   return calls
 }
 
+for (const [baseUrl, official] of [
+  ['https://dashscope.aliyuncs.com/compatible-mode/v1', true],
+  ['https://private.invalid/v1', false],
+  ['/qwen-proxy/compatible-mode/v1', false],
+] as const) {
+  test(`Qwen 下线计划仅对官方目标提示，保存型号与刷新不触发请求：${baseUrl}`, async ({ page }) => {
+    registerBrowserFixtureAIConfigV1(page, { provider: 'qwen', model: 'qwen-max', baseUrl,
+      apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 1024 }, { once: true })
+    await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'issue977'))
+    const calls = await mockTransport(page)
+    await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+    const manual = page.getByRole('textbox', { name: '手动输入模型名', exact: true })
+    const notice = page.getByRole('alert').filter({ hasText: '2027-03-01' })
+    const verify = async () => {
+      await expect(manual).toHaveValue('qwen-max')
+      await expect(manual).toBeEnabled()
+      if (official) {
+        await expect(notice).toBeVisible()
+        await expect(notice).toContainText('2026-12-30')
+        await expect(notice).not.toContainText('已于')
+        await expect(notice.getByRole('link', { name: '官方说明' }))
+          .toHaveAttribute('href', 'https://help.aliyun.com/zh/model-studio/model-depreciation')
+      } else await expect(notice).toHaveCount(0)
+    }
+    await verify()
+    await reloadWithBrowserFixtureAIConfigV1(page)
+    await verify()
+    expect(calls).toEqual({ models: 0, generation: 0 })
+  })
+}
+
 test('手动型号在模型列表刷新和页面刷新后保留，只有显式选择才切换', async ({ page }) => {
   await seedConfig(page, 'gemini-3.5-flash')
   const calls = await mockTransport(page)

@@ -15,6 +15,7 @@ import { resumeTtrpgOpenPlayV1 } from '../../src/lib/ttrpg/open-play-coordinator
 import { delegateTtrpgOpenHostingV1 } from '../../src/lib/ttrpg/runtime-commands'
 import { resumeTtrpgOpenHostingV1 } from '../../src/lib/ttrpg/open-hosting-coordinator'
 import { TtrpgOpenInputBudgetErrorV1 } from '../../src/lib/ttrpg/open-runtime-wire-budget'
+import { parseTtrpgOpenRunStateV1 } from '../../src/lib/ttrpg/open-runtime-contract'
 
 const companion = JSON.stringify({ goal: '观察港口', method: '调查', targetRefs: [], declaredResources: [], declaredAssumptions: [], requestedOutcome: null })
 const kp = JSON.stringify({ paragraphs: [{ text: '你们看清了本次行动留下的结果。', sourceKeys: ['action.receipt'] }] })
@@ -64,7 +65,7 @@ describe('R-TTRPGOPEN3 bounded continuous hosting through existing owners', { ti
     expect(after.entities).toEqual(before.entities)
     expect(after.ttrpg!.openRun!.worldTime).toEqual(before.ttrpg!.openRun!.worldTime)
     expect(after.ttrpg!.openRun!.coordination.epochs[0].budget).toEqual(epoch.budget)
-    expect(after.ttrpg!.openRun!.coordination.calls).toHaveLength(1)
+    expect(parseTtrpgOpenRunStateV1(after.ttrpg!.openRun).coordination.calls).toHaveLength(1)
     expect(after.ttrpg!.openRun!.narrations).toHaveLength(1)
   })
   async function quick(safe = false) {
@@ -236,7 +237,7 @@ describe('R-TTRPGOPEN3 bounded continuous hosting through existing owners', { ti
     expect((await resumeTtrpgOpenHostingV1({...input, runAI})).reason).not.toBe('budget')
     const run = (await readProductRuntimeState(input.sessionId)).ttrpg!.openRun!
     expect(run.coordination.calls[0]).toMatchObject({ status: 'succeeded', usage: { source: 'provider', inputTokens: 200000, actualCostUsd: null } })
-    expect(run.operations.length).toBeLessThanOrEqual(1); expect(runAI).not.toHaveBeenCalled()
+    expect(parseTtrpgOpenRunStateV1(run).operations.length).toBeLessThanOrEqual(1); expect(runAI).not.toHaveBeenCalled()
   })
 
   it('locates the winning request when an earlier competing preparation failed under the same contract', async () => {

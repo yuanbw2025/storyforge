@@ -1,46 +1,46 @@
 {
   "schema": "storyforge-i18n-source-index.v1",
-  "head": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+  "head": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
   "sourceState": "working-copy-content-hashes",
-  "inventoryBaseHead": "b81fdd1700cda34b278fe885af709ecab3e5db77",
+  "inventoryBaseHead": "fa5bfef9d57b97a819874b4dfc213a2ab552b92e",
   "phase": "binding-unbound-source-table",
   "table": "i18n/translations.json",
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26574,
-    "chineseFiles": 14676,
-    "projectFilesWithOccurrences": 2689,
-    "occurrences": 79179,
-    "newTableRows": 61920,
-    "reusedOccurrences": 50971,
+    "files": 26618,
+    "chineseFiles": 14698,
+    "projectFilesWithOccurrences": 2702,
+    "occurrences": 79789,
+    "newTableRows": 62260,
+    "reusedOccurrences": 51390,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 24133,
-    "boundTableLookupOccurrences": 45072,
-    "boundDocumentProjectionOccurrences": 5347,
+    "bindingReviewOccurrences": 24441,
+    "boundTableLookupOccurrences": 45303,
+    "boundDocumentProjectionOccurrences": 5417,
     "boundNativePromptProjectionOccurrences": 1972,
-    "boundCanonicalPresentationOccurrences": 1392,
+    "boundCanonicalPresentationOccurrences": 1393,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 5785,
-    "retainedCodeTokens": 83587,
+    "englishSourceOccurrences": 5828,
+    "retainedCodeTokens": 85289,
     "localeRuleReviewTokens": 874,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
     "archiveMembers": 5041,
     "offlineOcrImages": 158,
     "offlineOcrImagesWithHan": 61,
-    "classifiedMediaFiles": 188,
-    "mediaRequiringLocalizedResources": 42,
+    "classifiedMediaFiles": 190,
+    "mediaRequiringLocalizedResources": 44,
     "unclassifiedMediaFiles": 0,
-    "reusedSourceReviewFiles": 177,
-    "mediaOrArchiveReviewFiles": 215
+    "reusedSourceReviewFiles": 179,
+    "mediaOrArchiveReviewFiles": 217
   },
   "projectionProofs": {
     "documents": {
       "manifest": "website-docs/.vitepress/i18n-source-manifest.json",
-      "manifestHash": "ec0bf0f9d4f13e4ada3de014f449b4b85b71ca832c885fb82359e12a41e4031d",
+      "manifestHash": "812cdf2fa5195615a338cfa8d906514b1f5013fb4f32944de4121cd119cbceae",
       "generatorHash": "c1dc885344ffd381a69383e2270e262a8ee6d5aec1f89d66ab5c4076b1bdeede",
       "locales": [
         "zh-CN",
@@ -51,7 +51,7 @@
         "es"
       ],
       "canonicalFiles": 131,
-      "canonicalBindings": 5347,
+      "canonicalBindings": 5417,
       "historicalOriginalFiles": 5,
       "retainedHistoricalOccurrences": 1263,
       "sourcePages": 136,
@@ -72,7 +72,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "281fff71e0e1db0bdae5f158b480ae9759a8d9bab080aae232c7d6de21dfebc7",
+      "manifestHash": "144660ed30fd93b1892faae136c9f5cb598303bcb70dd8a63fb839d7c57f4a17",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -99,7 +99,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "ff4930e2b69c2860a2beb02f3e088c8acb5cbc8b70975589430ec9269df97529",
+      "manifestHash": "d38c8ee7da28c83bd575700493865c9d368087dce2a51ef73a831863ce494d6d",
       "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
       "locales": [
         "zh-CN",
@@ -128,7 +128,7 @@
     "canonicalPresentations": {
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "2bcd3dda2ddc7b83801871a2fc11c6420b050c096b3605c3f74bc26c31c28ae9",
+        "manifestHash": "6904b3280b17b328910b081e293a728753f75f2594d9a6dd6bd1cd5826c1cab9",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -175,7 +175,7 @@
           },
           {
             "path": "src/lib/registry/context-sources.ts",
-            "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+            "sha256": "53571e8ad6fdf417d7cb128e3e972e6e2507119fe0116cefc2e0c57201b81935"
           }
         ]
       },
@@ -243,10 +243,10 @@
       },
       "sourceLabels": {
         "manifest": "docs/roadmap/internationalization-source-label-manifest.json",
-        "manifestHash": "32379f29efb7c82382713a23ece33637e316ee1185384d98c29aff5ea243a1c4",
+        "manifestHash": "e9e43ba40ffe5817325b98d7b76378acd3b2b89a596488c923f81408b2d8782f",
         "runtime": {
           "path": "src/i18n/registered-source-labels.generated.ts",
-          "sha256": "fc1e2808f904694ef3ce4cbb964e40cc8da1cea6ce4ad0f0909a8c67f7168859"
+          "sha256": "5a28f9d59931ae8d278323814a05532d6f57491c49107a97bf5347e5a4706be1"
         },
         "locales": [
           "zh-CN",
@@ -256,9 +256,9 @@
           "it",
           "es"
         ],
-        "verifiedOrigins": 181,
+        "verifiedOrigins": 182,
         "canonicalFiles": 1,
-        "canonicalBindings": 181,
+        "canonicalBindings": 182,
         "validation": {
           "script": "scripts/i18n/registered-source-labels.mjs",
           "args": [
@@ -352,5 +352,15 @@
     "Project-owned fixed text only; author Works, evidence, private configuration and stable protocol identities are retained.",
     "Collected candidates require syntax/ownership binding review before integration; missing translations stay null.",
     "Uncollected Han lines and binary/media/archive items are outstanding, not translated or accepted."
-  ]
+  ],
+  "latestIntegrationRefresh": {
+    "proof": "tests/fixtures/i18n/main-sync-source-refresh-20261212.json",
+    "scope": "Exact four late longform instruction/default/diagnostic sources after the full merged scan. Two separately inspected project UI screenshots remain pending localized assets.",
+    "changedSourceFiles": [
+      "src/lib/agent/run/longform-book-durable.ts",
+      "src/lib/agent/run/longform-book-runner.ts",
+      "src/lib/agent/run/longform-draft-durable.ts",
+      "src/lib/agent/run/longform-draft-writing.ts"
+    ]
+  }
 }

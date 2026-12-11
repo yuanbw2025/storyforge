@@ -87,6 +87,49 @@ function accessPolicy(taskKind: AgentContextTaskKind, maxRetrievedTokens = 30_00
 const scope = { projectId: 1, worldId: 11, worldGroupId: 21, workId: 31 }
 
 describe('R-CTXG5 Context Gateway deterministic selector', () => {
+  it.each([
+    'mandatoryResourceKeys', 'mandatoryFullResourceKeys', 'mandatoryOriginalResourceKeys',
+    'targetResourceKeys', 'entityKeys', 'storyArcKeys',
+  ] as const)('keeps every catalog identity beyond 200 in %s', async keyList => {
+    const resources = Array.from({ length: 201 }, (_, index) => descriptor({
+      key: `chapter:w:${index}:written-boundary`, kind: 'chapter', tokens: 20,
+    }))
+    const keys = resources.map(item => item.resourceKey)
+    const result = await selectContextResourcesV1({
+      taskKind: 'agent-outline',
+      accessPolicy: { ...accessPolicy('agent-outline'), allowOriginalRead: true, allowedDepths: ['index', 'summary', 'focused', 'full', 'original'] },
+      scope, descriptors: resources, budgetTokens: 30_000,
+      mandatoryResourceKeys: keys,
+      [keyList]: [...keys].reverse().flatMap(key => [key, ` ${key} `]),
+      readsAllowed: false,
+    })
+    expect(result.selected.map(item => item.resourceKey).sort()).toEqual(keys.sort())
+    expect(result.selected.every(item => item.hardRequirement)).toBe(true)
+    if (keyList === 'mandatoryFullResourceKeys') expect(result.selected.every(item => item.depth === 'full')).toBe(true)
+    if (keyList === 'mandatoryOriginalResourceKeys') expect(result.selected.every(item => item.depth === 'original')).toBe(true)
+    expect(result.sufficiency.obligations.filter(item => item.required).every(item => item.status === 'satisfied')).toBe(true)
+  })
+
+  it('large required lists still reject malformed keys and do not authorize a missing or cross-work resource', async () => {
+    const resources = Array.from({ length: 201 }, (_, index) => descriptor({ key: `chapter:w:${index}`, kind: 'chapter' }))
+    const keys = resources.map(item => item.resourceKey)
+    const input = { taskKind: 'agent-outline' as const, accessPolicy: accessPolicy('agent-outline'), scope,
+      descriptors: resources, budgetTokens: 100_000, mandatoryResourceKeys: keys, readsAllowed: false }
+    await expect(selectContextResourcesV1({ ...input, mandatoryResourceKeys: [...keys, 'chapter:invalid key'] }))
+      .rejects.toThrow('invalid-key')
+    const result = await selectContextResourcesV1({ ...input,
+      descriptors: [...resources, descriptor({ key: 'chapter:other-work', kind: 'chapter', workId: 999 })],
+      mandatoryResourceKeys: [...keys, 'chapter:missing', 'chapter:other-work'],
+    })
+    expect(result.selected).toHaveLength(201)
+    expect(result.sufficiency.obligations).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'mandatory-resource:chapter:missing', status: 'missing' }),
+      expect.objectContaining({ id: 'mandatory-resource:chapter:other-work', status: 'missing' }),
+      expect.objectContaining({ id: 'catalog-scope-integrity', status: 'conflicted' }),
+    ]))
+    expect(result.omitted).toContainEqual(expect.objectContaining({ resourceKey: 'chapter:other-work', reasonCode: 'scope-conflict' }))
+  })
+
   it('B03 exact V2 chapter policy selects all 75 relevant full resources without old count, category-share or per-resource token caps', async () => {
     const resources = Array.from({ length: 75 }, (_, index) => ({
       ...descriptor({ key: `character:w:gate-${index}`, kind: 'character', title: `盐门同伴${index}`, tokens: 400 }), tokenCap: 1,

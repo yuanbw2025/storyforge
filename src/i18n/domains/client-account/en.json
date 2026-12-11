@@ -7,11 +7,11 @@
   "localNotice": "Switching accounts or signing out does not delete local work. Login uploads no manuscripts or model settings.",
   "stateFailure": "Unable to update local login state. Please retry.",
   "limited": "Please wait before resending. You can still enter a code you already received.",
-  "invalidCode": "The code is invalid or expired. Check the latest email.",
+  "invalidCode": "Code not accepted. Use the email for your latest request. If the code was used or expired, request a new one.",
   "inactive": "This account cannot sign in. Visit the account center.",
   "storage": "Local storage is unavailable. Allow this app to save data and retry.",
   "unavailable": "The account service is unavailable. Please retry later rather than repeatedly requesting mail.",
-  "codeRequested": "Code requested. Check your inbox and spam folder, then enter the latest code below.",
+  "codeRequested": "Code requested. Please allow time for delivery and check your inbox or spam folder. After resending, use the new email’s code.",
   "title": "Sign in and start writing",
   "intro": "Use your existing community account. Verifying a new email creates an account. The app remains free.",
   "email": "Email",
@@ -27,5 +27,8 @@
   "openExisting": "Open existing local work",
   "localBanner": "Local work remains available. Sign in to record account usage.",
   "signIn": "Sign in",
-  "loginDialog": "StoryForge login"
+  "loginDialog": "StoryForge login",
+  "sending": "Sending…",
+  "codeExpiresAt": "This code expires at: {time}",
+  "codeExpired": "This request has expired. Please send a new code."
 }

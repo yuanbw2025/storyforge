@@ -1,12 +1,14 @@
 ---
 productId: independent.longform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-05
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="step-by-step-longform" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-lunga-passo-dopo-passo" class="project-doc-anchor" aria-hidden="true"></span>Narrativa lunga passo dopo passo {#分步骤长篇}
 
 Per i dettagli sui singoli pannelli di supporto, consulta [Strumenti dopo il capitolo, passo per passo](/it/guides/longform-tools): tabelle di stato, registri dei movimenti degli oggetti, cronologie della storia, progressi nella coltivazione, ricerche sulle scene e ricerca di materiali di riferimento. [Assistente di scrittura e voce](/it/guides/assistant) tratta separatamente la discussione, l’esecuzione, il riconoscimento vocale e la lettura ad alta voce.
+
+Per generare una bozza completa di un libro in un solo passaggio, segui le istruzioni della [Guida alla narrativa lunga con un clic](/it/guides/assistant#one-click-book): imposta la lunghezza → conferma l'avvio → metti in pausa e riprendi → anteprima → adotta l'intero libro. Condivide l'opera attuale e il testo del corpo modificabile con la creazione a passi.
 
 ## <span id="finish-a-first-chapter-before-expanding-the-novel" class="project-doc-anchor" aria-hidden="true"></span><span id="completa-il-primo-capitolo-prima-di-ampliare-l-opera-nel-suo-insieme" class="project-doc-anchor" aria-hidden="true"></span>Completa il primo capitolo prima di ampliare l’opera nel suo insieme {#先完成第一章-再扩展整部作品}
 

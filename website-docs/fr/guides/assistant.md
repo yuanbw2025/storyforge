@@ -12,6 +12,47 @@ Ouvrez l’assistant d’écriture dans l’espace de travail Fiction longue, pu
 
 L’assistant de création se distingue du [produit de discussion avec des personnages](/fr/features/interactive/character-chat) : le premier aide les auteurs à travailler sur leur œuvre en cours, tandis que le second sert à créer des œuvres jouables fondées sur des interactions avec des personnages, avec des sauvegardes distinctes.
 
+## Générer un premier jet complet du livre à partir d'une idée {#one-click-book}
+
+Cette entrée se trouve dans l’**Atelier de fiction longue autonome → Agent → Dialogue avec la Forge Maiden**. Il prépare séquentiellement les paramètres, les personnages, les intrigues principales et secondaires, les plans des tomes, les plans des chapitres, les plans détaillés des scènes, le texte principal et la mémoire de transition entre chapitres ; le contenu généré reste d'abord dans le brouillon, et vous décidez s'il est adopté à la fin. Si vous souhaitez uniquement examiner et progresser chapitre par chapitre, continuez à utiliser le processus [Fiction longue étape par étape](/fr/features/longform/).
+
+### <span id="commencez-par-un-exercice-a-petite-echelle" class="project-doc-anchor" aria-hidden="true"></span>Commencez par un exercice à petite échelle {#先做一次小规模练习}
+
+1. Dans la bibliothèque de fiction longue, sélectionnez « Nouvelle fiction longue », saisissez le titre du livre et cliquez sur « Créer et ouvrir l'atelier ». Pour les premiers essais, il est recommandé de créer une œuvre vide afin d'éviter toute confusion entre les paramètres existants et le nouveau manuscrit.
+2. Basculez sur le mode de création **Agent** dans l'atelier, écrivez une idée concise dans la zone de saisie « Indiquez à l'Agent principal votre objectif », ou discutez d'abord avec l'assistant, puis ajoutez les exigences de cette session. Par exemple :
+
+   > Un port qui recule d'une minute chaque jour. Un apprenti horloger découvre que la disparition de sa mère est liée au dernier bateau. Écrivez-en une aventure de suspense à une fin déterminée ; le protagoniste doit payer un prix de son plein gré, et la fin doit régler les indices de la disparition.
+
+3. Dans « Premier jet de fiction longue », cliquez sur « Réglages de longueur » et remplissez « Objectif total de caractères » et « Objectif de caractères par chapitre ». Le défaut actuel est **1 000 000 de caractères, 3 000 caractères par chapitre, planifié en 21 volumes et 334 chapitres** ; pour la première exécution, changez en **12 000 caractères, 2 000 caractères par chapitre** pour vérifier le flux de 6 chapitres.
+4. Vérifiez le nombre de volumes et chapitres et le nombre d'appels au modèle estimé sous le bouton, et préparez la connexion effective selon [Configuration du modèle](/fr/getting-started/model-config). L'objectif par défaut d'un million de caractères affiche une estimation de 691 appels ; les corrections de formatage ou le contenu complémentaire peuvent augmenter le nombre ; l'estimation n'est pas une limite de coût ni une garantie de durée.
+5. Cliquez sur « Fiction longue en un clic » pour commencer les appels au modèle. Gardez la page ouverte pour afficher l'étape « En cours de génération », le nombre de chapitres générés et le nombre de caractères « Validé ». Ne modifiez pas les paramètres, modèles ou connexions dont cette exécution dépend pendant l'écriture.
+
+![Bouton d'écriture de fiction longue en un clic, planification des volumes et chapitres par défaut, nombre d'appels estimé et réglages de longueur](/images/tutorials/longform/one-click-book.png)
+
+La capture montre une œuvre d’exemple vide dans l’interface locale réelle. Elle présente uniquement les réglages de longueur ; aucune génération par modèle n’a été lancée.
+
+### <span id="pause-reprise-et-gestion-des-echecs" class="project-doc-anchor" aria-hidden="true"></span>Pause, reprise et gestion des échecs {#暂停、继续与失败处理}
+
+| Opération ou statut | Comment gérer |
+| --- | --- |
+| "Pause après cette étape" | Attendre la fin de l'étape courante avant d'arrêter ; approprié pour reprendre plus tard |
+| "Arrêter la requête actuelle" | Arrête l'attente locale ; ne signifie pas nécessairement que le serveur a arrêté ou qu'aucune facturation n'a eu lieu ; vérifier d'abord l'état de la tâche d'origine |
+| Rafraîchir ou fermer la page | L'écriture ne se poursuivra pas en arrière-plan après la fermeture ; revenir à l'œuvre et à la session d'origine, vérifier le brouillon puis cliquer sur "Continuer l'écriture" |
+| Erreur de service explicite ou pause récupérable | Vérifier l'erreur d'origine ; lorsque l'interface le permet, continuer le même tour sans démarrer une nouvelle tâche de livre entier |
+| "Ce tour a été interrompu" / Résultat inconnu | Conserver les preuves ; d'abord prévisualiser et exporter le contenu généré ; ne pas renvoyer de requêtes dont l'achèvement est incertain |
+| "Brouillons historiques" | Basculer entre d'anciens brouillons dans la même session ; l'ancienne "Adopter comme nouveau volume" et la nouvelle "Adopter l'œuvre entière" sont gérées par leurs points d'entrée respectifs |
+| Brouillon restauré depuis une sauvegarde | Peut être lu et exporté ; la sauvegarde n'emporte pas l'autorisation de génération et d'adoption de la machine d'origine |
+
+### <span id="verifier-le-brouillon-puis-l-adopter-dans-l-atelier" class="project-doc-anchor" aria-hidden="true"></span>Vérifier le brouillon, puis l'adopter dans l'atelier {#检查初稿-再采纳到工作台}
+
+1. Développez « Vue des paramètres et plan du livre complet » et vérifiez la construction du monde et l’histoire, les personnages, le cœur de l’histoire et les intrigues principales/secondaires. Basculez sur « Plan par volume » et lisez les plans de chapitres et les scènes volume par volume.
+2. Développez « Aperçu du brouillon » et utilisez la liste déroulante des chapitres pour vérifier le texte principal, en particulier l’ouverture, les passages entre volumes et la fin. Vous pouvez utiliser « Exporter le brouillon » à tout moment pour sauvegarder le texte principal actuellement disponible en TXT ; ce n’est pas une sauvegarde complète du projet.
+3. Une fois tout terminé et le bouton d’adoption affiché, vérifiez l’œuvre actuelle, puis cliquez sur « Adopter le livre complet ». Cela ajoute de nouveaux volumes, chapitres et texte principal dans une seule transaction et complete les paramètres autorisés à l’écriture. Les paramètres existants non vides et les personnages de même nom ne sont pas écrasés directement par le candidat.
+4. Après l’affichage de « Livre complet adopté », cliquez sur « Ouvrir le texte principal », vérifiez les plans de chapitres, les scènes et le texte principal volume par volume, puis exportez une sauvegarde complète du projet. Les échecs d’écriture provoqueront un retour arrière ; une adoption partielle n’est pas considérée comme un succès pour tout le livre.
+5. Utilisez « Terminer la tâche » lorsque vous ne continuez plus cette exécution ; exportez d’abord le brouillon que vous souhaitez conserver, au lieu de compter sur la création répétée de tâches pour effacer les interruptions.
+
+Un million de caractères est un objectif créatif ; les vérifications complètes de la structure et du nombre de caractères ne garantissent pas la qualité littéraire. Vérifiez d'abord les court échantillons pour les personnages, la causalité, les répétitions et les fins, puis décidez si vous investissez dans les tâches longues. Voir [Notes de compatibilité](/fr/updates/compatibility) pour la portée de version.
+
 ## <span id="appearance" class="project-doc-anchor" aria-hidden="true"></span><span id="ajuster-l-apparence" class="project-doc-anchor" aria-hidden="true"></span>Ajuster l’apparence {#调整形象}
 
 Ouvrez « Luniang · Paramètres de l’assistante ». « Afficher l’illustration originale de l’assistante » en contrôle la visibilité. « Changer de portrait » permet de choisir une image PNG, JPG ou WebP, et « Rétablir l’illustration originale de Luniang » restaure l’image intégrée. Le portrait et les préférences ne sont enregistrés que dans le navigateur actuel ; ils ne modifient ni les fiches de personnages de l’œuvre ni les ressources des personnages du jeu.

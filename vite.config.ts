@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { localCodexPlugin } from './scripts/local-codex/bridge.mjs'
 import { localTtsPlugin } from './scripts/ttrpg-local-tts/product-bridge.mjs'
+import { localAccountPlugin } from './scripts/local-account/bridge.mjs'
 import { execSync } from 'node:child_process'
 import { providerProxies } from './scripts/distribution/proxies.mjs'
 import { promptResourceChunksPlugin, promptResourceChunkName } from './scripts/i18n/prompt-resource-chunks.mjs'
@@ -343,6 +344,7 @@ function installBaseRedirect(server: ViteDevServer | PreviewServer) {
 
 export default defineConfig(({ mode }) => {
   const showcase = mode === 'showcase'
+  const entryInputs: Record<string, string> = showcase ? { main: 'index.html' } : { main: 'index.html', 'ui-preview': 'ui-preview/index.html' }
   return {
   // 冻结 E2E 工作区通过符号链接复用 node_modules，但必须使用自己的
   // Vite optimizer 缓存，避免与作者正在运行的预览互相改写预构建依赖。
@@ -356,6 +358,7 @@ export default defineConfig(({ mode }) => {
     promptResourceChunksPlugin(),
     ...(!showcase ? [localCodexPlugin()] : []),
     ...(!showcase ? [localTtsPlugin()] : []),
+    ...(!showcase ? [localAccountPlugin()] : []),
     ...(showcase ? [{
       name: 'storyforge-showcase-html',
       transformIndexHtml: {
@@ -445,7 +448,7 @@ export default defineConfig(({ mode }) => {
     outDir: showcase ? 'dist-showcase' : mode === 'android' ? 'dist-android/storyforge' : 'dist',
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
-      input: showcase ? { main: 'index.html' } : { main: 'index.html', 'ui-preview': 'ui-preview/index.html' },
+      input: entryInputs,
       output: {
         // 只把 react 固定成独立 vendor chunk（便于缓存）。
         // pdfjs / mammoth / three / jszip 均已通过「动态 import() 按需加载」自然分块，

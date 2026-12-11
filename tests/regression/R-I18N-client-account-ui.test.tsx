@@ -2,7 +2,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ClientAccountGate, { ClientAccountPanel } from '../../src/components/account/ClientAccountGate'
-import { getLang, setLang } from '../../src/i18n'
+import { changeLanguage, getLang, setLang } from '../../src/i18n'
 import { CLIENT_ACCOUNT_MESSAGES as messages } from '../../src/i18n/client-account'
 import { readClientAccount } from '../../src/lib/account/client-account'
 import { db } from '../../src/lib/db/schema'
@@ -17,14 +17,14 @@ beforeEach(async () => {
   vi.stubEnv('VITE_STORYFORGE_ACCOUNT_TEST_BYPASS', '0')
   vi.stubEnv('VITE_STORYFORGE_ACCOUNTS_URL', 'https://accounts.example.test')
   history.replaceState(null, '', '/?i18nPreview=1')
-  localStorage.clear()
-  setLang('en')
+  localStorage.clear(); sessionStorage.clear()
+  await changeLanguage('en')
   await db.delete(); await db.open()
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
 })
 afterEach(async () => {
   await act(async () => root.unmount())
-  host.remove(); await db.delete(); localStorage.clear(); setLang('zh-CN')
+  host.remove(); await db.delete(); localStorage.clear(); sessionStorage.clear(); setLang('zh-CN')
   history.replaceState(null, '', '/')
   vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs()
 })
@@ -70,6 +70,8 @@ it('uses one English email-code flow and preserves email, proof, code and the li
   await act(async () => finish(new Response(JSON.stringify({ accepted: true, cooldownSeconds: 60 }))))
   expect(host.querySelector('p[role=status]')?.textContent).toBe(messages.fr.codeRequested)
   expect(host.querySelectorAll<HTMLButtonElement>('form button')[0].disabled).toBe(true)
+  expect(code.value).toBe('') // A newly accepted request clears the old request's code.
+  await fill(code, '12345678')
   await choose('en'); await submit(1)
   expect(readClientAccount()?.email).toBe(session.email)
   const verified = JSON.parse(String(fetcher.mock.calls.find(call => call[0].endsWith('/verify'))?.[1]?.body))

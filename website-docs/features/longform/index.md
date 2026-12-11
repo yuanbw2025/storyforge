@@ -1,11 +1,13 @@
 ---
 productId: independent.longform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-05
 ---
 # 分步骤长篇
 
 具体辅助面板见[章后工具逐步操作](/guides/longform-tools)：状态表、物品流水、故事年表、修炼进度、场景考证与资料检索；[创作助手与语音](/guides/assistant)单独讲讨论、执行、识别和朗读。
+
+想连续生成整书初稿，可按[炉娘一键长篇教程](/guides/assistant#one-click-book)操作：设置篇幅 → 明确开始 → 暂停/继续 → 预览 → 采纳全书。它与分步骤创作共用当前作品和可编辑正文。
 
 ## 先完成第一章，再扩展整部作品
 

@@ -7,11 +7,11 @@
   "localNotice": "Cambiar de cuenta o cerrar sesión no borra las obras locales. Al iniciar sesión no se suben manuscritos ni ajustes del modelo.",
   "stateFailure": "No se pudo actualizar el estado local de la sesión. Vuelve a intentarlo.",
   "limited": "Espera a que termine la cuenta atrás antes de volver a enviar. Puedes introducir un código que ya hayas recibido.",
-  "invalidCode": "El código no es válido o ha caducado. Revisa el correo más reciente.",
+  "invalidCode": "El código no se ha aceptado. Usa el código del correo de tu última solicitud. Si ya se ha utilizado o ha caducado, solicita uno nuevo.",
   "inactive": "Esta cuenta no puede iniciar sesión por ahora. Consulta el centro de cuentas en el sitio oficial.",
   "storage": "El almacenamiento local no está disponible y no se puede conservar la sesión. Permite que la aplicación guarde datos y vuelve a intentarlo.",
   "unavailable": "El servicio de envío no está disponible temporalmente. Inténtalo más tarde sin solicitar correos repetidamente.",
-  "codeRequested": "Código solicitado. Revisa la bandeja de entrada y el correo no deseado e introduce el código más reciente abajo.",
+  "codeRequested": "Código solicitado. Espera a que llegue y revisa la bandeja de entrada o la carpeta de correo no deseado. Tras solicitar otro envío, usa el código del nuevo correo.",
   "title": "Inicia sesión y empieza a escribir",
   "intro": "Usa tu cuenta existente de la comunidad. Al verificar una dirección de correo nueva se crea una cuenta. La aplicación sigue siendo gratuita.",
   "email": "Correo electrónico",
@@ -27,5 +27,8 @@
   "openExisting": "Abrir las obras locales existentes",
   "localBanner": "Las obras locales siguen disponibles. Inicia sesión para registrar el uso de la cuenta.",
   "signIn": "Iniciar sesión",
-  "loginDialog": "Inicio de sesión de StoryForge"
+  "loginDialog": "Inicio de sesión de StoryForge",
+  "sending": "Enviando…",
+  "codeExpiresAt": "Este código caduca el {time}.",
+  "codeExpired": "Esta solicitud ha caducado. Solicita un código nuevo."
 }

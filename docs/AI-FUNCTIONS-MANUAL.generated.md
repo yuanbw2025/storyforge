@@ -93,7 +93,7 @@
 
 ## 二、上下文源清单（CONTEXT_SOURCES · AI 读什么）
 
-共 181 个上下文源。assembleContext({ sourceKeys }) 按 key 装配。
+共 182 个上下文源。assembleContext({ sourceKeys }) 按 key 装配。
 
 | key | 标签 | 作用域 | 层级 | 预算(token) |
 |---|---|---|---|---|
@@ -217,6 +217,7 @@
 | `workAuthoringIntent` | 作者确认的作品意图与文风 | project | L0 | 6000 |
 | `ragSelection` | 作者选择的资料字段 | manual | L0 | 100000 |
 | `manualText` | 用户指定内容 | manual | L0 | 按任务请求预算全文交付（旧装配参考；V2完整捕获不以此截原文） |
+| `longformDraftPredecessors` | 本轮长篇初稿的章纲与前一章 | manual | L0 | 完整任务基线 |
 | `documentImportCodexCategories` | 文档导入已登记词条类别目录 | world | L0 | 8000 |
 | `codexExtractionProgressV2` | 同一提取Run已验证草稿进度（非Canon） | project | L0 | 8000（旧装配参考；V2完整捕获不以此截原文） |
 | `codexExtractionBaseline` | Codex 目标分类与既有词条闭集 | world | L0 | 8000（旧装配参考；V2完整捕获不以此截原文） |
@@ -437,86 +438,86 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 | category | 触发文件 |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1065` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1183` |
-| `agent.readonly` | `src/lib/agent/client-adapter.ts:118` |
-| `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:438` |
-| `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:218` |
-| `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:509` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1075` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1193` |
+| `agent.readonly` | `src/lib/agent/client-adapter.ts:124` |
+| `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:440` |
+| `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:229` |
+| `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:522` |
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
-| `chapter.continuity` | `src/lib/node-authoring/domain-execution.ts:856`<br/>`src/lib/node-authoring/domain-execution.ts:915` |
-| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:1898` |
-| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1874` |
-| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1863` |
-| `chapter.toolbar` | `src/lib/agent/run/selection-edit-durable.ts:596` |
-| `cultivation.progress` | `src/lib/agent/run/cultivation-progress-extraction-durable.ts:559` |
-| `detail.chapter-planning` | `src/lib/node-authoring/domain-execution.ts:716` |
-| `emotion.beat` | `src/lib/agent/run/emotion-beat-durable.ts:396` |
-| `foreshadow.suggest` | `src/lib/agent/run/foreshadow-suggestions-durable.ts:577` |
-| `geography.concept-map` | `src/components/geography/GeographyPanel.tsx:231` |
-| `geography.world-map` | `src/lib/agent/run/world-map-config-durable.ts:458` |
-| `inventory.extract` | `src/lib/agent/run/inventory-extraction-durable.ts:946` |
-| `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:619` |
-| `node.creation` | `src/lib/node-authoring/executor.ts:469` |
-| `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:200`<br/>`src/lib/outline/generation-node.ts:65` |
-| `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:667` |
-| `outline.volume` | `src/lib/outline/generation-node.ts:64` |
+| `chapter.continuity` | `src/lib/node-authoring/domain-execution.ts:857`<br/>`src/lib/node-authoring/domain-execution.ts:916` |
+| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:1900` |
+| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1876` |
+| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1865` |
+| `chapter.toolbar` | `src/lib/agent/run/selection-edit-durable.ts:594` |
+| `cultivation.progress` | `src/lib/agent/run/cultivation-progress-extraction-durable.ts:561` |
+| `detail.chapter-planning` | `src/lib/node-authoring/domain-execution.ts:717` |
+| `emotion.beat` | `src/lib/agent/run/emotion-beat-durable.ts:398` |
+| `foreshadow.suggest` | `src/lib/agent/run/foreshadow-suggestions-durable.ts:579` |
+| `geography.concept-map` | `src/components/geography/GeographyPanel.tsx:238` |
+| `geography.world-map` | `src/lib/agent/run/world-map-config-durable.ts:460` |
+| `inventory.extract` | `src/lib/agent/run/inventory-extraction-durable.ts:948` |
+| `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:621` |
+| `node.creation` | `src/lib/node-authoring/executor.ts:470` |
+| `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:201`<br/>`src/lib/outline/generation-node.ts:66` |
+| `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:669` |
+| `outline.volume` | `src/lib/outline/generation-node.ts:65` |
 | `outline.workshop.collision` | `src/lib/outline/workshop.ts:336` |
 | `outline.workshop.motivation` | `src/lib/outline/workshop.ts:331` |
 | `outline.workshop.scan` | `src/lib/outline/workshop.ts:326` |
 | `outline.workshop.scenes` | `src/lib/outline/workshop.ts:345` |
 | `prompt.examples` | `src/components/settings/prompt/PromptExamplesEditor.tsx:103` |
-| `relation.extract` | `src/lib/agent/run/character-relationship-durable.ts:299` |
+| `relation.extract` | `src/lib/agent/run/character-relationship-durable.ts:300` |
 | `review.outline-workshop` | `src/lib/outline/workshop.ts:341` |
-| `runtime.character.chat-narrative-action` | `src/lib/character-interaction/action-choice-harness.ts:131` |
-| `runtime.prose.ai-town-director` | `src/lib/ai-town/director-harness.ts:302` |
-| `runtime.ttrpg-gm` | `src/lib/ttrpg/decision-harness.ts:135` |
-| `runtime.ttrpg-player` | `src/lib/ttrpg/player-harness.ts:311` |
-| `scene.verify` | `src/components/scene/SceneVerifyPanel.tsx:102` |
-| `story.timeline` | `src/lib/agent/run/impact-story-timeline-regeneration-durable.ts:690`<br/>`src/lib/agent/run/story-timeline-extraction-durable.ts:761` |
-| `style.learn` | `src/lib/agent/run/style-learning-durable.ts:494` |
+| `runtime.character.chat-narrative-action` | `src/lib/character-interaction/action-choice-harness.ts:133` |
+| `runtime.prose.ai-town-director` | `src/lib/ai-town/director-harness.ts:314` |
+| `runtime.ttrpg-gm` | `src/lib/ttrpg/decision-harness.ts:137` |
+| `runtime.ttrpg-player` | `src/lib/ttrpg/player-harness.ts:313` |
+| `scene.verify` | `src/components/scene/SceneVerifyPanel.tsx:112` |
+| `story.timeline` | `src/lib/agent/run/impact-story-timeline-regeneration-durable.ts:692`<br/>`src/lib/agent/run/story-timeline-extraction-durable.ts:763` |
+| `style.learn` | `src/lib/agent/run/style-learning-durable.ts:514` |
 | `world-group.expand` | `src/lib/agent/run/worldview-expand-durable.ts:526` |
 | `world-group.suggest` | `src/lib/agent/run/world-suggest-durable.ts:640` |
 
 ### 动态 category 调用
 
-- `src/lib/adventure/harness.ts:427 · chat`
-- `src/lib/agent/character-lifecycle-copilot.ts:446 · chat`
-- `src/lib/agent/context-compression.ts:379 · chat`
-- `src/lib/agent/inspiration-copilot.ts:415 · chat`
-- `src/lib/agent/master-candidate-semantic-review.ts:603 · chat`
-- `src/lib/agent/outline-copilot.ts:579 · chat`
-- `src/lib/agent/outline-copilot.ts:822 · chat`
-- `src/lib/agent/prose-copilot.ts:1042 · chat`
-- `src/lib/agent/prose-copilot.ts:782 · chat`
-- `src/lib/agent/run/codex-extraction-durable.ts:851 · chat`
+- `src/lib/adventure/harness.ts:429 · chat`
+- `src/lib/agent/character-lifecycle-copilot.ts:447 · chat`
+- `src/lib/agent/context-compression.ts:388 · chat`
+- `src/lib/agent/inspiration-copilot.ts:412 · chat`
+- `src/lib/agent/master-candidate-semantic-review.ts:605 · chat`
+- `src/lib/agent/outline-copilot.ts:578 · chat`
+- `src/lib/agent/outline-copilot.ts:821 · chat`
+- `src/lib/agent/prose-copilot.ts:1043 · chat`
+- `src/lib/agent/prose-copilot.ts:783 · chat`
+- `src/lib/agent/run/codex-extraction-durable.ts:853 · chat`
 - `src/lib/agent/run/history-agent-durable.ts:555 · chat`
-- `src/lib/agent/run/reference-derived-durable.ts:588 · chat`
+- `src/lib/agent/run/reference-derived-durable.ts:590 · chat`
 - `src/lib/agent/run/short-novel-durable.ts:216 · chat`
-- `src/lib/agent/story-arc-copilot.ts:1724 · chat`
-- `src/lib/agent/story-core-copilot.ts:614 · chat`
-- `src/lib/agent/worldview-field-copilot.ts:1017 · chat`
-- `src/lib/character-interaction/harness.ts:933 · chat`
-- `src/lib/character-interaction/memory-review-harness.ts:74 · chat`
-- `src/lib/character-interaction/situation-harness.ts:190 · chat`
+- `src/lib/agent/story-arc-copilot.ts:1698 · chat`
+- `src/lib/agent/story-core-copilot.ts:616 · chat`
+- `src/lib/agent/worldview-field-copilot.ts:1018 · chat`
+- `src/lib/character-interaction/harness.ts:935 · chat`
+- `src/lib/character-interaction/memory-review-harness.ts:76 · chat`
+- `src/lib/character-interaction/situation-harness.ts:192 · chat`
 - `src/lib/comic/durable-production.ts:526 · chat`
-- `src/lib/evals/agent-harness/story-arc-main-path-browser.ts:99 · chat`
-- `src/lib/evals/creative-reliability/browser.ts:89 · chat`
+- `src/lib/evals/agent-harness/story-arc-main-path-browser.ts:102 · chat`
+- `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:22 · ai.start`
-- `src/lib/motion-drama/durable-production.ts:378 · chat`
-- `src/lib/node-authoring/executor.ts:543 · chat`
-- `src/lib/open-world/evolution-harness.ts:282 · chat`
-- `src/lib/open-world/harness.ts:180 · chat`
-- `src/lib/product-production/authoring-consultation.ts:175 · chat`
-- `src/lib/product-production/capabilities.ts:329 · chat`
+- `src/lib/motion-drama/durable-production.ts:387 · chat`
+- `src/lib/node-authoring/executor.ts:544 · chat`
+- `src/lib/open-world/evolution-harness.ts:284 · chat`
+- `src/lib/open-world/harness.ts:182 · chat`
+- `src/lib/product-production/authoring-consultation.ts:181 · chat`
+- `src/lib/product-production/capabilities.ts:330 · chat`
 - `src/lib/screenplay/durable-production.ts:531 · chat`
-- `src/lib/ttrpg/gm-actor-harness.ts:482 · chat`
-- `src/lib/ttrpg/gm-harness.ts:551 · chat`
+- `src/lib/ttrpg/gm-actor-harness.ts:484 · chat`
+- `src/lib/ttrpg/gm-harness.ts:552 · chat`
 
 ## 五、正式 AI 入口（FormalAIEntryBindingV1）
 
-共 84 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
+共 88 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。
 
 | entryId | Skill | category | 边界 | 候选 | 采纳目标 | 调用方 |
 |---|---|---|---|---|---|---|
@@ -554,6 +555,10 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `ttrpg.open.brief` | `prose.ttrpg-open-brief` | `runtime.ttrpg-open.brief` | formal / product-runtime | `storyforge.ttrpg-open-brief-candidate` | 禁止 | `src/lib/ttrpg/open-intent-harness.ts` |
 | `extensions.generate` | `extensions.generate` | `extension.generate` | formal / durable-run | `extension-record-candidate` | `extensionRecords` | `src/lib/extensions/ai-run.ts` |
 | `ai-town.authoring.consult` | `ai-town.consult.v1` | `authoring.ai-town-consult` | auxiliary / durable-run | `ai-town-settings-preview` | 禁止 | `src/lib/ai-town/consultation.ts` |
+| `longform.book.design` | `outline.longform-book-design` | `story.generate`<br/>`outline.volume`<br/>`outline.chapter` | formal / durable-run | `longform-book-design` | `works`<br/>`worldviews`<br/>`histories`<br/>`storyCores`<br/>`characters`<br/>`storyArcs`<br/>`outlineNodes`<br/>`detailedOutlines` | `src/lib/agent/run/longform-draft-writing.ts` |
+| `longform.book.prose` | `prose.longform-book` | `chapter.content`<br/>`chapter.memory` | formal / durable-run | `longform-book-chapter` | `chapters` | `src/lib/agent/run/longform-draft-writing.ts` |
+| `longform.draft.plan` | `outline.longform-draft-plan` | `outline.chapter` | formal / durable-run | `longform-draft-plan` | `outlineNodes` | `src/lib/agent/run/longform-draft-writing.ts` |
+| `longform.draft.chapter` | `prose.longform-draft` | `chapter.content` | formal / durable-run | `longform-draft-chapter` | `chapters` | `src/lib/agent/run/longform-draft-writing.ts` |
 | `prose.chapter.generate.v2` | `prose.generate.v2` | `chapter.content` | formal / durable-run | `chapter-task-draft-v2` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
 | `prose.chapter.continue.v2` | `prose.continue.v2` | `chapter.continue` | formal / durable-run | `chapter-task-continuation-v2` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
 | `prose.chapter.generate` | `prose.generate` | `chapter.content` | formal / durable-run | `chapter-draft` | `chapters` | `src/lib/generation/chapter-generation-node.ts` |
@@ -619,4 +624,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `1fd2447e3`
+生成时间基准:commit `fa5bfef9d`

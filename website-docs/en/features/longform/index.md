@@ -1,12 +1,14 @@
 ---
 productId: independent.longform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-05
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
-# <span id="step-by-step-longform" class="project-doc-anchor" aria-hidden="true"></span><span id="long-fiction-step-by-step" class="project-doc-anchor" aria-hidden="true"></span>Long fiction step by step {#分步骤长篇}
+# <span id="step-by-step-longform" class="project-doc-anchor" aria-hidden="true"></span><span id="step-by-step-long-fiction" class="project-doc-anchor" aria-hidden="true"></span>Step-by-Step Long Fiction {#分步骤长篇}
 
 For details on each support panel, see [Post-chapter tools, step by step](/en/guides/longform-tools): status sheets, item transaction logs, story timelines, cultivation progress, scene research, and reference searches. [Writing assistant and voice](/en/guides/assistant) covers discussion, execution, speech recognition, and read-aloud separately.
+
+To generate a complete book draft in one go, follow the steps in the [One-Click Long Fiction Tutorial](/en/guides/assistant#one-click-book): set the length → confirm start → pause and resume → preview → adopt the full book. It shares the current work and editable body text with step-by-step creation.
 
 ## <span id="finish-a-first-chapter-before-expanding-the-novel" class="project-doc-anchor" aria-hidden="true"></span><span id="finish-the-first-chapter-before-expanding-the-work-as-a-whole" class="project-doc-anchor" aria-hidden="true"></span>Finish the first chapter before expanding the work as a whole {#先完成第一章-再扩展整部作品}
 

@@ -748,12 +748,45 @@ function* markdownBlocks(source) {
   yield* paragraphBlocks(source, cursor)
 }
 
+/** This generated manual quotes registry identities. Keep those exact while
+ * collecting independent captions and budget explanations as whole cells. */
+function generatedRegistryTableCells(file, source, start, end) {
+  if (file !== 'docs/AI-FUNCTIONS-MANUAL.generated.md') return undefined
+  const block = source.slice(start, end), lines = block.split('\n')
+  const profiles = new Map([
+    ['| key | 标签 | 作用域 | 层级 | 预算(token) |', { columns: 5, textColumns: [1, 4], registry: 'CONTEXT_SOURCES' }],
+    ['| entryId | Skill | category | 边界 | 候选 | 采纳目标 | 调用方 |', { columns: 7, textColumns: [5], registry: 'FormalAIEntryBindingV1' }],
+  ])
+  const profile = profiles.get(lines[0])
+  if (!profile || !/^\|(?:-+\|)+$/.test(lines[1] ?? '') || block.includes('\\|')) return undefined
+  const rows = lines.slice(2).map(line => [...line.matchAll(/\|([^|]*)/g)].filter(match => match.index !== line.length - 1))
+  if (rows.some(row => row.length !== profile.columns || row.some((cell, i) => !profile.textColumns.includes(i) && han.test(cell[1])))) return undefined
+  const firstLine = source.slice(0, start).split('\n').length
+  const records = [{ start, end: start + lines[0].length, line: firstLine, kind: 'text-block', text: lines[0], params: [],
+    purpose: 'project-fixed-metadata', context: profile.registry + '.header', binding: 'requires-owner-review' }]
+  const retained = []; let offset = lines[0].length + lines[1].length + 2
+  for (const [rowIndex, row] of rows.entries()) {
+    for (const [column, cell] of row.entries()) {
+      const value = cell[1].trim(), at = start + offset + cell.index + 1 + cell[1].indexOf(value)
+      const location = { start: at, end: at + value.length, line: firstLine + rowIndex + 2 }
+      if (profile.textColumns.includes(column) && value && (han.test(value) || column === 1 && profile.registry === 'CONTEXT_SOURCES')) {
+        records.push({ ...location, kind: 'text-block', text: value, params: [], purpose: 'project-fixed-metadata',
+          context: profile.registry + '.column.' + column, ...(!han.test(value) ? { sourceLanguage: 'en' } : {}), binding: 'requires-owner-review' })
+      } else if (value) retained.push({ ...location, kind: 'generated-registry-table-identity' })
+    }
+    offset += lines[rowIndex + 2].length + 1
+  }
+  return { records, retained }
+}
+
 function plainText(file, source, { includeEnglish = false } = {}) {
   if (file.endsWith('.md') || file.endsWith('.fountain') || file.endsWith('.fdx') || file.endsWith('.txt')) {
     // Complete paragraphs retain links, examples and prose context; no sentence fragments.
     const records = [], retained = [], blocks = file.endsWith('.md') ? markdownBlocks(source) : paragraphBlocks(source)
     for (const { start, end } of blocks) {
       const block = source.slice(start, end)
+      const registryCells = generatedRegistryTableCells(file, source, start, end)
+      if (registryCells) { records.push(...registryCells.records); retained.push(...registryCells.retained); continue }
       const anchor = file.endsWith('.md') && block.trim().match(/^<(span|a)\s+(id|name)\s*=\s*(["'])[^"'\r\n]*\3\s*>\s*<\/\1\s*>$/i)
       if (anchor && (anchor[1].toLowerCase() === 'a' || anchor[2].toLowerCase() === 'id')) {
         retained.push({ start, end, kind: 'html-anchor-identity' }); continue
@@ -1299,7 +1332,7 @@ function main() {
   const existingSourceKeys = new Set(table.rows.filter(row => row[0] === pendingCatalog).map(row => row[1]))
   const missingSourceRows = result.rows.filter(row => !existingSourceKeys.has(row[1]))
   if (pendingReport) {
-    const candidates = missingSourceRows.map(row => ({ key: row[1], sourceLanguage: row[2] === null ? 'en' : 'zh-CN',
+    const candidates = missingSourceRows.map(row => ({ key: row[1], row, sourceLanguage: row[2] === null ? 'en' : 'zh-CN',
       source: row[2] ?? row[3], occurrences: result.indexed.flatMap(file => file.occurrences
         .filter(item => item.references.some(reference => reference[0] === pendingCatalog && reference[1] === row[1]))
         .map(item => ({ file: file.path, fileHash: file.sha256, ...item }))) }))

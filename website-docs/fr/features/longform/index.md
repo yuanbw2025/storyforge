@@ -1,12 +1,14 @@
 ---
 productId: independent.longform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-05
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
-# <span id="step-by-step-longform" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-longue-pas-a-pas" class="project-doc-anchor" aria-hidden="true"></span>Fiction longue pas à pas {#分步骤长篇}
+# <span id="step-by-step-longform" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-longue-par-etapes" class="project-doc-anchor" aria-hidden="true"></span>Fiction longue par étapes {#分步骤长篇}
 
 Pour le détail des panneaux d’aide, consultez [Les outils d’après-chapitre, étape par étape](/fr/guides/longform-tools) : tableaux d’état, journaux des mouvements d’objets, chronologies de l’histoire, progression de la cultivation, recherches sur les scènes et recherche de documentation. [Assistant d’écriture et voix](/fr/guides/assistant) présente séparément la discussion, l’exécution, la reconnaissance vocale et la lecture à voix haute.
+
+Pour générer un manuscrit complet en une seule fois, suivez les instructions du [Tutoriel de fiction longue en un clic](/fr/guides/assistant#one-click-book) : définir la longueur → confirmer le début → pause et reprise → prévisualisation → adoption de l'ouvrage complet. Il partage l'œuvre actuelle et le texte de corps éditables avec la création par étapes.
 
 ## <span id="finish-a-first-chapter-before-expanding-the-novel" class="project-doc-anchor" aria-hidden="true"></span><span id="terminez-le-premier-chapitre-avant-de-developper-l-ensemble-de-l-œuvre" class="project-doc-anchor" aria-hidden="true"></span>Terminez le premier chapitre avant de développer l’ensemble de l’œuvre {#先完成第一章-再扩展整部作品}
 

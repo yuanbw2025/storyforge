@@ -1,6 +1,33 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2026-12-11-·-aviso-de-descontinuacion-de-qwen-y-entorno-de-codigo-fuente" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Aviso de descontinuación de Qwen y entorno de código fuente {#_2026-12-11-·-qwen下线提醒与源码环境}
+
+- **Configuración de modelo**: Completar con capturas reales de la interfaz del plan oficial de retiro de `qwen-max`, paso a paso: verificar la fecha oficial, conservar el preset original, validar modelos alternativos y cambiar el enrutamiento de tareas. Recordar que las configuraciones del autor no se reemplazan automáticamente. Ver [Pasos de operación](/es/getting-started/model-config#qwen-retirement-plan), implementación principal [#978](https://github.com/yuanbw2025/storyforge/pull/978).
+- **Instalación desde código fuente**: Tras las correcciones de dependencias de compilación, detallar el requisito de Node a parches 24.x de 24.15.0 o superior, y explicar cómo comprobar la versión y reinstalar dependencias; los instaladores y paquetes portátiles siguen iniciando directamente. Ver [Guía de instalación](/es/getting-started/install), corrección de compilación [#982](https://github.com/yuanbw2025/storyforge/pull/982).
+- **Estado de desarrollo**: El [registro](/es/updates/development-status) añade el estado real de las ramas para la implementación del pueblo, el enrutamiento de proyectos MCP y los seguimientos del asistente de internacionalización y postura, diferenciando entre enviado, no enviado, no comprometido e historial compartido; la sincronización de la rama principal no cuenta doblemente las funciones para la equivalencia y diferencia neta cero.
+
+Ver [compatibilidad de versiones](/es/updates/compatibility) para el alcance del paquete oficial.
+
+## <span id="_2026-12-07-·-estado-adicional-del-desarrollo-de-la-rama" class="project-doc-anchor" aria-hidden="true"></span>2026-12-07 · Estado adicional del desarrollo de la rama {#_2026-12-07-·-补充分支开发状态}
+
+[Registro de desarrollo](/es/updates/development-status) complementa el alcance de nodos del prototipo MCP externo, editor, chat de personajes, adaptación y adaptación local y comunidad, actualizado a «empujado, área de trabajo limpia, no fusionado en el tronco»; además registra 6 contratos y borradores de enrutamiento sin commit para AI Town. Commits antiguos, sincronización del tronco, parches equivalentes y observaciones sin commit se conservan respectivamente, sin escribirlos como nuevas funciones de lanzamiento. Esta ronda del tronco solo tiene archivo de tráfico; las guías de operación existentes y los hechos de la versión oficial permanecen.
+
+## <span id="_2026-12-05-·-borrador-del-manuscrito-completo-de-la-nina-del-horno-recuperacion-de-sesion-y-referencia-completa" class="project-doc-anchor" aria-hidden="true"></span>2026-12-05 · Borrador del manuscrito completo de la Niña del Horno, recuperación de sesión y referencia completa {#_2026-12-05-·-炉娘全书初稿、登录恢复与完整资料}
+
+- **Escritura de narrativa larga en un clic con asistente StoryForge**
+: Una conversación de agente para la narrativa larga independiente puede preparar continuamente la configuración completa del libro, los personajes, los volúmenes y capítulos y escenas, el texto principal y la memoria de transición a partir de una sola idea. Por defecto, 1,000,000 de caracteres de texto principal, divididos en 21 volúmenes y 334 capítulos, con longitud ajustable. Se agregaron tutoriales paso a paso y capturas de pantalla de la interfaz real, explicando la cantidad estimada de llamadas, pausa, reanudar, vista previa, exportación a TXT y adopción del libro completo. Ver [Tutorial de asistente StoryForge](/es/guides/assistant#one-click-book) (#963/#965).
+- **Inicio de sesión local**
+: Los servicios locales multi-puerto, portátiles y de escritorio comparten la caché de cuenta del usuario de sistema actual; los ajustes de obra y modelo siguen siendo independientes por dirección de origen. Se completaron los botones de código de verificación, la reinserción tras la actualización en la misma pestaña, el estado de cierre de sesión y la recuperación tras el fallo de caché. Ver [Instalación y acceso](/es/getting-started/install) (#939/#940/#956/#967).
+- **Perfiles completos**
+: Se eliminaron las bloqueos de capacidad de Token de software para las solicitudes de texto y importación y ejecución en cada dominio; se mantuvo la autorización explícita de consumo del autor, la medición real, la fuente y la confirmación de candidatos. Los capítulos escritos completos ya no causarán el fallo de la preparación del esquema de volumen y capítulo debido a más de 200 recursos obligatorios. Ver [Configuración del modelo](/es/getting-started/model-config), [Importación](/es/guides/import), [Costos](/es/guides/token-cost) (#934/#936/#945).
+- **Codex local**
+: Se aclararon los interruptores de compatibilidad explícitos y las comprobaciones de fuente para las instrucciones globales existentes; se conservaron las solicitudes y errores originales. Ver [Pasos de conexión](/es/getting-started/model-config#已有-codex-全局指令时) (#937).
+- **Kit de desarrollo de plugins**
+: Los paquetes de descarga en chino e inglés se sincronizaron con los resúmenes de fuente actuales; las operaciones siguen la [Guía de desarrollo de plugins](/es/workshop/develop) (#949).
+
+Ver las [notas de compatibilidad](/es/updates/compatibility) para el alcance de la versión formal. Para el desarrollo no fusionado, contrastar con el [registro de la rama local](/es/updates/development-status).
+
 ## <span id="_2026-12-02-·-screenshots-beside-the-interactive-tutorials" class="project-doc-anchor" aria-hidden="true"></span><span id="_2026-12-02-·-tutorial-interactivo-con-capturas-de-la-interfaz-real" class="project-doc-anchor" aria-hidden="true"></span>2026-12-02 · Tutorial interactivo con capturas de la interfaz real {#_2026-12-02-·-互动教程配实际界面截图}
 
 Se añadieron 25 capturas de proyectos reales a las guías de [rol de mesa](/es/guides/ttrpg-first-campaign), [aventura de texto](/es/guides/text-adventure-first-game) y [mundo abierto de texto](/es/guides/open-world-first-game). Muestran paso a paso qué botones pulsar, dónde introducir los datos y qué resultados esperar. Haz clic en una captura para ampliarla. Se actualizaron a la vez las versiones en chino e inglés. Las capturas se basan en el commit `ace5cebe` de la rama principal.

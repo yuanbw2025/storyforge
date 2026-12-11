@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="importare-romanzi-esistenti-e-materiali-di-riferimento" class="project-doc-anchor" aria-hidden="true"></span>Importare romanzi esistenti e materiali di riferimento {#导入已有小说与参考资料}
 
+## <span id="elaborazione-del-testo-di-grandi-dimensioni-della-trama-principale-corrente" class="project-doc-anchor" aria-hidden="true"></span>Elaborazione del testo di grandi dimensioni della trama principale corrente {#当前主干的大文本处理}
+
+Le importazioni di testo normale non vengono più bloccate preventivamente da quote software obsolete di 5 MiB, 512 MiB o 5.000.000 caratteri, né le capacità del modello sconosciute vengono impostate per default su una finestra 4k. La fonte completa viene conservata tramite letture di file con limiti. La pianificazione automatica non forza più la suddivisione solo in base ai metadati di capacità, sebbene si possa ancora scegliere esplicitamente la suddivisione manuale. I limiti reali di memoria del dispositivo, archiviazione e servizi del modello possono ancora causare fallimenti.
+
+Verificare prima l'inizio e la fine dell'originale, l'ambito della fonte e gli errori di esecuzione originali, quindi decidere se ripristinare o regolare l'ingresso corrente. L'annullamento della preparazione non avvia la chiamata al modello; i passaggi completati con successo non vengono ri-inviati al ripristino; i vecchi task continuano a verificare il proprio scope congelato, e i risultati sconosciuti non vengono ri-inviati automaticamente. Le date sottostanti conservano il comportamento di quel momento; gli sviluppi non fusi della nuova versione come 'preparare l'intero originale come candidato' si trovano nel [Registro di sviluppo](/it/updates/development-status) e non devono essere mescolati con l'ingresso di importazione corrente.
+
 ## <span id="choose-between-two-import-routes-first" class="project-doc-anchor" aria-hidden="true"></span><span id="due-procedure-di-importazione-scegli-quella-giusta-prima-di-iniziare" class="project-doc-anchor" aria-hidden="true"></span>Due procedure di importazione: scegli quella giusta prima di iniziare {#两条导入路线-先选对再操作}
 
 ### <span id="bring-in-your-own-prose-without-ai-extraction" class="project-doc-anchor" aria-hidden="true"></span><span id="voglio-solo-inserire-il-mio-testo" class="project-doc-anchor" aria-hidden="true"></span>Voglio solo inserire il mio testo {#只想把自己的正文放进来}

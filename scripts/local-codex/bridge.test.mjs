@@ -10,7 +10,8 @@ import { CodexTurnError } from './runtime.mjs'
 
 const input = () => ({ id: randomUUID(), model: 'model', messages: [{ role: 'user', content: 'private prompt' }] })
 async function fixture(t, generate, journalDir = mkdtempSync(join(tmpdir(), 'sf-bridge-test-')), keepJournal = false) {
-  const runtime = { account: async () => ({ state: 'ready' }), models: async () => [], generate, close() {} }
+  const runtime = { account: async () => ({ state: 'ready', label: 'Synthetic account', plan: undefined }), models: async () => [], generate,
+    async login() { throw new Error('Synthetic runtime has no real login') }, close() {} }
   const bridge = createBridge({ runtime, journalDir })
   const server = createServer((req, res) => bridge.middleware(req, res, () => { res.writeHead(404); res.end() }))
   await new Promise(r => server.listen(0, '127.0.0.1', r))

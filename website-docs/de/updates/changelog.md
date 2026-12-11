@@ -1,6 +1,33 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-11-·-mitteilungsunterbrechung-von-qwen-und-quellcode-umgebung" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Mitteilungsunterbrechung von Qwen und Quellcode-Umgebung {#_2026-12-11-·-qwen下线提醒与源码环境}
+
+- **Modell-Einstellungen**: Ergänzen Sie mit tatsächlichen UI-Screenshots des offiziellen `qwen-max`-Rückzugsplans, Schritt für Schritt: offizielles Datum überprüfen, ursprüngliche Voreinstellung beibehalten, alternative Modelle validieren und Aufgaben-Routing umstellen. Erinnern Sie daran, dass Autor-Konfigurationen nicht automatisch ersetzt werden. Siehe [Schritt-für-Schritt-Anleitung](/de/getting-started/model-config#qwen-retirement-plan), Hauptzweig-Implementierung [#978](https://github.com/yuanbw2025/storyforge/pull/978).
+- **Installation aus dem Quellcode**: Nach der Behebung der Build-Abhängigkeitsfehler das Node-Anforderung auf 24.x-Patches ab Version 24.15.0 oder höher verfeinern und die Überprüfung der Version und die Neuinstallation der Abhängigkeiten erläutern; Installer/Portable Pakete starten weiterhin direkt. Siehe [Installationsanleitung](/de/getting-started/install), Build-Fix [#982](https://github.com/yuanbw2025/storyforge/pull/982).
+- **Entwicklungsstatus**: Das [Protokoll](/de/updates/development-status) fügt den tatsächlichen Branch-Status für die Stadt-Implementierung, die MCP-Projekt-Routings und die i18n/Haltung-Assistenten-Follow-ups hinzu, und unterscheidet zwischen gepusht, ungepusht, nicht committet und geteilter Historie; die Hauptzweig-Synchronisierung zählt Funktionen für Äquivalenz/Netto-Nullunterschied nicht doppelt.
+
+Siehe [Versionskompatibilität](/de/updates/compatibility) für den offiziellen Paketsumfang.
+
+## <span id="_2026-12-07-·-zusatzlicher-branch-entwicklungsstatus" class="project-doc-anchor" aria-hidden="true"></span>2026-12-07 · Zusätzlicher Branch-Entwicklungsstatus {#_2026-12-07-·-补充分支开发状态}
+
+[Entwicklungsprotokoll](/de/updates/development-status) ergänzt den Umfang von Knoten, Editor, Charakter-Chat, Adaptation und lokaler/Gemeinschafts-Adaptation des externen MCP-Prototyps, aktualisiert zu „gedrückt, Arbeitsbereich sauber, nicht in den Hauptzweig gemergt“; außerdem werden 6 uncommittete Verträge und Routing-Entwürfe für AI Town registriert. Alte Commits, Hauptzweig-Synchronisierung, äquivalente Patches und uncommittete Beobachtungen werden jeweils beibehalten, ohne als neue Release-Funktionen geschrieben zu werden. Dieser Durchlauf im Hauptzweig enthält nur das Verkehrsarchiv; bestehende Bedienungsanleitungen und offizielle Versionsfakten bleiben erhalten.
+
+## <span id="_2026-12-05-·-vollstandiger-manuskriptentwurf-der-ofenmadchen-wiederherstellung-der-anmeldung-und-vollstandiges-handbuch" class="project-doc-anchor" aria-hidden="true"></span>2026-12-05 · Vollständiger Manuskriptentwurf der Ofenmädchen, Wiederherstellung der Anmeldung und vollständiges Handbuch {#_2026-12-05-·-炉娘全书初稿、登录恢复与完整资料}
+
+- **One-Click-Lange-Erzählung durch StoryForge-Assistent**
+: Ein Agent-Dialog für unabhängige lange Erzählungen kann von einer einzigen Idee kontinuierlich die gesamte Buchgestaltung, Charaktere, Band/Kapitel/Szenen-Übersichten, Haupttext und Übergabedaten vorbereiten. Standardmäßig 1.000.000 Zeichen des Haupttextes, unterteilt in 21 Bände und 334 Kapitel, mit anpassbarer Länge. Neu hinzugefügt: Schritt-für-Schritt-Tutorials und tatsächliche Interface-Screenshots, die die geschätzte Anzahl der Aufrufe, Pause, Fortsetzung, Vorschau, TXT-Export und Annahme des ganzen Buches erläutern. Siehe [StoryForge-Assistent-Tutorial](/de/guides/assistant#one-click-book) (#963/#965).
+- **Lokale Anmeldung**
+: Multiport-Quellen, portierbare und Desktop-Lokaldienste teilen den Konto-Cache des aktuellen Systemnutzers; Werk- und Modell-Einstellungen bleiben pro Quell-Adresse unabhängig. Vervollständigt: Verifizierungscode-Buttons, erneutes Ausfüllen nach Aktualisierung im selben Tab, Abmelde-Status und Wiederherstellung bei Cache-Fehler. Siehe [Installation und Anmeldung](/de/getting-started/install) (#939/#940/#956/#967).
+- **Vollständige Profile**
+: Entfernung der Software-Token-Kapazitätsblockaden für Textanfragen/Import/Ausführung in jedem Bereich; Beibehaltung der expliziten Autor-Verbrauchsautorisation, der tatsächlichen Messung, der Quelle und der Kandidatenbestätigung. Vollständige geschriebene Kapitel führen nicht mehr zum Versagen der Band/Kapitel-Outline-Vorbereitung aufgrund von mehr als 200 obligatorischen Ressourcen. Siehe [Modellkonfiguration](/de/getting-started/model-config), [Import](/de/guides/import), [Kosten](/de/guides/token-cost) (#934/#936/#945).
+- **Lokales Codex**
+: Klärung der expliziten Kompatibilitätsschalter und Quellenprüfungen für bestehende globale Anweisungen; Beibehaltung der ursprünglichen Anfragen und Fehler. Siehe [Verbindungsanweisungen](/de/getting-started/model-config#已有-codex-全局指令时) (#937).
+- **Plug-in-Entwicklungs-Kit**
+: Chinesische und englische Download-Pakete mit aktuellen Quell-Abstracts synchronisiert; Operationen folgen weiterhin dem [Plug-in-Entwicklungshandbuch](/de/workshop/develop) (#949).
+
+Für den offiziellen Versionsumfang siehe [Kompatibilitätshinweise](/de/updates/compatibility). Für nicht zusammengeführte Entwicklung anhand des [lokalen Branch-Protokolls](/de/updates/development-status) abgleichen.
+
 ## <span id="_2026-12-02-·-screenshots-beside-the-interactive-tutorials" class="project-doc-anchor" aria-hidden="true"></span><span id="_2026-12-02-·-interaktives-tutorial-mit-screenshots-der-tatsachlichen-benutzeroberflache" class="project-doc-anchor" aria-hidden="true"></span>2026-12-02 · Interaktives Tutorial mit Screenshots der tatsächlichen Benutzeroberfläche {#_2026-12-02-·-互动教程配实际界面截图}
 
 Die Leitfäden für [Pen-and-Paper-Rollenspiel](/de/guides/ttrpg-first-campaign), [Textabenteuer](/de/guides/text-adventure-first-game) und [textbasierte offene Welten](/de/guides/open-world-first-game) wurden um 25 Screenshots aus echten Projekten ergänzt. Sie zeigen Schritt für Schritt, welche Schaltflächen du anklickst, wo du Eingaben machst und welches Ergebnis du erwarten kannst. Klicke auf einen Screenshot, um ihn zu vergrößern. Die chinesische und die englische Fassung wurden gemeinsam aktualisiert. Die Screenshots basieren auf Commit `ace5cebe` des Hauptzweigs.

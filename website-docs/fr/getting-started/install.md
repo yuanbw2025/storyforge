@@ -27,6 +27,17 @@ Conservez les données de l’application même lors d’une mise à niveau avec
 Dans les paramètres, « Compte StoryForge » permet de changer de compte ou de se déconnecter. Le compte ne synchronise pas automatiquement les œuvres locales avec les autres appareils. Changer de compte n’isole ni ne supprime les œuvres déjà présentes sur cet appareil. Si vous partagez un appareil, utilisez des comptes système distincts. Si la connexion échoue, choisissez « Ouvrir d’abord les œuvres locales existantes » pour accéder à votre espace de travail et continuer à enregistrer et à exporter. N’effacez pas les données de l’application pour résoudre les problèmes de connexion.
 
 
+## <span id="partager-la-connexion-locale-entre-les-ports-du-code-source-et-le-bureau" class="project-doc-anchor" aria-hidden="true"></span>Partager la connexion locale entre les ports du code source et le bureau {#源码多端口与桌面共用本机登录}
+
+Le service de code source, le package portable et le service local du bureau intégrant cette correction principale peuvent partager la cache de compte de l'**utilisateur du système d'exploitation actuel**. Les connexions existantes sont restaurées après un redémarrage normal du service ; changer de branche ou de port ne nécessite pas de nouvelle authentification. Les pages web hébergées classiques et Android utilisent toujours le stockage de connexion original.
+
+- Le partage de compte ne signifie pas le partage d'œuvres : les bibliothèques d'œuvres et les paramètres du modèle sur les adresses et ports du navigateur restent indépendants. Exporter avant de migrer ; ne pas compter sur le changement de port pour récupérer les œuvres.
+- La sortie enregistre l'état de fermeture ; les fenêtres anciennes ne peuvent pas restaurer les identifiants expirés ; les autres fenêtres rafraîchissent l'identité lors du retour au premier plan. Utilisez des utilisateurs système distincts pour les ordinateurs partagés.
+- Le bouton « Envoyer le code » de la page de connexion indique les états d'envoi, de refroidissement et de validité fournis par le service. Après le rafraîchissement de l'onglet, vous pouvez continuer à saisir le code de la demande originale ; le code lui-même n'est pas conservé. La vitesse d'arrivée du e-mail dépend toujours du service de messagerie réel.
+- En cas d'échec d'écriture du cache du compte, l'erreur est conservée. Vérifier d'abord l'état du stockage local ; ne pas supprimer les œuvres ni demander le code de vérification à plusieurs reprises pour le dépannage.
+
+Voir les PR [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) et [#956](https://github.com/yuanbw2025/storyforge/pull/956) pour l'implémentation et les corrections ultérieures de récupération.
+
 ## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="version-stable-actuelle-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Version stable actuelle : v4.0.12 {#当前稳定版-v4-0-12}
 
 Téléchargez la [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) et vérifiez-la à l’aide de `SHA256SUMS.txt`. Sous Arch x86_64, utilisez `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst` ; sous les autres distributions Linux, vous pouvez utiliser le ZIP portable. Avant la mise à niveau, enregistrez vos modifications et exportez une sauvegarde complète. Conservez le répertoire utilisateur lorsque vous remplacez l’application. Pour en savoir plus, consultez la page [Compatibilité des versions](/fr/updates/compatibility).
@@ -92,7 +103,7 @@ Le fichier `SHA256SUMS.txt` de la page de publication permet de vérifier l’in
 
 ## <span id="developers-or-other-architectures-run-the-source" class="project-doc-anchor" aria-hidden="true"></span><span id="pour-les-developpeurs-ou-les-autres-architectures-utiliser-le-code-source" class="project-doc-anchor" aria-hidden="true"></span>Pour les développeurs ou les autres architectures : utiliser le code source {#开发者或其他架构-使用源码}
 
-Utilisez Node.js 24 et npm, comme dans la CI du projet :
+Le tronc courant utilise **Node.js 24.15.0 ou une version de correctif 24.x supérieure ou égale** et npm. D'abord, exécutez `node --version` pour vérifier ; rencontrer la version majeure « 24 » avec un correctif obsolète peut toujours ne pas satisfaire les exigences de dépendance de construction. Après avoir mis à jour Node, rouvrez le terminal et exécutez `npm ci` dans le répertoire source :
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git

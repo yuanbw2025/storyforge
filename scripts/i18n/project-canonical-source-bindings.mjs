@@ -87,7 +87,7 @@ const reviewedConsumers={
     },
     {
       "path": "src/lib/registry/context-sources.ts",
-      "sha256": "f516782c9a1a5a4c12612d7879429cbda6724ccd0f399f9d644d395f69e84a0f"
+      "sha256": "53571e8ad6fdf417d7cb128e3e972e6e2507119fe0116cefc2e0c57201b81935"
     }
   ]
 }

@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="operating-tutorials-start-with-your-task" class="project-doc-anchor" aria-hidden="true"></span><span id="tutoriels-commencez-par-une-tache" class="project-doc-anchor" aria-hidden="true"></span>Tutoriels : commencez par une tâche {#操作教程-按任务开始}
 
+- [Faire générer à Furnace Girl un premier jet complet d’un livre à partir d’une seule idée](/fr/guides/assistant#one-click-book) : réglages de longueur, appels attendus, pause et reprise, export et adoption de l’ouvrage entier.
+
 - [Créez et menez à terme votre première campagne de jeu de rôle sur table](/fr/guides/ttrpg-first-campaign)
 - [Créez votre première aventure textuelle](/fr/guides/text-adventure-first-game)
 - [Créez votre premier monde ouvert textuel](/fr/guides/open-world-first-game)

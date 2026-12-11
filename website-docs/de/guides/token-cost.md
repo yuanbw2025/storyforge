@@ -10,6 +10,12 @@ Die Oberfläche rechnet US-Dollar und chinesische Yuan zum eingestellten Wechsel
 Um Kosten zu senken, beschränke die Aufgabe zunächst auf einen Absatz, ein Kapitel oder eine Einstellung. Prüfe das Ergebnis des vorherigen Schritts, bevor du im nächsten etwas produzierst. Wenn die Aufgabe stoppt, das Zeitlimit überschreitet oder einen unbekannten Status hat, prüfe zuerst die ursprüngliche Aufgabe. Eine neue Anfrage kann trotzdem separat berechnet werden.
 
 
+## <span id="zuerst-aufrufzahlen-fur-die-gesamte-buchaufgabe-uberprufen" class="project-doc-anchor" aria-hidden="true"></span>Zuerst Aufrufzahlen für die gesamte Buchaufgabe überprüfen {#全书任务先核对调用数}
+
+Die Funktion "Lange Erzählung auf einen Klick" von Lu Nüang ist standardmäßig auf 1.000.000 Zeichen Haupttext, 21 Bände und 334 Kapitel eingestellt. Die Oberfläche schätzt 691 Modellaufrufe; Einstellungen, Band-/Kapitelplanung, Haupttext und Übergabedaten rufen das Modell ab, und Formatkorrekturen oder ergänzende Schreibungen können die Anzahl erhöhen. Reduzieren Sie zuerst Ihr Ziel in "Längeneinstellungen" und nutzen Sie kurze Probebeispiele, um zu entscheiden, ob Sie fortfahren möchten. Siehe [Vollständiger erster Buchentwurf – Bedienung](/de/guides/assistant#one-click-book).
+
+Nach der Aufhebung der Token-Kapazitätsabfangung auf der Softwareseite können vollständige Materialien zu höheren Eingabekosten führen. Messreserven sind keine harten Ausgangsgrenzen und geschätzte Aufrufe sind keine endgültigen Rechnungen; Genehmigungen für Kosten und Aufrufanzahl, explizite Konsumtionsbeschränkungen des Autors und tatsächliche Diensteinstellungen bleiben in Kraft. Die Wiederherstellung bestehender ursprünglicher Antworten sendet nicht erneut; wenn das Ergebnis unbekannt ist, wird die ursprüngliche Aufgabe beibehalten.
+
 ## <span id="which-operations-may-cost-money" class="project-doc-anchor" aria-hidden="true"></span><span id="welche-aktionen-konnen-kosten-verursachen" class="project-doc-anchor" aria-hidden="true"></span>Welche Aktionen können Kosten verursachen? {#哪些操作可能产生费用}
 
 | Vorgang | Modellkosten |

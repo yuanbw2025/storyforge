@@ -127,6 +127,7 @@ const labels = new Map<string, Label>([
   ["workAuthoringIntent", { sourceHash: "4a7ec9dd0e866f1651784437618c76d07ee679fca5097432040616a3185bcdae" }],
   ["ragSelection", { sourceHash: "1ee2ff9bb59118cf38202d6ee4153f5a4fd0b33a925ec02c64757c3034d9cc29" }],
   ["manualText", { sourceHash: "c2f38c851ad57a36ea1d53c8ba638f3b6b0f72aeda8c2b7341270a5ac7dcee06" }],
+  ["longformDraftPredecessors", { sourceHash: "a26bee0edf4bbf0fc6a95e95f34bff92b72ddde09ef7b36e01da9f1e284a258c", read: locale => readPreparedProjectCopy(locale).text("/source_56cc16a3fab979344d0863d1") }],
   ["documentImportCodexCategories", { sourceHash: "74d1279387df55b4d6a7b1f05a650418a9b7988f62949e89696ec9e06babf009", read: locale => readPreparedProjectCopy(locale).text("/source_91bc5e6934e9da6839063288") }],
   ["codexExtractionProgressV2", { sourceHash: "6f3faf9673df25bca32a5b18ae324562b9df011b67c24f343ea4f019cb360e32", read: locale => readPreparedProjectCopy(locale).text("/source_ec45ebe27b8e2ad47dabb6ac") }],
   ["codexExtractionBaseline", { sourceHash: "a56ed6add9b5da0b91b20ece182bffef05628e6e9a6060c12201843531ee130f", read: locale => readPreparedProjectCopy(locale).text("/source_39e19d913e25537661d65d30") }],

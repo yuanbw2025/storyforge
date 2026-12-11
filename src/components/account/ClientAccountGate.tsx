@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Mail, LoaderCircle } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 import LanguageSelector from '../settings/LanguageSelector'
 import { clientAccountText, type ClientAccountKey } from '../../i18n/client-account'
 import { db } from '../../lib/db/schema'
 import { ClientAccountError, LOGIN, LOGOUT, clientAccountRequired, clientLoginNonce, observeClientUse,
-  readClientAccount, requestClientLogin, sendClientCode, signOutClient, subscribeClientAccount, verifyClientCode } from '../../lib/account/client-account'
+  readClientAccount, readClientLoginAttempt, saveClientLoginAttempt, requestClientLogin, sendClientCode, signOutClient, subscribeClientAccount, verifyClientCode } from '../../lib/account/client-account'
 
 function useAccount() {
   const [account, setAccount] = useState(readClientAccount)
@@ -31,25 +32,41 @@ export function ClientAccountPanel() {
 function LoginForm({ onDone, onClose, recover }: { onDone: () => void; onClose?: () => void; recover?: () => void }) {
   const { lang } = useTranslation(), zh = lang === 'zh-CN'
   const text = (key: ClientAccountKey, params?: Record<string, string | number>) => clientAccountText(lang, key, params)
-  const [email, setEmail] = useState(''), [code, setCode] = useState(''), [nonce, setNonce] = useState(clientLoginNonce)
-  const [busy, setBusy] = useState(false), [until, setUntil] = useState(0), [now, setNow] = useState(Date.now())
+  const [attempt] = useState(readClientLoginAttempt)
+  const [email, setEmail] = useState(attempt?.email ?? ''), [code, setCode] = useState(''), [nonce, setNonce] = useState(() => attempt?.nonce ?? clientLoginNonce())
+  const [busy, setBusy] = useState(false), [sending, setSending] = useState(false)
+  const [until, setUntil] = useState(attempt?.cooldownUntil ?? 0), [expiresAt, setExpiresAt] = useState(attempt?.expiresAt ?? 0), [now, setNow] = useState(Date.now())
   const [notice, setNotice] = useState<ClientAccountKey>()
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer) }, [])
   const seconds = Math.max(0, Math.ceil((until - now) / 1000))
   function failure(error: unknown) {
     const kind = error instanceof ClientAccountError ? error.kind : 'unavailable'
-    if (error instanceof ClientAccountError && kind === 'limited') setUntil(Date.now() + error.seconds * 1000)
-    setNotice(kind === 'limited' ? ('limited')
-      : kind === 'code' ? ('invalidCode')
-      : kind === 'inactive' ? ('inactive')
-      : kind === 'storage' ? ('storage')
-      : ('unavailable'))
+    if (error instanceof ClientAccountError && kind === 'limited') {
+      const cooldownUntil = Date.now() + error.seconds * 1000
+      setUntil(cooldownUntil)
+      const pending = readClientLoginAttempt()
+      if (pending) saveClientLoginAttempt({ ...pending, cooldownUntil })
+    }
+    setNotice(kind === 'limited' ? 'limited'
+      : kind === 'code' ? 'invalidCode'
+      : kind === 'inactive' ? 'inactive'
+      : kind === 'storage' ? 'storage'
+      : 'unavailable')
   }
   const send = async () => {
     if (busy || seconds) return
-    setBusy(true); setNotice(undefined)
-    try { const wait = await sendClientCode(email, nonce); setUntil(Date.now() + wait * 1000); setNotice('codeRequested') }
-    catch (error) { failure(error) } finally { setBusy(false) }
+    setBusy(true); setSending(true); setNotice(undefined)
+    const requestedAt = Date.now()
+    // Save before transport: even a lost send response must not lose its binding on reload.
+    saveClientLoginAttempt({ email: email.trim(), nonce, expiresAt: requestedAt + 86400_000, cooldownUntil: requestedAt + 60_000 })
+    try {
+      const result = await sendClientCode(email, nonce)
+      const cooldownUntil = requestedAt + result.cooldownSeconds * 1000, expiry = requestedAt + result.expiresInSeconds * 1000
+      setUntil(cooldownUntil); setExpiresAt(expiry); setCode('')
+      saveClientLoginAttempt({ email: email.trim(), nonce, expiresAt: expiry, cooldownUntil })
+      setNotice('codeRequested')
+    }
+    catch (error) { failure(error) } finally { setBusy(false); setSending(false) }
   }
   return <div className="my-auto w-full max-w-md rounded-2xl border border-border bg-bg-surface p-6 shadow-lg">
     <div className="mb-4 flex items-center justify-between gap-3">
@@ -59,14 +76,20 @@ function LoginForm({ onDone, onClose, recover }: { onDone: () => void; onClose?:
     <h1 className="text-xl font-semibold">{text("title")}</h1>
     <p className="my-3 text-sm leading-6 text-text-secondary">{text("intro")}</p>
     <form onSubmit={event => { event.preventDefault(); void send() }}>
-      <label className="block text-sm">{text("email")}<input aria-label={text("email")} type="email" autoComplete="email" required maxLength={254} value={email} disabled={busy} onChange={event => { setEmail(event.target.value); setNonce(clientLoginNonce()); setCode(''); setNotice(undefined) }} className="mt-1 w-full rounded-lg border border-border bg-bg-base p-2.5" /></label>
-      <button type="submit" className="lf-action my-3" disabled={busy || seconds > 0}>{seconds ? text('resendWait', { seconds }) : (text("sendCode"))}</button>
+      <label className="block text-sm">{text("email")}<input aria-label={text("email")} type="email" autoComplete="email" required maxLength={254} value={email} disabled={busy} onChange={event => { setEmail(event.target.value); setNonce(clientLoginNonce()); setCode(''); setNotice(undefined); setExpiresAt(0); saveClientLoginAttempt(null) }} className="mt-1 w-full rounded-lg border border-border bg-bg-base p-2.5" /></label>
+      <button type="submit" className="my-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-accent bg-accent px-4 py-2.5 font-semibold shadow-sm transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60" disabled={busy || seconds > 0}>
+        {sending ? <LoaderCircle size={18} aria-hidden="true" className="animate-spin" /> : <Mail size={18} aria-hidden="true" />}
+        {sending ? text('sending') : seconds ? text('resendWait', { seconds }) : text('sendCode')}
+      </button>
     </form>
     <form onSubmit={event => { event.preventDefault(); if (busy) return; setBusy(true); void verifyClientCode(code, nonce).then(onDone).catch(failure).finally(() => setBusy(false)) }}>
       <label className="block text-sm">{text("codeLabel")}<input aria-label={text("codeLabel")} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,10}" required maxLength={10} value={code} onChange={event => setCode(event.target.value.replace(/[^0-9]/g, ''))} className="mt-1 w-full rounded-lg border border-border bg-bg-base p-2.5" /></label>
       <button type="submit" disabled={busy} className="mt-3 w-full rounded-lg bg-accent p-2.5 font-medium text-white disabled:opacity-50">{busy ? (text("working")) : (text("verify"))}</button>
     </form>
     <p role="status" className="mt-3 text-sm leading-6">{notice && text(notice)}</p>
+    {expiresAt > 0 && <p className="mt-1 text-xs leading-5 text-text-secondary">{expiresAt > now
+      ? text('codeExpiresAt', { time: new Date(expiresAt).toLocaleString(lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) })
+      : text('codeExpired')}</p>}
     <p className="mt-3 text-xs leading-5 text-text-muted">{text("privacyDisclosure")}</p>
     <div className="mt-3 flex flex-wrap gap-4 text-sm">
       <a href={zh ? "https://storyforge-lab.com/privacy" : "https://global.storyforge-lab.com/en/privacy"} target="_blank" rel="noreferrer">{text("privacy")}</a>
@@ -83,6 +106,7 @@ export default function ClientAccountGate({ children }: { children: ReactNode })
   const account = useAccount(), { lang } = useTranslation()
   const text = (key: ClientAccountKey) => clientAccountText(lang, key)
   const required = clientAccountRequired()
+  useEffect(() => { if (account && !entered) setEntered(true) }, [account, entered])
   useEffect(() => {
     if (!required) return
     let active = true

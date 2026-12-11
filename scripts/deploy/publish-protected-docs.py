@@ -70,6 +70,21 @@ def switch(pointer, target):
     os.replace(temporary, pointer)
 
 
+def current_release(base, pointer):
+    """Accept only administrator-owned snapshots in the two managed layouts."""
+    if base.is_symlink() or base.resolve(strict=True) != base or not pointer.is_symlink():
+        raise ValueError('Unexpected docs deployment layout')
+    target = pointer.resolve(strict=True)
+    if target.parent not in (base, base / 'releases'):
+        raise ValueError('Unexpected docs deployment layout')
+    for directory in {base, target.parent, target}:
+        info = directory.stat()
+        if (directory.is_symlink() or not directory.is_dir()
+                or info.st_uid != os.geteuid() or info.st_mode & 0o022):
+            raise ValueError('Unsafe docs deployment directory')
+    return target
+
+
 def activate(pointer, candidate, restart, verify):
     previous = pointer.resolve(strict=True)
     try:
@@ -122,11 +137,12 @@ def main():
     if os.geteuid() != 0:
         raise PermissionError('Protected docs publication requires the deployment administrator')
     pointer = BASE / 'docs-current'
-    if not pointer.is_symlink() or pointer.resolve().parent != BASE or SOURCE.is_symlink():
+    if SOURCE.is_symlink():
         raise ValueError('Unexpected docs deployment layout')
+    current_release(BASE, pointer)
     with (BASE / '.docs-publish.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        previous = pointer.resolve(strict=True)
+        previous = current_release(BASE, pointer)
         candidate = Path(tempfile.mkdtemp(prefix='docs-' + sha[:12] + '-', dir=BASE))
         candidate.chmod(0o755)
         # Reuse the exact installed gateway. Do not read/copy account configuration.

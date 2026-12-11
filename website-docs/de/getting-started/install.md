@@ -27,6 +27,17 @@ Bei der ersten Nutzung der neuen Quellcodeversion oder eines Installationspakets
 Unter „StoryForge-Konto“ in den Einstellungen kannst du das Konto wechseln oder dich abmelden. Dein Konto synchronisiert lokale Werke nicht automatisch mit anderen Geräten. Ein Kontowechsel trennt oder löscht keine Werke, die bereits auf diesem Gerät vorhanden sind. Wenn ihr ein Gerät gemeinsam nutzt, verwendet getrennte Betriebssystemkonten. Falls die Anmeldung fehlschlägt, wähle „Zuerst vorhandene lokale Werke öffnen“, um deinen bestehenden Arbeitsbereich zu öffnen und weiter zu speichern und zu exportieren. Lösche zur Behebung von Anmeldeproblemen keine App-Daten.
 
 
+## <span id="lokale-anmeldung-uber-quellcode-ports-und-desktop-teilen" class="project-doc-anchor" aria-hidden="true"></span>Lokale Anmeldung über Quellcode-Ports und Desktop teilen {#源码多端口与桌面共用本机登录}
+
+Der Quellcode-Dienst, das Portable-Paket und der lokale Desktop-Dienst, die diese Stamm-Korrektur enthalten, können den Account-Cache des **aktuellen OS-Benutzers** teilen. Bestehende Anmeldezustände werden nach einem normalen Neustart des Dienstes wiederhergestellt; das Wechseln von Zweigen oder Ports erfordert keine erneute Authentifizierung. Regelmäßig gehostete Webseiten und Android verwenden weiterhin den ursprünglichen Login-Speicher.
+
+- Kontoteilen bedeutet nicht Werkteilen: Werkbibliotheken und Modell-Einstellungen auf verschiedenen Browseradressen/-ports bleiben unabhängig. Vor dem Migrationsvorgang exportieren; nicht auf das Ändern des Ports zur Wiederherstellung von Werken verlassen.
+- Beim Beenden wird der Zustand gespeichert; alte Fenster können abgemeldete Anmeldedaten nicht wiederherstellen; andere Fenster aktualisieren die Identität bei der Rückkehr in den Vordergrund. Verwenden Sie für geteilte Computer eigene Systembenutzer.
+- Die Schaltfläche „Code senden“ auf der Anmeldeseite zeigt Hinweise zu Sendung, Abkühlung und vom Dienst bereitgestellten Gültigkeitsdauer an. Nach dem Aktualisieren des Tabs können Sie die Codeeingabe der ursprünglichen Anfrage fortsetzen; der Code selbst wird nicht gespeichert. Die E-Mail-Zustellungsgeschwindigkeit hängt weiterhin vom tatsächlichen E-Mail-Dienst ab.
+- Bei einem Fehlschlagen des Schreibens des Kontocaches wird der Fehler beibehalten. Zuerst den lokalen Speicherstatus prüfen; keine Werke löschen oder zur Fehlerbehebung den Bestätigungscode wiederholt anfordern.
+
+Siehe die PRs [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) und [#956](https://github.com/yuanbw2025/storyforge/pull/956) für Implementierung und nachfolgende Wiederherstellungs-Korrekturen.
+
 ## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="aktuelle-stabile-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Aktuelle stabile Version: v4.0.12 {#当前稳定版-v4-0-12}
 
 Laden Sie [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) herunter und überprüfen Sie den Download anhand von `SHA256SUMS.txt`. Verwenden Sie unter Arch x86_64 `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; unter anderen Linux-Distributionen können Sie die portable ZIP-Datei verwenden. Speichern Sie vor dem Upgrade Ihre Änderungen und exportieren Sie eine vollständige Sicherung. Behalten Sie beim Austausch der Anwendung das Benutzerverzeichnis bei. Einzelheiten finden Sie unter [Versionskompatibilität](/de/updates/compatibility).
@@ -92,7 +103,7 @@ Mit `SHA256SUMS.txt` auf der Release-Seite lässt sich prüfen, ob die ZIP-Datei
 
 ## <span id="developers-or-other-architectures-run-the-source" class="project-doc-anchor" aria-hidden="true"></span><span id="fur-entwickler-oder-andere-architekturen-quellcode-verwenden" class="project-doc-anchor" aria-hidden="true"></span>Für Entwickler oder andere Architekturen: Quellcode verwenden {#开发者或其他架构-使用源码}
 
-Verwende wie in der CI des Projekts Node.js 24 und npm:
+Der aktuelle Hauptzweig verwendet **Node.js 24.15.0 oder eine spätere 24.x-Patchversion** und npm. Führen Sie zuerst `node --version` aus, um zu prüfen; das Erfüllen der Hauptversion „24“ mit einem veralteten Patch kann die Build-Abhängigkeitsanforderungen immer noch nicht erfüllen. Führen Sie nach dem Aktualisieren von Node das Terminal neu aus und starten Sie im Quellverzeichnis `npm ci`:
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git

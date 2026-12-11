@@ -1,6 +1,33 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-11-·-qwen-discontinuation-notice-and-source-code-environment" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Qwen Discontinuation Notice and Source Code Environment {#_2026-12-11-·-qwen下线提醒与源码环境}
+
+- **Model Settings**: Supplement with actual UI screenshots of the official `qwen-max` retirement plan, step by step: check the official date, retain the original preset, validate alternative models, and switch task routing. Remind that author configurations are not automatically replaced. See [Operation Steps](/en/getting-started/model-config#qwen-retirement-plan), main branch implementation [#978](https://github.com/yuanbw2025/storyforge/pull/978).
+- **Source Installation**: After build dependency fixes, refine the Node requirement to 24.x patches at 24.15.0 or higher, and explain how to check the version and reinstall dependencies; installers and portable packages still start directly. See [Installation Guide](/en/getting-started/install), build fix [#982](https://github.com/yuanbw2025/storyforge/pull/982).
+- **Development Status**: The [record](/en/updates/development-status) adds actual branch status for the town implementation, MCP project routing, and i18n/posture assistant follow-ups, distinguishing pushed, unpushed, uncommitted, and shared history; main branch sync does not double-count features for equivalent and zero net difference.
+
+See [Version compatibility](/en/updates/compatibility) for the official package scope.
+
+## <span id="_2026-12-07-·-additional-branch-development-status" class="project-doc-anchor" aria-hidden="true"></span>2026-12-07 · Additional branch development status {#_2026-12-07-·-补充分支开发状态}
+
+[Development Log](/en/updates/development-status) supplements external MCP prototype node, editor, character chat, adaptation, and local and community adaptation scopes, updated to “pushed, workspace clean, not merged into main”; additionally registers 6 uncommitted contracts and routing drafts for AI Town. Old commits, main sync, equivalent patches, and uncommitted observations are retained respectively; they are not written as new release features. This round of main has only traffic archiving; existing operation guides and official version facts remain.
+
+## <span id="_2026-12-05-·-furnace-maiden-full-manuscript-draft-login-recovery-and-complete-reference" class="project-doc-anchor" aria-hidden="true"></span>2026-12-05 · Furnace Maiden full manuscript draft, login recovery, and complete reference {#_2026-12-05-·-炉娘全书初稿、登录恢复与完整资料}
+
+- **One-Click Long Fiction Writing by StoryForge companion**
+: An agent conversation for independent long fiction can continuously prepare the entire book's settings, characters, volume and chapter and scene outlines, main text, and handoff memory from a single idea. The default is 1,000,000 characters of main text, divided into 21 volumes and 334 chapters, with adjustable length. Added step-by-step tutorials and actual interface screenshots explaining estimated call counts, pause, resume, preview, TXT export, and adoption of the whole book. See [StoryForge companion Tutorial](/en/guides/assistant#one-click-book) (#963/#965).
+- **Local Login**
+: Multi-port source, portable, and desktop local services share the account cache of the current system user; work and model settings remain independent per source address. Completed missing validation code buttons, same-tab refresh re-entry, logout status, and cache failure recovery. See [Installation and Login](/en/getting-started/install) (#939/#940/#956/#967).
+- **Complete Profiles**
+: Removed software Token capacity blocks for text requests and import and execution in each domain; retained explicit author consumption authorization, actual metering, source, and candidate confirmation. Complete written chapters will no longer cause volume and chapter outline preparation to fail due to exceeding 200 required resources. See [Model Configuration](/en/getting-started/model-config), [Import](/en/guides/import), [Cost](/en/guides/token-cost) (#934/#936/#945).
+- **Local Codex**
+: Clarified explicit compatibility switches and source checks for existing global instructions; preserved original requests and errors. See [Connection Steps](/en/getting-started/model-config#已有-codex-全局指令时) (#937).
+- **Plugin Development Kit**
+: Chinese and English download packages synchronized with current source summaries; operations continue to follow the [Plugin Development Guide](/en/workshop/develop) (#949).
+
+See the [compatibility notes](/en/updates/compatibility) for the formal version scope. For unmerged development, cross-check with the [local branch record](/en/updates/development-status).
+
 ## <span id="_2026-12-02-·-screenshots-beside-the-interactive-tutorials" class="project-doc-anchor" aria-hidden="true"></span><span id="_2026-12-02-·-interactive-tutorial-with-screenshots-of-the-actual-interface" class="project-doc-anchor" aria-hidden="true"></span>2026-12-02 · Interactive tutorial with screenshots of the actual interface {#_2026-12-02-·-互动教程配实际界面截图}
 
 Added 25 screenshots from real projects to the [tabletop role-playing](/en/guides/ttrpg-first-campaign), [text adventure](/en/guides/text-adventure-first-game), and [text-based open world](/en/guides/open-world-first-game) guides. They show step by step which buttons to click, where to enter information, and what results to expect. Click a screenshot to enlarge it. Both the Chinese and English versions were updated. The screenshots are based on mainline commit `ace5cebe`.

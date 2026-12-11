@@ -12,6 +12,47 @@ Open the writing assistant in the Long fiction workspace and first confirm the c
 
 The creative assistant is different from the [character chat product](/en/features/interactive/character-chat): the former helps authors with their current work, while the latter is for creating playable character-interaction works with separate saved games.
 
+## Generate a full book first draft from a single idea {#one-click-book}
+
+This entry point is located in **Standalone Long fiction Workbench → Agent → Forge Maiden Dialogue**. It sequentially prepares settings, characters, main and sub plots, volume outlines, chapter outlines, scene detailed outlines, main text, and inter-chapter handover memory; the generated content remains in the draft initially, and you decide whether to adopt it at the end. If you only want to review and proceed chapter by chapter, continue using the [Step-by-step Long fiction](/en/features/longform/) process.
+
+### <span id="do-a-small-scale-exercise-first" class="project-doc-anchor" aria-hidden="true"></span>Do a small-scale exercise first {#先做一次小规模练习}
+
+1. In the long fiction library, select "New Long Fiction", enter the book title, and click "Create and Open Workbench". For first-time practice, it is recommended to create a new empty work to avoid confusion between existing settings and the new draft.
+2. Switch to the **Agent** creation mode in the Workbench, write a brief idea in the "Tell the Main Agent your goal" input box, or discuss with the assistant first and then add the requirements for this session. For example:
+
+   > A harbor that retreats one minute every day. A clock-repair apprentice discovers his mother's disappearance is linked to the last ship. Write it as a suspenseful adventure with a definitive ending; the protagonist must actively pay a price, and the ending must resolve the disappearance clues.
+
+3. In "Long Fiction First Draft", click "Length Settings" and fill in "Total Target characters" and "Target characters Per Chapter". The current default is **1,000,000 characters, 3,000 characters per chapter, planned for 21 volumes and 334 chapters**; for the first run, change it to **12,000 characters, 2,000 characters per chapter** to verify the workflow for 6 chapters.
+4. Check the number of volumes and chapters and the estimated model calls below the button, and prepare the actual connection according to [Model Configuration](/en/getting-started/model-config). The default one-million-character target displays an estimate of 691 calls; format corrections or content completion may increase the number; the estimate is not a cost cap or a time guarantee.
+5. Click "One-Click Long Fiction" to start calling the model. Keep the page open to view the "Generating" stage, generated chapter count, and "Validated" character count. Do not modify settings, templates, or connections that this run depends on while writing.
+
+![Button for one-click long fiction writing, default volume and chapter planning, estimated call count and length settings](/images/tutorials/longform/one-click-book.png)
+
+The screenshot shows a blank sample work in the actual local interface. It only shows length settings; no model generation was started.
+
+### <span id="pausing-resuming-and-failure-handling" class="project-doc-anchor" aria-hidden="true"></span>Pausing, Resuming and Failure Handling {#暂停、继续与失败处理}
+
+| Operation or Status | How to handle |
+| --- | --- |
+| "Pause after this step completes" | Wait for the current step to end before stopping; suitable for continuing later |
+| "Stop current request" | Stops local waiting; does not necessarily mean the server has stopped or no billing occurred; check the original task status first |
+| Refresh or close page | Writing will not continue in the background after closing; return to the original work and session, verify the draft, then click "Continue writing" |
+| Explicit service error or recoverable pause | Check the original error; when the UI allows, continue the same round without starting a new entire book task |
+| "This round was interrupted" / Unknown result | Retain evidence; first preview and export generated content; do not resend requests of uncertain completion |
+| "Historical drafts" | Switch between old drafts in the same session; old "Adopt as new volume" and new "Adopt entire book" are handled at their respective entry points |
+| Draft restored from backup | Can be read and exported; backup does not carry the original machine's generation and adoption authorization |
+
+### <span id="check-the-draft-then-adopt-it-to-the-workshop" class="project-doc-anchor" aria-hidden="true"></span>Check the draft, then adopt it to the workshop {#检查初稿-再采纳到工作台}
+
+1. Expand “View Full Book Settings and Outline,” and check the world-building and history, characters, story core, and main/subplots. Switch to “Volume Outline,” and read the chapter outlines and scenes volume by volume.
+2. Expand “Preview Draft,” and use the chapter dropdown to check the main text, especially the opening, cross-volume handoffs, and ending. You can use “Export Draft” at any time to save the current available main text as TXT; this is not a complete project backup.
+3. After everything is completed and the adopt button is displayed, verify the current work, then click “Adopt Full Book.” This adds new volumes, chapters, and main text in a single transaction, and fills in the settings that are permitted for writing. Existing non-empty settings and characters with the same name are not directly overwritten by the candidate.
+4. After “Full Book Adopted” is displayed, click “Open Main Text,” check chapter outlines, scenes, and main text volume by volume, then export a complete project backup. Write failures will roll back; partial adoption is not treated as a full book success.
+5. Use “End Task” when no longer continuing the current run; export the draft you wish to retain first, rather than relying on repeatedly creating new tasks to clear interruptions.
+
+A one-million-character count is a creative target; full structural and character-count checks do not guarantee literary quality. First check short samples for characters, causality, repetition, and endings, then decide whether to invest in long tasks. See [Compatibility Notes](/en/updates/compatibility) for version applicability.
+
 ## <span id="appearance" class="project-doc-anchor" aria-hidden="true"></span><span id="adjust-appearance" class="project-doc-anchor" aria-hidden="true"></span>Adjust appearance {#调整形象}
 
 Open “Luniang · Assistant settings”. “Show original assistant artwork” controls visibility. Use “Change portrait” to select a PNG, JPG or WebP image, or “Restore original Luniang artwork” to return to the built-in image. The portrait and preferences are saved only in the current browser. They do not change your work’s character sheets or replace artwork for game characters.

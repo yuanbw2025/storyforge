@@ -260,7 +260,11 @@ function fail(code: string, message: string | SfProjectCopyFragment): never {
 
 function sortedKeys(values: readonly string[] | undefined, label: string | SfProjectCopyFragment): string[] {
   const result = [...new Set((values ?? []).map(value => value.trim()))].filter(Boolean).sort()
-  if (result.length > 200 || result.some(value => /\s/.test(value))) fail('invalid-key', ((sfDetailP0)=>new SfProjectCopyText("/source_09efcdef626bbf7d1128c3a6",`${sfDetailP0} 含非法 resource key`,{p0:sfDetailP0}))(sfCopyParameter(label)))
+  // These identities come from the frozen, permission-filtered catalog. Their
+  // count is not key syntax: long works can require one written boundary per
+  // chapter. Keep every identity; discovery, scope and read evidence below
+  // still decide whether each required resource can actually be delivered.
+  if (result.some(value => /\s/.test(value))) fail('invalid-key', ((sfDetailP0)=>new SfProjectCopyText("/source_09efcdef626bbf7d1128c3a6",`${sfDetailP0} 含非法 resource key`,{p0:sfDetailP0}))(sfCopyParameter(label)))
   return result
 }
 

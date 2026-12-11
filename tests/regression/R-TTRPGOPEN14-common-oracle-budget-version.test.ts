@@ -7,6 +7,7 @@ import { requestTtrpgOpenCommonOracleDeskV1,readTtrpgOpenCommonOracleDeskV1 } fr
 import * as window from '../../src/lib/ttrpg/open-common-oracle-window'
 import { parseTtrpgOpenCommonOracleRequestBasisV1,hashTtrpgOpenCommonOracleRequestBasisV1 } from '../../src/lib/ttrpg/open-common-oracle-request'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
+import { parseTtrpgOpenRunStateV1, parseTtrpgRuntimeStateV2 } from '../../src/lib/ttrpg/open-runtime-contract'
 
 describe('R-TTRPGOPEN14 versioned complete common-fact input budgets',{ timeout: 120000 },() => {
   beforeEach(async () => { await db.delete();await db.open() });afterEach(() => { vi.restoreAllMocks();db.close() })
@@ -45,11 +46,11 @@ describe('R-TTRPGOPEN14 versioned complete common-fact input budgets',{ timeout:
     const result = await window.startTtrpgOpenCommonOracleWindowV1({ ...await openEnvelopeV1(s.f.sessionId,'common.budget.overflow'),...s.owner,
       oracleSourceRef: s.selected.oracleSourceRef,oracleInputHash: s.selected.contentHash,snapshotHash: s.selected.snapshotHash,
       decision: s.command.decision,modelIdentity: { provider: 'test-adapter',model: 'injected' },basisVersion: 2,
-      maximumInputTokens: before.ttrpg!.epochBudget.maximumTokens,maximumOutputTokens: 1000,maximumCostUsd: 0.1 })
+      maximumInputTokens: parseTtrpgRuntimeStateV2(before.ttrpg)!.epochBudget.maximumTokens,maximumOutputTokens: 1000,maximumCostUsd: 0.1 })
     expect(result.runId).toBeTruthy()
     expect(await db.agentRuns.count()).toBe(1)
     const state = await readProductRuntimeState(s.f.sessionId)
     expect(state.entities).toEqual(before.entities)
-    expect(state.ttrpg!.openRun!.coordination.epochs.find(e => e.commonOracle)!.budget.maximumCalls).toBe(1)
+    expect(parseTtrpgOpenRunStateV1(state.ttrpg!.openRun).coordination.epochs.find(e => e.commonOracle)!.budget.maximumCalls).toBe(1)
   })
 })

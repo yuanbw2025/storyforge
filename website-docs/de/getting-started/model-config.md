@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="modell-und-api-konfiguration" class="project-doc-anchor" aria-hidden="true"></span>Modell- und API-Konfiguration {#模型与-api-配置}
 
+## <span id="aktueller-trunk-vollstandiges-handbuch-und-tatsachlicher-dienstfehler" class="project-doc-anchor" aria-hidden="true"></span>Aktueller Trunk: vollständiges Handbuch und tatsächlicher Dienstfehler {#当前主干-完整资料与实际服务错误}
+
+Neue Anfragen verwenden keine Modellkapazitäts-Metadaten, alte Token-Reservierungen oder Standardwerte von 4k unbekannter Kapazität mehr als Grundlage für Software-seitige Ablehnung, Kürzung, kumulatives Stoppen oder Nichtannahmefähigkeit von Kandidaten. Die Auswahl von Material, Inhaltslänge und die Autorisierung für Kosten/Aufrufe dieses Durchlaufs werden weiterhin von Ihnen bestätigt; die Token-Messung wird weiterhin protokolliert. Die eigenen Kontext-, Ausgabe-, Saldo- und Ratenlimits des Anbieters können Anfragen weiterhin ablehnen; die Oberfläche behält tatsächliche Fehler bei und kürzt das Originaltext nicht stillschweigend oder sendet daraus resultierend neu.
+
+Bei einem Fehlschlagen eines großen Dokuments zuerst die Fehler und den Quellenbereich der ursprünglichen Ausführung prüfen. Dieses Material oder die Verbindung nur anpassen, wenn eine Dienstsperre explizit vorliegt; bei unklarem Ergebnis zuerst die ursprüngliche Aufgabe beibehalten. Bild-/Audio-Formate, Referenzbild-Lizenzen und Medienpaket-Limits sind nicht mit dem Text-Token-Kontingent identisch und werden durch diese Änderung nicht vollständig aufgehoben. Die Datumsfelder unten beschreiben das damalige Verhalten; den aktuellen Versionsumfang finden Sie in den [Kompatibilitätsinformationen](/de/updates/compatibility).
+
 ## <span id="connect-one-text-service-then-route-tasks" class="project-doc-anchor" aria-hidden="true"></span><span id="erst-eine-textverbindung-herstellen-dann-ein-modell-fur-die-aufgabe-wahlen" class="project-doc-anchor" aria-hidden="true"></span>Erst eine Textverbindung herstellen, dann ein Modell für die Aufgabe wählen {#先接通一条文本连接-再给任务选模型}
 
 1. Öffnen Sie in den „Allgemeinen Einstellungen“ die Modellkonfiguration und wählen Sie einen Anbieter, zu dem Sie bereits Zugang haben. Falls Sie einen kompatiblen lokalen Dienst benötigen, prüfen Sie zuerst, ob er läuft.
@@ -9,14 +15,14 @@
 4. Weisen Sie unter „Modellrouting für Aufgaben“ dem Schreiben, der Extraktion, der Analyse, der Prüfung oder dem entsprechenden Agenten eine gespeicherte Voreinstellung zu. Ohne Zuordnung wird meist das globale Modell verwendet. Auch wenn einer speziellen Cloud-Voreinstellung der Schlüssel fehlt oder sie gelöscht wurde, kann eine Ausweichverbindung zum Einsatz kommen. Prüfen Sie vor der Ausführung die tatsächliche Verbindung. Schlägt die Anmeldung bei Codex oder die Verbindung zu Codex fehl, stoppt die Ausführung, ohne auf eine kostenpflichtige API auszuweichen.
 5. Führen Sie die gewünschte Aufgabe einmal mit einem kurzen, nicht privaten Testtext aus. Prüfen Sie Ausgabe, tatsächlich verwendetes Modell und Verbrauchsprotokoll vor dem Einsatz für lange Aufgaben. Ein Verbindungstest ersetzt keine Tests der Fähigkeiten für strukturierte Ausgaben, Bilder oder Sprache.
 
-| Einstellung | Was einzutragen ist / woran man es erkennt |
+| Einstellung | Was einfügen / Wie beurteilen |
 | --- | --- |
-| Basis-URL | Die API-Basisadresse des aktuellen Anbieters; bei einem lokalen Dienst die Adresse, auf der er tatsächlich lauscht |
-| Modell | Das genaue Modell, das Ihr Konto aufrufen kann; ein weiterhin angezeigter alter Wert bedeutet nicht, dass das Modell noch verfügbar ist |
-| Aufgabenvoreinstellung | Die gespeicherte Verbindung, die dieser Aufgabentyp nutzen soll; nur den Anzeigenamen im Dropdown-Menü zu ändern reicht nicht aus |
-| Stufe für die Kontexteingabe | Beeinflusst, wie die Aufgabe ihre Unterlagen aufbereitet; das tatsächliche Kontextfenster des Anbieters wird dadurch nicht größer |
-| Ausgabe | Neue Anfragen werden jetzt nach Dienstkapazität eingeplant; suchen Sie nicht nach dem alten Schieberegler `maxTokens`, er wurde entfernt |
-| Bilder / Sprache / Embeddings | Richten Sie jede Funktion separat im entsprechenden Bereich ein; eine Textverbindung stellt diese Funktionen nicht automatisch bereit |
+| Basis-URL | Die Basisadresse der Schnittstelle des aktuellen Anbieters; lokale Dienste verwenden die Adresse, auf der sie tatsächlich lauschen |
+| Modell | Die genaue Modellnummer, die für das Konto aufrufbar ist; dass die Oberfläche einen alten Wert behält, bedeutet nicht, dass das Modell noch verfügbar ist |
+| Aufgaben-Voreinstellung | Die gespeicherte Verbindung, die für diese Art von Aufgabe vorgesehen ist, nicht nur eine Änderung des Anzeigennamens im Dropdown |
+| Kontext-Eingangsstufe | Beeinflusst, wie die Aufgabe Material vorbereitet; sie erweitert nicht das tatsächliche Fenster des Anbieters |
+| Ausgabe | Erfolgt gemäß den expliziten Verbrauchsbeschränkungen des Autors und den tatsächlichen Limits des Dienstes; der alte `maxTokens`-Regler wurde entfernt |
+| Bilder / Sprach / Embeds | Getrennt über die jeweiligen Einstiegspunkte konfiguriert; Text-Verbindungen gewähren diese Funktionen nicht automatisch |
 
 Prüfe bei Problemen mit der Authentifizierung, mit Berechtigungen, mit dem Guthaben oder mit der Ratenbegrenzung sowie bei unbekanntem Ergebnis zuerst den tatsächlichen Fehler und die ursprüngliche Aufgabe. Erhöhe zur Fehlersuche nicht das Limit, wechsle nicht zwischen mehreren Diensten und klicke nicht wiederholt auf Generieren. Gib Schlüssel nur in den Einstellungen ein, niemals in Werken oder Feedback.
 
@@ -41,7 +47,7 @@ Ein erfolgreicher Verbindungstest zeigt nur, dass diese Prüfung bestanden wurde
 
 ## <span id="codex-with-a-local-chatgpt-login" class="project-doc-anchor" aria-hidden="true"></span><span id="lokale-chatgpt-anmeldung-fur-codex" class="project-doc-anchor" aria-hidden="true"></span>Lokale ChatGPT-Anmeldung für Codex {#codex-本机-chatgpt-登录}
 
-Diese Funktion wird mit dem Entwicklungszweig des Codex-Anbieters ausgeliefert. Den aktuellen Stand der Zusammenführung und Bereitstellung findest du im [Entwicklungsprotokoll](/de/updates/development-status). Die Funktion bindet die lokale Textgenerierung an und ist in der rein statischen Onlineversion nicht direkt nutzbar.
+Diese lokale Verbindung ist jetzt Teil des Hauptzweigs. Siehe [Kompatibilitätshinweise](/de/updates/compatibility) für den Geltungsbereich des aktuellen Pakets. Es handelt sich um eine lokale Textgenerierungsverbindung, die nicht direkt in der rein statischen Onlineversion verwendet werden kann.
 
 1. Installiere eine Version der Codex CLI, die das aktuelle Isolationsprotokoll unterstützt (mindestens 0.162.0, derzeit getestet mit 0.162.0-alpha.2), und melde dich lokal mit deinem ChatGPT-Konto an. Wenn du bereits angemeldet bist, musst du dich in der Regel nicht erneut anmelden. Das bloße Öffnen des Projekts mit Codex ersetzt die Verbindungsprüfung nicht.
 2. Führe im StoryForge-Projektverzeichnis `npm run dev` aus. Alternativ kannst du `npm run build` und anschließend `npm run preview` ausführen. Der Dienst muss `codex` im PATH finden können. Falls nicht, installiere die CLI oder setze `STORYFORGE_CODEX_BIN` auf den Pfad zur ausführbaren Datei.
@@ -51,11 +57,33 @@ Diese Funktion wird mit dem Entwicklungszweig des Codex-Anbieters ausgeliefert. 
 
 Die Anmeldung wird von Codex verwaltet; StoryForge speichert keine Anmeldetokens. Der API-Key-Anmeldemodus wird abgelehnt. Nicht ausreichendes Kontingent oder Verbindungsfehler schalten nicht automatisch auf eine andere bezahlte API um. „Verbindung stoppen“ meldet nicht vom Codex-Konto ab; es kann bei der nächsten Prüfung oder Generierung erneut verbinden.
 
-Für Abonnements gelten Nutzungskontingente und Einschränkungen beim Modellzugriff. Ein Abonnement bedeutet weder kostenlose noch unbegrenzte Nutzung. Dieser Kanal unterstützt nur Text und strukturierte Ausgaben, derzeit aber keine Modellbewertungen mit Erfassung der API-Kosten. Bilder, Audio und Vektoreinbettungen müssen separat konfiguriert werden. Die Temperatur und das API-Limit für Ausgabetokens gelten für diesen Kanal nicht; das lokale Kontextbudget bleibt wirksam. Lang laufende Aufgaben, die Stapelproduktion und die literarische Qualität müssen separat geprüft werden. Ein Abonnement hebt die Kostenvorgaben nicht automatisch auf.
+Abonnements unterliegen Kontingenten und Beschränkungen des Modellzugriffs; sie bedeuten weder kostenlos noch unbegrenzt. Dieser Kanal akzeptiert nur Text- und strukturierte Ausgaben; die Modellbewertung mit API-Kostenstatistiken wird noch nicht unterstützt. Bilder, Audio und Vektoreinbettungen erfordern eine separate Konfiguration. Temperatur und API-Ausgabe-Token-Limits gelten für diesen Kanal nicht. Text wird nicht mehr anhand der Kapazitätsmetadaten auf der Softwareseite vorab beschnitten oder abgelehnt; die tatsächlichen Dienstlimits gelten weiterhin. Langlaufende Aufgaben, Stapelproduktion und literarische Qualität erfordern separate Verifizierung; Kostenbudgetanforderungen werden nicht durch das Abonnement automatisch aufgehoben.
 
 Sehen Sie nach dem Neuladen oder einem Verbindungsabbruch zuerst im Bereich „Letzte Anfragen“ nach. Der lokale Dienst hält den Status und Antworttext von bis zu 100 Anfragen höchstens 24 Stunden lang vor (eingegebene Prompts und Anmeldedaten werden nicht gespeichert). Kopierte Inhalte müssen weiterhin geprüft und im ursprünglichen Ablauf angenommen werden. Bei einem Neustart markiert der Dienst nicht abgeschlossene Anfragen mit „Ergebnis unbekannt“ und sendet sie nicht automatisch erneut. Wiederherstellungseinträge sind nicht in der Sicherung des Werks enthalten.
 
 Behalten Sie die ursprüngliche Browseradresse und den ursprünglichen Port bei. Ein Adresswechsel ist keine Datenmigration. In IndexedDB gespeicherte Manuskripte werden nicht zwischen verschiedenen Web-Ursprüngen geteilt. Schützen Sie Ihre Werke vor dem Wechsel mithilfe der [Sicherungsanleitung](/de/guides/backup-restore). Gemäß der [OpenAI-Dokumentation zu app-server](https://learn.chatgpt.com/docs/app-server) ist diese Funktion auf die Anbindung lokaler persönlicher oder quelloffener Anwendungen beschränkt und dient weder als gehostete kommerzielle API noch als gemeinsamer Abonnementpool.
+
+### <span id="wenn-globale-codex-anweisungen-vorliegen" class="project-doc-anchor" aria-hidden="true"></span>Wenn globale Codex-Anweisungen vorliegen {#已有-codex-全局指令时}
+
+Die Standardverbindung überprüft weiterhin den Isolationszustand. Wenn ein Fehler ausdrücklich angibt, dass globale Codex-Anweisungen bereits existieren, stellen Sie zuerst sicher, dass diese Datei tatsächlich den Inhalt enthält, den Sie für diese Kreativsession erben möchten, setzen Sie dann `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1` im **Umfeld, der den lokalen Dienst startet**, explizit und starten Sie den Dienst neu. Verwenden Sie beispielsweise auf macOS/Linux `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1 npm run dev`; in PowerShell führen Sie zuerst `$env:STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS='1'` aus und dann `npm run dev`.
+
+Dieser Schalter erlaubt nur eine einzige, passende Codex-Global-Befehlsquelle; er öffnet keine beliebigen Befehle im Projektkatalog und kann nicht über Web-Seiten oder Anfragewerte aktiviert werden. Das tatsächliche Modell, der Anbieter und unerwartete Befehlsquellen werden separat überprüft; bei Fehlschlag bleibt der ursprüngliche Fehler bestehen, anstatt auf einen kostenpflichtigen Dienst zu wechseln. Referenz [#937](https://github.com/yuanbw2025/storyforge/pull/937).
+
+## Offizielles Qwen-Ausphasierungsplan: Erst verifizieren, dann selbst umstellen {#qwen-retirement-plan}
+
+Der aktuelle Hauptzweig, unter „Allgemeine Einstellungen → KI-Modellkonfiguration“, zeigt einen Abschreibungsplan für **`qwen-max`** der offiziellen Tongyi Qwen-Verbindung. Die Prüfung zeigt, dass die [offizielle Erklärung von Alibaba Cloud](https://help.aliyun.com/zh/model-studio/model-depreciation) festlegt: **Neukauf wird am 30. Dezember 2026 eingestellt und der Service am 1. März 2027 beendet**, vorbehaltlich tatsächlicher Änderungen durch den Anbieter. Einstellung des Neukaufs und Beendigung des Services sind unterschiedliche Meilensteine; die Deprecationsanzeige wird das Modell nicht vorzeitig deaktivieren oder Ihre gespeicherten Konfigurationen ändern.
+
+![Tatsächliche Modell-Einstellung: Rückzugsplan für qwen-max bei der offiziellen Qwen-Verbindung](/images/tutorials/settings/qwen-retirement-plan.png)
+
+Screenshot der tatsächlichen Einstellungen-Seite aus dem Stamm `b21280a5`, mit einem separaten leeren Browser, ohne ausgefüllte Schlüssel oder aufgerufene Modelle.
+
+1. Öffnen Sie „KI-Modellkonfiguration“ und prüfen Sie Anbieter, Basis-URL und Modell-ID; gleiche Namen beweisern nicht, dass eine private Relay-Adresse der offizielle Dienst ist.
+2. Klicken Sie nach Anzeige des „Offiziellen Einstellungstoplan“ auf „Offizielle Ankündigung“, um die Region Ihres Kontos, den betroffenen Dienst und das aktuelle Datum zu überprüfen. Anpassungen für kundenspezifische Relay-Dienste müssen bei diesem Dienst bestätigt werden; das Fehlen einer Benachrichtigung beweist nicht, dass die Modellversion weiterhin verfügbar ist.
+3. Behalten Sie das ursprüngliche Voreinstellung bei und speichern Sie eine Kopie der alternativen Verbindung. Geben Sie das alternative Modell entsprechend den tatsächlichen Berechtigungen des Kontos ein, führen Sie explizit einen Verbindungstest durch und überprüfen Sie dann die Zielaufgabe mit einem kleinen Stück nicht privatem Material; der Test wird das entsprechende Dienstkontingent verbrauchen.
+4. Wenn bestätigt ist, dass die Ausgabe den Anforderungen der Aufgabe entspricht, schalten Sie die globale Konfiguration und die betroffene Aufgabenroutierung manuell um. Das Speichern der neuen Voreinstellung ersetzt nicht automatisch alle Aufgaben; stellen Sie weiterhin sicher, welches Modell die Aufgabe tatsächlich verwendet.
+5. Wenn die ursprüngliche Aufgabe einen Fehler meldet, behalten Sie den Fehler und die Ausführungsprotokolle bei, prüfen Sie den Dienststatus und entscheiden Sie, wie fortzufahren ist; lösen Sie Probleme nicht durch wiederholtes Neusenden oder Löschen des Werks.
+
+Diese Erinnerung wurde durch PR [#978](https://github.com/yuanbw2025/storyforge/pull/978) in den Hauptzweig eingegliedert; siehe [Versionstoleranz](/de/updates/compatibility) für den Umfang des Installationspakets.
 
 ## <span id="local-and-custom-services" class="project-doc-anchor" aria-hidden="true"></span><span id="lokale-und-benutzerdefinierte-dienste" class="project-doc-anchor" aria-hidden="true"></span>Lokale und benutzerdefinierte Dienste {#本地与自定义服务}
 

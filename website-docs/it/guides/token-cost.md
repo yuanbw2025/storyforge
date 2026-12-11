@@ -10,6 +10,12 @@ L’interfaccia converte dollari statunitensi e yuan cinesi al tasso di cambio i
 Per ridurre i costi, limita prima l’attività a un paragrafo, un capitolo o un’inquadratura. Esamina il risultato della fase precedente prima di avviare la produzione nella fase successiva. Se l’attività si interrompe, supera il tempo limite o risulta in uno stato sconosciuto, controlla prima l’attività originale. L’invio di una nuova richiesta potrebbe comunque comportare un addebito separato.
 
 
+## <span id="verificare-prima-il-numero-di-chiamate-per-il-task-dell-intero-libro" class="project-doc-anchor" aria-hidden="true"></span>Verificare prima il numero di chiamate per il task dell'intero libro {#全书任务先核对调用数}
+
+La funzione "Narrativa lunga con un clic" di Lu Nüang è impostata di default su 1.000.000 caratteri di testo principale, 21 volumi e 334 capitoli. L'interfaccia prevede 691 chiamate al modello; le impostazioni, la pianificazione dei volumi e capitoli, il testo principale e la memoria di passaggio richiamano il modello, e la correzione del formato o la scrittura supplementare possono aumentare il conteggio. Riduci prima l'obiettivo nelle "Impostazioni di lunghezza" e usa campioni brevi per decidere se continuare. Vedi [Operazione del primo bozzetto completo del libro](/it/guides/assistant#one-click-book).
+
+Dopo l'annullamento dell'intercettazione della capacità dei Token lato software, materiali completi potrebbero portare a costi di input più elevati. Le riserve di misurazione non sono limiti di output rigidi e le chiamate stimate non sono fatture finali; le autorizzazioni per costi e numero di chiamate, i vincoli di consumo espliciti dell'autore e i limiti effettivi del servizio rimangono in vigore. Il ripristino delle risposte originali esistenti non rimanda invio; se il risultato è sconosciuto, il compito originale viene conservato.
+
 ## <span id="which-operations-may-cost-money" class="project-doc-anchor" aria-hidden="true"></span><span id="quali-operazioni-possono-comportare-costi" class="project-doc-anchor" aria-hidden="true"></span>Quali operazioni possono comportare costi {#哪些操作可能产生费用}
 
 | Operazione | Costo del modello |

@@ -146,7 +146,7 @@ interface OutlineCopilotDependencies {
 }
 
 const MAX_CANDIDATE_CHARS = 120_000
-const MAX_ITEMS = 100
+export const MAX_OUTLINE_COPILOT_ITEMS_V1 = 100
 const MAX_TITLE_CHARS = 160
 
 export class OutlineCopilotStaleError extends Error {
@@ -284,7 +284,7 @@ export function parseOutlineCandidateDraft(draft: string): GeneratedOutlineItem[
     parse: value => {
       const rows = value as unknown[]
       if (!rows.length) throw new SfProjectCopyError("/source_579ce2c87070083e337ee268", '大纲候选至少需要一项。')
-      if (rows.length > MAX_ITEMS) throw ((sfErrorP07) => new SfProjectCopyError("/source_ac1f9ace9fb50a12562b2dfd", `单次大纲候选不能超过 ${sfErrorP07} 项。`, {p0: sfErrorP07}))(`${(MAX_ITEMS)}`)
+      if (rows.length > MAX_OUTLINE_COPILOT_ITEMS_V1) throw ((sfErrorP07) => new SfProjectCopyError("/source_ac1f9ace9fb50a12562b2dfd", `单次大纲候选不能超过 ${sfErrorP07} 项。`, {p0: sfErrorP07}))(`${(MAX_OUTLINE_COPILOT_ITEMS_V1)}`)
       const result = rows.map((row, index) => {
         if (!row || typeof row !== 'object' || Array.isArray(row)) {
           throw ((sfErrorP06) => new SfProjectCopyError("/source_e225a64b3d9f006a1c66e2cb", `大纲候选第 ${sfErrorP06} 项必须是对象。`, {p0: sfErrorP06}))(`${(index + 1)}`)

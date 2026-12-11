@@ -114,9 +114,16 @@ function instructionFileHash(path) {
   finally { if (descriptor !== undefined) closeSync(descriptor) }
 }
 
+/** @typedef {{cwd: string, env: NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: boolean}} RuntimeSpawnOptions */
+/** @typedef {Pick<import('node:child_process').ChildProcessWithoutNullStreams, 'stdin'|'stdout'|'stderr'> & {kill: () => unknown, on: (event: 'error'|'exit', listener: () => void) => unknown}} RuntimeProcess */
 export class CodexRuntime {
-  /** @param {{ executable?: string, spawnProcess?: typeof spawn, useGlobalInstructions?: boolean, declaredInstructionSources?: Array<{path:string,sha256:string}> }} [options] */
-  constructor({ executable = process.env.STORYFORGE_CODEX_BIN || 'codex', spawnProcess = spawn, useGlobalInstructions = process.env.STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS === '1', declaredInstructionSources = [] } = {}) {
+  /** @param {{executable?: string, spawnProcess?: (executable: string, args: string[], options: RuntimeSpawnOptions) => RuntimeProcess, useGlobalInstructions?: boolean, declaredInstructionSources?: Array<{path:string,sha256:string}>}} [options] */
+  constructor({
+    executable = process.env.STORYFORGE_CODEX_BIN || 'codex',
+    spawnProcess = spawn,
+    useGlobalInstructions = process.env.STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS === '1',
+    declaredInstructionSources = [],
+  } = {}) {
     this.executable = executable; this.spawnProcess = spawnProcess
     this.useGlobalInstructions = useGlobalInstructions === true
     Object.defineProperty(this, 'declaredInstructionSources', { value: declaredInstructions(declaredInstructionSources), writable: false })
@@ -276,7 +283,9 @@ export class CodexRuntime {
         ].join('\n\n'),
       })
       threadId = started.thread.id
-      if (started.model !== input.model || started.modelProvider !== 'storyforge-subscription') throw new Error('Codex 模型或上下文隔离检查失败；已停止生成。')
+      if (started.model !== input.model || started.modelProvider !== 'storyforge-subscription') {
+        throw new Error('Codex 实际模型或提供商与 StoryForge 的请求不一致；未发送生成请求。')
+      }
       this.verifyInstructionSources(started.instructionSources)
       if (signal.aborted) throw new Error('请求已取消。')
       const completion = new Promise((resolve, reject) => {

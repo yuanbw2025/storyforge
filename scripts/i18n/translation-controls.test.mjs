@@ -833,3 +833,22 @@ test('translates reviewed example comments as prose while retaining nearby execu
   assert.equal(validateSourceTranslation(source, translatedComment.replace('"pointCount": 10000', '"pointCount": 9999'), { targetLocale: 'zh-CN' }).valid, false)
   assert.equal(validateSourceTranslation(source, translatedComment.replace('"heightmapTemplate": "continents"', '"heightmapTemplate": "pangea"'), { targetLocale: 'zh-CN' }).valid, false)
 })
+
+test('new book schemas and account prose retain exact reviewed identities without approving unrelated source', () => {
+  const table=JSON.parse(readFileSync(new URL('../../i18n/translations.json',import.meta.url),'utf8'))
+  const source=prefix=>{const row=table.rows.find(row=>row[1].startsWith('/source_'+prefix));return row[2]??row[3]}
+  for(const key of ['19942c21','1dfb14cc','673c5666','97d098ee','da8e4516','f6c59603','54de1b1f','8eb00d2a','992a1cfa','c1e2c67d']) {
+    const text=source(key)
+    assert.equal(inspectSourceMessage(text).reviewRequired,false,key)
+    assert.equal(validateSourceTranslation(text,text,{targetLocale:'zh-CN'}).valid,true,key)
+  }
+  const schema=source('1dfb14cc')
+  assert.equal(validateSourceTranslation(schema,schema.replace('divineRank','rank'),{targetLocale:'zh-CN'}).valid,false)
+  assert.equal(inspectSourceMessage(schema+' 新增未审说明').reviewRequired,true)
+  const pace=source('19942c21')
+  assert.equal(validateSourceTranslation(pace,pace.replace('slow/medium/fast/climax','slow/medium/quick/climax'),{targetLocale:'zh-CN'}).valid,false)
+  const prose=source('c1e2c67d')
+  assert.equal(validateSourceTranslation(prose,prose.replace('`0700`','`0755`'),{targetLocale:'en'}).valid,false)
+  assert.equal(validateSourceTranslation(prose,prose.replace('StoryForgeAccount','OtherAccount'),{targetLocale:'en'}).valid,false)
+  assert.equal(inspectSourceMessage(prose+' Unreviewed/change').reviewRequired,true)
+})

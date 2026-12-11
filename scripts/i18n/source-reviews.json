@@ -20887,15 +20887,15 @@
     },
     {
       "file": "website-docs/getting-started/install.md",
-      "contentHash": "05572c5391e17f5276952c325c0f0684b0b0a7b3857c5653beea531510a138ad",
+      "contentHash": "85969255aa60975312a0e9ca8d4388ba915a99a96d06418cb44d19c9dc6af7fe",
       "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Manually inspected complete shell-command fence containing only commands, arguments, environment variable names, exact revisions and resource paths. Preserve executable spelling. No comments, prose, UI labels or author content are exempted. An edited file or literal-count mismatch invalidates this review.",
+      "reason": "Executable clone/install commands without narrative comments; shell syntax and public source URL remain exact. Only this exact reviewed location/count is retained; other content in the file remains collected.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/fixed-command-examples-v1.json",
-          "sha256": "b5a8831582d8e8539599600d3baf3490db1a783386911fc35e71e83d9b836cf8"
+          "path": "tests/fixtures/i18n/main-sync-source-role-review-20261212.json",
+          "sha256": "a5ab55972d7a29edb08e638dca990aaef0ee816b1a8c369c934d2feec2f4fd04"
         }
       ]
     },
@@ -21255,7 +21255,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "62295c99df1025a3b42e4cfb8701fff4ad886124a26e0ac0ca4cbf2afcd74eec",
+      "contentHash": "7e2eb58e0f189f520f95628f97e95baddde7140d2dc5e8e411e9fe39c6b216d6",
       "literalHash": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
       "count": 1,
       "category": "machine-contract",
@@ -21264,6 +21264,10 @@
         {
           "path": "tests/fixtures/i18n/provenance-table-body-review-v1.json",
           "sha256": "66cb57205c8d1c522c3d4297408e92995e2a78df666c84abc93093625853944a"
+        },
+        {
+          "path": "tests/fixtures/i18n/main-sync-machine-table-headers-20261212.json",
+          "sha256": "4523ac2d64462116ed3bdf1c8695824296ad03ceba882084063b43b4d8e89176"
         }
       ]
     },
@@ -22927,15 +22931,15 @@
     },
     {
       "file": "scripts/deploy/publish-protected-docs.py",
-      "contentHash": "ec27b4c169caaa0019bd4d491ea7da8f09375327628d658bdd1465ade6e07657",
+      "contentHash": "d6e5f462d07343a15ab2198fbb981ee4fd284230bf09f874e126190249a33557",
       "literalHash": "cd83470d6124bcc49e08a001ca113910ad064af0212bf86c7ffee9319c27bdd2",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
+      "reason": "Exact HTTP Location verification suffix; comparison bytes are a protocol contract. Only this exact reviewed location/count is retained; other content in the file remains collected.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
-          "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
+          "path": "tests/fixtures/i18n/main-sync-source-role-review-20261212.json",
+          "sha256": "a5ab55972d7a29edb08e638dca990aaef0ee816b1a8c369c934d2feec2f4fd04"
         }
       ]
     },
@@ -23993,15 +23997,15 @@
     },
     {
       "file": "playwright.config.ts",
-      "contentHash": "a98ad4f3719c5914e045616aa3e936eae899d073279c6e64069239b172ac1505",
+      "contentHash": "d99f2943e59b505d65aee24d85022bcd791b5d12e1c19265ba4f376a5967e7da",
       "literalHash": "c18ab99d4644bdf9282a1121ca3848d0e0caa6c3605a34e8a0e4d9462d806213",
       "count": 1,
-      "reason": "Executable Playwright webServer command with its unchanged dynamic port, not a displayed caption.",
       "category": "machine-contract",
+      "reason": "Playwright webServer command template; preserves executable, flags and dynamic port argument. Only this exact reviewed location/count is retained; other content in the file remains collected.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/remaining-machine-source-review-v1.json",
-          "sha256": "e60837bc53079837de01928996b0679292a803a294dcbdccb5aaf06b6111ae4c"
+          "path": "tests/fixtures/i18n/main-sync-source-role-review-20261212.json",
+          "sha256": "a5ab55972d7a29edb08e638dca990aaef0ee816b1a8c369c934d2feec2f4fd04"
         }
       ]
     },
@@ -26380,6 +26384,52 @@
         {
           "path": "scripts/i18n/translation-table.test.mjs",
           "sha256": "74aaae3428d0d34aa9350b7240720e75459628fa8f920d959789c4b67ffb6b19"
+        }
+      ]
+    },
+    {
+      "file": "docs/AI-FUNCTIONS-MANUAL.generated.md",
+      "contentHash": "426b60cfdc189bcfcceaa3ae7b6075393cac340d5f982fcca3e178869a865072",
+      "literalHash": "d652ec411d3b8cc49b02dc820c34f12154d2057fb3e7032d183687a649d9c8c3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only this exact generated all-ASCII category/callsite table body quotes registered identifiers and source paths. The complete visible header and every other caption or paragraph stay translatable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/main-sync-machine-table-headers-20261212.json",
+          "sha256": "4523ac2d64462116ed3bdf1c8695824296ad03ceba882084063b43b4d8e89176"
+        },
+        {
+          "path": "scripts/generate-ai-manual.mjs",
+          "sha256": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/browser-smoke.mjs",
+      "contentHash": "2ebca383183a4c8e796eca49a7952af7d92d15785daef9b76563b91aadee7634",
+      "literalHash": "aa21c5a3e342eac46370b8a01d02cb1b21f9ff396ff28f46bd55c677c8a7f265",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Node test identity; not a product caption or user-facing flow. Only this exact reviewed location/count is retained; other content in the file remains collected.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/main-sync-source-role-review-20261212.json",
+          "sha256": "a5ab55972d7a29edb08e638dca990aaef0ee816b1a8c369c934d2feec2f4fd04"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/README.md",
+      "contentHash": "6e38bc88a37a15d71f556f7acef4f06ac673219bb7a8e90cba25991c8bff435d",
+      "literalHash": "f551e3764527015e353df106b8ae3530abb212d5308e891d554e2ef25e4e7d66",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Executable test commands without narrative comments; paths and flags stay exact. Only this exact reviewed location/count is retained; other content in the file remains collected.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/main-sync-source-role-review-20261212.json",
+          "sha256": "a5ab55972d7a29edb08e638dca990aaef0ee816b1a8c369c934d2feec2f4fd04"
         }
       ]
     }

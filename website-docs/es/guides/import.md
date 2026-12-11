@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="importar-novelas-existentes-y-materiales-de-referencia" class="project-doc-anchor" aria-hidden="true"></span>Importar novelas existentes y materiales de referencia {#导入已有小说与参考资料}
 
+## <span id="procesamiento-del-texto-voluminoso-de-la-rama-principal-actual" class="project-doc-anchor" aria-hidden="true"></span>Procesamiento del texto voluminoso de la rama principal actual {#当前主干的大文本处理}
+
+Las importaciones de texto plano ya no se bloquean preventivamente por cuotas de software obsoletas de 5 MiB, 512 MiB o 5.000.000 caracteres, ni se establecen capacidades de modelo desconocidas en una ventana de 4k por defecto. La fuente completa se conserva mediante lecturas de archivos acotadas. La planificación automática ya no fuerza la división solo en función de los metadatos de capacidad, aunque aún se puede seleccionar explícitamente la división manual. Las limitaciones reales de la memoria del dispositivo, el almacenamiento y los servicios de modelo aún pueden causar fallos.
+
+Verificar primero el principio y el final del original, el alcance de la fuente y los errores de ejecución originales, y luego decidir si se restaura o se ajusta la entrada actual. Cancelar la preparación no inicia la llamada al modelo; los pasos completados con éxito no se reenvían al restaurar; las tareas antiguas continúan verificando su propio alcance congelado, y los resultados desconocidos no se reenvían automáticamente. Las fechas de abajo conservan el comportamiento de entonces; los desarrollos no fusionados de la nueva versión, como 'preparar el original completo como candidato', están en el [Registro de desarrollo](/es/updates/development-status) y no deben mezclarse con la entrada de importación actual.
+
 ## <span id="choose-between-two-import-routes-first" class="project-doc-anchor" aria-hidden="true"></span><span id="dos-vias-de-importacion-elige-la-adecuada-antes-de-empezar" class="project-doc-anchor" aria-hidden="true"></span>Dos vías de importación: elige la adecuada antes de empezar {#两条导入路线-先选对再操作}
 
 ### <span id="bring-in-your-own-prose-without-ai-extraction" class="project-doc-anchor" aria-hidden="true"></span><span id="solo-quiero-anadir-mi-propio-manuscrito" class="project-doc-anchor" aria-hidden="true"></span>Solo quiero añadir mi propio manuscrito {#只想把自己的正文放进来}

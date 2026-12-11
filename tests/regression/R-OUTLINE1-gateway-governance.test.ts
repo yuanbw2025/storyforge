@@ -4,8 +4,10 @@ import { generateWorkspaceUid } from '../../src/lib/memory/identity'
 import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 import { stampNewRecord, type WorkspaceScope } from '../../src/lib/workspace/scope'
 import { prepareOutlineGatewayAssemblyV1 } from '../../src/lib/outline/gateway-context'
+import { prepareDetailedOutlineGatewayAssemblyV1 } from '../../src/lib/outline/detail-gateway-context'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { seedCurrentProject } from '../helpers/current-workspace'
+import { sha256Text } from '../../src/lib/ai/chapter-memory/text-normalization'
 
 const now = 1_787_900_000_000
 
@@ -142,6 +144,71 @@ describe('OUTLINE-1 · 大纲 Gateway 治理', () => {
       request: { kind: 'single-volume', volumeId: fixture.volumeId },
       authorRequest: '重写第一卷卷纲',
       config: useAIConfigStore.getState().config,
+    })).rejects.toThrow('已写正文保护区')
+  })
+
+  it.each(['chapters', 'scenes'] as const)('超过 200 章后 %s 仍逐章交付跨卷已写边界及精确来源，刷新不改稿', async operation => {
+    const fixture = await seed()
+    const futureVolumeId = await addScoped(fixture.scope, 'outlineNodes', {
+      worldGroupId: fixture.groupId, parentId: null, type: 'volume', title: '未来卷', summary: '继续寻找潮钟', order: 2,
+    }, 'work')
+    const targetId = await addScoped(fixture.scope, 'outlineNodes', {
+      worldGroupId: fixture.groupId, parentId: futureVolumeId, type: 'chapter', title: '未来章', summary: '进入下一座城', order: 0,
+    }, 'work')
+    for (let order = 1; order <= 200; order++) {
+      const outlineNodeId = await addScoped(fixture.scope, 'outlineNodes', {
+        worldGroupId: fixture.groupId, parentId: fixture.volumeId, type: 'chapter',
+        title: `已写章 ${order}`, summary: `既有事件 ${order}`, order,
+      }, 'work')
+      await addScoped(fixture.scope, 'chapters', {
+        outlineNodeId, title: `已写章 ${order}`, content: `<p>守灯人已完成事件 ${order}。</p>`,
+        wordCount: 12, status: 'final', order, notes: '',
+      }, 'work')
+    }
+    const otherOutlineId = await addScoped(fixture.scope, 'outlineNodes', {
+      worldGroupId: fixture.otherGroupId, parentId: null, type: 'chapter', title: '隔离世界章', summary: '不读取', order: 0,
+    }, 'work')
+    const otherChapterId = await addScoped(fixture.scope, 'chapters', {
+      outlineNodeId: otherOutlineId, title: '隔离世界章', content: '<p>另一世界独有原文。</p>', wordCount: 10, status: 'final', order: 0,
+    }, 'work')
+    const originalChapters = await db.chapters.toArray()
+    const originalOutlines = await db.outlineNodes.toArray()
+    const expectedChapters = originalChapters.filter(row => row.id !== otherChapterId)
+    expect(expectedChapters).toHaveLength(201)
+    const prepare = () => operation === 'scenes'
+      ? prepareDetailedOutlineGatewayAssemblyV1({
+          projectId: fixture.projectId, scope: fixture.scope, worldGroupId: fixture.groupId,
+          outlineNodeId: targetId, operation: 'scenes', authorRequest: '规划未来章', config: useAIConfigStore.getState().config,
+        })
+      : prepareOutlineGatewayAssemblyV1({
+          projectId: fixture.projectId, scope: fixture.scope, worldGroupId: fixture.groupId,
+          request: { kind: 'chapters', volumeId: futureVolumeId }, authorRequest: '规划未来卷', config: useAIConfigStore.getState().config,
+        })
+    db.close()
+    await db.open()
+    {
+      const result = await prepare()
+      const execution = result.contextGatewayExecution
+      const boundaries = execution.retrievalTrace.mandatory.filter(item => item.resourceKey.endsWith(':written-boundary'))
+      expect(boundaries.map(item => item.resourceKey).sort()).toEqual(expectedChapters.map(row => `chapter:${row.ragDocumentId}:written-boundary`).sort())
+      const contentRefs = new Map(execution.contextPacket.sourceRefs
+        .filter(ref => ref.table === 'chapters' && ref.field === 'content').map(ref => [ref.recordId, ref]))
+      for (const chapter of expectedChapters) {
+        expect(contentRefs.get(chapter.id!)).toMatchObject({
+          contentHash: await sha256Text(chapter.content),
+          revision: chapter.updatedAt,
+        })
+        expect(result.text).toContain(`章节 ID：${chapter.id}`)
+      }
+      expect(result.text).not.toContain('另一世界独有原文')
+      expect(boundaries).not.toContainEqual(expect.objectContaining({ resourceKey: `chapter:${originalChapters.find(row => row.id === otherChapterId)!.ragDocumentId}:written-boundary` }))
+      expect(await db.chapters.toArray()).toEqual(originalChapters)
+      expect(await db.outlineNodes.toArray()).toEqual(originalOutlines)
+    }
+    await expect(prepareOutlineGatewayAssemblyV1({
+      projectId: fixture.projectId, scope: fixture.scope, worldGroupId: fixture.groupId,
+      request: { kind: 'single-chapter', chapterId: fixture.outlineChapterId },
+      authorRequest: '不得改写已写章', config: useAIConfigStore.getState().config,
     })).rejects.toThrow('已写正文保护区')
   })
 })

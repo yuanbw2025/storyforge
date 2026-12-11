@@ -1,12 +1,14 @@
 ---
 productId: independent.longform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-05
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="step-by-step-longform" class="project-doc-anchor" aria-hidden="true"></span><span id="lange-erzahlung-schritt-fur-schritt" class="project-doc-anchor" aria-hidden="true"></span>Lange Erzählung Schritt für Schritt {#分步骤长篇}
 
 Einzelheiten zu den Hilfsbereichen stehen unter [Werkzeuge nach dem Kapitel: Schritt für Schritt](/de/guides/longform-tools): Statustabellen, Gegenstandsbewegungen, Zeitleisten der Geschichte, Kultivierungsfortschritt, Szenenrecherche und Materialsuche. [Schreibassistent und Sprache](/de/guides/assistant) behandelt Diskussion, Ausführung, Spracherkennung und Vorlesen gesondert.
+
+Um einen kompletten Romanentwurf in einem Durchgang zu generieren, folgen Sie den Anweisungen im [Ein-Klick-Tutorial für lange Erzählungen](/de/guides/assistant#one-click-book): Länge festlegen → Start bestätigen → Pause/Fortsetzen → Vorschau → gesamtes Werk annehmen. Er verwendet dasselbe aktuelle Werk und denselben editierbaren Fließtext wie die stufenweise Erstellung.
 
 ## <span id="finish-a-first-chapter-before-expanding-the-novel" class="project-doc-anchor" aria-hidden="true"></span><span id="schließe-zuerst-das-erste-kapitel-ab-bevor-du-das-gesamte-werk-ausbaust" class="project-doc-anchor" aria-hidden="true"></span>Schließe zuerst das erste Kapitel ab, bevor du das gesamte Werk ausbaust {#先完成第一章-再扩展整部作品}
 

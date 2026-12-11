@@ -291,8 +291,10 @@ export function checkRegistry(): RegistryValidationResult {
     const taskBudgetFullCaptureSource = source.fullCapture?.version === 'registered-host-full-v2'
       && source.key === 'manualText' && source.scope === 'manual' && source.layer === 'L0'
       && source.fullCapture.sourceVersion === 'manualText-full-v2'
+    const draftPredecessors = source.key === 'longformDraftPredecessors' && source.scope === 'manual' && source.layer === 'L0'
+      && typeof source.enabled === 'function' && source.protectedFromTrim === true
     if (source.budgetTokens === null ? !['referenceDerivedBaseline', 'referenceAnalysisPrivateChunk', 'references'].includes(source.key)
-      && !completeWorldviewSource && !taskBudgetFullCaptureSource : source.budgetTokens <= 0) {
+      && !completeWorldviewSource && !taskBudgetFullCaptureSource && !draftPredecessors : source.budgetTokens <= 0) {
       errors.push(`CONTEXT_SOURCES budgetTokens 必须为正数: ${source.key}`)
     }
     if (source.resources) {

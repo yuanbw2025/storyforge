@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="vorhandene-romane-und-referenzmaterialien-importieren" class="project-doc-anchor" aria-hidden="true"></span>Vorhandene Romane und Referenzmaterialien importieren {#导入已有小说与参考资料}
 
+## <span id="verarbeitung-des-großen-textes-des-aktuellen-hauptstamms" class="project-doc-anchor" aria-hidden="true"></span>Verarbeitung des großen Textes des aktuellen Hauptstamms {#当前主干的大文本处理}
+
+Einfache Textimporte werden nicht mehr durch überholte Software-Quoten von 5 MiB, 512 MiB oder 5.000.000 Zeichen vorzeitig blockiert, und unbekannte Modellkapazitäten werden nicht mehr standardmäßig auf ein 4k-Fenster gesetzt. Der vollständige Ursprung wird über begrenzte Dateilesuren beibehalten. Automatisches Planen erzwingt nicht mehr allein anhand von Kapazitätsmetadaten das Aufteilen, wobei manuelles Chunking weiterhin explizit ausgewählt werden kann. Tatsächliche Grenzen von Gerätespeicher, Speicherung und Modellendiensten können weiterhin zu Fehlern führen.
+
+Prüfen Sie zuerst den Anfang und das Ende des Originals, den Quellbereich und die ursprünglichen Lauffehler, und entscheiden Sie dann, ob die aktuelle Eingabe wiederhergestellt oder angepasst werden soll. Das Abbrechen der Vorbereitung startet keinen Modellaufruf; erfolgreich abgeschlossene Schritte werden bei der Wiederherstellung nicht erneut gesendet; ältere Aufgaben überprüfen weiterhin ihren eigenen eingefrorenen Bereich, und unbekannte Ergebnisse werden nicht automatisch nachgesendet. Die unten genannten Datums behalten das Verhalten von damals bei; die nicht fusionierten Entwicklungen der neuen Version wie 'das gesamte Original als Kandidat vorbereiten' finden Sie im [Entwicklungsprotokoll](/de/updates/development-status) und sollten nicht mit dem aktuellen Importeinstieg vermischt werden.
+
 ## <span id="choose-between-two-import-routes-first" class="project-doc-anchor" aria-hidden="true"></span><span id="zwei-importwege-wahle-vor-dem-start-den-passenden" class="project-doc-anchor" aria-hidden="true"></span>Zwei Importwege: Wähle vor dem Start den passenden {#两条导入路线-先选对再操作}
 
 ### <span id="bring-in-your-own-prose-without-ai-extraction" class="project-doc-anchor" aria-hidden="true"></span><span id="ich-mochte-nur-meinen-eigenen-manuskripttext-einfugen" class="project-doc-anchor" aria-hidden="true"></span>Ich möchte nur meinen eigenen Manuskripttext einfügen {#只想把自己的正文放进来}

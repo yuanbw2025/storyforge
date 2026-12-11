@@ -1,0 +1,37 @@
+{
+  "schema": "storyforge.i18n.main-sync-machine-table-review.v1",
+  "date": "2026-12-12",
+  "scope": "Only the two exact all-ASCII table bodies of PR/commit/code-path provenance and generated category/callsite identities. Full headers and adjacent prose remain translatable. Context labels, budget explanations and adoption notes are collected as separate complete cells, not retained as protocol.",
+  "entries": [
+    {
+      "file": "website-docs/updates/development-status.md",
+      "key": "/source_0d946fd55fe4022318509dec",
+      "sourceSha256": "7e2eb58e0f189f520f95628f97e95baddde7140d2dc5e8e411e9fe39c6b216d6",
+      "header": "| PR / head | 观察到的源码区域 |",
+      "bodySha256": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
+      "machineRows": 90,
+      "bodyContainsHan": false,
+      "previousReviewPreserved": true
+    },
+    {
+      "file": "docs/AI-FUNCTIONS-MANUAL.generated.md",
+      "key": "/source_5b20b225ac67aef54e523fe4",
+      "sourceSha256": "426b60cfdc189bcfcceaa3ae7b6075393cac340d5f982fcca3e178869a865072",
+      "header": "| category | 触发文件 |",
+      "bodySha256": "d652ec411d3b8cc49b02dc820c34f12154d2057fb3e7032d183687a649d9c8c3",
+      "machineRows": 41,
+      "bodyContainsHan": false,
+      "previousReviewPreserved": false
+    }
+  ],
+  "generatedRegistryCellContract": {
+    "file": "docs/AI-FUNCTIONS-MANUAL.generated.md",
+    "headers": [
+      "CONTEXT_SOURCES",
+      "FormalAIEntryBindingV1"
+    ],
+    "machineColumnsRemainExact": true,
+    "unknownOrHanMachineShapeFallsBackToFullCollection": true,
+    "adjacentParagraphsRemainCollected": true
+  }
+}

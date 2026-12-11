@@ -1,0 +1,450 @@
+{
+  "schema": "storyforge.narrative-domain-evaluation",
+  "version": 1,
+  "workPackage": "NW-1B",
+  "datasetVersion": 1,
+  "evidenceLevel": "deterministic-domain-projection-with-explicit-fixture-author-annotations; not-model-extraction-or-query-acceptance",
+  "modelCalls": 0,
+  "independentHumanReviews": 0,
+  "queryProviderChanged": false,
+  "cases": [
+    {
+      "family": "ferry-names",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1915,
+      "evidenceCoveredBytes": 327,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "clock-retelling",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1936,
+      "evidenceCoveredBytes": 309,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "sealed-letter",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1936,
+      "evidenceCoveredBytes": 309,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "harbor-secret",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1900,
+      "evidenceCoveredBytes": 297,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "garden-causality",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1924,
+      "evidenceCoveredBytes": 291,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "theater-promise",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1975,
+      "evidenceCoveredBytes": 336,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "unmade-wedding",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1984,
+      "evidenceCoveredBytes": 327,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "porcelain-repair",
+      "split": "development",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1774,
+      "evidenceCoveredBytes": 267,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "branch-sluice",
+      "split": "holdout",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1792,
+      "evidenceCoveredBytes": 249,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "two-calendars",
+      "split": "holdout",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 2017,
+      "evidenceCoveredBytes": 327,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "reed-longtail",
+      "split": "holdout",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1828,
+      "evidenceCoveredBytes": 276,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    },
+    {
+      "family": "warehouse-history",
+      "split": "holdout",
+      "kinds": {
+        "assertion": 4,
+        "development": 1,
+        "disclosure": 1,
+        "entity": 3,
+        "epistemic-event": 1,
+        "event": 1,
+        "relation": 1,
+        "rule": 1
+      },
+      "eligibleSources": 23,
+      "projectedSources": 12,
+      "unsupportedSources": 11,
+      "gaps": {
+        "projector-unavailable": 4,
+        "review-required": 7
+      },
+      "excluded": {
+        "not-confirmed": 5
+      },
+      "evidenceSpans": 3,
+      "rawBytesInRegisteredProse": 1990,
+      "evidenceCoveredBytes": 330,
+      "separatedTruthAndBelief": true,
+      "intentExcludedFromFacts": true,
+      "historicalStateRetained": true,
+      "oldV3BytesPreserved": true
+    }
+  ],
+  "inputHashes": {
+    "src/i18n/domains/history-errors/zh-CN.json": "dc5b61303a5309d94875c8679ee31ddf5d8fa6b673414152eb146b1280598304",
+    "src/i18n/message-contract.mjs": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c",
+    "src/lib/agent/history-authoring-context.ts": "ad3a771944f020f1d9d32f951d9a18d0f25edc893d8e14308ba0742f8cc0587d",
+    "src/lib/agent/history-events-copilot.ts": "50a825ffa556d5ffcab7c2aa7bc76b3f21c0c86e91081ac3f72ef48dfa60d310",
+    "src/lib/agent/history-keyword-content-copilot.ts": "3d1de4fd3597039e7ad696bb85b42ca6d86dd1aab02b5858a210d1d4463b12ab",
+    "src/lib/agent/history-keyword-refine-copilot.ts": "1d073afe1d565f0a1a37ea9e9abe74a405b6f34a697c6b2721dac488024dbdf5",
+    "src/lib/agent/history-keyword-suggestions-copilot.ts": "920ce73555c8d8147b6ff942d3d34ce77557e14b0ad5a8cb873cf438f2d46eb3",
+    "src/lib/agent/history-text-copilot.ts": "5c6e5abdcb53d285ff8753563024dacf87c061105881b0fb0058991242196a10",
+    "src/lib/agent/run/ledger-portability.ts": "c8c57f3c11c3fad0639194e698372b37b455897dda3c62a6cb553d264bb14f08",
+    "src/lib/context-gateway/canon-provider.ts": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+    "src/lib/context-gateway/provider-cache.ts": "186b5c1cbf94e7f123f02d3c47f547e48289544f530edf7d9ee622d9bc171d7f",
+    "src/lib/export/backup-trust.ts": "2adfa1e3c7220eab5aa87cd683540e3a748235a7d4558e8a7ff2a21132d34ba9",
+    "src/lib/export/portable-table-structure.ts": "bdf03884a5d00e05e3d932eb9412f56ba8c97b5343513eed17b82ccd0c681bf7",
+    "src/lib/export/registry-export.ts": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+    "src/lib/export/registry-import.ts": "aa795b710f0b883834b913ea8737401a43305a4eb4bb78d5350d0053e9a3fcbf",
+    "src/lib/export/runtime-export-integrity.ts": "f125d214e0f1ff577839dcc079c053f3b89d756e061a7d4e3f6fc08322de1bca",
+    "src/lib/history/agent-baseline.ts": "8dc4938c872adfdfcd6009830ab351489d5863786cb771abbec279a01857adb8",
+    "src/lib/history/authoring-scope.ts": "6a702d3a042b017470104adb0d4535eb074f71f22a2ca41693037b40fc06e08f",
+    "src/lib/history/event-creation-adoption.ts": "24966d91b3837e8a7b1392de0c4db07091bd3805af8ae131e418eca9fa413e88",
+    "src/lib/history/event-creation-contract.ts": "1337568ecbdc88337dcb777b6638ddfde96f5c9a46874ec6762e3dc938cb108a",
+    "src/lib/history/guard-errors.ts": "cdf12f8b084879d8164419a38cb2f7a7b8098510e5b9d72ae7a8cb8bcdb050d2",
+    "src/lib/history/keyword-content.ts": "df32291086ddba0bfb4b1c40215386194ff5f54fa248f676c3adefc2a17fb11a",
+    "src/lib/history/keyword-draft-creation.ts": "9592e64ce9ed84ac820b9292f63e395154d4be47aec21861cba240fbb70587c5",
+    "src/lib/history/keyword-drafts.ts": "e8383882b4b0378c8458f4efdb1ffcda98094798a11e37bd35354fb1100d4ad9",
+    "src/lib/history/keyword-refine.ts": "80de08c473d60016483888367e2cea506d86a64da0ac2ac360536c9a8d0ac377",
+    "src/lib/history/keyword-suggestions.ts": "b9b8aa7489f6440f18287d5312f7f06b0e6b1d06bb029f0cb20b174c3b3de05a",
+    "src/lib/import/document-parse-backup-privacy.ts": "049805735b370b8e09b5d0fbe8cd8ba2d5c783166ac22c80be6db122e2cafd4b",
+    "src/lib/import/document-parse-binding.ts": "1117620ab6d2f95f34b22d6432fefc23fbfc2a9280145b296333c17790b6d6d6",
+    "src/lib/narrative-domain/codec.ts": "407909a133651b40a598e804f86535b0adba7731329b85f074ce8f318dc79158",
+    "src/lib/narrative-domain/integrity.ts": "b0ddafc125515c1396cd1c6aa31a05ba3b8df31ebb2b74c76eac79a01db9c8a3",
+    "src/lib/narrative-domain/json.ts": "1e9b0c7c1ab503695dce06ebe5fabb6273e8458b5b99e72d52a3e85f4e43d25d",
+    "src/lib/narrative-domain/lifecycle.ts": "c6479014686fe2ad8dfd309452d31449b7cec8c738d634cf440fa7e95be4cc6f",
+    "src/lib/narrative-domain/references.ts": "62c54dbac7623cae0fcccd748949d0c85061e0fdc80bb9392241f6b5d3b1263e",
+    "src/lib/narrative-domain/semantic-export-references.ts": "de5b292f0e07e7404bf92b5eaee87dcb9c97bff22b0f65c8840b7344e8e1850d",
+    "src/lib/narrative-domain/sha256.ts": "4d5d6205f4d57ff1606229b4a6188fa94f8de45fb95b4c7aa4ea917494eab8b9",
+    "src/lib/narrative-domain/visibility.ts": "94e6685dd378a99e2e1ac85705fa15539eb68b7dd658f31da2463ee7f83ed8e0",
+    "src/lib/node-authoring/flow-text-contract.ts": "0ba850e55f2fa4442e211f12eef768eb2102dad53b05981f4721b3cd7d6b3578",
+    "src/lib/reference-analysis/content-skill.ts": "dba069442e75a45a9cba5ef87a78347fb3d4bba4b67b8b345ccf463de78ace54",
+    "src/lib/registry/adopt.ts": "e388cf62bcdc7a598b34cf0e55faf4056181346e8f7450045d218a1629ea8f3b",
+    "src/lib/registry/adoption-schema.ts": "666883aa649778cbd1f39d2ef530bd8987b293caaaeaab554aaf1eb5ed26b07c",
+    "src/lib/registry/field-registry.ts": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c",
+    "src/lib/registry/project-tables.ts": "93ddda77ed91b6592b8dd01fa87e3e9e6e53da1b093748b59a299a58bde72b90",
+    "src/lib/types/history.ts": "6b105bdf909e72a23e730cafc2d0254cf3c86a8604defc9d9d185d321a1b5793",
+    "src/lib/types/narrative-domain.ts": "078b4362a15e6161cec02f7cf6624d63ca53459cdcbbe779246c93d1a9a7a7ec",
+    "src/lib/types/state-card.ts": "92c23e25e427d284286cb233f35345806a47f1e639dafdc17f2c08143b4d715a",
+    "src/lib/types/world-release.ts": "0d572f6d3623a97d636163cfc263a40fd5d1d51e47f15fac4e725dea063dc798",
+    "src/lib/utils/legacy-id-array.ts": "b2ff0cf1d5626c9d8ac1d3353e459aa402e29ed6b816a8e30c836ac0f0c7bf59",
+    "src/lib/world-engine/narrative-domain-authoring.ts": "b0dbb40447776bdff1e24149957e59a9544a26d89ec38c3276e501150d58197e",
+    "src/lib/world-engine/narrative-domain-candidate.ts": "3ce265e471d9f946c6d5ab1976edba67587ea697747273d94579f27ce1a1b7b7",
+    "src/lib/world-engine/narrative-domain-capture.ts": "5af650d010c62e158fc804b8f4e9e4c13d87aa6d5e8a4052755bb25dfc795455",
+    "src/lib/world-engine/narrative-domain-context.ts": "16f17bc7eecfae6c69c83a94172298dbb825ebf4811017926d06435528198f3d",
+    "src/lib/world-engine/narrative-domain-evidence.ts": "d0aeac3ae0971f509bbbadba4d651416443d0da0aae0f6ddba2b700d553b56fa",
+    "src/lib/world-engine/narrative-domain-projection.ts": "323d39859385d4b1ea6c705d2fe2d7c8c70220d9665030b139aa84ac1e72b02c",
+    "src/lib/world-engine/narrative-domain-registry.ts": "45c008c7a8e2d3e10bf38ab1c5fc2130901c58213b8d2717ef872babe2f87e1d",
+    "src/lib/world-engine/publication-authority-rows.ts": "9577b8f8a5630c01b48195aaeca0ea08c09c234efda66248ef6ca85b308d3478",
+    "src/lib/world-engine/publication-origin-contract.ts": "835366ebeb962e2ef189f09965adef27d7c934c0d6280ded4eea88d700ad9e4e",
+    "src/lib/world-engine/publication-origin.ts": "4f6006df4f96957b9ffef8228b27a8c595702da6df2b228941c848d6b422df19",
+    "src/lib/world-engine/reference-cache.ts": "ff9931abdabe82cee631bf23a1055c5ddee842b11dddd4524625968be33e5b90",
+    "src/lib/world-engine/releases.ts": "e21d25d55f69c64699a9d5385849379966b3c24c21f60f5a8587b8d3913ba132",
+    "src/lib/world-engine/semantic-registry-v3.ts": "3627ee93ff5ce787f4b94d70e1b6a6149e81b3e3eaba346cebdbf7421042bbf8",
+    "src/lib/world-engine/source-receipt.ts": "5a28e109e965dec82b717d2791a10049dfa64750037ff9b38c90038ffef227bb",
+    "tests/acceptance/narrative-world/corpus-v1.json": "2273c9fcda68cb39a3892e2c4d86a47f3a0df77032dae073665c89ff8ab6e014",
+    "tests/helpers/narrative-domain-fixture.ts": "675491be35e081e459a703106bfaad79a1b5d8f34957c5d42732fb94e5c18702",
+    "tests/regression/R-NW-1B-corpus.test.ts": "ee9ae6da9602bf70946a3ae0276cdb7420c2718703f5b90798433e4d4073913c"
+  }
+}

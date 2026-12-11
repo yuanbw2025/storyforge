@@ -8,14 +8,17 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { CodexRuntime, ISOLATION } from './runtime.mjs'
 
+/** @typedef {import('./runtime.mjs').RuntimeSpawnOptions} RuntimeSpawnOptions */
+/** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>, declaredInstructionSources?: Array<{path:string,sha256:string}>, beforeReply?: (message: {method?: string}, calls: unknown[]) => void}} FixtureOptions */
+/** @param {import('node:test').TestContext} t @param {FixtureOptions} [options] */
 function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion, useGlobalInstructions = false, declaredInstructionSources = [], beforeReply } = {}) {
   const calls = []; const spawned = []
   const runtime = new CodexRuntime({ useGlobalInstructions, declaredInstructionSources, spawnProcess: (executable, args, options) => {
     spawned.push({ executable, args, options })
-    const child = new EventEmitter(); child.stdout = new PassThrough(); child.stderr = new PassThrough()
-    child.kill = () => { child.stdout.end() }
-    const emit = message => child.stdout.write(JSON.stringify(message) + '\n')
-    child.stdin = new Writable({ write(chunk, _encoding, done) {
+    const stdout = new PassThrough()
+    /** @param {unknown} message */
+    const emit = message => stdout.write(JSON.stringify(message) + '\n')
+    const child = Object.assign(new EventEmitter(), { stdout, stderr: new PassThrough(), kill: () => { stdout.end() }, stdin: new Writable({ write(chunk, _encoding, done) {
       const m = JSON.parse(chunk.toString()); calls.push(m)
       if (!m.id || !m.method) { done(); return }
       const replies = {
@@ -43,7 +46,7 @@ function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, 
         emit({ method: 'thread/tokenUsage/updated', params: { threadId: 'thread', tokenUsage: { last: { inputTokens: 10, outputTokens: 5, totalTokens: 15 } } } })
         emit({ method: 'turn/completed', params: { threadId: 'thread', turn: { id: 'turn', ...(completion ?? { status: terminal, error: { message: 'private provider diagnostic', additionalDetails: 'private input', codexErrorInfo } }) } } })
       })
-    } })
+    } }) })
     return child
   } })
   t.after(() => runtime.close())
@@ -132,6 +135,7 @@ test('extra sources and instruction hash drift cannot dispatch even with a decla
   for (const declaration of [[source, source], [{ ...source, path: join(source.path, 'other.md') }], [{ ...source, sha256: 'invalid' }]]) assert.throws(() => new CodexRuntime({ declaredInstructionSources: declaration }), /CODEX_DECLARED_INSTRUCTIONS_INVALID/)
 })
 test('an explicit local configuration accepts only the inherited Codex global instructions', async t => {
+  /** @param {RuntimeSpawnOptions} options @param {string} [filename] */
   const globalPath = (options, filename = 'AGENTS.md') => {
     const home = options.env.CODEX_HOME ? resolve(options.cwd, options.env.CODEX_HOME) : join(homedir(), '.codex')
     return join(home, filename)
@@ -144,6 +148,7 @@ test('an explicit local configuration accepts only the inherited Codex global in
   assert.equal(thread.config.features.shell_tool, false)
   assert.deepEqual(thread.environments, [])
 
+  /** @type {FixtureOptions[]} */
   const disallowed = [
     { instructions: options => [globalPath(options)] },
     { useGlobalInstructions: true, instructions: options => [join(options.cwd, 'AGENTS.md')] },

@@ -10,6 +10,12 @@ La interfaz convierte entre dólares estadounidenses y yuanes chinos al tipo de 
 Para reducir los costes, limita primero la tarea a un párrafo, un capítulo o un plano. Revisa el resultado de la etapa anterior antes de producir contenido en la siguiente. Si la tarea se detiene, supera el tiempo límite o tiene un estado desconocido, comprueba primero la tarea original. Enviar una nueva solicitud aún puede generar un cargo aparte.
 
 
+## <span id="verificar-primero-las-cantidades-de-llamadas-para-la-tarea-de-todo-el-libro" class="project-doc-anchor" aria-hidden="true"></span>Verificar primero las cantidades de llamadas para la tarea de todo el libro {#全书任务先核对调用数}
+
+La función "Narrativa larga en un clic" de Lu Nüang está establecida por defecto en 1.000.000 de caracteres de texto principal, 21 volúmenes y 334 capítulos. La interfaz prevé 691 llamadas al modelo; la configuración, la planificación de volúmenes y capítulos, el texto principal y la memoria de transferencia invocan el modelo, y la corrección del formato o la escritura suplementaria pueden aumentar el recuento. Reduce primero tu objetivo en "Ajustes de longitud" y usa muestras cortas para decidir si continuar. Ver [Operación del borrador completo del libro](/es/guides/assistant#one-click-book).
+
+Tras la cancelación de la interceptación de capacidad de Tokens en el lado del software, los materiales completos pueden provocar mayores costos de entrada. Las reservas de medición no son límites rígidos de salida y las llamadas estimadas no son facturas finales; las autorizaciones de costos y número de llamadas, las restricciones de consumo explícitas del autor y los límites reales del servicio siguen vigentes. La restauración de respuestas originales existentes no se reenvía; si el resultado es desconocido, se retiene la tarea original.
+
 ## <span id="which-operations-may-cost-money" class="project-doc-anchor" aria-hidden="true"></span><span id="que-acciones-pueden-generar-cargos" class="project-doc-anchor" aria-hidden="true"></span>Qué acciones pueden generar cargos {#哪些操作可能产生费用}
 
 | Operación | Coste del modelo |

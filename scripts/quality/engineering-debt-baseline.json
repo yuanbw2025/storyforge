@@ -11588,21 +11588,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"scripts/local-codex/bridge.test.mjs\",\"TS2740\",\"Type '{ account: () => Promise<{ state: string; }>; models: () => Promise<never[]>; generate: any; close(): void; }' is missing the following properties from type 'CodexRuntime': executable, spawnProcess, pending, listeners, and 13 more.\",\"6bd2c9db71102a1860114ab1a1151f24a73e64b44be718a5b02a454eeb78789e\",33,7]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/bridge.test.mjs",
-        "code": "TS2740",
-        "message": "Type '{ account: () => Promise<{ state: string; }>; models: () => Promise<never[]>; generate: any; close(): void; }' is missing the following properties from type 'CodexRuntime': executable, spawnProcess, pending, listeners, and 13 more.",
-        "anchor": "6bd2c9db71102a1860114ab1a1151f24a73e64b44be718a5b02a454eeb78789e",
-        "line": 14,
-        "column": 33,
-        "start": 827,
-        "length": 7
-      }
-    },
-    {
       "identity": "[\"typescript\",\"scripts/local-codex/bridge.test.mjs\",\"TS2769\",\"No overload matches this call.\\n  The last overload gave the following error.\\n    Argument of type 'string' is not assignable to parameter of type 'number'.\",\"20d84d75efc3e7403e3211aceae1d95949477805ae1d27f23281d8acb8857b27\",43,11]",
       "count": 1,
       "diagnostic": {
@@ -12623,261 +12608,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2322\",\"Type '({ method: string; params: { threadId: string; turnId: string; error: { codexErrorInfo: string; message: string; }; turn?: undefined; }; } | { method: string; params: { threadId: string; turn: { id: string; status: string; }; turnId?: undefined; error?: undefined; }; })[]' is not assignable to type 'never[]'.\\n  Type '{ method: string; params: { threadId: string; turnId: string; error: { codexErrorInfo: string; message: string; }; turn?: undefined; }; } | { method: string; params: { threadId: string; turn: { id: string; status: string; }; turnId?: undefined; error?: undefined; }; }' is not assignable to type 'never'.\\n    Type '{ method: string; params: { threadId: string; turnId: string; error: { codexErrorInfo: string; message: string; }; turn?: undefined; }; }' is not assignable to type 'never'.\",\"436bad06affbcc0559ebf5704d296e55d26b3be87b63f334b25bcd6598c35eb1\",36,6]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2322",
-        "message": "Type '({ method: string; params: { threadId: string; turnId: string; error: { codexErrorInfo: string; message: string; }; turn?: undefined; }; } | { method: string; params: { threadId: string; turn: { id: string; status: string; }; turnId?: undefined; error?: undefined; }; })[]' is not assignable to type 'never[]'.\n  Type '{ method: string; params: { threadId: string; turnId: string; error: { codexErrorInfo: string; message: string; }; turn?: undefined; }; } | { method: string; params: { threadId: string; turn: { id: string; status: string; }; turnId?: undefined; error?: undefined; }; }' is not assignable to type 'never'.\n    Type '{ method: string; params: { threadId: string; turnId: string; error: { codexErrorInfo: string; message: string; }; turn?: undefined; }; }' is not assignable to type 'never'.",
-        "anchor": "436bad06affbcc0559ebf5704d296e55d26b3be87b63f334b25bcd6598c35eb1",
-        "line": 182,
-        "column": 36,
-        "start": 12435,
-        "length": 6
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2322\",\"Type '(executable: string, args: readonly string[] | undefined, options: SpawnOptionsWithStdioTuple<StdioPipe, StdioPipe, StdioPipe> | ... 9 more ... | undefined) => EventEmitter<...>' is not assignable to type '{ (command: string, options?: SpawnOptionsWithoutStdio | undefined): ChildProcessWithoutNullStreams; (command: string, options: SpawnOptionsWithStdioTuple<...>): ChildProcessByStdio<...>; (command: string, options: SpawnOptionsWithStdioTuple<...>): ChildProcessByStdio<...>; (command: string, options: SpawnOptionsWit...'.\\n  Target signature provides too few arguments. Expected 3 or more, but got 2.\",\"8c2a8d7dcbe334d01b06cc1aa53bb48bf7f4f5cba6ba0497c514733abff8f352\",38,12]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2322",
-        "message": "Type '(executable: string, args: readonly string[] | undefined, options: SpawnOptionsWithStdioTuple<StdioPipe, StdioPipe, StdioPipe> | ... 9 more ... | undefined) => EventEmitter<...>' is not assignable to type '{ (command: string, options?: SpawnOptionsWithoutStdio | undefined): ChildProcessWithoutNullStreams; (command: string, options: SpawnOptionsWithStdioTuple<...>): ChildProcessByStdio<...>; (command: string, options: SpawnOptionsWithStdioTuple<...>): ChildProcessByStdio<...>; (command: string, options: SpawnOptionsWit...'.\n  Target signature provides too few arguments. Expected 3 or more, but got 2.",
-        "anchor": "8c2a8d7dcbe334d01b06cc1aa53bb48bf7f4f5cba6ba0497c514733abff8f352",
-        "line": 9,
-        "column": 38,
-        "start": 592,
-        "length": 12
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2322\",\"Type '{ method: string; params: { threadId: string; turnId: string; willRetry: boolean; error: { codexErrorInfo: string; message: string; }; }; }[]' is not assignable to type 'never[]'.\\n  Type '{ method: string; params: { threadId: string; turnId: string; willRetry: boolean; error: { codexErrorInfo: string; message: string; }; }; }' is not assignable to type 'never'.\",\"85de628f2d19bf3c6c06408b3e3d3502cb5a133324d705b2d73ff1224bb5ebfb\",38,6]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2322",
-        "message": "Type '{ method: string; params: { threadId: string; turnId: string; willRetry: boolean; error: { codexErrorInfo: string; message: string; }; }; }[]' is not assignable to type 'never[]'.\n  Type '{ method: string; params: { threadId: string; turnId: string; willRetry: boolean; error: { codexErrorInfo: string; message: string; }; }; }' is not assignable to type 'never'.",
-        "anchor": "85de628f2d19bf3c6c06408b3e3d3502cb5a133324d705b2d73ff1224bb5ebfb",
-        "line": 167,
-        "column": 38,
-        "start": 11638,
-        "length": 6
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2322\",\"Type '{ method: string; params: { threadId: string; turnId: string; willRetry: false; error: { codexErrorInfo: string; message: string; }; }; }' is not assignable to type 'never'.\",\"066af6d84e20a71a5f7c4399dfe22304d6b95ecca74df6712c23e2437a6c612f\",52,144]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2322",
-        "message": "Type '{ method: string; params: { threadId: string; turnId: string; willRetry: false; error: { codexErrorInfo: string; message: string; }; }; }' is not assignable to type 'never'.",
-        "anchor": "066af6d84e20a71a5f7c4399dfe22304d6b95ecca74df6712c23e2437a6c612f",
-        "line": 189,
-        "column": 52,
-        "start": 12872,
-        "length": 144
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2322\",\"Type '{ type: string; } | null' is not assignable to type '{ type: string; email: string; } | undefined'.\\n  Type 'null' is not assignable to type '{ type: string; email: string; } | undefined'.\",\"a2fa86d49a985408cbeac0b1e1d370ead9c0a9d7defe452e6a4681b8200e3f68\",45,7]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2322",
-        "message": "Type '{ type: string; } | null' is not assignable to type '{ type: string; email: string; } | undefined'.\n  Type 'null' is not assignable to type '{ type: string; email: string; } | undefined'.",
-        "anchor": "a2fa86d49a985408cbeac0b1e1d370ead9c0a9d7defe452e6a4681b8200e3f68",
-        "line": 64,
-        "column": 45,
-        "start": 4842,
-        "length": 7
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'codexErrorInfo' does not exist on type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.\",\"8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b\",242,14]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'codexErrorInfo' does not exist on type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.",
-        "anchor": "8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b",
-        "line": 7,
-        "column": 242,
-        "start": 466,
-        "length": 14
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'completion' does not exist on type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.\",\"8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b\",271,10]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'completion' does not exist on type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.",
-        "anchor": "8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b",
-        "line": 7,
-        "column": 271,
-        "start": 495,
-        "length": 10
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'kill' does not exist on type 'EventEmitter<any>'.\",\"f0ba6a63d2b13a3761c3fa3a9f8e9070c4705d6c89cdb5c59f92def8324fb019\",11,4]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'kill' does not exist on type 'EventEmitter<any>'.",
-        "anchor": "f0ba6a63d2b13a3761c3fa3a9f8e9070c4705d6c89cdb5c59f92def8324fb019",
-        "line": 12,
-        "column": 11,
-        "start": 802,
-        "length": 4
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'stderr' does not exist on type 'EventEmitter<any>'.\",\"2a1eb0da1f92af1659b6b37a6f9418d499f7d66c450806de0a61861fa30d98f3\",79,6]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'stderr' does not exist on type 'EventEmitter<any>'.",
-        "anchor": "2a1eb0da1f92af1659b6b37a6f9418d499f7d66c450806de0a61861fa30d98f3",
-        "line": 11,
-        "column": 79,
-        "start": 765,
-        "length": 6
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'stdin' does not exist on type 'EventEmitter<any>'.\",\"78f068c2a0ed895f545c9f313330225e1aca7cc0d38003168b92bd289b6bf9d5\",11,5]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'stdin' does not exist on type 'EventEmitter<any>'.",
-        "anchor": "78f068c2a0ed895f545c9f313330225e1aca7cc0d38003168b92bd289b6bf9d5",
-        "line": 14,
-        "column": 11,
-        "start": 927,
-        "length": 5
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'stdout' does not exist on type 'EventEmitter<any>'.\",\"2a1eb0da1f92af1659b6b37a6f9418d499f7d66c450806de0a61861fa30d98f3\",45,6]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'stdout' does not exist on type 'EventEmitter<any>'.",
-        "anchor": "2a1eb0da1f92af1659b6b37a6f9418d499f7d66c450806de0a61861fa30d98f3",
-        "line": 11,
-        "column": 45,
-        "start": 731,
-        "length": 6
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'stdout' does not exist on type 'EventEmitter<any>'.\",\"a527630de65a1acef9f53726bd489e9d0df0eab5328aaa2e03b506e2847d3ee6\",35,6]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'stdout' does not exist on type 'EventEmitter<any>'.",
-        "anchor": "a527630de65a1acef9f53726bd489e9d0df0eab5328aaa2e03b506e2847d3ee6",
-        "line": 13,
-        "column": 35,
-        "start": 872,
-        "length": 6
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2339\",\"Property 'stdout' does not exist on type 'EventEmitter<any>'.\",\"f0ba6a63d2b13a3761c3fa3a9f8e9070c4705d6c89cdb5c59f92def8324fb019\",32,6]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2339",
-        "message": "Property 'stdout' does not exist on type 'EventEmitter<any>'.",
-        "anchor": "f0ba6a63d2b13a3761c3fa3a9f8e9070c4705d6c89cdb5c59f92def8324fb019",
-        "line": 12,
-        "column": 32,
-        "start": 823,
-        "length": 6
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2345\",\"Argument of type '{ model: string; instructions?: undefined; version?: undefined; } | { instructions: { path: string; }[]; model?: undefined; version?: undefined; } | { version: string; model?: undefined; instructions?: undefined; }' is not assignable to parameter of type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; } | undefined'.\\n  Type '{ instructions: { path: string; }[]; model?: undefined; version?: undefined; }' is not assignable to type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.\\n    Types of property 'instructions' are incompatible.\\n      Type '{ path: string; }[]' is not assignable to type 'never[]'.\\n        Type '{ path: string; }' is not assignable to type 'never'.\",\"6b8ccdf36c44632de75fbd213557789cd6b199cb804c2ab301c83a71c30965f4\",43,7]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2345",
-        "message": "Argument of type '{ model: string; instructions?: undefined; version?: undefined; } | { instructions: { path: string; }[]; model?: undefined; version?: undefined; } | { version: string; model?: undefined; instructions?: undefined; }' is not assignable to parameter of type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; } | undefined'.\n  Type '{ instructions: { path: string; }[]; model?: undefined; version?: undefined; }' is not assignable to type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.\n    Types of property 'instructions' are incompatible.\n      Type '{ path: string; }[]' is not assignable to type 'never[]'.\n        Type '{ path: string; }' is not assignable to type 'never'.",
-        "anchor": "6b8ccdf36c44632de75fbd213557789cd6b199cb804c2ab301c83a71c30965f4",
-        "line": 71,
-        "column": 43,
-        "start": 5294,
-        "length": 7
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2353\",\"Object literal may only specify known properties, and 'codexErrorInfo' does not exist in type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.\",\"55ac1131993e0f5d0408ba29ef754e29caf89c018d63191238d6564c5fcbf74a\",55,14]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2353",
-        "message": "Object literal may only specify known properties, and 'codexErrorInfo' does not exist in type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.",
-        "anchor": "55ac1131993e0f5d0408ba29ef754e29caf89c018d63191238d6564c5fcbf74a",
-        "line": 133,
-        "column": 55,
-        "start": 9292,
-        "length": 14
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2353\",\"Object literal may only specify known properties, and 'codexErrorInfo' does not exist in type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.\",\"9b4bc6c56ca90c9c67fcccee54fed0c74e7550237dd3362b68171f3fa9677e04\",62,14]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2353",
-        "message": "Object literal may only specify known properties, and 'codexErrorInfo' does not exist in type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.",
-        "anchor": "9b4bc6c56ca90c9c67fcccee54fed0c74e7550237dd3362b68171f3fa9677e04",
-        "line": 119,
-        "column": 62,
-        "start": 8390,
-        "length": 14
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS2353\",\"Object literal may only specify known properties, and 'completion' does not exist in type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.\",\"42279876d976bf3bb79e5c238d14477b0572db5e0ef2624c238a428e5dd1113d\",45,10]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS2353",
-        "message": "Object literal may only specify known properties, and 'completion' does not exist in type '{ account?: { type: string; email: string; } | undefined; config?: { model_provider: string; approval_policy: string; sandbox_mode: string; web_search: string; project_doc_max_bytes: number; ... 5 more ...; features: { ...; }; } | undefined; ... 7 more ...; events?: never[] | undefined; }'.",
-        "anchor": "42279876d976bf3bb79e5c238d14477b0572db5e0ef2624c238a428e5dd1113d",
-        "line": 151,
-        "column": 45,
-        "start": 10532,
-        "length": 10
-      }
-    },
-    {
       "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS7005\",\"Variable 'calls' implicitly has an 'any[]' type.\",\"202277f9d677b468919673a50a5c7075b473b5662019274e339894a9c9982bbb\",21,5]",
       "count": 1,
       "diagnostic": {
@@ -13013,36 +12743,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS7006\",\"Parameter 'message' implicitly has an 'any' type.\",\"a527630de65a1acef9f53726bd489e9d0df0eab5328aaa2e03b506e2847d3ee6\",18,7]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS7006",
-        "message": "Parameter 'message' implicitly has an 'any' type.",
-        "anchor": "a527630de65a1acef9f53726bd489e9d0df0eab5328aaa2e03b506e2847d3ee6",
-        "line": 13,
-        "column": 18,
-        "start": 855,
-        "length": 7
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS7006\",\"Parameter 't' implicitly has an 'any' type.\",\"8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b\",18,1]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS7006",
-        "message": "Parameter 't' implicitly has an 'any' type.",
-        "anchor": "8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b",
-        "line": 7,
-        "column": 18,
-        "start": 242,
-        "length": 1
-      }
-    },
-    {
       "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS7006\",\"Parameter 'update' implicitly has an 'any' type.\",\"a5ee14797305b7cbabcff556136903b4246b84c0c23493beda10b8ef4612d27f\",33,6]",
       "count": 1,
       "diagnostic": {
@@ -13085,36 +12785,6 @@
         "column": 49,
         "start": 6442,
         "length": 1
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS7031\",\"Binding element 'events' implicitly has an 'any[]' type.\",\"8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b\",258,6]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS7031",
-        "message": "Binding element 'events' implicitly has an 'any[]' type.",
-        "anchor": "8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b",
-        "line": 7,
-        "column": 258,
-        "start": 482,
-        "length": 6
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/local-codex/runtime.test.mjs\",\"TS7031\",\"Binding element 'instructions' implicitly has an 'any[]' type.\",\"8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b\",101,12]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/local-codex/runtime.test.mjs",
-        "code": "TS7031",
-        "message": "Binding element 'instructions' implicitly has an 'any[]' type.",
-        "anchor": "8e645d032a65e9d16b699cd84f45b924d5ba1054058a20f71c1ce3a8535cb66b",
-        "line": 7,
-        "column": 101,
-        "start": 325,
-        "length": 12
       }
     },
     {
@@ -60999,7 +60669,7 @@
     },
     {
       "identity": "[\"typescript\",\"tests/regression/R-TTRPGOPEN10-public-situation-input.test.ts\",\"TS2339\",\"Property 'coordination' does not exist on type '{}'.\",\"253d73d2add64ed6f58fd012c4b03f83d7a658139733a8e51ee3be7af167927d\",73,12]",
-      "count": 3,
+      "count": 2,
       "diagnostic": {
         "kind": "typescript",
         "file": "tests/regression/R-TTRPGOPEN10-public-situation-input.test.ts",
@@ -72143,21 +71813,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"tests/regression/R-TTRPGOPEN14-common-oracle-budget-version.test.ts\",\"TS2571\",\"Object is of type 'unknown'.\",\"04d238e8cbfbb47f3cb5155fb1c03b0fcb202a893dfc55a546c76a7d66ee02ae\",27,25]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "tests/regression/R-TTRPGOPEN14-common-oracle-budget-version.test.ts",
-        "code": "TS2571",
-        "message": "Object is of type 'unknown'.",
-        "anchor": "04d238e8cbfbb47f3cb5155fb1c03b0fcb202a893dfc55a546c76a7d66ee02ae",
-        "line": 48,
-        "column": 27,
-        "start": 4779,
-        "length": 25
-      }
-    },
-    {
       "identity": "[\"typescript\",\"tests/regression/R-TTRPGOPEN14-common-oracle-budget-version.test.ts\",\"TS2571\",\"Object is of type 'unknown'.\",\"3ae9653749bc3854b24a4c81aa411ceceb73113811f737b93376f5372cd8910b\",98,25]",
       "count": 1,
       "diagnostic": {
@@ -77153,21 +76808,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"tests/regression/R-TTRPGOPEN3-hosting-controller.test.ts\",\"TS2339\",\"Property 'coordination' does not exist on type '{}'.\",\"bf604166c7d6775192b0204ba22ddb5bfa162e09dbb6d8d38fd93de89401a29e\",34,12]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "tests/regression/R-TTRPGOPEN3-hosting-controller.test.ts",
-        "code": "TS2339",
-        "message": "Property 'coordination' does not exist on type '{}'.",
-        "anchor": "bf604166c7d6775192b0204ba22ddb5bfa162e09dbb6d8d38fd93de89401a29e",
-        "line": 67,
-        "column": 34,
-        "start": 6161,
-        "length": 12
-      }
-    },
-    {
       "identity": "[\"typescript\",\"tests/regression/R-TTRPGOPEN3-hosting-controller.test.ts\",\"TS2339\",\"Property 'coordination' does not exist on type '{}'.\",\"ca9618c40b2d11fdd8e43445bb128d99375513a393d0320a52cef74e783a7475\",56,12]",
       "count": 1,
       "diagnostic": {
@@ -77494,21 +77134,6 @@
         "line": 227,
         "column": 16,
         "start": 19447,
-        "length": 10
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"tests/regression/R-TTRPGOPEN3-hosting-controller.test.ts\",\"TS2339\",\"Property 'operations' does not exist on type '{}'.\",\"ee5e790839e006c008dc8e42eaed0aab9de79325f5f0dbf787aff8145177e8bb\",16,10]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "tests/regression/R-TTRPGOPEN3-hosting-controller.test.ts",
-        "code": "TS2339",
-        "message": "Property 'operations' does not exist on type '{}'.",
-        "anchor": "ee5e790839e006c008dc8e42eaed0aab9de79325f5f0dbf787aff8145177e8bb",
-        "line": 239,
-        "column": 16,
-        "start": 20332,
         "length": 10
       }
     },
@@ -84485,21 +84110,6 @@
         "column": 99,
         "start": 1856,
         "length": 9
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"vite.config.ts\",\"TS2769\",\"No overload matches this call.\\n  The last overload gave the following error.\\n    Argument of type '({ mode }: ConfigEnv) => { cacheDir: string; define: { __STORYFORGE_BUILD_SHA__: string; }; plugins: (Plugin<any>[] | { name: string; transformIndexHtml: { order: \\\"pre\\\"; handler(html: string): string; }; configureServer?: undefined; configurePreviewServer?: undefined; } | { ...; })[]; base: string; server: { ...; };...' is not assignable to parameter of type 'UserConfigExport'.\\n      Type '({ mode }: ConfigEnv) => { cacheDir: string; define: { __STORYFORGE_BUILD_SHA__: string; }; plugins: (Plugin<any>[] | { name: string; transformIndexHtml: { order: \\\"pre\\\"; handler(html: string): string; }; configureServer?: undefined; configurePreviewServer?: undefined; } | { ...; })[]; base: string; server: { ...; };...' is not assignable to type 'UserConfigFnObject'.\\n        Call signature return types '{ cacheDir: string; define: { __STORYFORGE_BUILD_SHA__: string; }; plugins: (Plugin<any>[] | { name: string; transformIndexHtml: { order: \\\"pre\\\"; handler(html: string): string; }; configureServer?: undefined; configurePreviewServer?: undefined; } | { ...; })[]; base: string; server: { ...; }; build: { ...; }; }' and 'UserConfig' are incompatible.\\n          The types of 'build.rollupOptions.input' are incompatible between these types.\\n            Type '{ main: string; 'ui-preview'?: undefined; } | { main: string; 'ui-preview': string; }' is not assignable to type 'InputOption | undefined'.\\n              Type '{ main: string; 'ui-preview'?: undefined; }' is not assignable to type 'InputOption | undefined'.\\n                Type '{ main: string; 'ui-preview'?: undefined; }' is not assignable to type 'Record<string, string>'.\\n                  Property ''ui-preview'' is incompatible with index signature.\\n                    Type 'undefined' is not assignable to type 'string'.\",\"6283db205c17aa8b0076555c772eb11cf2babdfa17163cffe26bbb67a788af70\",29,15]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "vite.config.ts",
-        "code": "TS2769",
-        "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '({ mode }: ConfigEnv) => { cacheDir: string; define: { __STORYFORGE_BUILD_SHA__: string; }; plugins: (Plugin<any>[] | { name: string; transformIndexHtml: { order: \"pre\"; handler(html: string): string; }; configureServer?: undefined; configurePreviewServer?: undefined; } | { ...; })[]; base: string; server: { ...; };...' is not assignable to parameter of type 'UserConfigExport'.\n      Type '({ mode }: ConfigEnv) => { cacheDir: string; define: { __STORYFORGE_BUILD_SHA__: string; }; plugins: (Plugin<any>[] | { name: string; transformIndexHtml: { order: \"pre\"; handler(html: string): string; }; configureServer?: undefined; configurePreviewServer?: undefined; } | { ...; })[]; base: string; server: { ...; };...' is not assignable to type 'UserConfigFnObject'.\n        Call signature return types '{ cacheDir: string; define: { __STORYFORGE_BUILD_SHA__: string; }; plugins: (Plugin<any>[] | { name: string; transformIndexHtml: { order: \"pre\"; handler(html: string): string; }; configureServer?: undefined; configurePreviewServer?: undefined; } | { ...; })[]; base: string; server: { ...; }; build: { ...; }; }' and 'UserConfig' are incompatible.\n          The types of 'build.rollupOptions.input' are incompatible between these types.\n            Type '{ main: string; 'ui-preview'?: undefined; } | { main: string; 'ui-preview': string; }' is not assignable to type 'InputOption | undefined'.\n              Type '{ main: string; 'ui-preview'?: undefined; }' is not assignable to type 'InputOption | undefined'.\n                Type '{ main: string; 'ui-preview'?: undefined; }' is not assignable to type 'Record<string, string>'.\n                  Property ''ui-preview'' is incompatible with index signature.\n                    Type 'undefined' is not assignable to type 'string'.",
-        "anchor": "6283db205c17aa8b0076555c772eb11cf2babdfa17163cffe26bbb67a788af70",
-        "line": 178,
-        "column": 29,
-        "start": 12493,
-        "length": 15
       }
     },
     {

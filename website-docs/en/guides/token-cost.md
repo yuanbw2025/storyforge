@@ -10,6 +10,12 @@ The interface converts between US dollars and Chinese yuan at the configured exc
 To reduce costs, first narrow the task to a paragraph, a chapter, or a shot. Review the output of the previous stage before producing anything in the next. If the task stops, times out, or has an unknown status, check the original task first. Sending a new request may still incur a separate charge.
 
 
+## <span id="verify-call-counts-for-the-entire-book-task-first" class="project-doc-anchor" aria-hidden="true"></span>Verify call counts for the entire book task first {#全书任务先核对调用数}
+
+Lu Nüang's "One-Click Long Form" feature defaults to 1,000,000 characters of main text, 21 volumes, and 334 chapters. The interface estimates 691 model calls; settings, volume and chapter planning, main text, and handoff memory all invoke the model, and format corrections or supplementary writing may increase the count. First reduce your target in "Length Settings" and use short samples to decide whether to continue. See [Full Book First Draft Operation](/en/guides/assistant#one-click-book).
+
+After the software-side Token capacity interception is cancelled, complete materials may lead to higher input costs. Metering reserves are not hard output caps, and estimated calls are not final bills; authorizations for costs and call counts, explicit author consumption constraints, and service actual limits remain in effect. Restoring existing original answers does not resend; if the result is unknown, the original task is retained.
+
 ## <span id="which-operations-may-cost-money" class="project-doc-anchor" aria-hidden="true"></span><span id="which-actions-may-incur-charges" class="project-doc-anchor" aria-hidden="true"></span>Which actions may incur charges {#哪些操作可能产生费用}
 
 | Action | Model cost |

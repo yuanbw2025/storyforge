@@ -542,3 +542,19 @@ test('keeps registered prompt document candidates when ownership or any target p
     assert.equal(collect([row], text, path).rows.length, 1)
   }
 })
+
+test('generated registry tables retain wire identities and collect complete caption cells without a file-wide exemption', () => {
+  const source='| key | 标签 | 作用域 | 层级 | 预算(token) |\n|---|---|---|---|---|\n| `source.alpha` | 完整来源说明 | project | L0 | 4000（完整捕获） |\n\n仍须翻译的独立段落。\n'
+  const file='docs/AI-FUNCTIONS-MANUAL.generated.md'
+  const table={version:1,columns:['catalog','key','zh-CN','en','fr','de','it','es'],rows:[]}
+  const scan=(text,path=file)=>collectRepositorySource({table,includeEnglish:true,
+    files:[{path,area:'engineering-documents',status:'text-scanned',sha256:createHash('sha256').update(text).digest('hex'),han:findHan(text)}],readFile:()=>text})
+  const result=scan(source),texts=result.rows.map(row=>row[2])
+  assert.ok(texts.includes('完整来源说明'))
+  assert.ok(texts.includes('4000（完整捕获）'))
+  assert.ok(texts.some(text=>text.includes('仍须翻译的独立段落。')))
+  assert.ok(!texts.some(text=>text.includes('source.alpha')))
+  assert.equal(result.indexed[0].uncollectedHanSpans.length,0)
+  assert.ok(scan(source,'other.md').rows.some(row=>row[2].includes('source.alpha')))
+  assert.ok(scan(source.replace('project |','未知作用域 |')).rows.some(row=>row[2].includes('source.alpha')))
+})

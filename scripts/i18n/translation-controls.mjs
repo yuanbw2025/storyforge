@@ -19,6 +19,7 @@ const narrativeChoiceSets = [
 // tests/fixtures/i18n/reviewed-contract-identity-groups-v1.json. Unlisted
 // slash groups remain ambiguous; do not infer a vocabulary from their shape.
 const contractIdentityGroups = new Set([
+  "slow/medium/fast/climax",
   "create/check/pack",
   "baseline/candidate",
   "provider/model",
@@ -1787,6 +1788,11 @@ function validateIndexedDisplay(source, translated, options) {
 
 // Caller-bound human display notation and descriptions of literal syntax.
 const reviewedProseNotations = new Map([
+  ["54de1b1f0f1c98c2d3dae1708bfe1fe6656b371a95a5abe501f78491fc251aa1", "reviewed-explanatory-prose"],
+  ["8eb00d2a19ae6c0cd1364f64dc6d3cdc74c465a1664b079116c2d484379f3bc1", "reviewed-explanatory-prose"],
+  ["992a1cfaa0035b8707ba453ea6d668a12e503bcf451e398d91759c3a49beb517", "reviewed-explanatory-prose"],
+  ["c1e2c67d8d37238a4a84bc9a1c78e24b35d050d82000300606513ed736119326", "reviewed-explanatory-prose"],
+
   ["379780cfcb472e37469d23c91febfc28a8ebcffc5e83bf3448085f56a3a6cbc5", "documented-source-filename"],
   ["33c1ed193670eab041946d56af3b2b2baa68912a14f8499d4e264dd5f94e8568", "documented-search-query"],
   ["81cea6fc9aa099b140a52610cecf1e06b9f97ec7995b9efab4f9a00e95f0606e", "documented-checker-paths"],
@@ -1806,7 +1812,18 @@ function proseNotationView(text, mode) {
   if (typeof text !== 'string') return null
   const tokens = [], humanQueries = []
   const transform = (pattern, signature, view) => text.replace(pattern, match => { tokens.push(signature(match)); return view(match) })
-  if (mode === 'literal-backticks') text = transform(/\x60\x60/g, value => value, () => ' ')
+  if (mode === 'reviewed-explanatory-prose') {
+    // These four exact README paragraphs describe storage and security in
+    // prose. Slash compounds are words; quoted paths and platform identifiers
+    // keep their exact byte identity and multiplicity.
+    tokens.push('reviewed-explanatory-prose')
+    text = transform(/`([^`\r\n]+)`/g, value => 'inline:' + value, () => 'identity')
+    for (const value of ['StoryForge', 'CORS', 'JSON', 'POSIX', 'Host', 'Android', 'Playwright', 'macOS', 'Windows', 'LocalAppData', 'Application Support', 'Linux']) {
+      text = transform(new RegExp('(?<![A-Za-z0-9_])' + illustrativeEscape(value) + '(?![A-Za-z0-9_])', 'g'), token => 'identity:' + token, () => 'identity')
+    }
+    text = text.replace(/(?<![\p{Letter}\p{Number}_./\\-])[\p{Letter}][\p{Letter}\p{Number}-]*(?:\/[\p{Letter}][\p{Letter}\p{Number}-]*)+(?![\p{Letter}\p{Number}_./\\-])/gu, 'term')
+  }
+  else if (mode === 'literal-backticks') text = transform(/\x60\x60/g, value => value, () => ' ')
   else if (mode === 'literal-json-delimiters') text = transform(/\x60\x60\x60json|\{\{|\[/g, value => value, () => ' ')
   else if (mode === 'display-brackets') text = transform(/\[[^[\]\r\n]*\{p\d+\}[^[\]\r\n]*\]/g,
     value => '[' + (value.match(/\{p\d+\}/g) ?? []).join(',') + ']', value => value.slice(1, -1))
@@ -1836,6 +1853,12 @@ function validateReviewedProseNotation(source, translated, options, mode) {
 // Exact caller-reviewed object/type illustrations. Human placeholders can be
 // translated; the complete surrounding code signature remains immutable.
 const reviewedIllustrativeObjectSources = new Set([
+  "1dfb14ccb395458a6605e2885f1a2e3fde21f73bbde5330556c0864d23b2a8c2",
+  "673c5666b377c405035eac9b8920e96a2911204033309dfa292db214f42a39ee",
+  "97d098ee575e5946427ac0e49bde102cf93a21627fa9fce756c0f501f7881bd2",
+  "da8e451628a3dbc0cd6dcaf9f3246e6c7480e8599325a3f19f3e57eb0b794fcd",
+  "f6c596038e27635aa535d1dcdeee8e0543d5a36ba9f7cfe1b3cac4ae929578f2",
+
   "84920723862480a73a9fbb66160713749f8b8d296dcb040e76bb5544c3d34387",
   "17879369d386666ed8c933a247a3232341fa53a82fb8f6c171c90d0fb8239ba2",
   "c81bc19fc7fe5fdb862be025bb98710907105a592bc1087b5bd239a8cc62c0f4",

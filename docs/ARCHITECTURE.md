@@ -112,7 +112,7 @@ flowchart TB
 | IndexedDB schema | v16 / 135 张 required tables | `schema.ts` / `REQUIRED_TABLES` |
 | PROJECT_TABLES | 135 张表 | `project-tables.ts` |
 | Prompt 主线 | 82 个 moduleKey / 246 条内置模板 | `PromptModuleKey` / `prompt-seeds*.ts` |
-| CONTEXT_SOURCES | 181 个上下文源 | `context-sources.ts` |
+| CONTEXT_SOURCES | 182 个上下文源 | `context-sources.ts` |
 | 写回治理 | 59 个通用 adopt target / 71 个领域扩展 | `adoption-schema.ts` |
 <!-- project-metrics:end -->
 

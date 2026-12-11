@@ -1,6 +1,33 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Registro delle modifiche {#更新日志}
 
+## <span id="_2026-12-11-·-avviso-di-dismissione-di-qwen-e-ambiente-di-codice-sorgente" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Avviso di dismissione di Qwen e ambiente di codice sorgente {#_2026-12-11-·-qwen下线提醒与源码环境}
+
+- **Impostazioni modello**: Integrare con le effettive catture dello screenshot dell’interfaccia del piano ufficiale di dismissione di `qwen-max`, passo dopo passo: verificare la data ufficiale, mantenere il preset originale, validare i modelli alternativi e cambiare il routing delle attività. Ricordare che le configurazioni dell’autore non vengono sostituite automaticamente. Vedi [Passi operativi](/it/getting-started/model-config#qwen-retirement-plan), implementazione principale [#978](https://github.com/yuanbw2025/storyforge/pull/978).
+- **Installazione da codice sorgente**: Dopo le correzioni delle dipendenze di build, raffinare il requisito Node ai patch 24.x da 24.15.0 in poi, e spiegare la verifica della versione e il reinstallare le dipendenze; i pacchetti installer e portatibili avviano ancora direttamente. Vedi [Guida di installazione](/it/getting-started/install), correzione build [#982](https://github.com/yuanbw2025/storyforge/pull/982).
+- **Stato di sviluppo**: La [registrazione](/it/updates/development-status) aggiunge lo stato reale dei rami per l’implementazione del paese, il routing dei progetti MCP e i follow-up dell’assistenza i18n/postura, distinguendo tra spinto, non spinto, non committato e cronologia condivisa; la sincronizzazione del ramo principale non ricalcola le funzioni per l’equivalente e differenza netta zero.
+
+Consulta [compatibilità delle versioni](/it/updates/compatibility) per l'ambito del pacchetto ufficiale.
+
+## <span id="_2026-12-07-·-stato-aggiuntivo-dello-sviluppo-del-ramo" class="project-doc-anchor" aria-hidden="true"></span>2026-12-07 · Stato aggiuntivo dello sviluppo del ramo {#_2026-12-07-·-补充分支开发状态}
+
+[Registro di sviluppo](/it/updates/development-status) integra l’ambito dei nodi del prototipo MCP esterno, editor, chat dei personaggi, adattamento e adattamento locale e comunità, aggiornato a “pushato, area di lavoro pulita, non unito al trunk”; inoltre registra 6 contratti e bozze di routing non committate per AI Town. Commit vecchi, sincronizzazione del trunk, patch equivalenti e osservazioni non committate sono rispettivamente conservati, senza essere scritti come nuove funzionalità di rilascio. Questa sessione del trunk contiene solo l’archiviazione del traffico; le guide operative esistenti e i fatti di versione ufficiali restano.
+
+## <span id="_2026-12-05-·-bozza-del-manoscritto-completo-della-ragazza-della-fornace-recupero-dell-accesso-e-riferimento-completo" class="project-doc-anchor" aria-hidden="true"></span>2026-12-05 · Bozza del manoscritto completo della Ragazza della Fornace, recupero dell'accesso e riferimento completo {#_2026-12-05-·-炉娘全书初稿、登录恢复与完整资料}
+
+- **Scrittura di narrativa lunga in un clic con assistente StoryForge**
+: Una conversazione agent per la narrativa lunga indipendente può preparare continuamente l'intero libro, le impostazioni, i personaggi, i volumi e capitoli e scene, il testo principale e la memoria di passaggio a partire da un'idea. Predefinito: 1.000.000 di caratteri di testo principale, divisi in 21 volumi e 334 capitoli, con lunghezza regolabile. Aggiunti tutorial passo-passo e screenshot reali dell'interfaccia, che spiegano il numero stimato di chiamate, pausa, ripresa, anteprima, esportazione TXT e adozione dell'intero libro. Vedi [Tutorial assistente StoryForge](/it/guides/assistant#one-click-book) (#963/#965).
+- **Accesso locale**
+: I servizi locali multiporta, portatili e desktop condividono la cache dell'account dell'utente di sistema corrente; le impostazioni di opera e modello rimangono indipendenti per ogni indirizzo sorgente. Completati i pulsanti del codice di verifica, il riempimento dopo l'aggiornamento nella stessa scheda, lo stato di disconnessione e il recupero dal fallimento della cache. Vedi [Installazione e accesso](/it/getting-started/install) (#939/#940/#956/#967).
+- **Profili completi**
+: Rimozione dei blocchi di capacità Token software per le richieste di testo e importazione e esecuzione in ogni dominio; mantenuta l'autorizzazione esplicita del consumo dell'autore, la misurazione reale, la sorgente e la conferma dei candidati. I capitoli scritti completi non causeranno più il fallimento della preparazione dell'outline di volume e capitolo a causa di oltre 200 risorse obbligatorie. Vedi [Configurazione modello](/it/getting-started/model-config), [Importazione](/it/guides/import), [Costi](/it/guides/token-cost) (#934/#936/#945).
+- **Codex locale**
+: Chiariti gli interruttori di compatibilità espliciti e i controlli di sorgente per le istruzioni globali esistenti; conservate le richieste e gli errori originali. Vedi [Passaggi di connessione](/it/getting-started/model-config#已有-codex-全局指令时) (#937).
+- **Kit di sviluppo plugin**
+: I pacchetti di download in cinese e inglese sincronizzati con le sintesi di sorgente correnti; le operazioni continuano a seguire la [Guida allo sviluppo plugin](/it/workshop/develop) (#949).
+
+Consulta le [note di compatibilità](/it/updates/compatibility) per l'ambito della versione ufficiale. Per lo sviluppo non unito, verifica con il [registro del ramo locale](/it/updates/development-status).
+
 ## <span id="_2026-12-02-·-screenshots-beside-the-interactive-tutorials" class="project-doc-anchor" aria-hidden="true"></span><span id="_2026-12-02-·-tutorial-interattivo-con-schermate-dell-interfaccia-reale" class="project-doc-anchor" aria-hidden="true"></span>2026-12-02 · Tutorial interattivo con schermate dell’interfaccia reale {#_2026-12-02-·-互动教程配实际界面截图}
 
 Alle guide per il [gioco di ruolo da tavolo](/it/guides/ttrpg-first-campaign), l’[avventura testuale](/it/guides/text-adventure-first-game) e il [mondo aperto testuale](/it/guides/open-world-first-game) sono state aggiunte 25 schermate di progetti reali. Mostrano passo dopo passo quali pulsanti premere, dove inserire le informazioni e quali risultati aspettarsi. Fai clic su una schermata per ingrandirla. Le versioni cinese e inglese sono state aggiornate insieme. Le schermate si basano sul commit `ace5cebe` del ramo principale.

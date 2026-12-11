@@ -12,6 +12,46 @@
 
 Der Kreativassistent unterscheidet sich vom [Figurenchat-Produkt](/de/features/interactive/character-chat): Er unterstützt Autoren bei ihrem aktuellen Werk, während sich mit dem Figurenchat-Produkt spielbare Werke mit Figureninteraktionen und separaten Spielständen erstellen lassen.
 
+## Erstelle einen vollständigen Rohentwurf eines Buches aus einer einzigen Idee {#one-click-book}
+
+Dieser Einstiegspunkt befindet sich in **Standalone Lange-Erzählungs-Arbeitsplatz → Agent → Forge Maiden Dialog**. Er bereitet sequenziell Einstellungen, Charaktere, Haupt- und Nebenplots, Bandpläne, Kapitelpläne, detaillierte Szenenpläne, Haupttext und Gedächtnis des Kapitelübergangs vor; der generierte Inhalt bleibt zunächst im Entwurf, und Sie entscheiden am Ende, ob er übernommen wird. Wenn Sie nur Kapitel für Kapitel überprüfen und fortfahren möchten, verwenden Sie weiterhin den Prozess [Schritt-für-Schritt Lange Erzählung](/de/features/longform/).
+
+### <span id="fuhre-zuerst-eine-ubung-im-kleinen-maßstab-durch" class="project-doc-anchor" aria-hidden="true"></span>Führe zuerst eine Übung im kleinen Maßstab durch {#先做一次小规模练习}
+
+1. In der Bibliothek für lange Erzählungen wählen Sie „Neue lange Erzählung“ aus, geben Sie den Buchtitel ein und klicken Sie auf „Erstellen und Werkstatt öffnen“. Für erste Übungen wird empfohlen, ein neues leeres Werk zu erstellen, um Verwechslungen zwischen bestehenden Einstellungen und dem neuen Entwurf zu vermeiden.
+2. Wechseln Sie in der Werkstatt in den **Agent**-Modus, schreiben Sie in das Eingabefeld „Geben Sie dem Haupt-Agenten Ihr Ziel an“ eine kurze Idee oder besprechen Sie dies zuerst mit der Assistentin und fügen Sie dann die Anforderungen für diese Sitzung hinzu. Zum Beispiel:
+
+   > Ein Hafen, der jeden Tag eine Minute zurückgeht. Ein Uhrmacherlehrling entdeckt, dass die Verschwindung seiner Mutter mit dem letzten Schiff zu tun hat. Schreiben Sie eine Abenteuer-Handlung mit Spannung und einem klaren Ende; die Hauptfigur muss aktiv einen Preis zahlen, und das Ende muss die Hinweise auf die Verschwörung auflösen.
+
+3. Unter „Langer Fiktion: Erster Entwurf“ auf „Längeneinstellungen“ klicken und „Gesamtes Wortziel“ sowie „Wortziel pro Kapitel“ ausfüllen. Der aktuelle Standardwert beträgt **1.000.000 Zeichen, 3.000 Zeichen pro Kapitel, geplant für 21 Bände und 334 Kapitel** ; bei der ersten Ausführung auf **12.000 Zeichen, 2.000 Zeichen pro Kapitel** ändern, um den Ablauf von 6 Kapiteln zu überprüfen.
+4. Anzahl der Bände/Kapitel und die geschätzte Modellaufrufzahl unter dem Button prüfen und die tatsächliche Verbindung gemäß [Modellkonfiguration](/de/getting-started/model-config) vorbereiten. Das Standardziel von einer Million Zeichen zeigt eine Schätzung von 691 Aufrufen an; Formatkorrekturen oder Inhaltsergänzungen können die Anzahl erhöhen; die Schätzung ist keine Kostenobergrenze oder Zeitgarantie.
+5. Auf „Langen Fiktion in einem Klick“ klicken, um die Modellaufrufe zu starten. Die Seite geöffnet halten, um den „Wird generiert“-Status, die Anzahl der generierten Kapitel und die „Validierte“ Wortanzahl anzuzeigen. Während des Schreibprozesses keine Einstellungen, Vorlagen oder Verbindungen ändern, von denen diese Ausführung abhängt.
+
+![Schalter zum Ein-Klick-Schreiben von langen Erzählungen, Standard-Volumen/Kapitel-Planung, geschätzte Aufrufanzahl und Längeneinstellungen](/images/tutorials/longform/one-click-book.png)
+
+Der Screenshot zeigt ein leeres Beispielwerk in der tatsächlichen lokalen Oberfläche. Er zeigt nur die Längeneinstellungen; es wurde keine Modellgenerierung gestartet.
+
+### <span id="pausieren-fortsetzen-und-fehlerbehandlung" class="project-doc-anchor" aria-hidden="true"></span>Pausieren, Fortsetzen und Fehlerbehandlung {#暂停、继续与失败处理}
+
+| Operation oder Status | Wie verhandelt |
+| --- | --- |
+| "Nach diesem Schritt pausieren" | Auf das Ende des aktuellen Schritts warten, bevor gestoppt wird; geeignet für spätere Fortsetzung |
+| "Aktuelle Anfrage stoppen" | Stopp das lokale Warten; bedeutet nicht, dass der Server gestoppt hat oder keine Abrechnung stattgefunden hat; zuerst den Status der ursprünglichen Aufgabe prüfen |
+| Seite aktualisieren oder schließen | Das Schreiben wird nach dem Schließen nicht im Hintergrund fortgesetzt; zum ursprünglichen Werk und der ursprünglichen Sitzung zurückkehren, Entwurf überprüfen und dann auf "Schreiben fortsetzen" klicken |
+| Expliziter Dienstfehler oder recoverbare Pause | Ursprünglichen Fehler prüfen; wenn die Oberfläche es zulässt, dieselbe Runde fortsetzen, ohne eine neue Ganzbuch-Aufgabe zu starten |
+| "Diese Runde wurde unterbrochen" / Unbekanntes Ergebnis | Beweise aufbewahren; zuerst den generierten Inhalt anzeigen und exportieren; Anfragen mit unklarer Vollendung nicht erneut senden |
+| "Historische Entwürfe" | In derselben Sitzung zwischen älteren Entwürfen wechseln; ältere "Als neuen Band übernehmen" und neuere "Ganzes Buch übernehmen
+
+### <span id="entwurf-prufen-dann-in-die-werkstatt-ubernehmen" class="project-doc-anchor" aria-hidden="true"></span>Entwurf prüfen, dann in die Werkstatt übernehmen {#检查初稿-再采纳到工作台}
+
+1. Klappen Sie „Einstellungen und Gesamtübersicht des Buches“ auf und überprüfen Sie die Welt- und Hintergrundgeschichte, Charaktere, den Kern der Handlung sowie Haupt- und Nebenstränge. Wechseln Sie zu „Bändezusammenfassung“ und lesen Sie die Kapitelzusammenfassungen und Szenen Band für Band.
+2. Klappen Sie „Entwurf vorschauen“ auf und überprüfen Sie den Haupttext über das Kapitel-Auswahlmenü, insbesondere den Einstieg, die Übergänge zwischen Bänden und das Ende. Sie können jederzeit „Entwurf exportieren“ verwenden, um den derzeit vorhandenen Haupttext als TXT zu speichern; dies ist keine vollständige Projekt-Backup.
+3. Wenn alles abgeschlossen ist und der Adoptieren-Button angezeigt wird, prüfen Sie das aktuelle Werk und klicken Sie dann auf „Ganzes Buch adoptieren“. Dies fügt in einer Transaktion neue Bände, Kapitel und Haupttext hinzu und ergänzt die erlaubten Einstellungen. Bestehende nicht leere Einstellungen und Charaktere mit gleichem Namen werden nicht direkt durch den Kandidaten überschrieben.
+4. Wenn „Ganzes Buch adoptiert“ angezeigt wird, klicken Sie auf „Haupttext öffnen“, überprüfen Sie Kapitelzusammenfassungen, Szenen und Haupttext Band für Band und exportieren Sie anschließend ein vollständiges Projekt-Backup. Schreibfehler werden zurückgerollt; eine teilweise Adoption gilt nicht als Erfolg für das gesamte Buch.
+5. Verwenden Sie „Aufgabe beenden“, wenn Sie diesen Lauf nicht weiterführen möchten; exportieren Sie zuerst den Entwurf, den Sie behalten möchten, anstatt auf das wiederholte Erstellen neuer Aufgaben zur Beseitigung von Unterbrechungen zu setzen.
+
+Eine Million Zeichen ist ein kreatives Ziel; vollständige Strukt- und Zeichenzahlprüfungen garantieren keine literarische Qualität. Prüfen Sie zuerst kurze Proben auf Personen, Kausalität, Wiederholungen und Enden, bevor Sie in lange Aufgaben investieren. Siehe [Kompatibilitäts Hinweise](/de/updates/compatibility) für die Versionsumfang.
+
 ## <span id="appearance" class="project-doc-anchor" aria-hidden="true"></span><span id="erscheinungsbild-anpassen" class="project-doc-anchor" aria-hidden="true"></span>Erscheinungsbild anpassen {#调整形象}
 
 Öffnen Sie „Luniang · Assistenzeinstellungen“. „Originalbild der Assistentin anzeigen“ steuert die Sichtbarkeit. Mit „Porträt wechseln“ wählen Sie ein PNG-, JPG- oder WebP-Bild; mit „Luniangs Originalbild wiederherstellen“ kehren Sie zum integrierten Bild zurück. Porträt und Einstellungen werden nur im aktuellen Browser gespeichert. Sie ändern weder die Figurenbögen des Werks noch die Grafiken der Spielfiguren.

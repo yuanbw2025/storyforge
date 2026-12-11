@@ -7,11 +7,11 @@
   "localNotice": "Cambiare account o uscire non elimina le opere locali. L’accesso non carica manoscritti né impostazioni del modello.",
   "stateFailure": "Impossibile aggiornare lo stato di accesso locale. Riprova.",
   "limited": "Attendi la fine del conto alla rovescia prima di richiedere un altro codice. Puoi ancora inserire un codice già ricevuto.",
-  "invalidCode": "Il codice non è valido o è scaduto. Controlla l’e-mail più recente.",
+  "invalidCode": "Codice non accettato. Usa il codice nell’e-mail relativa all’ultima richiesta. Se è già stato usato o è scaduto, richiedine uno nuovo.",
   "inactive": "Questo account non può accedere al momento. Visita il centro account sul sito ufficiale.",
   "storage": "Lo spazio di archiviazione locale non è disponibile e l’accesso non può essere mantenuto. Consenti all’applicazione di salvare i dati e riprova.",
   "unavailable": "Il servizio di invio non è disponibile al momento. Riprova più tardi senza richiedere ripetutamente altre e-mail.",
-  "codeRequested": "Codice richiesto. Controlla la posta in arrivo e lo spam, poi inserisci qui sotto il codice più recente.",
+  "codeRequested": "Codice richiesto. Attendi la consegna e controlla la posta in arrivo o la cartella spam. Dopo un nuovo invio, usa il codice della nuova e-mail.",
   "title": "Accedi e inizia a scrivere",
   "intro": "Usa il tuo account della community. La prima verifica di un nuovo indirizzo e-mail crea un account. L’applicazione resta gratuita.",
   "email": "E-mail",
@@ -27,5 +27,8 @@
   "openExisting": "Apri le opere locali esistenti",
   "localBanner": "Le opere locali restano disponibili. Accedi per registrare l’utilizzo dell’account.",
   "signIn": "Accedi",
-  "loginDialog": "Accesso a StoryForge"
+  "loginDialog": "Accesso a StoryForge",
+  "sending": "Invio in corso…",
+  "codeExpiresAt": "Questo codice scade il {time}.",
+  "codeExpired": "Questa richiesta è scaduta. Richiedi un nuovo codice."
 }

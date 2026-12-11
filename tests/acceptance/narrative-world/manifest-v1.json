@@ -21,13 +21,23 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261203-i18n-main-sync-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261212-i18n-main-sync-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
+        "path": "tests/acceptance/narrative-world/baseline-20261204-retired-import-quota-v1.json",
+        "sha256": "5a80263a815463afba5e3e0de80cbd0b7559b3aa9a572d6a1d94c16d08e19caa",
+        "note": "Preserve receipt before renewing exactly 30 Skill dates after their 24 registered regression files / 361 assertions passed. No corpus, gold, gap, threshold or runtime contract change."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-analysis-v1.json",
+        "sha256": "156ed05d68f22c8240c0bad050d2b4adea131d66e9ea654fb68eadcb64175278",
+        "note": "Retain original domain receipt; re-execute unchanged business observations for current main implementation hashes."
+      },
+      {
         "path": "tests/acceptance/narrative-world/baseline-20261202-service-capacity-v1.json",
         "sha256": "7a56880bd133be92d69debff0460ff9fa535e05c4531ede98a69f31106f10bbb",
-        "note": "Preserved before integrating current main capacity behavior with the internationalization branch; not a release or language-acceptance receipt."
+        "note": "Preserve receipt before removing the confirmed unreferenced, retired import-quota constant. No corpus, business observations, findings, gap or threshold change."
       },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261202-release412-verified-v3.json",
@@ -2187,11 +2197,6 @@
         "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt."
       },
       {
-        "path": "tests/acceptance/narrative-world/domain-projection-20261129-world061-analysis-v1.json",
-        "sha256": "156ed05d68f22c8240c0bad050d2b4adea131d66e9ea654fb68eadcb64175278",
-        "note": "Preserve the main World061 analysis receipt before i18n-main54 integration. All current-main deterministic observations, known gaps and acceptance flags are unchanged; reviewed source inputs are rebound only in a separate measured receipt."
-      },
-      {
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-main54-v1.json",
         "sha256": "e815e5ac390532322a5db1a4b440e8314efb499336e90f1e80ed7fc8093b1d35",
         "note": "Preserve the measured main54 receipt before history-host language propagation. All deterministic observations, known gaps and acceptance flags remain unchanged in the new separately measured receipt."
@@ -2205,6 +2210,16 @@
         "path": "tests/acceptance/narrative-world/baseline-20261129-i18n-history-analysis59-v1.json",
         "sha256": "bd845bfc72b339c898bf96b252e6662d3e35215959bbb1c8fd24f45c48e38127",
         "note": "Preserve the first analysis59 measurement made before the manifest pointer changed. Its outcome observations remain valid, but its input fingerprint does not bind the final manifest. Use the independently remeasured v2 receipt for the active input binding."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261203-i18n-main-sync-v1.json",
+        "sha256": "446f262d1fc61645fd1cbba4f3dc2718c33557b88d2568f7095f1aaad98051f8",
+        "note": "Preserve the internationalization branch receipt before integrating main128faf66b. Current merge measurements are pending; this historical record is not relabeled."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261204-verified-skill-dates-v1.json",
+        "sha256": "1d8828c1c9b6a025d57077a44822a798e5cbe1b8929f3c70e6bcb43434e28e24",
+        "note": "Preserve upstream measured receipt before the reviewed main/i18n merge. Re-measure current implementation; no corpus, gold, threshold or capability claim changes."
       }
     ],
     "comparison": "NW-2E checkpoint of the unchanged legacy v3 120-query comparator. Typed v4 query, exact product plans, current impact diagnostics and scale failures have separate receipts; no model or human quality acceptance is inferred."
@@ -2755,7 +2770,6 @@
     "src/lib/utils/legacy-id-array.ts",
     "src/lib/workspace/create-workspace.ts",
     "src/lib/workspace/lifecycle.ts",
-    "src/lib/workspace/novel-original-contract.ts",
     "src/lib/workspace/scope.ts",
     "src/lib/workspace/works.ts",
     "src/lib/workspace/workspace-allocation.ts",

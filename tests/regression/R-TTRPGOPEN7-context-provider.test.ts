@@ -56,10 +56,15 @@ describe('R-TTRPGOPEN7 audience-filtered registered guidance sources', () => {
     expect(result.text).not.toMatch(/HERO-SECRET|GM-SECRET/)
     expect(JSON.stringify(result.catalog)).not.toMatch(/private|gm-secret/)
   }, 30000)
-  it('rejects wrong consumers, disabled AI, partial JSON and insufficient budget', async () => {
+  it('keeps full JSON at low forecasts and rejects wrong consumers, disabled AI and invalid reads', async () => {
     const f = await readyOpenTtrpgSessionV1('guidance failures', configure), scope = { ...f.scope, productRuntimeSessionId: f.sessionId, runtimeActorKey: 'hero' }
     const p = provider('ttrpgOpenActorContext'), catalog = await p.listMetadata({ scope, limit: 10 })
-    await expect(p.read({ scope, resourceKey: catalog.items[0].resourceKey, depth: 'full', maxTokens: 1 })).rejects.toThrow(/禁止截断/)
+    const resourceKey = catalog.items[0].resourceKey
+    const full = await p.read({ scope, resourceKey, depth: 'full', maxTokens: 16_000 })
+    expect(full.tokenCount).toBeGreaterThan(1)
+    await expect(p.read({ scope, resourceKey, depth: 'full', maxTokens: 1 })).resolves.toEqual(full)
+    await expect(p.read({ scope, resourceKey, depth: 'summary', maxTokens: 16_000 })).rejects.toThrow(/必须完整读取/)
+    await expect(p.read({ scope, resourceKey, depth: 'full', maxTokens: 0 })).rejects.toThrow(/计量格式无效/)
     await expect(p.listMetadata({ scope: { ...scope, runtimeActorKey: 'gm' }, limit: 10 })).rejects.toThrow(/准确的角色/)
     await expect(provider('ttrpgOpenPartyContext').listMetadata({ scope, limit: 10 })).rejects.toThrow(/准确的角色/)
     const disabled = await readyOpenTtrpgSessionV1('disabled guidance')

@@ -1147,6 +1147,7 @@ export function useMasterCopilot(input: {
   const stop = useCallback(() => abortRef.current?.abort(), [])
 
   return {
+    authorConversationId: loading ? null : conversationId,
     savePlanningSummary,
     authorRequest,
     activeRequest,

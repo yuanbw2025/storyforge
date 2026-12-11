@@ -1,6 +1,20 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span>Versions, upgrades, and data compatibility {#版本、升级与数据兼容}
 
+## <span id="_2026-12-11-·-model-reminders-and-source-code-build-requirements" class="project-doc-anchor" aria-hidden="true"></span>2026-12-11 · Model Reminders and Source Code Build Requirements {#_2026-12-11-·-模型提醒与源码构建要求}
+
+The latest stable package remains the official **v4.0.12** below, with unchanged fixed source code and release time. The official `qwen-max` deprecation notice in [#978](https://github.com/yuanbw2025/storyforge/pull/978) and the build dependency fix in [#982](https://github.com/yuanbw2025/storyforge/pull/982) have been merged into subsequent main branches but are not included in this fixed release.
+
+The current source code path uses **Node.js 24.15.0 or a higher 24.x patch version**. First check with `node --version`, and run `npm ci` when updating dependencies; using the installer or portable package directly means no need to install Node yourself. Build fixes are converged on node-gyp and the tar dependencies of two packaging tools, without changing work data, signing identity, or database v16 / full backup v20. Model reminders retain the original connection and task presets; substitute models are chosen by the author after verification. See [Source Installation](/en/getting-started/install) and [Model Settings](/en/getting-started/model-config#qwen-retirement-plan) for specific operations.
+
+## <span id="_2026-12-05-·-trunk-after-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>2026-12-05 · Trunk After v4.0.12 {#_2026-12-05-·-v4-0-12之后的主干}
+
+The latest stable installer remains the official **v4.0.12** below. Subsequent merges of #934/#936 full text request, #937 local Codex global command compatibility, #939/#940/#956/#967 local login sharing and recovery, #945 plan all written chapters, and #963/#965 furnace-maid full book first draft belong to later main branches; use the corresponding guides after source code updates, with no separate announcement of a new official package date.
+
+The one-click long-form feature’s default target of one million characters is configurable. Existing engineering evidence generated and adopted more than one million body-text characters using a simulated service. Real-model checks covered only book design, volume outlines, the first volume’s chapter outlines and two chapters totaling 7237 characters, with an explicit continuation after a 503. Passing the simulated scale check does not establish the literary quality, cost or long-term stability of a complete million-character book written by a real model.
+
+No new work-table migrations in this round; current database v16, full backup v20. The full-draft backup can be restored for reading and export but does not carry over the original machine's generation and adoption authorizations; shared accounts do not migrate work libraries at different addresses. Keep old backups, and migrate works according to the [Backup Tutorial](/en/guides/backup-restore).
+
 ## <span id="_2026-12-02-·-stable-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="_2026-12-02-·-stable-release-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>2026-12-02 · Stable release v4.0.12 {#_2026-12-02-·-正式-v4-0-12}
 
 The latest stable release, [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), was made public on **2026-12-02 at 10:38:38 (Beijing time)**. The source code is pinned to `b1fec6612a89024f98e651168248e5e108d8607d`. The [formal release acceptance checks](https://github.com/yuanbw2025/storyforge/actions/runs/46782756066) passed. Installers are available for Windows x64, macOS (Apple Silicon and Intel), Android, and Arch x86_64, along with portable ZIPs for all four platforms. Verification information is provided with the packages.

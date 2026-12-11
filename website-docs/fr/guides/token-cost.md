@@ -10,6 +10,12 @@ L’interface convertit les dollars américains en yuans chinois et inversement 
 Pour réduire les coûts, commencez par limiter la tâche à un paragraphe, un chapitre ou un plan. Examinez le résultat de l’étape précédente avant de lancer la production à l’étape suivante. Si la tâche s’arrête, dépasse le délai imparti ou affiche un état inconnu, vérifiez d’abord la tâche d’origine. L’envoi d’une nouvelle requête peut tout de même entraîner une facturation distincte.
 
 
+## <span id="verifier-d-abord-les-nombres-d-appels-pour-la-tache-complete-du-livre" class="project-doc-anchor" aria-hidden="true"></span>Vérifier d'abord les nombres d'appels pour la tâche complète du livre {#全书任务先核对调用数}
+
+La fonction « Fiction longue en un clic » de Lu Nüang est réglée par défaut sur 1 000 000 caractères de texte principal, 21 volumes et 334 chapitres. L'interface prévoit 691 appels au modèle ; les paramètres, la planification des volumes et chapitres, le texte principal et la mémoire de transfert sollicitent le modèle, et la correction du format ou l'écriture complémentaire peuvent augmenter le nombre. Réduisez d'abord votre objectif dans « Paramètres de longueur » et utilisez des échantillons courts pour décider de continuer. Voir [Opération du brouillon complet du livre](/fr/guides/assistant#one-click-book).
+
+Après l'annulation de l'interception de capacité de jetons côté logiciel, des matériaux complets peuvent entraîner des coûts de saisie plus élevés. Les réserves de mesurage ne sont pas des plafonds de sortie rigides et les appels estimés ne sont pas des factures finales ; les autorisations de coûts et du nombre d'appels, les contraintes de consommation explicites de l'auteur et les limites réelles du service restent en vigueur. La restauration des réponses originales existantes n'envoie pas de nouveau ; si le résultat est inconnu, la tâche originale est conservée.
+
 ## <span id="which-operations-may-cost-money" class="project-doc-anchor" aria-hidden="true"></span><span id="quelles-actions-peuvent-entrainer-des-frais" class="project-doc-anchor" aria-hidden="true"></span>Quelles actions peuvent entraîner des frais {#哪些操作可能产生费用}
 
 | Opération | Coût du modèle |

@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="import-existing-fiction-and-references" class="project-doc-anchor" aria-hidden="true"></span><span id="import-existing-novels-and-reference-materials" class="project-doc-anchor" aria-hidden="true"></span>Import existing novels and reference materials {#导入已有小说与参考资料}
 
+## <span id="processing-of-the-current-main-trunk-s-large-text" class="project-doc-anchor" aria-hidden="true"></span>Processing of the current main trunk's large text {#当前主干的大文本处理}
+
+Plain text imports are no longer preemptively blocked by legacy 5 MiB, 512 MiB, or 5,000,000-character software quotas, nor are unknown model capacities defaulted to a 4k window. Full source is retained through bounded file reads. Automatic planning no longer forces splitting solely based on capacity metadata, though manual chunking can still be explicitly selected. Real limits from device memory, storage, and model services may still cause failures.
+
+First verify the original's beginning and end, source range, and original run errors, then decide whether to restore or adjust the current input. Canceling preparation does not start the model call; successfully completed steps are not resubmitted upon restoration; old tasks continue verifying their own frozen scope, and unknown results are not automatically resubmitted. The dates below retain the behavior at that time; the new version's 'prepare the entire original as a candidate' and other unmerged development are in the [Development Log](/en/updates/development-status) and should not be mixed with the current import entry.
+
 ## <span id="choose-between-two-import-routes-first" class="project-doc-anchor" aria-hidden="true"></span><span id="two-import-workflows-choose-the-right-one-before-you-begin" class="project-doc-anchor" aria-hidden="true"></span>Two import workflows: choose the right one before you begin {#两条导入路线-先选对再操作}
 
 ### <span id="bring-in-your-own-prose-without-ai-extraction" class="project-doc-anchor" aria-hidden="true"></span><span id="i-just-want-to-add-my-own-manuscript-text" class="project-doc-anchor" aria-hidden="true"></span>I just want to add my own manuscript text {#只想把自己的正文放进来}

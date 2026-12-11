@@ -27,6 +27,17 @@ The first time you use the new source code or an installer that includes this fe
 Under Settings, “StoryForge Account” lets you switch accounts and sign out. Your account does not automatically sync local works to other devices, and switching accounts does not isolate or delete works already on this device. If you share a device, use separate operating system accounts. If sign-in fails, select “Open existing local works first” to enter your existing workspace and continue saving and exporting. Do not clear app data to troubleshoot sign-in issues.
 
 
+## <span id="share-local-sign-in-across-source-ports-and-desktop" class="project-doc-anchor" aria-hidden="true"></span>Share local sign-in across source ports and desktop {#源码多端口与桌面共用本机登录}
+
+The source-code service, portable package, and desktop local service incorporating this trunk fix can share the account cache of the **current OS user**. Existing logins are restored after a normal service restart; switching branches or ports does not require re-authentication. Regular hosted web pages and Android still use the original login storage.
+
+- Account sharing does not imply work sharing: work libraries and model settings on different browser addresses and ports remain independent. Export before migrating; do not rely on changing ports to recover works.
+- Exiting saves the exit state; old windows cannot recover exited credentials; other windows refresh identity when returning to the foreground. Use separate system users for shared computers.
+- The "Send code" button on the login page shows sending, cooldown, and service-provided expiration hints. After refreshing the same tab, you can continue entering the code for the original request; the code itself is not stored. Email delivery speed still depends on the actual email service.
+- When account cache write fails, the error is retained. Check local storage status first; do not delete works or repeatedly request verification codes for troubleshooting.
+
+See PRs [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940), and [#956](https://github.com/yuanbw2025/storyforge/pull/956) for implementation and subsequent recovery fixes.
+
 ## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Current stable version: v4.0.12 {#当前稳定版-v4-0-12}
 
 Download [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) and verify it against `SHA256SUMS.txt`. On Arch x86_64, use `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; on other Linux distributions, you can use the portable ZIP. Before upgrading, save your edits and export a full backup. Keep the user directory when replacing the application. See [Version compatibility](/en/updates/compatibility) for details.
@@ -92,7 +103,7 @@ Use `SHA256SUMS.txt` on the release page to verify that the ZIP downloaded intac
 
 ## <span id="developers-or-other-architectures-run-the-source" class="project-doc-anchor" aria-hidden="true"></span><span id="for-developers-or-other-architectures-use-the-source-code" class="project-doc-anchor" aria-hidden="true"></span>For developers or other architectures: use the source code {#开发者或其他架构-使用源码}
 
-Use Node.js 24 and npm, as in the project’s CI:
+The current trunk uses **Node.js 24.15.0 or a later 24.x patch version** and npm. First, run `node --version` to check; meeting the "24" major version with an outdated patch may still not satisfy build dependency requirements. After updating Node, reopen the terminal and run `npm ci` in the source directory:
 
 ```bash
 git clone -c core.longpaths=true https://github.com/yuanbw2025/storyforge.git

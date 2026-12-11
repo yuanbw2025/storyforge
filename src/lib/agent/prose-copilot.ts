@@ -194,11 +194,11 @@ function fingerprintContent(value: string): string {
   return `${value.length}:${(first >>> 0).toString(16)}:${(second >>> 0).toString(16)}`
 }
 
-export function parseProseCandidateDraft(draft: string, locale?: LangCode): string {
+export function parseProseCandidateDraft(draft: string, locale?: LangCode, minimumChars = MIN_PROSE_CHARS): string {
   const frame = observeDuplicatedProseFrameV1(draft)
   if (frame) throw new Error(locale === undefined ? frame.message : proseAuthoringTranslatorV1(locale)('frameDuplicate'))
   const value = draft.replace(/^```(?:markdown|text)?\s*/i, '').replace(/\s*```$/, '').trim()
-  if (value.length < MIN_PROSE_CHARS) throw new Error(proseAuthoringTranslatorV1(locale ?? 'zh-CN')('candidateTooShort', { count: MIN_PROSE_CHARS }))
+  if (value.length < minimumChars) throw new Error(proseAuthoringTranslatorV1(locale ?? 'zh-CN')('candidateTooShort', { count: minimumChars }))
   return value
 }
 

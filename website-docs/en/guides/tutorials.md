@@ -1,6 +1,8 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="operating-tutorials-start-with-your-task" class="project-doc-anchor" aria-hidden="true"></span><span id="how-to-guides-start-with-a-task" class="project-doc-anchor" aria-hidden="true"></span>How-to guides: start with a task {#操作教程-按任务开始}
 
+- [Have Furnace Girl generate a full book draft from a single idea](/en/guides/assistant#one-click-book): length settings, expected calls, pause and resume, export, and whole-book adoption.
+
 - [Create and run your first tabletop RPG campaign to completion](/en/guides/ttrpg-first-campaign)
 - [Create your first text adventure](/en/guides/text-adventure-first-game)
 - [Create your first text-based open world](/en/guides/open-world-first-game)

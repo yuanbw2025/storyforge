@@ -12990,6 +12990,23 @@
         "Other fixed copy, complete instructions/defaults, canonical source roles, clients/player, 42 media items, 874 rule markers and final acceptance remain unfinished.",
         "No push, merge, deployment or release."
       ]
+    },
+    {
+      "id": "main-sync-integration-20261212",
+      "date": "2026-12-12",
+      "status": "complete-within-batch-only",
+      "proof": "tests/fixtures/i18n/main-sync-integration-20261212.json",
+      "apiTranslationCalls": 50,
+      "automaticRetries": 0,
+      "translatedCells": 1665,
+      "masterRows": 78023,
+      "remaining": [
+        "Close remaining source binding and machine/display roles at the actual consumers.",
+        "Complete remaining full instructions/defaults and client/player coverage.",
+        "44 project media items need localized assets; two upstream screenshots are now explicitly classified, no unclassified media remains in the scan.",
+        "874 language-sensitive rule markers still require disposition.",
+        "Foreign locales remain ready:false; full project acceptance, push/PR, main merge, deployment and release have not occurred."
+      ]
     }
   ],
   "verificationPolicy": {
@@ -13129,7 +13146,7 @@
     "scope": "Base inventory refreshed by collector with added/modified source bytes; follow-up engineering docs recorded after snapshot."
   },
   "currentExecution": {
-    "date": "2026-12-11",
+    "date": "2026-12-12",
     "phase": "uniform-source-binding",
     "sequence": [
       "correct-uncommitted-scope",
@@ -13144,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批核对世界规则 344 处原定义与既有六语言读取，不改总表、运行资源或作者数据。来源清单仍保留基线 b81fdd170 的全仓快照：26,574 文件/归档成员、79,139 处文案、44,592 处直接读取、5,347 处文档、1,972 处原生模板定义；原生元数据定义证明现为 1,392 处，历史原件 1,263 处保留。漏归表、缺译、未收集汉字片段及解析错误均为 0；精确核对后的来源角色待审标记为 24,573，不是缺译数或完成比例。App/播放器为 54,615/30,238 key、509,118 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-12 当前：合入主干 128faf66b 的工作副本补漏。总表 78,023 行、468,138 格，六列缺译 0、运行词典差异 0；保留全部旧行，旧行只按主干更新两条账号提示。App/播放器为 54,840/30,247 key、510,522 个运行格，原生 1,044 格不变。合并后完整扫描及四文件准确增量记录 26,618 文件/归档成员、79,789 个来源位置；直接读取 45,303、文档 5,417、原生模板定义 1,972、原生元数据证明 1,393、历史原件 1,263。漏归表、缺译、解析错误、未收集汉字片段均为 0；仍有 24,441 个来源角色待审标记，这不是缺译数或完成比例。44 项媒资仍需本地化，874 个语言规则标记与最终整体验收待办；62,889 来源行最终门仍阻断，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -14928,6 +14945,16 @@
         "Other project fixed/default/full-instruction readers, source roles, standalone players,42 media items,874 language-rule markers and whole-project acceptance remain unfinished.",
         "Final62556 source-row gate and foreign ready:false remain. No push, merge, deployment or release."
       ]
+    },
+    "latestMainSyncIntegration": {
+      "proof": "tests/fixtures/i18n/main-sync-integration-20261212.json",
+      "status": "complete-within-recorded-batch-only",
+      "upstream": "128faf66b116379a97ff5370672ac3ce27a9e5db",
+      "masterRows": 78023,
+      "missingCells": 0,
+      "remainingSourceRoleMarkers": 24441,
+      "mediaPending": 44,
+      "wholeProjectAccepted": false
     }
   }
 }

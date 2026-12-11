@@ -12,6 +12,47 @@ Abre el asistente de escritura en el espacio de trabajo de Narrativa larga y con
 
 El asistente creativo es distinto del [producto de chat con personajes](/es/features/interactive/character-chat): el primero ayuda a los autores con su obra actual, mientras que el segundo sirve para crear obras jugables centradas en la interacción con personajes, con partidas guardadas independientes.
 
+## Genera un primer borrador completo del libro a partir de una idea {#one-click-book}
+
+Este punto de entrada se encuentra en **Taller de narrativa larga independiente → Agente → Diálogo con la Hija del Horno**. Prepara secuencialmente las configuraciones, los personajes, las tramas principales y secundarias, los esquemas de volúmenes, los esquemas de capítulos, los esquemas detallados de escenas, el texto principal y la memoria de transición entre capítulos; el contenido generado permanece inicialmente en el borrador, y tú decides si adoptarlo al final. Si solo deseas revisar y avanzar capítulo a capítulo, continúa usando el proceso [Narrativa larga paso a paso](/es/features/longform/).
+
+### <span id="realiza-primero-un-ejercicio-a-pequena-escala" class="project-doc-anchor" aria-hidden="true"></span>Realiza primero un ejercicio a pequeña escala {#先做一次小规模练习}
+
+1. En la biblioteca de narrativa larga, seleccione "Nueva narrativa larga", ingrese el título del libro y haga clic en "Crear y abrir el taller". Para la primera práctica, se recomienda crear una obra vacía para evitar confusión entre los ajustes existentes y el nuevo borrador.
+2. Cambie a la modalidad de creación **Agent** en el taller, escriba una idea breve en el cuadro de entrada "Indique al Agent principal su objetivo" o discuta primero con la asistente y luego agregue los requisitos para esta sesión. Por ejemplo:
+
+   > Un puerto que retrocede un minuto cada día. Un aprendiz de relojero descubre que la desaparición de su madre está relacionada con el último barco. Escríbalo como una aventura de suspenso con un final definido; el protagonista debe pagar un precio activamente y el final debe resolver las pistas de la desaparición.
+
+3. En "Borrador inicial de narrativa larga", haga clic en "Ajustes de longitud" y complete "Objetivo total de caracteres" y "Objetivo de caracteres por capítulo". El valor predeterminado actual es **1.000.000 caracteres, 3.000 caracteres por capítulo, planificado en 21 volúmenes y 334 capítulos** ; para la primera ejecución, cámbielo a **12.000 caracteres, 2.000 caracteres por capítulo** para verificar el flujo de 6 capítulos.
+4. Compruebe el número de volúmenes y capítulos y la cantidad estimada de llamadas al modelo debajo del botón y prepare la conexión real según [Configuración del modelo](/es/getting-started/model-config). El objetivo predeterminado de un millón de caracteres muestra una estimación de 691 llamadas; las correcciones de formato o la complementariedad del contenido pueden aumentar la cantidad; la estimación no es un límite de costo ni una garantía de tiempo.
+5. Haga clic en "Narrativa larga con un clic" para comenzar a llamar al modelo. Mantenga la página abierta para ver la etapa "Generando", el número de capítulos generados y el número de caracteres "Validadas". No modifique las configuraciones, plantillas ni conexiones de las que depende esta ejecución mientras escribe.
+
+![Botón de escritura de narrativa larga en un clic, planificación de volúmenes y capítulos predeterminada, número estimado de llamadas y ajustes de longitud](/images/tutorials/longform/one-click-book.png)
+
+La captura muestra una obra de ejemplo vacía en la interfaz local real. Solo presenta los ajustes de extensión; no se inició ninguna generación del modelo.
+
+### <span id="pausa-reanudacion-y-manejo-de-fallos" class="project-doc-anchor" aria-hidden="true"></span>Pausa, reanudación y manejo de fallos {#暂停、继续与失败处理}
+
+| Operación o estado | Cómo manejar |
+| --- | --- |
+| "Pausar después de completar esta etapa" | Esperar a que termine la etapa actual antes de detenerse; adecuado para continuar más tarde |
+| "Detener solicitud actual" | Detiene la espera local; no significa necesariamente que el servidor se haya detenido o que no haya facturación; primero verifique el estado de la tarea original |
+| Actualizar o cerrar la página | La escritura no continuará en segundo plano tras el cierre; regrese a la obra y sesión originales, verifique el borrador y luego haga clic en "Continuar escritura" |
+| Error de servicio explícito o pausa recuperable | Verifique el error original; cuando la interfaz lo permita, continúe la misma ronda sin iniciar una nueva tarea de libro completo |
+| "Esta ronda fue interrumpida" / Resultado desconocido | Conserve la evidencia; primero vista previa y exporte el contenido generado; no reenvíe solicitudes con finalización incierta |
+| "Borradores históricos" | Cambie entre borradores antiguos en la misma sesión; el antiguo "Adoptar como nuevo volumen" y el nuevo "Adoptar libro completo" se gestionan en sus puntos de entrada respectivos |
+| Borrador restaurado desde copia de seguridad | Puede leerse y exportarse; la copia de seguridad no lleva la autorización de generación y adopción de la máquina original |
+
+### <span id="revisar-el-borrador-luego-adoptarlo-en-el-taller" class="project-doc-anchor" aria-hidden="true"></span>Revisar el borrador, luego adoptarlo en el taller {#检查初稿-再采纳到工作台}
+
+1. Expanda “Ver ajustes y esquema del libro completo” y revise la creación del mundo y la historia, los personajes, el núcleo de la trama y los hilos principales/secundarios. Cambie a “Esquema por volumen” y lea los esquemas de capítulos y las escenas volumen a volumen.
+2. Expanda “Vista previa del borrador” y use el menú desplegable de capítulos para revisar el texto principal, especialmente el inicio, las transiciones entre volúmenes y el final. Puede usar “Exportar borrador” en cualquier momento para guardar el texto principal disponible actualmente en TXT; esto no es una copia de seguridad completa del proyecto.
+3. Una vez que todo esté completado y se muestre el botón de adopción, verifique la obra actual y luego haga clic en “Adoptar libro completo”. Esto agrega nuevos volúmenes, capítulos y texto principal en una sola transacción y completa las configuraciones permitidas para escribir. Las configuraciones existentes no vacías y los personajes con el mismo nombre no se sobrescriben directamente por el candidato.
+4. Tras mostrar “Libro completo adoptado”, haga clic en “Abrir texto principal”, revise los esquemas de capítulos, escenas y texto principal volumen a volumen, y luego exporte una copia de seguridad completa del proyecto. Los fallos de escritura se revertirán; una adopción parcial no se trata como un éxito del libro completo.
+5. Use “Finalizar tarea” cuando no desee continuar con esta ejecución; primero exporte el borrador que desee conservar, en lugar de depender de la creación repetida de tareas para eliminar interrupciones.
+
+Un millón de caracteres es un objetivo creativo; las comprobaciones completas de estructura y recuento de caracteres no garantizan la calidad literaria. Primero compruebe muestras breves para personajes, causalidad, repeticiones y finales, luego decida si invertir en tareas largas. Consulte [Notas de compatibilidad](/es/updates/compatibility) para el alcance de versión.
+
 ## <span id="appearance" class="project-doc-anchor" aria-hidden="true"></span><span id="ajustar-la-apariencia" class="project-doc-anchor" aria-hidden="true"></span>Ajustar la apariencia {#调整形象}
 
 Abre «Luniang · Ajustes de la asistente». «Mostrar la ilustración original de la asistente» controla su visibilidad. Con «Cambiar retrato» puedes elegir una imagen PNG, JPG o WebP; «Restaurar la ilustración original de Luniang» recupera la imagen integrada. El retrato y las preferencias solo se guardan en el navegador actual; no cambian las fichas de personajes de la obra ni sustituyen los recursos de los personajes del juego.
