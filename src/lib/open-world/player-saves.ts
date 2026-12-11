@@ -1,4 +1,3 @@
-import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   branchProductRuntimeSession,
@@ -8,6 +7,7 @@ import {
   normalizeProductRuntimeCheckpointPurposeV1,
   parseProductRuntimeState,
   replayProductRuntimeEventsVerifiedAsyncV1,
+  updateProductRuntimeSessionHeadV1,
   verifyFormalRuntimeSourceV1,
   verifyProductRuntimeCheckpoint,
 } from '../product/runtime-core'
@@ -18,16 +18,13 @@ import type {
   ProductRuntimeSession,
   ProductRuntimeState,
   WorkspaceScope,
-  TextOpenWorldRuntimeHeadInspectionV1,
 } from '../types'
-import { resolveScope, scopeTransactionTables } from '../workspace/scope'
+import { resolveScope } from '../workspace/scope'
 import {
   branchTextOpenWorldSessionFromCheckpointV1,
   inspectTextOpenWorldCheckpointV1,
   inspectTextOpenWorldRuntimeHeadV1,
   repairTextOpenWorldRuntimeHeadV1,
-  writeTextOpenWorldVerifiedRuntimeHeadV1,
-  type TextOpenWorldRuntimeHeadRepairAuthorityV1,
 } from './checkpoints'
 import {
   parseTextOpenWorldEffectsAppliedEventPayloadV1,
@@ -592,7 +589,7 @@ export async function createTextOpenWorldManualSaveV1(input: {
   sessionId: number
   name: string
   expectedThroughSequence?: number
-}, authority?: NonNullable<Parameters<typeof createProductRuntimeCheckpoint>[1]>): Promise<ProductRuntimeCheckpoint> {
+}): Promise<ProductRuntimeCheckpoint> {
   const owner = await resolveOwner(input.owner)
   const previewSession = await ownedSession(owner, input.sessionId)
   await assertVerifiedFormalPlayerSaveSession(previewSession)
@@ -601,8 +598,7 @@ export async function createTextOpenWorldManualSaveV1(input: {
     fail('存档基线已变化，请刷新后重试')
   }
   const name = trimLabel(input.name, '手动存档')
-  const tables = [db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints]
-  const created = await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async () => {
+  const created = await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints, async () => {
     const session = await db.productRuntimeSessions.get(input.sessionId)
     assertSessionMatchesOwner(session, owner)
     if (session.initialStateJson !== previewSession.initialStateJson
@@ -624,7 +620,7 @@ export async function createTextOpenWorldManualSaveV1(input: {
       purpose: 'manual',
       subjectKey: null,
       name,
-    }, authority)
+    })
   })
   if (!created.id) fail('手动存档没有完成持久化')
   if (canonical.runtimeFormat === 'vnext') {
@@ -777,7 +773,7 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
   checkpointId: number
   title: string
   seed?: string
-}, assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeSession> {
+}): Promise<ProductRuntimeSession> {
   const owner = await resolveOwner(input.owner)
   const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
   if (!checkpoint) fail('存档不存在')
@@ -800,13 +796,13 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
       checkpointId: input.checkpointId,
       title: trimLabel(input.title, `${parent.title} · 分支`),
       seed: input.seed,
-    }, assertCommitAuthority)
+    })
     : await branchProductRuntimeSession({
       parentSessionId: parent.id!,
       throughSequence: checkpoint.throughSequence,
       title: trimLabel(input.title, `${parent.title} · 分支`),
       seed: input.seed,
-    }, assertCommitAuthority)
+    })
   if (!sessionMatchesOwner(child, owner)
     || child.productReleaseId !== parent.productReleaseId
     || child.productBuildId !== parent.productBuildId
@@ -820,7 +816,7 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
 export async function repairTextOpenWorldPlayerCheckpointV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   checkpointId: number
-}, authority?: { operationId: string; assertCurrent: (session: ProductRuntimeSession, checkpoint: ProductRuntimeCheckpoint) => Promise<void> }): Promise<TextOpenWorldPlayerCheckpointV1> {
+}): Promise<TextOpenWorldPlayerCheckpointV1> {
   const owner = await resolveOwner(input.owner)
   const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
   if (!checkpoint) fail('存档不存在')
@@ -832,7 +828,6 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
     ? await inspectTextOpenWorldCheckpointV1(input.checkpointId)
     : null
   if (before?.valid || (!before && await verifyProductRuntimeCheckpoint(input.checkpointId))) {
-    if (authority && checkpoint.lastRepairOperationId !== authority.operationId) fail('存档已由其他操作修复')
     return projectCheckpoint(checkpoint, session, 'save-repaired')
   }
   if (normalizedPurpose(checkpoint) === 'invalid'
@@ -842,8 +837,7 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
   const stateHash = await hashProductRuntimeStateV1(canonical.state)
   const checkpointSnapshot = snapshotJson(checkpoint)
   const eventSnapshot = snapshotJson(canonical.events)
-  const tables = [db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints]
-  await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async () => {
+  await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints, async () => {
     const currentSession = await db.productRuntimeSessions.get(session.id!)
     assertSessionMatchesOwner(currentSession, owner)
     if (currentSession.initialStateJson !== session.initialStateJson
@@ -855,9 +849,7 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
     const currentEvents = (await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence'))
       .filter(event => event.sequence <= checkpoint.throughSequence)
     if (snapshotJson(currentEvents) !== eventSnapshot) fail('事件在修复期间已变化，请重试')
-    await authority?.assertCurrent(currentSession, currentCheckpoint)
-    await db.productRuntimeCheckpoints.update(input.checkpointId, { stateJson, stateHash, lastRepairOperationId: authority?.operationId })
-    await authority?.assertCurrent(currentSession, currentCheckpoint)
+    await db.productRuntimeCheckpoints.update(input.checkpointId, { stateJson, stateHash })
   })
   const repaired = await db.productRuntimeCheckpoints.get(input.checkpointId) ?? fail('修复后的存档不存在')
   if (runtimeFormat === 'vnext') {
@@ -869,46 +861,41 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
   return projectCheckpoint(repaired, session, 'save-repaired')
 }
 
-function runtimeHeadFormat(session: ProductRuntimeSession) {
-  return parseProductRuntimeState(session.initialStateJson).textOpenWorld ? 'vnext' as const : 'legacy' as const
-}
-
-export async function inspectTextOpenWorldPlayerRuntimeHeadV1(input: {
-  owner: TextOpenWorldSaveOwnerV1
-  sessionId: number
-}): Promise<{ runtimeFormat: 'vnext' | 'legacy'; inspection: TextOpenWorldRuntimeHeadInspectionV1 }> {
-  const session = await ownedSession(await resolveOwner(input.owner), input.sessionId)
-  if (!await sessionSourceIsVerifiedForProjection(session)) fail('存档冻结来源无法核验')
-  const runtimeFormat = runtimeHeadFormat(session)
-  if (runtimeFormat === 'vnext') return { runtimeFormat, inspection: await inspectTextOpenWorldRuntimeHeadV1(input.sessionId) }
-  const canonical = await canonicalBoundary(session)
-  const canonicalStateHash = await hashProductRuntimeStateV1(canonical.state)
-  const repairable = session.runtimeHeadSequence !== canonical.throughSequence ||
-    session.runtimeHeadStateHash !== canonicalStateHash || session.runtimeHeadStateJson !== JSON.stringify(canonical.state)
-  return { runtimeFormat, inspection: { sessionId: input.sessionId, latestSequence: canonical.throughSequence, canonicalStateHash,
-    cachedStateHash: session.runtimeHeadStateHash ?? null, repairable, code: repairable ? 'cache-replay-mismatch' : 'valid',
-    detail: repairable ? '旧版存档缓存与规范事件重放结果不一致。' : '旧版存档缓存与规范事件重放结果一致。' } }
-}
-
 export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   sessionId: number
-}, authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1): Promise<{ health: 'available'; label: string }> {
+}): Promise<{ health: 'available'; label: string }> {
   const owner = await resolveOwner(input.owner)
   const session = await ownedSession(owner, input.sessionId)
-  const runtimeFormat = runtimeHeadFormat(session)
+  const runtimeFormat = parseProductRuntimeState(session.initialStateJson).textOpenWorld ? 'vnext' : 'legacy'
   if (runtimeFormat === 'legacy') {
     const canonical = await canonicalBoundary(session)
     const stateJson = JSON.stringify(canonical.state)
     const stateHash = await hashProductRuntimeStateV1(canonical.state)
-    await writeTextOpenWorldVerifiedRuntimeHeadV1(session, { events: canonical.events, sequence: canonical.throughSequence, stateJson, stateHash }, authority)
+    const eventSnapshot = snapshotJson(canonical.events)
+    await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, async () => {
+      const current = await db.productRuntimeSessions.get(input.sessionId)
+      assertSessionMatchesOwner(current, owner)
+      if (current.initialStateJson !== session.initialStateJson
+        || current.runtimeSourceHash !== session.runtimeSourceHash) fail('运行状态修复期间冻结来源已变化，请重试')
+      const currentEvents = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
+      if (snapshotJson(currentEvents) !== eventSnapshot) fail('运行状态修复期间事件已变化，请重试')
+      await updateProductRuntimeSessionHeadV1({
+        sessionId: input.sessionId,
+        sequence: canonical.throughSequence,
+        stateJson,
+        stateHash,
+        updatedAt: Date.now(),
+      })
+    })
     await canonicalBoundary(await ownedSession(owner, input.sessionId))
     return { health: 'available', label: '运行状态可读取' }
   }
   const before = await inspectTextOpenWorldRuntimeHeadV1(input.sessionId)
   if (before.code !== 'valid' && !before.repairable) fail('该运行状态不能从规范事件安全修复')
-  const after = before.repairable ? await repairTextOpenWorldRuntimeHeadV1(input.sessionId, authority) : before
+  if (before.repairable) await repairTextOpenWorldRuntimeHeadV1(input.sessionId)
   await ownedSession(owner, input.sessionId)
+  const after = await inspectTextOpenWorldRuntimeHeadV1(input.sessionId)
   if (after.code !== 'valid') fail('运行状态修复未通过复验')
   return { health: 'available', label: '运行状态可读取' }
 }
@@ -916,13 +903,9 @@ export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {
 export async function deleteTextOpenWorldPlayerCheckpointV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   checkpointId: number
-}, authority?: {
-  verify: (session: ProductRuntimeSession, checkpoint: ProductRuntimeCheckpoint, tx: Transaction) => Promise<void>
-  record: (checkpoint: ProductRuntimeCheckpoint, tx: Transaction) => Promise<void>
 }): Promise<void> {
   const owner = await resolveOwner(input.owner)
-  const tables = [db.productRuntimeSessions, db.productRuntimeCheckpoints]
-  await db.transaction('rw', authority ? scopeTransactionTables(...tables, db.snapshots) : tables, async tx => {
+  await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeCheckpoints, async () => {
     const checkpoint = await db.productRuntimeCheckpoints.get(input.checkpointId)
     if (!checkpoint) fail('存档不存在')
     const session = await db.productRuntimeSessions.get(checkpoint.sessionId)
@@ -932,17 +915,15 @@ export async function deleteTextOpenWorldPlayerCheckpointV1(input: {
     if (normalizedPurpose(checkpoint) !== 'manual') {
       fail('只有玩家创建的手动存档可以删除；自动、战前、里程碑和系统恢复点由系统管理')
     }
-    if (authority) await Dexie.waitFor(authority.verify(session, checkpoint, tx))
     await db.productRuntimeCheckpoints.delete(input.checkpointId)
-    if (authority) await Dexie.waitFor(authority.record(checkpoint, tx))
   })
 }
 
 export async function deleteTextOpenWorldPlayerBranchV1(input: {
   owner: TextOpenWorldSaveOwnerV1
   sessionId: number
-}, authority?: Parameters<typeof deleteProductRuntimeSession>[1]): Promise<void> {
+}): Promise<void> {
   const owner = await resolveOwner(input.owner)
   await ownedSession(owner, input.sessionId)
-  await deleteProductRuntimeSession(input.sessionId, authority)
+  await deleteProductRuntimeSession(input.sessionId)
 }

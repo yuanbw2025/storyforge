@@ -7,7 +7,6 @@ const schema = z.object({version: z.literal(1), text: z.string().max(CHAT_COMPOS
     .refine(keys => new Set(keys).size === keys.length).nullable().optional(),
   revision: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   updatedAt: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
-  mcpOperationId: z.string().regex(/^op_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/).optional(),
 }).strict()
 export function parseChatComposerDraftV1(value: unknown, participantKeys?: readonly string[]): ChatComposerDraftV1 {
   const parsed = schema.safeParse(value)

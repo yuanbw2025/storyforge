@@ -1683,10 +1683,6 @@ export class DurableFormalTtrpgRoomAdapterV1 implements OnlineRoomDomainAdapterV
     };
   }
 
-  listSelectedPlayerCharacterKeys(): readonly string[] {
-    return [...(this.state.ttrpg?.product?.sessionZero.selectedCharacterKeys ?? [])];
-  }
-
   async project(
     input: Parameters<OnlineRoomDomainAdapterV1["project"]>[0],
   ): Promise<unknown> {

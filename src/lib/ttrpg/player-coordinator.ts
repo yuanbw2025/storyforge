@@ -82,7 +82,7 @@ export async function coordinateTtrpgAiPlayerEpochV1(input: {
     runAI: input.runAI,
     signal: input.signal,
   })).candidate
-  if (candidate.requiresHumanConfirmation) {
+  if (candidate.controller === 'hybrid') {
     return { status: 'awaiting-human-confirmation', actorKey, candidate, reused: existing != null }
   }
   const adopted = await adoptTtrpgPlayerActionCandidateV1({ scope: input.scope, runId: candidate.runId })

@@ -1,5 +1,4 @@
 import Dexie from "dexie";
-import { useAIConfigStore } from "../../stores/ai-config";
 import { db } from "../db/schema";
 import { importProductRuntimeMediaAssetV1 } from "../product/runtime-media-library";
 import { readProductMediaBlobData } from "../product-production/media-blob-store";
@@ -13,7 +12,6 @@ import {
 } from "../product-production/media-adapters";
 import { verifyProductRuntimeSource } from "../product-production/preview-source";
 import {
-  configuredAgnesImageEndpointHashV1,
   configuredMediaRelayUrlV1,
   inspectConfiguredAgnesImageCapabilityV1,
   resolveConfiguredAgnesImageCapabilityV1,
@@ -93,28 +91,6 @@ interface RuntimeMediaContextV1 {
   runtimeSourceHash: string;
   campaign: ReturnType<typeof parseTtrpgCampaignContentV1>;
   rulePack: ReturnType<typeof parseRulePackV1>;
-}
-
-export interface TtrpgRuntimeMediaAuthorityV1 {
-  assertCurrent(session: ProductRuntimeSession): Promise<void>;
-  expectedSequence?: number;
-  expectedRevision?: number;
-  commandKey?: string;
-  leaseId?: string;
-}
-
-async function assertMediaAuthority(input: {
-  authority?: TtrpgRuntimeMediaAuthorityV1;
-  session: ProductRuntimeSession;
-  sequence?: number;
-  revision?: number;
-}) {
-  if (!input.authority) return;
-  if (input.sequence != null && input.authority.expectedSequence != null && input.authority.expectedSequence !== input.sequence)
-    fail("已审批的媒资会话序号发生变化");
-  if (input.revision != null && input.authority.expectedRevision != null && input.authority.expectedRevision !== input.revision)
-    fail("已审批的媒资请求版本发生变化");
-  await Dexie.waitFor(input.authority.assertCurrent(input.session));
 }
 
 async function loadContext(sessionId: number, activeOnly = true): Promise<RuntimeMediaContextV1> {
@@ -335,7 +311,6 @@ export async function enqueueTtrpgRuntimeAssetRequestV1(input: {
   qualityProfile?: ProductMediaRequestV1["qualityProfile"];
   environment?: ProductMediaRequestV1["environment"];
   adapter?: ProductMediaProviderAdapterV1;
-  authority?: TtrpgRuntimeMediaAuthorityV1;
 }): Promise<TtrpgRuntimeAssetRequestRecordV1> {
   const context = await loadContext(input.sessionId);
   const viewerKey = key(input.viewerKey, "viewerKey");
@@ -462,7 +437,6 @@ export async function enqueueTtrpgRuntimeAssetRequestV1(input: {
       )
         fail("viewer 权限在请求期间发生变化");
       const { state } = await stateAndEvents(session);
-      if (input.authority) await assertMediaAuthority({ authority: input.authority, session, sequence: state.lastSequence });
       const product = state.ttrpg?.product;
       if (
         !product?.sessionZero.completed ||
@@ -578,7 +552,7 @@ export async function enqueueTtrpgRuntimeAssetRequestV1(input: {
 async function configuredRuntimeImageCapability(input: {
   context: RuntimeMediaContextV1;
   maximumRequestCostUsd: number;
-}): Promise<ResolvedProductMediaCapabilityV1 & { reviewBindingHash: string }> {
+}): Promise<ResolvedProductMediaCapabilityV1> {
   const requirementBase = {
     requirementKey: "ttrpg.runtime.visual",
     mediaClass: "image" as const,
@@ -602,43 +576,25 @@ async function configuredRuntimeImageCapability(input: {
     ...requirementBase,
     capabilityHash: await hashProductProductionValueV2(requirementBase),
   };
-  const projectId = input.context.scope.projectId;
-  const config = useAIConfigStore.getState().config;
-  const agnes = inspectConfiguredAgnesImageCapabilityV1({ projectId, config });
-  if (agnes.ready) {
-    const capability = await resolveConfiguredAgnesImageCapabilityV1({ projectId, config, requirement });
-    const routeHash = await configuredAgnesImageEndpointHashV1({ projectId, config });
-    const reviewBindingHash = await hashProductProductionValueV2({ binding: capability.binding.bindingHash, routeHash, credential: config.apiKey });
-    return { ...capability, reviewBindingHash };
-  }
-  const relayUrl = configuredMediaRelayUrlV1();
-  if (relayUrl) {
-    const capability = await resolveTrustedRelayMediaCapabilityV1({ requirement, relayUrl });
-    return { ...capability, reviewBindingHash: await hashProductProductionValueV2({ binding: capability.binding.bindingHash, relayUrl }) };
-  }
+  const agnes = inspectConfiguredAgnesImageCapabilityV1({
+    projectId: input.context.scope.projectId,
+  });
+  if (agnes.ready)
+    return resolveConfiguredAgnesImageCapabilityV1({
+      projectId: input.context.scope.projectId,
+      requirement,
+    });
+  if (configuredMediaRelayUrlV1())
+    return resolveTrustedRelayMediaCapabilityV1({ requirement });
   fail(agnes.issue || "未配置可用的图片生成能力或可信媒资 Relay");
 }
-
-export async function inspectConfiguredTtrpgRuntimeImageV1(input: { sessionId: number; maximumRequestCostUsd: number }) {
-  const context = await loadContext(input.sessionId);
-  const capability = await configuredRuntimeImageCapability({ context, maximumRequestCostUsd: input.maximumRequestCostUsd });
-  return { adapterId: capability.binding.adapterId, bindingHash: capability.reviewBindingHash,
-    maximumSessionCostUsd: context.manifest.runtimePolicy.maximumSessionCostUsd };
-}
-
-type ConfiguredMediaAuthority = {
-  authority?: TtrpgRuntimeMediaAuthorityV1;
-  expectedProviderBindingHash?: string;
-  signal?: AbortSignal;
-  waitForResult?: boolean;
-};
 
 /**
  * UI entry: persist the queue item first, then start provider work detached.
  * The returned promise never waits for image generation; refresh recovery uses
  * the same durable row and expired-lease recovery path.
  */
-export async function requestConfiguredTtrpgRuntimeAssetV1(input: ConfiguredMediaAuthority & {
+export async function requestConfiguredTtrpgRuntimeAssetV1(input: {
   sessionId: number;
   viewerKey: string;
   slotKey: string;
@@ -657,8 +613,6 @@ export async function requestConfiguredTtrpgRuntimeAssetV1(input: ConfiguredMedi
     context,
     maximumRequestCostUsd,
   });
-  if (input.expectedProviderBindingHash && capability.reviewBindingHash !== input.expectedProviderBindingHash)
-    fail("已审批的媒资提供方发生变化");
   const row = await enqueueTtrpgRuntimeAssetRequestV1({
     ...input,
     adapterId: capability.adapter.capability.adapterId,
@@ -666,22 +620,20 @@ export async function requestConfiguredTtrpgRuntimeAssetV1(input: ConfiguredMedi
     adapter: capability.adapter,
   });
   if (row.status === "queued") {
-    const processing = processTtrpgRuntimeAssetRequestV1({
+    void processTtrpgRuntimeAssetRequestV1({
       requestId: row.id!,
       adapter: capability.adapter,
       transport: capability.transport,
-      signal: input.signal,
-      authority: input.authority && { ...input.authority, expectedSequence: row.requestedAtSequence, expectedRevision: row.revision },
       networkClass: input.networkClass,
-    });
-    if (input.waitForResult) return processing;
-    void processing.catch(() => undefined).finally(() => void input.onSettled?.());
+    })
+      .catch(() => undefined)
+      .finally(() => void input.onSettled?.());
   }
   return row;
 }
 
 /** Retry entry for UI: authorization and retry transition remain durable before detached provider work. */
-export async function retryConfiguredTtrpgRuntimeAssetRequestV1(input: ConfiguredMediaAuthority & {
+export async function retryConfiguredTtrpgRuntimeAssetRequestV1(input: {
   requestId: number;
   viewerKey: string;
   networkClass?: "wifi" | "metered" | "offline";
@@ -689,8 +641,6 @@ export async function retryConfiguredTtrpgRuntimeAssetRequestV1(input: Configure
 }): Promise<TtrpgRuntimeAssetRequestRecordV1> {
   const original = await db.ttrpgRuntimeAssetRequests.get(input.requestId);
   if (!original) fail("媒资请求不存在");
-  if (input.authority?.expectedRevision != null && original.revision !== input.authority.expectedRevision)
-    fail("已审批的媒资请求版本发生变化");
   const context = await loadContext(original.sessionId);
   const capability = await configuredRuntimeImageCapability({
     context,
@@ -699,8 +649,6 @@ export async function retryConfiguredTtrpgRuntimeAssetRequestV1(input: Configure
       context.manifest.runtimePolicy.maximumSessionCostUsd,
     ),
   });
-  if (input.expectedProviderBindingHash && capability.reviewBindingHash !== input.expectedProviderBindingHash)
-    fail("已审批的媒资提供方发生变化");
   if (capability.adapter.capability.adapterId !== original.adapterId) {
     fail("重试时 provider 已变化；请取消旧请求并创建新的受预算请求");
   }
@@ -711,18 +659,14 @@ export async function retryConfiguredTtrpgRuntimeAssetRequestV1(input: Configure
   } else {
     row = await retryTtrpgRuntimeAssetRequestV1(input);
   }
-  const processing = processTtrpgRuntimeAssetRequestV1({
+  void processTtrpgRuntimeAssetRequestV1({
     requestId: row.id!,
     adapter: capability.adapter,
     transport: capability.transport,
-    signal: input.signal,
-    authority: input.authority && { ...input.authority, expectedRevision: row.revision,
-      expectedSequence: original.status === 'queued' || input.authority.expectedSequence == null
-        ? input.authority.expectedSequence : input.authority.expectedSequence + 1 },
     networkClass: input.networkClass,
-  });
-  if (input.waitForResult) return processing;
-  void processing.catch(() => undefined).finally(() => void input.onSettled?.());
+  })
+    .catch(() => undefined)
+    .finally(() => void input.onSettled?.());
   return row;
 }
 
@@ -829,12 +773,10 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
   transport: MediaProviderTransportV1;
   adapter?: ProductMediaProviderAdapterV1;
   signal?: AbortSignal;
-  authority?: TtrpgRuntimeMediaAuthorityV1;
   networkClass?: "wifi" | "metered" | "offline";
   qualityProfile?: ProductMediaRequestV1["qualityProfile"];
   environment?: ProductMediaRequestV1["environment"];
 }): Promise<TtrpgRuntimeAssetRequestRecordV1> {
-  input.signal?.throwIfAborted();
   const original = await db.ttrpgRuntimeAssetRequests.get(input.requestId);
   if (!original) fail("媒资请求不存在");
   const context = await loadContext(original.sessionId);
@@ -842,12 +784,11 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
     (item) => item.slotKey === original.slotKey,
   );
   if (!slot) fail("媒资请求槽位已漂移");
-  const leaseId = input.authority?.leaseId ?? crypto.randomUUID();
-  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(leaseId)) fail("媒资发送租约必须使用 UUID");
+  const leaseId = crypto.randomUUID();
   const now = Date.now();
   const claimed = await db.transaction(
     "rw",
-    input.authority ? scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.ttrpgRuntimeAssetRequests) : [db.ttrpgRuntimeAssetRequests],
+    db.ttrpgRuntimeAssetRequests,
     async () => {
       const row = await db.ttrpgRuntimeAssetRequests.get(original.id!);
       if (
@@ -858,12 +799,6 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
         row.attemptCount >= row.maximumAttempts
       )
         fail("媒资请求当前不可处理或已耗尽重试");
-      if (input.authority) {
-        const session = await db.productRuntimeSessions.get(row.sessionId);
-        if (!session || !sameRuntimeMediaOwner(session, context)) fail("Instance 在领取任务前发生变化");
-        const { state } = await stateAndEvents(session);
-        await assertMediaAuthority({ authority: input.authority, session, sequence: state.lastSequence, revision: row.revision });
-      }
       const generating = await db.ttrpgRuntimeAssetRequests
         .where("[sessionId+status]")
         .equals([row.sessionId, "generating"])
@@ -938,8 +873,8 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
       requestSignal.throwIfAborted();
       if (dispatched || wire.adapterId !== claimed.adapterId || wire.requestId !== request.requestId)
         fail("媒资尝试只允许发送一次与原请求一致的调用");
-      const dispatchTables = [db.productRuntimeSessions, db.productRuntimeEvents, db.ttrpgSessionParticipants, db.ttrpgRuntimeAssetRequests];
-      await db.transaction("rw", input.authority ? scopeTransactionTables(...dispatchTables) : dispatchTables, async () => {
+      await db.transaction("rw", db.productRuntimeSessions, db.productRuntimeEvents,
+        db.ttrpgSessionParticipants, db.ttrpgRuntimeAssetRequests, async () => {
           const [session, row] = await Promise.all([
             db.productRuntimeSessions.get(claimed.sessionId), db.ttrpgRuntimeAssetRequests.get(claimed.id!),
           ]);
@@ -947,7 +882,6 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
             row.status !== "generating" || row.processorLeaseId !== leaseId ||
             row.attemptCount !== claimed.attemptCount || (row.processorLeaseExpiresAt ?? 0) <= Date.now())
             fail("媒资处理租约在发送前失效");
-          if (input.authority) await assertMediaAuthority({ authority: input.authority, session });
           const accounting = readRuntimeMediaAccounting(row);
           if (!accounting || !hasRuntimeMediaDispatchAuthority(row) ||
             accounting.attempts.some(item => item.ordinal === row.attemptCount))
@@ -997,8 +931,6 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
     const candidates = await adapter.generate(request, transport, signal);
     if (!dispatched || candidates.length !== 1) fail("运行时媒资 adapter 必须返回一次发送的一个候选");
     const candidate = await adapter.parseAndVerify(candidates[0]);
-    signal.throwIfAborted();
-    if (input.authority) await input.authority.assertCurrent(context.session);
     const dimensions = detectProductImageDimensionsV1(candidate.data);
     if (!dimensions) fail("provider 图片无法读取固有尺寸");
     const assetKey =
@@ -1044,11 +976,13 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
       return terminalFailure({ context, requestId: claimed.id!, leaseId,
         errorCode: "session-cost-budget-exceeded", detail: "provider 返回成本超过会话预算，候选未绑定。" });
     }
-    const settlementTables = [db.productRuntimeSessions, db.productRuntimeEvents, db.ttrpgRuntimeAssetRequests,
-      db.productMediaAssets, db.ttrpgSessionParticipants];
-    return await db.transaction(
+    return db.transaction(
       "rw",
-      input.authority ? scopeTransactionTables(...settlementTables) : settlementTables,
+      db.productRuntimeSessions,
+      db.productRuntimeEvents,
+      db.ttrpgRuntimeAssetRequests,
+      db.productMediaAssets,
+      db.ttrpgSessionParticipants,
       async () => {
         const [session, row, currentAsset] = await Promise.all([
           db.productRuntimeSessions.get(context.session.id!),
@@ -1063,7 +997,6 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
           !currentAsset || currentAsset.contentHash !== candidate.contentHash ||
           currentAsset.productRuntimeSessionId !== row.sessionId
         ) fail("媒资完成时租约或统一媒资绑定失效");
-        if (input.authority) await assertMediaAuthority({ authority: input.authority, session });
         if (await sessionMediaCommittedCost(row.sessionId) > maximumUsd)
           return terminalFailure({ context, requestId: row.id!, leaseId,
             errorCode: "session-cost-budget-exceeded", detail: "provider 返回成本超过会话预算，候选未绑定。" });
@@ -1132,7 +1065,6 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
 export async function retryTtrpgRuntimeAssetRequestV1(input: {
   requestId: number;
   viewerKey: string;
-  authority?: TtrpgRuntimeMediaAuthorityV1;
 }): Promise<TtrpgRuntimeAssetRequestRecordV1> {
   const viewerKey = key(input.viewerKey, "viewerKey");
   const original = await db.ttrpgRuntimeAssetRequests.get(input.requestId);
@@ -1150,7 +1082,9 @@ export async function retryTtrpgRuntimeAssetRequestV1(input: {
     fail("viewer 不能重试该媒资请求");
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.ttrpgRuntimeAssetRequests, db.ttrpgSessionParticipants),
+    db.productRuntimeSessions,
+    db.productRuntimeEvents,
+    db.ttrpgRuntimeAssetRequests,
     async () => {
       const [session, row] = await Promise.all([
         db.productRuntimeSessions.get(context.session.id!),
@@ -1161,10 +1095,6 @@ export async function retryTtrpgRuntimeAssetRequestV1(input: {
           context.manifest.runtimePolicy.maximumSessionCostUsd))
         fail("媒资请求不可重试：尝试未结算、已耗尽或会话预算不足");
       const { state } = await stateAndEvents(session);
-      const currentParticipant = await db.ttrpgSessionParticipants.get(participant.id!);
-      if (!currentParticipant || currentParticipant.revision !== participant.revision || !visibleSlotKeys(context, currentParticipant, state).has(row.slotKey))
-        fail("viewer 不能重试当前不可见的媒资槽");
-      if (input.authority) await assertMediaAuthority({ authority: input.authority, session, sequence: state.lastSequence, revision: row.revision });
       const slot = state.ttrpg?.product?.media.slots.find(item => item.slotKey === row.slotKey);
       if (slot?.status !== "failed" || slot.requestKey !== row.requestKey)
         fail("媒资槽已更换，不能重试原请求");
@@ -1173,7 +1103,7 @@ export async function retryTtrpgRuntimeAssetRequestV1(input: {
         sequence: state.lastSequence + 1,
         type: "ttrpg.media.requested",
         targetKey: row.slotKey,
-        commandId: input.authority?.commandKey ?? `media.retry.${row.requestKey}.${row.attemptCount + 1}`,
+        commandId: `media.retry.${row.requestKey}.${row.attemptCount + 1}`,
         payload: {
           requestKey: row.requestKey,
           slotKey: row.slotKey,
@@ -1205,7 +1135,6 @@ export async function retryTtrpgRuntimeAssetRequestV1(input: {
 export async function cancelTtrpgRuntimeAssetRequestV1(input: {
   requestId: number;
   viewerKey: string;
-  authority?: TtrpgRuntimeMediaAuthorityV1;
 }): Promise<TtrpgRuntimeAssetRequestRecordV1> {
   const viewerKey = key(input.viewerKey, "viewerKey");
   const original = await db.ttrpgRuntimeAssetRequests.get(input.requestId);
@@ -1223,26 +1152,23 @@ export async function cancelTtrpgRuntimeAssetRequestV1(input: {
     fail("viewer 不能取消该媒资请求");
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.ttrpgRuntimeAssetRequests, db.ttrpgSessionParticipants),
+    db.productRuntimeSessions,
+    db.productRuntimeEvents,
+    db.ttrpgRuntimeAssetRequests,
     async () => {
       const [session, row] = await Promise.all([
         db.productRuntimeSessions.get(context.session.id!),
         db.ttrpgRuntimeAssetRequests.get(original.id!),
       ]);
-      if (!session || !sameRuntimeMediaOwner(session, context) || !row || !mediaRowBelongsToSession(row, session) || !sameRuntimeMediaIntent(row, original)
-        || !["queued", "failed"].includes(row.status))
+      if (!session || !row || !["queued", "failed"].includes(row.status))
         fail("媒资请求当前不可取消");
       const { state } = await stateAndEvents(session);
-      const currentParticipant = await db.ttrpgSessionParticipants.get(participant.id!);
-      if (!currentParticipant || currentParticipant.revision !== participant.revision || !visibleSlotKeys(context, currentParticipant, state).has(row.slotKey))
-        fail("viewer 不能取消当前不可见的媒资槽");
-      if (input.authority) await assertMediaAuthority({ authority: input.authority, session, sequence: state.lastSequence, revision: row.revision });
       const event = eventFor({
         session,
         sequence: state.lastSequence + 1,
         type: "ttrpg.media.cancelled",
         targetKey: row.slotKey,
-        commandId: input.authority?.commandKey ?? `media.cancel.${row.requestKey}.${row.revision}`,
+        commandId: `media.cancel.${row.requestKey}.${row.revision}`,
         payload: { requestKey: row.requestKey, slotKey: row.slotKey },
       });
       applyProductRuntimeEvent(state, event);

@@ -428,7 +428,7 @@ async function prepareTtrpgOpenModelInputV1(input: TtrpgOpenRuntimeModelInputV1,
     snapshot = stored.snapshot as AgentRunSnapshotV1
     await append('model.requested', { stepId, attempt: 1, bindingHash: recorded.evidence.promptHash })
     const reservation = { sessionId: input.sessionId, commandId: input.commandId, baseSequence: input.baseSequence,
-      baseStateHash: input.baseStateHash, assertCurrentCommit: input.assertCurrentCommit, viewerKey: input.viewerKey, ...identity, runId: snapshot.run.id, runContractHash: snapshot.run.contractHash,
+      baseStateHash: input.baseStateHash, viewerKey: input.viewerKey, ...identity, runId: snapshot.run.id, runContractHash: snapshot.run.contractHash,
       skillId: skill.id, stepId, attempt: 1, requestHash: recorded.evidence.promptHash,
       inputManifestHash: manifest.manifestHash, reservedInputTokens: requestTokens,
       reservedOutputTokens: input.maximumOutputTokens, reservedCostUsd: input.maximumCostUsd,

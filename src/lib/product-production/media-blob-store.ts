@@ -5,7 +5,7 @@ import type { MediaBlobObjectRecordV1, ProductMediaBlob, WorkspaceScope } from '
 import { assertRecordInScope, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 
 const INDEXED_DB_MAXIMUM_BYTES = 8 * 1024 * 1024
-export const PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES = 100 * 1024 * 1024
+const SINGLE_OBJECT_MAXIMUM_BYTES = 100 * 1024 * 1024
 const MAXIMUM_LEASE_MS = 15 * 60 * 1000
 const MIME_PATTERN = /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*$/
 
@@ -237,7 +237,7 @@ export async function putMediaBlobObject(input: {
     : write()
   const scope = await resolveScope({ scope: input.scope })
   const data = input.data
-  if (data.byteLength < 1 || data.byteLength > PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES) {
+  if (data.byteLength < 1 || data.byteLength > SINGLE_OBJECT_MAXIMUM_BYTES) {
     throw new Error('[product-production] 媒资必须在 1 byte 到 100 MiB 之间')
   }
   const mimeType = normalizeMimeType(input.mimeType, input.sanitizedSvg)

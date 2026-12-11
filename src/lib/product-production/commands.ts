@@ -34,7 +34,7 @@ import {
 import { canReviseTextContentBuildV1, createTextContentRevisionPlanV1 } from './text-content-revision'
 import type { prepareTtrpgOpenContentRevisionV1 } from '../ttrpg/open-production-content-revision'
 import type { prepareProductProductionLocalNoDispatchBookingV1 } from './local-no-dispatch-booking'
-import Dexie, { type Table, type Transaction } from 'dexie'
+import Dexie from 'dexie'
 import { readTtrpgProductSourcePlanV1, verifyTtrpgOpenProductionSourcePlanV1 } from '../ttrpg/production-source-plan'
 import { db } from '../db/schema'
 import { assertTextOpenWorldCreatorBriefLifecycleV1 } from '../open-world/creator-brief-lifecycle'
@@ -254,8 +254,6 @@ interface PreparedPausedBuildV1 {
   after: ProductBuildRecordV1 & { id: number }
   runs: Array<{ id: number; lastSequence: number; contractHash: string; projectionHash: string }>
 }
-
-export type ApprovedProductPausedBuildV1 = Pick<PreparedPausedBuildV1, 'before' | 'after'>
 
 interface PausedReservationAccountingV1 {
   taskKey: string
@@ -810,12 +808,6 @@ function mediaArtifactLocked(row: ProductBuildArtifactRecordV1): boolean {
     && (revision as Record<string, unknown>).locked === true
 }
 
-export function isTextAdventureVisualQaMediaRecoveryV1(build: Pick<ProductBuildRecordV1, 'status' | 'failureJson'>): boolean {
-  const failure = readResult(build.failureJson)
-  return build.status === 'recovery-required' && failure.taskKey === 'integration.package'
-    && typeof failure.detail === 'string' && failure.detail.includes('独立图片审查未通过')
-}
-
 function invalidatedMediaTaskKeys(plan: ProductProductionPlanV3, targetTaskKey: string): Set<string> {
   const invalidated = new Set([targetTaskKey])
   let changed = true
@@ -1126,7 +1118,6 @@ async function applyCommand(input: {
   preparedOriginalResponseBooking?: PreparedOriginalResponseBookingV1 | null
   preparedTextRevision?: Awaited<ReturnType<typeof prepareTextContentRevisionV1>> | null
   preparedPausedBuild?: PreparedPausedBuildV1 | null
-  approvedBlockerBuild?: ProductBuildRecordV1
   preparedFailureRun?: PreparedPausedProductTaskFailureV1
   preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | null } | null
   scope: WorkspaceScope
@@ -1194,9 +1185,6 @@ async function applyCommand(input: {
     const prepared = input.preparedOriginalResponseBooking
     if (!prepared || production.productType !== 'ttrpg') reject('invalid-state-transition', '缺少准确原回答的受核对记账准备')
     const build = await currentBuild(production)
-    if (input.approvedBlockerBuild && canonicalProductProductionJsonV2(build) !== canonicalProductProductionJsonV2(input.approvedBlockerBuild)) {
-      reject('production-state-conflict', '已审阅的失败任务或原请求证据已变化，请重新核对')
-    }
     try { await assertProductProductionOriginalBookingCurrentV1(prepared, production, build) }
     catch { reject('production-state-conflict', '原回答、费用或作品状态已经变化，请重新核对') }
     if (!prepared.alreadyBooked) {
@@ -2300,9 +2288,6 @@ async function applyCommand(input: {
 
   if (command.type === 'resolve-blocker') {
     const build = await currentBuild(production)
-    if (input.approvedBlockerBuild && canonicalProductProductionJsonV2(build) !== canonicalProductProductionJsonV2(input.approvedBlockerBuild)) {
-      reject('production-state-conflict', '已审阅的失败任务或原请求证据已变化，请重新核对')
-    }
     const originalAuthorSource = input.preparedOriginalAuthorSource
     if (command.resolution.originalResponseSource && !originalAuthorSource) reject('invalid-state-transition', '原回答来源缺少准确作者核对准备')
     if (originalAuthorSource) {
@@ -2548,8 +2533,6 @@ async function applyCommand(input: {
     }
     return { production, result: {
       buildNumber: build.buildNumber, blockerKey: command.blockerKey,
-      ...(command.resolution.action === 'confirm-chat-situation' ? { chatSituation: command.resolution.chatSituation } : {}),
-      ...(command.resolution.action === 'confirm-chat-media' ? { chatMedia: command.resolution.chatMedia } : {}),
       action: command.resolution.action, controlEpoch, unknownResultAccounting,
       ...(originalAuthorSource ? { originalResponseAuthorSourceHash: originalAuthorSource.sourceHash,
         originalResponseAuthorSource: originalAuthorSource.source } : {}),
@@ -2630,7 +2613,11 @@ async function applyCommand(input: {
       reject('invalid-state-transition', '只能从当前未发布 Build 派生媒资修订')
     }
     if (automaticBatchRepair || uploadRecovery) {
-      if (!isTextAdventureVisualQaMediaRecoveryV1(parentBuild)) {
+      const failure = readResult(parentBuild.failureJson)
+      if (parentBuild.status !== 'recovery-required'
+        || failure.taskKey !== 'integration.package'
+        || typeof failure.detail !== 'string'
+        || !failure.detail.includes('独立图片审查未通过')) {
         reject('invalid-state-transition', '审图恢复修订仅用于独立 Visual QA 阻塞的 Build')
       }
     } else if (!['preview-ready', 'release-ready'].includes(parentBuild.status)) {
@@ -3249,17 +3236,8 @@ async function assertProductProductionCommandEntryV1(
   assertCurrentProductEntryV1(productCatalogIdForProductionV1(productType))
 }
 
-export interface ProductBriefCommitV1 {
-  tables: readonly Table[]
-  finalize: (productionId: number, transaction: Transaction) => Promise<void>
-  /** Finalizer contains only IndexedDB work and can open nested Dexie scopes. */
-  transactionOnly?: boolean
-}
-
 async function executeTransaction(input: {
   saltRidgeInstall?: SaltRidgeInstallPermit
-  assertCommitAuthority?: () => Promise<void>
-  briefCommit?: ProductBriefCommitV1
   preparedChatConsultationWitness?: string
   preparedLocalNoDispatchBooking?: Awaited<ReturnType<typeof prepareProductProductionLocalNoDispatchBookingV1>> | null
   preparedTtrpgContentRevision?: Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionV1>> | null
@@ -3267,7 +3245,6 @@ async function executeTransaction(input: {
   preparedOriginalResponseBooking?: PreparedOriginalResponseBookingV1 | null
   preparedTextRevision?: Awaited<ReturnType<typeof prepareTextContentRevisionV1>> | null
   preparedPausedBuild?: PreparedPausedBuildV1 | null
-  approvedBlockerBuild?: ProductBuildRecordV1
   preparedFailureRun?: PreparedPausedProductTaskFailureV1
   preparedOpenWorldRevision?: { prepared: TextOpenWorldPausedRevisionPreparationV1 | null; error: string | null } | null
   scope: WorkspaceScope
@@ -3315,19 +3292,17 @@ async function executeTransaction(input: {
     ...(command.type === 'adopt-avg-artifact' || command.type === 'evolve' && command.base.kind === 'recovery-build' ? [db.avgDraftMedia] : []),
     // Single-line local voice repair proves the adopted parent stage in the
     // same command snapshot; its manually imported companion media stay scoped.
-    ...(command.type === 'save-brief-revision' && command.brief?.avgAssembly?.version === 3 ? [db.avgDraftMedia] : []),
-    ...(command.type === 'authorize-start' && input.preparedSourcePlan?.productType === 'avg' ? [db.avgDraftMedia, db.avgAuthoringDrafts] : []),
+    ...(command.type === 'save-brief-revision' && command.brief?.avgAssembly?.version === 3
+      || command.type === 'authorize-start' && input.preparedSourcePlan?.productType === 'avg' ? [db.avgDraftMedia] : []),
     db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentRunArtifacts,
     ...(input.preparedSourcePurposeWitness ? worldSourcePurposeTransactionTablesV1() : []),
-    ...(input.briefCommit?.tables ?? []),
     ...(command.type === 'authorize-text-open-world-creator-start'
       // Creator source adapters expose only opaque transaction capabilities;
       // the command layer never learns physical WorldRelease/novel table names.
       ? textOpenWorldCreatorProductionSourceTransactionTablesV1(command.sourceLocator)
       : []),
   )
-  return db.transaction('rw', transactionTables, async transaction => {
-    if (input.assertCommitAuthority) await input.assertCommitAuthority()
+  return db.transaction('rw', transactionTables, async () => {
     let production: ProductProductionRecordV1 & { id: number }
     if (command.type === 'create-intent' || command.type === 'create-text-open-world-intent') {
       const existing = await db.productProductions.where('[workId+productionKey]').equals([scope.workId, command.productionKey]).first()
@@ -3489,7 +3464,6 @@ async function executeTransaction(input: {
         preparedCreatorEvidence: input.preparedCreatorEvidence,
         preparedCreatorStart: transactionCreatorStart,
         preparedPausedBuild: input.preparedPausedBuild,
-        approvedBlockerBuild: input.approvedBlockerBuild,
         preparedFailureRun: input.preparedFailureRun,
         preparedOpenWorldRevision: input.preparedOpenWorldRevision,
         preparedCreatorRepair: input.preparedCreatorRepair,
@@ -3502,10 +3476,7 @@ async function executeTransaction(input: {
         now,
       })
       const resultJson = safeJson(applied.result)
-      if (input.assertCommitAuthority) await input.assertCommitAuthority()
       await db.productProductionCommands.update(claimId, { status: 'succeeded', resultJson, completedAt: now })
-      if (input.briefCommit?.transactionOnly) await input.briefCommit.finalize(production.id, transaction)
-      else if (input.briefCommit) await Dexie.waitFor(input.briefCommit.finalize(production.id, transaction))
       return {
         ok: true, commandId: command.commandId, commandType: command.type, productionId: production.id,
         stateRevision: applied.production.stateRevision, result: applied.result, errorCode: null, replayed: false,
@@ -3513,7 +3484,6 @@ async function executeTransaction(input: {
     } catch (cause) {
       if (!(cause instanceof ExpectedCommandFailure)) throw cause
       const result = { message: cause.message }
-      if (input.assertCommitAuthority) await input.assertCommitAuthority()
       await db.productProductionCommands.update(claimId, {
         status: 'failed', resultJson: safeJson(result), errorCode: cause.code, completedAt: now,
       })
@@ -3535,14 +3505,6 @@ function notifyProductionChanged(receipt: ProductProductionCommandReceiptV1): vo
 /** The only public mutation entry for user/Agent/UI production control. */
 export async function executeProductProductionCommand(input: {
   saltRidgeInstall?: SaltRidgeInstallPermit
-  /** Optional owner and author-connection check using the current transaction. */
-  assertCommitAuthority?: () => Promise<void>
-  /** Exact paused build and projected accounting that the author reviewed. */
-  approvedPausedBuild?: ApprovedProductPausedBuildV1
-  /** Exact stopped Build captured in the author's review of a blocked task. */
-  approvedBlockerBuild?: ProductBuildRecordV1
-  /** Attach a saved authoring draft to the Brief in the native save transaction. */
-  briefCommit?: ProductBriefCommitV1
   scope: WorkspaceScope
   productionId?: number
   command: ProductProductionCommandV1 | unknown
@@ -3600,7 +3562,6 @@ export async function executeProductProductionCommand(input: {
     if (existing) {
       const replay = await executeTransaction({
         saltRidgeInstall: input.saltRidgeInstall,
-        assertCommitAuthority: input.assertCommitAuthority,
         scope,
         productionId: input.productionId,
         command,
@@ -3631,7 +3592,6 @@ export async function executeProductProductionCommand(input: {
     if (production?.id != null && existing) {
       const replay = await executeTransaction({
         saltRidgeInstall: input.saltRidgeInstall,
-        assertCommitAuthority: input.assertCommitAuthority,
         scope,
         command,
         payloadHash,
@@ -3997,11 +3957,6 @@ export async function executeProductProductionCommand(input: {
     const after = await prepareLegacyPausedProductBuildV1(scope, before, run => {
       runs.push({ id: run.id, lastSequence: run.lastSequence, contractHash: run.contractHash, projectionHash: run.projectionHash })
     })
-    if (input.approvedPausedBuild
-      && (canonicalProductProductionJsonV2(before) !== canonicalProductProductionJsonV2(input.approvedPausedBuild.before)
-        || canonicalProductProductionJsonV2(after) !== canonicalProductProductionJsonV2(input.approvedPausedBuild.after))) {
-      reject('production-state-conflict', '暂停恢复证据已变化，请重新核对')
-    }
     preparedPausedBuild = { before, after, runs }
     if (production.productType === 'text-open-world' && after.resumeState === 'recovery-required'
       && !command.contentRevision && !command.openWorldContentRevision) {
@@ -4039,8 +3994,6 @@ export async function executeProductProductionCommand(input: {
   // replay that winner (including payload/scope checks); never re-run mutation.
   const request = {
     saltRidgeInstall: input.saltRidgeInstall,
-    assertCommitAuthority: input.assertCommitAuthority,
-    briefCommit: command.type === 'save-brief-revision' || command.type === 'save-text-open-world-creator-brief' ? input.briefCommit : undefined,
     preparedChatConsultationWitness,
     preparedLocalNoDispatchBooking,
     preparedTtrpgContentRevision,
@@ -4061,7 +4014,6 @@ export async function executeProductProductionCommand(input: {
     preparedCreatorEvidence,
     preparedCreatorStart,
     preparedPausedBuild,
-    approvedBlockerBuild: input.approvedBlockerBuild,
     preparedFailureRun,
     preparedOpenWorldRevision,
     preparedCreatorRepair,

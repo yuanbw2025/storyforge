@@ -283,8 +283,6 @@ function parseDirectionReason(reason: string): TextOpenWorldDirectorAdviceV1 | n
   }
 }
 
-export { parseDirectionReason as readTextOpenWorldDirectorAdviceReasonV1 }
-
 function earnedAchievements(modules: TextOpenWorldParsedModulesV1, state: TextOpenWorldEffectStateV1, conditionResults: ConditionResults) {
   return modules.knowledge.achievements.filter(achievement => achievement.grantAuthority !== 'owner-action'
     && !state.knowledge.earnedAchievementKeys.includes(achievement.key)

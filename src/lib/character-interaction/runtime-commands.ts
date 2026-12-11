@@ -11,38 +11,24 @@ import {assertChatTurnCompletionBindingV1} from './turn-completion';
 import {chatInquiryEvidenceVersionForContractV1, parseChatInquiryEvidenceVersionV1} from './inquiry-evidence';
 import type {ChatControlHandoffV1, ChatControlHandoffReviewV1} from './control-handoff-contract';
 import type { ProductRuntimeCommandEnvelopeV1 } from "../product/runtime-command-id";
-import { JsonObject, applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readLatestSessionEventSequenceV1, readProductRuntimeState, readProductRuntimeStateVersion, readSessionEvents, replayProductRuntimeEvents, stableJson, updateProductRuntimeSessionHeadV1, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
+import { JsonObject, applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, stableJson, updateProductRuntimeSessionHeadV1, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { assertTextOpenWorldRuntimeNewWorkV1 } from '../open-world/source-admission';
-import type { ProductRuntimeEventType, ProductRuntimeEvent, ProductRuntimeSession, InteractionMemoryKind } from "../types";
+import type { ProductRuntimeEventType, ProductRuntimeEvent, InteractionMemoryKind } from "../types";
 import type { ChatNarrativeActionV1, ChatNarrativeActionReviewV1, ChatNarrativeTriggerV1, ChatSituationDraftV1, ChatSituationReviewV1 } from "../types/chat-narrative";
 
 export interface ChatComposerSendBindingV1 {scope: WorkspaceScope; sessionId: number; revision: number; text: string; audienceKeys?: string[] | null}
-export interface ChatComposerDraftAuthorizationV1 {
-  operationId: string
-  expectedRuntimeSequence?: number
-  assertCommitAuthority: (session: ProductRuntimeSession) => Promise<void>
-}
-export async function saveChatComposerDraftV1(input: {scope: WorkspaceScope; sessionId: number; expectedRevision: number; text: string; audienceKeys?: string[] | null},
-  host?: ChatComposerDraftAuthorizationV1): Promise<ChatComposerDraftV1> {
+export async function saveChatComposerDraftV1(input: {scope: WorkspaceScope; sessionId: number; expectedRevision: number; text: string; audienceKeys?: string[] | null}): Promise<ChatComposerDraftV1> {
   const request = structuredClone(input);
-  const tables = scopeTransactionTables(db.productRuntimeSessions, ...(host?.expectedRuntimeSequence === undefined ? [] : [db.productRuntimeEvents]));
-  return db.transaction('rw', tables, async () => {
+  return db.transaction('rw', scopeTransactionTables(db.productRuntimeSessions), async () => {
     const session = await readChatComposerSessionV1(request.scope, request.sessionId);
     if (!['active', 'paused'].includes(session.status)) throw new Error('已结束或归档的存档不能修改输入草稿。');
-    if (host) await host.assertCommitAuthority(session);
     const current = session.chatComposerDraft === undefined ? null : parseChatComposerDraftV1(session.chatComposerDraft);
     if ((current?.revision ?? 0) !== request.expectedRevision) throw new ChatComposerConflictError(current);
-    if (host?.expectedRuntimeSequence !== undefined
-      && await readLatestSessionEventSequenceV1(request.sessionId) !== host.expectedRuntimeSequence) {
-      throw new ChatComposerConflictError(current);
-    }
     // An old text-only caller cannot silently widen a saved private draft.
     const audienceKeys = request.audienceKeys === undefined ? current?.audienceKeys : request.audienceKeys;
     const draft = parseChatComposerDraftV1({version: 1, text: request.text, revision: request.expectedRevision + 1, updatedAt: Date.now(),
-      ...(audienceKeys !== undefined ? {audienceKeys} : {}), ...(host && {mcpOperationId: host.operationId})},
-      parseProductRuntimeState(session.initialStateJson).interaction?.profiles.map(p => p.participantKey) ?? []);
+      ...(audienceKeys !== undefined ? {audienceKeys} : {})}, parseProductRuntimeState(session.initialStateJson).interaction?.profiles.map(p => p.participantKey) ?? []);
     await db.productRuntimeSessions.update(request.sessionId, {chatComposerDraft: draft});
-    if (host) await host.assertCommitAuthority(session);
     return draft;
   });
 }
@@ -55,7 +41,6 @@ async function appendInteractionCommand(
     harnessRun?: {id: number; lastSequence: number};
     composerDraft?: ChatComposerSendBindingV1;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   input = structuredClone(input)
   const commandId = normalizeCommandId(input.commandId);
@@ -144,12 +129,11 @@ async function appendInteractionCommand(
   }
   return db.transaction(
     "rw",
-    input.composerDraft || assertCommitAuthority ? scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns, ...sourceTables)
+    input.composerDraft ? scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns, ...sourceTables)
       : [db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns, ...sourceTables],
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session) throw new Error("角色互动会话不存在。");
-      if (assertCommitAuthority) await assertCommitAuthority(session);
       if (input.composerDraft) {
         if (input.type !== 'interaction.player.message.committed' || input.composerDraft.sessionId !== input.sessionId) throw new Error('草稿只能由对应存档的玩家发送。');
         await readChatComposerSessionV1(input.composerDraft.scope, input.sessionId);
@@ -197,8 +181,7 @@ async function appendInteractionCommand(
           || !chatComposerAudienceEqualV1(current.audienceKeys, input.composerDraft.audienceKeys)
           || !chatComposerAudienceEqualV1(current.audienceKeys, input.payload.audienceKeys as string[] | null)
           || current.text.trim() !== input.payload.text) throw new ChatComposerConflictError(current);
-        const {mcpOperationId: _previousOperation, ...retainedAudience} = current;
-        consumedDraft = parseChatComposerDraftV1({...retainedAudience, text: '', revision: current.revision + 1, updatedAt: Date.now()});
+        consumedDraft = parseChatComposerDraftV1({...current, text: '', revision: current.revision + 1, updatedAt: Date.now()});
       }
       if (session.status !== "active")
         throw new Error("只有 active 会话可以提交互动命令。");
@@ -267,7 +250,6 @@ async function appendInteractionCommand(
         updatedAt: event.createdAt,
         ...(consumedDraft ? {chatComposerDraft: consumedDraft} : {}),
       });
-      if (assertCommitAuthority) await assertCommitAuthority(session);
       return event;
     },
   );
@@ -283,9 +265,9 @@ export async function updateChatMessageEditDraft(input: ProductRuntimeCommandEnv
 
 export async function requestChatNarrativeTrigger(input: ProductRuntimeCommandEnvelopeV1 & {
   kind: ChatNarrativeTriggerV1; sourceEventSequence: number; seed?: string | null; direction?: import('../types/chat-narrative').ChatTurnDirectionV1;
-}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
+}): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.trigger.requested', actorKey: 'player',
-    payload: {kind: input.kind, sourceEventSequence: input.sourceEventSequence, seed: input.seed ?? null, ...(input.direction === undefined ? {} : {direction: input.direction})}}, assertCommitAuthority);
+    payload: {kind: input.kind, sourceEventSequence: input.sourceEventSequence, seed: input.seed ?? null, ...(input.direction === undefined ? {} : {direction: input.direction})}});
 }
 
 export async function commitChatNarrativeAction(input: ProductRuntimeCommandEnvelopeV1 & {
@@ -294,12 +276,12 @@ export async function commitChatNarrativeAction(input: ProductRuntimeCommandEnve
   resolutionEvidenceVersion?: 1;
   actionChoiceVersion?: 1;
   harnessRun?: {id: number; lastSequence: number};
-}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
+}): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.action-reviewed.committed',
     payload: {actorKey: input.actorKey, triggerSequence: input.triggerSequence, messageId: input.messageId, action: input.action, review: input.review,
       ...(input.factEvidenceVersion === undefined ? {} : {factEvidenceVersion: input.factEvidenceVersion}),
       ...(input.actionChoiceVersion === undefined ? {} : {actionChoiceVersion: input.actionChoiceVersion}),
-      ...(input.resolutionEvidenceVersion === undefined ? {} : {resolutionEvidenceVersion: input.resolutionEvidenceVersion})}}, assertCommitAuthority);
+      ...(input.resolutionEvidenceVersion === undefined ? {} : {resolutionEvidenceVersion: input.resolutionEvidenceVersion})}});
 }
 
 export async function commitChatControlHandoff(input: ProductRuntimeCommandEnvelopeV1 & {
@@ -327,14 +309,13 @@ export async function startInteractionScene(
     sceneId: string;
     sceneKey: string;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
     type: "interaction.scene.started",
     targetKey: input.sceneKey.trim(),
     payload: { sceneId: input.sceneId.trim(), sceneKey: input.sceneKey.trim() },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function endInteractionScene(
@@ -342,21 +323,19 @@ export async function endInteractionScene(
     sceneId: string;
     reason: string;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
     type: "interaction.scene.ended",
     targetKey: input.sceneId.trim(),
     payload: { sceneId: input.sceneId.trim(), reason: input.reason.trim() },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function joinInteractionParticipant(
   input: ProductRuntimeCommandEnvelopeV1 & {
     participantKey: string;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -364,14 +343,13 @@ export async function joinInteractionParticipant(
     actorKey: input.participantKey.trim(),
     targetKey: input.participantKey.trim(),
     payload: { participantKey: input.participantKey.trim() },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function leaveInteractionParticipant(
   input: ProductRuntimeCommandEnvelopeV1 & {
     participantKey: string;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -379,7 +357,7 @@ export async function leaveInteractionParticipant(
     actorKey: input.participantKey.trim(),
     targetKey: input.participantKey.trim(),
     payload: { participantKey: input.participantKey.trim() },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function commitInteractionPlayerMessage(
@@ -389,7 +367,6 @@ export async function commitInteractionPlayerMessage(
     audienceKeys?: string[] | null;
     composerDraft?: ChatComposerSendBindingV1;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -401,7 +378,7 @@ export async function commitInteractionPlayerMessage(
       text: input.text.trim(),
       audienceKeys: input.audienceKeys == null ? null : [...input.audienceKeys],
     },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function commitInteractionCharacterReply(
@@ -419,7 +396,6 @@ export async function commitInteractionCharacterReply(
       evidenceExcerpt: string;
     }>;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -436,7 +412,7 @@ export async function commitInteractionCharacterReply(
       budgetCost: input.budgetCost ?? 0,
       disclosures: input.disclosures ?? [],
     },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function proposeInteractionMemory(
@@ -451,7 +427,6 @@ export async function proposeInteractionMemory(
     contentReview?: import('../types/chat-memory').ChatMemoryReviewReceiptV1;
     harnessRun?: {id: number; lastSequence: number};
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -468,7 +443,7 @@ export async function proposeInteractionMemory(
       evidenceExcerpt: input.evidenceExcerpt.trim(),
       ...(input.contentReview === undefined ? {} : {contentReview: input.contentReview}),
     },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function resolveInteractionMemory(
@@ -476,7 +451,6 @@ export async function resolveInteractionMemory(
     memoryId: string;
     resolution: "accepted" | "rejected";
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -486,7 +460,7 @@ export async function resolveInteractionMemory(
         : "interaction.memory.rejected",
     targetKey: input.memoryId.trim(),
     payload: { memoryId: input.memoryId.trim() },
-  }, assertCommitAuthority);
+  });
 }
 
 export async function supersedeInteractionMemory(
@@ -508,17 +482,17 @@ export async function supersedeInteractionMemory(
 
 export async function changeChatMemoryUse(input: ProductRuntimeCommandEnvelopeV1 & {
   memoryId: string; action: 'disable' | 'enable' | 'revoke' | 'pin' | 'unpin'; reason: string;
-}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
+}): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.memory-control.changed', actorKey: 'player',
-    targetKey: input.memoryId.trim(), payload: {memoryId: input.memoryId.trim(), action: input.action, reason: input.reason.trim()}}, assertCommitAuthority);
+    targetKey: input.memoryId.trim(), payload: {memoryId: input.memoryId.trim(), action: input.action, reason: input.reason.trim()}});
 }
 
 export async function correctChatMemory(input: ProductRuntimeCommandEnvelopeV1 & {
   memoryId: string; replacementMemoryId: string; content: string; sourceEventSequences: number[]; evidenceExcerpt: string; reason: string;
-}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
+}): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({...input, type: 'interaction.narrative.memory.corrected', actorKey: 'player', targetKey: input.memoryId.trim(),
     payload: {memoryId: input.memoryId.trim(), replacementMemoryId: input.replacementMemoryId.trim(), content: input.content.trim(),
-      sourceEventSequences: input.sourceEventSequences, evidenceExcerpt: input.evidenceExcerpt.trim(), reason: input.reason.trim()}}, assertCommitAuthority);
+      sourceEventSequences: input.sourceEventSequences, evidenceExcerpt: input.evidenceExcerpt.trim(), reason: input.reason.trim()}});
 }
 
 export async function shareInteractionKnowledge(
@@ -555,7 +529,6 @@ export async function changeInteractionRelationship(
     sourceEventSequence: number;
     significantEventKey?: string | null;
   },
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeEvent> {
   return appendInteractionCommand({
     ...input,
@@ -572,44 +545,7 @@ export async function changeInteractionRelationship(
       sourceEventSequence: input.sourceEventSequence,
       significantEventKey: input.significantEventKey?.trim() || null,
     },
-  }, assertCommitAuthority);
-}
-
-/** A legacy rule is a single player action. Both original runtime events must
- * commit together so a failed relationship update cannot leave stray dialogue. */
-export async function applyChatFixedRelationshipActionV1(input: ProductRuntimeCommandEnvelopeV1 & {ruleKey: string},
-  assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
-  input = structuredClone(input)
-  return db.transaction('rw', scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns), async () => {
-    const session = await db.productRuntimeSessions.get(input.sessionId)
-    if (session?.kind !== 'character-interaction') throw Error('固定行动只属于经典角色聊天。')
-    if (assertCommitAuthority) await assertCommitAuthority(session)
-    const nativeId = normalizeCommandId(input.commandId)
-    const playerCommand = `${nativeId}:player`
-    const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, nativeId]).first()
-    if (prior) {
-      const message = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, playerCommand]).first()
-      if (prior.type !== 'interaction.relationship.changed' || !message || message.type !== 'interaction.player.message.committed' ||
-        message.baseSequence !== input.baseSequence || message.baseStateHash !== input.baseStateHash || prior.baseSequence !== message.sequence ||
-        parseEventPayload(prior).ruleKey !== input.ruleKey || parseEventPayload(prior).sourceEventSequence !== message.sequence) {
-        throw Error('固定行动 commandId 已被不同命令使用。')
-      }
-      return prior
-    }
-    const state = (await readProductRuntimeState(input.sessionId)).interaction
-    if (state?.chatNarrative) throw Error('主动叙事通过实际对话产生关系后果，不支持固定加分行动。')
-    const rule = state?.activeScene?.relationshipRules.find(item => item.ruleKey === input.ruleKey)
-    if (!rule) throw Error('固定行动不在当前场景中。')
-    const message = await commitInteractionPlayerMessage({sessionId: input.sessionId, baseSequence: input.baseSequence,
-      baseStateHash: input.baseStateHash, commandId: playerCommand, messageId: `message:fixed:${nativeId}`,
-      text: rule.playerText, audienceKeys: null}, assertCommitAuthority)
-    const head = await readProductRuntimeStateVersion(input.sessionId)
-    if (head.sequence !== message.sequence) throw Error('固定行动的场景已变化，未提交关系后果。')
-    return changeInteractionRelationship({sessionId: input.sessionId, commandId: nativeId, baseSequence: head.sequence,
-      baseStateHash: head.stateHash, fromParticipantKey: rule.fromParticipantKey, toParticipantKey: rule.toParticipantKey,
-      dimensionKey: rule.dimensionKey, delta: rule.delta, reason: rule.reason, ruleKey: rule.ruleKey,
-      sourceEventSequence: message.sequence, significantEventKey: rule.significantEventKey}, assertCommitAuthority)
-  })
+  });
 }
 
 export async function openInteractionThread(

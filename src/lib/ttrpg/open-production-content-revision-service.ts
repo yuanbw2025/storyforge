@@ -96,8 +96,7 @@ export async function prepareTtrpgOpenContentRevisionProposalV1(input: {
   return { source: input.source, command, commandHash: await hashProductProductionValueV2(command),
     tasks: impact.tasks, additionalTaskKeys: impact.additionalTaskKeys, blockedReason }
 }
-export async function submitTtrpgOpenContentRevisionV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionProposalV1>>,
-  assertCommitAuthority?: () => Promise<void>) {
+export async function submitTtrpgOpenContentRevisionV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionProposalV1>>) {
   if (proposal.blockedReason || proposal.additionalTaskKeys.length > 0) fail('上游执行版本已变化，请保留旧轮次并明确开始新一轮制作')
   const command = parseProductProductionCommandV1(proposal.command)
   if (command.type !== 'resume' || !command.ttrpgContentRevision
@@ -114,8 +113,7 @@ export async function submitTtrpgOpenContentRevisionV1(proposal: Awaited<ReturnT
       fail('执行版本或实际影响已变化，请重新核对返修影响后提交')
     }
   }
-  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId,
-    command: command as ProductProductionCommandV1, assertCommitAuthority })
+  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command: command as ProductProductionCommandV1 })
   if (!receipt.ok) fail(receipt.errorCode ?? '修订未提交，请刷新核对')
   return { receipt, details: await readProductProductionDetailsV1(owner.scope, owner.productionId, ['ttrpg']) }
 }
@@ -142,8 +140,7 @@ export async function prepareTtrpgOpenLocalNoDispatchProposalV1(input: {
       controlEpoch: row.original.controlEpoch, classification: row.proof.classification, durationMs: row.durationMs })) }
 }
 
-export async function submitTtrpgOpenLocalNoDispatchV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenLocalNoDispatchProposalV1>>,
-  assertCommitAuthority?: () => Promise<void>) {
+export async function submitTtrpgOpenLocalNoDispatchV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenLocalNoDispatchProposalV1>>) {
   const command = parseProductProductionCommandV1(proposal.command), owner = proposal.source.owner
   if (command.type !== 'book-local-no-dispatch' || await hashProductProductionValueV2(command) !== proposal.commandHash) {
     fail('已核对的旧失败处置已变化，请重新核对')
@@ -153,7 +150,7 @@ export async function submitTtrpgOpenLocalNoDispatchV1(proposal: Awaited<ReturnT
     const checked = await prepareTtrpgOpenLocalNoDispatchProposalV1({ source: proposal.source, commandId: command.commandId })
     if (checked.commandHash !== proposal.commandHash) fail('原失败证据已变化，请重新核对')
   }
-  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command, assertCommitAuthority })
+  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command })
   if (!receipt.ok) fail(receipt.errorCode ?? '旧失败核对未提交，请刷新核对')
   return { receipt, details: await readProductProductionDetailsV1(owner.scope, owner.productionId, ['ttrpg']) }
 }

@@ -122,8 +122,6 @@ function parseSemanticIntent(output: string, binding: {
 /** A test adapter is explicit and never supplies credentials or counts as real-model acceptance. */
 export async function generateTtrpgOpenIntentCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenIntentInputV1>[0], 'modelIdentity'> & {
   aiConfig?: AIConfig; runAI?: TestTransport
-  onPrepared?: (locator: { runId: number; requestKey: string }) => Promise<void>
-  assertDispatchAuthority?: () => Promise<void>
 }): Promise<{ status: 'candidate'; prepared: Prepared; candidate: TtrpgOpenIntentCandidateV1 }> {
   if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-intent] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.intent', projectId: input.scope.projectId,
@@ -133,11 +131,9 @@ export async function generateTtrpgOpenIntentCandidateV1(input: Omit<Parameters<
     : { provider: resolved!.config.provider, model: resolved!.config.model }
   if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-open-intent] 当前 provider 不支持本次要求的输出上限')
   const prepared = await prepareTtrpgOpenIntentInputV1({ ...input, modelIdentity })
-  await input.onPrepared?.({ runId: prepared.runId, requestKey: prepared.requestKey })
   const result = await executeTtrpgOpenIntentRequestV1({ scope: input.scope, sessionId: input.sessionId,
     runId: prepared.runId, requestKey: prepared.requestKey, viewerKey: input.viewerKey,
-    aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal,
-    assertCurrentCommit: input.assertCurrentCommit, assertDispatchAuthority: input.assertDispatchAuthority })
+    aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal })
   if (result.status !== 'candidate') throw new Error('[ttrpg-open-intent] 本次请求已经被其他执行器接管；未重复发送')
   return { status: 'candidate', prepared, candidate: result.candidate }
 }
@@ -169,7 +165,7 @@ async function generateTtrpgOpenOracleCandidate(input: OracleGenerationInputV1, 
 }
 
 export async function generateTtrpgOpenCompanionCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenCompanionInputV1>[0], 'modelIdentity'> & {
-  aiConfig?: AIConfig; runAI?: TestTransport; assertDispatchAuthority?: () => Promise<void>
+  aiConfig?: AIConfig; runAI?: TestTransport
 }) {
   if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-oracle] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.companion', projectId: input.scope.projectId,
@@ -186,8 +182,6 @@ export async function generateTtrpgOpenCompanionCandidateV1(input: Omit<Paramete
 
 export async function generateTtrpgOpenKpCandidateV1(input: Omit<Parameters<typeof prepareTtrpgOpenKpInputV1>[0], 'modelIdentity'> & {
   aiConfig?: AIConfig; runAI?: TestTransport
-  onPrepared?: (locator: { runId: number; requestKey: string }) => Promise<void>
-  assertDispatchAuthority?: () => Promise<void>
 }) {
   if (!input.aiConfig && !input.runAI) throw new Error('[ttrpg-open-oracle] 缺少明确模型配置')
   const meta = { category: 'runtime.ttrpg-open.kp', projectId: input.scope.projectId,
@@ -197,7 +191,6 @@ export async function generateTtrpgOpenKpCandidateV1(input: Omit<Parameters<type
     : { provider: resolved!.config.provider, model: resolved!.config.model }
   if (!input.runAI && modelIdentity.provider === 'poe') throw new Error('[ttrpg-open-oracle] 当前 provider 不支持本次要求的输出上限')
   const prepared = await prepareTtrpgOpenKpInputV1({ ...input, modelIdentity })
-  await input.onPrepared?.({ runId: prepared.runId, requestKey: prepared.requestKey })
   const result = await executeTtrpgOpenKpRequestV1({ ...input, runId: prepared.runId, requestKey: prepared.requestKey })
   if (result.status !== 'candidate') throw new Error('[ttrpg-open-oracle] 请求已被其他执行器接管，未重复发送')
   return { prepared, ...result }
@@ -336,8 +329,6 @@ async function generateTtrpgOpenFactNormalizationCandidate(input: NormalizationG
 type RuntimeRequest = {
   scope: WorkspaceScope; sessionId: number; runId: number; requestKey: string; viewerKey: string
   aiConfig?: AIConfig; runAI?: TestTransport; signal?: AbortSignal
-  assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit']
-  assertDispatchAuthority?: () => Promise<void>
 }
 export async function executeTtrpgOpenIntentRequestV1(input: RuntimeRequest): Promise<{ status: 'not-sent' } | { status: 'candidate'; candidate: TtrpgOpenIntentCandidateV1 }> {
   const result = await executeTtrpgOpenRuntimeRequestV1(input, 'intent')
@@ -423,10 +414,7 @@ async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: 
   const envelope = async () => ({ ...await currentEnvelope(input.sessionId, `intent.${call.requestKey}`),
     requestKey: call.requestKey, viewerKey: input.viewerKey, runId: input.runId })
   let permit: Awaited<ReturnType<typeof dispatchTtrpgOpenModelCallV1>>
-  try {
-    await input.assertDispatchAuthority?.()
-    permit = await dispatchTtrpgOpenModelCallV1({ ...await envelope(), assertCurrentCommit: input.assertCurrentCommit })
-  }
+  try { permit = await dispatchTtrpgOpenModelCallV1(await envelope()) }
   catch (error) {
     if (await handledByAnotherExecutor()) return { status: 'not-sent' }
     throw error
@@ -448,7 +436,6 @@ async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: 
   let output: string
   try {
     const transport = async () => {
-      await input.assertDispatchAuthority?.()
       if (controller.signal.aborted) throw controller.signal.reason
       if (input.runAI) {
         result.requestLifecycle = { phase: 'request-dispatched', responseStatus: null }

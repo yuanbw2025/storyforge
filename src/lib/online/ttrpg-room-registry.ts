@@ -5,8 +5,6 @@ import {
   AuthoritativeOnlineRoomV1,
   OnlineRoomAuthorityError,
   type OnlineRoomPersistenceV1,
-  type OnlineRoomReviewedInviteSignerV1,
-  type OnlineRoomSeatSetupRequestV1,
 } from './room-authority'
 import type { OnlineRoomAuthorityRegistryV1 } from './room-gateway'
 import { DurableFormalTtrpgRoomAdapterV1 } from './ttrpg-durable-adapter'
@@ -55,7 +53,6 @@ export interface HostedOnlineRoomCredentialIssuerV1 {
   }): Promise<string>
   issueStableInviteCredential(input: {
     requestId: string
-    /** Account ID for matchmaking or a namespaced room seat for a reviewed invitation. */
     userId: string
     roomId: string
     releaseHash: string
@@ -156,7 +153,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     selectedCharacterKeys: string[]
     creatorAccessToken: string
     gmDisplayName: string
-    setupProof?: string
   }): Promise<{
     room: AuthoritativeOnlineRoomV1
     gm: Awaited<ReturnType<typeof AuthoritativeOnlineRoomV1.create>>['gm']
@@ -167,7 +163,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     })
     if (!identity) fail('unauthorized', '房间创建凭据无效或过期')
     if (!identity.entitled || !identity.allowedToHost) fail('forbidden', '账号没有该 Release 的主持权限')
-    const seatSetup = input.setupProof ? { requestId: input.requestId, proof: input.setupProof } : undefined
     const provisioningFingerprint = await hashProductProductionValueV2({
       protocolVersion: 1,
       requestId: input.requestId,
@@ -176,7 +171,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       selectedCharacterKeys: input.selectedCharacterKeys,
       gmDisplayName: input.gmDisplayName.trim().normalize('NFC'),
       userId: identity.userId,
-      ...(seatSetup ? { setupProof: seatSetup.proof } : {}),
     })
     const gmAuthToken = await this.input.credentials.issueStableGmCredential({
       userId: identity.userId,
@@ -189,7 +183,7 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     }
     const persistence = this.input.persistence.forRoom(input.roomId)
     if (await persistence.load(input.roomId)) {
-      return this.recoverProvisionedRoom(input.roomId, input.releaseHash, gmAuthToken, seatSetup)
+      return this.recoverProvisionedRoom(input.roomId, input.releaseHash, gmAuthToken)
     }
     const content = await loadContent({ releases: this.input.releases, releaseHash: input.releaseHash })
     const adapter = await DurableFormalTtrpgRoomAdapterV1.create({
@@ -205,7 +199,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
         roomId: input.roomId, releaseHash: input.releaseHash,
         gmDisplayName: input.gmDisplayName, gmAuthToken,
         gmPrincipalBinding: identity.userId,
-        seatSetup,
         adapter, persistence,
         now: this.input.now,
       })
@@ -214,7 +207,7 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       // The loser recovers the winner instead of creating a second room or
       // stranding the host after a lost HTTP response.
       if (error instanceof OnlineRoomAuthorityError && error.code === 'persistence_conflict') {
-        return this.recoverProvisionedRoom(input.roomId, input.releaseHash, gmAuthToken, seatSetup)
+        return this.recoverProvisionedRoom(input.roomId, input.releaseHash, gmAuthToken)
       }
       throw error
     }
@@ -229,7 +222,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     inviteToken: string
     memberAccessToken: string
     displayName: string
-    setupProof?: string
   }): Promise<{
     room: AuthoritativeOnlineRoomV1
     member: Awaited<ReturnType<AuthoritativeOnlineRoomV1['join']>>
@@ -255,7 +247,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       displayName: input.displayName,
       principalBinding: identity.userId,
       memberAuthToken,
-      seatSetup: input.setupProof ? { requestId: input.requestId, proof: input.setupProof } : undefined,
     })
     return { room, member }
   }
@@ -263,7 +254,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
   async resumeAuthenticated(input: {
     roomId: string
     memberAccessToken: string
-    seatSetup?: OnlineRoomSeatSetupRequestV1
   }): Promise<{
     room: AuthoritativeOnlineRoomV1
     member: Awaited<ReturnType<AuthoritativeOnlineRoomV1['resumeMemberByPrincipal']>>
@@ -286,7 +276,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     const member = await room.resumeMemberByPrincipal({
       principalBinding: identity.userId,
       memberAuthToken,
-      seatSetup: input.seatSetup,
     })
     return { room, member }
   }
@@ -334,14 +323,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     return { roomId: room.roomId, releaseHash: room.releaseHash, ...invite }
   }
 
-  readonly signReviewedInvite: OnlineRoomReviewedInviteSignerV1 = async input => {
-    const { inviteToken } = await this.input.credentials.issueStableInviteCredential({
-      requestId: `room.reviewed.${input.role}.${input.requestId}`, userId: `room-seat:${input.issuerMemberId}`,
-      actorKey: input.actorKey ?? 'spectator', expiresAt: input.expiresAt, roomId: input.roomId, releaseHash: input.releaseHash,
-    })
-    return inviteToken
-  }
-
   /** Test/operations hook: eviction never deletes the durable room. */
   evict(roomId: string): void {
     this.cache.delete(roomId)
@@ -362,7 +343,6 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
     roomId: string,
     releaseHash: string,
     gmAuthToken: string,
-    seatSetup?: OnlineRoomSeatSetupRequestV1,
   ): Promise<{
     room: AuthoritativeOnlineRoomV1
     gm: Awaited<ReturnType<typeof AuthoritativeOnlineRoomV1.create>>['gm']
@@ -372,7 +352,7 @@ export class HostedFormalTtrpgRoomRegistryV1 implements OnlineRoomAuthorityRegis
       fail('request_conflict', 'roomId 已由其他发布或创建请求占用')
     }
     try {
-      const resumed = await room.resumeGmWithCredential(gmAuthToken, seatSetup)
+      const resumed = await room.resumeGmWithCredential(gmAuthToken)
       return { room, gm: { member: resumed.member, authToken: resumed.authToken } }
     } catch (error) {
       if (error instanceof OnlineRoomAuthorityError && error.code === 'unauthorized') {

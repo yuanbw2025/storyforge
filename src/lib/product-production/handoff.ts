@@ -24,9 +24,3 @@ export function parseProductProductionHandoffV1(value: unknown): ProductProducti
     worldReleaseId: Number(row.worldReleaseId), worldContentHash: row.worldContentHash,
   }
 }
-
-export function worldProductionHandoffPathV1(handoff: ProductProductionHandoffV1): string {
-  const page = handoff.productType === 'ttrpg' ? 'ttrpg/source' : handoff.productType === 'avg' ? 'avg/source'
-    : handoff.productType === 'text-open-world' ? 'openworld/runtime' : 'adventure/runtime'
-  return `/${page}?worldHandoff=${encodeURIComponent(JSON.stringify(handoff))}`
-}

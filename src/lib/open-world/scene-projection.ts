@@ -105,18 +105,6 @@ export type TextOpenWorldSceneProjectionV1 =
       ambientActionKeys: string[]
     }
 
-export function selectTextOpenWorldSceneActionsV1(
-  projection: TextOpenWorldSceneProjectionV1,
-  availableActions: readonly TextOpenWorldActionAvailabilityV1[],
-  scenes: readonly TextOpenWorldProjectedSceneV1[] = projection.scenes,
-) {
-  if (projection.status === 'unsupported') return availableActions.filter(isTextOpenWorldSceneSurfaceActionV1)
-  const byKey = new Map(availableActions.map(action => [action.action.key, action]))
-  const ambient = projection.ambientActionKeys.flatMap(key => byKey.get(key) ?? []).filter(isTextOpenWorldSceneSurfaceActionV1)
-  const authored = scenes.flatMap(scene => scene.actionKeys.flatMap(key => byKey.get(key) ?? []))
-  return [...new Map([...authored, ...ambient].map(action => [action.action.key, action])).values()]
-}
-
 function projectActor(actor: TextOpenWorldProjectedActorV1 | undefined): TextOpenWorldProjectedSceneActorV1 | null {
   return actor ? {
     key: actor.key,

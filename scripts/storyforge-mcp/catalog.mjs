@@ -548,11 +548,10 @@ const workshopPluginVersion = z.string().max(80).regex(/^(0|[1-9]\d*)\.(0|[1-9]\
 const extensionOwner = z.enum(['work', 'world'])
 const extensionPackage = { packageId: id, digest: hash }
 const extensionContributionId = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/)
-const extensionPublicationInput = { profileId: id, expectedProfileRevision: id, selection: z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('world-semantics'), semanticId: extensionContributionId,
-    recordKeys: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,100}$/)).min(1).max(100) }),
-  z.strictObject({ kind: z.literal('rule-pack'), ruleId: extensionContributionId }),
-]) }
+const extensionPublicationInput = { profileId: id, expectedProfileRevision: id, selection: z.strictObject({
+  kind: z.literal('world-semantics'), semanticId: extensionContributionId,
+  recordKeys: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,100}$/)).min(1).max(100),
+}) }
 const adaptationSelection = z.discriminatedUnion('mode', [
   z.strictObject({ mode: z.literal('entire-work') }),
   z.strictObject({ mode: z.literal('chapters'), chapterIds: z.array(id).min(1).max(1_000) }),
@@ -739,15 +738,15 @@ const registry = Object.freeze({
       z.strictObject({ kind: z.literal('edit'), draft: z.string() }), z.strictObject({ kind: z.literal('adopt'), authorText: z.string().optional() }),
       z.strictObject({ kind: z.literal('discard') }), z.strictObject({ kind: z.literal('stop') }),
     ]) }),
-  storyforge_extension_publication_preview: tool(workspace, 'Preview a Workshop world semantic contribution or tabletop rule pack',
-    'Use an enabled contribution from extension_scope. Preview the exact selected record revisions or validated rule identity without applying it.',
+  storyforge_extension_publication_preview: tool(workspace, 'Preview a Workshop world semantic contribution',
+    'Use an enabled contribution in the authorized World and preview the exact selected record revisions.',
     extensionPublicationInput, { readOnlyHint: true }),
-  storyforge_extension_publication_apply: tool(author, 'Import a reviewed Workshop contribution into its native owner',
-    'Ask the author to import the reviewed fields into the editable World or add a validated rule pack to the current tabletop Work library.',
+  storyforge_extension_publication_apply: tool(author, 'Import a reviewed Workshop contribution into its World',
+    'Ask the author to import the reviewed fields into the editable World.',
     { requestKey, ...extensionPublicationInput, expectedPreviewHash: hash }),
-  storyforge_extension_publication_read: tool(author, 'Read the persisted canon or rule pack from a Workshop import',
-    'After author confirmation, return the currently saved native records or exact rule JSON from an authorized prior publication operation.',
-    { requestKey, owner: extensionOwner, publicationOperationId: opId }, { readOnlyHint: true }),
+  storyforge_extension_publication_read: tool(author, 'Read the persisted canon from a Workshop import',
+    'After author confirmation, return the currently saved World records from an authorized prior publication operation.',
+    { requestKey, owner: z.literal('world'), publicationOperationId: opId }, { readOnlyHint: true }),
   storyforge_extension_open: tool(author, 'Open the authorized Workshop scope',
     'Ask the author to open the native installed, workbench, external tool history, or AI task history page for the granted Work or World.',
     { requestKey, owner: extensionOwner, page: z.enum(['installed', 'workbench', 'tools', 'ai']) }),

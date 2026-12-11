@@ -2,11 +2,10 @@ import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
-import { installExtensionRulePack, previewExtensionRulePack, previewWorldSemantics, publishWorldSemantics } from '../extensions/publication'
+import { previewWorldSemantics, publishWorldSemantics } from '../extensions/publication'
 import { matchesExtensionScope } from '../extensions/store'
-import type { ExtensionOwner, ExtensionReviewRequest, ExtensionScope, ExtensionScopeActionReceiptV1 } from '../extensions/types'
+import type { ExtensionReviewRequest, ExtensionScope, ExtensionScopeActionReceiptV1 } from '../extensions/types'
 import { safeStartup } from '../extensions/workshop-preferences'
-import { readTtrpgRulePackVersionedV1 } from '../ttrpg/rule-pack-library'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -16,7 +15,7 @@ import { extensionActorKey, requireWorkshopWorkspace, resolveAuthorizedScope } f
 type Preview = McpToolArguments['storyforge_extension_publication_preview']
 type Apply = McpToolArguments['storyforge_extension_publication_apply']
 type Read = McpToolArguments['storyforge_extension_publication_read']
-type Publication = NonNullable<ExtensionScopeActionReceiptV1['publication']>
+type WorldEffect = Extract<NonNullable<ExtensionScopeActionReceiptV1['publication']>['effect'], { kind: 'world-semantics' }>
 const receipts = db.extensionScopeActionReceipts
 
 function changedPublication() {
@@ -24,48 +23,40 @@ function changedPublication() {
 }
 
 async function publicationScopeTitle(scope: ExtensionScope) {
-  const target = scope.worldId !== null ? await db.worlds.get(scope.worldId) : await db.works.get(scope.workId!)
-  if (!target) throw mcpUnavailable()
-  return 'title' in target ? target.title : target.name
+  if (scope.worldId === null) throw mcpUnavailable()
+  const world = await db.worlds.get(scope.worldId)
+  if (!world) throw mcpUnavailable()
+  return world.name
 }
 
 async function capturePublication(auth: McpAuthorization, input: Preview) {
   const { selection } = input
-  const owner: ExtensionOwner = selection.kind === 'world-semantics' ? 'world' : 'work'
-  const { scope, workspaceUid } = await resolveAuthorizedScope(auth, owner)
+  const { scope, workspaceUid } = await resolveAuthorizedScope(auth, 'world')
   const profile = await db.extensionProfiles.get(input.profileId)
   if (!profile || !matchesExtensionScope(scope, profile)) throw mcpUnavailable()
   if (!profile.enabled || profile.revision !== input.expectedProfileRevision || safeStartup()) throw changedPublication()
   const request: ExtensionReviewRequest = { scope, profileId: input.profileId, pluginId: profile.pluginId,
     digest: profile.digest, instruction: '', ...selection }
-  const native = await (selection.kind === 'world-semantics'
-    ? previewWorldSemantics(request).then(value => ({ kind: 'world-semantics' as const, value }))
-    : previewExtensionRulePack(request).then(value => ({ kind: 'rule-pack' as const, value })))
+  const native = await previewWorldSemantics(request)
     .catch(() => { throw new McpActionError('invalid_input', 'The selected native Workshop contribution could not be previewed.') })
-  if (native.value.profile.revision !== profile.revision || !matchesExtensionScope(scope, native.value.profile)) throw changedPublication()
+  if (native.profile.revision !== profile.revision || !matchesExtensionScope(scope, native.profile)) throw changedPublication()
   const scopeTitle = await publicationScopeTitle(scope)
-  const previewHash = await hashCanonicalValue({ scope, workspaceUid, scopeTitle, selection, profile, nativeHash: native.value.hash })
+  const previewHash = await hashCanonicalValue({ scope, workspaceUid, scopeTitle, selection, profile, nativeHash: native.hash })
   await assertWorkspaceCommitAuthority(auth)
   requireWorkshopWorkspace(auth)
   if (safeStartup()) throw changedPublication()
-  return { scope, workspaceUid, scopeTitle, owner, request, native, previewHash, profile }
+  return { scope, workspaceUid, scopeTitle, request, native, previewHash, profile }
 }
 
 type Captured = Awaited<ReturnType<typeof capturePublication>>
 
 function describePublication(captured: Captured) {
   const { profile, native, previewHash, scope, scopeTitle } = captured
-  const common = { scope, scopeTitle, previewHash, pluginId: profile.pluginId, version: profile.version,
-    packageDigest: profile.digest, profileRevision: profile.revision, generation: profile.generation }
-  if (native.kind === 'world-semantics') {
-    const { spec, entries } = native.value
-    return { ...common, kind: native.kind, contributionId: spec.id, domain: spec.domain,
-      recordCount: entries.length, sourceRecords: entries.map(({ key, revision }) => ({ key, revision })), fields: spec.fields }
-  }
-  const { rulePack, hash } = native.value
-  return { ...common, kind: native.kind, contributionId: captured.request.ruleId!,
-    title: rulePack.title, ruleSystemId: rulePack.ruleSystemId, ruleSystemVersion: rulePack.ruleSystemVersion,
-    actionCount: rulePack.actions.length, attribution: rulePack.license.attribution, contentHash: hash }
+  const { spec, entries } = native
+  return { scope, scopeTitle, previewHash, pluginId: profile.pluginId, version: profile.version,
+    packageDigest: profile.digest, profileRevision: profile.revision, generation: profile.generation,
+    kind: 'world-semantics' as const, contributionId: spec.id, domain: spec.domain,
+    recordCount: entries.length, sourceRecords: entries.map(({ key, revision }) => ({ key, revision })), fields: spec.fields }
 }
 
 export async function previewMcpExtensionPublication(auth: McpAuthorization, input: Preview) {
@@ -76,25 +67,20 @@ export async function prepareMcpExtensionPublication(auth: McpAuthorization, inp
   requireWorkshopWorkspace(auth, true)
   const captured = await capturePublication(auth, input)
   if (captured.previewHash !== input.expectedPreviewHash) throw changedPublication()
-  const summary = describePublication(captured)
-  if (captured.native.kind === 'world-semantics' && summary.kind === 'world-semantics') {
-    return { ...summary, entries: captured.native.value.entries }
-  }
-  if (summary.kind !== 'rule-pack') throw changedPublication()
-  return summary
+  return { ...describePublication(captured), entries: captured.native.entries }
 }
 
 export type McpExtensionPublicationPreview = Awaited<ReturnType<typeof prepareMcpExtensionPublication>>
 
-export async function readMcpExtensionPublicationReceipt(auth: McpAuthorization, owner: ExtensionOwner, operationId: string) {
-  const { scope, workspaceUid } = await resolveAuthorizedScope(auth, owner)
+export async function readMcpExtensionPublicationReceipt(auth: McpAuthorization, operationId: string) {
+  const { scope, workspaceUid } = await resolveAuthorizedScope(auth, 'world')
   const actorKey = await extensionActorKey()
   const receipt = await receipts.where('operationId').equals(operationId).first()
   await assertWorkspaceCommitAuthority(auth)
   requireWorkshopWorkspace(auth, true)
-  if (!receipt?.publication || receipt.expiresAt <= Date.now() || receipt.workspaceUid !== workspaceUid || receipt.actorKey !== actorKey
-    || !matchesExtensionScope(scope, receipt)) return undefined
-  return { scope, ...receipt.publication, committedAt: receipt.committedAt }
+  if (receipt?.publication?.effect.kind !== 'world-semantics' || receipt.expiresAt <= Date.now()
+    || receipt.workspaceUid !== workspaceUid || receipt.actorKey !== actorKey || !matchesExtensionScope(scope, receipt)) return undefined
+  return { scope, ...receipt.publication, effect: receipt.publication.effect, committedAt: receipt.committedAt }
 }
 
 export async function applyMcpExtensionPublication(auth: McpAuthorization, input: Apply, approved: McpExtensionPublicationPreview,
@@ -102,12 +88,12 @@ export async function applyMcpExtensionPublication(auth: McpAuthorization, input
   requireWorkshopWorkspace(auth, true)
   const captured = await capturePublication(auth, input)
   if (captured.previewHash !== approved.previewHash || captured.previewHash !== input.expectedPreviewHash) throw changedPublication()
-  const { scope, workspaceUid, owner, request, native, profile, previewHash } = captured
+  const { scope, workspaceUid, request, native, profile, previewHash } = captured
   const actorKey = await extensionActorKey()
-  const contributionId = native.kind === 'world-semantics' ? native.value.spec.id : request.ruleId!
+  const contributionId = native.spec.id
   const assertAuthority = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)
-    const currentScope = await resolveAuthorizedScope(auth, owner, transaction)
+    const currentScope = await resolveAuthorizedScope(auth, 'world', transaction)
     requireWorkshopWorkspace(auth, true)
     const current = await db.extensionProfiles.get(input.profileId)
     if (!current || !current.enabled || safeStartup() || !matchesExtensionScope(scope, currentScope.scope)
@@ -115,7 +101,7 @@ export async function applyMcpExtensionPublication(auth: McpAuthorization, input
       || current.revision !== profile.revision || current.generation !== profile.generation
       || await publicationScopeTitle(currentScope.scope) !== captured.scopeTitle) throw changedPublication()
   }
-  const record = async (effect: Publication['effect'], changed: boolean, publishedHash: string, transaction: Transaction) => {
+  const record = async (effect: WorldEffect, changed: boolean, publishedHash: string, transaction: Transaction) => {
     await assertWorkspaceCommitAuthority(auth, transaction)
     requireWorkshopWorkspace(auth, true)
     if (safeStartup()) throw changedPublication()
@@ -126,40 +112,25 @@ export async function applyMcpExtensionPublication(auth: McpAuthorization, input
         changed, publishedHash, effect } })
     requireWorkshopWorkspace(auth, true)
   }
-  if (native.kind === 'world-semantics') {
-    await publishWorldSemantics(request, native.value.hash, { tables: [receipts], assertCurrent: assertAuthority,
-      async record({ category, entries, changed }, transaction) {
-        const publishedHash = await Dexie.waitFor(hashCanonicalValue({ category, entries }))
-        await record({ kind: 'world-semantics', categoryId: category.id!,
-          entries: entries.map(row => ({ id: row.id!, name: row.name, sourceContentHash: row.sourceContentHash! })) }, changed, publishedHash, transaction)
-      },
-    })
-  } else {
-    await installExtensionRulePack(request, native.value.hash, { tables: [receipts], assertCurrent: assertAuthority,
-      async record({ record: rule, changed }, transaction) {
-        await record({ kind: 'rule-pack', rulePackId: rule.id!, ruleSystemId: rule.ruleSystemId, ruleSystemVersion: rule.ruleSystemVersion },
-          changed, rule.contentHash, transaction)
-      },
-    })
-  }
-  const proof = await readMcpExtensionPublicationReceipt(auth, owner, operation.id)
+  await publishWorldSemantics(request, native.hash, { tables: [receipts], assertCurrent: assertAuthority,
+    async record({ category, entries, changed }, transaction) {
+      const publishedHash = await Dexie.waitFor(hashCanonicalValue({ category, entries }))
+      await record({ kind: 'world-semantics', categoryId: category.id!,
+        entries: entries.map(row => ({ id: row.id!, name: row.name, sourceContentHash: row.sourceContentHash! })) }, changed, publishedHash, transaction)
+    },
+  })
+  const proof = await readMcpExtensionPublicationReceipt(auth, operation.id)
   if (!proof) throw new Error('The persisted native Workshop contribution could not be verified.')
   return proof
 }
 
 async function readPublishedContent(auth: McpAuthorization, input: Read) {
-  const proof = await readMcpExtensionPublicationReceipt(auth, input.owner, input.publicationOperationId)
+  const proof = await readMcpExtensionPublicationReceipt(auth, input.publicationOperationId)
   const workspace = requireWorkshopWorkspace(auth, true)
   if (!proof) throw mcpUnavailable()
   const { effect } = proof
   const { projectId, worldId, workId } = workspace
   const scope = { projectId, worldId, workId }
-  if (effect.kind === 'rule-pack') {
-    const { record } = await readTtrpgRulePackVersionedV1({ scope, rulePackId: effect.rulePackId }).catch(() => { throw mcpUnavailable() })
-    if (record.ruleSystemId !== effect.ruleSystemId || record.ruleSystemVersion !== effect.ruleSystemVersion) throw mcpUnavailable()
-    await assertWorkspaceCommitAuthority(auth)
-    return { proof, text: record.rulePackJson, contentHash: record.contentHash, filename: `storyforge-rule-pack-${record.id}.json` }
-  }
   return db.transaction('r', scopeTransactionTables(db.codexCategories, db.codexEntries), async transaction => {
     const category = await db.codexCategories.get(effect.categoryId)
     if (!category || !await assertRecordInScope(scope, 'codexCategories', category, { owner: 'world' })) throw mcpUnavailable()

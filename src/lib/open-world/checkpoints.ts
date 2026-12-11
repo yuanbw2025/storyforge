@@ -1,4 +1,3 @@
-import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import {
@@ -20,14 +19,9 @@ import type {
 } from '../types'
 import { replayTextOpenWorldEventProtocolV1 } from './event-contract'
 import { parseTextOpenWorldModulesV1 } from './modules'
-import { scopeTransactionTables } from '../workspace/scope'
 
 function fail(message: string): never { throw new Error(`[text-open-world-checkpoint] ${message}`) }
-async function sha256Text(value: string): Promise<string> {
-  const digest = crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
-  const bytes = new Uint8Array(Dexie.currentTransaction ? await Dexie.waitFor(digest) : await digest)
-  return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('')
-}
+async function sha256Text(value: string): Promise<string> { const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))); return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('') }
 async function eventsFor(session: ProductRuntimeSession, throughSequence = Number.MAX_SAFE_INTEGER): Promise<ProductRuntimeEvent[]> {
   const events = await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence')
   for (const event of events) if (event.projectId !== session.projectId || (event.worldGroupId ?? null) !== (session.worldGroupId ?? null)) fail(`事件${event.sequence}作用域与Session不一致`)
@@ -88,57 +82,21 @@ export async function inspectTextOpenWorldRuntimeHeadV1(sessionId: number): Prom
   return { ...base, code: 'valid', detail: 'runtime head序号、Hash和事件重放结果一致。', repairable: false }
 }
 
-export interface TextOpenWorldRuntimeHeadRepairAuthorityV1 {
-  operationId: string
-  signal: AbortSignal
-  expectedSequence: number
-  expectedStateHash: string
-  assertCurrent: (session: ProductRuntimeSession, transaction: Transaction) => Promise<void>
-}
-
-export async function writeTextOpenWorldVerifiedRuntimeHeadV1(
-  session: ProductRuntimeSession,
-  evidence: { events: ProductRuntimeEvent[]; sequence: number; stateJson: string; stateHash: string },
-  authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1,
-): Promise<void> {
-  if (authority && (authority.expectedSequence !== evidence.sequence || authority.expectedStateHash !== evidence.stateHash)) {
-    fail('规范事件结果在修复前已变化，请重试')
-  }
-  const tables = [db.productRuntimeSessions, db.productRuntimeEvents]
-  await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async transaction => {
-    const current = await db.productRuntimeSessions.get(session.id!)
-    if (!current || current.projectId !== session.projectId || current.worldId !== session.worldId ||
-      current.workId !== session.workId || current.worldGroupId !== session.worldGroupId ||
-      current.kind !== session.kind || current.status !== session.status || current.seed !== session.seed ||
-      current.productBuildId !== session.productBuildId || current.productReleaseId !== session.productReleaseId ||
-      current.runtimeSourceHash !== session.runtimeSourceHash || current.initialStateJson !== session.initialStateJson ||
-      current.runtimeHeadSequence !== session.runtimeHeadSequence || current.runtimeHeadStateHash !== session.runtimeHeadStateHash ||
-      current.runtimeHeadStateJson !== session.runtimeHeadStateJson) fail('Session在修复期间已变化，请重试')
-    const latest = await eventsFor(current)
-    if (JSON.stringify(latest) !== JSON.stringify(evidence.events)) fail('Session事件在修复期间已变化，请重试')
-    const abort = () => transaction.abort()
-    authority?.signal.addEventListener('abort', abort, { once: true })
-    try {
-      await authority?.assertCurrent(current, transaction)
-      await updateProductRuntimeSessionHeadV1({
-        sessionId: session.id!, sequence: evidence.sequence, stateJson: evidence.stateJson,
-        stateHash: evidence.stateHash, updatedAt: Date.now(),
-        repair: authority && { operationId: authority.operationId, sequence: evidence.sequence, stateHash: evidence.stateHash },
-      })
-      await authority?.assertCurrent(current, transaction)
-    } finally {
-      authority?.signal.removeEventListener('abort', abort)
-    }
-  })
-}
-
-export async function repairTextOpenWorldRuntimeHeadV1(
-  sessionId: number,
-  authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1,
-): Promise<TextOpenWorldRuntimeHeadInspectionV1> {
+export async function repairTextOpenWorldRuntimeHeadV1(sessionId: number): Promise<TextOpenWorldRuntimeHeadInspectionV1> {
   const session = await db.productRuntimeSessions.get(sessionId); if (!session) fail('Session不存在')
   const verified = await canonical(session)
-  await writeTextOpenWorldVerifiedRuntimeHeadV1(session, { ...verified, sequence: verified.state.lastSequence }, authority)
+  await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, async () => {
+    const current = await db.productRuntimeSessions.get(sessionId); if (!current) fail('Session在修复前已删除')
+    const latest = await db.productRuntimeEvents.where('sessionId').equals(sessionId).sortBy('sequence')
+    if ((latest[latest.length - 1]?.sequence ?? 0) !== verified.state.lastSequence) fail('Session在修复期间已变化，请重试')
+    await updateProductRuntimeSessionHeadV1({
+      sessionId,
+      sequence: verified.state.lastSequence,
+      stateJson: verified.stateJson,
+      stateHash: verified.stateHash,
+      updatedAt: Date.now(),
+    })
+  })
   return inspectTextOpenWorldRuntimeHeadV1(sessionId)
 }
 
@@ -277,12 +235,10 @@ export async function retryDefeatedTextOpenWorldCombatV1(input: {
 }
 
 /** Branches from a verified historical checkpoint; parent events remain untouched and the child begins at sequence zero. */
-export async function branchTextOpenWorldSessionFromCheckpointV1(input: { checkpointId: number; title: string; seed?: string },
-  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeSession> {
+export async function branchTextOpenWorldSessionFromCheckpointV1(input: { checkpointId: number; title: string; seed?: string }): Promise<ProductRuntimeSession> {
   const inspection = await inspectTextOpenWorldCheckpointV1(input.checkpointId)
   if (!inspection.valid || inspection.sessionId == null || inspection.throughSequence == null) fail(`检查点不可用于分支:${inspection.code}`)
-  const child = await branchProductRuntimeSession({ parentSessionId: inspection.sessionId, throughSequence: inspection.throughSequence,
-    title: input.title, seed: input.seed }, assertCommitAuthority)
+  const child = await branchProductRuntimeSession({ parentSessionId: inspection.sessionId, throughSequence: inspection.throughSequence, title: input.title, seed: input.seed })
   // The shared transaction verifies the frozen parent prefix and commits this
   // child's lineage atomically. Another page may append a valid parent suffix
   // after that commit; the global event count cannot attribute it to this fork.

@@ -4,13 +4,17 @@ import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '
 import type { ProductRuntimeEvent, ProductRuntimeSession, TextOpenWorldSessionProjectionV1, WorkspaceScope } from '../types'
 import { parseTextOpenWorldCommandEventPayloadV1 } from './command-contract'
 import { parseTextOpenWorldEffectsAppliedEventPayloadV1, replayTextOpenWorldEventProtocolV1 } from './event-contract'
-import { isTextOpenWorldExperienceFeedbackConfirmedV1, type TextOpenWorldExperienceFeedbackDraftV1 } from './experience-feedback-form'
 import { parseTextOpenWorldModulesV1 } from './modules'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from './runtime-api'
 import { readTextOpenWorldIntentObservationsV1 } from './runtime-intent'
 import { parseTextOpenWorldSessionProjectionV1 } from './session-projection'
 
-export { TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1, type TextOpenWorldFeedbackCategoryV1 } from './experience-feedback-form'
+export const TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1 = {
+  narrative: '叙事与节奏', quest: '任务与引导', balance: '战斗与成长',
+  map: '地图与旅行', 'free-input': '自由输入', repetition: '重复内容',
+  media: '画面与声音', accessibility: '界面与无障碍', 'save-recovery': '存档与恢复', other: '其他',
+} as const
+export type TextOpenWorldFeedbackCategoryV1 = keyof typeof TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1
 
 /** The current branch only: inherited state is not counted as newly played actions. */
 export async function projectTextOpenWorldExperienceV1(input: {
@@ -123,19 +127,16 @@ export async function readTextOpenWorldExperienceV1(input: { scope: WorkspaceSco
   return result
 }
 
-export async function createTextOpenWorldExperienceFeedbackV1(input: TextOpenWorldExperienceFeedbackDraftV1 & {
+export async function createTextOpenWorldExperienceFeedbackV1(input: {
   summary: Awaited<ReturnType<typeof readTextOpenWorldExperienceV1>>
-  sourceTextExcluded: true
+  category: TextOpenWorldFeedbackCategoryV1; note: string; sourceTextExcluded: true
 }) {
-  if (!isTextOpenWorldExperienceFeedbackConfirmedV1(input)) {
+  if (!Object.prototype.hasOwnProperty.call(TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1, input.category)
+    || input.sourceTextExcluded !== true || input.note.trim().length < 5 || input.note.length > 2000) {
     throw new Error('请选择问题分类，填写至少五字描述，并确认未包含原文或敏感信息')
   }
   const body = { schema: 'storyforge.text-open-world-player-feedback' as const, version: 1 as const,
     summary: input.summary, category: input.category, note: input.note.trim(),
     sourceTextExcluded: true as const, formalAcceptance: false as const, createdAt: Date.now() }
   return { ...body, feedbackHash: await hashProductProductionValueV2(body) }
-}
-
-export function textOpenWorldExperienceFeedbackFileV1(value: Awaited<ReturnType<typeof createTextOpenWorldExperienceFeedbackV1>>) {
-  return { content: JSON.stringify(value, null, 2), filename: `open-world-feedback-${value.feedbackHash.slice(0, 12)}.json` }
 }

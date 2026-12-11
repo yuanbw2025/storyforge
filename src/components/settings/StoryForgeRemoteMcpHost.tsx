@@ -9,7 +9,8 @@ export default function StoryForgeRemoteMcpHost({ children, accountOnly = false 
   const [context, setContext] = useState<McpSettingsContext | null>(null)
   const pending = useRef<McpAuthorizationRequest>(undefined)
   const open = useCallback(async (...request: McpAuthorizationRequest) => {
-    if (pending.current || !request[4]) return
+    const [, , pairing] = request
+    if (pending.current || !pairing) return
     pending.current = request
     setStarted(true)
   }, [])

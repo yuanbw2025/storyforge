@@ -2023,7 +2023,9 @@ export class McpApplication {
 
   private async findOperation(id: string) {
     const row = await readMcpReceipt(this.auth.scopeKey, id)
-    return row && isProjectMcpTool(row.name) ? row : undefined
+    if (!row || !isProjectMcpTool(row.name)) return undefined
+    if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner === 'work') return undefined
+    return row
   }
 
   private async readTransitionReceipt(command: Extract<ParsedMcpTool, { name: 'storyforge_operation_get' | 'storyforge_short_novel_expand' }>) {
@@ -2223,9 +2225,9 @@ export class McpApplication {
       if (row.state === 'running') return { state: 'needs_verification', operationId: row.id, message: 'No verified Workshop tool run was found.' }
       return result
     }
-    if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner && row.state !== 'awaiting_author') {
+    if (row.name === 'storyforge_extension_publication_apply' && row.nativeExtensionOwner === 'world' && row.state !== 'awaiting_author') {
       const { readMcpExtensionPublicationReceipt } = await import('./workshop-publication')
-      const actual = await readMcpExtensionPublicationReceipt(this.auth, row.nativeExtensionOwner, row.id)
+      const actual = await readMcpExtensionPublicationReceipt(this.auth, row.id)
       if (actual) return { state: actual.changed ? 'committed' : 'completed', operationId: row.id, result: actual }
       if (row.state === 'running' && !this.executing.has(row.id)) {
         return { state: 'needs_verification', operationId: row.id, message: 'No committed Workshop contribution was found.' }
@@ -5613,7 +5615,7 @@ export class McpApplication {
         || command.name === 'storyforge_extension_ai_change' || command.name === 'storyforge_extension_tool_start'
         ? { nativeExtensionOwner: command.args.owner } : {}),
       ...(command.name === 'storyforge_extension_publication_apply' ? {
-        nativeExtensionOwner: command.args.selection.kind === 'world-semantics' ? 'world' as const : 'work' as const,
+        nativeExtensionOwner: 'world' as const,
       } : {}),
       ...(pending.workshopWorkflow ? { nativeExtensionWorkflow: true as const } : {}),
       ...(file?.kind === 'workshop-package' ? { nativeWorkshopInstall: [{

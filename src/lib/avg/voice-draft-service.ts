@@ -3,48 +3,12 @@ import type { WorkspaceScope } from '../types'
 import { scopeTransactionTables } from '../workspace/scope'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from './author-workspace-contract'
-import { readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from './draft-service'
+import { readAvgDraftV1 } from './draft-service'
 import { saveAvgAuthorWorkspaceV1 } from './editor-service'
-import { prepareAvgVoiceDraftV1, readAvgVoiceDraftV1, validateAvgVoiceDraftSourcesV1, type AvgVoiceDraftLineV1 } from './voice-draft-contract'
+import { prepareAvgVoiceDraftV1, readAvgVoiceDraftV1, validateAvgVoiceDraftSourcesV1 } from './voice-draft-contract'
 import { assertAvgMediaProductionDraftEditableV1 } from './production-draft-editability'
 import { assertAvgVoiceProcessingDraft } from './voice-processing-draft-contract'
 import type { AvgAudioProductionProcessingPlan } from './audio-production-contract'
-import { readConfiguredAvgVoiceDraftRouteV1 } from './media-capability'
-import { avgLocalVoiceProtocolV1 } from './voice-local-profile'
-import { hashAvgSpeechProtocolV1, parseAvgSpeechProtocolV1 } from './voice-request-contract'
-
-export type AvgVoiceDraftProfileV1 = { kind: 'local' } | {
-  kind: 'compatible'; model: string; maximumInputCharacters: number; supportsInstructions: boolean
-  maximumInstructionsCharacters: number; speedRange: { minimum: number; maximum: number } | null
-}
-
-export type AvgVoiceDraftSelectionV1 = AvgVoiceDraftLineV1 & {
-  voiceId: string; rightsDeclaration: string; rightsReference: string; presetRevision: number
-}
-
-export async function buildAvgVoiceDraftInputV1(projectId: number, profile: AvgVoiceDraftProfileV1, rows: AvgVoiceDraftSelectionV1[]) {
-  const protocol = profile.kind === 'local' ? await avgLocalVoiceProtocolV1() : parseAvgSpeechProtocolV1({
-    schema: 'storyforge.avg.speech-protocol', version: 1, adapterId: 'storyforge.avg.compatible-speech.v1', provider: 'agnes',
-    model: profile.model, ...await readConfiguredAvgVoiceDraftRouteV1({ projectId, model: profile.model }),
-    voices: [...new Set(rows.map(row => row.voiceId))].map(voiceId => ({ voiceId, locales: ['zh-CN'] })), outputFormat: 'wav',
-    maximumInputCharacters: profile.maximumInputCharacters, supportsInstructions: profile.supportsInstructions,
-    maximumInstructionsCharacters: profile.supportsInstructions ? profile.maximumInstructionsCharacters : 0, speedRange: profile.speedRange,
-  })
-  const capabilityHash = await hashAvgSpeechProtocolV1(protocol)
-  const presets = new Map<string, Parameters<typeof prepareAvgVoiceDraftV1>[0]['presets'][number]>()
-  for (const row of rows) {
-    const preset = { presetKey: row.presetKey, revision: row.presetRevision, adapterId: protocol.adapterId, provider: protocol.provider,
-      model: protocol.model, voiceId: row.voiceId, locale: 'zh-CN' as const, endpointRouteHash: protocol.endpointRouteHash, capabilityHash,
-      rights: { basis: 'provider-preset' as const, declaration: row.rightsDeclaration, reference: row.rightsReference } }
-    const existing = presets.get(preset.presetKey)
-    if (existing && canonicalProductProductionJsonV2(existing) !== canonicalProductProductionJsonV2(preset)) {
-      throw new Error('[avg-voice] 同一个音色预设不能绑定不同音色、权利或修订')
-    }
-    presets.set(preset.presetKey, preset)
-  }
-  const lines = rows.map(({ voiceId: _voiceId, rightsDeclaration: _declaration, rightsReference: _reference, presetRevision: _revision, ...line }) => line)
-  return { protocol, presets: [...presets.values()], lines }
-}
 
 /** Must run inside the final draft write transaction after expensive, DB-free
  * protocol/source compilation. Active starts cannot be raced by a late save.
@@ -67,7 +31,7 @@ function assertUnconsumed(workspace: AvgAuthorWorkspaceV1) {
  */
 export async function saveAvgVoiceProductionDraftV1(input: {
   scope: WorkspaceScope; expectedDraftRevision: number
-} & Omit<Parameters<typeof prepareAvgVoiceDraftV1>[0], 'workspace'>, authority?: AvgDraftCommitAuthorityV1) {
+} & Omit<Parameters<typeof prepareAvgVoiceDraftV1>[0], 'workspace'>) {
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg-voice] 已保存脚本或配音草稿已变化，请刷新后继续')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
@@ -76,16 +40,16 @@ export async function saveAvgVoiceProductionDraftV1(input: {
   const same = canonicalProductProductionJsonV2(workspace.voiceProduction ?? null) === canonicalProductProductionJsonV2(packet)
   if (workspace.voiceLocalRepair && !same) throw new Error('[avg-voice-repair] 局部音量返修不能改成重录请求，请先明确撤销返修要求')
   if (!same) assertUnconsumed(workspace)
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const current = await readAvgDraftV1(input.scope)
     if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new Error('[avg-voice] 配音保存期间编辑版本已变化')
     await assertEditable(input.scope, current)
-    return same ? current : saveAvgAuthorWorkspaceV1(input.scope, current.revision, { ...workspace, voiceProduction: packet }, authority)
+    return same ? current : saveAvgAuthorWorkspaceV1(input.scope, current.revision, { ...workspace, voiceProduction: packet })
   })
 }
 
-export async function clearAvgVoiceProductionDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }, authority?: AvgDraftCommitAuthorityV1) {
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
+export async function clearAvgVoiceProductionDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }) {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const draft = await readAvgDraftV1(input.scope)
     if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg-voice] 配音草稿已变化')
     await assertEditable(input.scope, draft)
@@ -95,33 +59,28 @@ export async function clearAvgVoiceProductionDraftV1(input: { scope: WorkspaceSc
     delete workspace.voiceProduction
     delete workspace.voiceProcessing
     delete workspace.voiceLocalRepair
-    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, workspace, authority)
+    return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, workspace)
   })
-}
-
-export async function prepareAvgVoiceProcessingDraftV1(plan: unknown, workspace: AvgAuthorWorkspaceV1) {
-  if (plan === null) return null
-  if (!workspace.voiceProduction) throw new Error('[avg-voice-process] 请先保存逐句配音需求')
-  const voice = await validateAvgVoiceDraftSourcesV1(workspace.voiceProduction, workspace)
-  return assertAvgVoiceProcessingDraft(plan, voice.voice.batch.requirements)
 }
 
 /** The same Work draft/CAS as voice requirements. No audio is generated or adopted. */
 export async function saveAvgVoiceProcessingDraftV1(input: {
   scope: WorkspaceScope; expectedDraftRevision: number; plan: AvgAudioProductionProcessingPlan | null
-}, authority?: AvgDraftCommitAuthorityV1) {
+}) {
   const draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision) throw new Error('[avg-voice-process] 配音或音量草稿已变化，请刷新后继续')
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
-  const plan = await prepareAvgVoiceProcessingDraftV1(input.plan, workspace)
+  if (input.plan !== null && !workspace.voiceProduction) throw new Error('[avg-voice-process] 请先保存逐句配音需求')
+  const voice = input.plan !== null ? await validateAvgVoiceDraftSourcesV1(workspace.voiceProduction, workspace) : null
+  const plan = voice ? assertAvgVoiceProcessingDraft(input.plan, voice.voice.batch.requirements) : null
   const same = canonicalProductProductionJsonV2(workspace.voiceProcessing ?? null) === canonicalProductProductionJsonV2(plan)
   if (!same) assertUnconsumed(workspace)
   if (plan) workspace.voiceProcessing = plan
   else delete workspace.voiceProcessing
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const current = await readAvgDraftV1(input.scope)
     if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new Error('[avg-voice-process] 保存音量要求期间草稿已变化')
     await assertEditable(input.scope, current)
-    return same ? current : saveAvgAuthorWorkspaceV1(input.scope, current.revision, workspace, authority)
+    return same ? current : saveAvgAuthorWorkspaceV1(input.scope, current.revision, workspace)
   })
 }

@@ -17,7 +17,7 @@ import {
   type DeleteImportedProductReleaseResultV1,
 } from '../../lib/product-platform/distribution-bundle'
 import { useDialog } from '../shared/Dialog'
-import { exportAdventureWebPackageFromBrowserV1, type createAdventureWebZipV1 } from '../../lib/adventure/web-package'
+import { createAdventureWebZipV1 } from '../../lib/adventure/web-package'
 
 export interface TextAdventurePackagePanelProps {
   scope: WorkspaceScope
@@ -92,7 +92,9 @@ export default function TextAdventurePackagePanel(props: TextAdventurePackagePan
         candidatePackageHash: candidate.candidatePackageHash,
       })
       if (web) {
-        const result = await exportAdventureWebPackageFromBrowserV1({ candidate, createZip: props.exportWebZip })
+        const response = await fetch(`${import.meta.env.BASE_URL}player/adventure-player-template.zip`, { cache: 'no-store' })
+        if (!response.ok) throw new Error('独立播放器模板尚未构建，请先构建项目后再导出。')
+        const result = await (props.exportWebZip ?? createAdventureWebZipV1)({ candidate, template: await response.arrayBuffer() })
         blob = result.blob
         filename = result.filename
       }

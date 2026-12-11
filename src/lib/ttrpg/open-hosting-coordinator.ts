@@ -3,12 +3,11 @@ import { readTtrpgOpenModelCallRunsV1 } from './open-model-call-evidence'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { TTRPG_OPEN_MODEL_PURPOSES_V1 } from './open-model-purpose-contract'
 /** One explicit, bounded hosting continuation. Durable owners remain the only state machine. */
-import type { AIConfig, ProductRuntimeSession, WorkspaceScope } from '../types'
+import type { AIConfig, WorkspaceScope } from '../types'
 import type { TtrpgOpenSourceRefV1 } from './open-coordination'
 import { assertInstanceBinding } from '../product/runtime-instances'
 import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
 import { isTtrpgRuntimeContentV2 } from './content-version'
-import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../product/runtime-core'
 import { stableProductRuntimeJsonV1 as stable } from '../product/runtime-values'
 import { parseTtrpgRuntimeStateV2 } from './open-runtime-contract'
@@ -32,8 +31,6 @@ import { executeTtrpgOpenCompanionRequestV1, executeTtrpgOpenKpRequestV1,
 export interface TtrpgOpenHostingInputV1 {
   scope: WorkspaceScope; sessionId: number; viewerKey: string; epochKey: string; hostingDelegationRef: TtrpgOpenSourceRefV1
   aiConfig?: AIConfig; runAI?: Parameters<typeof executeTtrpgOpenCompanionRequestV1>[0]['runAI']; signal?: AbortSignal
-  authority?: { expectedHead: { sequence: number; stateHash: string }; assertCurrent: (session: ProductRuntimeSession) => Promise<void>;
-    assertDispatch: (purpose: 'companion' | 'kp') => Promise<void> }
 }
 export interface TtrpgOpenHostingResultV1 {
   status: 'handoff'
@@ -55,21 +52,9 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
   if (session.kind !== 'ttrpg' || source.runtimeSourceHash !== session.runtimeSourceHash || !content || !isTtrpgRuntimeContentV2(content)
     || !content.campaign.runtimePolicy.enabled) throw new Error('[ttrpg-hosting] 本冒险没有有效的冻结 AI 主持来源')
   const frozenContent = content
-  const authority = input.authority
-  if (authority) {
-    const head = await readProductRuntimeStateVersion(input.sessionId)
-    if (head.sequence !== authority.expectedHead.sequence || head.stateHash !== authority.expectedHead.stateHash) {
-      throw new TtrpgOpenReadConflictV1('确认继续主持后团局已变化，请重新读取')
-    }
-  }
-  const commit = authority && { assertCurrentCommit: authority.assertCurrent }
-  const dispatchAuthority = (purpose: 'companion' | 'kp') => authority && {
-    assertCurrentCommit: authority.assertCurrent, assertDispatchAuthority: () => authority.assertDispatch(purpose),
-  }
   try {
   for (let iteration = 0; iteration < 64; iteration++) {
     if (input.signal?.aborted) return handoff('stopped')
-    await authority?.assertCurrent(session)
     const state = await readProductRuntimeState(input.sessionId), runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun
     const epoch = run?.coordination.epochs.find(e => e.epochKey === input.epochKey)
     if (!runtime || !run || !runtime.authorization || !epoch || epoch.viewerKey !== input.viewerKey
@@ -101,8 +86,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
     if (pending) {
       if (pending.status === 'dispatched') return handoff('awaiting-result', { requestKey: pending.requestKey })
       if (!ownedCalls.includes(pending) || !['prose.ttrpg-open-companion', 'prose.ttrpg-open-kp'].includes(pending.skillId)) return handoff('needs-human', { requestKey: pending.requestKey })
-      const original = { ...readInput(pending), aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal,
-        ...dispatchAuthority(pending.skillId === 'prose.ttrpg-open-kp' ? 'kp' : 'companion') }
+      const original = { ...readInput(pending), aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal }
       if (pending.skillId === 'prose.ttrpg-open-kp') await executeTtrpgOpenKpRequestV1(original)
       else await executeTtrpgOpenCompanionRequestV1(original)
       continue
@@ -116,8 +100,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
       const original = readInput(outstanding), candidate = await recoverTtrpgOpenRuntimeCandidateV1(original)
       if (!candidate || !['ready', 'usable-with-warnings'].includes(candidate.artifact.status)) return handoff('candidate-review', { requestKey: outstanding.requestKey })
       if (input.signal?.aborted) return handoff('stopped')
-      const accepted = { ...await envelope(input.sessionId, 'candidate'), ...original, ...commit,
-        candidateHash: candidate.candidateHash, hostingDelegationRef: input.hostingDelegationRef }
+      const accepted = { ...await envelope(input.sessionId, 'candidate'), ...original, candidateHash: candidate.candidateHash, hostingDelegationRef: input.hostingDelegationRef }
       if (candidate.schema === 'storyforge.ttrpg-open-kp-candidate') {
         if (!operation || nextTtrpgOpenOperationStepV1(operation)?.kind !== 'narration') return handoff('needs-human', { requestKey: outstanding.requestKey })
         await acceptTtrpgOpenDelegatedKpNarrationV1({ ...accepted, operationKey: operation.operationKey, frozenPlanHash: operation.planHash,
@@ -131,7 +114,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
     }
     if (operation) {
       const operationInput = { sessionId: input.sessionId, operationKey: operation.operationKey, frozenPlanHash: operation.planHash,
-        viewerKey: input.viewerKey, hostingDelegationRef: input.hostingDelegationRef, ...commit }
+        viewerKey: input.viewerKey, hostingDelegationRef: input.hostingDelegationRef }
       if (operation.status === 'awaiting-approval') {
         const call = ownedCalls.find(c => c.runContractHash === operation.intentEvidence?.runContractHash)
         if (!call || stable(operation.intentEvidence?.hostingDelegationRef) !== stable(input.hostingDelegationRef)) return handoff('needs-human', { operationKey: operation.operationKey })
@@ -167,13 +150,12 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
       assertTtrpgOpenHostingRequestV1(fresh, { epochKey: input.epochKey, viewerKey: input.viewerKey,
         delegationRef: input.hostingDelegationRef, purpose: purpose === 'kp' ? 'kp-narration' : 'companion', actorKey,
         maximumCostUsd: epoch!.hostingDelegation!.maximumCostUsdPerCall })
-      await authority?.assertDispatch(purpose)
       if (input.signal?.aborted) return handoff('stopped')
       const request = { ...await envelope(input.sessionId, purpose), scope: input.scope, viewerKey: input.viewerKey,
         rawInput: '只依据自己本轮实际已知资料，提出一次协作行动。', maximumOutputTokens: Math.min(frozenContent.campaign.runtimePolicy.maximumOutputTokens,
           requireFixedBudgetValueV1(getAgentSkillV1(TTRPG_OPEN_MODEL_PURPOSES_V1[purpose === 'kp' ? 'kp-narration' : purpose].skillId).maxOutputTokens)),
         maximumCostUsd: epoch!.hostingDelegation!.maximumCostUsdPerCall, hostingDelegationRef: input.hostingDelegationRef,
-        aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal, ...dispatchAuthority(purpose) }
+        aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal }
       if (purpose === 'kp') await generateTtrpgOpenKpCandidateV1(request)
       else await generateTtrpgOpenCompanionCandidateV1({ ...request, actorKey })
       return null

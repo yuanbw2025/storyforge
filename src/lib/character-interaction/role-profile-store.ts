@@ -4,7 +4,7 @@ import {adopt} from '../registry/adopt'
 import {canonicalStringify} from '../agent/run/hash'
 import {readOwnedRows, scopeTransactionTables} from '../workspace/scope'
 import type {WorkspaceScope} from '../types'
-import {readChatDraftV1, loadChatSourceProjectionV1, type ChatDraftCommitAuthorityV1} from './draft-service'
+import {readChatDraftV1, loadChatSourceProjectionV1} from './draft-service'
 import {parseChatAuthoringSettings, type ChatAuthoringDraftV1} from './authoring-contract'
 import {readChatSourceReviewContextV1, type ChatSourceReviewRequestV1} from './source-review-context'
 import {parseChatRoleProfileSetV1, prepareChatRoleProfileV1, validateChatRoleProfilesForSourceV1, type ChatRoleProfileSetV1} from './role-profile'
@@ -31,40 +31,32 @@ export async function prepareChatRoleProfileWriteV1(scopeInput: WorkspaceScope, 
 }
 
 /** Both manual and durable AI confirmation share the same source preparation and atomic write. */
-export async function confirmChatRoleProfileV1(scope: WorkspaceScope, request: ChatSourceReviewRequestV1, candidate: unknown,
-  authority?: ChatDraftCommitAuthorityV1) {
-  return commitChatRoleProfileWriteV1(await prepareChatRoleProfileWriteV1(scope, request, candidate), authority)
+export async function confirmChatRoleProfileV1(scope: WorkspaceScope, request: ChatSourceReviewRequestV1, candidate: unknown) {
+  return commitChatRoleProfileWriteV1(await prepareChatRoleProfileWriteV1(scope, request, candidate))
 }
-export async function commitChatRoleProfileWriteV1(input: Awaited<ReturnType<typeof prepareChatRoleProfileWriteV1>>, authority?: ChatDraftCommitAuthorityV1) {
-  return write(input.scope, input.expected, input.set, authority)
+export async function commitChatRoleProfileWriteV1(input: Awaited<ReturnType<typeof prepareChatRoleProfileWriteV1>>) {
+  return write(input.scope, input.expected, input.set)
 }
 
 /** Removing one obsolete interpretation does not discard other authored profiles. */
-export async function removeChatRoleProfileV1(scopeInput: WorkspaceScope, revision: number, actorKey: string, authority?: ChatDraftCommitAuthorityV1) {
+export async function removeChatRoleProfileV1(scopeInput: WorkspaceScope, revision: number, actorKey: string) {
   const scope = structuredClone(scopeInput), draft = await readChatDraftV1(scope)
   if (draft.revision !== revision) throw new Error('方案已变化，请刷新后再移除人物整理')
   const current = draft.roleProfilesJson === undefined ? undefined : parseChatRoleProfileSetV1(JSON.parse(draft.roleProfilesJson))
   if (!current?.profiles.some(row => row.actorKey === actorKey)) throw new Error('未找到该人物的已保存整理')
-  return write(scope, draft, {...current, profiles: current.profiles.filter(row => row.actorKey !== actorKey)}, authority)
+  return write(scope, draft, {...current, profiles: current.profiles.filter(row => row.actorKey !== actorKey)})
 }
 
-async function write(scope: WorkspaceScope, expected: ChatAuthoringDraftV1, set: ChatRoleProfileSetV1, authority?: ChatDraftCommitAuthorityV1) {
-  return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, ...(authority?.tables ?? [])), async transaction => {
+async function write(scope: WorkspaceScope, expected: ChatAuthoringDraftV1, set: ChatRoleProfileSetV1) {
+  return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), async () => {
     const current = await readChatDraftV1(scope)
     if (current.revision !== expected.revision || current.roleProfilesJson !== expected.roleProfilesJson
       || current.settingsJson !== expected.settingsJson || current.worldReleaseId !== expected.worldReleaseId) throw new Error('方案已变化，本次人物整理没有写入')
     assertCurrentProductEntryV1('upper.character-interaction')
-    await authority?.assertCurrent(transaction)
     const result = await adopt({projectId: scope.projectId, scope, target: 'chatAuthoringDrafts', recordId: current.id!, mode: 'replace', data: {roleProfilesJson: canonicalStringify(set)}})
     if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) throw new Error('人物整理采纳未完整完成')
     // Revision is system lifecycle state, never a model-writable field.
     await db.chatAuthoringDrafts.update(current.id!, {revision: current.revision + 1})
-    const saved = await readChatDraftV1(scope)
-    if (authority) {
-      const work = await db.works.get(scope.workId)
-      if (!work) throw new Error('人物整理所属作品已不存在')
-      await authority.record(saved, work.title, transaction)
-    }
-    return saved
+    return readChatDraftV1(scope)
   })
 }

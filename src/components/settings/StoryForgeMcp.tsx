@@ -2686,8 +2686,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')
             : approval.extensionTool ? EXTENSION_TOOL_BUTTONS[approval.extensionTool.kind][zh ? 'zh' : 'en']
             : approval.extensionAi ? EXTENSION_AI_BUTTONS[approval.extensionAi.kind][zh ? 'zh' : 'en']
-            : approval.extensionPublication ? (approval.extensionPublication.kind === 'world-semantics'
-              ? (zh ? '导入世界词条' : 'Import world entries') : (zh ? '导入跑团规则' : 'Import tabletop rules'))
+            : approval.extensionPublication ? (zh ? '导入世界词条' : 'Import world entries')
             : approval.extensionPublicationRead ? (zh ? '披露已保存内容' : 'Disclose saved content')
             : approval.workshopWorkflow ? (zh ? '创建可编辑节点流程' : 'Create editable node workflow')
             : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
@@ -2713,24 +2712,16 @@ function ExtensionPublicationApproval({ review, zh }: { review: NonNullable<McpA
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{review.pluginId} · v{review.version} · {review.contributionId}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
-    {review.kind === 'world-semantics' ? <>
-      <p>{zh ? '所选内容将写入可编辑的世界词条。' : 'The selected content will be copied into editable world entries.'}</p>
-      <div className="max-h-60 space-y-2 overflow-auto">
-        {review.entries.map(entry => <article key={entry.key} className="rounded border border-border p-2">
-          <p className="font-medium">{entry.name} · {zh ? '记录修订' : 'Record revision'} {entry.revision}</p>
-          <p className="whitespace-pre-wrap">{entry.summary}</p>
-          <p className="whitespace-pre-wrap">{entry.description}</p>
-          {Object.entries(entry.fields).filter(([key]) => key !== 'extensionSource').map(([key, value]) =>
-            <p key={key} className="whitespace-pre-wrap">{key} · {value}</p>)}
-        </article>)}
-      </div>
-    </> : <>
-      <p>{review.title} · {review.ruleSystemVersion} · {review.actionCount} {zh ? '种行动' : 'actions'}</p>
-      <p>{review.ruleSystemId} · {review.attribution}</p>
-      <p>SHA-256 · <code className="break-all">{review.contentHash}</code></p>
-      <p>{zh ? '规则将保存到当前跑团作品的规则库。制作时可选择这一版本。'
-        : 'The rules will be saved in this tabletop Work’s rule library. Select this version when configuring production.'}</p>
-    </>}
+    <p>{zh ? '所选内容将写入可编辑的世界词条。' : 'The selected content will be copied into editable world entries.'}</p>
+    <div className="max-h-60 space-y-2 overflow-auto">
+      {review.entries.map(entry => <article key={entry.key} className="rounded border border-border p-2">
+        <p className="font-medium">{entry.name} · {zh ? '记录修订' : 'Record revision'} {entry.revision}</p>
+        <p className="whitespace-pre-wrap">{entry.summary}</p>
+        <p className="whitespace-pre-wrap">{entry.description}</p>
+        {Object.entries(entry.fields).filter(([key]) => key !== 'extensionSource').map(([key, value]) =>
+          <p key={key} className="whitespace-pre-wrap">{key} · {value}</p>)}
+      </article>)}
+    </div>
   </div>
 }
 

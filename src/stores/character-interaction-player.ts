@@ -21,7 +21,7 @@ import {
 } from '../lib/character-interaction/harness'
 import {
   branchProductRuntimeSession,
-  applyChatFixedRelationshipActionV1,
+  changeInteractionRelationship,
   commitInteractionPlayerMessage,
   commitNarrativeChoice,
   createProductRuntimeCheckpoint,
@@ -433,9 +433,35 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     },
 
     applyFixedAction: async ruleKey => withBusy(async () => {
-      const base = await version()
-      await applyChatFixedRelationshipActionV1({ sessionId: base.id, commandId: commandId('interaction.fixed-relationship', base.id),
-        baseSequence: base.sequence, baseStateHash: base.stateHash, ruleKey })
+      const state = get().runtimeState.interaction
+      if (state?.chatNarrative) throw new Error('主动叙事通过实际对话产生关系后果，不支持固定加分行动。')
+      const rule = state?.activeScene?.relationshipRules.find(item => item.ruleKey === ruleKey)
+      if (!state?.activeScene || !rule) throw new Error('固定行动不在当前场景中。')
+      const messageBase = await version()
+      const message = await commitInteractionPlayerMessage({
+        sessionId: messageBase.id,
+        commandId: commandId('interaction.fixed-message', messageBase.id),
+        baseSequence: messageBase.sequence,
+        baseStateHash: messageBase.stateHash,
+        messageId: `message:fixed:${rule.ruleKey}:${crypto.randomUUID()}`,
+        text: rule.playerText,
+        audienceKeys: null,
+      })
+      const relationshipBase = await readProductRuntimeStateVersion(messageBase.id)
+      await changeInteractionRelationship({
+        sessionId: messageBase.id,
+        commandId: commandId('interaction.fixed-relationship', messageBase.id),
+        baseSequence: relationshipBase.sequence,
+        baseStateHash: relationshipBase.stateHash,
+        fromParticipantKey: rule.fromParticipantKey,
+        toParticipantKey: rule.toParticipantKey,
+        dimensionKey: rule.dimensionKey,
+        delta: rule.delta,
+        reason: rule.reason,
+        ruleKey: rule.ruleKey,
+        sourceEventSequence: message.sequence,
+        significantEventKey: rule.significantEventKey,
+      })
       await refresh()
     }),
 

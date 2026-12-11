@@ -7,7 +7,6 @@ import type {
   TtrpgSessionParticipantRecordV2,
 } from "../types";
 import type { TtrpgCampaignContentV2 } from "./open-contract";
-import { TtrpgOpenReadConflictV1 } from "./open-read-conflict";
 
 type ParticipantCampaign = TtrpgCampaignContentV1 | TtrpgCampaignContentV2;
 
@@ -245,7 +244,7 @@ export async function configureTtrpgSessionParticipantV2(input: {
   substitutionPolicy?:
     "never" | "with-owner-consent" | "automatic-after-timeout";
   consent?: Partial<TtrpgSessionConsentPolicyV2>;
-}, authority?: { expectedSequence: number; assertCurrent: (session: ProductRuntimeSession) => Promise<void> }): Promise<TtrpgSessionParticipantRecordV2> {
+}): Promise<TtrpgSessionParticipantRecordV2> {
   const seatKey = stableKey(input.seatKey, "seatKey");
   const commandId = stableKey(input.commandId, "commandId");
   const requestedBy = stableKey(
@@ -263,7 +262,9 @@ export async function configureTtrpgSessionParticipantV2(input: {
   });
   return db.transaction(
     "rw",
-    [db.productRuntimeSessions, db.productRuntimeEvents, db.ttrpgSessionParticipants, ...(authority ? [db.projects] : [])],
+    db.productRuntimeSessions,
+    db.productRuntimeEvents,
+    db.ttrpgSessionParticipants,
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session || session.kind !== "ttrpg" || session.status !== "active")
@@ -272,11 +273,6 @@ export async function configureTtrpgSessionParticipantV2(input: {
         .where("sessionId")
         .equals(input.sessionId)
         .toArray();
-      if (authority) {
-        if (events.reduce((sequence, event) => Math.max(sequence, event.sequence), 0) !== authority.expectedSequence)
-          throw new TtrpgOpenReadConflictV1('席位确认期间开团进度已变化');
-        await authority.assertCurrent(session);
-      }
       const rows = await db.ttrpgSessionParticipants
         .where("sessionId")
         .equals(input.sessionId)
@@ -296,10 +292,8 @@ export async function configureTtrpgSessionParticipantV2(input: {
       const gm = rows.find((row) => row.role === "gm") ?? fail("GM 席位缺失");
       if (requestedBy !== current.viewerKey && requestedBy !== gm.viewerKey)
         fail("只有席位本人或 GM 可以配置该席位");
-      if (current.revision !== input.expectedRevision) {
-        if (authority) throw new TtrpgOpenReadConflictV1('席位已被其他配置更新，请刷新');
+      if (current.revision !== input.expectedRevision)
         fail("席位已被其他配置更新，请刷新");
-      }
       const controller = input.controller ?? current.controller;
       if (current.role === "gm" && controller === "vacant")
         fail("GM 席位不能空缺");

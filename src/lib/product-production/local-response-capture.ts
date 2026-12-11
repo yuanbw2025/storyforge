@@ -1,6 +1,5 @@
 /** Explicit zero-model evidence retention. No candidate, adoption or original fee settlement. */
 import { db } from '../db/schema'
-import type { Transaction } from 'dexie'
 import type { WorkspaceScope, AgentRunEventTypeV1, AgentRunEventPayloadByTypeV1 } from '../types'
 import { createAgentRunV1, readAgentRunV1, appendAgentRunEventV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { acceptAgentRunContract } from '../agent/run/contract'
@@ -18,7 +17,6 @@ const ACK = 'storyforge.product-production-capture-ack'
 const RECEIPT = 'storyforge.product-production-response-capture-receipt'
 const CONFIRM = 'retain-original-complete-response-without-inference-v1'
 type Source = Awaited<ReturnType<typeof inspectProductProductionOriginalCaptureSourceV1>>
-type CaptureInput = ProductProductionOriginalCaptureQueryV1 & { assertCommitAuthority?: (transaction?: Transaction) => Promise<void> }
 type Usage = Exclude<Awaited<ReturnType<typeof readProductProductionOriginalLocalReceiptV1>>, { status: 'unbound' }>['usage']
 type AckStatus = 'acknowledged' | 'pending' | 'unknown' | 'owner-preexisting'
 interface Metadata {
@@ -43,6 +41,9 @@ function contract(source: Source, inputHash: string) {
     acceptance: [{ id: 'capture.exact-owner-raw-saved', kind: 'output-present', required: true }],
     verificationPlan: [{ id: 'capture.terminal', kind: 'terminal', verifier: 'production-original-response-capture-v1', criterionIds: ['capture.exact-owner-raw-saved'] }],
     failurePolicy: { onProtocolError: 'fail', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' } }
+}
+async function append<T extends AgentRunEventTypeV1>(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
+  return appendAgentRunEventV1({ scope, runId: snapshot.run.id, type, payload, expectedLastSequence: snapshot.projection.lastSequence })
 }
 async function rows<T>(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, schema: string) {
   const found: Array<{ value: T; hash: string }> = []
@@ -90,8 +91,8 @@ async function result(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, input
     text: raw.text, usage: raw.metadata.value.usage, model: source.original.request.model,
     ackStatus: proof.value.ackStatus, modelCalls: 0 as const, candidateReady: false as const }
 }
-async function findCapture(input: ProductProductionOriginalCaptureQueryV1, mode: 'current' | 'historical' = 'current') {
-  const source = await inspectProductProductionOriginalCaptureSourceV1(input, mode), { scope } = input
+async function capture(input: ProductProductionOriginalCaptureQueryV1) {
+  const source = await inspectProductProductionOriginalCaptureSourceV1(input), { scope } = input
   const inputHash = await hashCanonicalValue({ schema: RECEIPT, version: 1, owner: source.original.owner,
     requestArtifactHash: source.requestArtifactHash, originalContractHash: source.originalContractHash,
     originalProjectionHash: source.originalProjectionHash })
@@ -100,44 +101,20 @@ async function findCapture(input: ProductProductionOriginalCaptureQueryV1, mode:
     .filter(run => JSON.parse(run.contractJson).scope.productProduction?.taskKey === STEP
       && JSON.parse(run.contractJson).runtimeBindingHash === inputHash)
   if (runs.length > 1) fail('原响应已有多个交接 owner，不能新建或自动选择')
-  const snapshot = runs[0] ? await readAgentRunV1(scope, runs[0].id!) : null
+  let snapshot = runs[0] ? await readAgentRunV1(scope, runs[0].id!) : null
   if (snapshot && snapshot.run.contractHash !== expected.contractHash) fail('已存在交接契约不一致')
-  return { source, inputHash, expected, snapshot }
-}
-
-/** Read back a completed capture after a lost reply; never contacts the transport. */
-export async function readProductProductionOriginalCaptureResultV1(input: ProductProductionOriginalCaptureQueryV1) {
-  const { source, inputHash, snapshot } = await findCapture(input, 'historical')
-  if (snapshot?.run.status === 'completed') return result(input.scope, snapshot, inputHash, source)
-  return undefined
-}
-
-async function capture(input: CaptureInput) {
-  const { scope, assertCommitAuthority } = input
-  await assertCommitAuthority?.()
-  const { source, inputHash, expected, snapshot: before } = await findCapture(input)
-  let snapshot = before
   if (snapshot?.run.status === 'completed') return result(scope, snapshot, inputHash, source)
   if (snapshot && !['planned', 'running', 'verifying'].includes(snapshot.run.status)) fail('交接已结束或暂停，请保留原记录核对')
   let raw = snapshot ? await retained(scope, snapshot, inputHash, source) : null
-  await assertCommitAuthority?.()
   const original = raw ? null : await readProductProductionOriginalLocalReceiptV1(input)
   if (!raw && (!original || original.status !== 'completed' || !original.text.trim())) fail('只可保留已完成的完整原回答；未确认、取消和部分回答不能交接')
-  if (!snapshot) snapshot = await createAgentRunV1({ scope, productBuildId: input.buildId, worldGroupId: null, contract: expected.contract,
-    initialize: assertCommitAuthority ? { tables: [], record: async (created, transaction) => {
-      await assertCommitAuthority(transaction)
-      return created
-    } } : undefined })
-  const append = async <T extends AgentRunEventTypeV1>(type: T, payload: AgentRunEventPayloadByTypeV1[T]) => {
-    snapshot = await appendAgentRunEventV1({ scope, runId: snapshot!.run.id, type, payload,
-      expectedLastSequence: snapshot!.projection.lastSequence, assertCommitAuthority })
-  }
-  if (!snapshot.projection.steps[STEP]) await append('step.scheduled', { stepId: STEP })
-  if (snapshot.projection.steps[STEP].status === 'scheduled') await append('step.started', { stepId: STEP, attempt: 1 })
-  if (!snapshot.events.some(e => e.type === 'tool.called' && e.payload.stepId === STEP)) await append('tool.called', { stepId: STEP, attempt: 1, toolName: STEP, callHash: inputHash })
+  if (!snapshot) snapshot = await createAgentRunV1({ scope, productBuildId: input.buildId, worldGroupId: null, contract: expected.contract })
+  if (!snapshot.projection.steps[STEP]) snapshot = await append(scope, snapshot, 'step.scheduled', { stepId: STEP })
+  if (snapshot.projection.steps[STEP].status === 'scheduled') snapshot = await append(scope, snapshot, 'step.started', { stepId: STEP, attempt: 1 })
+  if (!snapshot.events.some(e => e.type === 'tool.called' && e.payload.stepId === STEP)) snapshot = await append(scope, snapshot, 'tool.called', { stepId: STEP, attempt: 1, toolName: STEP, callHash: inputHash })
   const save = async (artifactKind: 'source-snapshot' | 'raw-response', content: string) => {
     const saved = await recordAgentRunArtifactV1({ scope, runId: snapshot!.run.id, stepId: STEP, attempt: 1,
-      artifactKind, content, expectedLastSequence: snapshot!.projection.lastSequence, assertCommitAuthority })
+      artifactKind, content, expectedLastSequence: snapshot!.projection.lastSequence })
     snapshot = saved.snapshot; return saved.artifact.contentHash
   }
   await save('source-snapshot', JSON.stringify(source.original))
@@ -150,7 +127,7 @@ async function capture(input: CaptureInput) {
     await save('raw-response', original.text)
     snapshot = (await createAgentRunCheckpointV1({ scope, runId: snapshot.run.id,
       resumePayload: { schema: RECEIPT, version: 1, portable: false, inputHash, requestArtifactHash: source.requestArtifactHash,
-        rawResponseHash: metadata.rawResponseHash }, expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority })).snapshot
+        rawResponseHash: metadata.rawResponseHash }, expectedLastSequence: snapshot.projection.lastSequence })).snapshot
     raw = await retained(scope, snapshot, inputHash, source)
   }
   if (!raw) fail('完整原文尚未保存，不能释放本机回执')
@@ -164,7 +141,6 @@ async function capture(input: CaptureInput) {
       requestHash: source.original.request.requestHash, rawResponseHash: raw.metadata.value.rawResponseHash }))
     let status: AckStatus = raw.metadata.value.source === 'owner' ? 'owner-preexisting' : started ? 'unknown' : 'pending'
     if (raw.metadata.value.source === 'native' && !started) {
-      await assertCommitAuthority?.()
       try { await acknowledgeBoundCodexReceiptV1({ request: source.original.request,
         rawResponseHash: raw.metadata.value.rawResponseHash, confirmation: 'owner-record-saved-v1' }); status = 'acknowledged' }
       catch { status = 'pending' }
@@ -182,14 +158,13 @@ async function capture(input: CaptureInput) {
     modelCalls: 0, recordedAt: Date.now() }
   const receiptHash = await hashCanonicalValue(receipt)
   await save('source-snapshot', JSON.stringify(receipt))
-  if (!snapshot.events.some(e => e.type === 'tool.returned' && e.payload.stepId === STEP)) await append('tool.returned', { stepId: STEP, attempt: 1, toolName: STEP, resultHash: raw.metadata.value.rawResponseHash })
-  if (snapshot.projection.steps[STEP].status === 'running') await append('step.succeeded', { stepId: STEP, attempt: 1, outputHash: raw.metadata.value.rawResponseHash })
-  if (snapshot.run.status !== 'verifying') await append('verification.started', { verifierSetVersion: 'production-original-response-capture-v1' })
-  await append('verification.accepted', { receiptHash })
-  await assertCommitAuthority?.()
+  if (!snapshot.events.some(e => e.type === 'tool.returned' && e.payload.stepId === STEP)) snapshot = await append(scope, snapshot, 'tool.returned', { stepId: STEP, attempt: 1, toolName: STEP, resultHash: raw.metadata.value.rawResponseHash })
+  if (snapshot.projection.steps[STEP].status === 'running') snapshot = await append(scope, snapshot, 'step.succeeded', { stepId: STEP, attempt: 1, outputHash: raw.metadata.value.rawResponseHash })
+  if (snapshot.run.status !== 'verifying') snapshot = await append(scope, snapshot, 'verification.started', { verifierSetVersion: 'production-original-response-capture-v1' })
+  snapshot = await append(scope, snapshot, 'verification.accepted', { receiptHash })
   return result(scope, snapshot, inputHash, source)
 }
-export async function captureProductProductionOriginalResponseCoreV1(input: CaptureInput & { confirmation: typeof CONFIRM }) {
+export async function captureProductProductionOriginalResponseCoreV1(input: ProductProductionOriginalCaptureQueryV1 & { confirmation: typeof CONFIRM }) {
   if (input.confirmation !== CONFIRM) fail('需要明确确认只保留完整原回答，不发起推理或采用')
   if (typeof navigator === 'undefined' || !navigator.locks?.request) fail('当前环境无法排除其他页面正在交接，请使用支持安全恢复的本机浏览器；原记录保留')
   const key = `storyforge:production-response-capture:${input.scope.projectId}:${input.scope.worldId}:${input.scope.workId}:${input.runId}:${input.taskKey}:${input.attempt}`

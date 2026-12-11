@@ -40,7 +40,7 @@ function parseLibrary(value: unknown): AvgSoundLibrarySource {
     ? parseAvgSoundPublisherLibrarySourceV2(value) : parseLibraryV1(value)
 }
 
-export function parseAvgSoundTemplateV1(value: unknown): AvgSoundTemplateV1 {
+function parseTemplate(value: unknown): AvgSoundTemplateV1 {
   const r = avgRecord(value, ['requirementKey', 'assetKey', 'channel', 'consumer', 'purpose', 'constraints', 'cue', 'source'], 'sound template')
   const channel = parseAvgSoundChannelV1(r.channel), consumer = parseAvgConsumerV1(r.consumer)
   const c = avgRecord(r.cue, ['cueKey', 'beatKey', 'phase', 'order', 'volume', 'loop'], 'sound target Cue')
@@ -74,7 +74,7 @@ export function parseAvgSoundTemplateV1(value: unknown): AvgSoundTemplateV1 {
 export function parseAvgSoundPlanningScopeV1(value: unknown): AvgSoundPlanningScopeV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'sourceInputHash', 'templates', 'librarySources'], 'sound planning scope')
   if (r.schema !== 'storyforge.avg.sound-planning-scope' || r.version !== 1) throw new Error('[avg-sound] 声音范围版本无效')
-  const templates = avgUnique(avgList(r.templates, 'sound templates', parseAvgSoundTemplateV1, 8), t => t.requirementKey, 'sound templates')
+  const templates = avgUnique(avgList(r.templates, 'sound templates', parseTemplate, 8), t => t.requirementKey, 'sound templates')
   if (!templates.length) throw new Error('[avg-sound] 声音范围不能为空')
   avgUnique(templates, t => t.assetKey, 'sound asset'); avgUnique(templates, t => t.consumer.consumerKey, 'sound consumer')
   avgUnique(templates, t => t.cue.cueKey, 'sound Cue')

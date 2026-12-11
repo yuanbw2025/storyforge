@@ -29,7 +29,6 @@ function sameLegacyBindingBytes(left: unknown, right: unknown): boolean {
 export async function createTtrpgRuntimeOwnedBranchV1(input: {
   parent: ProductRuntimeSession; state: ProductRuntimeState; childInput: CreateProductRuntimeSessionInput
   events: ProductRuntimeEvent[]; throughSequence: number
-  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>
 }): Promise<ProductRuntimeSession | null> {
   const { parent, state, childInput, events, throughSequence } = input
   if (!state.ttrpg || !('runFormat' in state.ttrpg) || state.ttrpg.runFormat !== 'open') return null
@@ -51,19 +50,16 @@ export async function createTtrpgRuntimeOwnedBranchV1(input: {
       : (() => { throw new Error('[ttrpg] open 分支冻结运行源不存在') })()
   const cutEvents = events.filter(event => event.sequence <= throughSequence).sort((a, b) => a.sequence - b.sequence)
   const tables = [...new Set([db.productReleases, db.productBuilds, ...runtimeInstanceTablesV1(),
-    ...transactionTablesForReferenceCascade('productRuntimeSessions'), ...transactionTablesForReferenceCascade('mediaBlobObjects'),
-    ...(input.assertCommitAuthority ? [db.projects, db.productRuntimeCheckpoints] : [])])]
+    ...transactionTablesForReferenceCascade('productRuntimeSessions'), ...transactionTablesForReferenceCascade('mediaBlobObjects')])]
   return db.transaction('rw', tables, async () => {
     const currentParent = await db.productRuntimeSessions.get(parent.id!)
     const currentSource = release ? await db.productReleases.get(release.id!) : await db.productBuilds.get(build!.id!)
     const currentEvents = (await db.productRuntimeEvents.where('sessionId').equals(parent.id!).toArray())
       .filter(event => event.sequence <= throughSequence).sort((a, b) => a.sequence - b.sequence)
-    if (!currentParent || stable(currentParent) !== stable(parent) || stable(currentSource) !== stable(release ?? build)
+    if (stable(currentParent) !== stable(parent) || stable(currentSource) !== stable(release ?? build)
       || stable(currentEvents) !== stable(cutEvents)) throw new Error('[ttrpg] open 分支创建期间父切点或冻结来源已变化')
-    if (input.assertCommitAuthority) await input.assertCommitAuthority(currentParent)
     const child = await insertPreparedProductRuntimeSessionV1(prepared)
     await cloneTtrpgRuntimeBranchExtensionsV1({ parent, child, throughSequence, state, events })
-    if (input.assertCommitAuthority) await input.assertCommitAuthority(currentParent)
     return child
   })
 }

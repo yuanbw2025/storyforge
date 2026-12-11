@@ -1,7 +1,6 @@
 /** Exact local transport evidence for one already-authorized TTRPG task.
  * Reading a receipt never grants dispatch, accounting, candidate or adoption. */
 import { db } from '../db/schema'
-import type { Transaction } from 'dexie'
 import type { ChatMessage, WorkspaceScope } from '../types'
 import { assertRecordInScope } from '../workspace/scope'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -170,38 +169,18 @@ export type ProductProductionOriginalLocalReceiptV1 = { status: 'unbound' } | {
   usage: CodexReceipt['usage'] | null; source: 'owner' | 'native'; candidateReady: false
 }
 
-export type ProductProductionOriginalCaptureQueryV1 = {
+/** Explicit GET of the one original ID. Never creates events, inference,
+ * charges, candidates or ACK; legacy and imported references are not inferred. */
+export async function readProductProductionOriginalLocalReceiptV1(input: {
   scope: WorkspaceScope; productionId: number; buildId: number; runId: number; taskKey: string; attempt: number
-}
-
-async function originalRequest(input: ProductProductionOriginalCaptureQueryV1) {
+}): Promise<ProductProductionOriginalLocalReceiptV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   const original = await evidence<RequestEvidence>(input.scope, snapshot, input.taskKey, input.attempt, REQUEST)
-  if (!original) return null
+  if (!original) return { status: 'unbound' }
   if (original.owner.productionId !== input.productionId || original.owner.buildId !== input.buildId
     || original.owner.taskKey !== input.taskKey || original.owner.attempt !== input.attempt) fail('查询参数不属于原请求')
   await verify(original, input.scope, snapshot)
   await owned(original.owner, false)
-  return { snapshot, original }
-}
-
-/** Review the exact native binding without contacting or returning the request's prompt. */
-export async function inspectProductProductionOriginalLocalRequestV1(input: ProductProductionOriginalCaptureQueryV1) {
-  const proof = await originalRequest(input)
-  if (!proof) return null
-  const { model, requestHash } = proof.original.request
-  return { model, requestHash }
-}
-
-/** Explicit GET of the one original ID. Never creates events, inference,
- * charges, candidates or ACK; legacy and imported references are not inferred. */
-export async function readProductProductionOriginalLocalReceiptV1(input: ProductProductionOriginalCaptureQueryV1 & {
-  expectedRequestHash?: string | null
-}): Promise<ProductProductionOriginalLocalReceiptV1> {
-  const proof = await originalRequest(input)
-  if (input.expectedRequestHash !== undefined && (proof?.original.request.requestHash ?? null) !== input.expectedRequestHash) fail('原请求绑定已变化，请重新核对')
-  if (!proof) return { status: 'unbound' }
-  const { snapshot, original } = proof
   const saved = await evidence<ResponseEvidence>(input.scope, snapshot, input.taskKey, input.attempt, RESPONSE)
   if (saved) {
     if (saved.version !== 1 || saved.status !== 'completed' || saved.requestHash !== original.request.requestHash
@@ -221,22 +200,24 @@ export async function readProductProductionOriginalLocalReceiptV1(input: Product
 }
 
 /** Read-only pre-dispatch ownership proof for an explicitly requested evidence copy. */
-export async function inspectProductProductionOriginalCaptureSourceV1(input: ProductProductionOriginalCaptureQueryV1, mode: 'current' | 'historical' = 'current') {
-  const proof = await originalRequest(input)
-  if (!proof) fail('原任务没有发送前绑定；不能补造原回答交接')
-  const { snapshot, original } = proof
+export type ProductProductionOriginalCaptureQueryV1 = Parameters<typeof readProductProductionOriginalLocalReceiptV1>[0]
+export async function inspectProductProductionOriginalCaptureSourceV1(input: ProductProductionOriginalCaptureQueryV1) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  const original = await evidence<RequestEvidence>(input.scope, snapshot, input.taskKey, input.attempt, REQUEST)
+  if (!original) fail('原任务没有发送前绑定；不能补造原回答交接')
+  if (original.owner.productionId !== input.productionId || original.owner.buildId !== input.buildId
+    || original.owner.taskKey !== input.taskKey || original.owner.attempt !== input.attempt) fail('交接参数不属于原请求')
+  await verify(original, input.scope, snapshot)
+  await owned(original.owner, false)
   if (!['failed', 'cancelled'].includes(snapshot.run.status)) fail('原任务尚未结束；请由原执行者保存响应')
   const build = await db.productBuilds.get(input.buildId)
-  if (!build) fail('原 Build 已不可读')
-  if (mode === 'current') {
-    if (build.status !== 'recovery-required' || build.controlEpoch !== original.owner.controlEpoch
-      || build.planHash !== original.owner.planHash) fail('原 Build 已变化，只能保留历史查询，不能交接为当前待审稿')
-    const failure = JSON.parse(build.failureJson)
-    const provenance = failure.failureProvenance
-    if (failure.taskKey !== input.taskKey || provenance?.runId !== input.runId || provenance.attempt !== input.attempt
-      || provenance.controlEpoch !== original.owner.controlEpoch || provenance.planHash !== original.owner.planHash
-      || snapshot.projection.steps[input.taskKey]?.attempt !== input.attempt) fail('只有当前失败尝试可进入原回答交接')
-  }
+  if (!build || build.status !== 'recovery-required' || build.controlEpoch !== original.owner.controlEpoch
+    || build.planHash !== original.owner.planHash) fail('原 Build 已变化，只能保留历史查询，不能交接为当前待审稿')
+  const failure = JSON.parse(build.failureJson)
+  const provenance = failure.failureProvenance
+  if (failure.taskKey !== input.taskKey || provenance?.runId !== input.runId || provenance.attempt !== input.attempt
+    || provenance.controlEpoch !== original.owner.controlEpoch || provenance.planHash !== original.owner.planHash
+    || snapshot.projection.steps[input.taskKey]?.attempt !== input.attempt) fail('只有当前失败尝试可进入原回答交接')
   const requestArtifactHash = await sha256Text(JSON.stringify(original))
   if (!snapshot.events.some(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === 'source-snapshot' && event.payload.contentHash === requestArtifactHash
@@ -246,7 +227,6 @@ export async function inspectProductProductionOriginalCaptureSourceV1(input: Pro
 }
 export async function captureProductProductionOriginalResponseV1(input: ProductProductionOriginalCaptureQueryV1 & {
   confirmation: 'retain-original-complete-response-without-inference-v1'
-  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
 }) {
   return (await import('./local-response-capture')).captureProductProductionOriginalResponseCoreV1(input)
 }

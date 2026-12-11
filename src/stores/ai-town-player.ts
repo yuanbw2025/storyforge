@@ -7,6 +7,7 @@ import {
   deleteProductRuntimeSession,
   moveAiTownPlayerV1,
   performAiTownActionV1,
+  readProductRuntimeState,
   readProductRuntimeStateVersion,
   recordAiTownConversationV1,
   resolveAiTownEventSeedV1,
@@ -20,8 +21,8 @@ import {
   parseAiTownProductReleaseManifest,
   parseAnyProductReleaseManifest,
 } from '../lib/product/releases'
-import { createAiTownInstance } from '../lib/product/runtime-instances'
-import { readAiTownInstanceV1, resolveAiTownConversationTargetV1 } from '../lib/ai-town/runtime-view'
+import { assertInstanceBinding, createAiTownInstance } from '../lib/product/runtime-instances'
+import { verifyProductRuntimeSessionSourceV1 } from '../lib/product-production/preview-source'
 import { commitInteractionPlayerMessage } from '../lib/character-interaction/runtime-api'
 import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1 } from '../lib/character-interaction/harness'
 import { adoptAiTownDirectorCandidateV1, generateAiTownDirectorCandidateV1 } from '../lib/ai-town/director-harness'
@@ -101,67 +102,61 @@ async function readSessions(scope: WorkspaceScope, worldGroupId: number | null) 
     .sort((left, right) => right.updatedAt - left.updatedAt)
 }
 
+async function assertTownSession(scope: WorkspaceScope, sessionId: number) {
+  const session = await assertInstanceBinding(sessionId, scope)
+  if (session.kind !== 'ai-town') throw new Error('[ai-town] 该存档不是 AI 小镇')
+  const source = await verifyProductRuntimeSessionSourceV1({ scope, session })
+  if (source.runtimePackage.productType !== 'ai-town' || !source.runtimePackage.town) throw new Error('[ai-town] 存档没有绑定有效的小镇 Build/Release')
+  const state = await readProductRuntimeState(sessionId)
+  if (!state.town) throw new Error('[ai-town] 存档状态不符合小镇协议')
+  return session
+}
+
 async function details(scope: WorkspaceScope, sessionId: number) {
-  const { state: runtimeState } = await readAiTownInstanceV1(scope, sessionId)
-  const [events, checkpoints] = await Promise.all([
+  await assertTownSession(scope, sessionId)
+  const [runtimeState, events, checkpoints] = await Promise.all([
+    readProductRuntimeState(sessionId),
     db.productRuntimeEvents.where('sessionId').equals(sessionId).sortBy('sequence'),
     db.productRuntimeCheckpoints.where('sessionId').equals(sessionId).toArray(),
   ])
-  return {
-    runtimeState,
-    events: events.filter(event => event.sequence <= runtimeState.lastSequence),
-    checkpoints: checkpoints.filter(checkpoint => checkpoint.throughSequence <= runtimeState.lastSequence)
-      .sort((left, right) => right.createdAt - left.createdAt),
-  }
+  checkpoints.sort((left, right) => right.createdAt - left.createdAt)
+  return { runtimeState, events, checkpoints }
 }
-
-const emptySelection = () => ({ runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE), events: [], checkpoints: [] })
 
 function commandId(prefix: string, sessionId: number): string {
   return `${prefix}:${sessionId}:${crypto.randomUUID()}`
 }
 
 export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
-  let viewRevision = 0
-  let readRevision = 0
-  const currentView = () => {
-    const revision = viewRevision
-    return () => revision === viewRevision
+  const refresh = async () => {
+    const scope = get().scope
+    const sessionId = get().selectedSessionId
+    if (!scope || sessionId == null) return
+    set(await details(scope, sessionId))
   }
-  const refresh = async (isCurrent: () => boolean) => {
-    const { scope, selectedSessionId } = get()
-    if (!isCurrent() || !scope || selectedSessionId == null) return
-    const revision = ++readRevision
-    const result = await details(scope, selectedSessionId)
-    if (isCurrent() && revision === readRevision) set(result)
+  const reload = async (requested?: number | null) => {
+    const scope = get().scope
+    if (!scope) return
+    const [releases, sessions] = await Promise.all([readLibrary(scope), readSessions(scope, get().worldGroupId)])
+    const current = requested === undefined ? get().selectedSessionId : requested
+    const selectedSessionId = current != null && sessions.some(session => session.id === current) ? current : sessions[0]?.id ?? null
+    set({ releases, sessions, selectedSessionId })
+    if (selectedSessionId != null) await refresh()
+    else set({ runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE), events: [], checkpoints: [] })
   }
-  const reload = async (requested: number | null | undefined, isCurrent: () => boolean) => {
-    const { scope, worldGroupId, selectedSessionId: previousSelection } = get()
-    if (!isCurrent() || !scope) return
-    const revision = ++readRevision
-    const [releases, sessions] = await Promise.all([readLibrary(scope), readSessions(scope, worldGroupId)])
-    if (!isCurrent() || revision !== readRevision) return
-    const preferred = requested === undefined ? previousSelection : requested
-    const selectedSessionId = sessions.find(session => session.id === preferred)?.id ?? (typeof requested === 'number' ? null : sessions[0]?.id ?? null)
-    const result = selectedSessionId == null ? emptySelection() : await details(scope, selectedSessionId)
-    if (!isCurrent() || revision !== readRevision) return
-    set({ releases, sessions, selectedSessionId, ...result,
-      error: selectedSessionId == null && typeof requested === 'number' ? '当前小镇没有这份存档。' : '' })
-  }
-  const withBusy = async <T>(operation: (isCurrent: () => boolean) => Promise<T>): Promise<T> => {
-    const isCurrent = currentView()
+  const withBusy = async <T>(operation: () => Promise<T>): Promise<T> => {
     set({ busy: true, error: '' })
-    try { return await operation(isCurrent) }
+    try { return await operation() }
     catch (reason) {
-      if (isCurrent()) set({ error: reason instanceof Error ? reason.message : String(reason) })
+      set({ error: reason instanceof Error ? reason.message : String(reason) })
       throw reason
-    } finally { if (isCurrent()) set({ busy: false, generatingRunId: null, directorRunId: null }) }
+    } finally { set({ busy: false, generatingRunId: null, directorRunId: null }) }
   }
   const version = async () => {
     const scope = get().scope
     const sessionId = get().selectedSessionId
     if (!scope || sessionId == null) throw new Error('[ai-town] 请先选择存档')
-    await readAiTownInstanceV1(scope, sessionId)
+    await assertTownSession(scope, sessionId)
     return { sessionId, ...await readProductRuntimeStateVersion(sessionId) }
   }
   return {
@@ -179,30 +174,22 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     directorRunId: null,
     error: '',
     load: async (scope, worldGroupId, initialSessionId) => {
-      viewRevision += 1
-      const isCurrent = currentView()
       const changed = get().scope?.projectId !== scope.projectId || get().scope?.worldId !== scope.worldId
         || get().scope?.workId !== scope.workId || get().worldGroupId !== worldGroupId
-      set({ scope, worldGroupId, loading: true, busy: false, generatingRunId: null, directorRunId: null, error: '',
-        ...(changed ? { releases: [], sessions: [], selectedSessionId: null, ...emptySelection() } : {}) })
-      try { await reload(initialSessionId, isCurrent) }
-      catch (reason) { if (isCurrent()) set({ error: reason instanceof Error ? reason.message : String(reason) }) }
-      finally { if (isCurrent()) set({ loading: false }) }
+      set({ scope, worldGroupId, loading: true, error: '', ...(changed ? { selectedSessionId: null } : {}) })
+      try { await reload(initialSessionId === undefined ? undefined : initialSessionId) }
+      catch (reason) { set({ error: reason instanceof Error ? reason.message : String(reason) }) }
+      finally { set({ loading: false }) }
     },
     select: async selectedSessionId => {
-      const { scope, sessions } = get()
-      viewRevision += 1
-      const isCurrent = currentView()
-      set({ selectedSessionId: null, loading: true, busy: false, generatingRunId: null, directorRunId: null, error: '', ...emptySelection() })
+      set({ selectedSessionId, loading: true, error: '' })
       try {
-        if (selectedSessionId == null) return
-        if (!scope || !sessions.some(session => session.id === selectedSessionId)) throw new Error('当前小镇没有这份存档。')
-        const result = await details(scope, selectedSessionId)
-        if (isCurrent()) set({ selectedSessionId, ...result })
-      } catch (reason) { if (isCurrent()) set({ error: reason instanceof Error ? reason.message : String(reason) }) }
-      finally { if (isCurrent()) set({ loading: false }) }
+        if (selectedSessionId == null) set({ runtimeState: structuredClone(EMPTY_PRODUCT_RUNTIME_STATE), events: [], checkpoints: [] })
+        else await refresh()
+      } catch (reason) { set({ error: reason instanceof Error ? reason.message : String(reason) }) }
+      finally { set({ loading: false }) }
     },
-    start: async productReleaseId => withBusy(async isCurrent => {
+    start: async productReleaseId => withBusy(async () => {
       const scope = get().scope
       const item = get().releases.find(candidate => candidate.release.id === productReleaseId)
       if (!scope || !item?.manifest || item.error) throw new Error('[ai-town] 请选择有效发布')
@@ -216,15 +203,15 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
         sessionId: session.id!,
         commandId: commandId('town.scene.start', session.id!),
       })
-      await reload(session.id!, isCurrent)
+      await reload(session.id!)
       return session.id!
     }),
-    move: async locationKey => withBusy(async isCurrent => {
+    move: async locationKey => withBusy(async () => {
       const base = await version()
       await moveAiTownPlayerV1({ sessionId: base.sessionId, commandId: commandId('town.move', base.sessionId), baseSequence: base.sequence, baseStateHash: base.stateHash, locationKey })
-      await refresh(isCurrent)
+      await refresh()
     }),
-    direct: async aiConfig => withBusy(async isCurrent => {
+    direct: async aiConfig => withBusy(async () => {
       const scope = get().scope
       const base = await version()
       if (!scope) throw new Error('[ai-town] 工作区未就绪')
@@ -233,25 +220,34 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
         productRuntimeSessionId: base.sessionId,
         objective: '在当前地点、时段、事件冷却和居民生活线约束下，让小镇自然向前发展一步。',
         aiConfig,
-        onRunCreated: runId => { if (isCurrent()) set({ directorRunId: runId }) },
+        onRunCreated: runId => { set({ directorRunId: runId }) },
       })
       await adoptAiTownDirectorCandidateV1({ scope, runId: generated.snapshot.run.id })
-      await refresh(isCurrent)
+      set({ directorRunId: null })
+      await refresh()
     }),
-    act: async (kind, targetResidentKey, note) => withBusy(async isCurrent => {
+    act: async (kind, targetResidentKey, note) => withBusy(async () => {
       const base = await version()
       await performAiTownActionV1({ sessionId: base.sessionId, commandId: commandId(`town.action.${kind}`, base.sessionId), baseSequence: base.sequence, baseStateHash: base.stateHash, kind, targetResidentKey, note })
-      await refresh(isCurrent)
+      await refresh()
     }),
-    sendMessage: async (message, targetResidentKey, aiConfig) => withBusy(async isCurrent => {
+    sendMessage: async (message, targetResidentKey, aiConfig) => withBusy(async () => {
       const scope = get().scope
       const town = get().runtimeState.town
       const interaction = get().runtimeState.interaction
       const base = await version()
       if (!scope || !town || !interaction?.activeScene) throw new Error('[ai-town] 当前没有可用的交谈场景')
-      const target = resolveAiTownConversationTargetV1(town, interaction, targetResidentKey)
-      if (!target) throw new Error('[ai-town] 只能和当前地点、当前场景中的居民交谈')
-      const { participantKey } = target.participant
+      const residentDefinition = town.content.residents.find(resident => resident.residentKey === targetResidentKey)
+      const participantKey = residentDefinition == null ? null : interaction.profiles.find(profile => (
+        profile.characterKey === residentDefinition.sourceCharacterResourceKey
+      ))?.participantKey
+      if (!residentDefinition || !participantKey || town.residents[targetResidentKey]?.residencyStatus !== 'resident'
+        || town.residents[targetResidentKey]?.locationKey !== town.player.locationKey) {
+        throw new Error('[ai-town] 只能与当前地点的居民交谈')
+      }
+      if (!interaction.activeScene.activeParticipantKeys.includes(participantKey)) {
+        throw new Error('[ai-town] 当前互动场景尚未包含这名居民')
+      }
       const playerEvent = await commitInteractionPlayerMessage({
         sessionId: base.sessionId, commandId: commandId('town.message', base.sessionId),
         baseSequence: base.sequence, baseStateHash: base.stateHash,
@@ -280,7 +276,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
             replyToSequence: playerEvent.sequence,
             replyBudgetCost: 1,
             aiConfig,
-            onRunCreated: runId => { if (isCurrent()) set({ generatingRunId: runId }) },
+            onRunCreated: runId => { set({ generatingRunId: runId }) },
           })
           const adopted = await adoptInteractionRuntimeCandidateV1({ scope, runId: generated.snapshot.run.id })
           await integrateConversation(adopted.event)
@@ -295,53 +291,54 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
                 } catch { return false }
               })()) ?? null
           try { await integrateConversation(committedReply) } catch { /* preserve the original Harness failure */ }
-          await refresh(isCurrent)
+          await refresh()
           throw reason
         }
       } else await integrateConversation(null)
-      await refresh(isCurrent)
+      set({ generatingRunId: null })
+      await refresh()
     }),
-    wait: async () => withBusy(async isCurrent => {
+    wait: async () => withBusy(async () => {
       const base = await version()
       await advanceAiTownTimeV1({ sessionId: base.sessionId, commandId: commandId('town.wait', base.sessionId), baseSequence: base.sequence, baseStateHash: base.stateHash })
-      await refresh(isCurrent)
+      await refresh()
     }),
-    trigger: async seedKey => withBusy(async isCurrent => {
+    trigger: async seedKey => withBusy(async () => {
       const base = await version()
       await resolveAiTownEventSeedV1({ sessionId: base.sessionId, commandId: commandId('town.event', base.sessionId), baseSequence: base.sequence, baseStateHash: base.stateHash, seedKey })
-      await refresh(isCurrent)
+      await refresh()
     }),
-    offline: async days => withBusy(async isCurrent => {
+    offline: async days => withBusy(async () => {
       const base = await version()
       await runAiTownOfflineBatchV1({ sessionId: base.sessionId, commandId: commandId('town.offline', base.sessionId), baseSequence: base.sequence, baseStateHash: base.stateHash, days })
-      await refresh(isCurrent)
+      await refresh()
     }),
-    resolveMajor: async (candidateKey, resolution) => withBusy(async isCurrent => {
+    resolveMajor: async (candidateKey, resolution) => withBusy(async () => {
       const base = await version()
       await resolveAiTownMajorChangeV1({ sessionId: base.sessionId, commandId: commandId(`town.major.${resolution}`, base.sessionId), baseSequence: base.sequence, baseStateHash: base.stateHash, candidateKey, resolution })
-      await refresh(isCurrent)
+      await refresh()
     }),
-    saveCheckpoint: async name => withBusy(async isCurrent => {
+    saveCheckpoint: async name => withBusy(async () => {
       const { sessionId } = await version()
       await createProductRuntimeCheckpoint({ sessionId, name })
-      await refresh(isCurrent)
+      await refresh()
     }),
-    forkCurrent: async title => withBusy(async isCurrent => {
+    forkCurrent: async title => withBusy(async () => {
       const base = await version()
       const child = await branchProductRuntimeSession({ parentSessionId: base.sessionId, throughSequence: base.sequence, title: title.trim() || '小镇分支' })
-      await reload(child.id!, isCurrent)
+      await reload(child.id!)
       return child.id!
     }),
-    forkCheckpoint: async checkpointId => withBusy(async isCurrent => {
+    forkCheckpoint: async checkpointId => withBusy(async () => {
       const checkpoint = get().checkpoints.find(item => item.id === checkpointId)
       if (!checkpoint) throw new Error('[ai-town] 检查点不存在')
       const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: `${checkpoint.name} · 分支` })
-      await reload(child.id!, isCurrent)
+      await reload(child.id!)
       return child.id!
     }),
-    remove: async sessionId => withBusy(async isCurrent => {
+    remove: async sessionId => withBusy(async () => {
       await deleteProductRuntimeSession(sessionId)
-      await reload(get().selectedSessionId === sessionId ? null : undefined, isCurrent)
+      await reload(get().selectedSessionId === sessionId ? null : undefined)
     }),
   }
 })

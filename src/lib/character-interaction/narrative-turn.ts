@@ -6,32 +6,14 @@ import {chatCanActInTurnV1, chatCanRespondAfterClosureV1, chatHasUnfinishedGoalV
 import { assertInstanceBinding } from '../product/runtime-instances'
 import {db} from '../db/schema'
 import {readInstanceAgentRunV1} from '../agent/run/event-store'
-import type { AIConfig, CharacterInteractionRuntimeState, ProductRuntimeSession, WorkspaceScope } from '../types'
+import type { AIConfig, CharacterInteractionRuntimeState, WorkspaceScope } from '../types'
 import type { ChatNarrativeTriggerV1 } from '../types/chat-narrative'
-import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1, type InteractionRuntimeGenerationInputV1 } from './harness'
-import { requestChatNarrativeTriggerV1 } from './narrative-actions'
+import { adoptInteractionRuntimeCandidateV1, generateInteractionRuntimeCandidateV1 } from './harness'
 import {chatHasPendingPlayerFollowupV1, chatHasPendingTurnSettlementV1, chatSituationConstructionBlockedV1, chatSituationConstructionRequestV1} from './narrative-progression'
 import {isImportedCompletedInteractionRunV1, readResumableInteractionRunsV1} from './runtime-run-recovery'
 import { readProductRuntimeState, readProductRuntimeStateVersion, requestChatNarrativeTrigger } from './runtime-api'
 
 export type ChatPlayerTriggerV1 = Exclude<ChatNarrativeTriggerV1, 'player-seed'>
-type OnRunCreated = InteractionRuntimeGenerationInputV1['onRunCreated']
-
-interface ChatTurnCandidateHost {
-  assertModelDispatchAuthority: NonNullable<InteractionRuntimeGenerationInputV1['assertModelDispatchAuthority']>
-}
-
-type ResumeTurnSelection = {
-  scope: WorkspaceScope; sessionId: number; expectedSequence: number; participantKey?: string
-  candidateOnly?: { stateHash: string; triggerSequence: number }
-}
-
-type NewTurnSelection = {
-  scope: WorkspaceScope; sessionId: number; kind: ChatPlayerTriggerV1; expectedSequence: number
-  replyToSequence?: number; participantKey?: string; actionLimit?: number; settleSituation?: true
-  audienceKeys?: string[] | null; schedulingMode?: ChatSchedulingModeV1; compare?: boolean
-  candidateOnly?: { stateHash: string }
-}
 
 /** Never infer acceptance of a suggestion from continuing or returning to chat. */
 const objectives: Record<ChatPlayerTriggerV1, string> = {
@@ -97,8 +79,14 @@ export async function readChatNarrativeTurnResumeV1(scope: WorkspaceScope, sessi
   return onlyPausedAfterAction ? null : view
 }
 
-export async function prepareChatNarrativeTurnResumeV1(input: ResumeTurnSelection) {
+/** Continue only the unspent part of the existing authorized turn. Failed or
+ * unknown attempts require a new explicit trigger, never a hidden resend. */
+export async function resumeChatNarrativeTurnV1(input: {
+  scope: WorkspaceScope; sessionId: number; expectedSequence: number; participantKey?: string
+  aiConfig: AIConfig; situationAiConfig?: AIConfig; signal?: AbortSignal; onRunCreated?: (id: number) => void
+}): Promise<void> {
   await assertInstanceBinding(input.sessionId, input.scope)
+  if (input.signal?.aborted) throw new Error('角色行动已取消。')
   const state = await readProductRuntimeState(input.sessionId)
   if (state.lastSequence !== input.expectedSequence || !state.interaction) throw new Error('当前情境已变化，请刷新后继续。')
   const view = await readChatNarrativeTurnResumeV1(input.scope, input.sessionId, state.interaction)
@@ -109,27 +97,11 @@ export async function prepareChatNarrativeTurnResumeV1(input: ResumeTurnSelectio
   const actor = view.schedulingMode || chatSituationConstructionRequestV1(state.interaction)?.origin === 'player-request'
     ? view.actorKey ?? input.participantKey ?? null : actorFor(state.interaction, trigger.kind === 'player-seed' ? 'continue' : trigger.kind, view.actorKey ?? input.participantKey)
   if (!actor) throw new Error('角色当前目标已经结束，无需补齐行动。')
-  if (state.interaction.remainingDirectorBudget < chatPreparedTurnAllowanceV1(state.interaction, actor, !!input.candidateOnly)) throw new Error('本轮剩余额度不足，不能继续生成。')
-  const version = await readProductRuntimeStateVersion(input.sessionId)
-  if (version.sequence !== input.expectedSequence || input.candidateOnly &&
-    (input.candidateOnly.stateHash !== version.stateHash || input.candidateOnly.triggerSequence !== trigger.requestedSequence)) {
-    throw new Error('当前情境已变化，请刷新后继续。')
-  }
-  if (input.candidateOnly) assertChatCompareReadyV1(state.interaction, actor)
+  if (state.interaction.remainingDirectorBudget < chatPreparedTurnAllowanceV1(state.interaction, actor)) throw new Error('本轮剩余额度不足，不能继续生成。')
+  if ((await readProductRuntimeStateVersion(input.sessionId)).sequence !== input.expectedSequence) throw new Error('当前情境已变化，请刷新后继续。')
   const request = chatSituationConstructionRequestV1(state.interaction, actor)
-  return { actor, trigger, request, remainingDirectorBudget: state.interaction.remainingDirectorBudget }
-}
-
-/** Continue only the unspent part of the existing authorized turn. Failed or
- * unknown attempts require a new explicit trigger, never a hidden resend. */
-export async function resumeChatNarrativeTurnV1(input: ResumeTurnSelection & {
-  aiConfig: AIConfig; situationAiConfig?: AIConfig; signal?: AbortSignal; onRunCreated?: OnRunCreated
-  candidateOnly?: NonNullable<ResumeTurnSelection['candidateOnly']> & ChatTurnCandidateHost
-}): Promise<void> {
-  if (input.signal?.aborted) throw new Error('角色行动已取消。')
-  const { actor, trigger, request, remainingDirectorBudget } = await prepareChatNarrativeTurnResumeV1(input)
   if (request?.origin === 'player-request') {
-    if (remainingDirectorBudget < chatSituationAndActionAllowanceV1()) throw new Error('当前预算不足以构建、审查并演绎新情境。')
+    if (state.interaction.remainingDirectorBudget < chatSituationAndActionAllowanceV1()) throw new Error('当前预算不足以构建、审查并演绎新情境。')
     const generated = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
       skillId: 'character.chat-situation-construction', participantKey: 'player', narrativeTriggerSequence: trigger.requestedSequence,
       objective: '补齐本轮尚未发起的情境构建，承接原玩家请求与旧局面，保留玩家选择。',
@@ -137,8 +109,7 @@ export async function resumeChatNarrativeTurnV1(input: ResumeTurnSelection & {
     if (input.signal?.aborted) return
     await adoptInteractionRuntimeCandidateV1({scope: input.scope, runId: generated.snapshot.run.id})
   }
-  await performPreparedTurn({...input, actor, triggerSequence: trigger.requestedSequence, compare: !!input.candidateOnly,
-    ...(input.candidateOnly && { expectedSaveHead: { sequence: input.expectedSequence, stateHash: input.candidateOnly.stateHash } }),
+  await performPreparedTurn({...input, actor, triggerSequence: trigger.requestedSequence,
     objective: trigger.kind === 'player-seed' ? '承接本轮已经构建的情境，仅按自己的知识和动机演绎，不重建背景或替玩家决定。' : objectives[trigger.kind]})
 }
 
@@ -171,13 +142,31 @@ function actorFor(state: CharacterInteractionRuntimeState, kind: ChatPlayerTrigg
   return active[0] ?? null
 }
 
-export async function prepareChatNarrativeTurnV1(input: NewTurnSelection) {
+/** Normal player path: explicit trigger → registered Harness candidate → atomic
+ * action/consequences. It never runs on mount and never inserts a player message. */
+export async function advanceChatNarrativeTurnV1(input: {
+  scope: WorkspaceScope
+  sessionId: number
+  kind: ChatPlayerTriggerV1
+  expectedSequence: number
+  replyToSequence?: number
+  participantKey?: string
+  actionLimit?: number
+  settleSituation?: true
+  audienceKeys?: string[] | null
+  schedulingMode?: ChatSchedulingModeV1
+  aiConfig: AIConfig
+  /** Compare one next action after any explicitly authorized shared background. */
+  compare?: boolean
+  signal?: AbortSignal
+  onRunCreated?: (id: number) => void
+}): Promise<void> {
   const selectedAudience = input.audienceKeys == null ? input.audienceKeys : [...input.audienceKeys]
   await assertInstanceBinding(input.sessionId, input.scope)
+  if (input.signal?.aborted) throw new Error('角色行动已取消。')
   const version = await readProductRuntimeStateVersion(input.sessionId)
   const state = (await readProductRuntimeState(input.sessionId)).interaction
-  if (version.sequence !== input.expectedSequence || !state?.activeScene || !state.chatNarrative ||
-    input.candidateOnly && input.candidateOnly.stateHash !== version.stateHash) throw new Error('当前情境已变化，请刷新后继续。')
+  if (version.sequence !== input.expectedSequence || !state?.activeScene || !state.chatNarrative) throw new Error('当前情境已变化，请刷新后继续。')
   if (state.remainingDirectorBudget < 2) throw new Error('当前预算不足以生成并审查角色行动。')
   const source = input.kind === 'scene-start' ? state.activeScene.startedAtSequence
     : input.kind === 'player-response' ? input.replyToSequence : version.sequence
@@ -200,49 +189,19 @@ export async function prepareChatNarrativeTurnV1(input: NewTurnSelection) {
     ? {...(direction ?? {actorKey: actor, actionLimit: input.actionLimit ?? state.chatNarrative.permissions.maxActionsPerTrigger}), settleSituationVersion: 1 as const}
     : direction ?? (input.actionLimit === undefined ? undefined : {actorKey: actor, actionLimit: input.actionLimit})
   if (conversation) requestedDirection = {...(requestedDirection ?? {actorKey: actor, actionLimit: input.actionLimit ?? state.chatNarrative.permissions.maxActionsPerTrigger}), ...conversation}
-  const trigger = {sequence: version.sequence + 1, kind: input.kind, sourceEventSequence: source,
-    seed: null, ...(requestedDirection ? {direction: requestedDirection} : {})}
-  const allowance = chatNewTurnAllowanceV1(state, trigger, actor, input.candidateOnly ? true : input.compare)
+  const allowance = chatNewTurnAllowanceV1(state, {sequence: version.sequence + 1, kind: input.kind, sourceEventSequence: source,
+    seed: null, ...(requestedDirection ? {direction: requestedDirection} : {})}, actor, input.compare)
   if (state.remainingDirectorBudget < allowance) throw new Error('当前预算不足以完成本次角色行动及所需的局面发展。')
-  if (input.candidateOnly) assertChatCompareReadyV1(requestChatNarrativeTriggerV1(state, trigger), actor)
-  return { actor, version, source, requestedDirection }
-}
-
-function assertChatCompareReadyV1(state: CharacterInteractionRuntimeState, actor: string) {
-  const trigger = state.chatNarrative!.triggers.slice(-1)[0]!
-  if (chatHasPendingTurnSettlementV1(state) || chatSituationConstructionRequestV1(state, actor)) throw new Error('请先处理本轮待完成的情境。')
-  if (state.chatNarrative?.pendingEdit || trigger.status !== 'ready' || !chatCanActInTurnV1(state, actor, trigger)) {
-    throw new Error('当前没有可以比较的下一步行动。')
-  }
-}
-
-/** Normal player path: explicit trigger → registered Harness candidate → atomic
- * action/consequences. It never runs on mount and never inserts a player message. */
-export async function advanceChatNarrativeTurnV1(input: NewTurnSelection & {
-  aiConfig: AIConfig; signal?: AbortSignal; onRunCreated?: OnRunCreated
-  candidateOnly?: NonNullable<NewTurnSelection['candidateOnly']> & ChatTurnCandidateHost & {
-    commandId: string; assertCommitAuthority: (session: ProductRuntimeSession) => Promise<void>
-  }
-}): Promise<void> {
-  if (input.signal?.aborted) throw new Error('角色行动已取消。')
-  const plan = await prepareChatNarrativeTurnV1(input)
-  if (!plan) return
-  const { actor, version, source, requestedDirection } = plan
   const requested = await requestChatNarrativeTrigger({sessionId: input.sessionId,
-    commandId: input.candidateOnly?.commandId ?? `chat.turn:${crypto.randomUUID()}`, baseSequence: version.sequence, baseStateHash: version.stateHash,
-    kind: input.kind, sourceEventSequence: source, ...(requestedDirection ? {direction: requestedDirection} : {})}, input.candidateOnly?.assertCommitAuthority)
-  await performPreparedTurn({...input, actor, triggerSequence: requested.sequence, objective: objectives[input.kind],
-    ...(input.candidateOnly && { compare: true, expectedSaveHead: {
-      sequence: requested.sequence, stateHash: (await readProductRuntimeStateVersion(input.sessionId)).stateHash,
-    } })})
+    commandId: `chat.turn:${crypto.randomUUID()}`, baseSequence: version.sequence, baseStateHash: version.stateHash,
+    kind: input.kind, sourceEventSequence: source, ...(requestedDirection ? {direction: requestedDirection} : {})})
+  await performPreparedTurn({...input, actor, triggerSequence: requested.sequence, objective: objectives[input.kind]})
 }
 
 async function performPreparedTurn(input: {
   scope: WorkspaceScope; sessionId: number; actor: string; triggerSequence: number; objective: string; aiConfig: AIConfig
-  signal?: AbortSignal; onRunCreated?: OnRunCreated
+  signal?: AbortSignal; onRunCreated?: (id: number) => void
   compare?: boolean
-  candidateOnly?: ChatTurnCandidateHost & { stateHash: string }
-  expectedSaveHead?: { sequence: number; stateHash: string }
 }): Promise<void> {
   const initial = (await readProductRuntimeState(input.sessionId)).interaction!
   const originalTrigger = initial.chatNarrative!.triggers.slice(-1)[0]!
@@ -254,7 +213,6 @@ async function performPreparedTurn(input: {
     if (trigger.requestedSequence !== input.triggerSequence || trigger.status !== 'ready' || current.remainingDirectorBudget < 2) return
     let actor = trigger.direction?.scheduling ? nextChatScheduledActorV1(current, trigger) : input.actor
     if (!actor || !chatCanActInTurnV1(current, actor, trigger)) return
-    if (input.candidateOnly) assertChatCompareReadyV1(current, actor)
     const story = current.chatNarrative!
     if (story.pendingSituation && (trigger.direction?.scheduling || story.pendingSituation.actorKey === actor)
       && chatSituationConstructionBlockedV1(current)) return
@@ -276,8 +234,7 @@ async function performPreparedTurn(input: {
     if (current.remainingDirectorBudget < chatPreparedTurnAllowanceV1(current, actor, input.compare)) return
     const generated = await generateInteractionRuntimeCandidateV1({scope: input.scope, productRuntimeSessionId: input.sessionId,
       skillId: input.compare ? 'character.chat-narrative-options' : 'character.chat-narrative-action', participantKey: actor, narrativeTriggerSequence: input.triggerSequence,
-      objective: input.objective, aiConfig: input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated,
-      ...(input.candidateOnly && { assertModelDispatchAuthority: input.candidateOnly.assertModelDispatchAuthority, expectedSaveHead: input.expectedSaveHead })})
+      objective: input.objective, aiConfig: input.aiConfig, signal: input.signal, onRunCreated: input.onRunCreated})
     if (input.signal?.aborted) return
     // Comparison ends at the reviewed checkpoint. Even a multi-action trigger
     // cannot select an alternative or execute a sequel without player input.

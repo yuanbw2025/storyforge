@@ -1,6 +1,6 @@
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {boundedChatOutputTokensV1} from './action-output-contract'
-import {chat, resolveRequestConfig, type ChatResult} from '../ai/client'
+import {chat, resolveRequestConfig} from '../ai/client'
 import {appendAgentRunEventV1, readInstanceAgentRunV1, type AgentRunSnapshotV1} from '../agent/run/event-store'
 import {createAgentRunCheckpointV1} from '../agent/run/checkpoint'
 import {createContextManifestFromAssemblyV1} from '../agent/run/context-manifest'
@@ -71,15 +71,9 @@ export async function reviewChatMemoryCandidateV1(input: InteractionRuntimeGener
       if (input.signal?.aborted) fail('记忆审查已取消')
       const runAI = input.runReviewAI ?? input.runAI
       if (!runAI && !input.aiConfig) fail('缺少记忆审查 AI 配置')
-      const callConfig = input.aiConfig && {...input.aiConfig, maxTokens: boundedChatOutputTokensV1(input.aiConfig.maxTokens, requireFixedBudgetValueV1(binding.maxOutputTokens))}
-      const meta = {category: `runtime.${CHAT_MEMORY_REVIEW_SKILL}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject'} as const
-      const frozen = callConfig && input.assertModelDispatchAuthority ? resolveRequestConfig(callConfig, meta) : undefined
-      const result: ChatResult = {}
-      if (frozen && input.assertModelDispatchAuthority) {
-        const assertAuthority = input.assertModelDispatchAuthority
-        result.beforeModelDispatch = () => assertAuthority(frozen.config, meta.category)
-      }
-      output = runAI ? await runAI(messages, input.signal) : await chat(messages, callConfig!, meta, input.signal, result, undefined, frozen)
+      output = runAI ? await runAI(messages, input.signal) : await chat(messages,
+        {...input.aiConfig!, maxTokens: boundedChatOutputTokensV1(input.aiConfig!.maxTokens, requireFixedBudgetValueV1(binding.maxOutputTokens))},
+        {category: `runtime.${CHAT_MEMORY_REVIEW_SKILL}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject'}, input.signal)
       snapshot = await append(input.scope, snapshot, 'model.responded', {stepId, attempt: 1, outputHash: await hashCanonicalValue(output)})
       snapshot = (await recordAgentRunArtifactV1({scope: input.scope, runId: snapshot.run.id,
         productRuntimeSessionId: input.productRuntimeSessionId, artifactKind: 'raw-response', content: output,

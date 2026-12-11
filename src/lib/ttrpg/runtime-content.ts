@@ -11,14 +11,14 @@ import { assertTtrpgScriptedOnlyV1 } from './run-format'
 export async function loadTtrpgRuntimeContentV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number }) {
   const session = await assertInstanceBinding(input.productRuntimeSessionId, input.scope)
   if (session.kind !== 'ttrpg') throw new Error('[ttrpg-content] 不是跑团实例')
-  const { source, result } = session.productReleaseId != null
-    ? { source: { kind: 'release' as const, productReleaseId: session.productReleaseId },
-        result: await verifyProductReleaseManifestV1((await assertProductReleaseUnchanged(session.productReleaseId)).manifestJson) }
+  let source: ProductRuntimeSourceV1 = { kind: 'release', productReleaseId: session.productReleaseId! }
+  const result = session.productReleaseId != null
+    ? await verifyProductReleaseManifestV1((await assertProductReleaseUnchanged(session.productReleaseId)).manifestJson)
     : await (async () => {
       const build = await db.productBuilds.get(session.productBuildId!)
       if (!build?.previewHash) throw new Error('[ttrpg-content] 预览源无效')
-      const source = { kind: 'build', productBuildId: build.id!, expectedPreviewHash: build.previewHash } satisfies ProductRuntimeSourceV1
-      return { source, result: await verifyProductRuntimeSource({ scope: input.scope, source }) }
+      source = { kind: 'build', productBuildId: build.id!, expectedPreviewHash: build.previewHash }
+      return verifyProductRuntimeSource({ scope: input.scope, source })
     })()
   if (!result.runtimePackage.ttrpg || result.packageHash !== session.runtimeSourceHash) throw new Error('[ttrpg-content] 冻结源绑定不一致')
   const runtimeView = await createTtrpgVerifiedContentViewV1(result.runtimePackage.ttrpg)

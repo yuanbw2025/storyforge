@@ -16,8 +16,7 @@ export const TTRPG_DIRECTOR_PROTOCOL_V1: TtrpgDecisionProtocolV1<TtrpgDirectorPl
   ].join('\n'),
   capture: captureTtrpgDirectorViewV1,
   parse: parseTtrpgDirectorOutputV1,
-  commit: ({ scope, candidate, assertCurrentCommit }) => commitTtrpgDirectorFromHarnessV1({ scope, runId: candidate.runId,
-    candidateHash: candidate.candidateHash, assertCurrentCommit }),
+  commit: ({ scope, candidate }) => commitTtrpgDirectorFromHarnessV1({ scope, runId: candidate.runId, candidateHash: candidate.candidateHash }),
 }
 export const generateTtrpgDirectorDecisionV1 = (input: TtrpgDecisionInputV1) => generateTtrpgDecisionV1(TTRPG_DIRECTOR_PROTOCOL_V1, input)
 export const adoptTtrpgDirectorDecisionV1 = (input: Parameters<typeof adoptTtrpgDecisionV1>[1]) => adoptTtrpgDecisionV1(TTRPG_DIRECTOR_PROTOCOL_V1, input)

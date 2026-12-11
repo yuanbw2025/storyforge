@@ -1,5 +1,4 @@
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
-import type { Transaction } from 'dexie'
 /** Shared durable protocol for TTRPG decisions. Product commands remain the only state writers. */
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { estimateTokens } from '../ai/context-budget'
@@ -8,15 +7,13 @@ import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { createContextManifestFromAssemblyV1 } from '../agent/run/context-manifest'
-import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
 import { appendAgentRunEventV1, appendRuntimeCandidateAdoptedV1, createAgentRunV1, readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { createVerificationReceiptV1 } from '../agent/run/verification-receipt'
 import { db } from '../db/schema'
-import { hashStateJson, readProductRuntimeState } from '../product/runtime-core'
 import { assembleContext } from '../registry/assemble-context'
 import type { AIConfig, ChatMessage, ProductRuntimeEvent, TtrpgRuntimeModelEvidenceV1, WorkspaceScope } from '../types'
-import { readProductRuntimeStateVersion, type FormalTtrpgCommandEnvelope } from './runtime-api'
+import { readProductRuntimeStateVersion } from './runtime-api'
 import { assertTtrpgCompleteContextV1 } from './prompt-context'
 
 export interface TtrpgDecisionCandidateV1<T> {
@@ -50,14 +47,9 @@ export interface TtrpgDecisionProtocolV1<T, V> {
   systemPrompt: string
   capture(input: { scope: WorkspaceScope; productRuntimeSessionId: number; actorKey?: string }): Promise<TtrpgDecisionBoundaryV1<V>>
   parse(output: string, view: V): T
-  commit(input: { scope: WorkspaceScope; candidate: TtrpgDecisionCandidateV1<T>;
-    assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }): Promise<ProductRuntimeEvent>
+  commit(input: { scope: WorkspaceScope; candidate: TtrpgDecisionCandidateV1<T> }): Promise<ProductRuntimeEvent>
 }
-export interface TtrpgCandidateAuthorityV1 {
-  requireHumanConfirmation?: boolean
-  assertModelAuthority?: (config: AIConfig, runId: number) => Promise<void>
-}
-export interface TtrpgDecisionInputV1 extends TtrpgCandidateAuthorityV1 {
+export interface TtrpgDecisionInputV1 {
   scope: WorkspaceScope
   productRuntimeSessionId: number
   actorKey?: string
@@ -67,18 +59,12 @@ export interface TtrpgDecisionInputV1 extends TtrpgCandidateAuthorityV1 {
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
 }
-export type TtrpgCandidateReviewV1 = { scope: WorkspaceScope; runId: number; expectedCandidate?: { hash: string; lastSequence: number };
-  assertRunCommit?: (transaction: Transaction) => Promise<void> }
-export type TtrpgCandidateAdoptionV1 = TtrpgCandidateReviewV1 & { assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }
-type DecisionAdoption = TtrpgCandidateAdoptionV1 & { actorKey?: string }
 function fail(message: string): never { throw new Error(`[ttrpg-decision] ${message}`) }
-async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown,
-  assertCommitAuthority?: TtrpgCandidateReviewV1['assertRunCommit']) {
+async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
   return appendAgentRunEventV1({ scope, runId: snapshot.run.id, productRuntimeSessionId: snapshot.run.productRuntimeSessionId!,
-    expectedLastSequence: snapshot.projection.lastSequence, type, payload, assertCommitAuthority } as Parameters<typeof appendAgentRunEventV1>[0])
+    expectedLastSequence: snapshot.projection.lastSequence, type, payload } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 function stepId(kind: string) { return `ttrpg:${kind}` }
-export { stepId as ttrpgDecisionStepIdV1 }
 function verifier(kind: string) { return `ttrpg-${kind}-terminal-v1` }
 export function ttrpgDecisionCommandIdV1(candidate: TtrpgDecisionCandidateV1<unknown>) {
   return `ttrpg-${candidate.kind}:${candidate.runId}:${candidate.candidateHash.slice(0, 24)}`
@@ -88,7 +74,6 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
   if (!input.aiConfig && !input.runAI) fail('请先配置 API')
   if (input.signal?.aborted) throw new DOMException('已取消', 'AbortError')
   const boundary = await protocol.capture(input)
-  const requiresHumanConfirmation = input.requireHumanConfirmation === true || boundary.requiresHumanConfirmation
   const version = await readProductRuntimeStateVersion(input.productRuntimeSessionId)
   const runtime = { productRuntimeSessionId: input.productRuntimeSessionId, baseSequence: version.sequence,
     stateHash: version.stateHash, releaseHash: boundary.releaseHash, visibilityHash: boundary.visibilityHash }
@@ -99,7 +84,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
   const identity = input.runAI ? { provider: 'test-adapter', model: 'injected' }
     : { provider: resolved!.config.provider, model: resolved!.config.model }
   const runtimeBindingHash = await hashCanonicalValue({ skill: createAgentSkillExecutionBindingV1(skill), identity })
-  const authority = requiresHumanConfirmation ? 'decision.author-confirmed' : 'decision.authorized'
+  const authority = boundary.requiresHumanConfirmation ? 'decision.author-confirmed' : 'decision.authorized'
   let snapshot = await createAgentRunV1({ scope: input.scope, productRuntimeSessionId: input.productRuntimeSessionId,
     worldGroupId: boundary.worldGroupId, contract: {
       version: 1, objective: input.objective.trim(), workflowKind: 'direct-generation',
@@ -110,23 +95,23 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
       acceptance: [
         { id: 'decision.candidate', kind: 'output-present', required: true },
         { id: 'decision.freshness', kind: 'deterministic-check', required: true },
-        { id: authority, kind: requiresHumanConfirmation ? 'author-confirmed' : 'deterministic-check', required: true },
+        { id: authority, kind: boundary.requiresHumanConfirmation ? 'author-confirmed' : 'deterministic-check', required: true },
         { id: 'decision.commit', kind: 'post-state-matches', required: true },
       ],
       verificationPlan: [{ id: 'decision.terminal', kind: 'terminal', verifier: verifier(protocol.kind),
         criterionIds: ['decision.candidate', 'decision.freshness', authority, 'decision.commit'] }],
       failurePolicy: { onProtocolError: 'retry', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' },
     } })
+  await input.onRunCreated?.(snapshot.run.id)
   let attempt = 1
+  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: stepId(protocol.kind) })
+  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: stepId(protocol.kind), attempt })
   const fresh = async () => {
     const [now, current] = await Promise.all([readProductRuntimeStateVersion(input.productRuntimeSessionId), protocol.capture(input)])
     if (now.sequence !== runtime.baseSequence || now.stateHash !== runtime.stateHash || current.visibilityHash !== runtime.visibilityHash
       || current.releaseHash !== runtime.releaseHash || current.requiresHumanConfirmation !== boundary.requiresHumanConfirmation) fail('输入或席位授权已变化，请重新主持')
   }
   try {
-    await input.onRunCreated?.(snapshot.run.id)
-    snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: stepId(protocol.kind) })
-    snapshot = await append(input.scope, snapshot, 'step.started', { stepId: stepId(protocol.kind), attempt })
     const assembled = await assembleContext({ projectId: input.scope.projectId, scope: input.scope, worldGroupId: boundary.worldGroupId,
       productRuntimeSessionId: input.productRuntimeSessionId, ttrpgPlayerActorKey: input.actorKey,
       sourceKeys: [protocol.sourceKey], modelConfig: input.aiConfig, provider: input.aiConfig?.provider, model: input.aiConfig?.model, inputBudgetMaxTokens: 18000 })
@@ -143,23 +128,11 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
     let payload: T | undefined
     for (attempt = 1; attempt <= 2; attempt++) {
       await fresh()
-      const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: stepId(protocol.kind),
-        attempt, contextManifestHash: manifest.manifestHash, messages })
-      snapshot = prepared.snapshot
       snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: stepId(protocol.kind), attempt,
         bindingHash: await hashCanonicalValue({ runtimeBindingHash, manifestHash: manifest.manifestHash, messages }) })
       const result: ChatResult = {}, started = Date.now()
-      let output: string
-      try {
-        if (input.assertModelAuthority) await input.assertModelAuthority(resolved?.config ?? fail('缺少真实模型连接'), snapshot.run.id)
-        output = input.runAI ? await input.runAI(messages, input.signal)
-          : await chat(messages, input.aiConfig!, meta, input.signal, result, undefined, resolved!)
-      } catch (error) {
-        const unavailable = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
-        snapshot = unavailable.snapshot
-        throw unavailable.report
-      }
-      snapshot = await recordCreationModelResponseV1({ snapshot, request: prepared.request, raw: output, result })
+      const output = input.runAI ? await input.runAI(messages, input.signal)
+        : await chat(messages, input.aiConfig!, { category: 'runtime.ttrpg-gm', projectId: input.scope.projectId, contextOverflowPolicy: 'reject' }, input.signal, result, undefined, resolved!)
       const inputTokens = result.usage?.inputTokens ?? messages.reduce((sum, message) => sum + estimateTokens(message.content), 0)
       const outputTokens = result.usage?.outputTokens ?? estimateTokens(output)
       modelCalls.push({ ...identity, usageSource: result.usage ? 'provider' : 'estimated', inputTokens, outputTokens,
@@ -180,7 +153,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
     await fresh()
     const body = { schema: 'storyforge.ttrpg-runtime-decision' as const, version: 1 as const, portable: false as const,
       kind: protocol.kind, runId: snapshot.run.id, ...runtime, contextManifestHash: manifest.manifestHash,
-      requiresHumanConfirmation, payload, modelCalls }
+      requiresHumanConfirmation: boundary.requiresHumanConfirmation, payload, modelCalls }
     const candidate: TtrpgDecisionCandidateV1<T> = { ...body, candidateHash: await hashCanonicalValue(body) }
     snapshot = await append(input.scope, snapshot, 'candidate.persisted', { stepId: stepId(protocol.kind), attempt,
       candidateHash: candidate.candidateHash, requiresConfirmation: candidate.requiresHumanConfirmation })
@@ -198,48 +171,13 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
   }
 }
 
-export async function readTtrpgDecisionCandidateV1<T>(input: { scope: WorkspaceScope; runId: number; kind: string }) {
+export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocolV1<T, V>, input: { scope: WorkspaceScope; runId: number; actorKey?: string }) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
   if (!saved) fail('没有可恢复的主持决策')
   const candidate = saved.resumePayload as TtrpgDecisionCandidateV1<T>
-  if (candidate?.schema !== 'storyforge.ttrpg-runtime-decision' || candidate.version !== 1 || candidate.portable !== false
-    || candidate.kind !== input.kind || candidate.runId !== input.runId) fail('主持候选身份无效')
   const { candidateHash, ...body } = candidate
-  if (await hashCanonicalValue(body) !== candidateHash) fail('主持候选哈希无效')
-  return { candidate, snapshot: saved.snapshot }
-}
-
-export function assertReviewedTtrpgCandidateV1(saved: { candidate: { candidateHash: string }; snapshot: AgentRunSnapshotV1 }, input: TtrpgCandidateReviewV1) {
-  const reviewed = input.expectedCandidate
-  if (reviewed && (saved.candidate.candidateHash !== reviewed.hash || saved.snapshot.projection.lastSequence !== reviewed.lastSequence))
-    fail('主持候选确认期间已变化')
-}
-
-export async function rejectTtrpgDecisionV1(input: TtrpgCandidateReviewV1 & { kind: string }) {
-  const saved = await readTtrpgDecisionCandidateV1(input)
-  return rejectReviewedTtrpgCandidateV1(input, saved, stepId(input.kind), 'author-rejected-ttrpg-decision')
-}
-
-export async function rejectReviewedTtrpgCandidateV1(input: TtrpgCandidateReviewV1,
-  saved: { candidate: { candidateHash: string }; snapshot: AgentRunSnapshotV1 }, candidateStepId: string, reason: string) {
-  assertReviewedTtrpgCandidateV1(saved, input)
-  let { snapshot } = saved
-  const step = snapshot.projection.steps[candidateStepId]
-  if (step?.confirmation !== 'reject') {
-    if (step?.status !== 'awaiting_confirmation') fail('候选当前不等待确认')
-    snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-      stepId: candidateStepId, candidateHash: saved.candidate.candidateHash, decision: 'reject',
-    }, input.assertRunCommit)
-  }
-  if (snapshot.projection.state === 'cancelled') return snapshot
-  return append(input.scope, snapshot, 'run.cancelled', { reason }, input.assertRunCommit)
-}
-
-export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocolV1<T, V>, input: DecisionAdoption) {
-  const saved = await readTtrpgDecisionCandidateV1<T>({ ...input, kind: protocol.kind })
-  assertReviewedTtrpgCandidateV1(saved, input)
-  const { candidate } = saved
-  const { candidateHash } = candidate
+  if (candidate.schema !== 'storyforge.ttrpg-runtime-decision' || candidate.kind !== protocol.kind || candidate.runId !== input.runId
+    || await hashCanonicalValue(body) !== candidateHash) fail('主持候选身份或哈希无效')
   let snapshot = saved.snapshot
   const commandId = ttrpgDecisionCommandIdV1(candidate)
   let event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([candidate.productRuntimeSessionId, commandId]).first()
@@ -249,37 +187,35 @@ export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocol
       readProductRuntimeStateVersion(candidate.productRuntimeSessionId),
     ])
     if (version.sequence !== candidate.baseSequence || version.stateHash !== candidate.stateHash || current.releaseHash !== candidate.releaseHash
-      || current.visibilityHash !== candidate.visibilityHash || (current.requiresHumanConfirmation && !candidate.requiresHumanConfirmation)) fail('主持候选已过期')
+      || current.visibilityHash !== candidate.visibilityHash || current.requiresHumanConfirmation !== candidate.requiresHumanConfirmation) fail('主持候选已过期')
     protocol.parse(JSON.stringify(candidate.payload), current.view)
     const step = snapshot.projection.steps[stepId(protocol.kind)]
     if (candidate.requiresHumanConfirmation) {
       if (step?.status === 'awaiting_confirmation') snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-        stepId: stepId(protocol.kind), candidateHash, decision: 'adopt' }, input.assertRunCommit)
+        stepId: stepId(protocol.kind), candidateHash, decision: 'adopt' })
       else if (step?.confirmation !== 'adopt') fail('候选当前不等待确认')
     } else if (step?.status !== 'running') fail('自动主持候选状态无效')
-    event = await protocol.commit({ scope: input.scope, candidate, assertCurrentCommit: input.assertCurrentCommit })
+    event = await protocol.commit({ scope: input.scope, candidate })
   }
   const payload = JSON.parse(event.payloadJson) as { candidateHash?: string; runId?: number }
   if (payload.candidateHash !== candidateHash || payload.runId !== candidate.runId) fail('已提交事件与主持候选不符')
+  const version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (snapshot.projection.state === 'completed') return { candidate, event, snapshot }
-  const state = await readProductRuntimeState(candidate.productRuntimeSessionId, event.sequence)
-  if (state.lastSequence !== event.sequence) fail('实际决策回执不能重放')
-  const postStateHash = await hashStateJson(JSON.stringify(state))
-  const adoptionHash = await hashCanonicalValue({ candidateHash, event: event.id, postStateHash })
+  const adoptionHash = await hashCanonicalValue({ candidateHash, event: event.id, postStateHash: version.stateHash })
   if (!snapshot.events.some(row => row.type === 'runtime.candidate.adopted')) snapshot = await appendRuntimeCandidateAdoptedV1({
-    scope: input.scope, runId: input.runId, expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: input.assertRunCommit,
+    scope: input.scope, runId: input.runId, expectedLastSequence: snapshot.projection.lastSequence,
     payload: { stepId: stepId(protocol.kind), candidateHash, adoptionHash, commandIds: [commandId],
-      baseSequence: candidate.baseSequence, resultingSequence: event.sequence } })
+      baseSequence: candidate.baseSequence, resultingSequence: version.sequence } })
   if (snapshot.projection.steps[stepId(protocol.kind)]?.status !== 'succeeded') snapshot = await append(input.scope, snapshot, 'step.succeeded', {
-    stepId: stepId(protocol.kind), attempt: snapshot.projection.steps[stepId(protocol.kind)]?.attempt ?? 1, outputHash: adoptionHash }, input.assertRunCommit)
-  if (snapshot.projection.state !== 'verifying') snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: verifier(protocol.kind) }, input.assertRunCommit)
+    stepId: stepId(protocol.kind), attempt: snapshot.projection.steps[stepId(protocol.kind)]?.attempt ?? 1, outputHash: adoptionHash })
+  if (snapshot.projection.state !== 'verifying') snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: verifier(protocol.kind) })
   const authority = candidate.requiresHumanConfirmation ? 'decision.author-confirmed' : 'decision.authorized'
   const receipt = await createVerificationReceiptV1({ version: 1, runId: input.runId, generation: snapshot.projection.generation,
     contractHash: snapshot.run.contractHash, contextManifestHashes: [candidate.contextManifestHash], candidateHashes: [candidateHash], adoptionEventIds: [],
-    postStateHash, verifierSetVersion: verifier(protocol.kind), acceptedAt: Date.now(),
+    postStateHash: version.stateHash, verifierSetVersion: verifier(protocol.kind), acceptedAt: Date.now(),
     criteria: ['decision.candidate', 'decision.freshness', authority, 'decision.commit'].map(id => ({ id, status: 'passed' as const,
       evidenceRefs: [`candidate:${candidateHash}`, `event:${event.id ?? event.sequence}`] })) })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.assertRunCommit)
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
   return { candidate, event, snapshot }
 }
 

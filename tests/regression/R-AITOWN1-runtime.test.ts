@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import Dexie from 'dexie'
+import {
+  AI_TOWN_DAY_SLOTS,
+  type AiTownRuntimeContentV1,
+  type ProductRuntimePackageV1,
+} from '../../src/lib/types'
 import {
   createInitialAiTownStateV1,
   parseAiTownRuntimeContentV1,
@@ -15,46 +19,191 @@ import {
   runAiTownOfflineBatchV1,
 } from '../../src/lib/ai-town/runtime-api'
 import { db } from '../../src/lib/db/schema'
-import { startProductProductionPreviewV1 } from '../../src/lib/product-production/service'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../../src/lib/product/runtime-api'
 import { commitInteractionPlayerMessage, startInteractionScene } from '../../src/lib/character-interaction/runtime-api'
 import {
   adoptInteractionRuntimeCandidateV1,
   generateInteractionRuntimeCandidateV1,
 } from '../../src/lib/character-interaction/harness'
-import { currentAiTownContentV1 as content, seedCurrentAiTownRuntimeV1 as runtimeFixture } from '../helpers/current-ai-town-runtime'
+import { seedCurrentProductBuild } from '../helpers/current-product-build'
+import {
+  currentProductSelection,
+  loadCurrentProductWorldSourceCatalogV1,
+  seedCurrentProductWorld,
+} from '../helpers/current-product-world'
+
+function content(): AiTownRuntimeContentV1 {
+  const locations = Array.from({ length: 4 }, (_, index) => ({
+    key: `town.location.${index + 1}`,
+    title: ['住区', '广场', '工坊', '茶屋'][index],
+    description: `后日谈地点 ${index + 1}`,
+    parentKey: null,
+    x: 15 + (index % 2) * 60,
+    y: 20 + Math.floor(index / 2) * 60,
+    capacity: 8,
+    openSlots: [...AI_TOWN_DAY_SLOTS],
+    tags: index === 0 ? ['home'] : ['public'],
+  }))
+  const residents = Array.from({ length: 4 }, (_, index) => ({
+    residentKey: `town.resident.${index + 1}`,
+    sourceCharacterResourceKey: `world-release:character:${index + 1}`,
+    name: ['林舟', '陆遥', '南星', '周砚'][index],
+    summary: `居民 ${index + 1} 的冻结原作身份。`,
+    migrationReason: '原作结局后选择在这里继续生活。',
+    identityLocks: [`不能否定居民 ${index + 1} 的原作经历。`],
+    voiceRules: '保留独立意志，只谈论自己知道的事实。',
+    homeLocationKey: locations[index].key,
+    workLocationKey: locations[(index + 1) % locations.length].key,
+    schedule: AI_TOWN_DAY_SLOTS.map((slot, slotIndex) => ({
+      slot,
+      locationKey: locations[(index + slotIndex) % locations.length].key,
+      activity: `${slot} 的自主生活安排`,
+    })),
+    startingKnowledge: [{
+      factKey: `town.fact.private.${index + 1}`,
+      statement: `只有居民 ${index + 1} 知道的旧事。`,
+      visibility: 'private' as const,
+    }],
+    goals: ['建立新的日常'],
+  }))
+  return {
+    schema: 'storyforge.ai-town-runtime-content',
+    version: 1,
+    title: '灯塔余生镇',
+    premise: '原作结束九十天后，旧友在海边共同修复一座茶屋。',
+    elapsedCanonDays: 90,
+    player: { role: 'new-resident', name: '阿晴', homeConcept: '海边的旧屋' },
+    canonLocks: [{ key: 'town.canon.ending', statement: '失踪船队已经获救。', evidenceRefs: ['world-release:story-core:1'] }],
+    residents,
+    relationships: residents.map((resident, index) => ({
+      key: `town.relationship.player.${index + 1}`,
+      fromResidentKey: resident.residentKey,
+      toResidentKey: 'player',
+      trust: 40,
+      intimacy: 15,
+      wariness: 25,
+      reason: '玩家刚加入共同体。',
+      evidenceRefs: [],
+    })),
+    map: {
+      locations,
+      routes: locations.slice(1).map((location, index) => ({
+        key: `town.route.${index + 1}`,
+        fromLocationKey: locations[0].key,
+        toLocationKey: location.key,
+        bidirectional: true,
+        travelSlots: 1,
+      })),
+      playerHomeLocationKey: locations[0].key,
+    },
+    lifeThreads: residents.map((resident, index) => ({
+      key: `town.thread.${index + 1}`,
+      ownerResidentKey: resident.residentKey,
+      title: `${resident.name}的新生活`,
+      description: '在不否定过去的前提下继续成长。',
+      initialStage: index < 2 ? 'active' as const : 'dormant' as const,
+      locationKeys: [resident.homeLocationKey],
+      participantKeys: [resident.residentKey],
+    })),
+    eventSeeds: Array.from({ length: 3 }, (_, index) => ({
+      key: `town.event.${index + 1}`,
+      category: index === 0 ? 'ambient' as const : index === 1 ? 'community' as const : 'resident-friction' as const,
+      title: `生活事件 ${index + 1}`,
+      summary: '由人物日程、地点和关系共同触发的可观察事件。',
+      intensity: index + 1,
+      minimumDay: 1,
+      cooldownDays: 1,
+      eligibleSlots: ['morning' as const],
+      locationKeys: [locations[0].key],
+      participantKeys: [residents[index].residentKey],
+      lifeThreadKeys: [ `town.thread.${index + 1}` ],
+    })),
+    clock: { slots: [...AI_TOWN_DAY_SLOTS], actionsPerDay: 4 },
+    offline: { enabled: true, maximumDays: 2 },
+    economy: {
+      resources: [{ key: 'materials', title: '材料', initial: 3, maximum: 99 }],
+      startingMoney: 120,
+      startingEnergy: 80,
+      maximumEnergy: 100,
+      sharedProject: { key: 'town.project.tea-house', title: '修复旧茶屋', description: '共同建设的长期目标。', targetProgress: 100, milestoneLocationKey: locations[2].key },
+    },
+    cadence: { dailyIntensityBudget: 6, highIntensityStreakLimit: 2, rareCrisisCooldownDays: 14 },
+    safety: {
+      boundaries: ['不替玩家决定行动'],
+      majorChangeKinds: ['death-or-permanent-incapacity', 'marriage-or-family', 'permanent-departure', 'major-facility-change', 'world-rule-change'],
+      romance: 'opt-in',
+    },
+  }
+}
+
+async function runtimeFixture() {
+  const owned = await seedCurrentProductWorld('AI-TOWN-1')
+  const catalog = await loadCurrentProductWorldSourceCatalogV1({
+    scope: owned.scope,
+    worldReleaseId: owned.release.id!,
+    productType: 'ai-town',
+  })
+  const town = content()
+  const profiles = town.residents.map((resident, index) => ({
+    participantKey: `participant.${index + 1}`,
+    characterKey: resident.sourceCharacterResourceKey,
+    name: resident.name,
+    roleLabel: '小镇居民',
+    voiceRules: resident.voiceRules,
+    initialKnowledge: [],
+    relationshipDimensions: [],
+    maxMemoryEntries: 40,
+  }))
+  const runtimePackage: ProductRuntimePackageV1 = {
+    schema: 'storyforge.product-runtime-package', version: 1, productType: 'ai-town',
+    definition: {
+      productKey: 'ai-town.runtime.fixture', title: town.title, description: town.premise,
+      enabledCapabilities: ['narrative', 'interaction', 'town'], rulesetVersion: 1, initialVariables: {},
+    },
+    sourceWorld: {
+      contentHash: owned.release.contentHash,
+      selection: currentProductSelection('ai-town', {
+        residents: catalog.characters.map(item => item.resourceKey),
+      }, catalog.worldReference.referenceHash),
+    },
+    narrative: {
+      moduleKind: 'main', moduleTitle: '抵达小镇', entryNodeKey: 'town.arrival',
+      nodes: [
+        { key: 'town.arrival', kind: 'scene', title: '抵达小镇', summary: town.premise, conditionJson: '{}', effectsJson: '[]', successorKeys: ['town.afterstory'] },
+        { key: 'town.afterstory', kind: 'ending', title: '生活继续', summary: '产品叙事模块结束，但小镇生活不结束。', conditionJson: '{}', effectsJson: '[]', successorKeys: [] },
+      ],
+      beats: [],
+      choices: [{
+        choiceKey: 'town.enter', sourceNodeKey: 'town.arrival', targetNodeKey: 'town.afterstory',
+        text: '开始新的日常', description: '', unavailableReason: '',
+        displayConditionJson: '{}', availableConditionJson: '{}', effectsJson: '[]', tags: [], order: 0,
+      }],
+    },
+    interaction: {
+      playerKey: 'player', profiles,
+      sceneTemplates: [{
+        sceneKey: 'town.arrival', title: '小镇当下', purpose: '与在场居民交谈', location: '语义地图', timeLabel: '当前时段',
+        participantKeys: profiles.map(item => item.participantKey), publicKnowledgeKeys: [], goals: ['回应玩家'], endingConditions: ['玩家离开'],
+        safetyBoundaries: ['不替玩家行动'], relationshipRules: [], openingNodeKey: 'town.arrival', endingNodeKey: 'town.afterstory',
+        maxTurns: 80, directorBudget: 100, order: 0,
+      }],
+    },
+    town,
+  }
+  return {
+    ...owned,
+    ...(await seedCurrentProductBuild({
+      scope: owned.scope,
+      worldRelease: owned.release as typeof owned.release & { id: number },
+      runtimePackage,
+      title: town.title,
+    })),
+  }
+}
 
 describe('R-AITOWN1 · 后日谈 AI 小镇产品闭环', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => db.close())
-
-  it('rolls back the new preview save if authority is revoked after writing the first town scene', async () => {
-    const seeded = await runtimeFixture(undefined, 'AI 小镇预览的原生事务')
-    const target = { scope: seeded.scope, productionId: seeded.productionId, expectedBuildId: seeded.buildId }
-    const original = await db.productRuntimeSessions.where('projectId').equals(seeded.scope.projectId).toArray()
-    const seed = 'town-preview-authorization-revoked'
-    let sceneWasWritten = false
-    await expect(startProductProductionPreviewV1(target, { commandId: seed, seed, assertMayCommit: async () => {
-      const stores = Dexie.currentTransaction?.storeNames
-      if (!stores?.includes(db.productRuntimeSessions.name) || !stores.includes(db.productRuntimeEvents.name)) return
-      const session = await db.productRuntimeSessions.where('projectId').equals(seeded.scope.projectId).filter(row => row.seed === seed).first()
-      if (session?.id === undefined) return
-      const events = await db.productRuntimeEvents.where('sessionId').equals(session.id).toArray()
-      if (events.some(event => event.type === 'interaction.scene.started')) {
-        sceneWasWritten = true
-        throw new Error('town preview authority revoked after scene commit check')
-      }
-    } })).rejects.toThrow('town preview authority revoked')
-    expect(sceneWasWritten).toBe(true)
-    expect(await db.productRuntimeSessions.where('projectId').equals(seeded.scope.projectId).toArray()).toEqual(original)
-    const events = await db.productRuntimeEvents.where('projectId').equals(seeded.scope.projectId).toArray()
-    expect(events.every(event => original.some(session => session.id === event.sessionId))).toBe(true)
-
-    const opened = await startProductProductionPreviewV1(target, { commandId: 'town-preview-native-retry',
-      seed: 'town-preview-native-retry', assertMayCommit: async () => {} })
-    expect((await readProductRuntimeState(opened.sessionId)).interaction?.activeScene?.sceneKey).toBe('town.arrival')
-    expect(opened.sessionId).not.toBe(seeded.session.id)
-  })
 
   it('严格验证 4..8 居民、六时段和从住所可达的语义地图', () => {
     const valid = parseAiTownRuntimeContentV1(content())

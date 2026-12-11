@@ -5,8 +5,6 @@
  * Event, Checkpoint, project export, prompt, or credential record.
  */
 
-import type { parseTextOpenWorldModulesV1 } from './modules'
-
 export const TEXT_OPEN_WORLD_PLAYER_TUTORIAL_PROGRESS_SCHEMA_V1 =
   'storyforge.text-open-world.player-tutorial-progress' as const
 
@@ -146,31 +144,6 @@ export interface ProjectTextOpenWorldPlayerTutorialsInputV1 {
   availableActionKeys: readonly string[]
   /** Frozen Presentation v2 tutorials. Invalid or unknown targets fail closed by omission. */
   authoredTutorials?: readonly TextOpenWorldAuthoredTutorialV1[]
-}
-
-export function projectTextOpenWorldTutorialFeatureSupportV1(
-  modules: ReturnType<typeof parseTextOpenWorldModulesV1>,
-  naturalInput: boolean,
-  runtimeChannel: TextOpenWorldPlayerTutorialRuntimeChannelV1 | null,
-) {
-  return {
-    scene: true,
-    'system-actions': modules.narrative.scenes.some(scene => scene.actionKeys.length > 0),
-    'fixed-choices': modules.narrative.fixedChoices.length > 0,
-    'natural-input': naturalInput,
-    quests: modules.quests.quests.length > 0,
-    'map-travel': modules.actions.actions.some(action => action.category === 'travel' || action.category === 'fast-travel'),
-    character: true,
-    skills: modules.progression.skills.length > 0,
-    combat: modules.combat.encounters.length > 0,
-    'inventory-equipment': modules.items.items.length > 0,
-    crafting: modules.crafting.recipes.length > 0,
-    shop: modules.economy.vendors.length > 0,
-    relationships: true,
-    'world-status': true,
-    'formal-save': runtimeChannel === 'release',
-    'settings-help': true,
-  } as const
 }
 
 const PROGRESS_KEYS = [

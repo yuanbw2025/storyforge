@@ -29,13 +29,11 @@ export async function readChatNarrativeOptionsPreviewV1(scope: WorkspaceScope, s
       if (confirmation.payload.candidateHash !== candidate.candidateHash || !CHAT_NARRATIVE_OPTION_KEYS_V1.includes(confirmation.payload.reviewItemId as ChatNarrativeOptionKeyV1)) throw new Error('selection-binding')
       preview.selectedOptionKey = confirmation.payload.reviewItemId as ChatNarrativeOptionKeyV1
     }
+    if (!['running', 'awaiting_confirmation'].includes(snapshot.projection.state)) return {...preview, unavailableReason: '这组候选已结束或失效，请取消后重新发起。'}
     // A crash after the command commit can finish the same receipt. It cannot
     // choose the other alternative or replay consequences.
     const committed = preview.selectedOptionKey && (await db.productRuntimeEvents.where('sessionId').equals(sessionId).toArray())
       .find(e => e.commandId === `${candidate.commandId}:${preview.selectedOptionKey}`)
-    if (!['running', 'awaiting_confirmation'].includes(snapshot.projection.state) && !(committed && snapshot.projection.state === 'verifying')) {
-      return {...preview, unavailableReason: '这组候选已结束或失效，请取消后重新发起。'}
-    }
     if (!committed) await assertRuntimeHarnessFreshV1({scope, contractScope: snapshot.contract.scope, participantKey: candidate.participantKey})
     else if (committed.sequence !== state.lastSequence) throw new Error('post-selection-stale')
     return preview

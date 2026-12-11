@@ -3,7 +3,7 @@ import type { WorkspaceScope } from '../types'
 import { scopeTransactionTables } from '../workspace/scope'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import { readProductProductionDetailsV1 } from '../product-production/service'
-import { readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from './draft-service'
+import { readAvgDraftV1 } from './draft-service'
 import { saveAvgAuthorWorkspaceV1 } from './editor-service'
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { readAvgAdoptedGeneratedSoundV1, assertAvgInheritedSoundBindingV1 } from './stage-sound-sources'
@@ -17,11 +17,10 @@ const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) ===
 
 /** Save only an explicit retained-source proposal. The old request, selected
  * output and all other stage slots remain; no producer or adoption is created. */
-type SoundLocalRepairDraftInput = {
+export async function saveAvgSoundLocalRepairDraftV1(input: {
   scope: WorkspaceScope; expectedDraftRevision: number; expectedBuildId: number; expectedBuildRevision: number
   expectedPreviewHash: string; assetKey: string; recipe: AvgAudioProcessingRecipe
-}
-export async function prepareAvgSoundLocalRepairDraftV1(input: SoundLocalRepairDraftInput) {
+}) {
   const captured = { scope: structuredClone(input.scope), expectedDraftRevision: input.expectedDraftRevision,
     expectedBuildId: input.expectedBuildId, expectedBuildRevision: input.expectedBuildRevision,
     expectedPreviewHash: input.expectedPreviewHash, assetKey: input.assetKey, recipe: structuredClone(input.recipe) }
@@ -58,24 +57,19 @@ export async function prepareAvgSoundLocalRepairDraftV1(input: SoundLocalRepairD
     recipe, declaration: recipe.declaration })
   await readAvgSoundLocalRepairEvidenceV1({ scope: captured.scope, productionId: draft.productionId, repair })
   workspace.soundLocalRepair = repair
-  return { captured, workspace, repair, draft, parent, sourceProduction: details.production, originalAsset: selected.originalAsset }
-}
-
-export async function saveAvgSoundLocalRepairDraftV1(input: SoundLocalRepairDraftInput, authority?: AvgDraftCommitAuthorityV1) {
-  const { captured, workspace, draft, parent, sourceProduction } = await prepareAvgSoundLocalRepairDraftV1(input)
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const current = await readAvgDraftV1(captured.scope), production = await db.productProductions.get(draft.productionId!), build = await db.productBuilds.get(parent.id!)
     if (current.revision !== draft.revision || current.productionId !== draft.productionId || !production || !build
-      || production.stateRevision !== sourceProduction.stateRevision || production.currentBuildNumber !== parent.buildNumber
+      || production.stateRevision !== details.production.stateRevision || production.currentBuildNumber !== parent.buildNumber
       || !same(build, parent)) throw new Error('[avg-sound-repair] 保存期间草稿或准确预览已变化')
     await assertAvgMediaProductionDraftEditableV1(captured.scope, current, 'sound')
-    return saveAvgAuthorWorkspaceV1(captured.scope, current.revision, workspace, authority)
+    return saveAvgAuthorWorkspaceV1(captured.scope, current.revision, workspace)
   })
 }
 
 /** Cancel only the saved proposal. Configured new results never roll back to
  * a prior asset merely because an old source has the same key or bytes. */
-export async function prepareAvgSoundLocalRepairWithdrawalV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }) {
+export async function clearAvgSoundLocalRepairDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }) {
   const captured = { scope: structuredClone(input.scope), expectedDraftRevision: input.expectedDraftRevision }
   const draft = await readAvgDraftV1(captured.scope), workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   if (draft.revision !== captured.expectedDraftRevision || !draft.productionId || !workspace.soundLocalRepair) {
@@ -89,15 +83,10 @@ export async function prepareAvgSoundLocalRepairWithdrawalV1(input: { scope: Wor
   }
   await readAvgSoundLocalRepairEvidenceV1({ scope: captured.scope, productionId: draft.productionId, repair })
   delete workspace.soundLocalRepair
-  return { captured, draft, workspace, repair }
-}
-
-export async function clearAvgSoundLocalRepairDraftV1(input: { scope: WorkspaceScope; expectedDraftRevision: number }, authority?: AvgDraftCommitAuthorityV1) {
-  const { captured, draft, workspace } = await prepareAvgSoundLocalRepairWithdrawalV1(input)
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
     const current = await readAvgDraftV1(captured.scope)
     if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new Error('[avg-sound-repair] 撤销期间草稿已变化')
     await assertAvgMediaProductionDraftEditableV1(captured.scope, current, 'sound')
-    return saveAvgAuthorWorkspaceV1(captured.scope, current.revision, workspace, authority)
+    return saveAvgAuthorWorkspaceV1(captured.scope, current.revision, workspace)
   })
 }

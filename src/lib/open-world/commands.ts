@@ -10,12 +10,10 @@ import {
 } from '../product/runtime-core'
 import type {
   ProductRuntimeEvent,
-  ProductRuntimeSession,
   TextOpenWorldCommandEventPayloadV1,
   TextOpenWorldCommandLookupV1,
   TextOpenWorldCommandReceiptV1,
 } from '../types'
-import { scopeTransactionTables } from '../workspace/scope'
 import {
   fingerprintTextOpenWorldCommandV1,
   parseTextOpenWorldCommandEnvelopeV1,
@@ -92,24 +90,20 @@ export async function getTextOpenWorldCommandStatusV1(input: {
  * this same transaction with Action resolution and Effect events; callers
  * cannot append the governed marker directly.
  */
-export async function commitTextOpenWorldCommandV1(value: unknown, authority?: {
-  assertCurrent: (session: ProductRuntimeSession) => Promise<void>
-  prepare?: () => Promise<unknown>
-}): Promise<TextOpenWorldCommandReceiptV1> {
+export async function commitTextOpenWorldCommandV1(value: unknown): Promise<TextOpenWorldCommandReceiptV1> {
   const envelope = parseTextOpenWorldCommandEnvelopeV1(value)
   const requestFingerprint = await fingerprintTextOpenWorldCommandV1(envelope)
   const previewSession = await db.productRuntimeSessions.get(envelope.sessionId)
   if (!previewSession || previewSession.kind !== 'text-open-world') fail('文字开放世界Session不存在')
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(previewSession)
-  const tables = [
+  return db.transaction('rw', [
     db.productRuntimeSessions,
     db.productRuntimeEvents,
     db.productReleases,
     db.productBuilds,
     db.productProductions,
     db.productProductionBriefs,
-  ]
-  return db.transaction('rw', authority ? scopeTransactionTables(...tables, db.productRuntimeCheckpoints) : tables,
+  ],
     async () => {
     const session = await db.productRuntimeSessions.get(envelope.sessionId)
     if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
@@ -133,7 +127,6 @@ export async function commitTextOpenWorldCommandV1(value: unknown, authority?: {
     if (current.lastSequence !== envelope.baseSequence || currentVersion.stateHash !== envelope.baseStateHash) {
       fail('Session状态已变化，请查询命令状态并刷新后重试')
     }
-    await authority?.assertCurrent(session)
     const events = await db.productRuntimeEvents.where('sessionId').equals(envelope.sessionId).sortBy('sequence')
     const protocol = await replayTextOpenWorldEventProtocolV1(events, session.seed)
     if (protocol.pendingCommandId) fail(`上一命令尚未生成结果批次:${protocol.pendingCommandId}`)
@@ -163,7 +156,6 @@ export async function commitTextOpenWorldCommandV1(value: unknown, authority?: {
     event.payloadJson = JSON.stringify(payload)
     const replayed = applyProductRuntimeEvent(current, event)
     if (await hashProductRuntimeStateV1(replayed) !== resultingStateHash) fail('命令结果预演Hash不一致')
-    await authority?.prepare?.()
     event.id = (await db.productRuntimeEvents.add(event)) as number
     const stateJson = JSON.stringify(replayed)
     await updateProductRuntimeSessionHeadV1({
@@ -173,7 +165,6 @@ export async function commitTextOpenWorldCommandV1(value: unknown, authority?: {
       stateHash: resultingStateHash,
       updatedAt: createdAt,
     })
-    await authority?.assertCurrent(session)
     return receiptFromEvent(event, false)
   })
 }

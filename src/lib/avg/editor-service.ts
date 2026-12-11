@@ -1,5 +1,5 @@
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
-import Dexie, { type Table, type Transaction } from 'dexie';
+import Dexie from 'dexie';
 import { db } from "../db/schema";
 import {
   assertRecordInScope,
@@ -12,14 +12,12 @@ import type {
   ProductRuntimePackageV1,
   FrozenRuntimeMediaAssetV2,
   ProductMediaKind,
-  Work,
 } from "../types";
 import { parseProductRuntimePackageV1 } from "../product-production/runtime-package";
 import { putMediaBlobObject, sha256MediaData, readVerifiedMediaBlobObjectData } from "../product-production/media-blob-store";
 import { PRODUCT_MEDIA_KINDS } from '../types';
 import { assertAvgMediaBytesV1 } from './media-import-contract';
-import { readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from "./draft-service";
-import type { AvgAuthoringDraftV1, AvgDraftMediaV1 } from './authoring-contract';
+import { readAvgDraftV1 } from "./draft-service";
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract';
 import { canonicalProductProductionJsonV2 } from '../product-production/hash';
 import { parseAvgExecutableStageV1 } from './stage-contract';
@@ -66,23 +64,17 @@ export async function saveAvgEditorV1(
 }
 
 /** Uses the existing draft/CAS/lifecycle; no canonical rules or Build is changed. */
-export async function saveAvgAuthorWorkspaceV1(scope: WorkspaceScope, revision: number, value: unknown, authority?: AvgDraftCommitAuthorityV1) {
+export async function saveAvgAuthorWorkspaceV1(scope: WorkspaceScope, revision: number, value: unknown) {
   scope = structuredClone(scope);
   const draft = parseAvgAuthorWorkspaceV1(value);
   const editorJson = canonicalProductProductionJsonV2(draft);
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])), async transaction => {
-    const row = await readAvgDraftV1(scope, transaction);
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts), async () => {
+    const row = await readAvgDraftV1(scope);
     if (row.revision !== revision) throw new Error('编辑草稿已在其他页面修改，请刷新后继续');
     if (row.editorJson && JSON.parse(row.editorJson).schema !== 'storyforge.avg.author-workspace') throw new Error('已有旧版编辑草稿，请先导出保留后再显式转换');
     const next = { ...row, editorJson, editorPreviewHash: draft.basePreviewHash ?? '', revision: revision + 1, updatedAt: Date.now() };
     assertCurrentProductEntryV1('upper.avg');
-    if (authority) await Dexie.waitFor(authority.verify(transaction));
-    await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
-    if (authority) {
-      const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-      if (!work) throw new Error('AVG 编辑草稿所属作品不存在');
-      await Dexie.waitFor(authority.record(next, work.title, transaction));
-    }
+    await db.avgAuthoringDrafts.put(next);
     return next;
   });
 }
@@ -96,15 +88,9 @@ type AvgMediaImportInputV1 = {
   altText: string;
   characterTag: string;
 };
-interface AvgMediaImportAuthorityV1 {
-  assetKey: string;
-  expectedContentHash: string;
-  tables: readonly Table[];
-  assertMayCommit: () => Promise<void>;
-}
 export function importAvgMediaV1(input: AvgMediaImportInputV1) { return importAvgMedia(input, false); }
-export function importAvgMediaForAssemblyV1(input: AvgMediaImportInputV1, authority?: AvgMediaImportAuthorityV1) { return importAvgMedia(input, true, authority); }
-async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, authority?: AvgMediaImportAuthorityV1) {
+export function importAvgMediaForAssemblyV1(input: AvgMediaImportInputV1) { return importAvgMedia(input, true); }
+async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean) {
   if (!input.data.byteLength || input.data.byteLength > 32*1024*1024) throw new Error("单个素材需为 1 字节～32 MB");
   input = { ...input, scope: { ...input.scope }, data: input.data.slice(0) };
   const scope = await resolveScope({ scope: input.scope });
@@ -138,9 +124,8 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
   if (input.kind.startsWith("character-") && !input.characterTag.trim())
     throw new Error("角色素材必须绑定角色标识");
   const contentHash = await sha256MediaData(input.data);
-  if (authority && authority.expectedContentHash !== contentHash) throw new Error('所选 AVG 作者文件的原始字节已变化');
   const asset: FrozenRuntimeMediaAssetV2 = {
-    assetKey: authority?.assetKey ?? `avg.asset.${crypto.randomUUID()}`,
+    assetKey: `avg.asset.${crypto.randomUUID()}`,
     version: 1,
     kind: input.kind,
     name: input.name.trim(),
@@ -173,43 +158,19 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
   }
   // Decode before storage; an invalid file never creates an unreferenced blob.
   assertCurrentProductEntryV1('upper.avg');
-  await authority?.assertMayCommit();
-  const blob = await putMediaBlobObject({scope,data:input.data,mimeType:input.mimeType,expectedContentHash:contentHash,
-    commitGuard: authority && { transactionTables: authority.tables, assertCurrentInTransaction: authority.assertMayCommit }});
-  await db.transaction('rw',scopeTransactionTables(db.mediaBlobObjects,db.avgDraftMedia,...(authority?.tables??[])),async transaction=>{
-    await resolveScope({scope},transaction);
+  const blob = await putMediaBlobObject({scope,data:input.data,mimeType:input.mimeType,expectedContentHash:contentHash});
+  await db.transaction('rw',scopeTransactionTables(db.mediaBlobObjects,db.avgDraftMedia),async()=>{
+    await resolveScope({scope});
     const current = await db.mediaBlobObjects.get(blob.id!);
     if(!current || current.storageState!=='ready' || !await assertRecordInScope(scope,'mediaBlobObjects',current,{owner:'work'})
       ||current.contentHash!==contentHash||current.byteSize!==asset.byteSize||current.mimeType!==asset.mimeType) throw new Error('素材存储在导入期间已变化，请重新导入');
     assertCurrentProductEntryV1('upper.avg');
-    const imports = transaction.table<AvgDraftMediaV1, number>(db.avgDraftMedia.name);
-    if (authority) {
-      await authority.assertMayCommit();
-      const prior = await imports.where('workId').equals(scope.workId).filter(row => JSON.parse(row.assetJson).assetKey === asset.assetKey).toArray();
-      if (prior.length) {
-        const [row] = prior;
-        if (prior.length !== 1 || !await assertRecordInScope(scope, 'avgDraftMedia', row, { owner: 'work' }) ||
-          row.blobObjectId !== blob.id || row.assetJson !== JSON.stringify(asset)) throw new Error('AVG 素材操作与既有导入不一致');
-        return;
-      }
-    }
-    await imports.add(stampNewRecord(scope,'avgDraftMedia',{...scope,blobObjectId:blob.id!,assetJson:JSON.stringify(asset),createdAt:Date.now()},{owner:'work'}));
-    await authority?.assertMayCommit();
+    await db.avgDraftMedia.add(stampNewRecord(scope,'avgDraftMedia',{...scope,blobObjectId:blob.id!,assetJson:JSON.stringify(asset),createdAt:Date.now()},{owner:'work'}));
   });
   return asset;
 }
 export function validateAvgEditorV1(pkg: ProductRuntimePackageV1) {
   return parseProductRuntimePackageV1(pkg);
-}
-
-export async function readAvgDraftMediaAssetByKeyV1(scopeInput: WorkspaceScope, assetKey: string, transaction?: Transaction) {
-  const scope = await resolveScope({ scope: scopeInput }, transaction);
-  const media = transaction ? transaction.table<AvgDraftMediaV1, number>(db.avgDraftMedia.name) : db.avgDraftMedia;
-  const rows = await media.where('workId').equals(scope.workId)
-    .filter(row => JSON.parse(row.assetJson).assetKey === assetKey).limit(2).toArray();
-  const [row] = rows;
-  if (rows.length !== 1 || !await assertRecordInScope(scope, 'avgDraftMedia', row, { owner: 'work' })) throw new Error('素材引用不属于当前 AVG');
-  return parseAvgExecutableStageV1({ version: 1, cues: [], assets: [JSON.parse(row.assetJson)] }).assets[0];
 }
 
 /** Only an AVG-owned upload reference can authorize previewing a draft-only blob. */

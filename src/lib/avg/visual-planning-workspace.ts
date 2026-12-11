@@ -20,7 +20,7 @@ import { buildAvgVisualPlanningPlanV5 } from './visual-planning-plan-v5'
 import type { ProductProductionCapabilityBindingV1 } from '../product-production/scheduler'
 import { readProductProductionDetailsV1, stopProductProductionV1 } from '../product-production/service'
 import { parseProductProductionPlanV3 } from '../product-production/plan'
-import { stageAvgAuthorArtifactV1, type AvgAuthorStageCommitAuthorityV1 } from './author-artifacts'
+import { stageAvgAuthorArtifactV1 } from './author-artifacts'
 import { executeProductProductionCommand } from '../product-production/commands'
 import { avgText } from './protocol-validation'
 
@@ -193,36 +193,32 @@ async function selectedVisualProposal(input: VisualProposalSelectionV4,version:4
   await (version===5?readAvgVisualProposalEvidenceV5:readAvgVisualProposalEvidenceV4)(input.scope,row)
   return { details,build,task }
 }
-export async function stageAvgVisualPlanningAuthorInputV4(input: VisualProposalSelectionV4 & { payload: unknown; declaration: string }, commit?: AvgAuthorStageCommitAuthorityV1) {
-  return stageVisualAuthorInput(input,4,commit)
+export async function stageAvgVisualPlanningAuthorInputV4(input: VisualProposalSelectionV4 & { payload: unknown; declaration: string }) {
+  return stageVisualAuthorInput(input,4)
 }
-export function stageAvgVisualPlanningAuthorInputV5(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0], commit?: AvgAuthorStageCommitAuthorityV1){
-  return stageVisualAuthorInput(input,5,commit)
+export function stageAvgVisualPlanningAuthorInputV5(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0]){
+  return stageVisualAuthorInput(input,5)
 }
-async function stageVisualAuthorInput(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0],version:4|5,commit?: AvgAuthorStageCommitAuthorityV1){
+async function stageVisualAuthorInput(input:Parameters<typeof stageAvgVisualPlanningAuthorInputV4>[0],version:4|5){
   const {build,task}=await selectedVisualProposal(input,version)
   return stageAvgAuthorArtifactV1({scope:input.scope,buildId:build.id!,expectedBuildRevision:build.stateRevision,controlEpoch:build.controlEpoch,
-    taskKey:task.taskKey,artifactKey:input.artifactKey,kind:'narrative',payload:input.payload,declaration:input.declaration},commit)
+    taskKey:task.taskKey,artifactKey:input.artifactKey,kind:'narrative',payload:input.payload,declaration:input.declaration})
 }
 
 /** Explicit batch refusal: record the exact proposal and author's reason in
  * the existing pause receipt, then stop while retaining the Build. No retry. */
-type VisualRefusalAuthority = { operationId: string; assertCommitAuthority: () => Promise<void> }
-export async function refuseAvgVisualPlanningBatchV4(input: VisualProposalSelectionV4 & { reason: string }, authority?: VisualRefusalAuthority) {
-  return refuseVisualBatch(input,4,authority)
+export async function refuseAvgVisualPlanningBatchV4(input: VisualProposalSelectionV4 & { reason: string }) {
+  return refuseVisualBatch(input,4)
 }
-export function refuseAvgVisualPlanningBatchV5(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0], authority?: VisualRefusalAuthority){
-  return refuseVisualBatch(input,5,authority)
+export function refuseAvgVisualPlanningBatchV5(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0]){
+  return refuseVisualBatch(input,5)
 }
-async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0],version:4|5,authority?: VisualRefusalAuthority){
+async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanningBatchV4>[0],version:4|5){
   const reason=avgText(input.reason,'退回依据',2000),{details}=await selectedVisualProposal(input,version)
-  const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,assertCommitAuthority:authority?.assertCommitAuthority,command:{type:'pause',
-    commandId:authority?.operationId??`avg.visual.refuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,
+  const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'pause',
+    commandId:`avg.visual.refuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,
     reason:canonicalProductProductionJsonV2({decision:'author-refused-visual-batch',proposal:input.proposal,reason})}})
   if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
   const paused=await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
-  if(paused.build?.id!==input.expectedBuildId||paused.production.status!=='paused'||paused.production.stateRevision!==receipt.stateRevision){
-    throw new Error('[avg-visual-plan] 退回已记录；制作状态发生变化，请重新核对准确 Build')
-  }
-  await stopProductProductionV1({scope:input.scope,production:paused.production},authority&&{commandId:`${authority.operationId}.stop`,assertCommitAuthority:authority.assertCommitAuthority})
+  await stopProductProductionV1({scope:input.scope,production:paused.production})
 }

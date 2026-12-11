@@ -99,7 +99,6 @@ export async function prepareTtrpgOpenProductionBudgetRevisionV1(input: {
 /** Save one explicit new Brief through the existing scoped command. Start remains separate. */
 export async function saveTtrpgOpenProductionBudgetRevisionV1(input: {
   owner: TtrpgOpenProductionBudgetOwnerV1; values: TtrpgOpenProductionBudgetValuesV1; commandId: string
-  assertCommitAuthority?: () => Promise<void>
 }) {
   explicitScope(input.owner.scope)
   const values = budgetValues(input.values)
@@ -122,7 +121,7 @@ export async function saveTtrpgOpenProductionBudgetRevisionV1(input: {
   }
   if (previous && previous.payloadHash !== await hashProductProductionValueV2(command)) fail('该保存标识已经绑定另一份新方案')
   const receipt = await executeProductProductionCommand({ scope: input.owner.scope,
-    productionId: input.owner.productionId, command, assertCommitAuthority: input.assertCommitAuthority })
+    productionId: input.owner.productionId, command })
   if (!receipt.ok) fail(String(receipt.result.message ?? receipt.errorCode ?? '新方案未保存，请保留原轮次并重新核对'))
   return { receipt, details: await readProductProductionDetailsV1(input.owner.scope, input.owner.productionId, ['ttrpg']) }
 }

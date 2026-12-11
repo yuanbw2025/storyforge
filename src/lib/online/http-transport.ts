@@ -1,12 +1,7 @@
 import type {
-  OnlineRoomCommandEvidenceV1,
   OnlineRoomCommandReceiptV1,
   OnlineRoomCommandV1,
-  OnlineRoomManagementReviewV1,
   OnlineRoomMemberV1,
-  OnlineRoomReviewedInviteReceiptV1,
-  OnlineRoomSeatSetupEvidenceV1,
-  OnlineRoomSeatSetupRequestV1,
   OnlineRoomVisibleEventV1,
 } from "./room-authority";
 import type {
@@ -67,19 +62,7 @@ export interface OnlineRoomJoinHandoffV1 {
   expiresAt: number;
 }
 
-export interface OnlineRoomRosterV1 {
-  members: OnlineRoomMemberV1[];
-  playerCharacterKeys: string[] | null;
-}
-
-interface OnlineRoomMemberLookupV1 {
-  roomId: string;
-  memberId: string;
-  authToken: string;
-}
-
 export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
-  readonly authorityKey?: string;
   createRoom(input: {
     requestId: string;
     roomId: string;
@@ -87,7 +70,6 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     selectedCharacterKeys: string[];
     creatorAccessToken: string;
     gmDisplayName: string;
-    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1>;
   issueInvite(input: {
     roomId: string;
@@ -97,11 +79,7 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     actorKey: string | null;
     expiresAt: number;
     maximumUses: number;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ inviteId: string; inviteToken: string }>;
-  readReviewedInvite?(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomReviewedInviteReceiptV1 | null>;
-  readCommandEvidence?(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null>;
-  readSeatSetupEvidence?(input: OnlineRoomMemberLookupV1 & OnlineRoomSeatSetupRequestV1): Promise<OnlineRoomSeatSetupEvidenceV1 | null>;
   joinRoom(input: {
     roomId: string;
     inviteId: string;
@@ -115,12 +93,10 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     inviteToken: string;
     memberAccessToken: string;
     displayName: string;
-    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1>;
   resumeAuthenticatedRoom(input: {
     roomId: string;
     memberAccessToken: string;
-    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<OnlineRoomCredentialBundleV1>;
   waitForAdvance(input: {
     roomId: string;
@@ -130,15 +106,17 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     timeoutMs: number;
     signal?: AbortSignal;
   }): Promise<{ cursor: number; timedOut: boolean }>;
-  listMembers(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomMemberV1[]>;
-  listRoster?(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomRosterV1>;
+  listMembers(input: {
+    roomId: string;
+    memberId: string;
+    authToken: string;
+  }): Promise<OnlineRoomMemberV1[]>;
   proposeGmTransfer(input: {
     roomId: string;
     gmMemberId: string;
     gmAuthToken: string;
     targetMemberId: string;
     expiresAt: number;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     transferId: string;
     target: OnlineRoomMemberV1;
@@ -150,7 +128,6 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     memberId: string;
     authToken: string;
     transferId: string;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     formerGm: OnlineRoomMemberV1;
     gm: OnlineRoomMemberV1;
@@ -161,7 +138,6 @@ export interface HostedOnlineRoomTransportV1 extends OnlineRoomTransportV1 {
     gmMemberId: string;
     gmAuthToken: string;
     transferId: string;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ cancelled: true; acceptedSequence: number }>;
 }
 
@@ -337,8 +313,6 @@ function normalizedBaseUrl(baseUrl: string): string {
 export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   private readonly baseUrl: string;
 
-  get authorityKey(): string { return this.baseUrl; }
-
   constructor(input: {
     baseUrl: string;
     fetch?: FetchLikeV1;
@@ -369,7 +343,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     selectedCharacterKeys: string[];
     creatorAccessToken: string;
     gmDisplayName: string;
-    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1> {
     const value = record(
       await this.post("/v1/rooms", { protocolVersion: 1, ...input }),
@@ -404,7 +377,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     actorKey: string | null;
     expiresAt: number;
     maximumUses: number;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ inviteId: string; inviteToken: string }> {
     const value = record(
       await this.post("/v1/rooms/invites", { protocolVersion: 1, ...input }),
@@ -415,53 +387,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       inviteId: string(value.inviteId, "room invite.inviteId", 200),
       inviteToken: string(value.inviteToken, "room invite.inviteToken", 500),
     };
-  }
-
-  async readReviewedInvite(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomReviewedInviteReceiptV1 | null> {
-    const response = record(await this.post('/v1/rooms/invites/receipt', { protocolVersion: 1, ...input }), 'invitation receipt');
-    exactKeys(response, ['receipt'], 'invitation receipt');
-    if (response.receipt === null) return null;
-    const row = record(response.receipt, 'reviewed invitation');
-    exactKeys(row, ['inviteId', 'role', 'actorKey', 'expiresAt', 'inviteStatus', 'inviteToken'], 'reviewed invitation');
-    const id = string(row.inviteId, 'reviewed invitation.inviteId', 200);
-    const { role, inviteStatus } = row;
-    if (!/^invite\.reviewed\.[0-9a-f]{64}$/.test(id) || (role !== 'player' && role !== 'spectator') ||
-      (inviteStatus !== 'active' && inviteStatus !== 'used' && inviteStatus !== 'expired' && inviteStatus !== 'revoked') ||
-      (role === 'spectator' && row.actorKey !== null) || (inviteStatus !== 'active' && row.inviteToken !== null)) {
-      fail('protocol', '审核邀请回执无效');
-    }
-    return {
-      inviteId: id, role, actorKey: role === 'player' ? string(row.actorKey, 'reviewed invitation.actorKey', 200) : null,
-      expiresAt: integer(row.expiresAt, 'reviewed invitation.expiresAt', 1), inviteStatus,
-      inviteToken: inviteStatus === 'active' ? string(row.inviteToken, 'reviewed invitation.inviteToken', 500) : null,
-    };
-  }
-
-  async readCommandEvidence(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null> {
-    const response = record(await this.post('/v1/rooms/commands/receipt', { protocolVersion: 1, ...input }), 'room command evidence');
-    exactKeys(response, ['receipt'], 'room command evidence');
-    if (response.receipt === null) return null;
-    const row = record(response.receipt, 'command receipt');
-    exactKeys(row, ['requestId', 'acceptedSequence', 'eventType', 'resultingStateHash'], 'command receipt');
-    const hash = string(row.resultingStateHash, 'command receipt.resultingStateHash', 64);
-    if (row.requestId !== input.requestId || !/^[0-9a-f]{64}$/.test(hash)) fail('protocol', '命令回执与原请求不一致');
-    return { requestId: input.requestId, acceptedSequence: integer(row.acceptedSequence, 'command receipt.acceptedSequence', 1),
-      eventType: string(row.eventType, 'command receipt.eventType', 200), resultingStateHash: hash };
-  }
-
-  async readSeatSetupEvidence(input: OnlineRoomMemberLookupV1 & OnlineRoomSeatSetupRequestV1): Promise<OnlineRoomSeatSetupEvidenceV1 | null> {
-    const { proof, ...request } = input;
-    const response = record(await this.post('/v1/rooms/session/receipt', { protocolVersion: 1, ...request, setupProof: proof }), 'seat setup evidence');
-    exactKeys(response, ['receipt'], 'seat setup evidence');
-    if (response.receipt === null) return null;
-    const row = record(response.receipt, 'seat setup receipt');
-    exactKeys(row, ['requestId', 'mode', 'outcome', 'memberId', 'acceptedCursor'], 'seat setup receipt');
-    const { mode, outcome } = row;
-    const validOutcome = mode === 'create' ? outcome === 'created' : mode === 'join' ? outcome === 'joined' || outcome === 'resumed'
-      : mode === 'resume' && outcome === 'resumed';
-    if (row.requestId !== input.requestId || row.memberId !== input.memberId || !validOutcome) fail('protocol', '回执与房间连接审核不一致');
-    return { requestId: input.requestId, mode: mode as OnlineRoomSeatSetupEvidenceV1['mode'], outcome: outcome as OnlineRoomSeatSetupEvidenceV1['outcome'],
-      memberId: input.memberId, acceptedCursor: integer(row.acceptedCursor, 'seat setup receipt.acceptedCursor') };
   }
 
   async joinRoom(input: {
@@ -498,7 +423,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     inviteToken: string;
     memberAccessToken: string;
     displayName: string;
-    setupProof?: string;
   }): Promise<OnlineRoomCredentialBundleV1> {
     return this.parseCredentialBundle(
       await this.post("/v1/rooms/join-account", {
@@ -512,14 +436,11 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   async resumeAuthenticatedRoom(input: {
     roomId: string;
     memberAccessToken: string;
-    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<OnlineRoomCredentialBundleV1> {
-    const { seatSetup, ...request } = input;
     return this.parseCredentialBundle(
       await this.post("/v1/rooms/session", {
         protocolVersion: 1,
-        ...request,
-        ...(seatSetup ? { requestId: seatSetup.requestId, setupProof: seatSetup.proof } : {}),
+        ...input,
       }),
       "account room session",
     );
@@ -558,24 +479,19 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     return { cursor, timedOut: value.timedOut };
   }
 
-  async listMembers(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomMemberV1[]> {
-    return (await this.loadRoster(input, false)).members;
-  }
-
-  listRoster(input: OnlineRoomMemberLookupV1): Promise<OnlineRoomRosterV1> {
-    return this.loadRoster(input, true);
-  }
-
-  private async loadRoster(input: OnlineRoomMemberLookupV1, includePlayerCharacterKeys: boolean): Promise<OnlineRoomRosterV1> {
+  async listMembers(input: {
+    roomId: string;
+    memberId: string;
+    authToken: string;
+  }): Promise<OnlineRoomMemberV1[]> {
     const value = record(
       await this.post("/v1/rooms/members", {
         protocolVersion: 1,
         ...input,
-        ...(includePlayerCharacterKeys ? { includePlayerCharacterKeys: true } : {}),
       }),
       "room members",
     );
-    exactKeys(value, includePlayerCharacterKeys ? ["members", "playerCharacterKeys"] : ["members"], "room members");
+    exactKeys(value, ["members"], "room members");
     if (!Array.isArray(value.members) || value.members.length > 100)
       fail("protocol", "room members.members 无效");
     const members = value.members.map(parseMember);
@@ -595,12 +511,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     ) {
       fail("protocol", "room members 成员权限或角色席位不一致");
     }
-    const keys = value.playerCharacterKeys;
-    if (keys != null && (!Array.isArray(keys) || keys.length > 20 ||
-      keys.some(key => typeof key !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(key)) || new Set(keys).size !== keys.length)) {
-      fail("protocol", "room members.playerCharacterKeys 无效");
-    }
-    return { members, playerCharacterKeys: Array.isArray(keys) ? keys as string[] : null };
+    return members;
   }
 
   async proposeGmTransfer(input: {
@@ -609,7 +520,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     gmAuthToken: string;
     targetMemberId: string;
     expiresAt: number;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     transferId: string;
     target: OnlineRoomMemberV1;
@@ -657,7 +567,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     memberId: string;
     authToken: string;
     transferId: string;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     formerGm: OnlineRoomMemberV1;
     gm: OnlineRoomMemberV1;
@@ -681,7 +590,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       formerGm.role !== "player" ||
       !formerGm.actorKey ||
       gm.role !== "gm" ||
-      gm.memberId !== input.memberId ||
       gm.actorKey != null ||
       formerGm.memberId === gm.memberId
     ) {
@@ -703,7 +611,6 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     gmMemberId: string;
     gmAuthToken: string;
     transferId: string;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ cancelled: true; acceptedSequence: number }> {
     const value = record(
       await this.post("/v1/rooms/gm-transfer/cancel", {

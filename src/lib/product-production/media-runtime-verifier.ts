@@ -11,18 +11,16 @@ export interface ProductMediaRuntimeAssetDescriptorV1 {
 }
 
 export interface ProductMediaRuntimeDecoderV1 {
-  image(url: string, timeoutMs: number, signal?: AbortSignal): Promise<{ width: number; height: number; hasAlpha: boolean }>
-  audio(url: string, timeoutMs: number, signal?: AbortSignal): Promise<ProductAudioQualityAnalysisV1>
+  image(url: string, timeoutMs: number): Promise<{ width: number; height: number; hasAlpha: boolean }>
+  audio(url: string, timeoutMs: number): Promise<ProductAudioQualityAnalysisV1>
 }
 
 function withTimeout<T>(input: {
   timeoutMs: number
   timeoutCode: string
-  signal?: AbortSignal
   start: (resolve: (value: T) => void, reject: (reason: Error) => void) => () => void
 }): Promise<T> {
   return new Promise((resolve, reject) => {
-    input.signal?.throwIfAborted()
     let settled = false
     let timer = 0
     let cleanup: () => void = () => undefined
@@ -30,26 +28,21 @@ function withTimeout<T>(input: {
       if (settled) return
       settled = true
       window.clearTimeout(timer)
-      input.signal?.removeEventListener('abort', abort)
       cleanup()
       callback()
     }
-    const abort = () => finish(() => reject(input.signal?.reason))
-    input.signal?.addEventListener('abort', abort, { once: true })
+    cleanup = input.start(
+      value => finish(() => resolve(value)),
+      reason => finish(() => reject(reason)),
+    )
     timer = window.setTimeout(() => finish(() => reject(new Error(input.timeoutCode))), input.timeoutMs)
-    try {
-      cleanup = input.start(value => finish(() => resolve(value)), reason => finish(() => reject(reason)))
-      if (settled) cleanup()
-    } catch (cause) {
-      finish(() => reject(cause))
-    }
   })
 }
 
 const browserDecoder: ProductMediaRuntimeDecoderV1 = {
-  image(url, timeoutMs, signal) {
+  image(url, timeoutMs) {
     return withTimeout({
-      timeoutMs, timeoutCode: 'image-decode-timeout', signal,
+      timeoutMs, timeoutCode: 'image-decode-timeout',
       start(resolve, reject) {
         const image = new Image()
         image.onload = () => {
@@ -81,34 +74,34 @@ const browserDecoder: ProductMediaRuntimeDecoderV1 = {
       },
     })
   },
-  async audio(url, timeoutMs, signal) {
-    signal?.throwIfAborted()
+  async audio(url, timeoutMs) {
     if (typeof AudioContext === 'undefined') throw new Error('audio-context-unavailable')
     const controller = new AbortController()
     const context = new AudioContext()
+    let timer = 0
     try {
-      return await withTimeout({
-        timeoutMs, timeoutCode: 'audio-decode-timeout', signal,
-        start(resolve, reject) {
-          void (async () => {
-            const response = await fetch(url, { signal: controller.signal })
-            if (!response.ok) throw new Error('audio-blob-fetch-failed')
-            const bytes = await response.arrayBuffer()
-            controller.signal.throwIfAborted()
-            const decoded = await context.decodeAudioData(bytes.slice(0))
-            controller.signal.throwIfAborted()
-            const channels = Array.from({ length: decoded.numberOfChannels },
-              (_, index) => Float32Array.from(decoded.getChannelData(index)))
-            return analyzeDecodedProductAudioPcmV1({ channels, sampleRateHz: decoded.sampleRate })
-          })().then(resolve, reject)
-          return () => controller.abort()
-        },
+      const timeout = new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => {
+          controller.abort(); reject(new Error('audio-decode-timeout'))
+        }, timeoutMs)
       })
+      return await Promise.race([timeout, (async () => {
+        const response = await fetch(url, { signal: controller.signal })
+        if (!response.ok) throw new Error('audio-blob-fetch-failed')
+        const bytes = await response.arrayBuffer()
+        const decoded = await context.decodeAudioData(bytes.slice(0))
+        const channels = Array.from(
+          { length: decoded.numberOfChannels },
+          (_, index) => Float32Array.from(decoded.getChannelData(index)),
+        )
+        return analyzeDecodedProductAudioPcmV1({ channels, sampleRateHz: decoded.sampleRate })
+      })()])
     } catch (cause) {
-      signal?.throwIfAborted()
       if (cause instanceof Error && /^[a-z0-9][a-z0-9-]{0,99}$/.test(cause.message)) throw cause
       throw new Error('audio-decode-failed')
     } finally {
+      window.clearTimeout(timer)
+      controller.abort()
       await context.close().catch(() => undefined)
     }
   },
@@ -131,9 +124,7 @@ export async function verifyProductMediaRuntimeUrlsV1(input: {
   measuredAt?: number
   timeoutMs?: number
   decoder?: ProductMediaRuntimeDecoderV1
-  signal?: AbortSignal
 }): Promise<ProductMediaRuntimeMeasurementV1> {
-  input.signal?.throwIfAborted()
   const decoder = input.decoder ?? browserDecoder
   const timeoutMs = input.timeoutMs ?? 15_000
   const results = await Promise.all([...input.assets]
@@ -153,7 +144,7 @@ export async function verifyProductMediaRuntimeUrlsV1(input: {
       }
       try {
         if (mediaClass === 'image') {
-          const decoded = await decoder.image(url, timeoutMs, input.signal)
+          const decoded = await decoder.image(url, timeoutMs)
           return {
             assetKey: asset.assetKey, contentHash: asset.contentHash, mimeType: asset.mimeType,
             mediaClass, status: 'decoded' as const, decodedWidth: decoded.width,
@@ -162,7 +153,7 @@ export async function verifyProductMediaRuntimeUrlsV1(input: {
             truePeakDbtp: null, loopSeamDbfs: null, policyFailures: [], failureCode: null,
           }
         }
-        const decoded = await decoder.audio(url, timeoutMs, input.signal)
+        const decoded = await decoder.audio(url, timeoutMs)
         return {
           assetKey: asset.assetKey, contentHash: asset.contentHash, mimeType: asset.mimeType,
           mediaClass, status: 'decoded' as const, decodedWidth: null, decodedHeight: null,
@@ -172,7 +163,6 @@ export async function verifyProductMediaRuntimeUrlsV1(input: {
           loopSeamDbfs: decoded.loopSeamDbfs, policyFailures: [], failureCode: null,
         }
       } catch (cause) {
-        input.signal?.throwIfAborted()
         return {
           assetKey: asset.assetKey, contentHash: asset.contentHash, mimeType: asset.mimeType,
           mediaClass, status: 'failed' as const, decodedWidth: null, decodedHeight: null,
@@ -182,7 +172,6 @@ export async function verifyProductMediaRuntimeUrlsV1(input: {
         }
       }
     }))
-  input.signal?.throwIfAborted()
   return {
     assets: results,
     environment: structuredClone(input.environment),

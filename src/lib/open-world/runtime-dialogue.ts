@@ -4,7 +4,7 @@ import {
 } from './runtime-dialogue-window'
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
-import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
+import { createAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import {
   appendAgentRunEventV1,
   appendRuntimeCandidateAdoptedV1,
@@ -407,50 +407,6 @@ export function createTextOpenWorldRuntimeDialogueFallbackV1(
   }
 }
 
-function presentDialogue(candidate: RuntimeDialogueCandidateV1, actorName: string): TextOpenWorldRuntimeDialogueResolutionV1 {
-  return { version: 1, source: 'ai-candidate', status: 'generated', selectedSceneKey: candidate.selectedSceneKey,
-    actorKey: candidate.actorKey, actorName, tone: candidate.tone, replyText: candidate.replyText, citedKnowledgeKeys: [...candidate.citedKnowledgeKeys],
-    recommendedActionKeys: [...candidate.recommendedActionKeys], recommendedChoiceKeys: [...candidate.recommendedChoiceKeys],
-    boundaryExplanation: candidate.boundaryExplanation, baseSequence: candidate.baseSequence,
-    candidateHash: candidate.candidateHash, contextManifestHash: candidate.contextManifestHash, runId: candidate.runId }
-}
-
-async function readVerifiedRuntimeDialogueCandidate(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
-  const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved || !saved.snapshot.projection.terminalReceiptHash || saved.snapshot.projection.state !== 'completed'
-    || saved.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId) return undefined
-  const candidate = record(saved.resumePayload, '对白检查点') as unknown as RuntimeDialogueCandidateV1
-  const { candidateHash, contextManifestHash, ...body } = candidate
-  const binding = saved.snapshot.contract.version === 3 ? saved.snapshot.contract.scope.runtime : undefined
-  const stepId = TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1
-  if (!binding || candidate.schema !== 'storyforge.text-open-world.runtime-dialogue-candidate' || candidate.version !== 1 || candidate.portable !== false
-    || candidate.runId !== input.runId || candidate.productRuntimeSessionId !== input.productRuntimeSessionId
-    || candidate.baseSequence !== binding.baseSequence || candidate.releaseHash !== binding.releaseHash
-    || candidate.stateHash !== binding.stateHash || candidate.visibilityHash !== binding.visibilityHash
-    || saved.snapshot.projection.steps[stepId]?.candidateHash !== candidateHash
-    || !saved.snapshot.events.some(event => event.type === 'context.assembled' && event.payload.stepId === stepId
-      && event.payload.manifestHash === contextManifestHash) || await hashCanonicalValue(body) !== candidateHash) return undefined
-  return { candidate, objective: saved.snapshot.contract.objective, receiptHash: saved.snapshot.projection.terminalReceiptHash }
-}
-
-export async function readTextOpenWorldRuntimeDialogueReceiptV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
-  const saved = await readVerifiedRuntimeDialogueCandidate(input)
-  return saved && { candidateHash: saved.candidate.candidateHash, receiptHash: saved.receiptHash }
-}
-
-export async function readTextOpenWorldRuntimeDialogueResolutionV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
-  const saved = await readVerifiedRuntimeDialogueCandidate(input)
-  if (!saved) return undefined
-  const { candidate, objective } = saved
-  const { scene } = await loadSurface({ ...input, selectedSceneKey: candidate.selectedSceneKey })
-  if (scene.actor.key !== candidate.actorKey) return undefined
-  const prefix = `让${scene.actor.name}在场景${candidate.selectedSceneKey}回应玩家：`
-  if (!objective.startsWith(prefix)) return undefined
-  const utterance = objective.slice(prefix.length)
-  if (await sha256Text(utterance) !== candidate.utteranceHash) return undefined
-  return { resolution: presentDialogue(candidate, scene.actor.name), utterance }
-}
-
 export async function generateTextOpenWorldRuntimeDialogueV1(input: {
   scope: WorkspaceScope
   productRuntimeSessionId: number
@@ -461,7 +417,6 @@ export async function generateTextOpenWorldRuntimeDialogueV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
-  assertBeforeModel?: (actual: AIConfig) => Promise<void>
 }): Promise<TextOpenWorldRuntimeDialogueResolutionV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }), ...(input.recentDialogue === undefined ? {} : { recentDialogue: structuredClone(input.recentDialogue) }) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
@@ -561,10 +516,6 @@ export async function generateTextOpenWorldRuntimeDialogueV1(input: {
           aiConfig: input.aiConfig!,
           projectId: input.scope.projectId,
           signal: input.signal,
-          assertBeforeModel: input.assertBeforeModel && (async actual => {
-            await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: contract.scope })
-            await input.assertBeforeModel!(actual)
-          }),
         })
     providerResponseObserved = true
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'model.responded', {
@@ -690,7 +641,24 @@ export async function generateTextOpenWorldRuntimeDialogueV1(input: {
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'verification.accepted', {
       receiptHash: receipt.receiptHash,
     })
-    return presentDialogue(candidate, surface.scene.actor.name)
+    return {
+      version: 1,
+      source: 'ai-candidate',
+      status: 'generated',
+      selectedSceneKey: candidate.selectedSceneKey,
+      actorKey: candidate.actorKey,
+      actorName: surface.scene.actor.name,
+      tone: candidate.tone,
+      replyText: candidate.replyText,
+      citedKnowledgeKeys: [...candidate.citedKnowledgeKeys],
+      recommendedActionKeys: [...candidate.recommendedActionKeys],
+      recommendedChoiceKeys: [...candidate.recommendedChoiceKeys],
+      boundaryExplanation: candidate.boundaryExplanation,
+      baseSequence: candidate.baseSequence,
+      candidateHash,
+      contextManifestHash: candidate.contextManifestHash,
+      runId: snapshot.run.id,
+    }
   } catch (error) {
     const { failTextOpenWorldRuntimeAIRunV1 } = await import('./runtime-ai-resilience')
     throw await failTextOpenWorldRuntimeAIRunV1({

@@ -1,4 +1,3 @@
-import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   ProductBuildManifestV1,
@@ -775,15 +774,11 @@ export async function exportTextAdventureCommunityPackageV1(input: {
 export async function importTextAdventureCommunityPackageV1(input: {
   scope: WorkspaceScope
   package: unknown
-  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
-  installationOperationId?: string
 }): Promise<{ release: ProductRelease; package: TextAdventureCommunityPackageV1 }> {
   const verified = await verifyTextAdventureCommunityPackageV1(input.package)
   const release = await importLocalProductDistributionV2({
     scope: input.scope,
     bundle: verified.distributionBundle,
-    assertCommitAuthority: input.assertCommitAuthority,
-    installationOperationId: input.installationOperationId,
     provenance: {
       candidatePackageHash: verified.candidatePackageHash,
       originalReleaseHash: verified.distributionBundle.productRelease.contentHash,

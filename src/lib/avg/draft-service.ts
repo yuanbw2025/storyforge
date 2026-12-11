@@ -1,8 +1,7 @@
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
-import Dexie, { type Table, type Transaction } from 'dexie';
 import {updateWorkTitle} from "../workspace/works";
 import { db } from "../db/schema";
-import type { ProductProductionRecordV1, Work, WorkspaceScope } from "../types";
+import type { WorkspaceScope } from "../types";
 import {
   createWorkspace,
   workspaceCreationTransactionTablesV1,
@@ -14,7 +13,6 @@ import {
   stampNewRecord,
 } from "../workspace/scope";
 import { selectWorldReferenceForProductPurposeV1 } from "../world-engine/reference-cache";
-import type { WorldSourcePurposeProofV1 } from '../world-engine/source-purpose-contract';
 import {
   DEFAULT_AVG_SETTINGS,
   parseAvgAuthoringSettingsV1,
@@ -25,7 +23,6 @@ import {
 export async function createAvgDraftV1(
   title: string,
   settings: AvgAuthoringSettingsV1 = DEFAULT_AVG_SETTINGS,
-  authority?: { workspaceUid: string; assertCurrent: () => void },
 ) {
   if (!title.trim() || title.length > 200)
     throw new Error("请填写 1～200 字的 AVG 名称");
@@ -36,7 +33,6 @@ export async function createAvgDraftV1(
     async () => {
       const created = await createWorkspace(
         {
-          workspaceUid: authority?.workspaceUid,
           name: title.trim(),
           description: "",
           genres: [],
@@ -44,7 +40,6 @@ export async function createAvgDraftV1(
           targetWordCount: 10000,
         },
         { kind: "avg" },
-        authority?.assertCurrent,
       );
       const now = Date.now();
       await db.avgAuthoringDrafts.add(
@@ -64,18 +59,15 @@ export async function createAvgDraftV1(
           { owner: "work" },
         ),
       );
-      authority?.assertCurrent();
       return created;
     },
   );
 }
 export async function readAvgDraftV1(
   scopeInput: WorkspaceScope,
-  transaction?: Transaction,
 ): Promise<AvgAuthoringDraftV1> {
-  const scope = await resolveScope({ scope: scopeInput }, transaction);
-  const drafts = transaction ? transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name) : db.avgAuthoringDrafts;
-  const row = await drafts
+  const scope = await resolveScope({ scope: scopeInput });
+  const row = await db.avgAuthoringDrafts
     .where("workId")
     .equals(scope.workId)
     .first();
@@ -89,19 +81,11 @@ export async function readAvgDraftV1(
   parseAvgAuthoringSettingsV1(JSON.parse(row.settingsJson));
   return row;
 }
-
-export interface AvgDraftCommitAuthorityV1 {
-  tables: readonly Table[];
-  verify: (transaction: Transaction) => Promise<void>;
-  record: (draft: AvgAuthoringDraftV1, title: string, transaction: Transaction) => Promise<void>;
-}
-
 export async function saveAvgDraftV1(
   scope: WorkspaceScope,
   revision: number,
   settings: AvgAuthoringSettingsV1,
   title?: string,
-  authority?: AvgDraftCommitAuthorityV1,
 ) {
   assertCurrentProductEntryV1('upper.avg')
   const parsed = parseAvgAuthoringSettingsV1(settings);
@@ -109,9 +93,9 @@ export async function saveAvgDraftV1(
     throw new Error("请填写 1～200 字的作品名称");
   return db.transaction(
     "rw",
-    scopeTransactionTables(db.avgAuthoringDrafts, ...(authority?.tables ?? [])),
-    async transaction => {
-      const row = await readAvgDraftV1(scope, transaction);
+    scopeTransactionTables(db.avgAuthoringDrafts),
+    async () => {
+      const row = await readAvgDraftV1(scope);
       if (row.revision !== revision)
         throw new Error("AVG 方案已在其他页面修改，请刷新后再保存");
       const next = {
@@ -121,14 +105,8 @@ export async function saveAvgDraftV1(
         updatedAt: Date.now(),
       };
       assertCurrentProductEntryV1('upper.avg')
-      if (authority) await Dexie.waitFor(authority.verify(transaction));
-      await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
-      if (title !== undefined) await updateWorkTitle(scope, title, transaction);
-      if (authority) {
-        const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-        if (!work) throw new Error('AVG 方案所属作品不存在');
-        await Dexie.waitFor(authority.record(next, work.title, transaction));
-      }
+      await db.avgAuthoringDrafts.put(next);
+      if(title!==undefined)await updateWorkTitle(scope,title);
       return next;
     },
   );
@@ -138,18 +116,17 @@ export async function selectAvgWorldV1(
   revision: number,
   releaseId: number,
   sourceDeclarationHash?: string,
-  authority?: { assertSource: (proof: WorldSourcePurposeProofV1) => void; draft: AvgDraftCommitAuthorityV1 },
 ) {
   assertCurrentProductEntryV1('upper.avg')
   const current = await readAvgDraftV1(scope);
   if (current.revision !== revision)
     throw new Error("AVG 方案已变化，请刷新后重新选择世界");
-  let saved: AvgAuthoringDraftV1 | undefined;
-  await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'avg', { narrativeProductType: 'avg', sourceDeclarationHash }, {
-    tables: [db.avgAuthoringDrafts, ...(authority?.draft.tables ?? [])],
-    assertSource: proof => authority?.assertSource(proof),
-    finalize: async (localId, sourcePurpose, transaction) => {
-      const row = await readAvgDraftV1(scope, transaction);
+  const { localId, sourcePurpose } = await selectWorldReferenceForProductPurposeV1(scope, releaseId, 'avg', { narrativeProductType: 'avg', sourceDeclarationHash });
+  return db.transaction(
+    "rw",
+    scopeTransactionTables(db.avgAuthoringDrafts),
+    async () => {
+      const row = await readAvgDraftV1(scope);
       if (row.revision !== revision)
         throw new Error("AVG 方案已变化，请刷新后重新选择世界");
       const next = {
@@ -160,18 +137,10 @@ export async function selectAvgWorldV1(
         updatedAt: Date.now(),
       };
       assertCurrentProductEntryV1('upper.avg')
-      if (authority) await authority.draft.verify(transaction);
-      await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
-      if (authority) {
-        const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-        if (!work) throw new Error('AVG 方案所属作品不存在');
-        await authority.draft.record(next, work.title, transaction);
-      }
-      saved = next;
+      await db.avgAuthoringDrafts.put(next);
+      return next;
     },
-  });
-  if (!saved) throw new Error('未保存原生 AVG 世界选择');
-  return saved;
+  );
 }
 
 export interface AvgConversationTurnV1 {
@@ -237,19 +206,17 @@ export async function archiveAvgConversationV1(scope:WorkspaceScope,revision:num
 }
 
 /** A Work-owned pointer only; production records stay in their registered command lifecycle. */
-export async function bindAvgDraftProductionV1(scope: WorkspaceScope, revision: number, productionId: number, transaction?: Transaction) {
-  const readProduction = transaction ? transaction.table<ProductProductionRecordV1, number>(db.productProductions.name) : db.productProductions
-  const production = await readProduction.get(productionId)
+export async function bindAvgDraftProductionV1(scope: WorkspaceScope, revision: number, productionId: number) {
+  const production = await db.productProductions.get(productionId)
   if (!production || production.productType !== 'avg' || !await assertRecordInScope(scope,'productProductions',production,{owner:'work'})) throw new Error('AVG 制作记录不属于当前作品')
-  const bind = async (tx: Transaction) => {
-    const row = await readAvgDraftV1(scope, tx)
+  return db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts),async () => {
+    const row = await readAvgDraftV1(scope)
     if (row.revision !== revision) throw new Error('作者草稿已变化，请刷新后再连接制作记录')
     if (row.productionId === productionId) return row
     if (row.productionId != null) throw new Error('作者草稿已有制作记录，不能静默替换')
     const next = { ...row,productionId,revision:revision+1,updatedAt:Date.now() }
     assertCurrentProductEntryV1('upper.avg')
-    await tx.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next)
+    await db.avgAuthoringDrafts.put(next)
     return next
-  }
-  return transaction ? bind(transaction) : db.transaction('rw',scopeTransactionTables(db.avgAuthoringDrafts),bind)
+  })
 }

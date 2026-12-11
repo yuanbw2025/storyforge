@@ -18,7 +18,6 @@ export interface TtrpgContinuationRequestV2 {
   compatibility: TtrpgContinuationCompatibilityV2;
   transitionKey: string;
   approvedBy: string;
-  reuseMatchingTransition?: boolean;
 }
 
 export interface TtrpgContinuationPlanV2 {

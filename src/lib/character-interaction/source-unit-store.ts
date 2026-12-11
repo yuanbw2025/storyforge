@@ -4,7 +4,7 @@ import {adopt} from '../registry/adopt'
 import {canonicalStringify} from '../agent/run/hash'
 import {scopeTransactionTables} from '../workspace/scope'
 import type {WorkspaceScope} from '../types'
-import {readChatDraftV1, loadChatSourceProjectionV1, type ChatDraftCommitAuthorityV1} from './draft-service'
+import {readChatDraftV1, loadChatSourceProjectionV1} from './draft-service'
 import {parseChatAuthoringSettings} from './authoring-contract'
 import {readChatSourceUnitConfirmationContextV1, type ChatSourceUnitConfirmationRequestV1} from './source-unit-confirmation-context'
 import {parseChatSourceUnitSetV1, mergeChatSourceUnitBundleV1, validateChatSourceUnitSetForProjectionV1, type ChatSourceUnitAuthorizationReviewV1} from './source-unit-authorization'
@@ -37,25 +37,18 @@ export async function commitChatSourceUnitWriteV1(input: Awaited<ReturnType<type
 }
 
 /** Explicit author removal; no silent fallback when confirmed evidence becomes stale. */
-export async function removeChatSourceUnitBundleV1(scope: WorkspaceScope, revision: number, fragmentKeys: string[], authority?: ChatDraftCommitAuthorityV1) {
+export async function removeChatSourceUnitBundleV1(scope: WorkspaceScope, revision: number, fragmentKeys: string[]) {
   const selected = [...fragmentKeys].sort()
-  return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, ...(authority?.tables ?? [])), async transaction => {
+  return db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), async () => {
     const draft = await readChatDraftV1(scope)
     if (draft.revision !== revision || draft.sourceUnitsJson === undefined) throw new Error('方案已变化，请刷新后再移除')
     const set = parseChatSourceUnitSetV1(JSON.parse(draft.sourceUnitsJson))
     const bundles = set.bundles.filter(bundle => canonicalStringify(bundle.candidate.fragments.map(row => row.fragmentKey).sort()) !== canonicalStringify(selected))
     if (bundles.length !== set.bundles.length - 1) throw new Error('未找到唯一的已确认事实批次')
     assertCurrentProductEntryV1('upper.character-interaction')
-    await authority?.assertCurrent(transaction)
     const result = await adopt({projectId: scope.projectId, scope, target: 'chatAuthoringDrafts', recordId: draft.id!, mode: 'replace', data: {sourceUnitsJson: canonicalStringify({...set, bundles})}})
     if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) throw new Error('事实整理没有完整移除')
     await db.chatAuthoringDrafts.update(draft.id!, {revision: draft.revision + 1})
-    const saved = await readChatDraftV1(scope)
-    if (authority) {
-      const work = await db.works.get(scope.workId)
-      if (!work) throw new Error('事实整理所属作品已不存在')
-      await authority.record(saved, work.title, transaction)
-    }
-    return saved
+    return readChatDraftV1(scope)
   })
 }

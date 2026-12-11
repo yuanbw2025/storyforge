@@ -4,7 +4,7 @@ import { hashProductProductionValueV2 } from '../product-production/hash'
 import { hashCanonicalValue, canonicalStringify } from '../agent/run/hash'
 import { adopt } from '../registry/adopt'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
-import type { CodexCategory, CodexEntry, TtrpgRulePackRecordV1 } from '../types'
+import type { CodexCategory, CodexEntry, RulePackV1 } from '../types'
 import { activePackages, checkActiveProfile, isCurrentSavedExtensionRecord, listExtensionRecords, matchesExtensionScope } from './store'
 import { domainScope } from './domain'
 import { parseManifest, verifyInstalledPackage } from './package'
@@ -18,7 +18,6 @@ export interface ExtensionPublicationBoundary<Effect> {
 }
 
 type WorldEffect = { category: CodexCategory; entries: CodexEntry[]; changed: boolean }
-type RuleEffect = { record: TtrpgRulePackRecordV1; changed: boolean }
 
 const sourceTables = [db.extensionProfiles, db.extensionContracts, db.extensionPackages]
 
@@ -124,44 +123,27 @@ export async function publishWorldSemantics(request: ExtensionReviewRequest, exp
   })
 }
 
-export async function previewExtensionRulePack(request: ExtensionReviewRequest) {
-  const { profile, pkg, manifest, scope } = await declaration(request)
-  const spec = manifest.rulePacks?.find(item => item.id === request.ruleId)
-  const work = await db.works.get(scope.workId)
-  if (request.kind !== 'rule-pack' || !spec || !profile.workId || !manifest.permissions.includes('product.rules')
-    || work?.kind !== 'ttrpg') throw new Error('此规则贡献只适用于当前跑团作品')
-  const verified = await verifyInstalledPackage(pkg)
-  const text = await verified.zip.file(spec.asset)!.async('string')
-  if (text.length > 1000000) throw new Error('规则包超过 1 MB')
-  const { parseRulePackV1, runRulePackFixturesV1 } = await import('../ttrpg/rule-pack')
-  const rulePack = parseRulePackV1(JSON.parse(text))
-  runRulePackFixturesV1(rulePack)
-  if (rulePack.ruleSystemId !== `${manifest.id}.${spec.id}` || rulePack.ruleSystemVersion !== manifest.version) {
-    throw new Error('规则身份必须为插件命名空间.规则 id，版本必须与插件一致')
-  }
-  return { rulePack, hash: await hashProductProductionValueV2(rulePack), scope, profile }
+export async function previewExtensionRulePack(request: ExtensionReviewRequest): Promise<{rulePack:RulePackV1;hash:string;scope:Awaited<ReturnType<typeof domainScope>>}> {
+  const {profile,manifest,scope}=await declaration(request)
+  const spec=manifest.rulePacks?.find(item=>item.id===request.ruleId), work=await db.works.get(scope.workId)
+  if(request.kind!=='rule-pack'||!spec||!profile.workId||!manifest.permissions.includes('product.rules')||work?.kind!=='ttrpg')throw new Error('此规则贡献只适用于当前跑团作品')
+  const pkg=await db.extensionPackages.where('[pluginId+version]').equals([profile.pluginId,profile.version]).first()
+  if(!pkg||pkg.digest!==profile.digest)throw new Error('锁定的规则插件包缺失')
+  const verified=await verifyInstalledPackage(pkg), text=await verified.zip.file(spec.asset)!.async('string')
+  if(text.length>1000000)throw new Error('规则包超过 1 MB')
+  const {parseRulePackV1,runRulePackFixturesV1}=await import('../ttrpg/rule-pack')
+  const rulePack=parseRulePackV1(JSON.parse(text));runRulePackFixturesV1(rulePack)
+  if(rulePack.ruleSystemId!==`${manifest.id}.${spec.id}`||rulePack.ruleSystemVersion!==manifest.version)throw new Error('规则身份必须为插件命名空间.规则 id，版本必须与插件一致')
+  return {rulePack,hash:await hashProductProductionValueV2(rulePack),scope}
 }
-
-export async function installExtensionRulePack(request: ExtensionReviewRequest, expectedHash: string,
-  boundary?: ExtensionPublicationBoundary<RuleEffect>): Promise<number> {
-  const preview = await previewExtensionRulePack(request)
-  if (preview.hash !== expectedHash) throw new Error('规则预览已经变化')
-  const { saveTtrpgRulePackV1 } = await import('../ttrpg/rule-pack-library')
-  const saved = await saveTtrpgRulePackV1({ scope: preview.scope, rulePack: preview.rulePack, status: 'validated', immutable: true,
-    boundary: {
-      tables: [...sourceTables, ...(boundary?.tables ?? [])],
-      async assertCurrent(transaction) {
-        if (boundary) await boundary.assertCurrent(transaction)
-        const current = await declaration(request)
-        if (current.profile.revision !== preview.profile.revision || current.profile.generation !== preview.profile.generation
-          || current.scope.workId !== preview.scope.workId || (await db.works.get(preview.scope.workId))?.kind !== 'ttrpg') {
-          throw new Error('确认期间插件规则或作品已改变')
-        }
-      },
-      async record(record, changed, transaction) {
-        if (boundary) await boundary.record({ record, changed }, transaction)
-      },
-    },
-  })
+export async function installExtensionRulePack(request: ExtensionReviewRequest, expectedHash:string): Promise<number> {
+  const preview=await previewExtensionRulePack(request)
+  if(preview.hash!==expectedHash)throw new Error('规则预览已经变化')
+  const {saveTtrpgRulePackV1}=await import('../ttrpg/rule-pack-library')
+  // The RulePack service hashes before its own write transaction; here an exact
+  // frozen package supplies the content. Selecting it for production remains explicit.
+  const existing=await db.ttrpgRulePacks.where('[workId+ruleSystemId+ruleSystemVersion]').equals([preview.scope.workId,preview.rulePack.ruleSystemId,preview.rulePack.ruleSystemVersion]).first()
+  if(existing&&existing.contentHash!==preview.hash)throw new Error('相同规则版本已有不同内容，拒绝替换')
+  const saved=await saveTtrpgRulePackV1({scope:preview.scope,rulePack:preview.rulePack,status:'validated',immutable:true})
   return saved.id!
 }

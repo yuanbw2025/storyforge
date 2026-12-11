@@ -454,49 +454,6 @@ async function createAuthorization(input: {
   return { ...body, authorizationHash: await hashCanonicalValue(body) }
 }
 
-async function presentIntent(candidate: RuntimeIntentCandidateV1, terminalReceiptHash: string, projected: ProjectedOptionV1[]): Promise<TextOpenWorldRuntimeIntentResolutionV1> {
-  const status = candidate.confidence < TEXT_OPEN_WORLD_RUNTIME_INTENT_CONFIDENCE_V1 ? 'low-confidence'
-    : candidate.kind === 'dialogue-only' ? 'reply-only' : candidate.kind === 'unsupported' ? 'unsupported'
-      : projected.length === 1 ? 'mapped' : 'needs-selection'
-  const options = status === 'mapped' || status === 'needs-selection' ? await Promise.all(projected.map(async option => ({
-    ...option, authorization: await createAuthorization({ candidate, terminalReceiptHash, option }),
-  }))) : []
-  return { version: 1, source: 'ai-candidate', status, selectedSceneKey: candidate.selectedSceneKey,
-    baseSequence: candidate.baseSequence, candidateHash: candidate.candidateHash, contextManifestHash: candidate.contextManifestHash,
-    runId: candidate.runId, confidence: candidate.confidence, options, replyText: candidate.replyText, boundaryExplanation: candidate.boundaryExplanation }
-}
-
-async function readVerifiedRuntimeIntentCandidate(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
-  const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved || !isCandidate(saved.resumePayload)) return undefined
-  const { snapshot, resumePayload: candidate } = saved
-  const { candidateHash, contextManifestHash, ...body } = candidate
-  const binding = snapshot.contract.version === 3 ? snapshot.contract.scope.runtime : undefined
-  const receiptHash = snapshot.projection.terminalReceiptHash
-  if (!binding || !receiptHash || snapshot.projection.state !== 'completed' || snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId
-    || candidate.productRuntimeSessionId !== input.productRuntimeSessionId || candidate.runId !== input.runId
-    || binding.baseSequence !== candidate.baseSequence || binding.stateHash !== candidate.stateHash || binding.visibilityHash !== candidate.visibilityHash
-    || binding.releaseHash !== candidate.releaseHash || snapshot.projection.steps[TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1]?.candidateHash !== candidateHash
-    || !snapshot.contract.executionBindings?.some(entry => entry.skillId === 'prose.text-open-world-runtime-intent' && entry.stepId === TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1)
-    || !snapshot.events.some(event => event.type === 'context.assembled' && event.payload.stepId === TEXT_OPEN_WORLD_RUNTIME_INTENT_STEP_ID_V1
-      && event.payload.manifestHash === contextManifestHash) || await hashCanonicalValue(candidateHashBody(body)) !== candidateHash) return undefined
-  return { candidate, receiptHash, snapshot }
-}
-
-export async function readTextOpenWorldRuntimeIntentResolutionV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
-  const saved = await readVerifiedRuntimeIntentCandidate(input)
-  if (!saved) return undefined
-  const { candidate, receiptHash, snapshot } = saved
-  await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
-  const surface = await loadSurface({ ...input, selectedSceneKey: candidate.selectedSceneKey })
-  return { resolution: await presentIntent(candidate, receiptHash, projectOptions(candidate, surface)), utteranceHash: candidate.utteranceHash }
-}
-
-export async function readTextOpenWorldRuntimeIntentReceiptV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
-  const saved = await readVerifiedRuntimeIntentCandidate(input)
-  return saved && { candidateHash: saved.candidate.candidateHash, receiptHash: saved.receiptHash }
-}
-
 export async function generateTextOpenWorldRuntimeIntentV1(input: {
   scope: WorkspaceScope
   productRuntimeSessionId: number
@@ -506,7 +463,6 @@ export async function generateTextOpenWorldRuntimeIntentV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
-  assertBeforeModel?: (actual: AIConfig) => Promise<void>
 }): Promise<TextOpenWorldRuntimeIntentResolutionV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   await assertTextOpenWorldSessionNewWorkV1({ scope: input.scope, sessionId: input.productRuntimeSessionId, operation: '新运行模型请求' })
@@ -592,10 +548,6 @@ export async function generateTextOpenWorldRuntimeIntentV1(input: {
           aiConfig: input.aiConfig!,
           projectId: input.scope.projectId,
           signal: input.signal,
-          assertBeforeModel: input.assertBeforeModel && (async actual => {
-            await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: contract.scope })
-            await input.assertBeforeModel!(actual)
-          }),
         })
     providerResponseObserved = true
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'model.responded', {
@@ -711,7 +663,37 @@ export async function generateTextOpenWorldRuntimeIntentV1(input: {
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'verification.accepted', {
       receiptHash: receipt.receiptHash,
     })
-    return presentIntent(candidate, receipt.receiptHash, projectedOptions)
+    const options = await Promise.all(projectedOptions.map(async option => ({
+      ...option,
+      authorization: await createAuthorization({
+        candidate,
+        terminalReceiptHash: receipt.receiptHash,
+        option,
+      }),
+    })))
+    const status: TextOpenWorldRuntimeIntentResolutionV1['status'] = draft.confidence < TEXT_OPEN_WORLD_RUNTIME_INTENT_CONFIDENCE_V1
+      ? 'low-confidence'
+      : draft.kind === 'dialogue-only'
+        ? 'reply-only'
+        : draft.kind === 'unsupported'
+          ? 'unsupported'
+          : options.length === 1
+            ? 'mapped'
+            : 'needs-selection'
+    return {
+      version: 1,
+      source: 'ai-candidate',
+      status,
+      selectedSceneKey: input.selectedSceneKey,
+      baseSequence: candidate.baseSequence,
+      candidateHash,
+      contextManifestHash: candidate.contextManifestHash,
+      runId: snapshot.run.id,
+      confidence: draft.confidence,
+      options: status === 'low-confidence' || status === 'reply-only' || status === 'unsupported' ? [] : options,
+      replyText: draft.replyText,
+      boundaryExplanation: draft.boundaryExplanation,
+    }
   } catch (error) {
     const { failTextOpenWorldRuntimeAIRunV1 } = await import('./runtime-ai-resilience')
     throw await failTextOpenWorldRuntimeAIRunV1({
@@ -785,13 +767,23 @@ export async function verifyTextOpenWorldRuntimeIntentAuthorizationV1(input: {
   authorization: TextOpenWorldRuntimeIntentAuthorizationV1
 }): Promise<TextOpenWorldRuntimeIntentEvidenceV1> {
   const projected = await projectTextOpenWorldRuntimeIntentEvidenceV1(input.authorization)
-  const saved = await readVerifiedRuntimeIntentCandidate({ ...input, runId: projected.authorization.runId })
-  if (!saved) fail('authorization', '意图Run缺少可恢复候选')
-  const candidate = saved.candidate
-  if (candidate.candidateHash !== projected.authorization.candidateHash
+  const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, projected.authorization.runId, {
+    owner: 'instance',
+  })
+  if (!saved || !isCandidate(saved.resumePayload)) fail('authorization', '意图Run缺少可恢复候选')
+  const candidate = saved.resumePayload
+  const executionBindings = saved.snapshot.contract.executionBindings
+  const { candidateHash: _candidateHash, contextManifestHash: _manifestHash, ...withoutHashes } = candidate
+  if (candidate.runId !== projected.authorization.runId
+    || candidate.productRuntimeSessionId !== input.productRuntimeSessionId
+    || await hashCanonicalValue(candidateHashBody(withoutHashes)) !== candidate.candidateHash
+    || candidate.candidateHash !== projected.authorization.candidateHash
     || candidate.contextManifestHash !== projected.authorization.contextManifestHash
     || candidate.baseSequence !== projected.authorization.baseSequence
-    || saved.receiptHash !== projected.authorization.terminalReceiptHash) {
+    || saved.snapshot.projection.state !== 'completed'
+    || saved.snapshot.projection.terminalReceiptHash !== projected.authorization.terminalReceiptHash
+    || executionBindings?.length !== 1
+    || executionBindings[0]?.skillId !== 'prose.text-open-world-runtime-intent') {
     fail('authorization', '意图候选、Run终态或授权绑定不一致')
   }
   await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: saved.snapshot.contract.scope })

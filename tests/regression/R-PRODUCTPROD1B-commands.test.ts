@@ -1,5 +1,5 @@
 import { validateTextContentRevisionAuthorityV1, verifiedTextRevisionVisualCarryTaskKeysV1 } from '../../src/lib/product-production/text-content-revision-authority'
-import { parseTextAdventureRevisionFileV1 } from '../../src/lib/product-production/text-content-revision'
+import { parseTextAdventureRevisionFileV1 } from '../../src/components/product/TextAdventureContentRevisionPanel'
 import { carryForwardProductBuildArtifactsToEpochV1 } from '../../src/lib/product-production/artifact-store'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -22,7 +22,7 @@ import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '
 import { createProductProductionPlanV3, parseProductProductionPlanV3 } from '../../src/lib/product-production/plan'
 import { putMediaBlobObject } from '../../src/lib/product-production/media-blob-store'
 import { runProductProductionSchedulerCycleV1 } from '../../src/lib/product-production/scheduler'
-import { readLatestTextAdventureHumanVisualReviewGateV1, recordTextAdventureHumanVisualReviewV1 } from '../../src/lib/product-production/quality-receipts'
+import { recordTextAdventureHumanVisualReviewV1 } from '../../src/lib/product-production/quality-receipts'
 import type { ProductBuildArtifactRecordV1, ProductProductionPlanV3 } from '../../src/lib/types'
 import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { seedTextAdventureMediaRevisionWorkbenchV1 } from '../helpers/text-adventure-media-revision-workbench'
@@ -562,26 +562,6 @@ describe('PRODUCTPROD-1B · user command control plane', () => {
     })).resolves.toMatchObject({ ok: true, replayed: true, stateRevision: 2 })
     expect(await db.productProductionBriefs.where('productionId').equals(created.productionId).count()).toBe(1)
     expect(await db.productBuilds.where('productionId').equals(created.productionId).count()).toBe(1)
-  })
-
-  it('rolls back a product maintenance command and its native receipt when external authority ends before commit', async () => {
-    const f = await fixture()
-    const initial = await executeProductProductionCommand({
-      scope: f.scope,
-      command: { type: 'create-intent', commandId: 'mcp.authority.intent', productionKey: 'mcp.authority',
-        productType: 'avg', worldReleaseId: f.worldReleaseId, userText: '验证归档授权' },
-    })
-    const command = { type: 'archive' as const, commandId: 'mcp.authority.archive', expectedStateRevision: 0, reason: '作者确认' }
-    let checks = 0
-    await expect(executeProductProductionCommand({
-      scope: f.scope, productionId: initial.productionId, command,
-      assertCommitAuthority: async () => {
-        await db.projects.get(f.scope.projectId)
-        if (++checks === 2) throw new Error('External authority revoked')
-      },
-    })).rejects.toThrow('External authority revoked')
-    expect(await db.productProductions.get(initial.productionId)).toMatchObject({ status: 'consulting', stateRevision: 0 })
-    expect(await db.productProductionCommands.where('[productionId+commandId]').equals([initial.productionId, command.commandId]).count()).toBe(0)
   })
 
   it('可恢复归档 Preview Build，不删除 lineage、receipt 或冻结状态', async () => {
@@ -2291,7 +2271,7 @@ describe('PRODUCTPROD-1B · user command control plane', () => {
     const target = images[0]
     const targetAssetKey = String((JSON.parse(target.metadataJson) as Record<string, unknown>).assetKey)
     const note = '人物面部与已确认锚点不一致；保留服装与构图，重做五官和年龄特征。'
-    const review = {
+    const gate = await recordTextAdventureHumanVisualReviewV1({
       scope: seeded.scope,
       productBuildId: build.id!,
       decisions: images.map(image => ({
@@ -2299,20 +2279,7 @@ describe('PRODUCTPROD-1B · user command control plane', () => {
         decision: image.id === target.id ? 'rejected' as const : 'approved' as const,
         note: image.id === target.id ? note : '当前图片可接受。',
       })),
-    }
-    let checks = 0
-    const revokedId = 'author-visual-review-revoked'
-    await expect(recordTextAdventureHumanVisualReviewV1({ ...review, authority: {
-      operationId: revokedId, priorReceiptHash: null, assertMayCommit: async () => {
-        if (++checks === 2) throw new Error('review authorization revoked')
-      },
-    } })).rejects.toThrow('review authorization revoked')
-    await expect(readLatestTextAdventureHumanVisualReviewGateV1(review)).resolves.toBeNull()
-    const operationId = 'author-visual-review-confirmed'
-    const gate = await recordTextAdventureHumanVisualReviewV1({ ...review, authority: {
-      operationId, priorReceiptHash: null, assertMayCommit: async () => {},
-    } })
-    await expect(readLatestTextAdventureHumanVisualReviewGateV1({ ...review, authorOperationId: operationId })).resolves.toEqual(gate)
+    })
     expect(gate.gateReceipt.status).toBe('failed')
     expect(gate.evidence.assets.find(asset => asset.assetKey === targetAssetKey)).toMatchObject({
       artifactKey: target.artifactKey, contentHash: target.contentHash, decision: 'rejected', note,

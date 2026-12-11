@@ -187,15 +187,9 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
       if (!runAI && !input.aiConfig) fail('缺少叙事审查 AI 配置')
       const result: ChatResult = {}
       const callConfig = input.aiConfig ? {...input.aiConfig, maxTokens: boundedChatOutputTokensV1(input.aiConfig.maxTokens, reviewOutputTokens)} : undefined
-      const meta = {
+      output = runAI ? await runAI(messages, input.signal) : await chat(messages, callConfig!, {
         category: `runtime.${reviewSkill}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject',
-      } as const
-      const frozen = callConfig && input.assertModelDispatchAuthority ? resolveRequestConfig(callConfig, meta) : undefined
-      if (frozen && input.assertModelDispatchAuthority) {
-        const assertAuthority = input.assertModelDispatchAuthority
-        result.beforeModelDispatch = () => assertAuthority(frozen.config, meta.category)
-      }
-      output = runAI ? await runAI(messages, input.signal) : await chat(messages, callConfig!, meta, input.signal, result, undefined, frozen)
+      }, input.signal, result)
       snapshot = await append(input.scope, snapshot, 'model.responded', {stepId, attempt: 1, outputHash: await hashCanonicalValue(output)})
       snapshot = (await recordAgentRunArtifactV1({scope: input.scope, runId: snapshot.run.id,
         productRuntimeSessionId: input.productRuntimeSessionId, artifactKind: 'raw-response', content: output,

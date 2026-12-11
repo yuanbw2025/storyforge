@@ -108,7 +108,6 @@ export async function executeTextOpenWorldRuntimeAISkillV1(input: {
   scope: WorkspaceScope
   productRuntimeSessionId: number
   signal?: AbortSignal
-  assertBeforeModel?: (actual: AIConfig) => Promise<void>
 }): Promise<string> {
   input = { ...input, scope: structuredClone(input.scope), messages: structuredClone(input.messages), aiConfig: structuredClone(input.aiConfig) }
   if (!Number.isSafeInteger(input.projectId) || input.projectId < 1) fail('projectId 无效')
@@ -132,13 +131,12 @@ export async function executeTextOpenWorldRuntimeAISkillV1(input: {
     contextOverflowPolicy: 'reject' as const,
   }
   const options = { responseFormat: 'json_object' as const }
-  const dispatch = input.assertBeforeModel ? { ...request, transportRetryPolicy: 'none' as const } : request
-  const meta = { category, ...dispatch }
+  const meta = { category, ...request }
   // Resolve exactly once per Run attempt. The frozen resolution is kept only
   // in memory because it may contain a credential; durable evidence stores the
   // frozen Skill/entry plus provider-safe request lifecycle, never the key.
   const resolved = resolveRequestConfig(input.aiConfig, meta)
-  const result: ChatResult = input.assertBeforeModel ? { beforeModelDispatch: () => input.assertBeforeModel!(resolved.config) } : {}
+  const result: ChatResult = {}
   const timed = createTimedSignal({ signal: input.signal, timeoutMs: registered.budget.maxDurationMs })
   const startedAt = Date.now()
   try {
@@ -146,37 +144,37 @@ export async function executeTextOpenWorldRuntimeAISkillV1(input: {
       case 'prose.text-open-world-runtime-intent':
         return await executeFrozenFormalAIEntryV1(
           'text-open-world.runtime.intent', formalEntry, frozenSkill, 'src/lib/open-world/runtime-ai-execution.ts',
-          input.messages, input.aiConfig, { category: 'runtime.text-open-world.intent', ...dispatch },
+          input.messages, input.aiConfig, { category: 'runtime.text-open-world.intent', ...request },
           timed.signal, result, options, resolved,
         )
       case 'prose.text-open-world-runtime-dialogue':
         return await executeFrozenFormalAIEntryV1(
           'text-open-world.runtime.dialogue', formalEntry, frozenSkill, 'src/lib/open-world/runtime-ai-execution.ts',
-          input.messages, input.aiConfig, { category: 'runtime.text-open-world.dialogue', ...dispatch },
+          input.messages, input.aiConfig, { category: 'runtime.text-open-world.dialogue', ...request },
           timed.signal, result, options, resolved,
         )
       case 'prose.text-open-world-runtime-expression':
         return await executeFrozenFormalAIEntryV1(
           'text-open-world.runtime.expression', formalEntry, frozenSkill, 'src/lib/open-world/runtime-ai-execution.ts',
-          input.messages, input.aiConfig, { category: 'runtime.text-open-world.expression', ...dispatch },
+          input.messages, input.aiConfig, { category: 'runtime.text-open-world.expression', ...request },
           timed.signal, result, options, resolved,
         )
       case 'prose.text-open-world-runtime-quest-packaging':
         return await executeFrozenFormalAIEntryV1(
           'text-open-world.runtime.quest-packaging', formalEntry, frozenSkill, 'src/lib/open-world/runtime-ai-execution.ts',
-          input.messages, input.aiConfig, { category: 'runtime.text-open-world.quest-packaging', ...dispatch },
+          input.messages, input.aiConfig, { category: 'runtime.text-open-world.quest-packaging', ...request },
           timed.signal, result, options, resolved,
         )
       case 'prose.text-open-world-runtime-direction':
         return await executeFrozenFormalAIEntryV1(
           'text-open-world.runtime.direction', formalEntry, frozenSkill, 'src/lib/open-world/runtime-ai-execution.ts',
-          input.messages, input.aiConfig, { category: 'runtime.text-open-world.direction', ...dispatch },
+          input.messages, input.aiConfig, { category: 'runtime.text-open-world.direction', ...request },
           timed.signal, result, options, resolved,
         )
       case 'prose.text-open-world-runtime-memory':
         return await executeFrozenFormalAIEntryV1(
           'text-open-world.runtime.memory', formalEntry, frozenSkill, 'src/lib/open-world/runtime-ai-execution.ts',
-          input.messages, input.aiConfig, { category: 'runtime.text-open-world.memory', ...dispatch },
+          input.messages, input.aiConfig, { category: 'runtime.text-open-world.memory', ...request },
           timed.signal, result, options, resolved,
         )
       default:

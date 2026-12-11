@@ -1,8 +1,6 @@
-import type { Table, Transaction } from 'dexie'
 import { revalidateWorldSourcePurposeV1 } from '../world-engine/source-purpose-actions'
 import { readChatDraftV1 } from './draft-service'
 import {resolveRequestConfig, type ChatResult} from '../ai/client'
-import {ModelDispatchGuardRejectedV1} from '../ai/codex-transport'
 import {assertCurrentProductEntryV1} from '../product/product-catalog'
 import {CodexTerminalFailureV1Schema, type CodexTerminalFailureV1} from '../ai/codex-terminal-failure'
 import {estimateTokens} from '../ai/context-budget'
@@ -50,16 +48,6 @@ export interface ChatSourceRunViewV1<R, C = ChatSourceReviewContextV1> {
   failure?: CodexTerminalFailureV1
 }
 export type ChatSourceRunBoundaryV1 = 'prepared' | 'model.requested' | 'response.saved' | 'model.responded' | 'candidate.persisted' | 'failure.saved' | 'failure.recorded'
-export interface ChatSourceRunRecoveryV1 {
-  expectedLastSequence: number
-  assertCurrent: () => Promise<void>
-}
-export interface ChatSourceAdoptionAuthorityV1 {
-  operationId: string
-  expectedLastSequence: number
-  tables: readonly Table[]
-  assertCommit: (transaction: Transaction) => Promise<void>
-}
 export interface ChatSourceRunProtocolV1<R, Q = ChatSourceReviewRequestV1, C = ChatSourceReviewContextV1> {
   step: string; skill: string; entry: string; category: string; kind: string; verifier: string; lockKey: string
   prompt: string | ((promptVersion: string) => string); objective: string; criterion: string; writeTargets: AgentRunWriteTargetV1[]
@@ -106,12 +94,6 @@ async function checkpoint(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, p
 async function bindingHash(payload: ChatSourceRunPayloadV1<R, Q, C>) {
   return hashCanonicalValue({request: payload.request, context: payload.context, model: payload.model, messages: payload.messages})
 }
-function artifactFromResponse(context: C, response: NonNullable<ChatSourceRunPayloadV1<R, Q, C>['response']>) {
-  const {call, raw} = response, {inputTokens, outputTokens} = call
-  // Some compatible endpoints omit the total. Older checkpoints can retain its default zero.
-  const totalTokens = inputTokens == null || outputTokens == null ? call.totalTokens : inputTokens + outputTokens
-  return protocol.createArtifact(raw, context, {...call, totalTokens})
-}
 async function load(scope: WorkspaceScope, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   if (!saved) throw new Error('资料整理的准备记录未保存，请结束该任务后重新开始')
@@ -141,7 +123,7 @@ async function load(scope: WorkspaceScope, runId: number) {
     || !snapshot.events.some(event => event.type === 'context.assembled' && event.payload.manifestHash === payload.manifestHash))
     throw new Error('资料整理的请求、原始回复或上下文证据不一致')
   if (payload.response) {
-    const candidateHash = await hashCanonicalValue(artifactFromResponse(payload.context, payload.response))
+    const candidateHash = await hashCanonicalValue(protocol.createArtifact(payload.response.raw, payload.context, payload.response.call))
     if (payload.result && await hashCanonicalValue(payload.result) !== candidateHash
       || snapshot.events.some(event => event.type === 'candidate.persisted' && (!payload.result || event.payload.candidateHash !== candidateHash))) throw new Error('资料整理候选与原始回复不一致')
   }
@@ -175,7 +157,7 @@ async function finish(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, paylo
   const responseHash = await hashCanonicalValue(payload.response.raw)
   if (!snapshot.events.some(event => event.type === 'model.responded'))
     snapshot = await append(scope, snapshot, 'model.responded', {stepId: STEP, attempt: 1, outputHash: responseHash})
-  const result = artifactFromResponse(payload.context, payload.response)
+  const result = protocol.createArtifact(payload.response.raw, payload.context, payload.response.call)
   payload.result = result
   const candidateHash = await hashCanonicalValue(result)
   if (!snapshot.events.some(event => event.type === 'candidate.persisted')) {
@@ -207,7 +189,7 @@ async function read(scope: WorkspaceScope, runId: number): Promise<ChatSourceRun
     return {runId, status: snapshot.projection.state === 'cancelled' ? 'cancelled' : 'pending', context: null, result: null}
   }
   const {snapshot, payload} = await load(scope, runId)
-  const result = payload.result ?? (payload.response ? artifactFromResponse(payload.context, payload.response) : null)
+  const result = payload.result ?? (payload.response ? protocol.createArtifact(payload.response.raw, payload.context, payload.response.call) : null)
   let status: ChatSourceRunViewV1<R, C>['status'] = snapshot.projection.state === 'cancelled' ? 'cancelled'
     : snapshot.projection.state === 'failed' ? 'blocked'
     : !payload.response ? payload.failure ? 'pending' : snapshot.events.some(event => event.type === 'model.requested') ? 'unknown' : 'pending'
@@ -224,27 +206,19 @@ async function latest(scope: WorkspaceScope) {
   const row = (await reviewRuns(scope))[0]
   return row ? read(scope, row.id!) : null
 }
-async function recover(scope: WorkspaceScope, runId: number, options?: ChatSourceRunRecoveryV1) {
+async function recover(scope: WorkspaceScope, runId: number) {
   return withLock(scope, true, async () => {
     const {snapshot, payload} = await load(scope, runId)
-    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原资料整理已变化')
-    await options?.assertCurrent()
     if (!terminal.has(snapshot.projection.state)) await finish(scope, snapshot, payload)
     return read(scope, runId)
   })
 }
 /** Explicit author dismissal only; a later generation is a separate request. */
-async function cancel(scope: WorkspaceScope, runId: number, options?: {
-  expectedLastSequence?: number; assertCommit?: (transaction?: Transaction) => Promise<void>; reason?: string
-}) {
+async function cancel(scope: WorkspaceScope, runId: number) {
   return withLock(scope, true, async () => {
     const snapshot = await readAgentRunV1(scope, runId)
     if (snapshot.contract.executionBindings?.[0]?.skillId !== SKILL) throw new Error('当前任务不属于资料整理')
-    if (snapshot.events.some(event => event.type === 'adoption.committed')) throw new Error('已采纳的资料应恢复回执，不能取消')
-    if (options?.expectedLastSequence !== undefined && options.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('原资料整理已变化')
-    if (!terminal.has(snapshot.projection.state)) await appendAgentRunEventV1({scope, runId, type: 'run.cancelled',
-      expectedLastSequence: snapshot.projection.lastSequence, payload: {reason: options?.reason ?? '作者结束此次资料整理；不自动重发'},
-      assertCommitAuthority: options?.assertCommit})
+    if (!terminal.has(snapshot.projection.state)) await append(scope, snapshot, 'run.cancelled', {reason: '作者结束此次资料整理；不自动重发'})
   })
 }
 
@@ -252,7 +226,6 @@ async function generate(input: {
   scope: WorkspaceScope; request: Q; config?: AIConfig; signal?: AbortSignal
   runAI?: (messages: ChatMessage[]) => Promise<string>
   onBoundary?: (boundary: ChatSourceRunBoundaryV1, runId: number) => void | Promise<void>
-  assertDispatch?: (actual: AIConfig) => Promise<void>
 }) {
   assertCurrentProductEntryV1('upper.character-interaction')
   const scope = structuredClone(input.scope), request = structuredClone(input.request)
@@ -332,16 +305,11 @@ async function generate(input: {
     catch (cause) { await denyBeforeDispatch(cause, 'world-source-purpose-denied-before-dispatch') }
     try { assertCurrentProductEntryV1('upper.character-interaction') }
     catch (cause) { await denyBeforeDispatch(cause, 'product-catalog-denied-before-dispatch') }
-    const result: ChatResult = input.assertDispatch && resolved ? {beforeModelDispatch: async () => {
-      await verifySourcePurpose(sourcePurposeHash)
-      assertCurrentProductEntryV1('upper.character-interaction')
-      await input.assertDispatch!(resolved.config)
-    }} : {}, start = Date.now()
+    const result: ChatResult = {}, start = Date.now()
     let raw: string
     try {
       raw = input.runAI ? await input.runAI(messages) : await protocol.runModel({formalEntry, skill, messages, resolved: resolved!, scope, signal: input.signal, result})
     } catch (cause) {
-      if (cause instanceof ModelDispatchGuardRejectedV1) await denyBeforeDispatch(cause.cause, 'request-authority-denied-before-dispatch')
       if (result.terminalFailure && model.provider === 'codex' && result.terminalFailure.model === model.model) {
         payload.failure = CodexTerminalFailureV1Schema.parse(result.terminalFailure)
         snapshot = await checkpoint(scope, snapshot, payload)
@@ -358,7 +326,7 @@ async function generate(input: {
     }
     const measuredInput = result.usage?.inputTokens ?? inputTokens, outputTokens = result.usage?.outputTokens ?? estimateTokens(raw)
     payload.response = {raw, call: {version: 1, callIndex: 1, purpose: 'generate', status: 'succeeded', ...model,
-      usageSource: result.usage ? 'provider' : 'estimated', inputTokens: measuredInput, outputTokens, totalTokens: measuredInput + outputTokens,
+      usageSource: result.usage ? 'provider' : 'estimated', inputTokens: measuredInput, outputTokens, totalTokens: result.usage?.totalTokens ?? measuredInput + outputTokens,
       latencyMs: Date.now() - start, estimatedCostUsd: computeKnownCostUsd(model.model, measuredInput, outputTokens), outputHash: await hashCanonicalValue(raw)}}
     snapshot = await checkpoint(scope, snapshot, payload)
     await input.onBoundary?.('response.saved', snapshot.run.id)

@@ -1,8 +1,7 @@
 /** Product-owned deterministic runtime commands: adventure. */
-import type { Transaction } from "dexie";
 import { adventureNarrativeActionContext, availableAdventureActions, applyAdventureEffects, adventureEffectiveAbilityValue, adventureNarrativeProjection, adventureProgressionLevel } from "./runtime";
 import { db } from "../db/schema";
-import { applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, commitNarrativeChoice, commitNarrativeChoiceWithStateV1, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readNarrativeChoiceThroughSequenceV1, readProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
+import { applyProductRuntimeEvent, assertFormalRuntimeSourceUnchangedV1, commitNarrativeChoice, hashStateJson, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readProductRuntimeState, readSessionEvents, replayProductRuntimeEvents, verifyFormalRuntimeSourceV1 } from "../product/runtime-core";
 import { buildProductRuntimeDiceResolutionV1, parseProductRuntimeDiceExpressionV1 } from "../product/runtime-dice";
 import { adventureNarrativeActionCommandIdV1 } from "./command-identity";
 import { assertTextOpenWorldRuntimeNewWorkV1 } from '../open-world/source-admission';
@@ -12,14 +11,6 @@ export function adventureNarrativeActionCommandId(
   choiceKey: string,
 ): string {
   return adventureNarrativeActionCommandIdV1(sessionId, choiceKey);
-}
-
-export async function readAdventureCommandThroughSequenceV1(event: ProductRuntimeEvent): Promise<number> {
-  if (event.type === 'adventure.action.committed') return event.sequence;
-  if (event.type === 'narrative.choice.committed') return readNarrativeChoiceThroughSequenceV1(event);
-  const next = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([event.sessionId, event.sequence + 1]).first();
-  if (event.type === 'adventure.skill-point.allocated' && next?.type === 'adventure.narrative.synced') return next.sequence;
-  throw new Error('[adventure] 找不到原生行动的完整事件边界。');
 }
 
 function adventureNarrativeChoiceCommandId(
@@ -39,7 +30,7 @@ export async function commitAdventureNarrativeChoice(input: {
   sessionId: number;
   choiceKey: string;
   commandId?: string;
-}, authority?: AdventureCommitAuthorityV1 & { baseSequence: number; baseStateHash: string }): Promise<ProductRuntimeEvent> {
+}): Promise<ProductRuntimeEvent> {
   const choiceKey = input.choiceKey.trim();
   if (!choiceKey)
     throw new Error("[adventure] Narrative Choice key 不能为空。");
@@ -90,7 +81,7 @@ export async function commitAdventureNarrativeChoice(input: {
   if (actionTags.length > 1)
     throw new Error("[adventure] Narrative Choice 只能绑定一个公共行动。");
   const choiceCommandId =
-    actionTags.length === 1 && !authority
+    actionTags.length === 1
       ? bridgeChoiceCommandId
       : normalizeCommandId(input.commandId ?? "");
   const priorChoice = existingEvents.find(
@@ -108,7 +99,6 @@ export async function commitAdventureNarrativeChoice(input: {
     }
     return priorChoice;
   }
-  let recoveredAction: ProductRuntimeEvent | undefined;
   if (actionTags.length === 1) {
     const actionKey = actionTags[0].slice("adventure-action:".length);
     const action = frozen.runtimePackage.adventure.actions.find(
@@ -123,13 +113,6 @@ export async function commitAdventureNarrativeChoice(input: {
       session.id!,
       choiceKey,
     );
-    if (authority) {
-      const prior = existingEvents.find(event => event.commandId === actionCommandId);
-      if (prior && prior.type === "adventure.action.committed" && parseEventPayload(prior).actionKey === actionKey &&
-        prior.baseSequence === authority.baseSequence && prior.baseStateHash === authority.baseStateHash && prior.sequence === state.lastSequence) {
-        recoveredAction = prior;
-      }
-    }
     if (
       !state.adventure?.actionHistory.some(
         (item) =>
@@ -137,39 +120,24 @@ export async function commitAdventureNarrativeChoice(input: {
       )
     ) {
       const baseStateHash = await hashStateJson(JSON.stringify(state));
-      if (authority && (state.lastSequence !== authority.baseSequence || baseStateHash !== authority.baseStateHash)) {
-        throw Error("文字冒险选项的已确认状态已变化");
-      }
-      const applied = await commitAdventureAction({
+      await commitAdventureAction({
         sessionId: session.id!,
         actionKey,
         commandId: actionCommandId,
         baseSequence: state.lastSequence,
         baseStateHash,
-      }, authority);
+      });
       state = await readProductRuntimeState(session.id!);
-      if (authority && (applied.sequence !== state.lastSequence || applied.baseSequence !== authority.baseSequence ||
-        applied.baseStateHash !== authority.baseStateHash)) throw Error("文字冒险选项行动之后的状态已变化");
-      if (authority) recoveredAction = applied;
     }
   }
   const baseStateHash = await hashStateJson(JSON.stringify(state));
-  if (authority && !recoveredAction && (state.lastSequence !== authority.baseSequence || baseStateHash !== authority.baseStateHash)) {
-    throw Error("文字冒险选项的已确认状态已变化");
-  }
-  const command = {
+  return commitNarrativeChoice({
     sessionId: session.id!,
     choiceKey,
     commandId: choiceCommandId,
     baseSequence: state.lastSequence,
     baseStateHash,
-  };
-  if (!authority) return commitNarrativeChoice(command);
-  return (await commitNarrativeChoiceWithStateV1(command, async transaction => {
-    const current = await transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name).get(input.sessionId);
-    if (!current) throw Error("文字冒险存档已不存在");
-    await authority.assertCurrent(current, transaction);
-  })).event;
+  });
 }
 
 export interface AdventureCommandEnvelope {
@@ -186,10 +154,6 @@ export interface AdventureSkillAllocationEnvelope {
   baseSequence: number;
   baseStateHash: string;
   abilityKey: string;
-}
-
-export interface AdventureCommitAuthorityV1 {
-  assertCurrent: (session: ProductRuntimeSession, transaction: Transaction) => Promise<void>;
 }
 
 function adventureEvent(
@@ -319,7 +283,7 @@ async function buildAdventureInteractionStateHashes(input: {
   return hashes;
 }
 
-export function adventureSkillAllocationValues(
+function adventureSkillAllocationValues(
   content: import('../types').AdventureContentV2,
   state: NonNullable<ProductRuntimeState['adventure']>,
   abilityKey: string,
@@ -376,7 +340,6 @@ function priorAdventureSkillAllocation(
  */
 export async function allocateAdventureSkillPoint(
   input: AdventureSkillAllocationEnvelope,
-  authority?: AdventureCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   const commandId = normalizeCommandId(input.commandId);
   const abilityKey = input.abilityKey.trim();
@@ -422,18 +385,15 @@ export async function allocateAdventureSkillPoint(
       db.productBuilds,
       db.productProductions,
       db.productProductionBriefs,
-      ...(authority ? [db.projects] : []),
     ],
-    async transaction => {
-      const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name);
-      const runtimeEvents = transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name);
-      const session = await sessions.get(input.sessionId);
+    async () => {
+      const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session || session.kind !== 'text-adventure'
         || (session.productReleaseId == null && session.productBuildId == null)) {
         throw new Error('[adventure] 正式文字冒险实例不存在。');
       }
       await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen });
-      const events = await readSessionEvents(session, undefined, transaction);
+      const events = await readSessionEvents(session);
       const prior = priorAdventureSkillAllocation(events, input, commandId, abilityKey);
       if (prior) return prior;
       if (session.status !== 'active') throw new Error('[adventure] 只有 active 实例可以分配技能点。');
@@ -457,7 +417,7 @@ export async function allocateAdventureSkillPoint(
         { commandId, baseSequence: input.baseSequence, baseStateHash: input.baseStateHash },
       );
       projected = applyProductRuntimeEvent(projected, allocation);
-      allocation.id = await runtimeEvents.add(allocation);
+      allocation.id = await db.productRuntimeEvents.add(allocation) as number;
       const sync = adventureEvent(
         session,
         projected.lastSequence + 1,
@@ -465,9 +425,8 @@ export async function allocateAdventureSkillPoint(
         { projection: adventureNarrativeProjection(projected.adventure!) },
       );
       projected = applyProductRuntimeEvent(projected, sync);
-      sync.id = await runtimeEvents.add(sync);
-      await sessions.update(session.id!, { updatedAt: Date.now() });
-      if (authority) await authority.assertCurrent(session, transaction);
+      sync.id = await db.productRuntimeEvents.add(sync) as number;
+      await db.productRuntimeSessions.update(session.id!, { updatedAt: Date.now() });
       return allocation;
     },
   );
@@ -480,7 +439,6 @@ export async function allocateAdventureSkillPoint(
  */
 export async function commitAdventureAction(
   input: AdventureCommandEnvelope,
-  authority?: AdventureCommitAuthorityV1,
 ): Promise<ProductRuntimeEvent> {
   input = { ...input }
   const commandId = normalizeCommandId(input.commandId);
@@ -585,12 +543,9 @@ export async function commitAdventureAction(
       db.productBuilds,
       db.productProductions,
       db.productProductionBriefs,
-      ...(authority ? [db.projects] : []),
     ],
-    async transaction => {
-      const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name);
-      const runtimeEvents = transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name);
-      const session = await sessions.get(input.sessionId);
+    async () => {
+      const session = await db.productRuntimeSessions.get(input.sessionId);
       if (
         !session ||
         (session.kind !== "text-adventure" && session.kind !== "text-open-world") ||
@@ -602,7 +557,7 @@ export async function commitAdventureAction(
         session,
         frozen,
       });
-      const events = await readSessionEvents(session, undefined, transaction);
+      const events = await readSessionEvents(session);
       const prior = events.find((event) => event.commandId === commandId);
       if (prior) {
         const body = parseEventPayload(prior);
@@ -711,7 +666,7 @@ export async function commitAdventureAction(
           selectedEnvelope,
         );
         projected = applyProductRuntimeEvent(projected, event);
-        event.id = await runtimeEvents.add(event);
+        event.id = (await db.productRuntimeEvents.add(event)) as number;
         return event;
       };
       const appendProgressionIfNeeded = async () => {
@@ -1007,10 +962,9 @@ export async function commitAdventureAction(
         },
         true,
       );
-      await sessions.update(session.id!, {
+      await db.productRuntimeSessions.update(session.id!, {
         updatedAt: Date.now(),
       });
-      if (authority) await authority.assertCurrent(session, transaction);
       return committed;
     },
   );

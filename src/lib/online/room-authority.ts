@@ -37,30 +37,6 @@ export interface OnlineRoomMemberV1 {
   lastSeenAt: number;
 }
 
-export interface OnlineRoomManagementReviewV1 {
-  expectedSequence: number;
-  requestId: string;
-}
-
-export interface OnlineRoomReviewedInviteReceiptV1 {
-  inviteId: string;
-  role: 'player' | 'spectator';
-  actorKey: string | null;
-  expiresAt: number;
-  inviteStatus: 'active' | 'used' | 'expired' | 'revoked';
-  inviteToken: string | null;
-}
-
-export type OnlineRoomReviewedInviteSignerV1 = (input: {
-  roomId: string;
-  releaseHash: string;
-  issuerMemberId: string;
-  requestId: string;
-  role: OnlineRoomReviewedInviteReceiptV1['role'];
-  actorKey: string | null;
-  expiresAt: number;
-}) => Promise<string>;
-
 export interface OnlineRoomCommandV1 {
   protocolVersion: 1;
   roomId: string;
@@ -83,7 +59,6 @@ export interface OnlineRoomDomainEventV1 {
 }
 
 export interface OnlineRoomDomainAdapterV1 {
-  listSelectedPlayerCharacterKeys?(): readonly string[];
   apply(input: {
     roomId: string;
     releaseHash: string;
@@ -124,37 +99,6 @@ export interface OnlineRoomCommandReceiptV1 {
   duplicate: boolean;
 }
 
-export interface OnlineRoomCommandEvidenceV1 {
-  requestId: string;
-  acceptedSequence: number;
-  eventType: string;
-  resultingStateHash: string;
-}
-
-export type OnlineRoomSeatSetupModeV1 = 'create' | 'join' | 'resume';
-
-export interface OnlineRoomSeatSetupRequestV1 {
-  requestId: string;
-  proof: string;
-}
-
-export interface OnlineRoomSeatSetupEvidenceV1 {
-  requestId: string;
-  mode: OnlineRoomSeatSetupModeV1;
-  outcome: 'created' | 'joined' | 'resumed';
-  memberId: string;
-  acceptedCursor: number;
-}
-
-interface StoredSeatSetupV1 {
-  kind: 'seat-setup';
-  evidence: OnlineRoomSeatSetupEvidenceV1;
-  proofHash: string;
-  inputHash: string;
-}
-
-type StoredRoomReceiptV1 = { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 } | StoredSeatSetupV1;
-
 interface StoredRoomEventV1 extends OnlineRoomDomainEventV1 {
   sequence: number;
   createdAt: number;
@@ -171,11 +115,10 @@ interface StoredMemberV1 extends OnlineRoomMemberV1 {
 interface StoredInviteV1 {
   inviteId: string;
   tokenHash: string;
-  role: Exclude<OnlineRoomRoleV1, 'gm'>;
+  role: OnlineRoomRoleV1;
   actorKey: string | null;
   expiresAt: number;
   remainingUses: number;
-  reviewed?: { issuerMemberId: string; fingerprint: string; revokedAt?: number };
 }
 
 interface StoredGmTransferV1 {
@@ -197,7 +140,9 @@ export interface OnlineRoomSnapshotV1 {
   members: StoredMemberV1[];
   invites: StoredInviteV1[];
   events: StoredRoomEventV1[];
-  receipts: Array<[string, StoredRoomReceiptV1]>;
+  receipts: Array<
+    [string, { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 }]
+  >;
   rateWindows: Array<[string, number[]]>;
   /** Optional only for reading snapshots created before two-party GM transfer existed. */
   pendingGmTransfer?: StoredGmTransferV1 | null;
@@ -221,7 +166,10 @@ interface LocalRoomStateV1 {
   members: Map<string, StoredMemberV1>;
   invites: Map<string, StoredInviteV1>;
   events: StoredRoomEventV1[];
-  receipts: Map<string, StoredRoomReceiptV1>;
+  receipts: Map<
+    string,
+    { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 }
+  >;
   rateWindows: Map<string, number[]>;
   pendingGmTransfer: StoredGmTransferV1 | null;
 }
@@ -339,9 +287,9 @@ function parseCommand(value: OnlineRoomCommandV1): OnlineRoomCommandV1 {
   };
 }
 
-export function assertOnlineRoomCommandRoleV1(
+function authorize(
   member: OnlineRoomMemberV1,
-  command: Pick<OnlineRoomCommandV1, 'kind' | 'actorKey'>,
+  command: OnlineRoomCommandV1,
 ): void {
   if (member.role === "spectator" && command.kind !== "chat.message") {
     fail("forbidden", "观战者不能提交游戏命令");
@@ -469,7 +417,10 @@ export class AuthoritativeOnlineRoomV1 {
   private readonly members = new Map<string, StoredMemberV1>();
   private readonly invites = new Map<string, StoredInviteV1>();
   private readonly events: StoredRoomEventV1[] = [];
-  private readonly receipts = new Map<string, StoredRoomReceiptV1>();
+  private readonly receipts = new Map<
+    string,
+    { fingerprint: string; receipt: OnlineRoomCommandReceiptV1 }
+  >();
   private readonly rateWindows = new Map<string, number[]>();
   private pendingGmTransfer: StoredGmTransferV1 | null = null;
   private mutationTail: Promise<void> = Promise.resolve();
@@ -500,7 +451,6 @@ export class AuthoritativeOnlineRoomV1 {
     gmAuthToken?: string;
     /** Hosted identity binding; omitted by local and anonymous rooms. */
     gmPrincipalBinding?: string;
-    seatSetup?: OnlineRoomSeatSetupRequestV1;
     adapter: OnlineRoomDomainAdapterV1;
     now?: () => number;
     rateLimit?: { commands: number; windowMs: number };
@@ -540,11 +490,6 @@ export class AuthoritativeOnlineRoomV1 {
             ),
           }),
     };
-    if (input.seatSetup && !member.principalHash) fail('protocol', '房间创建回执需要托管账号身份');
-    const creation = await room.prepareSeatSetup(input.seatSetup, 'create', 'created', member, {
-      roomId: room.roomId, releaseHash: room.releaseHash, displayName: member.displayName,
-    });
-    room.commitSeatSetup(creation);
     room.members.set(member.memberId, member);
     await room.persistNewRoom();
     const publicMember = room.publicMember(member);
@@ -557,7 +502,7 @@ export class AuthoritativeOnlineRoomV1 {
    * registry must first authenticate the account and deterministically issue
    * the same opaque credential for the exact original create request.
    */
-  async resumeGmWithCredential(authToken: string, seatSetup?: OnlineRoomSeatSetupRequestV1): Promise<{
+  async resumeGmWithCredential(authToken: string): Promise<{
     member: OnlineRoomMemberV1;
     authToken: string;
     cursor: number;
@@ -570,9 +515,6 @@ export class AuthoritativeOnlineRoomV1 {
       );
       if (!gm || gm.tokenHash !== presented)
         fail("unauthorized", "主持凭据不属于该房间");
-      if (seatSetup && (await this.matchSeatSetup(gm, seatSetup))?.mode !== 'create') {
-        fail('request_conflict', '当前房间未记录这次创建审核');
-      }
       gm.connected = true;
       gm.lastSeenAt = this.now();
       return {
@@ -636,41 +578,23 @@ export class AuthoritativeOnlineRoomV1 {
     actorKey?: string | null;
     expiresAt: number;
     maximumUses?: number;
-    review?: OnlineRoomManagementReviewV1;
-    signReviewedInvite?: OnlineRoomReviewedInviteSignerV1;
     /** Server-only deterministic capability used by matchmaking recovery. */
     stableInvite?: { inviteId: string; inviteToken: string };
   }): Promise<{ inviteId: string; inviteToken: string }> {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
       if (gm.role !== "gm") fail("forbidden", "只有 GM 可以签发邀请");
-      const actorKey = input.actorKey == null ? null : key(input.actorKey, "actorKey");
-      const maximumUses = input.maximumUses ?? 1;
-      const reviewed = input.review && {
-        issuerMemberId: gm.memberId,
-        fingerprint: await hashCanonicalValue({ review: input.review, role: input.role, actorKey, expiresAt: input.expiresAt, maximumUses }),
-      };
-      const reviewedId = input.review && await this.reviewedInviteId(gm.memberId, input.review.requestId);
-      const prior = reviewedId && this.invites.get(reviewedId);
-      if (prior && input.review) {
-        if (prior.reviewed?.fingerprint !== reviewed?.fingerprint) fail('request_conflict', '邀请请求编号已用于不同的审核内容');
-        const recovered = await this.describeReviewedInvite(prior, gm.memberId, input.review.requestId, input.signReviewedInvite);
-        if (!recovered.inviteToken) fail('invite_invalid', '原邀请已使用、过期或撤销');
-        return { inviteId: recovered.inviteId, inviteToken: recovered.inviteToken };
-      }
-      this.assertManagementReview(input.review);
       if (!Number.isFinite(input.expiresAt) || input.expiresAt <= this.now())
         fail("invite", "邀请过期时间无效");
+      const maximumUses = input.maximumUses ?? 1;
       if (!Number.isInteger(maximumUses) || maximumUses < 1 || maximumUses > 20)
         fail("invite", "邀请使用次数无效");
+      const actorKey =
+        input.actorKey == null ? null : key(input.actorKey, "actorKey");
       if (input.role === "player" && !actorKey)
         fail("invite", "玩家邀请必须绑定角色席位");
       if (input.role === "spectator" && actorKey)
         fail("invite", "观战邀请不能绑定角色");
-      const selectedPlayerKeys = this.adapter.listSelectedPlayerCharacterKeys?.();
-      if (actorKey && selectedPlayerKeys && !selectedPlayerKeys.includes(actorKey))
-        fail("invite", "玩家邀请只能绑定当前房间已选角色");
-      if (input.review && (maximumUses !== 1 || input.stableInvite)) fail('invite', '审核邀请必须为单次原生邀请');
       const stableInvite =
         input.stableInvite == null
           ? null
@@ -707,67 +631,18 @@ export class AuthoritativeOnlineRoomV1 {
         )
       )
         fail("seat_taken", "角色席位已经占用");
-      const inviteToken = input.review ? await this.signNativeInvite(input.signReviewedInvite, {
-        issuerMemberId: gm.memberId, requestId: input.review.requestId, role: input.role, actorKey, expiresAt: input.expiresAt,
-      }) : stableInvite?.inviteToken ?? token();
+      const inviteToken = stableInvite?.inviteToken ?? token();
       const invite: StoredInviteV1 = {
-        inviteId: reviewedId || stableInvite?.inviteId || `invite.${crypto.randomUUID()}`,
+        inviteId: stableInvite?.inviteId ?? `invite.${crypto.randomUUID()}`,
         tokenHash: await hashCanonicalValue(inviteToken),
         role: input.role,
         actorKey,
         expiresAt: input.expiresAt,
         remainingUses: maximumUses,
-        ...(reviewed ? { reviewed } : {}),
       };
       this.invites.set(invite.inviteId, invite);
       return { inviteId: invite.inviteId, inviteToken };
     });
-  }
-
-  async readReviewedInvite(input: {
-    gmMemberId: string;
-    gmAuthToken: string;
-    requestId: string;
-    signReviewedInvite?: OnlineRoomReviewedInviteSignerV1;
-  }): Promise<OnlineRoomReviewedInviteReceiptV1 | null> {
-    return this.withRoomLock(async () => {
-      const latest = await this.readNewerSnapshot();
-      const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken, latest?.members);
-      if (gm.role !== 'gm') fail('forbidden', '只有当前主持人可查询本人签发的审核邀请');
-      const inviteId = await this.reviewedInviteId(gm.memberId, input.requestId);
-      const invite = latest ? latest.invites.find(row => row.inviteId === inviteId) : this.invites.get(inviteId);
-      if (invite?.reviewed?.issuerMemberId !== gm.memberId) return null;
-      return this.describeReviewedInvite(invite, gm.memberId, input.requestId, input.signReviewedInvite);
-    });
-  }
-
-  private async readNewerSnapshot() {
-    const snapshot = await this.persistence?.load(this.roomId);
-    if (this.persistence && !snapshot) fail('room_not_found', '在线房间不存在');
-    if (!snapshot || snapshot.revision === this.revision) return undefined;
-    await verifyOnlineRoomSnapshotV1(snapshot, this.roomId);
-    return snapshot;
-  }
-
-  private async reviewedInviteId(issuerMemberId: string, requestId: string) {
-    const scope = { roomId: this.roomId, releaseHash: this.releaseHash, issuerMemberId, requestId: key(requestId, 'requestId') };
-    return `invite.reviewed.${await hashCanonicalValue(scope)}`;
-  }
-
-  private async signNativeInvite(signer: OnlineRoomReviewedInviteSignerV1 | undefined,
-    input: Omit<Parameters<OnlineRoomReviewedInviteSignerV1>[0], 'roomId' | 'releaseHash'>): Promise<string> {
-    if (!signer) fail('domain_configuration', '房间服务缺少审核邀请签发器');
-    return text(await signer({ ...input, roomId: this.roomId, releaseHash: this.releaseHash }), 'inviteToken', 500);
-  }
-
-  private async describeReviewedInvite(invite: StoredInviteV1, issuerMemberId: string, requestId: string,
-    signer?: OnlineRoomReviewedInviteSignerV1): Promise<OnlineRoomReviewedInviteReceiptV1> {
-    const { inviteId, role, actorKey, expiresAt } = invite;
-    const inviteStatus = invite.reviewed?.revokedAt != null ? 'revoked' : invite.remainingUses === 0 ? 'used'
-      : expiresAt <= this.now() ? 'expired' : 'active';
-    const inviteToken = inviteStatus === 'active' ? await this.signNativeInvite(signer, { issuerMemberId, requestId, role, actorKey, expiresAt }) : null;
-    if (inviteToken && await hashCanonicalValue(inviteToken) !== invite.tokenHash) fail('domain_configuration', '签发器不能恢复原邀请凭据');
-    return { inviteId, role, actorKey, expiresAt, inviteStatus, inviteToken };
   }
 
   async join(input: {
@@ -777,7 +652,6 @@ export class AuthoritativeOnlineRoomV1 {
     /** Hosted account join. Both values must be supplied together. */
     principalBinding?: string;
     memberAuthToken?: string;
-    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<{
     member: OnlineRoomMemberV1;
     authToken: string;
@@ -800,10 +674,6 @@ export class AuthoritativeOnlineRoomV1 {
         input.memberAuthToken == null
           ? null
           : text(input.memberAuthToken, "memberAuthToken", 500);
-      if (input.seatSetup && !principalHash) fail('protocol', '房间加入回执需要托管账号身份');
-      const setupInput = input.seatSetup ? { inviteId: key(input.inviteId, 'inviteId'),
-        inviteHash: await hashCanonicalValue(text(input.inviteToken, 'inviteToken', 500)),
-        displayName: text(input.displayName, 'displayName', 100) } : null;
       if (principalHash && suppliedAuthToken) {
         const existing = [...this.members.values()].find(
           (member) => member.principalHash === principalHash,
@@ -813,10 +683,8 @@ export class AuthoritativeOnlineRoomV1 {
           if (!this.memberAcceptsTokenHash(existing, presented)) {
             fail("unauthorized", "账号已绑定房间席位，但恢复凭据无效");
           }
-          const setup = await this.prepareSeatSetup(input.seatSetup, 'join', 'resumed', existing, setupInput);
           existing.connected = true;
           existing.lastSeenAt = this.now();
-          this.commitSeatSetup(setup);
           return {
             member: this.publicMember(existing),
             authToken: suppliedAuthToken,
@@ -856,8 +724,6 @@ export class AuthoritativeOnlineRoomV1 {
         tokenHash: await hashCanonicalValue(authToken),
         ...(principalHash ? { principalHash } : {}),
       };
-      const setup = await this.prepareSeatSetup(input.seatSetup, 'join', 'joined', member, setupInput);
-      this.commitSeatSetup(setup);
       this.members.set(member.memberId, member);
       invite.remainingUses -= 1;
       const publicMember = this.publicMember(member);
@@ -873,7 +739,6 @@ export class AuthoritativeOnlineRoomV1 {
   async resumeMemberByPrincipal(input: {
     principalBinding: string;
     memberAuthToken: string;
-    seatSetup?: OnlineRoomSeatSetupRequestV1;
   }): Promise<{
     member: OnlineRoomMemberV1;
     authToken: string;
@@ -889,60 +754,18 @@ export class AuthoritativeOnlineRoomV1 {
       if (!member) fail("room_not_found", "账号尚未绑定该房间席位");
       const authToken = text(input.memberAuthToken, "memberAuthToken", 500);
       const tokenHash = await hashCanonicalValue(authToken);
-      const setup = await this.prepareSeatSetup(input.seatSetup, 'resume', 'resumed', member, { memberId: member.memberId });
       if (!this.memberAcceptsTokenHash(member, tokenHash)) {
         const hashes = [...(member.secondaryTokenHashes ?? []), tokenHash];
         member.secondaryTokenHashes = [...new Set(hashes)].slice(-4);
       }
       member.connected = true;
       member.lastSeenAt = this.now();
-      this.commitSeatSetup(setup);
       return {
         member: this.publicMember(member),
         authToken,
         cursor: this.sequence,
       };
     });
-  }
-
-  private async prepareSeatSetup(request: OnlineRoomSeatSetupRequestV1 | undefined, mode: OnlineRoomSeatSetupModeV1,
-    outcome: OnlineRoomSeatSetupEvidenceV1['outcome'], member: StoredMemberV1, input: unknown): Promise<StoredSeatSetupV1 | undefined> {
-    if (!request) return undefined;
-    const requestId = key(request.requestId, 'requestId');
-    const proofHash = await hashCanonicalValue(sha(request.proof, 'setupProof'));
-    const inputHash = await hashCanonicalValue(input);
-    const stored = this.receipts.get(`setup:${requestId}`);
-    if (stored) {
-      if (!('kind' in stored) || stored.evidence.memberId !== member.memberId || stored.evidence.mode !== mode ||
-        stored.proofHash !== proofHash || stored.inputHash !== inputHash) {
-        fail('request_conflict', '房间连接请求编号已用于其他审核或席位');
-      }
-      return undefined;
-    }
-    return { kind: 'seat-setup', evidence: { requestId, mode, outcome, memberId: member.memberId, acceptedCursor: this.sequence }, proofHash, inputHash };
-  }
-
-  private commitSeatSetup(receipt?: StoredSeatSetupV1) {
-    if (receipt) this.receipts.set(`setup:${receipt.evidence.requestId}`, receipt);
-  }
-
-  async readSeatSetupEvidence(input: OnlineRoomSeatSetupRequestV1 & { memberId: string; authToken: string }): Promise<OnlineRoomSeatSetupEvidenceV1 | null> {
-    return this.withRoomLock(async () => {
-      const latest = await this.readNewerSnapshot();
-      const member = await this.authenticate(input.memberId, input.authToken, latest?.members);
-      return await this.matchSeatSetup(member, input, latest) ?? null;
-    });
-  }
-
-  private async matchSeatSetup(member: StoredMemberV1, input: OnlineRoomSeatSetupRequestV1, snapshot?: OnlineRoomSnapshotV1) {
-    const receipt = this.readStoredReceipt(`setup:${key(input.requestId, 'requestId')}`, snapshot);
-    if (!receipt || !('kind' in receipt) || receipt.evidence.memberId !== member.memberId ||
-      receipt.proofHash !== await hashCanonicalValue(sha(input.proof, 'setupProof'))) return undefined;
-    return structuredClone(receipt.evidence);
-  }
-
-  private readStoredReceipt(id: string, snapshot?: OnlineRoomSnapshotV1) {
-    return snapshot ? snapshot.receipts.find(([receiptId]) => receiptId === id)?.[1] : this.receipts.get(id);
   }
 
   async submit(
@@ -958,7 +781,7 @@ export class AuthoritativeOnlineRoomV1 {
         command.memberId,
         command.authToken,
       );
-      assertOnlineRoomCommandRoleV1(member, command);
+      authorize(member, command);
       const fingerprint = await hashCanonicalValue({
         ...command,
         authToken: undefined,
@@ -966,7 +789,7 @@ export class AuthoritativeOnlineRoomV1 {
       const receiptKey = `${member.memberId}\u0000${command.requestId}`;
       const prior = this.receipts.get(receiptKey);
       if (prior) {
-        if (!('receipt' in prior) || prior.fingerprint !== fingerprint)
+        if (prior.fingerprint !== fingerprint)
           fail("request_conflict", "requestId 已被不同命令使用");
         return { ...structuredClone(prior.receipt), duplicate: true };
       }
@@ -1009,18 +832,6 @@ export class AuthoritativeOnlineRoomV1 {
         receipt: structuredClone(receipt),
       });
       return receipt;
-    });
-  }
-
-  async readCommandEvidence(input: { memberId: string; authToken: string; requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null> {
-    return this.withRoomLock(async () => {
-      const latest = await this.readNewerSnapshot();
-      const member = await this.authenticate(input.memberId, input.authToken, latest?.members);
-      const receiptKey = `${member.memberId}\u0000${key(input.requestId, 'requestId')}`;
-      const stored = this.readStoredReceipt(receiptKey, latest);
-      if (!stored || !('receipt' in stored)) return null;
-      const { requestId, acceptedSequence, event } = stored.receipt;
-      return { requestId, acceptedSequence, eventType: event.eventType, resultingStateHash: event.resultingStateHash };
     });
   }
 
@@ -1086,11 +897,6 @@ export class AuthoritativeOnlineRoomV1 {
     });
   }
 
-  async readRosterForGm(memberId: string, authToken: string) {
-    const members = await this.listMembersForGm(memberId, authToken);
-    return { members, playerCharacterKeys: this.adapter.listSelectedPlayerCharacterKeys?.() ?? null };
-  }
-
   /**
    * Two-party GM handover. The current GM proposes an online player; only that
    * player's own credential can accept. The former GM then takes the player's
@@ -1101,7 +907,6 @@ export class AuthoritativeOnlineRoomV1 {
     gmAuthToken: string;
     targetMemberId: string;
     expiresAt: number;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     transferId: string;
     target: OnlineRoomMemberV1;
@@ -1111,7 +916,6 @@ export class AuthoritativeOnlineRoomV1 {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
       if (gm.role !== "gm") fail("forbidden", "只有当前 GM 可以发起主持移交");
-      this.assertManagementReview(input.review);
       const target = this.members.get(
         key(input.targetMemberId, "targetMemberId"),
       );
@@ -1148,7 +952,6 @@ export class AuthoritativeOnlineRoomV1 {
           targetDisplayName: target.displayName,
           expiresAt: transfer.expiresAt,
         },
-        input.review,
       );
       return {
         transferId: transfer.transferId,
@@ -1163,7 +966,6 @@ export class AuthoritativeOnlineRoomV1 {
     memberId: string;
     authToken: string;
     transferId: string;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{
     formerGm: OnlineRoomMemberV1;
     gm: OnlineRoomMemberV1;
@@ -1171,7 +973,6 @@ export class AuthoritativeOnlineRoomV1 {
   }> {
     return this.runMutation(async () => {
       const target = await this.authenticate(input.memberId, input.authToken);
-      this.assertManagementReview(input.review);
       const transfer = this.pendingGmTransfer;
       if (
         !transfer ||
@@ -1199,20 +1000,13 @@ export class AuthoritativeOnlineRoomV1 {
       this.pendingGmTransfer = null;
       // Outstanding invites were issued under the former GM's authority and
       // must not survive the handover.
-      for (const [id, invite] of this.invites) {
-        if (!invite.reviewed) {
-          this.invites.delete(id);
-        } else if (invite.remainingUses > 0 && invite.expiresAt > this.now()) {
-          invite.remainingUses = 0;
-          invite.reviewed.revokedAt = this.now();
-        }
-      }
+      this.invites.clear();
       const event = await this.appendAuthorityEvent("room.gm-transferred", {
         transferId: transfer.transferId,
         formerGmDisplayName: formerGm.displayName,
         gmDisplayName: target.displayName,
         transferredActorKey: transfer.targetActorKey,
-      }, input.review);
+      });
       return {
         formerGm: this.publicMember(formerGm),
         gm: this.publicMember(target),
@@ -1225,11 +1019,9 @@ export class AuthoritativeOnlineRoomV1 {
     gmMemberId: string;
     gmAuthToken: string;
     transferId: string;
-    review?: OnlineRoomManagementReviewV1;
   }): Promise<{ cancelled: true; acceptedSequence: number }> {
     return this.runMutation(async () => {
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken);
-      this.assertManagementReview(input.review);
       const transfer = this.pendingGmTransfer;
       if (
         gm.role !== "gm" ||
@@ -1245,7 +1037,6 @@ export class AuthoritativeOnlineRoomV1 {
         {
           transferId: transfer.transferId,
         },
-        input.review,
       );
       return { cancelled: true, acceptedSequence: event.sequence };
     });
@@ -1254,10 +1045,8 @@ export class AuthoritativeOnlineRoomV1 {
   private async authenticate(
     memberId: string,
     authToken: string,
-    storedMembers?: readonly StoredMemberV1[],
   ): Promise<StoredMemberV1> {
-    const id = key(memberId, "memberId");
-    const member = storedMembers ? storedMembers.find(row => row.memberId === id) : this.members.get(id);
+    const member = this.members.get(key(memberId, "memberId"));
     const presented = await hashCanonicalValue(
       text(authToken, "authToken", 500),
     );
@@ -1298,9 +1087,20 @@ export class AuthoritativeOnlineRoomV1 {
   }
 
   private async runMutation<T>(operation: () => Promise<T>): Promise<T> {
-    return this.withRoomLock(async () => {
+    let releaseLock!: () => void;
+    const previous = this.mutationTail;
+    this.mutationTail = new Promise<void>((resolve) => {
+      releaseLock = resolve;
+    });
+    await previous;
+    try {
+      // Failed rollback must finish before another operation can observe or
+      // persist the partial domain state. One recovery attempt per public call.
+      await this.restorePendingRollback();
       const localBackup = this.persistence ? this.captureLocalState() : null;
-      const domainBackup = this.persistence ? structuredClone(await this.adapter.exportCheckpoint!()) : null;
+      const domainBackup = this.persistence
+        ? structuredClone(await this.adapter.exportCheckpoint!())
+        : null;
       try {
         const result = await operation();
         if (this.persistence) await this.persistExistingRoom();
@@ -1312,21 +1112,6 @@ export class AuthoritativeOnlineRoomV1 {
         }
         throw error;
       }
-    });
-  }
-
-  private async withRoomLock<T>(operation: () => Promise<T>): Promise<T> {
-    let releaseLock!: () => void;
-    const previous = this.mutationTail;
-    this.mutationTail = new Promise<void>((resolve) => {
-      releaseLock = resolve;
-    });
-    await previous;
-    try {
-      // Failed rollback must finish before another operation can observe or
-      // persist the partial domain state. One recovery attempt per public call.
-      await this.restorePendingRollback();
-      return await operation();
     } finally {
       releaseLock();
     }
@@ -1422,17 +1207,9 @@ export class AuthoritativeOnlineRoomV1 {
     return { ...payload, integrityHash: await hashCanonicalValue(payload) };
   }
 
-  private assertManagementReview(review?: OnlineRoomManagementReviewV1) {
-    if (!review) return;
-    key(review.requestId, "requestId");
-    if (review.expectedSequence !== this.sequence)
-      fail("stale_cursor", `房间已推进到 #${this.sequence}`);
-  }
-
   private async appendAuthorityEvent(
     eventType: string,
-    publicPayload: Record<string, unknown>,
-    review?: OnlineRoomManagementReviewV1,
+    publicPayload: unknown,
   ): Promise<StoredRoomEventV1> {
     const sequence = this.sequence + 1;
     const resultingStateHash = await hashCanonicalValue({
@@ -1451,10 +1228,7 @@ export class AuthoritativeOnlineRoomV1 {
     const event: StoredRoomEventV1 = {
       sequence,
       eventType,
-      publicPayload: structuredClone(review ? {
-        ...publicPayload,
-        operationRef: await hashCanonicalValue(review.requestId),
-      } : publicPayload),
+      publicPayload: structuredClone(publicPayload),
       gmPrivatePayload: null,
       privatePayloadByMemberId: undefined,
       resultingStateHash,
@@ -1532,30 +1306,6 @@ export async function verifyOnlineRoomSnapshotV1(
     );
   }
   const transfer = snapshot.pendingGmTransfer;
-  const setupIds = new Set<string>();
-  for (const [id, proof] of snapshot.receipts) {
-    if (!('kind' in proof)) continue;
-    const { mode, outcome, requestId, memberId, acceptedCursor } = proof.evidence;
-    const validOutcome = mode === 'create' ? outcome === 'created' : mode === 'join'
-      ? outcome === 'joined' || outcome === 'resumed' : mode === 'resume' && outcome === 'resumed';
-    if (proof.kind !== 'seat-setup' || !validOutcome || id !== `setup:${requestId}` || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(requestId) ||
-      setupIds.has(id) || !snapshot.members.some(member => member.memberId === memberId && member.principalHash) ||
-      !/^[0-9a-f]{64}$/.test(proof.proofHash) || !/^[0-9a-f]{64}$/.test(proof.inputHash) ||
-      !Number.isInteger(acceptedCursor) || acceptedCursor < 0 || acceptedCursor > snapshot.sequence) {
-      fail('snapshot_corrupt', '房间连接回执无效');
-    }
-    setupIds.add(id);
-  }
-  for (const invite of snapshot.invites) {
-    if (invite.reviewed && (!/^invite\.reviewed\.[0-9a-f]{64}$/.test(invite.inviteId) ||
-      !/^[0-9a-f]{64}$/.test(invite.reviewed.fingerprint) || !/^[0-9a-f]{64}$/.test(invite.tokenHash) ||
-      !snapshot.members.some(member => member.memberId === invite.reviewed?.issuerMemberId) ||
-      !Number.isInteger(invite.expiresAt) || (invite.remainingUses !== 0 && invite.remainingUses !== 1) ||
-      (invite.role === 'player' ? typeof invite.actorKey !== 'string' || !invite.actorKey : invite.role !== 'spectator' || invite.actorKey !== null) ||
-      (invite.reviewed.revokedAt !== undefined && (!Number.isInteger(invite.reviewed.revokedAt) || invite.remainingUses !== 0)))) {
-      fail('snapshot_corrupt', '审核邀请回执无效');
-    }
-  }
   if (transfer != null) {
     const from = snapshot.members.find(
       (member) => member.memberId === transfer.fromGmMemberId,

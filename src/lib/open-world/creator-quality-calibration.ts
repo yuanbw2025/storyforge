@@ -104,10 +104,6 @@ export interface TextOpenWorldCreatorCalibrationOutputFailureV1 {
   issue: string
 }
 
-export function serializeTextOpenWorldCreatorCalibrationFailuresV1(failures: readonly TextOpenWorldCreatorCalibrationOutputFailureV1[]) {
-  return JSON.stringify(failures, null, 2)
-}
-
 /** Failed eval output is a local diagnostic, never a passing quality receipt. */
 export class TextOpenWorldCreatorCalibrationOutputErrorV1 extends Error {
   constructor(readonly diagnostic: TextOpenWorldCreatorCalibrationOutputFailureV1) {

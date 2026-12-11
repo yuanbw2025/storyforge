@@ -13,7 +13,6 @@ import {
   preparePreviewProductRuntimeSessionRecordV1,
   prepareReleasedProductRuntimeSessionRecordV1,
   readProductRuntimeState,
-  readProductRuntimeStateVersion,
   type CreateProductRuntimeSessionInput,
 } from './runtime-core'
 import {
@@ -93,7 +92,6 @@ import {
  */
 export interface CreateProductRuntimeInstanceInput {
   scope: WorkspaceScope
-  initializeAiTownPreview?: boolean
   kind: ProductRuntimeKind
   title: string
   productSource: ProductRuntimeSourceV1
@@ -367,7 +365,6 @@ async function addInitialNarrativeEvents(input: {
 
 export async function createProductRuntimeInstance(
   input: CreateProductRuntimeInstanceInput,
-  assertCommitAuthority?: () => Promise<void>,
 ): Promise<ProductRuntimeSession> {
   input = structuredClone(input)
   const scope = await resolveScope({ scope: input.scope })
@@ -379,12 +376,6 @@ export async function createProductRuntimeInstance(
     source: input.productSource,
     ttrpgProtocol: input.kind === 'ttrpg' ? 2 : undefined,
   })
-  if (input.initializeAiTownPreview &&
-    (input.productSource.kind !== 'build' || playable.runtimePackage.productType !== 'ai-town')) {
-    throw new Error('[instance] 小镇预览的初始场景必须绑定当前小镇 Build')
-  }
-  const initializeAiTownPreview = input.initializeAiTownPreview
-    ? await import('../ai-town/launch') : undefined
   const runtimePackage = playable.runtimePackage as ProductRuntimePackageWithTtrpgV2
   const expectedKind = sessionKindForProduct(runtimePackage.productType)
   if (input.kind !== expectedKind) {
@@ -604,9 +595,8 @@ export async function createProductRuntimeInstance(
     db.productProductionBriefs,
     db.productBuilds,
     db.productRuntimeEvents,
-    ...(chatUpgrade || initializeAiTownPreview ? [db.agentRuns] : []),
+    ...(chatUpgrade ? [db.agentRuns] : []),
   ), async () => {
-    if (assertCommitAuthority) await assertCommitAuthority()
     const currentScope = await resolveScope({ scope })
     if (chatUpgrade) {
       const completed = await readCompletedChatReleaseUpgradeV1(currentScope, chatRequest!)
@@ -649,22 +639,6 @@ export async function createProductRuntimeInstance(
         throw new Error('[instance] 续团未授权改变父团局世界组');
       }
       if (duplicate) return duplicate;
-    }
-    if (continuation && continuationParent && !openContinuation
-      && 'reuseMatchingTransition' in continuation && continuation.reuseMatchingTransition) {
-      if ((preparedSession.worldGroupId ?? null) !== (continuationParent.worldGroupId ?? null)) {
-        throw new Error('[instance] 续团未授权改变父团局世界组')
-      }
-      const existing = await readScriptedTtrpgContinuationInstanceV2(continuationParent, {
-        targetProductReleaseId: productRelease!.id!, parentSequence: continuation.expectedParentSequence,
-        transitionKey: continuation.transitionKey, approvedBy: continuation.approvedBy,
-      })
-      if (existing) {
-        if (existing.runtimeSourceHash !== playable.runtimeSourceHash || existing.title !== preparedSession.title) {
-          throw new Error('[instance] 现有续团与已确认发布或标题不一致')
-        }
-        return existing
-      }
     }
     if (productRelease) {
       const current = await db.productReleases.get(productRelease.id!)
@@ -713,14 +687,6 @@ export async function createProductRuntimeInstance(
     if (openContinuation && continuationParent) await cloneTtrpgRuntimePreservedExtensionsV1({ parent: continuationParent, child: boundSession,
       throughSequence: openContinuation.expectedParentSequence, state: initialState,
       events: await db.productRuntimeEvents.where('sessionId').equals(continuationParent.id!).sortBy('sequence') })
-    if (initializeAiTownPreview) {
-      const sessionId = boundSession.id!
-      const head = assertCommitAuthority ? await readProductRuntimeStateVersion(sessionId) : undefined
-      await initializeAiTownPreview.startAiTownInitialSceneV1({ sessionId, commandId: initializeAiTownPreview.aiTownPreviewSceneCommandId(sessionId),
-        authority: head && assertCommitAuthority ? { baseSequence: head.sequence, baseStateHash: head.stateHash,
-          assertCommitAuthority } : undefined })
-    }
-    if (assertCommitAuthority) await assertCommitAuthority()
     return boundSession
   })
 }
@@ -732,8 +698,7 @@ export async function createProductRuntimeInstanceFromSource(input: {
   title: string
   worldGroupId?: number | null
   seed?: string
-  initializeAiTownPreview?: boolean
-}, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeSession> {
+}): Promise<ProductRuntimeSession> {
   const playable = await verifyProductRuntimeSource({
     scope: input.scope,
     source: input.source,
@@ -746,8 +711,7 @@ export async function createProductRuntimeInstanceFromSource(input: {
     title: input.title,
     worldGroupId: input.worldGroupId,
     seed: input.seed,
-    initializeAiTownPreview: input.initializeAiTownPreview,
-  }, assertCommitAuthority)
+  })
 }
 
 export async function createContinuedTtrpgRuntimeInstanceV2(input: {
@@ -757,7 +721,7 @@ export async function createContinuedTtrpgRuntimeInstanceV2(input: {
   continuation: TtrpgContinuationRequestV2
   worldGroupId?: number | null
   seed?: string
-}, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeSession> {
+}): Promise<ProductRuntimeSession> {
   return createProductRuntimeInstance({
     scope: input.scope,
     kind: 'ttrpg',
@@ -766,23 +730,7 @@ export async function createContinuedTtrpgRuntimeInstanceV2(input: {
     worldGroupId: input.worldGroupId,
     seed: input.seed,
     ttrpgContinuation: input.continuation,
-  }, assertCommitAuthority)
-}
-
-export async function readScriptedTtrpgContinuationInstanceV2(parent: ProductRuntimeSession, expected: {
-  targetProductReleaseId: number; parentSequence: number; transitionKey: string; approvedBy: string;
-}) {
-  const children = await db.productRuntimeSessions.where('parentSessionId').equals(parent.id!).and(row =>
-    row.kind === 'ttrpg' && row.projectId === parent.projectId && row.worldId === parent.worldId && row.workId === parent.workId
-    && (row.worldGroupId ?? null) === (parent.worldGroupId ?? null) && row.productReleaseId === expected.targetProductReleaseId
-    && row.parentThroughSequence === expected.parentSequence).toArray()
-  const matching = children.filter(row => {
-    const initial = JSON.parse(row.initialStateJson) as ProductRuntimeState
-    return initial.ttrpg?.campaign?.versionTransitions.some(transition => transition.transitionKey === expected.transitionKey
-      && transition.approvedBy === expected.approvedBy && transition.status === 'activated' && transition.updatedSequence === expected.parentSequence)
   })
-  if (matching.length > 1) throw new Error('[instance] 相同续团回执对应多个实例')
-  return matching[0]
 }
 
 function releaseSource(productReleaseId: number): ProductRuntimeSourceV1 {

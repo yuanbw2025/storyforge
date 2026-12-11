@@ -118,7 +118,7 @@ export async function createTtrpgContinuationFromPlanV2(input: {
   title: string;
   worldGroupId?: number | null;
   seed?: string;
-}, options?: { reuseMatchingTransition?: boolean; assertCommitAuthority?: () => Promise<void> }): Promise<ProductRuntimeSession> {
+}): Promise<ProductRuntimeSession> {
   if (
     input.plan.schema !== "storyforge.ttrpg-continuation-plan" ||
     input.plan.version !== 2
@@ -139,9 +139,8 @@ export async function createTtrpgContinuationFromPlanV2(input: {
       compatibility: input.plan.compatibility,
       transitionKey: input.plan.transitionKey,
       approvedBy: input.plan.approvedBy,
-      reuseMatchingTransition: options?.reuseMatchingTransition,
     },
-  }, options?.assertCommitAuthority);
+  });
 }
 
 /** Read-only, actual source/seat-bound open continuation preview. */
@@ -167,11 +166,11 @@ export async function previewTtrpgOpenContinuationV1(input: {
 }
 export async function createTtrpgOpenContinuationFromPlanV1(input: {
   scope: WorkspaceScope; preview: Awaited<ReturnType<typeof previewTtrpgOpenContinuationV1>>; title: string; worldGroupId?: number | null
-}, assertCommitAuthority?: () => Promise<void>): Promise<ProductRuntimeSession> {
+}): Promise<ProductRuntimeSession> {
   const { preview } = input, { plan } = preview;
   const continuation: TtrpgOpenContinuationRequestV1 = { kind: 'open-compatible', compatibility: 'compatible', parentSessionId: preview.parentSessionId,
     expectedParentSequence: plan.parentSequence, expectedParentStateHash: preview.parentStateHash, expectedPlanHash: plan.planHash,
     transitionKey: plan.transitionKey, approvedBy: plan.approvedBy, reason: plan.reason, openingTemplateKeys: plan.openingTemplateKeys };
   return createProductRuntimeInstance({ scope: input.scope, kind: 'ttrpg', title: input.title,
-    productSource: { kind: 'release', productReleaseId: preview.targetProductReleaseId }, worldGroupId: input.worldGroupId, ttrpgContinuation: continuation }, assertCommitAuthority);
+    productSource: { kind: 'release', productReleaseId: preview.targetProductReleaseId }, worldGroupId: input.worldGroupId, ttrpgContinuation: continuation });
 }
