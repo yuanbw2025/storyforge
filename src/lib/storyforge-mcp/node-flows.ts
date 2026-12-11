@@ -143,6 +143,14 @@ async function readGroup(owner: Owner, worldGroupId?: number | null) {
   return { id: worldGroupId, name: group.name }
 }
 
+export async function describeMcpNodeFlowView(owner: Owner, flowId: number, expectedRevision?: string) {
+  const flow = expectedRevision === undefined ? await requireFlow(owner, flowId)
+    : await readMcpNodeFlow(owner, { flowId, expectedRevision })
+  const group = await readGroup(owner, flow.worldGroupId)
+  return { path: workPath(owner, 'visual-workflows'), flowId, name: flow.name, group,
+    expectedRevision: expectedRevision ?? await hashCanonicalValue(flow) }
+}
+
 async function planLegacyWorkflowCopy(owner: Owner, input: WorkflowPreview) {
   assertNodeOwner(owner)
   const [workflow, group] = await Promise.all([

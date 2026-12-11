@@ -18488,6 +18488,108 @@ test('MCP binds native registered sources and exact fields to one scoped node ru
   } finally { await client.close() }
 })
 
+for (const purpose of ['independent-work', 'world-engine'] as const) {
+  test('MCP opens the exact native node graph in its world group for ' + purpose, async ({ page }) => {
+    await checkMcpNodeWorkspaceOpening(page, purpose)
+  })
+}
+
+async function checkMcpNodeWorkspaceOpening(page: Page, purpose: 'independent-work' | 'world-engine') {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const owner = await createFixture(page, purpose, '有两张节点图的项目')
+  const foreign = await createFixture(page, purpose, '另一个节点图项目')
+  const fixture = await page.evaluate(async ({ owner, foreign }) => {
+    const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+    const groupsPath = '/storyforge/src/stores/world-group.ts'
+    const flowsPath = '/storyforge/src/stores/node-flow.ts'
+    const catalogPath = '/storyforge/src/lib/node-authoring/catalog.ts'
+    const graphPath = '/storyforge/src/lib/node-authoring/contracts.ts'
+    const { resolveScopeLike } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+    const { useWorldGroupStore } = await import(groupsPath) as typeof import('../../src/stores/world-group')
+    const { useNodeFlowStore } = await import(flowsPath) as typeof import('../../src/stores/node-flow')
+    const { AUTHORING_NODE_BY_ID, instantiateAuthoringNode } = await import(catalogPath) as typeof import('../../src/lib/node-authoring/catalog')
+    const { emptyAuthoringGraph } = await import(graphPath) as typeof import('../../src/lib/node-authoring/contracts')
+    const scope = await resolveScopeLike(owner.projectId)
+    await useWorldGroupStore.getState().enableMultiWorld(scope, { assertCurrent: async () => {}, record: async () => {} })
+    await useWorldGroupStore.getState().loadAll(scope)
+    const groupStore = useWorldGroupStore.getState()
+    const primary = groupStore.activeGroupId!
+    const side = await groupStore.createGroup({ projectId: scope.projectId, name: '潮汐分组', order: 1,
+      description: '', type: 'traversal', icon: '🌐' }, scope)
+    const draft = (id: string, title: string) => ({ ...emptyAuthoringGraph(), nodes: [
+      { ...instantiateAuthoringNode(AUTHORING_NODE_BY_ID.get('input.manual-text')!, 0, id), title },
+    ] })
+    const { createFlow } = useNodeFlowStore.getState()
+    const wanted = await createFlow(owner.projectId, side, { name: '潮汐节点图', graph: draft('side-note', '潮汐原生节点') })
+    await createFlow(owner.projectId, side, { name: '同组的另一张节点图', graph: draft('other-note', '另一张图的节点') })
+    const first = await createFlow(owner.projectId, primary, { name: '主世界画布', graph: draft('home-note', '主世界原生节点') })
+    const outside = await createFlow(foreign.projectId, null, { name: '外部项目画布' })
+    return { first, primary, wanted, side, outside }
+  }, { owner, foreign })
+  await page.goto('./home/settings?project=' + owner.projectId)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const active = () => invoke(client, 'node_flow_active')
+  const list = async () => (await invoke(client, 'node_flow_list')).result?.flows as
+    { flowId: number; name: string; expectedRevision: string }[]
+  const find = async (flowId: number) => (await list()).find(row => row.flowId === flowId)!
+  const request = (requestKey: string, row: Awaited<ReturnType<typeof find>>) =>
+    invoke(client, 'node_flow_open', { requestKey, flowId: row.flowId, expectedRevision: row.expectedRevision })
+  const open = async (requestKey: string, row: Awaited<ReturnType<typeof find>>) => {
+    const pending = await request(requestKey, row)
+    expect(pending.state).toBe('awaiting_author')
+    await approve()
+    return waitForOperation(client, pending.operationId!, 'completed')
+  }
+  const titleInput = page.getByRole('textbox', { name: '节点图名称', exact: true })
+  try {
+    expect((await active()).state).toBe('not_available')
+    const wanted = await find(fixture.wanted)
+    expect((await request('open-foreign-flow', { ...wanted, flowId: fixture.outside })).state).toBe('not_available')
+    expect((await request('open-obsolete-revision', { ...wanted, expectedRevision: '0'.repeat(64) })).state).toBe('conflict')
+    const declined = await request('cancel-native-flow-opening', wanted)
+    expect(declined.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: declined.operationId })).state).toBe('cancelled')
+    await expect(page).toHaveURL(/\/home\/settings/)
+
+    const first = await open('open-primary-native-flow', await find(fixture.first))
+    expect(first.result).toMatchObject({ flowId: fixture.first, editorOpened: true, group: { id: fixture.primary } })
+    await expect(titleInput).toHaveValue('主世界画布')
+    expect((await active()).result).toMatchObject({ flowId: fixture.first, worldGroupId: fixture.primary })
+
+    const obsolete = await request('reject-flow-changed-after-review', wanted)
+    expect(obsolete.state).toBe('awaiting_author')
+    await expect(dialog.getByText('潮汐分组', { exact: false })).toBeVisible()
+    await page.evaluate(async id => {
+      const schema = '/storyforge/src/lib/db/schema.ts'
+      const flows = '/storyforge/src/stores/node-flow.ts'
+      const { db } = await import(schema) as typeof import('../../src/lib/db/schema')
+      const { useNodeFlowStore } = await import(flows) as typeof import('../../src/stores/node-flow')
+      const row = await db.nodeFlows.get(id)
+      await useNodeFlowStore.getState().saveFlow({ ...row!, name: '作者后来改名的潮汐节点图' })
+    }, fixture.wanted)
+    await approve()
+    await waitForOperation(client, obsolete.operationId!, 'conflict')
+    await expect(titleInput).toHaveValue('主世界画布')
+
+    await titleInput.fill('主世界作者保留的画布名')
+    const reviewed = await find(fixture.wanted)
+    const opened = await open('open-scoped-side-flow', reviewed)
+    const expected = { flowId: reviewed.flowId, name: reviewed.name, expectedRevision: reviewed.expectedRevision }
+    expect(opened.result).toMatchObject({ ...expected, group: { id: fixture.side, name: '潮汐分组' }, editorOpened: true })
+    await expect(titleInput).toHaveValue(reviewed.name)
+    await expect(page.getByRole('button', { name: '节点 潮汐原生节点', exact: true })).toBeVisible()
+    expect((await active()).result).toMatchObject({ ...expected, worldGroupId: fixture.side, dirty: false })
+    expect((await find(fixture.first)).name).toBe('主世界作者保留的画布名')
+    await open('return-to-primary-native-flow', await find(fixture.first))
+    expect(await request('open-scoped-side-flow', reviewed)).toEqual(opened)
+    await expect(titleInput).toHaveValue('主世界作者保留的画布名')
+    expect((await active()).result).toMatchObject({ flowId: fixture.first, worldGroupId: fixture.primary })
+  } finally { await client.close() }
+}
+
 test('MCP groups, aligns, copies and lays out the original Work node canvas', async ({ page }) => {
   test.setTimeout(80_000)
   await openHome(page)

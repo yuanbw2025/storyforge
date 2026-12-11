@@ -614,6 +614,8 @@ export interface McpToolArguments {
   storyforge_story_arc_candidate_decide: RequestKey & StoryArcCandidate & { decision: 'adopt' | 'reject' }
   storyforge_node_catalog: { afterTemplateId?: string; includeExperimental?: boolean }
   storyforge_node_flow_list: { afterFlowId?: number }
+  storyforge_node_flow_active: Record<string, never>
+  storyforge_node_flow_open: RequestKey & ExpectedRevision & { flowId: number }
   storyforge_node_context_catalog: ExpectedRevision & { flowId: number; nodeId: string; catalog: 'registered' | 'exact'; afterFieldKey?: string; catalogRevision?: string }
   storyforge_node_character_targets: ExpectedRevision & { flowId: number; nodeId: string; afterDocumentId?: string; catalogRevision?: string }
   storyforge_node_prompt_catalog: ExpectedRevision & { flowId: number; nodeId: string; query?: string; afterTemplateId?: number; catalogRevision?: string }

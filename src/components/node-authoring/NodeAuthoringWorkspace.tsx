@@ -50,6 +50,7 @@ import {
   type AuthoringInputEnvelope,
 } from '../../lib/node-authoring/contracts'
 import { parseAuthoringGraph } from '../../lib/node-authoring/graph-codec'
+import { registerMountedNodeWorkspace } from '../../lib/node-authoring/mounted-workspace'
 import { suggestAuthoringConnections } from '../../lib/node-authoring/compatibility'
 import { authoringExecutionSubgraph, topologicalAuthoringOrder, validateAuthoringGraph } from '../../lib/node-authoring/graph'
 import {
@@ -555,8 +556,12 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   const [adopting, setAdopting] = useState(false)
   const adoptingRef = useRef(false)
   const dirtyRef = useRef(false)
-  const scope = activeWork?.id != null && activeWork.worldId != null
-    ? { projectId, worldId: activeWork.worldId, workId: activeWork.id } : undefined
+  const workId = activeWork?.id
+  const worldId = activeWork?.worldId
+  const scope = useMemo(() => workId != null && worldId != null ? { projectId, worldId, workId } : undefined, [projectId, worldId, workId])
+  const viewAvailability = useRef({ isRunning, saving, ready: false })
+  viewAvailability.current = { isRunning, saving,
+    ready: !loading && loadedProjectId === projectId && loadedWorkId === props.project.activeWorkId }
   const viewKey = `${projectId}:${props.project.activeWorkId}:${selectedFlowId}:${run?.id}`
   const currentRef = useRef({ draft, graph, candidates, run, selectedFlowId, scope, viewKey })
   currentRef.current = { draft, graph, candidates, run, selectedFlowId, scope, viewKey }
@@ -577,8 +582,9 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!flow) return
     const current = currentRef.current.draft
     const sameFlow = current?.id === selectedFlowId
-    if (sameFlow && (dirtyRef.current || isRunning || adoptingRef.current
-      || (current.graphJson === flow.graphJson && current.name === flow.name && current.description === flow.description))) return
+    if (sameFlow && (dirtyRef.current || saving || isRunning || adoptingRef.current
+      || (current.updatedAt === flow.updatedAt && current.graphJson === flow.graphJson
+        && current.name === flow.name && current.description === flow.description))) return
     try {
       const parsed = parseAuthoringGraph(flow.graphJson)
       const ids = new Set(parsed.nodes.map(node => node.id))
@@ -591,7 +597,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
       dirtyRef.current = false
       if (!sameFlow) void useNodeFlowStore.getState().loadRuns(projectId, selectedFlowId)
     } catch (error) { toast.error(`节点图读取失败：${error instanceof Error ? error.message : String(error)}。`) }
-  }, [selectedSavedFlow, selectedFlowId, projectId, isRunning, toast])
+  }, [selectedSavedFlow, selectedFlowId, projectId, saving, isRunning, toast])
   useEffect(() => { const latest = runs.find(item => item.flowId === selectedFlowId) ?? null; setRun(latest); const data = runData(latest); setSnapshots(data.snapshots); setCandidates(data.candidates) }, [runs, selectedFlowId])
   useEffect(() => {
     setFieldAdoptions(Object.fromEntries(Object.values(runData(run).candidates)
@@ -691,10 +697,28 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     pendingRevisions.current.set(key, { flow: current.draft, runId: current.run.id, nodeId, ...(patch.selectedVariantIndex == null ? previous : {}), ...patch, scope: current.scope })
     setRevisionTick(value => value + 1)
   }
-  const switchFlow = async (id: number) => {
-    if (isRunning || adoptingRef.current) { toast.error('请先停止当前运行。'); return }
-    try { await flushPendingEditsV1(); setSelectedFlowId(id) } catch (cause) { toast.error(String(cause)) }
-  }
+  const selectFlow = useCallback(async (id: number, beforeSelect?: () => Promise<void>) => {
+    if (abortRef.current || viewAvailability.current.isRunning || adoptingRef.current) throw Error('请先停止当前运行。')
+    await flushPendingEditsV1()
+    await beforeSelect?.()
+    if (abortRef.current || viewAvailability.current.isRunning || adoptingRef.current) throw Error('请先停止当前运行。')
+    setSelectedFlowId(id)
+  }, [])
+  const switchFlow = (id: number) => selectFlow(id).catch(cause => toast.error(cause instanceof Error ? cause.message : String(cause)))
+
+  useEffect(() => {
+    if (!scope) return
+    return registerMountedNodeWorkspace({
+      scope, worldGroupId: props.worldGroupId, select: selectFlow,
+      read() {
+        const { draft, selectedFlowId } = currentRef.current
+        const { ready, isRunning, saving } = viewAvailability.current
+        return { flow: draft?.id === selectedFlowId ? draft : null, ready,
+          dirty: dirtyRef.current || saving || pendingRevisions.current.size > 0,
+          busy: Boolean(abortRef.current) || isRunning || adoptingRef.current }
+      },
+    })
+  }, [scope, props.worldGroupId, selectFlow])
   const changeGraph = (next: AuthoringNodeGraph) => { if (!canAuthor || isRunning || adoptingRef.current) return; setGraph(next); setDirty(true); dirtyRef.current = true }
   const changeViewport = (next: AuthoringNodeGraph) => { if (canAuthor) changeGraph(next); else setGraph(current => ({ ...current, viewport: next.viewport })) }
   const createFlow = async () => { if (!canAuthor || abortRef.current || adoptingRef.current) return; try { await flushPendingEditsV1(); const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId); setSelectedFlowId(id) } catch (cause) { toast.error(`创建失败：${String(cause)}`) } }

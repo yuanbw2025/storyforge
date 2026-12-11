@@ -317,6 +317,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_node_flow_edit: '核对并保存节点画布操作',
   storyforge_node_flow_remove: '核对并删除节点图',
   storyforge_node_legacy_workflow_copy: '把这个提示词实验复制成当前作品的正式节点图',
+  storyforge_node_flow_open: '打开指定的原生节点图',
   storyforge_node_run_read: '披露选定节点运行原件',
   storyforge_node_run_start: '核对并运行所选本地节点',
   storyforge_node_run_model_start: '核对模型与调用预算后运行节点',

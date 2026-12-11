@@ -1493,6 +1493,11 @@ export class McpApplication {
           result = { state: 'available', result: await listMcpNodeFlows(owner!, command.args.afterFlowId) }
           break
         }
+        case 'storyforge_node_flow_active': {
+          const { readMcpActiveNodeWorkspace } = await import('./node-workspace')
+          result = { state: 'available', result: await readMcpActiveNodeWorkspace(owner!) }
+          break
+        }
         case 'storyforge_node_context_catalog': {
           const { getMcpNodeContextCatalog } = await import('./node-flows')
           result = { state: 'available', result: await getMcpNodeContextCatalog(owner!, command.args) }
@@ -4405,6 +4410,11 @@ export class McpApplication {
       const row = await readMcpNodeFlow(await readAuthorizedWorkspace(this.auth), command.args)
       pending.nodeFlow = { label: row.name }
     }
+    if (command.name === 'storyforge_node_flow_open') {
+      const { describeMcpNodeFlowView } = await import('./node-flows')
+      const view = await describeMcpNodeFlowView(await readAuthorizedWorkspace(this.auth), command.args.flowId, command.args.expectedRevision)
+      pending.nodeFlow = { label: view.name, group: view.group?.name }
+    }
     if (command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit') {
       const { previewMcpNodeFlowCreate, getMcpNodeFlowEditApproval } = await import('./node-flows')
       const owner = await readAuthorizedWorkspace(this.auth)
@@ -7183,6 +7193,10 @@ export class McpApplication {
       const blob = new Blob([JSON.stringify({ ...flow, graphJson: nativeNodeJsonForDisclosure(flow.graphJson) })], { type: 'application/json' })
       return { state: 'completed', result: { flowId: flow.id, expectedRevision: command.args.expectedRevision,
         attachment: await this.attachments.add(blob, 'storyforge-node-flow-' + flow.id + '.json', this.auth.signal) } }
+    }
+    if (command.name === 'storyforge_node_flow_open') {
+      const { openMcpNodeWorkspace } = await import('./node-workspace')
+      return openMcpNodeWorkspace(owner, this.auth, command.args, path => this.navigateToNativeView(path), path => this.isNativeViewOpen(path))
     }
     if (command.name === 'storyforge_node_flow_create' || command.name === 'storyforge_node_flow_edit') {
       const { writeMcpNodeFlow } = await import('./node-flows')
