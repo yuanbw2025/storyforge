@@ -224,7 +224,7 @@ The client can also request a redacted failure summary. Review the preview in St
 
 #### Connect from another device
 
-On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider. Closing the authorizing window or revoking access in it stops remote delivery.
+On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider with the identity configured as `CLIENT_ID`. Closing the authorizing window or revoking access in it stops remote delivery.
 
 From source, run `npm run mcp:serve-remote`. In the portable build, run `scripts/storyforge-mcp/serve-remote.mjs` with the bundled Node runtime. Set the following variables with the `STORYFORGE_MCP_REMOTE_` prefix.
 
@@ -236,7 +236,7 @@ From source, run `npm run mcp:serve-remote`. In the portable build, run `scripts
 | `SUBJECT`, `CLIENT_ID` | The OAuth user's `sub` and the editor's `client_id` authorized for this connection. Clients request `storyforge:connect`. |
 | `BIND`, `PORT` | Optional. Defaults to `127.0.0.1` and the HTTPS URL's port. Choose the interface that suits your deployment. |
 
-Use the authorized StoryForge window to approve operations. Check long-running work using its original operation ID. Requests return an unavailable state when the device is offline. [MCP transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+Use the authorized StoryForge window to approve operations. Check long-running work using its original operation ID. Requests return an unavailable state when the device is offline. If a token expires while a reply is pending, reauthorize and look up the original operation or retry using the original request key. [MCP transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 
 ##### Pair the HTTPS web app, PWA, or Android as a data device
 

@@ -1,5 +1,5 @@
 import {
-  classifyInboundRequest, createMcpHandler, getOAuthProtectedResourceMetadataUrl, InMemoryServerEventBus,
+  bearerAuthChallengeResponse, classifyInboundRequest, createMcpHandler, getOAuthProtectedResourceMetadataUrl, InMemoryServerEventBus,
   isJsonContentType, OAuthError, OAuthErrorCode, ProtocolErrorCode, readRequestBody, requireBearerAuth,
 } from '@modelcontextprotocol/server'
 import { createStoryForgeMcpServer, watchStoryForgeToolList, workshopRevisionOfGrant } from './server.mjs'
@@ -7,6 +7,31 @@ import { createStoryForgeMcpServer, watchStoryForgeToolList, workshopRevisionOfG
 const REMOTE_SCOPE = 'storyforge:connect'
 const MAX_BODY_BYTES = 256 * 1024
 const HTTP_OPTIONS = /** @type {const} */ ({ responseMode: 'sse', maxRequestBodySize: MAX_BODY_BYTES, maxSubscriptions: 1 })
+
+/** @param {number} expiresAt */
+function tokenDeadline(expiresAt) {
+  const remaining = Math.ceil(expiresAt * 1000 - Date.now())
+  return remaining > 0 ? AbortSignal.timeout(Math.min(remaining, 2_147_483_647)) : AbortSignal.abort()
+}
+
+/** @param {import('./server.mjs').Gateway} gateway @param {AbortSignal} deadline
+ * @returns {import('./server.mjs').Gateway} */
+function limitGatewayToTokenLifetime(gateway, deadline) {
+  // Resolve the client exchange even when the authoring window has not replied yet.
+  const expired = { state: 'delivery_unverified',
+    message: 'The remote token expired before StoryForge replied. Reauthorize, then query the original operation or use its original request key.' }
+  return async (operation, input, signal) => {
+    if (deadline.aborted) return expired
+    const lifetime = signal ? AbortSignal.any([signal, deadline]) : deadline
+    const timeout = Promise.withResolvers()
+    const onExpiry = () => timeout.resolve(expired)
+    deadline.addEventListener('abort', onExpiry, { once: true })
+    try {
+      const result = await Promise.race([gateway(operation, input, lifetime), timeout.promise])
+      return deadline.aborted ? expired : result
+    } finally { deadline.removeEventListener('abort', onExpiry) }
+  }
+}
 
 /** @param {string} value */
 export function requireHttpsUrl(value) {
@@ -74,26 +99,27 @@ export function createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway 
   requireHttpsUrl(resource.href)
   if (resource.search || requireHttpsUrl(issuer).search) throw new Error('The StoryForge MCP resource and issuer must be canonical URLs.')
   const metadata = getOAuthProtectedResourceMetadataUrl(resource)
-  const authorize = requireBearerAuth({ verifier, resourceMetadataUrl: metadata, expectedResource: resource,
-    requiredScopes: [REMOTE_SCOPE] })
-  const handler = createMcpHandler(async ({ era, requestInfo }) => {
+  const challenge = { resourceMetadataUrl: metadata, requiredScopes: [REMOTE_SCOPE] }
+  const authorize = requireBearerAuth({ verifier, expectedResource: resource, ...challenge })
+  const expiredGrant = () => bearerAuthChallengeResponse(new OAuthError(OAuthErrorCode.InvalidToken, 'Token has expired'), challenge)
+  const handler = createMcpHandler(async ({ era, requestInfo, authInfo }) => {
+    const authorizedGateway = limitGatewayToTokenLifetime(gateway, tokenDeadline(Number(authInfo?.expiresAt)))
     const discovery = era === 'modern' && requestInfo?.headers.get('mcp-method') === 'server/discover'
-    const toolListChanged = discovery ? workshopRevisionOfGrant(await gateway('scope', {}, requestInfo.signal)) !== null : era === 'modern'
-    return createStoryForgeMcpServer(gateway, { toolListChanged })
+    const toolListChanged = discovery ? workshopRevisionOfGrant(await authorizedGateway('scope', {}, requestInfo.signal)) !== null : era === 'modern'
+    return createStoryForgeMcpServer(authorizedGateway, { toolListChanged })
   }, HTTP_OPTIONS)
   /** @type {{close: () => Promise<void>} | undefined} */
   let subscription
   let closed = false
 
-  /** @param {Request} request @param {import('@modelcontextprotocol/server').AuthInfo} auth
+  /** @param {Request} request @param {import('@modelcontextprotocol/server').AuthInfo} auth @param {AbortSignal} deadline
    * @param {NonNullable<Awaited<ReturnType<typeof readListenMessage>>>} message */
-  async function listen(request, auth, message) {
+  async function listen(request, auth, deadline, message) {
     if (closed) return new Response(null, { status: 503 })
     if (subscription) return Response.json({ jsonrpc: '2.0', id: message.id,
       error: { code: ProtocolErrorCode.InternalError, message: 'Subscription limit reached' } })
     const controller = new AbortController()
-    const expiresIn = Math.max(1, Math.min(2_147_483_647, Math.ceil(Number(auth.expiresAt) * 1000 - Date.now())))
-    const signal = AbortSignal.any([request.signal, controller.signal, AbortSignal.timeout(expiresIn)])
+    const signal = AbortSignal.any([request.signal, deadline, controller.signal])
     /** @type {ReturnType<typeof createMcpHandler> | undefined} */
     let bound
     let subscribed = false
@@ -154,8 +180,12 @@ export function createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway 
       const auth = await authorize(request)
       if (auth instanceof Response) return auth
       if (request.signal.aborted) return new Response(null, { status: 408 })
+      const deadline = tokenDeadline(Number(auth.expiresAt))
+      if (deadline.aborted) return expiredGrant()
       const message = await readListenMessage(request)
-      if (message) return listen(request, auth, message)
+      if (request.signal.aborted) return new Response(null, { status: 408 })
+      if (deadline.aborted) return expiredGrant()
+      if (message) return listen(request, auth, deadline, message)
       return handler.fetch(request, { authInfo: auth })
     },
   }

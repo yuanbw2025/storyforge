@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { EventEmitter, once } from 'node:events'
 import { test } from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { createStoryForgeMcpBroker } from './broker.mjs'
 import { createStoryForgeMcpHttpHandler, SOURCE_MCP_PATH } from './http.mjs'
@@ -84,6 +85,55 @@ test('remote OAuth binds Streamable HTTP calls to one authorized StoryForge wind
   const revoked = await remote.fetch(new Request(resource, { method: 'POST', headers: { authorization: 'Bearer valid' } }))
   assert.equal(revoked.status, 401)
   assert.equal(introspections, beforeRevocation + 1)
+})
+
+test('remote project results are not delivered after a short OAuth grant expires', { timeout: 8_000 }, async t => {
+  const resource = new URL('https://mcp.example.test/storyforge/mcp')
+  const issuer = 'https://accounts.example.test'
+  let expiresAt = Math.floor(Date.now() / 1000) + 60
+  const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, introspectionUrl: new URL(issuer + '/introspect'),
+    subject: 'author', clientId: 'editor', introspectionClient: 'resource', introspectionSecret: 'fixture',
+    fetchImpl: async () => Response.json({ active: true, iss: issuer, sub: 'author', client_id: 'editor', aud: resource.href,
+      scope: 'storyforge:connect', exp: expiresAt }) })
+  const afterDispatch = Promise.withResolvers()
+  const authorResult = Promise.withResolvers()
+  const pending = []
+  const modes = ['legacy', { pin: '2026-07-28' }]
+  const remote = createStoryForgeRemoteMcp({ resource, issuer, verifier, async gateway(operation, args, signal) {
+    if (operation === 'scope') return { scope: 'workspace-read', product: 'independent.longform' }
+    assert.equal(operation, 'invoke')
+    assert.deepEqual(args, { name: 'storyforge_workspace_get', args: {} })
+    pending.push(signal)
+    if (pending.length === modes.length) afterDispatch.resolve()
+    return authorResult.promise
+  } })
+  t.after(() => { authorResult.resolve({ state: 'application_unavailable' }); return remote.close() })
+  const clients = await Promise.all(modes.map(async mode => {
+    const client = new Client({ name: 'storyforge-expiration-test', version: '1.0.0' }, { versionNegotiation: { mode } })
+    t.after(() => client.close())
+    await client.connect(new StreamableHTTPClientTransport(resource, {
+      fetch: (input, init) => remote.fetch(new Request(input, init)),
+      requestInit: { headers: { authorization: 'Bearer isolated-short-grant' } },
+    }))
+    return client
+  }))
+  expiresAt = Math.floor(Date.now() / 1000) + 2
+  const results = Promise.all(clients.map(client => client.callTool({ name: 'storyforge_workspace_get', arguments: {} })))
+  await afterDispatch.promise
+  assert.equal(pending.length, modes.length)
+  for (const signal of pending) assert.equal(signal?.aborted, false)
+  const keepAlive = delay(Math.max(0, expiresAt * 1000 - Date.now()) + 50)
+  for (const result of await results) {
+    assert.equal(result.structuredContent?.state, 'delivery_unverified')
+    assert.equal(result.structuredContent?.result, undefined)
+  }
+  await keepAlive
+  assert.ok(pending.every(signal => signal?.aborted))
+  authorResult.resolve({ state: 'available', result: { title: 'Delayed test project' } })
+  const denied = await remote.fetch(new Request(resource, {
+    method: 'POST', headers: { authorization: 'Bearer isolated-short-grant' },
+  }))
+  assert.equal(denied.status, 401)
 })
 
 test('remote tool-change streams close on OAuth and local window revocation', { timeout: 12_000 }, async t => {

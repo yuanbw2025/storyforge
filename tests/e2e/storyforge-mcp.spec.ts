@@ -12,6 +12,7 @@ import { xlsxImportFixtureV1 } from '../fixtures/xlsx-import'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { openLongformLeaf } from './helpers/longform-navigation'
 import { launchIsolatedVsCode } from './helpers/vscode-display'
+import { createStoryForgeOAuthFixture } from './helpers/storyforge-remote-oauth'
 import type { ClientUpdateAction, ClientUpdateReceipt, ClientUpdateRequest, ClientUpdateState } from '../../src/lib/platform/client-updates'
 
 interface ToolResponse {
@@ -21430,35 +21431,52 @@ test('MCP pairs a secure web data device and reads it through the remote client'
   test.setTimeout(90_000)
   if (!baseURL) throw Error('The secure web pairing test requires StoryForge’s isolated development server.')
   const dataOrigin = 'https://data.storyforge-fixture.invalid'
-  const pairingCode = randomBytes(32).toString('base64url')
-  const pairingId = createHash('sha256').update(pairingCode).digest('hex').slice(0, 32)
-  const resource = new URL('https://pair.storyforge-fixture.invalid/mcp/' + pairingId)
+  const pairingOrigin = 'https://pair.storyforge-fixture.invalid'
   const issuer = 'https://accounts.storyforge-fixture.invalid'
   const relayPath = new URL('../../scripts/storyforge-mcp/remote-browser-relay.mjs', import.meta.url).href
   const remotePath = new URL('../../scripts/storyforge-mcp/remote-http.mjs', import.meta.url).href
   const [{ createStoryForgeRemoteBrowserRelay }, { createStoryForgeRemoteMcp, createStoryForgeMcpTokenVerifier }] = await Promise.all([
     import(relayPath), import(remotePath),
   ])
-  let consumed = 0
-  const relay = createStoryForgeRemoteBrowserRelay({ resource, browserOrigin: dataOrigin, pairingCode, consumePairing: async () => ++consumed === 1 })
-  const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, subject: 'test-author', clientId: 'test-sdk',
-    introspectionUrl: new URL(issuer + '/introspect'), introspectionClient: 'test-service', introspectionSecret: 'test-only',
-    fetchImpl: async () => Response.json({ active: true, iss: issuer, sub: 'test-author', aud: resource.href, client_id: 'test-sdk',
-      scope: 'storyforge:connect', exp: Math.floor(Date.now() / 1000) + 180 }),
-  })
-  const remote: { fetch(request: Request): Promise<Response>; close(): Promise<void> } =
-    createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway: relay.gateway })
+  const oauth = createStoryForgeOAuthFixture(issuer, 'test-sdk', 'test-author')
+  const approvalDispatched = Promise.withResolvers<ToolResponse>()
+  const releaseReply = Promise.withResolvers<void>()
+  function newPairing(holdAuthorReply = false) {
+    const pairingCode = randomBytes(32).toString('base64url')
+    const pairingId = createHash('sha256').update(pairingCode).digest('hex').slice(0, 32)
+    const resource = new URL('/mcp/' + pairingId, pairingOrigin)
+    let consumed = 0
+    const relay = createStoryForgeRemoteBrowserRelay({ resource, browserOrigin: dataOrigin, pairingCode, consumePairing: async () => ++consumed === 1 })
+    const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, subject: 'test-author', clientId: 'test-sdk',
+      introspectionUrl: new URL(issuer + '/introspect'), introspectionClient: 'test-service', introspectionSecret: 'test-only',
+      fetchImpl: oauth.introspect })
+    const gateway: typeof relay.gateway = async (...args) => {
+      const result = await relay.gateway(...args)
+      if (holdAuthorReply && args[0] === 'invoke' && result.state === 'awaiting_author') {
+        approvalDispatched.resolve(result as ToolResponse)
+        await releaseReply.promise
+      }
+      return result
+    }
+    const remote: { fetch(request: Request): Promise<Response>; close(): Promise<void> } =
+      createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway })
+    return { relay, remote, resource, pairingCode, consumed: () => consumed }
+  }
+  const pairings = [newPairing(true), newPairing()]
+  const [first, next] = pairings
   const context = await browser.newContext({ baseURL: dataOrigin + '/storyforge/', serviceWorkers: 'block' })
-  let client: Client | undefined
+  const clients: Client[] = []
   try {
     await context.route(dataOrigin + '/**', async route => {
       const original = new URL(route.request().url())
       const served = await route.fetch({ url: new URL(original.pathname + original.search, baseURL).href })
       await route.fulfill({ response: served })
     })
-    await context.route(resource.origin + '/**', async route => {
+    await context.route(pairingOrigin + '/**', async route => {
       const incoming = route.request()
-      const result = await relay.fetch(new Request(incoming.url(), { method: incoming.method(), headers: await incoming.allHeaders(),
+      const pairing = pairings.find(item => new URL(incoming.url()).pathname.startsWith(item.resource.pathname + '/device/'))
+      if (!pairing) { await route.fulfill({ status: 404 }); return }
+      const result = await pairing.relay.fetch(new Request(incoming.url(), { method: incoming.method(), headers: await incoming.allHeaders(),
         ...(incoming.method() === 'POST' && { body: incoming.postData() }) })) as Response
       await route.fulfill({ status: result.status, headers: Object.fromEntries(result.headers),
         ...(result.status !== 204 && { body: Buffer.from(await result.arrayBuffer()) }) }).catch(() => {})
@@ -21470,40 +21488,62 @@ test('MCP pairs a secure web data device and reads it through the remote client'
     await expect(page.getByText(dataOrigin, { exact: false })).toBeVisible()
     const authorize = page.getByRole('button', { name: '授权操作当前工作区', exact: true })
     await expect(authorize).toBeDisabled()
-    await page.getByLabel('远程 MCP 地址').fill(resource.href)
+    await page.getByLabel('远程 MCP 地址').fill(first.resource.href)
     await page.getByLabel('一次性配对码').fill(randomBytes(32).toString('base64url'))
     await authorize.click()
     await expect(page.getByRole('status').filter({ hasText: '远程配对失败' })).toBeVisible()
-    expect(consumed).toBe(0)
-    await page.getByLabel('一次性配对码').fill(pairingCode)
+    expect(first.consumed()).toBe(0)
+    await page.getByLabel('一次性配对码').fill(first.pairingCode)
     await authorize.click()
     await expect(page.getByRole('button', { name: '复制远程 MCP 地址', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '复制 MCP JSON', exact: true })).toHaveCount(0)
-    expect(consumed).toBe(1)
-    client = new Client({ name: 'storyforge-web-pairing-e2e', version: '1.0.0' })
-    await client.connect(new StreamableHTTPClientTransport(resource, {
-      fetch: (input, init) => remote.fetch(new Request(input, init)),
-      requestInit: { headers: { authorization: 'Bearer secure-web-test' } },
-    }))
+    expect(first.consumed()).toBe(1)
+    const { client, token } = await oauth.connect(first.resource, first.remote.fetch)
+    clients.push(client)
     const project = await invoke(client, 'workspace_get')
     expect(project.result).toMatchObject({ projectId: fixture.projectId, work: { title: 'HTTPS 网页的原始作品' } })
-    const write = await invoke(client, 'workspace_update_metadata', {
+    const edit = {
       requestKey: 'web-pairing-confirmed-update', title: 'HTTPS 数据设备保存后的作品',
       description: '通过 HTTPS 网页授权窗口保存。',
       expectedUpdatedAt: (project.result?.work as { updatedAt: number }).updatedAt,
-    })
+    }
+    oauth.expireSoon(token)
+    const clientReply = invoke(client, 'workspace_update_metadata', edit)
+    const write = await approvalDispatched.promise
     expect(write.state).toBe('awaiting_author')
     const approval = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
     await expect(approval).toContainText('HTTPS 数据设备保存后的作品')
+    const expiredReply = await clientReply
+    expect(expiredReply.state).toBe('delivery_unverified')
+    expect(expiredReply.result).toBeUndefined()
+    releaseReply.resolve()
     await approval.getByRole('button', { name: '确认执行', exact: true }).click()
-    const completed = await waitForOperation(client, write.operationId!, 'committed')
+    const renewed = await oauth.connect(first.resource, first.remote.fetch)
+    clients.push(renewed.client)
+    const completed = await waitForOperation(renewed.client, write.operationId!, 'committed')
     expect(completed.result?.workspace).toMatchObject({ work: { title: 'HTTPS 数据设备保存后的作品' } })
     await page.getByRole('button', { name: '撤销连接', exact: true }).click()
-    await expect.poll(async () => (await invoke(client!, 'workspace_get')).state).toBe('application_unavailable')
+    await expect.poll(async () => (await invoke(renewed.client, 'workspace_get')).state).toBe('application_unavailable')
+
+    await page.getByLabel('远程 MCP 地址').fill(next.resource.href)
+    await page.getByLabel('一次性配对码').fill(next.pairingCode)
+    await authorize.click()
+    await expect(page.getByRole('button', { name: '复制远程 MCP 地址', exact: true })).toBeVisible()
+    expect(next.consumed()).toBe(1)
+    const crossPairToken = await next.remote.fetch(new Request(next.resource, {
+      method: 'POST', headers: { authorization: 'Bearer ' + renewed.token },
+    }))
+    expect(crossPairToken.status).toBe(401)
+    const reconnected = await oauth.connect(next.resource, next.remote.fetch)
+    clients.push(reconnected.client)
+    expect((await invoke(reconnected.client, 'workspace_get')).result).toMatchObject({ projectId: fixture.projectId, work: { title: edit.title } })
+    expect(await invoke(reconnected.client, 'operation_get', { operationId: write.operationId })).toEqual(completed)
+    expect(await invoke(reconnected.client, 'workspace_update_metadata', edit)).toEqual(completed)
+    await expect.poll(async () => (await invoke(renewed.client, 'workspace_get')).state).toBe('application_unavailable')
   } finally {
-    await client?.close()
-    await remote.close()
-    relay.close()
+    releaseReply.resolve()
+    await Promise.allSettled(clients.map(client => client.close()))
+    for (const { relay, remote } of pairings) { relay.close(); await remote.close() }
     await context.close()
   }
 })

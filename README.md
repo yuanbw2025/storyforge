@@ -275,7 +275,7 @@ MCP 作品库列出小说、剧本、漫画、漫剧素材等创作项目及独�
 
 #### 从另一台设备连接
 
-先在数据设备的 **设置 → StoryForge MCP** 授权需要的范围。将生成配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN` 通过本机私密环境交给远程服务进程。远程客户端只需配置服务的 HTTPS MCP URL，并通过你的 OAuth 提供方登录。关闭原授权窗口或在 StoryForge 撤销连接后，远程请求也会停止转发。
+先在数据设备的 **设置 → StoryForge MCP** 授权需要的范围。将生成配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN` 通过本机私密环境交给远程服务进程。远程客户端使用服务的 HTTPS MCP URL，通过 OAuth 提供方登录，客户端身份须与服务设置的 `CLIENT_ID` 一致。关闭原授权窗口或在 StoryForge 撤销连接后，远程请求也会停止转发。
 
 源码可用 `npm run mcp:serve-remote` 启动。便携版可用包内 Node 运行 `scripts/storyforge-mcp/serve-remote.mjs`。启动时读取以下 `STORYFORGE_MCP_REMOTE_` 环境变量。
 
@@ -287,7 +287,7 @@ MCP 作品库列出小说、剧本、漫画、漫剧素材等创作项目及独�
 | `SUBJECT`、`CLIENT_ID` | 这次本机授权允许的 OAuth 用户 `sub` 和 IDE 客户端 `client_id`。客户端请求 `storyforge:connect`。 |
 | `BIND`、`PORT` | 可选。默认监听 `127.0.0.1` 和 HTTPS URL 指定端口。按你的部署选择接口。 |
 
-原生确认仍在授权的 StoryForge 窗口进行。长任务使用原操作 ID 回读，设备离线时返回不可用。 [MCP 传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+原生确认仍在授权的 StoryForge 窗口进行。长任务使用原操作 ID 回读，设备离线时返回不可用。等待回复时令牌过期，客户端重新授权后可查询原操作，或携带原请求键重试。 [MCP 传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 
 ##### 把 HTTPS 网页、PWA 或 Android 作为数据设备
 
