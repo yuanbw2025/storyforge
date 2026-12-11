@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -28,7 +30,7 @@ function DesignPreview({value,subjectName,outputName}:{value:unknown;subjectName
 
 export default function VisualProposalReusePanel({scope,view,workspace,disabled,onAction,onReload,onNotice,onPending}:{
   scope:WorkspaceScope;view:View;workspace:AvgAuthorWorkspaceV1;disabled:boolean;onAction:(task:()=>Promise<void>)=>Promise<void>;
-  onReload:()=>Promise<void>;onNotice:(message:string)=>void;onPending:(pending:boolean)=>void
+  onReload:()=>Promise<void>;onNotice:(message:SfNoticeMessage)=>void;onPending:(pending:boolean)=>void
 }){
  const sfDisplayCopy=useSfDisplayCopy()
 const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_66b0fa12f6f0bcb22abe382d"),failed:'失败', 'recovery-required':sfDisplayCopy.text("/source_6784a00991bf71cab7132f6e"),paused:'已暂停',
@@ -82,7 +84,7 @@ const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_6
     <button className="lf-action" disabled={disabled||!changed} onClick={()=>void onAction(async()=>{
       await prepareAvgVisualProposalReuseV4({scope,productionId:details.production.id!,expectedBriefHash:details.brief!.briefHash,
         expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision,selections:choices})
-      await onReload();onNotice('复用来源与新版本预算已保存，尚未开始；请核对后明确开始。')
+      await onReload();onNotice(new SfProjectCopyText("/source_7db060ee81e9987d9d81c3c5", '复用来源与新版本预算已保存，尚未开始；请核对后明确开始。'))
     })}><SfProjectMessage id="/source_b7a509a5bf2df8cc6c8d29c6" /></button>
     {changed&&<button className="lf-action" disabled={disabled} onClick={()=>setChoices(saved)}><SfProjectMessage id="/source_160112ad528189c3f9ef5a6a" /></button>}
   </section>

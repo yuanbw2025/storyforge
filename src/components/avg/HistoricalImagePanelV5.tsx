@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -16,7 +18,7 @@ type Snapshot=Awaited<ReturnType<typeof readAvgHistoricalImageCandidatesV5>>
 /** V5 history is read-only until the author explicitly selects an exact raw
  * source for a newer Brief. Selection creates no Run, adoption or provider call. */
 export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAction,onReload,onNotice,onPending}:{scope:WorkspaceScope;view:View;disabled:boolean;visible:boolean;
-  onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:string)=>void;onPending:(value:boolean)=>void}){
+  onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:SfNoticeMessage)=>void;onPending:(value:boolean)=>void}){
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -57,7 +59,7 @@ export default function HistoricalImagePanelV5({scope,view,disabled,visible,onAc
     await prepareAvgVisualRawReuseV5({scope,productionId:details.production.id!,expectedBriefHash:details.brief!.briefHash,
       expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision,
       sources:[...selected].sort((a,b)=>a.requirementKey.localeCompare(b.requirementKey))})
-    await onReload();onNotice('已保存 V5 原图沿用方案；明确开始后会先核对新编译需求，再执行零图片请求的本地复验/加工。本版本仍需独立评审和选用。')
+    await onReload();onNotice(new SfProjectCopyText("/source_83f786e3d845bd8c44f4279b", '已保存 V5 原图沿用方案；明确开始后会先核对新编译需求，再执行零图片请求的本地复验/加工。本版本仍需独立评审和选用。'))
   })
   return <section aria-label={sfProjectCopy.text("/source_94386347ce9762bb3b7551f1")}><h5><SfProjectMessage id="/source_e25a53e2e5ebe57cf5a01718" /></h5>
     <p><SfProjectMessage id="/source_72900707c7e721b9531c37f1" /></p>

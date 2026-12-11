@@ -1601,6 +1601,19 @@ test('canonical source audits keep active consumer and exact-origin checks on re
   }
 })
 
+test('fixed feedback and explicit AVG notice contracts select identity, parent and generator checks without per-locale production replay', () => {
+  const generator = plan(['scripts/i18n/bind-project-error-states.mjs'], present)
+  assert.ok(generator.nodeTests.includes('scripts/i18n/bind-project-error-states.test.mjs'))
+  for (const file of ['scripts/i18n/bind-project-error-states.mjs', 'src/components/avg/AssemblyWorkbench.tsx', 'src/components/avg/VisualImageRoutePanel.tsx', 'src/components/avg/VoiceProductionPanel.tsx', 'src/components/avg/HistoricalImagePanelV5.tsx']) {
+    const checks = plan([file], present)
+    assert.ok(checks.units.includes('tests/regression/R-I18N-project-message-state.test.tsx'), file)
+    assert.ok(checks.units.includes('tests/regression/R-AVG-04A22-workbench-progress-read.test.tsx'), file)
+    assert.ok(checks.units.includes('tests/regression/R-AVG-04A5-processing-panel.test.tsx'), file)
+  }
+  assert.ok(plan(['src/components/ttrpg/TtrpgNarrationListeningSettings.tsx'], present).units.includes('tests/regression/R-I18N-project-message-state.test.tsx'))
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-AVG-04A22-workbench-progress-read.test.tsx'))
+})
+
 test('readonly display list changes select generator counterexamples and actual Creator caption consumers', () => {
   const generator = plan(['scripts/i18n/bind-project-display-maps.mjs'], present)
   assert.ok(generator.nodeTests.includes('scripts/i18n/bind-project-display-maps.test.mjs'))

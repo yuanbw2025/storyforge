@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -45,7 +47,7 @@ function savedForegroundVersion(workspace:AvgAuthorWorkspaceV1):0|1|2|3{
  * role is implied; provider work continues through the ordinary media Harness. */
 export default function CharacterFamilyPanel({scope,view,workspace,disabled,visible,onPending,onAction,onReload,onNotice}:{
   scope:WorkspaceScope;view:Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>;workspace:AvgAuthorWorkspaceV1;disabled:boolean;visible:boolean;
-  onPending:(pending:boolean)=>void;onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:string)=>void
+  onPending:(pending:boolean)=>void;onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:SfNoticeMessage)=>void
 }){
   const sfProjectCopy = useSfProjectCopy()
 
@@ -137,7 +139,7 @@ export default function CharacterFamilyPanel({scope,view,workspace,disabled,visi
         <button className="lf-action" disabled={!external||!derivative||!declaration.trim()} onClick={()=>void onAction(async()=>{
           const imageProcessing=processingForSave()
           await saveAvgCharacterFamilyBatchDraftV1({scope,expectedDraftRevision:view.draft.revision,proposal,...(imageProcessing===undefined?{}:{imageProcessing}),approval:{proposalHash:proposal.proposalHash,providerInputAllowed:external,derivativeUseAllowed:derivative,declaration}})
-          await onReload();setPending(false);setProposal(null);setExternal(false);setDerivative(false);onNotice('人物家族需求与准确授权已保存；到制作页核对方案并开始后，再逐张生成、选用与确认演出。')
+          await onReload();setPending(false);setProposal(null);setExternal(false);setDerivative(false);onNotice(new SfProjectCopyText("/source_6a4d19b81f0f8ffe5e9d24b3", '人物家族需求与准确授权已保存；到制作页核对方案并开始后，再逐张生成、选用与确认演出。'))
         })}><SfProjectMessage id="/source_7a47c77c7229e61016bacd19" /></button>
       </section>}
     </fieldset>

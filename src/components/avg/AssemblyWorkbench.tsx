@@ -1,3 +1,5 @@
+import { useProjectMessageState as useSfProjectMessageState2 } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfProjectCopyText2, captureProjectCopyParameter as captureSfFeedbackParameter } from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
@@ -63,7 +65,7 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
   const { lang } = useTranslation()
   const [view,setView]=useState<View|null>(null),[model,setModel]=useState<AvgAuthorWorkspaceV1>(()=>createAvgAuthoringPresetV1())
   const [section,setSection]=useState<Section>(sectionForPage(page)),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false)
-  const [error,setError]=useSfProjectMessageState(''),[notice,setNotice]=useState(''),[sceneKey,setSceneKey]=useState('')
+  const [error,setError]=useSfProjectMessageState(''),[notice,setNotice]=useSfProjectMessageState2(''),[sceneKey,setSceneKey]=useState('')
   const [progressReadError,setProgressReadError]=useState('')
   const [advanced,setAdvanced]=useState(''),[jsonPending,setJsonPending]=useState(false),[reviewed,setReviewed]=useState<Record<string,boolean>>({})
   const [declaration,setDeclaration]=useState(() => getSfInitialCopy().text("/source_6cb3c556a74f3edc61103bc6"))
@@ -115,8 +117,8 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
     if(!view)throw new SfProjectCopyError("/source_c19dc7cb2233b7a9be5344c7", '编辑草稿尚未读取')
     const parsed=parseAvgAuthorWorkspaceV1(model)
     const draft=await saveAvgAuthorWorkspaceV1(scope,view.draft.revision,parsed)
-    if(alive.current){setView({...view,draft});setModel(parsed);setAdvanced(JSON.stringify(parsed,null,2));setDirty(false);setNotice('编辑草稿已保存；正式采用状态见制作步骤。')}
-  },[jsonPending,view,model,scope])
+    if(alive.current){setView({...view,draft});setModel(parsed);setAdvanced(JSON.stringify(parsed,null,2));setDirty(false);setNotice(new SfProjectCopyText2("/source_80f0f9e5334f6a67757833d6", '编辑草稿已保存；正式采用状态见制作步骤。'))}
+  },[jsonPending, view, model, scope, setNotice])
   const flush=useCallback(async()=>{
     if(busyRef.current)throw new SfProjectCopyError("/source_11d9f7f26b10850bcf0406aa", '当前操作正在完成，请稍后切换页面')
     if(mediaPending)throw new SfProjectCopyError("/source_229927d2c639ef9b914209be", '请先保存或撤销媒资需求及审听观察，再切换页面')
@@ -252,7 +254,7 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
       }
     });setSelectedAsset(asset);setReplaceAssetKey('')
     const media=await listAvgDraftMediaV1(scope)
-    if(alive.current){setView(current=>current?{...current,media}:current);setNotice('实际文件已解码并保留在导入历史。请保存草稿，再确认演出采用。')}
+    if(alive.current){setView(current=>current?{...current,media}:current);setNotice(new SfProjectCopyText2("/source_4bafddd2b2e4d7edddeefa79", '实际文件已解码并保留在导入历史。请保存草稿，再确认演出采用。'))}
   }
 
   return <section className="avg-assembly" aria-label={sfProjectCopy.text("/source_936aa861327b8172bed1137e")}>
@@ -325,20 +327,20 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
       {(avgVisualPlanningExecutionReadyV4()||visualPlanning)&&<div hidden={section!=='media'}><Suspense fallback={<p><SfProjectMessage id="/source_f0f2c86ea91fb7bf6f9ec8e4" /></p>}><VisualPlanningPanel scope={scope} view={view} workspace={model} visible={section==='media'}
         disabled={busy||dirty||jsonPending||imagePending||voicePending||soundPending} activeBuild={activeBuild} sourcesReady={sourcesReady} declaration={declaration} generating={mediaRunning}
         onPending={setVisualPending} onAction={run} onReload={reload} onNotice={setNotice} onCancel={()=>mediaAbort.current?.abort()}
-        onPrepare={async value=>{await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision,visualPlanning:value});await reload();setNotice('专业视觉方案已准备，请到制作页核对并明确开始。')}}
+        onPrepare={async value=>{await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision,visualPlanning:value});await reload();setNotice(new SfProjectCopyText2("/source_668e2dc06e88e80cd4025a6a", '专业视觉方案已准备，请到制作页核对并明确开始。'))}}
         onGenerate={()=>run(async()=>{if(!details?.production.id)throw new SfProjectCopyError("/source_1b7a241c4888566115d4d60e", '请先核对方案并明确开始');const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
-          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(`专业视觉步骤已执行，当前状态：${result.buildStatus}。请查看方案或图片并逐项确认。`)}finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}})}/></Suspense></div>}
+          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(((sfFeedbackP0) => new SfProjectCopyText2("/source_bbe0d16239651e8ee61e5315", `专业视觉步骤已执行，当前状态：${sfFeedbackP0}。请查看方案或图片并逐项确认。`, {p0:sfFeedbackP0}))(captureSfFeedbackParameter(result.buildStatus)))}finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}})}/></Suspense></div>}
       {(avgMediaProductionEnabledV2()||model.mediaBatch||mediaBatch)&&<div hidden={section!=='media'}><MediaProductionPanel scope={scope} view={view} workspace={model}
         disabled={busy||dirty||jsonPending||voicePending||visualPending||soundPending} canEdit={canEditMediaDomain&&!visualPlanning} canImportReference={canEditMediaDomain} canPrepareProcessing={canEditMediaDomain} canAdopt={canAdopt} sourcesReady={sourcesReady} declaration={declaration} generating={mediaRunning} visible={section==='media'}
-        onPending={setImagePending} onAction={run} onReload={reload} onClear={async()=>{await clearAvgVisualBatchDraftV1({scope,expectedDraftRevision:view.draft.revision});await reload();setNotice('未使用的生成批次已移除，参考图与制作记录仍保留。')}} onNotice={setNotice} onCancel={()=>mediaAbort.current?.abort()}
+        onPending={setImagePending} onAction={run} onReload={reload} onClear={async()=>{await clearAvgVisualBatchDraftV1({scope,expectedDraftRevision:view.draft.revision});await reload();setNotice(new SfProjectCopyText2("/source_d39b62c595c94e1c8285deac", '未使用的生成批次已移除，参考图与制作记录仍保留。'))}} onNotice={setNotice} onCancel={()=>mediaAbort.current?.abort()}
         onSave={async requirements=>{
           await saveAvgVisualBatchDraftV1({scope,expectedDraftRevision:view.draft.revision,batchKey:model.mediaBatch?.batchKey??`batch.${crypto.randomUUID()}`,
             revision:(model.mediaBatch?.revision??0)+1,requirements,visualReviewPolicy:'author-visual-v1'})
-          await reload();setNotice('图片需求和准确来源已保存，请到制作页核对方案后明确开始。')
+          await reload();setNotice(new SfProjectCopyText2("/source_69e16f3995022bb7879641a1", '图片需求和准确来源已保存，请到制作页核对方案后明确开始。'))
         }} onGenerate={()=>run(async()=>{
           if(!details?.production.id)throw new SfProjectCopyError("/source_1b7a241c4888566115d4d60e", '请先核对方案并明确开始')
           const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
-          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(result.buildStatus==='building'?'本批媒资步骤已执行，请逐项查看图片或审听配音并确认。':`当前媒资生产状态：${result.buildStatus}`)}
+          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(result.buildStatus==='building' ? new SfProjectCopyText2("/source_a6e883e0573db22e370cd2d2", '本批媒资步骤已执行，请逐项查看图片或审听配音并确认。') : ((sfFeedbackP02) => new SfProjectCopyText2("/source_f995359116ca1e62b3193985", `当前媒资生产状态：${sfFeedbackP02}`, {p0:sfFeedbackP02}))(captureSfFeedbackParameter(result.buildStatus)))}
           finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}
         })}/></div>}
       {avgMediaProductionEnabledV2()&&!visualPlanning&&<div hidden={section!=='media'}><VoiceProductionPanel scope={scope} view={view} workspace={model}
@@ -347,7 +349,7 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
         onNotice={setNotice} onCancel={()=>mediaAbort.current?.abort()} onGenerate={()=>run(async()=>{
           if(!details?.production.id)throw new SfProjectCopyError("/source_1b7a241c4888566115d4d60e", '请先核对方案并明确开始')
           const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
-          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(`当前媒资生产状态：${result.buildStatus}`)}
+          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(((sfFeedbackP03) => new SfProjectCopyText2("/source_f995359116ca1e62b3193985", `当前媒资生产状态：${sfFeedbackP03}`, {p0:sfFeedbackP03}))(captureSfFeedbackParameter(result.buildStatus)))}
           finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}
         })}/></div>}
       {(avgSoundPreparationEnabledV1()||model.soundProduction||soundPlanning)&&<div hidden={section!=='media'}><Suspense fallback={<p><SfProjectMessage id="/source_6fbb21ad493ab1c04140c8c1" /></p>}><SoundRequirementsPanel
@@ -363,7 +365,7 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
       {soundPlanning&&(model.soundProduction||model.soundLocalRepair)&&frozen&&build?.id&&<div hidden={section!=='media'}><p><SfProjectMessage id="/source_71f84d7a10cc9e4f53bf4c8a" /></p>
         <button className="lf-action" disabled={busy||dirty||mediaPending||mediaRunning||!avgSoundProductionExecutionReadyV1()} onClick={()=>void run(async()=>{
           await keepAvgGeneratedSoundStageDraftV1({scope,productionId:details!.production.id!,expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!})
-          await reload();setNotice('已保留原声音与播放用途；新版本仍需独立确认演出和验收。')
+          await reload();setNotice(new SfProjectCopyText2("/source_4cc38a6e75003fa3e6336e5b", '已保留原声音与播放用途；新版本仍需独立确认演出和验收。'))
         })}><SfProjectMessage id="/source_78e38794f35762cd0ea6b622" /></button></div>}
       {(model.soundLocalRepair||soundLocalRepairEnabled)&&<div hidden={section!=='media'}><Suspense fallback={<p><SfProjectMessage id="/source_f7a5c59823739c8c2293b5b9" /></p>}><SoundLocalRepairPanel
         key={`${scope.workId}:${view.draft.revision}`} scope={scope} workspace={model} view={view} enabled={soundLocalRepairEnabled}
@@ -375,7 +377,7 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
         onCancel={()=>mediaAbort.current?.abort()} onGenerate={()=>run(async()=>{
           if(!details?.production.id)throw new SfProjectCopyError("/source_db6b2c0a0b7b7259ab9681b5", '请先核对声音方案并明确开始')
           const controller=new AbortController();mediaAbort.current=controller;setMediaRunning(true)
-          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(`声音步骤已执行，当前状态：${result.buildStatus}。请分别确认方案、观察和声音选择。`)}
+          try{const result=await runAvgAssemblyV1({scope,productionId:details.production.id,signal:controller.signal});await reload();setNotice(((sfFeedbackP04) => new SfProjectCopyText2("/source_ab2155f81eacd35b7aa9b2ea", `声音步骤已执行，当前状态：${sfFeedbackP04}。请分别确认方案、观察和声音选择。`, {p0:sfFeedbackP04}))(captureSfFeedbackParameter(result.buildStatus)))}
           finally{mediaAbort.current=null;if(alive.current)setMediaRunning(false)}
         })}/></Suspense></div>}
       {section==='media'&&<section className="lf-paper"><h4><SfProjectMessage id="/source_7064e7f50bd29b11883b102d" /></h4><p><SfProjectMessage id="/source_9eeea809452d3e807315a5a2" /></p>
@@ -406,34 +408,34 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
       {section==='production'&&<section className="lf-paper"><h4><SfProjectMessage id="/source_4465e07e8e8f9ec8657366fb" /></h4>
         <ol><li><SfProjectMessage id="/source_5d254e45731695c3d280930a" /></li><li><SfProjectMessage id="/source_3c81d4e9b7f219f36a2902fd" /></li><li><SfProjectMessage id="/source_c7f003d81a229e4f3b1e53ab" /></li></ol>
         <p><SfProjectMessage id="/source_4f05457f09f2d08709717c8f" params={{p0: (model.systemPlan.scenes.length), p1: (assets.length), p2: (visualPlanning?getSfHelperCopy().text("/source_d50e297490575171aa2c190f",{p0:(`${(visualPlanning.scope.templates.length)}`)}):soundPlanning?getSfHelperCopy().text("/source_bee7e9ffcb5d1f26d2fd498b",{p0:(`${(avgSoundProductionTemplates(soundPlanning).length)}`)}):model.mediaBatch||model.voiceProduction?getSfHelperCopy().text("/source_77bc3f3fe3aabe6ff08ade7c",{p0:(`${(model.mediaBatch?.requirements.length??0)}`),p1:(`${(model.voiceProduction?getSfHelperCopy().text("/source_2b62a2f2be4091982e829c2d"):'')}`)}):getSfHelperCopy().text("/source_3eeccaa598ef3598a27b664a"))}} /></p>
-        <div className="avg-actions"><button className="lf-action" disabled={!!visualPlanning||!!(model.soundProduction||model.soundLocalRepair)&&!avgSoundProductionExecutionReadyV1()||!readyForStage||!view.draft.editorJson||!view.draft.worldReleaseId||activeBuild||mediaPending||!!model.voiceProduction&&!avgVoiceProductionEnabledV3()} onClick={()=>void run(async()=>{await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision});await reload();setNotice('制作方案已准备，请核对后明确开始。')})}>{frozen?<SfProjectMessage2 id="/source_fab93524861d6eedaf575d2b" />:<SfProjectMessage2 id="/source_135da5268f75bf62749c9531" />}</button>
-          <button className="lf-action lf-action-primary" disabled={!visualStartReady||!soundStartReady||!readyForStage||details?.production.status!=='brief-ready'||!!model.voiceProduction&&!avgVoiceProductionEnabledV3()} onClick={()=>void run(async()=>{await startAvgAssemblyV1({scope,productionId:details!.production.id!,expectedBriefHash:details!.brief!.briefHash,locale:lang});await reload();setNotice('已明确开始，等待逐项作者确认。')})}><SfProjectMessage id="/source_863023c5bf6372fe7384bbe4" /></button>
+        <div className="avg-actions"><button className="lf-action" disabled={!!visualPlanning||!!(model.soundProduction||model.soundLocalRepair)&&!avgSoundProductionExecutionReadyV1()||!readyForStage||!view.draft.editorJson||!view.draft.worldReleaseId||activeBuild||mediaPending||!!model.voiceProduction&&!avgVoiceProductionEnabledV3()} onClick={()=>void run(async()=>{await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision});await reload();setNotice(new SfProjectCopyText2("/source_ac275ad1f5fb2b57b9f5aa0a", '制作方案已准备，请核对后明确开始。'))})}>{frozen?<SfProjectMessage2 id="/source_fab93524861d6eedaf575d2b" />:<SfProjectMessage2 id="/source_135da5268f75bf62749c9531" />}</button>
+          <button className="lf-action lf-action-primary" disabled={!visualStartReady||!soundStartReady||!readyForStage||details?.production.status!=='brief-ready'||!!model.voiceProduction&&!avgVoiceProductionEnabledV3()} onClick={()=>void run(async()=>{await startAvgAssemblyV1({scope,productionId:details!.production.id!,expectedBriefHash:details!.brief!.briefHash,locale:lang});await reload();setNotice(new SfProjectCopyText2("/source_ecb4fa1f28a3b73c7eb7b79b", '已明确开始，等待逐项作者确认。'))})}><SfProjectMessage id="/source_863023c5bf6372fe7384bbe4" /></button>
           {frozen&&<button className="lf-action" disabled={busy||jsonPending} onClick={()=>edit(next=>{next.basePreviewHash=build!.previewHash})}><SfProjectMessage id="/source_76ea5399f948576cf3921722" /></button>}
         </div>
         {(mediaBatch||visualPlanning||soundPlanning)&&<p><SfProjectMessage id="/source_d415556f90d426d4ad895179" /></p>}{details?.brief&&<details><summary><SfProjectMessage id="/source_cd37548f3d08ff63ac6c8923" /></summary><pre>{JSON.stringify(JSON.parse(details.brief.briefJson),null,2)}</pre></details>}
-        {build&&!frozen&&visualPlanning&&<button className="lf-action" disabled={busy||jsonPending||!activeBuild} onClick={()=>void run(async()=>{await stopProductProductionV1({scope,production:details!.production});await reload();setNotice('本次专业视觉制作已停止，原始证据和账单保留，不会自动重发。')})}><SfProjectMessage id="/source_3a89a0f349e2f347a6608b64" /></button>}
+        {build&&!frozen&&visualPlanning&&<button className="lf-action" disabled={busy||jsonPending||!activeBuild} onClick={()=>void run(async()=>{await stopProductProductionV1({scope,production:details!.production});await reload();setNotice(new SfProjectCopyText2("/source_491b9c1ed18ad0301eab2aae", '本次专业视觉制作已停止，原始证据和账单保留，不会自动重发。'))})}><SfProjectMessage id="/source_3a89a0f349e2f347a6608b64" /></button>}
         {build&&!frozen&&!visualPlanning&&<div className="avg-actions"><button className="lf-action" disabled={busy||jsonPending} onClick={()=>void run(async()=>{
           if(dirty)await persist()
           const actual=await readAvgAssemblyWorkspaceV1(scope,details!.production.id!)
           await restartAvgAssemblyFromDraftV1({scope,productionId:details!.production.id!,expectedBuildId:build.id!,expectedDraftRevision:actual.draft.revision})
-          await reload();setNotice('旧组装与输入已保留，新方案等待明确开始和重新确认。')
+          await reload();setNotice(new SfProjectCopyText2("/source_01d3a9879918fb679aa761c5", '旧组装与输入已保留，新方案等待明确开始和重新确认。'))
         })}><SfProjectMessage id="/source_48ec95366fec1501741bf76a" /></button>
-          {!build.planRevision&&<button className="lf-action" disabled={busy||dirty||jsonPending} onClick={()=>void run(async()=>{await runAvgAssemblyV1({scope,productionId:details!.production.id!});await reload();setNotice('已恢复制作计划，等待作者确认。')})}><SfProjectMessage id="/source_3321b3f6575ea1ea806e85b9" /></button>}
+          {!build.planRevision&&<button className="lf-action" disabled={busy||dirty||jsonPending} onClick={()=>void run(async()=>{await runAvgAssemblyV1({scope,productionId:details!.production.id!});await reload();setNotice(new SfProjectCopyText2("/source_70873558bf62471dc7820d66", '已恢复制作计划，等待作者确认。'))})}><SfProjectMessage id="/source_3321b3f6575ea1ea806e85b9" /></button>}
         </div>}
         {humanKeys.map(key=>{const current=accepted(key),pending=view.artifacts.find(row=>row.artifactKey===key&&row.status==='pending'),hash=pending?String(JSON.parse(pending.metadataJson).candidateHash):''
           const label=key==='avg.system.plan'?'系统规则':key==='avg.author.stage'?'演出与媒资':`场景：${model.systemPlan.scenes.find(scene=>key===`avg.content.scene-script.${scene.key}`)?.title??key}`
           const upstreamReady=key==='avg.system.plan'?!sourceLocked:key==='avg.author.stage'?sourcesReady&&mediaConfigured:!sourceLocked&&!!accepted('avg.system.plan')
           return <article className="avg-assembly-candidate" aria-label={sfProjectCopy2.text("/source_b072a092ddc315e68a380fc2", {p0: (`${(label)}`)})} key={key}><h4>{label}</h4><p>{current?<SfProjectMessage2 id="/source_d9b4de78b0da9e073f1da1db" params={{p0: (`${(current.version)}`)}} />:<SfProjectMessage2 id="/source_3009a0eeac33960eaf21fe9c" />}{pending?<SfProjectMessage2 id="/source_8d1b170b0f5930df8b979d79" params={{p0: (`${(pending.version)}`)}} />:''}</p>
-            <button className="lf-action" disabled={!readyForStage||!canAdopt||!upstreamReady} onClick={()=>void run(async()=>{await stageAvgWorkspaceInputV1({scope,productionId:details!.production.id!,expectedDraftRevision:view.draft.revision,artifactKey:key,declaration});await reload();setNotice('候选已保存，请查看准确内容后确认。')})}><SfProjectMessage id="/source_02b788d75866ff4c185c44b3" params={{p0: (label)}} /></button>
-            {pending&&<><details><summary><SfProjectMessage id="/source_cc9e6d39d10695f9c5e2acef" params={{p0: (pending.version)}} /></summary><pre>{JSON.stringify(JSON.parse(pending.payloadJson),null,2)}</pre></details><label><SfProjectMessage id="/source_f4af2f6178c097ee3d504913" params={{p0: (<input type="checkbox" checked={reviewed[hash]??false} disabled={!canAdopt||busy} onChange={event=>setReviewed({...reviewed,[hash]:event.target.checked})}/>)}} /></label><button className="lf-action" disabled={!readyForStage||!canAdopt||!reviewed[hash]} onClick={()=>void run(async()=>{await confirmAvgWorkspaceInputV1({scope,productionId:details!.production.id!,artifactKey:key,candidateVersion:pending.version,candidateHash:hash});await reload();setNotice('该准确版本已确认采用。')})}><SfProjectMessage id="/source_b7fb659004937f96d4b69ddc" params={{p0: (label)}} /></button></>}
+            <button className="lf-action" disabled={!readyForStage||!canAdopt||!upstreamReady} onClick={()=>void run(async()=>{await stageAvgWorkspaceInputV1({scope,productionId:details!.production.id!,expectedDraftRevision:view.draft.revision,artifactKey:key,declaration});await reload();setNotice(new SfProjectCopyText2("/source_d23992b526d4465095724371", '候选已保存，请查看准确内容后确认。'))})}><SfProjectMessage id="/source_02b788d75866ff4c185c44b3" params={{p0: (label)}} /></button>
+            {pending&&<><details><summary><SfProjectMessage id="/source_cc9e6d39d10695f9c5e2acef" params={{p0: (pending.version)}} /></summary><pre>{JSON.stringify(JSON.parse(pending.payloadJson),null,2)}</pre></details><label><SfProjectMessage id="/source_f4af2f6178c097ee3d504913" params={{p0: (<input type="checkbox" checked={reviewed[hash]??false} disabled={!canAdopt||busy} onChange={event=>setReviewed({...reviewed,[hash]:event.target.checked})}/>)}} /></label><button className="lf-action" disabled={!readyForStage||!canAdopt||!reviewed[hash]} onClick={()=>void run(async()=>{await confirmAvgWorkspaceInputV1({scope,productionId:details!.production.id!,artifactKey:key,candidateVersion:pending.version,candidateHash:hash});await reload();setNotice(new SfProjectCopyText2("/source_7f19cff119133f3d23ad13f5", '该准确版本已确认采用。'))})}><SfProjectMessage id="/source_b7fb659004937f96d4b69ddc" params={{p0: (label)}} /></button></>}
           </article>})}
         <label><SfProjectMessage id="/source_2a660ba4f1606f96039e29a3" params={{p0: (<textarea value={declaration} disabled={busy} onChange={event=>setDeclaration(event.target.value)} maxLength={2000}/>)}} /></label>
-        <div className="avg-actions"><button className="lf-action lf-action-primary" disabled={!readyForStage||!allAccepted||!build||!['authorized','building','integrating'].includes(build.status)} onClick={()=>void run(async()=>{const result=await runAvgAssemblyV1({scope,productionId:details!.production.id!});await reload();setNotice(result.buildStatus==='preview-ready'?'新预览已冻结，可以开始试玩。':`当前组装状态：${result.buildStatus}`)})}><SfProjectMessage id="/source_35f2e641b8921b23ea18f408" /></button>
+        <div className="avg-actions"><button className="lf-action lf-action-primary" disabled={!readyForStage||!allAccepted||!build||!['authorized','building','integrating'].includes(build.status)} onClick={()=>void run(async()=>{const result=await runAvgAssemblyV1({scope,productionId:details!.production.id!});await reload();setNotice(result.buildStatus==='preview-ready' ? new SfProjectCopyText2("/source_4300f2ab48dcdde62c399deb", '新预览已冻结，可以开始试玩。') : ((sfFeedbackP05) => new SfProjectCopyText2("/source_cc993bd44e6a3c51cff9bbd0", `当前组装状态：${sfFeedbackP05}`, {p0:sfFeedbackP05}))(captureSfFeedbackParameter(result.buildStatus)))})}><SfProjectMessage id="/source_35f2e641b8921b23ea18f408" /></button>
           {soundProofRecoveryRequired&&<button className="lf-action" disabled={busy||dirty||jsonPending||mediaPending} onClick={()=>void run(async()=>{
-            await recoverImportedProductProductionProofsV1({scope,productionId:details!.production.id!});await reload();setNotice('导入声音完成记录已在当前作品复验；原音频和预览保持，没有调用模型或授予新的采用。')
+            await recoverImportedProductProductionProofsV1({scope,productionId:details!.production.id!});await reload();setNotice(new SfProjectCopyText2("/source_4009ac117b1cfbda2bbe63dd", '导入声音完成记录已在当前作品复验；原音频和预览保持，没有调用模型或授予新的采用。'))
           })}><SfProjectMessage id="/source_21fdad93de3b62de099a4d22" /></button>}
           {visualProofRecoveryRequired&&<button className="lf-action" disabled={busy||dirty||jsonPending||mediaPending} onClick={()=>void run(async()=>{
-            await recoverImportedProductProductionProofsV1({scope,productionId:details!.production.id!});await reload();setNotice('导入视觉完成记录已在当前作品复验；原图片、加工图和版本保持，没有调用模型或授予新的采用。')
+            await recoverImportedProductProductionProofsV1({scope,productionId:details!.production.id!});await reload();setNotice(new SfProjectCopyText2("/source_13f2c087b4b942efaac2eb3a", '导入视觉完成记录已在当前作品复验；原图片、加工图和版本保持，没有调用模型或授予新的采用。'))
           })}><SfProjectMessage id="/source_538ea079135b6e042767301a" /></button>}
           <button className="lf-action" disabled={busy||jsonPending||!frozen||soundProofRecoveryRequired||visualProofRecoveryRequired} onClick={()=>void run(async()=>{if(dirty)await persist();const result=await startProductProductionPreviewV1({scope,productionId:details!.production.id!,expectedBuildId:build!.id,expectedPreviewHash:build!.previewHash});if(alive.current)onPreviewStarted(result.sessionId)})}><SfProjectMessage id="/source_612a66130220c6e5be23ca77" /></button>
           <button className="lf-action" disabled={busy} onClick={()=>void run(async()=>{downloadJSON(await exportProjectJSON(scope.projectId),'avg-workspace-backup.json')})}><SfProjectMessage id="/source_9c282c5440897ca30d4692c3" /></button>

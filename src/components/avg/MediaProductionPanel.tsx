@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText2 } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -114,7 +116,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
   onPending, onAction, onSave, onClear, onReload, onNotice, onGenerate, onCancel }: {
   scope: WorkspaceScope; view: View; workspace: AvgAuthorWorkspaceV1; disabled: boolean; canEdit: boolean;canImportReference?:boolean; canPrepareProcessing: boolean; canAdopt: boolean; sourcesReady: boolean;
   declaration: string; generating: boolean; visible: boolean; onPending: (pending: boolean) => void; onAction: (task: () => Promise<void>) => Promise<void>;
-  onSave: (requirements: AvgVisualProductionRequirementV1[]) => Promise<void>; onClear: () => Promise<void>; onReload: () => Promise<void>; onNotice: (notice: string) => void;
+  onSave: (requirements: AvgVisualProductionRequirementV1[]) => Promise<void>; onClear: () => Promise<void>; onReload: () => Promise<void>; onNotice: (notice: SfNoticeMessage) => void;
   onGenerate: () => Promise<void>; onCancel: () => void
 }) {
   const sfProjectCopy = useSfProjectCopy()
@@ -225,7 +227,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
         const type = referenceFile.type || ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' } as Record<string, string>)[referenceFile.name.split('.').pop()?.toLowerCase() ?? '']
         await importAvgMediaForAssemblyV1({ scope, data: await referenceFile.arrayBuffer(), mimeType: type, kind: 'background', name: referenceFile.name,
           license: referenceLicense, altText: referenceFile.name, characterTag: '' })
-        await onReload(); setReferenceFile(null); onNotice('参考图已解码并保留在当前作品，尚未加入演出。请逐项授权本次外发与衍生使用。')
+        await onReload(); setReferenceFile(null); onNotice(new SfProjectCopyText2("/source_5b38a623aabf356f92cc4c01", '参考图已解码并保留在当前作品，尚未加入演出。请逐项授权本次外发与衍生使用。'))
       })}><SfProjectMessage id="/source_3ee6035849e5641765decd50" /></button>
     </fieldset></details>}
     {enabled && canEdit && <><details open={formOpen} onToggle={event => setFormOpen(event.currentTarget.open)}><summary><SfProjectMessage id="/source_d1b2f051350abf8c8cd0fa07" /></summary><fieldset className="avg-form" disabled={editDisabled || !canEdit || !enabled || familyPending || !!workspace.mediaBatch?.characterFamily}>
@@ -268,7 +270,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
       {workspace.mediaBatch && <button className="lf-action" disabled={editDisabled || !canEdit || !enabled || pending || familyPending} onClick={() => void onAction(onClear)}><SfProjectMessage id="/source_bb4f0e8496571e2c4dbcc095" /></button>}
       {workspace.mediaBatch&&build&&productionId&&(build.previewHash||closed)&&workspace.presentation.stage.assets.length>0&&<button className="lf-action" disabled={editDisabled||pending||familyPending||!canEdit} onClick={()=>void onAction(async()=>{
         await keepAvgGeneratedStageDraftV1({scope,productionId,expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!})
-        await onReload();onNotice('已在编辑草稿中保留准确旧图并结束本批需求；新版本仍需核对方案与确认演出，旧图和调用账单保留。')
+        await onReload();onNotice(new SfProjectCopyText2("/source_5f4e7a9631cd86e537f70433", '已在编辑草稿中保留准确旧图并结束本批需求；新版本仍需核对方案与确认演出，旧图和调用账单保留。'))
       })}><SfProjectMessage id="/source_2f67cc284dccef94d1832be4" /></button>}
       <span>{pending ? <SfProjectMessage2 id="/source_814665649a94a49df53e8a99" /> : workspace.mediaBatch ? <SfProjectMessage2 id="/source_d61bc70ec9cfc42a37e074c3" /> : <SfProjectMessage2 id="/source_f3ae3c350f1868a82e187471" />}</span></div></>}
     {(workspace.mediaBatch?.visualReviewPolicy||visualPlanning)&&<ImageProcessingPlanPanel scope={scope} workspace={workspace} view={view} draftRevision={view.draft.revision} canEdit={(visualPlanning?canPrepareProcessing:canEdit)&&enabled}
@@ -282,7 +284,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
       {build.previewHash&&workspace.basePreviewHash!==build.previewHash&&<p><SfProjectMessage id="/source_fcb443d9bb755d1153af08d5" /></p>}
       <button className="lf-action" disabled={editDisabled||pending||familyPending||anyReviewPending||!!build.previewHash&&workspace.basePreviewHash!==build.previewHash} onClick={()=>void onAction(async()=>{
         await prepareAvgAssemblyBriefV1({scope,expectedDraftRevision:view.draft.revision,visualStageContinuation:{expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision}})
-        await onReload();onNotice('已保留准确专业演出图并准备零生成调用的新方案；请到制作页核对并明确开始，当前演出仍需重新确认。')
+        await onReload();onNotice(new SfProjectCopyText2("/source_2436ea241cd371a7d527a856", '已保留准确专业演出图并准备零生成调用的新方案；请到制作页核对并明确开始，当前演出仍需重新确认。'))
       })}><SfProjectMessage id="/source_3fb0affaefd4f54dce43ca62" /></button>
     </section>}
     {!!workspace.presentation.inheritedImages?.length&&<details><summary><SfProjectMessage id="/source_85610b7ae0ff2733e3f63911" params={{p0: (workspace.presentation.inheritedImages.length)}} /></summary><ul>{workspace.presentation.inheritedImages.map(entry=>{
@@ -310,7 +312,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
         reviewCandidate={view.artifacts.filter(row=>row.artifactKey===avgVisualReviewArtifactKeyV1(r.requirementKey)&&row.status==='pending'&&row.version>(accepted(avgVisualReviewArtifactKeyV1(r.requirementKey))?.version??0)).sort((a,b)=>b.version-a.version)[0]}
         reviewLocked={Object.prototype.hasOwnProperty.call((JSON.parse(build.budgetLedgerJson) as {tasks?:object}).tasks??{},`avg.author.visual-review.${r.requirementKey}`)} anyReviewPending={anyReviewPending} onReviewPending={onReviewPending}/>) }
       <button className="lf-action" disabled={editDisabled || pending || familyPending || anyReviewPending || !canAdopt || !allChoices} onClick={() => void onAction(async () => {
-        await configureAvgChosenMediaDraftV2({ scope, productionId, expectedDraftRevision: view.draft.revision }); await onReload(); onNotice('已选图片已配置到演出草稿，请到制作页查看并确认演出候选。')
+        await configureAvgChosenMediaDraftV2({ scope, productionId, expectedDraftRevision: view.draft.revision }); await onReload(); onNotice(new SfProjectCopyText2("/source_8f912568cab9b8a141ca64a4", '已选图片已配置到演出草稿，请到制作页查看并确认演出候选。'))
       })}><SfProjectMessage id="/source_096bbe51a7fb3e5095c38cf4" /></button>
       {['recovery-required', 'failed', 'cancelled'].includes(build.status) && <p><SfProjectMessage id="/source_c607bbcb23e91fad4dd31a1c" /></p>}
     </section>}

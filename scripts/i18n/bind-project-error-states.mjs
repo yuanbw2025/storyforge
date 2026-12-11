@@ -12,10 +12,10 @@ import { parseReviews } from './check-changed-source.mjs'
 const sha = value => createHash('sha256').update(value).digest('hex')
 const names = /^(?:error|errorMessage|errorText|loadError|saveError|validationError|failureMessage|notice|message|statusMessage)$/
 
-/** Ephemeral feedback only: prove every getter read is display/emptiness and
- * every setter use is a direct call. Controlled inputs, escaping state,
- * comparisons, matching, memo captures and unbounded effects stay pending. */
-export function bindProjectErrorStates(file, source, occurrences) {
+/** Ephemeral feedback only: prove every getter read is display/emptiness.
+ * Setters may be direct calls or a child's onNotice callback. Controlled
+ * inputs, escaping values, comparisons and unbounded effects stay pending. */
+export function bindProjectErrorStates(file, source, occurrences, { noticeCallbacks = false } = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
   const checker = createSourceSymbolChecker(tree), identifiers = new Set(), declarations = [], allNodes = []
   function scan(node) {
@@ -33,7 +33,18 @@ export function bindProjectErrorStates(file, source, occurrences) {
     for (let i = 2; identifiers.has(name); i++) name = base + i
     identifiers.add(name); return name
   }
-  const hook = unique('useSfProjectMessageState'), preserve = unique('preserveSfProjectMessage'), textCtor = unique('SfProjectCopyText')
+  const hook = unique('useSfProjectMessageState'), preserve = unique('preserveSfProjectMessage'), textCtor = unique('SfProjectCopyText'), capture = unique('captureSfFeedbackParameter')
+  function messageHook(node) {
+    if (!ts.isIdentifier(node)) return false
+    return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => {
+      if (!ts.isImportSpecifier(declaration) || declaration.isTypeOnly || (declaration.propertyName ?? declaration.name).text !== 'useProjectMessageState') return false
+      const statement = declaration.parent.parent.parent
+      if (statement.importClause.isTypeOnly || !ts.isStringLiteralLike(statement.moduleSpecifier)) return false
+      const specifier = statement.moduleSpecifier.text, resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+        : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+      return resolved.replace(/\.tsx?$/, '') === 'src/i18n/project-message-state'
+    }) ?? false
+  }
   function reactHook(node, allowed) {
     if (!ts.isIdentifier(node)) return false
     return checker.getSymbolAtLocation(node)?.declarations?.some(declaration => ts.isImportSpecifier(declaration)
@@ -94,21 +105,48 @@ export function bindProjectErrorStates(file, source, occurrences) {
     }
     return false
   }
-  const fixed = new Map(occurrences.filter(item => item.kind === 'string' && !item.params.length)
-    .map(item => [item.start + ':' + item.end, item.resourceKind === 'registered-table-alias' ? item.lookupKey
-      : item.references?.length === 1 && item.references[0][0] === 'domain:project-source' ? item.references[0][1] : undefined]))
-  const edits = [], states = [], skipped = [], dependencies = new Map(), removedReactUses = new Set()
-  let usesPreserve = false, usesText = false
+  const fixed = new Map(occurrences.filter(item => ['string', 'template'].includes(item.kind))
+    .map(item => [item.start + ':' + item.end, { ...item, key: item.resourceKind === 'registered-table-alias' ? item.lookupKey
+      : item.references?.length === 1 && item.references[0][0] === 'domain:project-source' ? item.references[0][1] : undefined }]))
+  const nodesBySpan = new Map(allNodes.map(node => [node.getStart(tree) + ':' + node.end, node]))
+  const edits = [], states = [], callbacks = [], skipped = [], dependencies = new Map(), removedReactUses = new Set()
+  let usesPreserve = false, usesText = false, usesCapture = false, usesHook = false
   function fixedOrOriginal(node) {
-    const key = fixed.get(node.getStart(tree) + ':' + node.end)
-    if (key && ts.isStringLiteralLike(node) && node.text) {
+    const item = fixed.get(node.getStart(tree) + ':' + node.end), key = item?.key
+    if (key && (ts.isStringLiteralLike(node) && node.text || ts.isTemplateExpression(node))) {
       usesText = true
+      if (ts.isTemplateExpression(node)) {
+        const locations = item.paramLocations ?? []
+        if (locations.length !== item.params.length) throw Error('I18N_FEEDBACK_PARAMETER_LOCATIONS_MISSING')
+        const parameters = locations.map((_, index) => unique('sfFeedbackP' + index))
+        let legacy = node.getText(tree)
+        for (let i = locations.length - 1; i >= 0; i--) {
+          const p = locations[i]
+          legacy = legacy.slice(0, p.start - node.getStart(tree)) + parameters[i] + legacy.slice(p.end - node.getStart(tree))
+        }
+        const values = locations.map(p => {
+          const expression = nodesBySpan.get(p.start + ':' + p.end)
+          if (!expression) throw Error('I18N_FEEDBACK_PARAMETER_NODE_MISSING')
+          return capture + '(' + fixedOrOriginal(expression) + ')'
+        })
+        usesCapture = true
+        return '((' + parameters.join(',') + ') => new ' + textCtor + '(' + JSON.stringify(key) + ', ' + legacy
+          + ', {' + parameters.map((name, index) => 'p' + index + ':' + name).join(',') + '}))(' + values.join(',') + ')'
+      }
       return 'new ' + textCtor + '(' + JSON.stringify(key) + ', ' + node.getText(tree) + ')'
+    }
+    if (ts.isParenthesizedExpression(node)) {
+      const value = fixedOrOriginal(node.expression)
+      return value === node.expression.getText(tree) ? node.getText(tree) : '(' + value + ')'
+    }
+    if (ts.isConditionalExpression(node)) {
+      const yes = fixedOrOriginal(node.whenTrue), no = fixedOrOriginal(node.whenFalse)
+      return yes === node.whenTrue.getText(tree) && no === node.whenFalse.getText(tree) ? node.getText(tree)
+        : node.condition.getText(tree) + ' ? ' + yes + ' : ' + no
     }
     return node.getText(tree)
   }
   function argument(node) {
-    if (ts.isStringLiteralLike(node)) return fixedOrOriginal(node)
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'String'
       && !checker.getSymbolAtLocation(node.expression) && node.arguments.length === 1 && ts.isIdentifier(node.arguments[0])) {
       usesPreserve = true
@@ -123,20 +161,24 @@ export function bindProjectErrorStates(file, source, occurrences) {
       return preserve + '(' + node.condition.left.getText(tree) + ', ' + node.condition.getText(tree) + ' ? '
         + node.whenTrue.getText(tree) + ' : ' + fixedOrOriginal(node.whenFalse) + ')'
     }
-    return node.getText(tree)
+    return fixedOrOriginal(node)
   }
   for (const declaration of declarations) {
-    if (!reactHook(declaration.initializer.expression, ['useState'])) continue
+    const existing = messageHook(declaration.initializer.expression)
+    if (!existing && !reactHook(declaration.initializer.expression, ['useState'])) continue
     const scope = owner(declaration), [state, setter] = declaration.name.elements.map(element => element.name)
     const stateSymbol = checker.getSymbolAtLocation(state), setterSymbol = checker.getSymbolAtLocation(setter)
     const reads = references(stateSymbol, state), writes = references(setterSymbol, setter)
+    const direct = writes.filter(node => ts.isCallExpression(node.parent) && node.parent.expression === node && node.parent.arguments.length === 1)
+    const onNotice = node => state.text === 'notice' && ts.isJsxExpression(node.parent) && node.parent.expression === node
+      && ts.isJsxAttribute(node.parent.parent) && node.parent.parent.name.getText(tree) === 'onNotice'
     const hooks = allNodes.filter(node => ts.isCallExpression(node) && node.getStart(tree) >= (scope?.getStart(tree) ?? Infinity)
       && node.end <= (scope?.end ?? -1) && reactHook(node.expression, ['useEffect', 'useLayoutEffect', 'useMemo', 'useCallback']))
     const types = declaration.initializer.typeArguments
     let reason = types?.length && (types.length !== 1 || types[0].kind !== ts.SyntaxKind.StringKeyword) ? 'non-string-feedback-contract'
       : !scope ? 'non-component-owner' : reads.some(node => !displayRead(node, scope)) ? 'non-display-or-captured-state-read'
-      : writes.some(node => !ts.isCallExpression(node.parent) || node.parent.expression !== node || node.parent.arguments.length !== 1) ? 'escaping-setter'
-        : writes.some(node => ts.isArrowFunction(node.parent.arguments[0]) || ts.isFunctionExpression(node.parent.arguments[0])) ? 'functional-setter-requires-review'
+      : writes.some(node => !direct.includes(node) && !onNotice(node)) ? 'escaping-setter'
+        : direct.some(node => ts.isArrowFunction(node.parent.arguments[0]) || ts.isFunctionExpression(node.parent.arguments[0])) ? 'functional-setter-requires-review'
         : hooks.some(call => reactHook(call.expression, ['useEffect', 'useLayoutEffect']) && !ts.isArrayLiteralExpression(call.arguments[1] ?? {})) ? 'effect-without-explicit-dependencies' : undefined
     if (!reason) for (const call of hooks) {
       const callback = call.arguments[0]
@@ -144,22 +186,79 @@ export function bindProjectErrorStates(file, source, occurrences) {
       if (!call.arguments[1] || !ts.isArrayLiteralExpression(call.arguments[1])) { reason = 'setter-capture-without-explicit-dependencies'; break }
     }
     if (reason) { skipped.push({ line: tree.getLineAndCharacterOfPosition(declaration.getStart(tree)).line + 1, state: state.text, reason }); continue }
-    edits.push({ start: declaration.initializer.getStart(tree), end: declaration.initializer.end, text: hook + "('')" })
-    removedReactUses.add(declaration.initializer.expression)
-    for (const write of writes) {
+    const valueEdits = []
+    for (const write of direct) {
       const value = write.parent.arguments[0], replacement = argument(value)
-      if (replacement !== value.getText(tree)) edits.push({ start: value.getStart(tree), end: value.end, text: replacement })
+      if (replacement !== value.getText(tree)) valueEdits.push({ start: value.getStart(tree), end: value.end, text: replacement })
+    }
+    if (!valueEdits.length) continue
+    edits.push(...valueEdits)
+    if (!existing) {
+      usesHook = true
+      edits.push({ start: declaration.initializer.getStart(tree), end: declaration.initializer.end, text: hook + "('')" })
+      removedReactUses.add(declaration.initializer.expression)
     }
     for (const call of hooks) {
+      if (existing) continue
       const callback = call.arguments[0], array = call.arguments[1]
       if (!callback || !ts.isArrayLiteralExpression(array ?? {}) || !writes.some(node => node.getStart(tree) >= callback.getStart(tree) && node.end <= callback.end)) continue
       if (array.elements.some(node => ts.isIdentifier(node) && checker.getSymbolAtLocation(node) === setterSymbol)) continue
       if (!dependencies.has(array)) dependencies.set(array, new Set())
       dependencies.get(array).add(setter.text)
     }
-    states.push({ state: state.text, line: tree.getLineAndCharacterOfPosition(declaration.getStart(tree)).line + 1, setterCalls: writes.length })
+    states.push({ state: state.text, line: tree.getLineAndCharacterOfPosition(declaration.getStart(tree)).line + 1,
+      setterCalls: direct.length, callbackProps: writes.length - direct.length, existingHook: existing, changedValues: valueEdits.length })
   }
-  if (!states.length) return { source, states, skipped }
+  // Opt-in only after the callback graph has been reviewed to terminate at
+  // ephemeral UI feedback. Every onNotice contract must explicitly accept the
+  // existing ProjectUiMessage type; unrelated callbacks remain untouched.
+  if (noticeCallbacks) {
+    function messageType(node) {
+      if (!node || !ts.isTypeReferenceNode(node) || !ts.isIdentifier(node.typeName)) return false
+      return checker.getSymbolAtLocation(node.typeName)?.declarations?.some(declaration => {
+        if (!ts.isImportSpecifier(declaration) || (declaration.propertyName ?? declaration.name).text !== 'ProjectUiMessage') return false
+        const specifier = declaration.parent.parent.parent.moduleSpecifier.text
+        const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
+          : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)) : ''
+        return resolved.replace(/\.tsx?$/, '') === 'src/i18n/project-message-state'
+      }) ?? false
+    }
+    const contracts = allNodes.filter(node => ts.isPropertySignature(node) && node.name.getText(tree).replace(/^['"]|['"]$/g, '') === 'onNotice')
+    const rebound = new Map()
+    function reassigned(symbol, declaration) {
+      if (rebound.has(symbol)) return rebound.get(symbol)
+      const changed = references(symbol, declaration).some(node => {
+        for (let parent = node.parent; parent && parent !== tree; parent = parent.parent) {
+          if (ts.isBinaryExpression(parent) && ts.isAssignmentOperator(parent.operatorToken.kind)
+            && parent.left.getStart(tree) <= node.getStart(tree) && parent.left.end >= node.end) return true
+          if ((ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent))
+            && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(parent.operator)) return true
+        }
+        return false
+      })
+      rebound.set(symbol, changed)
+      return changed
+    }
+    const checked = contracts.length && contracts.every(node => node.type && ts.isFunctionTypeNode(node.type)
+      && node.type.parameters.length === 1 && !node.type.parameters[0].dotDotDotToken
+      && messageType(node.type.parameters[0].type) && node.type.type.kind === ts.SyntaxKind.VoidKeyword)
+    if (checked) for (const call of allNodes.filter(ts.isCallExpression)) {
+      if (!ts.isIdentifier(call.expression) || call.arguments.length !== 1 || ts.isSpreadElement(call.arguments[0])) continue
+      const symbol = checker.getSymbolAtLocation(call.expression), declarations = symbol?.declarations
+      if (declarations?.length !== 1 || !ts.isBindingElement(declarations[0])) continue
+      const declaration = declarations[0]
+      if (reassigned(symbol, declaration.name)) continue
+      if ((declaration.propertyName ?? declaration.name).getText(tree) !== 'onNotice'
+        || !ts.isObjectBindingPattern(declaration.parent) || !owner(declaration)) continue
+      const root = declaration.parent.parent
+      if (!ts.isParameter(root) && !(ts.isVariableDeclaration(root) && root.initializer && ts.isIdentifier(root.initializer))) continue
+      const value = call.arguments[0], text = argument(value)
+      if (text === value.getText(tree)) continue
+      edits.push({ start: value.getStart(tree), end: value.end, text })
+      callbacks.push({ name: call.expression.text, line: tree.getLineAndCharacterOfPosition(call.getStart(tree)).line + 1 })
+    }
+  }
+  if (!states.length && !callbacks.length) return { source, states, callbacks, skipped }
   for (const [array, names] of dependencies) edits.push({ start: array.getStart(tree), end: array.end,
     text: '[' + [...array.elements.map(node => node.getText(tree)), ...names].join(', ') + ']' })
   // Remove a React hook import only when all references were replaced.
@@ -181,14 +280,14 @@ export function bindProjectErrorStates(file, source, occurrences) {
     const value = path.posix.relative(path.posix.dirname(file), 'src/i18n/' + module)
     return JSON.stringify(value.startsWith('.') ? value : './' + value)
   }
-  const imports = ['useProjectMessageState as ' + hook, ...(usesPreserve ? ['preserveProjectUiMessage as ' + preserve] : [])]
-  const statement = 'import { ' + imports.join(', ') + ' } from ' + relative('project-message-state') + '\n'
-    + (usesText ? 'import { ProjectCopyText as ' + textCtor + ' } from ' + relative('project-copy-value') + '\n' : '')
+  const imports = [...(usesHook ? ['useProjectMessageState as ' + hook] : []), ...(usesPreserve ? ['preserveProjectUiMessage as ' + preserve] : [])]
+  const statement = (imports.length ? 'import { ' + imports.join(', ') + ' } from ' + relative('project-message-state') + '\n' : '')
+    + (usesText ? 'import { ProjectCopyText as ' + textCtor + (usesCapture ? ', captureProjectCopyParameter as ' + capture : '') + ' } from ' + relative('project-copy-value') + '\n' : '')
   const first = tree.statements.find(node => !ts.isExpressionStatement(node) || !ts.isStringLiteral(node.expression))
   const at = first?.getFullStart() ?? 0
   output = output.slice(0, at) + statement + output.slice(at)
   if (ts.createSourceFile(file, output, ts.ScriptTarget.Latest, true).parseDiagnostics.length) throw Error('I18N_FEEDBACK_GENERATED_SYNTAX_INVALID')
-  return { source: output, states, skipped }
+  return { source: output, states, callbacks, skipped }
 }
 
 function main() {

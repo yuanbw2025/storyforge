@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -39,7 +41,7 @@ function RecoveryVoiceAudio({ scope, productionId, item, disabled, onSeen }: {
 
 export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onPending, onAction, onReload, onNotice }: {
   scope: WorkspaceScope; view: View; disabled: boolean; visible: boolean; onPending: (value: boolean) => void
-  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (text: string) => void
+  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (text: SfNoticeMessage) => void
 }) {
   const sfProjectCopy2 = useSfProjectCopy2()
 
@@ -121,7 +123,7 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
         expectedBuildRevision: options!.buildRevision, retainedRequirementKeys: voices,
         ...(options!.images ? { retainedImageRequirementKeys: images } : {}),
         declaration: '作者明确保留本次勾选的准确原音频/原图，其他项在新版本明确开始后至多各请求一次；保留项重新评审/审听和采用，原始结果、失败和未知费用不改写。' })
-      setDirty(false); setRevising(false); await onReload(); onNotice('图音恢复方案已保存，尚未开始。请到制作页核对并明确开始新版本。')
+      setDirty(false); setRevising(false); await onReload(); onNotice(new SfProjectCopyText("/source_56741126ef082ae0a561d9bd", '图音恢复方案已保存，尚未开始。请到制作页核对并明确开始新版本。'))
     })}><SfProjectMessage id="/source_a2b8d95213d1e7b3847e3f83" /></button>
     {dirty && <button className="lf-action" disabled={disabled} onClick={() => { setVoices([]); setImages([]); setReviewed(false); setDirty(false) }}><SfProjectMessage id="/source_e57557e0835e4e966d7d4a1b" /></button>}
     {revising && <button className="lf-action" disabled={disabled} onClick={() => { setRevising(false); setDirty(false) }}><SfProjectMessage id="/source_2501e8e47e49702b281deae1" /></button>}

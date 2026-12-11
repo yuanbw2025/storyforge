@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -16,7 +18,7 @@ import { prepareAvgAssemblyBriefV1 } from '../../lib/avg/assembly-service'
 type Props = {
   scope: WorkspaceScope; workspace: AvgAuthorWorkspaceV1; expectedDraftRevision: number
   disabled: boolean; canEdit: boolean; onPending: (value: boolean) => void
-  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (text: string) => void
+  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (text: SfNoticeMessage) => void
 }
 
   const curated = listAvgSoundLibraryMetadataV2()
@@ -106,17 +108,17 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
         const sources = [...keys].map(key => { const found = library.find(s => s.sourceKey === key); if (!found) throw new SfProjectCopyError("/source_9b4d47da2523ea963c9652fe", '声音来源已变化，请重新选择'); return found })
         await saveAvgSoundProductionDraftV1({ scope, expectedDraftRevision, planning: { schema: 'storyforge.avg.sound-planning-scope', version: 1,
           templates: templates.map(t => ({ ...t, constraints: t.constraints.map(s => s.trim()).filter(Boolean) })), librarySources: sources } })
-        setDirty(false); await onReload(); onNotice('声音用途与准确位置已保存，可在刷新后继续核对。')
+        setDirty(false); await onReload(); onNotice(new SfProjectCopyText("/source_8d09002967840be14d1747df", '声音用途与准确位置已保存，可在刷新后继续核对。'))
       })}><SfProjectMessage id="/source_07157c349fa0f59f972b8577" /></button>
       <button className="lf-action" disabled={!dirty} onClick={() => { setTemplates(structuredClone(saved?.templates ?? [])); setDirty(false) }}><SfProjectMessage id="/source_56520c9c3c96bc3619d6db97" /></button>
       </div>
     </fieldset>
     <div className="avg-actions">
       <button className="lf-action" disabled={disabled || !canEdit || dirty || !saved} onClick={() => void onAction(async () => {
-        await clearAvgSoundProductionDraftV1({ scope, expectedDraftRevision }); await onReload(); onNotice('未进入演出的声音需求已清除，原始产物与记录保留。')
+        await clearAvgSoundProductionDraftV1({ scope, expectedDraftRevision }); await onReload(); onNotice(new SfProjectCopyText("/source_89fcd7964795c867ee8c209f", '未进入演出的声音需求已清除，原始产物与记录保留。'))
       })}><SfProjectMessage id="/source_9273042253563a0198fd77a6" /></button>
     <button className="lf-action" disabled={locked || dirty || !saved || !avgSoundProductionExecutionReadyV1()} onClick={() => void onAction(async () => {
-      await prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision }); await onReload(); onNotice('声音制作方案已保存，请到制作页核对后明确开始。')
+      await prepareAvgAssemblyBriefV1({ scope, expectedDraftRevision }); await onReload(); onNotice(new SfProjectCopyText("/source_0e4abee596c7d3b1284db54e", '声音制作方案已保存，请到制作页核对后明确开始。'))
     })}><SfProjectMessage id="/source_8f8461462c984f813ddbf065" /></button></div>
   </section>
 }

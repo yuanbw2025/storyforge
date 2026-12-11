@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -16,7 +18,7 @@ import { AVG_AUDIO_GAIN_MIN_MILLI_DB_V1, AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 } from '
 type Props = {
   scope: WorkspaceScope; workspace: AvgAuthorWorkspaceV1; expectedDraftRevision: number
   disabled: boolean; canEdit: boolean; onPending: (value: boolean) => void
-  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice?: (text: string) => void
+  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice?: (text: SfNoticeMessage) => void
 }
 
 
@@ -81,7 +83,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
       const plan = entries.length
         ? assertAvgSoundProcessingDraft({ schema: 'storyforge.avg.audio-production-processing-plan', version: entries.some(e => e.recipe.version === 2) ? 2 : 1, entries }, sound) : null
       await saveAvgSoundProcessingDraftV1({ scope, expectedDraftRevision, plan })
-      setBaseline(rows); await onReload(); onNotice?.('声音音量调整要求已保存；准备制作方案时会一并核对。')
+      setBaseline(rows); await onReload(); onNotice?.(new SfProjectCopyText("/source_57c6f387edfac10fec5b305e", '声音音量调整要求已保存；准备制作方案时会一并核对。'))
     } catch (cause) {
       setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))); throw cause
     } finally { setSaving(false) }

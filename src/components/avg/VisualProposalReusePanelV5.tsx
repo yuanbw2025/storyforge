@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -19,7 +21,7 @@ const key=(items:AvgVisualReuseSelectionV5[])=>JSON.stringify([...items].sort((a
  * author adoption and model request remain immutable historical evidence. */
 export default function VisualProposalReusePanelV5({scope,view,workspace,disabled,onAction,onReload,onNotice,onPending}:{
   scope:WorkspaceScope;view:View;workspace:AvgAuthorWorkspaceV1;disabled:boolean;onAction:(task:()=>Promise<void>)=>Promise<void>;
-  onReload:()=>Promise<void>;onNotice:(message:string)=>void;onPending:(pending:boolean)=>void
+  onReload:()=>Promise<void>;onNotice:(message:SfNoticeMessage)=>void;onPending:(pending:boolean)=>void
 }){
  const sfDisplayCopy=useSfDisplayCopy()
 const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_66b0fa12f6f0bcb22abe382d"),failed:'失败','recovery-required':sfDisplayCopy.text("/source_6784a00991bf71cab7132f6e"),paused:'已暂停',
@@ -72,7 +74,7 @@ const statusLabel:Record<string,string>={cancelled:sfDisplayCopy.text("/source_6
     <button className="lf-action" disabled={disabled||!changed} onClick={()=>void onAction(async()=>{
       await prepareAvgVisualProposalReuseV5({scope,productionId:details.production.id!,expectedBriefHash:details.brief!.briefHash,
         expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision,selections:choices})
-      await onReload();onNotice('V5 历史方案来源与预算已保存；尚未开始新制作。')
+      await onReload();onNotice(new SfProjectCopyText("/source_82598e193fa1e4431a13b473", 'V5 历史方案来源与预算已保存；尚未开始新制作。'))
     })}><SfProjectMessage id="/source_0aa3b787cf300f55024c3fa2" /></button>
     {changed&&<button className="lf-action" disabled={disabled} onClick={()=>setChoices(JSON.parse(savedKey) as AvgVisualReuseSelectionV5[])}><SfProjectMessage id="/source_775d42e3124ef3ad8dde8e09" /></button>}
   </section>

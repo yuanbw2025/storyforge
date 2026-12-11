@@ -1,0 +1,1723 @@
+{
+  "schema": "storyforge.i18n.feedback-message-completion.v1",
+  "date": "2026-12-11",
+  "baseCommit": "389c5df0c",
+  "product": "AVG workbench/media interface and TTRPG listening settings",
+  "lifecycle": "product-development;ephemeral-UI-feedback-only",
+  "ownerBoundary": "Existing onNotice callback graph ends at AssemblyWorkbench display-only notice state. No AI source/write authority, DB/schema/migration, Work fields, product payload or frozen production evidence changed.",
+  "changedMessageValues": 55,
+  "addedFixedBindings": 58,
+  "uniqueResourceKeys": 56,
+  "sourceFiles": 19,
+  "typedCallbackFiles": 17,
+  "callbackMessages": 33,
+  "ordinaryStateConversions": 1,
+  "existingMessageStatesCompleted": 1,
+  "contracts": [
+    {
+      "path": "src/components/avg/CharacterFamilyPanel.tsx",
+      "beforeHash": "77796c0a289c4d513a72b427cd1b7f6cb1eaa4c38664d8b3793483d1d70c0e9a",
+      "typeStageHash": "b03029197b7e9866791a4bd746a55c448a3b10b8266114869a802a613583056b",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/HistoricalImagePanel.tsx",
+      "beforeHash": "bfff922fbf7759ab5a12dfe769f4c6e800121386f072d834f21f5e1c50c28efe",
+      "typeStageHash": "ca6a0fda52f9871c02b3b2627485b31eef3fc2e0f175005136b9b81d95f8c447",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/HistoricalImagePanelV5.tsx",
+      "beforeHash": "b40244605aade86b1e4571e057a784edd9ab8aa4a818ba5eb004b0ecd8abb23b",
+      "typeStageHash": "5e017fbb7e3ba9bb2499bf3a641a0686f72bae45471f6227e8ff82cb38881ff9",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/ImageProcessingPlanPanel.tsx",
+      "beforeHash": "5a4e48b4447c9d8ef6820889f23e282c7333a58895b2684bebc7af87a7442cc3",
+      "typeStageHash": "eed0476d14e6628f43a0b7ade4b8b78b8f160f0c22f37a056a3055fd6d7b6fb2",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/MediaProductionPanel.tsx",
+      "beforeHash": "cb67c38a02a60cbbf4beceb36bee34cedd59ca5f30cf6c3641c65e3f8fea9c17",
+      "typeStageHash": "2c21d6b4fdc24c4504606d1539a1bf1ce42f1cb73bf015f026140b1479bedbab",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/MediaRecoveryPanel.tsx",
+      "beforeHash": "4833a351052fdc8675da2df3c2c79121139dbdc3f95649b79cfa5afc9209330d",
+      "typeStageHash": "904899d5d826dbf65279c63ccb2fa28afa117a30e2e53e8f7e937cf3261d1815",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/SoundLocalRepairPanel.tsx",
+      "beforeHash": "df294cb1983cf3aef58925ba73306b9ca01cab3a46ab1bd0236ba446dd4c6506",
+      "typeStageHash": "417acb0467c378949292fd090b85fa33f2a21ffce5d03ca6174b212a738c9b87",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/SoundProcessingDraftPanel.tsx",
+      "beforeHash": "61fdbb458a243f9b140ba0f137d2a28e247e7783b7442416e2755de187e7e586",
+      "typeStageHash": "a2116af635a377ed731c7ff117aa408538d07ddc47be9ed7e302f679e4dc56ab",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/SoundProductionPanel.tsx",
+      "beforeHash": "432a621d4131cafb39f8f298fe9781a51b58236af3ff652f387c1ee22445f440",
+      "typeStageHash": "ededaea097c4abf9e30ba25614da5b85d5bfb0c4ed034746c37237ee58e07485",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/SoundRequirementsPanel.tsx",
+      "beforeHash": "4935f3e42bd9f40219d1f29306126018d83b3a1ab2d715bbe188e328a4bf0078",
+      "typeStageHash": "7d43d4050f8b548c48a5cc8ef4db22ab14b4ea1559402357d9402b3c73cd81d6",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/VisualImageRoutePanel.tsx",
+      "beforeHash": "bc620c3cc0d4f2ea7caca6eaef4da74477d5d0fd3f6d49db1527809c35dc3691",
+      "typeStageHash": "70605da9fab679c9c91c99b87b7129375c9c65f5bc992adba3181dd4d6c4214d",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/VisualPlanningPanel.tsx",
+      "beforeHash": "98975868335c878f7e8acacc13678b6f2b0c816f0a559bc2bda78b97bfd1934a",
+      "typeStageHash": "6c3621cf94dad310694b089104ad2d2fb56400f5ec65645fd6246687242c6da3",
+      "property": "onNotice",
+      "parameters": 2,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/VisualProposalReusePanel.tsx",
+      "beforeHash": "16a1636834d71863f6c4a8e0db9e991697117abe47a6a2bc21d80b0cfc65ac7f",
+      "typeStageHash": "57bc3e7ae7fbd02591034c76537330c06f58dbc1c8d7d155d001d1bdd2d6fb2e",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/VisualProposalReusePanelV5.tsx",
+      "beforeHash": "e4faf2548f8b9ca11c896e8bf07c31a5e6458069a2e6eb8b8dc0f11888b603dd",
+      "typeStageHash": "ca0da52eb9d53004a75457e03b4eeed1fc5224cf28495eb0a4cf0e257aed4e46",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/VoiceLocalRepairPanel.tsx",
+      "beforeHash": "2a601d1434f0499889d454e94e16902d7521bc910509e3acebd632aa04fe8c65",
+      "typeStageHash": "4a3761422edaf31c83dd95fbea3a5aa07d41de8e95433acc3f8c707e797c192d",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/VoiceProductionPanel.tsx",
+      "beforeHash": "330cfe996e8b28a255b67fe8e284c2c1cdd60b89d72a77c93334a464a63863aa",
+      "typeStageHash": "38a1398b2ebd1c1eb6d33232894fc66766e43f4a420513c00e976e1975f1c328",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    },
+    {
+      "path": "src/components/avg/VoiceRecoveryPanel.tsx",
+      "beforeHash": "9a36ad4185b1c045a9e544810a34a86f0d0e817105f669078880060bcb8c4625",
+      "typeStageHash": "2b894683df339f62bc0105bca2e2159b67b44b887406df62145cd1d6eab52e79",
+      "property": "onNotice",
+      "parameters": 1,
+      "role": "existing UI notice forwarded to AssemblyWorkbench ephemeral notice state"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/components/avg/AssemblyWorkbench.tsx",
+      "before": "72c97d3f50a3c5825f8186e89b6dabe8ca07f74209e54a4d091e70384ec3ec9c",
+      "after": "fdee928f22003ac7a9cef6bdd1f3ea2a71c2cab2da9fa172cd3307972ee94645",
+      "states": [
+        {
+          "state": "notice",
+          "line": 66,
+          "setterCalls": 21,
+          "callbackProps": 7,
+          "existingHook": false,
+          "changedValues": 20
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+      "before": "2bc3dc3ffa6f54ab4d5fcce45b8a09b556c8a450007455116341159ca8f4346e",
+      "after": "dba2ca5c51355b200e41e8cb76f0ea988e5adf631975771f4b3eadfad8307c66",
+      "states": [
+        {
+          "state": "error",
+          "line": 20,
+          "setterCalls": 3,
+          "callbackProps": 0,
+          "existingHook": true,
+          "changedValues": 2
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "path": "src/components/avg/CharacterFamilyPanel.tsx",
+      "before": "77796c0a289c4d513a72b427cd1b7f6cb1eaa4c38664d8b3793483d1d70c0e9a",
+      "after": "f777329e035866ebab5d6108deea704456c00693d9aaa76b932bf23cf861c762",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/HistoricalImagePanel.tsx",
+      "before": "bfff922fbf7759ab5a12dfe769f4c6e800121386f072d834f21f5e1c50c28efe",
+      "after": "b7b9a7d0839d65edd72d9a2f6bf9ba00cffd115591fa1d69b0a4403ccd4c6cec",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/HistoricalImagePanelV5.tsx",
+      "before": "b40244605aade86b1e4571e057a784edd9ab8aa4a818ba5eb004b0ecd8abb23b",
+      "after": "1a316512b929f5f6c7e529a44f5d008ca4a4bd0dbd54c09ad9b77a36d4fa3374",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/ImageProcessingPlanPanel.tsx",
+      "before": "5a4e48b4447c9d8ef6820889f23e282c7333a58895b2684bebc7af87a7442cc3",
+      "after": "8df4c419dc146973021bafd088598c4dd8e8d66a81e32270e837e0902091166f",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/MediaProductionPanel.tsx",
+      "before": "cb67c38a02a60cbbf4beceb36bee34cedd59ca5f30cf6c3641c65e3f8fea9c17",
+      "after": "9ac70c99c528809d919094dae3aaed957bdd7803f530644e135d08b0bd1460f2",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 229
+        },
+        {
+          "name": "onNotice",
+          "line": 272
+        },
+        {
+          "name": "onNotice",
+          "line": 286
+        },
+        {
+          "name": "onNotice",
+          "line": 314
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/MediaRecoveryPanel.tsx",
+      "before": "4833a351052fdc8675da2df3c2c79121139dbdc3f95649b79cfa5afc9209330d",
+      "after": "5ac97f6a32adaa84fb9d0fd002ee4529cc07875555670efe79f80d567937050c",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/SoundLocalRepairPanel.tsx",
+      "before": "df294cb1983cf3aef58925ba73306b9ca01cab3a46ab1bd0236ba446dd4c6506",
+      "after": "367a5e5b1b61dc7d1b00cc26a73914925c7e6b46ca918c8edb133f1f44386050",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 70
+        },
+        {
+          "name": "onNotice",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/SoundProcessingDraftPanel.tsx",
+      "before": "61fdbb458a243f9b140ba0f137d2a28e247e7783b7442416e2755de187e7e586",
+      "after": "bd24605654a2bb67a9c7521aa8f52334a61e37102617da496a45298e7281bf8b",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/SoundProductionPanel.tsx",
+      "before": "432a621d4131cafb39f8f298fe9781a51b58236af3ff652f387c1ee22445f440",
+      "after": "a0dd025d5d5ea34b2442577df934a4c0e29793b0f19d6b91ca872589a66b03e9",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 78
+        },
+        {
+          "name": "onNotice",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/SoundRequirementsPanel.tsx",
+      "before": "4935f3e42bd9f40219d1f29306126018d83b3a1ab2d715bbe188e328a4bf0078",
+      "after": "ac781f926d3a6c159511feac965004ec5a15b9b82d5afee194ecac68c0d23856",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 110
+        },
+        {
+          "name": "onNotice",
+          "line": 117
+        },
+        {
+          "name": "onNotice",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/VisualImageRoutePanel.tsx",
+      "before": "bc620c3cc0d4f2ea7caca6eaef4da74477d5d0fd3f6d49db1527809c35dc3691",
+      "after": "c6a09ee5babe588a2286cea086cae53e1ccc9a73330ffcdad20ddae029843ff8",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/VisualPlanningPanel.tsx",
+      "before": "98975868335c878f7e8acacc13678b6f2b0c816f0a559bc2bda78b97bfd1934a",
+      "after": "8d11517e0c161b924ae1e15c1a9dd091ffa68982d03e527707dc48d72a185e8e",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 88
+        },
+        {
+          "name": "onNotice",
+          "line": 89
+        },
+        {
+          "name": "onNotice",
+          "line": 90
+        },
+        {
+          "name": "onNotice",
+          "line": 147
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/VisualProposalReusePanel.tsx",
+      "before": "16a1636834d71863f6c4a8e0db9e991697117abe47a6a2bc21d80b0cfc65ac7f",
+      "after": "7243e73c9af29c382e2ae0b40c2549be8e840dfc773439f1eb924ac636d00ef0",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/VisualProposalReusePanelV5.tsx",
+      "before": "e4faf2548f8b9ca11c896e8bf07c31a5e6458069a2e6eb8b8dc0f11888b603dd",
+      "after": "cea6fa0e1b301a3de0c08b90f7a5f31ab02a0cae37b6b97ac02b72c4f0d689cc",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 76
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/VoiceLocalRepairPanel.tsx",
+      "before": "2a601d1434f0499889d454e94e16902d7521bc910509e3acebd632aa04fe8c65",
+      "after": "c07c8e1de9a5eae1b73391de48e60d303a32401b7d54ab00999b0b3378dfc0b3",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 45
+        },
+        {
+          "name": "onNotice",
+          "line": 83
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/VoiceProductionPanel.tsx",
+      "before": "330cfe996e8b28a255b67fe8e284c2c1cdd60b89d72a77c93334a464a63863aa",
+      "after": "aa2279c1d22968e06176c9c159c692c582c29df688db10f6544b509fcb7b6b38",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 88
+        },
+        {
+          "name": "onNotice",
+          "line": 147
+        },
+        {
+          "name": "onNotice",
+          "line": 206
+        },
+        {
+          "name": "onNotice",
+          "line": 222
+        },
+        {
+          "name": "onNotice",
+          "line": 241
+        },
+        {
+          "name": "onNotice",
+          "line": 245
+        }
+      ]
+    },
+    {
+      "path": "src/components/avg/VoiceRecoveryPanel.tsx",
+      "before": "9a36ad4185b1c045a9e544810a34a86f0d0e817105f669078880060bcb8c4625",
+      "after": "2e298df7cd768d587ec07d414c86479a62dc74219443b60bcf6a2e572aeed557",
+      "states": [],
+      "callbacks": [
+        {
+          "name": "onNotice",
+          "line": 125
+        }
+      ]
+    }
+  ],
+  "sourceDelta": {
+    "scope": "19 changed UI presentation files; full census remains declared earlier snapshot",
+    "files": [
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "sha256": "fdee928f22003ac7a9cef6bdd1f3ea2a71c2cab2da9fa172cd3307972ee94645",
+        "bound": 200,
+        "pendingRoles": 6,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+        "sha256": "dba2ca5c51355b200e41e8cb76f0ea988e5adf631975771f4b3eadfad8307c66",
+        "bound": 14,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/CharacterFamilyPanel.tsx",
+        "sha256": "f777329e035866ebab5d6108deea704456c00693d9aaa76b932bf23cf861c762",
+        "bound": 57,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/HistoricalImagePanel.tsx",
+        "sha256": "b7b9a7d0839d65edd72d9a2f6bf9ba00cffd115591fa1d69b0a4403ccd4c6cec",
+        "bound": 24,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/HistoricalImagePanelV5.tsx",
+        "sha256": "1a316512b929f5f6c7e529a44f5d008ca4a4bd0dbd54c09ad9b77a36d4fa3374",
+        "bound": 23,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/ImageProcessingPlanPanel.tsx",
+        "sha256": "8df4c419dc146973021bafd088598c4dd8e8d66a81e32270e837e0902091166f",
+        "bound": 64,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/MediaProductionPanel.tsx",
+        "sha256": "9ac70c99c528809d919094dae3aaed957bdd7803f530644e135d08b0bd1460f2",
+        "bound": 125,
+        "pendingRoles": 17,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/MediaRecoveryPanel.tsx",
+        "sha256": "5ac97f6a32adaa84fb9d0fd002ee4529cc07875555670efe79f80d567937050c",
+        "bound": 14,
+        "pendingRoles": 1,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/SoundLocalRepairPanel.tsx",
+        "sha256": "367a5e5b1b61dc7d1b00cc26a73914925c7e6b46ca918c8edb133f1f44386050",
+        "bound": 39,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/SoundProcessingDraftPanel.tsx",
+        "sha256": "bd24605654a2bb67a9c7521aa8f52334a61e37102617da496a45298e7281bf8b",
+        "bound": 26,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/SoundProductionPanel.tsx",
+        "sha256": "a0dd025d5d5ea34b2442577df934a4c0e29793b0f19d6b91ca872589a66b03e9",
+        "bound": 23,
+        "pendingRoles": 3,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/SoundRequirementsPanel.tsx",
+        "sha256": "ac781f926d3a6c159511feac965004ec5a15b9b82d5afee194ecac68c0d23856",
+        "bound": 44,
+        "pendingRoles": 1,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/VisualImageRoutePanel.tsx",
+        "sha256": "c6a09ee5babe588a2286cea086cae53e1ccc9a73330ffcdad20ddae029843ff8",
+        "bound": 10,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/VisualPlanningPanel.tsx",
+        "sha256": "8d11517e0c161b924ae1e15c1a9dd091ffa68982d03e527707dc48d72a185e8e",
+        "bound": 81,
+        "pendingRoles": 9,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/VisualProposalReusePanel.tsx",
+        "sha256": "7243e73c9af29c382e2ae0b40c2549be8e840dfc773439f1eb924ac636d00ef0",
+        "bound": 36,
+        "pendingRoles": 2,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/VisualProposalReusePanelV5.tsx",
+        "sha256": "cea6fa0e1b301a3de0c08b90f7a5f31ab02a0cae37b6b97ac02b72c4f0d689cc",
+        "bound": 30,
+        "pendingRoles": 2,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/VoiceLocalRepairPanel.tsx",
+        "sha256": "c07c8e1de9a5eae1b73391de48e60d303a32401b7d54ab00999b0b3378dfc0b3",
+        "bound": 23,
+        "pendingRoles": 0,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "sha256": "aa2279c1d22968e06176c9c159c692c582c29df688db10f6544b509fcb7b6b38",
+        "bound": 66,
+        "pendingRoles": 6,
+        "uncollected": 0,
+        "parseErrors": 0
+      },
+      {
+        "path": "src/components/avg/VoiceRecoveryPanel.tsx",
+        "sha256": "2e298df7cd768d587ec07d414c86479a62dc74219443b60bcf6a2e572aeed557",
+        "bound": 29,
+        "pendingRoles": 1,
+        "uncollected": 0,
+        "parseErrors": 0
+      }
+    ],
+    "missingRows": []
+  },
+  "resourceAndBusinessChecks": {
+    "changedMessageValues": 55,
+    "addedFixedBindings": 58,
+    "uniqueKeys": 56,
+    "pureResourceReads": 336,
+    "preservedServiceCalls": 220,
+    "preservation": [
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "unchangedServiceCalls": 78
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+        "unchangedServiceCalls": 8
+      },
+      {
+        "path": "src/components/avg/CharacterFamilyPanel.tsx",
+        "unchangedServiceCalls": 10
+      },
+      {
+        "path": "src/components/avg/HistoricalImagePanel.tsx",
+        "unchangedServiceCalls": 1
+      },
+      {
+        "path": "src/components/avg/HistoricalImagePanelV5.tsx",
+        "unchangedServiceCalls": 5
+      },
+      {
+        "path": "src/components/avg/ImageProcessingPlanPanel.tsx",
+        "unchangedServiceCalls": 7
+      },
+      {
+        "path": "src/components/avg/MediaProductionPanel.tsx",
+        "unchangedServiceCalls": 31
+      },
+      {
+        "path": "src/components/avg/MediaRecoveryPanel.tsx",
+        "unchangedServiceCalls": 3
+      },
+      {
+        "path": "src/components/avg/SoundLocalRepairPanel.tsx",
+        "unchangedServiceCalls": 7
+      },
+      {
+        "path": "src/components/avg/SoundProcessingDraftPanel.tsx",
+        "unchangedServiceCalls": 4
+      },
+      {
+        "path": "src/components/avg/SoundProductionPanel.tsx",
+        "unchangedServiceCalls": 4
+      },
+      {
+        "path": "src/components/avg/SoundRequirementsPanel.tsx",
+        "unchangedServiceCalls": 8
+      },
+      {
+        "path": "src/components/avg/VisualImageRoutePanel.tsx",
+        "unchangedServiceCalls": 2
+      },
+      {
+        "path": "src/components/avg/VisualPlanningPanel.tsx",
+        "unchangedServiceCalls": 8
+      },
+      {
+        "path": "src/components/avg/VisualProposalReusePanel.tsx",
+        "unchangedServiceCalls": 3
+      },
+      {
+        "path": "src/components/avg/VisualProposalReusePanelV5.tsx",
+        "unchangedServiceCalls": 3
+      },
+      {
+        "path": "src/components/avg/VoiceLocalRepairPanel.tsx",
+        "unchangedServiceCalls": 4
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "unchangedServiceCalls": 27
+      },
+      {
+        "path": "src/components/avg/VoiceRecoveryPanel.tsx",
+        "unchangedServiceCalls": 7
+      }
+    ],
+    "addedBindings": [
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 10706,
+        "end": 10788,
+        "line": 120,
+        "key": "/source_80f0f9e5334f6a67757833d6",
+        "keyStart": 10729,
+        "keyEnd": 10763,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 10765,
+        "legacyEnd": 10787,
+        "legacySource": "编辑草稿已保存；正式采用状态见制作步骤。",
+        "legacyText": "编辑草稿已保存；正式采用状态见制作步骤。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 23673,
+        "end": 23765,
+        "line": 257,
+        "key": "/source_4bafddd2b2e4d7edddeefa79",
+        "keyStart": 23696,
+        "keyEnd": 23730,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 23732,
+        "legacyEnd": 23764,
+        "legacySource": "实际文件已解码并保留在导入历史。请保存草稿，再确认演出采用。",
+        "legacyText": "实际文件已解码并保留在导入历史。请保存草稿，再确认演出采用。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 39972,
+        "end": 40057,
+        "line": 330,
+        "key": "/source_668e2dc06e88e80cd4025a6a",
+        "keyStart": 39995,
+        "keyEnd": 40029,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 40031,
+        "legacyEnd": 40056,
+        "legacySource": "专业视觉方案已准备，请到制作页核对并明确开始。",
+        "legacyText": "专业视觉方案已准备，请到制作页核对并明确开始。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 40460,
+        "end": 40586,
+        "line": 332,
+        "key": "/source_bbe0d16239651e8ee61e5315",
+        "keyStart": 40483,
+        "keyEnd": 40517,
+        "parameterNames": [
+          "p0"
+        ],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 40519,
+        "legacyEnd": 40566,
+        "legacySource": "专业视觉步骤已执行，当前状态：{p0}。请查看方案或图片并逐项确认。",
+        "legacyText": "专业视觉步骤已执行，当前状态：{p0}。请查看方案或图片并逐项确认。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 41441,
+        "end": 41527,
+        "line": 335,
+        "key": "/source_d39b62c595c94e1c8285deac",
+        "keyStart": 41464,
+        "keyEnd": 41498,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 41500,
+        "legacyEnd": 41526,
+        "legacySource": "未使用的生成批次已移除，参考图与制作记录仍保留。",
+        "legacyText": "未使用的生成批次已移除，参考图与制作记录仍保留。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 41936,
+        "end": 42026,
+        "line": 339,
+        "key": "/source_69e16f3995022bb7879641a1",
+        "keyStart": 41959,
+        "keyEnd": 41993,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 41995,
+        "legacyEnd": 42025,
+        "legacySource": "图片需求和准确来源已保存，请到制作页核对方案后明确开始。",
+        "legacyText": "图片需求和准确来源已保存，请到制作页核对方案后明确开始。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 42466,
+        "end": 42554,
+        "line": 343,
+        "key": "/source_a6e883e0573db22e370cd2d2",
+        "keyStart": 42489,
+        "keyEnd": 42523,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 42525,
+        "legacyEnd": 42553,
+        "legacySource": "本批媒资步骤已执行，请逐项查看图片或审听配音并确认。",
+        "legacyText": "本批媒资步骤已执行，请逐项查看图片或审听配音并确认。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 42577,
+        "end": 42684,
+        "line": 343,
+        "key": "/source_f995359116ca1e62b3193985",
+        "keyStart": 42600,
+        "keyEnd": 42634,
+        "parameterNames": [
+          "p0"
+        ],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 42636,
+        "legacyEnd": 42663,
+        "legacySource": "当前媒资生产状态：{p0}",
+        "legacyText": "当前媒资生产状态：{p0}"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 43791,
+        "end": 43898,
+        "line": 352,
+        "key": "/source_f995359116ca1e62b3193985",
+        "keyStart": 43814,
+        "keyEnd": 43848,
+        "parameterNames": [
+          "p0"
+        ],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 43850,
+        "legacyEnd": 43877,
+        "legacySource": "当前媒资生产状态：{p0}",
+        "legacyText": "当前媒资生产状态：{p0}"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 46173,
+        "end": 46262,
+        "line": 368,
+        "key": "/source_4cc38a6e75003fa3e6336e5b",
+        "keyStart": 46196,
+        "keyEnd": 46230,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 46232,
+        "legacyEnd": 46261,
+        "legacySource": "已保留原声音与播放用途；新版本仍需独立确认演出和验收。",
+        "legacyText": "已保留原声音与播放用途；新版本仍需独立确认演出和验收。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 48028,
+        "end": 48156,
+        "line": 380,
+        "key": "/source_ab2155f81eacd35b7aa9b2ea",
+        "keyStart": 48051,
+        "keyEnd": 48085,
+        "parameterNames": [
+          "p0"
+        ],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 48087,
+        "legacyEnd": 48135,
+        "legacySource": "声音步骤已执行，当前状态：{p0}。请分别确认方案、观察和声音选择。",
+        "legacyText": "声音步骤已执行，当前状态：{p0}。请分别确认方案、观察和声音选择。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 57321,
+        "end": 57400,
+        "line": 411,
+        "key": "/source_ac275ad1f5fb2b57b9f5aa0a",
+        "keyStart": 57344,
+        "keyEnd": 57378,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 57380,
+        "legacyEnd": 57399,
+        "legacySource": "制作方案已准备，请核对后明确开始。",
+        "legacyText": "制作方案已准备，请核对后明确开始。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 57949,
+        "end": 58026,
+        "line": 412,
+        "key": "/source_ecb4fa1f28a3b73c7eb7b79b",
+        "keyStart": 57972,
+        "keyEnd": 58006,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 58008,
+        "legacyEnd": 58025,
+        "legacySource": "已明确开始，等待逐项作者确认。",
+        "legacyText": "已明确开始，等待逐项作者确认。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 58876,
+        "end": 58967,
+        "line": 416,
+        "key": "/source_491b9c1ed18ad0301eab2aae",
+        "keyStart": 58899,
+        "keyEnd": 58933,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 58935,
+        "legacyEnd": 58966,
+        "legacySource": "本次专业视觉制作已停止，原始证据和账单保留，不会自动重发。",
+        "legacyText": "本次专业视觉制作已停止，原始证据和账单保留，不会自动重发。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 59523,
+        "end": 59610,
+        "line": 421,
+        "key": "/source_01d3a9879918fb679aa761c5",
+        "keyStart": 59546,
+        "keyEnd": 59580,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 59582,
+        "legacyEnd": 59609,
+        "legacySource": "旧组装与输入已保留，新方案等待明确开始和重新确认。",
+        "legacyText": "旧组装与输入已保留，新方案等待明确开始和重新确认。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 59916,
+        "end": 59993,
+        "line": 423,
+        "key": "/source_70873558bf62471dc7820d66",
+        "keyStart": 59939,
+        "keyEnd": 59973,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 59975,
+        "legacyEnd": 59992,
+        "legacySource": "已恢复制作计划，等待作者确认。",
+        "legacyText": "已恢复制作计划，等待作者确认。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 61414,
+        "end": 61493,
+        "line": 429,
+        "key": "/source_d23992b526d4465095724371",
+        "keyStart": 61437,
+        "keyEnd": 61471,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 61473,
+        "legacyEnd": 61492,
+        "legacySource": "候选已保存，请查看准确内容后确认。",
+        "legacyText": "候选已保存，请查看准确内容后确认。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 62344,
+        "end": 62417,
+        "line": 430,
+        "key": "/source_7f19cff119133f3d23ad13f5",
+        "keyStart": 62367,
+        "keyEnd": 62401,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 62403,
+        "legacyEnd": 62416,
+        "legacySource": "该准确版本已确认采用。",
+        "legacyText": "该准确版本已确认采用。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 63134,
+        "end": 63210,
+        "line": 433,
+        "key": "/source_4300f2ab48dcdde62c399deb",
+        "keyStart": 63157,
+        "keyEnd": 63191,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 63193,
+        "legacyEnd": 63209,
+        "legacySource": "新预览已冻结，可以开始试玩。",
+        "legacyText": "新预览已冻结，可以开始试玩。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 63233,
+        "end": 63338,
+        "line": 433,
+        "key": "/source_cc993bd44e6a3c51cff9bbd0",
+        "keyStart": 63256,
+        "keyEnd": 63290,
+        "parameterNames": [
+          "p0"
+        ],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 63292,
+        "legacyEnd": 63317,
+        "legacySource": "当前组装状态：{p0}",
+        "legacyText": "当前组装状态：{p0}"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 63742,
+        "end": 63844,
+        "line": 435,
+        "key": "/source_4009ac117b1cfbda2bbe63dd",
+        "keyStart": 63765,
+        "keyEnd": 63799,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 63801,
+        "legacyEnd": 63843,
+        "legacySource": "导入声音完成记录已在当前作品复验；原音频和预览保持，没有调用模型或授予新的采用。",
+        "legacyText": "导入声音完成记录已在当前作品复验；原音频和预览保持，没有调用模型或授予新的采用。"
+      },
+      {
+        "path": "src/components/avg/AssemblyWorkbench.tsx",
+        "start": 64212,
+        "end": 64318,
+        "line": 438,
+        "key": "/source_13f2c087b4b942efaac2eb3a",
+        "keyStart": 64235,
+        "keyEnd": 64269,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 64271,
+        "legacyEnd": 64317,
+        "legacySource": "导入视觉完成记录已在当前作品复验；原图片、加工图和版本保持，没有调用模型或授予新的采用。",
+        "legacyText": "导入视觉完成记录已在当前作品复验；原图片、加工图和版本保持，没有调用模型或授予新的采用。"
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+        "start": 2686,
+        "end": 2767,
+        "line": 38,
+        "key": "/source_e2a785e9c8d0a971812108d6",
+        "keyStart": 2709,
+        "keyEnd": 2743,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 2745,
+        "legacyEnd": 2766,
+        "legacySource": "浏览器暂不能保存设置，请检查存储权限。",
+        "legacyText": "浏览器暂不能保存设置，请检查存储权限。"
+      },
+      {
+        "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+        "start": 3450,
+        "end": 3531,
+        "line": 42,
+        "key": "/source_e2a785e9c8d0a971812108d6",
+        "keyStart": 3473,
+        "keyEnd": 3507,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 3509,
+        "legacyEnd": 3530,
+        "legacySource": "浏览器暂不能保存设置，请检查存储权限。",
+        "legacyText": "浏览器暂不能保存设置，请检查存储权限。"
+      },
+      {
+        "path": "src/components/avg/CharacterFamilyPanel.tsx",
+        "start": 19642,
+        "end": 19745,
+        "line": 142,
+        "key": "/source_6a4d19b81f0f8ffe5e9d24b3",
+        "keyStart": 19664,
+        "keyEnd": 19698,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 19700,
+        "legacyEnd": 19744,
+        "legacySource": "人物家族需求与准确授权已保存；到制作页核对方案并开始后，再逐张生成、选用与确认演出。",
+        "legacyText": "人物家族需求与准确授权已保存；到制作页核对方案并开始后，再逐张生成、选用与确认演出。"
+      },
+      {
+        "path": "src/components/avg/HistoricalImagePanel.tsx",
+        "start": 5478,
+        "end": 5577,
+        "line": 68,
+        "key": "/source_0889f93d256445c1eff49916",
+        "keyStart": 5501,
+        "keyEnd": 5535,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 5537,
+        "legacyEnd": 5576,
+        "legacySource": "已保存原图沿用方案；到制作页核对并明确开始，本版仍需评审、选图和演出确认。",
+        "legacyText": "已保存原图沿用方案；到制作页核对并明确开始，本版仍需评审、选图和演出确认。"
+      },
+      {
+        "path": "src/components/avg/HistoricalImagePanelV5.tsx",
+        "start": 5606,
+        "end": 5726,
+        "line": 62,
+        "key": "/source_83f786e3d845bd8c44f4279b",
+        "keyStart": 5628,
+        "keyEnd": 5662,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 5664,
+        "legacyEnd": 5725,
+        "legacySource": "已保存 V5 原图沿用方案；明确开始后会先核对新编译需求，再执行零图片请求的本地复验/加工。本版本仍需独立评审和选用。",
+        "legacyText": "已保存 V5 原图沿用方案；明确开始后会先核对新编译需求，再执行零图片请求的本地复验/加工。本版本仍需独立评审和选用。"
+      },
+      {
+        "path": "src/components/avg/ImageProcessingPlanPanel.tsx",
+        "start": 7244,
+        "end": 7343,
+        "line": 74,
+        "key": "/source_cc444db3b5a7d5094d459d75",
+        "keyStart": 7266,
+        "keyEnd": 7300,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 7302,
+        "legacyEnd": 7342,
+        "legacySource": "加工配方已保存到尚未开始的专业制作方案；尚未执行或采用，历史原图与请求保留。",
+        "legacyText": "加工配方已保存到尚未开始的专业制作方案；尚未执行或采用，历史原图与请求保留。"
+      },
+      {
+        "path": "src/components/avg/ImageProcessingPlanPanel.tsx",
+        "start": 7346,
+        "end": 7442,
+        "line": 74,
+        "key": "/source_0530d3056b6e0b3095e22473",
+        "keyStart": 7368,
+        "keyEnd": 7402,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 7404,
+        "legacyEnd": 7441,
+        "legacySource": "加工配方已保存为下次制作方案草稿；尚未执行或采用，历史原图与请求保留。",
+        "legacyText": "加工配方已保存为下次制作方案草稿；尚未执行或采用，历史原图与请求保留。"
+      },
+      {
+        "path": "src/components/avg/MediaProductionPanel.tsx",
+        "start": 26856,
+        "end": 26955,
+        "line": 230,
+        "key": "/source_5b38a623aabf356f92cc4c01",
+        "keyStart": 26879,
+        "keyEnd": 26913,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 26915,
+        "legacyEnd": 26954,
+        "legacySource": "参考图已解码并保留在当前作品，尚未加入演出。请逐项授权本次外发与衍生使用。",
+        "legacyText": "参考图已解码并保留在当前作品，尚未加入演出。请逐项授权本次外发与衍生使用。"
+      },
+      {
+        "path": "src/components/avg/MediaProductionPanel.tsx",
+        "start": 36968,
+        "end": 37076,
+        "line": 273,
+        "key": "/source_5f4e7a9631cd86e537f70433",
+        "keyStart": 36991,
+        "keyEnd": 37025,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 37027,
+        "legacyEnd": 37075,
+        "legacySource": "已在编辑草稿中保留准确旧图并结束本批需求；新版本仍需核对方案与确认演出，旧图和调用账单保留。",
+        "legacyText": "已在编辑草稿中保留准确旧图并结束本批需求；新版本仍需核对方案与确认演出，旧图和调用账单保留。"
+      },
+      {
+        "path": "src/components/avg/MediaProductionPanel.tsx",
+        "start": 39205,
+        "end": 39314,
+        "line": 287,
+        "key": "/source_2436ea241cd371a7d527a856",
+        "keyStart": 39228,
+        "keyEnd": 39262,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 39264,
+        "legacyEnd": 39313,
+        "legacySource": "已保留准确专业演出图并准备零生成调用的新方案；请到制作页核对并明确开始，当前演出仍需重新确认。",
+        "legacyText": "已保留准确专业演出图并准备零生成调用的新方案；请到制作页核对并明确开始，当前演出仍需重新确认。"
+      },
+      {
+        "path": "src/components/avg/MediaProductionPanel.tsx",
+        "start": 45995,
+        "end": 46085,
+        "line": 315,
+        "key": "/source_8f912568cab9b8a141ca64a4",
+        "keyStart": 46018,
+        "keyEnd": 46052,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 46054,
+        "legacyEnd": 46084,
+        "legacySource": "已选图片已配置到演出草稿，请到制作页查看并确认演出候选。",
+        "legacyText": "已选图片已配置到演出草稿，请到制作页查看并确认演出候选。"
+      },
+      {
+        "path": "src/components/avg/MediaRecoveryPanel.tsx",
+        "start": 5330,
+        "end": 5429,
+        "line": 45,
+        "key": "/source_6b7fa5a74bace43df91b691a",
+        "keyStart": 5352,
+        "keyEnd": 5386,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 5388,
+        "legacyEnd": 5428,
+        "legacySource": "图片恢复方案已保存，尚未开始。请到制作页核对保留/重做清单并明确开始新版本。",
+        "legacyText": "图片恢复方案已保存，尚未开始。请到制作页核对保留/重做清单并明确开始新版本。"
+      },
+      {
+        "path": "src/components/avg/SoundLocalRepairPanel.tsx",
+        "start": 6353,
+        "end": 6446,
+        "line": 71,
+        "key": "/source_3162594583a363e5ac19d2f1",
+        "keyStart": 6375,
+        "keyEnd": 6409,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 6411,
+        "legacyEnd": 6445,
+        "legacySource": "单项声音返修要求已撤销，原音频和旧结果保留。请重新核对制作方案。",
+        "legacyText": "单项声音返修要求已撤销，原音频和旧结果保留。请重新核对制作方案。"
+      },
+      {
+        "path": "src/components/avg/SoundLocalRepairPanel.tsx",
+        "start": 12567,
+        "end": 12665,
+        "line": 120,
+        "key": "/source_5794286f6d55bdf9298c0c93",
+        "keyStart": 12589,
+        "keyEnd": 12623,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 12625,
+        "legacyEnd": 12664,
+        "legacySource": "单项声音返修要求已保存，没有生成或修改音频。请到制作页核对方案后明确开始。",
+        "legacyText": "单项声音返修要求已保存，没有生成或修改音频。请到制作页核对方案后明确开始。"
+      },
+      {
+        "path": "src/components/avg/SoundProcessingDraftPanel.tsx",
+        "start": 6666,
+        "end": 6752,
+        "line": 86,
+        "key": "/source_57c6f387edfac10fec5b305e",
+        "keyStart": 6688,
+        "keyEnd": 6722,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 6724,
+        "legacyEnd": 6751,
+        "legacySource": "声音音量调整要求已保存；准备制作方案时会一并核对。",
+        "legacyText": "声音音量调整要求已保存；准备制作方案时会一并核对。"
+      },
+      {
+        "path": "src/components/avg/SoundProductionPanel.tsx",
+        "start": 8741,
+        "end": 8838,
+        "line": 79,
+        "key": "/source_88977a7a5c2bae80dcc8781e",
+        "keyStart": 8763,
+        "keyEnd": 8797,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 8799,
+        "legacyEnd": 8837,
+        "legacySource": "已采用声音已配置到准确台词触发拍和通道；请另行确认演出，再生成联合预览。",
+        "legacyText": "已采用声音已配置到准确台词触发拍和通道；请另行确认演出，再生成联合预览。"
+      },
+      {
+        "path": "src/components/avg/SoundProductionPanel.tsx",
+        "start": 9273,
+        "end": 9363,
+        "line": 82,
+        "key": "/source_5f0fbb84606f27e4c0d26917",
+        "keyStart": 9295,
+        "keyEnd": 9329,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 9331,
+        "legacyEnd": 9362,
+        "legacySource": "本批声音制作已明确停止，原响应、音频和费用/失败记录保留。",
+        "legacyText": "本批声音制作已明确停止，原响应、音频和费用/失败记录保留。"
+      },
+      {
+        "path": "src/components/avg/SoundRequirementsPanel.tsx",
+        "start": 12227,
+        "end": 12311,
+        "line": 111,
+        "key": "/source_8d09002967840be14d1747df",
+        "keyStart": 12249,
+        "keyEnd": 12283,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 12285,
+        "legacyEnd": 12310,
+        "legacySource": "声音用途与准确位置已保存，可在刷新后继续核对。",
+        "legacyText": "声音用途与准确位置已保存，可在刷新后继续核对。"
+      },
+      {
+        "path": "src/components/avg/SoundRequirementsPanel.tsx",
+        "start": 12904,
+        "end": 12989,
+        "line": 118,
+        "key": "/source_89fcd7964795c867ee8c209f",
+        "keyStart": 12926,
+        "keyEnd": 12960,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 12962,
+        "legacyEnd": 12988,
+        "legacySource": "未进入演出的声音需求已清除，原始产物与记录保留。",
+        "legacyText": "未进入演出的声音需求已清除，原始产物与记录保留。"
+      },
+      {
+        "path": "src/components/avg/SoundRequirementsPanel.tsx",
+        "start": 13324,
+        "end": 13408,
+        "line": 121,
+        "key": "/source_0e4abee596c7d3b1284db54e",
+        "keyStart": 13346,
+        "keyEnd": 13380,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 13382,
+        "legacyEnd": 13407,
+        "legacySource": "声音制作方案已保存，请到制作页核对后明确开始。",
+        "legacyText": "声音制作方案已保存，请到制作页核对后明确开始。"
+      },
+      {
+        "path": "src/components/avg/VisualImageRoutePanel.tsx",
+        "start": 2900,
+        "end": 2984,
+        "line": 32,
+        "key": "/source_8f11365769805b2a7b202873",
+        "keyStart": 2922,
+        "keyEnd": 2956,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 2958,
+        "legacyEnd": 2983,
+        "legacySource": "图片模型与当前配置已核对并保存；方案尚未开始。",
+        "legacyText": "图片模型与当前配置已核对并保存；方案尚未开始。"
+      },
+      {
+        "path": "src/components/avg/VisualPlanningPanel.tsx",
+        "start": 11845,
+        "end": 11930,
+        "line": 89,
+        "key": "/source_ab9391acc35cc482344d4ce2",
+        "keyStart": 11867,
+        "keyEnd": 11901,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 11903,
+        "legacyEnd": 11929,
+        "legacySource": "方案已保存为待确认版本；尚未采用或发送图片请求。",
+        "legacyText": "方案已保存为待确认版本；尚未采用或发送图片请求。"
+      },
+      {
+        "path": "src/components/avg/VisualPlanningPanel.tsx",
+        "start": 12477,
+        "end": 12557,
+        "line": 90,
+        "key": "/source_abc26ecb93eeeb773db776bf",
+        "keyStart": 12499,
+        "keyEnd": 12533,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 12535,
+        "legacyEnd": 12556,
+        "legacySource": "该准确方案已采用；下一步仍需明确执行。",
+        "legacyText": "该准确方案已采用；下一步仍需明确执行。"
+      },
+      {
+        "path": "src/components/avg/VisualPlanningPanel.tsx",
+        "start": 13193,
+        "end": 13287,
+        "line": 91,
+        "key": "/source_69e52f7d1111a373fab22d86",
+        "keyStart": 13215,
+        "keyEnd": 13249,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 13251,
+        "legacyEnd": 13286,
+        "legacySource": "已记录退回依据并停止本批；原方案、账单和图片均保留，不会自动重发。",
+        "legacyText": "已记录退回依据并停止本批；原方案、账单和图片均保留，不会自动重发。"
+      },
+      {
+        "path": "src/components/avg/VisualPlanningPanel.tsx",
+        "start": 21408,
+        "end": 21497,
+        "line": 148,
+        "key": "/source_c76923490215d69c4e12d0bc",
+        "keyStart": 21430,
+        "keyEnd": 21464,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 21466,
+        "legacyEnd": 21496,
+        "legacySource": "新版本方案已准备，未发送请求；请到制作页核对并明确开始。",
+        "legacyText": "新版本方案已准备，未发送请求；请到制作页核对并明确开始。"
+      },
+      {
+        "path": "src/components/avg/VisualProposalReusePanel.tsx",
+        "start": 9177,
+        "end": 9266,
+        "line": 87,
+        "key": "/source_7db060ee81e9987d9d81c3c5",
+        "keyStart": 9199,
+        "keyEnd": 9233,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 9235,
+        "legacyEnd": 9265,
+        "legacySource": "复用来源与新版本预算已保存，尚未开始；请核对后明确开始。",
+        "legacyText": "复用来源与新版本预算已保存，尚未开始；请核对后明确开始。"
+      },
+      {
+        "path": "src/components/avg/VisualProposalReusePanelV5.tsx",
+        "start": 7921,
+        "end": 8006,
+        "line": 77,
+        "key": "/source_82598e193fa1e4431a13b473",
+        "keyStart": 7943,
+        "keyEnd": 7977,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 7979,
+        "legacyEnd": 8005,
+        "legacySource": "V5 历史方案来源与预算已保存；尚未开始新制作。",
+        "legacyText": "V5 历史方案来源与预算已保存；尚未开始新制作。"
+      },
+      {
+        "path": "src/components/avg/VoiceLocalRepairPanel.tsx",
+        "start": 3725,
+        "end": 3816,
+        "line": 46,
+        "key": "/source_d8cfdd78bc6ca0bc6dcf572a",
+        "keyStart": 3747,
+        "keyEnd": 3781,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 3783,
+        "legacyEnd": 3815,
+        "legacySource": "本地返修草稿已撤销，原音频和旧结果保留。请重新核对制作方案。",
+        "legacyText": "本地返修草稿已撤销，原音频和旧结果保留。请重新核对制作方案。"
+      },
+      {
+        "path": "src/components/avg/VoiceLocalRepairPanel.tsx",
+        "start": 8470,
+        "end": 8567,
+        "line": 84,
+        "key": "/source_004596aae6e7c3936fc78f6f",
+        "keyStart": 8492,
+        "keyEnd": 8526,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 8528,
+        "legacyEnd": 8566,
+        "legacySource": "单句音量返修要求已保存，没有调用配音模型。请到制作页核对方案后明确开始。",
+        "legacyText": "单句音量返修要求已保存，没有调用配音模型。请到制作页核对方案后明确开始。"
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "start": 7403,
+        "end": 7496,
+        "line": 89,
+        "key": "/source_b1d73a7d413afd37529cd22b",
+        "keyStart": 7425,
+        "keyEnd": 7459,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 7461,
+        "legacyEnd": 7495,
+        "legacySource": "准确配音需求已保存，没有调用服务。请核对制作方案后另行明确开始。",
+        "legacyText": "准确配音需求已保存，没有调用服务。请核对制作方案后另行明确开始。"
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "start": 16757,
+        "end": 16841,
+        "line": 148,
+        "key": "/source_186c25b861989756791d06ab",
+        "keyStart": 16779,
+        "keyEnd": 16813,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 16815,
+        "legacyEnd": 16840,
+        "legacySource": "未使用的配音批次已移除，原制作和费用记录保留。",
+        "legacyText": "未使用的配音批次已移除，原制作和费用记录保留。"
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "start": 22147,
+        "end": 22241,
+        "line": 207,
+        "key": "/source_303ee985c728a194a0396232",
+        "keyStart": 22169,
+        "keyEnd": 22203,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 22205,
+        "legacyEnd": 22240,
+        "legacySource": "音量调整要求已保存，原音频保留。请重新核对制作方案后另行明确开始。",
+        "legacyText": "音量调整要求已保存，原音频保留。请重新核对制作方案后另行明确开始。"
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "start": 23483,
+        "end": 23592,
+        "line": 223,
+        "key": "/source_f3bf3c6e4fa9f13cb1e17e9e",
+        "keyStart": 23505,
+        "keyEnd": 23539,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 23541,
+        "legacyEnd": 23591,
+        "legacySource": "已保留准确已采用配音并结束本批需求；后续版本仍需核对原句和演出并确认采用，旧音频及调用账单保留。",
+        "legacyText": "已保留准确已采用配音并结束本批需求；后续版本仍需核对原句和演出并确认采用，旧音频及调用账单保留。"
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "start": 26532,
+        "end": 26628,
+        "line": 242,
+        "key": "/source_77d2d4a5f2bcdc9387a184b0",
+        "keyStart": 26554,
+        "keyEnd": 26588,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 26590,
+        "legacyEnd": 26627,
+        "legacySource": "已采用配音已配置到准确句子。请回到制作页另外确认演出，再生成联合预览。",
+        "legacyText": "已采用配音已配置到准确句子。请回到制作页另外确认演出，再生成联合预览。"
+      },
+      {
+        "path": "src/components/avg/VoiceProductionPanel.tsx",
+        "start": 27008,
+        "end": 27106,
+        "line": 246,
+        "key": "/source_7efe6760083f7f019728bc33",
+        "keyStart": 27030,
+        "keyEnd": 27064,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 27066,
+        "legacyEnd": 27105,
+        "legacySource": "本批已明确停止，原始结果和调用记录保留。请核对保留/重录清单后准备新版本。",
+        "legacyText": "本批已明确停止，原始结果和调用记录保留。请核对保留/重录清单后准备新版本。"
+      },
+      {
+        "path": "src/components/avg/VoiceRecoveryPanel.tsx",
+        "start": 12788,
+        "end": 12880,
+        "line": 126,
+        "key": "/source_56741126ef082ae0a561d9bd",
+        "keyStart": 12810,
+        "keyEnd": 12844,
+        "parameterNames": [],
+        "kind": "project-copy-value",
+        "binding": "bound-table-lookup",
+        "legacyStart": 12846,
+        "legacyEnd": 12879,
+        "legacySource": "图音恢复方案已保存，尚未开始。请到制作页核对并明确开始新版本。",
+        "legacyText": "图音恢复方案已保存，尚未开始。请到制作页核对并明确开始新版本。"
+      }
+    ],
+    "masterChanged": false,
+    "wholeProjectAccepted": false
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "f32414c29075590a263a3c6989046a5c7e7dc4a88c3abd090ea34da8d06164c5",
+    "rows": 77687,
+    "changedCells": 0
+  },
+  "runtime": {
+    "appKeys": 54615,
+    "playerKeys": 30237,
+    "changedFiles": [],
+    "nativeChangedCells": 0
+  },
+  "checks": {
+    "distinctVitest": 15,
+    "affectedParentPanelGuardAndShared": 12,
+    "englishStartCompatibilityAndRejection": 3,
+    "newActualEnglishToGermanCompletedFeedback": 1,
+    "nodeGeneratorDistinct": 7,
+    "nodeAffectedRoute": 1,
+    "pureSixLocaleResourceReads": 336,
+    "preservedBusinessServiceCalls": 220,
+    "appAndAffectedTestTypeErrors": 0,
+    "lintWarnings": 0,
+    "realModelCalls": 0,
+    "externalRequests": 0,
+    "foregroundWindows": 0
+  },
+  "toolSources": [
+    {
+      "path": "scripts/i18n/bind-project-error-states.mjs",
+      "sha256": "2871d7e630c8cd4d336fc2cfa54514476ed38aaf6b7e74e7f3dce9589af4df13"
+    },
+    {
+      "path": "scripts/i18n/bind-project-error-states.test.mjs",
+      "sha256": "51e00871e4ceb358648409cdc9d0e1145ebba4c9f2749a2b6132fb4da066582f"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.mjs",
+      "sha256": "5a50a81a3831daef79975a7e7cd2dcb8b65e92aeafbd07feb30081f4bf64a4da"
+    },
+    {
+      "path": "scripts/quality/check-merge-scope.test.mjs",
+      "sha256": "2c9724de1d32384a0a44576dd9b11772998b15926284c933186588c1197c0b76"
+    },
+    {
+      "path": "tests/regression/R-AVG-04A22-workbench-progress-read.test.tsx",
+      "sha256": "e97762604b2c110e06f7c9f5ccedd91a8d170efef23dc4d33abd254075783261"
+    }
+  ],
+  "acceptedLogs": [
+    {
+      "name": "ui-tests.log",
+      "sha256": "f50dabde4e20d8ef51f9e9db9e0a0b4dcca776a94dd9944347c520e8a21d8db0"
+    },
+    {
+      "name": "shared-message-test-accepted.log",
+      "sha256": "ad10378043d73cc10cec07937d3ae3829bbb696aa756ef4e7718bd6f33e25be5"
+    },
+    {
+      "name": "start-contract-tests.log",
+      "sha256": "a823dcf97150d54ee1022b99f2e43f17ee154e62750a0418d68a2389d60bdd1b"
+    },
+    {
+      "name": "types.json",
+      "sha256": "fdffdc4cbf26093f4951d69dd35dbfeb676c2fcc760e06f49ba0f013fc36ee04"
+    },
+    {
+      "name": "projection.log",
+      "sha256": "1994d22217394a6b6a58e7800b532c6f28b568d29896084d4ab78b42660bc6a1"
+    }
+  ],
+  "correctedFindings": [
+    "Two new generator fixtures initially used an incorrect relative import or omitted the generated master rows for idempotence; the fixture path and complete table were corrected, then only those two cases were rerun.",
+    "The unchanged shared message-state test exceeded its existing five-second local timeout during the first parallel run; it passed alone with one worker and the same timeout. The eleven passed cases were reused; initial timeout evidence is retained."
+  ],
+  "scopeLimits": [
+    "Only exact project-fixed notices and known project-error identities are localized. Unknown caller diagnostics and authored parameters stay verbatim; no input-language detection or output-language mandate.",
+    "Callbacks require explicit opt-in after graph review, the actual imported ProjectUiMessage type, display-only root state and unrebound component-prop bindings.",
+    "The full census remains the declared earlier working-copy snapshot; sourceDelta tracks these 19 files only.",
+    "Whole-project source roles, other copy and complete instructions, client/player/media/rule coverage and the final source gate remain incomplete."
+  ],
+  "wholeProjectAccepted": false
+}

@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -9,7 +11,7 @@ import MediaAssetPreview from './MediaAssetPreview'
 type View=Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
 type Options=Awaited<ReturnType<typeof readAvgImageRecoveryOptionsV1>>
 export default function MediaRecoveryPanel({scope,view,disabled,visible,onAction,onReload,onNotice}:{scope:WorkspaceScope;view:View;disabled:boolean;visible:boolean;
-  onAction:(action:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:string)=>void}){
+  onAction:(action:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(notice:SfNoticeMessage)=>void}){
   const sfProjectCopy = useSfProjectCopy()
 
   const build=view.details?.build,productionId=view.details?.production.id
@@ -40,7 +42,7 @@ export default function MediaRecoveryPanel({scope,view,disabled,visible,onAction
     <button className="lf-action" disabled={disabled||!avgMediaProductionEnabledV2()||!options||!selected.length||!reviewed||rerun.some(r=>!!r.retryBlocker)} onClick={()=>void onAction(async()=>{
       await prepareAvgImageRecoveryBriefV1({scope,productionId,expectedDraftRevision:view.draft.revision,expectedBuildId:options!.buildId,expectedBuildRevision:options!.buildRevision,
         retainedRequirementKeys:selected,declaration:'作者已查看并明确保留所选原图；未保留项在新版本明确开始后至多一次请求；原账单和未知费用记录保留，不代表商业艺术验收'})
-      await onReload();onNotice('图片恢复方案已保存，尚未开始。请到制作页核对保留/重做清单并明确开始新版本。')
+      await onReload();onNotice(new SfProjectCopyText("/source_6b7fa5a74bace43df91b691a", '图片恢复方案已保存，尚未开始。请到制作页核对保留/重做清单并明确开始新版本。'))
     })}><SfProjectMessage id="/source_4f94d731fc4d3040d4f0d02f" /></button>
   </section>
 }

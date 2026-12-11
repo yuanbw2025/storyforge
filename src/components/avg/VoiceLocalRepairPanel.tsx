@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
@@ -13,7 +15,7 @@ import { AVG_AUDIO_GAIN_MIN_MILLI_DB_V1, AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 } from '
 type Props = {
   scope: WorkspaceScope; workspace: AvgAuthorWorkspaceV1; view: Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
   disabled: boolean; onPending: (value: boolean) => void; onAction: (task: () => Promise<void>) => Promise<void>
-  onReload: () => Promise<void>; onNotice: (value: string) => void
+  onReload: () => Promise<void>; onNotice: (value: SfNoticeMessage) => void
 }
 
 export default function VoiceLocalRepairPanel({ scope, workspace, view, disabled, onPending, onAction, onReload, onNotice }: Props) {
@@ -41,7 +43,7 @@ export default function VoiceLocalRepairPanel({ scope, workspace, view, disabled
     <p><SfProjectMessage id="/source_73f7dd4174017ac031e8f901" /></p>
     <button type="button" className="lf-action" disabled={disabled} onClick={() => void onAction(async () => {
       await clearAvgVoiceLocalRepairDraftV2({ scope, expectedDraftRevision: view.draft.revision }); await onReload()
-      onNotice('本地返修草稿已撤销，原音频和旧结果保留。请重新核对制作方案。')
+      onNotice(new SfProjectCopyText("/source_d8cfdd78bc6ca0bc6dcf572a", '本地返修草稿已撤销，原音频和旧结果保留。请重新核对制作方案。'))
     })}><SfProjectMessage id="/source_b20a4380c4ade72f41d71b8c" /></button>
   </section>
   if (!parent?.previewHash || workspace.voiceProduction || workspace.mediaBatch || workspace.soundProduction
@@ -79,7 +81,7 @@ export default function VoiceLocalRepairPanel({ scope, workspace, view, disabled
         await saveAvgVoiceLocalRepairDraftV2({ scope, expectedDraftRevision: view.draft.revision, expectedBuildId: parent.id!,
           expectedBuildRevision: parent.stateRevision, expectedPreviewHash: parent.previewHash, assetKey,
           recipe: advanced ?? original })
-        await onReload(); onNotice('单句音量返修要求已保存，没有调用配音模型。请到制作页核对方案后明确开始。')
+        await onReload(); onNotice(new SfProjectCopyText("/source_004596aae6e7c3936fc78f6f", '单句音量返修要求已保存，没有调用配音模型。请到制作页核对方案后明确开始。'))
       })}><SfProjectMessage id="/source_5c94ae36f90a9af508a3620c" /></button>
       {!!assetKey && <button type="button" className="lf-action" onClick={() => { setAssetKey(''); setDeclaration(''); setLimitPeaks(false); setSampleRatePolicy('preserve'); setTargetSampleRateHz('48000') }}><SfProjectMessage id="/source_ff19e8b5e1d3eafb3728d401" /></button>}
     </fieldset>

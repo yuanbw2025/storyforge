@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText2 } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -19,7 +21,7 @@ type Snapshot=Awaited<ReturnType<typeof readAvgHistoricalImageCandidatesV4>>
  * unstarted Brief; current production, review and adoption are separate. */
 export default function HistoricalImagePanel({scope,view,disabled=false,onAction,onReload,onNotice,onPending}:{
   scope:WorkspaceScope;view:View;disabled?:boolean;onAction?:(task:()=>Promise<void>)=>Promise<void>;
-  onReload?:()=>Promise<void>;onNotice?:(notice:string)=>void;onPending?:(value:boolean)=>void
+  onReload?:()=>Promise<void>;onNotice?:(notice:SfNoticeMessage)=>void;onPending?:(value:boolean)=>void
 }){
  const sfDisplayCopy=useSfDisplayCopy()
 
@@ -63,7 +65,7 @@ export default function HistoricalImagePanel({scope,view,disabled=false,onAction
     await prepareAvgVisualRawReuseV4({scope,productionId:details.production.id!,expectedBriefHash:details.brief!.briefHash,
       expectedDraftRevision:view.draft.revision,expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision,
       sources:[...selected].sort((a,b)=>a.requirementKey.localeCompare(b.requirementKey))})
-    await onReload!();onNotice?.('已保存原图沿用方案；到制作页核对并明确开始，本版仍需评审、选图和演出确认。')
+    await onReload!();onNotice?.(new SfProjectCopyText2("/source_0889f93d256445c1eff49916", '已保存原图沿用方案；到制作页核对并明确开始，本版仍需评审、选图和演出确认。'))
   })
   return <section className="avg-input-card" aria-label={sfProjectCopy.text("/source_8c71cbcac1d5eaf79ac9d15d")}><h5><SfProjectMessage id="/source_8c71cbcac1d5eaf79ac9d15d" /></h5>
     <p><SfProjectMessage id="/source_f00d3b9e59441e221f98b1e1" /></p>

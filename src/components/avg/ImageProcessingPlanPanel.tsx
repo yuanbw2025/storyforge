@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -31,7 +33,7 @@ function initial(requirements:Requirement[],plan:AvgImageProcessingPlan|undefine
 export default function ImageProcessingPlanPanel({scope,workspace,draftRevision,view,disabled,canEdit,onPending,onAction,onReload,onNotice}:{
   scope:WorkspaceScope;workspace:AvgAuthorWorkspaceV1;draftRevision:number;disabled:boolean;canEdit:boolean;onPending:(value:boolean)=>void;
   view?:Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>;
-  onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(message:string)=>void
+  onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(message:SfNoticeMessage)=>void
 }){
   const sfProjectCopy = useSfProjectCopy()
 
@@ -69,7 +71,7 @@ export default function ImageProcessingPlanPanel({scope,workspace,draftRevision,
       await (visual.version===5?prepareAvgVisualImageProcessingV5:prepareAvgVisualImageProcessingV4)({scope,productionId:details!.production.id!,expectedBriefHash:details!.brief!.briefHash,expectedDraftRevision:draftRevision,
         expectedBuild:details!.build?{id:details!.build.id!,revision:details!.build.stateRevision}:null,plan:next})
     }else await saveAvgImageProcessingDraftV1({scope,expectedDraftRevision:dirty?editDraftRevision:draftRevision,plan:next})
-    setDirty(false);await onReload();onNotice(visual?'加工配方已保存到尚未开始的专业制作方案；尚未执行或采用，历史原图与请求保留。':'加工配方已保存为下次制作方案草稿；尚未执行或采用，历史原图与请求保留。')
+    setDirty(false);await onReload();onNotice(visual ? new SfProjectCopyText("/source_cc444db3b5a7d5094d459d75", '加工配方已保存到尚未开始的专业制作方案；尚未执行或采用，历史原图与请求保留。') : new SfProjectCopyText("/source_0530d3056b6e0b3095e22473", '加工配方已保存为下次制作方案草稿；尚未执行或采用，历史原图与请求保留。'))
   })
   return <section aria-label={sfProjectCopy.text("/source_5ea765ad6f6871515cb8f864")} className="avg-processing-plan"><h5><SfProjectMessage id="/source_5ea765ad6f6871515cb8f864" /></h5>
     <p><SfProjectMessage id="/source_ef4ed565e6f08f917bcf678c" /></p>

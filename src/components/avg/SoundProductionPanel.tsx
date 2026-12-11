@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -14,7 +16,7 @@ import SoundReviewPanel from './SoundReviewPanel'
 type Props = { scope: WorkspaceScope; view: Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
   disabled: boolean; canAdopt: boolean; sourcesReady: boolean; declaration: string; visible: boolean; generating: boolean
   onPending: (value: boolean) => void; onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>
-  onGenerate: () => Promise<void>; onCancel: () => void; onNotice: (text: string) => void }
+  onGenerate: () => Promise<void>; onCancel: () => void; onNotice: (text: SfNoticeMessage) => void }
 function SoundCandidate({ onReviewPending, ...props }: Omit<ComponentProps<typeof SoundReviewPanel>, 'onPending'> & { onReviewPending: (key: string, value: boolean) => void }) {
   const key = props.raw.artifactKey
   const pending = useCallback((value: boolean) => onReviewPending(key, value), [onReviewPending, key])
@@ -74,10 +76,10 @@ export default function SoundProductionPanel({ scope, view, disabled, canAdopt, 
     </article> })}
     <button className="lf-action" disabled={disabled || planPending || reviewPending || generating || !canAdopt || !enabled || !allChoices || pendingBrief} onClick={() => void onAction(async () => {
       await configureAvgChosenSoundDraftV1({ scope, productionId, expectedDraftRevision: view.draft.revision }); await onReload()
-      onNotice('已采用声音已配置到准确台词触发拍和通道；请另行确认演出，再生成联合预览。')
+      onNotice(new SfProjectCopyText("/source_88977a7a5c2bae80dcc8781e", '已采用声音已配置到准确台词触发拍和通道；请另行确认演出，再生成联合预览。'))
     })}><SfProjectMessage id="/source_3e34adaa9ca528008a207865" /></button>
     {!build.previewHash && ['authorized', 'building', 'integrating'].includes(build.status) && <button className="lf-action" disabled={disabled || planPending || reviewPending || generating || pendingBrief} onClick={() => void onAction(async () => {
-      await stopProductProductionV1({ scope, production: details.production }); await onReload(); onNotice('本批声音制作已明确停止，原响应、音频和费用/失败记录保留。')
+      await stopProductProductionV1({ scope, production: details.production }); await onReload(); onNotice(new SfProjectCopyText("/source_5f0fbb84606f27e4c0d26917", '本批声音制作已明确停止，原响应、音频和费用/失败记录保留。'))
     })}><SfProjectMessage id="/source_b11da4edd0d0d047b7f8a484" /></button>}
     <details><summary><SfProjectMessage id="/source_3fd621fe13ce80e02f83b771" /></summary><pre>{JSON.stringify({ progress: view.soundProgress, usage: view.soundRecordedUsage, failure: build.failureJson }, null, 2)}</pre></details>
   </section>

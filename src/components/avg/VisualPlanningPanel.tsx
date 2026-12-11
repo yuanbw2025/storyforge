@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -35,7 +37,7 @@ function proposalProducerSettled(view:View,proposal:ProductBuildArtifactRecordV1
 
 function ProposalCard({scope,view,proposal,workspace,disabled,declaration,onAction,onReload,onNotice,onPending,onContinue,continueDisabled}: {
   scope:WorkspaceScope;view:View;proposal:ProductBuildArtifactRecordV1;workspace:AvgAuthorWorkspaceV1;disabled:boolean;declaration:string;
-  onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(text:string)=>void;onPending:(key:string,value:boolean)=>void
+  onAction:(task:()=>Promise<void>)=>Promise<void>;onReload:()=>Promise<void>;onNotice:(text:SfNoticeMessage)=>void;onPending:(key:string,value:boolean)=>void
   onContinue:()=>Promise<void>;continueDisabled:boolean
 }) {
   const sfProjectCopy3 = useSfProjectCopy2()
@@ -84,9 +86,9 @@ function ProposalCard({scope,view,proposal,workspace,disabled,declaration,onActi
           <p><SfProjectMessage id="/source_7f8d51fd88bb53b7acc1fb39" /></p>
         </fieldset>})}
       </>}
-      <button className="lf-action" disabled={!declaration.trim()} onClick={()=>void onAction(async()=>{await (view.details!.executionBrief!.avgVisualPlanning!.version===5?stageAvgVisualPlanningAuthorInputV5:stageAvgVisualPlanningAuthorInputV4)({...selection,payload:value,declaration});setChanged(false);await onReload();onNotice('方案已保存为待确认版本；尚未采用或发送图片请求。')})}><SfProjectMessage id="/source_f09c72033b6671d53663c99e" params={{p0: (label)}} /></button>
-      {pending&&<><label><SfProjectMessage id="/source_61941bea4f86376de9d280ed" params={{p0: (<input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/>)}} /></label><button className="lf-action" disabled={changed||!reviewed} onClick={()=>void onAction(async()=>{await confirmAvgWorkspaceInputV1({scope,productionId,artifactKey:key,candidateVersion:pending.version,candidateHash});setReason('');await onReload();onNotice('该准确方案已采用；下一步仍需明确执行。')})}><SfProjectMessage id="/source_b7fb659004937f96d4b69ddc" params={{p0: (label)}} /></button></>}
-      <label><SfProjectMessage id="/source_eaa3f281fd997aeb5082eeeb" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_34314dc5fbcd80fd60308a40")} value={reason} onChange={e=>setReason(e.target.value)}/>)}} /></label><button className="lf-action" disabled={!reason.trim()} onClick={()=>void onAction(async()=>{await (view.details!.executionBrief!.avgVisualPlanning!.version===5?refuseAvgVisualPlanningBatchV5:refuseAvgVisualPlanningBatchV4)({...selection,reason});setChanged(false);setReason('');await onReload();onNotice('已记录退回依据并停止本批；原方案、账单和图片均保留，不会自动重发。')})}><SfProjectMessage id="/source_9d34ad5a1ade3df7e302c9e6" /></button>
+      <button className="lf-action" disabled={!declaration.trim()} onClick={()=>void onAction(async()=>{await (view.details!.executionBrief!.avgVisualPlanning!.version===5?stageAvgVisualPlanningAuthorInputV5:stageAvgVisualPlanningAuthorInputV4)({...selection,payload:value,declaration});setChanged(false);await onReload();onNotice(new SfProjectCopyText("/source_ab9391acc35cc482344d4ce2", '方案已保存为待确认版本；尚未采用或发送图片请求。'))})}><SfProjectMessage id="/source_f09c72033b6671d53663c99e" params={{p0: (label)}} /></button>
+      {pending&&<><label><SfProjectMessage id="/source_61941bea4f86376de9d280ed" params={{p0: (<input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/>)}} /></label><button className="lf-action" disabled={changed||!reviewed} onClick={()=>void onAction(async()=>{await confirmAvgWorkspaceInputV1({scope,productionId,artifactKey:key,candidateVersion:pending.version,candidateHash});setReason('');await onReload();onNotice(new SfProjectCopyText("/source_abc26ecb93eeeb773db776bf", '该准确方案已采用；下一步仍需明确执行。'))})}><SfProjectMessage id="/source_b7fb659004937f96d4b69ddc" params={{p0: (label)}} /></button></>}
+      <label><SfProjectMessage id="/source_eaa3f281fd997aeb5082eeeb" params={{p0: (<textarea aria-label={sfProjectCopy.text("/source_34314dc5fbcd80fd60308a40")} value={reason} onChange={e=>setReason(e.target.value)}/>)}} /></label><button className="lf-action" disabled={!reason.trim()} onClick={()=>void onAction(async()=>{await (view.details!.executionBrief!.avgVisualPlanning!.version===5?refuseAvgVisualPlanningBatchV5:refuseAvgVisualPlanningBatchV4)({...selection,reason});setChanged(false);setReason('');await onReload();onNotice(new SfProjectCopyText("/source_69e52f7d1111a373fab22d86", '已记录退回依据并停止本批；原方案、账单和图片均保留，不会自动重发。'))})}><SfProjectMessage id="/source_9d34ad5a1ade3df7e302c9e6" /></button>
     </fieldset>
     {changed&&<button className="lf-action" disabled={disabled} onClick={()=>{setValue(structuredClone(original.payload));setChanged(false)}}><SfProjectMessage id="/source_6104106ea39306aca2f8d528" /></button>}
     {!!reason.trim()&&<button className="lf-action" disabled={disabled} onClick={()=>setReason('')}><SfProjectMessage id="/source_b5bc582fabc11883d1f477f3" /></button>}
@@ -96,7 +98,7 @@ function ProposalCard({scope,view,proposal,workspace,disabled,declaration,onActi
 export default function VisualPlanningPanel({scope,view,workspace,disabled,visible,activeBuild,sourcesReady,declaration,generating,onAction,onPrepare,onGenerate,onCancel,onReload,onNotice,onPending}: {
   scope:WorkspaceScope;view:View;workspace:AvgAuthorWorkspaceV1;disabled:boolean;visible:boolean;activeBuild:boolean;sourcesReady:boolean;declaration:string;generating:boolean;
   onAction:(task:()=>Promise<void>)=>Promise<void>;onPrepare:(value:AvgVisualPlanningDraftV4|AvgVisualPlanningDraftV5)=>Promise<void>;onGenerate:()=>Promise<void>;onCancel:()=>void;
-  onReload:()=>Promise<void>;onNotice:(text:string)=>void;onPending:(pending:boolean)=>void
+  onReload:()=>Promise<void>;onNotice:(text:SfNoticeMessage)=>void;onPending:(pending:boolean)=>void
 }) {
   const sfProjectCopy2 = useSfProjectCopy()
 
@@ -143,7 +145,7 @@ export default function VisualPlanningPanel({scope,view,workspace,disabled,visib
           <p><SfProjectMessage id="/source_2c4c49b4e6569420addd5caa" /></p>
           <button className="lf-action" disabled={disabled||edited||pendingCards||generating} onClick={()=>void onAction(async()=>{
             await (version===5?restartAvgVisualPlanningFromDraftV5:restartAvgVisualPlanningFromDraftV4)({scope,productionId:view.details!.production.id!,expectedBuildId:build.id!,expectedBuildRevision:build.stateRevision,expectedDraftRevision:view.draft.revision})
-            await onReload();onNotice('新版本方案已准备，未发送请求；请到制作页核对并明确开始。')
+            await onReload();onNotice(new SfProjectCopyText("/source_c76923490215d69c4e12d0bc", '新版本方案已准备，未发送请求；请到制作页核对并明确开始。'))
           })}><SfProjectMessage id="/source_fb694e79e3f8412f2da46c9e" /></button>
         </>}
       </>}

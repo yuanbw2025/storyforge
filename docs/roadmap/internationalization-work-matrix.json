@@ -12692,6 +12692,194 @@
         ]
       },
       "wholeProjectAccepted": false
+    },
+    {
+      "id": "feedback-message-completion-20261211",
+      "status": "verified-partial-integration",
+      "baseCommit": "389c5df0c",
+      "lifecycle": "product-development;ephemeral-UI-feedback-only",
+      "sourceFiles": 19,
+      "changedMessageValues": 55,
+      "fixedBindings": 58,
+      "resourceKeys": 56,
+      "typedCallbackFiles": 17,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "proof": "tests/fixtures/i18n/feedback-message-completion-20261211.json",
+      "checks": {
+        "distinctVitest": 15,
+        "affectedParentPanelGuardAndShared": 12,
+        "englishStartCompatibilityAndRejection": 3,
+        "newActualEnglishToGermanCompletedFeedback": 1,
+        "nodeGeneratorDistinct": 7,
+        "nodeAffectedRoute": 1,
+        "pureSixLocaleResourceReads": 336,
+        "preservedBusinessServiceCalls": 220,
+        "appAndAffectedTestTypeErrors": 0,
+        "lintWarnings": 0,
+        "realModelCalls": 0,
+        "externalRequests": 0,
+        "foregroundWindows": 0
+      },
+      "sourceDelta": {
+        "scope": "19 changed UI presentation files; full census remains declared earlier snapshot",
+        "files": [
+          {
+            "path": "src/components/avg/AssemblyWorkbench.tsx",
+            "sha256": "fdee928f22003ac7a9cef6bdd1f3ea2a71c2cab2da9fa172cd3307972ee94645",
+            "bound": 200,
+            "pendingRoles": 6,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/ttrpg/TtrpgNarrationListeningSettings.tsx",
+            "sha256": "dba2ca5c51355b200e41e8cb76f0ea988e5adf631975771f4b3eadfad8307c66",
+            "bound": 14,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/CharacterFamilyPanel.tsx",
+            "sha256": "f777329e035866ebab5d6108deea704456c00693d9aaa76b932bf23cf861c762",
+            "bound": 57,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/HistoricalImagePanel.tsx",
+            "sha256": "b7b9a7d0839d65edd72d9a2f6bf9ba00cffd115591fa1d69b0a4403ccd4c6cec",
+            "bound": 24,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/HistoricalImagePanelV5.tsx",
+            "sha256": "1a316512b929f5f6c7e529a44f5d008ca4a4bd0dbd54c09ad9b77a36d4fa3374",
+            "bound": 23,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/ImageProcessingPlanPanel.tsx",
+            "sha256": "8df4c419dc146973021bafd088598c4dd8e8d66a81e32270e837e0902091166f",
+            "bound": 64,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/MediaProductionPanel.tsx",
+            "sha256": "9ac70c99c528809d919094dae3aaed957bdd7803f530644e135d08b0bd1460f2",
+            "bound": 125,
+            "pendingRoles": 17,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/MediaRecoveryPanel.tsx",
+            "sha256": "5ac97f6a32adaa84fb9d0fd002ee4529cc07875555670efe79f80d567937050c",
+            "bound": 14,
+            "pendingRoles": 1,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/SoundLocalRepairPanel.tsx",
+            "sha256": "367a5e5b1b61dc7d1b00cc26a73914925c7e6b46ca918c8edb133f1f44386050",
+            "bound": 39,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/SoundProcessingDraftPanel.tsx",
+            "sha256": "bd24605654a2bb67a9c7521aa8f52334a61e37102617da496a45298e7281bf8b",
+            "bound": 26,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/SoundProductionPanel.tsx",
+            "sha256": "a0dd025d5d5ea34b2442577df934a4c0e29793b0f19d6b91ca872589a66b03e9",
+            "bound": 23,
+            "pendingRoles": 3,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/SoundRequirementsPanel.tsx",
+            "sha256": "ac781f926d3a6c159511feac965004ec5a15b9b82d5afee194ecac68c0d23856",
+            "bound": 44,
+            "pendingRoles": 1,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/VisualImageRoutePanel.tsx",
+            "sha256": "c6a09ee5babe588a2286cea086cae53e1ccc9a73330ffcdad20ddae029843ff8",
+            "bound": 10,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/VisualPlanningPanel.tsx",
+            "sha256": "8d11517e0c161b924ae1e15c1a9dd091ffa68982d03e527707dc48d72a185e8e",
+            "bound": 81,
+            "pendingRoles": 9,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/VisualProposalReusePanel.tsx",
+            "sha256": "7243e73c9af29c382e2ae0b40c2549be8e840dfc773439f1eb924ac636d00ef0",
+            "bound": 36,
+            "pendingRoles": 2,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/VisualProposalReusePanelV5.tsx",
+            "sha256": "cea6fa0e1b301a3de0c08b90f7a5f31ab02a0cae37b6b97ac02b72c4f0d689cc",
+            "bound": 30,
+            "pendingRoles": 2,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/VoiceLocalRepairPanel.tsx",
+            "sha256": "c07c8e1de9a5eae1b73391de48e60d303a32401b7d54ab00999b0b3378dfc0b3",
+            "bound": 23,
+            "pendingRoles": 0,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/VoiceProductionPanel.tsx",
+            "sha256": "aa2279c1d22968e06176c9c159c692c582c29df688db10f6544b509fcb7b6b38",
+            "bound": 66,
+            "pendingRoles": 6,
+            "uncollected": 0,
+            "parseErrors": 0
+          },
+          {
+            "path": "src/components/avg/VoiceRecoveryPanel.tsx",
+            "sha256": "2e298df7cd768d587ec07d414c86479a62dc74219443b60bcf6a2e572aeed557",
+            "bound": 29,
+            "pendingRoles": 1,
+            "uncollected": 0,
+            "parseErrors": 0
+          }
+        ],
+        "missingRows": []
+      },
+      "wholeProjectAccepted": false
     }
   ],
   "verificationPolicy": {
@@ -12846,7 +13034,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批总表不变，App 增加 24 个既有资源运行格；原格和播放器不变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,615/30,237 key、509,112 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
+    "translationStatus": "2026-12-11 当前：总表 77,687 行、466,122 格、六列缺译 0；本批总表、App/播放器及原生资源逐字不变。全仓来源索引已刷新为基线 17d296e02 上的工作副本内容散列快照：26,567 文件/归档成员、79,139 处文案、44,046 处直接读取、5,347 处文档、1,972 处模板原定义及 1,048 处原生元数据定义证明；5 份历史原件的 1,263 处文字按现行政策保留，五种外文入口明确提示中文原文。漏归表、缺译、未收集汉字片段及解析错误均为 0。25,463 个待审标记是来源角色队列，不是缺陷数或完成比例。App/播放器为 54,615/30,237 key、509,112 个运行格，原生 972 格保持。最终 62,556 来源行覆盖门、其它完整指令/默认内容、客户端/播放器、42 项媒资、874 个规则标记及整体验收仍未完成，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -14141,6 +14329,11 @@
     "latestReadonlyDisplayLists": {
       "id": "readonly-display-lists-20261211",
       "proof": "tests/fixtures/i18n/readonly-display-list-integration-20261211.json",
+      "status": "verified-partial-integration"
+    },
+    "latestFeedbackMessageCompletion": {
+      "id": "feedback-message-completion-20261211",
+      "proof": "tests/fixtures/i18n/feedback-message-completion-20261211.json",
       "status": "verified-partial-integration"
     }
   }

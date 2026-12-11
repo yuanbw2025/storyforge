@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -16,7 +18,7 @@ import { AVG_AUDIO_GAIN_MIN_MILLI_DB_V1, AVG_AUDIO_GAIN_MAX_MILLI_DB_V1 } from '
 type Props = {
   scope: WorkspaceScope; workspace: AvgAuthorWorkspaceV1; view: Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
   enabled?: boolean; disabled: boolean; canEdit: boolean; onPending: (value: boolean) => void
-  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (value: string) => void
+  onAction: (action: () => Promise<void>) => Promise<void>; onReload: () => Promise<void>; onNotice: (value: SfNoticeMessage) => void
 }
 type Target = Awaited<ReturnType<typeof readAvgAdoptedGeneratedSoundV1>>
 
@@ -66,7 +68,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
       <p>{started ? parent?.previewHash ? <SfProjectMessage2 id="/source_4b8bbefff8177e7b0bcfe7c1" /> : <SfProjectMessage2 id="/source_82591fbfd21eb6e2e3ff1cf3" /> : <SfProjectMessage2 id="/source_05f688f5b5bff5667ca51fd1" />}</p>
       <button type="button" className="lf-action" disabled={disabled || !canEdit || saving || configured || started} onClick={() => void action(async () => {
         await clearAvgSoundLocalRepairDraftV1({ scope, expectedDraftRevision: view.draft.revision }); await onReload()
-        onNotice('单项声音返修要求已撤销，原音频和旧结果保留。请重新核对制作方案。')
+        onNotice(new SfProjectCopyText("/source_3162594583a363e5ac19d2f1", '单项声音返修要求已撤销，原音频和旧结果保留。请重新核对制作方案。'))
       })}><SfProjectMessage id="/source_2485501c8881114b55005ef7" /></button>
       {error && <p role="alert">{error}</p>}
     </section>
@@ -115,7 +117,7 @@ const NAMES = { bgm: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), amb
             dynamics: limitPeaks ? { processor: 'linked-lookahead-peak-limit.v1', ceilingMilliDbfs: -1500, lookaheadMs: 3, releaseMs: 80 } : null } : undefined
         await saveAvgSoundLocalRepairDraftV1({ scope, expectedDraftRevision: view.draft.revision, expectedBuildId: parent.id!,
           expectedBuildRevision: parent.stateRevision, expectedPreviewHash: parent.previewHash, assetKey, recipe: advanced ?? original })
-        setAssetKey(''); await onReload(); onNotice('单项声音返修要求已保存，没有生成或修改音频。请到制作页核对方案后明确开始。')
+        setAssetKey(''); await onReload(); onNotice(new SfProjectCopyText("/source_5794286f6d55bdf9298c0c93", '单项声音返修要求已保存，没有生成或修改音频。请到制作页核对方案后明确开始。'))
       })}><SfProjectMessage id="/source_e93a1edee420d6bdcf29f8e4" /></button>
       {!!assetKey && <button type="button" className="lf-action" onClick={() => {
         setAssetKey(''); setGain('-3'); setDeclaration(''); setLimitPeaks(false); setSampleRatePolicy('preserve'); setTargetSampleRateHz('48000'); setError('')

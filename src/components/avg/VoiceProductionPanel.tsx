@@ -1,3 +1,5 @@
+import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
+import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -29,7 +31,7 @@ type PanelProps = {
   scope: WorkspaceScope; view: View; workspace: AvgAuthorWorkspaceV1; disabled: boolean; canEdit: boolean
   canAdopt: boolean; sourcesReady: boolean; declaration: string; visible: boolean; generating: boolean
   onPending: (pending: boolean) => void; onAction: (task: () => Promise<void>) => Promise<void>
-  onReload: () => Promise<void>; onGenerate: () => Promise<void>; onCancel: () => void; onNotice: (text: string) => void
+  onReload: () => Promise<void>; onGenerate: () => Promise<void>; onCancel: () => void; onNotice: (text: SfNoticeMessage) => void
 }
 
 function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending, onAction, onReload, onNotice }: Pick<PanelProps,
@@ -84,7 +86,7 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
         locale: 'zh-CN', endpointRouteHash: protocol.endpointRouteHash, capabilityHash,
         rights: { basis: 'provider-preset', declaration: r.rightsDeclaration, reference: r.rightsReference } })),
       lines: rows.map(({ voiceId: _voiceId, rightsDeclaration: _declaration, rightsReference: _reference, presetRevision: _revision, ...line }) => line) })
-    setPending(false); await onReload(); onNotice('准确配音需求已保存，没有调用服务。请核对制作方案后另行明确开始。')
+    setPending(false); await onReload(); onNotice(new SfProjectCopyText("/source_b1d73a7d413afd37529cd22b", '准确配音需求已保存，没有调用服务。请核对制作方案后另行明确开始。'))
   }
   return <section aria-label={sfProjectCopy.text("/source_6ddec71974a87d37b92ea7ec")}><h4><SfProjectMessage id="/source_c54e93eb64fec03b37c89be3" params={{p0: (<small><SfProjectMessage id="/source_5e42855db36df8e95a65b4c8" /></small>)}} /></h4>
     <p><SfProjectMessage id="/source_d1d4c768c7383b9d5800b2fa" /></p>
@@ -143,7 +145,7 @@ function VoiceBatchEditor({ scope, view, workspace, disabled, canEdit, onPending
       <p><SfProjectMessage id="/source_7fa0ededf0de9331d599bc2e" params={{p0: (workspace.presentation.reading ? getSfHelperCopy().text("/source_67d54f9c74b780b7c8b29102",{p0:(`${(workspace.presentation.reading.maximumVoiceWaitMs / 1000)}`)}) : getSfHelperCopy().text("/source_2003fe1d386f649a2c14087a"))}} /></p>
       <button className="lf-action" disabled={!pending || !rows.length || !model.trim()} onClick={() => void onAction(save)}><SfProjectMessage id="/source_015ba38a260ed249970ac601" /></button>
       {workspace.voiceProduction && <button className="lf-action" disabled={pending} onClick={() => void onAction(async () => {
-        await clearAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: view.draft.revision }); await onReload(); onNotice('未使用的配音批次已移除，原制作和费用记录保留。')
+        await clearAvgVoiceProductionDraftV1({ scope, expectedDraftRevision: view.draft.revision }); await onReload(); onNotice(new SfProjectCopyText("/source_186c25b861989756791d06ab", '未使用的配音批次已移除，原制作和费用记录保留。'))
       })}><SfProjectMessage id="/source_03ddafc8af175bf13c9c1670" params={{p0: (workspace.voiceProcessing ? getSfHelperCopy().text("/source_8bf33676f5f8d37af2410feb") : '')}} /></button>}
     </fieldset>
     {pending && <button className="lf-action" disabled={disabled} onClick={() => void onAction(async () => {
@@ -202,7 +204,7 @@ export default function VoiceProductionPanel(props: PanelProps) {
         await onAction(async () => {
           await saveAvgVoiceProcessingDraftV1({ scope, expectedDraftRevision: view.draft.revision, plan })
           await onReload(); saved = true
-          onNotice('音量调整要求已保存，原音频保留。请重新核对制作方案后另行明确开始。')
+          onNotice(new SfProjectCopyText("/source_303ee985c728a194a0396232", '音量调整要求已保存，原音频保留。请重新核对制作方案后另行明确开始。'))
         })
         return saved
       }} />}
@@ -218,7 +220,7 @@ export default function VoiceProductionPanel(props: PanelProps) {
           await keepAvgGeneratedVoiceStageDraftV1({ scope, productionId, expectedDraftRevision: view.draft.revision,
             expectedBuildId: view.details!.build!.id! })
           await onReload(); setDiscard(n => n + 1)
-          onNotice('已保留准确已采用配音并结束本批需求；后续版本仍需核对原句和演出并确认采用，旧音频及调用账单保留。')
+          onNotice(new SfProjectCopyText("/source_f3bf3c6e4fa9f13cb1e17e9e", '已保留准确已采用配音并结束本批需求；后续版本仍需核对原句和演出并确认采用，旧音频及调用账单保留。'))
         })}><SfProjectMessage id="/source_7d6db022388f213e348186d1" /></button>}
     {batch && productionId && !pendingBrief && <>
       <h4><SfProjectMessage id="/source_45b468a237c92f5890dd986d" /></h4><p><SfProjectMessage id="/source_7121cd66cef3592b54694bb0" params={{p0: (batch.requirements.length), p1: (outstanding.length), p2: (newRequests)}} /></p>
@@ -237,11 +239,11 @@ export default function VoiceProductionPanel(props: PanelProps) {
       </article> })}
       <button className="lf-action" disabled={disabled || inputPending || reviewPending || recoveryPending || !canAdopt || !allChoices} onClick={() => void onAction(async () => {
         await configureAvgChosenVoiceDraftV3({ scope, productionId, expectedDraftRevision: view.draft.revision }); await onReload()
-        onNotice('已采用配音已配置到准确句子。请回到制作页另外确认演出，再生成联合预览。')
+        onNotice(new SfProjectCopyText("/source_77d2d4a5f2bcdc9387a184b0", '已采用配音已配置到准确句子。请回到制作页另外确认演出，再生成联合预览。'))
       })}><SfProjectMessage id="/source_0a79c100bb3e3e15d05dd364" /></button>
       {canAdopt && <button className="lf-action" disabled={disabled || inputPending || reviewPending || recoveryPending || generating} onClick={() => void onAction(async () => {
         await stopProductProductionV1({ scope, production: view.details!.production }); await onReload()
-        onNotice('本批已明确停止，原始结果和调用记录保留。请核对保留/重录清单后准备新版本。')
+        onNotice(new SfProjectCopyText("/source_7efe6760083f7f019728bc33", '本批已明确停止，原始结果和调用记录保留。请核对保留/重录清单后准备新版本。'))
       })}><SfProjectMessage id="/source_e43f94582562644fd20c700c" /></button>}
     </>}
     {!workspace.voiceLocalRepair && <VoiceRecoveryPanel scope={scope} view={view} disabled={disabled || inputPending || reviewPending || generating} visible={visible}
