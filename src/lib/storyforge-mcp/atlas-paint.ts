@@ -196,10 +196,11 @@ export class McpAtlasPaintCandidates {
     return Boolean(entry && entry.expiresAt > Date.now())
   }
 
-  reject(input: CandidateIdentity) {
+  async reject(input: CandidateIdentity, record: (result: ReturnType<typeof describeMcpPaintCandidate>) => Promise<void>) {
     const candidate = this.get(input)
+    // The preview only exists in this window. Keep it available if the journal cannot record its rejection.
+    await record(describeMcpPaintCandidate(candidate))
     this.candidates.delete(input.candidateId)
-    return describeMcpPaintCandidate(candidate)
   }
 
   async adopt(auth: McpAuthorization, owner: Owner, input: CandidateIdentity, operationId: string) {

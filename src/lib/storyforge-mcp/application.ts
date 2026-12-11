@@ -5913,6 +5913,16 @@ export class McpApplication {
         await update({ state, result, message })
         return
       }
+      if (command.name === 'storyforge_world_map_paint_reject') {
+        await this.window.withSavedAuthorState(async () => {
+          const session = await this.atlasPaintSession()
+          await session.reject(command.args, async result => {
+            await assertWorkspaceCommitAuthority(this.auth)
+            if (!await update({ state: 'cancelled', result })) throw Error('The atlas rejection receipt could not be saved.')
+          })
+        })
+        return
+      }
       if (command.name === 'storyforge_world_rules_draft_retry' || command.name === 'storyforge_world_rules_draft_discard'
         || command.name === 'storyforge_world_rules_read' && command.args.part === 'draft') {
         // These author actions target the exact draft that the normal save barrier is holding.
@@ -6518,9 +6528,6 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_world_map_paint_adopt') {
       return { state: 'committed', result: await (await this.atlasPaintSession()).adopt(this.auth, owner, command.args, row.id) }
-    }
-    if (command.name === 'storyforge_world_map_paint_reject') {
-      return { state: 'cancelled', result: (await this.atlasPaintSession()).reject(command.args) }
     }
     if (command.name === 'storyforge_world_map_paint_remove') {
       const { removeMcpAtlasPaint } = await import('./atlas-paint')

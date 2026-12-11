@@ -21682,7 +21682,7 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
   await openHome(page)
   const long = await createFixture(page, 'independent-work', '长篇美术底图')
   const world = await createFixture(page, 'world-engine', '独立世界美术底图')
-  const upload = await page.evaluate(async nodeIds => {
+  const artwork = await page.evaluate(async nodeIds => {
     const path = '/storyforge/src/stores/world-node.ts'
     const { useWorldNodeStore } = await import(path) as typeof import('../../src/stores/world-node')
     const canvas = document.createElement('canvas')
@@ -21699,8 +21699,11 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
     for (const worldNodeId of nodeIds) await useWorldNodeStore.getState().updateNode(worldNodeId, {
       mapConfigJSON: JSON.stringify({ seed: 'atlas-' + worldNodeId, mapName: '远屿', atlasDraft: geometry }),
     })
-    return canvas.toDataURL('image/png').split(',')[1]
+    const upload = canvas.toDataURL('image/png').split(',')[1]
+    context.fillStyle = '#214d67'; context.fillRect(384, 384, 190, 190)
+    return { upload, discard: canvas.toDataURL('image/png').split(',')[1] }
   }, [long.worldNodeId, world.worldNodeId])
+  const { upload } = artwork
   let requests = 0
   let holdImageResponse: Promise<void> | undefined
   let delayedImageReplied = false
@@ -21718,12 +21721,16 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
       delayedImageReplied = true
     }
   })
+  let otherWorkspaceDiscardId: string | undefined
   for (const [index, source] of [long, world].entries()) {
     await page.goto('./home/settings?project=' + source.projectId)
     let client = await connect(page, '授权操作当前工作区')
     try {
       const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
       const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      if (otherWorkspaceDiscardId) {
+        expect((await invoke(client, 'operation_get', { operationId: otherWorkspaceDiscardId })).state).toBe('not_available')
+      }
       const initialMap = await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })
       const target = { worldNodeId: source.worldNodeId, expectedRevision: initialMap.result?.revision, style: 'painted', symbols: 'ink' }
       let operationId: string
@@ -21785,6 +21792,44 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
       await simulateMcpReplyLoss(page, adopt.operationId!)
       expect(await invoke(client, 'operation_get', { operationId: adopt.operationId })).toMatchObject({ state: 'committed', result: adopted.result })
       expect((await invoke(client, 'operation_get', { operationId })).state).toBe('not_available')
+
+      const preview = await invoke(client, 'world_map_paint_import', { ...target, requestKey: 'atlas-prepare-discarded-artwork' })
+      expect(preview.state).toBe('awaiting_author')
+      await dialog.getByLabel('选择 MCP 地图底图').setInputFiles({ name: '另一个底图.png', mimeType: 'image/png',
+        buffer: Buffer.from(artwork.discard, 'base64') })
+      await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+      const draft = await waitForOperation(client, preview.operationId!, 'candidate_ready')
+      const draftIdentity = { candidateId: draft.result?.candidateId, candidateHash: draft.result?.candidateHash }
+      const discard = { ...draftIdentity, requestKey: 'atlas-discard-exact-artwork' }
+      expect((await invoke(client, 'world_map_paint_reject', { ...draftIdentity, candidateHash: '0'.repeat(64),
+        requestKey: 'atlas-discard-wrong-digest' })).state).toBe('not_available')
+      if (index === 0) {
+        const attempt = await invoke(client, 'world_map_paint_reject', { ...draftIdentity, requestKey: 'atlas-discard-with-receipt-failure' })
+        expect(attempt.state).toBe('awaiting_author')
+        await page.evaluate(operationId => {
+          const put = IDBObjectStore.prototype.put
+          IDBObjectStore.prototype.put = function (value, key) {
+            if (this.transaction.db.name === 'storyforge-external-mcp' && this.name === 'receipts'
+              && value?.id === operationId && value?.state === 'cancelled') {
+              IDBObjectStore.prototype.put = put
+              throw new DOMException('Fixture receipt write failed', 'QuotaExceededError')
+            }
+            return key === undefined ? put.call(this, value) : put.call(this, value, key)
+          }
+        }, attempt.operationId)
+        await approve()
+        await waitForOperation(client, attempt.operationId!, 'failed')
+        expect(await invoke(client, 'operation_get', { operationId: preview.operationId })).toEqual(draft)
+      }
+      const pendingDiscard = await invoke(client, 'world_map_paint_reject', discard)
+      expect(pendingDiscard.state).toBe('awaiting_author')
+      expect(await invoke(client, 'operation_get', { operationId: preview.operationId })).toEqual(draft)
+      await approve()
+      const discarded = await waitForOperation(client, pendingDiscard.operationId!, 'cancelled')
+      expect(discarded.result).toMatchObject(draftIdentity)
+      expect((await invoke(client, 'world_map_paint_adopt', { ...draftIdentity, requestKey: 'atlas-adopt-a-discarded-artwork' })).state).toBe('not_available')
+      expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject(adopted.result!)
+      otherWorkspaceDiscardId = discarded.operationId
       let stopped: ToolResponse | undefined
       if (index === 0) {
         const withdrawn = await invoke(client, 'world_map_paint_generate', { ...target, requestKey: 'atlas-withdraw-pending-approval' })
@@ -21818,6 +21863,8 @@ test('MCP adopts generated longform artwork and imported independent-world artwo
       await client.close()
       await page.reload()
       client = await connect(page, '授权操作当前工作区')
+      expect(await invoke(client, 'operation_get', { operationId: discarded.operationId })).toEqual(discarded)
+      expect(await invoke(client, 'world_map_paint_reject', discard)).toEqual(discarded)
       if (stopped) expect(await invoke(client, 'operation_get', { operationId: stopped.operationId })).toEqual(stopped)
       expect((await invoke(client, 'world_map_paint_state', target)).result).toMatchObject(adopted.result!)
       const exportCommand = await invoke(client, 'world_map_basemap_export', { ...target, artHash: adopted.result?.artHash, requestKey: 'atlas-verified-adopted-package' })
