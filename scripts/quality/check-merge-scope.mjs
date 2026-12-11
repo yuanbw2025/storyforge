@@ -288,6 +288,9 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-OPEN-WORLD3-production-model-protocol.test.ts')
   }
   if (paths.includes('src/lib/open-world/scene-scripts-production.ts')) units.push('tests/regression/R-OPEN-WORLD-G4-11A-scene-model-disclosure.test.ts')
+  if (paths.some(path => ['src/lib/open-world/catalog-author-repair.ts', 'src/lib/open-world/scene-scripts-production.ts', 'src/components/product/ProductProductionStudio.tsx'].includes(path))) {
+    units.push('tests/regression/R-PRODUCTPROD1E-recovery-policy-ui.test.tsx')
+  }
   const worldRuleCanonical = paths.some(path => ['src/lib/types/world-rules.ts', 'src/i18n/world-rules-ui.ts', 'src/lib/ai/world-rules-context-text.ts', 'src/lib/ai/world-rules-manifest.ts', 'src/components/worldview/WorldRulesPanel.tsx', 'scripts/i18n/project-world-rule-sources.mjs', 'scripts/i18n/project-canonical-source-bindings.mjs'].includes(path))
   if (worldRuleCanonical || paths.includes('i18n/translations.json')) scripts.add('check:i18n:canonical-bindings')
   if (worldRuleCanonical) {

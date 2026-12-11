@@ -14620,6 +14620,42 @@
         "Whole-project fixed copy/defaults/prompts, canonical source roles, client/player/media, language rules and final acceptance remain unfinished.",
         "Final source-row gate and ready:false remain. No push, merge, deployment or release."
       ]
+    },
+    "latestSceneRevisionLocale": {
+      "id": "scene-revision-locale-20261211",
+      "date": "2026-12-11",
+      "status": "complete-within-batch-only",
+      "proof": "tests/fixtures/i18n/scene-revision-locale-20261211.json",
+      "fixedReads": 7,
+      "keys": 6,
+      "masterChangedCells": 0,
+      "runtimeChangedCells": 0,
+      "checks": {
+        "distinctVitest": 2,
+        "pureProjectionAndLegacyAggregate": 1,
+        "actualUiLocaleRaceAndAuthorDraft": 1,
+        "nodeAffectedRoute": 1,
+        "resourceReads": 36,
+        "sourceTranslationControls": 30,
+        "lintWarnings": 0,
+        "sourceUnreviewedAddedLiterals": 0,
+        "strictTypes": {
+          "rootFiles": 3118,
+          "appDiagnostics": 0,
+          "currentExtendedTestDiagnostics": 16,
+          "originalBaselineDiagnostics": 16,
+          "addedDiagnostics": 0,
+          "wholeTestTypesPassed": false,
+          "note": "16 original UI test type diagnostics remain; do not report full test types passing. Combined-program comparison hit the Node heap; separate one-program original-source baseline confirmed no additions."
+        },
+        "initialFailure": "UI language test first omitted the explicit i18nPreview=1 test URL; corrected only its setup and reran only that failed case. No readiness gate or assertion was weakened.",
+        "reused": "English/legacy projection and UI tests counted once each; only the adjusted Chinese compatibility branch was retested. No per-language production, external request, real model or foreground window."
+      },
+      "remaining": [
+        "Whole-project source roles, other defaults/full instructions, clients/player, media and language rules are unfinished.",
+        "No full source census rerun. Current exact hashes are recorded here; no pending roles are removed.",
+        "Final source-row gate and foreign ready:false remain. No push, merge, deployment or release."
+      ]
     }
   }
 }

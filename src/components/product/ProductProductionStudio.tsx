@@ -447,7 +447,7 @@ export default function ProductProductionStudio(props: {
   const [originalResponseDraftSource, setOriginalResponseDraftSource] = useState<{ ownerKey: string;
     source: import('../../lib/ttrpg/open-original-response-review-service').TtrpgOpenOriginalResponseRefV1 } | null>(null)
   const [originalHandoffBusyOwner, setOriginalHandoffBusyOwner] = useState<string | null>(null)
-  const [repairCandidatePage, setRepairCandidatePage] = useState<((TextOpenWorldQuestFinalizeRepairCandidatePageV1 | TextOpenWorldItemRewardRepairCandidatePageV1 | TextOpenWorldCatalogRepairCandidatePageV1) & { taskKey: string }) | null>(null)
+  const [repairCandidatePage, setRepairCandidatePage] = useState<((TextOpenWorldQuestFinalizeRepairCandidatePageV1 | TextOpenWorldItemRewardRepairCandidatePageV1 | TextOpenWorldCatalogRepairCandidatePageV1) & { taskKey: string; presentationLocale?: typeof lang }) | null>(null)
   const [repairCandidateSection, setRepairCandidateSection] = useState<RepairCandidateSectionV1>('objectives')
   const [contentRevision, setContentRevision] = useState<import('../../lib/types').TextAdventureContentRevisionV1 | null>(null)
   const [unknownResultDisposition, setUnknownResultDisposition] = useState<
@@ -1620,9 +1620,9 @@ export default function ProductProductionStudio(props: {
         : blockerTaskKey === 'p8.catalog.npc-runtime'
           ? await readTextOpenWorldNpcRuntimeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as NpcRuntimeRepairSectionV1 })
           : blockerTaskKey === 'p9.scene-scripts'
-            ? await readTextOpenWorldSceneScriptsRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as SceneScriptsRepairSectionV1 })
+            ? await readTextOpenWorldSceneScriptsRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as SceneScriptsRepairSectionV1, locale: lang })
             : await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as QuestFinalizeRepairSectionV1 })
-    setRepairCandidatePage({ ...result, taskKey: blockerTaskKey })
+    setRepairCandidatePage({ ...result, taskKey: blockerTaskKey, presentationLocale: lang })
   }, notice('readCurrentRevisionCandidates311'), 'maintenance')
 
   const retryBlocker = () => run(async () => {
@@ -1825,6 +1825,24 @@ export default function ProductProductionStudio(props: {
   const currentRepairCandidatePage = repairCandidatePage?.taskKey === blockerTaskKey
     && repairCandidatePage?.buildId === details?.build?.id
     && repairCandidatePage?.controlEpoch === details?.build?.controlEpoch ? repairCandidatePage : null
+  const repairCandidateProductionId = details?.production.id
+  useEffect(() => {
+    const page = currentRepairCandidatePage
+    if (!page || repairCandidateProductionId == null || page.taskKey !== 'p9.scene-scripts' || page.presentationLocale === lang) return
+    let cancelled = false
+    void readTextOpenWorldSceneScriptsRepairCandidatesV1({
+      scope: props.scope, productionId: repairCandidateProductionId,
+      expectedBuildId: page.buildId, expectedControlEpoch: page.controlEpoch,
+      expectedContextSelectionHash: page.contextSelectionHash, page: page.page,
+      section: page.section as SceneScriptsRepairSectionV1, locale: lang,
+    }).then(result => {
+      if (!cancelled) setRepairCandidatePage(current => current === page
+        ? { ...result, taskKey: page.taskKey, presentationLocale: lang } : current)
+    }).catch(cause => {
+      if (!cancelled) setError(cause instanceof Error ? cause : new Error(String(cause)))
+    })
+    return () => { cancelled = true }
+  }, [currentRepairCandidatePage, lang, props.scope, repairCandidateProductionId])
   const providerReservationFailureCode = details?.build
     && (details.build.status === 'recovery-required'
       || (details.production.status === 'paused' && details.build.status === 'paused'))
@@ -2287,7 +2305,7 @@ export default function ProductProductionStudio(props: {
               </select></label>
               <div className="flex gap-3"><button type="button" disabled={busy} onClick={() => inspectRepairCandidates()}>{productText('production604')}</button><button type="button" disabled={busy} onClick={() => inspectRepairCandidates(0, true)}>{productText('production605')}</button></div>
               {currentRepairCandidatePage && <><p className="my-2 break-all">{productText('candidatePage', { p0: currentRepairCandidatePage.contextSelectionHash, p1: repairCandidateSectionLabels[currentRepairCandidatePage.section], p2: currentRepairCandidatePage.page + 1, p3: Math.max(1, Math.ceil(currentRepairCandidatePage.total / currentRepairCandidatePage.pageSize)), p4: currentRepairCandidatePage.total })}</p>
-                <pre className="max-h-80 overflow-auto whitespace-pre-wrap text-[10px]" aria-label={productText('production611', { p0: repairCandidateLabel })}>{JSON.stringify(currentRepairCandidatePage.rows, null, 2)}</pre>
+                <pre className="max-h-80 overflow-auto whitespace-pre-wrap text-[10px]" aria-label={productText('production611', { p0: repairCandidateLabel })}>{currentRepairCandidatePage.taskKey === 'p9.scene-scripts' && currentRepairCandidatePage.presentationLocale !== lang ? '' : JSON.stringify(currentRepairCandidatePage.rows, null, 2)}</pre>
                 <div className="mt-2 flex gap-3"><button type="button" disabled={busy || activeRepairCandidateSection !== currentRepairCandidatePage.section || currentRepairCandidatePage.page === 0} onClick={() => inspectRepairCandidates(currentRepairCandidatePage.page - 1)}>{productText('production612')}</button><button type="button" disabled={busy || activeRepairCandidateSection !== currentRepairCandidatePage.section || (currentRepairCandidatePage.page + 1) * currentRepairCandidatePage.pageSize >= currentRepairCandidatePage.total} onClick={() => inspectRepairCandidates(currentRepairCandidatePage.page + 1)}>{productText('production613')}</button></div></>}
             </div>}<textarea aria-label={productText('production614')} maxLength={120000} value={authorDraftJson} onChange={event => setAuthorDraftJson(event.target.value)} className="min-h-60 w-full rounded border border-border bg-bg-base p-3 font-mono text-text-main" /></details>}
           {providerReservationBlocked && !originalBooking && <fieldset className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-xs text-text-muted" data-testid="product-production-unknown-result-disposition"><legend className="px-1 font-medium text-error">{productText('production615')}</legend><p className="mb-2 text-[10px] leading-5">{pausedProviderReservationBlocked ? productText('production616') : observedUncheckpointedResponseBlocked ? productText('production617') : productText('production618')}</p>{!observedUncheckpointedResponseBlocked && <label className="mr-4 inline-flex items-center gap-2"><input type="radio" name="unknown-result-disposition" checked={unknownResultDisposition === 'confirmed-not-charged'} onChange={() => setUnknownResultDisposition('confirmed-not-charged')} />{productText('production619')}</label>}<label className="inline-flex items-center gap-2"><input type="radio" name="unknown-result-disposition" checked={unknownResultDisposition === 'charge-reservation-upper-bound'} onChange={() => setUnknownResultDisposition('charge-reservation-upper-bound')} />{pausedProviderReservationBlocked ? productText('production620') : observedUncheckpointedResponseBlocked ? productText('production621') : productText('production622')}</label></fieldset>}

@@ -1,4 +1,4 @@
-import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { finiteServiceConfigFixtureV1 } from '../helpers/model-capacity-fixture'
 import { readTextOpenWorldSceneScriptsRepairCandidatesV1, readTextOpenWorldCraftingEconomyRepairCandidatesV1, readTextOpenWorldNpcRuntimeRepairCandidatesV1 } from '../../src/lib/open-world/catalog-author-repair'
 import { readTextOpenWorldItemRewardRepairCandidatesV1 } from '../../src/lib/open-world/item-reward-author-repair'
@@ -7542,6 +7542,7 @@ describe('R-OPEN-WORLD3 · P9 SceneScripts / ChoiceContract / ActionBindings', (
   }, 360_000)
 
   it('P9作者聚合稿在governed与legacy Context都直接校验成候选，且绝不再次调用模型', async () => {
+    await prepareProjectCopyLocale('en')
     const authorDraftFor = async (input: Awaited<ReturnType<typeof sceneScriptsFixture>>) => (
       await sceneScriptsRunner()({
         projectId: input.scope.projectId,
@@ -7596,6 +7597,23 @@ describe('R-OPEN-WORLD3 · P9 SceneScripts / ChoiceContract / ActionBindings', (
     expect(modelCalls).toBe(0)
     for (const [input, source, result] of [[governed, governedDraft, governedResult], [legacy, legacyDraft, legacyResult]] as const) {
       const context = input.sceneScriptsContext
+      const originalContext = JSON.stringify(context)
+      const nativeContract = await projectTextOpenWorldSceneScriptsRepairCandidatesV1({
+        contextText: input.sceneScriptsContextText, section: 'contract', page: 0, locale: 'en',
+      })
+      const notes = nativeContract.rows[0] as { numbering: string; choices: string; attitudeOpenings: string }
+      for (const note of [notes.numbering, notes.choices, notes.attitudeOpenings]) expect(note).not.toMatch(/\p{Script=Han}/u)
+      expect(notes.numbering).toContain('sceneNumber')
+      expect(notes.choices).toContain('actionKeys')
+      expect(notes.attitudeOpenings).toContain('actor-dialogue')
+      const nativeActions = await projectTextOpenWorldSceneScriptsRepairCandidatesV1({
+        contextText: input.sceneScriptsContextText, section: 'actions', page: 0, locale: 'en',
+      })
+      const firstAction = nativeActions.rows[0] as { actionNumber: number; examples: string[] }
+      expect(firstAction.examples[1]).toBe(projectCopyTranslator('en').text('/source_5568abf54fee73e0ebc4ad37', { p0: firstAction.examples[0]! }))
+      expect(nativeContract.contextSelectionHash).toBe(context.contextSelectionHash)
+      expect(nativeActions.contextSelectionHash).toBe(context.contextSelectionHash)
+      expect(JSON.stringify(context)).toBe(originalContext)
       const bound = { ...JSON.parse(source), authorContextSelectionHash: context.contextSelectionHash }
       const rebound = await executeSceneScripts(input, forbiddenModel, { authorDraftJson: JSON.stringify(bound) })
       expect(rebound.artifacts).toEqual(result.artifacts)
@@ -7610,6 +7628,9 @@ describe('R-OPEN-WORLD3 · P9 SceneScripts / ChoiceContract / ActionBindings', (
       await expect(executeSceneScripts(input, forbiddenModel, { authorDraftJson: JSON.stringify(missing) })).rejects.toThrow('精确包含')
       for (const section of SCENE_SCRIPTS_REPAIR_SECTIONS_V1) {
         const page = await projectTextOpenWorldSceneScriptsRepairCandidatesV1({ contextText: input.sceneScriptsContextText, section, page: 0 })
+        if (section === 'contract' || section === 'actions') expect(await projectTextOpenWorldSceneScriptsRepairCandidatesV1({
+          contextText: input.sceneScriptsContextText, section, page: 0, locale: 'zh-CN',
+        })).toEqual(page)
         expect(page.contextSelectionHash).toBe(context.contextSelectionHash)
         expect(page.rows.length).toBeLessThanOrEqual(page.pageSize)
         expect(JSON.stringify(page).length).toBeLessThanOrEqual(64_000)

@@ -1624,9 +1624,9 @@ export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: 
     rows = [{ productInstanceKey: context.productInstanceKey, draftVersion: 1,
       modelDisclosureContract: context.modelDisclosureContract ?? null, counts,
       toneGuide: [...context.experienceContract.toneGuide],
-      numbering: '完整作者稿使用全局 sceneNumber；单场景模型切片的 sceneNumber 恒为 1，不可照抄为全局序号。',
-      choices: 'choiceLabels 必须按 actionKeys 顺序逐项覆盖 choiceCount，场景内不得重复。',
-      attitudeOpenings: '仅 actor-dialogue 必须提供 bad/neutral/good；其它场景必须为 null。',
+      numbering: sfProductionInstructionText(input.locale, "/source_ec4c71c04b551f05cf100efb", '完整作者稿使用全局 sceneNumber；单场景模型切片的 sceneNumber 恒为 1，不可照抄为全局序号。'),
+      choices: sfProductionInstructionText(input.locale, "/source_a48f366fca41a9cd93b4efee", 'choiceLabels 必须按 actionKeys 顺序逐项覆盖 choiceCount，场景内不得重复。'),
+      attitudeOpenings: sfProductionInstructionText(input.locale, "/source_5e4452779ffec06991d9752e", '仅 actor-dialogue 必须提供 bad/neutral/good；其它场景必须为 null。'),
     }]
   } else if (input.section === 'scenes') {
     rows = await Promise.all(context.sceneDemands.slice(start, end).map(async demand => ({
@@ -1638,7 +1638,7 @@ export async function projectTextOpenWorldSceneScriptsRepairCandidatesV1(input: 
               return { actionKey: key, label: action.label, description: action.description } }) },
     })))
   } else if (input.section === 'actions') {
-    const utterances = deterministicActionUtterances(context)
+    const utterances = deterministicActionUtterances(context, input.locale)
     rows = context.actionLanguageDemands.slice(start, end).map(demand => ({
       ...demand, examples: utterances[demand.actionNumber - 1]!.examples,
     }))
@@ -2420,15 +2420,16 @@ function modelDraftEnvelope(draft: SceneScriptsDraftV1): Record<string, unknown>
 
 function deterministicActionUtterances(
   context: TextOpenWorldSceneScriptsInputContextV1,
+  locale?: LangCode,
 ): SceneScriptsDraftV1['actionUtterances'] {
   const used = new Set<string>()
   const reserve = (source: string, actionNumber: number, variant: number): string => {
-    const normalized = source.trim().normalize('NFC').slice(0, 96) || '执行行动'
+    const normalized = source.trim().normalize('NFC').slice(0, 96) || sfProductionInstructionText(locale, "/source_94b70b7dc118b2482883c8dd", '执行行动')
     let candidate = normalized
     let disambiguator = 0
     while (used.has(candidate.toLocaleLowerCase('zh-CN'))) {
       disambiguator += 1
-      const suffix = `（行动${actionNumber}-${variant}-${disambiguator}）`
+      const suffix = sfProductionInstructionText(locale, "/source_3f2a051c29b6d0300dd0e5b9", `（行动${actionNumber}-${variant}-${disambiguator}）`, { p0: actionNumber, p1: variant, p2: disambiguator })
       candidate = `${normalized.slice(0, Math.max(1, 120 - suffix.length))}${suffix}`
     }
     used.add(candidate.toLocaleLowerCase('zh-CN'))
@@ -2436,12 +2437,14 @@ function deterministicActionUtterances(
   }
   return context.actionLanguageDemands.map(demand => {
     const action = actionByKey(context, demand.actionKey)
-    const stem = action.label.trim().normalize('NFC').slice(0, 96) || '执行行动'
+    const scene = locale === undefined || locale === 'zh-CN' ? undefined : context.sceneDemands.find(row => row.actionKeys.includes(demand.actionKey))
+    const label = scene ? safeActionPublicWritingMaterial(context, scene, action, locale).label : action.label
+    const stem = label.trim().normalize('NFC').slice(0, 96) || sfProductionInstructionText(locale, "/source_94b70b7dc118b2482883c8dd", '执行行动')
     return {
       actionNumber: demand.actionNumber,
       examples: [
         reserve(stem, demand.actionNumber, 1),
-        reserve(`我要${stem}`, demand.actionNumber, 2),
+        reserve(sfProductionInstructionText(locale, "/source_5568abf54fee73e0ebc4ad37", `我要${stem}`, { p0: stem }), demand.actionNumber, 2),
       ],
     }
   })
@@ -3242,7 +3245,7 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
       const shared = parsed[parsed.length - 1]!
       draft = parseDraft(modelDraftEnvelope({
         scenes: sceneDrafts,
-        actionUtterances: deterministicActionUtterances(context),
+        actionUtterances: deterministicActionUtterances(context, execution.instructionLocale),
         templateVariants: shared.templateVariants,
         randomEvents: shared.randomEvents,
         knowledgePresentations: shared.knowledgePresentations,

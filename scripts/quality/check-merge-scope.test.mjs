@@ -8,6 +8,13 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('scene revision locale handoff retains author-draft and stale-language UI checks', () => {
+  for (const file of ['src/lib/open-world/catalog-author-repair.ts', 'src/lib/open-world/scene-scripts-production.ts', 'src/components/product/ProductProductionStudio.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-PRODUCTPROD1E-recovery-policy-ui.test.tsx'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-PRODUCTPROD1E-recovery-policy-ui.test.tsx'))
+})
+
 test('paid diagnostic forwarding retains native-message and usage protocol checks without repeating production for translation-only edits', () => {
   for (const file of ['src/lib/open-world/source-curation.ts', 'src/lib/open-world/production-model-protocol.ts',
     'src/lib/open-world/scene-scripts-production.ts', 'src/lib/product-production/production-executor.ts',
