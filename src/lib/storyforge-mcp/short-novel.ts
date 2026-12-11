@@ -3,9 +3,9 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
 import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import {
-  adoptShortNovelCandidateV1, generateShortNovelCandidateV1, listShortNovelTasksV1, readPendingShortNovelCandidateV1,
+  adoptShortNovelCandidateV1, closeShortNovelTaskV1, generateShortNovelCandidateV1, listShortNovelTasksV1, parseShortNovelCandidateAuthorPayloadV1, readPendingShortNovelCandidateV1,
   readShortNovelCandidateByRunV1, readShortNovelDecisionEvidenceV1, readShortNovelRunSourceV1,
-  rejectShortNovelCandidateV1, shortNovelModelCategoryV1,
+  readShortNovelTaskV1, rejectShortNovelCandidateV1, resumeShortNovelAdoptionV1, shortNovelModelCategoryV1,
   ShortNovelRunConflictError, type ShortNovelStructuredCandidateV1,
 } from '../agent/run/short-novel-durable'
 import { readShortAuthorDraft } from '../short-novel/author-drafts'
@@ -14,8 +14,9 @@ import {
   readShortNovelProductionV1, shortNovelPlanHashV1, ShortNovelCandidateConflictError, ShortNovelPublicationConflictError,
 } from '../short-novel/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
+import { outlineMcpAuthority } from './outline'
 import type { McpReceipt, McpResult } from './receipts'
 
 export function assertShortNovel(owner: WorkspaceOwnershipResolution) {
@@ -69,7 +70,13 @@ export async function readMcpShortNovelStatus(owner: WorkspaceOwnershipResolutio
 }
 
 type GenerateShortNovel = McpToolArguments['storyforge_short_novel_candidate_generate']
-type ShortNovelCandidate = Pick<McpToolArguments['storyforge_short_novel_candidate_read'], 'runId' | 'candidateHash'>
+type ReadCandidate = McpToolArguments['storyforge_short_novel_candidate_read']
+type AdoptCandidate = McpToolArguments['storyforge_short_novel_candidate_adopt']
+type RejectCandidate = McpToolArguments['storyforge_short_novel_candidate_reject']
+type ShortNovelCandidate = Pick<ReadCandidate, 'runId' | 'candidateHash'>
+type ChangeTask = McpToolArguments['storyforge_short_novel_task_change']
+
+const operationFingerprint = (operationId: string) => hashCanonicalValueInTransactionV1({ shortNovelOperation: operationId })
 
 export async function checkMcpShortNovelGeneration(owner: WorkspaceOwnershipResolution, input: GenerateShortNovel) {
   assertShortNovel(owner)
@@ -126,17 +133,21 @@ export async function checkMcpShortNovelCandidate(owner: WorkspaceOwnershipResol
   return { ...pending, metadata: candidateMetadata(owner, pending.snapshot, pending.candidate) }
 }
 
-async function assertMcpUneditedShortNovelCandidate(owner: WorkspaceOwnershipResolution, candidate: ShortNovelStructuredCandidateV1) {
+async function readWorkingCandidateDraft(owner: WorkspaceOwnershipResolution, candidate: ShortNovelStructuredCandidateV1) {
   const key = 'candidate:' + candidate.modelOutputHash + ':' + candidate.productionRevision
-  const draft = await readShortAuthorDraft(owner.scope, key, true)
-  if (draft === null) return
-  try {
-    if (canonicalStringify(JSON.parse(draft)) === canonicalStringify(candidate.payload)) return
-  } catch { /* The author can fix the unfinished draft in the workbench. */ }
-  throw new McpActionError('conflict', 'The author edited this candidate. Review the edited draft in the short-novel workbench.')
+  const text = await readShortAuthorDraft(owner.scope, key, true)
+  return text === null ? null : { text, draftHash: hashCanonicalValueInTransactionV1(text) }
 }
 
-export async function checkMcpShortNovelAdoption(owner: WorkspaceOwnershipResolution, input: ShortNovelCandidate) {
+export async function prepareMcpShortNovelCandidateRead(owner: WorkspaceOwnershipResolution, input: ReadCandidate) {
+  const pending = await checkMcpShortNovelCandidate(owner, input)
+  const workingDraft = input.includeWorkingDraft ? await readWorkingCandidateDraft(owner, pending.candidate) : null
+  return { ...pending, workingDraft, reviewHash: hashCanonicalValueInTransactionV1({
+    candidateHash: pending.candidate.candidateHash, included: input.includeWorkingDraft === true, draftHash: workingDraft?.draftHash,
+  }) }
+}
+
+export async function checkMcpShortNovelAdoption(owner: WorkspaceOwnershipResolution, input: AdoptCandidate) {
   const pending = await checkMcpShortNovelCandidate(owner, input)
   const [production, manuscript] = await Promise.all([
     readShortNovelProductionV1(owner.scope), buildShortNovelManuscriptSnapshotV1(owner.scope),
@@ -145,42 +156,134 @@ export async function checkMcpShortNovelAdoption(owner: WorkspaceOwnershipResolu
     || manuscript.manuscriptHash !== pending.candidate.manuscriptHash) {
     throw new McpActionError('conflict', 'The short novel changed. Review the pending candidate in StoryForge.')
   }
-  await assertMcpUneditedShortNovelCandidate(owner, pending.candidate)
-  return pending
+  const workingDraft = await readWorkingCandidateDraft(owner, pending.candidate)
+  const original = pending.candidate.payload
+  const edit = input.edit
+  let value: unknown = original
+  if (edit?.source === 'proposal') value = edit.value
+  else if (edit?.source === 'workbench') {
+    if (workingDraft?.draftHash !== edit.draftHash) throw new McpActionError('conflict', 'Read the current saved candidate draft again.')
+    try { value = JSON.parse(workingDraft.text) }
+    catch { throw new McpActionError('invalid_input', 'Complete the JSON in the saved candidate draft before adoption.') }
+  } else if (workingDraft) {
+    try { value = JSON.parse(workingDraft.text) } catch { value = null }
+    if (canonicalStringify(value) !== canonicalStringify(original)) {
+      throw new McpActionError('conflict', 'The author edited this candidate. Review the edited draft in the short-novel workbench.')
+    }
+  }
+  let authorPayload
+  try { authorPayload = parseShortNovelCandidateAuthorPayloadV1(pending.candidate, value, manuscript) }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The submitted author edit is invalid.') }
+  const authorPayloadHash = hashCanonicalValueInTransactionV1(authorPayload)
+  const reviewHash = hashCanonicalValueInTransactionV1({ candidateHash: pending.candidate.candidateHash, authorPayloadHash,
+    sequence: pending.snapshot.projection.lastSequence, draftHash: workingDraft?.draftHash,
+  })
+  return { ...pending, authorPayload, workingDraft, reviewHash }
+}
+
+type DecisionEvidence = NonNullable<Awaited<ReturnType<typeof readShortNovelDecisionEvidenceV1>>>
+
+function committedAdoption(owner: WorkspaceOwnershipResolution, evidence: DecisionEvidence): McpResult | undefined {
+  const { snapshot, candidate, authorPayloadHash, adoptedState } = evidence
+  const receiptHash = snapshot.projection.terminalReceiptHash
+  if (snapshot.projection.state !== 'completed' || evidence.confirmation !== 'adopt' || !receiptHash || !adoptedState) return undefined
+  return { state: 'committed', result: { ...candidateMetadata(owner, snapshot, candidate), nativeState: snapshot.projection.state,
+    receiptHash, authorPayloadHash, ...adoptedState } }
 }
 
 export async function decideMcpShortNovelCandidate(
-  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ShortNovelCandidate, decision: 'adopt' | 'reject',
+  owner: WorkspaceOwnershipResolution, auth: McpAuthorization, request: { decision: 'adopt'; input: AdoptCandidate; reviewHash?: string }
+    | { decision: 'reject'; input: RejectCandidate }, operationId: string,
 ): Promise<McpResult> {
-  const pending = decision === 'adopt'
-    ? await checkMcpShortNovelAdoption(owner, input) : await checkMcpShortNovelCandidate(owner, input)
+  const { input } = request
   const target = {
     scope: owner.scope, runId: input.runId, expectedCandidateHash: input.candidateHash,
-    assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
+    ...outlineMcpAuthority(auth, operationFingerprint(operationId)),
   }
   try {
-    if (decision === 'reject') {
-      const confirmed = await rejectShortNovelCandidateV1(target)
+    if (request.decision === 'reject') {
+      const pending = await checkMcpShortNovelCandidate(owner, input)
+      const confirmed = await rejectShortNovelCandidateV1({ ...target, expectedLastSequence: pending.snapshot.projection.lastSequence })
       return { state: 'cancelled', result: { ...pending.metadata, nativeState: confirmed.projection.state } }
     }
+    const pending = await checkMcpShortNovelAdoption(owner, request.input)
+    const changed = () => new McpActionError('conflict', 'The short-novel candidate or author draft changed during approval.')
+    if (pending.reviewHash !== request.reviewHash) throw changed()
     const adopted = await adoptShortNovelCandidateV1({
-      ...target, assertAuthorDraftUnchanged: async () => {
-        await assertMcpUneditedShortNovelCandidate(owner, pending.candidate)
-        assertMcpAuthorization(auth)
+      ...target, authorPayload: pending.authorPayload, expectedLastSequence: pending.snapshot.projection.lastSequence,
+      assertAuthorDraftUnchanged: async () => {
+        const draft = await readWorkingCandidateDraft(owner, pending.candidate)
+        if (draft?.draftHash !== pending.workingDraft?.draftHash) throw changed()
       },
     })
-    const production = await readShortNovelProductionV1(owner.scope)
-    if (!production || adopted.snapshot.projection.terminalReceiptHash !== adopted.receiptHash) {
-      throw Error('The adopted short-novel state could not be verified.')
-    }
-    return { state: 'committed', result: { ...pending.metadata, nativeState: adopted.snapshot.projection.state,
-      receiptHash: adopted.receiptHash, currentProductionRevision: production.revision, phase: production.phase } }
+    const actual = await readShortNovelDecisionEvidenceV1(owner.scope, adopted.snapshot.run.id)
+    const result = actual && committedAdoption(owner, actual)
+    if (!result) throw Error('The adopted short-novel state could not be verified.')
+    return result
   } catch (error) {
     if (error instanceof ShortNovelRunConflictError || error instanceof ShortNovelCandidateConflictError) {
       throw new McpActionError('conflict', error.message)
     }
     throw error
   }
+}
+
+async function requireMcpShortNovelTask(owner: WorkspaceOwnershipResolution, runId: number) {
+  assertShortNovel(owner)
+  return readShortNovelTaskV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
+}
+
+function describeShortNovelTask(owner: WorkspaceOwnershipResolution, task: Awaited<ReturnType<typeof requireMcpShortNovelTask>>) {
+  return { runId: task.snapshot.run.id, stage: task.stage, path: shortNovelPath(owner, task.stage),
+    nativeState: task.snapshot.projection.state, lastSequence: task.snapshot.projection.lastSequence,
+    canClose: !task.closeBlocker, canResumeAdoption: task.canResumeAdoption,
+    candidateHash: task.candidate?.candidateHash, authorPayloadHash: task.intent?.authorPayloadHash,
+    receiptHash: task.snapshot.projection.terminalReceiptHash ?? null,
+  }
+}
+
+export async function readMcpShortNovelTask(owner: WorkspaceOwnershipResolution, runId: number) {
+  const task = await requireMcpShortNovelTask(owner, runId)
+  return describeShortNovelTask(owner, task)
+}
+
+export async function prepareMcpShortNovelTaskChange(owner: WorkspaceOwnershipResolution, args: ChangeTask) {
+  const task = await requireMcpShortNovelTask(owner, args.runId)
+  if (task.snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current sequence of this native task.')
+  if (args.action === 'close' && task.closeBlocker) throw new McpActionError('conflict', task.closeBlocker)
+  if (args.action === 'resume-adoption' && !task.canResumeAdoption) throw new McpActionError('conflict', 'This task has no resumable author adoption.')
+  return { ...describeShortNovelTask(owner, task), authorPayload: args.action === 'resume-adoption' ? task.intent?.authorPayload : undefined,
+    reviewHash: hashCanonicalValueInTransactionV1({ sequence: args.expectedLastSequence, action: args.action, intentHash: task.intent?.intentHash }),
+  }
+}
+
+export async function recoverMcpShortNovelTaskChange(owner: WorkspaceOwnershipResolution, runId: number, operationId: string): Promise<McpResult | undefined> {
+  const task = await requireMcpShortNovelTask(owner, runId)
+  const fingerprint = operationFingerprint(operationId)
+  if (task.snapshot.events.some(event => event.type === 'run.cancelled' && event.payload.operationFingerprint === fingerprint)) {
+    return { state: 'cancelled', result: describeShortNovelTask(owner, task) }
+  }
+  if (task.snapshot.events.some(event => event.type === 'verification.accepted' && event.payload.operationFingerprint === fingerprint)) {
+    const evidence = await readShortNovelDecisionEvidenceV1(owner.scope, runId)
+    if (evidence) return committedAdoption(owner, evidence)
+  }
+}
+
+export async function changeMcpShortNovelTask(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ChangeTask,
+  operationId: string, reviewHash: string | undefined): Promise<McpResult> {
+  const current = await prepareMcpShortNovelTaskChange(owner, args)
+  if (current.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The native adoption or task changed during approval.')
+  const authority = { ...outlineMcpAuthority(auth, operationFingerprint(operationId)), expectedLastSequence: args.expectedLastSequence }
+  try {
+    if (args.action === 'close') await closeShortNovelTaskV1(owner.scope, args.runId, authority)
+    else await resumeShortNovelAdoptionV1(owner.scope, args.runId, authority)
+  } catch (error) {
+    if (error instanceof ShortNovelRunConflictError || error instanceof ShortNovelCandidateConflictError) throw new McpActionError('conflict', error.message)
+    throw error
+  }
+  const result = await recoverMcpShortNovelTaskChange(owner, args.runId, operationId)
+  if (!result) throw Error('The short-novel task result could not be verified.')
+  return result
 }
 
 export async function readMcpShortNovelGeneration(owner: WorkspaceOwnershipResolution, runId: number): Promise<McpResult | undefined> {
@@ -202,18 +305,19 @@ export async function recoverMcpShortNovelDecision(
   assertShortNovel(owner)
   const evidence = await readShortNovelDecisionEvidenceV1(owner.scope, row.nativeRunId).catch(() => null)
   if (!evidence) return undefined
-  const { snapshot, candidate, confirmation, authorPayloadHash } = evidence
-  const inputHash = await hashCanonicalValue({ requestKey: row.requestKey, runId: row.nativeRunId, candidateHash: candidate.candidateHash })
-  if (inputHash !== row.inputHash) return undefined
+  const { snapshot, candidate, confirmation, authorPayloadHash, intent } = evidence
+  const fingerprint = operationFingerprint(row.id)
+  const isOriginalInput = () => hashCanonicalValueInTransactionV1({ requestKey: row.requestKey, runId: row.nativeRunId, candidateHash: candidate.candidateHash }) === row.inputHash
   const nativeState = snapshot.projection.state
   const result = { ...candidateMetadata(owner, snapshot, candidate), nativeState }
   if (row.name === 'storyforge_short_novel_candidate_reject' && nativeState === 'cancelled' && confirmation === 'reject') {
-    return { state: 'cancelled', result }
+    const event = snapshot.events.find(event => event.type === 'run.cancelled')
+    if (event?.type === 'run.cancelled' && (event.payload.operationFingerprint === fingerprint
+      || (!event.payload.operationFingerprint && isOriginalInput()))) return { state: 'cancelled', result }
   }
-  const { terminalReceiptHash } = snapshot.projection
-  if (row.name === 'storyforge_short_novel_candidate_adopt' && nativeState === 'completed' && confirmation === 'adopt'
-    && authorPayloadHash === candidate.payloadHash && terminalReceiptHash) {
-    return { state: 'committed', result: { ...result, receiptHash: terminalReceiptHash } }
+  if (row.name === 'storyforge_short_novel_candidate_adopt' && (intent?.operationFingerprint === fingerprint
+    || (!intent?.operationFingerprint && authorPayloadHash === candidate.payloadHash && isOriginalInput()))) {
+    return committedAdoption(owner, evidence)
   }
   return undefined
 }

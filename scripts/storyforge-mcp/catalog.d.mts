@@ -1064,9 +1064,12 @@ export interface McpToolArguments {
   storyforge_short_novel_candidate_generate: RequestKey & {
     stage: ShortNovelArtifactKindV1; sourceHash: string; authorInstruction?: string; chapterKey?: string; issueKey?: string
   }
-  storyforge_short_novel_candidate_read: RequestKey & { runId: number; candidateHash: string }
-  storyforge_short_novel_candidate_adopt: RequestKey & { runId: number; candidateHash: string }
+  storyforge_short_novel_candidate_read: RequestKey & { runId: number; candidateHash: string; includeWorkingDraft?: true }
+  storyforge_short_novel_candidate_adopt: RequestKey & { runId: number; candidateHash: string;
+    edit?: { source: 'proposal'; value: Json } | { source: 'workbench'; draftHash: string } }
   storyforge_short_novel_candidate_reject: RequestKey & { runId: number; candidateHash: string }
+  storyforge_short_novel_task_get: { runId: number }
+  storyforge_short_novel_task_change: RequestKey & { runId: number; expectedLastSequence: number; action: 'close' | 'resume-adoption' }
   storyforge_short_novel_release_publish: RequestKey & { previewHash: string; label?: string }
   storyforge_work_release_export: RequestKey & Release & { format: ReleaseExportFormat }
   storyforge_adaptation_source_options: { kind: 'chapters' | 'outline'; offset?: number }

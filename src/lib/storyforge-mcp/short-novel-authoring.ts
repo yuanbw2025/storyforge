@@ -7,7 +7,7 @@ import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outlin
 import { readShortAuthorDraft, readShortNovelChapterPlanFormV1, shortNovelAuthorDraftKeyV1 } from '../short-novel/author-drafts'
 import { parseShortNovelBriefV1, parseShortNovelChapterPlanV1, parseShortNovelReviewV1, parseShortNovelStoryDesignV1 } from '../short-novel/contracts'
 import {
-  adoptShortNovelChapterPlanV1, adoptShortNovelReviewV1, assertShortNovelReviewEvidenceV1,
+  adoptShortNovelChapterPlanV1, adoptShortNovelReviewV1, assertShortNovelBriefTargetsV1, assertShortNovelPlanTargetsV1, assertShortNovelReviewEvidenceV1,
   buildShortNovelManuscriptSnapshotV1, confirmShortNovelBriefV1, confirmShortNovelStoryDesignV1,
   readShortNovelProductionV1, reopenShortNovelProductionV1, resolveShortNovelReviewIssueV1,
 } from '../short-novel/service'
@@ -59,11 +59,10 @@ function prepareChange(owner: Owner, change: Write['change'], { production, manu
   if ((change.type === 'reopen') !== (production.phase === 'complete')) {
     throw new McpActionError('conflict', 'This action requires the matching editable or completed short novel.')
   }
-  const invalidForm = () => new McpActionError('invalid_input', 'The submitted form is invalid for this short novel.')
   switch (change.type) {
     case 'brief': {
       const brief = parseShortNovelBriefV1(change.value)
-      if (brief.targetWordCount !== manuscript.work.targetWordCount || brief.chapterCount !== manuscript.chapters.length) throw invalidForm()
+      assertShortNovelBriefTargetsV1(brief, manuscript)
       return { proposed: brief, apply: () => confirmShortNovelBriefV1({ ...target, brief }) }
     }
     case 'story-design': {
@@ -74,10 +73,7 @@ function prepareChange(owner: Owner, change: Write['change'], { production, manu
     case 'scene-plan': {
       if (!production.designConfirmedAt) throw new McpActionError('conflict', 'Confirm story design in this short novel first.')
       const plan = parseShortNovelChapterPlanV1(change.value)
-      const budget = plan.reduce((total, chapter) => total + chapter.targetWordCount, 0)
-      const targetWords = manuscript.work.targetWordCount
-      if (plan.length !== manuscript.chapters.length || manuscript.anomalies.length
-        || Math.abs(budget - targetWords) > Math.max(500, targetWords * 0.1)) throw invalidForm()
+      assertShortNovelPlanTargetsV1(plan, manuscript)
       return { proposed: plan, apply: () => adoptShortNovelChapterPlanV1({ ...target, plan }) }
     }
     case 'continuity-review': {

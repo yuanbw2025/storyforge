@@ -500,6 +500,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_short_novel_candidate_read: '读取选定的短篇创作候选',
   storyforge_short_novel_candidate_adopt: '采纳选定的短篇创作候选',
   storyforge_short_novel_candidate_reject: '放弃选定的短篇创作候选',
+  storyforge_short_novel_task_change: '处理原短篇创作任务',
   storyforge_world_map_manual_change: '核对世界树或地图修改',
   storyforge_world_map_recover: '核对中断的地图运行',
   storyforge_world_map_generate: '生成世界地图候选',
@@ -2086,10 +2087,26 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </p>}
     {approval.shortNovel && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? SHORT_NOVEL_STAGES[approval.shortNovel.stage] : approval.shortNovel.stage}</p>
+      {approval.shortNovel.runId && <p>{zh ? '原任务' : 'Original task'} · #{approval.shortNovel.runId}</p>}
       {approval.shortNovel.chapterKey && <p>{zh ? '目标章节' : 'Chapter'} · {approval.shortNovel.chapterKey}</p>}
       {approval.shortNovel.issueKey && <p>{zh ? '审校问题' : 'Review issue'} · {approval.shortNovel.issueKey}</p>}
       {approval.shortNovel.authorInstruction && <p>{approval.shortNovel.authorInstruction}</p>}
       {approval.shortNovel.sourceHash && <p className="break-all">{zh ? '短篇来源校验' : 'Short novel source hash'} <code>{approval.shortNovel.sourceHash}</code></p>}
+      {approval.shortNovel.taskAction && <p className="font-medium">{approval.shortNovel.taskAction === 'close'
+        ? (zh ? '结束此任务' : 'Close this task')
+        : (zh ? '继续采纳已经确认的内容' : 'Continue adoption of the confirmed content')}</p>}
+      {approval.shortNovel.original && <details>
+        <summary>{zh ? '原候选' : 'Original candidate'}</summary>
+        <pre className="whitespace-pre-wrap break-words">{approval.shortNovel.original}</pre>
+      </details>}
+      {approval.shortNovel.workingDraft !== undefined && <details open={!approval.shortNovel.proposed}>
+        <summary>{zh ? '工作台已保存的修改' : 'Saved workbench edit'}</summary>
+        <pre className="whitespace-pre-wrap break-words">{approval.shortNovel.workingDraft ?? (zh ? '没有已保存的修改' : 'No saved edit')}</pre>
+      </details>}
+      {approval.shortNovel.proposed && <details open>
+        <summary>{zh ? '确认后采纳的内容' : 'Content to be adopted'}</summary>
+        <pre className="whitespace-pre-wrap break-words">{approval.shortNovel.proposed}</pre>
+      </details>}
     </div>}
     {approval.shortNovelAuthoring && <div className="mt-2 space-y-2 text-sm">
       <p className="font-medium">{approval.shortNovelAuthoring.action === 'reopen'

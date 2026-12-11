@@ -229,9 +229,14 @@ export async function confirmShortNovelBriefV1(input: {
   const work = await db.works.get(input.scope.workId); assertShortWork(work, input.scope)
   if (brief.targetWordCount !== work.targetWordCount) throw new Error('[short-novel] Brief 目标字数必须与当前 Work 一致')
   const snapshot = await buildShortNovelManuscriptSnapshotV1(input.scope)
-  if (brief.chapterCount !== snapshot.chapters.length) throw new Error('[short-novel] Brief 章节数必须与当前骨架一致')
+  assertShortNovelBriefTargetsV1(brief, snapshot)
   return updateProductionV1({ scope: input.scope, expectedRevision: input.expectedRevision, candidateCommit: input.candidateCommit,
     patch: { planConfirmedHash: null, brief, briefConfirmedAt: Date.now(), storyDesign: null, designConfirmedAt: null, latestReview: null, reviewedManuscriptHash: null, phase: 'design' } })
+}
+
+export function assertShortNovelBriefTargetsV1(brief: ShortNovelBriefV1, manuscript: ShortNovelManuscriptSnapshotV1) {
+  if (brief.targetWordCount !== manuscript.work.targetWordCount) throw new Error('[short-novel] Brief 目标字数必须与当前 Work 一致')
+  if (brief.chapterCount !== manuscript.chapters.length) throw new Error('[short-novel] Brief 章节数必须与当前骨架一致')
 }
 
 export async function confirmShortNovelStoryDesignV1(input: {
@@ -248,9 +253,7 @@ export async function adoptShortNovelChapterPlanV1(input: {
 }): Promise<ShortNovelProductionV1 & { id: number }> {
   const plan = parseShortNovelChapterPlanV1(input.plan)
   const before = await buildShortNovelManuscriptSnapshotV1(input.scope)
-  const totalBudget = plan.reduce((sum, item) => sum + item.targetWordCount, 0)
-  if (Math.abs(totalBudget - before.work.targetWordCount) > Math.max(500, before.work.targetWordCount * 0.1)) throw new Error('[short-novel] 章节预算总和必须接近作品目标字数')
-  if (plan.length !== before.chapters.length) throw new Error('[short-novel] 章节计划数量必须与当前短篇骨架一致')
+  assertShortNovelPlanTargetsV1(plan, before)
   const guard = input.candidateCommit
   const tables = guard ? shortNovelCandidateTables() : scopeTransactionTables(db.shortNovelProductions, db.outlineNodes, db.chapters)
   return db.transaction('rw', tables, async () => {
@@ -268,7 +271,7 @@ export async function adoptShortNovelChapterPlanV1(input: {
     for (let index = 0; index < plan.length; index += 1) {
       const item = plan[index]
       const outline = walk.chapters[index].outlineNode
-      const summary = [`目标：${item.purpose}`, `开场压力：${item.openingPressure}`, `冲突：${item.conflict}`, `转折：${item.turn}`, `离场状态：${item.exitState}`, `视角：${item.viewpoint}`, `字数预算：${item.targetWordCount}`].join('\n')
+      const summary = formatShortNovelChapterCardV1(item)
       await db.outlineNodes.update(outline.id!, { title: item.title, summary, order: item.order, updatedAt: now })
       const chapter = chapterByOutline.get(outline.id!)
       if (chapter?.id) await db.chapters.update(chapter.id, { title: item.title, order: item.order, updatedAt: now })
@@ -280,6 +283,19 @@ export async function adoptShortNovelChapterPlanV1(input: {
     if (guard) await Dexie.waitFor(guard.assertCommitAuthority())
     return { ...production, ...next } as ShortNovelProductionV1 & { id: number }
   })
+}
+
+export function assertShortNovelPlanTargetsV1(plan: ShortNovelChapterPlanV1[], manuscript: ShortNovelManuscriptSnapshotV1) {
+  const totalBudget = plan.reduce((sum, item) => sum + item.targetWordCount, 0)
+  const targetWords = manuscript.work.targetWordCount
+  if (Math.abs(totalBudget - targetWords) > Math.max(500, targetWords * 0.1)) throw new Error('[short-novel] 章节预算总和必须接近作品目标字数')
+  if (plan.length !== manuscript.chapters.length) throw new Error('[short-novel] 章节计划数量必须与当前短篇骨架一致')
+  if (manuscript.anomalies.length) throw new Error('[short-novel] 当前大纲结构已变化或存在异常')
+}
+
+export function formatShortNovelChapterCardV1(item: ShortNovelChapterPlanV1) {
+  return [`目标：${item.purpose}`, `开场压力：${item.openingPressure}`, `冲突：${item.conflict}`, `转折：${item.turn}`,
+    `离场状态：${item.exitState}`, `视角：${item.viewpoint}`, `字数预算：${item.targetWordCount}`].join('\n')
 }
 
 export async function adoptShortNovelChapterDraftV1(input: {
@@ -389,7 +405,7 @@ export async function inspectShortNovelCompletionV1(
   if (snapshot.chapters.some(chapter => chapter.wordCount === 0)) blockers.push('仍有章节缺少正文')
   if (wordCount < SHORT_NOVEL_MIN_WORDS || wordCount > SHORT_NOVEL_MAX_WORDS) blockers.push(`实际正文须为 ${SHORT_NOVEL_MIN_WORDS}～${SHORT_NOVEL_MAX_WORDS} 字；当前 ${wordCount} 字`)
   if (!production.latestReview || production.reviewedManuscriptHash !== snapshot.manuscriptHash) blockers.push('当前手稿尚未完成有效的全篇审校')
-  const pendingCandidates = runs.filter(row => ['running', 'paused', 'awaiting_confirmation'].includes(row.status) && row.contractJson?.includes('short:'))
+  const pendingCandidates = runs.filter(row => ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status) && row.contractJson?.includes('short:'))
   if (pendingCandidates.length) blockers.push(`仍有 ${pendingCandidates.length} 个短篇候选等待处理`)
   const openCritical = production.latestReview?.issues.filter(issue => issue.severity === 'critical' && issue.status === 'open') ?? []
   if (openCritical.length) blockers.push(`仍有 ${openCritical.length} 个 critical 问题未解决`)

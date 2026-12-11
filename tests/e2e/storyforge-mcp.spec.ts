@@ -7729,6 +7729,188 @@ test('MCP confirms native short-novel forms, resolves review issues and reopens 
   } finally { await client.close() }
 })
 
+test('MCP adopts edited short-novel candidates and closes or resumes the original native task', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const path = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const { createWorkspace } = await import(path) as typeof import('../../src/lib/workspace/create-workspace')
+    const create = (name: string) => createWorkspace({ name, description: '', genres: [], status: 'drafting', targetWordCount: 5000 },
+      { purpose: 'independent-work', kind: 'novel', novelProfile: 'short' })
+    return { own: (await create('迟来的渡船')).scope, other: (await create('相邻的短篇')).scope }
+  })
+  const brief = { version: 1, premise: '夜半潮汛带走一封信。', coreChange: '信使终于学会求助', dominantEmotion: '笃定', pointOfView: 'third-limited',
+    tense: 'past', audience: '冒险读者', storyPromise: '遗失的信重新找到收件人。', mustKeep: ['潮汛'], forbidden: [], targetWordCount: 5000, chapterCount: 3 }
+  const design = { version: 1, protagonist: '渡船信使', desire: '找回漂走的信', pressure: '信封快沉了', escalation: ['放下备用桨'],
+    irreversibleTurn: '把潮标交给旅客', climaxChoice: '留下找信', endingImage: '船头挂起一封信', aftertaste: '释然', thematicQuestion: '信任谁掌舵？' }
+  const settings = (id: number) => './home/settings?project=' + id
+  await page.goto(settings(fixture.own.projectId))
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const seedCandidate = (stage: 'brief' | 'story-design', payload: object) => page.evaluate(async ({ scope, stage, payload }) => {
+    const path = '/storyforge/src/lib/agent/run/short-novel-durable.ts'
+    const { generateShortNovelCandidateV1 } = await import(path) as typeof import('../../src/lib/agent/run/short-novel-durable')
+    const original = await generateShortNovelCandidateV1({ scope, artifactKind: stage, runAI: async () => JSON.stringify(payload) })
+    const { candidateHash, modelOutputHash, productionRevision } = original.candidate
+    return { reference: { candidateHash, runId: original.snapshot.run.id }, draftKey: 'candidate:' + modelOutputHash + ':' + productionRevision }
+  }, { scope: fixture.own, stage, payload })
+  const readProduction = () => page.evaluate(async scope => {
+    const path = '/storyforge/src/lib/short-novel/service.ts'
+    const { readShortNovelProductionV1 } = await import(path) as typeof import('../../src/lib/short-novel/service')
+    return readShortNovelProductionV1(scope)
+  }, fixture.own)
+  const task = async (runId: number) => (await invoke(client, 'short_novel_task_get', { runId })).result as {
+    lastSequence: number; nativeState: string; canClose: boolean; canResumeAdoption: boolean
+  }
+  const change = (requestKey: string, runId: number, expectedLastSequence: number, action: string) =>
+    invoke(client, 'short_novel_task_change', { requestKey, runId, expectedLastSequence, action })
+  try {
+    const seeded = await seedCandidate('brief', brief)
+    const edited = { ...brief, premise: '作者改成由渡口的孩子捡到信。' }
+    const saveDraft = (payload: object) => page.evaluate(async ({ scope, key, payload }) => {
+      const path = '/storyforge/src/lib/short-novel/author-drafts.ts'
+      const { saveShortAuthorDraft } = await import(path) as typeof import('../../src/lib/short-novel/author-drafts')
+      await saveShortAuthorDraft(scope, key, JSON.stringify(payload))
+    }, { scope: fixture.own, key: seeded.draftKey, payload })
+    await saveDraft(brief)
+    const read = (requestKey: string) => invoke(client, 'short_novel_candidate_read', { ...seeded.reference, requestKey, includeWorkingDraft: true })
+    const oldRead = await read('short-tasks-read-stale-working-draft')
+    expect(oldRead.state).toBe('awaiting_author')
+    await saveDraft(edited)
+    await approve()
+    const refused = await waitForOperation(client, oldRead.operationId!, 'conflict')
+    expect(refused.result).toBeUndefined()
+    const readOperation = await read('short-tasks-read-original-and-working-draft')
+    await approve()
+    const disclosure = await waitForOperation(client, readOperation.operationId!, 'completed')
+    const draft = disclosure.result?.workingDraft as { draftHash: string; attachment: McpTestAttachment }
+    const original = await readMcpAttachment(client, disclosure.result?.attachment as McpTestAttachment)
+    expect(JSON.parse(original.toString()).payload).toEqual(brief)
+    expect(JSON.parse((await readMcpAttachment(client, draft.attachment)).toString())).toEqual(edited)
+    const adopt = (requestKey: string, draftHash: string) => invoke(client, 'short_novel_candidate_adopt', {
+      ...seeded.reference, requestKey, edit: { source: 'workbench', draftHash },
+    })
+    expect((await adopt('short-tasks-wrong-draft', 'a'.repeat(64))).state).toBe('conflict')
+    const interrupted = await adopt('short-tasks-adopt-working-draft', draft.draftHash)
+    expect(interrupted.state).toBe('awaiting_author')
+    await expect(dialog.locator('pre').filter({ hasText: edited.premise }).last()).toBeVisible()
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = (changes: Record<string, unknown>) => {
+        if (!('brief' in changes)) return
+        db.shortNovelProductions.hook('updating').unsubscribe(fail)
+        throw Error('Injected interruption after short-novel author intent')
+      }
+      db.shortNovelProductions.hook('updating').subscribe(fail)
+    })
+    await approve()
+    await waitForOperation(client, interrupted.operationId!, 'needs_verification')
+    expect((await readProduction())?.brief).toBeNull()
+
+    const runId = seeded.reference.runId
+    const pending = await task(runId)
+    expect(pending).toMatchObject({ canClose: false, canResumeAdoption: true })
+    expect((await change('short-tasks-refuse-close-approved', runId, pending.lastSequence, 'close')).state).toBe('conflict')
+    expect((await change('short-tasks-stale-resume', runId, pending.lastSequence - 1, 'resume-adoption')).state).toBe('conflict')
+    const resume = await change('short-tasks-resume-original', runId, pending.lastSequence, 'resume-adoption')
+    expect(resume.state).toBe('awaiting_author')
+    await expect(dialog.getByText('继续采纳已经确认的内容', { exact: true })).toBeVisible()
+    await expect(dialog.locator('pre')).toContainText(edited.premise)
+    await approve()
+    const resumed = await waitForOperation(client, resume.operationId!, 'committed')
+    const linked = await invoke(client, 'operation_get', { operationId: interrupted.operationId })
+    expect(linked).toEqual({ ...resumed, operationId: interrupted.operationId })
+    expect((await readProduction())?.brief).toEqual(edited)
+    const facts = await page.evaluate(async ({ scope, runId }) => {
+      const path = '/storyforge/src/lib/agent/run/short-novel-durable.ts'
+      const { readShortNovelDecisionEvidenceV1 } = await import(path) as typeof import('../../src/lib/agent/run/short-novel-durable')
+      const actual = await readShortNovelDecisionEvidenceV1(scope, runId)
+      return { requests: actual?.snapshot.events.filter(event => event.type === 'model.requested').length, modelPayload: actual?.candidate.payload }
+    }, { scope: fixture.own, runId })
+    expect(facts).toEqual({ requests: 1, modelPayload: brief })
+
+    const designCandidate = await seedCandidate('story-design', design)
+    const proposed = { ...design, aftertaste: '作者保留一个开放问题。' }
+    const adoption = await invoke(client, 'short_novel_candidate_adopt', { ...designCandidate.reference,
+      requestKey: 'short-tasks-adopt-proposed-edit', edit: { source: 'proposal', value: proposed } })
+    expect(adoption.state).toBe('awaiting_author')
+    await expect(dialog.locator('pre').filter({ hasText: proposed.aftertaste })).toBeVisible()
+    await page.evaluate(async runId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const loseTerminalReceipt = (_id: unknown, event: { type: string; runId: number }) => {
+        if (event.type !== 'verification.accepted' || event.runId !== runId) return
+        db.agentRunEvents.hook('creating').unsubscribe(loseTerminalReceipt)
+        throw Error('Injected interruption after formal short-novel adoption')
+      }
+      db.agentRunEvents.hook('creating').subscribe(loseTerminalReceipt)
+    }, designCandidate.reference.runId)
+    await approve()
+    await waitForOperation(client, adoption.operationId!, 'needs_verification')
+    const savedDesign = await readProduction()
+    expect(savedDesign?.storyDesign).toEqual(proposed)
+    const verifying = await task(designCandidate.reference.runId)
+    expect(verifying).toMatchObject({ nativeState: 'verifying', canResumeAdoption: true })
+    const verificationOnly = await change('short-tasks-resume-after-formal-write', designCandidate.reference.runId, verifying.lastSequence, 'resume-adoption')
+    expect(verificationOnly.state).toBe('awaiting_author')
+    await approve()
+    const verified = await waitForOperation(client, verificationOnly.operationId!, 'committed')
+    const adopted = await invoke(client, 'operation_get', { operationId: adoption.operationId })
+    expect(adopted).toEqual({ ...verified, operationId: adoption.operationId })
+    expect((await readProduction())?.revision).toBe(savedDesign?.revision)
+
+    const unknownRunId = await page.evaluate(async scope => {
+      const nativePath = '/storyforge/src/lib/agent/run/short-novel-durable.ts'
+      const dbPath = '/storyforge/src/lib/db/schema.ts'
+      const { generateShortNovelCandidateV1 } = await import(nativePath) as typeof import('../../src/lib/agent/run/short-novel-durable')
+      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+      let providerStarted!: (runId: number) => void
+      const providerReady = new Promise<number>(resolve => { providerStarted = resolve })
+      let loseResponse!: (error: Error) => void
+      const response = new Promise<string>((_resolve, reject) => { loseResponse = reject })
+      const run = generateShortNovelCandidateV1({ scope, artifactKind: 'story-design', runAI: async () => {
+        const rows = await db.agentRuns.where('workId').equals(scope.workId).sortBy('id')
+        providerStarted(rows.at(-1)!.id!)
+        return response
+      } })
+      const settled = run.then(() => 'unexpected success', () => 'unknown result')
+      const fixtureWindow = globalThis as typeof globalThis & { finishShortNovelTaskFixture?: () => Promise<string> }
+      fixtureWindow.finishShortNovelTaskFixture = () => {
+        loseResponse(Error('Injected provider connection loss'))
+        return settled
+      }
+      return Promise.race([providerReady, run.then(value => value.snapshot.run.id)])
+    }, fixture.own)
+    const inFlight = await task(unknownRunId)
+    expect(inFlight).toMatchObject({ nativeState: 'running', canClose: false })
+    expect((await change('short-tasks-block-in-flight-close', unknownRunId, inFlight.lastSequence, 'close')).state).toBe('conflict')
+    expect(await page.evaluate(() =>
+      (globalThis as typeof globalThis & { finishShortNovelTaskFixture?: () => Promise<string> }).finishShortNovelTaskFixture!(),
+    )).toBe('unknown result')
+    const closable = await task(unknownRunId)
+    expect(closable).toMatchObject({ nativeState: 'paused', canClose: true, canResumeAdoption: false })
+    const close = await change('short-tasks-close-exact-run', unknownRunId, closable.lastSequence, 'close')
+    await approve()
+    const closed = await waitForOperation(client, close.operationId!, 'cancelled')
+    expect((await readProduction())?.storyDesign).toEqual(proposed)
+    for (const op of [resume, adoption, close]) await simulateMcpReplyLoss(page, op.operationId!)
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权操作当前工作区')
+    for (const saved of [resumed, adopted, closed]) {
+      expect(await invoke(client, 'operation_get', { operationId: saved.operationId })).toEqual(saved)
+    }
+    expect(await change('short-tasks-close-exact-run', unknownRunId, closable.lastSequence, 'close')).toEqual(closed)
+    await client.close()
+    await page.goto(settings(fixture.other.projectId))
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'short_novel_task_get', { runId })).state).toBe('not_available')
+    expect((await change('short-tasks-foreign-resume', runId, pending.lastSequence, 'resume-adoption')).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 test('MCP short-novel candidates require separate author approval for the model, disclosure and adoption', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => {

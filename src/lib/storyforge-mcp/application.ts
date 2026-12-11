@@ -146,6 +146,11 @@ type AtlasConsent = Pick<McpToolArguments['storyforge_world_map_atlas_png'], 'st
 type ShortNovelConsent = Pick<McpToolArguments['storyforge_short_novel_candidate_generate'], 'stage' | 'authorInstruction' | 'chapterKey' | 'issueKey'> & {
   path: string
   sourceHash?: string
+  runId?: number
+  original?: string
+  workingDraft?: string | null
+  proposed?: string
+  taskAction?: McpToolArguments['storyforge_short_novel_task_change']['action']
 }
 type WorldviewConsent = {
   field: string
@@ -300,6 +305,7 @@ interface PendingRequest {
   coverImageReview?: McpCoverImageReview
   reviewedCoverRouteHash?: string
   shortNovel?: ShortNovelConsent
+  shortNovelReviewHash?: string
   shortNovelAuthoring?: import('./short-novel-authoring').ShortNovelAuthoringReview
   shortNovelAuthoringHash?: string
   shortNovelExpansion?: McpShortNovelExpansionReview
@@ -1229,6 +1235,11 @@ export class McpApplication {
         case 'storyforge_short_novel_get': {
           const { readMcpShortNovelStatus } = await import('./short-novel')
           result = { state: 'available', result: await readMcpShortNovelStatus(owner!) }
+          break
+        }
+        case 'storyforge_short_novel_task_get': {
+          const { readMcpShortNovelTask } = await import('./short-novel')
+          result = { state: 'available', result: await readMcpShortNovelTask(owner!, command.args.runId) }
           break
         }
         case 'storyforge_work_chapter_list': {
@@ -3222,6 +3233,11 @@ export class McpApplication {
     if (row.nativeRunId && (row.name === 'storyforge_short_novel_candidate_adopt' || row.name === 'storyforge_short_novel_candidate_reject')) {
       const { recoverMcpShortNovelDecision } = await import('./short-novel')
       const native = await recoverMcpShortNovelDecision(await readAuthorizedWorkspace(this.auth), { ...row, nativeRunId: row.nativeRunId })
+      if (native) return { ...native, operationId: row.id }
+    }
+    if (row.nativeRunId && row.name === 'storyforge_short_novel_task_change') {
+      const { recoverMcpShortNovelTaskChange } = await import('./short-novel')
+      const native = await recoverMcpShortNovelTaskChange(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
       if (native) return { ...native, operationId: row.id }
     }
     if (row.nativeRunId && (row.name === 'storyforge_worldview_candidate_revise' || row.name === 'storyforge_worldview_candidate_adopt'
@@ -5435,11 +5451,29 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_short_novel_candidate_read' || command.name === 'storyforge_short_novel_candidate_adopt'
       || command.name === 'storyforge_short_novel_candidate_reject') {
-      const { checkMcpShortNovelAdoption, checkMcpShortNovelCandidate } = await import('./short-novel')
-      const check = command.name === 'storyforge_short_novel_candidate_adopt' ? checkMcpShortNovelAdoption : checkMcpShortNovelCandidate
-      const { metadata } = await check(await readAuthorizedWorkspace(this.auth), command.args)
-      pending.shortNovel = { stage: metadata.stage, path: metadata.path,
-        chapterKey: metadata.chapterKey ?? undefined, issueKey: metadata.issueKey ?? undefined }
+      const api = await import('./short-novel')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const candidate: Awaited<ReturnType<typeof api.checkMcpShortNovelCandidate>>
+        & Partial<Pick<Awaited<ReturnType<typeof api.checkMcpShortNovelAdoption>>, 'authorPayload' | 'workingDraft' | 'reviewHash'>> =
+        command.name === 'storyforge_short_novel_candidate_adopt' ? await api.checkMcpShortNovelAdoption(owner, command.args)
+        : command.name === 'storyforge_short_novel_candidate_read' ? await api.prepareMcpShortNovelCandidateRead(owner, command.args)
+          : await api.checkMcpShortNovelCandidate(owner, command.args)
+      const { metadata } = candidate
+      pending.shortNovel = { stage: metadata.stage, path: metadata.path, runId: metadata.runId,
+        chapterKey: metadata.chapterKey ?? undefined, issueKey: metadata.issueKey ?? undefined,
+        ...(candidate.authorPayload !== undefined && { original: JSON.stringify(candidate.candidate.payload, null, 2),
+          proposed: JSON.stringify(candidate.authorPayload, null, 2) }),
+        ...(candidate.workingDraft !== undefined && (command.name !== 'storyforge_short_novel_candidate_read' || command.args.includeWorkingDraft)
+          && { workingDraft: candidate.workingDraft?.text ?? null }),
+      }
+      pending.shortNovelReviewHash = candidate.reviewHash
+    }
+    if (command.name === 'storyforge_short_novel_task_change') {
+      const { prepareMcpShortNovelTaskChange } = await import('./short-novel')
+      const { runId, stage, path, reviewHash, authorPayload } = await prepareMcpShortNovelTaskChange(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.shortNovel = { runId, stage, path, taskAction: command.args.action,
+        ...(authorPayload !== undefined && { proposed: JSON.stringify(authorPayload, null, 2) }) }
+      pending.shortNovelReviewHash = reviewHash
     }
   }
 
@@ -8451,17 +8485,37 @@ export class McpApplication {
       return { state: 'candidate_ready', result: generated }
     }
     if (command.name === 'storyforge_short_novel_candidate_read') {
-      const { checkMcpShortNovelCandidate } = await import('./short-novel')
-      const { candidate, metadata } = await checkMcpShortNovelCandidate(owner, command.args)
-      await readAuthorizedWorkspace(this.auth)
+      const { prepareMcpShortNovelCandidateRead } = await import('./short-novel')
+      const { candidate, metadata, workingDraft, reviewHash } = await prepareMcpShortNovelCandidateRead(owner, command.args)
+      if (reviewHash !== pending.shortNovelReviewHash) throw new McpActionError('conflict', 'The candidate draft changed during author approval.')
+      await assertWorkspaceCommitAuthority(this.auth)
       const blob = new Blob([JSON.stringify(candidate, null, 2)], { type: 'application/json' })
-      return { state: 'completed', result: {
-        ...metadata, attachment: await this.attachments.add(blob, 'short-novel-candidate-' + metadata.runId + '.json', this.auth.signal),
-      } }
+      const attachment = await this.attachments.add(blob, 'short-novel-candidate-' + metadata.runId + '.json', this.auth.signal)
+      let draft
+      try {
+        if (workingDraft) {
+          const raw = new Blob([workingDraft.text], { type: 'text/plain;charset=utf-8' })
+          const original = await this.attachments.add(raw, 'short-novel-working-draft-' + metadata.runId + '.txt', this.auth.signal)
+          draft = { draftHash: workingDraft.draftHash, attachment: original }
+        }
+        await assertWorkspaceCommitAuthority(this.auth)
+        return { state: 'completed', result: { ...metadata, attachment,
+          ...(command.args.includeWorkingDraft && { workingDraft: draft ?? null }) } }
+      } catch (error) {
+        this.attachments.release(attachment.id)
+        if (draft) this.attachments.release(draft.attachment.id)
+        throw error
+      }
     }
     if (command.name === 'storyforge_short_novel_candidate_adopt' || command.name === 'storyforge_short_novel_candidate_reject') {
       const { decideMcpShortNovelCandidate } = await import('./short-novel')
-      return decideMcpShortNovelCandidate(owner, this.auth, command.args, command.name === 'storyforge_short_novel_candidate_adopt' ? 'adopt' : 'reject')
+      return decideMcpShortNovelCandidate(owner, this.auth, command.name === 'storyforge_short_novel_candidate_adopt'
+        ? { decision: 'adopt', input: command.args, reviewHash: pending.shortNovelReviewHash }
+        : { decision: 'reject', input: command.args }, row.id)
+    }
+    if (command.name === 'storyforge_short_novel_task_change') {
+      const { changeMcpShortNovelTask } = await import('./short-novel')
+      return changeMcpShortNovelTask(owner, this.auth, command.args, row.id, pending.shortNovelReviewHash)
     }
     if (command.name === 'storyforge_adaptation_create') {
       if (!row.nativeAdaptationWorkCode) throw mcpUnavailable()
