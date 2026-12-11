@@ -3463,6 +3463,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         'kp-original': ['披露指定模型原答', 'Disclose the selected original model response'],
         'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
         'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'],
+        'decision-generate': approval.ttrpgScripted.decisionKind === 'director' ? ['根据当前规则回执生成导演候选', 'Generate a director decision from the current rule receipt']
+          : ['为本人席位生成私密指引', 'Generate private guidance for this seat'],
+        'decision-candidate': ['披露下列决策候选', 'Disclose the selected decision candidate'],
+        'decision-original': ['披露指定决策的模型原答', 'Disclose the exact original decision response'],
+        'decision-adopt': ['采用下列决策候选', 'Adopt the decision shown below'],
+        'decision-reject': ['退回下列决策候选', 'Reject the decision shown below'],
         'continuation-preview': ['披露续团迁移计划', 'Disclose the continuation plan'],
         'continuation-create': ['确认迁移计划并创建独立存档', 'Confirm the plan and create an independent save'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
       {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}

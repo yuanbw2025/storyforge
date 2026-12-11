@@ -84,6 +84,7 @@ export async function runTtrpgKpCycleV1(input: {
       if (hasCurrentAction && !product.directorDecisions?.some(item => item.basisActionSequence === latest.eventSequence)) {
         input.onPhase?.('directing')
         const old = await pendingRun(input.scope, sessionId, 'storyforge.ttrpg-runtime-decision', version.sequence, 'director')
+        if (old?.requiresHumanConfirmation) return { status: 'confirmation', aiActions, pendingRunId: old.runId }
         const runId = old?.runId ?? (await generateTtrpgDirectorDecisionV1({ ...input,
           objective: '回应刚才的行动；按已满足条件揭示有用线索，给玩家明确可行的下一步，保持角色自主选择。' })).candidate.runId
         if (gm.controller === 'hybrid') return { status: 'confirmation', aiActions, pendingRunId: runId }

@@ -67,7 +67,9 @@ type RuntimeSaveHead = { baseSequence: number; baseStateHash: string }
 type RuntimePlayerOpen = RequestKey & RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string }
 type ScriptedTableHead = RuntimeSaveHead & { sessionId: number; runtimeSourceHash: string; rosterHash: string }
 type ScriptedTableHuman = { role: 'player' | 'host'; viewerKey: string }
+type ScriptedSeat = ScriptedTableHuman | { role: 'owner' }
 type ScriptedKpRun = { sessionId: number; seat: ScriptedTableHuman; runId: number }
+type ScriptedDecisionRun = { sessionId: number; seat: ScriptedSeat; startOperationId: string }
 type ScriptedContinuation = ScriptedTableHead & { targetProductReleaseId: number; targetContentHash: string;
   seat: { role: 'owner' } | { role: 'host'; viewerKey: string } }
 type TtrpgEffectPrimitive = import('../../src/lib/types').TtrpgEffectPrimitiveV2
@@ -1617,6 +1619,13 @@ export interface McpToolArguments {
   storyforge_ttrpg_scripted_table_read: RequestKey & ScriptedTableHead & { viewer: ScriptedTableHuman | { role: 'owner' } | { role: 'spectator' } }
   storyforge_ttrpg_scripted_table_change: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; change: ScriptedTableChange }
   storyforge_ttrpg_scripted_character_options: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman | { role: 'owner' }; actorKey: string }
+  storyforge_ttrpg_scripted_decision_generate: RequestKey & ScriptedTableHead & { seat: ScriptedSeat; objective: string;
+    task: { kind: 'director'; actionSequence: number } | { kind: 'private-guidance' } }
+  storyforge_ttrpg_scripted_decision_get: ScriptedDecisionRun
+  storyforge_ttrpg_scripted_decision_read: RequestKey & ScriptedDecisionRun & { expectedLastSequence: number;
+    artifact: { kind: 'candidate'; candidateHash: string } | { kind: 'original'; responseHash: string } }
+  storyforge_ttrpg_scripted_decision_decide: RequestKey & ScriptedTableHead & ScriptedDecisionRun & { expectedLastSequence: number;
+    candidateHash: string; decision: 'adopt' | 'reject' }
   storyforge_ttrpg_scripted_kp_generate: RequestKey & ScriptedTableHead & { seat: ScriptedTableHuman; actionSequence: number; objective: string }
   storyforge_ttrpg_scripted_kp_get: ScriptedKpRun
   storyforge_ttrpg_scripted_kp_read: RequestKey & ScriptedKpRun & { expectedLastSequence: number;

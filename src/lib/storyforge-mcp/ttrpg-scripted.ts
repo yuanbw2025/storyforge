@@ -47,10 +47,12 @@ type Agreement = Awaited<ReturnType<typeof loadTtrpgRuntimeContentV1>>['campaign
 export type ScriptedTableReview = {
   title: string; sequence: number; role: Read['viewer']['role'] | 'owner'; name: string
   action: Change['change']['kind'] | 'read' | 'kp-generate' | 'kp-candidate' | 'kp-original' | 'kp-adopt' | 'kp-reject'
+    | 'decision-generate' | 'decision-candidate' | 'decision-original' | 'decision-adopt' | 'decision-reject'
     | 'continuation-preview' | 'continuation-create' | 'character-options'
   detail?: string; text?: string; audience?: 'party' | 'gm-only' | 'clue-recipient'
   disposition?: Extract<PlayChange, { kind: 'intent-disposition' }>['disposition']
   narrationSource?: 'human' | 'rules'
+  decisionKind?: 'director' | 'private-guidance'
   inventoryAction?: Inventory['kind']
   tabletopOperation?: TtrpgTabletopOperationV1
   campaignMemory?: { summary: string; audience: 'party' | 'gm-only' | 'actor'; name?: string }
@@ -128,21 +130,25 @@ export async function readMcpScriptedTableCatalog(owner: Owner, sessionId: numbe
 export async function readMcpScriptedHostTable(owner: Owner,
   input: Pick<Read, 'sessionId'> & { seat: { role: 'owner' } | { role: 'host'; viewerKey: string } },
   expectedHead?: Pick<Read, 'baseSequence' | 'baseStateHash' | 'runtimeSourceHash' | 'rosterHash'>) {
+  return readMcpScriptedTableSeat(owner, input, expectedHead)
+}
+
+export async function readMcpScriptedTableSeat(owner: Owner, input: Pick<Read, 'sessionId'> & { seat: Change['seat'] },
+  expectedHead?: Pick<Read, 'baseSequence' | 'baseStateHash' | 'runtimeSourceHash' | 'rosterHash'>) {
   const table = await readTable(owner, input.sessionId)
   if (expectedHead) assertHead(table, expectedHead)
   const seat = input.seat.role === 'owner' ? ownerGmSeat(table) : humanSeat(table, input.seat)
+  if (seat.role === 'player' && (!seat.actorKey || !table.product.sessionZero.selectedCharacterKeys.includes(seat.actorKey))) throw mcpUnavailable()
   return { table, seat, review: (action: ScriptedTableReview['action']) => describe(table, input.seat.role, action, seat) }
 }
 
 export async function readMcpScriptedKpSeat(owner: Owner, input: { sessionId: number; seat: Extract<Read['viewer'], { viewerKey: string }> },
   expectedHead?: Pick<Read, 'baseSequence' | 'baseStateHash' | 'runtimeSourceHash' | 'rosterHash'>) {
-  const table = await readTable(owner, input.sessionId)
-  if (expectedHead) assertHead(table, expectedHead)
-  const seat = humanSeat(table, input.seat)
+  const access = await readMcpScriptedTableSeat(owner, input, expectedHead)
+  const { table, seat } = access
   const keeper = table.rows.find(row => row.role === 'gm')
-  if (seat.actorKey && (keeper?.controller !== 'ai' || !keeper.consent.aiIdentityDisclosed
-    || !table.product.sessionZero.selectedCharacterKeys.includes(seat.actorKey))) throw mcpUnavailable()
-  return { table, seat, review: (action: ScriptedTableReview['action']) => describe(table, input.seat.role, action, seat) }
+  if (seat.actorKey && (keeper?.controller !== 'ai' || !keeper.consent.aiIdentityDisclosed)) throw mcpUnavailable()
+  return access
 }
 
 export async function prepareMcpScriptedTableRead(owner: Owner, input: Read) {
@@ -156,7 +162,8 @@ export async function prepareMcpScriptedTableRead(owner: Owner, input: Read) {
   const hostOptions = seat?.role === 'gm' ? scriptedHostOptions(table) : undefined
   const inventoryOptions = seat ? { recipients: inventoryRecipients(table, view),
     definitions: seat.role === 'gm' ? table.rulePack.items.map(item => ({ definitionRef: item.key, title: item.name })) : undefined } : undefined
-  return { review: describe(table, input.viewer.role, 'read', seat), view: { ...table.summary, view, routes, hostOptions, inventoryOptions } }
+  const privateGuidance = seat?.role === 'player' ? table.product.privateGuidance?.filter(row => row.actorKey === seat.actorKey) : undefined
+  return { review: describe(table, input.viewer.role, 'read', seat), view: { ...table.summary, view, routes, hostOptions, inventoryOptions, privateGuidance } }
 }
 
 function editableCharacter(table: Table, actorKey: string, seat?: Seat) {

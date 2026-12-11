@@ -29066,14 +29066,17 @@ test('MCP plays the native scripted tabletop with confirmed seats, rule receipts
   } finally { await client.close() }
 })
 
-test('MCP reviews and adopts the exact native scripted KP candidate without automatic play', async ({ page }) => {
+test('MCP reviews and adopts native scripted narration, director and private guidance without automatic play', async ({ page }) => {
   test.setTimeout(100_000)
   const baseUrl = 'https://scripted-kp-mcp.invalid/v1'
   const model = 'scripted-kp-fixture'
   const narration = '潮声在灯塔外退下去。林舟停在灯座旁，把手中已有的记录摊开。你想先对照哪一栏？'
   const privateGoal = '这一条只有角色本人能看到的真实目标。'
+  const privateAdvice = '你可以先对照两次观测记录，或者直接询问港务员。两种做法都需要你亲自决定。'
   let calls = 0
   let original = ''
+  let directorOriginal = ''
+  let privateOriginal = ''
   await page.addInitScript(({ baseUrl, model }) => {
     localStorage.setItem('storyforge-ai-api-key-remember', 'true')
     localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'isolated-fixture', baseUrl, model, temperature: 0, maxTokens: 4096 }))
@@ -29082,13 +29085,25 @@ test('MCP reviews and adopts the exact native scripted KP candidate without auto
   await page.route(baseUrl + '/chat/completions', async route => {
     calls++
     const request = route.request().postDataJSON() as { messages: { role: string; content: string }[] }
-    const marker = '{"schema":"storyforge.ttrpg-public-narration-view"'
-    const text = request.messages.find(message => message.role === 'user' && message.content.includes(marker))!.content
-    expect(text).not.toContain(privateGoal)
-    const view = JSON.parse(text.slice(text.indexOf(marker)))
-    expect(view.latestAction.actionKey).toBe('investigate')
-    original = '\r\n' + JSON.stringify({ narration, synthesisFrame: view.synthesisTemplate, offeredClueKeys: [], recommendedNextSceneKeys: [] }, null, 2) + '\n '
-    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: original }, finish_reason: 'stop' }],
+    const text = request.messages.find(message => message.role === 'user' && message.content.includes('{"schema":"storyforge.ttrpg-'))!.content
+    const view = JSON.parse(text.slice(text.indexOf('{"schema":"storyforge.ttrpg-')))
+    let response: string
+    if (view.schema === 'storyforge.ttrpg-director-view') {
+      expect(view.gmView.latestAction.actionKey).toBe('investigate')
+      directorOriginal = '\r\n' + JSON.stringify({ revealClueKeys: [], recommendedSceneKeys: [], recommendedEndingKeys: [], pacing: 'investigate' }) + '\n '
+      response = directorOriginal
+    } else if (view.schema === 'storyforge.ttrpg-private-guidance-view') {
+      expect(text).toContain(privateGoal)
+      privateOriginal = '\r\n' + JSON.stringify({ actorKey: view.actorKey, advice: privateAdvice, suggestedActionKey: null }) + '\n '
+      response = privateOriginal
+    } else {
+      expect(view.schema).toBe('storyforge.ttrpg-public-narration-view')
+      expect(text).not.toContain(privateGoal)
+      expect(view.latestAction.actionKey).toBe('investigate')
+      original = '\r\n' + JSON.stringify({ narration, synthesisFrame: view.synthesisTemplate, offeredClueKeys: [], recommendedNextSceneKeys: [] }, null, 2) + '\n '
+      response = original
+    }
+    await route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: response }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 180, completion_tokens: 120, total_tokens: 300 } } })
   })
   await openHome(page)
@@ -29119,6 +29134,9 @@ test('MCP reviews and adopts the exact native scripted KP candidate without auto
       await participants.configureTtrpgSessionParticipantV2({ sessionId, seatKey: seat.seatKey, expectedRevision: seat.revision,
         requestedByViewerKey: 'viewer.gm', commandId: `scripted-kp-consent.${seat.seatKey}`, consent: { aiIdentityDisclosed: true } })
     }
+    const playerSeat = (await participants.readTtrpgSessionParticipantsV2(sessionId)).find(row => row.seatKey === viewer.seatKey)!
+    await participants.configureTtrpgSessionParticipantV2({ sessionId, seatKey: playerSeat.seatKey, expectedRevision: playerSeat.revision,
+      requestedByViewerKey: playerSeat.viewerKey, commandId: 'scripted-self-private-advice-consent', consent: { aiAdviceAllowed: true } })
     const envelope = async (commandId: string) => {
       const version = await runtime.readProductRuntimeStateVersion(sessionId)
       return { sessionId, commandId, baseSequence: version.sequence, baseStateHash: version.stateHash }
@@ -29130,7 +29148,7 @@ test('MCP reviews and adopts the exact native scripted KP candidate without auto
     const event = await runtime.submitTtrpgActionIntentV2({ ...await envelope('native-rule-action-for-kp'), intentKey: 'kp-investigation',
       actorKey: actor.characterKey, actionKey: 'investigate', targetKey: null, rawInput: '对照灯塔记录。',
       submittedBy: { role: 'player', viewerKey: viewer.viewerKey } })
-    return { scope, sessionId, viewerKey: viewer.viewerKey, actionSequence: event.sequence }
+    return { scope, sessionId, viewerKey: viewer.viewerKey, actorKey: actor.characterKey, actionSequence: event.sequence }
   }, privateGoal)
   await page.goto('./home/settings?project=' + fixture.scope.projectId)
   const client = await connect(page, '授权操作当前工作区')
@@ -29202,9 +29220,84 @@ test('MCP reviews and adopts the exact native scripted KP candidate without auto
     const desktop = await readAndReleaseMcpJson(client, view.result!.attachment as McpTestAttachment)
     expect(desktop.view.recentNarrations).toMatchObject([{ eventSequence: adopted.result?.eventSequence, text: narration }])
     expect(calls).toBe(2)
+    const ownerSeat = { role: 'owner' } as const
+    const directorTask = { kind: 'director', actionSequence: fixture.actionSequence }
+    const director = { ...after, seat: ownerSeat, task: directorTask, objective: '根据已结算的调查判断怎样推进。' }
+    expect((await invoke(client, 'ttrpg_scripted_decision_generate', { ...director, seat, requestKey: 'no-player-director-privileges' })).state)
+      .toBe('not_available')
+    const firstDirector = await invoke(client, 'ttrpg_scripted_decision_generate', { ...director, requestKey: 'exact-first-scripted-director' })
+    expect(calls).toBe(2)
+    const directorCandidate = await approve(firstDirector, 'candidate_ready')
+    const directorRun = { sessionId: fixture.sessionId, seat: ownerSeat, startOperationId: firstDirector.operationId!,
+      expectedLastSequence: directorCandidate.result?.lastSequence, candidateHash: directorCandidate.result?.candidateHash }
+    expect(await head()).toEqual(after)
+    const waitingForDirector = await page.evaluate(async ({ scope, sessionId }) => {
+      const path = '/storyforge/src/lib/ttrpg/kp-coordinator.ts'
+      const { runTtrpgKpCycleV1 } = await import(path) as typeof import('../../src/lib/ttrpg/kp-coordinator')
+      return runTtrpgKpCycleV1({ scope, productRuntimeSessionId: sessionId,
+        runAI: async () => { throw new Error('The approved director candidate must wait for an author decision') } })
+    }, fixture)
+    expect(waitingForDirector).toMatchObject({ status: 'confirmation', aiActions: 0, pendingRunId: directorCandidate.result?.runId })
+    const declinedDirector = await approve(await invoke(client, 'ttrpg_scripted_decision_decide', { ...after, ...directorRun,
+      requestKey: 'reject-scripted-director-candidate', decision: 'reject' }), 'completed')
+    expect(declinedDirector.result).toMatchObject({ decision: 'reject', eventSequence: null })
+    expect(await head()).toEqual(after)
+    const directorPending = await invoke(client, 'ttrpg_scripted_decision_generate', { ...director, requestKey: 'exact-second-scripted-director' })
+    const directorReady = await approve(directorPending, 'candidate_ready')
+    const directorRef = { sessionId: fixture.sessionId, seat: ownerSeat, startOperationId: directorPending.operationId! }
+    const directorRead = { ...directorRef, expectedLastSequence: directorReady.result?.lastSequence,
+      candidateHash: directorReady.result?.candidateHash }
+    const directorRaw = await approve(await invoke(client, 'ttrpg_scripted_decision_read', { ...directorRef,
+      expectedLastSequence: directorRead.expectedLastSequence, requestKey: 'read-real-director-raw-bytes',
+      artifact: { kind: 'original', responseHash: (directorReady.result?.responseHashes as string[])[0] } }), 'completed')
+    expect((await readMcpAttachment(client, directorRaw.result!.attachment as McpTestAttachment)).toString()).toBe(directorOriginal)
+    const directed = await approve(await invoke(client, 'ttrpg_scripted_decision_decide', { ...after, ...directorRead,
+      requestKey: 'commit-exact-scripted-director-decision', decision: 'adopt' }), 'committed')
+    expect(directed.result).toMatchObject({ kind: 'director', decision: 'adopt', record: { basisActionSequence: fixture.actionSequence,
+      pacing: 'investigate', candidateHash: directorRead.candidateHash }, receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    const beforeAdvice = await head()
+    const privateTask = { ...beforeAdvice, seat, task: { kind: 'private-guidance' }, objective: '我的计划现在有什么办法？' }
+    expect((await invoke(client, 'ttrpg_scripted_decision_generate', { ...privateTask, seat: ownerSeat, requestKey: 'host-cannot-use-player-private-guidance' })).state)
+      .toBe('not_available')
+    const privatePending = await invoke(client, 'ttrpg_scripted_decision_generate', { ...privateTask, requestKey: 'ask-exact-native-private-guidance' })
+    const privateReady = await approve(privatePending, 'candidate_ready')
+    const privateRef = { sessionId: fixture.sessionId, seat, startOperationId: privatePending.operationId! }
+    const privateRead = { ...privateRef, expectedLastSequence: privateReady.result?.lastSequence }
+    expect(await head()).toEqual(beforeAdvice)
+    expect((await invoke(client, 'ttrpg_scripted_decision_get', { ...privateRef, seat: ownerSeat })).state).toBe('not_available')
+    expect((await invoke(client, 'ttrpg_scripted_decision_get', privateRef)).result).toEqual(privateReady.result)
+    await simulateMcpReplyLoss(page, privatePending.operationId!)
+    expect((await waitForOperation(client, privatePending.operationId!, 'candidate_ready')).result).toEqual(privateReady.result)
+    const guidanceHash = privateReady.result?.candidateHash
+    const guidance = await approve(await invoke(client, 'ttrpg_scripted_decision_read', { ...privateRead,
+      requestKey: 'read-self-only-native-guidance-candidate', artifact: { kind: 'candidate', candidateHash: guidanceHash } }), 'completed')
+    expect(await readAndReleaseMcpJson(client, guidance.result!.attachment as McpTestAttachment)).toMatchObject({
+      candidateHash: guidanceHash, requiresHumanConfirmation: true, payload: { actorKey: fixture.actorKey, advice: privateAdvice },
+    })
+    const guidanceRaw = await approve(await invoke(client, 'ttrpg_scripted_decision_read', { ...privateRead,
+      requestKey: 'read-self-only-native-guidance-raw', artifact: { kind: 'original', responseHash: (privateReady.result?.responseHashes as string[])[0] } }), 'completed')
+    expect((await readMcpAttachment(client, guidanceRaw.result!.attachment as McpTestAttachment)).toString()).toBe(privateOriginal)
+    const commitGuidance = await invoke(client, 'ttrpg_scripted_decision_decide', { ...beforeAdvice, ...privateRead,
+      requestKey: 'commit-one-native-private-guidance', candidateHash: guidanceHash, decision: 'adopt' })
+    const recordedAdvice = await approve(commitGuidance, 'committed')
+    expect(recordedAdvice.result).toMatchObject({ kind: 'private-guidance', decision: 'adopt', record: {
+      actorKey: fixture.actorKey, advice: privateAdvice, question: privateTask.objective, candidateHash: guidanceHash },
+    })
+    await simulateMcpReplyLoss(page, commitGuidance.operationId!)
+    expect((await waitForOperation(client, commitGuidance.operationId!, 'committed')).result).toEqual(recordedAdvice.result)
+    const afterAdvice = await head()
+    const ownView = await approve(await invoke(client, 'ttrpg_scripted_table_read', { ...afterAdvice, viewer: seat,
+      requestKey: 'read-committed-guidance-as-its-player' }), 'completed')
+    expect(await readAndReleaseMcpJson(client, ownView.result!.attachment as McpTestAttachment)).toMatchObject({
+      privateGuidance: [expect.objectContaining({ advice: privateAdvice, eventSequence: recordedAdvice.result?.eventSequence })],
+    })
+    const publicAdvice = await approve(await invoke(client, 'ttrpg_scripted_table_read', { ...afterAdvice, viewer: { role: 'spectator' },
+      requestKey: 'keep-private-guidance-out-of-spectator-view' }), 'completed')
+    expect(JSON.stringify(await readAndReleaseMcpJson(client, publicAdvice.result!.attachment as McpTestAttachment))).not.toContain(privateAdvice)
+    expect(calls).toBe(5)
     await test.info().attach('Native scripted KP results', { contentType: 'application/json', body: JSON.stringify({
       candidate: prepared.result, originalHash: createHash('sha256').update(original).digest('hex'), rejected: rejected.result,
-      replacement: replacement.result, adopted: adopted.result, auto,
+      replacement: replacement.result, adopted: adopted.result, auto, director: directed.result, privateGuidance: recordedAdvice.result,
     }) })
   } finally { await client.close() }
 })

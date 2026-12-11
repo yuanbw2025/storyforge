@@ -6082,7 +6082,8 @@ export async function completeTtrpgCampaignEnding(
 }
 
 /** Commit a typed AI KP decision atomically; opaque keys never become public prose. */
-export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string }): Promise<ProductRuntimeEvent> {
+export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }): Promise<ProductRuntimeEvent> {
   const { readAuthorizedTtrpgDecisionV1, ttrpgDecisionCommandIdV1 } = await import('./decision-harness');
   const { captureTtrpgDirectorViewV1, parseTtrpgDirectorOutputV1, assertTtrpgDirectorAuthorityV1, ttrpgDirectorOptionsV1 } = await import('./director-context');
   const { candidate } = await readAuthorizedTtrpgDecisionV1<import('./director-model').TtrpgDirectorPlanV1>({ ...input,
@@ -6093,12 +6094,12 @@ export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('.
   if (!prior) {
     const current = await captureTtrpgDirectorViewV1({ scope: input.scope, productRuntimeSessionId: candidate.productRuntimeSessionId });
     if (current.visibilityHash !== candidate.visibilityHash || current.releaseHash !== candidate.releaseHash
-      || current.requiresHumanConfirmation !== candidate.requiresHumanConfirmation) throw new Error('[ttrpg] 主持边界已变化');
+      || (current.requiresHumanConfirmation && !candidate.requiresHumanConfirmation)) throw new Error('[ttrpg] 主持边界已变化');
     parseTtrpgDirectorOutputV1(JSON.stringify(candidate.payload), current.view);
   }
   return appendFormalTtrpgCommand({ sessionId: candidate.productRuntimeSessionId, commandId,
     baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash, type: 'ttrpg.director.committed',
-    intent: { runId: input.runId, candidateHash },
+    intent: { runId: input.runId, candidateHash }, assertCurrentCommit: input.assertCurrentCommit,
     build: async ({ state, sequence, campaign, participants }) => {
       assertTtrpgDirectorAuthorityV1(participants);
       assertScriptedTtrpgCampaign(campaign);
@@ -6117,7 +6118,8 @@ export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('.
   });
 }
 
-export async function commitTtrpgPrivateGuidanceFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string }): Promise<ProductRuntimeEvent> {
+export async function commitTtrpgPrivateGuidanceFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }): Promise<ProductRuntimeEvent> {
   const { readAuthorizedTtrpgDecisionV1, ttrpgDecisionCommandIdV1 } = await import('./decision-harness');
   const { captureTtrpgPrivateGuidanceViewV1, parseTtrpgPrivateGuidanceOutputV1 } = await import('./private-guidance');
   const { candidate, snapshot } = await readAuthorizedTtrpgDecisionV1<import('./private-guidance-model').TtrpgPrivateGuidanceV1>({ ...input,
@@ -6130,7 +6132,7 @@ export async function commitTtrpgPrivateGuidanceFromHarnessV1(input: { scope: im
     parseTtrpgPrivateGuidanceOutputV1(JSON.stringify(candidate.payload), boundary.view);
   }
   return appendFormalTtrpgCommand({ sessionId: candidate.productRuntimeSessionId, commandId, baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash,
-    type: 'ttrpg.private-guidance.recorded', intent: { runId: input.runId, candidateHash: input.candidateHash },
+    type: 'ttrpg.private-guidance.recorded', intent: { runId: input.runId, candidateHash: input.candidateHash }, assertCurrentCommit: input.assertCurrentCommit,
     build: async ({ sequence, participants }) => {
       const seat = participants.find(seat => seat.actorKey === candidate.payload.actorKey && seat.role === 'player');
       if (!seat?.consent.aiAdviceAllowed || !['human', 'hybrid'].includes(seat.controller)) throw new Error('[ttrpg] 未授权这个角色接受私密指引');

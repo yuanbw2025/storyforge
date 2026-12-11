@@ -500,6 +500,7 @@ const scriptedKpRun = { sessionId: id, seat: scriptedHumanSeat, runId: id }
 const scriptedContinuation = { ...scriptedTableHead, targetProductReleaseId: id, targetContentHash: hash,
   seat: z.union([z.strictObject({ role: z.literal('owner') }), z.strictObject({ role: z.literal('host'), viewerKey: tabletopCoordinate })]) }
 const scriptedSeat = z.union([scriptedHumanSeat, z.strictObject({ role: z.literal('owner') })])
+const scriptedDecisionRun = { sessionId: id, seat: scriptedSeat, startOperationId: opId }
 const scriptedIdentityText = z.string().max(20_000).optional()
 const scriptedIdentityList = z.array(z.string().max(2000)).max(100).optional()
 const scriptedCharacterIdentity = z.strictObject({
@@ -4428,6 +4429,23 @@ const registry = Object.freeze({
   storyforge_ttrpg_scripted_character_options: tool(workspace, 'Disclose the native scripted character builder',
     'With author confirmation, read the authorized character’s current card, frozen attribute limits, and exact starting budget before Session Zero.',
     { requestKey, ...scriptedTableHead, seat: scriptedSeat, actorKey: tabletopCoordinate }, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_decision_generate: tool(author, 'Request one native scripted director decision or private hint',
+    'Approve the actual model and objective for the exact saved tabletop. The director requires the host panel and an eligible rule result. Private guidance requires the player’s own consenting seat. Review and adopt the resulting candidate separately.',
+    { requestKey, ...scriptedTableHead, seat: scriptedSeat, objective: z.string().trim().min(1).max(1000),
+      task: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('director'), actionSequence: id }),
+        z.strictObject({ kind: z.literal('private-guidance') })]) }, { destructiveHint: false }),
+  storyforge_ttrpg_scripted_decision_get: tool(workspace, 'Read an exact scripted decision run status',
+    'Use the start operation and the same tabletop seat to read native candidate, original response, and receipt references.',
+    scriptedDecisionRun, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_decision_read: tool(workspace, 'Disclose an exact scripted decision candidate or original response',
+    'Ask the author to disclose a verified decision candidate or the model response bytes for the initiating seat.',
+    { requestKey, ...scriptedDecisionRun, expectedLastSequence: id, artifact: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('candidate'), candidateHash: hash }), z.strictObject({ kind: z.literal('original'), responseHash: hash }),
+    ]) }, { readOnlyHint: true }),
+  storyforge_ttrpg_scripted_decision_decide: tool(author, 'Adopt or reject one exact scripted decision candidate',
+    'Review the saved candidate and record the author’s choice. Adoption commits the native director result or private guidance to the active tabletop; rejection closes the original run.',
+    { requestKey, ...scriptedTableHead, ...scriptedDecisionRun, expectedLastSequence: id, candidateHash: hash,
+      decision: z.enum(['adopt', 'reject']) }, { destructiveHint: false }),
   storyforge_ttrpg_scripted_kp_generate: tool(author, 'Request one native scripted KP narration candidate',
     'Ask the author to approve the actual native model and one narration objective for the most recent rule result. The native run saves the original response and the candidate. Adoption needs a separate confirmation.',
     { requestKey, ...scriptedTableHead, seat: scriptedHumanSeat, actionSequence: id, objective: z.string().trim().min(1).max(2000) }, { destructiveHint: false }),
