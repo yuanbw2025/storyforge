@@ -1,3 +1,6 @@
+import type { LangCode } from '../../i18n/catalog'
+import { presentWritingStyleV1 } from '../../i18n/preset-copy.generated'
+
 /**
  * 写作风格预设系统 — Phase E2
  *
@@ -208,15 +211,16 @@ export const WRITING_STYLES: WritingStyle[] = [
 /**
  * 根据 ID 获取风格
  */
-export function getWritingStyle(id: string): WritingStyle | undefined {
-  return WRITING_STYLES.find(s => s.id === id)
+export function getWritingStyle(id: string, locale?: LangCode): WritingStyle | undefined {
+  const original = WRITING_STYLES.find(s => s.id === id)
+  return original && locale !== undefined ? presentWritingStyleV1(locale, original) : original
 }
 
 /**
  * 构建风格注入上下文（注入 AI system prompt）
  */
-export function buildStylePromptInjection(styleId: string): string {
-  const style = getWritingStyle(styleId)
+export function buildStylePromptInjection(styleId: string, locale?: LangCode): string {
+  const style = getWritingStyle(styleId, locale)
   if (!style) return ''
   return style.promptInjection
 }

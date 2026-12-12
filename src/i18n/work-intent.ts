@@ -6,6 +6,7 @@ import manifest from './catalog-source-hashes.json'
 import { GENRE_METADATA, getGenreMetadata, buildGenreConstraintContext } from '../lib/ai/genre-metadata'
 import { WRITING_STYLES, getWritingStyle, buildStylePromptInjection } from '../lib/ai/writing-styles'
 import type { Work } from '../lib/types'
+import { prepareProjectCopyLocale } from './project-copy'
 
 const DOMAIN = 'domain:work-intent'
 export const WORK_INTENT_PRESENTATION_VERSION = manifest.catalogs[DOMAIN].sourceHash
@@ -41,7 +42,7 @@ export function assertWorkIntentPresetSources(): void {
 }
 export async function prepareWorkIntentLocale(locale: LangCode): Promise<void> {
   assertWorkIntentPresetSources()
-  await service.prepare(locale)
+  await Promise.all([service.prepare(locale), prepareProjectCopyLocale(locale)])
 }
 export const workIntentTranslator = service.translator
 
@@ -84,10 +85,10 @@ export function buildWorkIntentText(work: Work, locale: LangCode = 'zh-CN'): { c
   const genres = genreList(work.genres, locale, t)
   const metas = new Map<string, string>()
   if (native) for (const id of work.genres.map(id => id.trim()).filter(Boolean)) {
-    const meta = getGenreMetadata(id)
+    const meta = getGenreMetadata(id, locale)
     if (meta) metas.set(meta.id, t(`genre_${meta.id}`))
   }
-  const style = work.writingStyleId && getWritingStyle(work.writingStyleId)
+  const style = work.writingStyleId && getWritingStyle(work.writingStyleId, locale)
   const content = [
     t('heading'), t('work', { title: work.title }),
     ...(work.description ? [t('description', { value: work.description })] : []),

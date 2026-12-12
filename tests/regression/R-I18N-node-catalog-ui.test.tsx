@@ -12,7 +12,7 @@ import { useNodeFlowStore } from '../../src/stores/node-flow'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { assertRecordInScope } from '../../src/lib/workspace/scope'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { setLang } from '../../src/i18n'
+import { changeLanguage, setLang } from '../../src/i18n'
 import { authoringTemplatePresentation, nodeCatalogTranslator } from '../../src/i18n/node-catalog'
 
 let host: HTMLDivElement, root: Root | undefined
@@ -73,7 +73,7 @@ it('switches the actual library and inspector across six languages without chang
   search.focus()
   const before = await snapshot()
   for (const locale of SUPPORTED_LOCALES) {
-    await act(async () => { setLang(locale) })
+    await act(async () => { await changeLanguage(locale) })
     const t = nodeCatalogTranslator(locale), presented = authoringTemplatePresentation(locale, source.id)
     expect(library.querySelector('input:not([type="checkbox"])')).toBe(search)
     expect(search.value).toBe(authorSearch)
@@ -131,7 +131,7 @@ it('keeps unknown author select values and custom port labels visible and unchan
   await settle(() => expect(host.querySelector('.node-workspace-header > span')?.textContent).toBe('已保存'))
   const before = await snapshot()
   for (const locale of SUPPORTED_LOCALES) {
-    await act(async () => { setLang(locale) })
+    await act(async () => { await changeLanguage(locale) })
     const parameter = authoringTemplatePresentation(locale, source.id).parameters!.find(row => row.key === 'mode')!
     const select = Array.from(host.querySelectorAll<HTMLSelectElement>('.node-inspector select')).find(row => row.getAttribute('aria-label') === parameter.label)!
     expect(select.value).toBe(customMode)

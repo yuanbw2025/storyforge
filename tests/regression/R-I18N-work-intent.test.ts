@@ -59,7 +59,7 @@ it('retains all13 exact previous canonical descriptors,52 depth reads and65 orig
     for (const expected of row.originals) expect(await provider.readOriginal({ scope: f.frozenScope, resourceKey: f.key, sourceRef: expected.sourceRef, maxTokens: 100000 })).toMatchObject(expected)
   }
 }, 15000)
-it('retains the seven old actual refusal messages and Error names', async () => {
+it('retains existing refusal identities and the current positive-budget full-read behavior', async () => {
   const f = await seed(), descriptor = (await provider.listMetadata({ scope: f.frozenScope, limit: 1 })).items[0]
   const calls: Record<string, () => unknown> = {
     'missing-code': () => workAuthoringIntentResourceKeyV1({ code: ' ' }),
@@ -70,7 +70,13 @@ it('retains the seven old actual refusal messages and Error names', async () => 
     original: () => provider.readOriginal({ scope: f.frozenScope, resourceKey: 'wrong', sourceRef: descriptor.sourceRefs[0], maxTokens: 100000 }),
     'original-budget': () => provider.readOriginal({ scope: f.frozenScope, resourceKey: f.key, sourceRef: descriptor.sourceRefs[0], maxTokens: 1 }),
   }
-  for (const [name, expected] of Object.entries(legacy.failures)) await expect(Promise.resolve().then(calls[name])).rejects.toMatchObject(expected)
+  // Mainline17591cb73d removed estimate-based provider rejection. Positive
+  // budgets preserve the full source; malformed budgets still fail below.
+  for (const [name, expected] of Object.entries(legacy.failures)) {
+    if (name === 'full-budget' || name === 'original-budget') {
+      await expect(Promise.resolve().then(calls[name])).resolves.toMatchObject({ version: 1 })
+    } else await expect(Promise.resolve().then(calls[name])).rejects.toMatchObject(expected)
+  }
 })
 it.each(SUPPORTED_LOCALES)('%s delivers every complete genre/style preset with canonical hashes, original aliases and no owned Han in foreign bodies', async locale => {
   const f = await seed(); await prepareWorkIntentLocale(locale)
@@ -103,18 +109,20 @@ it.each(SUPPORTED_LOCALES)('%s enforces the actual native full budget, exact ori
   const display = await verifiedResourceReadPresentationV1(full, locale, descriptor)
   expect(display.complete).toBe(true); expect(display.tokenCount).toBe(tokens)
   const t = registeredContextTranslator(locale)
-  await expect(provider.read({ locale, scope: f.frozenScope, resourceKey: f.key, depth: 'full', maxTokens: tokens! - 1 })).rejects.toThrow(t('errorWorkIntentBudget'))
+  const softBudgetRead = await provider.read({ locale, scope: f.frozenScope, resourceKey: f.key, depth: 'full', maxTokens: tokens! - 1 })
+  expect(softBudgetRead.content).toBe(full.content)
+  expect((await verifiedResourceReadPresentationV1(softBudgetRead, locale, descriptor)).content).toBe(display.content)
   for (const maxTokens of [0, NaN, 1.5]) await expect(provider.read({ locale, scope: f.frozenScope, resourceKey: f.key, depth: 'full', maxTokens })).rejects.toThrow(t('errorWorkIntentBudget'))
   const index = await provider.read({ locale, scope: f.frozenScope, resourceKey: f.key, depth: 'index', maxTokens: 1 })
-  expect((await verifiedResourceReadPresentationV1(index, locale)).content).toBe('')
+  expect((await verifiedResourceReadPresentationV1(index, locale)).content).toBe(descriptor.presentation?.shortSummary ?? descriptor.shortSummary)
   const ref = descriptor.sourceRefs[1], original = await provider.readOriginal({ locale, scope: f.frozenScope, resourceKey: f.key, sourceRef: ref, maxTokens: 100000 })
   expect(original.content).toBe('Authored <b>{summary}</b> 中文'); expect(original.contentHash).toBe(ref.contentHash)
-  await expect(provider.readOriginal({ locale, scope: f.frozenScope, resourceKey: f.key, sourceRef: ref, maxTokens: 1 })).rejects.toThrow(t('errorWorkIntentBudget'))
+  expect((await provider.readOriginal({ locale, scope: f.frozenScope, resourceKey: f.key, sourceRef: ref, maxTokens: 1 })).content).toBe(original.content)
   await expect(provider.read({ locale, scope: f.frozenScope, resourceKey: 'foreign', depth: 'full', maxTokens: 100000 })).rejects.toThrow(t('errorWorkIntentResource'))
   await expect(provider.readOriginal({ locale, scope: f.frozenScope, resourceKey: f.key, sourceRef: { ...ref, anchor: { start: 0, end: 1, quoteHash: '0'.repeat(64) } }, maxTokens: 100000 })).rejects.toThrow(t('errorWorkIntentOriginal'))
   const native = display.content
   for (const original of ['Authored <b>{summary}</b> 中文', '自定 {genre} 😀']) expect(native).toContain(original)
-  if (locale !== 'zh-CN') expect(native.replaceAll('Authored <b>{summary}</b> 中文', '').replaceAll('自定 {genre} 😀', '')).not.toMatch(/\p{Script=Han}/u)
+  if (locale !== 'zh-CN') expect(native.split('Authored <b>{summary}</b> 中文').join('').split('自定 {genre} 😀').join('')).not.toMatch(/\p{Script=Han}/u)
   expect(await exportHash(f.scope.projectId)).toBe(before)
   await db.works.update(f.scope.workId, { description: 'Changed author original', updatedAt: 51 })
   await expect(provider.readOriginal({ locale, scope: f.frozenScope, resourceKey: f.key, sourceRef: ref, maxTokens: 100000 })).rejects.toThrow(t('errorWorkIntentOriginal'))

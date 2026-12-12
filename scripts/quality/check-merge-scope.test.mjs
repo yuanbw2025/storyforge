@@ -1983,3 +1983,18 @@ test('fixed Skill copy selects master-backed projection and shared input-policy 
     assert.ok(selected.units.includes('tests/regression/R-I18N-registered-skill-copy.test.ts'), file)
   }
 })
+
+test('preset and node metadata select source-aware projection checks and shared native presentation checks', () => {
+  for (const file of ['src/lib/ai/genre-metadata.ts', 'src/lib/ai/writing-styles.ts', 'src/i18n/work-intent.ts', 'src/i18n/preset-copy.generated.ts', 'scripts/i18n/project-preset-copy.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:preset-copy'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-preset-copy.test.mjs'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-preset-and-node-captions.test.ts'), file)
+  }
+  for (const file of ['src/lib/node-authoring/catalog.ts', 'src/i18n/node-catalog.ts', 'src/i18n/node-execution.ts', 'src/lib/node-authoring/field-producer.ts', 'scripts/i18n/project-node-catalog-copy.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:node-catalog-copy'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-node-catalog-copy.test.mjs'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-node-catalog.test.ts'), file)
+  }
+})

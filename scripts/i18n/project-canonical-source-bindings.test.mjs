@@ -7,6 +7,10 @@ import {bindCheckedCanonicalSources,assertReviewedCanonicalConsumers,canonicalIn
 
 const hash='a'.repeat(64),proofHash='b'.repeat(64),textHash='c'.repeat(64),key='/source_'+ 'd'.repeat(24)
 const profiles={
+genrePresets:["storyforge.i18n.preset-copy.v1", "src/lib/ai/genre-metadata.ts", "src/i18n/preset-copy.generated.ts"],
+stylePresets:["storyforge.i18n.preset-copy.v1", "src/lib/ai/writing-styles.ts", "src/i18n/preset-copy.generated.ts"],
+nodeCatalog:["storyforge.i18n.node-catalog-copy.v1", "src/lib/node-authoring/catalog.ts", "src/i18n/node-catalog.ts"],
+
  skillCopy:['storyforge.i18n.skill-copy.v1','src/lib/agent/skill-registry.ts','src/i18n/registered-skill-copy.generated.ts'],
  worldRules:['storyforge.i18n.world-rule-native-source.v1','src/lib/types/world-rules.ts','src/i18n/world-rules-ui.ts'],
  preview:['storyforge.i18n.preview-catalog.v1','ui-preview/src/catalog.ts','ui-preview/src/catalog.generated.ts'],

@@ -26621,11 +26621,11 @@
     },
     {
       "path": "src/i18n/prompts/de.json",
-      "sha256": "be73b45625c8c5e9640c6dfb5c7b10978ae074ea61baaf26711f95cf542583e1"
+      "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900"
     },
     {
       "path": "src/i18n/prompts/it.json",
-      "sha256": "937b8eea7d72d9512beb2b1120030abdde886d246f369bfa26fb05a12fd1ae17"
+      "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9"
     },
     {
       "path": "src/i18n/prompts/es.json",
@@ -26633,7 +26633,7 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "00cd7ba9e41521a7a08a880f7dc793aaf00c180dbbfa44777e00d9f1c26511f6"
+      "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07"
     }
   ],
   "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4"

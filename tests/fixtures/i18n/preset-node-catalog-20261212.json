@@ -1,0 +1,570 @@
+{
+  "schema": "storyforge.i18n.preset-node-catalog-integration.v1",
+  "baseCommit": "f89f9db1fa97e7291a2b53683d85ff11838be97b",
+  "status": "scoped-fixed-copy-integrated;whole-project-pending",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07",
+    "rows": 78046,
+    "cells": 468276,
+    "missingTranslations": 0,
+    "addedRows": [
+      {
+        "key": "/source_21252481a3f00eb7a3a6e8cd",
+        "source": "苍凉"
+      },
+      {
+        "key": "/source_eaa7e463065297bebc1caa81",
+        "source": "华丽"
+      },
+      {
+        "key": "/source_084578c86f267135e5f91a17",
+        "source": "讽刺"
+      }
+    ],
+    "addedCells": 18,
+    "existingRows": 78043,
+    "changedExistingStructuredCells": 4,
+    "changes": [
+      {
+        "catalog": "prompts",
+        "key": "/SF-GENRE-realism-chapter.content",
+        "locale": "de",
+        "path": "parameters.tone.optionLabels.苍凉",
+        "before": "Maurer",
+        "after": "Trostlos"
+      },
+      {
+        "catalog": "prompts",
+        "key": "/SF-GENRE-realism-chapter.content",
+        "locale": "it",
+        "path": "parameters.tone.optionLabels.苍凉",
+        "before": "Pietrifica",
+        "after": "Desolato"
+      },
+      {
+        "catalog": "prompts",
+        "key": "/SF-GENRE-realism-chapter.continue",
+        "locale": "de",
+        "path": "parameters.tone.optionLabels.苍凉",
+        "before": "Maurer",
+        "after": "Trostlos"
+      },
+      {
+        "catalog": "prompts",
+        "key": "/SF-GENRE-realism-chapter.continue",
+        "locale": "it",
+        "path": "parameters.tone.optionLabels.苍凉",
+        "before": "Pietrifica",
+        "after": "Desolato"
+      }
+    ]
+  },
+  "canonical": {
+    "genreCopyOrigins": 315,
+    "styleCopyOrigins": 169,
+    "nodeCatalogueOrigins": 292,
+    "nodeTemplates": 90,
+    "nodeNativeUses": 1012,
+    "genreFrames": 3,
+    "nodeObjectiveFrames": 1,
+    "canonicalPresetArraysUnchanged": true,
+    "executableNodeCatalogUnchanged": true,
+    "templateAndProtocolIdsUnchanged": true,
+    "nativeProofs": {
+      "genrePresets": {
+        "manifest": "docs/roadmap/internationalization-preset-copy-manifest.json",
+        "manifestHash": "f9059ad654699c7a3d64262b48c2363b00ff2e446d7c2737d819b8aaac3b1938",
+        "runtime": {
+          "path": "src/i18n/preset-copy.generated.ts",
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 315,
+        "canonicalFiles": 1,
+        "canonicalBindings": 315,
+        "validation": {
+          "script": "scripts/i18n/project-preset-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/ai/genre-metadata.ts",
+            "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+          }
+        ]
+      },
+      "stylePresets": {
+        "manifest": "docs/roadmap/internationalization-preset-copy-manifest.json",
+        "manifestHash": "f9059ad654699c7a3d64262b48c2363b00ff2e446d7c2737d819b8aaac3b1938",
+        "runtime": {
+          "path": "src/i18n/preset-copy.generated.ts",
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 169,
+        "canonicalFiles": 1,
+        "canonicalBindings": 169,
+        "validation": {
+          "script": "scripts/i18n/project-preset-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/ai/writing-styles.ts",
+            "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+          }
+        ]
+      },
+      "nodeCatalog": {
+        "manifest": "docs/roadmap/internationalization-node-catalog-copy-manifest.json",
+        "manifestHash": "c879686b770c88b074f27b6c3eabf18899abf1e41b38d61616f997e13f4d7d8a",
+        "runtime": {
+          "path": "src/i18n/node-catalog.ts",
+          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 292,
+        "canonicalFiles": 1,
+        "canonicalBindings": 292,
+        "validation": {
+          "script": "scripts/i18n/project-node-catalog-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/node-execution.ts",
+            "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684"
+          },
+          {
+            "path": "src/i18n/node-catalog.ts",
+            "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+          },
+          {
+            "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
+            "sha256": "feb6e89b565547dacd11ab21523746038f3ebe42a41670da79c205b23386af4e"
+          },
+          {
+            "path": "src/lib/node-authoring/executor.ts",
+            "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3"
+          },
+          {
+            "path": "src/lib/node-authoring/domain-execution.ts",
+            "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099"
+          },
+          {
+            "path": "src/lib/node-authoring/field-producer.ts",
+            "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e"
+          }
+        ]
+      }
+    }
+  },
+  "sourceRefresh": {
+    "files": [
+      {
+        "path": "src/lib/ai/genre-metadata.ts",
+        "before": {
+          "sha256": "016bd6761285eceb9502bdb1f8d4e0c95fb0cf6cb5e9d45d6048fe489892f80a",
+          "occurrences": 318,
+          "pending": 318,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0",
+          "occurrences": 318,
+          "pending": 0,
+          "bound": 3,
+          "native": 315
+        }
+      },
+      {
+        "path": "src/lib/ai/writing-styles.ts",
+        "before": {
+          "sha256": "1def0b025e248bb2d1c87bf818f522e2a245eea37ef4c085d828d6f441a062fb",
+          "occurrences": 169,
+          "pending": 169,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e",
+          "occurrences": 169,
+          "pending": 0,
+          "bound": 0,
+          "native": 169
+        }
+      },
+      {
+        "path": "src/i18n/work-intent.ts",
+        "before": {
+          "sha256": "fec94e7c5af5f276ccc4c6b9a5f2508ae32d16171fb168bb768f2ad1cd56307a",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/node-execution.ts",
+        "before": {
+          "sha256": "34bef2a3fd28115dfdc208ca6f6e11434a6e4f462c06278d6e2fb195a649029d",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/node-catalog.ts",
+        "before": {
+          "sha256": "a1bc77c476aa70a900db9e2b06c2dae7f0ddafb46476033a2eff8d4f0e8c7924",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/lib/node-authoring/executor.ts",
+        "before": {
+          "sha256": "dafa083a28f0d5f039c711207711c8620cf74b0683c8a67d9f06053598aa961d",
+          "occurrences": 98,
+          "pending": 7,
+          "bound": 91,
+          "native": 0
+        },
+        "after": {
+          "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3",
+          "occurrences": 98,
+          "pending": 7,
+          "bound": 91,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/lib/node-authoring/domain-execution.ts",
+        "before": {
+          "sha256": "24466b5b86ac4e2455f42306425fe6692c43ffd29d480c12196026e1833535e5",
+          "occurrences": 31,
+          "pending": 6,
+          "bound": 25,
+          "native": 0
+        },
+        "after": {
+          "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099",
+          "occurrences": 31,
+          "pending": 6,
+          "bound": 25,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/lib/node-authoring/field-producer.ts",
+        "before": {
+          "sha256": "458480eb3b3218bd56a93a48c99d2da44c4d1f0d6da448840c837d41e197a9df",
+          "occurrences": 21,
+          "pending": 5,
+          "bound": 16,
+          "native": 0
+        },
+        "after": {
+          "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e",
+          "occurrences": 21,
+          "pending": 4,
+          "bound": 17,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/preset-copy.generated.ts",
+        "before": {
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69",
+          "occurrences": 484,
+          "pending": 0,
+          "bound": 484,
+          "native": 0
+        },
+        "after": {
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69",
+          "occurrences": 484,
+          "pending": 0,
+          "bound": 484,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/prompts/de.json",
+        "before": {
+          "sha256": "be73b45625c8c5e9640c6dfb5c7b10978ae074ea61baaf26711f95cf542583e1",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/prompts/it.json",
+        "before": {
+          "sha256": "937b8eea7d72d9512beb2b1120030abdde886d246f369bfa26fb05a12fd1ae17",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      }
+    ],
+    "closedOriginalCopyRoles": 780,
+    "sourceOccurrences": 80868,
+    "remainingSourceRoles": 21268,
+    "remainingMedia": 44,
+    "remainingLocaleRules": 873,
+    "promptOriginsRevalidated": 1972,
+    "wholeRepositoryRescanned": false
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62912,
+    "coveredSourceRows": 46402,
+    "unresolvedSourceRows": 16510,
+    "retainedUnusedTranslationRows": 642,
+    "sourceOccurrences": 80868,
+    "boundOccurrences": 58335,
+    "retainedOriginalOccurrences": 1265,
+    "unresolvedOccurrences": 21268,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 44,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "sixColumnChecks": {
+    "projectCopyKeys": 469,
+    "projectCopyCells": 2814,
+    "nodeNativeKeys": 216,
+    "nodeNativeCells": 1296,
+    "totalCells": 4110,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "resourceDifferences": 0,
+    "authorParametersUnchanged": true
+  },
+  "resources": [
+    {
+      "host": "app",
+      "sourceKeys": 54882,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 444777,
+      "bindingComplete": false
+    },
+    {
+      "host": "player",
+      "sourceKeys": 30277,
+      "locales": 6,
+      "bucketsPerLocale": 16,
+      "changedFiles": [],
+      "largestResourceBytes": 273667,
+      "bindingComplete": false
+    }
+  ],
+  "checks": {
+    "nativeUniqueCases": 22,
+    "nativeScope": "Shared English business/context/field paths; readonly six-language catalogue display and one nested English/French error formatter; no per-locale model/business reruns",
+    "nodeContracts": 196,
+    "appTypes": "passed",
+    "changedTestTypes": "passed; existing ES2020 replaceAll test corrected",
+    "sourceAndToolingLint": "passed",
+    "resourceChecks": "passed",
+    "changedSource": "207 paths inspected; zero unreviewed additions",
+    "realNetworkOrModelCalls": 0,
+    "mockedFieldRequests": 2,
+    "oldBudgetProviderImplementation": "byte-identical to base; stale tests aligned with mainline17591cb73d positive-budget full-read behavior",
+    "uiTestCorrection": "await existing public changeLanguage instead of cold synchronous setLang",
+    "fullProjectCI": "not run; final source gate remains incomplete"
+  },
+  "boundaries": [
+    "Only built-in metadata and registered software errors are presented in the selected language. Unknown IDs, author input, Work fields, exported originals, external diagnostics and raw model responses retain their original bytes.",
+    "Genre/style lookups accept an optional locale and return fresh native views; canonical exports and legacy no-locale identities remain unchanged. Work intent uses the same existing whole instruction resources and original owner/context paths.",
+    "Node descriptions, categories, ports, parameter labels and option captions reuse the existing verified six-language catalogue. Original option/default values remain protocol identities. Two dimension-based frames are verified against the actual frozen canonical dimensions and every resulting native template.",
+    "Field producer objective labels use the existing captured node instruction locale. General caught software errors use their registered formatter in that locale; unknown errors stay raw. No candidate content, target, model input authority, attempt limit, adoption field or table changes.",
+    "Historical candidate diagnostic strings are not bulk-rewritten. Existing original diagnostic disclosure and original evidence remain; this scoped batch does not claim retrospective translation of arbitrary saved errors.",
+    "No new language preference, input-language detection, output-language restriction, table, migration, Work rewrite or author-content translation. Foreign ready flags remain false."
+  ],
+  "inputs": [
+    {
+      "path": "src/lib/ai/genre-metadata.ts",
+      "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0"
+    },
+    {
+      "path": "src/lib/ai/writing-styles.ts",
+      "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e"
+    },
+    {
+      "path": "src/i18n/preset-copy.generated.ts",
+      "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69"
+    },
+    {
+      "path": "src/i18n/work-intent.ts",
+      "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+    },
+    {
+      "path": "src/lib/node-authoring/catalog.ts",
+      "sha256": "856542e54a73d22817308441db4edb2eaa867a313d2fb71726ae5c00c542f925"
+    },
+    {
+      "path": "src/i18n/node-catalog.ts",
+      "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+    },
+    {
+      "path": "src/i18n/node-execution.ts",
+      "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684"
+    },
+    {
+      "path": "src/lib/node-authoring/executor.ts",
+      "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3"
+    },
+    {
+      "path": "src/lib/node-authoring/domain-execution.ts",
+      "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099"
+    },
+    {
+      "path": "src/lib/node-authoring/field-producer.ts",
+      "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e"
+    },
+    {
+      "path": "scripts/i18n/project-preset-copy.mjs",
+      "sha256": "083facb57083d7b32095f96a19b15dd2d9bfa5c0075eebdc77c396afd5e1d062"
+    },
+    {
+      "path": "scripts/i18n/project-node-catalog-copy.mjs",
+      "sha256": "aacb8c01a029f2b6f91ac448ebd6faefa6f6256eb3b48bab13b12a19a072fb5d"
+    },
+    {
+      "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+      "sha256": "10673abdc1f991cc2afefeed2f4a59726adcf710bcfbd3a99bb64d5267411dbb"
+    },
+    {
+      "path": "tests/regression/R-I18N-preset-and-node-captions.test.ts",
+      "sha256": "44115ebc9f486ae0ff765babb0258049b564e7085cf1c57450f278e8637555cd"
+    },
+    {
+      "path": "tests/regression/R-SFQA002-node-field-raw-response.test.ts",
+      "sha256": "c09ef0530a4c4345d4206d12adaf18290d0a5cd2fa0742af6b9f4563338ea1bc"
+    },
+    {
+      "path": "tests/regression/R-I18N-node-catalog-ui.test.tsx",
+      "sha256": "4bc49437f6830f93c108d52eccaaa549d46ffdcc136638751d9d274fa5a002ef"
+    },
+    {
+      "path": "tests/regression/R-I18N-work-intent.test.ts",
+      "sha256": "e31e3db2d21e2798398563abd7b7096c1143da89dc1a759c3cdfbbd602d8dbc8"
+    }
+  ],
+  "cleanup": {
+    "obsoleteOwnedArtifactsCreated": 0,
+    "releasedBytes": 0,
+    "retained": "Small unique scripts/logs as evidence; shared dependencies/cache retained."
+  },
+  "wholeProjectAccepted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false
+}

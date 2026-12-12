@@ -12,6 +12,49 @@ const hash=value=>createHash('sha256').update(value).digest('hex')
 const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
 const reviewedConsumers={
+genrePresets:[
+  {
+    "path": "src/lib/ai/genre-metadata.ts",
+    "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0"
+  },
+  {
+    "path": "src/i18n/work-intent.ts",
+    "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+  }
+],
+stylePresets:[
+  {
+    "path": "src/lib/ai/writing-styles.ts",
+    "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e"
+  },
+  {
+    "path": "src/i18n/work-intent.ts",
+    "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+  }
+],
+nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684"},
+  {
+    "path": "src/i18n/node-catalog.ts",
+    "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+  },
+  {
+    "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
+    "sha256": "feb6e89b565547dacd11ab21523746038f3ebe42a41670da79c205b23386af4e"
+  },
+  {
+    "path": "src/lib/node-authoring/executor.ts",
+    "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3"
+  },
+  {
+    "path": "src/lib/node-authoring/domain-execution.ts",
+    "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099"
+  },
+  {
+    "path": "src/lib/node-authoring/field-producer.ts",
+    "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e"
+  }
+],
+
   skillCopy:[
   {
     "path": "src/lib/agent/skill-registry.ts",
@@ -148,6 +191,10 @@ const reviewedConsumers={
   ]
 }
 const profiles={
+genrePresets:{"manifest":"docs/roadmap/internationalization-preset-copy-manifest.json","script":"scripts/i18n/project-preset-copy.mjs","schema":"storyforge.i18n.preset-copy.v1","source":"src/lib/ai/genre-metadata.ts","runtime":"src/i18n/preset-copy.generated.ts"},
+stylePresets:{"manifest":"docs/roadmap/internationalization-preset-copy-manifest.json","script":"scripts/i18n/project-preset-copy.mjs","schema":"storyforge.i18n.preset-copy.v1","source":"src/lib/ai/writing-styles.ts","runtime":"src/i18n/preset-copy.generated.ts"},
+nodeCatalog:{"manifest":"docs/roadmap/internationalization-node-catalog-copy-manifest.json","script":"scripts/i18n/project-node-catalog-copy.mjs","schema":"storyforge.i18n.node-catalog-copy.v1","source":"src/lib/node-authoring/catalog.ts","runtime":"src/i18n/node-catalog.ts"},
+
  skillCopy:{manifest:'docs/roadmap/internationalization-skill-copy-manifest.json',script:'scripts/i18n/project-skill-copy.mjs',schema:'storyforge.i18n.skill-copy.v1',source:'src/lib/agent/skill-registry.ts',runtime:'src/i18n/registered-skill-copy.generated.ts'},
  playerIssues:{manifest:'docs/roadmap/internationalization-player-error-manifest.json',script:'scripts/i18n/project-player-error-copy.mjs',schema:'storyforge.i18n.player-error-native-source.v1',source:'src/lib/open-world/player-resilience.ts',runtime:'src/i18n/open-world-player-errors.generated.ts'},
  runtimeAIFailures:{manifest:'docs/roadmap/internationalization-player-error-manifest.json',script:'scripts/i18n/project-player-error-copy.mjs',schema:'storyforge.i18n.player-error-native-source.v1',source:'src/lib/open-world/runtime-ai-resilience.ts',runtime:'src/i18n/open-world-player-errors.generated.ts'},

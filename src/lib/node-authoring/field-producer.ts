@@ -1,4 +1,7 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { authoringTemplatePresentation } from '../../i18n/node-catalog'
+import type { LangCode } from '../../i18n/catalog'
 import Dexie from 'dexie'
 import {
   chat, resolveRequestConfig, describeResolvedAIRequestSettingsV1,
@@ -39,6 +42,7 @@ import { authoringExecutionSubgraph } from './graph'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 
 type FieldProducerInput = {
+  instructionLocale?: LangCode
   scope: WorkspaceScope
   worldGroupId: number | null
   nodeRunId: number
@@ -218,7 +222,10 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       nodeProducer: { ...tuple, expectedNodeRunHash: await hashCanonicalValue(nodeRun), expectedFlowHash: await hashCanonicalValue(flow) },
       contract: {
         version: 3, executionBoundary: 'formal', workflowKind: 'direct-generation',
-        objective: `${template.label}：第 ${fixed.variantIndex + 1} 个独立候选`,
+        objective: formatProjectCopyText(fixed.instructionLocale, '/source_0cb4b217d994fe79019544b2', `${template.label}：第 ${fixed.variantIndex + 1} 个独立候选`, {
+          p0: fixed.instructionLocale === undefined ? template.label : authoringTemplatePresentation(fixed.instructionLocale, template.id).label,
+          p1: fixed.variantIndex + 1,
+        }),
         scope: { projectId: fixed.scope.projectId, worldGroupId: fixed.worldGroupId }, runtimeBindingHash,
         permissions: { contextSourceKeys: binding.contextSourceKeys, writeTargets: binding.writeTargets },
         executionBindings: [{ stepId, ...binding, formalEntry }],

@@ -8,23 +8,23 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26644,
+    "files": 26645,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2704,
-    "occurrences": 80384,
+    "projectFilesWithOccurrences": 2705,
+    "occurrences": 80868,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 22048,
-    "boundTableLookupOccurrences": 46498,
+    "bindingReviewOccurrences": 21268,
+    "boundTableLookupOccurrences": 46986,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 1972,
-    "boundCanonicalPresentationOccurrences": 2960,
+    "boundCanonicalPresentationOccurrences": 3736,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5825,
-    "retainedCodeTokens": 87033,
+    "retainedCodeTokens": 87525,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "004399f22992932ff4c0e769302d34111dac65fd6d327d37aa81f0e14a3c3968",
+      "manifestHash": "f703fcf3b330bb669d9d680fd00d84a8bbd13bf694e241402aa6bb40c0a42fb2",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "f39a3ecc4f1f3a6239336187ca761550d012dabfcd77db1d618da4b00b7fca30",
+      "manifestHash": "578e41b6c6338c531f4df59b4221402c861ca26b132a9fcd64ff3a0447f60dd6",
       "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41",
       "locales": [
         "zh-CN",
@@ -152,6 +152,145 @@
       }
     },
     "canonicalPresentations": {
+      "genrePresets": {
+        "manifest": "docs/roadmap/internationalization-preset-copy-manifest.json",
+        "manifestHash": "f9059ad654699c7a3d64262b48c2363b00ff2e446d7c2737d819b8aaac3b1938",
+        "runtime": {
+          "path": "src/i18n/preset-copy.generated.ts",
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 315,
+        "canonicalFiles": 1,
+        "canonicalBindings": 315,
+        "validation": {
+          "script": "scripts/i18n/project-preset-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/ai/genre-metadata.ts",
+            "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+          }
+        ]
+      },
+      "stylePresets": {
+        "manifest": "docs/roadmap/internationalization-preset-copy-manifest.json",
+        "manifestHash": "f9059ad654699c7a3d64262b48c2363b00ff2e446d7c2737d819b8aaac3b1938",
+        "runtime": {
+          "path": "src/i18n/preset-copy.generated.ts",
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 169,
+        "canonicalFiles": 1,
+        "canonicalBindings": 169,
+        "validation": {
+          "script": "scripts/i18n/project-preset-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/lib/ai/writing-styles.ts",
+            "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9"
+          }
+        ]
+      },
+      "nodeCatalog": {
+        "manifest": "docs/roadmap/internationalization-node-catalog-copy-manifest.json",
+        "manifestHash": "c879686b770c88b074f27b6c3eabf18899abf1e41b38d61616f997e13f4d7d8a",
+        "runtime": {
+          "path": "src/i18n/node-catalog.ts",
+          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 292,
+        "canonicalFiles": 1,
+        "canonicalBindings": 292,
+        "validation": {
+          "script": "scripts/i18n/project-node-catalog-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/node-execution.ts",
+            "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684"
+          },
+          {
+            "path": "src/i18n/node-catalog.ts",
+            "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
+          },
+          {
+            "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
+            "sha256": "feb6e89b565547dacd11ab21523746038f3ebe42a41670da79c205b23386af4e"
+          },
+          {
+            "path": "src/lib/node-authoring/executor.ts",
+            "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3"
+          },
+          {
+            "path": "src/lib/node-authoring/domain-execution.ts",
+            "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099"
+          },
+          {
+            "path": "src/lib/node-authoring/field-producer.ts",
+            "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e"
+          }
+        ]
+      },
       "skillCopy": {
         "manifest": "docs/roadmap/internationalization-skill-copy-manifest.json",
         "manifestHash": "5d9a2b94f15f3b72248f4a71a39a35fc88bc1b9f14911593741d1cac6e81159c",
@@ -301,7 +440,7 @@
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "f3349e10d021c7fdd51125a368c47d890f899ebd0e0aaac371d8ff4afd7bcff5",
+        "manifestHash": "2132941ea197075171b449b853ba9a99f9db79359a54484423d05da276506744",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -726,49 +865,197 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "5f3fcf09ce8365504e1f1ead4645885fbfd60f97",
+    "baseCommit": "f89f9db1fa97e7291a2b53683d85ff11838be97b",
     "files": [
       {
-        "path": "src/lib/agent/skill-registry.ts",
+        "path": "src/lib/ai/genre-metadata.ts",
         "before": {
-          "sha256": "d3a5171885341c8184d72be0b0dce3ecb72a334cbc46d0b10759a7d72e63ab47",
-          "occurrences": 615,
-          "pending": 535,
-          "bound": 80
-        },
-        "after": {
-          "sha256": "998a1e699d2b22683f531ca27a4782e31e902df7933cc1455580d13dfd24480b",
-          "occurrences": 615,
-          "pending": 534,
-          "bound": 81
-        }
-      },
-      {
-        "path": "src/lib/agent/master-candidate-semantic-review.ts",
-        "before": {
-          "sha256": "b9161286eb5d275eb27c9db00e066e4b68f69bd89059f944be22e6e666054f11",
-          "occurrences": 69,
-          "pending": 17,
-          "bound": 52
-        },
-        "after": {
-          "sha256": "ed3ab814f085d68e5490ca634173cb5505d8a2451875ff783ee05e7db35b4462",
-          "occurrences": 69,
-          "pending": 17,
-          "bound": 52
-        }
-      },
-      {
-        "path": "src/i18n/registered-skill-copy.generated.ts",
-        "before": null,
-        "after": {
-          "sha256": "975571b7ec0281f0d46497820d6e8f904e85a2e48849cc9b3a0cb6f3252dc7c3",
-          "occurrences": 525,
+          "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0",
+          "occurrences": 318,
           "pending": 0,
-          "bound": 525
+          "bound": 3,
+          "native": 315
+        },
+        "after": {
+          "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0",
+          "occurrences": 318,
+          "pending": 0,
+          "bound": 3,
+          "native": 315
+        }
+      },
+      {
+        "path": "src/lib/ai/writing-styles.ts",
+        "before": {
+          "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e",
+          "occurrences": 169,
+          "pending": 0,
+          "bound": 0,
+          "native": 169
+        },
+        "after": {
+          "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e",
+          "occurrences": 169,
+          "pending": 0,
+          "bound": 0,
+          "native": 169
+        }
+      },
+      {
+        "path": "src/i18n/work-intent.ts",
+        "before": {
+          "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/node-execution.ts",
+        "before": {
+          "sha256": "34bef2a3fd28115dfdc208ca6f6e11434a6e4f462c06278d6e2fb195a649029d",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/node-catalog.ts",
+        "before": {
+          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/lib/node-authoring/executor.ts",
+        "before": {
+          "sha256": "190e7513b7d1d141e19c8da7f1d9ab5bf0aedc3417c64b95169f619484008387",
+          "occurrences": 98,
+          "pending": 7,
+          "bound": 91,
+          "native": 0
+        },
+        "after": {
+          "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3",
+          "occurrences": 98,
+          "pending": 7,
+          "bound": 91,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/lib/node-authoring/domain-execution.ts",
+        "before": {
+          "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099",
+          "occurrences": 31,
+          "pending": 6,
+          "bound": 25,
+          "native": 0
+        },
+        "after": {
+          "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099",
+          "occurrences": 31,
+          "pending": 6,
+          "bound": 25,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/lib/node-authoring/field-producer.ts",
+        "before": {
+          "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e",
+          "occurrences": 21,
+          "pending": 4,
+          "bound": 17,
+          "native": 0
+        },
+        "after": {
+          "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e",
+          "occurrences": 21,
+          "pending": 4,
+          "bound": 17,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/preset-copy.generated.ts",
+        "before": {
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69",
+          "occurrences": 484,
+          "pending": 0,
+          "bound": 484,
+          "native": 0
+        },
+        "after": {
+          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69",
+          "occurrences": 484,
+          "pending": 0,
+          "bound": 484,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/prompts/de.json",
+        "before": {
+          "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        }
+      },
+      {
+        "path": "src/i18n/prompts/it.json",
+        "before": {
+          "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
+        },
+        "after": {
+          "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0,
+          "native": 0
         }
       }
     ],
-    "wholeProjectRescanned": false
+    "wholeProjectRescanned": false,
+    "promptOriginsRevalidated": 1972
   }
 }

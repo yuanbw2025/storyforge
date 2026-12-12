@@ -253,6 +253,7 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
   const domain: Extract<AuthoringCandidateDomain, { kind: 'worldview-field' }> = { kind: 'worldview-field', targetField: field, snapshot: prepared.snapshot }
   for (let index = 0; index < count; index += 1) {
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
+      ...(input.instructionLanguage ? { instructionLocale: input.instructionLanguage.locale } : {}),
       node: sourceNode, variantIndex: index, family: 'worldview', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent })
@@ -316,6 +317,7 @@ async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: Au
   const domain: Extract<AuthoringCandidateDomain, { kind: 'story-core-field' }> = { kind: 'story-core-field', targetField: field, snapshot: prepared.snapshot }
   for (let index = 0; index < count; index += 1) {
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
+      ...(input.instructionLanguage ? { instructionLocale: input.instructionLanguage.locale } : {}),
       node: sourceNode, variantIndex: index, family: 'story-core', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent })

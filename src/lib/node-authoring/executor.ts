@@ -6,8 +6,8 @@ import { captureNodeContextLanguageV1, assertCurrentNodeContextLanguageV1, prepa
 import { parseNodeContextLanguageV1, NodeContextLanguageErrorV1, type NodeContextLanguageV1 } from '../../i18n/node-context-source'
 import { parseStoryArcInstructionLanguageV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
 import { authoringConfigSignatureInputV1 } from './system-text-contract'
-import { nodeExecutionTranslatorV1, captureNodeExecutionInstructionLanguageV1, parseNodeExecutionInstructionLanguageV1, assertNodeExecutionInstructionsCurrentV1, NodeExecutionInstructionErrorV1, type NodeExecutionInstructionLanguageV1 } from '../../i18n/node-execution'
-import { authoringTemplatePresentation } from '../../i18n/node-catalog'
+import { nodeExecutionErrorTextV1, nodeExecutionTranslatorV1, captureNodeExecutionInstructionLanguageV1, parseNodeExecutionInstructionLanguageV1, assertNodeExecutionInstructionsCurrentV1, NodeExecutionInstructionErrorV1, type NodeExecutionInstructionLanguageV1 } from '../../i18n/node-execution'
+import { authoringTemplateLabelCopyV1, authoringTemplatePresentation } from '../../i18n/node-catalog'
 import { authoringNodeTitleV1, authoringNodeRequestV1, captureNodeSystemTextLanguageV1, parseNodeSystemTextLanguageV1, assertNodeSystemTextLanguageCurrentV1, type NodeSystemTextLanguageV1 } from '../../i18n/node-defaults'
 import { CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1 } from '../agent/creative-execution'
 import { getLang } from '../../i18n'
@@ -514,7 +514,7 @@ async function executeNode(input: {
     })
     if (domain) return domain
     if (actionBinding?.mode === 'formal-domain-action') {
-      throw ((sfErrorP03) => new SfProjectCopyError("/source_172d4b00c3e580d6ef8ba596", `节点 ${sfErrorP03} 已登记正式领域动作，但执行器没有返回领域候选；已阻止回退到通用生成。`, {p0: sfErrorP03}))(`${(template.label)}`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_172d4b00c3e580d6ef8ba596", `节点 ${sfErrorP03} 已登记正式领域动作，但执行器没有返回领域候选；已阻止回退到通用生成。`, {p0: sfErrorP03}))(authoringTemplateLabelCopyV1(template.id))
     }
     const sourceKeys = template.reads?.sourceKeys ?? []
     const presentation = input.instructionLanguage ? authoringTemplatePresentation(locale, template.id) : template
@@ -1602,8 +1602,8 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
           const retained = await retainPaidFieldPrefixV1({ scope, runId, node, error, signal: input.signal })
           if (retained) { input.onUpdate?.(retained); return retained }
         } catch (recoveryFailure) {
-          throw Object.assign(new Error(Array.from(new Set([error instanceof Error ? error.message : String(error),
-            recoveryFailure instanceof Error ? recoveryFailure.message : String(recoveryFailure)])).join('\n')), {
+          throw Object.assign(new Error(Array.from(new Set([nodeExecutionErrorTextV1(plan.instructionLanguage?.locale ?? locale, error),
+            nodeExecutionErrorTextV1(plan.instructionLanguage?.locale ?? locale, recoveryFailure)])).join('\n')), {
             cause: error, persistenceFailures: [recoveryFailure],
           })
         }
@@ -1614,7 +1614,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         status: 'blocked',
         output: '',
         semantic: AUTHORING_NODE_BY_ID.get(node.templateId)?.outputs[0]?.semantic ?? 'any',
-        errors: [error instanceof Error ? error.message : String(error)],
+        errors: [nodeExecutionErrorTextV1(plan.instructionLanguage?.locale ?? locale, error)],
         createdAt: Date.now(),
       }
       const completedAt = Date.now()

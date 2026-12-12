@@ -10,6 +10,8 @@ import { emptyAuthoringGraph, type AuthoringNodeInstance } from '../../src/lib/n
 import { runAuthoringGraph } from '../../src/lib/node-authoring/executor'
 import { readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { readAgentRunArtifactExactV1 } from '../../src/lib/memory/artifact-store'
+import {prepareLocale} from '../../src/i18n'
+import {authoringTemplatePresentation} from '../../src/i18n/node-catalog'
 
 async function nativeSnapshot() {
   const rows: Record<string, unknown[]> = {}
@@ -19,6 +21,7 @@ async function nativeSnapshot() {
 
 describe.sequential('SFQA002 actual Node field raw response ownership', () => {
   beforeEach(async () => {
+    await prepareLocale('en')
     await db.delete()
     await db.open()
     useAIConfigStore.getState().setConfig({ provider: 'custom', apiKey: 'synthetic-node-key',
@@ -56,7 +59,7 @@ describe.sequential('SFQA002 actual Node field raw response ownership', () => {
         usage: { prompt_tokens: 17, completion_tokens: 9, total_tokens: 26 } }), { status: 200 })
     }))
     const before = await nativeSnapshot()
-    const result = await runAuthoringGraph({ flow })
+    const result = await runAuthoringGraph({ flow, instructionLocale: 'en' })
     const after = await nativeSnapshot()
     expect(requestBodies).toHaveLength(1)
     expect(result.run.status).toBe('failed')
@@ -69,6 +72,8 @@ describe.sequential('SFQA002 actual Node field raw response ownership', () => {
     const producer = producers[0]
     if (producer?.id == null) throw new Error('Missing real producer Run')
     const saved = await readAgentRunV1(workspace.scope, producer.id)
+    expect(saved.contract.objective).toContain(authoringTemplatePresentation('en', templateId).label)
+    expect(saved.contract.objective).not.toMatch(/\p{Script=Han}/u)
     expect(saved.run.workId).toBe(workspace.scope.workId)
     expect(saved.events.filter(event => event.type === 'model.requested')).toHaveLength(1)
     expect(saved.events.filter(event => event.type === 'model.responded')).toHaveLength(1)

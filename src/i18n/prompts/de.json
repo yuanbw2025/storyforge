@@ -3279,7 +3279,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Herzlich",
-              "苍凉": "Maurer",
+              "苍凉": "Trostlos",
               "克制": "Zurückhaltend",
               "荒诞": "Absurd",
               "冷静": "Ruhig",
@@ -3783,7 +3783,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Herzlich",
-              "苍凉": "Maurer",
+              "苍凉": "Trostlos",
               "克制": "Zurückhaltend",
               "怀旧": "Nostalgisch"
             }

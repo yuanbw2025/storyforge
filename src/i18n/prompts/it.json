@@ -3279,7 +3279,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Caldo",
-              "苍凉": "Pietrifica",
+              "苍凉": "Desolato",
               "克制": "Riassunto",
               "荒诞": "Assurdo",
               "冷静": "Freddo",
@@ -3783,7 +3783,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Caldo",
-              "苍凉": "Pietrifica",
+              "苍凉": "Desolato",
               "克制": "Riassunto",
               "怀旧": "Nostalgico"
             }

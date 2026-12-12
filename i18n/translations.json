@@ -167650,7 +167650,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Herzlich",
-              "苍凉": "Maurer",
+              "苍凉": "Trostlos",
               "克制": "Zurückhaltend",
               "荒诞": "Absurd",
               "冷静": "Ruhig",
@@ -167707,7 +167707,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Caldo",
-              "苍凉": "Pietrifica",
+              "苍凉": "Desolato",
               "克制": "Riassunto",
               "荒诞": "Assurdo",
               "冷静": "Freddo",
@@ -170434,7 +170434,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Herzlich",
-              "苍凉": "Maurer",
+              "苍凉": "Trostlos",
               "克制": "Zurückhaltend",
               "怀旧": "Nostalgisch"
             }
@@ -170475,7 +170475,7 @@
             "optional": true,
             "optionLabels": {
               "温情": "Caldo",
-              "苍凉": "Pietrifica",
+              "苍凉": "Desolato",
               "克制": "Riassunto",
               "怀旧": "Nostalgico"
             }
@@ -849651,6 +849651,36 @@
       "Abgezogen: {p0} {p1}",
       "Dedotti {p0} {p1}",
       "Se descontaron {p0} {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_21252481a3f00eb7a3a6e8cd",
+      "苍凉",
+      "Melancholic",
+      "Désolée",
+      "Trostlos",
+      "Desolato",
+      "Desolado"
+    ],
+    [
+      "domain:project-source",
+      "/source_eaa7e463065297bebc1caa81",
+      "华丽",
+      "Ornate",
+      "Orné",
+      "Ausschmückend",
+      "Ricercato",
+      "Ornamentado"
+    ],
+    [
+      "domain:project-source",
+      "/source_084578c86f267135e5f91a17",
+      "讽刺",
+      "Satirical",
+      "Satirique",
+      "Satirisch",
+      "Satira",
+      "Sátirico"
     ]
   ]
 }

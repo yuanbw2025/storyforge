@@ -1,5 +1,5 @@
 import { isLangCode, type LangCode } from './catalog'
-import { resolveCatalogMessage } from './core'
+import { resolveCatalogMessage, translate } from './core'
 import { messageCatalogSourceHash } from './catalog-source-contract.mjs'
 import { LocalizedDomainError } from './domain-error'
 import type { MessageParams } from './types'
@@ -10,6 +10,8 @@ import fr from './domains/node-execution/fr.json'
 import de from './domains/node-execution/de.json'
 import it from './domains/node-execution/it.json'
 import es from './domains/node-execution/es.json'
+import { ProjectCopyDiagnosticError, ProjectCopyError } from './project-copy-value'
+import { LocalizedMessageError } from './message-error'
 
 export const NODE_EXECUTION_MESSAGES = { 'zh-CN': zh, en, fr, de, it, es }
 export type NodeExecutionKey = keyof typeof zh
@@ -19,6 +21,14 @@ export const nodeExecutionTranslatorV1 = (locale: LangCode) => (key: NodeExecuti
 export class NodeExecutionInstructionErrorV1 extends LocalizedDomainError {
   constructor(readonly key: 'errorInvalid' | 'errorChanged') { super(nodeExecutionTranslatorV1('zh-CN')(key)) }
   formatNative(locale: LangCode): string { return nodeExecutionTranslatorV1(locale)(this.key) }
+}
+
+/** Only registered software errors have native formatters. Unknown provider,
+ * model and author diagnostics retain their exact original text. */
+export function nodeExecutionErrorTextV1(locale: LangCode, cause: unknown): string {
+  if (cause instanceof ProjectCopyError || cause instanceof ProjectCopyDiagnosticError || cause instanceof LocalizedDomainError) return cause.formatNative(locale)
+  if (cause instanceof LocalizedMessageError) return translate(locale, cause.key, cause.params)
+  return cause instanceof Error ? cause.message : String(cause)
 }
 
 /** Records the execution wrappers and catalogue text, not author-owned prompt

@@ -12,6 +12,7 @@ import fr from './domains/node-catalog/fr.json'
 import de from './domains/node-catalog/de.json'
 import it from './domains/node-catalog/it.json'
 import es from './domains/node-catalog/es.json'
+import { ProjectCopyFragment } from './project-copy-value'
 
 export const NODE_CATALOG_MESSAGES = { 'zh-CN': zh, en, fr, de, it, es }
 export type NodeCatalogMessageKey = keyof typeof zh
@@ -77,6 +78,18 @@ export function authoringTemplatePresentation(locale: LangCode, id: string): Aut
 
 export function authoringCatalogPresentation(locale: LangCode): AuthoringTemplatePresentation[] {
   return AUTHORING_NODE_CATALOG.map(template => authoringTemplatePresentation(locale, template.id))
+}
+
+class AuthoringTemplateLabelCopy extends ProjectCopyFragment {
+  constructor(private readonly templateId: string, original: string) { super(original) }
+  formatNative(locale: LangCode): string { return authoringTemplatePresentation(locale, this.templateId).label }
+}
+/** Software template captions can remain localizable inside diagnostic frames. */
+export function authoringTemplateLabelCopyV1(templateId: string): ProjectCopyFragment {
+  assertSource()
+  const template = AUTHORING_NODE_BY_ID.get(templateId)
+  if (!template) throw new Error('I18N_NODE_CATALOG_UNKNOWN_TEMPLATE')
+  return new AuthoringTemplateLabelCopy(templateId, template.label)
 }
 
 /** Stored custom ports remain author text. Only the complete known template

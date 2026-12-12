@@ -11129,8 +11129,8 @@
                 "zh-CN": "21252481a3f00eb7a3a6e8cde5c6db9a16f4b44b6d2b3bc7f763387d443897e5",
                 "en": "2d47f5b10a95f0980c241d057142d2258d766c5f86375d561b59b5f0ec156cd2",
                 "fr": "7befcd646c21847f9b0fd25a1df6977da28330a89472bf517aa168aed7769e57",
-                "de": "43db2f5baaaf4811ca807a2ba24a9e7db94c4a14a9d7545a3735b156cb139895",
-                "it": "9c6cfdc409203fcb91e8da6628625b195b4d358392d431d791ad25fd0357cccd",
+                "de": "7876be30fc6cf4f550e30be1c734d93de6667972dfb3b393ef1d0d75fd309ea6",
+                "it": "44d1d66f752a60ff91c638892a892aba66aae96f58e7d3abae241c0b24b2dc6f",
                 "es": "26df9a6f476157254998d9c3460f94c624b4d6630dd4ce53d2ce2a4563ecbacf"
               }
             }
@@ -14252,8 +14252,8 @@
                 "zh-CN": "21252481a3f00eb7a3a6e8cde5c6db9a16f4b44b6d2b3bc7f763387d443897e5",
                 "en": "2d47f5b10a95f0980c241d057142d2258d766c5f86375d561b59b5f0ec156cd2",
                 "fr": "7befcd646c21847f9b0fd25a1df6977da28330a89472bf517aa168aed7769e57",
-                "de": "43db2f5baaaf4811ca807a2ba24a9e7db94c4a14a9d7545a3735b156cb139895",
-                "it": "9c6cfdc409203fcb91e8da6628625b195b4d358392d431d791ad25fd0357cccd",
+                "de": "7876be30fc6cf4f550e30be1c734d93de6667972dfb3b393ef1d0d75fd309ea6",
+                "it": "44d1d66f752a60ff91c638892a892aba66aae96f58e7d3abae241c0b24b2dc6f",
                 "es": "26df9a6f476157254998d9c3460f94c624b4d6630dd4ce53d2ce2a4563ecbacf"
               }
             }
@@ -21605,11 +21605,11 @@
     },
     {
       "path": "src/i18n/prompts/de.json",
-      "sha256": "be73b45625c8c5e9640c6dfb5c7b10978ae074ea61baaf26711f95cf542583e1"
+      "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900"
     },
     {
       "path": "src/i18n/prompts/it.json",
-      "sha256": "937b8eea7d72d9512beb2b1120030abdde886d246f369bfa26fb05a12fd1ae17"
+      "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9"
     },
     {
       "path": "src/i18n/prompts/es.json",
@@ -21617,7 +21617,7 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "00cd7ba9e41521a7a08a880f7dc793aaf00c180dbbfa44777e00d9f1c26511f6"
+      "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07"
     }
   ],
   "generatorHash": "2eb6a13a3578545865f6c5a635eb155f50765eab06bbb18056ffc159723b3e41"

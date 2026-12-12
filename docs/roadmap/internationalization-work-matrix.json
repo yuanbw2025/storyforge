@@ -15182,6 +15182,128 @@
       },
       "wholeRepositoryRescanned": false,
       "wholeProjectAccepted": false
+    },
+    "latestPresetNodeCatalog": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/preset-node-catalog-20261212.json",
+      "master": {
+        "path": "i18n/translations.json",
+        "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07",
+        "rows": 78046,
+        "cells": 468276,
+        "missingTranslations": 0,
+        "addedRows": [
+          {
+            "key": "/source_21252481a3f00eb7a3a6e8cd",
+            "source": "苍凉"
+          },
+          {
+            "key": "/source_eaa7e463065297bebc1caa81",
+            "source": "华丽"
+          },
+          {
+            "key": "/source_084578c86f267135e5f91a17",
+            "source": "讽刺"
+          }
+        ],
+        "addedCells": 18,
+        "existingRows": 78043,
+        "changedExistingStructuredCells": 4,
+        "changes": [
+          {
+            "catalog": "prompts",
+            "key": "/SF-GENRE-realism-chapter.content",
+            "locale": "de",
+            "path": "parameters.tone.optionLabels.苍凉",
+            "before": "Maurer",
+            "after": "Trostlos"
+          },
+          {
+            "catalog": "prompts",
+            "key": "/SF-GENRE-realism-chapter.content",
+            "locale": "it",
+            "path": "parameters.tone.optionLabels.苍凉",
+            "before": "Pietrifica",
+            "after": "Desolato"
+          },
+          {
+            "catalog": "prompts",
+            "key": "/SF-GENRE-realism-chapter.continue",
+            "locale": "de",
+            "path": "parameters.tone.optionLabels.苍凉",
+            "before": "Maurer",
+            "after": "Trostlos"
+          },
+          {
+            "catalog": "prompts",
+            "key": "/SF-GENRE-realism-chapter.continue",
+            "locale": "it",
+            "path": "parameters.tone.optionLabels.苍凉",
+            "before": "Pietrifica",
+            "after": "Desolato"
+          }
+        ]
+      },
+      "canonicalMetadata": {
+        "genre": 315,
+        "style": 169,
+        "nodeSources": 292,
+        "nodeTemplates": 90,
+        "closedOriginalRoles": 780
+      },
+      "sourceCoverage": {
+        "collectedSourceRows": 62912,
+        "coveredSourceRows": 46402,
+        "unresolvedSourceRows": 16510,
+        "retainedUnusedTranslationRows": 642,
+        "sourceOccurrences": 80868,
+        "boundOccurrences": 58335,
+        "retainedOriginalOccurrences": 1265,
+        "unresolvedOccurrences": 21268,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 44,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false
+      },
+      "resources": [
+        {
+          "host": "app",
+          "sourceKeys": 54882,
+          "locales": 6,
+          "bucketsPerLocale": 16,
+          "changedFiles": [],
+          "largestResourceBytes": 444777,
+          "bindingComplete": false
+        },
+        {
+          "host": "player",
+          "sourceKeys": 30277,
+          "locales": 6,
+          "bucketsPerLocale": 16,
+          "changedFiles": [],
+          "largestResourceBytes": 273667,
+          "bindingComplete": false
+        }
+      ],
+      "checks": {
+        "nativeUniqueCases": 22,
+        "nativeScope": "Shared English business/context/field paths; readonly six-language catalogue display and one nested English/French error formatter; no per-locale model/business reruns",
+        "nodeContracts": 196,
+        "appTypes": "passed",
+        "changedTestTypes": "passed; existing ES2020 replaceAll test corrected",
+        "sourceAndToolingLint": "passed",
+        "resourceChecks": "passed",
+        "changedSource": "207 paths inspected; zero unreviewed additions",
+        "realNetworkOrModelCalls": 0,
+        "mockedFieldRequests": 2,
+        "oldBudgetProviderImplementation": "byte-identical to base; stale tests aligned with mainline17591cb73d positive-budget full-read behavior",
+        "uiTestCorrection": "await existing public changeLanguage instead of cold synchronous setLang",
+        "fullProjectCI": "not run; final source gate remains incomplete"
+      },
+      "wholeRepositoryRescanned": false,
+      "wholeProjectAccepted": false
     }
   }
 }
