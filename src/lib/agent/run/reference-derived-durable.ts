@@ -8,7 +8,7 @@ import { prepareModelCapacityV1 } from '../../ai/model-capacity'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1, recordCreationNativeRequestV1, handoffCreationNativeReceiptV1 } from './creation-response-evidence'
 import type { ChatResult } from '../../ai/client'
 import { chat, resolveRequestConfig, describeResolvedAIRequestSettingsV1 } from '../../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../../ai/config-readiness'
 import {
   formatReferenceDerivedBaselineV1,
   readReferenceDerivedBaselineV1,
@@ -520,7 +520,7 @@ export async function generateReferenceDerivedCandidateV1(input: {
   }
   const resolution = input.aiConfig ? resolveRequestConfig(input.aiConfig, requestMeta) : undefined
   const effective = resolution ? await prepareModelCapacityV1(resolution.config) : undefined
-  if (!input.runAI && !isAIConfigReady(effective!)) throw new Error(getAIConfigRequiredMessage(effective!))
+  if (!input.runAI && !isAIConfigReady(effective!)) throw getAIConfigRequiredError(effective!)
   const request: ReferenceDerivedRequestV1 = { mode: input.mode, runId: input.runId }
   assertRequest(request)
   const prepared = await prepareInput(input.scope, request, effective)

@@ -3,7 +3,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-co
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import Dexie from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../../ai/config-readiness'
 import { hashChapterText } from '../../ai/chapter-memory/text-normalization'
 import { db } from '../../db/schema'
 import {
@@ -609,7 +609,7 @@ export async function generateImpactOutlineRegenerationCandidateV1(input: {
   }
   if (!input.runAI) {
     const effective = resolveRequestConfig(input.aiConfig!, requestMeta).config
-    if (!isAIConfigReady(effective)) throw new Error(getAIConfigRequiredMessage(effective))
+    if (!isAIConfigReady(effective)) throw getAIConfigRequiredError(effective)
   }
   const replan = await assertExpectedImpactReplanCurrentV1({ scope: input.scope, expectedReplan: input.expectedReplan })
   const item = assertEligibleItem(replan, input.itemId)

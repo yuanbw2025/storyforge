@@ -8,7 +8,7 @@ import {
   type ChatResult,
   type ChatRequestOptions,
 } from '../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
+import { getAIConfigRequiredMessage, getAIConfigRequiredError, isAIConfigReady } from '../ai/config-readiness'
 import type { AIConfig, ChatMessage } from '../types'
 import { hashProductProductionValueV2 } from './hash'
 
@@ -243,7 +243,7 @@ export async function resolveConfiguredTextCapabilityV1(input: {
     ...configuredResolution, config: { ...configuredResolution.config },
   }
   const config = resolution.config
-  if (!isAIConfigReady(config)) throw new Error(getAIConfigRequiredMessage(config))
+  if (!isAIConfigReady(config)) throw getAIConfigRequiredError(config)
   if (!config.model.trim() || !config.baseUrl.trim()) throw new SfProjectCopyError("/source_b4e567d142df414ce72981e0", '现有 AI 配置缺少模型或 Base URL。')
   const identity = await createConfiguredTextProviderExecutionIdentityV1(config)
   if (input.expectedProviderIdentity) {

@@ -1,3 +1,5 @@
+import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -24,7 +26,7 @@ import { LocationTagsParseError, readLocationRecordTagsV1, readLocationTagsV1 } 
 import { saveFile } from '../../lib/platform/save-file'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import type { ExtractedLocation } from '../../lib/ai/adapters/structured-extract-adapter'
 import ExtractionReviewPanel from '../shared/ExtractionReviewPanel'
 import { assertRecordInScope, resolveScopeLike } from '../../lib/workspace/scope'
@@ -117,12 +119,12 @@ export default function LocationPanel({ project }: Props) {
   const [view, setView] = useState<'tree' | 'list'>('tree')
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
-  const [editError, setEditError] = useState<string | null>(null)
+  const [editError, setEditError] = useSfProjectMessageState('')
   const viewScopeKey = `${project.id}:${project.activeWorldId}:${project.activeWorkId}`
   const viewScopeKeyRef = useRef(viewScopeKey)
   viewScopeKeyRef.current = viewScopeKey
   const [extracting, setExtracting] = useState(false)
-  const [extractError, setExtractError] = useState<string | null>(null)
+  const [extractError, setExtractError] = useSfProjectMessageState('')
   const [extractRunId, setExtractRunId] = useState<number | null>(null)
   const [candidateAction, setCandidateAction] = useState<'adopt' | 'abandon' | null>(null)
   const [recoverable, setRecoverable] = useState<{
@@ -166,10 +168,10 @@ export default function LocationPanel({ project }: Props) {
         })
       }
     }).catch(error => {
-      if (active) setExtractError(error instanceof Error ? error.message : '地点提取运行恢复失败')
+      if (active) setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_03623df3282bb91bbc0f2db7", '地点提取运行恢复失败')))
     })
     return () => { active = false }
-  }, [project.id])
+  }, [project.id, setExtractError])
 
   const tree = getTree()
   const listRows: Array<{ location: LocationTreeNode; depth: number }> = []
@@ -190,18 +192,18 @@ export default function LocationPanel({ project }: Props) {
     }
   }), [locations])
 
-  useEffect(() => { setEditError(null) }, [viewScopeKey])
+  useEffect(() => { setEditError('') }, [viewScopeKey, setEditError])
 
   const edit = useCallback(async (operation: () => Promise<void>) => {
     const capturedScopeKey = viewScopeKey
-    setEditError(null)
+    setEditError('')
     try { await operation() }
     catch (error) {
       if (viewScopeKeyRef.current === capturedScopeKey) {
-        setEditError(error instanceof Error ? error.message : '地点修改未完成，请重试。')
+        setEditError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_972a2e7eeddb56f245f7b4cd", '地点修改未完成，请重试。')))
       }
     }
-  }, [viewScopeKey])
+  }, [viewScopeKey, setEditError])
 
   const handleUpdate = useCallback((id: number, patch: Partial<ImportantLocation>) => {
     void edit(() => updateLocation(id, patch))
@@ -211,7 +213,7 @@ export default function LocationPanel({ project }: Props) {
     await edit(async () => {
       const id = await addLocation({
       projectId: project.id!,
-      name: '新地点',
+      name: getReadinessUiCopy().text("/source_89fa1a396d5bf0b997c13371"),
       tags: '[]',
       description: '',
       significance: '',
@@ -247,11 +249,11 @@ export default function LocationPanel({ project }: Props) {
   const handleExtractLocations = async () => {
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'location.extract' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      setExtractError(getAIConfigRequiredMessage(effectiveConfig))
+      setExtractError(getAIConfigRequiredCopy(effectiveConfig))
       return
     }
     setExtracting(true)
-    setExtractError(null)
+    setExtractError('')
     setExtractRunId(null)
     setCandidates([])
     try {
@@ -263,7 +265,7 @@ export default function LocationPanel({ project }: Props) {
       setCandidates(generated.candidate.locations)
       setSelectedCandidates(new Set(generated.candidate.locations.map((_, index) => index)))
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '地点提取失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_52fc314347c7e4a1299db070", '地点提取失败')))
       try {
         const recovery = await readRecoverableLocationExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -282,11 +284,11 @@ export default function LocationPanel({ project }: Props) {
     if (!recoverable?.safeToResume) return
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'location.extract' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      setExtractError(getAIConfigRequiredMessage(effectiveConfig))
+      setExtractError(getAIConfigRequiredCopy(effectiveConfig))
       return
     }
     setExtracting(true)
-    setExtractError(null)
+    setExtractError('')
     try {
       const generated = await resumeLocationExtractionCandidateV1({
         scope: await resolveScopeLike(project.id!), runId: recoverable.runId, aiConfig,
@@ -296,7 +298,7 @@ export default function LocationPanel({ project }: Props) {
       setCandidates(generated.candidate.locations)
       setSelectedCandidates(new Set(generated.candidate.locations.map((_, index) => index)))
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '继续地点提取失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_fb214041294b8b509eb5229a", '继续地点提取失败')))
       try {
         const recovery = await readRecoverableLocationExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -314,7 +316,7 @@ export default function LocationPanel({ project }: Props) {
   const handleAdoptLocations = async () => {
     if (extractRunId == null || candidateAction) return
     setCandidateAction('adopt')
-    setExtractError(null)
+    setExtractError('')
     try {
       const scope = await resolveScopeLike(project.id!)
       await adoptLocationExtractionCandidateV1({
@@ -325,7 +327,7 @@ export default function LocationPanel({ project }: Props) {
       setSelectedCandidates(new Set())
       setExtractRunId(null)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '地点采纳与终验失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_95cfa8e0ce3f7f3aef77f6f1", '地点采纳与终验失败')))
     } finally {
       setCandidateAction(null)
     }
@@ -337,11 +339,11 @@ export default function LocationPanel({ project }: Props) {
     if (runId == null) {
       setCandidates([])
       setSelectedCandidates(new Set())
-      setExtractError(null)
+      setExtractError('')
       return
     }
     setCandidateAction('abandon')
-    setExtractError(null)
+    setExtractError('')
     try {
       await abandonLocationExtractionV1({ scope: await resolveScopeLike(project.id!), runId })
       setCandidates([])
@@ -349,7 +351,7 @@ export default function LocationPanel({ project }: Props) {
       setExtractRunId(null)
       setRecoverable(null)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '放弃地点提取运行失败')
+      setExtractError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new ReadinessUiText("/source_c31a601abae260b6a79e3306", '放弃地点提取运行失败')))
     } finally {
       setCandidateAction(null)
     }

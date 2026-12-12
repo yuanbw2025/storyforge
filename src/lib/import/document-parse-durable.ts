@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { hashDocumentImportChunkBindingV1 } from './document-parse-binding'
 /** Document parsing persists a candidate; only explicit author confirmation writes formal content. */
@@ -10,7 +11,7 @@ import { db } from '../db/schema'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useCodexStore } from '../../stores/codex'
 import { usePromptStore } from '../../stores/prompt'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../ai/config-readiness'
 import { resolveRequestConfig, type ChatResult } from '../ai/client'
 import { modelDispatchWasCancelledV1 } from '../ai/codex-transport'
 import { prepareModelCapacityV1, freezeModelCapacityV1 } from '../ai/model-capacity'
@@ -53,7 +54,7 @@ export async function prepareDocumentParseRequestConfigV1(projectId: number) {
   const metadata = { category: 'import.parse-chunk', projectId, contextOverflowPolicy: 'reject' as const,
     configOverrides: { maxTokens: 0 } }
   const routed = resolveRequestConfig(config, metadata)
-  if (!isAIConfigReady(routed.config)) fail(getAIConfigRequiredMessage(routed.config))
+  if (!isAIConfigReady(routed.config)) { throw new ProjectCopyDiagnosticError(getAIConfigRequiredCopy(routed.config), '[document-import-parse] ') }
   const resolved = { ...routed, config: await prepareModelCapacityV1(routed.config) }
   freezeModelCapacityV1(resolved.config)
   const inputBudgetTokens = documentParseChunkInputBudgetV1(resolved.config, requireFixedBudgetValueV1(skill.maxOutputTokens))

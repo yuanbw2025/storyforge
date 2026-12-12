@@ -7,7 +7,7 @@ import Dexie from 'dexie'
 import { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } from './creator-derived-authority'
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import { estimateTokens } from '../ai/context-budget'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../ai/config-readiness'
 import {
   resolveRequestConfig,
   type AIRequestConfigResolution,
@@ -902,7 +902,7 @@ async function prepareGeneration(input: {
         contextOverflowPolicy: 'reject',
       })
       if (!isAIConfigReady(resolvedConfig.config)) {
-        fail('ai-config', getAIConfigRequiredMessage(resolvedConfig.config))
+        fail('ai-config', getAIConfigRequiredCopy(resolvedConfig.config))
       }
       const identity = await createConfiguredTextProviderExecutionIdentityV1(resolvedConfig.config)
       modelIdentity = {

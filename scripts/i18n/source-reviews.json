@@ -23393,7 +23393,7 @@
     },
     {
       "file": "src/lib/import/document-parse-durable.ts",
-      "contentHash": "0eb5b4e651ecc683ddccfc5e3d2a7df37574a9f067fbc727571ec735d07653f1",
+      "contentHash": "9e3ff362c587f2439ba8653be83c88e40e7540df3ee69bf807e8f33c97afca7a",
       "literalHash": "0badac3c6df445ad3aea62da1350683923aba37c685978afed96a515d12921a3",
       "count": 3,
       "category": "machine-contract",
@@ -23402,6 +23402,10 @@
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
           "sha256": "f49c1b3d8557353b56eddb961756e42480c803ac7833835d38ad418652f3254e"
+        },
+        {
+          "path": "tests/fixtures/i18n/readiness-native-boundaries-20261213.json",
+          "sha256": "211e4de5c647ec06fe5a6c29cd621655230cafa25eecf3a6f864d74c2d9b222e"
         }
       ]
     },
@@ -32556,6 +32560,20 @@
         {
           "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
           "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/import/document-parse-durable.ts",
+      "contentHash": "9e3ff362c587f2439ba8653be83c88e40e7540df3ee69bf807e8f33c97afca7a",
+      "literalHash": "64be3612d6582a00daa4472ed4ba4bc7dee4657f2754f66006f5256baed61853",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact document-import-parse diagnostic prefix retained as its existing machine identity; following human configuration text reads the sole master in the selected locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/readiness-diagnostic-prefix-20261213.json",
+          "sha256": "c90d54a25de52b257bebd0e20cba9725a3f5c4ba0960aa0e5ad7577131b3bcc2"
         }
       ]
     }

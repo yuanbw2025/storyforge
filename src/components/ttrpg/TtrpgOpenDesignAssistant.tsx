@@ -1,7 +1,7 @@
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -13,7 +13,7 @@ import { readAgentRunV1 } from '../../lib/agent/run/event-store'
 import { readAgentRunArtifactExactV1 } from '../../lib/memory/artifact-store'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
-import { isAIConfigReady, getAIConfigRequiredMessage } from '../../lib/ai/config-readiness'
+import { isAIConfigReady, getAIConfigRequiredError } from '../../lib/ai/config-readiness'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { downloadTextFile } from '../../lib/export/text-export'
 import Comparison, { OPEN_DESIGN_SECTION_LABELS as labels } from './TtrpgOpenDesignComparison'
@@ -96,7 +96,7 @@ const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/sou
         setSelection(Object.fromEntries(result.request.sections.map(key => [key, result.candidate.proposals?.proposals[0]?.proposalKey ?? ''])))
         setConfirmed([]); setFactPage(0)
       }
-    })().catch(error => { if (current()) { setReview(null); setError(message(error)) } })
+    })().catch(error => { if (current()) { setReview(null); setError(preserveProjectUiMessage(error, message(error))) } })
       .finally(() => { if (current()) setLoading(false) })
     return () => { generation.current++ }
   }, [scope, revision, runId, refresh, setError])
@@ -120,13 +120,13 @@ const statusLabels: Record<string, string> = { planned: sfDisplayCopy.text("/sou
   const act = async (action: () => Promise<void>) => {
     if (activeOperation.current) return
     activeOperation.current = true; blocked.current = true; setBusy(true); setError(''); setNotice('')
-    try { await action() } catch (error) { if (live.current) setError(message(error)) }
+    try { await action() } catch (error) { if (live.current) setError(preserveProjectUiMessage(error, message(error))) }
     finally { activeOperation.current = false; if (live.current) { setBusy(false); blocked.current = pendingRef.current; setRefresh(value => value + 1) } }
   }
   const clearPending = () => { pendingRef.current = false; blocked.current = activeOperation.current; setPending(false); setRequestDirty(false) }
   const generate = () => void act(async () => {
     const resolved = resolveRequestConfig(config, { category: 'authoring.ttrpg-open-design', projectId: scope.projectId })
-    if (!isAIConfigReady(resolved.config)) throw new Error(getAIConfigRequiredMessage(resolved.config))
+    if (!isAIConfigReady(resolved.config)) throw getAIConfigRequiredError(resolved.config)
     const request = design.parseTtrpgOpenAuthoringDesignRequestV1({ schema: 'storyforge.ttrpg-open-authoring-design-request', version: 1, instruction, sections })
     const latestRevision = await preflight(beforeGenerate)
     if (!live.current) return

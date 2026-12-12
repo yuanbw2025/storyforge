@@ -1,3 +1,6 @@
+import { useProjectMessageState as useReadinessErrorState, preserveProjectUiMessage as preserveReadinessMessage, projectUiMessageParameter as readinessErrorParameter } from '../../i18n/project-message-state'
+import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -6,7 +9,7 @@ import { Check, Loader2, MessageSquareText, Save, Sparkles, Wrench } from 'lucid
 import { buildStyleCalibrationPrompt } from '../../lib/ai/adapters/style-adapter'
 import { resolveRequestConfig } from '../../lib/ai/client'
 import { executeRegisteredAIEntryV1 } from '../../lib/agent/formal-ai-entry'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
 import {
   formatStyleCalibrationFeedback,
   formatStyleFewShotPairs,
@@ -35,7 +38,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
   const [resultText, setResultText] = useState('')
   const [feedbackNote, setFeedbackNote] = useState('')
   const [running, setRunning] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useReadinessErrorState('')
 
   const revisionPairs = useMemo(
     () => formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs)),
@@ -53,11 +56,11 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
     if (!sourceText.trim() || running) return
     const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'style.calibrate' }).config
     if (!isAIConfigReady(effectiveConfig)) {
-      setError(getAIConfigRequiredMessage(effectiveConfig))
+      setError(getAIConfigRequiredCopy(effectiveConfig))
       return
     }
     setRunning(true)
-    setError(null)
+    setError('')
     try {
       const messages = buildStyleCalibrationPrompt({
         profile: profile.profile,
@@ -70,13 +73,13 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
         projectId,
       })
       if (!output.trim()) {
-        setError('AI 未返回校准稿，请重试。')
+        setError(new ReadinessUiText("/source_d07e0d70251f3c30029ced54", 'AI 未返回校准稿，请重试。'))
         return
       }
       setResultText(output.trim())
     } catch (generateError) {
       console.error('[StyleCalibration] 生成失败:', generateError)
-      setError(generateError instanceof Error ? generateError.message : '生成失败，请重试。')
+      setError(preserveReadinessMessage(generateError, generateError instanceof Error ? generateError.message : new ReadinessUiText("/source_7f5c47a5f4483ad5a00cb7ec", '生成失败，请重试。')))
     } finally {
       setRunning(false)
     }
@@ -84,7 +87,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
 
   const recordFeedback = async (verdict: StyleCalibrationVerdict) => {
     if (!resultText.trim()) return
-    setError(null)
+    setError('')
     try {
       await addCalibrationFeedback(projectId, {
         verdict,
@@ -94,16 +97,16 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
       })
       toast.success(verdict === 'closer' ? {render:renderSfFeedback(new SfFeedbackText("/source_af8b7cde49b86e03fa9a8384",'已记录：更接近你的风格'))} : {render:renderSfFeedback(new SfFeedbackText("/source_55065902372e8decb1a57309",'已记录：仍需调整'))})
     } catch (feedbackError) {
-      setError(`反馈保存失败：${feedbackError instanceof Error ? feedbackError.message : String(feedbackError)}`)
+      setError(((sfReadinessP0: ReturnType<typeof readinessErrorParameter>) => new ReadinessUiText("/source_e3230b5743319da0d747c878", `反馈保存失败：${sfReadinessP0}`, { p0: sfReadinessP0 }))(readinessErrorParameter(feedbackError, feedbackError instanceof Error ? feedbackError.message : String(feedbackError))))
     }
   }
 
   const savePair = async () => {
     if (!hasChangedResult) return
-    setError(null)
+    setError('')
     try {
       const pair = await captureRevisionPair(projectId, {
-        chapterTitle: '互动校准样本',
+        chapterTitle: getReadinessUiCopy().text("/source_9903e9e34093e3ff15be6422"),
         beforeText: sourceText,
         afterText: resultText,
         authorNote: feedbackNote,
@@ -111,7 +114,7 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
       if (!pair) return
       toast.success({render:renderSfFeedback(new SfFeedbackText("/source_bc3a2c1325fb33d117b807cc",'已保存改前/改后样本；下次重新学习画像时会优先参考'))})
     } catch (pairError) {
-      setError(`样本保存失败：${pairError instanceof Error ? pairError.message : String(pairError)}`)
+      setError(((sfReadinessP0: ReturnType<typeof readinessErrorParameter>) => new ReadinessUiText("/source_fea306070c497157878c1471", `样本保存失败：${sfReadinessP0}`, { p0: sfReadinessP0 }))(readinessErrorParameter(pairError, pairError instanceof Error ? pairError.message : String(pairError))))
     }
   }
 

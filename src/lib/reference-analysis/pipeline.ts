@@ -36,7 +36,7 @@ import { resolveWorkspaceScope } from '../workspace/ownership'
 import { ANALYSIS_DIMENSIONS } from '../types/reference'
 import type { AgentRunEventTypeV1 } from '../types/agent-run'
 import type { WorkspaceScope } from '../types/world-ownership'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../ai/config-readiness'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { quickHash, type ChunkPlan } from '../import/chunker'
 import type { ReferenceChunkAnalysis, ReferenceAnalysisDepth } from '../types'
@@ -545,7 +545,7 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
     configOverrides: { maxTokens: 0 } }
   const routing = resolveRequestConfig(config, metadata)
   const resolved = { ...routing, config: await prepareModelCapacityV1(routing.config) }
-  if (!isAIConfigReady(resolved.config)) throw new Error(getAIConfigRequiredMessage(resolved.config))
+  if (!isAIConfigReady(resolved.config)) throw getAIConfigRequiredError(resolved.config)
   const skill = getAgentSkillV1(PRIVATE_SKILL, 'inspiration')
   const formalEntry = await freezeFormalAIEntryBindingV1(PRIVATE_ENTRY)
   const assembled = await assembleContext({ scope, projectId: scope.projectId, sourceKeys: [SOURCE],

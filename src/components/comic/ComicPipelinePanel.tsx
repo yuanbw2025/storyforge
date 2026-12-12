@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Play, RefreshCw, Sparkles, X } from 'lucide-react'
 import type { AdaptationProject, AdaptationSourceUnit, ComicPage, ComicPanel, ComicReviewIssueV1, WorkspaceScope } from '../../lib/types'
 import { listAdaptationAnalysisV1 } from '../../lib/adaptation/analysis'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../../lib/ai/config-readiness'
 import {
   adoptComicProfessionalCandidateV1,
   generateComicProfessionalCandidateV1,
@@ -186,7 +186,7 @@ const ownedRequestLocale=getLang()
 
     if (busy || candidate || (activeGeneration.current?.key === scopeKey && !activeGeneration.current.stopped)) return
     const config = { ...aiConfig }
-    if (!isAIConfigReady(config)) return setError(getAIConfigRequiredMessage(config))
+    if (!isAIConfigReady(config)) return setError(getAIConfigRequiredError(config))
     const operation = { key: scopeKey, scope: { ...taskScope }, runId: null as number | null, stopped: false }
     activeGeneration.current = operation
     selectionSerial.current += 1

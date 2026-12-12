@@ -30,6 +30,7 @@ const proofs=[
   ['reference-plugin-manifests-integration-20261211.json','a7724f0f279348c62e75dabba437f9fc9b70fe4c314a104910b13fb2935149c6'],
   ['reference-plugin-defaults-20261211.json','afbfafcaa0264b6fcc15c3a990639e7a66d18f9c25b630b0448c5d83fa5313f8'],
   ['reference-plugin-rules-20261211.json','85e5cda427d09c049526612737be22f1ae51ba9936cfc6220a08a67bd1524ac3'],
+  ['readiness-native-boundaries-20261213.json','211e4de5c647ec06fe5a6c29cd621655230cafa25eecf3a6f864d74c2d9b222e'],
 ]
 
 export function assertReviewedReferenceConsumers(root,read=file=>fs.readFileSync(file)) {

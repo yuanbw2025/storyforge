@@ -1,0 +1,204 @@
+{
+  "schema": "storyforge.i18n.readiness-fixed-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "ac6482452e3517687a60eac4a644c19195211b56",
+  "scope": "Existing fixed configuration warnings at fifteen call boundaries; native transient UI errors/defaults in three source owners. Existing request, output, author input, saved content, credential gates and actions retained.",
+  "product": "Shared content-production engineering; no concrete Work production or world/media ownership change.",
+  "dataOwners": "Existing React error state and memory-only Zustand generation sessions. No DB/schema/registry/import/export changes.",
+  "sources": [
+    {
+      "file": "src/components/location/LocationPanel.tsx",
+      "fixedOccurrences": 7,
+      "keys": [
+        "/source_03623df3282bb91bbc0f2db7",
+        "/source_972a2e7eeddb56f245f7b4cd",
+        "/source_89fa1a396d5bf0b997c13371",
+        "/source_52fc314347c7e4a1299db070",
+        "/source_fb214041294b8b509eb5229a",
+        "/source_95cfa8e0ce3f7f3aef77f6f1",
+        "/source_c31a601abae260b6a79e3306"
+      ],
+      "readinessCalls": 2,
+      "sha256": "9b8ae77f41476b9ef34de0b2a4daf0ec6eda980e1ccf5fe204b22c1663863b2f"
+    },
+    {
+      "file": "src/components/style/StyleCalibrationPanel.tsx",
+      "fixedOccurrences": 5,
+      "keys": [
+        "/source_d07e0d70251f3c30029ced54",
+        "/source_7f5c47a5f4483ad5a00cb7ec",
+        "/source_e3230b5743319da0d747c878",
+        "/source_9903e9e34093e3ff15be6422",
+        "/source_fea306070c497157878c1471"
+      ],
+      "readinessCalls": 1,
+      "sha256": "fd382f59873ee7849ca55e1100a47af047b9c2e3e1300775c07576dd839e4a56"
+    },
+    {
+      "file": "src/hooks/useAIStream.ts",
+      "fixedOccurrences": 1,
+      "keys": [
+        "/source_13a46616e16fe5e684349b20",
+        "/source_7c918602cc3beef9dee6be72",
+        "/source_8bb146339f8463d3d7de5782",
+        "/source_b82c52ac0afe60b359b6532b"
+      ],
+      "readinessCalls": 1,
+      "sha256": "a25c0111cae9af26946ccf0049bea78e04427f5bbf720e22d47a0e66ac2e488f"
+    },
+    {
+      "file": "src/stores/ai-generation-session.ts",
+      "fixedOccurrences": 0,
+      "keys": [],
+      "scope": "Memory-only existing error field accepts explicit native identities; public hook error remains string|null.",
+      "sha256": "bd890b59e7b8af69aeb71caa6794cbacf1f85698b46def60599b996a8e53e560"
+    },
+    {
+      "file": "src/components/extensions/PluginAITasks.tsx",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "f4839e3b4b7d333f423eda6bf41a85b4f0485c82f62ed003fd95bb8eb51ec65f"
+    },
+    {
+      "file": "src/components/ttrpg/TtrpgOpenDesignAssistant.tsx",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "d68f43a2faedc0475a571185e1bec24ff7e2427fe95bcea4a894b501567f1796"
+    },
+    {
+      "file": "src/lib/agent/run/reference-derived-durable.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "307bedae5cb4c85004bbf0cc0124ed65e605371d019e9e73cd3273696c1cb233"
+    },
+    {
+      "file": "src/lib/agent/run/style-learning-durable.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "e85cc3977c5e4e72cab3b9bd526f2f16bbc4f430284562fe429112cfacc3a41f"
+    },
+    {
+      "file": "src/lib/agent/run/impact-story-timeline-regeneration-durable.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "4ab99bc21ab374b128592452ffb262d7c5510354adf8b9cfea465736c79a1e5c"
+    },
+    {
+      "file": "src/lib/agent/run/impact-outline-regeneration-durable.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "f65aab71095ce6bfda08c073dc87393a5b4db811a3108cf8af11670ffb00c743"
+    },
+    {
+      "file": "src/lib/reference-analysis/pipeline.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "0653e85d50a09c764a3fbe8f8e551d8cfb53c5ccdf29803bdd37718765d38f74"
+    },
+    {
+      "file": "src/lib/product-production/capabilities.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "e6e2c63be23bdbb4489cf94d193ce7658910b2fb9ccc407a251b706ea62e2b42"
+    },
+    {
+      "file": "src/components/comic/ComicPipelinePanel.tsx",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "aaf37dbb635ab4d1d63d811901dce8796c7b77d78444bb5955c270b8464695f4"
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "61bc7baa7730e754cd7eb7daaf6a2a48dc0bcb959a0bfc53a20199200f912e91"
+    },
+    {
+      "file": "src/lib/import/document-parse-durable.ts",
+      "readinessCalls": 1,
+      "keys": [],
+      "sha256": "9e3ff362c587f2439ba8653be83c88e40e7540df3ee69bf807e8f33c97afca7a"
+    }
+  ],
+  "resources": {
+    "keys": 16,
+    "cells": 96,
+    "foreignControlChecks": 80,
+    "issues": 0,
+    "masterRows": 78128,
+    "masterCells": 468768,
+    "masterSha256": "bef7a5fe1d9600a4eced12fdf7bd8aaeb4f989f9aba574e9e8f71ab324052beb",
+    "unchangedExistingMasterRows": 78128,
+    "unchangedExistingMasterCells": 468768,
+    "appAddedKeys": 0,
+    "appAddedCells": 0,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 0
+  },
+  "readinessCalls": 15,
+  "newFixedReads": 13,
+  "errorState": "The existing memory-only error field retains known project message/error identities; the public hook still exposes string|null. Its callbacks are independent of locale and do not reissue requests. Unknown external messages and output stay verbatim.",
+  "legacyDiagnostics": "Readiness Error.name/message, document-import-parse prefix, creator-edit code and enumerable JSON stay canonical. No input-language detection or generated-language constraint.",
+  "checks": {
+    "streamAndIsolationCases": 15,
+    "newNativeDisplayCases": 5,
+    "referenceConsumerContracts": 5,
+    "productTypeRoots": 15,
+    "initialTypeDiagnostics": 1,
+    "finalTypeDiagnostics": 0,
+    "typeResolution": "Initial TTRPG helper union also reached a React message parameter. The existing raw composition formatter remains unchanged; native error identity is preserved only at the two error-state boundaries. Final TTRPG root and new test both compile without diagnostics.",
+    "typeEvidence": {
+      "files": [
+        "tests/regression/R-I18N-ai-stream-errors.test.tsx",
+        "src/components/ttrpg/TtrpgOpenDesignAssistant.tsx"
+      ],
+      "baselineIsolated": true,
+      "before": [],
+      "after": [],
+      "newDiagnostics": []
+    },
+    "lint": "Fifteen source files, new UI regression and reference-consumer checker; zero warnings.",
+    "modelCalls": 0,
+    "foregroundWindows": 0,
+    "newBuilds": 0
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62994,
+    "coveredSourceRows": 51918,
+    "unresolvedSourceRows": 11076,
+    "retainedUnusedTranslationRows": 787,
+    "sourceOccurrences": 81378,
+    "boundOccurrences": 65815,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 14278,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "retainedEvidence": [
+    "tests/fixtures/i18n/readiness-native-boundaries-20261213.json",
+    "tests/fixtures/i18n/readiness-diagnostic-prefix-20261213.json"
+  ],
+  "remainingLegacyReadinessSources": [
+    "src/lib/product-production/capabilities.ts issue field",
+    "src/lib/product-production/media-transport.ts issue field",
+    "src/lib/open-world/creator-quality.ts readiness issue",
+    "src/components/text-game/TextOpenWorldLegacyCompatibilityPlayer.tsx issue guidance"
+  ],
+  "remainingScope": "14,278 source roles, 11,076 collected rows, 824 locale rules, 23 media items and complete acceptance remain pending. Four canonical inspection/guidance sources still require caller-by-caller display verification.",
+  "evidenceDirectory": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261213-readiness-copy-v1",
+  "cleanup": {
+    "logicalBytes": 11754,
+    "allocatedBytes": 16384,
+    "files": [
+      "route.mjs",
+      "ui.mjs",
+      "renew-witnesses.mjs"
+    ]
+  },
+  "wholeProjectAccepted": false
+}

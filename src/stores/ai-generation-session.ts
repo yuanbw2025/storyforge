@@ -1,10 +1,11 @@
 import { create } from 'zustand'
 import type { TokenUsage } from '../lib/ai/logger'
+import type { ProjectUiMessage } from '../i18n/project-message-state'
 
 export interface AIGenerationSession {
   output: string
   isStreaming: boolean
-  error: string | null
+  error: ProjectUiMessage | null
   tokenUsage: TokenUsage | null
   operation: string | null
   updatedAt: number

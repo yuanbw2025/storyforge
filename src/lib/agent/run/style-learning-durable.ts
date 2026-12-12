@@ -6,7 +6,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-co
 import { ProjectCopyText, captureProjectCopyParameter } from '../../../i18n/project-copy-value'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat, resolveRequestConfig } from '../../ai/client'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../ai/config-readiness'
+import { getAIConfigRequiredError, isAIConfigReady } from '../../ai/config-readiness'
 import { db } from '../../db/schema'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt } from '../../registry/adopt'
@@ -478,7 +478,7 @@ export async function generateStyleLearningCandidateV1(input: {
   }
   if (!input.runAI) {
     const effective = resolveRequestConfig(input.aiConfig!, requestMeta).config
-    if (!isAIConfigReady(effective)) throw new Error(getAIConfigRequiredMessage(effective))
+    if (!isAIConfigReady(effective)) throw getAIConfigRequiredError(effective)
   }
   const request: StyleLearningRequestV1 = { chapterIds: normalizeStyleLearningChapterIdsV1(input.chapterIds) }
   assertRequest(request)
