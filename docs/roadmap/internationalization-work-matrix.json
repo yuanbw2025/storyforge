@@ -13427,7 +13427,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,124 行、468,744 格，缺译 0；App/播放器 54,892/30,209 key、510,606 个运行格，原生 1,044 格。历史盘点加精确增量 81,401 处，绑定 65,037；15,079 个来源角色、11,412 个来源行、23 项媒资、824 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,124 行、468,744 格，缺译 0；App/播放器 54,892/30,209 key、510,606 个运行格，原生 1,044 格。历史盘点加精确增量 81,398 处，绑定 65,050；15,063 个来源角色、11,399 个来源行、23 项媒资、824 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -16036,8 +16036,8 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-13",
-      "proof": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-      "scope": "49 exact historical outline grammar rules; selected-language grammar and captured-locale readers already exist",
+      "proof": "tests/fixtures/i18n/open-world-save-confirmations-20261213.json",
+      "scope": "Four open-world save confirmation dialogs; 13 native table message reads and four retained focus-query CSS selector contracts",
       "masterRows": 78124,
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false

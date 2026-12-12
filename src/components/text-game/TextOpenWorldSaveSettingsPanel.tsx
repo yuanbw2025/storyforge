@@ -8,7 +8,7 @@ import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AlertTriangle,
@@ -61,9 +61,9 @@ export interface TextOpenWorldSaveSettingsPanelProps {
 }
 
 interface ConfirmationRequest {
-  title: string
-  detail: string
-  confirmLabel: string
+  title: ReactNode
+  detail: ReactNode
+  confirmLabel: ReactNode
   danger: boolean
   run(): Promise<unknown>
   onSuccess?(): void
@@ -378,9 +378,9 @@ export default function TextOpenWorldSaveSettingsPanel(
                     disabled={disabled || checkpoint.health !== 'available' || checkpoint.terminal === true}
                     title={checkpoint.terminal ? sfProjectCopy2.text("/source_1539c944848465ae1aefadce") : undefined}
                     onClick={() => requestConfirmation({
-                      title: `从“${checkpoint.name}”继续？`,
-                      detail: '当前时间线和之后发生的事件都会保留；系统会从这个存档点建立一条新的时间线分支。',
-                      confirmLabel: '建立分支并继续',
+                      title: <SfProjectMessage id="/source_33541524f01da171cf62ba47" params={{ p0: checkpoint.name }} />,
+                      detail: <SfProjectMessage id="/source_72871bac65d20bbe85af74af" />,
+                      confirmLabel: <SfProjectMessage id="/source_11dbd67d39e2dca9cb890c68" />,
                       danger: false,
                       run: () => props.onForkCheckpoint(
                         checkpoint.actionIdentity.checkpointId!,
@@ -397,9 +397,9 @@ export default function TextOpenWorldSaveSettingsPanel(
                     type="button"
                     disabled={disabled}
                     onClick={() => requestConfirmation({
-                      title: `删除“${checkpoint.name}”？`,
-                      detail: '只删除这个检查点，不会删除所属时间线或正式发布；删除后会释放一个手动档位。',
-                      confirmLabel: '确认删除检查点',
+                      title: <SfProjectMessage id="/source_16f62060635a3885ab8de334" params={{ p0: checkpoint.name }} />,
+                      detail: <SfProjectMessage id="/source_f90232ef2c8d5cad3314bb60" />,
+                      confirmLabel: <SfProjectMessage id="/source_a1292824e0ed3caa930794b1" />,
                       danger: true,
                       run: () => props.onDeleteCheckpoint(checkpoint.actionIdentity.checkpointId!),
                     })}
@@ -424,9 +424,9 @@ export default function TextOpenWorldSaveSettingsPanel(
           const title = branchTitle.trim()
           if (!title || disabled || currentBranch.terminal) return
           requestConfirmation({
-            title: `建立“${title}”？`,
-            detail: '系统会先冻结当前进度，再建立新的子时间线；原时间线与其事件不会被覆盖。',
-            confirmLabel: '建立新分支',
+            title: <SfProjectMessage id="/source_e549e6732c66fa12d8b0a30c" params={{ p0: title }} />,
+            detail: <SfProjectMessage id="/source_1a1b3934cf23384b3b421da6" />,
+            confirmLabel: <SfProjectMessage id="/source_cfcf689d4ceed1bb13d5ce27" />,
             danger: false,
             run: () => props.onForkCurrent(title),
             onSuccess: () => setBranchTitle(''),
@@ -453,9 +453,9 @@ export default function TextOpenWorldSaveSettingsPanel(
             onSelect={() => void execute(() => props.onSelectBranch(branch.actionIdentity.sessionId))}
             onRepair={() => void execute(() => props.onRepairRuntimeHead(branch.actionIdentity.sessionId))}
             onDelete={() => requestConfirmation({
-              title: `删除时间线“${branch.title}”？`,
-              detail: `这会删除该时间线自己的事件和检查点，但不会删除共享 Release、父时间线或其它分支。${branch.isCurrent ? '删除当前时间线后会返回游戏库。' : ''}如有子分支，它们会保留并成为独立时间线。此操作不可撤销。`,
-              confirmLabel: '确认删除时间线',
+              title: <SfProjectMessage id="/source_7f25fb9b9f2c67a2d8969b96" params={{ p0: branch.title }} />,
+              detail: <SfProjectMessage id="/source_d59f034b91c3cd7172ef25c5" params={{ p0: branch.isCurrent ? <SfProjectMessage id="/source_937601c23321114a57fbebf4" /> : '' }} />,
+              confirmLabel: <SfProjectMessage id="/source_7951d2f274bb111986659e28" />,
               danger: true,
               run: () => props.onDeleteBranch(branch.actionIdentity.sessionId),
             })}

@@ -8,23 +8,23 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26785,
+    "files": 26786,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2709,
-    "occurrences": 81401,
+    "occurrences": 81398,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 15079,
-    "boundTableLookupOccurrences": 52538,
+    "bindingReviewOccurrences": 15063,
+    "boundTableLookupOccurrences": 52551,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
     "boundCanonicalPresentationOccurrences": 4702,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
-    "englishSourceOccurrences": 3057,
-    "retainedCodeTokens": 98289,
+    "englishSourceOccurrences": 3054,
+    "retainedCodeTokens": 98305,
     "localeRuleReviewTokens": 824,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1206,18 +1206,18 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "5a405fd50c1a66b3073fac2a6740443fcac744d3",
+    "baseCommit": "b7400705b839a303cbc26f7804abd33ed4fa2efc",
     "files": [
       {
         "path": "docs/guides/I18N.md",
         "before": {
-          "sha256": "b128b5d88aeef141493944814cdec73d6ec146277dda4e74b552c39ba76ce15a",
+          "sha256": "b43f9cab133f62e2982dae3e73ef6262d104841a696a93aeece1e55f80062f5f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "e95cd461a866ae4c6d387bff1975e7314f2bff37fa4e632e2e51906d37658a4d",
+          "sha256": "b43f9cab133f62e2982dae3e73ef6262d104841a696a93aeece1e55f80062f5f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1226,13 +1226,13 @@
       {
         "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
         "before": {
-          "sha256": "f7182cb91e71d7ddcea521c1244823070280796165b19e8e239cc77af4dd005e",
+          "sha256": "46b09c532d5245a2f1d9619cfad22a2169e30963c495302da40e76859f49a5bd",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "ffdf576a82ca69c17448b73b71c26ad6db0ec0048d49f84e081721aa95ae0bbb",
+          "sha256": "46b09c532d5245a2f1d9619cfad22a2169e30963c495302da40e76859f49a5bd",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1241,103 +1241,13 @@
       {
         "path": "docs/roadmap/internationalization-work-matrix.json",
         "before": {
-          "sha256": "f2f37ef31909da856171fe162d6325fa8a445409f647342f6ccea422626fe084",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
           "sha256": "aeae67ec1e34d491d5617c073c043a7e61db82cf28220230d3213b4c775e16a1",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
-        }
-      },
-      {
-        "path": "scripts/i18n/check-changed-source.mjs",
-        "before": {
-          "sha256": "33b2df30c8d81cb13d5057be98408084db68cb3484ab7c0f621956062d692202",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
         },
         "after": {
-          "sha256": "33b2df30c8d81cb13d5057be98408084db68cb3484ab7c0f621956062d692202",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "scripts/i18n/check-changed-source.test.mjs",
-        "before": {
-          "sha256": "c6a56265fede8747c1c7efa1d80d903664fee49e7087164a285cf6bdf0f84422",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "c6a56265fede8747c1c7efa1d80d903664fee49e7087164a285cf6bdf0f84422",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "scripts/i18n/collect-source-text.mjs",
-        "before": {
-          "sha256": "6e331288523726b82cb9b93222ca221d64017283ead2bc6e2ce869720ff50ba1",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "6de5793219ba43c1f83176d9e137806cab307716cbbec3e1893d2d027a25f02b",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "scripts/i18n/collect-source-text.test.mjs",
-        "before": {
-          "sha256": "15a5c87382035c399fc5ad2645f7ee40155780674c9a7817c196f4cc9481a613",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "15a5c87382035c399fc5ad2645f7ee40155780674c9a7817c196f4cc9481a613",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "scripts/i18n/source-coverage.mjs",
-        "before": {
-          "sha256": "23722cb511648c3c90f9b3041ebfdc25c4c81e07cd299ab258eaad2ce73dac2e",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "3e79ad8a1a38efb5b59213c3c00ebda0911c2244ab990505bd0bf73202828136",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "scripts/i18n/source-coverage.test.mjs",
-        "before": {
-          "sha256": "a6a82491ffd7b4d03c8a731a766c96c005a769be36330ccacc5807d377bd5615",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "e55521cfdd231dcaed78fe12a93c265ec9969a7023e21b42b4a6da9eacc3709e",
+          "sha256": "743f69c2107ad34cf36a7d9e07f82eda37a1487252928ade6c1ed314a2c9575f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1346,75 +1256,60 @@
       {
         "path": "scripts/i18n/source-reviews.json",
         "before": {
-          "sha256": "c610f7cee88a1f09370fe1c42fa957d4c58487d1fa271cce68518f818939b3d5",
+          "sha256": "afbbb9fe3d15e44d56c4c9bfd72dc7b2add251d6c17683736dde516ee51cb9c3",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "c610f7cee88a1f09370fe1c42fa957d4c58487d1fa271cce68518f818939b3d5",
+          "sha256": "afbbb9fe3d15e44d56c4c9bfd72dc7b2add251d6c17683736dde516ee51cb9c3",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "scripts/quality/check-merge-scope.mjs",
+        "path": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
         "before": {
-          "sha256": "78f00b145ea52be99ba1272c4635aa9394b18d913dfda682ba0ea141f3d41b3f",
+          "sha256": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+          "occurrences": 84,
+          "pending": 0,
+          "bound": 84
+        },
+        "after": {
+          "sha256": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+          "occurrences": 84,
+          "pending": 0,
+          "bound": 84
+        }
+      },
+      {
+        "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
+        "before": {
+          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "8aee581b7e6470715fe72f5cb3aadbf5a21148618489c80b23665e99450765bd",
+          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "scripts/quality/check-merge-scope.test.mjs",
+        "path": "tests/fixtures/i18n/open-world-save-confirmations-20261213.json",
         "before": {
-          "sha256": "9a8d4cf124419e38bf1ea4c6161908218144e9639b38ffb1658e384f35f46f58",
+          "sha256": "1f50b64613529845d8d65533c6c2e1c67c5b82c3d65395a46704c39c27cd43fe",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "9448c96b43efa459da93ebfea0f7b4257fce0550de2580d6acdac6cb593eb7df",
+          "sha256": "1f50b64613529845d8d65533c6c2e1c67c5b82c3d65395a46704c39c27cd43fe",
           "occurrences": 0,
           "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "tests/fixtures/i18n/outline-rule-review-20261213.json",
-        "before": {
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "20b62ec35ec669f1fb008d927e929855efb794a2d32e102bee645a262561c1fd",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/lib/ai/parse-outline-output.ts",
-        "before": {
-          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
-          "occurrences": 6,
-          "pending": 6,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
-          "occurrences": 6,
-          "pending": 6,
           "bound": 0
         }
       }
@@ -1422,7 +1317,7 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "49 exact historical outline grammar rules have independent selected-language counterparts and current locale propagation. Only pre-classified rule tokens are reviewed; new display literals cannot use these reviews. Existing native witnesses and runtime sources remain unchanged and are hashed, with no unrelated generators repeated.",
+    "reason": "Four save confirmation dialogs use the existing master resources as React message nodes, including the conditional current-timeline warning. Existing native witnesses and runtime resources remain unchanged and are hashed; no unrelated generators repeated.",
     "checkedWitnesses": 440,
     "uniquePaths": 297,
     "wholeProjectAccepted": false

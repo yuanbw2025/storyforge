@@ -539,6 +539,66 @@ describe('Text Open World G4-12E · 存档、分支、版本与设置纯组件',
     }
   })
 
+  it('switches an open confirmation across all languages and keeps author names and operation identities', async () => {
+    const originalUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    const actions = callbacks()
+    const props = panelProps(actions)
+    const original = JSON.stringify(props.saves)
+    const authoredTitle = 'Author libre 中文 {literal}'
+    try {
+      await act(async () => { await changeLanguage('en') })
+      await render(props)
+      const copy = () => getProjectCopy().text
+      const manual = articleByText(host, '进入盐渠前')
+      await click(buttonByText(manual, copy()('/source_f14bda695ab426aa286db748', { p0: '' }).trim()))
+      const dialog = confirmationDialog()
+      const heading = dialog.querySelector('strong')!
+      const detail = dialog.querySelector('p')!
+      const buttons = Array.from(dialog.querySelectorAll('button'))
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        expect(confirmationDialog()).toBe(dialog)
+        expect(heading.textContent).toBe(copy()('/source_33541524f01da171cf62ba47', { p0: '进入盐渠前' }))
+        expect(detail.textContent).toBe(copy()('/source_72871bac65d20bbe85af74af'))
+        expect(buttons[0].textContent).toBe(copy()('/source_11dbd67d39e2dca9cb890c68'))
+        if (locale !== 'zh-CN') expect(detail.textContent).not.toMatch(/\p{Script=Han}/u)
+        expect(actions.onForkCheckpoint).not.toHaveBeenCalled()
+      }
+      await act(async () => { await changeLanguage('en') })
+      await click(buttons[0])
+      expect(actions.onForkCheckpoint).toHaveBeenCalledExactlyOnceWith(MANUAL_CHECKPOINT_ID, '当前盐脊时间线 · 进入盐渠前')
+
+      await click(buttonByText(manual, copy()('/source_e4d9a178fa963eefbc2368f5', { p0: '' }).trim()))
+      expect(confirmationDialog().querySelector('strong')?.textContent).toBe(copy()('/source_16f62060635a3885ab8de334', { p0: '进入盐渠前' }))
+      expect(confirmationDialog().querySelector('p')?.textContent).toBe(copy()('/source_f90232ef2c8d5cad3314bb60'))
+      await click(buttonByText(confirmationDialog(), copy()('/source_a1292824e0ed3caa930794b1')))
+      expect(actions.onDeleteCheckpoint).toHaveBeenCalledExactlyOnceWith(MANUAL_CHECKPOINT_ID)
+
+      await click(buttonByText(host.querySelector('nav')!, copy()('/source_a251448a845f061b697a95ef'), true))
+      const input = host.querySelector<HTMLInputElement>('.open-world-branch-create input')!
+      await inputText(input, `  ${authoredTitle}  `)
+      await act(async () => { input.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) })
+      expect(confirmationDialog().querySelector('strong')?.textContent).toBe(copy()('/source_e549e6732c66fa12d8b0a30c', { p0: authoredTitle }))
+      expect(confirmationDialog().querySelector('p')?.textContent).toBe(copy()('/source_1a1b3934cf23384b3b421da6'))
+      await click(buttonByText(confirmationDialog(), copy()('/source_cfcf689d4ceed1bb13d5ce27')))
+      expect(actions.onForkCurrent).toHaveBeenCalledExactlyOnceWith(authoredTitle)
+
+      for (const [title, isCurrent] of [['当前盐脊时间线', true], ['渠口调查分支', false]] as const) {
+        await click(buttonByText(articleByText(host, title), copy()('/source_731eacdea67eff3423fe43fe', { p0: '' }).trim()))
+        expect(confirmationDialog().querySelector('strong')?.textContent).toBe(copy()('/source_7f25fb9b9f2c67a2d8969b96', { p0: title }))
+        expect(confirmationDialog().querySelector('p')?.textContent).toBe(copy()('/source_d59f034b91c3cd7172ef25c5', { p0: isCurrent ? copy()('/source_937601c23321114a57fbebf4') : '' }))
+        expect(buttonByText(confirmationDialog(), copy()('/source_7951d2f274bb111986659e28'))).toBeTruthy()
+        await act(async () => { confirmationDialog().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+      }
+      expect(actions.onDeleteBranch).not.toHaveBeenCalled()
+      expect(JSON.stringify(props.saves)).toBe(original)
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', originalUrl)
+    }
+  }, 30000)
+
   it('旧Session成功操作返回后不会清空新Session正在输入的存档名', async () => {
     let resolveSave!: () => void
     const pendingSave = new Promise<void>(resolve => { resolveSave = resolve })

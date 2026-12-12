@@ -23161,11 +23161,11 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "11cd1e9a53766db55412ecba053ccd73f16100b008a9e818d7a32760d021941a",
+      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
-      "reason": "CSS selector used by keyboard focus handling; element and disabled syntax must remain exact.",
+      "reason": "Exact CSS selector in CONFIRMATION_FOCUSABLE_SELECTOR, joined only for querySelectorAll in the existing keyboard focus trap. Translating it would change element matching; it is never rendered as product copy.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
@@ -23198,6 +23198,14 @@
         {
           "path": "tests/fixtures/i18n/fixed-ui-machine-review-20261212.json",
           "sha256": "ed46ed4a3df964100334576cf281670b9c252343db0066e3a60a09f6b84829fa"
+        },
+        {
+          "path": "tests/fixtures/i18n/open-world-save-confirmations-20261213.json",
+          "sha256": "1f50b64613529845d8d65533c6c2e1c67c5b82c3d65395a46704c39c27cd43fe"
+        },
+        {
+          "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
+          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
         }
       ]
     },
@@ -32474,6 +32482,60 @@
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
           "sha256": "26d28b37189d0d0c84af64f4d6c3d3cacec67c643bb019609c0c7f7ce98900fa"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+      "literalHash": "cdad4f9fc6ff46b914baaef1e59b8ceec7f56b33dbcd6cf4012477bf630eaccd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact CSS selector in CONFIRMATION_FOCUSABLE_SELECTOR, joined only for querySelectorAll in the existing keyboard focus trap. Translating it would change element matching; it is never rendered as product copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-world-save-confirmations-20261213.json",
+          "sha256": "1f50b64613529845d8d65533c6c2e1c67c5b82c3d65395a46704c39c27cd43fe"
+        },
+        {
+          "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
+          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+      "literalHash": "757ed40253fd14b80f0c3bb0546028dc30f9350ee8fb37f4edf6d5d6200c2666",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact CSS selector in CONFIRMATION_FOCUSABLE_SELECTOR, joined only for querySelectorAll in the existing keyboard focus trap. Translating it would change element matching; it is never rendered as product copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-world-save-confirmations-20261213.json",
+          "sha256": "1f50b64613529845d8d65533c6c2e1c67c5b82c3d65395a46704c39c27cd43fe"
+        },
+        {
+          "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
+          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+      "literalHash": "defbd30f4f7922c2feff1db0b3e13ae200556771c9bf14e81c7257c9cfcddb4f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact CSS selector in CONFIRMATION_FOCUSABLE_SELECTOR, joined only for querySelectorAll in the existing keyboard focus trap. Translating it would change element matching; it is never rendered as product copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/open-world-save-confirmations-20261213.json",
+          "sha256": "1f50b64613529845d8d65533c6c2e1c67c5b82c3d65395a46704c39c27cd43fe"
+        },
+        {
+          "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
+          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
         }
       ]
     }
