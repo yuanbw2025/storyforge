@@ -2,6 +2,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { changeLanguage } from '../../src/i18n'
+import { factPredicateLabel } from '../../src/i18n/fact-predicate-copy'
 import { getProjectCopy } from '../../src/i18n/project-copy-browser'
 import type { Project } from '../../src/lib/types'
 import PlacesWorkspace from '../../src/components/location/PlacesWorkspace'
@@ -9,7 +10,7 @@ import FactLibraryPanel from '../../src/components/facts/FactLibraryPanel'
 
 const { readRows, resolve, factLoad, confirm, reject, importDiff, facts } = vi.hoisted(() => ({
   readRows: vi.fn(), resolve: vi.fn(), factLoad: vi.fn(), confirm: vi.fn(), reject: vi.fn(), importDiff: vi.fn(),
-  facts: [{ id: 71, projectId: 1, status: 'candidate', subjectName: '作者名字 {keep} 😀', predicate: 'author.predicate', value: 'English et français 中文', locked: false }],
+  facts: [{ id: 71, projectId: 1, status: 'candidate', subjectName: '作者名字 {keep} 😀', predicate: 'location', value: 'English et français 中文', locked: false }],
 }))
 vi.mock('../../src/lib/workspace/scope', async original => ({ ...await original<typeof import('../../src/lib/workspace/scope')>(), resolveScope: resolve, readOwnedRows: readRows }))
 vi.mock('../../src/stores/fact-ledger', () => ({ useFactLedgerStore: () => ({ facts, loading: false, load: factLoad, confirmFact: confirm, rejectFact: reject, importCandidateDiff: importDiff }) }))
@@ -79,7 +80,7 @@ it('keeps the fact review and unsubmitted input while an existing confirmation s
     expect(host.querySelector('[role="status"]')).toBe(status)
     expect(status.textContent).toBe(getProjectCopy().text('/source_bee6b53e626739afce5e564c'))
     expect(host.querySelector('textarea')).toBe(input); expect(input.value).toBe(author)
-    expect(host.textContent).toContain(facts[0].subjectName); expect(host.textContent).toContain(facts[0].value)
+    expect(host.textContent).toContain(factPredicateLabel('location', locale)); expect(host.textContent).toContain(facts[0].subjectName); expect(host.textContent).toContain(facts[0].value)
     expect(host.querySelector('button[title]')).toBe(confirmButton)
   }
   expect(confirm).toHaveBeenCalledOnce(); expect(factLoad).toHaveBeenCalledTimes(reads)

@@ -1,3 +1,4 @@
+import { FACT_PREDICATE_CONSUMERS, FACT_PREDICATE_SOURCE, FACT_PREDICATE_RUNTIME, FACT_PREDICATE_MANIFEST } from './project-fact-predicate-copy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -16,6 +17,7 @@ const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
 const sharedCaptionConsumers=JSON.parse(fs.readFileSync(new URL('./shared-caption-consumers.json',import.meta.url),'utf8')).consumers
 const reviewedConsumers={
+ factPredicates: FACT_PREDICATE_CONSUMERS,
  nativeNavigation: NATIVE_NAVIGATION_CONSUMERS,
  registryCaptions: REGISTRY_FIELD_CAPTION_CONSUMERS,
  providerModels: PROVIDER_MODEL_COPY_CONSUMERS,
@@ -211,6 +213,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   ]
 }
 const profiles={
+ factPredicates:{manifest:FACT_PREDICATE_MANIFEST,script:'scripts/i18n/project-fact-predicate-copy.mjs',schema:'storyforge.i18n.fact-predicate-native-copy.v1',source:FACT_PREDICATE_SOURCE,runtime:FACT_PREDICATE_RUNTIME},
  nativeNavigation:{manifest:NATIVE_NAVIGATION_MANIFEST,script:'scripts/i18n/project-native-navigation.mjs',schema:'storyforge.i18n.native-navigation.v1',multiSource:true,runtime:NATIVE_NAVIGATION_RUNTIME},
  registryCaptions:{manifest:'docs/roadmap/internationalization-registry-field-captions-manifest.json',script:'scripts/i18n/project-registry-field-captions.mjs',schema:'storyforge.i18n.registry-field-captions.v1',source:'src/lib/registry/field-registry.ts',runtime:'src/i18n/registered-field-captions.ts'},
  providerModels:{manifest:'docs/roadmap/internationalization-provider-model-copy-manifest.json',script:'scripts/i18n/project-provider-model-copy.mjs',schema:'storyforge.i18n.provider-model-copy.v1',source:'src/lib/types/ai.ts',runtime:'src/i18n/provider-model-copy.ts'},

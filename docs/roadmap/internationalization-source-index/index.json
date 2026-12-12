@@ -8,23 +8,23 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26793,
+    "files": 26799,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2709,
-    "occurrences": 81399,
+    "projectFilesWithOccurrences": 2710,
+    "occurrences": 81415,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 14522,
-    "boundTableLookupOccurrences": 52719,
+    "bindingReviewOccurrences": 14493,
+    "boundTableLookupOccurrences": 52748,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
-    "boundCanonicalPresentationOccurrences": 5076,
+    "boundCanonicalPresentationOccurrences": 5092,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3053,
-    "retainedCodeTokens": 98538,
+    "retainedCodeTokens": 98568,
     "localeRuleReviewTokens": 824,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1277,6 +1277,59 @@
             "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
           }
         ]
+      },
+      "factPredicates": {
+        "manifest": "docs/roadmap/internationalization-fact-predicate-copy-manifest.json",
+        "manifestHash": "6f50b3d6a205cd1c04de576e5335cb81467c62294248fd52392c75ed01ca1e65",
+        "runtime": {
+          "path": "src/i18n/fact-predicate-copy.ts",
+          "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 16,
+        "canonicalFiles": 1,
+        "canonicalBindings": 16,
+        "validation": {
+          "script": "scripts/i18n/project-fact-predicate-copy.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/fact-predicate-copy.ts",
+            "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a"
+          },
+          {
+            "path": "src/lib/ai/adapters/fact-extract-adapter.ts",
+            "sha256": "55bbe722c1c6e74dd1969b1a015730ce25ca063fcc1f50fd6d3f89c14eb7959a"
+          },
+          {
+            "path": "src/lib/fact-ledger/human-readable-io.ts",
+            "sha256": "b3b2998d638c7ee5a47e7e8da9b831e77983fa2868d3bd7e9c6762a29027c61a"
+          },
+          {
+            "path": "src/components/facts/FactLibraryPanel.tsx",
+            "sha256": "3b19cafaf20fea952f8b37c895c207a7cf731edc9ed347ea20c7f9d3c9c4ba9e"
+          },
+          {
+            "path": "src/components/facts/WorldConstitutionPanel.tsx",
+            "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873"
+          }
+        ]
       }
     },
     "localeRules": [
@@ -1343,7 +1396,7 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "616dc04c1019b4d51fc418bcc480bd6ab64ad223",
+    "baseCommit": "7fe4896284ff6d6927da278ff494019c2037362a",
     "files": [
       {
         "path": "docs/guides/I18N.md",
@@ -1354,7 +1407,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "4fb0829fbf5dde3b6fa09291d753d69e66e4c27010c3b495d0f83affd2ad397c",
+          "sha256": "bf48a59ebc45c56a63dd9ccdb93cacc5c8f3aa556c3a20116c61dc416ad9fa57",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1369,37 +1422,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "82615e01fa8b4a5cd995d59a928279e88419b3db9a560624657c9f8d702d9a99",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-        "before": {
-          "sha256": "59ed6b95ba463ba105ee17bbb9d7dfb730a7cc675ae58280aff8eb80085861e4",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "59ed6b95ba463ba105ee17bbb9d7dfb730a7cc675ae58280aff8eb80085861e4",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-        "before": {
-          "sha256": "d833473a0695500fcad3ec6476846d8728292880edf5b8aff3857b243c464dd5",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "d833473a0695500fcad3ec6476846d8728292880edf5b8aff3857b243c464dd5",
+          "sha256": "48692f16ecb2e67b6bf7f2402796e100aa67634ef28239624ca9719c99994c10",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1414,157 +1437,112 @@
           "bound": 0
         },
         "after": {
-          "sha256": "241d0b7c8b25b1d64ef96920fb4b04e48801f08f3c513e2d1bd9deb37e784be6",
+          "sha256": "fabe6466fcc3f40779f7da892a1efcaeabd3dd22550f54fd129e5510c40e9a51",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+        "path": "scripts/i18n/project-canonical-source-bindings.mjs",
         "before": {
-          "sha256": "9fcdba0e4b9ea0112e54ccc883acea3460d28d1f01eb5980e410dcd0c5f48a7c",
+          "sha256": "c2a06b6be2680f11960b36ef151fc35f18516acc98b27a33adad7d110e653e31",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "9fcdba0e4b9ea0112e54ccc883acea3460d28d1f01eb5980e410dcd0c5f48a7c",
+          "sha256": "c2a06b6be2680f11960b36ef151fc35f18516acc98b27a33adad7d110e653e31",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "i18n/translations.json",
+        "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
         "before": {
-          "sha256": "3a5da120ee8949d3b155022b621ea06124f6fcef340c3f9ef3958ca50737e0a0",
+          "sha256": "e27e0f7a5d9205d38bcd0615ca782975a3e36abca37ef7d250dae42d2d30d50d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "3a5da120ee8949d3b155022b621ea06124f6fcef340c3f9ef3958ca50737e0a0",
+          "sha256": "e27e0f7a5d9205d38bcd0615ca782975a3e36abca37ef7d250dae42d2d30d50d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/components/avg/MediaProductionPanel.tsx",
+        "path": "scripts/quality/check-merge-scope.mjs",
         "before": {
-          "sha256": "fb2c4dc0a9cd014a36f323a738cc2a22da081e2b751eb0177b40ec1b2bc8f01c",
-          "occurrences": 142,
+          "sha256": "dd2a0bf8303886d519fc411600ba9117bae94857985b986c9343ecfabd593cbc",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 142
+          "bound": 0
         },
         "after": {
-          "sha256": "fb2c4dc0a9cd014a36f323a738cc2a22da081e2b751eb0177b40ec1b2bc8f01c",
-          "occurrences": 142,
+          "sha256": "dd2a0bf8303886d519fc411600ba9117bae94857985b986c9343ecfabd593cbc",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 142
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/quality/check-merge-scope.test.mjs",
+        "before": {
+          "sha256": "7fb7b2c422eca7de939c5e7bc6e97933e2a36524c2eeee07b9d5977bc63a3e30",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "7fb7b2c422eca7de939c5e7bc6e97933e2a36524c2eeee07b9d5977bc63a3e30",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
         }
       },
       {
         "path": "src/components/facts/FactLibraryPanel.tsx",
         "before": {
-          "sha256": "8f59bea4c5bbb38b3c32a759bb43725c9206e6a4188dc958fdc0dc745f5688fa",
+          "sha256": "3b19cafaf20fea952f8b37c895c207a7cf731edc9ed347ea20c7f9d3c9c4ba9e",
           "occurrences": 39,
           "pending": 0,
           "bound": 39
         },
         "after": {
-          "sha256": "8f59bea4c5bbb38b3c32a759bb43725c9206e6a4188dc958fdc0dc745f5688fa",
+          "sha256": "3b19cafaf20fea952f8b37c895c207a7cf731edc9ed347ea20c7f9d3c9c4ba9e",
           "occurrences": 39,
           "pending": 0,
           "bound": 39
         }
       },
       {
-        "path": "src/components/geography/GeographyPanel.tsx",
+        "path": "src/components/facts/WorldConstitutionPanel.tsx",
         "before": {
-          "sha256": "cb7ae966cfbb3de427b8de06aa08f753618514792fdc6b25ad6bc2ec25558554",
-          "occurrences": 58,
+          "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873",
+          "occurrences": 43,
           "pending": 0,
-          "bound": 58
+          "bound": 43
         },
         "after": {
-          "sha256": "cb7ae966cfbb3de427b8de06aa08f753618514792fdc6b25ad6bc2ec25558554",
-          "occurrences": 58,
+          "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873",
+          "occurrences": 43,
           "pending": 0,
-          "bound": 58
-        }
-      },
-      {
-        "path": "src/components/items/InventoryPanel.tsx",
-        "before": {
-          "sha256": "12f461731790ecd1ea3537f37cc13c671107f194ff7253d6a31852d34e1efeef",
-          "occurrences": 66,
-          "pending": 0,
-          "bound": 66
-        },
-        "after": {
-          "sha256": "12f461731790ecd1ea3537f37cc13c671107f194ff7253d6a31852d34e1efeef",
-          "occurrences": 66,
-          "pending": 0,
-          "bound": 66
-        }
-      },
-      {
-        "path": "src/components/location/PlacesWorkspace.tsx",
-        "before": {
-          "sha256": "506b9e1ada61780ea001921f0ceaa9f3a99e88da0235ff8bf51afb42c0aa4d84",
-          "occurrences": 23,
-          "pending": 0,
-          "bound": 23
-        },
-        "after": {
-          "sha256": "506b9e1ada61780ea001921f0ceaa9f3a99e88da0235ff8bf51afb42c0aa4d84",
-          "occurrences": 23,
-          "pending": 0,
-          "bound": 23
-        }
-      },
-      {
-        "path": "src/components/relations/CharacterRelationPanel.tsx",
-        "before": {
-          "sha256": "a7a70241ad70e5ad67bca6bff64bf62f2885d2f5df9a3e88dcab7f01c1babdde",
-          "occurrences": 62,
-          "pending": 0,
-          "bound": 62
-        },
-        "after": {
-          "sha256": "a7a70241ad70e5ad67bca6bff64bf62f2885d2f5df9a3e88dcab7f01c1babdde",
-          "occurrences": 62,
-          "pending": 0,
-          "bound": 62
-        }
-      },
-      {
-        "path": "src/components/ttrpg/AuthorInspector.tsx",
-        "before": {
-          "sha256": "eeaea25dd37133df465b7db6434e11c10618828db4c5fcd60ee7c1b099101724",
-          "occurrences": 41,
-          "pending": 0,
-          "bound": 41
-        },
-        "after": {
-          "sha256": "eeaea25dd37133df465b7db6434e11c10618828db4c5fcd60ee7c1b099101724",
-          "occurrences": 41,
-          "pending": 0,
-          "bound": 41
+          "bound": 43
         }
       },
       {
         "path": "src/i18n/project-copy/catalog.json",
         "before": {
-          "sha256": "4bd2ab8fd2499589a0a7beb0ba84ad143c2ffe29df0cf7968f0841ad37a886e7",
+          "sha256": "d43cb54007980d00415ecf32f43583ec26050106cde26bac49955a5c80caf776",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "4bd2ab8fd2499589a0a7beb0ba84ad143c2ffe29df0cf7968f0841ad37a886e7",
+          "sha256": "d43cb54007980d00415ecf32f43583ec26050106cde26bac49955a5c80caf776",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1573,13 +1551,13 @@
       {
         "path": "src/i18n/project-copy/de/0.json",
         "before": {
-          "sha256": "215517fdf714cf39d163c48604304323d17bd51f10aa0671efb272903ed4c65a",
+          "sha256": "07e5148ba2ab5e74c4e3d176f67107380cddc7339c580a97dfaa8a3c06a3d46d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "215517fdf714cf39d163c48604304323d17bd51f10aa0671efb272903ed4c65a",
+          "sha256": "07e5148ba2ab5e74c4e3d176f67107380cddc7339c580a97dfaa8a3c06a3d46d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1588,88 +1566,88 @@
       {
         "path": "src/i18n/project-copy/de/2.json",
         "before": {
-          "sha256": "e9f6759a7e5a0dd37d26161f9df4ec4e5be6f8e7526f2fd6fbf0701f4ec58b6b",
+          "sha256": "8b5bbef9ea17d4287f8b3a26a174605dd842cacb8174e9549ff062225bfd33b7",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "e9f6759a7e5a0dd37d26161f9df4ec4e5be6f8e7526f2fd6fbf0701f4ec58b6b",
+          "sha256": "8b5bbef9ea17d4287f8b3a26a174605dd842cacb8174e9549ff062225bfd33b7",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/de/4.json",
+        "path": "src/i18n/project-copy/de/5.json",
         "before": {
-          "sha256": "687789114e77b23df8b580637eec6ba534ac6617331fadd5c09a8f27f991878d",
+          "sha256": "1bdf41d5bdbe34ec6dcb7d005475ee8cbfe6e3578aeff6d9d844bd55cadd5841",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "687789114e77b23df8b580637eec6ba534ac6617331fadd5c09a8f27f991878d",
+          "sha256": "1bdf41d5bdbe34ec6dcb7d005475ee8cbfe6e3578aeff6d9d844bd55cadd5841",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/de/7.json",
+        "path": "src/i18n/project-copy/de/6.json",
         "before": {
-          "sha256": "6010633be3169a9154ec15b6c169f118962e7e55074403344ad376a3b2f75f4a",
+          "sha256": "aeeccef61e9f7a466f01a8072f7fbaae90e152d7cbb117fa3812bcdc7e53940d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "6010633be3169a9154ec15b6c169f118962e7e55074403344ad376a3b2f75f4a",
+          "sha256": "aeeccef61e9f7a466f01a8072f7fbaae90e152d7cbb117fa3812bcdc7e53940d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/de/9.json",
+        "path": "src/i18n/project-copy/de/8.json",
         "before": {
-          "sha256": "33ffc81a0725039af42c8e7e1388f1363d1594ecf5b7f5b1c7fc6ac5ed8c6bf6",
+          "sha256": "bf7e10d4f6d4cb3c570a52729b887291f5510c9715392ebdf274e613fdcdec51",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "33ffc81a0725039af42c8e7e1388f1363d1594ecf5b7f5b1c7fc6ac5ed8c6bf6",
+          "sha256": "bf7e10d4f6d4cb3c570a52729b887291f5510c9715392ebdf274e613fdcdec51",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/de/a.json",
+        "path": "src/i18n/project-copy/de/e.json",
         "before": {
-          "sha256": "65dc899850061af12648f463af77ebd3607a02f2551d1b44ef1192cc3e091074",
+          "sha256": "3a6c60795fc64904a39a3e864bbc6a82e7c9bd26ec475768cc716dd2553a85cc",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "65dc899850061af12648f463af77ebd3607a02f2551d1b44ef1192cc3e091074",
+          "sha256": "3a6c60795fc64904a39a3e864bbc6a82e7c9bd26ec475768cc716dd2553a85cc",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/de/c.json",
+        "path": "src/i18n/project-copy/de/f.json",
         "before": {
-          "sha256": "3db3ad38e2da9c4657a9bdf7c6249f264395936ddfe7ab2d9489d694783b3f24",
+          "sha256": "702286ef1656ac4ce9caf788a7fd3e7b03f8c55397e12552ccbdb32bd1e94d47",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "3db3ad38e2da9c4657a9bdf7c6249f264395936ddfe7ab2d9489d694783b3f24",
+          "sha256": "702286ef1656ac4ce9caf788a7fd3e7b03f8c55397e12552ccbdb32bd1e94d47",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1678,13 +1656,13 @@
       {
         "path": "src/i18n/project-copy/en/0.json",
         "before": {
-          "sha256": "083792cdcb1d0793652e0dd1fea225fc32dc706a85f400771b6999351fb10f98",
+          "sha256": "7041ec84dad0e697512876e5a74377fc6110d49c424c3f18c7fdc114c1b84ba0",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "083792cdcb1d0793652e0dd1fea225fc32dc706a85f400771b6999351fb10f98",
+          "sha256": "7041ec84dad0e697512876e5a74377fc6110d49c424c3f18c7fdc114c1b84ba0",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1693,88 +1671,88 @@
       {
         "path": "src/i18n/project-copy/en/2.json",
         "before": {
-          "sha256": "23ffa4f29f55b688f5a4ea5e3a6ae17957fe9bedaf4d414fe66b60499e31c1f9",
+          "sha256": "4f7f5ab9fe03ce201d4b51db06df019d7f84fba0cc5e8ad21c12bd048ccc24d2",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "23ffa4f29f55b688f5a4ea5e3a6ae17957fe9bedaf4d414fe66b60499e31c1f9",
+          "sha256": "4f7f5ab9fe03ce201d4b51db06df019d7f84fba0cc5e8ad21c12bd048ccc24d2",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/en/4.json",
+        "path": "src/i18n/project-copy/en/5.json",
         "before": {
-          "sha256": "f76564dbf1e4c814832c4ed1c29d7389b8c4b5059dc30b4feb6db2efb50d903f",
+          "sha256": "889d50f863065c666c2e4e41c8b4004b55970ea5413c842e0dc88ea48a08af12",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "f76564dbf1e4c814832c4ed1c29d7389b8c4b5059dc30b4feb6db2efb50d903f",
+          "sha256": "889d50f863065c666c2e4e41c8b4004b55970ea5413c842e0dc88ea48a08af12",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/en/7.json",
+        "path": "src/i18n/project-copy/en/6.json",
         "before": {
-          "sha256": "37bb8d5c5968259f95a335051b2738d9c201274cfe2803e4e737dd89a31420e2",
+          "sha256": "61f90f2ee256ff9f54fc33f6bc6b3e9d9682cdeec09918b2c96fafba0a97cc22",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "37bb8d5c5968259f95a335051b2738d9c201274cfe2803e4e737dd89a31420e2",
+          "sha256": "61f90f2ee256ff9f54fc33f6bc6b3e9d9682cdeec09918b2c96fafba0a97cc22",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/en/9.json",
+        "path": "src/i18n/project-copy/en/8.json",
         "before": {
-          "sha256": "6dec9ff779cc19cf6bf669cb20d1773ba1d949b3a6b5ea5c7415b22016d41fc2",
+          "sha256": "054800e0025b255766cd6681a8e7736f437528827f4f1338bbf4e8960e97c58d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "6dec9ff779cc19cf6bf669cb20d1773ba1d949b3a6b5ea5c7415b22016d41fc2",
+          "sha256": "054800e0025b255766cd6681a8e7736f437528827f4f1338bbf4e8960e97c58d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/en/a.json",
+        "path": "src/i18n/project-copy/en/e.json",
         "before": {
-          "sha256": "73ef31ddb610bb817699c65dad7649b2fe2abd7ac6c4500407333a53af7b1f8e",
+          "sha256": "d555b31c3d2d1e82b542de32b8820b952e898d2a0b2dc1bfbe883872db7bf130",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "73ef31ddb610bb817699c65dad7649b2fe2abd7ac6c4500407333a53af7b1f8e",
+          "sha256": "d555b31c3d2d1e82b542de32b8820b952e898d2a0b2dc1bfbe883872db7bf130",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/en/c.json",
+        "path": "src/i18n/project-copy/en/f.json",
         "before": {
-          "sha256": "899dc6f1b3e42b392ae974896021316e8b27f0d66e7a101fc1409f0835c4a9a2",
+          "sha256": "5af86e50e89a294184cde84617d72ff03a7d700964df8e11ec4b9c3393988049",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "899dc6f1b3e42b392ae974896021316e8b27f0d66e7a101fc1409f0835c4a9a2",
+          "sha256": "5af86e50e89a294184cde84617d72ff03a7d700964df8e11ec4b9c3393988049",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1783,13 +1761,13 @@
       {
         "path": "src/i18n/project-copy/es/0.json",
         "before": {
-          "sha256": "17c26c955ad8fff016c44cf0d8d8e34b2a15cce6d178852f5f2ecbdb50f94a20",
+          "sha256": "ffcce59c1bfcb2912f621da1fc5ffa31b452c59274be90cebcba7df81d3a52ed",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "17c26c955ad8fff016c44cf0d8d8e34b2a15cce6d178852f5f2ecbdb50f94a20",
+          "sha256": "ffcce59c1bfcb2912f621da1fc5ffa31b452c59274be90cebcba7df81d3a52ed",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1798,88 +1776,88 @@
       {
         "path": "src/i18n/project-copy/es/2.json",
         "before": {
-          "sha256": "7075be5da81a24dcb5651c8976a7aefbecdfb55ba7fb8ed97c54615d8547c1d5",
+          "sha256": "c511889ca12403ebf8aada5d2dc138b6134d48fb6929f218352ad6b8497eb3e7",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "7075be5da81a24dcb5651c8976a7aefbecdfb55ba7fb8ed97c54615d8547c1d5",
+          "sha256": "c511889ca12403ebf8aada5d2dc138b6134d48fb6929f218352ad6b8497eb3e7",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/es/4.json",
+        "path": "src/i18n/project-copy/es/5.json",
         "before": {
-          "sha256": "8c8296f7592242ec4ad864e5e2a522a96e06971ca40ec1a0988accca3ea22f4c",
+          "sha256": "8415e7db3ff4419f64b02c0406e755a010179142b3751cfb7a85fa21c308255a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "8c8296f7592242ec4ad864e5e2a522a96e06971ca40ec1a0988accca3ea22f4c",
+          "sha256": "8415e7db3ff4419f64b02c0406e755a010179142b3751cfb7a85fa21c308255a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/es/7.json",
+        "path": "src/i18n/project-copy/es/6.json",
         "before": {
-          "sha256": "c8b9e3b8a36888f81d35542dd620c5d2faa962c7f7d4940b9b9816fb2f3afb01",
+          "sha256": "fc7c9a5dfa4d2b0a70f94c54794a42acff6b8051d271ac1abdfed5d5bb23ed45",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "c8b9e3b8a36888f81d35542dd620c5d2faa962c7f7d4940b9b9816fb2f3afb01",
+          "sha256": "fc7c9a5dfa4d2b0a70f94c54794a42acff6b8051d271ac1abdfed5d5bb23ed45",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/es/9.json",
+        "path": "src/i18n/project-copy/es/8.json",
         "before": {
-          "sha256": "32cd9f2c26bf018793dea4881b00c800c089ce2c9354a6f7e9d60a9b49c7ead1",
+          "sha256": "f0082c8d5b3bd456385a212ad05204a8d53ed27e6a0d4674cf54c8b1da13e69d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "32cd9f2c26bf018793dea4881b00c800c089ce2c9354a6f7e9d60a9b49c7ead1",
+          "sha256": "f0082c8d5b3bd456385a212ad05204a8d53ed27e6a0d4674cf54c8b1da13e69d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/es/a.json",
+        "path": "src/i18n/project-copy/es/e.json",
         "before": {
-          "sha256": "05346aae65aa600689a8daf31bc49193ff50bef015f3a0c6e247fad39b683358",
+          "sha256": "b4996cb5f41ff1e7cd5df0406af481b6c66eff6bd2e840a9f640ab8f32a5ffaa",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "05346aae65aa600689a8daf31bc49193ff50bef015f3a0c6e247fad39b683358",
+          "sha256": "b4996cb5f41ff1e7cd5df0406af481b6c66eff6bd2e840a9f640ab8f32a5ffaa",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/es/c.json",
+        "path": "src/i18n/project-copy/es/f.json",
         "before": {
-          "sha256": "234d6b860c3cae2a6dc22c2da9beff186259c3b8505f0257b5be73030350940a",
+          "sha256": "72134f3448123c5cc314077b791fc506b6a9dbfc1f829726851947a6de774c33",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "234d6b860c3cae2a6dc22c2da9beff186259c3b8505f0257b5be73030350940a",
+          "sha256": "72134f3448123c5cc314077b791fc506b6a9dbfc1f829726851947a6de774c33",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1888,13 +1866,13 @@
       {
         "path": "src/i18n/project-copy/fr/0.json",
         "before": {
-          "sha256": "c48b5577b42f91e852e498e14b1023dbc6625307098cfa812055ec9d02c69c1d",
+          "sha256": "57409d685f7ff61791a0937548a2008ac6385be3504d132b543523b96fb618c8",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "c48b5577b42f91e852e498e14b1023dbc6625307098cfa812055ec9d02c69c1d",
+          "sha256": "57409d685f7ff61791a0937548a2008ac6385be3504d132b543523b96fb618c8",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1903,88 +1881,88 @@
       {
         "path": "src/i18n/project-copy/fr/2.json",
         "before": {
-          "sha256": "3ff937a5bd34e714645743fe647a1345548adacac1f93a100e2eaefc848c8c8d",
+          "sha256": "e77ef24e678ba3b869e0629c09d74471e98451099d8e940feeb829266a51a760",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "3ff937a5bd34e714645743fe647a1345548adacac1f93a100e2eaefc848c8c8d",
+          "sha256": "e77ef24e678ba3b869e0629c09d74471e98451099d8e940feeb829266a51a760",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/fr/4.json",
+        "path": "src/i18n/project-copy/fr/5.json",
         "before": {
-          "sha256": "5a3d26fc8da2102be4136e129187d5af6efe938f585b92559b9d983208396e55",
+          "sha256": "2f77fc6300a31a76a89466b3ed784f4ff4687d4910191d5f5dbdebc4afd27609",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "5a3d26fc8da2102be4136e129187d5af6efe938f585b92559b9d983208396e55",
+          "sha256": "2f77fc6300a31a76a89466b3ed784f4ff4687d4910191d5f5dbdebc4afd27609",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/fr/7.json",
+        "path": "src/i18n/project-copy/fr/6.json",
         "before": {
-          "sha256": "56a55bc4d747685a3b989e6872566e2352dfc6518c441064152a03d61a4e81de",
+          "sha256": "839f1a8e72b4ce68db1cbe7bf16fc5c1fe0fad54368f55d86c6c872248c17aaf",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "56a55bc4d747685a3b989e6872566e2352dfc6518c441064152a03d61a4e81de",
+          "sha256": "839f1a8e72b4ce68db1cbe7bf16fc5c1fe0fad54368f55d86c6c872248c17aaf",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/fr/9.json",
+        "path": "src/i18n/project-copy/fr/8.json",
         "before": {
-          "sha256": "e4ecb22657d1a6e2bfb547a1024568cda7d7eae60f511616822fe48812f4222a",
+          "sha256": "2a2f0378084e50a51a24e63346e192d6c0119b54285d017cabc60a2044946646",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "e4ecb22657d1a6e2bfb547a1024568cda7d7eae60f511616822fe48812f4222a",
+          "sha256": "2a2f0378084e50a51a24e63346e192d6c0119b54285d017cabc60a2044946646",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/fr/a.json",
+        "path": "src/i18n/project-copy/fr/e.json",
         "before": {
-          "sha256": "c76a93b1c3f3a8e4aa887da8503c03675992065442c1b69257f5b82bf652c248",
+          "sha256": "d859cb57a060ff2434f4bb057ec7635c53ed6fe78eb214ca69e7a165ff3dc696",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "c76a93b1c3f3a8e4aa887da8503c03675992065442c1b69257f5b82bf652c248",
+          "sha256": "d859cb57a060ff2434f4bb057ec7635c53ed6fe78eb214ca69e7a165ff3dc696",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/fr/c.json",
+        "path": "src/i18n/project-copy/fr/f.json",
         "before": {
-          "sha256": "5a0dbf44bb3b0dde514f951a76e876eccbbd8102c28effe29d2c830ab93ce244",
+          "sha256": "84bc8d769150d9c407558364e6e7450427e89592fd549298b58b591967f7c21d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "5a0dbf44bb3b0dde514f951a76e876eccbbd8102c28effe29d2c830ab93ce244",
+          "sha256": "84bc8d769150d9c407558364e6e7450427e89592fd549298b58b591967f7c21d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1993,13 +1971,13 @@
       {
         "path": "src/i18n/project-copy/it/0.json",
         "before": {
-          "sha256": "cade3d9afa602352f497ccc47884dd6095c8f90c77f8a060063d8ffcd0e58467",
+          "sha256": "c07870432a98d70df39d56d3702c380122079e6d9d4ce2e2f0b3ca2ecf5bdc36",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "cade3d9afa602352f497ccc47884dd6095c8f90c77f8a060063d8ffcd0e58467",
+          "sha256": "c07870432a98d70df39d56d3702c380122079e6d9d4ce2e2f0b3ca2ecf5bdc36",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -2008,88 +1986,88 @@
       {
         "path": "src/i18n/project-copy/it/2.json",
         "before": {
-          "sha256": "0782e8972256b63f7c7a651b61bdb1addfc58b2cffd3cb0bf040dac90fec9706",
+          "sha256": "e99e0dbffb1abe17fcfdd3df70500952bf76c2f8f214c86616f1033c3c4f0351",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "0782e8972256b63f7c7a651b61bdb1addfc58b2cffd3cb0bf040dac90fec9706",
+          "sha256": "e99e0dbffb1abe17fcfdd3df70500952bf76c2f8f214c86616f1033c3c4f0351",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/it/4.json",
+        "path": "src/i18n/project-copy/it/5.json",
         "before": {
-          "sha256": "fa15e2f9a96bd56ba6549409785049ce26fa6e04244c58f2bef6572c20165584",
+          "sha256": "a5be08cbeb064599a9b30dc666be9565b370e78143c58ab4344b7b5fce79e384",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "fa15e2f9a96bd56ba6549409785049ce26fa6e04244c58f2bef6572c20165584",
+          "sha256": "a5be08cbeb064599a9b30dc666be9565b370e78143c58ab4344b7b5fce79e384",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/it/7.json",
+        "path": "src/i18n/project-copy/it/6.json",
         "before": {
-          "sha256": "1db4c2ee3a859ad5c2b67de8ea295f22404f899c9186629d5a91856a81b0713a",
+          "sha256": "8e22cc5ac824e177eabfbd846421512fdcccd23e7befdde60c5a19b755693c23",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "1db4c2ee3a859ad5c2b67de8ea295f22404f899c9186629d5a91856a81b0713a",
+          "sha256": "8e22cc5ac824e177eabfbd846421512fdcccd23e7befdde60c5a19b755693c23",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/it/9.json",
+        "path": "src/i18n/project-copy/it/8.json",
         "before": {
-          "sha256": "84a695ad906a48a14a113bdb46d482feee4ecfcea112dcb62b492c123f38e81a",
+          "sha256": "6a7244466c76e1d71199fda2cdfc63d0153a620187e2b60ba9173791aa6f7672",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "84a695ad906a48a14a113bdb46d482feee4ecfcea112dcb62b492c123f38e81a",
+          "sha256": "6a7244466c76e1d71199fda2cdfc63d0153a620187e2b60ba9173791aa6f7672",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/it/a.json",
+        "path": "src/i18n/project-copy/it/e.json",
         "before": {
-          "sha256": "5208270dce082fc97fa21d784ac9fd2e50b7c6dc84f5273edb8038ddd30fd423",
+          "sha256": "59d11a24e0d8bfd8a6f050967148cf277dfe7a30d58387ca85bcf96c1237ba6f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "5208270dce082fc97fa21d784ac9fd2e50b7c6dc84f5273edb8038ddd30fd423",
+          "sha256": "59d11a24e0d8bfd8a6f050967148cf277dfe7a30d58387ca85bcf96c1237ba6f",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/it/c.json",
+        "path": "src/i18n/project-copy/it/f.json",
         "before": {
-          "sha256": "fb61c6db55d1136d786fde9f61d7f5e289156c38999e4f6fb2a58537bf174f77",
+          "sha256": "d332cbd88d57e12611ab7844006a18762b60a3abf39f7a3298ca0a015b83cf2a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "fb61c6db55d1136d786fde9f61d7f5e289156c38999e4f6fb2a58537bf174f77",
+          "sha256": "d332cbd88d57e12611ab7844006a18762b60a3abf39f7a3298ca0a015b83cf2a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -2098,13 +2076,13 @@
       {
         "path": "src/i18n/project-copy/zh-CN/0.json",
         "before": {
-          "sha256": "e2994a863d040cf8538255e119e20af58b3d03de8ee0d7fb8125e136c9e8a108",
+          "sha256": "5d688b045b5273bea11e86bc7281c97cce414de26530aaffc4f8e7f0b49fbdff",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "e2994a863d040cf8538255e119e20af58b3d03de8ee0d7fb8125e136c9e8a108",
+          "sha256": "5d688b045b5273bea11e86bc7281c97cce414de26530aaffc4f8e7f0b49fbdff",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -2113,103 +2091,133 @@
       {
         "path": "src/i18n/project-copy/zh-CN/2.json",
         "before": {
-          "sha256": "65b4d185df3cc72ac47f4f59d28c41ead46023d98c85a2bb2103f14179fb7368",
+          "sha256": "f835963761b9d82485428493996e61dd14b17834ef150a6d3c06508c5cbc8b20",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "65b4d185df3cc72ac47f4f59d28c41ead46023d98c85a2bb2103f14179fb7368",
+          "sha256": "f835963761b9d82485428493996e61dd14b17834ef150a6d3c06508c5cbc8b20",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/zh-CN/4.json",
+        "path": "src/i18n/project-copy/zh-CN/5.json",
         "before": {
-          "sha256": "e9c685478a9025273f13cf4e018e8cd1a69b2eb7a2b9779c987505b62c299eb3",
+          "sha256": "5bfc07c477e316f806749a9a2e2a027724ca03e82a4327bbddcf93a86f371716",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "e9c685478a9025273f13cf4e018e8cd1a69b2eb7a2b9779c987505b62c299eb3",
+          "sha256": "5bfc07c477e316f806749a9a2e2a027724ca03e82a4327bbddcf93a86f371716",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/zh-CN/7.json",
+        "path": "src/i18n/project-copy/zh-CN/6.json",
         "before": {
-          "sha256": "4371bb515801693f008ce5f19d1cb368e0fa6b5a894ede19f3da14935b358094",
+          "sha256": "69aebba09842d5199f1b417c8602bb9ef2fdb44f1274954a4c8e07bc03431aee",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "4371bb515801693f008ce5f19d1cb368e0fa6b5a894ede19f3da14935b358094",
+          "sha256": "69aebba09842d5199f1b417c8602bb9ef2fdb44f1274954a4c8e07bc03431aee",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/zh-CN/9.json",
+        "path": "src/i18n/project-copy/zh-CN/8.json",
         "before": {
-          "sha256": "9008e9539130aaf1ecde4485aa7194b1aa3e518f7ca144f94923358cf08eccd5",
+          "sha256": "6e7eb300d6884571da607016b82ff74ffa9e7eaf2a3c51995733f1da474491ba",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "9008e9539130aaf1ecde4485aa7194b1aa3e518f7ca144f94923358cf08eccd5",
+          "sha256": "6e7eb300d6884571da607016b82ff74ffa9e7eaf2a3c51995733f1da474491ba",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/zh-CN/a.json",
+        "path": "src/i18n/project-copy/zh-CN/e.json",
         "before": {
-          "sha256": "03ee717400478bbc32a7c76b749aa6ac4fbe96d8e80e96416ce87142e164cb90",
+          "sha256": "0f39c76c0538b83e35d5b44479490672fc07a3bae89da7f9ee43499ec8f9280a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "03ee717400478bbc32a7c76b749aa6ac4fbe96d8e80e96416ce87142e164cb90",
+          "sha256": "0f39c76c0538b83e35d5b44479490672fc07a3bae89da7f9ee43499ec8f9280a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/zh-CN/c.json",
+        "path": "src/i18n/project-copy/zh-CN/f.json",
         "before": {
-          "sha256": "213db407f6bd54e4ea861bdfbae0780c77d079973928cbf46cbb5d8ab79de3ea",
+          "sha256": "48eab5720a868bee8569479a04a7e691f8e317866b55dbca91f6704fe7a8c20a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "213db407f6bd54e4ea861bdfbae0780c77d079973928cbf46cbb5d8ab79de3ea",
+          "sha256": "48eab5720a868bee8569479a04a7e691f8e317866b55dbca91f6704fe7a8c20a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/fixtures/i18n/panel-fixed-copy-20261213.json",
+        "path": "src/lib/ai/adapters/fact-extract-adapter.ts",
         "before": {
-          "sha256": "0240883ab632e61deeba2ea8abb1e5e30fb3ae484394a5db77ae43ba9e1aabdd",
+          "sha256": "55bbe722c1c6e74dd1969b1a015730ce25ca063fcc1f50fd6d3f89c14eb7959a",
+          "occurrences": 10,
+          "pending": 0,
+          "bound": 10
+        },
+        "after": {
+          "sha256": "55bbe722c1c6e74dd1969b1a015730ce25ca063fcc1f50fd6d3f89c14eb7959a",
+          "occurrences": 10,
+          "pending": 0,
+          "bound": 10
+        }
+      },
+      {
+        "path": "src/lib/fact-ledger/human-readable-io.ts",
+        "before": {
+          "sha256": "b3b2998d638c7ee5a47e7e8da9b831e77983fa2868d3bd7e9c6762a29027c61a",
+          "occurrences": 9,
+          "pending": 0,
+          "bound": 9
+        },
+        "after": {
+          "sha256": "b3b2998d638c7ee5a47e7e8da9b831e77983fa2868d3bd7e9c6762a29027c61a",
+          "occurrences": 9,
+          "pending": 0,
+          "bound": 9
+        }
+      },
+      {
+        "path": "src/lib/node-authoring/chapter-source.ts",
+        "before": {
+          "sha256": "9de8724e1d78001f8524e2141217d78f15d0f15d0e6a7c85b08b13d0fbe181be",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "4fce56f3e7d8a6b058c7c034a6fa3d2a0323d83685a5269dab2f23c8dde87542",
+          "sha256": "9de8724e1d78001f8524e2141217d78f15d0f15d0e6a7c85b08b13d0fbe181be",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -2218,13 +2226,103 @@
       {
         "path": "tests/regression/R-I18N-panel-fixed-copy.test.tsx",
         "before": {
-          "sha256": "1eae0bc705ee2e8d830319c941c923b7fc2031b40c731b26ceb3c35dc59fe337",
+          "sha256": "20ef896f68cef061287c4855c81caffc94f055f9c4b77880d0206db3485e2469",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "1eae0bc705ee2e8d830319c941c923b7fc2031b40c731b26ceb3c35dc59fe337",
+          "sha256": "20ef896f68cef061287c4855c81caffc94f055f9c4b77880d0206db3485e2469",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "docs/roadmap/internationalization-fact-predicate-copy-manifest.json",
+        "before": {
+          "sha256": "6f50b3d6a205cd1c04de576e5335cb81467c62294248fd52392c75ed01ca1e65",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "6f50b3d6a205cd1c04de576e5335cb81467c62294248fd52392c75ed01ca1e65",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/project-fact-predicate-copy.mjs",
+        "before": {
+          "sha256": "24f04791b02932d05a79e341271dbb161e09bd815373e3f45624943848d8e108",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "24f04791b02932d05a79e341271dbb161e09bd815373e3f45624943848d8e108",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/project-fact-predicate-copy.test.mjs",
+        "before": {
+          "sha256": "70e50e39a19bd973ff88c00a1c132ac172ca390d8bae4e064f3062087c91a6cd",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "70e50e39a19bd973ff88c00a1c132ac172ca390d8bae4e064f3062087c91a6cd",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/fact-predicate-copy.ts",
+        "before": {
+          "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a",
+          "occurrences": 16,
+          "pending": 0,
+          "bound": 16
+        },
+        "after": {
+          "sha256": "234b200122a31813cc5a0781b416fcc64a3dd217fa9e0820796224724172316a",
+          "occurrences": 16,
+          "pending": 0,
+          "bound": 16
+        }
+      },
+      {
+        "path": "tests/fixtures/i18n/fact-project-copy-20261213.json",
+        "before": {
+          "sha256": null,
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "3db81712217295581bc8e44d3b72b0a9519084abf0da11ac4a2413463012d6b5",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "tests/regression/R-I18N-fact-project-copy.test.ts",
+        "before": {
+          "sha256": "458371c5edd41835615abcad8c8ad6a1526cbbee52ca29faa34120fac9ec058c",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "458371c5edd41835615abcad8c8ad6a1526cbbee52ca29faa34120fac9ec058c",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -2234,9 +2332,9 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Seven existing panels read 113 fixed messages from the sole six-column master. Unchanged native projections and pinned consumers are hashed and reused; two contextual rows are appended without altering any prior cell.",
-    "checkedWitnesses": 536,
-    "uniquePaths": 329,
+    "reason": "Fact instruction, human-readable export and predicate display read the sole six-column master. Canonical registry definitions and all existing projection inputs remain exact; existing native witnesses are hashed and reused.",
+    "checkedWitnesses": 550,
+    "uniquePaths": 336,
     "wholeProjectAccepted": false
   }
 }

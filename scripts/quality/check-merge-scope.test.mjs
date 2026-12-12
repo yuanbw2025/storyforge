@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('fact caption, prompt, export and display changes retain source and language checks', () => {
+  for (const file of ['src/i18n/fact-predicate-copy.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts', 'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts', 'src/components/facts/FactLibraryPanel.tsx', 'src/components/facts/WorldConstitutionPanel.tsx']) {
+    const checks = plan([file], present)
+    assert.ok(checks.nodeTests.includes('scripts/i18n/project-fact-predicate-copy.test.mjs'), file)
+    assert.ok(checks.units.includes('tests/regression/R-I18N-fact-project-copy.test.ts'), file)
+  }
+})
+
 test('native navigation inputs and actual consumers select their source and six-column guards', () => {
   for (const file of ['src/components/world-engine/navigation.ts', 'src/components/longform/LongformLayout.tsx', 'src/components/short-novel/ShortNovelFields.tsx', 'src/pages/TtrpgPage.tsx', 'scripts/i18n/project-native-navigation.mjs', 'docs/roadmap/internationalization-native-navigation-manifest.json']) {
     const checks = plan([file], present).nodeTests

@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { buildChapterOrganizationPrompt } from '../agent/chapter-organization'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { buildFactExtractPrompt } from '../ai/adapters/fact-extract-adapter'
@@ -55,8 +56,9 @@ function fingerprint(policy: AuthoringCanonicalChapterContext, assembly: Assembl
 }
 
 export async function readFactNodeSource(input: ChapterSourceInput) {
+  const locale = getLang()
   const { assembled, chapterText } = await readChapterSource(input)
-  const messages = buildFactExtractPrompt({ chapterTitle: input.chapter.title, chapterContent: chapterText })
+  const messages = buildFactExtractPrompt({ chapterTitle: input.chapter.title, chapterContent: chapterText }, locale)
   return { assembled, chapterText, messages, sourceHash: await fingerprint(input.policy, assembled, messages) }
 }
 

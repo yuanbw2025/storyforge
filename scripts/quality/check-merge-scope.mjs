@@ -256,6 +256,15 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['i18n/translations.json', 'src/lib/registry/fact-predicate-registry.ts',
+    'src/i18n/fact-predicate-copy.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts',
+    'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts',
+    'src/components/facts/FactLibraryPanel.tsx', 'src/components/facts/WorldConstitutionPanel.tsx',
+    'scripts/i18n/project-fact-predicate-copy.mjs', 'docs/roadmap/internationalization-fact-predicate-copy-manifest.json'].includes(path))) {
+    nodeTests.add('scripts/i18n/project-fact-predicate-copy.test.mjs')
+    nodeTests.add('scripts/i18n/project-canonical-source-bindings.test.mjs')
+    units.push('tests/regression/R-I18N-fact-project-copy.test.ts', 'tests/regression/R-I18N-panel-fixed-copy.test.tsx')
+  }
   if (paths.some(path => ['src/i18n/outline-output-parser.ts', 'src/i18n/outline-request.ts',
     'src/lib/ai/parse-outline-output.ts', 'src/lib/ai/batch-outline-runner.ts',
     'src/lib/outline/generation-node.ts', 'src/lib/outline/harness.ts', 'src/lib/outline/candidate-lifecycle.ts',

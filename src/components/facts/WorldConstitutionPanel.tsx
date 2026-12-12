@@ -1,3 +1,4 @@
+import { factPredicateLabel } from '../../i18n/fact-predicate-copy'
 import {getProjectCopy as getSfMappedCopy} from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {projectUiMessageParameter as nativeSfFeedbackParameter} from "../../i18n/project-message-state"
@@ -12,7 +13,7 @@ import { Check, Landmark, Loader2, ScanSearch, X } from 'lucide-react'
 import type { FactStatus, Project, WorkspaceScope } from '../../lib/types'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useFactLedgerStore } from '../../stores/fact-ledger'
-import { getFactPredicate, isConstitutionPredicate } from '../../lib/registry/fact-predicate-registry'
+import { isConstitutionPredicate } from '../../lib/registry/fact-predicate-registry'
 import {
   abandonConstitutionExtractionRunV1,
   adoptConstitutionExtractionCandidateV1,
@@ -34,7 +35,7 @@ const TAB_LABEL: Record<ConstitutionTab, string> = {
   get rejected() { return getSfMappedCopy().text("/source_2b5c73a052bfabc555af5dce") },
 }
 
-const ADOPTION_RECOVERY_MESSAGE = '上次扫描批次已确认但尚未完成事实候选写入；请继续原运行完成写入与终验，不会重复调用模型。'
+const ADOPTION_RECOVERY_MESSAGE = new SfProjectCopyText("/source_acc15762cb0b82d43db5e02a", "上次扫描批次已确认但尚未完成事实候选写入；请继续原运行完成写入与终验，不会重复调用模型。")
 
 export default function WorldConstitutionPanel({ project, onShowFacts }: {
   project: Project
@@ -275,7 +276,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
               {scanCandidate.assertions.map((item, index) => (
                 <div key={`${item.sourceKey}:${index}`} className="text-xs text-text-secondary">
                   <span className="text-text-primary">{item.value}</span>
-                  <span className="text-text-muted"> · {getFactPredicate(item.predicate)?.label ?? item.predicate} · “{item.quote}”</span>
+                  <span className="text-text-muted"> · {factPredicateLabel(item.predicate)} · “{item.quote}”</span>
                 </div>
               ))}
             </div>
@@ -318,7 +319,7 @@ export default function WorldConstitutionPanel({ project, onShowFacts }: {
             <div className="flex-1 min-w-0">
               <p className="text-sm text-text-primary">
                 <span className="font-medium">{fact.subjectName}</span>
-                <span className="text-text-muted"> · {getFactPredicate(fact.predicate)?.label ?? fact.predicate}：</span>
+                <span className="text-text-muted"> · {factPredicateLabel(fact.predicate)}：</span>
                 <span>{fact.value}</span>
               </p>
               <p className="text-[11px] text-text-muted mt-1"><SfProjectMessage id="/source_d075e7f48dd86f2787cde1fa" params={{p0: (fact.sourceRecordTable ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880")), p1: (fact.sourceField ?? getSfHelperCopy().text("/source_0b9b8cf05cc0aa912843b45b")), p2: (fact.sourceQuote ? getSfHelperCopy().text("/source_e34c7220fe375161243f71fe",{p0:(`${(fact.sourceQuote)}`)}) : '')}} /></p>

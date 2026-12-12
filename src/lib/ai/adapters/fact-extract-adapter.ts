@@ -8,6 +8,10 @@ import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-co
  * - 产出一律 status:'candidate'（Evidence Observation），由作者确认后才升 confirmed（Canon）；
  * - factKind 以谓词注册表为准（event 只增不改）；不在此处做主体 FK 解析（留给 adopt 写回按 name 匹配）。
  */
+import type { LangCode } from '../../../i18n/catalog'
+import { getLang } from '../../../i18n'
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
+import { factPredicateLabel } from '../../../i18n/fact-predicate-copy'
 import type { ChatMessage } from '../../types'
 import type { TemporalFact } from '../../types/temporal-fact'
 import {
@@ -31,30 +35,19 @@ export function buildFactExtractPrompt(args: {
   chapterTitle: string
   chapterContent: string
   /** 注入受控谓词清单，引导模型只产已登记谓词 */
-}): ChatMessage[] {
+}, locale: LangCode = getLang()): ChatMessage[] {
+  const copy = getProjectCopy(locale)
   const predicateList = FACT_PREDICATE_REGISTRY
-    .map(p => `${p.key}(${p.label}${p.enums?.length ? `，值只能是 ${p.enums.join('|')}` : ''})`)
-    .join('、')
+    .map(p => `${p.key}(${factPredicateLabel(p.key, locale)}${p.enums?.length ? copy.text('/source_8b64684fc65557032e0e9671', { p0: p.enums.join('|') }) : ''})`)
+    .join(', ')
   return [
     {
       role: 'system',
-      content: `你是小说事实抽取器。从给定章节正文中，抽取关于角色的【可验证客观事实】，用于长篇一致性事实账本。
-
-只允许使用下列受控谓词（不得自创）：${predicateList}
-
-输出严格 JSON：
-{"facts":[{"subject":"角色名","predicate":"受控谓词key","value":"事实值","object":"关系/持有的对象名(可选)","quote":"逐字正文引文"}]}
-
-规则：
-1. predicate 必须是上面列出的 key（或其常见说法），否则不要输出该条；
-2. quote 必须逐字摘自正文（用于回查证据），不得改写、不得编造；
-3. 只抽客观、可验证的事实（地点/存亡/伤势/修为/目标/持有/认知/关系），不抽主观评价或推测；
-4. 拿不准、正文没有明确依据的，不要输出；宁缺毋滥；
-5. 没有可抽取的事实就返回 {"facts":[]}。`,
+      content: copy.text('/source_ef71254966c82852d72734f7', { p0: predicateList }),
     },
     {
       role: 'user',
-      content: `【章节】${args.chapterTitle}\n\n【正文】\n${args.chapterContent}\n\n请输出 JSON：`,
+      content: copy.text('/source_d2971bfa7a14bbb48c4fdd48', { p0: args.chapterTitle, p1: args.chapterContent }),
     },
   ]
 }

@@ -1,3 +1,4 @@
+import { factPredicateLabel } from '../../i18n/fact-predicate-copy'
 import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfFixedText, captureProjectCopyParameter as captureSfFixedParameter } from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfFixedMessageState, projectUiMessageParameter as sfFixedErrorParameter } from "../../i18n/project-message-state"
@@ -13,7 +14,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, X, Database, Download, Upload } from 'lucide-react'
 import type { Project } from '../../lib/types'
 import { useFactLedgerStore } from '../../stores/fact-ledger'
-import { getFactPredicate } from '../../lib/registry/fact-predicate-registry'
 import type { FactStatus } from '../../lib/types/temporal-fact'
 import { exportFactMemoryMarkdown } from '../../lib/fact-ledger/human-readable-io'
 import KnowledgeLedgerPanel from './KnowledgeLedgerPanel'
@@ -202,7 +202,6 @@ const STATUS_HINT: Partial<Record<FactStatus, string>> = {
 
       <div className="space-y-2">
         {rows.map(f => {
-          const spec = getFactPredicate(f.predicate)
           return (
             <div
               key={f.id}
@@ -214,7 +213,7 @@ const STATUS_HINT: Partial<Record<FactStatus, string>> = {
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-text-primary">
                   <span className="font-medium">{f.subjectName}</span>
-                  <span className="text-text-muted"> · {spec?.label ?? f.predicate}：</span>
+                  <span className="text-text-muted"> · {factPredicateLabel(f.predicate)}：</span>
                   <span>{f.value}</span>
                   <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-bg-base text-text-muted">{STATUS_LABEL[f.status]}</span>
                   {f.locked && <span className="ml-2 text-[10px] text-amber-400"><SfProjectMessage id="/source_3a0f99004dd6238b3a6cdaaa" /></span>}

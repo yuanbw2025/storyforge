@@ -1,3 +1,6 @@
+import { getLang } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { factPredicateLabel } from '../../i18n/fact-predicate-copy'
 /**
  * NS-4/NS-5 · 人类可读事实/记忆导出 + 外部候选 diff 导入。
  *
@@ -89,6 +92,7 @@ function dedupeKey(fact: Pick<TemporalFact, 'subjectName' | 'predicate' | 'value
 }
 
 export async function exportFactMemoryMarkdown(projectId: number): Promise<string> {
+  const locale = getLang(), copy = getProjectCopy(locale)
   const scope = await resolveReadScopeLike(projectId)
   const [project, facts, summaries] = await Promise.all([
     db.projects.get(projectId),
@@ -96,34 +100,33 @@ export async function exportFactMemoryMarkdown(projectId: number): Promise<strin
     readOwnedRows<any>(scope, 'narrativeSummaryNodes', { owner: 'work' }),
   ])
   const lines: string[] = [
-    `# StoryForge 事实/派生记忆导出`,
+    copy.text('/source_0a23565e61faea830cefbac4'),
     '',
-    `项目：${project?.name ?? `#${projectId}`}`,
-    `导出时间：${new Date().toISOString()}`,
+    copy.text('/source_61af3fe34cb65e3d3a3795d4', { p0: project?.name ?? `#${projectId}` }),
+    copy.text('/source_b977068d3d8ba9bf2861cd23', { p0: new Date().toISOString() }),
     '',
-    '## 事实账本 Temporal Facts',
+    copy.text('/source_512217bd14fbbec50db19083'),
     '',
   ]
   if (!facts.length) {
-    lines.push('（无事实记录）', '')
+    lines.push(copy.text('/source_270fd6ee4a011d93611bea87'), '')
   } else {
     for (const fact of facts.sort((a, b) => (a.status.localeCompare(b.status) || a.subjectName.localeCompare(b.subjectName)))) {
-      const spec = getFactPredicate(fact.predicate)
       lines.push(
-        `- [${fact.status}] ${fact.subjectName} / ${spec?.label ?? fact.predicate} = ${fact.value}`,
+        `- [${fact.status}] ${fact.subjectName} / ${factPredicateLabel(fact.predicate, locale)} = ${fact.value}`,
         `  - id: ${fact.id ?? ''}`,
         `  - predicate: ${fact.predicate}`,
         `  - kind: ${fact.factKind}`,
         `  - source: ${fact.sourceType}${fact.sourceChapterId != null ? ` chapter#${fact.sourceChapterId}` : ''}`,
-        `  - valid: ${fact.validFromChapterId ?? '起点未知'} → ${fact.validToChapterId ?? '至今'}`,
+        `  - valid: ${fact.validFromChapterId ?? copy.text('/source_ec2fa2f9f5a9f74e488067b5')} → ${fact.validToChapterId ?? copy.text('/source_fe985eafa4a9bcbf484c3d1e')}`,
         fact.sourceQuote ? `  - quote: ${fact.sourceQuote}` : '',
         '',
       )
     }
   }
-  lines.push('## 层级叙事摘要 Narrative Summary Tree', '')
+  lines.push(copy.text('/source_866e10dc50a76e8da1369491'), '')
   if (!summaries.length) {
-    lines.push('（无派生摘要节点）')
+    lines.push(copy.text('/source_5e47e1415f10abc3570ea657'))
   } else {
     for (const node of summaries.sort((a, b) => a.level.localeCompare(b.level) || a.title.localeCompare(b.title))) {
       lines.push(
