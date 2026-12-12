@@ -93,6 +93,15 @@ const worldNode = { worldNodeId: id }
 const candidate = { ...worldNode, runId: id, candidateHash: hash }
 const release = { releaseId: id, releaseHash: hash }
 const revision = { revisionId: id, revisionHash: hash }
+const narrativeKey = z.string().min(1).max(1024)
+const narrativeTick = z.string().max(80).regex(/^(0|-?[1-9][0-9]*)$/)
+const narrativeProjection = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.enum(['canon', 'author-plan', 'development']) }),
+  z.strictObject({ kind: z.literal('character'), characterKey: narrativeKey, timelineKey: narrativeKey, tick: narrativeTick }),
+])
+const narrativeQueryFields = { requestKey, ...release, projection: narrativeProjection }
+const narrativeCursor = z.string().min(1).max(4096)
+const narrativeOptionKind = z.enum(['character', 'location', 'codex-entry', 'world', 'story-arc'])
 const coverDraftRevision = { draftId: id, expectedDraftRevision: id, expectedWorkUpdatedAt: id }
 const coverImageAsset = { assetId: id, blobHash: hash }
 const sections = z.array(z.enum(['foundation', 'characters', 'narrative', 'outline'])).min(1).max(4).optional()
@@ -3398,6 +3407,19 @@ const registry = Object.freeze({
     'Ask the author to disclose the resource or one original evidence item from the selected immutable version. Read the exact native bytes via the resulting attachment.',
     { requestKey, ...release, resourceKey: z.string().min(1).max(512), evidenceIndex: z.number().int().min(0).max(100_000).optional() },
     { readOnlyHint: true }),
+  storyforge_world_narrative_query_options: tool(workspace, 'Read the frozen World narrative query options',
+    'After author confirmation, read the native perspective’s timeline choices and permitted filter identities. Start with the canon perspective to find character identities and time formats.',
+    { ...narrativeQueryFields, kind: narrativeOptionKind.optional(), cursor: narrativeCursor.optional() }, { readOnlyHint: true }),
+  storyforge_world_narrative_query: tool(workspace, 'Query an exact frozen World narrative',
+    'With author confirmation, query the selected occurrence, author plan, development or bounded character perspective. Returns native metadata, diagnostics and receipt. Continue with nextCursor and the same conditions.',
+    { ...narrativeQueryFields, filters: z.strictObject({
+      text: z.string().trim().max(500).optional(), entityKey: narrativeKey.optional(), storyArcKey: narrativeKey.optional(),
+      time: z.strictObject({ axis: z.enum(['occurred', 'valid', 'acquired']), timelineKey: narrativeKey, tick: narrativeTick }).optional(),
+      expandCausal: z.boolean().optional(), cursor: narrativeCursor.optional(),
+    }).optional() }, { readOnlyHint: true }),
+  storyforge_world_narrative_query_read: tool(workspace, 'Disclose the original evidence for a frozen narrative result',
+    'Ask the author to share the exact result’s native evidence spans. Use the same release and projection, plus the scope fingerprint, semantic ID and revision hash from the query.',
+    { ...narrativeQueryFields, scopeFingerprint: hash, semanticId: narrativeKey, revisionHash: hash }, { readOnlyHint: true }),
   storyforge_world_narrative_compile_preview: tool(workspace, 'Preview the native narrative compilation input',
     'In an authorized independent World narrative preview, select the native semantic sections, optional confirmed Work sources, and optionally a frozen narrative baseline. Read the exact captured input hash without creating a task.',
     { sections, includeWorkSources: z.boolean().optional(), base: z.strictObject(revision).optional() }, { readOnlyHint: true }),
@@ -3559,6 +3581,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_world_map_', mapProducts],
   ['storyforge_world_revision_', ['world-engine']],
   ['storyforge_world_release_', ['world-engine']],
+  ['storyforge_world_narrative_', ['world-engine']],
   ['storyforge_world_source_', ['world-engine']],
 ])
 
@@ -3591,7 +3614,7 @@ export function isProjectMcpTool(name) {
 function canUseProjectTool(scope, name, toolScopes, product, narrativePreview) {
   return MCP_GRANT_SCOPES.includes(scope) && toolScopes.includes(scope) && isProjectMcpTool(name)
     && (product === undefined || isMcpProjectProduct(product)) && toolAppliesToProduct(name, product)
-    && (!name.startsWith('storyforge_world_narrative_compile_') || narrativePreview && product === 'world-engine')
+    && (!name.startsWith('storyforge_world_narrative_') || narrativePreview && product === 'world-engine')
 }
 
 /** @param {string} scope @param {string} [product] @param {boolean} [narrativePreview] */

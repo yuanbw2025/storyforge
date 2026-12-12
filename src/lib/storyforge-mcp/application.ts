@@ -6241,6 +6241,38 @@ export class McpApplication {
   }
 
   private async prepareWorldReleaseReview(command: RequestedCommand, pending: PendingRequest): Promise<void> {
+    if (command.name === 'storyforge_world_narrative_query_options' || command.name === 'storyforge_world_narrative_query'
+      || command.name === 'storyforge_world_narrative_query_read') {
+      const { prepareMcpNarrativeQuery } = await import('./world-narrative-query')
+      const release = await prepareMcpNarrativeQuery(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
+      const { projection } = command.args
+      const views = { canon: '已发生内容', 'author-plan': '作者计划', development: '发展与承诺', character: '角色认知' }
+      const axes = { occurred: '发生时点', valid: '有效时点', acquired: '获知时点' }
+      const filters = command.name === 'storyforge_world_narrative_query' ? command.args.filters : undefined
+      pending.target = [pending.target, release.label].filter(Boolean).join(' / ')
+      pending.authorText = { fields: [
+        { label: '封存版本', value: `v${release.version}\n${release.contentHash}` },
+        { label: '叙事视角', value: views[projection.kind] },
+        ...(projection.kind === 'character' ? [
+          { label: '角色', value: projection.characterKey },
+          { label: '获知截止', value: `${projection.timelineKey} · ${projection.tick}` },
+        ] : []),
+        ...(filters ? [
+          ...(filters.text ? [{ label: '关键词', value: filters.text }] : []),
+          ...(filters.entityKey ? [{ label: '实体', value: filters.entityKey }] : []),
+          ...(filters.storyArcKey ? [{ label: '故事线', value: filters.storyArcKey }] : []),
+          ...(filters.time ? [{ label: axes[filters.time.axis], value: `${filters.time.timelineKey} · ${filters.time.tick}` }] : []),
+          ...(filters.expandCausal ? [{ label: '因果展开', value: '沿已确认的因果展开一步' }] : []),
+          ...(filters.cursor ? [{ label: '分页', value: '继续同一查询的下一页' }] : []),
+        ] : []),
+        ...(command.name === 'storyforge_world_narrative_query_options' && command.args.kind
+          ? [{ label: '筛选项类型', value: command.args.kind }] : []),
+        ...(command.name === 'storyforge_world_narrative_query_read' ? [
+          { label: '原文条目', value: command.args.semanticId },
+          { label: '条目修订校验值', value: command.args.revisionHash },
+        ] : []),
+      ] }
+    }
     if (command.name === 'storyforge_world_narrative_compile_start' || command.name === 'storyforge_world_narrative_compile_control'
       || command.name === 'storyforge_world_narrative_compile_seal' || command.name === 'storyforge_world_narrative_compile_read') {
       const api = await import('./narrative-compilation')
@@ -9910,6 +9942,23 @@ export class McpApplication {
     if (command.name === 'storyforge_world_release_publish') {
       const { publishMcpWorldRevision } = await import('./world-release')
       return { state: 'committed', result: await publishMcpWorldRevision(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_world_narrative_query_options' || command.name === 'storyforge_world_narrative_query'
+      || command.name === 'storyforge_world_narrative_query_read') {
+      const api = await import('./world-narrative-query')
+      if (command.name === 'storyforge_world_narrative_query_read') {
+        const { blob, ...readback } = await api.readMcpNarrativeQueryOriginals(owner, this.auth, command.args)
+        const attachment = await this.attachments.add(blob, 'world-narrative-evidence-' + command.args.releaseId + '.json',
+          this.auth.signal, undefined, async () => {
+            await api.prepareMcpNarrativeQuery(await readAuthorizedWorkspace(this.auth), this.auth, command.args)
+          })
+        return { state: 'completed', result: { ...readback, attachment } }
+      }
+      const result = command.name === 'storyforge_world_narrative_query_options'
+        ? await api.listMcpNarrativeQueryOptions(owner, this.auth, command.args)
+        : await api.runMcpNarrativeQuery(owner, this.auth, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      return { state: 'completed', result }
     }
     if (command.name === 'storyforge_world_source_attach') {
       if (file?.kind !== 'world-package') throw mcpUnavailable()

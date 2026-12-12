@@ -1,4 +1,5 @@
 import type { CommunityWorldLicense, WorldPackageUse } from '../../src/lib/types/world-sharing'
+import type { AuthorWorldQueryPageInputV1 } from '../../src/lib/context-gateway/world-query-client'
 import type { AtlasLayers } from '../../src/lib/world-map/atlas/layers'
 import type { AtlasSymbolStyle } from '../../src/lib/world-map/atlas/symbols'
 import type { AtlasViewStyle } from '../../src/lib/world-map/atlas/view-style'
@@ -211,6 +212,8 @@ type AtlasView = WorldNode & ExpectedRevision & {
   geometry?: 'automatic' | 'saved-reference'
 }
 type Release = { releaseId: number; releaseHash: string }
+type WorldNarrativeQuery = RequestKey & Release & { projection: { kind: 'canon' | 'author-plan' | 'development' }
+  | { kind: 'character'; characterKey: string; timelineKey: string; tick: string } }
 type Revision = { revisionId: number; revisionHash: string }
 type Sections = { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[] }
 type ReleaseExportFormat = 'json' | 'markdown' | 'text' | 'fountain' | 'fdx' | 'print-html' | 'png-zip' | 'webp-zip' | 'cbz' | 'pdf' | 'material-zip'
@@ -1231,6 +1234,9 @@ export interface McpToolArguments {
   storyforge_world_release_describe: Release
   storyforge_world_release_search: Release & { query?: string; cursor?: string }
   storyforge_world_release_read: RequestKey & Release & { resourceKey: string; evidenceIndex?: number }
+  storyforge_world_narrative_query_options: WorldNarrativeQuery & { kind?: 'character' | 'location' | 'codex-entry' | 'world' | 'story-arc'; cursor?: string }
+  storyforge_world_narrative_query: WorldNarrativeQuery & { filters?: AuthorWorldQueryPageInputV1 }
+  storyforge_world_narrative_query_read: WorldNarrativeQuery & { scopeFingerprint: string; semanticId: string; revisionHash: string }
   storyforge_world_narrative_compile_preview: { sections?: ('foundation' | 'characters' | 'narrative' | 'outline')[];
     includeWorkSources?: boolean; base?: { revisionId: number; revisionHash: string } }
   storyforge_world_narrative_compile_list: { beforeRunId?: number }

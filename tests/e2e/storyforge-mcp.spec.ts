@@ -977,6 +977,146 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
 }
 
 
+test('MCP queries the frozen independent World narrative through native author and character projections', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.clock.setFixedTime(1_900_000_000_000)
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const fixturePath = '/storyforge/tests/helpers/narrative-domain-fixture.ts'
+    const releasesPath = '/storyforge/src/lib/world-engine/releases.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const relationPath = '/storyforge/tests/helpers/narrative-release-fixture.ts'
+    const [{ seedConfirmedNarrativeDomainV1 }, { createWorldRevision, publishWorldRevision }, { db }, { seedNarrativeRelationReleaseV4 }] = await Promise.all([
+      import(fixturePath) as Promise<typeof import('../helpers/narrative-domain-fixture')>,
+      import(releasesPath) as Promise<typeof import('../../src/lib/world-engine/releases')>,
+      import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+      import(relationPath) as Promise<typeof import('../helpers/narrative-release-fixture')>,
+    ])
+    const seeded = await seedConfirmedNarrativeDomainV1()
+    const arc = (await db.storyArcs.where('projectId').equals(seeded.scope.projectId).first())!
+    const proof = await seeded.selfEvidence('chapters', seeded.ids.chapter, 'content', 'fulfilled-proof')
+    const fulfilled = '已兑现的独立世界承诺'
+    await seeded.confirm('storyArcs', arc.id!, { narrativeDevelopmentsV1: [{ ...seeded.development,
+      semanticSubKey: 'sub:v1:00000000-0000-4000-8000-000000000015', statement: fulfilled,
+      narrativeModalityV1: 'established', narrativeVisibilityV1: { class: 'public', audienceKeys: [], policyVersion: 'fixture-author-v1' },
+      owners: [], members: [], transitions: [], developmentType: 'commitment', state: 'fulfilled', resolutionEvidenceKeys: ['fulfilled-proof'],
+    }], narrativeEvidenceV1: [{ ...proof, source: { chapterId: seeded.ids.chapter, sourceUid: seeded.chapter.ragDocumentId! } }] })
+    const revision = await createWorldRevision({ scope: seeded.scope, formatVersion: 4, includeWorkSources: true, label: '冻结的驿站叙事' })
+    const release = await publishWorldRevision(revision.id!)
+    const foreign = await seedNarrativeRelationReleaseV4()
+    const manifest = JSON.parse(release.manifestJson)
+    const belief = manifest.narrative.bundle.records.find((row: { kind: string }) => row.kind === 'epistemic-event')
+    const truth = manifest.narrative.bundle.records.find((row: { semanticId: string }) => row.semanticId === belief.payload.propositionRef.semanticId)
+    const achieved = manifest.narrative.bundle.records.find((row: { kind: string; payload: { state?: string } }) =>
+      row.kind === 'development' && row.payload.state === 'fulfilled')
+    const historical = (await db.temporalFacts.get(seeded.ids.historical))!.value
+    await db.temporalFacts.update(seeded.ids.fact, { value: '后来改写的草稿，不能覆盖封存' })
+    return { projectId: seeded.scope.projectId, releaseId: release.id!, releaseHash: release.contentHash,
+      characterKey: belief.payload.holderRef.semanticId, belief: belief.payload.assertedValue.value, truth: truth.payload.value.value,
+      plan: seeded.development.statement, historical, sourceChapter: seeded.chapter.content,
+      achieved: { semanticId: achieved.semanticId, revisionHash: achieved.revisionHash },
+      foreign: { releaseId: foreign.release.id!, releaseHash: foreign.release.contentHash } }
+  })
+  await page.clock.setFixedTime(Date.now())
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  const ordinary = await connect(page, '授权读取当前工作区')
+  try {
+    const names = (await ordinary.listTools()).tools.map(tool => tool.name)
+    expect(names).toContain('storyforge_world_release_list')
+    expect(names).not.toContain('storyforge_world_narrative_query')
+  } finally { await ordinary.close() }
+
+  const preview = settings + '&narrative-preview=1'
+  await page.goto(preview)
+  let client = await connect(page, '授权读取当前工作区')
+  const confirm = async (tool: string, args: Record<string, unknown>, outcome = 'completed') => {
+    const pending = await invoke(client, tool, args)
+    expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    await expect(dialog).toContainText('冻结的驿站叙事')
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    return waitForOperation(client, pending.operationId!, outcome)
+  }
+  const release = { releaseId: fixture.releaseId, releaseHash: fixture.releaseHash }
+  const canon = { kind: 'canon' }
+  try {
+    const names = (await client.listTools()).tools.map(tool => tool.name)
+    expect(names).toContain('storyforge_world_narrative_query')
+    expect(names).toContain('storyforge_world_narrative_query_read')
+    expect((await invoke(client, 'world_narrative_query', { ...fixture.foreign, projection: canon,
+      requestKey: 'narrative-other-world' })).state).toBe('not_available')
+    expect((await invoke(client, 'world_narrative_query', { ...release, releaseHash: '0'.repeat(64), projection: canon,
+      requestKey: 'narrative-stale-release' })).state).toBe('conflict')
+
+    const options = await confirm('world_narrative_query_options', { ...release, projection: canon, kind: 'character',
+      requestKey: 'narrative-options-canon' })
+    const { timelines, options: characters } = options.result as { timelines: { key: string; label: string }[];
+      options: { kind: string; semanticId: string; title: string }[] }
+    expect(characters).toContainEqual(expect.objectContaining({ kind: 'character', semanticId: fixture.characterKey }))
+    const timelineKey = timelines.find(time => time.label.includes('驿站历'))?.key
+    expect(timelineKey).toBeTruthy()
+
+    const canonicalRequest = { ...release, projection: canon, filters: { text: fixture.truth }, requestKey: 'narrative-canon-truth' }
+    const current = await confirm('world_narrative_query', canonicalRequest)
+    const results = current.result as { queryHash: string; receiptRef: string; scopeFingerprint: string;
+      items: { semanticId: string; revisionHash: string; summary: string; originalAvailable: boolean }[] }
+    expect(results).toMatchObject({ queryHash: expect.stringMatching(/^[a-f0-9]{64}$/), receiptRef: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    expect(JSON.stringify(results)).not.toContain('后来改写的草稿')
+    const real = results.items.find(row => row.summary.includes(fixture.truth) && row.originalAvailable)!
+    expect(real).toBeDefined()
+    expect(await invoke(client, 'world_narrative_query', canonicalRequest)).toEqual(current)
+
+    const evidence = await confirm('world_narrative_query_read', { ...release, projection: canon, scopeFingerprint: results.scopeFingerprint,
+      semanticId: real.semanticId, revisionHash: real.revisionHash, requestKey: 'narrative-canon-evidence' })
+    const bytes = await readAndReleaseMcpJson(client, evidence.result?.attachment as McpTestAttachment)
+    expect(bytes).toMatchObject({ ...release, semanticId: real.semanticId, revisionHash: real.revisionHash })
+    expect(bytes.originals.some((item: { content: string }) => item.content.includes(fixture.truth))).toBe(true)
+    for (const item of bytes.originals) expect(item.contentHash).toBe(createHash('sha256').update(item.content, 'utf8').digest('hex'))
+    expect(evidence.result?.contentHashes).toEqual(bytes.originals.map((item: { contentHash: string }) => item.contentHash))
+
+    const historical = await confirm('world_narrative_query', { ...release, projection: canon, requestKey: 'narrative-status-at-day-zero',
+      filters: { time: { axis: 'valid', timelineKey, tick: '0' }, expandCausal: true } })
+    expect(JSON.stringify(historical.result)).toContain(fixture.historical)
+    const planned = await confirm('world_narrative_query', { ...release, projection: { kind: 'author-plan' },
+      filters: { text: fixture.plan }, requestKey: 'narrative-author-plan' })
+    expect(JSON.stringify(planned.result)).toContain(fixture.plan)
+    const development = { kind: 'development' }
+    const developed = await confirm('world_narrative_query', { ...release, projection: development, requestKey: 'narrative-established-development' })
+    expect(developed.result?.items).toContainEqual(expect.objectContaining({ ...fixture.achieved, kind: 'development',
+      title: '承诺 · 已兑现', originalAvailable: true }))
+    expect(JSON.stringify(developed.result)).not.toContain(fixture.plan)
+    const developmentSource = await confirm('world_narrative_query_read', { ...release, projection: development, ...fixture.achieved,
+      scopeFingerprint: developed.result?.scopeFingerprint, requestKey: 'narrative-established-development-original' })
+    const original = await readAndReleaseMcpJson(client, developmentSource.result?.attachment as McpTestAttachment)
+    expect(original.originals).toContainEqual({ content: fixture.sourceChapter,
+      contentHash: createHash('sha256').update(fixture.sourceChapter, 'utf8').digest('hex') })
+
+    const character = { kind: 'character', characterKey: fixture.characterKey, timelineKey, tick: '2' }
+    const beforeKnowledge = await confirm('world_narrative_query', { ...release, projection: { ...character, tick: '1' },
+      filters: { text: fixture.belief }, requestKey: 'narrative-before-acquisition' })
+    expect(beforeKnowledge.result?.items).toEqual([])
+    const knows = await confirm('world_narrative_query', { ...release, projection: character,
+      filters: { text: fixture.belief }, requestKey: 'narrative-character-knowledge' })
+    expect(JSON.stringify(knows.result)).toContain(fixture.belief)
+    expect(JSON.stringify(knows.result)).not.toContain(fixture.truth)
+    expect(JSON.stringify(knows.result)).not.toContain(fixture.plan)
+    await confirm('world_narrative_query_read', { ...release, projection: character, scopeFingerprint: knows.result?.scopeFingerprint,
+      semanticId: real.semanticId, revisionHash: real.revisionHash, requestKey: 'narrative-character-denied-author-proof' }, 'not_available')
+    await confirm('world_narrative_query_read', { ...release, projection: character, scopeFingerprint: results.scopeFingerprint,
+      semanticId: real.semanticId, revisionHash: real.revisionHash, requestKey: 'narrative-character-mismatched-projection' }, 'conflict')
+    await confirm('world_narrative_query', { ...release, projection: canon, filters: { cursor: 'another-query' },
+      requestKey: 'narrative-mismatched-cursor' }, 'conflict')
+
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权读取当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: current.operationId })).toEqual(current)
+    const native = await invoke(client, 'world_release_describe', release)
+    expect(native.result?.identity).toMatchObject({ releaseHash: fixture.releaseHash })
+  } finally { await client.close() }
+})
+
 test('MCP completes a fresh native World narrative compilation once at the first attempt', async ({ page }) => {
   await openHome(page)
   const { projectId } = await createFixture(page, 'world-engine', '首轮叙事编译世界')

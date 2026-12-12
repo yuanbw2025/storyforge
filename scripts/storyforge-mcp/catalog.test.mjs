@@ -142,6 +142,31 @@ test('narrative compilation requires an independent World preview grant', () => 
   }
 })
 
+test('narrative World projection tools are only available with an independent World preview grant', () => {
+  const input = { requestKey: 'query-frozen-world', releaseId: 2, releaseHash: 'a'.repeat(64), projection: { kind: 'canon' } }
+  const tools = {
+    storyforge_world_narrative_query_options: input,
+    storyforge_world_narrative_query: { ...input, filters: { time: { axis: 'valid', timelineKey: 'postal-days', tick: '0' } } },
+    storyforge_world_narrative_query_read: { ...input, scopeFingerprint: 'b'.repeat(64), semanticId: 'entity:origin', revisionHash: 'c'.repeat(64) },
+  }
+  for (const product of ['world-engine', 'independent.longform', 'independent.shortform', 'upper.character-interaction', undefined]) {
+    for (const scope of MCP_GRANT_SCOPES) {
+      for (const preview of [false, true]) {
+        const names = listMcpTools(scope, product, preview).map(item => item.name)
+        const allowed = preview && product === 'world-engine' && (scope === 'workspace-author' || scope === 'workspace-read')
+        for (const [name, args] of Object.entries(tools)) {
+          assert.equal(names.includes(name), allowed)
+          assert.equal(parseMcpTool(scope, name, args, product, preview).ok, allowed)
+        }
+      }
+    }
+  }
+  const options = 'storyforge_world_narrative_query_options'
+  assert.equal(parseMcpTool('workspace-read', options, { ...input, projection: { kind: 'character', characterKey: 'actor' } }, 'world-engine', true).ok, false)
+  assert.equal(parseMcpTool('workspace-read', options, { ...input, projection: { kind: 'character', characterKey: 'actor',
+    timelineKey: 'postal-days', tick: '-0' } }, 'world-engine', true).ok, false)
+})
+
 test('chapter editor mode and position operations follow the native author scopes', () => {
   const modeChange = 'storyforge_work_editor_mode_change'
   const insertText = 'storyforge_work_editor_insert_text'

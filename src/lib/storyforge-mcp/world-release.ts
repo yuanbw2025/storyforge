@@ -31,7 +31,7 @@ function ensureFrozenHash(actual: string | undefined, expected: string) {
   if (actual !== expected) throw new McpActionError('conflict', 'Select the exact published world release and its content hash.')
 }
 
-async function requireMcpWorldPublication(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput) {
+export async function requireMcpWorldPublication(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput) {
   assertWorldDraft(owner)
   const publication = await readWorldAuthorPublicationV1(owner.scope, input.releaseId).catch(() => { throw mcpUnavailable() })
   if (!publication || (publication.formatVersion === 4 && !auth.narrativePreview)) throw mcpUnavailable()
