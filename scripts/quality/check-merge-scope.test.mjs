@@ -23,6 +23,13 @@ test('runtime instruction consumers run the shared English pipeline while unrela
   assert.ok(!unrelated.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'))
 })
 
+test('chunked outline instruction and retained response consumers use one shared English path', () => {
+  for (const file of ['src/lib/outline/chunked-generator.ts', 'src/lib/outline/chunked-session.ts', 'src/lib/outline/direction-template.ts', 'src/lib/outline/narrative-engine.ts', 'src/lib/outline/generation-modes.ts', 'src/components/outline/useChunkedGeneration.ts', 'src/components/outline/ChunkedGenerationPanel.tsx']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-chunked-outline.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-chunked-outline.test.ts'))
+})
+
 test('outline parsing and retained locale changes run the shared English path without replaying it for unrelated translation cells', () => {
   for (const file of ['src/lib/ai/parse-outline-output.ts', 'src/lib/outline/candidate-lifecycle.ts', 'src/components/outline/useOutlineBatchGeneration.ts', 'src/i18n/outline-output-parser.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-outline-output-parser.test.ts'), file)

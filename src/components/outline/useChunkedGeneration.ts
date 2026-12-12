@@ -1,3 +1,6 @@
+import { getLang } from "../../i18n"
+import { prepareOutlineRequestLocaleV1 } from "../../i18n/outline-request"
+import { formatProjectCopyText } from "../../i18n/project-copy-value"
 import { useState, useCallback, useRef, useEffect } from 'react'
 import type { BlockChoice, ChunkedGenerationProgress, ChunkedGenerationResult } from '../../lib/outline/chunked-generator'
 import { runChunkedOutlineGeneration } from '../../lib/outline/chunked-generator'
@@ -19,7 +22,7 @@ interface PendingChoice {
   regenerate: () => Promise<BlockChoice>
 }
 function resultFromSession(session: ChunkedOutlineSession): ChunkedGenerationResult {
-  return { blocks: session.blocks, totalChapters: session.blocks.reduce((sum, block) => sum + block.chapters.length, 0), cancelled: session.phase !== 'completed', elapsed: 0 }
+  return { blockCount: session.config.blockCount, blocks: session.blocks, totalChapters: session.blocks.reduce((sum, block) => sum + block.chapters.length, 0), cancelled: session.phase !== 'completed', elapsed: 0 }
 }
 export function useChunkedGeneration(project: Project) {
   const [progress, setProgress] = useState<ChunkedGenerationProgress | null>(null)
@@ -49,13 +52,15 @@ export function useChunkedGeneration(project: Project) {
 
   const run = useCallback(async (value: ChunkedOutlineSession, options?: Options) => {
     if (busyRef.current) return
+    const locale = getLang()
     busyRef.current = true; setIsRunning(true); setError(''); setResult(null)
     const controller = new AbortController(); signalRef.current = controller
     try {
+      await prepareOutlineRequestLocaleV1(locale)
       await assertWorkspaceContentRevisionFreshV1(value.revision, { scope: value.scope, worldGroupId: value.worldGroupId })
-      const assembled = await prepareOutlineGatewayAssemblyV1({ projectId: value.scope.projectId, scope: value.scope, worldGroupId: value.worldGroupId, request: { kind: 'chapters', volumeId: value.volumeId }, authorRequest: '按分块规划章纲剧情走向', config: useAIConfigStore.getState().config, signal: controller.signal })
+      const assembled = await prepareOutlineGatewayAssemblyV1({ projectId: value.scope.projectId, scope: value.scope, worldGroupId: value.worldGroupId, request: { kind: 'chapters', volumeId: value.volumeId }, locale, authorRequest: formatProjectCopyText(locale === 'zh-CN' ? undefined : locale, '/source_25fa69b0a1de6a38f324d053', '按分块规划章纲剧情走向'), config: useAIConfigStore.getState().config, signal: controller.signal })
       const generated = await runChunkedOutlineGeneration({
-        projectId: value.scope.projectId, volumeId: value.volumeId, volumeTitle: value.volumeTitle, volumeSummary: value.volumeSummary,
+        instructionLocale: locale, projectId: value.scope.projectId, volumeId: value.volumeId, volumeTitle: value.volumeTitle, volumeSummary: value.volumeSummary,
         userHint: value.authorHint, worldContext: assembled.text, characterContext: '', worldRulesContext: '', storyArcContext: assembled.segments[assembled.included.indexOf('storyArcs')]?.content, config: value.config, totalChapters: value.totalChapters,
         signal: controller.signal, resume: { blocks: value.blocks, choices: value.choices, selectedChoiceId: value.selectedChoiceId },
         onCheckpoint: async checkpoint => {
@@ -64,7 +69,7 @@ export function useChunkedGeneration(project: Project) {
           if (checkpoint.phase === 'ready') value.inFlightRunId = undefined
           await saveChunkedOutlineSession(value); publish(value)
         },
-        runChapterModel: (messages, blockIndex) => runChunkedChapterModel(value, messages, blockIndex, controller.signal),
+        runChapterModel: (messages, blockIndex) => runChunkedChapterModel(value, messages, blockIndex, controller.signal, locale),
         onProgress: next => { setProgress(next); options?.onProgress?.(next) },
         onChoiceNeeded: (_choice, _favorites, regenerate) => new Promise(resolve => { pendingChoiceRef.current = { resolve, regenerate } }),
       })

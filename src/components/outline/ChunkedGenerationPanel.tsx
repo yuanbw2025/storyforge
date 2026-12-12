@@ -1,3 +1,5 @@
+import { renderProjectUiMessage } from "../../i18n/project-message-state"
+import { getBlockLabels } from "../../lib/outline/generation-modes"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {useTranslation as useSfHelperLocale} from "../../i18n"
 import { ProjectCopyMessage as SfProjectMessage4, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -151,7 +153,7 @@ export default function ChunkedGenerationPanel({
                 >
                   <div className="flex items-center gap-2">
                     <Layers className="w-3.5 h-3.5 text-accent" />
-                    <span className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_7a4dad25c80a53c6691115ef" params={{p0: (block.blockIndex + 1), p1: (block.blockLabel)}} /></span>
+                    <span className="text-xs font-medium text-text-primary"><SfProjectMessage id="/source_7a4dad25c80a53c6691115ef" params={{p0: (block.blockIndex + 1), p1: (result.blockCount ? getBlockLabels(result.blockCount)[block.blockIndex] : block.blockLabel)}} /></span>
                     <span className="text-[10px] text-text-muted"><SfProjectMessage id="/source_050f8585195d0eb295b70f24" params={{p0: (block.chapterRange[0] + 1), p1: (block.chapterRange[1] + 1)}} /></span>
                     {hasDiff ? (
                       <span className={`text-[10px] px-1.5 py-0.5 rounded ${countDiff > 0 ? 'bg-warning/10 text-warning' : 'bg-info/10 text-info'}`}><SfProjectMessage id="/source_c65f498e8f27daac87003c88" params={{p0: (expectedCount), p1: (actualCount), p2: (countDiff > 0 ? `(+${countDiff})` : `(${countDiff})`)}} /></span>
@@ -250,9 +252,9 @@ export default function ChunkedGenerationPanel({
               {currentBlockIndex + 1} / {totalBlocks}
             </span>
             <span className="text-text-muted">·</span>
-            <span className="text-text-primary">{currentBlockLabel}</span>
+            <span className="text-text-primary">{getBlockLabels(totalBlocks)[currentBlockIndex] ?? currentBlockLabel}</span>
           </div>
-          <div className="text-xs text-text-secondary">{stage}</div>
+          <div className="text-xs text-text-secondary">{renderProjectUiMessage(stage)()}</div>
         </div>
 
         {waitingForChoice && currentChoice && (

@@ -11,12 +11,12 @@
     "files": 26655,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2709,
-    "occurrences": 81307,
+    "occurrences": 81299,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16487,
-    "boundTableLookupOccurrences": 51735,
+    "bindingReviewOccurrences": 16394,
+    "boundTableLookupOccurrences": 51820,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2133,
     "boundCanonicalPresentationOccurrences": 4046,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 96884,
+    "retainedCodeTokens": 97111,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "ae3914ec5593e59655492a861ce68fc49a7ae196ac1ec755bc98c3f2e35b7636",
+      "manifestHash": "58bb6fa104081496f9ef8c53d1320d4061f4dce937a51c00d6eb7dc4778cba3b",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "8753bad24583b46d16df40ec629608dd9cf6ef358aa368a7d8140608e9a3ea26",
+      "manifestHash": "96d44fc83b8a0ce8f25f847c2b63cfcebaa82eded9572ba277d4d3065a46f29c",
       "generatorHash": "58e31e798db0559d87fe94fbb104dd54239f97d3b9ac0b27e990a0f42fb73db3",
       "locales": [
         "zh-CN",
@@ -606,7 +606,7 @@
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "73af3543e117fad40ddb9ad9993dc3624421f55a5ba49ca407a3a994c8d7d83a",
+        "manifestHash": "0195a9fc0adae09bc6cc59eae17a9cb9e6ee9ba998bd983a0c03323be0ee496c",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -1031,208 +1031,118 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "dc82c359fb797a2a48ff317518049acbd4f441f9",
+    "baseCommit": "324bbbeedf5ae5246c446231accd80ad5d844bf6",
     "files": [
       {
-        "path": "src/components/avg/SoundReviewPanel.tsx",
+        "path": "src/lib/outline/chunked-generator.ts",
         "before": {
-          "sha256": "491bd9a2b24247b56460804e1e2d69238290dddd96f9842d5a6a33069500d164",
-          "occurrences": 52,
-          "pending": 9,
-          "bound": 43
-        },
-        "after": {
-          "sha256": "31f5faa8a91b968b609ed4570ffb6ceb0c92141fd33f48a07cf914862957b65a",
-          "occurrences": 52,
+          "sha256": "f4bfeb58efdb558dda69d7e271a47896baf02d411811919d3f271e008851e4fc",
+          "occurrences": 34,
           "pending": 0,
-          "bound": 52
-        }
-      },
-      {
-        "path": "src/components/avg/VisualReviewPanel.tsx",
-        "before": {
-          "sha256": "a3156b86eb92fe84d02a806ec5c882061625c895626de3674baf2462be010e53",
-          "occurrences": 61,
-          "pending": 13,
-          "bound": 48
+          "bound": 34
         },
         "after": {
-          "sha256": "6698ad4a5e15c67d56726f84e17e7e5385d07f380245ec1f526ea495359b0029",
-          "occurrences": 61,
+          "sha256": "f4bfeb58efdb558dda69d7e271a47896baf02d411811919d3f271e008851e4fc",
+          "occurrences": 34,
           "pending": 0,
-          "bound": 61
+          "bound": 34
         }
       },
       {
-        "path": "src/components/avg/VoiceReviewPanel.tsx",
+        "path": "src/lib/outline/direction-template.ts",
         "before": {
-          "sha256": "7d06d63f01617b7fd48bb63b1cbeaf3a907a74c2022eb17225d64d4519db8833",
-          "occurrences": 54,
-          "pending": 11,
-          "bound": 43
-        },
-        "after": {
-          "sha256": "f543e69749ef479b673264242887131bc28da5e5ac20d5c827cfdce5095fc0ea",
-          "occurrences": 54,
-          "pending": 2,
-          "bound": 52
-        }
-      },
-      {
-        "path": "src/components/facts/WorldConstitutionPanel.tsx",
-        "before": {
-          "sha256": "98667f516516a1c5f73a63fd50758a8f57429ffc3e6f738f7c4037ff02c331ba",
-          "occurrences": 43,
-          "pending": 5,
-          "bound": 38
-        },
-        "after": {
-          "sha256": "adee97ae57ba6fa0070a88236e0613ae19c3e418ab82564630855ef3ff894b34",
-          "occurrences": 43,
-          "pending": 1,
-          "bound": 42
-        }
-      },
-      {
-        "path": "src/components/outline/StorylineProgressPanel.tsx",
-        "before": {
-          "sha256": "d63df4a5667c8d280d170301dede0fa2e90df5254f6095ad55a127deb9958edb",
-          "occurrences": 41,
-          "pending": 11,
-          "bound": 30
-        },
-        "after": {
-          "sha256": "a6704d4b008543c14ad853ff2c566969e640aab07951ec651775235bd60245b9",
-          "occurrences": 41,
-          "pending": 6,
-          "bound": 35
-        }
-      },
-      {
-        "path": "src/components/settings/UsageStatsPage.tsx",
-        "before": {
-          "sha256": "2664baf6b6c54afcaf1b462b2228b891e484a725aa89fa2e8beb16fe81904aa3",
-          "occurrences": 33,
-          "pending": 10,
-          "bound": 23
-        },
-        "after": {
-          "sha256": "f3f370029aaed5fb8d9c651483a260a15b825365ce4c072ce18ada623e5031d8",
-          "occurrences": 33,
+          "sha256": "89e1582c84da8a4dbe198690c14db0f458d7df54f1edd635b307dd61b4a233f0",
+          "occurrences": 13,
           "pending": 0,
-          "bound": 33
-        }
-      },
-      {
-        "path": "src/components/ttrpg/TtrpgOpenBriefPanel.tsx",
-        "before": {
-          "sha256": "65c2e58be7aa79745b2393c98058b191b39cc7ee3a6b399a3f156fd83832ced3",
-          "occurrences": 49,
-          "pending": 6,
-          "bound": 43
+          "bound": 13
         },
         "after": {
-          "sha256": "cfa160378f500e5dba76a80b8c947907f7765c19bfa21620da17364a7a184885",
-          "occurrences": 49,
+          "sha256": "89e1582c84da8a4dbe198690c14db0f458d7df54f1edd635b307dd61b4a233f0",
+          "occurrences": 13,
           "pending": 0,
-          "bound": 49
+          "bound": 13
         }
       },
       {
-        "path": "src/components/ttrpg/TtrpgOpenDesignComparison.tsx",
+        "path": "src/lib/outline/narrative-engine.ts",
         "before": {
-          "sha256": "94988dffbabf0ac08c52486dfebcc0665bd454ace40fca6de876a99151b211d1",
+          "sha256": "2f791b2bcb792c266372651947f84bf0b53ccd16f0d3327c1d7209ef0dfd14c2",
           "occurrences": 21,
-          "pending": 6,
-          "bound": 15
-        },
-        "after": {
-          "sha256": "3b45c327a97fc844df82124ebe5f2a03963baff7ac6b7f60d7c4be5371a39239",
-          "occurrences": 21,
-          "pending": 0,
-          "bound": 21
-        }
-      },
-      {
-        "path": "src/components/ttrpg/TtrpgOpenVoiceStudio.tsx",
-        "before": {
-          "sha256": "fa9741ed6977ee2b66d5325d9ccd05e45d5298c04c38dcf12eb2e7fd198499b5",
-          "occurrences": 115,
-          "pending": 14,
-          "bound": 101
-        },
-        "after": {
-          "sha256": "1a63d677700e02c2e5721f5d459045c4d2402421c30ac7b30f0c4f5f29412a73",
-          "occurrences": 115,
-          "pending": 0,
-          "bound": 115
-        }
-      },
-      {
-        "path": "src/components/ttrpg/TtrpgPlayTable.tsx",
-        "before": {
-          "sha256": "959b293112d6493bc3fab66c6bb696a4f7a91c9357f6797fe3fc2920fe736bfc",
-          "occurrences": 126,
-          "pending": 16,
-          "bound": 110
-        },
-        "after": {
-          "sha256": "7736f778467a4c2db0f43a5fcd711f76f51ae63918855a8462b901b1763db045",
-          "occurrences": 126,
-          "pending": 7,
-          "bound": 119
-        }
-      },
-      {
-        "path": "src/lib/character-interaction/memory-review-harness.ts",
-        "before": {
-          "sha256": "c1ad17fedd6154bba6a61fceb3b154d2ff74f6ba2cfb67fdc800d47c0630abfb",
-          "occurrences": 18,
-          "pending": 6,
-          "bound": 12
-        },
-        "after": {
-          "sha256": "135fc1bc17cecb3563fc79bbfcd41653226731a18b024622fcb9b284da799676",
-          "occurrences": 18,
-          "pending": 0,
-          "bound": 18
-        }
-      },
-      {
-        "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
-        "before": {
-          "sha256": "075447eb330baa3b660c3237d19c3d63028d50e26b11d2b949198824b01e7146",
-          "occurrences": 243,
-          "pending": 15,
-          "bound": 228
-        },
-        "after": {
-          "sha256": "46cd82fffaf280c2edc1bc200bc0a0b0008f6f79f11942012ecfd90ae62c3695",
-          "occurrences": 243,
           "pending": 5,
-          "bound": 238
+          "bound": 16
+        },
+        "after": {
+          "sha256": "2f791b2bcb792c266372651947f84bf0b53ccd16f0d3327c1d7209ef0dfd14c2",
+          "occurrences": 21,
+          "pending": 5,
+          "bound": 16
         }
       },
       {
-        "path": "src/lib/character-interaction/harness.ts",
+        "path": "src/lib/outline/chunked-session.ts",
         "before": {
-          "sha256": "f3147405c27012c6a0a6ee450287b6aa8b0a3cc4599406df28de6bf3300d4b4a",
-          "occurrences": 97,
-          "pending": 3,
-          "bound": 94
+          "sha256": "7eb60fa6dc99b4aae9c3d0d04d49a850db2b53b1e84af2f5f0d7aa0bfd827322",
+          "occurrences": 16,
+          "pending": 0,
+          "bound": 16
         },
         "after": {
-          "sha256": "5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107",
-          "occurrences": 97,
-          "pending": 3,
-          "bound": 94
+          "sha256": "7eb60fa6dc99b4aae9c3d0d04d49a850db2b53b1e84af2f5f0d7aa0bfd827322",
+          "occurrences": 16,
+          "pending": 0,
+          "bound": 16
+        }
+      },
+      {
+        "path": "src/lib/outline/generation-modes.ts",
+        "before": {
+          "sha256": "c097a8328c90477f8f1192e3da73931447afb4a1de748904fdae4a4f3b110ca4",
+          "occurrences": 41,
+          "pending": 25,
+          "bound": 16
+        },
+        "after": {
+          "sha256": "ffba2e0ef343ba7a7634ff2b74e6f51dd90ecdb523556342ee79d57d735f236a",
+          "occurrences": 16,
+          "pending": 0,
+          "bound": 16
+        }
+      },
+      {
+        "path": "src/components/outline/ChunkedGenerationPanel.tsx",
+        "before": {
+          "sha256": "f099f52959505a4d8f828811cdbedc5bb05f75d31407e528948775214fb3ec7e",
+          "occurrences": 46,
+          "pending": 0,
+          "bound": 46
+        },
+        "after": {
+          "sha256": "f099f52959505a4d8f828811cdbedc5bb05f75d31407e528948775214fb3ec7e",
+          "occurrences": 46,
+          "pending": 0,
+          "bound": 46
+        }
+      },
+      {
+        "path": "src/components/outline/useChunkedGeneration.ts",
+        "before": {
+          "sha256": "51ac7e964029dd13551d6e0c36d12eaa70b4edfd53b4327e75dd096de6da9cc7",
+          "occurrences": 9,
+          "pending": 8,
+          "bound": 1
+        },
+        "after": {
+          "sha256": "51ac7e964029dd13551d6e0c36d12eaa70b4edfd53b4327e75dd096de6da9cc7",
+          "occurrences": 9,
+          "pending": 8,
+          "bound": 1
         }
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Scoped fixed copy and locale consumers; master and native manifests unchanged; pinned proof dependencies verified",
+    "reason": "Scoped chunked outline instructions and consumers; prior native content unchanged, only append-only master hash refreshed; pinned dependencies verified",
     "checkedWitnesses": 254,
     "uniquePaths": 169,
     "wholeProjectAccepted": false
