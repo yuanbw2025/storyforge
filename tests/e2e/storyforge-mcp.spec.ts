@@ -2973,6 +2973,112 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
+test('MCP creates adaptations directly from original text and resumes an author-selected original', async ({ page }) => {
+  test.setTimeout(105_000)
+  await openHome(page)
+  let client = await connect(page, '授权创建新工作区')
+  const create = (requestKey: string, creation: Record<string, unknown>) =>
+    invoke(client, 'workspace_create_adaptation_from_original', { requestKey, creation })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const counts = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { projects: await db.projects.count(), works: await db.works.count(), adaptations: await db.adaptationProjects.count() }
+  })
+  const native = (projectId: number) => page.evaluate(async id => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const [project, works, root, chapters] = await Promise.all([
+      db.projects.get(id), db.works.where('projectId').equals(id).toArray(),
+      db.adaptationProjects.where('projectId').equals(id).first(), db.chapters.where('projectId').equals(id).toArray(),
+    ])
+    const units = root?.id === undefined ? [] : await db.adaptationSourceUnits.where('adaptationProjectId').equals(root.id).toArray()
+    return { project, works, root, chapters, units }
+  }, projectId)
+  const savedOwners = (result: ToolResponse) => result.result as {
+    source: { projectId: number; workId: number; worldId: number; title: string; digest: string };
+    adaptation: { projectId: number; workId: number; worldId: number; medium: string; manifestHash: string };
+  }
+  try {
+    const sourceText = '渡桥的灯还亮着。\n  \n第一章 过桥\n她把手稿摊开在灯下。\n第二章 等船\n船夫说，潮水会在天亮前退去。'
+    const script = await create('direct-pasted-screenplay', { source: 'text', title: '灯下手稿', text: sourceText,
+      target: { medium: 'screenplay', format: 'series', episodeCount: 2, targetMinutesPerEpisode: 18 } })
+    expect(script.state).toBe('awaiting_author')
+    await dialog.getByText('核对原作正文', { exact: true }).click()
+    await expect(dialog.getByText('她把手稿摊开在灯下。', { exact: false })).toBeVisible()
+    expect(await counts()).toEqual({ projects: 0, works: 0, adaptations: 0 })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const committed = await waitForOperation(client, script.operationId!, 'committed')
+    const scriptOwners = savedOwners(committed)
+    const scriptDb = await native(scriptOwners.source.projectId)
+    expect(scriptOwners.source.digest).toBe(createHash('sha256').update(sourceText).digest('hex'))
+    expect(scriptOwners.source.workId).not.toBe(scriptOwners.adaptation.workId)
+    expect(scriptOwners.source.worldId).toBe(scriptOwners.adaptation.worldId)
+    expect(scriptDb.root).toMatchObject({ medium: 'screenplay', sourceWorkId: scriptOwners.source.workId,
+      activeSourceManifestHash: scriptOwners.adaptation.manifestHash, targetSpec: { format: 'series', episodeCount: 2, targetMinutesPerEpisode: 18 } })
+    expect(scriptDb.project?.activeWorkId).toBe(scriptOwners.adaptation.workId)
+    expect(scriptDb.chapters.map(chapter => chapter.content).join('')).toContain('她把手稿摊开在灯下。')
+    expect(scriptDb.units.every(unit => unit.workId === scriptOwners.adaptation.workId)).toBe(true)
+    const chapterUnits = scriptDb.units.filter(unit => unit.sourceChapterId != null)
+    expect(chapterUnits.length).toBeGreaterThan(0)
+    expect(chapterUnits.every(unit => scriptDb.chapters.some(chapter => chapter.id === unit.sourceChapterId
+      && chapter.workId === scriptOwners.source.workId))).toBe(true)
+    await simulateMcpReplyLoss(page, script.operationId!)
+    expect((await waitForOperation(client, script.operationId!, 'committed')).result).toEqual(committed.result)
+
+    const comic = { source: 'file', title: '灰潮来信', target: { medium: 'comic', readingDirection: 'rtl', chapterCount: 2 } }
+    const opened = await create('direct-file-comic', comic)
+    expect(opened.state).toBe('awaiting_author')
+    const picker = dialog.getByLabel('选择 MCP 改编原作文件', { exact: true })
+    const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+    await picker.setInputFiles({ name: '不支持.csv', mimeType: 'text/csv', buffer: Buffer.from('无效原作') })
+    await expect(dialog.getByRole('alert')).toBeVisible()
+    await expect(confirm).toBeDisabled()
+    const original = Buffer.from('第一章 灰潮\n灯塔的门上留着三道划痕。\n第二章 船笛\n城里的旧钟停在午后。')
+    await picker.setInputFiles({ name: '灰潮原作.txt', mimeType: 'text/plain', buffer: original })
+    await dialog.getByText('核对提取的原作正文', { exact: true }).click()
+    await expect(dialog.getByText('灯塔的门上留着三道划痕。', { exact: false })).toBeVisible()
+    const preview = await invoke(client, 'operation_get', { operationId: opened.operationId })
+    expect(preview.result?.sha256).toBe(createHash('sha256').update(original).digest('hex'))
+    expect(JSON.stringify(preview.result)).not.toContain('灯塔的门上留着三道划痕。')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      db.workNoteOperationReceipts.hook('creating').subscribe((_key: unknown, row: { result?: { change?: string } }) => {
+        if (row.result?.change === 'create-imported-adaptation') throw new DOMException('Isolated target receipt failure', 'QuotaExceededError')
+      })
+    })
+    await confirm.click()
+    const interrupted = await waitForOperation(client, opened.operationId!, 'needs_verification')
+    expect(interrupted.result).toMatchObject({ resumeOperationId: opened.operationId!, medium: 'comic',
+      source: { title: '灰潮来信 · 原作', projectId: expect.any(Number), workId: expect.any(Number) } })
+    const staged = (interrupted.result!.source as { projectId: number; workId: number })
+    expect(await counts()).toEqual({ projects: 2, works: 3, adaptations: 1 })
+    expect((await native(staged.projectId)).chapters.map(chapter => chapter.content).join('')).toContain('城里的旧钟停在午后。')
+    await client.close()
+    await page.reload()
+    client = await connect(page, '授权创建新工作区')
+    expect(await create('direct-file-comic', comic)).toMatchObject({ state: 'needs_verification', operationId: opened.operationId })
+    const resumed = await create('resume-original-comic', { source: 'resume', operationId: opened.operationId })
+    expect(resumed.state).toBe('awaiting_author')
+    await expect(dialog.getByText('灰潮来信 · 原作', { exact: true })).toBeVisible()
+    await expect(picker).toHaveCount(0)
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const finished = await waitForOperation(client, resumed.operationId!, 'committed')
+    const comicOwners = savedOwners(finished)
+    expect(comicOwners.source).toMatchObject(staged)
+    expect(comicOwners.source.workId).not.toBe(comicOwners.adaptation.workId)
+    expect((await native(staged.projectId)).root).toMatchObject({ medium: 'comic', sourceWorkId: staged.workId,
+      activeSourceManifestHash: comicOwners.adaptation.manifestHash, targetSpec: { readingDirection: 'rtl', chapterCount: 2 } })
+    expect((await invoke(client, 'operation_get', { operationId: opened.operationId })).result).toEqual(finished.result)
+    expect(await counts()).toEqual({ projects: 2, works: 4, adaptations: 2 })
+    await test.info().attach('direct-adaptation-source', { contentType: 'application/json', body: JSON.stringify({
+      pastedScreenplay: true, fileComic: true, sourceSavedAfterTargetFailure: true,
+      resumedFromSameSource: true, bothOperationsReadSameNativeResult: true, filePrivateUntilApproved: true, nativeWorkCount: 4,
+    }) })
+  } finally { await client.close() }
+})
+
 test('MCP restores all three adaptation drafts and their source from a native project backup', async ({ page }) => {
   test.setTimeout(120_000)
   await openHome(page)

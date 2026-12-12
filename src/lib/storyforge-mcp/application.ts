@@ -41,6 +41,7 @@ import { importMcpBackup, prepareMcpBackup, readMcpWorkspaceByUid, type Prepared
 import type { PreparedMcpDocument } from './document-import'
 import { assertMcpActualModel, captureMcpModel, readMcpConfirmedModelConfig } from './model'
 import type { PreparedMcpOriginal } from './original-import'
+import type { ImportedAdaptationReview, PreparedMcpImportedAdaptationFile } from './imported-adaptation'
 import type { OutlineReview } from './outline'
 import type { DetailedSceneReview } from './scene-outline'
 import type { PreparedMcpWorldPackage } from './world-sharing'
@@ -146,6 +147,7 @@ function isLongformConversationCommand(command: RequestedCommand): command is Mc
 }
 type PreparedImport = PreparedMcpBackup
     | PreparedMcpOriginal
+    | PreparedMcpImportedAdaptationFile
     | PreparedMcpWorldPackage
     | PreparedMcpAtlasReference
     | PreparedMcpDocument
@@ -312,12 +314,14 @@ function requiresAuthorFile(command: RequestedCommand) {
     || name === 'storyforge_workshop_install_file'
     || name === 'storyforge_document_reference_analysis_prepare'
     || name === 'storyforge_workspace_create_motion_drama_from_file'
+    || (name === 'storyforge_workspace_create_adaptation_from_original' && command.args.creation.source === 'file')
 }
 
 interface PendingRequest {
   libraryOpen?: McpLibraryOpenReview
   candidateDraftSave?: Pick<Awaited<ReturnType<typeof prepareMcpCandidateDraftSave>>, 'native' | 'review' | 'reviewHash'>
   command: RequestedCommand
+  importedAdaptation?: ImportedAdaptationReview
   receipt: McpReceipt
   title: string
   target?: string
@@ -508,6 +512,7 @@ interface PendingRequest {
 }
 
 export interface McpApproval {
+  importedAdaptation?: ImportedAdaptationReview
   operationId: string
   name: RequestedCommand['name']
   title: string
@@ -639,6 +644,7 @@ export interface McpApproval {
   feedbackImages?: FeedbackImage[]
   file?: Omit<PreparedMcpBackup, 'data'>
     | Omit<PreparedMcpOriginal, 'original'>
+    | Omit<PreparedMcpImportedAdaptationFile, 'source'>
     | Omit<PreparedMcpWorldPackage, 'wire'>
     | Omit<PreparedMcpAtlasReference, 'layout'>
     | Omit<PreparedMcpDocument, 'file' | 'extracted'>
@@ -699,6 +705,10 @@ function filePreview(file: PreparedImport): NonNullable<McpApproval['file']> {
     return { ...preview, media: new Blob([data], { type: preview.preview.mimeType }) }
   }
   if (file.kind === 'motion-novel') {
+    const { source: _source, ...preview } = file
+    return preview
+  }
+  if (file.kind === 'adaptation-original') {
     const { source: _source, ...preview } = file
     return preview
   }
@@ -821,7 +831,7 @@ export class McpApplication {
   }
 
   private publishApprovals() {
-    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
+    this.onApprovals([...this.pending.values()].map(({ command, receipt, title, target, libraryOpen, mapPath, model, appearance, account, clientUpdate, liveEditor, modelSettings, usageClear, promptAsset, promptWorkflow, styleLearning, styleProfile, referenceAnalysis, referenceSource, styleCalibration, workCoverImage, coverImageReview, candidateDraftSave, shortNovel, shortNovelAuthoring, shortNovelExpansion, workspaceDeletion, worldWorkSelection, workshop, extensionChange, extensionRecord, extensionTool, extensionAi, extensionPublication, extensionPublicationRead, workshopWorkflow, longformDraft, longformBook, longformConversation, longformCandidate, worldview, adaptation, importedAdaptation, document, authorText, outline, outlineGeneration, outlineBatch, detailedScene, sceneOutlineBatch, chunkedOutline, chapterOpening, sceneGeneration, selectionEdit, prose, fact, knowledge, inventory, inventoryExtraction, stateCard, emotionBeat, sceneVerification, chapterImpact, impactHandoff, impactPatch, impactRebuild, impactRegeneration, consistencyAudit, qualityReview, inspiration, creativeRules, chapterMemory, chapterMemoryGeneration, location, geography, geographyPreview, codex, codexCategory, codexProduction, character, characterDriven, storyArc, nodeFlow, history, historyDraft, historyAnalysis, historyText, worldOriginRun, foreshadow, foreshadowSuggestion, cultivationProgress, storyTimeline, storyTimelineExtraction, worldStructure, worldMapManual, worldMapRecovery, powerManual, worldRules, locationExtraction, screenplay, comic, comicImageReview, motion, snapshot, atlasPaint, sharing, folderBinding, folderReviewPaths, folderProposedText, folderChapterDeletion, folderRestore, cloudBackupRestore, cloudBackupUpload, cloudBackupControl, cloudBackupEndWaiting, communitySubmission, communityAction, feedbackReport, feedbackDiagnostics, feedbackAction, feedbackImages, file }) => ({
       operationId: receipt.id, name: command.name, title, target, mapPath,
       libraryOpen: libraryOpen && { destination: libraryOpen.destination,
         activeWorkTitle: libraryOpen.item.itemType === 'world' ? libraryOpen.row.work.title : undefined },
@@ -849,6 +859,7 @@ export class McpApplication {
       shortNovelAuthoring,
       worldview,
       adaptation,
+      importedAdaptation,
       document,
       authorText,
       snapshot,
@@ -2487,12 +2498,20 @@ export class McpApplication {
     if (row.state === 'awaiting_author') {
       const pending = this.pending.get(row.id)
       const file = pending?.file
-      if (file) result.result = { ...file.preview, sha256: file.digest, size: file.byteSize }
+      if (file) result.result = file.kind === 'adaptation-original'
+        ? { characters: file.preview.characters, sha256: file.digest, size: file.byteSize }
+        : { ...file.preview, sha256: file.digest, size: file.byteSize }
       if (pending?.folderRestore) result.result = { ...pending.folderRestore.preview, sourceSha256: pending.folderRestore.selected.sourceSha256 }
       if (row.createdAt + APPROVAL_TIME_MS <= Date.now()) {
         return { ...result, state: 'cancelled', message: 'The author confirmation has expired.' }
       }
       return result
+    }
+    if (row.name === 'storyforge_workspace_create_adaptation_from_original'
+      && ['running', 'needs_verification', 'failed', 'conflict'].includes(row.state)) {
+      if (this.executing.has(row.id)) return result
+      const { recoverMcpImportedAdaptation } = await import('./imported-adaptation')
+      return await recoverMcpImportedAdaptation(this.auth, row) ?? result
     }
     const attachment = (result.result as { attachment?: { id: string } } | undefined)?.attachment
     if (attachment && !this.attachments.has(attachment.id)) {
@@ -3992,6 +4011,11 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_workspace_create') {
       pending.target = command.args.title
+    }
+    if (command.name === 'storyforge_workspace_create_adaptation_from_original') {
+      const { prepareMcpImportedAdaptation } = await import('./imported-adaptation')
+      pending.importedAdaptation = await prepareMcpImportedAdaptation(this.auth, command.args.creation)
+      pending.target = pending.importedAdaptation.title
     }
     if (command.name === 'storyforge_workspace_create_motion_drama' || command.name === 'storyforge_workspace_create_motion_drama_from_file') {
       const { checkMotionCreationTarget, checkMotionCreationSource } = await import('./motion-create')
@@ -5867,6 +5891,11 @@ export class McpApplication {
         prepared = await prepareMcpMotionCreationFile(this.auth, file)
         break
       }
+      case 'storyforge_workspace_create_adaptation_from_original': {
+        const { prepareMcpImportedAdaptationFile } = await import('./imported-adaptation')
+        prepared = await prepareMcpImportedAdaptationFile(this.auth, file)
+        break
+      }
       case 'storyforge_world_map_paint_import': {
         if (pending.command.name !== 'storyforge_world_map_paint_import') throw mcpUnavailable()
         const { prepareMcpAtlasPaintFile } = await import('./atlas-paint')
@@ -6004,6 +6033,7 @@ export class McpApplication {
     if (pending.comic?.visualInspection && !visualInspectionConfirmed) return
     const folderRestore = pending.folderRestore
     const folderIdentity = folderRestore?.origin ?? folderRestore?.selected
+    const importedAdaptation = pending.importedAdaptation
     const identify = {
       ...(pending.libraryOpen ? { nativeLibraryOpen: true as const } : {}),
       ...(pending.candidateDraftSave ? { nativeCandidateDraft: pending.candidateDraftSave.native } : {}),
@@ -6027,6 +6057,11 @@ export class McpApplication {
         || command.name === 'storyforge_device_cloud_backup_restore'
         ? { nativeWorkspaceUid: generateWorkspaceUid() } : {}),
       ...(file ? { nativeSourceSha256: file.digest } : {}),
+      ...(importedAdaptation ? {
+        nativeWorkspaceUid: importedAdaptation.staged?.workspaceUid ?? generateWorkspaceUid(),
+        nativeAdaptationWorkCode: importedAdaptation.staged?.workCode ?? generateWorkCode(),
+        ...(importedAdaptation.original ? { nativeSourceSha256: importedAdaptation.original.digest } : {}),
+      } : {}),
       ...(command.name === 'storyforge_document_reference_analysis_prepare' ? { nativeReferenceId: command.args.referenceId } : {}),
       ...(command.name === 'storyforge_work_cover_image_adopt'
         ? { nativeCoverAdoption: { draftId: command.args.draftId, operationKey: crypto.randomUUID() } } : {}),
@@ -6564,6 +6599,11 @@ export class McpApplication {
     if (command.name === 'storyforge_workspace_create') {
       const { createMcpWorkspace } = await import('./workspace')
       return { state: 'committed', result: await createMcpWorkspace(this.auth, row.nativeWorkspaceUid!, command.args) }
+    }
+    if (command.name === 'storyforge_workspace_create_adaptation_from_original') {
+      if (!pending.importedAdaptation) throw mcpUnavailable()
+      const { createMcpImportedAdaptation } = await import('./imported-adaptation')
+      return createMcpImportedAdaptation(this.auth, row, pending.importedAdaptation, file?.kind === 'adaptation-original' ? file.source : undefined)
     }
     if (command.name === 'storyforge_library_open') {
       if (!pending.libraryOpen || !row.nativeLibraryOpen) throw mcpUnavailable()

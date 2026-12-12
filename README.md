@@ -245,6 +245,8 @@ StoryForge MCP 面向创作项目。在源码开发版、桌面安装版或便�
 MCP 作品库列出小说、剧本、漫画、漫剧素材等创作项目及独立世界；通用新建支持长篇、短篇和独立世界。运行型作品的制作和游玩使用 StoryForge 原生界面。
 可按名称、简介或「我的世界」显示的世界编号查找本地项目。客户端可在 `storyforge_library_open` 中指定 `destination: "versions"`，经作者确认后打开原生版本页。
 
+从原作直接创建剧本或漫画时，使用新建工作区授权下的 `storyforge_workspace_create_adaptation_from_original`。客户端可提供原文，或请作者在 StoryForge 内选择 TXT、Markdown、DOCX 或 PDF。作者核对原文和改编目标后，应用分别保存源小说和改编稿。若原作已保存而改编创建中断，可用返回的 `resumeOperationId` 重新申请作者确认，继续同一次改编。
+
 - **Codex** 使用 **复制 Codex 配置**，将它粘贴到用户的 Codex 配置。
 - **VS Code** 使用 **复制 VS Code 配置**，通过命令面板的 **MCP: Open User Configuration** 写入用户配置。已有配置可合并其中的 `storyforge` 条目。
 - **VS Code 中的 Copilot Global** 使用 **复制 Copilot Global 配置**，将 `mcpServers.storyforge` 合并到 Copilot 的个人 `mcp-config.json`。默认目录是 `~/.copilot/`。 [VS Code 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)

@@ -470,6 +470,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_motion_prompt_edit: '核对并保存漫剧岗位提示词修改',
   storyforge_workspace_create_motion_drama: '确认原著和漫剧素材项目的创建',
   storyforge_workspace_create_motion_drama_from_file: '确认导入原著并创建漫剧素材项目',
+  storyforge_workspace_create_adaptation_from_original: '确认原作并创建剧本或漫画改编',
   storyforge_motion_generate: '启动选定的漫剧制作阶段',
   storyforge_motion_task_stop_waiting: '停止等待选定的漫剧任务',
   storyforge_motion_task_recover: '从原检查点恢复漫剧候选',
@@ -654,6 +655,11 @@ const FILE_CHOOSERS = {
     zh: ['选择漫剧参考图或试听音频原件', '选择 MCP 漫剧参考素材'],
     en: ['Choose the original motion-drama image or audio', 'Choose MCP motion-drama reference media'],
     accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
+  },
+  'adaptation-original': {
+    zh: ['选择要导入的改编原作', '选择 MCP 改编原作文件'],
+    en: ['Choose an original for the adaptation', 'Choose the MCP adaptation original'],
+    accept: '.txt,.md,.docx,.pdf,text/plain,text/markdown,application/pdf',
   },
   'motion-novel': {
     zh: ['选择要导入为漫剧来源的原著', '选择 MCP 漫剧原著文件'],
@@ -1260,7 +1266,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const choosingWorkshopPackage = approval.name === 'storyforge_workshop_install_file'
   const restoringFolder = approval.name === 'storyforge_project_import_folder'
   const choosingFolder = approval.name === 'storyforge_project_folder_bind' || restoringFolder
-  const filePicker = choosingMotionNovel ? FILE_CHOOSERS['motion-novel']
+  const filePicker = approval.importedAdaptation?.mode === 'file' ? FILE_CHOOSERS['adaptation-original']
+    : choosingMotionNovel ? FILE_CHOOSERS['motion-novel']
     : choosingMotionMedia ? FILE_CHOOSERS['motion-media']
     : choosingWorkshopPackage ? FILE_CHOOSERS['workshop-package']
     : choosingCover ? FILE_CHOOSERS['work-cover']
@@ -2437,6 +2444,19 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
           setModelConnectionDraft({ ...modelConnectionDraft, apiKey: event.target.value })} />
       </label>}
     </div>}
+    {approval.importedAdaptation && <div className="mt-2 space-y-2 break-words text-sm">
+      <p>{zh ? ADAPTATION_PRODUCTS[approval.importedAdaptation.target.medium] : approval.importedAdaptation.target.medium}
+        {' · '}{approval.importedAdaptation.title}</p>
+      <p>{approval.importedAdaptation.sourceTitle ?? (approval.importedAdaptation.title + ' · 原作')}</p>
+      <details>
+        <summary>{zh ? '核对改编目标' : 'Review adaptation settings'}</summary>
+        <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.importedAdaptation.target.targetSpec, null, 2)}</pre>
+      </details>
+      {approval.importedAdaptation.original && <details>
+        <summary>{zh ? '核对原作正文' : 'Review the original manuscript'}</summary>
+        <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.importedAdaptation.original.text}</pre>
+      </details>}
+    </div>}
     {approval.adaptation && <div className="mt-2 max-h-56 space-y-1 overflow-auto break-words text-sm">
       <p>{zh ? ADAPTATION_PRODUCTS[approval.adaptation.medium] : approval.adaptation.medium}
         {approval.adaptation.title && <> · {approval.adaptation.title}</>}</p>
@@ -2708,6 +2728,12 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       </> : approval.file.kind === 'motion-media' ? <>
         <ApprovalMediaPreview media={approval.file.media} label={zh ? '本次确认所用漫剧参考素材' : 'Motion-drama reference selected for this approval'} />
         <p>{approval.file.preview.width != null && `${approval.file.preview.width} × ${approval.file.preview.height} · `}{approval.file.preview.mimeType}</p>
+      </> : approval.file.kind === 'adaptation-original' ? <>
+        <p>{approval.file.preview.characters.toLocaleString()} {zh ? '个字符' : 'characters'}</p>
+        <details>
+          <summary>{zh ? '核对提取的原作正文' : 'Review the extracted original manuscript'}</summary>
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.preview.extractedText}</pre>
+        </details>
       </> : approval.file.kind === 'motion-novel' ? <>
         <p>{approval.file.preview.words.toLocaleString()} {zh ? '字词' : 'words and characters'}</p>
         <details>

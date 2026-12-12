@@ -427,6 +427,11 @@ export interface McpToolArguments {
   }
   storyforge_workspace_create_motion_drama: RequestKey & { title: string; target?: MotionTargetSettings; source: { mode: 'premise' | 'manuscript'; text: string } }
   storyforge_workspace_create_motion_drama_from_file: RequestKey & { title: string; target?: MotionTargetSettings }
+  storyforge_workspace_create_adaptation_from_original: RequestKey & { creation:
+    | { source: 'text'; title: string; target: Exclude<AdaptationTarget, { medium: 'motion-drama' }>; text: string }
+    | { source: 'file'; title: string; target: Exclude<AdaptationTarget, { medium: 'motion-drama' }> }
+    | { source: 'resume'; operationId: string }
+  }
   storyforge_project_import_backup: RequestKey
   storyforge_project_import_workspace_package: RequestKey & { recoverOperationId?: string }
   storyforge_project_import_folder: RequestKey & { recoverOperationId?: string }

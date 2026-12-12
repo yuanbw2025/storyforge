@@ -9,7 +9,7 @@ import { BookOpen } from 'lucide-react'
 import { db } from '../lib/db/schema'
 import type { Work, WorkspaceScope } from '../lib/types'
 import { effectiveWorkKind } from '../lib/workspace/work-kind'
-import { createWorkspace } from '../lib/workspace/create-workspace'
+import { createImportedAdaptationSource } from '../lib/adaptation/imported-source'
 import { switchActiveWork, updateActiveWork } from '../lib/workspace/works'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { createAdaptation } from '../lib/adaptation/source-manifest'
@@ -56,7 +56,7 @@ export default function ComicPage(){
  if(!title.trim())throw new Error('请填写漫画名称')
  const source=sourceMode==='local'?sources.find(w=>String(w.id)===sourceId):undefined
  let sourceScope=source?{projectId:source.projectId,worldId:source.worldId,workId:source.id!}:sourceReady
- if(sourceMode==='import'&&!sourceScope){if(!text.trim())throw new Error('请粘贴或上传原作内容');const result=await createWorkspace({name:`${title.trim()} · 原作`,description:'作者导入的漫画改编来源',genres:[],status:'drafting',targetWordCount:Math.max(5000,text.length)},{purpose:'independent-work',kind:'novel',novelProfile:'long',importedNovelText:text});sourceScope=result.scope;setSourceReady(sourceScope)}
+ if(sourceMode==='import'&&!sourceScope){const result=await createImportedAdaptationSource({medium:'comic',title,text});sourceScope=result.scope;setSourceReady(sourceScope)}
  if(!sourceScope)throw new Error('请选择一部小说作为来源')
  if(sourceMode==='local'&&range==='selected'&&!selection.length)throw new Error('至少选择一章')
  const result=await createAdaptation({sourceScope,sourceWorkId:sourceScope.workId,title:title.trim(),sourceSelection:sourceMode==='local'&&range==='selected'?{mode:'chapters',chapterIds:selection}:{mode:'entire-work'},medium:'comic',targetSpec:spec})

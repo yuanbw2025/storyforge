@@ -51,7 +51,8 @@ export async function previewMcpAdaptationSource(owner: WorkspaceOwnershipResolu
   }
 }
 
-function requestedTarget(target: AdaptationCreate['target']) {
+export function checkMcpAdaptationTarget(target: AdaptationCreate['target']) {
+  assertMcpAdaptationProductAvailable(target.medium)
   switch (target.medium) {
     case 'screenplay': {
       const { medium, episodeCount, ...options } = target
@@ -76,13 +77,12 @@ function requestedTarget(target: AdaptationCreate['target']) {
   }
 }
 
-function assertProductAvailable(medium: Medium) {
+export function assertMcpAdaptationProductAvailable(medium: Medium) {
   if (!evaluateCurrentProductEntryV1(productCatalogIdForWorkV1({ kind: medium, novelProfile: null })).enterable) throw mcpUnavailable()
 }
 
 export async function checkMcpAdaptationCreation(owner: WorkspaceOwnershipResolution, input: AdaptationCreate) {
-  assertProductAvailable(input.target.medium)
-  const target = requestedTarget(input.target)
+  const target = checkMcpAdaptationTarget(input.target)
   const source = await previewMcpAdaptationSource(owner, input)
   if (source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', 'Read and review the changed source range before requesting an adaptation.')
   return { source, target }

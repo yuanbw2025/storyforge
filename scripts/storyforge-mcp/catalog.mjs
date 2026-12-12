@@ -596,14 +596,16 @@ const adaptationSelection = z.discriminatedUnion('mode', [
 const motionTargetSettings = { episodeCount: motionEpisode.optional(), targetSecondsPerEpisode: z.number().int().min(15).max(600).optional(),
   aspectRatio: z.enum(['9:16', '16:9', '1:1']).optional(), narrativeMode: z.enum(['animated-comic', 'illustrated-motion', 'hybrid']).optional(),
   audience: z.string().max(1_000).optional(), artDirection: z.string().max(8_000).optional() }
-const adaptationTarget = z.discriminatedUnion('medium', [
-  z.strictObject({ medium: z.literal('screenplay'), format: z.enum(['film', 'series', 'short-drama']).optional(),
-    episodeCount: id.optional(), targetMinutesPerEpisode: z.number().positive().max(300).optional() }),
-  z.strictObject({ medium: z.literal('comic'), audience: z.string().max(1_000).optional(), readingDirection: z.enum(['ltr', 'rtl']).optional(),
+const screenplayAdaptationTarget = z.strictObject({ medium: z.literal('screenplay'), format: z.enum(['film', 'series', 'short-drama']).optional(),
+  episodeCount: id.optional(), targetMinutesPerEpisode: z.number().positive().max(300).optional() })
+const comicAdaptationTarget = z.strictObject({ medium: z.literal('comic'), audience: z.string().max(1_000).optional(), readingDirection: z.enum(['ltr', 'rtl']).optional(),
     chapterCount: z.number().int().min(1).max(500).optional(), targetPagesPerChapter: z.number().int().min(1).max(500).optional(),
     pageSize: z.strictObject({ width: z.number().positive(), height: z.number().positive(), unit: z.enum(['px', 'mm']), bleed: z.number().min(0) }).optional(),
     colorMode: z.enum(['color', 'grayscale', 'monochrome']).optional(), artStyleBrief: z.string().max(8_000).optional(),
-    renderCandidatesPerPanel: z.literal([2, 3, 4]).optional() }),
+    renderCandidatesPerPanel: z.literal([2, 3, 4]).optional() })
+const importedAdaptationTarget = z.discriminatedUnion('medium', [screenplayAdaptationTarget, comicAdaptationTarget])
+const adaptationTarget = z.discriminatedUnion('medium', [
+  screenplayAdaptationTarget, comicAdaptationTarget,
   z.strictObject({ medium: z.literal('motion-drama'), ...motionTargetSettings }),
 ])
 const adaptationPlanning = { adaptationRevision: id, manifestHash: hash, stage: z.enum([
@@ -1235,6 +1237,14 @@ const registry = Object.freeze({
   storyforge_workspace_create_motion_drama_from_file: tool(creation, 'Create a motion-drama workspace from an author-selected original file',
     'Select an original TXT, Markdown, DOCX or PDF in StoryForge, review the extracted text, then confirm the short novel and its native motion-drama adaptation.',
     { requestKey, title: z.string().trim().min(1).max(200), target: z.strictObject(motionTargetSettings).optional() }),
+  storyforge_workspace_create_adaptation_from_original: tool(creation, 'Create a screenplay or comic from an original manuscript',
+    'Review supplied text or select a TXT, Markdown, DOCX or PDF file in StoryForge. Author approval saves the original as a long novel and freezes its source for the separate adaptation. Resume a previously saved original with its operation ID.',
+    { requestKey, creation: z.discriminatedUnion('source', [
+      z.strictObject({ source: z.literal('text'), title: z.string().trim().min(1).max(200), target: importedAdaptationTarget,
+        text: z.string().min(1).max(5_000_000) }),
+      z.strictObject({ source: z.literal('file'), title: z.string().trim().min(1).max(200), target: importedAdaptationTarget }),
+      z.strictObject({ source: z.literal('resume'), operationId: opId }),
+    ]) }),
   storyforge_project_import_backup: tool(imports, 'Import a full StoryForge JSON backup',
     'Ask the author to select a local backup inside StoryForge. The app previews it, confirms the import, and returns the workspace actually committed. Poll the returned operation.',
     { requestKey }),
