@@ -1,0 +1,101 @@
+{
+  "schema": "storyforge.i18n.native-navigation-origin-review.v1",
+  "date": "2026-12-13",
+  "baseCommit": "24acc31726920b3609bd4e01d1a38729bc56c7ed",
+  "scope": "Associate existing compiled navigation and field-label origins with their actual master-table addresses; four remaining fixed confirmation paragraphs now use existing language-aware rendering.",
+  "nativeMetadata": {
+    "manifest": "docs/roadmap/internationalization-native-navigation-manifest.json",
+    "sha256": "267c567fed6477b6438b01515276c3ef1092664ab8dd0518d74d74e0d4bc190b",
+    "sources": 9,
+    "origins": 374,
+    "keys": 279,
+    "sixColumnCells": 1674,
+    "actualAddressChecks": true,
+    "actualFactoriesAcrossSixLocales": true,
+    "canonicalIdentitiesAndDefinitionsUnchanged": true,
+    "metadataImporterClosureChecked": true,
+    "otherSourcePositionsAccepted": false
+  },
+  "fixedConfirmations": {
+    "reads": 4,
+    "keys": 2,
+    "sixColumnCells": 12,
+    "softwareWarningKey": "/source_278c3b3d3804e7898cbbbac8",
+    "backupIntroKey": "/source_9c9699a1b024e81b3328874f",
+    "sources": [
+      {
+        "path": "src/components/geography/WorldTreeSidebar.tsx",
+        "beforeSha256": "c24ecd2ebd7dcc47c7283611806c151db3f473460492fbd2d20debc3bebadc04",
+        "sha256": "54424fe76e4ce40115f28fc584780b1a9ad7e20252c13246625fe5a0160db56f"
+      },
+      {
+        "path": "src/components/project/ReferencePanel.tsx",
+        "beforeSha256": "b1fa1c332e045feb76983c8acc09959801365214124d08a58a6bd1e45e5aa3f9",
+        "sha256": "301aafc51748812c78d073e11fc95e748a6385bb7dffd650a858c35f1ad4ce48"
+      },
+      {
+        "path": "src/components/system/VersionHistoryPanel.tsx",
+        "beforeSha256": "27f084b1f3ddcc99a9fc868f50fee3a18c5ae38442e251bb8fb0adecab062ef2",
+        "sha256": "c5028d0900753e0439b5d46379cd3340666b529a8f84be12385861219755e297"
+      },
+      {
+        "path": "src/components/home/HomeTools.tsx",
+        "beforeSha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+        "sha256": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275"
+      }
+    ],
+    "unknownWarningValues": "Preserved as original values and ordering by the existing message joiner; no input detection or rewriting.",
+    "businessCallbacksAndAuthorizationUnchanged": true
+  },
+  "retainedMachineContracts": [
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
+      "count": 1,
+      "recordSignatureSha256": "36af47a7c12f95fb217254bb40bf20ee7f210af22daa238bece80f3b1235bf2d",
+      "beforeSha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+      "afterSha256": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
+      "count": 3,
+      "recordSignatureSha256": "fd637a7a54981200c9a66b1dd80b1767a59f29f31d53c8995266accef6f43eca",
+      "beforeSha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+      "afterSha256": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275"
+    },
+    {
+      "file": "src/components/home/HomeTools.tsx",
+      "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
+      "count": 1,
+      "recordSignatureSha256": "75dd4f071a2825e076e332578d766912aa00f993c0f2026b227ab318f8066a81",
+      "beforeSha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+      "afterSha256": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275"
+    },
+    {
+      "file": "src/components/system/VersionHistoryPanel.tsx",
+      "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "count": 1,
+      "recordSignatureSha256": "fa0fd5fe5b444cb7c2fa0bf26f904f4923607309ee62e131c55dacb8c235389e",
+      "beforeSha256": "27f084b1f3ddcc99a9fc868f50fee3a18c5ae38442e251bb8fb0adecab062ef2",
+      "afterSha256": "c5028d0900753e0439b5d46379cd3340666b529a8f84be12385861219755e297"
+    }
+  ],
+  "checks": {
+    "nodeContracts": 226,
+    "typeRoots": 4,
+    "typeDiagnostics": 0,
+    "toolingLintWarnings": 0,
+    "applicationLintErrors": 0,
+    "browserWindows": 0,
+    "modelCalls": 0,
+    "nativePlatformAcceptanceClaimed": false,
+    "fullRepositoryRescanned": false
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+    "unchanged": true
+  },
+  "wholeProjectAccepted": false
+}

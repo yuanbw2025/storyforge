@@ -21993,7 +21993,7 @@
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+      "contentHash": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275",
       "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
       "count": 1,
       "category": "machine-contract",
@@ -22026,12 +22026,16 @@
         {
           "path": "tests/fixtures/i18n/project-home-display-retained-review-v1.json",
           "sha256": "eef77b0a3b8611e3209a21c824a0163a50dc10fa17b55a5f5e78a47b72dff565"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-navigation-origins-20261213.json",
+          "sha256": "ee1732dc844df1a3d47ef3b32a293de2c3c1e61e632168d4924eda5666f88aac"
         }
       ]
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+      "contentHash": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 3,
       "category": "machine-contract",
@@ -22064,12 +22068,16 @@
         {
           "path": "tests/fixtures/i18n/project-home-display-retained-review-v1.json",
           "sha256": "eef77b0a3b8611e3209a21c824a0163a50dc10fa17b55a5f5e78a47b72dff565"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-navigation-origins-20261213.json",
+          "sha256": "ee1732dc844df1a3d47ef3b32a293de2c3c1e61e632168d4924eda5666f88aac"
         }
       ]
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+      "contentHash": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275",
       "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
       "count": 1,
       "category": "machine-contract",
@@ -22102,6 +22110,10 @@
         {
           "path": "tests/fixtures/i18n/project-home-display-retained-review-v1.json",
           "sha256": "eef77b0a3b8611e3209a21c824a0163a50dc10fa17b55a5f5e78a47b72dff565"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-navigation-origins-20261213.json",
+          "sha256": "ee1732dc844df1a3d47ef3b32a293de2c3c1e61e632168d4924eda5666f88aac"
         }
       ]
     },
@@ -24267,7 +24279,7 @@
     },
     {
       "file": "src/components/system/VersionHistoryPanel.tsx",
-      "contentHash": "27f084b1f3ddcc99a9fc868f50fee3a18c5ae38442e251bb8fb0adecab062ef2",
+      "contentHash": "c5028d0900753e0439b5d46379cd3340666b529a8f84be12385861219755e297",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 1,
       "category": "machine-contract",
@@ -24276,6 +24288,10 @@
         {
           "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
           "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-navigation-origins-20261213.json",
+          "sha256": "ee1732dc844df1a3d47ef3b32a293de2c3c1e61e632168d4924eda5666f88aac"
         }
       ]
     },

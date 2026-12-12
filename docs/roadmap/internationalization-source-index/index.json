@@ -8,23 +8,23 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26787,
+    "files": 26791,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2709,
     "occurrences": 81398,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 15013,
-    "boundTableLookupOccurrences": 52601,
+    "bindingReviewOccurrences": 14635,
+    "boundTableLookupOccurrences": 52605,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
-    "boundCanonicalPresentationOccurrences": 4702,
+    "boundCanonicalPresentationOccurrences": 5076,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3054,
-    "retainedCodeTokens": 98373,
+    "retainedCodeTokens": 98381,
     "localeRuleReviewTokens": 824,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1140,6 +1140,143 @@
             "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13"
           }
         ]
+      },
+      "nativeNavigation": {
+        "manifest": "docs/roadmap/internationalization-native-navigation-manifest.json",
+        "manifestHash": "267c567fed6477b6438b01515276c3ef1092664ab8dd0518d74d74e0d4bc190b",
+        "runtime": {
+          "path": "src/i18n/message-contract.mjs",
+          "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 374,
+        "canonicalFiles": 9,
+        "canonicalBindings": 374,
+        "validation": {
+          "script": "scripts/i18n/project-native-navigation.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/components/world-engine/world-engine-presentation.ts",
+            "sha256": "27b1eeb40e900a94510f4d2818045b0a48a0ce49001f69637c1f25cda8919634"
+          },
+          {
+            "path": "src/pages/WorldEnginePage.tsx",
+            "sha256": "dc21104dc2c1fbce276d1e3bd1e0d34f52e7b5957d193cadcfccb08766129427"
+          },
+          {
+            "path": "src/i18n/longform-navigation.ts",
+            "sha256": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b"
+          },
+          {
+            "path": "src/components/longform/LongformLayout.tsx",
+            "sha256": "0e1d42d2257c4f8b6ac566fd54db6e6cf372f81970a436b842db0631fa9098f6"
+          },
+          {
+            "path": "src/pages/WorkspacePage.tsx",
+            "sha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+          },
+          {
+            "path": "src/pages/LongformLibraryPage.tsx",
+            "sha256": "a9356bb29e39c9af4062992064016d4d2f42e5e181d37df83d2eabe6a7b6591a"
+          },
+          {
+            "path": "src/components/comic/navigation.ts",
+            "sha256": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe"
+          },
+          {
+            "path": "src/i18n/comic-ui.ts",
+            "sha256": "501855e59103d5bf8682bf0ff8f7316670de7e63ad2f73d8f057ce63b94b7c6c"
+          },
+          {
+            "path": "src/pages/ComicPage.tsx",
+            "sha256": "7445fb0d1ccf9488831b5e09ee4aaa23f4da01c2751571b98741c4115b4c425f"
+          },
+          {
+            "path": "src/components/motion-drama/navigation.ts",
+            "sha256": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9"
+          },
+          {
+            "path": "src/i18n/motion-ui.ts",
+            "sha256": "36b90b0af2758ad1b98c2dfa2e360f10e47a3b403c6386e7e833fd37f82f6e00"
+          },
+          {
+            "path": "src/pages/MotionMaterialsPage.tsx",
+            "sha256": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64"
+          },
+          {
+            "path": "src/i18n/upper-product-navigation.ts",
+            "sha256": "199101da4aa9c7a544a25497fb5f05126fe20480a1558089447a840b372582cf"
+          },
+          {
+            "path": "src/pages/AvgPage.tsx",
+            "sha256": "2642403c0a0e8fda60d6c25223e11cc014221477bab2839f9c90f175ffec46ed"
+          },
+          {
+            "path": "src/pages/TtrpgPage.tsx",
+            "sha256": "b49fecdb070e111d812a92a00ddb02d072cb4ba4d655ba100fafaa01cf02dd53"
+          },
+          {
+            "path": "src/pages/AiTownPage.tsx",
+            "sha256": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f"
+          },
+          {
+            "path": "src/i18n/module-content-type.ts",
+            "sha256": "d03a1edb37b0df8222fbab80712e54e9db11cb631fbf2f89c75d9a29cc9346e0"
+          },
+          {
+            "path": "src/components/layout/ContentTypeBadge.tsx",
+            "sha256": "29c2cd4bea717fadab9d2559f5852fcfb484e1e99c30f98add7478c972d1f9e8"
+          },
+          {
+            "path": "src/i18n/short-novel.ts",
+            "sha256": "fc74352fb05ed5a90fe79241521b7c83063535bbcefc1d0689a975c3945324ae"
+          },
+          {
+            "path": "src/components/short-novel/ShortNovelFields.tsx",
+            "sha256": "a236c927441e539ae2fedd2ebe2e05ae3023ff5fa01b45c2d291cfabda71ddfc"
+          },
+          {
+            "path": "src/i18n/project-copy-browser.ts",
+            "sha256": "9fa1faccae1e3c880591f4f6b8cc0e54a42d0b788cc88fb9a4f2d9e13f91988d"
+          },
+          {
+            "path": "src/i18n/core.ts",
+            "sha256": "9c33bc659819a52c6244716a54ec3a328cbea654feccb39979b49fab7a9fc45f"
+          },
+          {
+            "path": "src/i18n/project-copy-core.mjs",
+            "sha256": "f24b68cfa1b9270bd3b6a5c1fd5ec0abe5d519c4148e5f52b6d6ca208c9b827e"
+          },
+          {
+            "path": "src/i18n/index.ts",
+            "sha256": "f4cf2dd469868d22382cc3b037b00a6704f96603184ffe955dbdb4063217a774"
+          },
+          {
+            "path": "src/i18n/project-copy-host.ts",
+            "sha256": "ee7fc6ee6a97ede8ff2df78783fa4c791e118bed35adb6dad1531fd03e85a131"
+          },
+          {
+            "path": "src/i18n/message-contract.mjs",
+            "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+          }
+        ]
       }
     },
     "localeRules": [
@@ -1206,18 +1343,18 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "14a1f8949056f4b1e45659e2ea74976c89ae6db2",
+    "baseCommit": "24acc31726920b3609bd4e01d1a38729bc56c7ed",
     "files": [
       {
         "path": "docs/guides/I18N.md",
         "before": {
-          "sha256": "40693d3ae4a67205fb11d448897c47013ce42e1ee5aa1193b24644f400ab218a",
+          "sha256": "30defe3f3a3f6c196547814e5160e386622207e9fae946a7c409a5e016d067af",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "40693d3ae4a67205fb11d448897c47013ce42e1ee5aa1193b24644f400ab218a",
+          "sha256": "30defe3f3a3f6c196547814e5160e386622207e9fae946a7c409a5e016d067af",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1226,13 +1363,13 @@
       {
         "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
         "before": {
-          "sha256": "810e57d8cd8154720d96fa0c7780a6000f2c4cf50505eda65de03ceb1cee92ca",
+          "sha256": "1ba7f00114dde8cc4a540240f557a8262047f0b155ab17a8ce40151875ada71d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "810e57d8cd8154720d96fa0c7780a6000f2c4cf50505eda65de03ceb1cee92ca",
+          "sha256": "1ba7f00114dde8cc4a540240f557a8262047f0b155ab17a8ce40151875ada71d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1241,163 +1378,193 @@
       {
         "path": "docs/roadmap/internationalization-work-matrix.json",
         "before": {
-          "sha256": "743f69c2107ad34cf36a7d9e07f82eda37a1487252928ade6c1ed314a2c9575f",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
           "sha256": "b6efe36965068d65b5fb42a7167d801e9061f1b3c8bb282e06942377bc3bfd3a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
-        }
-      },
-      {
-        "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
-        "before": {
-          "sha256": "63522d7c37e65cc35e4be2e257c47dc86553ba50e7b567a5ee405c5a6b24c747",
-          "occurrences": 535,
-          "pending": 0,
-          "bound": 535
         },
         "after": {
-          "sha256": "63522d7c37e65cc35e4be2e257c47dc86553ba50e7b567a5ee405c5a6b24c747",
-          "occurrences": 535,
-          "pending": 0,
-          "bound": 535
-        }
-      },
-      {
-        "path": "src/i18n/project-copy/catalog.json",
-        "before": {
-          "sha256": "c2c66a743ee24880a0c3f189b0495787d324bd6cea7bcd9c581687ca8dac545c",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "c2c66a743ee24880a0c3f189b0495787d324bd6cea7bcd9c581687ca8dac545c",
+          "sha256": "bcf4efb6ea835c93ef7d8089c06cba01afe387423a3f452ac8893fa11a044279",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/de/1.json",
+        "path": "scripts/i18n/project-canonical-source-bindings.mjs",
         "before": {
-          "sha256": "2a356343ceb196485003ccbfcc81a374e6aba1a8da630e0359c52ae4f3ac0e73",
+          "sha256": "5c77cdb32382ee27ee452ff80f63e7f17e0c0d80471fdddb6a9f2c80ecce1c7e",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "2a356343ceb196485003ccbfcc81a374e6aba1a8da630e0359c52ae4f3ac0e73",
+          "sha256": "5c77cdb32382ee27ee452ff80f63e7f17e0c0d80471fdddb6a9f2c80ecce1c7e",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/en/1.json",
+        "path": "scripts/i18n/source-reviews.json",
         "before": {
-          "sha256": "d20016e8c9776210612b77cedaf413ed6cb41c8511c2fd6654c7b4d9395873d3",
+          "sha256": "6d7f4eead923adff6576e09f923f54b7906af582872794b4195bb04e4893193d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "d20016e8c9776210612b77cedaf413ed6cb41c8511c2fd6654c7b4d9395873d3",
+          "sha256": "6d7f4eead923adff6576e09f923f54b7906af582872794b4195bb04e4893193d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/es/1.json",
+        "path": "scripts/quality/check-merge-scope.mjs",
         "before": {
-          "sha256": "0340346152f09fe2f3f74f10f124df939044174bc0eb642fc3b430a6bb19babb",
+          "sha256": "187f32a45d0b56ea73ab8039a29c8f4333c4cb723f57f9a1a4b0c8b377eb8008",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "0340346152f09fe2f3f74f10f124df939044174bc0eb642fc3b430a6bb19babb",
+          "sha256": "187f32a45d0b56ea73ab8039a29c8f4333c4cb723f57f9a1a4b0c8b377eb8008",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/fr/1.json",
+        "path": "scripts/quality/check-merge-scope.test.mjs",
         "before": {
-          "sha256": "bd004890c7e970dddc8209cfde0420506aa095aec3be54614a9bbf86d127f858",
+          "sha256": "a503a0525636df2e4dd53e55790160f32c6daa0bc0d6021f971267fccab55951",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "bd004890c7e970dddc8209cfde0420506aa095aec3be54614a9bbf86d127f858",
+          "sha256": "a503a0525636df2e4dd53e55790160f32c6daa0bc0d6021f971267fccab55951",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/it/1.json",
+        "path": "src/components/geography/WorldTreeSidebar.tsx",
         "before": {
-          "sha256": "37bf75aaed2d5f9ccc9adb1291acf2e319eba01683d458f2c15a25552f51eae5",
+          "sha256": "54424fe76e4ce40115f28fc584780b1a9ad7e20252c13246625fe5a0160db56f",
+          "occurrences": 14,
+          "pending": 2,
+          "bound": 12
+        },
+        "after": {
+          "sha256": "54424fe76e4ce40115f28fc584780b1a9ad7e20252c13246625fe5a0160db56f",
+          "occurrences": 14,
+          "pending": 2,
+          "bound": 12
+        }
+      },
+      {
+        "path": "src/components/home/HomeTools.tsx",
+        "before": {
+          "sha256": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275",
+          "occurrences": 85,
+          "pending": 0,
+          "bound": 85
+        },
+        "after": {
+          "sha256": "cbcba6be34f7a915f0e12fe444f576623f4a5dd8d635a45a59db1c6f3cefb275",
+          "occurrences": 85,
+          "pending": 0,
+          "bound": 85
+        }
+      },
+      {
+        "path": "src/components/project/ReferencePanel.tsx",
+        "before": {
+          "sha256": "301aafc51748812c78d073e11fc95e748a6385bb7dffd650a858c35f1ad4ce48",
+          "occurrences": 23,
+          "pending": 5,
+          "bound": 18
+        },
+        "after": {
+          "sha256": "301aafc51748812c78d073e11fc95e748a6385bb7dffd650a858c35f1ad4ce48",
+          "occurrences": 23,
+          "pending": 5,
+          "bound": 18
+        }
+      },
+      {
+        "path": "src/components/system/VersionHistoryPanel.tsx",
+        "before": {
+          "sha256": "c5028d0900753e0439b5d46379cd3340666b529a8f84be12385861219755e297",
+          "occurrences": 24,
+          "pending": 2,
+          "bound": 22
+        },
+        "after": {
+          "sha256": "c5028d0900753e0439b5d46379cd3340666b529a8f84be12385861219755e297",
+          "occurrences": 24,
+          "pending": 2,
+          "bound": 22
+        }
+      },
+      {
+        "path": "docs/roadmap/internationalization-native-navigation-manifest.json",
+        "before": {
+          "sha256": "267c567fed6477b6438b01515276c3ef1092664ab8dd0518d74d74e0d4bc190b",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "37bf75aaed2d5f9ccc9adb1291acf2e319eba01683d458f2c15a25552f51eae5",
+          "sha256": "267c567fed6477b6438b01515276c3ef1092664ab8dd0518d74d74e0d4bc190b",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/project-copy/zh-CN/1.json",
+        "path": "scripts/i18n/project-native-navigation.mjs",
         "before": {
-          "sha256": "3cd3d8e1f6f01077de032bdfc995c2ccb5ad6b6212bb9e048a31a15cd35e33bb",
+          "sha256": "4bbc50181c03b2764eca90eb662ae4156d2bc42dabf554a33e1dbf084c1da0db",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "3cd3d8e1f6f01077de032bdfc995c2ccb5ad6b6212bb9e048a31a15cd35e33bb",
+          "sha256": "4bbc50181c03b2764eca90eb662ae4156d2bc42dabf554a33e1dbf084c1da0db",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/regression/R-QUALITY080-safe-theater-privacy.test.tsx",
+        "path": "scripts/i18n/project-native-navigation.test.mjs",
         "before": {
-          "sha256": "a70f7c0415ab39772159f4b8117378e8b0ed4979d3a8fac6c97dcdc91e347f5f",
+          "sha256": "fed47f39882421a9e4825885410172682e4c774cbef9225bab0abd04d6fc844b",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "a70f7c0415ab39772159f4b8117378e8b0ed4979d3a8fac6c97dcdc91e347f5f",
+          "sha256": "fed47f39882421a9e4825885410172682e4c774cbef9225bab0abd04d6fc844b",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/fixtures/i18n/ttrpg-campaign-fixed-copy-20261213.json",
+        "path": "tests/fixtures/i18n/native-navigation-origins-20261213.json",
         "before": {
-          "sha256": "13968e764ec7bc7695b113e09aabf6f90b693236e00a6809f4097ba2c473ec18",
+          "sha256": "ee1732dc844df1a3d47ef3b32a293de2c3c1e61e632168d4924eda5666f88aac",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "13968e764ec7bc7695b113e09aabf6f90b693236e00a6809f4097ba2c473ec18",
+          "sha256": "ee1732dc844df1a3d47ef3b32a293de2c3c1e61e632168d4924eda5666f88aac",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1407,9 +1574,9 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Fifty campaign fixed messages now use existing table resources and two ephemeral status strings preserve native message identities. Builder defaults still initialize only on existing owner/template changes; input values are never rewritten on a language switch. Existing native witnesses are hashed and reused.",
-    "checkedWitnesses": 440,
-    "uniquePaths": 297,
+    "reason": "374 compiled navigation and field-label positions are tied to their exact existing native addresses and six-column results. Four confirmation paragraphs use the existing message rendering/joins; unrelated native witnesses are hashed and reused.",
+    "checkedWitnesses": 536,
+    "uniquePaths": 329,
     "wholeProjectAccepted": false
   }
 }

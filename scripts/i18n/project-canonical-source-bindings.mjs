@@ -8,6 +8,7 @@ import {reconcileReferenceSourceBindings} from './project-reference-source-bindi
 import {reconcileKitSourceBindings} from './project-kit-source-bindings.mjs'
 import { PROVIDER_MODEL_COPY_CONSUMERS } from './project-provider-model-copy.mjs'
 import { REGISTRY_FIELD_CAPTION_CONSUMERS } from './project-registry-field-captions.mjs'
+import { NATIVE_NAVIGATION_CONSUMERS, NATIVE_NAVIGATION_SOURCES, NATIVE_NAVIGATION_RUNTIME, NATIVE_NAVIGATION_MANIFEST, nativeNavigationReader } from './project-native-navigation.mjs'
 
 const locales=['zh-CN','en','fr','de','it','es']
 const hash=value=>createHash('sha256').update(value).digest('hex')
@@ -15,6 +16,7 @@ const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
 const sharedCaptionConsumers=JSON.parse(fs.readFileSync(new URL('./shared-caption-consumers.json',import.meta.url),'utf8')).consumers
 const reviewedConsumers={
+ nativeNavigation: NATIVE_NAVIGATION_CONSUMERS,
  registryCaptions: REGISTRY_FIELD_CAPTION_CONSUMERS,
  providerModels: PROVIDER_MODEL_COPY_CONSUMERS,
  chatInstructions:[
@@ -209,6 +211,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   ]
 }
 const profiles={
+ nativeNavigation:{manifest:NATIVE_NAVIGATION_MANIFEST,script:'scripts/i18n/project-native-navigation.mjs',schema:'storyforge.i18n.native-navigation.v1',multiSource:true,runtime:NATIVE_NAVIGATION_RUNTIME},
  registryCaptions:{manifest:'docs/roadmap/internationalization-registry-field-captions-manifest.json',script:'scripts/i18n/project-registry-field-captions.mjs',schema:'storyforge.i18n.registry-field-captions.v1',source:'src/lib/registry/field-registry.ts',runtime:'src/i18n/registered-field-captions.ts'},
  providerModels:{manifest:'docs/roadmap/internationalization-provider-model-copy-manifest.json',script:'scripts/i18n/project-provider-model-copy.mjs',schema:'storyforge.i18n.provider-model-copy.v1',source:'src/lib/types/ai.ts',runtime:'src/i18n/provider-model-copy.ts'},
  chatInstructions:{manifest:'docs/roadmap/internationalization-chat-action-instructions.json',script:'scripts/i18n/project-chat-action-instructions.mjs',schema:'storyforge.i18n.chat-action-instructions.v1',multiSource:true,runtime:'src/i18n/chat-action-instructions.generated.ts'},
@@ -237,7 +240,7 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
  const source=profileName==='preview'?manifest.source:manifest.sources?.find(s=>s.path===profile.source)??manifest.source
  const sources=profile.multiSource?manifest.sources:[source]
  if(!Array.isArray(sources)||!sources.length||sources.some(source=>!source||!isHash(source.sha256)
-   ||(profile.multiSource? !/^src\/lib\/character-interaction\/[a-z0-9-]+\.ts$/.test(source.path)
+   ||(profile.multiSource? !(profileName==='nativeNavigation'?NATIVE_NAVIGATION_SOURCES.includes(source.path):/^src\/lib\/character-interaction\/[a-z0-9-]+\.ts$/.test(source.path))
      ||!manifest.dependencies?.some(dependency=>dependency.path===source.path&&dependency.sha256===source.sha256)
      :source.path!==profile.source)))fail()
  const sourcesByPath=new Map(sources.map(source=>[source.path,source]))
@@ -251,7 +254,11 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
  for(const entry of origins){
   const origin=profileName==='preview'?entry:entry.origin
   const reference=entry.reference
-  if(profile.multiSource&&(!sourcesByPath.has(entry.path)||!isHash(entry.policyHash)))fail()
+  if(profile.multiSource&&(!sourcesByPath.has(entry.path)||(profileName==='nativeNavigation'
+    ?entry.reader!==nativeNavigationReader(entry.path)||!isHash(entry.readerHash)
+      ||!NATIVE_NAVIGATION_CONSUMERS.some(item=>item.path===entry.reader&&item.sha256===entry.readerHash)
+      ||!manifest.dependencies?.some(item=>item.path===entry.reader&&item.sha256===entry.readerHash)
+    :!isHash(entry.policyHash))))fail()
   if(!Number.isSafeInteger(origin?.start)||!Number.isSafeInteger(origin?.end)||origin.start<0||origin.end<=origin.start
     ||!isHash(origin.textHash)||!Array.isArray(reference)||reference.length!==2||reference.some(s=>typeof s!=='string'||!s)
     ||!/^\/source_[a-f0-9]{24}$/.test(entry.key??entry.resourceKey))fail()

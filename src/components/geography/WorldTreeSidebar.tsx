@@ -241,7 +241,7 @@ function TreeItem({
               e.stopPropagation()
               const ok = await dialog.confirm({
                 title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_430c1faa1397545b17d65ac9",`删除「${sfFeedbackP0}」及其所有子世界？`,{p0:sfFeedbackP0}))(`${(node.name)}`)),
-                message: '此操作不可恢复。',
+                message: renderSfFeedback(new SfFeedbackText("/source_278c3b3d3804e7898cbbbac8", '此操作不可恢复。')),
                 confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
                 tone: 'danger',
               })

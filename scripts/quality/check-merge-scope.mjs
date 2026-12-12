@@ -171,6 +171,13 @@ export function plan(paths, exists = existsSync) {
     for (const check of ['scripts/i18n/collect-source-text.test.mjs', 'scripts/i18n/check-changed-source.test.mjs', 'scripts/i18n/source-coverage.test.mjs']) nodeTests.add(check)
   }
   const registryCaptionSource = paths.some(path => /^src\/lib\/registry\/.*\.ts$/.test(path) || ['src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs', 'scripts/i18n/project-registry-field-captions.test.mjs', 'docs/roadmap/internationalization-registry-field-captions-manifest.json', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/agent/LongformDraftPanel.tsx', 'src/lib/home/search.ts'].includes(path))
+  const nativeNavigation = paths.some(path => /^src\/components\/(?:world-engine|longform|comic|motion-drama|avg|ttrpg|ai-town)\/(?:navigation|author-navigation|world-engine-presentation)\.ts$/.test(path)
+    || /^src\/pages\/(?:WorldEnginePage|WorkspacePage|LongformLibraryPage|ComicPage|MotionMaterialsPage|AvgPage|TtrpgPage|AiTownPage)\.tsx$/.test(path)
+    || ['src/components/longform/LongformLayout.tsx', 'src/components/short-novel/ShortNovelFields.tsx', 'src/components/layout/sidebar-tree.ts', 'src/components/layout/ContentTypeBadge.tsx', 'src/i18n/longform-navigation.ts', 'src/i18n/upper-product-navigation.ts', 'src/i18n/module-content-type.ts', 'src/i18n/short-novel.ts', 'src/i18n/comic-ui.ts', 'src/i18n/motion-ui.ts', 'scripts/i18n/project-native-navigation.mjs', 'scripts/i18n/project-native-navigation.test.mjs', 'scripts/i18n/project-canonical-source-bindings.mjs', 'docs/roadmap/internationalization-native-navigation-manifest.json'].includes(path))
+  if (nativeNavigation || paths.includes('i18n/translations.json')) {
+    nodeTests.add('scripts/i18n/project-native-navigation.test.mjs')
+    nodeTests.add('scripts/i18n/project-canonical-source-bindings.test.mjs')
+  }
   if (registryCaptionSource || paths.includes('i18n/translations.json')) {
     scripts.add('check:i18n:registry-fields')
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')

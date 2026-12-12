@@ -8,6 +8,14 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('native navigation inputs and actual consumers select their source and six-column guards', () => {
+  for (const file of ['src/components/world-engine/navigation.ts', 'src/components/longform/LongformLayout.tsx', 'src/components/short-novel/ShortNovelFields.tsx', 'src/pages/TtrpgPage.tsx', 'scripts/i18n/project-native-navigation.mjs', 'docs/roadmap/internationalization-native-navigation-manifest.json']) {
+    const checks = plan([file], present).nodeTests
+    assert.ok(checks.includes('scripts/i18n/project-native-navigation.test.mjs'), file)
+    assert.ok(checks.includes('scripts/i18n/project-canonical-source-bindings.test.mjs'), file)
+  }
+})
+
 test('runtime instruction sources and the standalone derived wrapper retain their source-aware generator gate', () => {
   for (const file of ['src/lib/character-interaction/action-instructions.ts', 'src/i18n/chat-runtime-objective-frames.json', 'scripts/i18n/project-chat-action-instructions.mjs']) {
     assert.ok(plan([file], present).scripts.includes('check:i18n:chat-action-instructions'), file)

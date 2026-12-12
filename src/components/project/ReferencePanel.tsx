@@ -66,7 +66,7 @@ export default function ReferencePanel({ project, initialReferenceId }: Props) {
   const handleDelete = async (ref: Reference) => {
     const ok = await dialog.confirm({
       title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_d3431f3c433a8f2bbcd12502",`删除「${sfFeedbackP0}」？`,{p0:sfFeedbackP0}))(`${(ref.title)}`)),
-      message: '此操作不可恢复。',
+      message: renderSfFeedback(new SfFeedbackText("/source_278c3b3d3804e7898cbbbac8", '此操作不可恢复。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })

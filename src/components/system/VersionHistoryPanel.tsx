@@ -75,7 +75,7 @@ export default function VersionHistoryPanel({ project }: Props) {
   const handleDelete = async (id: number, label: string) => {
     const ok = await dialog.confirm({
       title: renderSfFeedback(((sfFeedbackP03)=>new SfFeedbackText("/source_f51a6763af550cd950b022ea",`删除快照「${sfFeedbackP03}」？`,{p0:sfFeedbackP03}))(`${(label)}`)),
-      message: '此操作不可恢复。',
+      message: renderSfFeedback(new SfFeedbackText("/source_278c3b3d3804e7898cbbbac8", '此操作不可恢复。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })
