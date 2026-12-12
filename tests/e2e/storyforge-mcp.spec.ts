@@ -2885,6 +2885,8 @@ test('MCP imports a native backup through the installed VS Code tool host', asyn
 test('MCP imports a user-selected native backup once and recovers its real workspace after reload', async ({ page }) => {
   test.setTimeout(process.env.CI && process.platform === 'darwin' ? 160_000 : 120_000)
   await openHome(page)
+  const settings = page.getByRole('region', { name: 'StoryForge MCP' })
+  await expect(settings.getByRole('button')).toHaveText(['授权浏览本机作品列表', '授权导入新工作区', '授权创建新工作区'])
   const source = await createFixture(page, 'independent-work', '保留的原始手稿')
   const backup = Buffer.from(JSON.stringify(source.backup))
   let client = await connect(page, '授权导入新工作区')
@@ -2906,6 +2908,8 @@ test('MCP imports a user-selected native backup once and recovers its real works
       'storyforge_project_import_original', 'storyforge_project_import_world_package',
       'storyforge_operation_get', 'storyforge_operation_cancel',
     ])
+    expect((await invoke(client, 'device_account_status')).state).toBe('not_available')
+    expect((await invoke(client, 'community_publications_list')).state).toBe('not_available')
     const requestKey = 'mcp-import-fixture-1'
     const [started, parallel] = await Promise.all([client, peer].map(agent => invoke(agent, 'project_import_backup', { requestKey })))
     expect(started.state).toBe('awaiting_author')

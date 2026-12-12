@@ -163,7 +163,14 @@ try {
     assert.equal(createHash('sha256').update(body).digest('hex'), attachment.sha256)
     return body
   }
-  await chooseGrant('授权创建新工作区')
+  await page.goto(settings())
+  const mcpSettings = page.getByRole('region', { name: 'StoryForge MCP' })
+  await expect(mcpSettings.getByRole('button')).toHaveText([
+    '授权浏览本机作品列表', '授权导入新工作区', '授权创建新工作区',
+  ], { timeout: 30_000 })
+  await chooseGrant('授权创建新工作区', undefined, false)
+  assert.equal((await invoke('device_account_status')).state, 'not_available')
+  assert.equal((await invoke('community_publications_list')).state, 'not_available')
   const cases = []
   for (const product of ['longform', 'world-engine']) {
     const title = product === 'longform' ? '安装版长篇地图' : '安装版独立世界地图'
@@ -180,6 +187,7 @@ try {
     await chooseGrant('授权操作当前工作区', workspace.projectId)
     const { tools } = await activeClient().listTools()
     assert.ok(tools.some(tool => tool.name === 'storyforge_attachment_read'))
+    assert.equal((await invoke('community_work_preview')).state, 'not_available')
     const navigation = await invoke('workspace_open', { requestKey: 'desktop-open-map-' + product, page: 'map' })
     await approve()
     await settled(navigation.operationId, 'completed')
@@ -323,6 +331,7 @@ try {
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true,
+    projectScope: { globalGrantCount: 3, blockedDeviceAndPublishedCommunity: true, blockedWorkspaceSubmission: cases.length },
     authorBoundaries: { verifiedWrongWorkspaceReads: 2, verifiedStaleMapApprovals: cases.length,
       verifiedSameKeyConflicts: cases.length, verifiedWithdrawalsBeforeModelDispatch: cases.length,
       verifiedMapRevocationsBeforeCommit: cases.length, verifiedMapRevocationsAfterCommit: cases.length,
