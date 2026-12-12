@@ -9,7 +9,8 @@ import { readShortNovelProductionV1 } from '../short-novel/service'
 import type { Chapter } from '../types'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope } from '../workspace/scope'
-import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
+import { assertMcpAuthorization, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
+import { waitForMcpChapterEditor } from './chapter-opening'
 import { assertMcpNovelOwner, describeMcpChapter } from './chapters'
 import { readMcpReceipt, type McpResult } from './receipts'
 
@@ -17,6 +18,7 @@ type SelectionInput = McpToolArguments['storyforge_work_editor_read_selection']
 type HistoryInput = McpToolArguments['storyforge_work_editor_history']
 type ReplacementInput = McpToolArguments['storyforge_work_editor_replace_selection']
 type FormatInput = McpToolArguments['storyforge_work_editor_format']
+type ModeInput = McpToolArguments['storyforge_work_editor_mode_change']
 type EditorEditInput = HistoryInput | ReplacementInput | FormatInput
 type EditorEditAction = ChapterEditorHistoryAction | 'replace' | 'format'
 type Owner = WorkspaceOwnershipResolution
@@ -70,6 +72,10 @@ function editorStatus(state: ChapterEditorSurfaceState) {
     canUndo: state.undoDepth > 0, canRedo: state.redoDepth > 0 }
 }
 
+function isSavedEditorState(state: ChapterEditorSurfaceState, chapter: Chapter) {
+  return state.html === chapter.content || state.mode === 'richtext' && normalizeRichEditorHTMLV1(chapter.content) === state.html
+}
+
 async function captureEditor(auth: McpAuthorization, owner: Owner, chapterId?: number) {
   assertMcpAuthorization(auth)
   const surface = findMountedChapterEditor(owner.scope)
@@ -84,8 +90,9 @@ async function captureEditor(auth: McpAuthorization, owner: Owner, chapterId?: n
   if (findMountedChapterEditor(owner.scope) !== surface) throw changedEditor()
   const state = surface.read()
   if (!state) throw changedEditor()
-  const saved = state.html === chapter.content || state.mode === 'richtext' && normalizeRichEditorHTMLV1(chapter.content) === state.html
+  const saved = isSavedEditorState(state, chapter)
   const status = { ...editorStatus(state), chapterId: surface.chapterId, title: chapter.title, saved,
+    availableModes: surface.switchMode ? ['richtext', 'preview', 'source'] as const : [state.mode],
     ...(saved && { savedChapterRevision: detail.expectedRevision }) }
   return { surface, state, status, chapter }
 }
@@ -94,12 +101,15 @@ export async function readMcpLiveChapterEditor(auth: McpAuthorization, owner: Ow
   return (await captureEditor(auth, owner)).status
 }
 
-type EditorRequest = SelectionInput | EditorEditInput
+type EditorRequest = SelectionInput | EditorEditInput | ModeInput
 
 async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
   const captured = await captureEditor(auth, owner, input.chapterId)
   if (captured.status.revision !== input.expectedEditorRevision) throw changedEditor()
-  if ('action' in input) {
+  if ('mode' in input) {
+    if (!captured.surface.switchMode) throw mcpUnavailable()
+    if (input.mode === captured.state.mode) throw new McpActionError('invalid_input', 'The native chapter editor already uses this mode.')
+  } else if ('action' in input) {
     if (input.action === 'undo' ? !captured.status.canUndo : !captured.status.canRedo) throw changedEditor()
   } else if ('format' in input) {
     if (captured.state.mode !== 'richtext') throw mcpUnavailable()
@@ -110,6 +120,10 @@ async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input
 export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
   const { chapter, state, status, surface } = await captureReviewedEditor(auth, owner, input)
   const savedContentHash = hash(chapter.content)
+  if ('mode' in input) {
+    return { savedContentHash, review: { action: 'mode' as const, title: status.title, mode: status.mode,
+      saved: status.saved, selection: null, targetMode: input.mode } }
+  }
   if ('format' in input) {
     const planned = surface.prepareFormat(input.format, auth.signal)
     if (!planned) throw new McpActionError('invalid_input', 'This format does not change the current rich text. Select text for inline formatting or choose an applicable paragraph command.')
@@ -124,6 +138,42 @@ export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner:
 }
 
 export type PreparedMcpLiveChapterEditor = Awaited<ReturnType<typeof prepareMcpLiveChapterEditor>>
+
+export async function applyMcpLiveChapterMode(auth: McpAuthorization, owner: Owner, input: ModeInput,
+  approved: PreparedMcpLiveChapterEditor): Promise<McpResult> {
+  const { surface, status, chapter } = await captureReviewedEditor(auth, owner, input)
+  const switchMode = surface.switchMode
+  if (!switchMode || approved.review.targetMode !== input.mode) throw mcpUnavailable()
+  if (hash(chapter.content) !== approved.savedContentHash && !status.saved) throw changedEditor()
+
+  let savedBeforeSwitch: string | undefined
+  const outcome = await switchMode(input.mode, async () => {
+    const currentOwner = await readAuthorizedWorkspace(auth)
+    const saved = await readOwnedChapter(auth, currentOwner, input.chapterId)
+    const detail = await describeMcpChapter(saved)
+    assertMcpAuthorization(auth)
+    const current = surface.read()
+    if (saved.ragDocumentId !== chapter.ragDocumentId || !current || editorStatus(current).revision !== input.expectedEditorRevision
+      || !isSavedEditorState(current, saved)) throw changedEditor()
+    savedBeforeSwitch = detail.expectedRevision
+  })
+  if (outcome === 'save_failed') {
+    return { state: 'failed', message: 'The chapter draft could not be saved. The author window retained the draft and its original mode.' }
+  }
+  if (outcome !== 'switched') throw changedEditor()
+
+  const matchingWindow = () => {
+    const current = findMountedChapterEditor(owner.scope)
+    return !auth.signal.aborted && (!current || current.switchMode === switchMode && current.chapterId === input.chapterId)
+  }
+  const mounted = await waitForMcpChapterEditor(owner, input.chapterId, matchingWindow, input.mode)
+  const unverified = { state: 'needs_verification' as const, message: 'The requested mode could not be read back from the original chapter editor.' }
+  if (!mounted || !savedBeforeSwitch) return unverified
+  const observed = await captureEditor(auth, await readAuthorizedWorkspace(auth), input.chapterId)
+  if (observed.surface.switchMode !== switchMode || observed.status.mode !== input.mode) return unverified
+  return { state: 'completed', result: { ...observed.status, previousMode: status.mode, savedBeforeSwitch,
+    windowLocal: true } }
+}
 
 export async function readMcpLiveChapterSelection(auth: McpAuthorization, owner: Owner, input: SelectionInput) {
   const { state, status, chapter } = await captureReviewedEditor(auth, owner, input)

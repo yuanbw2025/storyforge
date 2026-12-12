@@ -3631,6 +3631,7 @@ export class McpApplication {
     let workshopWorkflow: McpWorkshopWorkflowPreparation | undefined
     const isLiveEditorCommand = command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
       || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format'
+      || command.name === 'storyforge_work_editor_mode_change'
     if (command.name === 'storyforge_extension_workflow_copy') {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
@@ -6295,11 +6296,16 @@ export class McpApplication {
         return
       }
       if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
-        || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format') {
+        || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format'
+        || command.name === 'storyforge_work_editor_mode_change') {
         if (!pending.liveEditor) throw mcpUnavailable()
         const approved = pending.liveEditor
         const operations = await import('./live-chapter-editor')
-        if (command.name !== 'storyforge_work_editor_read_selection') {
+        if (command.name === 'storyforge_work_editor_mode_change') {
+          const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterMode(this.auth,
+            await readAuthorizedWorkspace(this.auth), command.args, approved))
+          await update({ state: outcome.state, result: outcome.result, message: outcome.message })
+        } else if (command.name !== 'storyforge_work_editor_read_selection') {
           const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterEdit(this.auth,
             await readAuthorizedWorkspace(this.auth), command.args, approved, async nativeEditorHistory => {
               if (!await update({ nativeEditorHistory })) throw new Error('Native editor save receipt write failed.')
@@ -6487,7 +6493,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
-        || command.name === 'storyforge_work_editor_format'
+        || command.name === 'storyforge_work_editor_format' || command.name === 'storyforge_work_editor_mode_change'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_worldview_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'

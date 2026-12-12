@@ -1,9 +1,11 @@
 import type { Text } from '@codemirror/state'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { WorkspaceScope } from '../types'
+import type { LongformMarkdownEditorModeV1 } from './longform-markdown-session'
 import type { ChapterEditorFormat, prepareRichEditorFormat } from './rich-editor-format'
 
 export type ChapterEditorHistoryAction = 'undo' | 'redo'
+export type ChapterEditorModeChange = 'switched' | 'conflict' | 'save_failed'
 
 export interface MountedChapterReplacement {
   html: string
@@ -28,6 +30,7 @@ interface MountedChapterEditor {
   applyHistory(action: ChapterEditorHistoryAction): boolean
   prepareReplacement(text: string, signal: AbortSignal): MountedChapterReplacement | null | Promise<MountedChapterReplacement | null>
   prepareFormat(format: ChapterEditorFormat, signal: AbortSignal): ReturnType<typeof prepareRichEditorFormat>
+  switchMode?(mode: LongformMarkdownEditorModeV1, assertReady: () => Promise<void>): Promise<ChapterEditorModeChange>
   flushDrafts(): Promise<void>
 }
 

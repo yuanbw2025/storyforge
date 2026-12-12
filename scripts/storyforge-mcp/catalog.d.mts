@@ -518,6 +518,7 @@ export interface McpToolArguments {
   storyforge_work_export_text: RequestKey & { format: 'markdown' | 'text' }
   storyforge_work_chapter_list: { afterChapterId?: number }
   storyforge_work_editor_status: Record<string, never>
+  storyforge_work_editor_mode_change: RequestKey & { chapterId: number; expectedEditorRevision: string; mode: 'richtext' | 'preview' | 'source' }
   storyforge_work_editor_read_selection: RequestKey & { chapterId: number; expectedEditorRevision: string }
   storyforge_work_editor_history: RequestKey & { chapterId: number; expectedEditorRevision: string; action: 'undo' | 'redo' }
   storyforge_work_editor_replace_selection: RequestKey & { chapterId: number; expectedEditorRevision: string; replacement: string }

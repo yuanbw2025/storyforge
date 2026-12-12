@@ -40,7 +40,7 @@ import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config
 import { db } from '../../lib/db/schema'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { LongformMarkdownSessionV1, buildLongformMarkdownIdentityV1, longformMarkdownMountKeyV1, type LongformMarkdownEditorModeV1 } from '../../lib/editor/longform-markdown-session'
-import { registerMountedChapterEditor } from '../../lib/editor/mounted-chapter-editor'
+import { registerMountedChapterEditor, type ChapterEditorModeChange } from '../../lib/editor/mounted-chapter-editor'
 import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-adapter'
 import { assembleContext } from '../../lib/registry/assemble-context'
 import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
@@ -308,6 +308,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [markdownMode, setMarkdownMode] = useState<LongformMarkdownEditorModeV1>('richtext')
   const [markdownError, setMarkdownError] = useState('')
   const [markdownSwitching, setMarkdownSwitching] = useState(false)
+  const markdownTransitionRef = useRef(false)
   const markdownHostRef = useRef<HTMLDivElement | null>(null)
   const markdownSessionRef = useRef<LongformMarkdownSessionV1 | null>(null)
   const markdownMountKeyRef = useRef('')
@@ -1099,6 +1100,41 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     await flushChapterDrafts().catch(() => undefined)
   }, [flushChapterDrafts]))
 
+  const modeControlsAvailable = useRef(false)
+  modeControlsAvailable.current = markdownAdmitted && compareSourceHtml == null && !manualSaving
+  /** 富文本↔CM 是明确编辑边界：保存草稿后核对原作者窗口及章节，再切换。 */
+  const switchMarkdownMode = useCallback(async (
+    next: LongformMarkdownEditorModeV1, assertReady?: () => Promise<void>,
+  ): Promise<ChapterEditorModeChange> => {
+    const chapterId = editorChapterIdRef.current
+    const owner = proseViewOwnerRef.current
+    const currentMode = markdownModeRef.current
+    const isCurrent = () => chapterId != null && editorChapterIdRef.current === chapterId
+      && proseViewOwnerRef.current.projectId === owner.projectId && proseViewOwnerRef.current.worldId === owner.worldId
+      && proseViewOwnerRef.current.workId === owner.workId && markdownModeRef.current === currentMode
+      && modeControlsAvailable.current && Boolean(editorRef.current || markdownHostRef.current) && !pendingPasteRef.current
+    if (markdownTransitionRef.current || next === currentMode || !isCurrent()) return 'conflict'
+    markdownTransitionRef.current = true
+    setMarkdownSwitching(true)
+    setMarkdownError('')
+    try {
+      try {
+        await flushChapterDrafts()
+      } catch (error) {
+        if (isCurrent()) setMarkdownError(error instanceof Error ? error.message : '草稿尚未保存成功，已停留当前模式。')
+        return 'save_failed'
+      }
+      if (!isCurrent()) return 'conflict'
+      await assertReady?.()
+      if (!isCurrent() || chapterDrafts.hasPending()) return 'conflict'
+      setMarkdownMode(next)
+      return 'switched'
+    } finally {
+      markdownTransitionRef.current = false
+      setMarkdownSwitching(false)
+    }
+  }, [chapterDrafts, flushChapterDrafts])
+
   // 打开章节时按 plan 用户交互合同裁决默认模式：既有非空章保持原富文本语义，
   // 只有新空章才默认实时预览；打开本身不写库、不推进 revision。
   // 这里不改会话键：换章引发的重建由会话生命周期 effect 的 cleanup 负责。
@@ -1133,7 +1169,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         parent: host,
         onHtmlChange: (html, plainText) => stageEditorDraft(html, plainText),
         onError: error => setMarkdownError(error.message),
-        onRichText: () => { setMarkdownSwitching(false) },
+        onRichText: () => { void switchMarkdownMode('richtext') },
         onLargePaste: pending => { pendingPasteRef.current = pending; setPendingPaste(pending) },
         placeholder: '开始写作…',
         entityReferences: entityReferencesRef.current,
@@ -1153,7 +1189,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     }
     // 重建只由换章/准入/CM 边界触发，绝不随显示模式或每键 content 重建。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope])
+  }, [markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope, switchMarkdownMode])
 
   // 源码↔实时预览：同一个 CM 会话/EditorState/history 只切显示，不重建、不写库。
   useEffect(() => {
@@ -1258,21 +1294,6 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setMarkdownError('')
   }, [])
 
-  /** 富文本↔CM 是明确编辑边界：先 flush 草稿成功后再切模式；失败停留原模式。 */
-  const switchMarkdownMode = useCallback(async (next: LongformMarkdownEditorModeV1) => {
-    if (markdownSwitching || next === markdownMode) return
-    setMarkdownSwitching(true)
-    setMarkdownError('')
-    try {
-      await flushChapterDrafts()
-      setMarkdownMode(next)
-    } catch (error) {
-      setMarkdownError(error instanceof Error ? error.message : '草稿尚未保存成功，已停留当前模式。')
-    } finally {
-      setMarkdownSwitching(false)
-    }
-  }, [markdownSwitching, markdownMode, flushChapterDrafts])
-
   useEffect(() => {
     const chapterId = currentChapter?.id
     if (!editorWorkspaceScope || !chapterId || compareSourceHtml != null || markdownSwitching || manualSaving) return
@@ -1285,8 +1306,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       applyHistory: action => activeSurface()?.applyHistory(action) ?? false,
       prepareReplacement: (text, signal) => activeSurface()?.prepareReplacement(text, signal) ?? null,
       prepareFormat: (format, signal) => markdownCmActive || !activeSurface() ? null : editorRef.current?.prepareFormat(format, signal) ?? null,
+      switchMode: markdownAdmitted ? switchMarkdownMode : undefined,
       flushDrafts: flushChapterDrafts })
-  }, [currentChapter?.id, compareSourceHtml, editorWorkspaceScope, flushChapterDrafts, manualSaving, markdownCmActive, markdownSwitching, matchesProseView])
+  }, [currentChapter?.id, compareSourceHtml, editorWorkspaceScope, flushChapterDrafts, manualSaving, markdownAdmitted,
+    markdownCmActive, markdownSwitching, matchesProseView, switchMarkdownMode])
 
   const outlineNode = currentChapter ? nodes.find(n => n.id === currentChapter.outlineNodeId) : null
   useEffect(() => {
@@ -3721,7 +3744,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                 <button
                   key={mode}
                   type="button"
-                  disabled={markdownSwitching || manualSaving}
+                  disabled={markdownSwitching || manualSaving || pendingPaste !== null}
                   aria-pressed={markdownMode === mode}
                   onClick={() => { void switchMarkdownMode(mode) }}
                   className={markdownMode === mode ? 'rounded px-2.5 py-1 text-xs bg-accent text-white' : 'rounded px-2.5 py-1 text-xs border border-border text-text-secondary hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-45'}

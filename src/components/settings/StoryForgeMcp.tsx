@@ -198,6 +198,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
+  storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
   storyforge_work_editor_history: '执行原生正文撤销或重做',
   storyforge_work_editor_replace_selection: '替换当前正文选区',
   storyforge_work_editor_format: '修改当前正文的富文本格式',
@@ -1228,6 +1229,12 @@ function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpApproval
 
 
 
+
+const EDITOR_MODE_LABELS = {
+  richtext: { zh: '富文本', en: 'Rich text' },
+  preview: { zh: '实时预览', en: 'Live preview' },
+  source: { zh: 'Markdown 源码', en: 'Markdown source' },
+}
 
 const EDITOR_FORMAT_LABELS = {
   bold: { zh: '切换加粗', en: 'Toggle bold' },
@@ -2403,9 +2410,14 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.modelSettings.affectsCover && <p>{zh ? '此预设用于作品封面。' : 'This preset is used for work covers.'}</p>}
     </div>}
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.liveEditor.title} · {({ richtext: zh ? '富文本' : 'Rich text', source: zh ? 'Markdown 源码' : 'Markdown source',
-        preview: zh ? '实时预览' : 'Live preview' })[approval.liveEditor.mode]}</p>
-      {editorFormat ? <>
+      <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode][zh ? 'zh' : 'en']}</p>
+      {approval.liveEditor.targetMode ? <>
+        <p>{zh ? '切换到' : 'Switch to'} · {EDITOR_MODE_LABELS[approval.liveEditor.targetMode][zh ? 'zh' : 'en']}</p>
+        <p>{zh ? '先保存当前章节草稿，再切换此窗口的编辑模式。' : 'Save the current chapter draft before changing the editor mode in this window.'}</p>
+        {(approval.liveEditor.mode === 'richtext' || approval.liveEditor.targetMode === 'richtext') &&
+          <p>{zh ? '在富文本与 Markdown 之间切换会开始新的撤销历史。'
+            : 'Switching between rich text and Markdown starts a new undo history.'}</p>}
+      </> : editorFormat ? <>
         <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind][zh ? 'zh' : 'en']}
           {editorFormat.command.kind === 'heading' && <> · H{editorFormat.command.level}</>}
           {'color' in editorFormat.command && <> · {editorFormat.command.color === null
@@ -2885,6 +2897,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
               replace: zh ? '确认替换选区' : 'Replace selection',
               format: zh ? '确认排版' : 'Confirm formatting',
+              mode: zh ? '确认切换编辑模式' : 'Switch editor mode',
               undo: zh ? '撤销一步' : 'Undo one step', redo: zh ? '重做一步' : 'Redo one step' })[approval.liveEditor.action]
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')

@@ -120,3 +120,17 @@ test('version actions are offered only in their native project types', () => {
   assert.equal(parseMcpTool('workspace-read', 'storyforge_world_release_list', {}, 'world-engine').ok, true)
   assert.equal(parseMcpTool('workspace-read', 'storyforge_work_release_list', {}, 'independent.longform').ok, true)
 })
+
+test('chapter editor modes can be changed only by an independent longform author', () => {
+  const name = 'storyforge_work_editor_mode_change'
+  const input = { requestKey: 'mode-test', chapterId: 1, expectedEditorRevision: 'a'.repeat(64), mode: 'source' }
+  const projectTypes = ['independent.longform', 'independent.shortform', 'world-engine',
+    'independent.screenplay', 'independent.comic', 'independent.motion-drama']
+  for (const product of projectTypes) {
+    for (const scope of MCP_GRANT_SCOPES) {
+      const allowed = product === 'independent.longform' && scope === 'workspace-author'
+      assert.equal(listMcpTools(scope, product).some(tool => tool.name === name), allowed, product + ' ' + scope)
+      assert.equal(parseMcpTool(scope, name, input, product).ok, allowed, product + ' ' + scope)
+    }
+  }
+})

@@ -10831,6 +10831,170 @@ test('MCP reads the mounted chapter selection and uses native rich-text and Mark
   } finally { await client.close() }
 })
 
+test('MCP switches longform editor modes only after saving the original author draft', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.addInitScript(() => {
+    let holdAutosave = true
+    Object.assign(window, { resumeModeAutosave: () => { holdAutosave = false } })
+    const schedule = window.setTimeout.bind(window)
+    window.setTimeout = (handler, delay, ...args) => schedule(handler, holdAutosave && delay === 1_500 ? 120_000 : delay, ...args)
+  })
+  await openHome(page)
+  const projectId = await page.evaluate(async () => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaModule = '/storyforge/src/lib/db/schema.ts'
+    const [{ createWorkspace }, { db }] = await Promise.all([
+      import(workspaceModule) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(schemaModule) as Promise<typeof import('../../src/lib/db/schema')>,
+    ])
+    const { scope } = await createWorkspace({ name: '正文模式切换验收', description: '', genres: [], status: 'drafting',
+      targetWordCount: 10_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      importedNovelText: '第一章 夜渡\n留下原稿。\n第二章 灯塔\n另一章保持原文。' })
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).sortBy('order'))[0]
+    await db.chapters.update(chapter.id!, { content: '<p style="line-height: 1.8;"><span style="color: rgb(154, 34, 68);">留下原稿。</span></p><p>原稿最后一段。</p>' })
+    return scope.projectId
+  })
+  const settings = './home/settings?project=' + projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const confirm = (label: string) => dialog.getByRole('button', { name: label, exact: true }).click()
+  const controls = page.getByRole('group', { name: '编辑模式' })
+  const rich = page.locator('.tiptap-editor')
+  const markdown = page.locator('.cm-content')
+  try {
+    const [chapter, other] = (await invoke(client, 'work_chapter_list')).result?.chapters as { chapterId: number; outlineNodeId: number }[]
+    const readHtml = (id: number) => page.evaluate(async chapterId => {
+      const schemaModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaModule) as typeof import('../../src/lib/db/schema')
+      return (await db.chapters.get(chapterId))!.content
+    }, id)
+    const open = await invoke(client, 'work_chapter_open', { requestKey: 'mode-open-native-chapter', outlineNodeId: chapter.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision })
+    await confirm('确认执行')
+    await waitForOperation(client, open.operationId!, 'completed')
+    await expect(rich).toContainText('留下原稿。')
+    const initial = await readHtml(chapter.chapterId)
+    const otherHtml = await readHtml(other.chapterId)
+    const status = () => invoke(client, 'work_editor_status')
+    await expect.poll(async () => (await status()).result).toMatchObject({
+      chapterId: chapter.chapterId, mode: 'richtext', saved: true, availableModes: ['richtext', 'preview', 'source'],
+    })
+    type EditorMode = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_work_editor_mode_change']['mode']
+    const input = async (requestKey: string, mode: EditorMode) => ({ requestKey, mode, chapterId: chapter.chapterId,
+      expectedEditorRevision: (await status()).result?.revision })
+    const transition = async (requestKey: string, mode: EditorMode, previousMode: EditorMode) => {
+      const args = await input(requestKey, mode)
+      const pending = await invoke(client, 'work_editor_mode_change', args)
+      expect(pending.state, pending.message).toBe('awaiting_author')
+      await confirm('确认切换编辑模式')
+      const completed = await waitForOperation(client, pending.operationId!, 'completed')
+      expect(completed.result).toMatchObject({ chapterId: chapter.chapterId, mode, previousMode, saved: true, windowLocal: true,
+        savedBeforeSwitch: expect.any(String), savedChapterRevision: expect.any(String) })
+      expect(completed.result?.savedBeforeSwitch).toBe(completed.result?.savedChapterRevision)
+      expect((await status()).result?.revision).toBe(completed.result?.revision)
+      return { args, completed }
+    }
+    expect((await invoke(client, 'work_editor_mode_change', await input('mode-already-active', 'richtext'))).state).toBe('invalid_input')
+    const attempt = await input('mode-cancelled', 'source')
+    expect((await invoke(client, 'work_editor_mode_change', { ...attempt, requestKey: 'mode-other-chapter', chapterId: other.chapterId })).state)
+      .toBe('not_available')
+    const cancelled = await invoke(client, 'work_editor_mode_change', attempt)
+    expect(cancelled.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+    const stale = await invoke(client, 'work_editor_mode_change', { ...attempt, requestKey: 'mode-moved-caret' })
+    expect(stale.state).toBe('awaiting_author')
+    await rich.evaluate(element => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.setTextSelection({ from: 2, to: 3 })
+    })
+    await confirm('确认切换编辑模式')
+    await waitForOperation(client, stale.operationId!, 'conflict')
+    await expect(controls.getByRole('button', { name: '富文本', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+    await rich.press('ControlOrMeta+End')
+    await page.keyboard.insertText('作者后来写下夜航。')
+    await expect(rich).toContainText('作者后来写下夜航。')
+    await expect.poll(async () => (await status()).result?.saved).toBe(false)
+    expect(await readHtml(chapter.chapterId)).toBe(initial)
+    await page.evaluate(async chapterId => {
+      const schemaModule = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaModule) as typeof import('../../src/lib/db/schema')
+      const failSave = (_changes: unknown, key: number) => {
+        if (key === chapterId) throw new DOMException('隔离的正文保存故障', 'QuotaExceededError')
+      }
+      db.chapters.hook('updating').subscribe(failSave)
+      Object.assign(window, { clearMcpModeSaveFault: () => db.chapters.hook('updating').unsubscribe(failSave) })
+    }, chapter.chapterId)
+    const failing = await invoke(client, 'work_editor_mode_change', await input('mode-native-write-failure', 'source'))
+    expect(failing.state).toBe('awaiting_author')
+    await expect(dialog.getByText('切换到 · Markdown 源码')).toBeVisible()
+    await confirm('确认切换编辑模式')
+    await waitForOperation(client, failing.operationId!, 'failed')
+    await expect(controls.getByRole('alert')).toBeVisible()
+    await expect(controls.getByRole('button', { name: '富文本', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(rich).toContainText('作者后来写下夜航。')
+    expect(await readHtml(chapter.chapterId)).toBe(initial)
+    await page.evaluate(() => (window as Window & { clearMcpModeSaveFault(): void }).clearMcpModeSaveFault())
+
+    const toSource = await transition('mode-save-and-open-source', 'source', 'richtext')
+    await expect(controls.getByRole('button', { name: 'Markdown 源码' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(markdown).toContainText('作者后来写下夜航。')
+    const savedRich = await readHtml(chapter.chapterId)
+    expect(savedRich).toContain('作者后来写下夜航。')
+
+    const whilePaste = await input('mode-pending-native-paste', 'preview')
+    await markdown.evaluate(element => {
+      const clipboard = new DataTransfer()
+      clipboard.setData('text/plain', '暂存原稿。'.repeat(2_100))
+      element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true, cancelable: true }))
+    })
+    const paste = page.getByRole('status', { name: '大段粘贴确认' })
+    await expect(paste).toBeVisible()
+    await expect(controls.getByRole('button', { name: '实时预览' })).toBeDisabled()
+    expect((await invoke(client, 'work_editor_mode_change', whilePaste)).state).toBe('conflict')
+    await paste.getByRole('button', { name: '取消粘贴' }).click()
+    expect(await readHtml(chapter.chapterId)).toBe(savedRich)
+
+    await markdown.press('ControlOrMeta+End')
+    await page.keyboard.insertText('码头来人了。')
+    await expect(markdown).toContainText('码头来人了。')
+    await expect.poll(async () => (await status()).result).toMatchObject({ saved: false, canUndo: true })
+    await transition('mode-source-to-preview', 'preview', 'source')
+    await expect(controls.getByRole('button', { name: '实时预览' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await readHtml(chapter.chapterId)).toContain('码头来人了。')
+    await page.evaluate(() => (window as Window & { resumeModeAutosave(): void }).resumeModeAutosave())
+    const undo = await invoke(client, 'work_editor_history', { requestKey: 'mode-shared-native-undo', chapterId: chapter.chapterId,
+      expectedEditorRevision: (await status()).result?.revision, action: 'undo' })
+    await confirm('撤销一步')
+    await waitForOperation(client, undo.operationId!, 'committed')
+    expect(await readHtml(chapter.chapterId)).toBe(savedRich)
+    await transition('mode-preview-to-richtext', 'richtext', 'preview')
+    await expect(rich).toContainText('作者后来写下夜航。')
+    expect((await status()).result).toMatchObject({ mode: 'richtext', canUndo: false })
+    expect(await readHtml(other.chapterId)).toBe(otherHtml)
+    await controls.getByRole('button', { name: '实时预览' }).click()
+    const protectedBlockEdit = page.getByRole('button', { name: '用富文本编辑', exact: true })
+    await expect(protectedBlockEdit).toBeVisible()
+    await protectedBlockEdit.click()
+    await expect.poll(async () => (await status()).result?.mode).toBe('richtext')
+    await expect(rich.locator('span', { hasText: '留下原稿。' })).toHaveCSS('color', 'rgb(154, 34, 68)')
+    expect(await readHtml(chapter.chapterId)).toBe(savedRich)
+
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'work_editor_mode_change', toSource.args)).toEqual(toSource.completed)
+    expect((await status()).state).toBe('not_available')
+    await expect(page).toHaveURL(/\/home\/settings/)
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权读取当前工作区')
+    expect((await client.listTools()).tools.map(tool => tool.name)).not.toContain('storyforge_work_editor_mode_change')
+    expect((await invoke(client, 'work_editor_mode_change', toSource.args)).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 test('MCP replaces only the approved live chapter selection through the native editors', async ({ page }) => {
   await openHome(page)
   const projectId = await page.evaluate(async () => {

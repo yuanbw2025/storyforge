@@ -4,7 +4,7 @@ import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { ChapterOpeningConflictV1, readChapterOpeningV1 } from '../chapters/opening'
 import { createPortableResourceUidV1 } from '../context-gateway/resource-uid'
-import { findMountedChapterEditor } from '../editor/mounted-chapter-editor'
+import { findMountedChapterEditor, type ChapterEditorSurfaceState } from '../editor/mounted-chapter-editor'
 import { readShortNovelProductionV1 } from '../short-novel/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -59,15 +59,19 @@ export function bindMcpChapterOpening(review: McpChapterOpeningReview): McpChapt
       : { kind: 'new', resourceUid: createPortableResourceUidV1('chapter') } }
 }
 
-export function isMcpChapterEditorMounted(owner: Owner, chapterId: number | undefined) {
+export function isMcpChapterEditorMounted(owner: Owner, chapterId: number | undefined, mode?: ChapterEditorSurfaceState['mode']) {
   const editor = findMountedChapterEditor(owner.scope)
-  return !!editor && editor.chapterId === chapterId && editor.read() != null
+  if (!editor || editor.chapterId !== chapterId) return false
+  const state = editor.read()
+  return state != null && (mode === undefined || state.mode === mode)
 }
 
-export async function waitForMcpChapterEditor(owner: Owner, chapterId: number | undefined, isCurrent: () => boolean) {
+export async function waitForMcpChapterEditor(
+  owner: Owner, chapterId: number | undefined, isCurrent: () => boolean, mode?: ChapterEditorSurfaceState['mode'],
+) {
   const until = performance.now() + 3_000
   while (isCurrent()) {
-    if (isMcpChapterEditorMounted(owner, chapterId)) return true
+    if (isMcpChapterEditorMounted(owner, chapterId, mode)) return true
     if (performance.now() >= until) break
     await new Promise(resolve => setTimeout(resolve, 50))
   }
