@@ -34,6 +34,18 @@ test('runtime instruction consumers run the shared English pipeline while unrela
   assert.ok(!unrelated.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'))
 })
 
+test('chat context readers check native requests and original-packet inspection while table edits use the resource contract', () => {
+  for (const name of ['context-format', 'context-selection', 'context-reader-version', 'context-inspector', 'coordinator-audience', 'coordinator-selection', 'coordinator-dialogue', 'history-selection', 'history-actor-context', 'history-coordinator-context', 'narrative-audience', 'narrative-situations', 'source-unit-runtime', 'runtime']) {
+    const result = plan([`src/lib/character-interaction/${name}.ts`], present)
+    assert.ok(result.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'), name)
+    assert.ok(result.units.includes('tests/regression/R-CHAT-03-context-inspector.test.ts'), name)
+    assert.ok(result.nodeTests.includes('scripts/i18n/chat-context-resources.test.mjs'), name)
+  }
+  const table = plan(['i18n/translations.json'], present)
+  assert.ok(table.nodeTests.includes('scripts/i18n/chat-context-resources.test.mjs'))
+  assert.ok(!table.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'))
+})
+
 test('known project errors keep the shared native domain adapter regression', () => {
   for (const file of ['src/i18n/project-copy-value.ts', 'src/i18n/domain-error.ts', 'src/i18n/comic-generation.ts', 'src/i18n/screenplay-generation.ts', 'src/i18n/motion-generation.ts', 'src/i18n/product-production.ts', 'src/i18n/author-save.ts', 'src/i18n/context-preview.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-project-error-domain.test.tsx'), file)

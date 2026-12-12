@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {parseChatFactDiscoveriesV1, applyChatFactDiscoveriesV1} from './narrative-discovery'
@@ -208,11 +209,11 @@ export function previewChatSituationV1(stateValue: CharacterInteractionRuntimeSt
 
 /** Coordinator-only material from this immutable product instance. Never use
  * this source for a role's expression; the role reader remains independently filtered. */
-export function chatSituationCoordinatorViewV1(state: CharacterInteractionRuntimeState) {
+export function chatSituationCoordinatorViewV1(state: CharacterInteractionRuntimeState, locale?: LangCode) {
   if (!state.chatNarrative || !state.activeScene) fail(new SfProjectCopyText("/source_cfd55126477062d3b53b10ff",'当前实例没有叙事情境'))
   return structuredClone({
     profiles: state.profiles, knowledge: state.knowledge, persona: state.chatNarrative.persona,
-    ...chatTurnAudienceGuidanceV1(state.chatNarrative.triggers[state.chatNarrative.triggers.length - 1]?.direction),
+    ...chatTurnAudienceGuidanceV1(state.chatNarrative.triggers[state.chatNarrative.triggers.length - 1]?.direction, locale),
     ...(state.chatNarrative.discoveryHistory ? {discoveryHistory: state.chatNarrative.discoveryHistory} : {}),
     ...(state.chatNarrative.inquiryHistory ? {inquiryHistory: state.chatNarrative.inquiryHistory} : {}),
     relationships: state.relationships,

@@ -63,11 +63,14 @@ export async function readChatActionChoiceEvidenceV1(input: {scope: WorkspaceSco
   const state = original.interaction, profile = state?.profiles.find(item => item.participantKey === participantKey)
   if (!state || !profile || await sha256Text(JSON.stringify(original)) !== boundary.stateHash
     || await hashCanonicalValue(interactionRetrievalView(state, participantKey)) !== boundary.visibilityHash) fail(new SfProjectCopyText("/source_608eb2d7d730d82690ba8ac9",'选择缺少原角色状态'))
-  const roleContext = buildInteractionContextWindow(state, participantKey, {retrievalVersion: chatActionContextVersionsV1(binding.promptVersion).retrievalVersion})
   const selected = await contextPacket(scope, snapshot, CHAT_ACTION_CHOICE_STEP_V1, participantKey)
   const expression = await contextPacket(scope, snapshot, expressionStep, participantKey)
+  const contextLocale = chatInstructionLocaleV1(selected.packet.instructionLocale)
+  if (contextLocale) await prepareProjectCopyLocale(contextLocale)
+  const roleContext = buildInteractionContextWindow(state, participantKey, {locale: contextLocale, retrievalVersion: chatActionContextVersionsV1(binding.promptVersion).retrievalVersion})
   const actorMessages: ChatMessage[] = selected.packet.actorMessages
-  if (selected.packet.text !== formatInteractionRuntimeContextV1(profile, roleContext)
+  if (selected.packet.instructionLocale !== expression.packet.instructionLocale
+    || selected.packet.text !== formatInteractionRuntimeContextV1(profile, roleContext, [], contextLocale)
     || selected.packet.text !== expression.packet.text
     || await hashCanonicalValue(selected.manifest.sources) !== await hashCanonicalValue(expression.manifest.sources)
     || !Array.isArray(actorMessages) || !matchesChatRuntimeObjectiveContextV1(actorMessages[1]?.content, snapshot.contract.objective, selected.packet.text)) fail(new SfProjectCopyText("/source_6dd4a3d58b3a4447bd5a580d",'选择未复用原角色输入'))

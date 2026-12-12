@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {chatTurnAudienceGuidanceV2} from './narrative-audience'
@@ -1135,7 +1136,7 @@ export interface InteractionContextWindow extends InteractionVisibilityView {
 export function buildInteractionContextWindow(
   state: CharacterInteractionRuntimeState,
   participantKey: string,
-  options: { maxCharacters?: number; maxRecentMessages?: number; retrievalVersion?: import('./context-selection').ChatRetrievalVersion } = {},
+  options: {locale?: LangCode;  maxCharacters?: number; maxRecentMessages?: number; retrievalVersion?: import('./context-selection').ChatRetrievalVersion } = {},
 ): InteractionContextWindow {
   if (state.chatNarrative && state.activeScene && state.chatNarrative.situation.sceneKey !== state.activeScene.sceneKey) {
     throw new SfProjectCopyError("/source_8f7e0ff3db2027e338aabb5d", '当前场景尚未衔接叙事情境，请完成情境切换后继续')
@@ -1151,11 +1152,11 @@ export function buildInteractionContextWindow(
     if ((options.retrievalVersion === 'chat-relevance-v12' || (options.retrievalVersion === 'chat-relevance-v13' || options.retrievalVersion === 'chat-relevance-v14')) && visible.chatNarrative) {
       visible.chatNarrative = {...visible.chatNarrative, ...chatTurnAudienceGuidanceV2(state.chatNarrative.triggers.slice(-1)[0]?.direction)}
     }
-    if (options.retrievalVersion === 'chat-relevance-v11' || options.retrievalVersion === 'chat-relevance-v12' || (options.retrievalVersion === 'chat-relevance-v13' || options.retrievalVersion === 'chat-relevance-v14')) return selectChatHistoryActorContextV1(state, visible, profile, {maxCharacters, maxRecentMessages, optionalMaxCharacters: 18_000, optionalMaxTokens: 6000, relationshipHistory: true, messageIdentities: true, ...((options.retrievalVersion === 'chat-relevance-v13' || options.retrievalVersion === 'chat-relevance-v14') ? {followupEvidence: true} : {}), ...(options.retrievalVersion === 'chat-relevance-v14' ? {recentDialogue: true} : {})})
-    if ((options.retrievalVersion ?? 'chat-relevance-v10') === 'chat-relevance-v10') return selectChatHistoryActorContextV1(state, visible, profile, {maxCharacters, maxRecentMessages, optionalMaxCharacters: 18_000, optionalMaxTokens: 6000, relationshipHistory: true})
-    if (options.retrievalVersion === 'chat-relevance-v9') return selectChatHistoryActorContextV1(state, visible, profile, {maxCharacters, maxRecentMessages, optionalMaxCharacters: 18_000, optionalMaxTokens: 6000})
-    if (options.retrievalVersion === 'chat-relevance-v8') return selectChatHistoryActorContextV1(state, visible, profile, {maxCharacters, maxRecentMessages})
-    return selectChatContextWindowV1(visible, profile, {maxCharacters, maxRecentMessages, retrievalVersion: options.retrievalVersion ?? 'chat-relevance-v10',
+    if (options.retrievalVersion === 'chat-relevance-v11' || options.retrievalVersion === 'chat-relevance-v12' || (options.retrievalVersion === 'chat-relevance-v13' || options.retrievalVersion === 'chat-relevance-v14')) return selectChatHistoryActorContextV1(state, visible, profile, {locale: options.locale, maxCharacters, maxRecentMessages, optionalMaxCharacters: 18_000, optionalMaxTokens: 6000, relationshipHistory: true, messageIdentities: true, ...((options.retrievalVersion === 'chat-relevance-v13' || options.retrievalVersion === 'chat-relevance-v14') ? {followupEvidence: true} : {}), ...(options.retrievalVersion === 'chat-relevance-v14' ? {recentDialogue: true} : {})})
+    if ((options.retrievalVersion ?? 'chat-relevance-v10') === 'chat-relevance-v10') return selectChatHistoryActorContextV1(state, visible, profile, {locale: options.locale, maxCharacters, maxRecentMessages, optionalMaxCharacters: 18_000, optionalMaxTokens: 6000, relationshipHistory: true})
+    if (options.retrievalVersion === 'chat-relevance-v9') return selectChatHistoryActorContextV1(state, visible, profile, {locale: options.locale, maxCharacters, maxRecentMessages, optionalMaxCharacters: 18_000, optionalMaxTokens: 6000})
+    if (options.retrievalVersion === 'chat-relevance-v8') return selectChatHistoryActorContextV1(state, visible, profile, {locale: options.locale, maxCharacters, maxRecentMessages})
+    return selectChatContextWindowV1(visible, profile, {locale: options.locale, maxCharacters, maxRecentMessages, retrievalVersion: options.retrievalVersion ?? 'chat-relevance-v10',
       requiredCommitmentKeys: requiredChatCommitmentKeysV1(state.chatNarrative!.situation.goals)})
   }
   const allMessages = visible.messages

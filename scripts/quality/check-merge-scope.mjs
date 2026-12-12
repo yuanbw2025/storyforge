@@ -264,6 +264,9 @@ export function plan(paths, exists = existsSync) {
     || ['src/i18n/chat-runtime-objective-frames.json', 'src/i18n/runtime-instructions.ts', 'scripts/i18n/project-chat-action-instructions.mjs'].includes(path))) {
     units.push('tests/regression/R-I18N-chat-runtime-instructions.test.ts')
   }
+  const chatContextCopy = paths.some(path => /^src\/lib\/character-interaction\/(?:context-(?:format|selection|reader-version|inspector)|coordinator-(?:audience|selection|dialogue)|history-(?:selection|actor-context|coordinator-context)|narrative-(?:audience|situations)|source-unit-runtime|runtime|harness|situation-harness|action-choice-(?:harness|evidence))\.ts$/.test(path) || path === 'src/lib/registry/context-sources.ts')
+  if (chatContextCopy) units.push('tests/regression/R-I18N-chat-runtime-instructions.test.ts', 'tests/regression/R-CHAT-03-context-inspector.test.ts')
+  if (chatContextCopy || paths.includes('i18n/translations.json')) nodeTests.add('scripts/i18n/chat-context-resources.test.mjs')
   if (sharedCaptionCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-shared-captions.test.ts', 'tests/regression/R-I18N-codex-fields.test.ts')
   if (skillCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-skill-copy.test.ts')
   if (presetCopy || nodeCatalogCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-preset-and-node-captions.test.ts')

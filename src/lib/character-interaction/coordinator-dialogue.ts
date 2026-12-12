@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState} from '../types'
 import {createContextTextScorerV1} from '../context-gateway/lexical-query'
@@ -6,6 +8,7 @@ import {isChatMessageRetrievableV1} from './narrative-retrieval'
 /** A versioned read projection. Full messages and canonical consequences remain
  * in the runtime; this is neither an archive nor a second source of truth. */
 export function planChatCoordinatorDialogueV1(state: CharacterInteractionRuntimeState, input: {
+  locale?: LangCode
   text: string
   deliveredMessageIds: readonly string[]
 }) {
@@ -62,5 +65,5 @@ export function planChatCoordinatorDialogueV1(state: CharacterInteractionRuntime
   return {eligible, required, optional,
     evidence: {version: 1 as const, totalMessageEntries: eligible.length, omittedMessageEntries: eligible.length - required.length,
       requiredMessages: required.map(m => ({messageId: m.messageId, reasons: reasons.get(m.messageId)!})),
-      note: '当前场景玩家原话、行动者实际读到的对话、待结算动作及候选消息引用完整保留；其余场景对话按候选和当前事项相关性选择。省略只影响本轮读取，不撤销已发生事实、约定、拒绝或发现条件；缺少必要证据时停止，不据省略认定不存在。'}}
+      note: formatProjectCopyText(input.locale, "/source_a5835b89646a824ee2cae3f1", '当前场景玩家原话、行动者实际读到的对话、待结算动作及候选消息引用完整保留；其余场景对话按候选和当前事项相关性选择。省略只影响本轮读取，不撤销已发生事实、约定、拒绝或发现条件；缺少必要证据时停止，不据省略认定不存在。')}}
 }

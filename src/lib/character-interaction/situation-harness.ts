@@ -115,7 +115,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
         situation ? 'chatSituationRuntime' : 'interactionRuntime', situation ? undefined : candidate.participantKey,
         situation ? undefined : (await readProductRuntimeState(input.productRuntimeSessionId)).interaction!)
       const sourceKeys = ['chatSituationRuntime', situation ? 'chatSituationCandidate' : 'chatActionCandidate']
-      const assembled = await assembleContext({projectId: input.scope.projectId, scope: input.scope,
+      const assembled = await assembleContext({locale: instructionLocale, projectId: input.scope.projectId, scope: input.scope,
         worldGroupId: snapshot.contract.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId,
         ...(situation ? {chatSituationCandidateRunId: snapshot.run.id} : {chatActionCandidateRunId: snapshot.run.id}), sourceKeys, ...(!(input.runReviewAI ?? input.runAI) && input.aiConfig ? {modelConfig: resolveRequestConfig(input.aiConfig, {category: `runtime.${reviewSkill}`}).config, provider: input.aiConfig.provider, model: input.aiConfig.model} : {}),
         inputBudgetMaxTokens: 24_000})
@@ -142,7 +142,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
           : situation ? (supportsChatDiscoveryEvidenceReviewerV1(reviewBinding.promptVersion) ? 'chat-situation-review-v9' : ['chat-situation-review-v7', 'chat-situation-review-v8', 'chat-situation-review-v9'].includes(reviewBinding.promptVersion) ? 'chat-situation-review-v8' : 'chat-situation-review-v7') : memoryReconciliation ? 'chat-action-review-v8' : 'chat-action-review-v7'})
       snapshot = await append(input.scope, snapshot, 'context.assembled', {stepId, attempt: 1, manifestHash: manifest.manifestHash})
       if (retrievalVersion === 'chat-relevance-v9' || retrievalVersion === 'chat-relevance-v10' || (retrievalVersion === 'chat-relevance-v11' || retrievalVersion === 'chat-relevance-v12' || retrievalVersion === 'chat-relevance-v13' || retrievalVersion === 'chat-relevance-v14')) {
-        const coordinatorSelection = await readChatCoordinatorSelectionEvidenceV1({projectId: input.scope.projectId, scope: input.scope,
+        const coordinatorSelection = await readChatCoordinatorSelectionEvidenceV1({locale: instructionLocale, projectId: input.scope.projectId, scope: input.scope,
           worldGroupId: snapshot.contract.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId,
           ...(situation ? {chatSituationCandidateRunId: snapshot.run.id} : {chatActionCandidateRunId: snapshot.run.id})}, assembled.text)
         if (!coordinatorSelection) fail(new SfProjectCopyText("/source_cc476159d4548d9aecb40049",'协调历史选择证据缺失'))

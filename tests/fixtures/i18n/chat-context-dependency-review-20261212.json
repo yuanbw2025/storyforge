@@ -1,0 +1,1343 @@
+{
+  "schema": "storyforge.i18n.chat-context-dependency-review.v1",
+  "baseCommit": "358233001c91faa6ba4d2de265c0a1d295db64be",
+  "scope": "Only fixed context presentation, language-aware measurement of that same rendering, and retained request-locale metadata changed; all other named function and constant declarations are exact original bytes.",
+  "entries": [
+    {
+      "path": "src/lib/character-interaction/narrative-audience.ts",
+      "beforeSourceHash": "4d68f557c99baa5ccfff78ae084b9a008a6a24020e56ccdef71b2551b6a027f1",
+      "afterSourceHash": "e99494e96d526b98b2136b41f2e6fa43d61e3d839c7e5e49ceb43f2f32242e37",
+      "modifiedFunctions": [
+        "chatTurnAudienceGuidanceV1",
+        "chatTurnAudienceGuidanceV2"
+      ],
+      "newFunctions": [
+        "chatAudienceBoundaryForModelV1"
+      ],
+      "unchangedFunctionScopes": [
+        {
+          "name": "resolveChatTurnAudienceV1",
+          "sha256": "f54d7641444a477e0c8f603aa19d6ce80f00c66bdcf7b14b7436726f36ab4780"
+        },
+        {
+          "name": "chatTurnAudienceBoundaryV1",
+          "sha256": "87d66bcdec64a54601cf98b4e1aa6302557d65134e903050943a285dcc59e3f3"
+        },
+        {
+          "name": "assertChatTurnAudienceV1",
+          "sha256": "b97a86e4e45d00bfa356278a777d13b11ca4658b8ee368c6a5fadb4a21085c26"
+        },
+        {
+          "name": "chatTurnHasPrivateSceneBoundaryV1",
+          "sha256": "d4277af3f570f790acafa41fdcde7c10e38158a93a9e6f1564cc7677bc21b050"
+        }
+      ],
+      "unchangedVariables": []
+    },
+    {
+      "path": "src/lib/character-interaction/coordinator-audience.ts",
+      "beforeSourceHash": "664c855408f5ba0e83907f27db88ccc6a0b4ce1192c7404780400f533e8749b3",
+      "afterSourceHash": "aae32ab7437f8c5c1467bccbbf66f2988aecd78f3cc5ae5206347e437d648030",
+      "modifiedFunctions": [
+        "chatCoordinatorScenePersonGuidanceV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "chatCoordinatorAudienceVersionV1",
+          "sha256": "49ec21732448400e45ff9f6bd3801b3d634286597aa329c26aec8d5135c42813"
+        }
+      ],
+      "unchangedVariables": []
+    },
+    {
+      "path": "src/lib/character-interaction/source-unit-runtime.ts",
+      "beforeSourceHash": "1a80abc801bc09f7795690d46f92743cc2eaca7c2b76a0e1c2f24b74c0cf3fe4",
+      "afterSourceHash": "1d033d0ee950c8856bcc0d15c35f72671b235a2dcf46208a31561c1787fad51b",
+      "modifiedFunctions": [
+        "chatSourceUnitConstraintsV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "compileChatSourceUnitKnowledgeV1",
+          "sha256": "695926ad0f075bb65f6a1dbefc681da4817165c50633d575530c98baec0afbf0"
+        },
+        {
+          "name": "validateFrozenChatSourceUnitsV1",
+          "sha256": "a379ebb2f643845d4e81e652ad87a79004b8221ad42e1fe0b628169e55ad1679"
+        }
+      ],
+      "unchangedVariables": []
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-situations.ts",
+      "beforeSourceHash": "3a741e7172b2d67cdb9598f8849a7de7b02f4aed703c13b8aaebce134cd5cf02",
+      "afterSourceHash": "14935c7c9a817b47fa2422234187edbe3d4c8686e44debb1616d751506d972be",
+      "modifiedFunctions": [
+        "chatSituationCoordinatorViewV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "fail",
+          "sha256": "8659ac8665190ac8e9abea14e7698f37899716d310ca977f05e2dbaad8157500"
+        },
+        {
+          "name": "object",
+          "sha256": "a70ae0c32fa1cde94812876bb1c7ca2cb2a546b09670e852528d6088a4151cf4"
+        },
+        {
+          "name": "text",
+          "sha256": "e74370bdaca1cb97d89c44974983a09843036d6f696d396e5c96c67e5f409814"
+        },
+        {
+          "name": "key",
+          "sha256": "50665781c4842c59b101535a9c39dcadca15f972eef751ffc4c586469d53ef92"
+        },
+        {
+          "name": "list",
+          "sha256": "aaa4e7fe14c95b870e82aed80eb0030e9a5516f62d1e45cc5962c0d1032f9499"
+        },
+        {
+          "name": "keys",
+          "sha256": "daf6953b05bf71849f92b466cd37eab2d5f0a3650a0b263e8b117dccd9f57793"
+        },
+        {
+          "name": "parseChatSituationDraftV1",
+          "sha256": "4da3ecd00675228e80242f9f359d2546ee677f21fff8f1c8e4d2e716e4e6d5bb"
+        },
+        {
+          "name": "parseChatSituationReviewV1",
+          "sha256": "653dc95a93d088889fb2c075e24dfd76e2bfce1ab405d260ab1e9f3bb3bde2f1"
+        },
+        {
+          "name": "isChatSituationPreparedV1",
+          "sha256": "f6231f9c0b06bb527e76305262f31fde5135a077bf3d05f062a7fa350033b0b1"
+        },
+        {
+          "name": "applyChatSituationV1",
+          "sha256": "d7e17246a9137c84feaf15d9dfade3b2d8ee3fb2f48592fc816686bbe05cd8c3"
+        },
+        {
+          "name": "previewChatSituationV1",
+          "sha256": "a1bd61105bc4e2f0ab8f29f4f3c8951e26ce926909fa9e2157b2f66f8e03e038"
+        }
+      ],
+      "unchangedVariables": []
+    },
+    {
+      "path": "src/lib/character-interaction/history-selection.ts",
+      "beforeSourceHash": "48bc602e3d1ae3eb1ce75a50c7025b0c9d48606ed73e30010c04b669cf478aa2",
+      "afterSourceHash": "cb09f029ea67db81db317111a252a27559fa14a1be25a5c21d4de05bf9d88bbc",
+      "modifiedFunctions": [],
+      "newFunctions": [
+        "chatHistoryPolicyTextV1",
+        "chatHistoryPolicyForModelV1"
+      ],
+      "unchangedFunctionScopes": [
+        {
+          "name": "createChatHistoryPlanV1",
+          "sha256": "f05d7b982758ffae530c06fe039ecbae3f8272d4ed15b1c8a9bbc54b107c0448"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "chatHistoryIdV1",
+          "sha256": "11a2eea316ce5ceca197eda9b1547089c2a462976df708d5345b7772b92d19a0"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/context-format.ts",
+      "beforeSourceHash": "a8c8244879c9c83c49d491313637d212ca6521a4de6ef06003035df4b746f8c5",
+      "afterSourceHash": "42652b5d0ffd931e3073775cea2fa64f0f8aeaf546f89fa0a3136807c4b98813",
+      "modifiedFunctions": [
+        "formatInteractionRuntimeContextV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [],
+      "unchangedVariables": []
+    },
+    {
+      "path": "src/lib/character-interaction/coordinator-selection.ts",
+      "beforeSourceHash": "508ed0075c83923626d92ab03366ceed680d4f1824d1f85ad44660ec2a0ee862",
+      "afterSourceHash": "056e1b6f0401dc7629d7f99bd50b0bcae5f28591b2d5f5de35606497764352a9",
+      "modifiedFunctions": [
+        "selectChatCoordinatorContextV1"
+      ],
+      "newFunctions": [
+        "header"
+      ],
+      "unchangedFunctionScopes": [
+        {
+          "name": "projectChatCoordinatorContextV1",
+          "sha256": "227ad99646960996a66c7ee64921f6f61667fd18eae35ef962882c53195a0941"
+        }
+      ],
+      "unchangedVariables": []
+    },
+    {
+      "path": "src/lib/character-interaction/history-coordinator-context.ts",
+      "beforeSourceHash": "b5e774bb792779424b39336d718027b15ea9383e591a5a18907f9cba6c334828",
+      "afterSourceHash": "aad371c81a6603ed23c6b5293522b1e79d1d411e366480f59cbe66160be2f942",
+      "modifiedFunctions": [
+        "buildChatHistoryCoordinatorProjectionV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "selectChatHistoryCoordinatorContextV1",
+          "sha256": "e2cd00f1964f10effad750e6dd8f0ca35ac86a8eb52ad548f9ab67b7aac67e82"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "projectionCache",
+          "sha256": "6971069fd8654289b1fc89f7fdb187f2ff621ede852bd1c49565ce23402678ed"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/context-selection.ts",
+      "beforeSourceHash": "eab75907a060d913dfc04d6e8c763d30f0a5bf219f3d0c2f4e5f5e7c2f466390",
+      "afterSourceHash": "7048840e1a20d534253395921d0531086a0c0aa3aebc8cac40abaa1e35a9206e",
+      "modifiedFunctions": [
+        "selectChatContextWindowV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "chatActionContextVersionsV1",
+          "sha256": "d0cffd403477aeb0587de1caa001677e81621c123f8f9b0046f0723f07ef53ae"
+        },
+        {
+          "name": "usesChatActionBoundContextV1",
+          "sha256": "3a2b85a49419b4a028d892e144f006af9960b2313687591710fb7e04e32c5525"
+        },
+        {
+          "name": "supportsChatCorrectionContextV1",
+          "sha256": "b3efe664f2ffaeb5a9748764c8c62074428f6d50139439d87cce0900c5577173"
+        },
+        {
+          "name": "chatRetrievalVersionForReader",
+          "sha256": "6534dd016e2b833ddeb3f39c4f587b0538e553bfb68d5c249aaf55232e8184c6"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V1",
+          "sha256": "0e8179a69767178f47d252df943c801abeb26d8ce80e2594af926e5b6cf7570a"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V2",
+          "sha256": "4461e682158c6ff8053003545f0a59b6bd413065bd049bb318612c5574ed9fc4"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V3",
+          "sha256": "d7dabb3b3bbfdc5859c64e2cc452712eeddaf16c08de096021ab440e6c2ea231"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V4",
+          "sha256": "2abdc049bf731511f1d39583c6a2977d62a25fb179f8e22c2693847cad625fca"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V5",
+          "sha256": "4f74681ec5821ccf0ab7731da96049b9033ad5467061cf0b9aeb8585193dd080"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V6",
+          "sha256": "15d2fcb6e530e467428490caa520494112e023f3f74fc839a6b77ad978f78b48"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V7",
+          "sha256": "0699eeceae2c2b74480a5eec571f4021b8a5a493215c80b2c756cf6fe249433f"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V8",
+          "sha256": "23eed0fbbfef1a8509f8b34aeec77fc575219cd797b8e97ff1a51f67b5f3de9e"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V9",
+          "sha256": "d9db864067136e37f78354e93be6b7ff1cb677eeb6568b518b02154ec70cbcd7"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V10",
+          "sha256": "7b5e46fcec32624fb6f781ae7577e0db3d65738cd1ffade09aa84176b76b9b97"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V11",
+          "sha256": "2657d97ae4f5d687e6aa3253e9d74c1d7ecfbad45ee8b4dd637510eea6a17f86"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V12",
+          "sha256": "f04f3c7c60260053730a89ee668413f7d17a8aab2181d1f7598df691ff0d0556"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V13",
+          "sha256": "7e1180b976bdb209f4c658e6da70b13c6e07d938fe9dd6b9ea643537f7c94d0d"
+        },
+        {
+          "name": "CHAT_CONTEXT_READER_VERSION_V14",
+          "sha256": "3c7bf6930aab743adfa54e1ef7ae5f89beed2b7a4a1f0ac0ee346e1c7645a85b"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/history-actor-context.ts",
+      "beforeSourceHash": "ad01898b11b8acd19e08d0ca7c094406c3d14a193b909456e051dbfbf5ef7455",
+      "afterSourceHash": "ee8beced90e220787ce78b5f67fadfd7a738d89d4611a38dec236081cf46c674",
+      "modifiedFunctions": [
+        "selectChatHistoryActorContextV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [],
+      "unchangedVariables": [
+        {
+          "name": "projectionCache",
+          "sha256": "6357cc16021f0ed2a5b8a33eb9a1deeacb5a644e1cc789fc91f7f8b2ee47a67c"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/runtime.ts",
+      "beforeSourceHash": "5eb6567f92f3b2947d4724a1ced4ebf43a1da786a46e60f3d9ddf34df9b0c05a",
+      "afterSourceHash": "101d8a43902e74dec6b949bf8aa3acd29ae1420b8adfbd69bd3a748d63ba69e9",
+      "modifiedFunctions": [
+        "buildInteractionContextWindow"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "isObject",
+          "sha256": "dd3b936feec3c0918e74767a3e5a741c323650fe994980b4038d2a8b4410bc17"
+        },
+        {
+          "name": "text",
+          "sha256": "b622b99c7f29cb8e4343121fc587246af71303b4d6dd3994f7d00f7cf3505011"
+        },
+        {
+          "name": "nullableText",
+          "sha256": "409e2e97221c740f7f16971e7785ea42fc8d0edf896bf572d919d7057f78d8fe"
+        },
+        {
+          "name": "integer",
+          "sha256": "ebe0cca205361f4e5c08a3aed1db6ba8d5284d26bb63e3dc85812dea81b38408"
+        },
+        {
+          "name": "finite",
+          "sha256": "6358cd3e8b7f7a26e2e1b2f36eef05909c147284aebba95ffbfce42b43f5f735"
+        },
+        {
+          "name": "strings",
+          "sha256": "3d419a8e750cd6336dd044c576a6b025e5b29a77d9ee2ce388c84341fd448fb9"
+        },
+        {
+          "name": "optionalStrings",
+          "sha256": "be4936a3e268c2510cc7f160028cfa1728e1fb6d9286a3dd61650b851429bb88"
+        },
+        {
+          "name": "assertUnique",
+          "sha256": "a8e0cb3101f62c5337b71a7f4d7e80b2259b6069e06c21267afc7160329b7f70"
+        },
+        {
+          "name": "profile",
+          "sha256": "c2ca022d01e387386f2b68ed163f73767ad8d4338400aa0a9e0582341748e291"
+        },
+        {
+          "name": "relationshipRule",
+          "sha256": "4f4d7215169402f580a7ec4834965744ad0e0ccc0092b4cab50f8c90d7273b08"
+        },
+        {
+          "name": "sceneTemplate",
+          "sha256": "d61718cb25134a8cb9fa1066d554dac16715c420e5c1c70bbdd6a7cb011aecd2"
+        },
+        {
+          "name": "scene",
+          "sha256": "f340424aaae758a98d22f2bd065dc91791765cf7899cef387f56e01ef397fff7"
+        },
+        {
+          "name": "message",
+          "sha256": "ba23e7766fd24f29f36211c927bb5343df8b357b28acfa9020dab8489c46dfbb"
+        },
+        {
+          "name": "knowledge",
+          "sha256": "c8f1100371690fa624152a229f7969bfd0f7a6063ee8dc5905e9c3002a6fd84c"
+        },
+        {
+          "name": "memory",
+          "sha256": "f5a944620ae2044d397a81221749c3f4dafff06b7b7c44d768b445d0ed3bcfa2"
+        },
+        {
+          "name": "relationship",
+          "sha256": "c45f778a25efa3bf5b6dfa222975b5bcf8f959c7eba1e023191a3d367ade0f0a"
+        },
+        {
+          "name": "relationshipChange",
+          "sha256": "712f864a0c7297da7e8c22478a90866b519e03a57cf6f05529b37594bf9fc89d"
+        },
+        {
+          "name": "thread",
+          "sha256": "64c67a02091c4499e5a163fd0492cac778389be166ac86a75869bd20cbd39869"
+        },
+        {
+          "name": "parseFrozenChatSourceV1",
+          "sha256": "30adaf19bb49fcbc6b2115f68f2b0e6c9703232e1738761a6d8a14f03a8d4ab5"
+        },
+        {
+          "name": "chatRelationSubjects",
+          "sha256": "49a49ec0c9a3b8d65e4615fbc0d93ac637cbd648b36074782a59d2662f0e32de"
+        },
+        {
+          "name": "formatChatSourceKnowledge",
+          "sha256": "0e6279540e2fa42b189ff84121388f127a9938be06779e8fa9bbeacd687d1d47"
+        },
+        {
+          "name": "createInitialInteractionState",
+          "sha256": "a63876cdf3634bd226add70648020fd17cb420ca53fe4a9139afc0b0adaae353"
+        },
+        {
+          "name": "parseInteractionState",
+          "sha256": "eafb1ec6e1db36cf27a2de6e42040990448febd82a1ca51ec0c275a360385ca5"
+        },
+        {
+          "name": "relationshipKey",
+          "sha256": "9100afeebb994c7fdbd9b7f83d64cbc8a6efe518cc8d26178bc37bde0e45ea23"
+        },
+        {
+          "name": "payload",
+          "sha256": "4b81423fd1af2894f8490cc2759552ab56676a8867082e4b7efb696b50d2bf98"
+        },
+        {
+          "name": "verifyEnvelope",
+          "sha256": "d6a6a866b10272dfa29fb2cd018eb8b9e643e77c7ca735e7adbd68ea320b98b1"
+        },
+        {
+          "name": "requireInteraction",
+          "sha256": "fe61a7f64879f67328a0df9cde1d799fa690ca7b520dca980e0a5f6f5c30503d"
+        },
+        {
+          "name": "requireScene",
+          "sha256": "2513e96ef9a836789c5a050229f8adbf48d4e64b425ed05c9ad94c4e156ed2f5"
+        },
+        {
+          "name": "requireParticipant",
+          "sha256": "dafb8c56ed1b144168ac22903b140944b74c7828254a4ed882435cba59ce0e8e"
+        },
+        {
+          "name": "requireEvidence",
+          "sha256": "a602b7ebe808a0d42bdc4ce7e299675756c5d7181dc308535f572927d7a5b6d0"
+        },
+        {
+          "name": "parseAudience",
+          "sha256": "d6249ef34709aea5268727cb1965f71adaad769a7b6a3aed476dae3a62d3ed8f"
+        },
+        {
+          "name": "playerMessageAudience",
+          "sha256": "af4fd34e438bfa32789958acfcf03182dd0b8c99c10fdf1ae254bfecb9dacf71"
+        },
+        {
+          "name": "applyKnowledgeDisclosure",
+          "sha256": "2376814cbc667ab988a7a1d395fbdc93ad3ed103c16207a7b19ae97cbe542afa"
+        },
+        {
+          "name": "applyInteractionEvent",
+          "sha256": "2e334057833a980c4f149d30f66dc816517fdcf994c9426f855a79542e850d24"
+        },
+        {
+          "name": "interactionVisibilityView",
+          "sha256": "63274acbf42965641cd559d76c137533ff44c612c7437ae6c92952b6da611990"
+        },
+        {
+          "name": "interactionRetrievalView",
+          "sha256": "29c7bbc0187c09c734cca90568850ffbae9c49a46d3ebfcf334e1e1bc77b59bc"
+        },
+        {
+          "name": "rebaseInteractionStateForBranch",
+          "sha256": "3626c643b8638decd78db97d9d1d37589d1b205f6fef2e1ec97409e596161dfe"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "MEMORY_KINDS",
+          "sha256": "b9f055d5e6fbf225c5519fdb5d67bbedd08eec1129c9dd6e803620e81482d8bc"
+        },
+        {
+          "name": "MEMORY_STATUSES",
+          "sha256": "3ddae55cc95ac59be24949d92def743c1c2a5724eb237323f9d2910050d3e685"
+        },
+        {
+          "name": "KNOWLEDGE_STATUSES",
+          "sha256": "c893b9c8b5ee13fafec2881dd973321aea58fb5c880031baa4c90a457f4ccbb4"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/registry/context-sources.ts",
+      "beforeSourceHash": "53571e8ad6fdf417d7cb128e3e972e6e2507119fe0116cefc2e0c57201b81935",
+      "afterSourceHash": "7bcdb3d9247944b511681afd9e6228df7d33c223b4e5aaf0b133bac64661e805",
+      "modifiedFunctions": [
+        "readChatSituationRuntimeProjection",
+        "readInteractionRuntimeContext"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "loadAdaptationSourceReader",
+          "sha256": "c8c46b57a33985ca41784e7f7cb9427326f8ee9ec6a246fc7c0d0b776e1e1550"
+        },
+        {
+          "name": "verifyPlayableRuntimeSession",
+          "sha256": "4c65eed6962bf110da258567a79911b55371e56129b144933431de26701e8ea6"
+        },
+        {
+          "name": "ttrpgCommonIdentityProvider",
+          "sha256": "75a55e8ec9a1d4ff75b665ae010fb4b404b48c671322be02b521745770daf51c"
+        },
+        {
+          "name": "ttrpgLearnedIdentityProvider",
+          "sha256": "1ae92b3660b3da22ad19ebde80a79723cdfdf6e13cd0214dd7cad28d8a586bf1"
+        },
+        {
+          "name": "ttrpgOpenProvider",
+          "sha256": "e40327447a74b22316220182a8b50beab4d5a0243ee3c139a3bea1976b3f3160"
+        },
+        {
+          "name": "ttrpgOpenGuidanceProvider",
+          "sha256": "039862368e331fad01ba54d7523c158bc0626ba78bb5f371511955db5df9eedb"
+        },
+        {
+          "name": "ttrpgOpenMemoryProvider",
+          "sha256": "75ea3e834bfab47e25f528ee8bfb7ab0a8983996b0bf347b493affcf46f70ab3"
+        },
+        {
+          "name": "ttrpgOpenBriefProvider",
+          "sha256": "c1024c5c43514ce4c19d64848e8a08f6f96db55d8edc04526415b7b48a87afa5"
+        },
+        {
+          "name": "ttrpgOpenSituationProvider",
+          "sha256": "4d8e33e2c840a2b87cd72fdb200144cc2055a850892e545724fb4882123ee818"
+        },
+        {
+          "name": "ttrpgOpenPublicSituationProvider",
+          "sha256": "0291cb3a5280302e1e0c112abb437f15be9279d9aee8b1676303850e8257b68a"
+        },
+        {
+          "name": "ttrpgOpenCommonOracleProvider",
+          "sha256": "e9c35961c192a833b78bff03a826b4ab807c6ac45bdcd36aa1efdf81f667db05"
+        },
+        {
+          "name": "ttrpgOpenEntityProvider",
+          "sha256": "8b34aa1af9cd48f50091f268420cd03fc696fc0cf864b955825c5c5877c81fcd"
+        },
+        {
+          "name": "readProductProductionBriefContext",
+          "sha256": "75bd4a3e6ad65bcd6cad9f2da04b3df0467eae96c7cc1352be41aef187ad043b"
+        },
+        {
+          "name": "ttrpgOpenProductionTaskProjectionEnabledV3",
+          "sha256": "19081f93ad8f48c81dd909d576b4aa942398b8aeb623d3b054cdf059be04e31b"
+        },
+        {
+          "name": "readTtrpgOpenProductionTaskBriefContextV3",
+          "sha256": "814962c33ef3416d97913d6c1f08501a13bfea364ac00b1f040639570147554d"
+        },
+        {
+          "name": "readTtrpgOpenProductionMediaInputsV3",
+          "sha256": "1478686c22b4ab2c3c17ef8aaeb22972980fd6f0798082b9f11114d4e83c7baf"
+        },
+        {
+          "name": "readProductProductionArtifactInputs",
+          "sha256": "e8c824d4b81d3a6bb650e9a71b7d4fd3ebb914fcb8fe767b7e82bb707bf5e279"
+        },
+        {
+          "name": "readTextAdventureSceneScriptInputsV1",
+          "sha256": "af4240f00777563743a5eeded281c61f4691f0be46a9f8980b6b2ff9b9c7674a"
+        },
+        {
+          "name": "readTextAdventureDialogueInputsV1",
+          "sha256": "377853c8667e8e90bf53ddce4bd604224ddb8d94bb8138d6029cecbff884f992"
+        },
+        {
+          "name": "readTextAdventureVisualQualityInputsV1",
+          "sha256": "066e3d2379e04ca899f44d7d30fb3669c5d2eee525202a4bd6e739d1c8cf921f"
+        },
+        {
+          "name": "readTextAdventureVisualDirectionInputsV1",
+          "sha256": "b0720d29e688226aa5e672228f1f1d0aa9e140fd109068904490872d9d99d281"
+        },
+        {
+          "name": "readTextAdventureQualityInputsV1",
+          "sha256": "79468fbf855958101d0ea48673a938f4367262116c0c37a682bd0b45f1f27054"
+        },
+        {
+          "name": "readTextAdventurePlaytestInputsV1",
+          "sha256": "fcc1300c50a2c76c2bd390acf4259c2e75dd8020ee52cf0777de66fef0d607b2"
+        },
+        {
+          "name": "readTextAdventureRepairFeedbackV1",
+          "sha256": "f9433e0c912490705f1127d0d4375b54abc9a5185eaddc6f14a23548b37509a4"
+        },
+        {
+          "name": "readProductProductionQualityFeedback",
+          "sha256": "d5d90b1f913794508623e601bd05da2fdcb147d32f6506f7f4133a2eb1b6e063"
+        },
+        {
+          "name": "readProductProductionRepairFeedback",
+          "sha256": "6563612f5a86fb33e8243902e20a3ae8ab8a1d8da2566fde48f805849fd1e130"
+        },
+        {
+          "name": "readProductProductionEvolutionBase",
+          "sha256": "d59f0d49e4260c8b06d9c9b7ba997a50f98f0cac3284621c140718dc931f1493"
+        },
+        {
+          "name": "readShortNovelProductionContext",
+          "sha256": "b3800b8cc84897b1f72f601ea2f2cb285bcdad5626766dc28efc779fdf4cab91"
+        },
+        {
+          "name": "readShortNovelManuscriptContext",
+          "sha256": "2b5fc29225d745616f4a2c098192f789be8bb710941d659afd1412d0f2720926"
+        },
+        {
+          "name": "readTextOpenWorldSourcePinContextV1",
+          "sha256": "749959907f10f9b64e7d94c9bc87f8189cbbc195ce2be0a107eba59b4512773b"
+        },
+        {
+          "name": "readTextOpenWorldCreatorEditTargetContextV1",
+          "sha256": "38052e8049cfe9ed62031cc27f03cf13dd8cb42db32089bab15c6e0e8a731996"
+        },
+        {
+          "name": "readTextOpenWorldExperienceInputContextV1",
+          "sha256": "63fbca0a9ccadeba809773bff643e5c35a264c538b8560bc0a64884392517385"
+        },
+        {
+          "name": "readTextOpenWorldGameplayRulesetInputContextV1",
+          "sha256": "d3df086572c4e9a01d0029101e3b074bae3bb617b1af8556e9f385199d6ec105"
+        },
+        {
+          "name": "readTextOpenWorldPlayerBuildInputContextV1",
+          "sha256": "84e51cedfe1dc45973add2676fa677be968d096678842d1cfa47478c793926be"
+        },
+        {
+          "name": "readTextOpenWorldStoryArchitectureInputContextV1",
+          "sha256": "c5ad56949d7763a4afd72ed9f27a9eed004d668a5cd1e9649efc791f0101fb8f"
+        },
+        {
+          "name": "readTextOpenWorldRegionSkeletonInputContextV1",
+          "sha256": "24a3ae376f9dac577fc767239f4e3819557af59817a54e5fccd640d923407f3b"
+        },
+        {
+          "name": "readTextOpenWorldMainlineInputContextV1",
+          "sha256": "1a80d075f284cb623243d7574795af531267731ac7572981f7e6fb0a076bccb8"
+        },
+        {
+          "name": "readTextOpenWorldSignificantThreadsInputContextV1",
+          "sha256": "3b5e6eb40205fb38cab369a184fdb637f58902bb918ec32f3b63944a819d1940"
+        },
+        {
+          "name": "readTextOpenWorldRegionNarrativePacksInputContextV1",
+          "sha256": "efc3de3ecc48477eada7fd52211c21517af24f1d97c7b9232280441159aad607"
+        },
+        {
+          "name": "readTextOpenWorldQuestSkeletonsInputContextV1",
+          "sha256": "dd26655aea814e1f4aae1051710dac0da687386e18e9f25b333471d14f81326d"
+        },
+        {
+          "name": "readTextOpenWorldProgressionCatalogsInputContextV1",
+          "sha256": "30148d1980148b5db80ab0968b252779461be517e085ebc17a8f3cbfef3d1d42"
+        },
+        {
+          "name": "readTextOpenWorldEncounterCatalogInputContextV1",
+          "sha256": "bfc9070c8b694395cd91b79bc43583e370176bbf2cef9c60c551aecc30282bcd"
+        },
+        {
+          "name": "readTextOpenWorldItemRewardCatalogInputContextV1",
+          "sha256": "2127f384029e80d26d88c9c91d57d25985cfbc1d3572e5916d0aba77ec7f3d37"
+        },
+        {
+          "name": "readTextOpenWorldCraftingEconomyInputContextV1",
+          "sha256": "f8aa377cd9fb3a652e4de780e179bf44b60203340dbd07a5a979869db2638ddc"
+        },
+        {
+          "name": "readTextOpenWorldNpcRuntimeInputContextV1",
+          "sha256": "d49e5bbccaa7be5f09b33ad6aa9a9510be804988668d560faa9e43aa7002420b"
+        },
+        {
+          "name": "readTextOpenWorldMapInteractionInputContextV1",
+          "sha256": "23880d43862ac3528ef5469da595d2b91e37ac7a540162f6e4e6b0a31769bf99"
+        },
+        {
+          "name": "readTextOpenWorldQuestFinalizeInputContextV1",
+          "sha256": "467fc3724e6d41373b52c75c7b1b57a3f8bd7e09cadb1f11e60266a54aecd42e"
+        },
+        {
+          "name": "readTextOpenWorldSceneScriptsInputContextV1",
+          "sha256": "15b2068868d4abbc7b143c5f1894114615b6bd7a51b7e85eef7730cf89582fe5"
+        },
+        {
+          "name": "readTextOpenWorldPresentationProfileInputContextV1",
+          "sha256": "b7c7b69175c6eebc0590c799eef0244be85442bd4c986184abc8bb0146786ce8"
+        },
+        {
+          "name": "readTextOpenWorldSystemFinalizeInputContextV1",
+          "sha256": "859d9228f393b43d8465584ffef32cc2f1cdcccb0903fe435447429e5b052fb7"
+        },
+        {
+          "name": "readTextOpenWorldBalanceReviewInputContextV1",
+          "sha256": "8cae7d68db916c8df0f90fae698b572c94a6b3e77194873b1e3e75377651351f"
+        },
+        {
+          "name": "readTextOpenWorldSemanticReviewInputContextV1",
+          "sha256": "24c1566a8bb4e4c26d295404c0a954b74bb88ed311f0b0c6d0b77e8f68d0a45f"
+        },
+        {
+          "name": "readTtrpgGmRuntimeContextV1",
+          "sha256": "0ee9794b14b7262b18d530d80ddc7cc922373de38b58b41a8be881222dc4e5a3"
+        },
+        {
+          "name": "readTtrpgPlayerRuntimeContextV1",
+          "sha256": "e65939922d2bc2811fcf24470207c52f697fb5ced778e884d0721877929ee6bc"
+        },
+        {
+          "name": "requireTargetAdaptation",
+          "sha256": "1b1de883d679d49773d34795eac78c45b706b0dc0dab46ce1ee685a3ac57b868"
+        },
+        {
+          "name": "readAdaptationSourceManifestContext",
+          "sha256": "32fb0c6bdd69a1af06794a52fcc73d89e092d933b7b382e721d359a80186b198"
+        },
+        {
+          "name": "readAdaptationSourceContentContext",
+          "sha256": "9e4ab1760700e09e1caf617f71165348de63b27f7d0cc04211c31f92e9756fb8"
+        },
+        {
+          "name": "readAdaptationBriefContext",
+          "sha256": "074675dba4ab155918f9996dfb4c77dda9dc718b74479c3212f8f04a72ba3e73"
+        },
+        {
+          "name": "readAdaptationPlanContext",
+          "sha256": "cf7e2ba0023b1df4da8277c56ed6d29dd5b9e9d8b42309c7a47ba3cc8ecb0d90"
+        },
+        {
+          "name": "readAdaptationSourceFactsContext",
+          "sha256": "b1f6397b8dd3a6ebb8c7dfc7800d628b020e5250cf2925c52e041d0d397b718b"
+        },
+        {
+          "name": "readAdaptationDecisionsContext",
+          "sha256": "95498c7b9462ba7d2762ecfbb67d43e746c1bac002da8e098cfeee75e9e63438"
+        },
+        {
+          "name": "readScreenplayCurrentScenesContext",
+          "sha256": "03298f7bc8a6082adf3034b3cab7f6519fa3014b76f84077447c1fbe0e523ef2"
+        },
+        {
+          "name": "readScreenplayBeatsContext",
+          "sha256": "0229e77871e21fb0511a6563cd011bd4222d44bf6c583fca676521f3f65d4799"
+        },
+        {
+          "name": "readScreenplaySceneCardsContext",
+          "sha256": "9ec77c9d209a32d60bc853bc5ea88a184ee9bed11d60f8e964514f30480da3da"
+        },
+        {
+          "name": "readScreenplayReviewIssuesContext",
+          "sha256": "9a7021022527b3e3c11a89f63a41fae42f4b9f8febb8d79e3377dfac260e96c0"
+        },
+        {
+          "name": "readComicVisualBibleContext",
+          "sha256": "fa88d6ea53a9afd6d88f1a634f1d54df85fcf190dcdd664d823c81994ee3663f"
+        },
+        {
+          "name": "readComicScriptBeatsContext",
+          "sha256": "0862205a772430d66c66d2815a1d09a207d933013b8518b49a39c0a32852af69"
+        },
+        {
+          "name": "readComicPagePlansContext",
+          "sha256": "ed2f02dbf9d470d60da2e71c8de5cb6c77fdf74a4820c6a1e4c6b929b4811500"
+        },
+        {
+          "name": "readComicSelectedMediaContext",
+          "sha256": "4fc05a236e219a6b789336b747f5053abd7d7eccfee7670599873425944eb672"
+        },
+        {
+          "name": "readComicReviewIssuesContext",
+          "sha256": "ff2c92280fc3e8b03584e086e4d4833499860311ab1422f4bc1744d5567347da"
+        },
+        {
+          "name": "readComicCurrentPagesContext",
+          "sha256": "082f95c927349da3cf8543330567f253d0b886933092bacb8260454e3a71e249"
+        },
+        {
+          "name": "readMotionDramaProductionContext",
+          "sha256": "318484329299e2a96b8b8ffea3659f607c3941418a23890a970269f24c3163ca"
+        },
+        {
+          "name": "assertRuntimeContextOwner",
+          "sha256": "19b2fb63acedc3c4930eec0dd75bde00431c02a77f12e67c087e676009272a5a"
+        },
+        {
+          "name": "readBoundRuntimeContextSession",
+          "sha256": "e0587246ded6ed554657ca1ddea3c66583fe79f5bbd6f320234aa3f3c6c50b6e"
+        },
+        {
+          "name": "readProductRuntimeStateForContext",
+          "sha256": "5961df869f7a2e82142b818dbbdcc0c5d06972219e5a37dbd68673ec77b66087"
+        },
+        {
+          "name": "readActiveNarrativeBlueprint",
+          "sha256": "322ddafda337d4685414cb28a46aa9d6c8bc4c6d798add4151a46cb47efa18e4"
+        },
+        {
+          "name": "readProductRuntimeContext",
+          "sha256": "bc33c4c57be1bffcf71f21590d3717f4693e62f0564da0a950680720da8e8396"
+        },
+        {
+          "name": "readChatMemoryReviewContext",
+          "sha256": "0639e57d8396e47f0ae677bf21dc737243d57100d2d41be460005d062754f143"
+        },
+        {
+          "name": "readChatSituationCandidateContext",
+          "sha256": "a5bdf8db12f3aca1bd1bdbb13e029b12e49efbff747d0c894606ccf243fd6aa8"
+        },
+        {
+          "name": "readChatActionCandidateValue",
+          "sha256": "4cf45f77183049fe71c4ce3a530c2c8ec72d9e6f7b7f572a10daa660b7c720a1"
+        },
+        {
+          "name": "readChatActionRevisionContext",
+          "sha256": "9bb85385df47c8c7d5494caf912071b66bb325562058834e8b56cd3e67ec5cbf"
+        },
+        {
+          "name": "readChatActionCandidateContext",
+          "sha256": "59546261e31bbf537fce545597ee784777e0fc8958f95da92bca96d9ea22a0e5"
+        },
+        {
+          "name": "readChatSituationRuntimeContext",
+          "sha256": "ebe937c170e7643babb747ec8cf00edf735347f1e9edcb7442fefc524f3c23e0"
+        },
+        {
+          "name": "readChatCoordinatorSelectionEvidenceV1",
+          "sha256": "c3adaddc650179f9c18944c846b800c1c0a49cc5e75bfb6d8046a56401442907"
+        },
+        {
+          "name": "readAiTownRuntimeContext",
+          "sha256": "49dc107f22c230f483b43e54e8087aba368e93682c15ca00abf31b19832227fb"
+        },
+        {
+          "name": "readAiTownDirectorRuntimeContext",
+          "sha256": "858d189819b6ac87233561f0e7383b19d9f557572d2b0891e152aab7ad9eea09"
+        },
+        {
+          "name": "readAdventureRuntimeContext",
+          "sha256": "7b48a3b9e3b6d40f5f9e30a8d6c47c90b82f135e79be1f1feae7e919791d8dcc"
+        },
+        {
+          "name": "readTextOpenWorldEvolutionRuntimeContext",
+          "sha256": "86b61509417ebf524574d29ae628056962c7f0d479492a15ed6af4da0cee64b1"
+        },
+        {
+          "name": "readOpenWorldRuntimeContext",
+          "sha256": "6eb654965c0ad7da87416b81f1a26051c32c8b1ae61239a3faa37cb6f462f2b7"
+        },
+        {
+          "name": "readWorldview",
+          "sha256": "249cd14fa79921a891a7f131ad0e322ca99e721ebe08d757fc3a753b5b7d75e7"
+        },
+        {
+          "name": "readGeographyContext",
+          "sha256": "4af6cd8ed8ea1c1ed78655de732610816b8bf7ff06eaf58e4f00d50bfe578752"
+        },
+        {
+          "name": "readPowerSystem",
+          "sha256": "57513c27e86dd7e00178ad42cbcb2751244821726d949b4e64d8aeccc43e29ad"
+        },
+        {
+          "name": "readCharacters",
+          "sha256": "e2bf079183cb3da17d2646275905809f95ef249ef0b854f935bf7419374f73d5"
+        },
+        {
+          "name": "readTargetCharacter",
+          "sha256": "ecdfea76323ca2c8627d2d5af3333dd480bf6aaddb51516716d599ba2ac2d984"
+        },
+        {
+          "name": "readForeshadows",
+          "sha256": "7e60233967746277b909651fb87ae865fd84fa5273ab6e825fe36ed1902f9fdc"
+        },
+        {
+          "name": "readUserStyleProfile",
+          "sha256": "9cab2f7471fc3988779cf9801e430d7932d9e1ccfc2ab2eed4ae293cc0772e41"
+        },
+        {
+          "name": "readInspirationWorkspaceContext",
+          "sha256": "7f98369adbb09571ea0a86f76d557574db9121d1d562ff793521fec14eca583f"
+        },
+        {
+          "name": "readActiveCharacterDrivenPlanContext",
+          "sha256": "ca6de5cfbca8b741743238017f66c3b2497637af290a549068ea6463f0e4280b"
+        },
+        {
+          "name": "readStoryArcs",
+          "sha256": "69e8e7a62dda054f5982dae8942f092961ef6de791c11689e3549f2464c8d5b8"
+        },
+        {
+          "name": "readEmotionBeats",
+          "sha256": "c3b55dd9a0015ed6df151d81ea564e5a16c7255e46217f2c0297c30f070c8ab7"
+        },
+        {
+          "name": "readConsistencyReport",
+          "sha256": "e879428c19ef5403d5a940c76ab7654bbc5ebd2b26b5c279579f522f2054a1d0"
+        },
+        {
+          "name": "readStateCards",
+          "sha256": "c3825654420e36d321a5ddcdadc4c57780283d200b813d1373e9bed72be971f5"
+        },
+        {
+          "name": "readChapterOutline",
+          "sha256": "733537de24ae7aab502447d8948202a6826dd3f3ed065c58578f8ef3a82b2221"
+        },
+        {
+          "name": "readAdjacentChapterOutlines",
+          "sha256": "50cbfe8ada36b3344697ff2725bb39472a9b48c625df9f01893a5b6a4174ae39"
+        },
+        {
+          "name": "readExistingVolumeOutlines",
+          "sha256": "d8efc4195fb9c0ab70d83c2ed5cdb2addb1746f6d8c89de75c518f772f6db643"
+        },
+        {
+          "name": "readOutlineSummariesForAnalysis",
+          "sha256": "3b366544d85a29a645ce5fb7888bc3cf145e991c689f00e572fa9a5a7fdb1661"
+        },
+        {
+          "name": "readWrittenChaptersForAnalysis",
+          "sha256": "c9de3d74f19c50937ac596a39f606e06ba450bb38678488457bf627d924f802e"
+        },
+        {
+          "name": "findVolumeAncestor",
+          "sha256": "311dfe178b254b1de9b74ab6a04eb99534fd8e25c305092ced6674fd39f0394e"
+        },
+        {
+          "name": "excerptChapterText",
+          "sha256": "26979d14dadd198c3d504043c1e876e365502ea28d52b36875169f6d8c3185a6"
+        },
+        {
+          "name": "summarizeWrittenChapterForOutline",
+          "sha256": "41f7f999cd1a09d4efe39048508a14dd72547845050d2e95dc553569824b0d7f"
+        },
+        {
+          "name": "readWrittenChapterProgress",
+          "sha256": "b24e4c412f8a090e9a7f91ffb7e20ad51198cbdca5cb9b11e988c99587d3b85a"
+        },
+        {
+          "name": "readDetailedOutline",
+          "sha256": "8f529b01742e4d0571441f0a69845ed20352cebd98d9af8269ceb7911f316440"
+        },
+        {
+          "name": "renderConsistencyAuditRows",
+          "sha256": "453ee7767f43ed2581450155c2aebaba0784093cb24f5469c11d4828c0253b38"
+        },
+        {
+          "name": "readItemLedger",
+          "sha256": "a9ac1035ef4fc636f49a6c920bbc7864c97b27e09f2718b019a8247fc58d02f9"
+        },
+        {
+          "name": "readHeldItems",
+          "sha256": "9b965f9b983f11e59698b8ad4e4848f9c31e4f3f68ee5968e314a2db44a9aada"
+        },
+        {
+          "name": "readStoryTimeline",
+          "sha256": "33976220306c53afb66f51a3a790b6b0df17c16e022149a398efda17e9a1bd57"
+        },
+        {
+          "name": "readStoryTimelineTarget",
+          "sha256": "1d63a85172b981d206e9b471ccbae433a686031100550d145c54a6e24c332878"
+        },
+        {
+          "name": "readCharacterRelations",
+          "sha256": "fc62771a6381c0c10d92c0766068ee081ee0eb965a627d6030b1e93901da90d1"
+        },
+        {
+          "name": "readCurrentFacts",
+          "sha256": "6fec5297a16e8a328a6edc035adf350edb1e24d64c4115cd17cf81b6e2029e49"
+        },
+        {
+          "name": "readRetrievedPassages",
+          "sha256": "3f6cb01a12363c386766b262676aabcf5272c1d1851f56533bc3015d508aa595"
+        },
+        {
+          "name": "readCharacterFacts",
+          "sha256": "af7b0b9631ea3c9a2595f7ad8cd6ccf5606444d6c6c55c9bfebccd216ee8db19"
+        },
+        {
+          "name": "readCharacterPassages",
+          "sha256": "f80ac69bb2de28fe7963a180fdd34b63626e57814c2f087c432a95f9ff806b58"
+        },
+        {
+          "name": "readRegisteredCodexProgressV2",
+          "sha256": "58ea6939da6646adfb155dddc9a8bfb2c7b7ed3c81d8186912bdc4c9602846d0"
+        },
+        {
+          "name": "readWorldviewFieldFullConstraintsV2",
+          "sha256": "a8260a36d3fdf17aeae365fac2eb8b769aa38c9fa801aa842baa549c92561b1a"
+        },
+        {
+          "name": "worldviewFieldCaptureTransactionTablesV2",
+          "sha256": "90887ad220fe7b3d3cb3968b246e73c7d46beab207932921a42241eb572f22e5"
+        },
+        {
+          "name": "preloadWorldviewFullReadersV2",
+          "sha256": "04af94381f8593c80d48772449de775e710bc2eeaeaf75beb4046c4b8d058236"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "WORLD_RELEASE_RESOURCE_PROVIDER_PROXY_V1",
+          "sha256": "dedb747486de880bdbef7ea8c6e4aa07b336bab96701d7970eaed5bfe1dc4963"
+        },
+        {
+          "name": "TEXT_OPEN_WORLD_RUNTIME_CONTEXT_PROVIDER_PROXY_V1",
+          "sha256": "9b78a77567959cca0b739a98a3779cee15b398a3998ffed4d1a26d7926cb9e51"
+        },
+        {
+          "name": "CONTEXT_SOURCES",
+          "sha256": "84902ce70a2db0f6e667a94be09b463b032c60932920185d63a542ddb02548d8"
+        },
+        {
+          "name": "CONTEXT_SOURCE_BY_KEY",
+          "sha256": "205908c8adc7196d352a9a68fa3d8959d21c6e280bdcc2e93e0ca531a02f79fa"
+        },
+        {
+          "name": "worldviewFullSnapshotReaderV2",
+          "sha256": "5d7e0b2e263e7fa3bdf1316440476c64e5d9e9c3cee952b48b08d08b30258794"
+        },
+        {
+          "name": "worldviewFullFieldsV2",
+          "sha256": "2f26d244f46be2acd632640e128511b99e6e79b2c85f10b826ce52b776c9b182"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/harness.ts",
+      "beforeSourceHash": "5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107",
+      "afterSourceHash": "157ee09b2a2b2e5d8fc5f2b202da7bcc42f4edb3be22aa2fe801ebd75c459738",
+      "modifiedFunctions": [
+        "generateRuntimeCandidate"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "fail",
+          "sha256": "4b6068a5561ad49e7be600fe5b5345ec51e50c165ee26c21375e82b81e220d37"
+        },
+        {
+          "name": "record",
+          "sha256": "a9e74c962f8f74b61205cf87c95a4babd658fccca9f069f96ed8655a0f41b284"
+        },
+        {
+          "name": "exact",
+          "sha256": "93e0bdb21005503d8caeb067b44a71b606656e0345cbaac4f12f96fcaa24011d"
+        },
+        {
+          "name": "stringValue",
+          "sha256": "44b08248bcce968d54dac3da19cd0ebb65783fc8fc1f5f7e323e4e7058489c91"
+        },
+        {
+          "name": "nullableString",
+          "sha256": "6ee7115e159c7b4607516803221dc3b70be8de351ba810e3f4b6b55b51a11180"
+        },
+        {
+          "name": "integer",
+          "sha256": "ed55d26801b70f658cf0803d595cb78369359e3674da6cc6ccbc4adfd77814b5"
+        },
+        {
+          "name": "stringArray",
+          "sha256": "a9369523b492422c137808b34761f3ba80b157637f3b2a7aeab5380d472c24fd"
+        },
+        {
+          "name": "parseJson",
+          "sha256": "1cf5b8ff7cac4ac33562f8bdc226ecdeff6de7430583f0f56b3935c1fc447045"
+        },
+        {
+          "name": "parseDisclosures",
+          "sha256": "ef287dac3f883c2e7e27e9af0f6465eb0c99dfd905f7f7d678524e535736b2e6"
+        },
+        {
+          "name": "parseModelDraft",
+          "sha256": "846412287c965652bd8c5bf8f07c868a82f28f2a40cde6514b2ba501291225ad"
+        },
+        {
+          "name": "schemaInstruction",
+          "sha256": "a19a7f7cc4a858c770bf7eddc1cb7b446b57104362755e0c1e5ccc7df5671fd2"
+        },
+        {
+          "name": "prompt",
+          "sha256": "5c1a277c1b888052aae1f59ad66c47f28b232fb1298e13ac2d3dff9e2d7f67ca"
+        },
+        {
+          "name": "buildContract",
+          "sha256": "e87a2119f0d4cce6bfe4698cf8ba656a7fc43c7076520f91ae475e97f067d30b"
+        },
+        {
+          "name": "append",
+          "sha256": "4d927fc4e37b632754632b2465b83e8fd901e3152b22917c5a0de40cacfc29fe"
+        },
+        {
+          "name": "chatRuntimeInputBudgetV1",
+          "sha256": "637ef07f41257364b630f49a8b5a943383a0c55fabef9ba025d15e3d3f1e3c84"
+        },
+        {
+          "name": "generateInteractionRuntimeCandidateV1",
+          "sha256": "862f2435e50a4b243e9ac143b50e1ed93382e6381466bcacf7a7d98dd20d581f"
+        },
+        {
+          "name": "withNarrativeGenerationLock",
+          "sha256": "64dbcd30f09faf519055f1c3896dac18c14552356e5a71b2dea4643fd85f9d4f"
+        },
+        {
+          "name": "resumeChatNarrativeReviewV1",
+          "sha256": "3de42a06d37a440f512da411b1824e41d1fd2ba5c12e93fed4678cefa41dc75c"
+        },
+        {
+          "name": "resumeChatMemoryReviewV1",
+          "sha256": "50ccf651876c6380f83e3e9d2eb37b29428e34e41d24bc3d1018c30ebba95312"
+        },
+        {
+          "name": "resumeChatNarrativeActionV1",
+          "sha256": "133df41a69e81197f3889376b227b3b579b671f09455b78e426e0e6171dd1fd5"
+        },
+        {
+          "name": "failRuntimeGenerationV1",
+          "sha256": "8b8838bf2d7b3037a0fa72333666e054da74e92f1929d2653303e74fe1921e34"
+        },
+        {
+          "name": "executeRuntimeExpressionV1",
+          "sha256": "5d1cecc7aac8b3525f1334d5ec91699d1413569095850042dd059a190b5e4922"
+        },
+        {
+          "name": "retainRuntimeCandidateV1",
+          "sha256": "de40bc7b5e0ecbea6c17d9cd63ec974f49ade2eac0f81d8d0b37ec874c9152cf"
+        },
+        {
+          "name": "candidateBody",
+          "sha256": "fe0a0afd578898ad19aa4c9ec66805a076e6af5a2539fe0b90aea413b197c89e"
+        },
+        {
+          "name": "isCandidate",
+          "sha256": "7aa3793188f131c90dc692e41e425e92f0eb9c79e7ec653814a8a1e05505cf69"
+        },
+        {
+          "name": "readInteractionRuntimeCandidateV1",
+          "sha256": "a67d2896d8e699d5ac422822cea84be979fbdceb785877ecdc4c4d750af0f5d2"
+        },
+        {
+          "name": "applyCandidate",
+          "sha256": "6df33c85b23906ddf5612bb6eefb4be430018dd5cdf924fdc6a47dad87aaf967"
+        },
+        {
+          "name": "adoptInteractionRuntimeCandidateV1",
+          "sha256": "9b8335aea7216caf0fa37f25fe5a68f28624733002fea1dff805f65449427654"
+        },
+        {
+          "name": "cancelInteractionRuntimeRunV1",
+          "sha256": "9d18517ad5284fff9ca6a90e417cbdf7c752942ca66d84338f21445f78d7fde7"
+        },
+        {
+          "name": "readInteractionDirectorPlanV1",
+          "sha256": "bc62011ee3dc8b68cf66b2f43052a87b713e88c0667f6bffa1e5a35d31df0570"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "INTERACTION_RUNTIME_STEP_ID_V1",
+          "sha256": "d65898bb83fb1e62230100347ebee2710518f00a919e6671c402796389ec1da8"
+        },
+        {
+          "name": "INTERACTION_RUNTIME_VERIFIER_SET_V1",
+          "sha256": "c758471ff8d60f8863a87178c1f82cf1dc3327cf61adbe83b3d3272b3b48b0e3"
+        },
+        {
+          "name": "narrativeGenerationLocks",
+          "sha256": "0de4b8069c7fa61de79cbb82f0e7bce7d39d9fecc968a84bf51d09aa8444891c"
+        },
+        {
+          "name": "CHAT_RUNTIME_DEFAULT_INPUT_TOKENS_V1",
+          "sha256": "3099ee065cb0cfd7a9e04e60994bbe87a25c0e36fa8a99b91a8d48eed2ec5420"
+        },
+        {
+          "name": "resumeChatSituationReviewV1",
+          "sha256": "866d96c60338eaf4dfeebb3b0b99b5928cddc552f0f3d1257eca06cd3198a125"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/situation-harness.ts",
+      "beforeSourceHash": "4a34649b92a98c704d065ff2743c15c67b2ecb5ab502852054e729720ec61fd7",
+      "afterSourceHash": "bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34",
+      "modifiedFunctions": [
+        "reviewRuntimeChatCandidateV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "fail",
+          "sha256": "a5af12401e08b2a1bb310f947bbdb6aafd98d2af3707cef5afb79602bd04931c"
+        },
+        {
+          "name": "append",
+          "sha256": "d1f605ebe981998a855e2c769301e763b8752898579cf1c3778a9c1c44b93e7f"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "CHAT_SITUATION_REVIEW_STEP_V1",
+          "sha256": "c6368ce9bc98120d0a69f4dbf397731b0741ea0d259c27232e14ea5a821ace47"
+        },
+        {
+          "name": "CHAT_ACTION_REVIEW_STEP_V1",
+          "sha256": "434aa0a2b542f50496c56cbb2a0147362338e3262fec5382765bc8cef8e11b8b"
+        },
+        {
+          "name": "candidateStep",
+          "sha256": "e35593fca11bf33ca14453ecac7495d639ecf939e34d1202c043e9bb58e3d1be"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/context-reader-version.ts",
+      "beforeSourceHash": "9471fbfff227e848da9b8012bff201ab66613ebd8c39ea75ec669d575da905ca",
+      "afterSourceHash": "d69775f2e2e031461a96fe96f1639bddba3b2eb8ec9de2e57fd803df4447a3ef",
+      "modifiedFunctions": [
+        "readChatCandidateRetrievalVersion"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "assertChatMemoryCorrectionInputV1",
+          "sha256": "5be291b56eafe179bbe660136bd4c3cf2dc71635c8335b270b1c068e10fcfbb8"
+        },
+        {
+          "name": "assertChatSceneTransitionInputV1",
+          "sha256": "1832e18fb7aca07b5e44efc106220afb794b7ee81cc0797541101e502b9a4dfe"
+        }
+      ],
+      "unchangedVariables": []
+    },
+    {
+      "path": "src/lib/character-interaction/context-inspector.ts",
+      "beforeSourceHash": "f1bf8b2939a28b87855b4d9c2a579752fd4415b3b6b771d262e7f591979b26d5",
+      "afterSourceHash": "35a8221820278d94fa301facb78a36f3093e4f0a7b24e19cb3fc0742fc9147d8",
+      "modifiedFunctions": [
+        "readChatContextInspectionV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "fail",
+          "sha256": "2db81281e4c39a3e8900edaa61b3b04bd1543b7d74b711ba1dc581a6027f5d5f"
+        },
+        {
+          "name": "listChatContextInspectionsV1",
+          "sha256": "06404d9f6cfab96e3c35a215a677a4bb4fe52e0e815e5a19a5916f500fd20319"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "STEP",
+          "sha256": "a13b6a81775e9b7d2c7e4a4e6a7de465af5927ed8c446ed4d084b6de998d83e0"
+        },
+        {
+          "name": "SKILLS",
+          "sha256": "0cbe734d5232ac7f818f931864447dee27eaff9f67dc7d035547903a269b1760"
+        },
+        {
+          "name": "matches",
+          "sha256": "8894240cdc525b537805a74a313146c2d44b1dc69f4ee479dcfdf801265271da"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-harness.ts",
+      "beforeSourceHash": "d505769a9fb7d59c247291b10335ebcaea69614e6257f174d6520c3f6b4fddc9",
+      "afterSourceHash": "912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca",
+      "modifiedFunctions": [
+        "chooseRuntimeChatActionV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "fail",
+          "sha256": "3864b70573c9b1ce7775530d21c1cc7f356193d401b68d8874d5cbdcfb641eeb"
+        },
+        {
+          "name": "append",
+          "sha256": "1d01a24da4e8e1ed4cc86cd5d6386694bd14b664070bc93aac98dda538775465"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "stepId",
+          "sha256": "2250bab6be62547711b1dafde5e48e1693bf3dfd24d9d26637c516f89d12df66"
+        },
+        {
+          "name": "CHAT_ACTION_CHOICE_CHECKPOINT_V1",
+          "sha256": "98f3e184b964a8cdb650cc8c578dcd5f9e507e5f2585aa41e34e9341e8786d65"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-evidence.ts",
+      "beforeSourceHash": "9d204c26631bfb7b0d21fadd5c267b0e53f2fd282ffc1f5c05d0fe10d1d3d789",
+      "afterSourceHash": "2cd16916aa1c9cb3c463e50bc66cfd44c28928bd361271f3a6645ba175a6629a",
+      "modifiedFunctions": [
+        "readChatActionChoiceEvidenceV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [
+        {
+          "name": "fail",
+          "sha256": "85f52fd08478e555dff05b7235048f2f932f55c2abb8b81e4a254d8aed3490cc"
+        },
+        {
+          "name": "oneEvent",
+          "sha256": "1575aa97128d489c0f58c640c712320ac14293775ba596b490ab2f48a6ddf6b4"
+        },
+        {
+          "name": "artifact",
+          "sha256": "c25672d12421534f1e563cd12d6a9b2c782ca02a72182df3d7532c3e8207e31c"
+        },
+        {
+          "name": "contextPacket",
+          "sha256": "0f5b131ffa1e8e1da3bc6b2504a3500ae010f3c9ba5cf860e66ea6d6e6dc0b7c"
+        },
+        {
+          "name": "readChatActionChoiceExpressionV1",
+          "sha256": "dfa6d8c87658b641b63909b28e2e47842ef82541eb371d0637a4d22c1b9ffd52"
+        },
+        {
+          "name": "assertChatActionChoiceCommitEvidenceV1",
+          "sha256": "ac83ea7ee007b3013d853e16bcc45fd604f1b174617c6660768a833eedffbda2"
+        }
+      ],
+      "unchangedVariables": [
+        {
+          "name": "expressionStep",
+          "sha256": "e4b1fb6045f08d7b73b68406125d0c874a3b451e763a8fe0945d310fa82e9d41"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/character-interaction/coordinator-dialogue.ts",
+      "beforeSourceHash": "6f8bd94566c9f22d1717d1db6be89cb14b7bd4f688dc2b680997016246f7f744",
+      "afterSourceHash": "af683f1240a0f749018c8527209957d23e8968e3f7ffb88e83daa9c2c137162c",
+      "modifiedFunctions": [
+        "planChatCoordinatorDialogueV1"
+      ],
+      "newFunctions": [],
+      "unchangedFunctionScopes": [],
+      "unchangedVariables": []
+    }
+  ],
+  "unchangedFunctions": 232,
+  "unchangedVariables": 40,
+  "canonicalHistoryPolicyValuesPreserved": true,
+  "nativeReaderScopeProof": "tests/fixtures/i18n/chat-context-consumer-review-20261212.json",
+  "wholeProjectAccepted": false
+}

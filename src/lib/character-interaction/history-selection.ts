@@ -1,3 +1,6 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { MessageContractError } from '../../i18n/message-contract.mjs'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {CharacterInteractionRuntimeState, InteractionRuntimeMemory, InteractionRuntimeMessage} from '../types'
 import type {ChatSituationV1, ChatGoalCommitmentV1} from '../types/chat-narrative'
@@ -5,9 +8,9 @@ import type {ChatSituationV1, ChatGoalCommitmentV1} from '../types/chat-narrativ
 export type ChatHistoryKindV1 = 'facts' | 'goals' | 'threads' | 'commitments' | 'knowledge' | 'memories' | 'messages' | 'relationships'
 export type ChatHistoryScopeV1 = Pick<ChatSituationV1, 'facts' | 'goals' | 'threads' | 'beliefs' | 'possibilities'> & {commitments: ChatGoalCommitmentV1[]}
 export const chatHistoryIdV1 = (kind: ChatHistoryKindV1, key: string) => `${kind}:${key}`
-export const CHAT_HISTORY_POLICY_V1 = '仅对有来源的历次观察、已结束事项和已处理约定按相关性选择；原事实、状态、权限和存档不变。未选入不表示不存在、已失效或可重复完成。选入条目的已知事实依据和处置原文一起读取；必要依据不足时停止。'
+export const CHAT_HISTORY_POLICY_V1 = chatHistoryPolicyTextV1(1)
 
-export const CHAT_HISTORY_POLICY_V2 = CHAT_HISTORY_POLICY_V1 + ' 选入运行事实时，一并读取已知且在后续明确引用它的运行记录，按事件顺序理解变化；后续记录不自动抹去或撤销原事实，不能把过去的动作直接当成当前状态。'
+export const CHAT_HISTORY_POLICY_V2 = chatHistoryPolicyTextV1(2)
 
 /** A projection over an already authorized scope. Canonical metadata supplies
  * dependency edges only; it cannot add another role's private rows or keys. */
@@ -135,3 +138,15 @@ export function createChatHistoryPlanV1(state: CharacterInteractionRuntimeState,
   return {entries, add, require, link, linkMessage, linkMemory, linkKnowledge, protectCandidate, protectSequence, choose, evidence, resolutions, required, closure}
 }
 export type ChatHistoryPlanV1 = ReturnType<typeof createChatHistoryPlanV1>
+
+export function chatHistoryPolicyTextV1(version: 1 | 2, locale?: LangCode): string {
+  const primary = formatProjectCopyText(locale, "/source_05c7eaa4d665de7d8e6e5b34", '仅对有来源的历次观察、已结束事项和已处理约定按相关性选择；原事实、状态、权限和存档不变。未选入不表示不存在、已失效或可重复完成。选入条目的已知事实依据和处置原文一起读取；必要依据不足时停止。')
+  return version === 1 ? primary : formatProjectCopyText(locale, '/source_4fac1f5af128f6812481354f', `${primary} 选入运行事实时，一并读取已知且在后续明确引用它的运行记录，按事件顺序理解变化；后续记录不自动抹去或撤销原事实，不能把过去的动作直接当成当前状态。`, { p0: primary })
+}
+
+export function chatHistoryPolicyForModelV1(policy: string, locale?: LangCode): string {
+  if (locale === undefined || locale === 'zh-CN') return policy
+  if (policy === CHAT_HISTORY_POLICY_V1) return chatHistoryPolicyTextV1(1, locale)
+  if (policy === CHAT_HISTORY_POLICY_V2) return chatHistoryPolicyTextV1(2, locale)
+  throw new MessageContractError('I18N_CHAT_INSTRUCTION_UNKNOWN', locale, '')
+}

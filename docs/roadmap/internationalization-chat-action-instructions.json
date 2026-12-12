@@ -869,7 +869,7 @@
     },
     {
       "path": "src/lib/character-interaction/narrative-audience.ts",
-      "sha256": "4d68f557c99baa5ccfff78ae084b9a008a6a24020e56ccdef71b2551b6a027f1"
+      "sha256": "e99494e96d526b98b2136b41f2e6fa43d61e3d839c7e5e49ceb43f2f32242e37"
     },
     {
       "path": "src/lib/character-interaction/narrative-commitments.ts",
@@ -945,7 +945,7 @@
     },
     {
       "path": "src/lib/character-interaction/narrative-situations.ts",
-      "sha256": "3a741e7172b2d67cdb9598f8849a7de7b02f4aed703c13b8aaebce134cd5cf02"
+      "sha256": "14935c7c9a817b47fa2422234187edbe3d4c8686e44debb1616d751506d972be"
     },
     {
       "path": "src/lib/character-interaction/narrative-thread-followup.ts",

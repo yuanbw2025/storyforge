@@ -20,10 +20,10 @@ const reviewedConsumers={
   {path:'src/i18n/chat-action-instructions.ts',sha256:'017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510'},
   {path:'src/i18n/runtime-instructions.ts',sha256:'d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea'},
   {path:'src/i18n/chat-review-instructions.ts',sha256:'7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5'},
-  {path:'src/lib/character-interaction/harness.ts',sha256:'5fb49febf86de15ae9c4877ec10a58b358b5b6ee1391f805a493317845b28107'},
+  {path:'src/lib/character-interaction/harness.ts',sha256:'157ee09b2a2b2e5d8fc5f2b202da7bcc42f4edb3be22aa2fe801ebd75c459738'},
   {path:'src/lib/character-interaction/action-choice-contract.ts',sha256:'2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6'},
-  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'4a34649b92a98c704d065ff2743c15c67b2ecb5ab502852054e729720ec61fd7'},
-  {path:'src/lib/character-interaction/action-choice-harness.ts',sha256:'d505769a9fb7d59c247291b10335ebcaea69614e6257f174d6520c3f6b4fddc9'},
+  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34'},
+  {path:'src/lib/character-interaction/action-choice-harness.ts',sha256:'912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca'},
   {path:'src/lib/character-interaction/action-choice-message-evidence.ts',sha256:'8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9'},
  ],
  codexMetadata:sharedCaptionConsumers,
@@ -202,7 +202,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/registry/context-sources.ts",
-      "sha256": "53571e8ad6fdf417d7cb128e3e972e6e2507119fe0116cefc2e0c57201b81935"
+      "sha256": "7bcdb3d9247944b511681afd9e6228df7d33c223b4e5aaf0b133bac64661e805"
     }
   ]
 }

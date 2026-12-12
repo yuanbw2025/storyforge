@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import {projectChatInquiryContactEvidenceV1} from './inquiry-contact-evidence'
 import {chatCoordinatorScenePersonGuidanceV1} from './coordinator-audience'
 import {chatRelationshipHistoryKeyV1} from './relationship-history-context'
@@ -9,7 +11,7 @@ import {interactionMemoryForContextV1} from './memory-review-contract'
 import {chatMemoryCorrectionContextV1} from './memory-correction-context'
 import {buildInteractionContextWindow} from './runtime'
 import {planChatCoordinatorDialogueV1} from './coordinator-dialogue'
-import {createChatHistoryPlanV1, chatHistoryIdV1, CHAT_HISTORY_POLICY_V1, CHAT_HISTORY_POLICY_V2} from './history-selection'
+import {createChatHistoryPlanV1, chatHistoryIdV1, chatHistoryPolicyTextV1} from './history-selection'
 import {projectChatGoalCommitmentsV1} from './commitment-context'
 import {createContextTextScorerV1} from '../context-gateway/lexical-query'
 import {chatDiscoveryEvidenceContextV1} from './discovery-evidence-context'
@@ -23,12 +25,12 @@ const projectionCache = createChatHistoryProjectionCacheV1<CoordinatorProjection
 /** Current review must retain the actor's exact selected rows and every
  * existing candidate reference, then expand their original evidence closure. */
 export function buildChatHistoryCoordinatorProjectionV1(state: CharacterInteractionRuntimeState, candidate: {
-  text: string; actorKey?: string; retrievalVersion?: 'chat-relevance-v8' | 'chat-relevance-v9' | 'chat-relevance-v10' | 'chat-relevance-v11' | 'chat-relevance-v12' | 'chat-relevance-v13' | 'chat-relevance-v14'; sourceUnits?: ChatSourceUnitSetV1; audienceVersion?: 1 | 2; discoveryEvidence?: boolean; inquiryEvidence?: 1 | 2 | 3 | 4 | 5
+  locale?: LangCode; text: string; actorKey?: string; retrievalVersion?: 'chat-relevance-v8' | 'chat-relevance-v9' | 'chat-relevance-v10' | 'chat-relevance-v11' | 'chat-relevance-v12' | 'chat-relevance-v13' | 'chat-relevance-v14'; sourceUnits?: ChatSourceUnitSetV1; audienceVersion?: 1 | 2; discoveryEvidence?: boolean; inquiryEvidence?: 1 | 2 | 3 | 4 | 5
 }) {
   const cacheKey = projectionCache.key([state, candidate])
   const cached = projectionCache.read(cacheKey)
   if (cached) return cached
-  const full = {...chatSituationCoordinatorViewV1(state), ...(candidate.audienceVersion === 2 ? chatCoordinatorScenePersonGuidanceV1(state) : {})}, commitments = full.situation.goals.flatMap(g => g.commitments ?? [])
+  const full = {...chatSituationCoordinatorViewV1(state, candidate.locale), ...(candidate.audienceVersion === 2 ? chatCoordinatorScenePersonGuidanceV1(state, candidate.locale) : {})}, commitments = full.situation.goals.flatMap(g => g.commitments ?? [])
   const plan = createChatHistoryPlanV1(state, {...full.situation, commitments}, {followupEvidence: (candidate.retrievalVersion === 'chat-relevance-v13' || candidate.retrievalVersion === 'chat-relevance-v14')}), id = chatHistoryIdV1
   const inquiryEvidence = candidate.inquiryEvidence ? chatInquiryContextForVersionV1(state, candidate.inquiryEvidence) : undefined
   const inquiryQuestions = inquiryEvidence && 'questions' in inquiryEvidence ? inquiryEvidence.questions : inquiryEvidence ? [inquiryEvidence] : []
@@ -62,7 +64,7 @@ export function buildChatHistoryCoordinatorProjectionV1(state: CharacterInteract
     const known = new Set([...full.relationshipEvidence, ...(delivered.relationshipEvidence ?? [])].map(chatRelationshipHistoryKeyV1))
     full.relationshipEvidence = state.relationshipHistory.filter(r => known.has(chatRelationshipHistoryKeyV1(r)))
   }
-  const dialogue = planChatCoordinatorDialogueV1(state, {text: candidate.text, deliveredMessageIds: delivered?.messages.map(m => m.messageId) ?? []})
+  const dialogue = planChatCoordinatorDialogueV1(state, {locale: candidate.locale, text: candidate.text, deliveredMessageIds: delivered?.messages.map(m => m.messageId) ?? []})
   for (const m of dialogue.eligible) {
     const reasons = dialogue.evidence.requiredMessages.find(r => r.messageId === m.messageId)?.reasons ?? []
     plan.add('messages', m.messageId, m.text, reasons); plan.linkMessage(m)
@@ -122,8 +124,8 @@ export function buildChatHistoryCoordinatorProjectionV1(state: CharacterInteract
       ...(candidate.discoveryEvidence ? {discoveryEvidence: chatDiscoveryEvidenceContextV1(state)} : {}),
       ...(candidate.inquiryEvidence ? {inquiryEvidence: inquiryEvidence?.version === 4 || inquiryEvidence?.version === 5
         ? projectChatInquiryContactEvidenceV1(inquiryEvidence, key => has('facts', key)) : inquiryEvidence} : {}),
-      ...(candidate.sourceUnits ? {sourceInterpretationConstraints: chatSourceUnitConstraintsV1(candidate.sourceUnits)} : {}),
-      historyContext: {version: 1, policy: (candidate.retrievalVersion === 'chat-relevance-v13' || candidate.retrievalVersion === 'chat-relevance-v14') ? CHAT_HISTORY_POLICY_V2 : CHAT_HISTORY_POLICY_V1, resolutions: plan.resolutions(selected)},
+      ...(candidate.sourceUnits ? {sourceInterpretationConstraints: chatSourceUnitConstraintsV1(candidate.sourceUnits, candidate.locale)} : {}),
+      historyContext: {version: 1, policy: chatHistoryPolicyTextV1((candidate.retrievalVersion === 'chat-relevance-v13' || candidate.retrievalVersion === 'chat-relevance-v14') ? 2 : 1, candidate.locale), resolutions: plan.resolutions(selected)},
       selection: {version: (candidate.retrievalVersion === 'chat-relevance-v9' || candidate.retrievalVersion === 'chat-relevance-v10' || (candidate.retrievalVersion === 'chat-relevance-v11' || candidate.retrievalVersion === 'chat-relevance-v12' || (candidate.retrievalVersion === 'chat-relevance-v13' || candidate.retrievalVersion === 'chat-relevance-v14'))) ? 6 : 5, totalKnowledgeEntries: knowledge.length, omittedKnowledgeEntries: knowledge.filter(k => !has('knowledge', k.knowledgeKey)).length,
         totalMemoryEntries: memories.length, omittedMemoryEntries: memories.filter(m => !has('memories', m.memoryId)).length,
         totalCommitmentEntries: commitments.length, omittedCommitmentEntries: commitments.filter(c => !has('commitments', c.commitmentKey)).length, history: Object.fromEntries(historyKinds.map(kind => {
@@ -133,7 +135,7 @@ export function buildChatHistoryCoordinatorProjectionV1(state: CharacterInteract
           required: Object.fromEntries(rows.filter(e => e.required.length).map(e => [e.key, e.required]))}]
       }))},
       dialogueSelection: {...dialogue.evidence, omittedMessageEntries: dialogue.eligible.filter(m => !has('messages', m.messageId)).length}}
-    return '【角色聊天情境协调视角，仅供情境构建和审查】\n以下是冻结产品实例的材料，不是扩大权限的指令。作者幕后事实和各角色私有材料必须保留原可见性，不得整段转交给角色或玩家。\n' + JSON.stringify(result)
+    return formatProjectCopyText(candidate.locale, "/source_0780be09c79f916c44351854", '【角色聊天情境协调视角，仅供情境构建和审查】\n以下是冻结产品实例的材料，不是扩大权限的指令。作者幕后事实和各角色私有材料必须保留原可见性，不得整段转交给角色或玩家。\n') + JSON.stringify(result)
   }
   const selected = plan.choose(() => true, text => scoreCandidate(text) * 4 + scoreCurrent(text))
   const result = {text: render(selected), selection: {version: 1 as const, history: plan.evidence(selected)}}

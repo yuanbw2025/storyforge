@@ -57,8 +57,14 @@ export async function chooseRuntimeChatActionV1(input: {
   const state = (await readProductRuntimeState(sessionId)).interaction ?? fail(new SfProjectCopyText("/source_54e5133bf8305c47d828c82a",'角色运行状态缺失'))
   const profile = state.profiles.find(item => item.participantKey === input.participantKey) ?? fail(new SfProjectCopyText("/source_30dd0e6b0b538d84d193a667",'角色不存在'))
   const versions = chatActionContextVersionsV1(binding.promptVersion)
-  const roleContext = buildInteractionContextWindow(state, input.participantKey, {retrievalVersion: versions.retrievalVersion})
-  if (input.assembled.included.join(',') !== 'interactionRuntime' || formatInteractionRuntimeContextV1(profile, roleContext) !== input.assembled.text
+  const originalPacket = snapshot.events.find(event => event.type === 'evidence.artifact.recorded'
+    && event.payload.stepId === 'interaction:runtime-candidate' && event.payload.attempt === 1 && event.payload.artifactKind === 'context-packet')
+  const contextLocale = originalPacket?.type === 'evidence.artifact.recorded'
+    ? chatInstructionLocaleV1(JSON.parse(await readAgentRunArtifactExactV1({projectId: input.scope.projectId,
+      artifactKind: 'context-packet', contentHash: originalPacket.payload.contentHash})).instructionLocale) : undefined
+  if (contextLocale) await prepareProjectCopyLocale(contextLocale)
+  const roleContext = buildInteractionContextWindow(state, input.participantKey, {locale: contextLocale, retrievalVersion: versions.retrievalVersion})
+  if (input.assembled.included.join(',') !== 'interactionRuntime' || formatInteractionRuntimeContextV1(profile, roleContext, [], contextLocale) !== input.assembled.text
     || !matchesChatRuntimeObjectiveContextV1(input.actorMessages[1]?.content, snapshot.contract.objective, input.assembled.text)) fail(new SfProjectCopyText("/source_a8ad196cc885aede0fae64d3",'选择输入不是原Gateway交付的角色视角'))
   const manifest = await createContextManifestFromAssemblyV1({runId: snapshot.run.id, stepId, attempt: 1,
     projectId: input.scope.projectId, worldGroupId: snapshot.run.worldGroupId ?? null, declaredSourceKeys: ['interactionRuntime'],
@@ -124,6 +130,7 @@ export async function chooseRuntimeChatActionV1(input: {
       if (snapshot.projection.steps[stepId]?.status !== 'running') fail(new SfProjectCopyText("/source_0e0c1632854d2aa76ca58184",'选择步骤不能重试'))
       snapshot = await append(input.scope, snapshot, 'context.assembled', {stepId, attempt: 1, manifestHash: manifest.manifestHash})
       contextPacketHash = await record('context-packet', JSON.stringify({version: 1, participantKey: input.participantKey, manifest,
+        ...(contextLocale ? {instructionLocale: contextLocale} : {}),
         text: input.assembled.text, actorMessages: input.actorMessages}))
       const requestOptions = input.runAI ? undefined : chatActionChoiceRequestOptionsV1(input.aiConfig!.provider, binding.promptVersion)
       await record('rendered-request', JSON.stringify({version: 1, messages, ...(instructionLocale ? {instructionLocale} : {}), ...(requestOptions ? {requestOptions} : {})}))

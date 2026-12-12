@@ -16,6 +16,10 @@ import { chatActionReviewOutputFixture, seedChatNarrativeRuntimeFixture, withCha
 import { isChatActionChoiceMessagesFixtureV1 } from '../helpers/chat-action-outcome'
 import { CHAT_MEMORY_CHECKS } from '../../src/lib/character-interaction/memory-review-contract'
 import type { ChatMessage } from '../../src/lib/types'
+import { readChatContextInspectionV1 } from '../../src/lib/character-interaction/context-inspector'
+import { CHAT_HISTORY_POLICY_V1 } from '../../src/lib/character-interaction/history-selection'
+import { planChatCoordinatorDialogueV1 } from '../../src/lib/character-interaction/coordinator-dialogue'
+import * as artifactReader from '../../src/lib/memory/artifact-store'
 
 const originalUrl = location.href
 beforeEach(async () => {
@@ -93,12 +97,20 @@ it('uses the setting for selector, expression and review, retains original reque
         selectors++; selector = structuredClone(messages)
         expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
         expect(messages[1].content).toContain(objective)
+        for (const header of ['【角色互动视角】', '【说话约束】', '【该角色已知事实】', '【该角色持久记忆】', '【本轮历史选择及收束依据】']) {
+          expect(messages[1].content).not.toContain(header)
+        }
       }
       return runAI(messages, signal)
     }, runReviewAI: async messages => {
       reviews++
       expect(messages[0].content).not.toMatch(/\p{Script=Han}/u)
       expect(messages[1].content).toContain('Author response 原文')
+      expect(messages[1].content).not.toContain('【角色聊天情境协调视角，仅供情境构建和审查】')
+      expect(messages[1].content).not.toContain(CHAT_HISTORY_POLICY_V1)
+      const originalDialogueNote = planChatCoordinatorDialogueV1(before.interaction!, { text: '', deliveredMessageIds: [] }).evidence.note
+      expect(originalDialogueNote).toBeTypeOf('string')
+      expect(messages[1].content).not.toContain(originalDialogueNote)
       return JSON.stringify(chatActionReviewOutputFixture())
     },
   })
@@ -116,6 +128,18 @@ it('uses the setting for selector, expression and review, retains original reque
   const proof = await readChatActionChoiceEvidenceV1({ scope: f.scope, snapshot: result.snapshot, participantKey: 'guard' })
   expect(proof.messages).toEqual(expression)
   expect(proof.instructionLocale).toBe('en')
+  const inspection = await readChatContextInspectionV1(f.scope, f.sessionId, result.snapshot.run.id)
+  expect(inspection.available).toBe(true)
+  const readOriginal = artifactReader.readAgentRunArtifactExactV1
+  const mismatch = vi.spyOn(artifactReader, 'readAgentRunArtifactExactV1').mockImplementation(async input => {
+    const raw = await readOriginal(input)
+    return input.artifactKind === 'context-packet' ? JSON.stringify({ ...JSON.parse(raw), instructionLocale: 'fr' }) : raw
+  })
+  try {
+    await expect(readChatActionChoiceEvidenceV1({ scope: f.scope, snapshot: result.snapshot, participantKey: 'guard' }))
+      .rejects.toThrow('原角色输入')
+  } finally { mismatch.mockRestore() }
+  expect(selectors).toBe(1); expect(expressions).toBe(1); expect(reviews).toBe(1)
   expect(await db.agentRunArtifacts.toArray()).toEqual(artifacts)
   expect(await readProductRuntimeState(f.sessionId)).toEqual(before)
   const owned = await Promise.all([db.works.toArray(), db.worlds.toArray()])
@@ -123,6 +147,8 @@ it('uses the setting for selector, expression and review, retains original reque
   expect((await readProductRuntimeState(f.sessionId)).interaction?.messages.some(m => m.text === 'Author response 原文')).toBe(true)
   expect(await Promise.all([db.works.toArray(), db.worlds.toArray()])).toEqual(owned)
 })
+
+
 
 it('inserts exact fact-key checklists after native policy lookup without including author prose in the policy template', () => {
   const view = {participantKey: 'actor', relationships: [], chatNarrative: {goals: [], permissions: {}, pendingEdit: null,

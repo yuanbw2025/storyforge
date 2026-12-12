@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import {createContextTextScorerV1} from '../context-gateway/lexical-query'
 import type {InteractionRuntimeProfile} from '../types'
 import type {InteractionContextWindow, InteractionVisibilityView} from './runtime'
@@ -81,7 +82,7 @@ export interface ChatContextSelectionV1 {
 export function selectChatContextWindowV1(
   view: InteractionVisibilityView & {excludedMessageCount?: number},
   profile: InteractionRuntimeProfile,
-  limits: {maxCharacters: number; maxRecentMessages: number; retrievalVersion?: ChatRetrievalVersion; requiredCommitmentKeys?: ReadonlySet<string>},
+  limits: {locale?: LangCode; maxCharacters: number; maxRecentMessages: number; retrievalVersion?: ChatRetrievalVersion; requiredCommitmentKeys?: ReadonlySet<string>},
 ): InteractionContextWindow {
   const corrections = supportsChatCorrectionContextV1(limits.retrievalVersion ?? 'chat-relevance-v1')
   const pending = new Set(corrections ? view.memoryCorrections?.map(m => m.memoryId) : [])
@@ -133,7 +134,7 @@ export function selectChatContextWindowV1(
   // Reserve room for the profile, source labels and selection summary; the
   // Gateway still enforces its final token budget on the exact rendered input.
   const rendered = () => formatInteractionRuntimeContextV1(profile, modern ? {...result, characterCount: 0,
-    omittedMessageCount: view.messages.length - result.messages.length} : result)
+    omittedMessageCount: view.messages.length - result.messages.length} : result, [], limits.locale)
   const size = () => modern ? rendered().length + 200
     : JSON.stringify({...result, characterCount: 0}).length + profile.voiceRules.length + profile.name.length + 400
   const selected = new Set<string>()

@@ -1,3 +1,5 @@
+import { chatInstructionLocaleV1 } from '../../i18n/chat-instruction-copy'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {AgentRunSnapshotV1} from '../agent/run/event-store'
 import {parseContextManifestV1, verifyContextManifestIntegrityV1} from '../agent/run/context-manifest'
@@ -27,6 +29,8 @@ export async function readChatCandidateRetrievalVersion(snapshot: AgentRunSnapsh
     && e.payload.stepId === 'interaction:runtime-candidate' && e.payload.attempt === 1)
   if (packet?.type !== 'evidence.artifact.recorded') return sourceKey === 'interactionRuntime' ? 'legacy' : 'chat-relevance-v1'
   const body = JSON.parse(await readAgentRunArtifactExactV1({projectId, artifactKind: 'context-packet', contentHash: packet.payload.contentHash}))
+  const instructionLocale = chatInstructionLocaleV1(body.instructionLocale)
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
   const manifest = parseContextManifestV1(body.manifest), source = manifest.sources.find(s => s.key === sourceKey)
   const assembled = snapshot.events.find(e => e.type === 'context.assembled' && e.payload.stepId === 'interaction:runtime-candidate' && e.payload.attempt === 1)
   if (!await verifyContextManifestIntegrityV1(manifest) || typeof body.text !== 'string' || !source
@@ -38,7 +42,7 @@ export async function readChatCandidateRetrievalVersion(snapshot: AgentRunSnapsh
   if (sourceKey === 'interactionRuntime') {
     const profile = state?.profiles.find(p => p.participantKey === participantKey)
     if (!profile || !state) throw new SfProjectCopyError("/source_aa8490772152425dbec5e323", '行动来源读取版本缺少原角色视角。')
-    const expected = formatInteractionRuntimeContextV1(profile, buildInteractionContextWindow(state, profile.participantKey, {retrievalVersion: version}))
+    const expected = formatInteractionRuntimeContextV1(profile, buildInteractionContextWindow(state, profile.participantKey, {locale: instructionLocale, retrievalVersion: version}), [], instructionLocale)
     if (source.contentHash !== await sha256Text(expected) || !body.text.includes(expected)) throw new SfProjectCopyError("/source_edcae274ea76472e12485b3d", '行动来源正文与读取版本不一致。')
   } else if (source.contentHash !== await sha256Text(body.text)) throw new SfProjectCopyError("/source_8c4a6013a2310061cf7ca7a1", '情境来源正文与记录不一致。')
   return version

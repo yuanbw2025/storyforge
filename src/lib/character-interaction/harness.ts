@@ -784,13 +784,14 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
       manifestHash: manifest.manifestHash,
     })
     const roleContext = [CHAT_ACTION_REVISION_SKILL, 'character.chat-narrative-action', 'character.chat-narrative-options'].includes(input.skillId)
-      ? buildInteractionContextWindow(initialState.interaction!, participantKey, {retrievalVersion: chatActionContextVersionsV1(executionBinding.promptVersion).retrievalVersion}) : undefined
-    const coordinatorSelection = situation ? await readChatCoordinatorSelectionEvidenceV1({projectId: input.scope.projectId, scope: input.scope,
+      ? buildInteractionContextWindow(initialState.interaction!, participantKey, {locale: instructionLocale, retrievalVersion: chatActionContextVersionsV1(executionBinding.promptVersion).retrievalVersion}) : undefined
+    const coordinatorSelection = situation ? await readChatCoordinatorSelectionEvidenceV1({locale: instructionLocale, projectId: input.scope.projectId, scope: input.scope,
       worldGroupId: boundary.scope.worldGroupId, productRuntimeSessionId: input.productRuntimeSessionId, chatSituationConstructionRunId: snapshot.run.id}, assembled.text) : undefined
     if (roleContext || situation) {
       snapshot = (await recordAgentRunArtifactV1({
         scope: input.scope, runId: snapshot.run.id, productRuntimeSessionId: input.productRuntimeSessionId,
         artifactKind: 'context-packet', content: JSON.stringify({version: 1, participantKey, manifest, text: assembled.text,
+          ...(instructionLocale === 'zh-CN' ? {} : {instructionLocale}),
           ...(roleContext ? {selection: roleContext.selection} : {}), ...(coordinatorSelection ? {coordinatorSelection} : {})}),
         stepId: INTERACTION_RUNTIME_STEP_ID_V1, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence,
       })).snapshot

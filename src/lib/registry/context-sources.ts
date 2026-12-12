@@ -997,6 +997,8 @@ async function readChatActionCandidateContext(input: AssembleContextInput): Prom
 }
 
 async function readChatSituationRuntimeProjection(input: AssembleContextInput) {
+  const locale = input.locale === 'zh-CN' ? undefined : input.locale
+  if (locale) await prepareProjectCopyLocale(locale)
   if (input.productRuntimeSessionId == null || !input.scope) return {text: ''}
   const bound = await readBoundRuntimeContextSession(input, ['character-interaction'])
   if (!bound) return {text: ''}
@@ -1007,7 +1009,7 @@ async function readChatSituationRuntimeProjection(input: AssembleContextInput) {
   const state = await readProductRuntimeStateForContext(session)
   if (!state.interaction) return {text: ''}
   const {projectChatCoordinatorContextV1} = await import('../character-interaction/coordinator-selection')
-  const project = (candidate: Parameters<typeof projectChatCoordinatorContextV1>[1]) => projectChatCoordinatorContextV1(state.interaction!, candidate)
+  const project = (candidate: NonNullable<Parameters<typeof projectChatCoordinatorContextV1>[1]>) => projectChatCoordinatorContextV1(state.interaction!, {...candidate, locale})
   const sourceUnits = playable.runtimePackage.interaction.chatSource?.version === 6 ? playable.runtimePackage.interaction.chatSource.sourceUnits : undefined
   const saved = await readChatActionCandidateValue(input)
   const {chatCoordinatorAudienceVersionV1} = await import('../character-interaction/coordinator-audience')
@@ -1100,7 +1102,7 @@ async function readInteractionRuntimeContext(input: AssembleContextInput, townOn
     await assertRuntimeHarnessFreshV1({scope, contractScope: producer.contract.scope, participantKey})
     retrievalVersion = chatActionContextVersionsV1(binding.promptVersion).retrievalVersion
   }
-  const view = buildInteractionContextWindow(state.interaction, participantKey, {
+  const view = buildInteractionContextWindow(state.interaction, participantKey, {locale: sfRuntimeContextLocale,
     maxCharacters: 24_000,
     maxRecentMessages: 32,
     retrievalVersion,
@@ -1128,7 +1130,7 @@ async function readInteractionRuntimeContext(input: AssembleContextInput, townOn
     formatRuntimeContextText(sfRuntimeContextLocale, "/source_7bfdaa6a91335f2414524406", '【小镇行为边界】你拥有自己的生活和立场；只能谈论自己知道的事实；不得替玩家决定行动；不得把私密想法当作玩家已知信息。'),
   ] : []
   const {formatInteractionRuntimeContextV1} = await import('../character-interaction/context-format')
-  return formatInteractionRuntimeContextV1(profile, view, townLines)
+  return formatInteractionRuntimeContextV1(profile, view, townLines, sfRuntimeContextLocale)
 }
 
 async function readAiTownRuntimeContext(input: AssembleContextInput): Promise<string> {

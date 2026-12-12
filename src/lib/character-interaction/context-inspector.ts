@@ -1,3 +1,5 @@
+import { chatInstructionLocaleV1 } from '../../i18n/chat-instruction-copy'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {db} from '../db/schema'
 import {readInstanceAgentRunV1} from '../agent/run/event-store'
@@ -47,6 +49,8 @@ export async function readChatContextInspectionV1(scope: WorkspaceScope, session
     readAgentRunArtifactExactV1({projectId: scope.projectId, artifactKind: 'rendered-request', contentHash: request.payload.contentHash}),
   ])
   const packet = JSON.parse(packetText), delivered = JSON.parse(requestText)
+  const instructionLocale = chatInstructionLocaleV1(packet.instructionLocale)
+  if (instructionLocale) await prepareProjectCopyLocale(instructionLocale)
   const messages = Array.isArray(delivered) ? delivered : delivered?.version === 1 ? delivered.messages : null
   const requestOptions = Array.isArray(delivered) ? undefined : delivered?.requestOptions
   if (!Array.isArray(delivered) && (Object.keys(delivered ?? {}).sort().join(',') !== 'messages,requestOptions,version' || !requestOptions || typeof requestOptions !== 'object' || Array.isArray(requestOptions))) fail()
@@ -72,9 +76,9 @@ export async function readChatContextInspectionV1(scope: WorkspaceScope, session
   const source = manifest.sources[0]
   const retrievalVersion = chatRetrievalVersionForReader(source.readerVersion)
   const legacy = retrievalVersion === 'legacy'
-  const view = buildInteractionContextWindow(state, packet.participantKey, {maxCharacters: 24_000, maxRecentMessages: 32,
+  const view = buildInteractionContextWindow(state, packet.participantKey, {locale: instructionLocale, maxCharacters: 24_000, maxRecentMessages: 32,
     retrievalVersion: retrievalVersion ?? 'legacy'})
-  if (retrievalVersion == null || formatInteractionRuntimeContextV1(profile, view) !== packet.text) {
+  if (retrievalVersion == null || formatInteractionRuntimeContextV1(profile, view, [], instructionLocale) !== packet.text) {
     return {available: false as const, reason: '这次输入经过裁剪或使用了不同的读取版本，无法完整还原可见条目；不会冒充完整上下文。'}
   }
   if (!legacy && (!packet.selection || await hashCanonicalValue(packet.selection) !== await hashCanonicalValue(view.selection))) fail()

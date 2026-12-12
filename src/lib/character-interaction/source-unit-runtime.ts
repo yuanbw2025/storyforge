@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {canonicalStringify} from '../agent/run/hash'
 import type {FrozenChatSourceProjectionV1} from '../types/character-interaction'
@@ -80,8 +82,8 @@ export function validateFrozenChatSourceUnitsV1(source: FrozenChatSourceProjecti
 }
 
 /** Only the coordinator may read these; actor formatting receives derived facts alone. */
-export function chatSourceUnitConstraintsV1(set: ChatSourceUnitSetV1) {
+export function chatSourceUnitConstraintsV1(set: ChatSourceUnitSetV1, locale?: LangCode) {
   return set.bundles.map(bundle => ({sources: bundle.source.fragments.map(row => ({fragmentKey: row.fragmentKey, resourceKey: row.resourceKey, sourceHash: row.sourceHash, pointer: row.pointer, valueJson: row.valueJson, ...(row.textRange ? {textRange: row.textRange} : {})})),
     constraints: bundle.candidate.fragments.map(row => ({fragmentKey: row.fragmentKey, constraints: row.constraints})),
-    instruction: '完整原文仅用于一致性约束，不授予任何角色知识；只可按已冻结的逐项事实和发现授权推进。引用和相邻事实不能扩大知情范围。'}))
+    instruction: formatProjectCopyText(locale, "/source_cdef5141c0d9b7ce3e1d5c6b", '完整原文仅用于一致性约束，不授予任何角色知识；只可按已冻结的逐项事实和发现授权推进。引用和相邻事实不能扩大知情范围。')}))
 }
