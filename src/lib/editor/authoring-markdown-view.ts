@@ -1,12 +1,13 @@
-import { EditorState, StateEffect, StateField, type Range } from '@codemirror/state'
+import { EditorSelection, EditorState, StateEffect, StateField, Transaction, type Range } from '@codemirror/state'
 import { defaultKeymap, historyKeymap, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
 import { syntaxTree } from '@codemirror/language'
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { AuthoringDocumentAdapterV1, type AuthoringPasteDraftV1, type AuthoringSelectionSnapshotV1 } from './authoring-document-adapter'
 import { parseAuthoringHtmlV1 } from './authoring-html-blocks'
 import { findEditorEntityMatches, filterEditorEntityReferences, type EditorEntityReference } from './entity-reference'
-import { chapterCaretContext, CHAPTER_CARET_CONTEXT_LENGTH, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState,
-  type MountedChapterInsertion, type MountedChapterReplacement } from './mounted-chapter-editor'
+import { chapterCaretContext, chapterQuotePlacement, CHAPTER_CARET_CONTEXT_LENGTH, type ChapterEditorHistoryAction,
+  type ChapterEditorPositionTarget, type ChapterEditorSurfaceState, type MountedChapterInsertion, type MountedChapterPosition,
+  type MountedChapterReplacement } from './mounted-chapter-editor'
 import { utf16Boundary } from './utf16'
 
 /** 投影给既有 FloatingToolbar 的选区快照（PM 坐标，不是 CM 源坐标）。 */
@@ -416,6 +417,26 @@ export class AuthoringMarkdownViewV1 {
     this.assertLive()
     if (this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return false
     return (action === 'undo' ? undo : redo)(this.view)
+  }
+
+  preparePosition(target: ChapterEditorPositionTarget, signal: AbortSignal): MountedChapterPosition | null {
+    if (signal.aborted || this.destroyed || this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return null
+    const { doc, selection: previous } = this.view.state
+    const end = doc.length
+    const range = target.kind === 'quote' ? this.adapter.findVisibleQuote(target.text, target.occurrence) : null
+    if (target.kind === 'quote' && !range) return null
+    const { anchor, head } = target.kind === 'quote' && range ? chapterQuotePlacement(range, target.placement)
+      : { anchor: target.placement === 'end' ? end : 0, head: target.placement === 'start' ? 0 : end }
+    const selection = EditorSelection.single(anchor, head)
+    return { anchor, head, quote: range?.quote,
+      apply: () => {
+        if (signal.aborted || this.destroyed || this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return false
+        if (this.view.state.doc !== doc || !this.view.state.selection.eq(previous)) return false
+        this.view.dispatch({ selection, scrollIntoView: true, annotations: Transaction.addToHistory.of(false) })
+        if (!this.view.state.selection.eq(selection)) return false
+        this.view.focus()
+        return true
+      } }
   }
 
   private async prepareReviewedPaste(text: string, signal: AbortSignal, target: 'selection' | 'caret'): Promise<MountedChapterReplacement | null> {

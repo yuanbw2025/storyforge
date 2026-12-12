@@ -1404,6 +1404,13 @@ const registry = Object.freeze({
   storyforge_work_editor_read_selection: tool(workspace, 'Disclose the current native chapter selection',
     'Ask the author to share the exact selection in the mounted editor. Read the text from the temporary attachment. Under an author grant, a verified saved selection also returns a savedTarget for a separate model request.',
     { requestKey, chapterId: id, expectedEditorRevision: hash }, { readOnlyHint: true }),
+  storyforge_work_editor_position_change: tool(author, 'Select text or move the caret in the native chapter editor',
+    'Use the mounted chapter and revision from work_editor_status. Select an exact visible quote, move before or after it, select the whole chapter, or go to the beginning or end. For repeated text specify its one-based occurrence. After author approval, observe the selection in this window without sharing or saving the draft.',
+    { requestKey, chapterId: id, expectedEditorRevision: hash, target: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('quote'), text: z.string().min(1).max(20_000), occurrence: id.optional(),
+        placement: z.enum(['select', 'before', 'after']) }),
+      z.strictObject({ kind: z.literal('chapter'), placement: z.enum(['select', 'start', 'end']) }),
+    ]) }),
   storyforge_work_editor_history: tool(author, 'Undo or redo one native chapter editor step',
     'After author approval, run one step in the mounted editor history. Poll the original operation for the chapter result once normal autosave completes.',
     { requestKey, chapterId: id, expectedEditorRevision: hash, action: z.enum(['undo', 'redo']) }, { destructiveHint: true }),

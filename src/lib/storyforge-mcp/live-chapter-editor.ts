@@ -2,7 +2,7 @@ import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.m
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { findMountedChapterEditor, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState,
-  type MountedChapterInsertion, type MountedChapterReplacement } from '../editor/mounted-chapter-editor'
+  type MountedChapterInsertion, type MountedChapterPosition, type MountedChapterReplacement } from '../editor/mounted-chapter-editor'
 import type { ChapterEditorFormat } from '../editor/rich-editor-format'
 import { normalizeRichEditorHTMLV1 } from '../editor/rich-editor-schema'
 import { editorSelectionMatchesSavedChapterV1, readSavedSelectionRangeV1 } from '../editor/selection-edit-document'
@@ -22,6 +22,7 @@ type ReplacementInput = McpToolArguments['storyforge_work_editor_replace_selecti
 type InsertionInput = McpToolArguments['storyforge_work_editor_insert_text']
 type FormatInput = McpToolArguments['storyforge_work_editor_format']
 type ModeInput = McpToolArguments['storyforge_work_editor_mode_change']
+type PositionInput = McpToolArguments['storyforge_work_editor_position_change']
 type EditorEditInput = HistoryInput | ReplacementInput | FormatInput | InsertionInput
 type EditorEditAction = ChapterEditorHistoryAction | 'replace' | 'format' | 'insert'
 type Owner = WorkspaceOwnershipResolution
@@ -104,7 +105,7 @@ export async function readMcpLiveChapterEditor(auth: McpAuthorization, owner: Ow
   return (await captureEditor(auth, owner)).status
 }
 
-type EditorRequest = SelectionInput | EditorEditInput | ModeInput
+type EditorRequest = SelectionInput | EditorEditInput | ModeInput | PositionInput
 
 async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
   const captured = await captureEditor(auth, owner, input.chapterId)
@@ -112,6 +113,10 @@ async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input
   if ('mode' in input) {
     if (!captured.surface.switchMode) throw mcpUnavailable()
     if (input.mode === captured.state.mode) throw new McpActionError('invalid_input', 'The native chapter editor already uses this mode.')
+  } else if ('target' in input) {
+    if (input.target.kind === 'quote' && !completeUtf16(input.target.text)) {
+      throw new McpActionError('invalid_input', 'The quote contains an incomplete Unicode character.')
+    }
   } else if ('action' in input) {
     if (input.action === 'undo' ? !captured.status.canUndo : !captured.status.canRedo) throw changedEditor()
   } else if ('format' in input) {
@@ -128,6 +133,16 @@ export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner:
   if ('mode' in input) {
     return { savedContentHash, review: { action: 'mode' as const, title: status.title, mode: status.mode,
       saved: status.saved, selection: null, targetMode: input.mode } }
+  }
+  if ('target' in input) {
+    let position: MountedChapterPosition | null
+    try { position = surface.preparePosition(input.target, auth.signal) }
+    catch { position = null }
+    if (!position) throw new McpActionError('invalid_input',
+      'This position could not be located in the native editor. Use an exact visible quote, specify its occurrence if repeated, or use rich text for protected content.')
+    const { kind, placement } = input.target
+    return { savedContentHash, position, review: { action: 'position' as const, title: status.title, mode: status.mode,
+      saved: status.saved, selection: null, position: { kind, placement, quote: position.quote } } }
   }
   if ('format' in input) {
     const planned = surface.prepareFormat(input.format, auth.signal)
@@ -159,6 +174,22 @@ export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner:
 }
 
 export type PreparedMcpLiveChapterEditor = Awaited<ReturnType<typeof prepareMcpLiveChapterEditor>>
+
+export async function applyMcpLiveChapterPosition(auth: McpAuthorization, owner: Owner, input: PositionInput,
+  approved: PreparedMcpLiveChapterEditor): Promise<McpResult> {
+  const { surface, state, status, chapter } = await captureReviewedEditor(auth, owner, input)
+  const position = approved.position
+  if (!position || hash(chapter.content) !== approved.savedContentHash && !status.saved) throw changedEditor()
+  assertMcpAuthorization(auth)
+  if (!position.apply()) throw changedEditor()
+  const observed = surface.read(), range = observed?.ranges[0]
+  if (!observed || observed.instance !== state.instance || observed.document !== state.document || observed.html !== state.html
+    || observed.ranges.length !== 1 || range?.anchor !== position.anchor || range.head !== position.head) {
+    return { state: 'needs_verification', message: 'Read the current native chapter selection before retrying.' }
+  }
+  return { state: 'completed', result: { ...editorStatus(observed), chapterId: input.chapterId,
+    windowLocal: true, target: { kind: input.target.kind, placement: input.target.placement } } }
+}
 
 export async function applyMcpLiveChapterMode(auth: McpAuthorization, owner: Owner, input: ModeInput,
   approved: PreparedMcpLiveChapterEditor): Promise<McpResult> {

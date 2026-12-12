@@ -4,6 +4,7 @@ import type { SelectionSnapshotV1 } from '../agent/run/selection-edit-durable'
 import { htmlToPlainText, plainTextToHtml } from '../utils/html'
 import { parseAuthoringHtmlV1, parseAuthoringPmProofV1 } from './authoring-html-blocks'
 import { AuthoringRichTextSessionV1 } from './authoring-rich-text-session'
+import { describeChapterQuote, findChapterQuoteOffset } from './mounted-chapter-editor'
 
 export type SelectionEditTargetV1 =
   | { kind: 'quote'; text: string; occurrence?: number }
@@ -58,6 +59,11 @@ export function resolveSelectionEditTargetV1(sourceHtml: string, target: Selecti
     return { from: target.from, to: target.to, text: target.text, sourceHtml }
   }
   if (!target.text) throw new Error('请选择需要改写的原文。')
+  const { from, to } = findRichEditorQuoteRangeV1(doc, target)
+  return { from, to, text: target.text, sourceHtml }
+}
+
+export function findRichEditorQuoteRangeV1(doc: ProseMirrorNode, target: { text: string; occurrence?: number }) {
   let plain = ''
   let prior: ProseMirrorNode | null = null
   const positions: Array<number | null> = []
@@ -71,15 +77,14 @@ export function resolveSelectionEditTargetV1(sourceHtml: string, target: Selecti
     plain += node.text
     for (let offset = 0; offset < node.text.length; offset++) positions.push(position + offset)
   })
-  const matches: { from: number; to: number }[] = []
-  for (let index = plain.indexOf(target.text); index >= 0; index = plain.indexOf(target.text, index + 1)) {
+  const index = findChapterQuoteOffset(plain, target.text, target.occurrence, index => {
     const from = positions[index], end = positions[index + target.text.length - 1]
-    if (from != null && end != null && doc.textBetween(from, end + 1, '\n') === target.text) matches.push({ from, to: end + 1 })
-  }
-  const match = matches[(target.occurrence ?? 1) - 1]
-  if (!match || target.occurrence == null && matches.length !== 1) throw new Error('按原文精确选择一处文字，重复引用需指定次序或编辑器位置。')
+    return from != null && end != null && doc.textBetween(from, end + 1, '\n') === target.text
+  })
+  if (index === null) throw new Error('按原文精确选择一处文字，重复引用需指定次序或编辑器位置。')
+  const match = { from: positions[index]!, to: positions[index + target.text.length - 1]! + 1 }
   requireExactRange(doc, { ...match, text: target.text })
-  return { ...match, text: target.text, sourceHtml }
+  return { ...match, quote: describeChapterQuote(plain, index, target.text) }
 }
 
 export function replaceEditorRangeTextV1(transaction: Transaction, selection: Omit<SelectionSnapshotV1, 'sourceHtml'>, text: string): Transaction {

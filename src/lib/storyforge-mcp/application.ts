@@ -90,6 +90,17 @@ import type { McpSelectionEditReview } from './selection-edit'
 
 type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }> | McpWorkshopWorkflowCommand
 
+const liveEditorCommandNames = [
+  'storyforge_work_editor_read_selection', 'storyforge_work_editor_history', 'storyforge_work_editor_replace_selection',
+  'storyforge_work_editor_format', 'storyforge_work_editor_mode_change', 'storyforge_work_editor_insert_text',
+  'storyforge_work_editor_position_change',
+] as const satisfies readonly RequestedCommand['name'][]
+
+function isLiveEditorCommand(command: RequestedCommand): command is
+  Extract<RequestedCommand, { name: typeof liveEditorCommandNames[number] }> {
+  return liveEditorCommandNames.some(name => name === command.name)
+}
+
 const candidateDraftSaveTools: readonly CandidateDraftSaveTool[] = [
   'storyforge_short_novel_candidate_draft_save', 'storyforge_screenplay_candidate_draft_save',
   'storyforge_comic_candidate_draft_save', 'storyforge_motion_candidate_draft_save',
@@ -2258,6 +2269,9 @@ export class McpApplication {
       }
       return { ...result, state: 'needs_verification', message: 'The native chapter save has not been verified for this operation.' }
     }
+    if (row.name === 'storyforge_work_editor_position_change' && row.state === 'running' && !this.executing.has(row.id)) {
+      return { ...result, state: 'needs_verification', message: 'Read the current native chapter selection before retrying.' }
+    }
     if (row.name === 'storyforge_device_update_control' && ['running', 'needs_verification'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       const { readMcpClientUpdateReceipt } = await import('./client-update')
@@ -3629,9 +3643,6 @@ export class McpApplication {
     let clientUpdate: McpClientUpdateReview | undefined
     let liveEditor: PreparedMcpLiveChapterEditor | undefined
     let workshopWorkflow: McpWorkshopWorkflowPreparation | undefined
-    const isLiveEditorCommand = command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
-      || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format'
-      || command.name === 'storyforge_work_editor_mode_change' || command.name === 'storyforge_work_editor_insert_text'
     if (command.name === 'storyforge_extension_workflow_copy') {
       const { prepareMcpWorkshopWorkflow } = await import('./workshop-workflows')
       workshopWorkflow = await prepareMcpWorkshopWorkflow(this.auth, command.args.toolName)
@@ -3652,7 +3663,7 @@ export class McpApplication {
       const { reviewMcpClientUpdate } = await import('./client-update')
       clientUpdate = await reviewMcpClientUpdate(this.auth, this.updateBrowserToken, command.args)
     }
-    if (isLiveEditorCommand && (!prior || prior.state === 'awaiting_author' && prior.inputHash === inputHash && !this.pending.has(prior.id))) {
+    if (isLiveEditorCommand(command) && (!prior || prior.state === 'awaiting_author' && prior.inputHash === inputHash && !this.pending.has(prior.id))) {
       const { prepareMcpLiveChapterEditor } = await import('./live-chapter-editor')
       liveEditor = await prepareMcpLiveChapterEditor(this.auth, await readAuthorizedWorkspace(this.auth), command.args)
     }
@@ -6295,9 +6306,7 @@ export class McpApplication {
         if (!await update({ state: 'completed', result })) throw new Error('Clipboard result could not be recorded.')
         return
       }
-      if (command.name === 'storyforge_work_editor_read_selection' || command.name === 'storyforge_work_editor_history'
-        || command.name === 'storyforge_work_editor_replace_selection' || command.name === 'storyforge_work_editor_format'
-        || command.name === 'storyforge_work_editor_mode_change' || command.name === 'storyforge_work_editor_insert_text') {
+      if (isLiveEditorCommand(command)) {
         if (!pending.liveEditor) throw mcpUnavailable()
         const approved = pending.liveEditor
         const operations = await import('./live-chapter-editor')
@@ -6305,6 +6314,10 @@ export class McpApplication {
           const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterMode(this.auth,
             await readAuthorizedWorkspace(this.auth), command.args, approved))
           await update({ state: outcome.state, result: outcome.result, message: outcome.message })
+        } else if (command.name === 'storyforge_work_editor_position_change') {
+          const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterPosition(this.auth,
+            await readAuthorizedWorkspace(this.auth), command.args, approved))
+          if (!await update(outcome)) throw new Error('Native chapter position receipt could not be recorded.')
         } else if (command.name !== 'storyforge_work_editor_read_selection') {
           const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterEdit(this.auth,
             await readAuthorizedWorkspace(this.auth), command.args, approved, async nativeEditorHistory => {
@@ -6494,7 +6507,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
         || command.name === 'storyforge_work_editor_format' || command.name === 'storyforge_work_editor_mode_change'
-        || command.name === 'storyforge_work_editor_insert_text'
+        || command.name === 'storyforge_work_editor_insert_text' || command.name === 'storyforge_work_editor_position_change'
         || command.name === 'storyforge_story_core_field_save'
         || command.name === 'storyforge_worldview_field_save'
         || command.name === 'storyforge_story_core_candidate_revise'

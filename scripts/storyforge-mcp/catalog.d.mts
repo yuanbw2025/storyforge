@@ -519,6 +519,8 @@ export interface McpToolArguments {
   storyforge_work_chapter_list: { afterChapterId?: number }
   storyforge_work_editor_status: Record<string, never>
   storyforge_work_editor_mode_change: RequestKey & { chapterId: number; expectedEditorRevision: string; mode: 'richtext' | 'preview' | 'source' }
+  storyforge_work_editor_position_change: RequestKey & { chapterId: number; expectedEditorRevision: string;
+    target: import('../../src/lib/editor/mounted-chapter-editor').ChapterEditorPositionTarget }
   storyforge_work_editor_read_selection: RequestKey & { chapterId: number; expectedEditorRevision: string }
   storyforge_work_editor_history: RequestKey & { chapterId: number; expectedEditorRevision: string; action: 'undo' | 'redo' }
   storyforge_work_editor_replace_selection: RequestKey & { chapterId: number; expectedEditorRevision: string; replacement: string }

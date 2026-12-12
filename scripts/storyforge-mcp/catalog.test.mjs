@@ -121,9 +121,10 @@ test('version actions are offered only in their native project types', () => {
   assert.equal(parseMcpTool('workspace-read', 'storyforge_work_release_list', {}, 'independent.longform').ok, true)
 })
 
-test('chapter editor mode and caret operations follow the native author scopes', () => {
+test('chapter editor mode and position operations follow the native author scopes', () => {
   const modeChange = 'storyforge_work_editor_mode_change'
   const insertText = 'storyforge_work_editor_insert_text'
+  const positionChange = 'storyforge_work_editor_position_change'
   const target = { requestKey: 'editor-test', chapterId: 1, expectedEditorRevision: 'a'.repeat(64) }
   const novelEditors = ['independent.longform', 'independent.shortform', 'world-engine']
   const projectTypes = [...novelEditors,
@@ -136,8 +137,14 @@ test('chapter editor mode and caret operations follow the native author scopes',
       const insertionAllowed = author && novelEditors.includes(product)
       assert.equal(tools.some(tool => tool.name === modeChange), modeAllowed, product + ' ' + scope)
       assert.equal(tools.some(tool => tool.name === insertText), insertionAllowed, product + ' ' + scope)
+      assert.equal(tools.some(tool => tool.name === positionChange), insertionAllowed, product + ' ' + scope)
       assert.equal(parseMcpTool(scope, modeChange, { ...target, mode: 'source' }, product).ok, modeAllowed)
       assert.equal(parseMcpTool(scope, insertText, { ...target, text: '正文' }, product).ok, insertionAllowed)
+      assert.equal(parseMcpTool(scope, positionChange, { ...target, target: {
+        kind: 'quote', text: '正文', occurrence: 2, placement: 'after',
+      } }, product).ok, insertionAllowed)
     }
   }
+  assert.equal(parseMcpTool('workspace-author', positionChange,
+    { ...target, target: { kind: 'quote', text: '正文', occurrence: 0, placement: 'select' } }, 'independent.longform').ok, false)
 })

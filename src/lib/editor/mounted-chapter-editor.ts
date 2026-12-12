@@ -18,11 +18,49 @@ export interface MountedChapterInsertion {
   apply(): boolean
 }
 
+export type ChapterEditorPositionTarget =
+  | { kind: 'quote'; text: string; occurrence?: number; placement: 'select' | 'before' | 'after' }
+  | { kind: 'chapter'; placement: 'select' | 'start' | 'end' }
+
+export interface MountedChapterPosition {
+  anchor: number
+  head: number
+  quote?: { text: string; before: string; after: string }
+  apply(): boolean
+}
+
 export const CHAPTER_CARET_CONTEXT_LENGTH = 48
 
 export function chapterCaretContext(before: string, after: string) {
   if (!utf16Boundary(before + after, before.length)) return null
   return { before: before.replace(/^[\udc00-\udfff]/, ''), after: after.replace(/[\ud800-\udbff]$/, '') }
+}
+
+export function findChapterQuoteOffset(text: string, quote: string, occurrence?: number,
+  accepts: (offset: number) => boolean = () => true): number | null {
+  if (!quote) return null
+  let count = 0
+  let match: number | null = null
+  for (let index = text.indexOf(quote); index >= 0; index = text.indexOf(quote, index + 1)) {
+    if (!accepts(index)) continue
+    if (occurrence !== undefined) {
+      if (++count === occurrence) return index
+    } else {
+      if (match !== null) return null
+      match = index
+    }
+  }
+  return match
+}
+
+export function describeChapterQuote(text: string, offset: number, quote: string) {
+  const end = offset + quote.length
+  return { text: quote, before: text.slice(Math.max(0, offset - CHAPTER_CARET_CONTEXT_LENGTH), offset).replace(/^[\udc00-\udfff]/, ''),
+    after: text.slice(end, end + CHAPTER_CARET_CONTEXT_LENGTH).replace(/[\ud800-\udbff]$/, '') }
+}
+
+export function chapterQuotePlacement({ from, to }: { from: number; to: number }, placement: 'select' | 'before' | 'after') {
+  return { anchor: placement === 'after' ? to : from, head: placement === 'before' ? from : to }
 }
 
 export type ChapterEditorSurfaceState = {
@@ -44,6 +82,7 @@ interface MountedChapterEditor {
   applyHistory(action: ChapterEditorHistoryAction): boolean
   prepareReplacement(text: string, signal: AbortSignal): MountedChapterReplacement | null | Promise<MountedChapterReplacement | null>
   prepareInsertion(text: string, signal: AbortSignal): MountedChapterInsertion | null | Promise<MountedChapterInsertion | null>
+  preparePosition(target: ChapterEditorPositionTarget, signal: AbortSignal): MountedChapterPosition | null
   prepareFormat(format: ChapterEditorFormat, signal: AbortSignal): ReturnType<typeof prepareRichEditorFormat>
   switchMode?(mode: LongformMarkdownEditorModeV1, assertReady: () => Promise<void>): Promise<ChapterEditorModeChange>
   flushDrafts(): Promise<void>

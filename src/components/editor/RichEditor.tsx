@@ -4,11 +4,11 @@ import { getHTMLFromFragment } from '@tiptap/core'
 import { Mark } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { Plugin, PluginKey, TextSelection, type EditorState } from '@tiptap/pm/state'
+import { AllSelection, Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state'
 import { closeHistory, redoDepth, undoDepth } from '@tiptap/pm/history'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
 import { addRichEditorFormat, prepareRichEditorFormat, type ChapterEditorFormat } from '../../lib/editor/rich-editor-format'
-import { previewSelectionEditReplacementV1, replaceEditorRangeTextV1 } from '../../lib/editor/selection-edit-document'
+import { findRichEditorQuoteRangeV1, previewSelectionEditReplacementV1, replaceEditorRangeTextV1 } from '../../lib/editor/selection-edit-document'
 import { countWords } from '../../lib/utils/html'
 import { loadEditorTypography, saveEditorTypography, applyEditorTypography, subscribeEditorTypography, type EditorTypography } from '../../lib/editor-typography'
 import {
@@ -21,8 +21,9 @@ import {
 } from '../../lib/editor/rich-editor-theme'
 import RichEditorEntityOverlays from './RichEditorEntityOverlays'
 import RichEditorToolbar from './RichEditorToolbar'
-import { chapterCaretContext, CHAPTER_CARET_CONTEXT_LENGTH, type ChapterEditorHistoryAction, type ChapterEditorSurfaceState,
-  type MountedChapterInsertion, type MountedChapterReplacement } from '../../lib/editor/mounted-chapter-editor'
+import { chapterCaretContext, chapterQuotePlacement, CHAPTER_CARET_CONTEXT_LENGTH, type ChapterEditorHistoryAction,
+  type ChapterEditorPositionTarget, type ChapterEditorSurfaceState, type MountedChapterInsertion, type MountedChapterPosition,
+  type MountedChapterReplacement } from '../../lib/editor/mounted-chapter-editor'
 
 export interface RichEditorHandle {
   /** 在光标位置插入 HTML 内容（若有选区则替换选区） */
@@ -53,6 +54,7 @@ export interface RichEditorHandle {
   applyHistory: (action: ChapterEditorHistoryAction) => boolean
   prepareReplacement: (text: string, signal: AbortSignal) => MountedChapterReplacement | null
   prepareInsertion: (text: string, signal: AbortSignal) => MountedChapterInsertion | null
+  preparePosition: (target: ChapterEditorPositionTarget, signal: AbortSignal) => MountedChapterPosition | null
   prepareFormat: (format: ChapterEditorFormat, signal: AbortSignal) => ReturnType<typeof prepareRichEditorFormat>
 }
 
@@ -82,6 +84,36 @@ function readRichTextCaret({ doc, selection }: EditorState) {
     doc.textBetween(Math.max($from.start(), from - CHAPTER_CARET_CONTEXT_LENGTH), from, '', '\uFFFC'),
     doc.textBetween(from, Math.min($from.end(), from + CHAPTER_CARET_CONTEXT_LENGTH), '', '\uFFFC'),
   )
+}
+
+function prepareRichTextPosition(editor: Editor | null, target: ChapterEditorPositionTarget,
+  signal: AbortSignal): MountedChapterPosition | null {
+  if (signal.aborted || !editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+  const { doc, selection: previous } = editor.state
+  let quote: MountedChapterPosition['quote']
+  let selection: Selection | null
+  if (target.kind === 'quote') {
+    const range = findRichEditorQuoteRangeV1(doc, target)
+    const { anchor, head } = chapterQuotePlacement(range, target.placement)
+    quote = range.quote
+    selection = TextSelection.create(doc, anchor, head)
+  } else if (target.placement === 'select') {
+    selection = new AllSelection(doc)
+  } else {
+    const start = target.placement === 'start'
+    selection = Selection.findFrom(doc.resolve(start ? 0 : doc.content.size), start ? 1 : -1, true)
+  }
+  if (!selection) return null
+  const confirmed = selection
+  return { anchor: confirmed.anchor, head: confirmed.head, quote,
+    apply() {
+      if (signal.aborted || editor.isDestroyed || !editor.isEditable || editor.view.composing) return false
+      const current = editor.state
+      if (current.doc !== doc || !current.selection.eq(previous)) return false
+      editor.view.dispatch(current.tr.setSelection(confirmed).setMeta('addToHistory', false).scrollIntoView())
+      editor.view.focus()
+      return editor.state.selection.eq(confirmed)
+    } }
 }
 
 /**
@@ -401,6 +433,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       },
       applyHistory: action => Boolean(editor && !editor.isDestroyed && editor.isEditable && !editor.view.composing && editor.commands[action]()),
       prepareFormat: (format, signal) => editor ? prepareRichEditorFormat(editor, format, signal) : null,
+      preparePosition: (target, signal) => prepareRichTextPosition(editor, target, signal),
       prepareReplacement: (text, signal) => {
         if (!editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
         const { state } = editor

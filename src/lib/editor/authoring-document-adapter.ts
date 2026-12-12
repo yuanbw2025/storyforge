@@ -12,6 +12,7 @@ import { authoringSchemaV1, parseAuthoringHtmlV1, splitAuthoringHtmlV1 } from '.
 import { joinMarkdownBlockProjectionsV1, projectAuthoringPmV1, projectProtectedTextV1 } from './authoring-markdown-projection'
 import { compileNovelMarkdownV1, createNovelMarkdownStateV1, type CompiledNovelBlockV1 } from './novel-markdown-codec'
 import { completeUtf16, utf16Boundary } from './utf16'
+import { describeChapterQuote, findChapterQuoteOffset } from './mounted-chapter-editor'
 
 export interface AuthoringDocumentIdentityV1 extends WorkspaceScope {
   chapterId: number
@@ -423,6 +424,39 @@ export class AuthoringDocumentAdapterV1 {
     const wasActive = this.compositionStarted || this.composing
     this.compositionStarted = input.compositionStarted; this.composing = input.composing
     if (wasActive && !input.compositionStarted && !input.composing) this.materialize()
+  }
+
+  findVisibleQuote(quote: string, occurrence?: number) {
+    this.assertNotComposing()
+    this.getHtml()
+    let text = ''
+    const spans: { start: number; end: number; boundaries: readonly number[]; shift: number }[] = []
+    for (const row of this.rows) {
+      if (row.protected || !row.leaves.length) {
+        const original = row.pmDoc.textBetween(0, row.pmDoc.content.size, '\n', '\uFFFC')
+        if (original) text += (text ? '\n' : '') + original
+        continue
+      }
+      for (const leaf of row.leaves) {
+        if (text) text += '\n'
+        for (const { text: piece, boundaries } of leaf.pieces) {
+          const start = text.length
+          text += piece
+          spans.push({ start, end: text.length, boundaries, shift: row.sourceShift ?? 0 })
+        }
+      }
+    }
+    const offset = findChapterQuoteOffset(text, quote, occurrence)
+    if (offset === null) return null
+    const end = offset + quote.length
+    const first = spans.find(span => offset >= span.start && offset < span.end)
+    const last = spans.find(span => end > span.start && end <= span.end)
+    if (!first || !last) return null
+    const fromBoundary = first.boundaries[offset - first.start], toBoundary = last.boundaries[end - last.start]
+    if (fromBoundary < 0 || toBoundary < 0) return null
+    const from = fromBoundary + first.shift, to = toBoundary + last.shift
+    const mapped = this.mapSelection(from, to)
+    return mapped.ok && mapped.snapshot.text === quote ? { from, to, quote: describeChapterQuote(text, offset, quote) } : null
   }
 
   mapSelection(from: number, to: number): AuthoringSelectionResultV1 {

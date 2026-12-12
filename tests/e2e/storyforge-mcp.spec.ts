@@ -11248,6 +11248,150 @@ test('MCP inserts approved text only at the native chapter caret', async ({ page
   } finally { await client.close() }
 })
 
+test('MCP locates exact visible text without editing the native chapter', async ({ page }) => {
+  test.setTimeout(100_000)
+  await openHome(page)
+  const quote = '海风吹灭了灯'
+  const original = '<p>第一处海风<strong>吹灭了</strong>灯。</p><p>第二处海风<strong>吹灭了</strong>灯😀。</p>' +
+    '<p style="line-height: 1.8;"><span style="color: rgb(154, 34, 68);">保留旧格式。</span></p>'
+  const projectId = await page.evaluate(async html => {
+    const workspacePath = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaPath = '/storyforge/src/lib/db/schema.ts'
+    const [{ createWorkspace }, { db }] = await Promise.all([
+      import(workspacePath) as Promise<typeof import('../../src/lib/workspace/create-workspace')>,
+      import(schemaPath) as Promise<typeof import('../../src/lib/db/schema')>,
+    ])
+    const { scope } = await createWorkspace({ name: '正文原生定位验收', description: '', genres: [], status: 'drafting',
+      targetWordCount: 10_000 }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long',
+      importedNovelText: '第一章 渡口\n原稿。\n第二章 灯塔\n另一章原稿。' })
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).sortBy('order'))[0]
+    await db.chapters.update(chapter.id!, { content: html })
+    return scope.projectId
+  }, original)
+  const settings = './home/settings?project=' + projectId
+  await page.goto(settings)
+  let client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const approve = (name: string) => dialog.getByRole('button', { name, exact: true }).click()
+  const status = () => invoke(client, 'work_editor_status')
+  const tool = 'work_editor_position_change'
+  type Target = import('../../scripts/storyforge-mcp/catalog.mjs').McpToolArguments['storyforge_work_editor_position_change']['target']
+  const rich = page.locator('.tiptap-editor')
+  const readRich = () => rich.evaluate(element => {
+    const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+    const { doc, selection } = editor.state
+    return { anchor: selection.anchor, head: selection.head, text: doc.textBetween(selection.from, selection.to, '\n'),
+      before: selection.$from.parent.textContent.slice(0, selection.$from.parentOffset) }
+  })
+  try {
+    const [chapter, sibling] = (await invoke(client, 'work_chapter_list')).result?.chapters as {
+      chapterId: number; outlineNodeId: number; expectedRevision: string
+    }[]
+    const readChapters = () => page.evaluate(async ids => {
+      const schemaPath = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(schemaPath) as typeof import('../../src/lib/db/schema')
+      return db.chapters.bulkGet(ids)
+    }, [chapter.chapterId, sibling.chapterId])
+    const argsFor = async (requestKey: string, target: Target) => ({ requestKey, chapterId: chapter.chapterId, target,
+      expectedEditorRevision: (await status()).result?.revision })
+    const request = async (requestKey: string, target: Target) => {
+      const args = await argsFor(requestKey, target)
+      const pending = await invoke(client, tool, args)
+      expect(pending.state, pending.message).toBe('awaiting_author')
+      return { args, operationId: pending.operationId! }
+    }
+    const apply = async (requestKey: string, target: Target) => {
+      const pending = await request(requestKey, target)
+      await approve('确认定位')
+      const receipt = await waitForOperation(client, pending.operationId, 'completed')
+      expect(receipt.result).toMatchObject({ chapterId: chapter.chapterId, windowLocal: true,
+        target: { kind: target.kind, placement: target.placement }, canUndo: false })
+      expect(receipt.result).not.toHaveProperty('attachment')
+      return { ...pending, receipt }
+    }
+    const open = await invoke(client, 'work_chapter_open', { requestKey: 'position-open-native-chapter', outlineNodeId: chapter.outlineNodeId,
+      expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision })
+    await approve('确认执行')
+    await waitForOperation(client, open.operationId!, 'completed')
+    await expect(rich).toContainText('第二处海风吹灭了灯😀。')
+    const saved = await readChapters()
+    const target = { kind: 'quote', text: quote, occurrence: 2, placement: 'select' } as const
+    const initial = await readRich()
+    expect((await invoke(client, tool, await argsFor('position-ambiguous', { ...target, occurrence: undefined }))).state).toBe('invalid_input')
+    expect((await invoke(client, tool, await argsFor('position-incomplete-unicode', { ...target, text: '\ud800' }))).state).toBe('invalid_input')
+    expect((await invoke(client, tool, { ...await argsFor('position-unmounted-sibling', target), chapterId: sibling.chapterId })).state)
+      .toBe('not_available')
+    const cancelled = await request('position-cancelled', target)
+    await expect(dialog.getByLabel('定位的原文')).toContainText('第二处' + quote + '😀。')
+    expect(await readRich()).toEqual(initial)
+    expect((await invoke(client, 'operation_cancel', { operationId: cancelled.operationId })).state).toBe('cancelled')
+
+    const stale = await request('position-stale-native-range', target)
+    await rich.evaluate(element => {
+      const editor = (element as HTMLElement & { editor: import('@tiptap/core').Editor }).editor
+      editor.commands.setTextSelection(2)
+    })
+    const moved = await readRich()
+    expect(moved).not.toEqual(initial)
+    await approve('确认定位')
+    await waitForOperation(client, stale.operationId, 'conflict')
+    expect(await readRich()).toEqual(moved)
+
+    const located = await apply('position-second-rich-quote', target)
+    expect(located.receipt.result).toMatchObject({ mode: 'richtext', selection: 'available', caret: 'none' })
+    expect(await readRich()).toMatchObject({ text: quote, before: '第二处' })
+    await expect(rich).toBeFocused()
+    const richEnd = await apply('position-rich-after-quote', { ...target, placement: 'after' })
+    expect(richEnd.receipt.result).toMatchObject({ caret: 'available', selection: 'none' })
+    expect(await readRich()).toMatchObject({ text: '', before: '第二处' + quote })
+    await rich.press('ControlOrMeta+a')
+    const nativeAll = await readRich()
+    await apply('position-rich-start', { kind: 'chapter', placement: 'start' })
+    expect(await readRich()).toMatchObject({ anchor: 1, head: 1, text: '' })
+    await apply('position-rich-select-all', { kind: 'chapter', placement: 'select' })
+    expect(await readRich()).toEqual(nativeAll)
+
+    const controls = page.getByRole('group', { name: '编辑模式' })
+    await controls.getByRole('button', { name: 'Markdown 源码', exact: true }).click()
+    await expect.poll(async () => (await status()).result?.mode).toBe('source')
+    const protectedQuote = await argsFor('position-protected-markdown', { kind: 'quote', text: '保留旧格式', placement: 'select' })
+    expect((await invoke(client, tool, protectedQuote)).state).toBe('invalid_input')
+    const source = await apply('position-markdown-visible-quote', target)
+    expect(source.receipt.result).toMatchObject({ mode: 'source', selection: 'available' })
+    const sharing = await invoke(client, 'work_editor_read_selection', { requestKey: 'position-separate-share', chapterId: chapter.chapterId,
+      expectedEditorRevision: source.receipt.result?.revision })
+    expect(sharing.state).toBe('awaiting_author')
+    await approve('共享选中文字')
+    const shared = await waitForOperation(client, sharing.operationId!, 'completed')
+    expect((await readMcpAttachment(client, shared.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(quote)
+    await invoke(client, 'attachment_release', { attachmentId: (shared.result?.attachment as McpTestAttachment).id })
+
+    await controls.getByRole('button', { name: '实时预览', exact: true }).click()
+    await expect.poll(async () => (await status()).result?.mode).toBe('preview')
+    const preview = await apply('position-preview-before-quote', { ...target, placement: 'before' })
+    expect(preview.receipt.result).toMatchObject({ mode: 'preview', caret: 'available', selection: 'none' })
+    const insertion = await invoke(client, 'work_editor_insert_text', { requestKey: 'position-caret-native-preview', chapterId: chapter.chapterId,
+      expectedEditorRevision: preview.receipt.result?.revision, text: '核对落点。' })
+    expect(insertion.state, insertion.message).toBe('awaiting_author')
+    await expect(dialog.getByLabel('光标位置')).toContainText('第二处│海风')
+    expect((await invoke(client, 'operation_cancel', { operationId: insertion.operationId })).state).toBe('cancelled')
+    await apply('position-preview-end', { kind: 'chapter', placement: 'end' })
+    expect(await readChapters()).toEqual(saved)
+
+    await client.close()
+    await page.goto(settings)
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_get', { operationId: located.operationId })).toEqual(located.receipt)
+    expect(await invoke(client, tool, located.args)).toEqual(located.receipt)
+    expect((await invoke(client, 'work_editor_status')).state).toBe('not_available')
+    expect(await readChapters()).toEqual(saved)
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    await client.close()
+    client = await connect(page, '授权读取当前工作区')
+    expect((await invoke(client, tool, located.args)).state).toBe('not_available')
+  } finally { await client.close() }
+})
+
 for (const product of ['longform', 'shortform', 'world-engine'] as const) {
   test('MCP formats the live chapter with native rich text commands for ' + product, async ({ page }) => {
     test.setTimeout(80_000)
@@ -11311,7 +11455,16 @@ for (const product of ['longform', 'shortform', 'world-engine'] as const) {
       await waitForOperation(client, opened.operationId!, 'completed')
       await expect(rich).toContainText('晨钟响起。')
       await expect.poll(async () => (await status()).result).toMatchObject({ chapterId, mode: 'richtext', saved: true })
-      await select()
+      if (product === 'longform') await select()
+      else {
+        const selection = await invoke(client, 'work_editor_position_change', { requestKey: 'format-select-native-quote', chapterId,
+          expectedEditorRevision: (await status()).result?.revision, target: { kind: 'quote', text: '晨钟', placement: 'select' } })
+        expect(selection.state, selection.message).toBe('awaiting_author')
+        await approve('确认定位')
+        expect((await waitForOperation(client, selection.operationId!, 'completed')).result).toMatchObject({
+          chapterId, mode: 'richtext', selection: 'available', windowLocal: true,
+        })
+      }
 
       if (product === 'longform') {
         await page.getByTitle('加粗 (Cmd/Ctrl+B)', { exact: true }).click()

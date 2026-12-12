@@ -199,6 +199,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
   storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
+  storyforge_work_editor_position_change: '在当前正文定位或选择文字',
   storyforge_work_editor_history: '执行原生正文撤销或重做',
   storyforge_work_editor_replace_selection: '替换当前正文选区',
   storyforge_work_editor_insert_text: '在当前正文光标处插入文字',
@@ -1237,6 +1238,14 @@ const EDITOR_MODE_LABELS = {
   source: { zh: 'Markdown 源码', en: 'Markdown source' },
 }
 
+const EDITOR_POSITION_LABELS = {
+  start: { zh: '将光标移到章首', en: 'Move the caret to the start of the chapter' },
+  end: { zh: '将光标移到章末', en: 'Move the caret to the end of the chapter' },
+  before: { zh: '将光标移到这段文字前', en: 'Move the caret before this quote' },
+  after: { zh: '将光标移到这段文字后', en: 'Move the caret after this quote' },
+  select: { zh: '选择下方标出的文字', en: 'Select the marked text below' },
+}
+
 const EDITOR_FORMAT_LABELS = {
   bold: { zh: '切换加粗', en: 'Toggle bold' },
   italic: { zh: '切换斜体', en: 'Toggle italic' },
@@ -1267,6 +1276,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const feedbackImages = approval.feedbackImages ?? []
   const editorFormat = approval.liveEditor?.format
   const editorInsertion = approval.liveEditor?.insertion
+  const editorPosition = approval.liveEditor?.position
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
   const cloudBackupChange = approval.cloudBackupControl?.change
@@ -2419,6 +2429,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
         {(approval.liveEditor.mode === 'richtext' || approval.liveEditor.targetMode === 'richtext') &&
           <p>{zh ? '在富文本与 Markdown 之间切换会开始新的撤销历史。'
             : 'Switching between rich text and Markdown starts a new undo history.'}</p>}
+      </> : editorPosition ? <>
+        <p>{editorPosition.kind === 'chapter' && editorPosition.placement === 'select'
+          ? (zh ? '选择整章正文' : 'Select the entire chapter')
+          : EDITOR_POSITION_LABELS[editorPosition.placement][zh ? 'zh' : 'en']}</p>
+        {editorPosition.quote && <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+          aria-label={zh ? '定位的原文' : 'Quote location'}>{editorPosition.quote.before}<mark
+            className="bg-accent/20 text-text-primary">{editorPosition.quote.text}</mark>{editorPosition.quote.after}</pre>}
       </> : editorInsertion ? <>
         <p>{approval.liveEditor.mode === 'richtext' ? (zh ? '在光标处插入纯文本' : 'Insert plain text at the caret')
           : (zh ? '在光标处插入 Markdown' : 'Insert Markdown at the caret')}</p>
@@ -2909,6 +2926,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
               insert: zh ? '确认插入' : 'Insert text',
               format: zh ? '确认排版' : 'Confirm formatting',
               mode: zh ? '确认切换编辑模式' : 'Switch editor mode',
+              position: zh ? '确认定位' : 'Confirm location',
               undo: zh ? '撤销一步' : 'Undo one step', redo: zh ? '重做一步' : 'Redo one step' })[approval.liveEditor.action]
             : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
             : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
