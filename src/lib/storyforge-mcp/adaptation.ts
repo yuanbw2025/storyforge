@@ -119,7 +119,7 @@ export async function readMcpCreatedAdaptation(owner: WorkspaceOwnershipResoluti
   const root = await getAdaptationForWork(work.id)
   if (!root?.id || root.projectId !== owner.scope.projectId || root.worldId !== owner.scope.worldId
     || root.workId !== work.id || root.sourceWorkId !== owner.scope.workId || root.medium !== work.kind) throw mcpUnavailable()
-  assertProductAvailable(root.medium)
+  assertMcpAdaptationProductAvailable(root.medium)
   return { ...describeRoot(root), workCode: targetWorkCode, title: work.title }
 }
 
@@ -138,11 +138,11 @@ export async function createMcpAdaptation(
           tables: [db.workNoteOperationReceipts],
           assertBeforeChange: transaction => {
             guardMcpTransaction(auth, transaction)
-            assertProductAvailable(target.medium)
+            assertMcpAdaptationProductAvailable(target.medium)
             return assertWorkspaceCommitAuthority(auth, transaction)
           },
           record: (created, transaction) => {
-            assertProductAvailable(target.medium)
+            assertMcpAdaptationProductAvailable(target.medium)
             return recordMcpWorkEdit(auth, transaction, operation, {
               change: 'create-adaptation',
               adaptation: {
@@ -166,7 +166,7 @@ export async function readMcpAdaptationRoot(owner: WorkspaceOwnershipResolution,
     : await getAdaptationForWork(owner.scope.workId)
   if (!root?.id || root.projectId !== owner.scope.projectId || root.worldId !== owner.scope.worldId
     || root.workId !== owner.scope.workId || root.medium !== owner.work.kind) throw mcpUnavailable()
-  assertProductAvailable(root.medium)
+  assertMcpAdaptationProductAvailable(root.medium)
   return { ...root, id: root.id }
 }
 
