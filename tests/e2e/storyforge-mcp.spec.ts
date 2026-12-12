@@ -10254,7 +10254,7 @@ test('MCP freezes, compares and publishes the exact world snapshot', async ({ pa
     const release = { releaseId: published.result?.releaseId, releaseHash: published.result?.releaseHash }
     expect((await invoke(client, 'world_release_open_product', { ...release, requestKey: 'product-handoff-outside-project-mcp', productType: 'ttrpg' })).state)
       .toBe('not_available')
-    const legacy = await page.evaluate(async projectId => {
+    const versionedReceipt = await page.evaluate(async projectId => {
       const scopePath = '/storyforge/src/lib/storyforge-mcp/authorization.ts'
       const receiptPath = '/storyforge/src/lib/storyforge-mcp/receipts.ts'
       const { prepareMcpGrant } = await import(scopePath) as typeof import('../../src/lib/storyforge-mcp/authorization')
@@ -10262,8 +10262,11 @@ test('MCP freezes, compares and publishes the exact world snapshot', async ({ pa
       const { scopeKey } = await prepareMcpGrant('workspace-author', projectId)
       return getOrStartMcpReceipt({
         scopeKey, name: 'storyforge_world_release_open_product', requestKey: 'old-product-handoff', inputHash: 'f'.repeat(64),
+        actionSchemaHash: 'e'.repeat(64),
       })
     }, source.projectId)
+    const legacy = { ...versionedReceipt, schemaVersion: undefined, actionSchemaHash: undefined, build: 'legacy' }
+    await changeMcpReceiptFixture(page, legacy.id, legacy)
     expect((await invoke(client, 'operation_get', { operationId: legacy.id })).state).toBe('not_available')
     expect((await invoke(client, 'operation_cancel', { operationId: legacy.id })).state).toBe('not_available')
     const storedLegacy = await page.evaluate(async ({ scopeKey, id }) => {

@@ -3285,6 +3285,7 @@ const productTools = /** @type {const} */ ([
   ['storyforge_work_editor_', narrativeEditorProducts],
   ['storyforge_work_layout_', narrativeEditorProducts],
   ['storyforge_work_export_text', narrativeEditorProducts],
+  ['storyforge_work_release_', [...novelProducts, ...adaptationProducts]],
   ['storyforge_work_world_', novelProducts],
   ['storyforge_adaptation_source_options', novelProducts],
   ['storyforge_adaptation_source_preview', novelProducts],
@@ -3298,6 +3299,8 @@ const productTools = /** @type {const} */ ([
   ['storyforge_adaptation_source_sync', adaptationProducts],
   ['storyforge_world_map_', mapProducts],
   ['storyforge_world_revision_', ['world-engine']],
+  ['storyforge_world_release_', ['world-engine']],
+  ['storyforge_world_source_', ['world-engine']],
 ])
 
 /** @param {string} name @param {string | undefined} product */

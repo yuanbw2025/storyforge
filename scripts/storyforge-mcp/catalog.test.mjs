@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
-import { isProjectMcpTool, listMcpTools, MCP_GRANT_SCOPES } from './catalog.mjs'
+import { isProjectMcpTool, listMcpTools, MCP_GRANT_SCOPES, parseMcpTool } from './catalog.mjs'
 
 /** @param {string} relativePath */
 function parseSource(relativePath) {
@@ -91,4 +91,31 @@ test('each discoverable fixed tool has an argument type and an application comma
   // A command reference does not certify native behavior or every permission and lifecycle branch.
   const handled = executableToolNames()
   assert.deepEqual([...names].filter(name => !handled.has(name)), [], 'Fixed tools lack a command route')
+})
+
+test('version actions are offered only in their native project types', () => {
+  const independent = ['independent.longform', 'independent.shortform', 'independent.screenplay',
+    'independent.comic', 'independent.motion-drama']
+  /** @param {string} name */
+  const worldVersion = name => name.startsWith('storyforge_world_release_') || name.startsWith('storyforge_world_source_')
+  /** @param {string} name */
+  const workVersion = name => name.startsWith('storyforge_work_release_')
+  for (const scope of ['workspace-read', 'workspace-author']) {
+    const full = listMcpTools(scope).map(tool => tool.name)
+    const world = listMcpTools(scope, 'world-engine').map(tool => tool.name)
+    assert.deepEqual(world.filter(worldVersion), full.filter(worldVersion))
+    assert.ok(world.some(worldVersion))
+    assert.ok(!world.some(workVersion))
+    assert.equal(parseMcpTool(scope, 'storyforge_work_release_list', {}, 'world-engine').ok, false)
+    for (const product of independent) {
+      const works = listMcpTools(scope, product).map(tool => tool.name)
+      assert.deepEqual(works.filter(workVersion), full.filter(workVersion), product)
+      assert.ok(works.some(workVersion))
+      assert.ok(!works.some(worldVersion), product)
+      assert.equal(parseMcpTool(scope, 'storyforge_world_release_list', {}, product).ok, false, product)
+      assert.equal(parseMcpTool(scope, 'storyforge_world_source_list', {}, product).ok, false, product)
+    }
+  }
+  assert.equal(parseMcpTool('workspace-read', 'storyforge_world_release_list', {}, 'world-engine').ok, true)
+  assert.equal(parseMcpTool('workspace-read', 'storyforge_work_release_list', {}, 'independent.longform').ok, true)
 })
