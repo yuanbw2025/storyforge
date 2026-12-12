@@ -483,6 +483,19 @@ async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'run
   await changeMcpReceiptFixture(page, operationId, { state, result: undefined, message: undefined })
 }
 
+async function interruptNativeRunEvent(page: Page, type: 'model.requested' | 'candidate.persisted' | 'run.failed', stepId?: string) {
+  await page.evaluate(async ({ type, stepId }) => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const interrupt = (_key: unknown, row: { type: string; payloadJson: string }) => {
+      if (row.type !== type || (stepId && JSON.parse(row.payloadJson).stepId !== stepId)) return
+      db.agentRunEvents.hook('creating').unsubscribe(interrupt)
+      throw new Error('isolated native run event write interruption')
+    }
+    db.agentRunEvents.hook('creating', interrupt)
+  }, { type, stepId })
+}
+
 async function confirmMcpRunAbandonment(page: Page, client: Client, tool: string, args: Record<string, unknown>, requestKey: string) {
   const approve = () => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
     .getByRole('button', { name: '确认执行', exact: true }).click()
@@ -13417,11 +13430,26 @@ async function checkMcpNativeChapterTask(page: Page, purpose: 'independent-work'
       await expect(dialog.getByText(/恰好100字/)).toBeVisible()
       await expect(dialog.getByText(model, { exact: false })).toBeVisible()
       expect(dispatches).toBe(sent)
+      if (operation === 'generate') await interruptNativeRunEvent(page, 'candidate.persisted', 'prose-generation')
       await approve()
-      const ready = await waitForOperation(client, requested.operationId!, 'candidate_ready')
+      let operationId = requested.operationId!
+      if (operation === 'generate') {
+        const interrupted = await waitForOperation(client, operationId, 'needs_verification')
+        expect(interrupted.result).toMatchObject({ task: { runId: expect.any(Number), state: 'running', candidate: null } })
+        expect((await status()).chapter).toEqual(before.chapter)
+        expect(dispatches).toBe(sent + 1)
+        const checkpoint = interrupted.result?.task as { runId: number; lastSequence: number }
+        const resume = await invoke(client, 'work_prose_task_resume', { chapterId: seeded.chapterId, runId: checkpoint.runId,
+          expectedLastSequence: checkpoint.lastSequence, requestKey: 'resume-saved-prose-candidate' })
+        expect(resume.state).toBe('awaiting_author')
+        await approve()
+        operationId = resume.operationId!
+      }
+      const ready = await waitForOperation(client, operationId, 'candidate_ready')
+      expect(dispatches).toBe(sent + 1)
       expect((await status()).chapter).toEqual(before.chapter)
-      await simulateMcpReplyLoss(page, requested.operationId!)
-      expect((await waitForOperation(client, requested.operationId!, 'candidate_ready')).result).toEqual(ready.result)
+      await simulateMcpReplyLoss(page, operationId)
+      expect((await waitForOperation(client, operationId, 'candidate_ready')).result).toEqual(ready.result)
       const task = ready.result?.task as { runId: number; lastSequence: number; originalResponses: string[];
         candidate: { candidateHash: string; operation: string; observedWords: number } }
       expect(task.candidate).toMatchObject({ operation, observedWords: 100 })
@@ -16134,9 +16162,24 @@ async function checkMcpLocationExtraction(page: Page, purpose: 'independent-work
     expect((await waitForOperation(client, adopt.operationId!, 'committed')).result).toEqual(saved.result)
     expect((await invoke(client, 'location_list')).result?.locations).toEqual([expect.objectContaining({ name: supplied[1].name })])
     const second = await run('extraction-second-generate')
+    await interruptNativeRunEvent(page, 'model.requested', 'world-origin:locations')
     await approve()
-    const another = await waitForOperation(client, second, 'candidate_ready')
-    expect(another.result).toMatchObject({ count: 1 })
+    const interrupted = await waitForOperation(client, second, 'needs_verification')
+    const checkpoint = (await state()).result!
+    const savedRun = checkpoint.run as { runId: number; lastSequence: number }
+    expect(interrupted.result).toMatchObject({ runId: savedRun.runId, runState: 'running', originalResponses: [] })
+    expect(checkpoint.recoverable).toMatchObject({ runId: savedRun.runId, safeToResume: true, nextCallIndex: 0 })
+    expect(dispatches).toBe(1)
+    const resume = await invoke(client, 'location_extraction_resume', { requestKey: 'resume-location-before-dispatch',
+      runId: savedRun.runId, expectedLastSequence: savedRun.lastSequence, sourceHash: await source() })
+    expect(resume.state).toBe('awaiting_author')
+    await approve()
+    const another = await waitForOperation(client, resume.operationId!, 'candidate_ready')
+    expect(another.result).toMatchObject({ runId: savedRun.runId, count: 1 })
+    expect(dispatches).toBe(2)
+    await simulateMcpReplyLoss(page, resume.operationId!)
+    expect((await waitForOperation(client, resume.operationId!, 'candidate_ready')).result).toEqual(another.result)
+    expect(dispatches).toBe(2)
     const reject = await invoke(client, 'location_extraction_decide', { requestKey: 'extraction-native-reject', decision: 'reject',
       runId: another.result?.runId, expectedLastSequence: another.result?.lastSequence, candidateHash: another.result?.candidateHash })
     expect(reject.state).toBe('awaiting_author')
@@ -23454,11 +23497,18 @@ async function checkMcpQualityReview(page: Page, purpose: 'independent-work' | '
       otherChapterId: chapters.find(chapter => chapter.content.includes('另一盏灯亮了。'))!.id! }
   }, { original, untouched, initialHtml, purpose })
   let issueId = ''
+  let interruptRevision = false
+  let interruptedSends = 0
+  const followUpInstruction = '只检查汽笛是否足以触发行动。'
   const replies: string[] = []
   await page.route(baseUrl + '/chat/completions', async route => {
     const wire = route.request().postDataJSON() as { model: string; messages: { content: string }[] }
     expect(wire.model).toBe(model)
     const text = wire.messages.at(-1)!.content
+    if (interruptRevision && text.includes('【允许替换的文字范围】')) {
+      interruptedSends++
+      return route.fulfill({ status: 400, json: { error: { message: 'Isolated revision request failed.' } } })
+    }
     let result: object
     if (text.includes('【当前候选定位目录】')) {
       expect(text).toContain(changed)
@@ -23470,9 +23520,10 @@ async function checkMcpQualityReview(page: Page, purpose: 'independent-work' | '
       expect(spans).toMatchObject([{ id: 'p1.1', text: '林雨去了港口。' }])
       result = { edits: [{ spanId: 'p1.1', replacement: '林雨循着汽笛到了港口。' }] }
     } else {
-      expect(text).toContain('只检查开头的行动线索。')
-      expect(text).toContain(original)
+      const followUp = text.includes(followUpInstruction)
+      expect(text).toContain(followUp ? changed : original)
       expect(text).toContain(untouched)
+      if (!followUp) expect(text).toContain('只检查开头的行动线索。')
       result = { summary: '开头可以补足动机。', strengths: ['保留蓝布意象。'], issues: [
         { dimension: 'causality', confidence: 'suggestion', anchorId: 'p1', reason: '动作缺少触发信号。', suggestion: '指出林雨听见的线索。' },
       ] }
@@ -23564,6 +23615,37 @@ async function checkMcpQualityReview(page: Page, purpose: 'independent-work' | '
     const historical = await invoke(client, 'work_quality_get', { chapterId, runId: result.runId, kind: 'review' })
     expect(historical.result).toMatchObject({ current: false, reportHash: result.reportHash })
     expect(replies).toHaveLength(3)
+    if (purpose === 'world-engine') {
+      const current = (await invoke(client, 'work_quality_source', scope)).result!
+      const review = await invoke(client, 'work_quality_start', { ...scope, expectedRevision: current.expectedRevision,
+        requestKey: 'quality-review-before-interrupted-revision', authorRequest: followUpInstruction })
+      expect(review.state).toBe('awaiting_author')
+      await approve()
+      const reviewed = (await waitForOperation(client, review.operationId!, 'completed')).result!
+      const followUp = JSON.parse(await disclosure(reviewed, { kind: 'report', contentHash: reviewed.reportHash }, 'read-follow-up-report'))
+      expect(followUp.issues).toMatchObject([{ quote: changed }])
+      const reviseAgain = await invoke(client, 'work_quality_revise', { ...scope, expectedRevision: current.expectedRevision,
+        reportRunId: reviewed.runId, reportHash: reviewed.reportHash, selectedIssueIds: [followUp.issues[0].id],
+        protectedQuotes: [protectedQuote], requestKey: 'start-interrupted-native-revision' })
+      expect(reviseAgain.state).toBe('awaiting_author')
+      interruptRevision = true
+      await interruptNativeRunEvent(page, 'run.failed')
+      await approve()
+      const unfinished = (await waitForOperation(client, reviseAgain.operationId!, 'needs_verification')).result!
+      expect(unfinished).toMatchObject({ chapterId, runId: expect.any(Number), runState: 'running', canDecide: false })
+      expect(interruptedSends).toBe(1)
+      const ending = await invoke(client, 'work_quality_abandon', { chapterId, runId: unfinished.runId,
+        expectedLastSequence: unfinished.lastSequence, requestKey: 'end-interrupted-native-revision' })
+      expect(ending.state).toBe('awaiting_author')
+      await approve()
+      const ended = await waitForOperation(client, ending.operationId!, 'cancelled')
+      expect(ended.result).toMatchObject({ chapterId, runId: unfinished.runId, runState: 'cancelled', canDecide: false })
+      await simulateMcpReplyLoss(page, ending.operationId!)
+      expect((await waitForOperation(client, ending.operationId!, 'cancelled')).result).toEqual(ended.result)
+      expect(await readRows()).toEqual(saved)
+      expect(interruptedSends).toBe(1)
+      expect(replies).toHaveLength(4)
+    }
   } finally { await client.close() }
 }
 
