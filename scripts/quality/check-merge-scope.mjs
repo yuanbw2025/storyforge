@@ -166,6 +166,13 @@ export function plan(paths, exists = existsSync) {
     scripts.add('check:i18n:source-labels')
     nodeTests.add('scripts/i18n/registered-source-labels.test.mjs')
   }
+  const sharedCaptionCopy = paths.some(path => ['src/lib/types/codex.ts', 'src/lib/types/project.ts', 'src/i18n/codex-fields.ts', 'src/i18n/codex-ui.ts', 'src/i18n/work-info.ts', 'src/i18n/work-intent.ts', 'scripts/i18n/project-shared-captions.mjs', 'scripts/i18n/project-shared-captions.test.mjs', 'scripts/i18n/shared-caption-consumers.json'].includes(path)
+    || /^src\/.*\.[cm]?[jt]sx?$/.test(path) && existsSync(path) && /\b(?:BUILTIN_CATEGORIES|CODEX_DOMAIN_LABELS|CODEX_COMMON_LABELS|GENRE_OPTIONS|WORK_STATUS_LABELS)\b/.test(readFileSync(path, 'utf8')))
+  if (paths.some(path => /^src\/.*\.[cm]?[jt]sx?$/.test(path))) scripts.add('check:i18n:shared-captions')
+  if (sharedCaptionCopy || paths.includes('i18n/translations.json')) {
+    scripts.add('check:i18n:shared-captions')
+    nodeTests.add('scripts/i18n/project-shared-captions.test.mjs')
+  }
   const presetCopy = paths.some(path => ['src/lib/ai/genre-metadata.ts', 'src/lib/ai/writing-styles.ts', 'src/i18n/work-intent.ts', 'src/i18n/preset-copy.generated.ts', 'scripts/i18n/project-preset-copy.mjs', 'scripts/i18n/project-preset-copy.test.mjs', 'docs/roadmap/internationalization-preset-copy-manifest.json'].includes(path))
   if (presetCopy || paths.includes('i18n/translations.json')) {
     scripts.add('check:i18n:preset-copy')
@@ -216,6 +223,7 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (sharedCaptionCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-shared-captions.test.ts', 'tests/regression/R-I18N-codex-fields.test.ts')
   if (skillCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-registered-skill-copy.test.ts')
   if (presetCopy || nodeCatalogCopy || paths.includes('i18n/translations.json')) units.push('tests/regression/R-I18N-preset-and-node-captions.test.ts')
   if (presetCopy) units.push('tests/regression/R-I18N-work-intent.test.ts')

@@ -61,7 +61,7 @@ async function edit(input: HTMLInputElement | HTMLSelectElement, value: string) 
   })
 }
 it('an English schema editor preserves stored input through a display switch and saves authored or cleared values', async () => {
-  await act(async () => setLang('en'))
+  await act(async () => { await changeLanguage('en') })
   const cat = category(), before = JSON.stringify(cat), definitions = parseFieldSchema(cat.fieldSchema)
   const save = vi.fn<(schema: string) => void>()
   await act(async () => root.render(<CodexCategoryFieldsEditor category={cat} onClose={vi.fn()} onSave={save} />))
@@ -90,7 +90,7 @@ it('an English schema editor preserves stored input through a display switch and
   expect(JSON.stringify(cat)).toBe(before)
 })
 it.each(SUPPORTED_LOCALES)('%s renders and saves all 19 built-in schemas without translating persisted metadata', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const save = vi.fn()
   for (const seed of BUILTIN_CATEGORIES) {
     const cat = category(seed.builtInKey), before = JSON.stringify(cat)
@@ -104,7 +104,7 @@ it.each(SUPPORTED_LOCALES)('%s renders and saves all 19 built-in schemas without
   }
 })
 it.each(SUPPORTED_LOCALES)('%s retains author drafts and IME through language changes, save failure and explicit retry', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const cat = category(), before = JSON.stringify(cat), close = vi.fn()
   const save = vi.fn().mockRejectedValueOnce(Error('原始保存错误')).mockResolvedValue(undefined)
   await act(async () => root.render(<CodexCategoryFieldsEditor category={cat} onClose={close} onSave={save} />))
@@ -149,7 +149,7 @@ it.each(SUPPORTED_LOCALES)('%s retains author drafts and IME through language ch
   expect(JSON.stringify(cat)).toBe(before); expect(close).not.toHaveBeenCalled()
 })
 it.each(SUPPORTED_LOCALES)('%s renders native entry controls while saving the original option value and reference IDs', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const cat = category(), value = entry(), original = JSON.stringify({ cat, value })
   const mineral = category(), allEntries = [value, { ...value, id: 8, name: 'Silver' }, { ...value, id: 9, name: 'Other world', worldGroupId: 99 }]
   const save = vi.fn<SaveCodexDraft>(async () => undefined)
@@ -178,7 +178,7 @@ it.each(SUPPORTED_LOCALES)('%s renders native entry controls while saving the or
   native(next); expect(JSON.stringify({ cat, value })).toBe(original)
 })
 it.each(SUPPORTED_LOCALES)('%s shows invalid original schema and entry only in folded source diagnostics', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const cat = { ...category(), fieldSchema: '原始损坏内容' }, save = vi.fn()
   await act(async () => root.render(<CodexCategoryFieldsEditor category={cat} onClose={vi.fn()} onSave={save} />))
   expect(host.textContent).toContain(codexUiTranslator(locale)('fieldsFormatInvalid'))
@@ -190,7 +190,7 @@ it.each(SUPPORTED_LOCALES)('%s shows invalid original schema and entry only in f
   expect(host.querySelector('input')).toBeNull(); native(locale); expect(save).not.toHaveBeenCalled()
 })
 it.each(SUPPORTED_LOCALES)('%s keeps cultivation read recovery and city location owners in their original scopes', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const value = { ...entry(), worldId: 1 }, save = vi.fn<SaveCodexDraft>(async () => undefined), cat = category('beast')
   linked.cultivation.loadAll.mockRejectedValueOnce(Error('原始读取错误'))
   await act(async () => root.render(<CodexEntryDetail entry={value} category={cat} allCategories={[cat]} allEntries={[]} onChange={save} />))
@@ -212,7 +212,7 @@ it.each(SUPPORTED_LOCALES)('%s keeps cultivation read recovery and city location
   expect(host.textContent).toContain(codexUiTranslator(next)('locationSaved')); native(next)
 })
 it.each(SUPPORTED_LOCALES)('%s retains custom category names, labels, placeholders and option values as author originals', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const seed = BUILTIN_CATEGORIES.find(seed => seed.builtInKey === 'mineral')!
   const cat = { ...category(), builtInKey: undefined, name: '作者自定分类',
     fieldSchema: stringifyFieldSchema([seed.fields[1], { key: 'custom', type: 'text', label: '作者标签', placeholder: '作者提示' }]) }
@@ -228,7 +228,7 @@ it.each(SUPPORTED_LOCALES)('%s retains custom category names, labels, placeholde
   expect(host.querySelector<HTMLSelectElement>('select[aria-label="品级品阶"]')!.options[1].textContent).toBe('凡品')
 })
 it.each(SUPPORTED_LOCALES)('%s keeps an unhashable legacy importance readable without passing it to plural formatting', async locale => {
-  await act(async () => setLang(locale))
+  await act(async () => { await changeLanguage(locale) })
   const cat = category(), value = { ...entry(), importance: 5n } as unknown as CodexEntry, save = vi.fn<SaveCodexDraft>()
   await act(async () => root.render(<CodexEntryDetail entry={value} category={cat} allCategories={[cat]} allEntries={[]} onChange={save} />))
   expect(host.textContent).toContain(codexUiTranslator(locale)('invalidImportance'))

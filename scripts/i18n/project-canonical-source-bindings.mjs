@@ -11,7 +11,10 @@ const locales=['zh-CN','en','fr','de','it','es']
 const hash=value=>createHash('sha256').update(value).digest('hex')
 const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
+const sharedCaptionConsumers=JSON.parse(fs.readFileSync(new URL('./shared-caption-consumers.json',import.meta.url),'utf8')).consumers
 const reviewedConsumers={
+ codexMetadata:sharedCaptionConsumers,
+ workLabels:sharedCaptionConsumers,
 genrePresets:[
   {
     "path": "src/lib/ai/genre-metadata.ts",
@@ -191,6 +194,9 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   ]
 }
 const profiles={
+codexMetadata:{"manifest":"docs/roadmap/internationalization-shared-captions-codex-manifest.json","script":"scripts/i18n/project-shared-captions.mjs","schema":"storyforge.i18n.shared-captions.v1","source":"src/lib/types/codex.ts","runtime":"src/i18n/codex-fields.ts"},
+workLabels:{"manifest":"docs/roadmap/internationalization-shared-captions-work-manifest.json","script":"scripts/i18n/project-shared-captions.mjs","schema":"storyforge.i18n.shared-captions.v1","source":"src/lib/types/project.ts","runtime":"src/i18n/work-info.ts"},
+
 genrePresets:{"manifest":"docs/roadmap/internationalization-preset-copy-manifest.json","script":"scripts/i18n/project-preset-copy.mjs","schema":"storyforge.i18n.preset-copy.v1","source":"src/lib/ai/genre-metadata.ts","runtime":"src/i18n/preset-copy.generated.ts"},
 stylePresets:{"manifest":"docs/roadmap/internationalization-preset-copy-manifest.json","script":"scripts/i18n/project-preset-copy.mjs","schema":"storyforge.i18n.preset-copy.v1","source":"src/lib/ai/writing-styles.ts","runtime":"src/i18n/preset-copy.generated.ts"},
 nodeCatalog:{"manifest":"docs/roadmap/internationalization-node-catalog-copy-manifest.json","script":"scripts/i18n/project-node-catalog-copy.mjs","schema":"storyforge.i18n.node-catalog-copy.v1","source":"src/lib/node-authoring/catalog.ts","runtime":"src/i18n/node-catalog.ts"},

@@ -7,6 +7,9 @@ import {bindCheckedCanonicalSources,assertReviewedCanonicalConsumers,canonicalIn
 
 const hash='a'.repeat(64),proofHash='b'.repeat(64),textHash='c'.repeat(64),key='/source_'+ 'd'.repeat(24)
 const profiles={
+codexMetadata:["storyforge.i18n.shared-captions.v1", "src/lib/types/codex.ts", "src/i18n/codex-fields.ts"],
+workLabels:["storyforge.i18n.shared-captions.v1", "src/lib/types/project.ts", "src/i18n/work-info.ts"],
+
 genrePresets:["storyforge.i18n.preset-copy.v1", "src/lib/ai/genre-metadata.ts", "src/i18n/preset-copy.generated.ts"],
 stylePresets:["storyforge.i18n.preset-copy.v1", "src/lib/ai/writing-styles.ts", "src/i18n/preset-copy.generated.ts"],
 nodeCatalog:["storyforge.i18n.node-catalog-copy.v1", "src/lib/node-authoring/catalog.ts", "src/i18n/node-catalog.ts"],

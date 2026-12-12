@@ -15,16 +15,16 @@
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 21268,
-    "boundTableLookupOccurrences": 46986,
+    "bindingReviewOccurrences": 20953,
+    "boundTableLookupOccurrences": 46991,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 1972,
-    "boundCanonicalPresentationOccurrences": 3736,
+    "boundCanonicalPresentationOccurrences": 4046,
     "retainedHistoricalOriginalOccurrences": 1263,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 5825,
-    "retainedCodeTokens": 87525,
+    "retainedCodeTokens": 87535,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -152,6 +152,172 @@
       }
     },
     "canonicalPresentations": {
+      "codexMetadata": {
+        "manifest": "docs/roadmap/internationalization-shared-captions-codex-manifest.json",
+        "manifestHash": "74fea4f67a39a64f7ab8268fa4f7341485e5748fa76d3eed005ad5a0e0c4b720",
+        "runtime": {
+          "path": "src/i18n/codex-fields.ts",
+          "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 218,
+        "canonicalFiles": 1,
+        "canonicalBindings": 218,
+        "validation": {
+          "script": "scripts/i18n/project-shared-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/stores/codex.ts",
+            "sha256": "29aa5af75c6f1d61b33b03f5a7d04eec2c6fc6d29435cb5be1abf3eaac9ca0fe",
+            "role": "canonical seed identity and source schema; no translated writes"
+          },
+          {
+            "path": "src/i18n/codex-fields.ts",
+            "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc",
+            "role": "native field, placeholder and option captions; author properties preserved"
+          },
+          {
+            "path": "src/i18n/codex-ui.ts",
+            "sha256": "37903eb4b9bedbe72928f851149c418de52e68b14e45b4b9047355d850c652f5",
+            "role": "native built-in category/domain names; author names preserved"
+          },
+          {
+            "path": "src/i18n/work-info.ts",
+            "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198",
+            "role": "native status and genre/group captions; stable source values"
+          },
+          {
+            "path": "src/lib/codex/extraction.ts",
+            "sha256": "faf6a771ad96084498a2006e5ff57b07832ad21869571e40e2e8788e8cf561c2",
+            "role": "native presentation separated from canonical extraction values"
+          },
+          {
+            "path": "src/lib/context-gateway/canon-provider.ts",
+            "sha256": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+            "role": "native read-only presentation and unchanged canonical source identity"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+            "role": "native genre presentation and original author context"
+          },
+          {
+            "path": "src/components/codex/CodexCategoryFieldsEditor.tsx",
+            "sha256": "7ec5c09a99b6857641085e071096c013a3d6f21cf1f19b48cddb8d85267f6e25",
+            "role": "current-language format diagnostics and native field labels; original schema retained"
+          },
+          {
+            "path": "src/components/codex/CodexEntryDetail.tsx",
+            "sha256": "ab0d115a4de750cb6ef3b59f3a9423f7e9686f7938d7371a4ff97693849bd82e",
+            "role": "current-language format diagnostics and native field labels; original entry retained"
+          },
+          {
+            "path": "src/lib/types/index.ts",
+            "sha256": "c30a958d78648a6c14c225d5eee443182c1f232a0f4b44c5c3ca5ce7efac3446",
+            "role": "canonical metadata/type reexports; concrete value readers are independently reviewed"
+          }
+        ]
+      },
+      "workLabels": {
+        "manifest": "docs/roadmap/internationalization-shared-captions-work-manifest.json",
+        "manifestHash": "67bfe0a2b754f0f845f2f69d5eb672094ea461897b125ae7a18d6e04b1fc009c",
+        "runtime": {
+          "path": "src/i18n/work-info.ts",
+          "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 92,
+        "canonicalFiles": 1,
+        "canonicalBindings": 92,
+        "validation": {
+          "script": "scripts/i18n/project-shared-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/stores/codex.ts",
+            "sha256": "29aa5af75c6f1d61b33b03f5a7d04eec2c6fc6d29435cb5be1abf3eaac9ca0fe",
+            "role": "canonical seed identity and source schema; no translated writes"
+          },
+          {
+            "path": "src/i18n/codex-fields.ts",
+            "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc",
+            "role": "native field, placeholder and option captions; author properties preserved"
+          },
+          {
+            "path": "src/i18n/codex-ui.ts",
+            "sha256": "37903eb4b9bedbe72928f851149c418de52e68b14e45b4b9047355d850c652f5",
+            "role": "native built-in category/domain names; author names preserved"
+          },
+          {
+            "path": "src/i18n/work-info.ts",
+            "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198",
+            "role": "native status and genre/group captions; stable source values"
+          },
+          {
+            "path": "src/lib/codex/extraction.ts",
+            "sha256": "faf6a771ad96084498a2006e5ff57b07832ad21869571e40e2e8788e8cf561c2",
+            "role": "native presentation separated from canonical extraction values"
+          },
+          {
+            "path": "src/lib/context-gateway/canon-provider.ts",
+            "sha256": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+            "role": "native read-only presentation and unchanged canonical source identity"
+          },
+          {
+            "path": "src/i18n/work-intent.ts",
+            "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+            "role": "native genre presentation and original author context"
+          },
+          {
+            "path": "src/components/codex/CodexCategoryFieldsEditor.tsx",
+            "sha256": "7ec5c09a99b6857641085e071096c013a3d6f21cf1f19b48cddb8d85267f6e25",
+            "role": "current-language format diagnostics and native field labels; original schema retained"
+          },
+          {
+            "path": "src/components/codex/CodexEntryDetail.tsx",
+            "sha256": "ab0d115a4de750cb6ef3b59f3a9423f7e9686f7938d7371a4ff97693849bd82e",
+            "role": "current-language format diagnostics and native field labels; original entry retained"
+          },
+          {
+            "path": "src/lib/types/index.ts",
+            "sha256": "c30a958d78648a6c14c225d5eee443182c1f232a0f4b44c5c3ca5ce7efac3446",
+            "role": "canonical metadata/type reexports; concrete value readers are independently reviewed"
+          }
+        ]
+      },
       "genrePresets": {
         "manifest": "docs/roadmap/internationalization-preset-copy-manifest.json",
         "manifestHash": "f9059ad654699c7a3d64262b48c2363b00ff2e446d7c2737d819b8aaac3b1938",
@@ -865,197 +1031,54 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "f89f9db1fa97e7291a2b53683d85ff11838be97b",
+    "baseCommit": "1b7e0b880062b012d8671ac984de9dca7d005fa3",
     "files": [
       {
-        "path": "src/lib/ai/genre-metadata.ts",
+        "path": "src/lib/types/codex.ts",
         "before": {
-          "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0",
-          "occurrences": 318,
-          "pending": 0,
-          "bound": 3,
-          "native": 315
+          "sha256": "50578af54f464f14334f695d73ccdfdf5c5e905afb5ae42587c0cb64036dd826",
+          "occurrences": 223,
+          "pending": 223,
+          "bound": 0
         },
         "after": {
-          "sha256": "b4b984aecf1a62c831d1fe1511dc5546384322c5e99f537d401229e43e529da0",
-          "occurrences": 318,
-          "pending": 0,
-          "bound": 3,
-          "native": 315
+          "sha256": "cf0255efa18ba5d232b51f70601074e13f19bc2605856846f3d44004db2fc16e",
+          "occurrences": 223,
+          "pending": 218,
+          "bound": 5
         }
       },
       {
-        "path": "src/lib/ai/writing-styles.ts",
+        "path": "src/components/codex/CodexCategoryFieldsEditor.tsx",
         "before": {
-          "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e",
-          "occurrences": 169,
+          "sha256": "f21e30cc21dbc6020735e21fe470575841be5d93280ce97801235bfa16529b6d",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 0,
-          "native": 169
+          "bound": 0
         },
         "after": {
-          "sha256": "ef6ad976cbe78f1f02f6a07d9a96ae3814876e2f69b477045d10d7d78709d83e",
-          "occurrences": 169,
+          "sha256": "7ec5c09a99b6857641085e071096c013a3d6f21cf1f19b48cddb8d85267f6e25",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 0,
-          "native": 169
+          "bound": 0
         }
       },
       {
-        "path": "src/i18n/work-intent.ts",
+        "path": "src/components/codex/CodexEntryDetail.tsx",
         "before": {
-          "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
+          "sha256": "84b78eeb945d942d88fe2c3e9e9c74375f29e588722fae34551509889ceade92",
+          "occurrences": 1,
+          "pending": 1,
+          "bound": 0
         },
         "after": {
-          "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/i18n/node-execution.ts",
-        "before": {
-          "sha256": "34bef2a3fd28115dfdc208ca6f6e11434a6e4f462c06278d6e2fb195a649029d",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        },
-        "after": {
-          "sha256": "b43ddcdf04fcb1495a45e17a8a48834d123ac778baf5fbbc2a6bed2cafa66684",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/i18n/node-catalog.ts",
-        "before": {
-          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        },
-        "after": {
-          "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/lib/node-authoring/executor.ts",
-        "before": {
-          "sha256": "190e7513b7d1d141e19c8da7f1d9ab5bf0aedc3417c64b95169f619484008387",
-          "occurrences": 98,
-          "pending": 7,
-          "bound": 91,
-          "native": 0
-        },
-        "after": {
-          "sha256": "42de282156c1b413b8f993460a4dd71471e24eed1cda125899289dca7995fde3",
-          "occurrences": 98,
-          "pending": 7,
-          "bound": 91,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/lib/node-authoring/domain-execution.ts",
-        "before": {
-          "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099",
-          "occurrences": 31,
-          "pending": 6,
-          "bound": 25,
-          "native": 0
-        },
-        "after": {
-          "sha256": "7f61d7a9e544a0e1015f00f30df623d035188edb0e8388a6399029105f4bb099",
-          "occurrences": 31,
-          "pending": 6,
-          "bound": 25,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/lib/node-authoring/field-producer.ts",
-        "before": {
-          "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e",
-          "occurrences": 21,
-          "pending": 4,
-          "bound": 17,
-          "native": 0
-        },
-        "after": {
-          "sha256": "e0568117bbace613e97a264452e056425e9b2d349d6128e7322702b58c8d647e",
-          "occurrences": 21,
-          "pending": 4,
-          "bound": 17,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/i18n/preset-copy.generated.ts",
-        "before": {
-          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69",
-          "occurrences": 484,
-          "pending": 0,
-          "bound": 484,
-          "native": 0
-        },
-        "after": {
-          "sha256": "ea05c2e29a10d7deb31753d8e2035a701cce8c6b380c849b4126689df8a80a69",
-          "occurrences": 484,
-          "pending": 0,
-          "bound": 484,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/i18n/prompts/de.json",
-        "before": {
-          "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        },
-        "after": {
-          "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        }
-      },
-      {
-        "path": "src/i18n/prompts/it.json",
-        "before": {
-          "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
-        },
-        "after": {
-          "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0,
-          "native": 0
+          "sha256": "ab0d115a4de750cb6ef3b59f3a9423f7e9686f7938d7371a4ff97693849bd82e",
+          "occurrences": 1,
+          "pending": 1,
+          "bound": 0
         }
       }
     ],
-    "wholeProjectRescanned": false,
-    "promptOriginsRevalidated": 1972
+    "wholeProjectRescanned": false
   }
 }

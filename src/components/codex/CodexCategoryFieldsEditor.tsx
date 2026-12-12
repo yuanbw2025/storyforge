@@ -31,7 +31,7 @@ export default function CodexCategoryFieldsEditor({ category, onClose, onSave }:
   const [saving, setSaving] = useState(false)
   const [composing, setComposing] = useState(false)
   const [error, setError] = useState<{ cause?: unknown; invalid?: boolean } | null>(null)
-  const originalIssue = codexCategoryFormatIssueV1(category)
+  const originalIssue = codexCategoryFormatIssueV1(category, lang)
   const dirty = stringifyFieldSchema(defs) !== stringifyFieldSchema(parseFieldSchema(category.fieldSchema))
   useBeforeUnload(dirty || saving || composing || Boolean(error))
   useEffect(() => registerPendingDraftFlusherV1(() => {

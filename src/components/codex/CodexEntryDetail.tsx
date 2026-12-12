@@ -70,7 +70,7 @@ export default function CodexEntryDetail({
     }
   }, [entry.tags])
 
-  const issue = codexCategoryFormatIssueV1(category) || codexEntryFormatIssueV1(entry)
+  const issue = codexCategoryFormatIssueV1(category, lang) || codexEntryFormatIssueV1(entry, lang)
   if (issue) {
     let original: string
     try { original = JSON.stringify({ entry, fieldSchema: category.fieldSchema }, null, 2) } catch { original = t('entryOriginalUnavailable') }

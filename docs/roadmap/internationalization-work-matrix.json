@@ -15304,6 +15304,76 @@
       },
       "wholeRepositoryRescanned": false,
       "wholeProjectAccepted": false
+    },
+    "latestSharedCaptions": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/shared-captions-20261212.json",
+      "master": {
+        "path": "i18n/translations.json",
+        "sha256": "182fcfd18a821c1ffe3aee9b7ec83cd40a4b8baeaea228f43ad4260260ccca07",
+        "rows": 78046,
+        "cells": 468276,
+        "missingTranslations": 0,
+        "byteIdenticalToBase": true
+      },
+      "nativeMetadata": {
+        "codex": 218,
+        "work": 92,
+        "formatIssues": 5,
+        "categories": 19,
+        "fields": 92,
+        "reviewedConsumers": 10
+      },
+      "sourceCoverage": {
+        "collectedSourceRows": 62912,
+        "coveredSourceRows": 46407,
+        "unresolvedSourceRows": 16505,
+        "retainedUnusedTranslationRows": 642,
+        "sourceOccurrences": 80868,
+        "boundOccurrences": 58650,
+        "retainedOriginalOccurrences": 1265,
+        "unresolvedOccurrences": 20953,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 44,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false
+      },
+      "resources": [
+        {
+          "host": "app",
+          "sourceKeys": 54882,
+          "locales": 6,
+          "bucketsPerLocale": 16,
+          "changedFiles": [],
+          "largestResourceBytes": 444777,
+          "bindingComplete": false
+        },
+        {
+          "host": "player",
+          "sourceKeys": 30277,
+          "locales": 6,
+          "bucketsPerLocale": 16,
+          "changedFiles": [],
+          "largestResourceBytes": 273667,
+          "bindingComplete": false
+        }
+      ],
+      "checks": {
+        "sharedEnglishVitest": 15,
+        "otherLocaleBusinessCasesSkipped": 40,
+        "nodeSourceAndRoutingContracts": 198,
+        "appTypes": "passed",
+        "changedTestSemanticDiagnostics": 0,
+        "sourceAndToolingLint": "passed",
+        "sourceGate": "20 paths inspected; zero unreviewed additions",
+        "sixColumnCells": 2022,
+        "actualBrowserOrModelCalls": 0
+      },
+      "mediaPending": 44,
+      "wholeRepositoryRescanned": false,
+      "wholeProjectAccepted": false
     }
   }
 }

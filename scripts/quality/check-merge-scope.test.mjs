@@ -705,7 +705,7 @@ test('changed tests, deleted modules and schema changes have scoped checks', () 
   const checks = plan([deleted, 'src/lib/db/schema.ts', 'tests/db/schema.test.ts'], path => path !== deleted)
   assert.deepEqual(checks.units, ['tests/db/schema.test.ts', 'tests/registry/project-tables.test.ts'])
   assert.ok(checks.typeConfigs.includes('tsconfig.json'))
-  assert.deepEqual(checks.scripts, ['check:required-tables', 'check:i18n:novel-projection', 'check:i18n:builtin-projection'])
+  assert.deepEqual(checks.scripts, ['check:required-tables', 'check:i18n:novel-projection', 'check:i18n:builtin-projection', 'check:i18n:shared-captions'])
   assert.equal(checks.npm, true)
 })
 
@@ -1997,4 +1997,19 @@ test('preset and node metadata select source-aware projection checks and shared 
     assert.ok(selected.nodeTests.includes('scripts/i18n/project-node-catalog-copy.test.mjs'), file)
     assert.ok(selected.units.includes('tests/regression/R-I18N-node-catalog.test.ts'), file)
   }
+})
+
+test('shared metadata and its reader review select complete native captions and source-aware checks', () => {
+  for (const file of ['src/lib/types/codex.ts', 'src/lib/types/project.ts', 'src/i18n/codex-fields.ts', 'src/i18n/work-info.ts', 'scripts/i18n/shared-caption-consumers.json']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:shared-captions'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-shared-captions.test.mjs'), file)
+    assert.ok(selected.units.includes('tests/regression/R-I18N-shared-captions.test.ts'), file)
+  }
+})
+
+test('any source edit checks the shared caption reader closure without repeating unrelated native business cases', () => {
+  const selected = plan(['src/new-feature.ts'], present)
+  assert.ok(selected.scripts.includes('check:i18n:shared-captions'))
+  assert.ok(!selected.units.includes('tests/regression/R-I18N-shared-captions.test.ts'))
 })

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "consumers": [
+    {
+      "path": "src/stores/codex.ts",
+      "sha256": "29aa5af75c6f1d61b33b03f5a7d04eec2c6fc6d29435cb5be1abf3eaac9ca0fe",
+      "role": "canonical seed identity and source schema; no translated writes"
+    },
+    {
+      "path": "src/i18n/codex-fields.ts",
+      "sha256": "af953f697424ee30ecf7191545d6373b46863188e94d0fdcbba3d763dde1c5dc",
+      "role": "native field, placeholder and option captions; author properties preserved"
+    },
+    {
+      "path": "src/i18n/codex-ui.ts",
+      "sha256": "37903eb4b9bedbe72928f851149c418de52e68b14e45b4b9047355d850c652f5",
+      "role": "native built-in category/domain names; author names preserved"
+    },
+    {
+      "path": "src/i18n/work-info.ts",
+      "sha256": "e5876c8e55d095a9d70b5830fd5f6239f0da3a3bd47b28b7985d97b5f26b0198",
+      "role": "native status and genre/group captions; stable source values"
+    },
+    {
+      "path": "src/lib/codex/extraction.ts",
+      "sha256": "faf6a771ad96084498a2006e5ff57b07832ad21869571e40e2e8788e8cf561c2",
+      "role": "native presentation separated from canonical extraction values"
+    },
+    {
+      "path": "src/lib/context-gateway/canon-provider.ts",
+      "sha256": "47f6f2ac27892ee3997b32d5ec178d01c85ac9662571dfeb1ee061cf2b0cad40",
+      "role": "native read-only presentation and unchanged canonical source identity"
+    },
+    {
+      "path": "src/i18n/work-intent.ts",
+      "sha256": "7b3498e0a6e599145782e683e20fb898b76fc7f9fbb029347f4f81b92636b0b9",
+      "role": "native genre presentation and original author context"
+    },
+    {
+      "path": "src/components/codex/CodexCategoryFieldsEditor.tsx",
+      "sha256": "7ec5c09a99b6857641085e071096c013a3d6f21cf1f19b48cddb8d85267f6e25",
+      "role": "current-language format diagnostics and native field labels; original schema retained"
+    },
+    {
+      "path": "src/components/codex/CodexEntryDetail.tsx",
+      "sha256": "ab0d115a4de750cb6ef3b59f3a9423f7e9686f7938d7371a4ff97693849bd82e",
+      "role": "current-language format diagnostics and native field labels; original entry retained"
+    },
+    {
+      "path": "src/lib/types/index.ts",
+      "sha256": "c30a958d78648a6c14c225d5eee443182c1f232a0f4b44c5c3ca5ce7efac3446",
+      "role": "canonical metadata/type reexports; concrete value readers are independently reviewed"
+    }
+  ]
+}
