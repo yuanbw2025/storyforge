@@ -17,6 +17,7 @@ import { assertMcpNovelOwner, describeMcpChapter } from './chapters'
 import { readMcpReceipt, type McpResult } from './receipts'
 
 type SelectionInput = McpToolArguments['storyforge_work_editor_read_selection']
+type ContextInput = McpToolArguments['storyforge_work_editor_context_read']
 type HistoryInput = McpToolArguments['storyforge_work_editor_history']
 type ReplacementInput = McpToolArguments['storyforge_work_editor_replace_selection']
 type InsertionInput = McpToolArguments['storyforge_work_editor_insert_text']
@@ -105,7 +106,7 @@ export async function readMcpLiveChapterEditor(auth: McpAuthorization, owner: Ow
   return (await captureEditor(auth, owner)).status
 }
 
-type EditorRequest = SelectionInput | EditorEditInput | ModeInput | PositionInput
+type EditorRequest = SelectionInput | ContextInput | EditorEditInput | ModeInput | PositionInput
 
 async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
   const captured = await captureEditor(auth, owner, input.chapterId)
@@ -123,13 +124,27 @@ async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input
     if (captured.state.mode !== 'richtext') throw mcpUnavailable()
   } else if ('text' in input) {
     if (!captured.state.caret) throw mcpUnavailable()
-  } else if (!captured.state.selection?.text) throw mcpUnavailable()
+  } else if (!('operation' in input) && !captured.state.selection?.text) throw mcpUnavailable()
   return captured
 }
 
+async function captureContextPreview(auth: McpAuthorization, owner: Owner, input: ContextInput,
+  { surface, status }: Awaited<ReturnType<typeof captureReviewedEditor>>) {
+  const assembly = await surface.readContextPreview(input.operation, auth.signal)
+  const observed = await captureReviewedEditor(auth, owner, input)
+  if (!assembly || observed.surface !== surface) throw changedEditor()
+  return { operation: input.operation, chapterId: status.chapterId, packet: assembly.contextGatewayExecution.contextPacket }
+}
+
 export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner: Owner, input: EditorRequest) {
-  const { chapter, state, status, surface } = await captureReviewedEditor(auth, owner, input)
+  const captured = await captureReviewedEditor(auth, owner, input)
+  const { chapter, state, status, surface } = captured
   const savedContentHash = hash(chapter.content)
+  if ('operation' in input) {
+    const context = await captureContextPreview(auth, owner, input, captured)
+    return { savedContentHash, review: { action: 'context' as const, title: status.title, mode: status.mode,
+      saved: status.saved, selection: null, context } }
+  }
   if ('mode' in input) {
     return { savedContentHash, review: { action: 'mode' as const, title: status.title, mode: status.mode,
       saved: status.saved, selection: null, targetMode: input.mode } }
@@ -174,6 +189,15 @@ export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner:
 }
 
 export type PreparedMcpLiveChapterEditor = Awaited<ReturnType<typeof prepareMcpLiveChapterEditor>>
+
+export async function readMcpLiveChapterContext(auth: McpAuthorization, owner: Owner, input: ContextInput,
+  approved: PreparedMcpLiveChapterEditor) {
+  const context = await captureContextPreview(auth, owner, input, await captureReviewedEditor(auth, owner, input))
+  if (context.packet.packetHash !== approved.review.context?.packet.packetHash) {
+    throw new McpActionError('conflict', 'The native context preview changed after author review. Request a new preview.')
+  }
+  return context
+}
 
 export async function applyMcpLiveChapterPosition(auth: McpAuthorization, owner: Owner, input: PositionInput,
   approved: PreparedMcpLiveChapterEditor): Promise<McpResult> {

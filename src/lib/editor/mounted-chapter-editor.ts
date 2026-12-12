@@ -1,5 +1,6 @@
 import type { Text } from '@codemirror/state'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import type { ProseGatewayAssemblyV1 } from '../prose/gateway-context'
 import type { WorkspaceScope } from '../types'
 import type { LongformMarkdownEditorModeV1 } from './longform-markdown-session'
 import type { ChapterEditorFormat, prepareRichEditorFormat } from './rich-editor-format'
@@ -7,6 +8,8 @@ import { utf16Boundary } from './utf16'
 
 export type ChapterEditorHistoryAction = 'undo' | 'redo'
 export type ChapterEditorModeChange = 'switched' | 'conflict' | 'save_failed'
+export type ChapterContextPreviewOperation = 'generate' | 'continue' | 'review'
+export type ReadChapterContextPreview = (operation: ChapterContextPreviewOperation, signal: AbortSignal) => Promise<ProseGatewayAssemblyV1>
 
 export interface MountedChapterReplacement {
   html: string
@@ -79,6 +82,7 @@ interface MountedChapterEditor {
   scope: WorkspaceScope
   chapterId: number
   read(): ChapterEditorSurfaceState | null
+  readContextPreview(operation: ChapterContextPreviewOperation, signal: AbortSignal): Promise<ProseGatewayAssemblyV1 | null>
   applyHistory(action: ChapterEditorHistoryAction): boolean
   prepareReplacement(text: string, signal: AbortSignal): MountedChapterReplacement | null | Promise<MountedChapterReplacement | null>
   prepareInsertion(text: string, signal: AbortSignal): MountedChapterInsertion | null | Promise<MountedChapterInsertion | null>

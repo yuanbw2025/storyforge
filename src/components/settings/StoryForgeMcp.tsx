@@ -198,6 +198,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_work_export_text: '导出当前小说正文',
   storyforge_work_chapter_read: '读取已保存的小说章节',
   storyforge_work_editor_read_selection: '共享当前正文选区',
+  storyforge_work_editor_context_read: '共享章节上下文预览',
   storyforge_work_editor_mode_change: '切换当前正文的编辑模式',
   storyforge_work_editor_position_change: '在当前正文定位或选择文字',
   storyforge_work_editor_history: '执行原生正文撤销或重做',
@@ -1240,6 +1241,12 @@ const EDITOR_MODE_LABELS = {
   source: { zh: 'Markdown 源码', en: 'Markdown source' },
 }
 
+const CHAPTER_CONTEXT_LABELS = {
+  generate: { zh: '生成正文', en: 'Generate prose' },
+  continue: { zh: '续写正文', en: 'Continue prose' },
+  review: { zh: '评审基础材料', en: 'Review materials' },
+}
+
 const EDITOR_POSITION_LABELS = {
   start: { zh: '将光标移到章首', en: 'Move the caret to the start of the chapter' },
   end: { zh: '将光标移到章末', en: 'Move the caret to the end of the chapter' },
@@ -1279,6 +1286,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
   const editorFormat = approval.liveEditor?.format
   const editorInsertion = approval.liveEditor?.insertion
   const editorPosition = approval.liveEditor?.position
+  const chapterContext = approval.liveEditor?.context
   const [extensionToolToken, setExtensionToolToken] = useState('')
   const [githubConnectionDraft, setGitHubConnectionDraft] = useState<McpGitHubConnectionDraft>({ token: '', rememberOnDevice: false })
   const cloudBackupChange = approval.cloudBackupControl?.change
@@ -2425,7 +2433,13 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
     </div>}
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode][zh ? 'zh' : 'en']}</p>
-      {approval.liveEditor.targetMode ? <>
+      {chapterContext ? <>
+        <p>{CHAPTER_CONTEXT_LABELS[chapterContext.operation][zh ? 'zh' : 'en']} · {zh
+          ? `包含 ${chapterContext.packet.sourceRefs.length} 条来源引用`
+          : `${chapterContext.packet.sourceRefs.length} source references`}</p>
+        <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
+          aria-label={zh ? '将共享的上下文原文' : 'Context text to share'}>{chapterContext.packet.content}</pre>
+      </> : approval.liveEditor.targetMode ? <>
         <p>{zh ? '切换到' : 'Switch to'} · {EDITOR_MODE_LABELS[approval.liveEditor.targetMode][zh ? 'zh' : 'en']}</p>
         <p>{zh ? '先保存当前章节草稿，再切换此窗口的编辑模式。' : 'Save the current chapter draft before changing the editor mode in this window.'}</p>
         {(approval.liveEditor.mode === 'richtext' || approval.liveEditor.targetMode === 'richtext') &&
@@ -2924,6 +2938,7 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.name === 'storyforge_longform_completion_commit' ? (zh ? '确认作品完成并备份' : 'Confirm completion and back up')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
+              context: zh ? '共享预览材料' : 'Share preview materials',
               replace: zh ? '确认替换选区' : 'Replace selection',
               insert: zh ? '确认插入' : 'Insert text',
               format: zh ? '确认排版' : 'Confirm formatting',

@@ -522,6 +522,8 @@ export interface McpToolArguments {
   storyforge_work_editor_position_change: RequestKey & { chapterId: number; expectedEditorRevision: string;
     target: import('../../src/lib/editor/mounted-chapter-editor').ChapterEditorPositionTarget }
   storyforge_work_editor_read_selection: RequestKey & { chapterId: number; expectedEditorRevision: string }
+  storyforge_work_editor_context_read: RequestKey & { chapterId: number; expectedEditorRevision: string;
+    operation: import('../../src/lib/editor/mounted-chapter-editor').ChapterContextPreviewOperation }
   storyforge_work_editor_history: RequestKey & { chapterId: number; expectedEditorRevision: string; action: 'undo' | 'redo' }
   storyforge_work_editor_replace_selection: RequestKey & { chapterId: number; expectedEditorRevision: string; replacement: string }
   storyforge_work_editor_insert_text: RequestKey & { chapterId: number; expectedEditorRevision: string; text: string }

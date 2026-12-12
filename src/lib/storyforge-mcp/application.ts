@@ -93,7 +93,7 @@ type RequestedCommand = Extract<ParsedMcpTool, { args: { requestKey: string } }>
 const liveEditorCommandNames = [
   'storyforge_work_editor_read_selection', 'storyforge_work_editor_history', 'storyforge_work_editor_replace_selection',
   'storyforge_work_editor_format', 'storyforge_work_editor_mode_change', 'storyforge_work_editor_insert_text',
-  'storyforge_work_editor_position_change',
+  'storyforge_work_editor_position_change', 'storyforge_work_editor_context_read',
 ] as const satisfies readonly RequestedCommand['name'][]
 
 function isLiveEditorCommand(command: RequestedCommand): command is
@@ -6334,6 +6334,20 @@ export class McpApplication {
           const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterPosition(this.auth,
             await readAuthorizedWorkspace(this.auth), command.args, approved))
           if (!await update(outcome)) throw new Error('Native chapter position receipt could not be recorded.')
+        } else if (command.name === 'storyforge_work_editor_context_read') {
+          const { packet, chapterId, operation } = await operations.readMcpLiveChapterContext(this.auth,
+            await readAuthorizedWorkspace(this.auth), command.args, approved)
+          const file = new Blob([JSON.stringify(packet, null, 2)], { type: 'application/json' })
+          const attachment = await this.attachments.add(file, `storyforge-chapter-${chapterId}-context-${operation}.json`, this.auth.signal)
+          try {
+            if (!await update({ state: 'completed', result: { chapterId, operation, packetHash: packet.packetHash,
+              contentHash: packet.contentHash, sourceCount: packet.sourceRefs.length, attachment } })) {
+              throw new Error('Native chapter context receipt could not be recorded.')
+            }
+          } catch (error) {
+            this.attachments.release(attachment.id)
+            throw error
+          }
         } else if (command.name !== 'storyforge_work_editor_read_selection') {
           const outcome = await this.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterEdit(this.auth,
             await readAuthorizedWorkspace(this.auth), command.args, approved, async nativeEditorHistory => {

@@ -1,6 +1,6 @@
 import { readStateCardFields, StateFieldsParseError } from '../../lib/types/state-card'
 import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1, type ChapterPostAdoptionTaskV1 } from '../../lib/prose/post-adoption-runner'
-import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { ClipboardList, RotateCcw } from 'lucide-react'
 import { useChapterStore } from '../../stores/chapter'
@@ -40,7 +40,8 @@ import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config
 import { db } from '../../lib/db/schema'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { LongformMarkdownSessionV1, buildLongformMarkdownIdentityV1, longformMarkdownMountKeyV1, type LongformMarkdownEditorModeV1 } from '../../lib/editor/longform-markdown-session'
-import { registerMountedChapterEditor, type ChapterEditorModeChange } from '../../lib/editor/mounted-chapter-editor'
+import { registerMountedChapterEditor, type ChapterContextPreviewOperation, type ChapterEditorModeChange,
+  type ReadChapterContextPreview } from '../../lib/editor/mounted-chapter-editor'
 import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-adapter'
 import { assembleContext } from '../../lib/registry/assemble-context'
 import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
@@ -79,7 +80,7 @@ import CoordinationView from './CoordinationView'
 import FloatingToolbar from './FloatingToolbar'
 import ChapterEditorHeader from './ChapterEditorHeader'
 import ChapterMemoryPanel from './ChapterMemoryPanel'
-import ChapterContextPreview, { type ContextPreviewOperation } from './ChapterContextPreview'
+import ChapterContextPreview from './ChapterContextPreview'
 import ChapterEditorToolbar from './ChapterEditorToolbar'
 import { type ReconciliationActionMap } from './ReconciliationTable'
 import PromptPreviewGate from '../shared/PromptPreviewGate'
@@ -1294,6 +1295,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setMarkdownError('')
   }, [])
 
+  const chapterPreviewReader = useRef<ReadChapterContextPreview | null>(null)
   useEffect(() => {
     const chapterId = currentChapter?.id
     if (!editorWorkspaceScope || !chapterId || compareSourceHtml != null || markdownSwitching || manualSaving) return
@@ -1303,6 +1305,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     }
     return registerMountedChapterEditor({ scope: editorWorkspaceScope, chapterId,
       read: () => activeSurface()?.readSurfaceState() ?? null,
+      async readContextPreview(operation, signal) {
+        const read = chapterPreviewReader.current
+        if (!read || !activeSurface()) return null
+        const assembly = await read(operation, signal)
+        return chapterPreviewReader.current === read && activeSurface() ? assembly : null
+      },
       applyHistory: action => activeSurface()?.applyHistory(action) ?? false,
       prepareReplacement: (text, signal) => activeSurface()?.prepareReplacement(text, signal) ?? null,
       prepareInsertion: (text, signal) => activeSurface()?.prepareInsertion(text, signal) ?? null,
@@ -1529,7 +1537,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     return () => { cancelled = true }
   }, [project.id, chapterWorldGroupId, outlineNode?.id, currentChapter?.id, aiConfig, perspectiveCharacterId])
 
-  const [contextPreviewOperation, setContextPreviewOperation] = useState<ContextPreviewOperation>('generate')
+  const [contextPreviewOperation, setContextPreviewOperation] = useState<ChapterContextPreviewOperation>('generate')
   const [contextPreviewRefresh, setContextPreviewRefresh] = useState(0)
   // A preview is a separate read-only packet. The review panel retains its own
   // review context above; organization focus cards never select prose sources.
@@ -1543,12 +1551,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       chapterId: currentChapter?.id,
       outlineNodeId: outlineNode?.id,
       worldGroupId: chapterWorldGroupId ?? null,
-      operation: contextPreviewOperation,
-      authorRequest: contextPreviewOperation === 'review'
-        ? '预览当前章节受控创作上下文'
-        : [customInstruction.trim(), outlineNode?.title, outlineNode?.summary, plainText.slice(-2_000)]
-          .filter(Boolean).join('\n'),
-      citedReferenceIds: contextPreviewOperation === 'review' ? undefined : citedIds,
+      authorRequest: [customInstruction.trim(), outlineNode?.title, outlineNode?.summary, plainText.slice(-2_000)]
+        .filter(Boolean).join('\n'),
+      citedReferenceIds: citedIds,
       perspectiveCharacterId,
       config: aiConfig,
       stateCardIssue,
@@ -1556,46 +1561,64 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       stateCards,
     }
   }, [project.id, project.activeWorldId, project.activeWorkId,
-    currentChapter?.id, outlineNode?.id, chapterWorldGroupId, contextPreviewOperation, customInstruction,
+    currentChapter?.id, outlineNode?.id, chapterWorldGroupId, customInstruction,
     outlineNode?.title, outlineNode?.summary, plainText, creativeRules?.citedReferenceIds, perspectiveCharacterId,
     aiConfig, stateCardIssue, stateCards])
   const [contextPreviewResult, setContextPreviewResult] = useState<{
     input: typeof contextPreviewInput
+    operation: ChapterContextPreviewOperation
     assembly?: ProseGatewayAssemblyV1
     error?: string
   } | null>(null)
+  const readContextPreview = useCallback<ReadChapterContextPreview>(async (operation, signal) => {
+    const input = contextPreviewInput
+    signal.throwIfAborted()
+    if (input.stateCardIssue) throw new Error(input.stateCardIssue)
+    if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new Error('请先选择当前作品的章节。')
+    const scope = await resolveScopeLike(input.projectId)
+    const matchesScope = (value: WorkspaceScope) => value.projectId === input.projectId
+      && value.worldId === input.worldId && value.workId === input.workId
+    const chapter = await db.chapters.get(input.chapterId)
+    if (!matchesScope(scope) || chapter?.outlineNodeId !== input.outlineNodeId
+      || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+      throw new Error('当前章节与所选作品不一致，请重新选择章节。')
+    }
+    const assembly = await prepareProseGatewayAssemblyV1({
+      projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
+      worldGroupId: input.worldGroupId, operation,
+      authorRequest: operation === 'review' ? '预览当前章节受控创作上下文' : input.authorRequest,
+      citedReferenceIds: operation === 'review' ? undefined : input.citedReferenceIds,
+      perspectiveCharacterId: input.perspectiveCharacterId, config: input.config, signal,
+      ...(operation === 'review' ? {} : { taskRequestV2: true as const }),
+    })
+    if (!matchesScope(await resolveScopeLike(input.projectId))) throw new Error('作品已切换，请刷新当前章节预览。')
+    signal.throwIfAborted()
+    return assembly
+  }, [contextPreviewInput])
+  useLayoutEffect(() => {
+    chapterPreviewReader.current = readContextPreview
+    return () => { chapterPreviewReader.current = null }
+  }, [readContextPreview])
+
   useEffect(() => {
     if (!showContext) return
     const input = contextPreviewInput
+    const operation = contextPreviewOperation
     const controller = new AbortController()
     let active = true
     setContextPreviewResult(null)
     // Coalesce typing without issuing any model request or saving author drafts.
     const timer = window.setTimeout(() => {
-      void (async () => {
-        if (input.stateCardIssue) throw new Error(input.stateCardIssue)
-        if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new Error('请先选择当前作品的章节。')
-        const scope = await resolveScopeLike(input.projectId)
-        const matchesScope = (value: WorkspaceScope) => value.projectId === input.projectId
-          && value.worldId === input.worldId && value.workId === input.workId
-        const chapter = await db.chapters.get(input.chapterId)
-        if (!matchesScope(scope) || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))
-          throw new Error('当前章节与所选作品不一致，请重新选择章节。')
-        const assembly = await prepareProseGatewayAssemblyV1({
-          projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
-          worldGroupId: input.worldGroupId, operation: input.operation, authorRequest: input.authorRequest,
-          citedReferenceIds: input.citedReferenceIds, perspectiveCharacterId: input.perspectiveCharacterId,
-          config: input.config, signal: controller.signal, ...(input.operation === 'review' ? {} : { taskRequestV2: true as const }),
-        })
-        if (!matchesScope(await resolveScopeLike(input.projectId))) throw new Error('作品已切换，请刷新当前章节预览。')
-        if (active) setContextPreviewResult({ input, assembly })
-      })().catch(error => {
-        if (active) setContextPreviewResult({ input, error: error instanceof Error ? error.message : '读取失败，请刷新预览。' })
+      void readContextPreview(operation, controller.signal).then(assembly => {
+        if (active) setContextPreviewResult({ input, operation, assembly })
+      }).catch(error => {
+        if (active) setContextPreviewResult({ input, operation, error: error instanceof Error ? error.message : '读取失败，请刷新预览。' })
       })
     }, 150)
     return () => { active = false; controller.abort(); window.clearTimeout(timer) }
-  }, [showContext, contextPreviewInput, contextPreviewRefresh])
-  const currentContextPreview = showContext && contextPreviewResult?.input === contextPreviewInput ? contextPreviewResult : null
+  }, [showContext, contextPreviewInput, contextPreviewOperation, contextPreviewRefresh, readContextPreview])
+  const currentContextPreview = showContext && contextPreviewResult?.input === contextPreviewInput
+    && contextPreviewResult.operation === contextPreviewOperation ? contextPreviewResult : null
 
   // A2: 按需召回 — 根据章节大纲+标题+已有文本筛选相关状态卡
   const selectiveState = useMemo(() => {

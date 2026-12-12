@@ -10672,6 +10672,120 @@ test('MCP saves the native compare-polish version and exports its restored pre-e
   } finally { await client.close() }
 })
 
+test('MCP shares only the approved native chapter context preview', async ({ page }) => {
+  test.setTimeout(90_000)
+  let modelCalls = 0
+  await page.route(/\/(?:chat\/completions|responses)(?:\?|$)/, async route => {
+    modelCalls++
+    await route.abort('blockedbyclient')
+  })
+  await openHome(page)
+  const fixture = await page.evaluate(async () => {
+    const workspaceModule = '/storyforge/src/lib/workspace/create-workspace.ts'
+    const schemaModule = '/storyforge/src/lib/db/schema.ts'
+    const scopeModule = '/storyforge/src/lib/workspace/scope.ts'
+    const { createWorkspace } = await import(workspaceModule) as typeof import('../../src/lib/workspace/create-workspace')
+    const { db } = await import(schemaModule) as typeof import('../../src/lib/db/schema')
+    const { stampNewRecord } = await import(scopeModule) as typeof import('../../src/lib/workspace/scope')
+    const createNovel = (name: string, content: string) => createWorkspace({
+      name, description: '', genres: [], status: 'drafting', targetWordCount: 20_000,
+    }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'long', importedNovelText: content })
+    const { scope } = await createNovel('工作区上下文验收', '第一章 夜渡\n船工在北堤等货。')
+    const chapter = (await db.chapters.where('projectId').equals(scope.projectId).first())!
+    const summary = '船工在北堤等货，然后关好仓门。'
+    await db.outlineNodes.update(chapter.outlineNodeId, { summary })
+    await db.detailedOutlines.add(stampNewRecord(scope, 'detailedOutlines', {
+      projectId: scope.projectId, outlineNodeId: chapter.outlineNodeId, createdAt: 1, updatedAt: 1,
+      scenes: [{ sceneId: 'wharf', title: '关好仓门', summary, characterIds: [], conflict: '',
+        location: '北堤', pace: 'slow', estimatedWords: 500, notes: '' }],
+    }, { owner: 'work' }))
+    const state = (value: string) => JSON.stringify([{ key: '状态', value }])
+    const stateCardId = await db.stateCards.add(stampNewRecord(scope, 'stateCards', {
+      projectId: scope.projectId, category: 'character', entityName: '船工', fields: state('身上带着灯塔钥匙'),
+      createdAt: 1, updatedAt: 1,
+    }, { owner: 'work' }))
+    const { scope: neighbor } = await createNovel('别的工作区', '第一章 山屋\n邻居的私有正文。')
+    const neighborChapter = (await db.chapters.where('projectId').equals(neighbor.projectId).first())!
+    return { projectId: scope.projectId, chapterId: chapter.id!, outlineNodeId: chapter.outlineNodeId,
+      stateCardId, neighborChapterId: neighborChapter.id! }
+  })
+  const settings = './home/settings?project=' + fixture.projectId
+  await page.goto(settings)
+  const client = await connect(page, '授权操作当前工作区')
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const status = () => invoke(client, 'work_editor_status')
+  const snapshot = () => page.evaluate(async id => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return { chapter: await db.chapters.get(id), runs: await db.agentRuns.count() }
+  }, fixture.chapterId)
+  const windowPreview = page.getByRole('region', { name: '章节上下文预览' })
+  const approvedPreview = dialog.getByLabel('将共享的上下文原文')
+  const input = async (operation: 'generate' | 'continue' | 'review', requestKey: string) => ({
+    requestKey, operation, chapterId: fixture.chapterId, expectedEditorRevision: (await status()).result?.revision,
+  })
+  try {
+    const open = await invoke(client, 'work_chapter_open', { requestKey: 'native-chapter-context-open',
+      outlineNodeId: fixture.outlineNodeId, expectedRevision: (await invoke(client, 'work_outline_list')).result?.expectedRevision, openEditor: true })
+    await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    await waitForOperation(client, open.operationId!, 'completed')
+    await expect.poll(status).toMatchObject({ state: 'available', result: { chapterId: fixture.chapterId } })
+    const initial = await snapshot()
+
+    expect((await invoke(client, 'work_editor_context_read', {
+      ...await input('generate', 'native-chapter-context-foreign'), chapterId: fixture.neighborChapterId,
+    })).state).toBe('not_available')
+    const declined = await invoke(client, 'work_editor_context_read', await input('review', 'native-chapter-context-declined'))
+    expect(declined.state).toBe('awaiting_author')
+    expect(declined.result?.attachment).toBeUndefined()
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    expect((await waitForOperation(client, declined.operationId!, 'cancelled')).result?.attachment).toBeUndefined()
+
+    const stale = await invoke(client, 'work_editor_context_read', await input('continue', 'native-chapter-context-changed'))
+    expect(stale.state).toBe('awaiting_author')
+    await expect(approvedPreview).toContainText('身上带着灯塔钥匙')
+    await page.evaluate(async stateCardId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      await db.stateCards.update(stateCardId, {
+        fields: JSON.stringify([{ key: '状态', value: '身上带着海关印章' }]), updatedAt: Date.now(),
+      })
+    }, fixture.stateCardId)
+    await dialog.getByRole('button', { name: '共享预览材料', exact: true }).click()
+    expect((await waitForOperation(client, stale.operationId!, 'conflict')).result?.attachment).toBeUndefined()
+
+    await page.getByRole('button', { name: '上下文', exact: true }).click()
+    await windowPreview.getByText('查看本次材料与来源', { exact: true }).click()
+    for (const operation of ['generate', 'continue', 'review'] as const) {
+      await windowPreview.getByLabel('上下文预览用途').selectOption(operation)
+      await expect(windowPreview.getByTestId('context-preview-packet')).toContainText(`操作：${operation}`)
+      const actualText = (await windowPreview.locator('pre').textContent())!
+      const packetHash = (await windowPreview.locator('code').textContent())!
+      expect(actualText).toContain('身上带着海关印章')
+      expect(actualText).not.toContain('邻居的私有正文')
+
+      const request = await input(operation, `native-chapter-context-${operation}`)
+      const pending = await invoke(client, 'work_editor_context_read', request)
+      expect(pending.state).toBe('awaiting_author')
+      expect(pending.result?.attachment).toBeUndefined()
+      expect(await approvedPreview.textContent()).toBe(actualText)
+      await dialog.getByRole('button', { name: '共享预览材料', exact: true }).click()
+      const result = await waitForOperation(client, pending.operationId!, 'completed')
+      expect(result.result).toMatchObject({ chapterId: fixture.chapterId, operation, packetHash,
+        contentHash: createHash('sha256').update(actualText).digest('hex') })
+      expect(await invoke(client, 'work_editor_context_read', request)).toEqual(result)
+      const packet = await readAndReleaseMcpJson(client, result.result!.attachment as McpTestAttachment)
+      expect(packet).toMatchObject({ version: 'context-packet-v1', packetHash, content: actualText })
+      expect(packet.sourceRefs).toEqual(expect.arrayContaining([expect.objectContaining({
+        table: 'stateCards', recordId: fixture.stateCardId,
+      })]))
+      expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).state).toBe('not_available')
+    }
+    expect(await snapshot()).toEqual(initial)
+    expect(modelCalls).toBe(0)
+  } finally { await client.close() }
+})
+
 test('MCP reads the mounted chapter selection and uses native rich-text and Markdown history', async ({ page }) => {
   test.setTimeout(75_000)
   await page.addInitScript(() => {
