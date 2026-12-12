@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useSfFixedMessageState, preserveProjectUiMessage as preserveSfFixedMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfNestedFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfNestedFeedback, projectUiMessageParameter as sfNestedErrorParameter } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
@@ -36,16 +39,16 @@ import {
 } from '../shared/initial-record-target'
 
 const RELATION_TYPES: { value: RelationType; label: string }[] = [
-  { value: 'family', label: '👨‍👩‍👧 亲属' },
-  { value: 'lover', label: '❤️ 恋人' },
-  { value: 'friend', label: '🤝 朋友' },
-  { value: 'rival', label: '⚔️ 对手' },
-  { value: 'enemy', label: '💀 敌人' },
-  { value: 'master', label: '🎓 师父' },
-  { value: 'student', label: '📖 弟子' },
-  { value: 'ally', label: '🤜 盟友' },
-  { value: 'subordinate', label: '📋 上下级' },
-  { value: 'other', label: '🔗 其他' },
+  { value: 'family', get label() { return getSfFixedCopy().text("/source_4db88f7fb092b11d23bbe5e6") } },
+  { value: 'lover', get label() { return getSfFixedCopy().text("/source_251d81f6e21a5df241207bc4") } },
+  { value: 'friend', get label() { return getSfFixedCopy().text("/source_5f9b2d7d0c0c859c2d4222a2") } },
+  { value: 'rival', get label() { return getSfFixedCopy().text("/source_2663cbc1dab11ddda2910d90") } },
+  { value: 'enemy', get label() { return getSfFixedCopy().text("/source_9b90b302e560cb73e91cd4fb") } },
+  { value: 'master', get label() { return getSfFixedCopy().text("/source_fc4498cd11b6730460340c6e") } },
+  { value: 'student', get label() { return getSfFixedCopy().text("/source_5e911d9e05d7c15c08ce998b") } },
+  { value: 'ally', get label() { return getSfFixedCopy().text("/source_372ed0b0112932b6860003b1") } },
+  { value: 'subordinate', get label() { return getSfFixedCopy().text("/source_7e377d29d6685695a72afb1d") } },
+  { value: 'other', get label() { return getSfFixedCopy().text("/source_17036818b128107e79a65be3") } },
 ]
 
 interface Props {
@@ -60,7 +63,7 @@ function RelationTextField({ relation, field, scope }: { relation: CharacterRela
   const admitted = useContext(AuthorRecordSaveScopeV1) !== null
   const localSave = useAuthorRecordSavesV1('characterRelations', relation)
   const update = useCharacterRelationStore(state => state.updateRelation)
-  return <AcknowledgedTextField label={field === 'description' ? '关系描述' : '关系标签'} input={field === 'label'} rows={3}
+  return <AcknowledgedTextField label={field === 'description' ? getSfFixedCopy().text("/source_d581ab2b574796d5b25e52c8") : getSfFixedCopy().text("/source_14b6a7f9c93a46fc07974cf1")} input={field === 'label'} rows={3}
     markdownRead={field === 'description' && admitted} value={relation[field]} localSave={field === 'description' ? localSave(field) : undefined}
     placeholder={field === 'description' ? sfProjectCopy3.text("/source_2adb4ce625817469248f4273") : sfProjectCopy3.text("/source_fc31384aba0692844abd5596")}
     className={field === 'description' ? 'w-full bg-bg-base border border-border rounded-lg px-3 py-2 text-sm text-text-primary resize-none focus:outline-none focus:border-accent' : 'w-full bg-bg-base border border-border rounded px-2 py-1 text-sm text-text-primary'}
@@ -94,9 +97,9 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   const relations = retainedRelations.current, characters = retainedCharacters.current
   const workspaceScope = useMemo<WorkspaceScope | undefined>(() => project.id != null && project.activeWorldId != null && project.activeWorkId != null
     ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId } : undefined, [project.id, project.activeWorldId, project.activeWorkId])
-  const [operationError, setOperationError] = useState('')
+  const [operationError, setOperationError] = useSfFixedMessageState('')
   const runAfterInputs = (action: () => void | Promise<unknown>) => {
-    void flushPendingEditsV1().then(action).then(() => setOperationError('')).catch(cause => setOperationError(cause instanceof Error ? cause.message : '关系输入未保存，请重试。'))
+    void flushPendingEditsV1().then(action).then(() => setOperationError('')).catch(cause => setOperationError(preserveSfFixedMessage(cause, cause instanceof Error ? cause.message : new SfFixedText("/source_20a39c74bbbbbe31d69daaaa", "关系输入未保存，请重试。"))))
   }
   const toast = useToast()
   const projectId = project.id!
@@ -109,7 +112,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   // ── AI 提取相关状态 ──
   const aiConfig = useAIConfigStore(state => state.config)
   const [extracting, setExtracting] = useState(false)
-  const [extractError, setExtractError] = useState('')
+  const [extractError, setExtractError] = useSfFixedMessageState('')
   const [extractRunId, setExtractRunId] = useState<number | null>(null)
   const [extractedRelations, setExtractedRelations] = useState<MatchedRelation[]>([])
   const [selectedExtracted, setSelectedExtracted] = useState<Set<number>>(new Set())
@@ -171,9 +174,9 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
           relation.isDuplicate ? [] : [index]
         ))))
       })
-      .catch(error => { if (active) setExtractError(error instanceof Error ? error.message : '候选恢复失败') })
+      .catch(error => { if (active) setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_6795d3843661e5193c5b798a", "候选恢复失败"))) })
     return () => { active = false }
-  }, [projectId, worldGroupId])
+  }, [projectId, worldGroupId, setExtractError])
 
   const handleAIExtract = useCallback(async () => {
     setShowExtractPanel(true)
@@ -194,11 +197,11 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
         relation.isDuplicate ? [] : [index]
       ))))
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '角色关系提取失败')
+      setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_7bb1320696caf436116a1d35", "角色关系提取失败")))
     } finally {
       setExtracting(false)
     }
-  }, [aiConfig, projectId, worldGroupId])
+  }, [aiConfig, projectId, worldGroupId, setExtractError])
 
   const handleAcceptExtracted = async () => {
     if (extractRunId == null) return
@@ -226,7 +229,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       try {
         await rejectCharacterRelationshipCandidateV1({ scope: await resolveScopeLike(projectId), runId: extractRunId })
       } catch (error) {
-        setExtractError(error instanceof Error ? error.message : '放弃候选失败')
+        setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_79fb42175234aa6e215e7708", "放弃候选失败")))
         return
       }
     }
@@ -244,7 +247,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
       fromCharacterId: projectCharacters[0]?.id ?? 0,
       toCharacterId: projectCharacters[1]?.id ?? 0,
       relationType: 'friend' as RelationType,
-      label: '新关系',
+      get label() { return getSfFixedCopy().text("/source_fb4d3813bfdc8c1c984f19c8") },
       description: '',
       isBidirectional: true,
     }

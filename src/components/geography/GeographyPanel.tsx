@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useSfFixedMessageState, preserveProjectUiMessage as preserveSfFixedMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -25,16 +28,16 @@ import { LocalSaveStatus } from '../shared/InlineEdit'
 import { readGeographyFormV1, type GeographyFormRecordV1 } from '../../lib/authoring/geography-local-save-evidence'
 
 const LOCATION_TYPES: { value: LocationType; label: string }[] = [
-  { value: 'continent', label: '大陆' },
-  { value: 'country', label: '国家' },
-  { value: 'city', label: '城市' },
-  { value: 'sect', label: '门派驻地' },
-  { value: 'secret', label: '秘境' },
-  { value: 'ruin', label: '遗迹' },
-  { value: 'battlefield', label: '战场' },
-  { value: 'nature', label: '自然景观' },
-  { value: 'building', label: '建筑' },
-  { value: 'other', label: '其他' },
+  { value: 'continent', get label() { return getSfFixedCopy().text("/source_3010a09a9c634b7733edb4e4") } },
+  { value: 'country', get label() { return getSfFixedCopy().text("/source_0cc659a9f57c24934d08e517") } },
+  { value: 'city', get label() { return getSfFixedCopy().text("/source_ed84a1665f79b6ca43e821a4") } },
+  { value: 'sect', get label() { return getSfFixedCopy().text("/source_b3152bb47ac05b0087d066a7") } },
+  { value: 'secret', get label() { return getSfFixedCopy().text("/source_61cc0e09dfda1a19d382dab0") } },
+  { value: 'ruin', get label() { return getSfFixedCopy().text("/source_2b12c4022b2dc316bdfa025d") } },
+  { value: 'battlefield', get label() { return getSfFixedCopy().text("/source_0d99042570b3f3ac41fe685d") } },
+  { value: 'nature', get label() { return getSfFixedCopy().text("/source_b504be0d6f99ab29769bda9c") } },
+  { value: 'building', get label() { return getSfFixedCopy().text("/source_1b2299f1f97fa6200160a53b") } },
+  { value: 'other', get label() { return getSfFixedCopy().text("/source_a49c2b845353beef18d2328c") } },
 ]
 
 export function removeLocationSubtree(locations: Location[], id: string): Location[] {
@@ -79,8 +82,8 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
   const dirtyFields = useRef(new Set<'overview' | 'locations'>())
   const [dirty, setDirty] = useState(false)
   const pendingSave = useRef<Promise<void> | null>(null)
-  const [saveError, setSaveError] = useState('')
-  const [readError, setReadError] = useState('')
+  const [saveError, setSaveError] = useSfFixedMessageState('')
+  const [readError, setReadError] = useSfFixedMessageState('')
   const [saving, setSaving] = useState(false)
   const editBase = useRef<GeographyFormRecordV1 | null>(null)
   const [confirmedForm, setConfirmedForm] = useState<{ overview: string; locations: string } | null>(null)
@@ -123,9 +126,9 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
       setReadError('')
     } catch {
       draftReady.current = false
-      setReadError('地理内容无法读取，原数据已保留。请先导出备份并恢复异常字段。')
+      setReadError(new SfFixedText("/source_1fe88d8125aa6ef17b1cd954", "地理内容无法读取，原数据已保留。请先导出备份并恢复异常字段。"))
     }
-  }, [geography, readReady, groupId])
+  }, [geography, readReady, groupId, setReadError])
 
   useEffect(() => {
     if (!confirmedMode || !readReady || readError || dirtyFields.current.size || pendingSave.current) return
@@ -141,10 +144,10 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
       setProofReady(true)
     }).catch(cause => {
       if (!active || revision !== proofRevision.current) return
-      setConfirmedForm(null); setReadError(cause instanceof Error ? cause.message : String(cause))
+      setConfirmedForm(null); setReadError(preserveSfFixedMessage(cause, cause instanceof Error ? cause.message : String(cause)))
     })
     return () => { active = false }
-  }, [confirmedMode, readReady, readError, scope, groupId, geography?.id, geography?.worldGroupId, geography?.updatedAt])
+  }, [confirmedMode, readReady, readError, scope, groupId, geography?.id, geography?.worldGroupId, geography?.updatedAt, setReadError])
 
   const persistDraft = useCallback(async function persist(retry = false): Promise<void> {
     if (saveErrorRef.current && !retry) throw new Error(saveErrorRef.current)
@@ -174,11 +177,11 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
       setDirty(dirtyFields.current.size > 0)
       setSaveError(''); saveErrorRef.current = ''
     } catch (cause) {
-      saveErrorRef.current = cause instanceof Error ? cause.message : '保存失败，输入已保留'
-      setSaveError(saveErrorRef.current)
+      saveErrorRef.current = cause instanceof Error ? cause.message : getSfFixedCopy().text("/source_633eec2b1a84895e01f9aa2a")
+      setSaveError(preserveSfFixedMessage(cause, cause instanceof Error ? saveErrorRef.current : new SfFixedText("/source_633eec2b1a84895e01f9aa2a", "保存失败，输入已保留")))
       throw cause
     } finally { pendingSave.current = null; setSaving(false) }
-  }, [scope, save, confirmedMode, proofReady])
+  }, [scope, save, confirmedMode, proofReady, setSaveError])
   const persistRef = useRef(persistDraft)
   persistRef.current = persistDraft
   useEffect(() => registerPendingDraftFlusherV1(() => persistRef.current(true)), [])
@@ -209,7 +212,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
     if (!readReady || readError) return
     const newLoc: Location = {
       id: nanoid(),
-      name: '新地点',
+      name: getSfFixedCopy().text("/source_89fa1a396d5bf0b997c13371"),
       type: 'other',
       description: '',
       significance: '',
@@ -250,7 +253,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
 
   // AI 图像 prompt
   const handleGenerateImagePrompt = () => {
-    const prompt = buildImageMapPrompt(activeWork?.title ?? '当前作品', overview, locations)
+    const prompt = buildImageMapPrompt(activeWork?.title ?? getSfFixedCopy().text("/source_3affe56c87ba204f25e52534"), overview, locations)
     setImagePrompt(prompt)
   }
 

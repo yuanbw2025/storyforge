@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
+import { renderProjectUiMessage as renderSfFixedMessage } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -87,22 +90,22 @@ export default function AuthorInspector({
   const campaign = pkg?.ttrpg?.campaign;
   const collections = campaign
     ? page === "characters"
-      ? [["角色卡", campaign.characterTemplates]]
+      ? [[new SfFixedText("/source_b2fc88ef97b305bd65f39e9f", "角色卡"), campaign.characterTemplates]]
       : page === "scenes"
         ? campaign.version === 2 ? [
-            ['局势', campaign.situationTemplates], ['压力时钟', campaign.clocks], ['威胁', campaign.fronts],
-            ['冻结事实（作者可见）', campaign.frozenWorldPredicateIndex.entries],
-            ['秘密（作者可见）', campaign.secrets], ['阶段闭合', [campaign.stageClosurePolicy]],
+            [new SfFixedText("/source_0e087f8fac5621ccba9bd4ef", "局势"), campaign.situationTemplates], [new SfFixedText("/source_b956012418c34d2e5016910b", "压力时钟"), campaign.clocks], [new SfFixedText("/source_7ad811d16a3220e1381cf6cd", "威胁"), campaign.fronts],
+            [new SfFixedText("/source_a1786a97c78e9c5a0fcfa868", "冻结事实（作者可见）"), campaign.frozenWorldPredicateIndex.entries],
+            [new SfFixedText("/source_59f9bd2f14f75fdb435221c3", "秘密（作者可见）"), campaign.secrets], [new SfFixedText("/source_078ec2ba5e19cfd33eebc6fa", "阶段闭合"), [campaign.stageClosurePolicy]],
           ] : [
-            ["场景", campaign.scenes],
-            ["线索", campaign.clues],
-            ["压力与威胁", campaign.fronts],
-            ["秘密（作者可见）", campaign.secrets],
-            ["结局", campaign.endings],
+            [new SfFixedText("/source_228c42b133302ab145042c9e", "场景"), campaign.scenes],
+            [new SfFixedText("/source_bfc935ea3355dd6fd3fd0d88", "线索"), campaign.clues],
+            [new SfFixedText("/source_d818fc5bb4a507c45e8ed9ab", "压力与威胁"), campaign.fronts],
+            [new SfFixedText("/source_59f9bd2f14f75fdb435221c3", "秘密（作者可见）"), campaign.secrets],
+            [new SfFixedText("/source_ab140aee5f99d40fc960e0aa", "结局"), campaign.endings],
           ]
         : [
-            ["地图", campaign.tabletop?.maps ?? []],
-            ["玩家手册", campaign.handouts],
+            [new SfFixedText("/source_41ab2e0ecbec6674679cf06c", "地图"), campaign.tabletop?.maps ?? []],
+            [new SfFixedText("/source_8f928020f53bf0866a2751b1", "玩家手册"), campaign.handouts],
           ]
     : [];
   return (
@@ -131,12 +134,12 @@ export default function AuthorInspector({
           <>
             {collections.map(([label, list]) => (
               <section key={String(label)}>
-                <h4>{String(label)}</h4>
+                <h4>{renderSfFixedMessage(label as SfFixedText)()}</h4>
                 {(list as unknown as Record<string, unknown>[]).map(
                   (item, i) => (
                     <details key={i} className="ttrpg-object">
                       <summary>
-                        {String(item.title ?? item.name ?? `条目 ${i + 1}`)}
+                        {String(item.title ?? item.name ?? getSfFixedCopy().text("/source_5e5ba8cfebd8e24ef4080e27", {p0: i + 1}))}
                       </summary>
                       {Object.entries(item)
                         .filter(
@@ -152,14 +155,14 @@ export default function AuthorInspector({
                                   pitch: sfDisplayCopy.text("/source_2836f4a875bafef522a9843c"),
                                   epilogue: sfDisplayCopy.text("/source_48a88d877a9fbebf84125711"),
                                   body: sfDisplayCopy.text("/source_cf6517e8dfd9805afe38ee99"),
-                                  goal: "目标",
+                                  goal: getSfFixedCopy().text("/source_5ff3eb2b714fce20590d97d4"),
                                   visibility: sfDisplayCopy.text("/source_9a5ac310e42f2354091b05e9"),
                                   controller: sfDisplayCopy.text("/source_71ba7b1dd5a3d3b7b3df9b89"),
                                   attributes: sfDisplayCopy.text("/source_86de52d178203799951d818b"),
-                                  resources: "资源",
+                                  resources: getSfFixedCopy().text("/source_daa6d02a55bc3de909f27179"),
                                   revealRule: sfDisplayCopy.text("/source_bf9b0000b2a2b087d79d77b2"),
                                   sourceRefs: sfDisplayCopy.text("/source_bdef2fb796f2e8cc7663f120"),
-                                  role: "角色",
+                                  role: getSfFixedCopy().text("/source_7bf7da0483e69212a3e9a6b8"),
                                 } as Record<string, string>
                               )[k] ?? k}
                             </strong>

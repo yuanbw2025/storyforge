@@ -1,3 +1,4 @@
+import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfProjectCopyText2 } from "../../i18n/project-copy-value"
 import type { ProjectUiMessage as SfNoticeMessage } from '../../i18n/project-message-state'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -36,11 +37,8 @@ import { avgProcessedImageArtifactKeyV1 } from '../../lib/avg/image-processing-c
 
 type View = Awaited<ReturnType<typeof readAvgAssemblyWorkspaceV1>>
 type Kind = 'background' | 'character-pose' | 'character-expression' | 'cg' | 'icon' | 'detail' | 'reference'
-const KINDS: Array<[Kind, string]> = [['background', '场景背景'], ['character-pose', '角色立绘'], ['character-expression', '角色表情'],
-  ['cg', '场景 CG'], ['icon', '物品图标'], ['detail', '物件详情图'], ['reference', '主体参考图']]
-const PURPOSES: Array<[AvgMediaReferenceV1['purpose'], string]> = [['identity', '身份'], ['pose', '姿态'], ['composition', '构图'], ['style', '风格'], ['detail', '细节']]
-const SIZES = [{ label: '横图 16:9', width: 576, height: 324 }, { label: '竖图 3:4', width: 576, height: 768 },
-  { label: '方图 1:1', width: 512, height: 512 }, { label: '横图 4:3', width: 640, height: 480 }]
+const SIZES = [{ get label() { return getSfFixedCopy().text("/source_fe1ed7b36ca117e9c6d217e0") }, width: 576, height: 324 }, { get label() { return getSfFixedCopy().text("/source_ec8d0db85833162ef09c4896") }, width: 576, height: 768 },
+  { get label() { return getSfFixedCopy().text("/source_53794f511713965b2819118f") }, width: 512, height: 512 }, { get label() { return getSfFixedCopy().text("/source_07565757b681ed7f37d5320f") }, width: 640, height: 480 }]
 const hashOf = (row?: ProductBuildArtifactRecordV1) => { try { return String(JSON.parse(row?.metadataJson ?? '{}').candidateHash ?? '') } catch { return '' } }
 
 function RawChoiceCard({ scope, productionId, requirement,visualVersion, raw, processed,needsProcessing,pending, selected, disabled, canAdopt, declaration, expanded, onExpand, onAction, onReload,reviewPolicy,review,reviewCandidate,reviewLocked,anyReviewPending,onReviewPending }: {
@@ -77,7 +75,7 @@ function RawChoiceCard({ scope, productionId, requirement,visualVersion, raw, pr
   else if(reviewPolicy&&review&&image)try{assertAvgVisualReviewSelectableV1(review.payloadJson,parseAvgVisualProductionRequirementV1(requirement),image.contentHash);reviewReady=true}catch{/* Unknown/blocking records cannot select. */}
   const displayReady=observed===image?.contentHash&&(visualVersion!==5||!needsProcessing||originalObserved===raw?.contentHash)
   const original=image&&asset?<>{needsProcessing&&raw&&rawAsset&&<MediaAssetPreview scope={scope} asset={rawAsset} productionId={productionId} caption={sfProjectCopy2.text("/source_a23cd95ff7655d3c5cd81457")} onObserved={()=>setOriginalObserved(raw.contentHash)} onUnavailable={()=>setOriginalObserved('')}
-    raw={{visualVersion,requirementKey:requirement.requirementKey,version:raw.version,contentHash:raw.contentHash}}/>}<MediaAssetPreview scope={scope} asset={asset} productionId={productionId} caption={needsProcessing?'加工后候选':undefined}
+    raw={{visualVersion,requirementKey:requirement.requirementKey,version:raw.version,contentHash:raw.contentHash}}/>}<MediaAssetPreview scope={scope} asset={asset} productionId={productionId} caption={needsProcessing?getSfFixedCopy().text("/source_7a0ad082bbe55c66fc154357"):undefined}
     raw={{visualVersion,requirementKey:requirement.requirementKey,version:image.version,contentHash:image.contentHash,processed:needsProcessing}} comparisonAspectRatio={reviewPolicy?requirement.width/requirement.height:undefined}
     smallImageSizes={reviewPolicy&&requirement.consumer.slot==='icon'?[32,48]:undefined} onObserved={()=>setObserved(image.contentHash)} onUnavailable={()=>setObserved('')}/></>:null
   const sourcePreviewOnly=needsProcessing&&!processed&&!!raw&&!!rawAsset
@@ -120,6 +118,10 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
   onGenerate: () => Promise<void>; onCancel: () => void
 }) {
   const sfProjectCopy = useSfProjectCopy()
+const KINDS: Array<[Kind, string]> = [['background', getSfFixedCopy().text("/source_aa5557ef66032a2451809519")], ['character-pose', getSfFixedCopy().text("/source_82d38587d720c0a1bb0e8823")], ['character-expression', getSfFixedCopy().text("/source_fd348c0376af87cb8e0e7d05")],
+  ['cg', getSfFixedCopy().text("/source_412a69883e2607198870ff08")], ['icon', getSfFixedCopy().text("/source_e531643f63d70a737a3d2393")], ['detail', getSfFixedCopy().text("/source_ab96b7d4cc1b4a67e3e12529")], ['reference', getSfFixedCopy().text("/source_caf4b54679c8e2ace2463c38")]]
+const PURPOSES: Array<[AvgMediaReferenceV1['purpose'], string]> = [['identity', getSfFixedCopy().text("/source_c46d708ef2410452eec253fb")], ['pose', getSfFixedCopy().text("/source_c8228f7c40cd1384d00b6abd")], ['composition', getSfFixedCopy().text("/source_662a4695c0a911d3e0101626")], ['style', getSfFixedCopy().text("/source_9fcdf28640899c0190541eb7")], ['detail', getSfFixedCopy().text("/source_5ce4ed5694c358ff1adaa178")]]
+
 
   const batchJson = JSON.stringify(workspace.mediaBatch ?? null)
   const [requirements, setRequirements] = useState(workspace.mediaBatch?.requirements ?? [])
@@ -242,7 +244,7 @@ export default function MediaProductionPanel({ scope, view, workspace, disabled,
       <label><SfProjectMessage id="/source_7239d036918d03622d62217b" params={{p0: (<textarea value={invariants} onChange={e => { setInvariants(e.target.value); changed() }} />)}} /></label>
       <label><SfProjectMessage id="/source_76c38407fe39832250393391" params={{p0: (<input value={negative} maxLength={4000} onChange={e => { setNegative(e.target.value); changed() }} />)}} /></label>
       <label><SfProjectMessage id="/source_dac5023e57fb86ec5158e8cb" params={{p0: (<textarea value={forbidden} onChange={e => { setForbidden(e.target.value); changed() }} />)}} /></label>
-      <label><SfProjectMessage id="/source_91f457fddf37d600d6504ae6" params={{p0: (<select value={size} onChange={e => { setSize(Number(e.target.value)); changed() }}>{SIZES.map((s, i) => <option key={s.label} value={i}><SfProjectMessage id="/source_b3fb0984ca9649e4feb07c0c" params={{p0: (s.label), p1: (s.width), p2: (s.height)}} /></option>)}</select>)}} /></label>
+      <label><SfProjectMessage id="/source_91f457fddf37d600d6504ae6" params={{p0: (<select value={size} onChange={e => { setSize(Number(e.target.value)); changed() }}>{SIZES.map((s, i) => <option key={i} value={i}><SfProjectMessage id="/source_b3fb0984ca9649e4feb07c0c" params={{p0: (s.label), p1: (s.width), p2: (s.height)}} /></option>)}</select>)}} /></label>
       <label><SfProjectMessage id="/source_4591318358598fd069d3aedd" params={{p0: (<select value={tier} onChange={e => { setTier(e.target.value as '1K' | '2K'); changed() }}><option>1K</option><option>2K</option></select>)}} /></label>
       <label><SfProjectMessage id="/source_823931ca23207be643f9a276" params={{p0: (<input type="checkbox" checked={alpha} onChange={e => { setAlpha(e.target.checked); changed() }} />)}} /></label>
       <details><summary><SfProjectMessage id="/source_a36284f3e8dc8ffee059dfc8" /></summary>

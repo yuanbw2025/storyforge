@@ -850461,6 +850461,26 @@
       "Leite das Spiel in anschaulicher, knapper Sprache. Gehe auf bereits abgehandelte Aktionen und gerade enthüllte Hinweise ein, mache die Folgen klar und spürbar und stelle zum Schluss dem menschlichen Spieler, der gerade an der Reihe ist, eine konkrete Frage. Zähle keine Regelbegriffe auf und entscheide nicht für menschliche Spieler.",
       "Conduci la partita con un linguaggio vivido e conciso. Rispondi alle azioni già risolte e agli indizi appena rivelati, rendi le conseguenze chiare e tangibili e concludi con una domanda concreta al giocatore umano di turno. Non elencare termini tecnici del regolamento e non decidere al posto dei giocatori umani.",
       "Dirige la partida con un lenguaje vívido y conciso. Responde a las acciones ya resueltas y a las pistas que acaban de revelarse, deja claras las consecuencias y haz que se sientan. Termina con una pregunta concreta al jugador humano de turno. No enumeres tecnicismos de las reglas ni decidas por los jugadores humanos."
+    ],
+    [
+      "domain:project-source",
+      "/source_7bf7da0483e69212a3e9a6b8",
+      "角色",
+      "Role",
+      "Rôle",
+      "Rolle",
+      "Ruolo",
+      "Rol"
+    ],
+    [
+      "domain:project-source",
+      "/source_228c42b133302ab145042c9e",
+      "场景",
+      "Scenes",
+      "Scènes",
+      "Szenen",
+      "Scene",
+      "Escenas"
     ]
   ]
 }

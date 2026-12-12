@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfFixedText, captureProjectCopyParameter as captureSfFixedParameter } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useSfFixedMessageState, projectUiMessageParameter as sfFixedErrorParameter } from "../../i18n/project-message-state"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
@@ -25,11 +28,11 @@ import {
 type FactTab = FactStatus | 'exceptions'
 
 const STATUS_TABS: { key: FactTab; label: string }[] = [
-  { key: 'exceptions', label: '异常待复核' },
-  { key: 'candidate', label: '待确认候选' },
-  { key: 'confirmed', label: '已确认 Canon' },
-  { key: 'superseded', label: '已被取代' },
-  { key: 'rejected', label: '已否决' },
+  { key: 'exceptions', get label() { return getSfFixedCopy().text("/source_83fa06995ef1f978f33f5995") } },
+  { key: 'candidate', get label() { return getSfFixedCopy().text("/source_ead8cc295b25966255fc42b5") } },
+  { key: 'confirmed', get label() { return getSfFixedCopy().text("/source_5da8a221b71df913c409e820") } },
+  { key: 'superseded', get label() { return getSfFixedCopy().text("/source_266f7c9bb09d4d48419221ea") } },
+  { key: 'rejected', get label() { return getSfFixedCopy().text("/source_2b5c73a052bfabc555af5dce") } },
 ]
 
 const EXCEPTION_STATUSES: FactStatus[] = ['stale', 'source-missing', 'invalid-range']
@@ -47,7 +50,7 @@ export default function FactLibraryPanel({
 }) {
  const sfDisplayCopy=useSfDisplayCopy()
 const STATUS_LABEL: Record<FactStatus, string> = {
-  candidate: '候选',
+  candidate: getSfFixedCopy().text("/source_81a94c80a57b05213ab735d0"),
   confirmed: sfDisplayCopy.text("/source_7780172200243361b7df5062"),
   superseded: sfDisplayCopy.text("/source_196f9a26cba752304f6b17b6"),
   rejected: sfDisplayCopy.text("/source_2b5c73a052bfabc555af5dce"),
@@ -68,8 +71,8 @@ const STATUS_HINT: Partial<Record<FactStatus, string>> = {
   const { facts, loading, load, confirmFact, rejectFact, importCandidateDiff } = useFactLedgerStore()
   const [tab, setTab] = useState<FactTab>('exceptions')
   const [diffText, setDiffText] = useState('')
-  const [ioMsg, setIoMsg] = useState('')
-  const [confirmationMsg, setConfirmationMsg] = useState('')
+  const [ioMsg, setIoMsg] = useSfFixedMessageState('')
+  const [confirmationMsg, setConfirmationMsg] = useSfFixedMessageState('')
   const [libraryMode, setLibraryMode] = useState<'facts' | 'knowledge' | 'constitution' | 'narrative'>('facts')
 
   useEffect(() => { if (project.id != null) void load(project.id) }, [project.id, load])
@@ -77,14 +80,14 @@ const STATUS_HINT: Partial<Record<FactStatus, string>> = {
   const handleConfirm = async (factId: number) => {
     try {
       const result = await confirmFact(project.id!, factId)
-      setConfirmationMsg(result.confirmed ? '已确认为 Canon，旧区间记录已保留。'
-        : result.reason === 'locked-conflict' ? '确认被阻止：同一时段的事实已锁定，请先复核旧事实。'
-          : result.reason === 'invalid-range' ? '确认被阻止：章节或有效区间已失效，请先复核章界。'
-            : result.reason === 'source-stale' || result.reason === 'source-missing' ? '确认被阻止：来源已修改或缺失，请重新提取并复核。'
-              : result.clashes.length ? '确认被阻止：已有互斥世界宪法，请在世界宪法面板复核。'
-                : '候选已变化或已被处理，请刷新并复核。')
+      setConfirmationMsg(result.confirmed ? new SfFixedText("/source_c5e79dd722fcb35366b331bc", "已确认为 Canon，旧区间记录已保留。")
+        : result.reason === 'locked-conflict' ? new SfFixedText("/source_bee6b53e626739afce5e564c", "确认被阻止：同一时段的事实已锁定，请先复核旧事实。")
+          : result.reason === 'invalid-range' ? new SfFixedText("/source_54c2838e632465de77182794", "确认被阻止：章节或有效区间已失效，请先复核章界。")
+            : result.reason === 'source-stale' || result.reason === 'source-missing' ? new SfFixedText("/source_318a5fb37eceb09aaf57cf20", "确认被阻止：来源已修改或缺失，请重新提取并复核。")
+              : result.clashes.length ? new SfFixedText("/source_b1585cb717e51a48c6576f51", "确认被阻止：已有互斥世界宪法，请在世界宪法面板复核。")
+                : new SfFixedText("/source_7528b6390ded26bfbd2637ba", "候选已变化或已被处理，请刷新并复核。"))
     } catch (error) {
-      setConfirmationMsg(`确认未完成：${error instanceof Error ? error.message : String(error)}`)
+      setConfirmationMsg(((sfFixedP0) => new SfFixedText("/source_2e339c60e94931179c65a75a", `确认未完成：${sfFixedP0}`, {p0: sfFixedP0}))(captureSfFixedParameter((error instanceof Error ? sfFixedErrorParameter(error, `${error.message}`) : String(error)))))
     }
   }
 
@@ -123,7 +126,7 @@ const STATUS_HINT: Partial<Record<FactStatus, string>> = {
     a.download = `storyforge-fact-memory-${project.id}.md`
     a.click()
     URL.revokeObjectURL(url)
-    setIoMsg('已导出事实/派生记忆 Markdown。')
+    setIoMsg(new SfFixedText("/source_99d880e2c3cd39f32d188e9f", "已导出事实/派生记忆 Markdown。"))
   }
 
   const handleImportDiff = async () => {
@@ -131,10 +134,10 @@ const STATUS_HINT: Partial<Record<FactStatus, string>> = {
     try {
       const raw = JSON.parse(diffText)
       const result = await importCandidateDiff(project.id, raw)
-      setIoMsg(`候选 diff 已导入：写入 ${result.written} 条，跳过重复 ${result.skippedDuplicate} 条，跳过无效 ${result.skippedInvalid} 条。`)
+      setIoMsg(((sfFixedP0, sfFixedP1, sfFixedP2) => new SfFixedText("/source_eb92c63eb3500fc5c203def9", `候选 diff 已导入：写入 ${sfFixedP0} 条，跳过重复 ${sfFixedP1} 条，跳过无效 ${sfFixedP2} 条。`, {p0: sfFixedP0, p1: sfFixedP1, p2: sfFixedP2}))(captureSfFixedParameter(result.written), captureSfFixedParameter(result.skippedDuplicate), captureSfFixedParameter(result.skippedInvalid)))
       if (result.written > 0) setDiffText('')
     } catch (err) {
-      setIoMsg(`候选 diff 导入失败：${err instanceof Error ? err.message : String(err)}`)
+      setIoMsg(((sfFixedP0) => new SfFixedText("/source_1525c80ef682dffa445ca8e3", `候选 diff 导入失败：${sfFixedP0}`, {p0: sfFixedP0}))(captureSfFixedParameter((err instanceof Error ? sfFixedErrorParameter(err, `${err.message}`) : String(err)))))
     }
   }
 

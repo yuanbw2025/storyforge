@@ -1,3 +1,6 @@
+import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as SfFixedText } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useSfFixedMessageState, preserveProjectUiMessage as preserveSfFixedMessage } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
@@ -50,10 +53,10 @@ interface Props {
 }
 
 const ROLE_WEIGHT_GROUPS: { weight: CharacterRoleWeight; label: string }[] = [
-  { weight: 'main', label: '主要角色' },
-  { weight: 'secondary', label: '次要角色' },
-  { weight: 'npc', label: 'NPC' },
-  { weight: 'extra', label: '路人' },
+  { weight: 'main', get label() { return getSfFixedCopy().text("/source_00257b3466dbc02adc5d9a29") } },
+  { weight: 'secondary', get label() { return getSfFixedCopy().text("/source_bb9f7713c1af14ee0e84eba6") } },
+  { weight: 'npc', get label() { return getSfFixedCopy().text("/source_9e2327b0db0bb334ed344e5b") } },
+  { weight: 'extra', get label() { return getSfFixedCopy().text("/source_40f04b0e31b73c2ba4d1b472") } },
 ]
 
 export default function InventoryPanel({ project, initialEntryId }: Props) {
@@ -70,7 +73,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
   const aiConfig = useAIConfigStore(s => s.config)
 
   const [extracting, setExtracting] = useState(false)
-  const [extractError, setExtractError] = useState<string | null>(null)
+  const [extractError, setExtractError] = useSfFixedMessageState('')
   const [extractRunId, setExtractRunId] = useState<number | null>(null)
   const [candidateAction, setCandidateAction] = useState<'adopt' | 'abandon' | null>(null)
   const [recoverable, setRecoverable] = useState<{
@@ -119,10 +122,10 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
         setRecoverable(result.recoverable)
       }
     }).catch(error => {
-      if (active) setExtractError(error instanceof Error ? error.message : '物品提取运行恢复失败')
+      if (active) setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_884690f88353eed6399021f0", "物品提取运行恢复失败")))
     })
     return () => { active = false }
-  }, [project.id])
+  }, [project.id, setExtractError])
 
   const inventory = useMemo(
     () => aggregateInventory(entries, selectedCharacterId ?? undefined),
@@ -151,7 +154,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
     const result: { weight: CharacterRoleWeight; label: string; chars: typeof characters }[] = []
     for (const group of ROLE_WEIGHT_GROUPS) {
       const chars = characters.filter(c => c.roleWeight === group.weight)
-      if (chars.length > 0) result.push({ ...group, chars })
+      if (chars.length > 0) result.push({ ...group, chars, get label() { return group.label } })
     }
     return result
   }, [characters])
@@ -178,7 +181,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       return
     }
     setExtracting(true)
-    setExtractError(null)
+    setExtractError('')
     setExtractRunId(null)
     setCandidates([])
     setSelectedCandidates(new Set())
@@ -200,7 +203,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       setSelectionFrozen(false)
       setAdoptionStarted(false)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '物品提取失败')
+      setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_3956f1bae7bd02bb130cec7c", "物品提取失败")))
       try {
         const recovery = await readRecoverableInventoryExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -223,7 +226,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       return
     }
     setExtracting(true)
-    setExtractError(null)
+    setExtractError('')
     try {
       const generated = await resumeInventoryExtractionCandidateV1({
         scope: await resolveScopeLike(project.id!), runId: recoverable.runId, aiConfig,
@@ -235,7 +238,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       setSelectionFrozen(false)
       setAdoptionStarted(false)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '继续物品提取失败')
+      setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_e1d1e38e3f55d3df7c6349fa", "继续物品提取失败")))
       try {
         const recovery = await readRecoverableInventoryExtractionV1({ scope: await resolveScopeLike(project.id!) })
         setRecoverable(recovery ? {
@@ -253,7 +256,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
   const handleAdoptCandidates = async () => {
     if (extractRunId == null || candidateAction) return
     setCandidateAction('adopt')
-    setExtractError(null)
+    setExtractError('')
     try {
       const scope = await resolveScopeLike(project.id!)
       await adoptInventoryExtractionCandidateV1({
@@ -270,7 +273,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       setExtractRunId(null)
       setAdoptionStarted(false)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '物品采纳与终验失败')
+      setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_23685acb2256e670f123e216", "物品采纳与终验失败")))
     } finally {
       setCandidateAction(null)
     }
@@ -283,11 +286,11 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       setCandidates([])
       setSelectedCandidates(new Set())
       setSelectionFrozen(false)
-      setExtractError(null)
+      setExtractError('')
       return
     }
     setCandidateAction('abandon')
-    setExtractError(null)
+    setExtractError('')
     try {
       await abandonInventoryExtractionV1({ scope: await resolveScopeLike(project.id!), runId })
       setCandidates([])
@@ -296,7 +299,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       setExtractRunId(null)
       setRecoverable(null)
     } catch (error) {
-      setExtractError(error instanceof Error ? error.message : '放弃物品提取运行失败')
+      setExtractError(preserveSfFixedMessage(error, error instanceof Error ? error.message : new SfFixedText("/source_c8b5c31008990a4247588db3", "放弃物品提取运行失败")))
     } finally {
       setCandidateAction(null)
     }
@@ -306,17 +309,17 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
 
   const handleManualAdd = async () => {
     if (!selectedCharacter) {
-      setExtractError('请先选择一个角色，再手动添加其物品')
+      setExtractError(new SfFixedText("/source_7da998209755c0e8d8575bac", "请先选择一个角色，再手动添加其物品"))
       return
     }
     await addEntry({
       projectId: project.id!,
-      itemName: '新物品',
+      itemName: getSfFixedCopy().text("/source_b66f478587fb63a6029d3873"),
       heldByName: selectedCharacter.name,
       characterId: selectedCharacter.id ?? null,
       action: 'gain',
       quantity: 1,
-      note: '手动添加',
+      note: getSfFixedCopy().text("/source_ddfe2c796c7eb71b8ac250d3"),
     })
   }
 
@@ -483,7 +486,7 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
           selectionLocked={selectionFrozen}
           closeDisabled={adoptionStarted}
           allowEmptyConfirm={extractRunId != null}
-          confirmLabel={adoptionStarted ? '继续完成冻结采纳' : `确认替换所选章节（${selectedCandidates.size} 条）`}
+          confirmLabel={adoptionStarted ? getSfFixedCopy().text("/source_d5c909f3df78e93a907b56f2") : getSfFixedCopy().text("/source_b068964e9beab44d45d24ee9", {p0: selectedCandidates.size})}
           error={extractError}
           onToggle={index => {
             if (selectionFrozen) return

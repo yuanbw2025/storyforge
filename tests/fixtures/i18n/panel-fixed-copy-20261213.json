@@ -1,0 +1,285 @@
+{
+  "schema": "storyforge.i18n.panel-fixed-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "616dc04c1019b4d51fc418bcc480bd6ab64ad223",
+  "scope": "Existing project-development UI across places, relationships, TTRPG author inspection, AVG media production, fact review, geography and inventory. Only fixed copy reads and ephemeral message rendering; original actions, permissions, values, ownership, author data and lifecycle remain.",
+  "sources": [
+    {
+      "path": "src/components/location/PlacesWorkspace.tsx",
+      "beforeSha256": "f64e8c507cc7ef9138791f9aca2cb718f33c645323b3780f19a561d00149552f",
+      "sha256": "506b9e1ada61780ea001921f0ceaa9f3a99e88da0235ff8bf51afb42c0aa4d84",
+      "fixedOccurrences": 17,
+      "keys": [
+        "/source_9fc15cce4aeed8cff737493a",
+        "/source_27f37632ba99a6a87031a396",
+        "/source_1cc1c0e15a2014c3c0b2a794",
+        "/source_12994b53a8138ee36e86f174",
+        "/source_271fb89bc723744f078e647f",
+        "/source_fb6afd6a5f9281821b499e14",
+        "/source_dc312e4289624abdb27312eb",
+        "/source_e6061ac3e7c134da84497a7f",
+        "/source_72950c5e93b00a240bd4d0fd",
+        "/source_3a965a53f4270aa4fca2da3d",
+        "/source_c4a2bab359978e2d717a9f59",
+        "/source_d267f85ab9cba0d9ba6c89e6",
+        "/source_a955d4d990be3b66d0b16979",
+        "/source_e7aa8fe7853481e7300abd4f",
+        "/source_74869cd2d9e5937f2797be3b",
+        "/source_ad6d586a5ac18242fdbd9ed5",
+        "/source_4b7eb3d026a81912b5951286"
+      ]
+    },
+    {
+      "path": "src/components/relations/CharacterRelationPanel.tsx",
+      "beforeSha256": "522c21fc3f98abfba9c72b8b6076e759f1a5727496cd1d8ed39ca9f5b5e1b9f0",
+      "sha256": "a7a70241ad70e5ad67bca6bff64bf62f2885d2f5df9a3e88dcab7f01c1babdde",
+      "fixedOccurrences": 17,
+      "keys": [
+        "/source_4db88f7fb092b11d23bbe5e6",
+        "/source_251d81f6e21a5df241207bc4",
+        "/source_5f9b2d7d0c0c859c2d4222a2",
+        "/source_2663cbc1dab11ddda2910d90",
+        "/source_9b90b302e560cb73e91cd4fb",
+        "/source_fc4498cd11b6730460340c6e",
+        "/source_5e911d9e05d7c15c08ce998b",
+        "/source_372ed0b0112932b6860003b1",
+        "/source_7e377d29d6685695a72afb1d",
+        "/source_17036818b128107e79a65be3",
+        "/source_d581ab2b574796d5b25e52c8",
+        "/source_14b6a7f9c93a46fc07974cf1",
+        "/source_20a39c74bbbbbe31d69daaaa",
+        "/source_6795d3843661e5193c5b798a",
+        "/source_7bb1320696caf436116a1d35",
+        "/source_79fb42175234aa6e215e7708",
+        "/source_fb4d3813bfdc8c1c984f19c8"
+      ]
+    },
+    {
+      "path": "src/components/ttrpg/AuthorInspector.tsx",
+      "beforeSha256": "5799d34bfd19e03bde2627fa367610fe2a67c10303b783f68cdf1d1caedb6208",
+      "sha256": "eeaea25dd37133df465b7db6434e11c10618828db4c5fcd60ee7c1b099101724",
+      "fixedOccurrences": 18,
+      "keys": [
+        "/source_b2fc88ef97b305bd65f39e9f",
+        "/source_0e087f8fac5621ccba9bd4ef",
+        "/source_b956012418c34d2e5016910b",
+        "/source_7ad811d16a3220e1381cf6cd",
+        "/source_a1786a97c78e9c5a0fcfa868",
+        "/source_59f9bd2f14f75fdb435221c3",
+        "/source_078ec2ba5e19cfd33eebc6fa",
+        "/source_228c42b133302ab145042c9e",
+        "/source_bfc935ea3355dd6fd3fd0d88",
+        "/source_d818fc5bb4a507c45e8ed9ab",
+        "/source_ab140aee5f99d40fc960e0aa",
+        "/source_41ab2e0ecbec6674679cf06c",
+        "/source_8f928020f53bf0866a2751b1",
+        "/source_5e5ba8cfebd8e24ef4080e27",
+        "/source_5ff3eb2b714fce20590d97d4",
+        "/source_daa6d02a55bc3de909f27179",
+        "/source_7bf7da0483e69212a3e9a6b8"
+      ]
+    },
+    {
+      "path": "src/components/avg/MediaProductionPanel.tsx",
+      "beforeSha256": "9ac70c99c528809d919094dae3aaed957bdd7803f530644e135d08b0bd1460f2",
+      "sha256": "fb2c4dc0a9cd014a36f323a738cc2a22da081e2b751eb0177b40ec1b2bc8f01c",
+      "fixedOccurrences": 17,
+      "keys": [
+        "/source_aa5557ef66032a2451809519",
+        "/source_82d38587d720c0a1bb0e8823",
+        "/source_fd348c0376af87cb8e0e7d05",
+        "/source_412a69883e2607198870ff08",
+        "/source_e531643f63d70a737a3d2393",
+        "/source_ab96b7d4cc1b4a67e3e12529",
+        "/source_caf4b54679c8e2ace2463c38",
+        "/source_c46d708ef2410452eec253fb",
+        "/source_c8228f7c40cd1384d00b6abd",
+        "/source_662a4695c0a911d3e0101626",
+        "/source_9fcdf28640899c0190541eb7",
+        "/source_5ce4ed5694c358ff1adaa178",
+        "/source_fe1ed7b36ca117e9c6d217e0",
+        "/source_ec8d0db85833162ef09c4896",
+        "/source_53794f511713965b2819118f",
+        "/source_07565757b681ed7f37d5320f",
+        "/source_7a0ad082bbe55c66fc154357"
+      ]
+    },
+    {
+      "path": "src/components/facts/FactLibraryPanel.tsx",
+      "beforeSha256": "2d5680cbb5faef10d6e699ccb0dfa63edf6442d420b62b39573cd79ba40acb16",
+      "sha256": "8f59bea4c5bbb38b3c32a759bb43725c9206e6a4188dc958fdc0dc745f5688fa",
+      "fixedOccurrences": 16,
+      "keys": [
+        "/source_83fa06995ef1f978f33f5995",
+        "/source_ead8cc295b25966255fc42b5",
+        "/source_5da8a221b71df913c409e820",
+        "/source_266f7c9bb09d4d48419221ea",
+        "/source_2b5c73a052bfabc555af5dce",
+        "/source_81a94c80a57b05213ab735d0",
+        "/source_c5e79dd722fcb35366b331bc",
+        "/source_bee6b53e626739afce5e564c",
+        "/source_54c2838e632465de77182794",
+        "/source_318a5fb37eceb09aaf57cf20",
+        "/source_b1585cb717e51a48c6576f51",
+        "/source_7528b6390ded26bfbd2637ba",
+        "/source_2e339c60e94931179c65a75a",
+        "/source_99d880e2c3cd39f32d188e9f",
+        "/source_eb92c63eb3500fc5c203def9",
+        "/source_1525c80ef682dffa445ca8e3"
+      ]
+    },
+    {
+      "path": "src/components/geography/GeographyPanel.tsx",
+      "beforeSha256": "9807ba3cdbb595a3ad9b6bbd41d9c11619de218a2dc8b87bdd1f7154451431ae",
+      "sha256": "cb7ae966cfbb3de427b8de06aa08f753618514792fdc6b25ad6bc2ec25558554",
+      "fixedOccurrences": 14,
+      "keys": [
+        "/source_3010a09a9c634b7733edb4e4",
+        "/source_0cc659a9f57c24934d08e517",
+        "/source_ed84a1665f79b6ca43e821a4",
+        "/source_b3152bb47ac05b0087d066a7",
+        "/source_61cc0e09dfda1a19d382dab0",
+        "/source_2b12c4022b2dc316bdfa025d",
+        "/source_0d99042570b3f3ac41fe685d",
+        "/source_b504be0d6f99ab29769bda9c",
+        "/source_1b2299f1f97fa6200160a53b",
+        "/source_a49c2b845353beef18d2328c",
+        "/source_1fe88d8125aa6ef17b1cd954",
+        "/source_633eec2b1a84895e01f9aa2a",
+        "/source_89fa1a396d5bf0b997c13371",
+        "/source_3affe56c87ba204f25e52534"
+      ]
+    },
+    {
+      "path": "src/components/items/InventoryPanel.tsx",
+      "beforeSha256": "c2d289f90996ae1b337a721da5c85ce600417b4a4a70870cd7af213e85b02346",
+      "sha256": "12f461731790ecd1ea3537f37cc13c671107f194ff7253d6a31852d34e1efeef",
+      "fixedOccurrences": 14,
+      "keys": [
+        "/source_00257b3466dbc02adc5d9a29",
+        "/source_bb9f7713c1af14ee0e84eba6",
+        "/source_9e2327b0db0bb334ed344e5b",
+        "/source_40f04b0e31b73c2ba4d1b472",
+        "/source_884690f88353eed6399021f0",
+        "/source_3956f1bae7bd02bb130cec7c",
+        "/source_e1d1e38e3f55d3df7c6349fa",
+        "/source_23685acb2256e670f123e216",
+        "/source_c8b5c31008990a4247588db3",
+        "/source_7da998209755c0e8d8575bac",
+        "/source_b66f478587fb63a6029d3873",
+        "/source_ddfe2c796c7eb71b8ac250d3",
+        "/source_d5c909f3df78e93a907b56f2",
+        "/source_b068964e9beab44d45d24ee9"
+      ]
+    }
+  ],
+  "fixedOccurrences": 113,
+  "resources": {
+    "keys": 112,
+    "cells": 672,
+    "foreignControlChecks": 560,
+    "issues": 0,
+    "masterRows": 78126,
+    "masterCells": 468756,
+    "masterSha256": "3a5da120ee8949d3b155022b621ea06124f6fcef340c3f9ef3958ca50737e0a0",
+    "unchangedExistingMasterRows": 78124,
+    "unchangedExistingMasterCells": 468744,
+    "appAddedKeys": 8,
+    "appAddedCells": 48,
+    "changedExistingRuntimeCells": 0,
+    "removedRuntimeCells": 0,
+    "playerChangedFiles": 0
+  },
+  "contextualAdditions": [
+    [
+      "domain:project-source",
+      "/source_7bf7da0483e69212a3e9a6b8",
+      "角色",
+      "Role",
+      "Rôle",
+      "Rolle",
+      "Ruolo",
+      "Rol"
+    ],
+    [
+      "domain:project-source",
+      "/source_228c42b133302ab145042c9e",
+      "场景",
+      "Scenes",
+      "Scènes",
+      "Szenen",
+      "Scene",
+      "Escenas"
+    ]
+  ],
+  "nativeProjectionRenewals": [
+    {
+      "path": "i18n/translations.json",
+      "before": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+      "after": "3a5da120ee8949d3b155022b621ea06124f6fcef340c3f9ef3958ca50737e0a0",
+      "reason": "All 78124 prior rows and 468744 cells are byte-for-value identical; only the two reviewed contextual rows were appended."
+    },
+    {
+      "path": "docs/roadmap/internationalization-novel-prompt-manifest.json",
+      "before": "8a5e942fb57de66604a124f30f3bfe747f4cd2210bb2e6d750955c5232ea8548",
+      "after": "d833473a0695500fcad3ec6476846d8728292880edf5b8aff3857b243c464dd5",
+      "reason": "Deterministic regeneration: only the append-only master hash changed; all native output and origins are identical."
+    },
+    {
+      "path": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+      "before": "38826057e4f0c98007cd703f8862761cd37952860c2e7384834fff25bf2bd0fd",
+      "after": "59ed6b95ba463ba105ee17bbb9d7dfb730a7cc675ae58280aff8eb80085861e4",
+      "reason": "Deterministic regeneration: only the append-only master hash changed; all native output and origins are identical."
+    },
+    {
+      "path": "docs/roadmap/internationalization-world-rule-source-manifest.json",
+      "before": "4ad08df9074b6d63765e97367224e2bfdc70b63ca66e6f6caa69c89c352e8c0f",
+      "after": "9fcdba0e4b9ea0112e54ccc883acea3460d28d1f01eb5980e410dcd0c5f48a7c",
+      "reason": "Deterministic regeneration: only the append-only master hash changed; all native output and origins are identical."
+    }
+  ],
+  "checks": {
+    "ui": {
+      "command": "npx vitest run tests/regression/R-I18N-panel-fixed-copy.test.tsx --testTimeout 30000",
+      "passed": 2,
+      "scope": "One English read-only location preview and one English fact-confirmation stub. Remaining locales display-only: DOM, unsaved input, source rows and call counts preserved."
+    },
+    "typeRoots": 8,
+    "productDiagnostics": 0,
+    "lint": "Eight changed TS/TSX files: zero warnings",
+    "resourceCells": 672,
+    "foreignControlChecks": 560,
+    "realModels": 0,
+    "browserWindows": 0,
+    "newBusinessRunsPerForeignLocale": 0,
+    "testDiagnostics": 0
+  },
+  "coverage": {
+    "collectedSourceRows": 62992,
+    "coveredSourceRows": 51765,
+    "unresolvedSourceRows": 11227,
+    "retainedUnusedTranslationRows": 786,
+    "sourceOccurrences": 81399,
+    "boundOccurrences": 65592,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 14522,
+    "missingTranslations": 0,
+    "localeRulesPending": 824,
+    "mediaPending": 23,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "coverageBasis": "Historical complete source census plus exact current changed-file inventory. 113 pre-existing pending occurrences are now bound; all seven source files have zero pending fixed copy. Other whole-project source roles remain open.",
+  "boundaries": [
+    "No input-language detection or restrictions.",
+    "No existing work titles, drafts, data or user input are translated or renamed.",
+    "New fixed defaults are read only at the existing explicit creation action.",
+    "AuthorInspector collection keys retain original stable identity; visible labels change.",
+    "Inventory grouped option labels retain getters through the existing memo; option values stay fixed.",
+    "AVG request dimensions, purpose values, media and adoption remain unchanged."
+  ],
+  "wholeProjectRescanned": false,
+  "wholeProjectAccepted": false,
+  "foreignReady": false
+}
