@@ -227,7 +227,7 @@ async function simulateMcpReplyLoss(page: Page, operationId: string, state: 'run
   await changeMcpReceiptFixture(page, operationId, { state, result: undefined, message: undefined })
 }
 
-async function interruptNativeRunEvent(page: Page, type: 'model.requested' | 'candidate.persisted' | 'run.failed', stepId?: string) {
+async function interruptNativeRunEvent(page: Page, type: 'model.requested' | 'candidate.persisted' | 'run.failed' | 'adoption.committed', stepId?: string) {
   await page.evaluate(async ({ type, stepId }) => {
     const path = '/storyforge/src/lib/db/schema.ts'
     const { db } = await import(path) as typeof import('../../src/lib/db/schema')
@@ -973,6 +973,203 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
     } finally { await client.close() }
   })
 }
+
+
+test('MCP generates native World suggestions and expands the selected World group in each project type', async ({ page }) => {
+  test.setTimeout(150_000)
+  const baseUrl = 'https://world-group-generation.invalid/v1'
+  const model = 'world-group-generation-fixture'
+  const suggestions = [
+    { name: '雾桥世界', type: 'traversal', description: '海雾中的桥梁连接晚潮驿站。', entryCondition: '持有雾桥通行纸',
+      powerRestriction: '外来术法只能在夜潮使用', plannedChapterCount: 12 },
+    { name: '盐镜世界', type: 'parallel', description: '盐镜世界以盐井和铜钟标记昼夜。', entryCondition: '到盐站登记名字',
+      powerRestriction: '钟响之前不得借用外界力量', plannedChapterCount: 16 },
+  ]
+  const values = {
+    worldOrigin: '三口盐井最早在群岛之间形成，居民以铜钟开埠。',
+    powerHierarchy: '听潮者熟记盐井开启与关闭的时辰。',
+    continentLayout: '内港与盐井之间由三段浮桥相连。',
+    climateByRegion: '北岸风大，内港全年潮湿。',
+    races: '两岸居民分别保留渡潮和制钟的传统。',
+    factionLayout: '渡桥行会和盐井工人分享码头的管理权。',
+  }
+  const replies = { suggest: JSON.stringify(suggestions), expand: JSON.stringify(values) }
+  let calls = 0
+  let expectedKind: 'suggest' | 'expand' = 'suggest'
+  await page.addInitScript(({ baseUrl, model }) => {
+    localStorage.setItem('storyforge-ai-api-key-remember', 'true')
+    localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'custom', apiKey: 'world-generation-fixture-only',
+      model, baseUrl, temperature: 0, maxTokens: 4_096 }))
+  }, { baseUrl, model })
+  await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
+  await page.route(baseUrl + '/chat/completions', async route => {
+    calls++
+    const request = route.request().postDataJSON()
+    const text = JSON.stringify(request.messages)
+    if (expectedKind === 'suggest') expect(text).toContain('沿海航线的新世界')
+    else {
+      expect(text).toContain('盐镜世界')
+      expect(text).toContain('作者保留的环岛风俗')
+      expect(request.response_format).toMatchObject({ type: 'json_object' })
+    }
+    await route.fulfill({ json: { choices: [{ message: { content: replies[expectedKind] }, finish_reason: 'stop' }] } })
+  })
+  await openHome(page)
+  const projects = []
+  for (const purpose of ['independent-work', 'world-engine'] as const) {
+    const { projectId } = await createFixture(page, purpose, '世界分组选稿 ' + purpose)
+    const seed = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/stores/world-group.ts'
+      const { useWorldGroupStore } = await import(path) as typeof import('../../src/stores/world-group')
+      const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+      const { resolveScopeLike } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+      const scope = await resolveScopeLike(projectId)
+      const store = useWorldGroupStore.getState()
+      await store.enableMultiWorld(scope, { async assertCurrent() {}, async record() {} })
+      return { scope, primaryId: await store.ensurePrimaryGroup(scope) }
+    }, projectId)
+    projects.push(seed)
+  }
+
+  for (const [index, fixture] of projects.entries()) {
+    const settings = './home/settings?project=' + fixture.scope.projectId
+    await page.goto(settings)
+    let client = await connect(page, '授权操作当前工作区')
+    const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+    const source = async (target: { kind: 'suggest' } | { kind: 'expand'; worldGroupId: number }) =>
+      invoke(client, 'world_structure_generation_source', { target })
+    const requestStart = async (requestKey: string, target: { kind: 'suggest'; concept: string } | { kind: 'expand'; worldGroupId: number }) =>
+      ({ requestKey, expectedRevision: (await source(target.kind === 'suggest' ? { kind: 'suggest' } : target)).result?.revision, target })
+    const list = async () => (await invoke(client, 'world_structure_list', { kind: 'group' })).result?.items as Array<{ itemId: number; name: string }>
+    const finish = async (tool: string, args: Record<string, unknown>, state: string) => {
+      const pending = await invoke(client, tool, args)
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await approve()
+      return waitForOperation(client, pending.operationId!, state)
+    }
+    try {
+      const foreignGroup = projects[1 - index].primaryId
+      expect((await source({ kind: 'expand', worldGroupId: foreignGroup })).state).toBe('not_available')
+      const initial = await list()
+      expect(initial).toMatchObject([{ itemId: fixture.primaryId }])
+      const target = { kind: 'suggest' as const, concept: '沿海航线的新世界' }
+      if (index === 0) {
+        const outdated = await invoke(client, 'world_structure_generation_start', await requestStart('world-suggest-outdated', target))
+        expect(outdated.state).toBe('awaiting_author')
+        await page.evaluate(async workId => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          await db.works.update(workId, { description: '作者后来保存的作品简介' })
+        }, fixture.scope.workId)
+        await approve()
+        await waitForOperation(client, outdated.operationId!, 'conflict')
+        expect(calls).toBe(0)
+      }
+      expectedKind = 'suggest'
+      const suggestionRequest = await requestStart('native-world-suggest', target)
+      if (index === 0) await interruptNativeRunEvent(page, 'candidate.persisted', 'world-origin:world-suggest')
+      let suggested = await finish('world_structure_generation_start', suggestionRequest, index === 0 ? 'needs_verification' : 'candidate_ready')
+      if (index === 0) {
+        expect(suggested.result).toMatchObject({ candidateRecorded: false, candidateHash: expect.any(String) })
+        const { runId, lastSequence: expectedLastSequence, candidateHash } = suggested.result!
+        suggested = await finish('world_structure_generation_change', { requestKey: 'recover-original-world-suggestions', runId,
+          expectedLastSequence, change: { kind: 'recover', candidateHash } }, 'candidate_ready')
+      }
+      const { runId, candidateHash, lastSequence, responses } = suggested.result as {
+        runId: number; candidateHash: string; lastSequence: number; responses: { responseHash: string }[]
+      }
+      expect(await list()).toEqual(initial)
+      expect(await invoke(client, 'world_structure_generation_start', suggestionRequest)).toMatchObject({ state: 'candidate_ready', result: suggested.result })
+      const read = async (requestKey: string, kind: 'candidate' | 'response', digest: string, id = runId, sequence = lastSequence) => {
+        const result = await finish('world_structure_generation_read', { requestKey, runId: id, expectedLastSequence: sequence,
+          part: { kind, hash: digest } }, 'completed')
+        return (await readMcpAttachment(client, result.result?.attachment as McpTestAttachment)).toString('utf8')
+      }
+      expect(JSON.parse(await read('world-suggestions-candidate', 'candidate', candidateHash)).worlds).toEqual(suggestions)
+      expect(await read('world-suggestions-response', 'response', responses[0].responseHash)).toBe(replies.suggest)
+      const select = (selection: number[]) => ({ kind: 'adopt', candidateHash, selectedIndexes: selection })
+      const approval = { runId, expectedLastSequence: lastSequence, requestKey: 'native-world-suggestions-adopt' }
+      expect((await invoke(client, 'world_structure_generation_change', {
+        ...approval, requestKey: 'world-suggestions-invalid', change: select([1, 1]),
+      })).state).toBe('invalid_input')
+      const pending = await invoke(client, 'world_structure_generation_change', { ...approval, change: select([1]) })
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      await expect(dialog.getByText('盐镜世界', { exact: true })).toBeVisible()
+      await expect(dialog.getByText('雾桥世界', { exact: true })).toHaveCount(0)
+      await approve()
+      const adopted = await waitForOperation(client, pending.operationId!, 'committed')
+      const group = (await list()).find(row => row.name === '盐镜世界')!
+      expect(adopted.result).toMatchObject({ receiptHash: expect.any(String), applied: { current: true, groups: [{ id: group.itemId, name: '盐镜世界' }] } })
+      expect(await list()).toHaveLength(initial.length + 1)
+
+      await page.evaluate(async ({ scope, worldGroupId }) => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const scopePath = '/storyforge/src/lib/workspace/scope.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        const { stampNewRecord } = await import(scopePath) as typeof import('../../src/lib/workspace/scope')
+        await db.worldviews.add(stampNewRecord(scope, 'worldviews', {
+          projectId: scope.projectId, worldGroupId, worldOrigin: '作者的旧起源', worldStructure: '作者保留的环岛风俗',
+          createdAt: 1, updatedAt: 1,
+        } as import('../../src/lib/types').Worldview, { owner: 'world' }))
+      }, { scope: fixture.scope, worldGroupId: group.itemId })
+      expectedKind = 'expand'
+      const expansion = await finish('world_structure_generation_start',
+        await requestStart('native-world-expand', { kind: 'expand', worldGroupId: group.itemId }), 'candidate_ready')
+      const expanded = expansion.result as typeof suggested.result & {
+        runId: number; candidateHash: string; lastSequence: number; responses: { responseHash: string }[]
+      }
+      expect(await read('world-expansion-original-response', 'response', expanded.responses[0].responseHash,
+        expanded.runId, expanded.lastSequence)).toBe(replies.expand)
+      const proposal = { requestKey: 'native-world-expansion-adopt', runId: expanded.runId,
+        expectedLastSequence: expanded.lastSequence, change: { kind: 'adopt', candidateHash: expanded.candidateHash } }
+      const approved = await invoke(client, 'world_structure_generation_change', proposal)
+      expect(approved.state, JSON.stringify(approved)).toBe('awaiting_author')
+      await expect(dialog.getByText(values.worldOrigin, { exact: true })).toBeVisible()
+      await expect(dialog.getByText('作者的旧起源', { exact: true })).toBeVisible()
+      if (index === 0) await interruptNativeRunEvent(page, 'adoption.committed', 'world-origin:worldview-expand')
+      await approve()
+      let saved = await waitForOperation(client, approved.operationId!, index === 0 ? 'needs_verification' : 'committed')
+      let resumeOperationId: string | undefined
+      let originalWriteTime: number | undefined
+      if (index === 0) {
+        expect(saved.result).toMatchObject({ receiptHash: null, adoptionPending: true })
+        originalWriteTime = await page.evaluate(async ({ projectId, worldGroupId }) => {
+          const path = '/storyforge/src/lib/db/schema.ts'
+          const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+          return (await db.worldviews.where('projectId').equals(projectId).toArray()).find(row => row.worldGroupId === worldGroupId)?.updatedAt
+        }, { projectId: fixture.scope.projectId, worldGroupId: group.itemId })
+        expect(originalWriteTime).toEqual(expect.any(Number))
+        saved = await finish('world_structure_generation_change', {
+          ...proposal, requestKey: 'resume-native-world-expansion-adoption', expectedLastSequence: saved.result?.lastSequence,
+          change: { kind: 'resume-adoption', candidateHash: expanded.candidateHash },
+        }, 'committed')
+        resumeOperationId = saved.operationId
+      }
+      expect(saved.result).toMatchObject({ receiptHash: expect.any(String), applied: { current: true, worldGroupId: group.itemId,
+        recordId: expect.any(Number) } })
+      const record = await page.evaluate(async recordId => {
+        const path = '/storyforge/src/lib/db/schema.ts'
+        const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+        return db.worldviews.get(recordId)
+      }, (saved.result?.applied as { recordId: number }).recordId)
+      expect(record).toMatchObject({ ...values, worldStructure: '作者保留的环岛风俗', worldGroupId: group.itemId })
+      if (index === 0) {
+        expect(record?.updatedAt).toBe(originalWriteTime)
+        expect(resumeOperationId).toEqual(expect.any(String))
+        await simulateMcpReplyLoss(page, resumeOperationId!)
+        await client.close()
+        await page.goto(settings)
+        client = await connect(page, '授权操作当前工作区')
+        expect(await invoke(client, 'operation_get', { operationId: resumeOperationId })).toEqual(saved)
+        const original = await invoke(client, 'operation_get', { operationId: approved.operationId })
+        expect(original).toMatchObject({ state: 'committed', result: saved.result })
+        expect(await invoke(client, 'world_structure_generation_change', proposal)).toEqual(original)
+      }
+      expect(calls).toBe((index + 1) * 2)
+    } finally { await client.close() }
+  }
+})
 
 for (const purpose of ['independent-work', 'world-engine'] as const) {
   test('MCP switches native groups and disables multi-world without losing maps for ' + purpose, async ({ page }) => {

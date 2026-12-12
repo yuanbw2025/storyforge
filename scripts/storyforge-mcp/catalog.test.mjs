@@ -215,6 +215,24 @@ test('after-chapter settings and author skips are scoped to the native narrative
   }, 'world-engine').ok, false)
 })
 
+test('world group suggestions and expansion follow the native project author scopes', () => {
+  const nativeProjects = ['independent.longform', 'world-engine']
+  const readTools = ['source', 'status', 'read'].map(action => 'storyforge_world_structure_generation_' + action)
+  const writeTools = ['start', 'change'].map(action => 'storyforge_world_structure_generation_' + action)
+  for (const product of [...nativeProjects, 'independent.shortform', 'independent.screenplay', 'independent.comic', 'independent.motion-drama']) {
+    for (const grant of MCP_GRANT_SCOPES) {
+      const readAllowed = nativeProjects.includes(product) && ['workspace-read', 'workspace-author'].includes(grant)
+      const writeAllowed = nativeProjects.includes(product) && grant === 'workspace-author'
+      const names = new Set(listMcpTools(grant, product).map(tool => tool.name))
+      for (const name of readTools) assert.equal(names.has(name), readAllowed, name)
+      for (const name of writeTools) assert.equal(names.has(name), writeAllowed, name)
+      assert.equal(parseMcpTool(grant, readTools[1], { target: { kind: 'expand', worldGroupId: 2 } }, product).ok, readAllowed)
+      assert.equal(parseMcpTool(grant, writeTools[1], { requestKey: 'world-suggestions-review', runId: 2, expectedLastSequence: 7,
+        change: { kind: 'resume-adoption', candidateHash: 'a'.repeat(64) } }, product).ok, writeAllowed)
+    }
+  }
+})
+
 test('the mounted map can be inspected and exported by its two project scopes, with changes reserved for authors', () => {
   const status = 'storyforge_world_map_view_status'
   const change = 'storyforge_world_map_view_change'

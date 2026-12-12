@@ -1763,6 +1763,16 @@ export class McpApplication {
           result = { state: 'available', result: (await getMcpStoryTimelineExtractionRun(owner!, command.args.runId)).summary }
           break
         }
+        case 'storyforge_world_structure_generation_source': {
+          const { readMcpWorldGroupGenerationSource } = await import('./world-group-generation')
+          result = { state: 'available', result: await readMcpWorldGroupGenerationSource(owner!, command.args.target) }
+          break
+        }
+        case 'storyforge_world_structure_generation_status': {
+          const { getMcpWorldGroupGeneration } = await import('./world-group-generation')
+          result = { state: 'available', result: await getMcpWorldGroupGeneration(owner!, command.args.target) }
+          break
+        }
         case 'storyforge_world_structure_list': {
           const { listMcpWorldStructure } = await import('./world-structure')
           result = { state: 'available', result: await listMcpWorldStructure(owner!, command.args) }
@@ -2949,6 +2959,19 @@ export class McpApplication {
       const { recoverMcpWorldMapManual } = await import('./world-map-manual')
       const result = await recoverMcpWorldMapManual(await readAuthorizedWorkspace(this.auth), row.id)
       if (result) return { state: 'committed', result, operationId: row.id }
+    }
+    if (row.nativeRunId && ['running', 'needs_verification', 'failed'].includes(row.state)
+      && !this.executing.has(row.id)) {
+      if (row.name === 'storyforge_world_structure_generation_start') {
+        const { recoverMcpWorldGroupGenerationStart } = await import('./world-group-generation')
+        const outcome = await recoverMcpWorldGroupGenerationStart(await readAuthorizedWorkspace(this.auth), row.nativeRunId)
+        return { ...outcome, operationId: row.id }
+      }
+      if (row.name === 'storyforge_world_structure_generation_change') {
+        const { recoverMcpWorldGroupGenerationDecision } = await import('./world-group-generation')
+        const outcome = await recoverMcpWorldGroupGenerationDecision(await readAuthorizedWorkspace(this.auth), row.nativeRunId, row.id)
+        if (outcome) return { ...outcome, operationId: row.id }
+      }
     }
     if (row.name === 'storyforge_world_structure_change') {
       const { recoverMcpWorldStructure } = await import('./world-structure')
@@ -5095,6 +5118,25 @@ export class McpApplication {
           revision: 'responseHash' in command.args ? command.args.responseHash : command.args.candidateHash }
       }
     }
+    if (command.name === 'storyforge_world_structure_generation_start' || command.name === 'storyforge_world_structure_generation_read'
+      || command.name === 'storyforge_world_structure_generation_change') {
+      const native = await import('./world-group-generation')
+      const owner = await readAuthorizedWorkspace(this.auth)
+      if (command.name === 'storyforge_world_structure_generation_start') {
+        const { title, field } = await native.previewMcpWorldGroupGenerationStart(owner, command.args)
+        pending.target = title
+        pending.authorText = { field }
+        pending.model = await captureMcpModel(native.worldGroupModelCategory(command.args.target), owner.scope.projectId)
+      } else if (command.name === 'storyforge_world_structure_generation_change') {
+        const { title, fields } = await native.previewMcpWorldGroupGenerationDecision(owner, command.args)
+        pending.target = title
+        pending.authorText = { fields }
+      } else {
+        const { summary } = await native.readMcpWorldGroupGenerationPart(owner, command.args)
+        pending.authorText = { field: { label: command.args.part.kind === 'candidate' ? '世界候选' : '模型原答',
+          value: `原任务 #${summary.runId} · ${command.args.part.hash}` } }
+      }
+    }
     if (command.name === 'storyforge_world_structure_read') {
       const { readMcpWorldStructureRecord } = await import('./world-structure')
       pending.worldStructure = (await readMcpWorldStructureRecord(await readAuthorizedWorkspace(this.auth), command.args)).review
@@ -6506,6 +6548,7 @@ export class McpApplication {
     let localViewChanged = false
     let voiceStarted = false
     const controller = command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
+      || command.name === 'storyforge_world_structure_generation_start'
       ? new AbortController() : undefined
     let settleRequest = () => {}
     if (controller) {
@@ -6812,6 +6855,7 @@ export class McpApplication {
         || command.name === 'storyforge_work_prose_selection_start' || command.name === 'storyforge_geography_concept_generate'
         || command.name === 'storyforge_work_impact_regeneration_start'
         || command.name === 'storyforge_work_chapter_organization_start' || command.name === 'storyforge_work_consistency_start'
+        || command.name === 'storyforge_world_structure_generation_start'
         || command.name === 'storyforge_work_quality_start' || command.name === 'storyforge_work_quality_revise'
         || command.name === 'storyforge_work_inspiration_start'
         || command.name === 'storyforge_work_creative_rules_run_start'
@@ -8201,6 +8245,24 @@ export class McpApplication {
     }
     if (command.name === 'storyforge_work_cultivation_progress_abandon') {
       return (await import('./cultivation-progress')).abandonMcpCultivationProgress(owner, this.auth, command.args, row.id)
+    }
+    if (command.name === 'storyforge_world_structure_generation_start') {
+      const { startMcpWorldGroupGeneration } = await import('./world-group-generation')
+      return startMcpWorldGroupGeneration(this.auth, owner, command.args, pending.model, async nativeRunId => {
+        const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })
+        if (!saved) throw mcpUnavailable()
+      }, this.cancellableRequests.get(row.id)?.controller.signal)
+    }
+    if (command.name === 'storyforge_world_structure_generation_read') {
+      const { readMcpWorldGroupGenerationPart } = await import('./world-group-generation')
+      const { summary, content, filename, mimeType, contentHash } = await readMcpWorldGroupGenerationPart(owner, command.args)
+      await readAuthorizedWorkspace(this.auth)
+      const attachment = await this.attachments.add(new Blob([content], { type: mimeType }), filename, this.auth.signal)
+      return { state: 'completed', result: { runId: summary.runId, contentHash, attachment } }
+    }
+    if (command.name === 'storyforge_world_structure_generation_change') {
+      const { applyMcpWorldGroupGenerationDecision } = await import('./world-group-generation')
+      return applyMcpWorldGroupGenerationDecision(this.auth, owner, command.args, row.id)
     }
     if (command.name === 'storyforge_world_structure_read') {
       const { row: original, path } = await (await import('./world-structure')).readMcpWorldStructureRecord(owner, command.args)

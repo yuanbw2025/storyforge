@@ -341,6 +341,10 @@ const worldLinkFields = z.strictObject({
   fromGroupId: id, toGroupId: id, linkType: z.enum(['portal', 'ascension', 'summon', 'branch', 'return', 'custom']),
   name: z.string().max(300).optional(), description: historyText.optional(), bidirectional: z.boolean(),
 })
+const worldGroupGenerationTarget = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('suggest') }),
+  z.strictObject({ kind: z.literal('expand'), worldGroupId: id }),
+])
 const worldStructureChange = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('enable') }),
   z.strictObject({ action: z.literal('disable') }),
@@ -2228,6 +2232,30 @@ const registry = Object.freeze({
   storyforge_world_structure_select_group: tool(author, 'Select a group in the connected StoryForge window',
     'After author confirmation, select a World group in the open native picker. Supply the windowSelection revision from world_structure_list.',
     { requestKey, groupId: id, expectedSelectionRevision: hash }),
+  storyforge_world_structure_generation_source: tool(workspace, 'Inspect the native world suggestion or expansion source',
+    'For suggestions choose the multi-world roster. For expansion select an existing World group. Read the exact saved source revision and any active native run.',
+    { target: worldGroupGenerationTarget }, { readOnlyHint: true }),
+  storyforge_world_structure_generation_status: tool(workspace, 'Read the native world suggestion or expansion run',
+    'Read the latest active run for a target or the exact original run by ID. Includes candidate and original response references, adoption state and any verified receipt.',
+    { target: z.union([worldGroupGenerationTarget, z.strictObject({ runId: id })]) }, { readOnlyHint: true }),
+  storyforge_world_structure_generation_start: tool(author, 'Start native world suggestions or six-field expansion',
+    'Use the source revision and ask the author to approve the scope, source and model. Suggestions can include an author concept. Generation produces the original native candidate for a separate decision.',
+    { requestKey, expectedRevision: hash, target: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('suggest'), concept: z.string().max(120_000).optional() }),
+      z.strictObject({ kind: z.literal('expand'), worldGroupId: id }),
+    ]) }),
+  storyforge_world_structure_generation_read: tool(workspace, 'Disclose the original world group candidate or model response',
+    'After author approval, get the exact saved candidate or original response for the selected native run and sequence as an attachment.',
+    { requestKey, runId: id, expectedLastSequence: z.number().int().nonnegative(),
+      part: z.strictObject({ kind: z.enum(['candidate', 'response']), hash }) }, { readOnlyHint: true }),
+  storyforge_world_structure_generation_change: tool(author, 'Decide or recover a native world suggestion or expansion',
+    'Review the original candidate before adopting or rejecting it. For world suggestions send selectedIndexes. Expansion applies its six fields together. Recover a saved candidate, resume its original adoption or abandon an unresolved run.',
+    { requestKey, runId: id, expectedLastSequence: z.number().int().nonnegative(), change: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('adopt'), candidateHash: hash,
+        selectedIndexes: z.array(z.number().int().nonnegative()).min(1).max(20).optional() }),
+      z.strictObject({ kind: z.enum(['reject', 'recover', 'resume-adoption']), candidateHash: hash }),
+      z.strictObject({ kind: z.literal('abandon') }),
+    ]) }, { destructiveHint: true }),
   storyforge_location_list: tool(workspace, 'List native important locations in the authorized World',
     'Read saved place identities, hierarchy and the world revision. Continue with nextAfterLocationId. Use the original location read for full text and tags.',
     { afterLocationId: id.optional() }, { readOnlyHint: true }),

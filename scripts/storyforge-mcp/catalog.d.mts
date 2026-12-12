@@ -781,6 +781,15 @@ export interface McpToolArguments {
   storyforge_world_structure_read: RequestKey & ExpectedRevision & { kind: WorldStructureKind; itemId: number }
   storyforge_world_structure_change: RequestKey & ExpectedRevision & { change: WorldStructureChange }
   storyforge_world_structure_select_group: RequestKey & { groupId: number; expectedSelectionRevision: string }
+  storyforge_world_structure_generation_source: { target: { kind: 'suggest' } | { kind: 'expand'; worldGroupId: number } }
+  storyforge_world_structure_generation_status: { target: { runId: number } | McpToolArguments['storyforge_world_structure_generation_source']['target'] }
+  storyforge_world_structure_generation_start: RequestKey & ExpectedRevision & {
+    target: { kind: 'suggest'; concept?: string } | { kind: 'expand'; worldGroupId: number } }
+  storyforge_world_structure_generation_read: RequestKey & { runId: number; expectedLastSequence: number;
+    part: { kind: 'candidate' | 'response'; hash: string } }
+  storyforge_world_structure_generation_change: RequestKey & { runId: number; expectedLastSequence: number;
+    change: { kind: 'adopt'; candidateHash: string; selectedIndexes?: number[] }
+      | { kind: 'reject' | 'recover' | 'resume-adoption'; candidateHash: string } | { kind: 'abandon' } }
   storyforge_location_list: { afterLocationId?: number }
   storyforge_geography_get: { worldGroupId?: number; afterNodeId?: string; expectedRevision?: string }
   storyforge_geography_read: RequestKey & { worldGroupId?: number; expectedRevision: string }
