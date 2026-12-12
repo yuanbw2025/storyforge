@@ -3856,6 +3856,54 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
+test('MCP requires a fresh native backup selection after the approval window reloads', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openHome(page)
+  const before = await createFixture(page, 'independent-work', '旧窗口先选的手稿')
+  const after = await createFixture(page, 'independent-work', '新窗口确认的手稿')
+  const backups = [before, after].map(project => Buffer.from(JSON.stringify(project.backup)))
+  const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
+  const countProjects = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.projects.count()
+  })
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const choose = (buffer: Buffer) => dialog.getByLabel('选择 MCP 导入备份', { exact: true })
+    .setInputFiles({ name: '同名手稿.json', mimeType: 'application/json', buffer })
+  const confirm = dialog.getByRole('button', { name: '确认导入', exact: true })
+  const request = { requestKey: 'backup-review-does-not-cross-the-author-window' }
+  let client = await connect(page, '授权导入新工作区')
+  try {
+    const first = await invoke(client, 'project_import_backup', request)
+    expect(first.state).toBe('awaiting_author')
+    const operationId = first.operationId!
+    await choose(backups[0])
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId })).result?.sha256).toBe(sha256(backups[0]))
+    await expect(confirm).toBeEnabled()
+    expect(await countProjects()).toBe(2)
+    await page.reload()
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId })).state).toBe('application_unavailable')
+    await client.close()
+    client = await connect(page, '授权导入新工作区')
+    const original = await invoke(client, 'operation_get', { operationId })
+    expect(original).toMatchObject({ state: 'awaiting_author', operationId })
+    expect(original.result).toBeUndefined()
+    expect(await invoke(client, 'project_import_backup', request)).toMatchObject({ state: 'awaiting_author', operationId })
+    await expect(confirm).toBeDisabled()
+    expect(await countProjects()).toBe(2)
+    await choose(backups[1])
+    await expect.poll(async () => (await invoke(client, 'operation_get', { operationId })).result?.sha256).toBe(sha256(backups[1]))
+    expect(sha256(backups[1])).not.toBe(sha256(backups[0]))
+    await confirm.click()
+    const committed = await waitForOperation(client, operationId, 'committed')
+    expect(committed.result).toMatchObject({ sourceSha256: sha256(backups[1]), workspace: { work: { title: '新窗口确认的手稿' } } })
+    expect(await countProjects()).toBe(3)
+    const readback = await invoke(client, 'project_import_backup', request)
+    expect(readback).toMatchObject({ state: 'committed', operationId, result: committed.result })
+  } finally { await client.close() }
+})
+
 test('MCP preserves the original backup operation across receipt versions and blocks incompatible approval', async ({ page }) => {
   test.setTimeout(100_000)
   await openHome(page)
