@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
 /** TTRPG-owned open-mode production, quality and usage policy. No provider is called outside the original Harness. */
@@ -77,7 +78,7 @@ export function createTtrpgOpenProductionExecutorsV1(helpers: ProductProductionE
         fail(pt('ttrpgMedia20', { p0: requirement.artifactKey }))
       }
       const media = mediaAsset(stored)
-      if (canonicalProductProductionJsonV2(record(JSON.parse(stored.payloadJson), 'media payload').request)
+      if (canonicalProductProductionJsonV2(record(JSON.parse(stored.payloadJson), new SfForwardedCopy("/source_8ddc2c10dd88cf805a3dc78a",'media payload')).request)
         !== canonicalProductProductionJsonV2(requirement)) fail(pt('ttrpgMedia21', { p0: requirement.artifactKey }))
       const blob = stored.blobObjectId ? await db.mediaBlobObjects.get(stored.blobObjectId) : null
       if (!blob || blob.contentHash !== stored.contentHash || blob.mimeType !== stored.mimeType || blob.byteSize !== stored.byteSize

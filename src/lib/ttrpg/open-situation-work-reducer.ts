@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -20,7 +21,7 @@ export function applyTtrpgOpenSituationWorkEventV1(state: ProductRuntimeState, e
     const admission = p.record(payload.admission, ['frozenContent', 'runtimeSourceHash', 'viewerKey', 'actorKey'], new SfForwardedCopy2("/source_0a3027a2e620988cf3e423f1",'opening authority'))
     const runtime = parseTtrpgRuntimeStateV2(state.ttrpg), run = runtime?.openRun, auth = runtime?.authorization
     if (!runtime || !run || !auth) p.fail(new SfForwardedCopy("/source_c9c198b14024119764874453",'开局局势需要真实运行授权'))
-    const content = parseTtrpgOpenSituationFrozenContentV1(admission.frozenContent), instance = parseTtrpgOpenSituationRuntimeStateV1(payload.situation, 'opening instance')
+    const content = parseTtrpgOpenSituationFrozenContentV1(admission.frozenContent), instance = parseTtrpgOpenSituationRuntimeStateV1(payload.situation, new SfForwardedCopy4("/source_8ba0344c50bc4d02cf77c104",'opening instance'))
     const intent = p.object(payload.intent, new SfForwardedCopy2("/source_c7a85f47d258f840b3ce9cbd",'opening intent')), template = content.campaign.situationTemplates.find(t => t.templateKey === intent.templateKey)
     const seat = auth.seats.find(s => s.viewerKey === admission.viewerKey)
     p.exact(intent, ['templateKey', 'activationReason', 'mode', ...(Object.prototype.hasOwnProperty.call(intent, 'viewerKey') ? ['viewerKey'] : [])], new SfForwardedCopy2("/source_c7a85f47d258f840b3ce9cbd",'opening intent'))

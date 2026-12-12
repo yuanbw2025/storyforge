@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { getLang } from '../../i18n'
 import { chatRuntimeReviewInstructionTextV1 } from '../../i18n/chat-review-instructions'
 import { chatRuntimeReviewInstructionFlagsV1 } from './review-instructions'
@@ -215,7 +216,7 @@ export async function reviewRuntimeChatCandidateV1<T extends ChatSituationCandid
     }
     const passed = 'optionReviews' in review ? review.optionReviews.every(r => chatNarrativeActionReviewPassedV1(r.review))
       : 'reviewedActionJson' in review ? chatNarrativeActionReviewPassedV1(review) : review.checks.every(check => check.passed) && (!('inquiryReview' in review) || !review.inquiryReview || chatInquiryReviewPassedV1(review.inquiryReview))
-    if (!passed) fail(situation ? '情境语义审查未通过，原有局面保留' : '行动语义审查未通过，表达与后果均未提交')
+    if (!passed) fail(situation ? new SfForwardedCopy("/source_98954fcb6b969d0e2a4c0d58",'情境语义审查未通过，原有局面保留') : new SfForwardedCopy("/source_2e6ce8baffbbe17e25414f3f",'行动语义审查未通过，表达与后果均未提交'))
     await assertRuntimeHarnessFreshV1(freshness)
     if (snapshot.projection.steps[stepId]?.status !== 'succeeded') snapshot = await append(input.scope, snapshot, 'step.succeeded', {stepId, attempt: 1, outputHash: await hashCanonicalValue(review)})
     const {candidateHash: _oldHash, ...body} = candidate

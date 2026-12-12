@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { WorldRelease, WorkspaceScope, WorldReferenceCatalogEntry } from '../types'
 import type { WorldReferenceV2 } from '../types/world-query'
 import type { WorldReleaseManifestV4 } from '../types/narrative-release'
@@ -28,10 +29,10 @@ export async function referenceForVerifiedWorldReleaseV2(release: WorldRelease &
 
 export async function validatePortableWorldReferenceV2(input: WorldReferenceV2): Promise<WorldReferenceV2> {
   const parsed = worldQueryReferenceDecoderV1(input, 'worldReference')
-  if (parsed.version !== 2) worldQueryFailV1('reference-version', '此入口要求 v4 世界引用')
+  if (parsed.version !== 2) worldQueryFailV1('reference-version', new SfForwardedCopy("/source_f0c80c4af739bd14a8833f5d",'此入口要求 v4 世界引用'))
   const { referenceHash, ...body } = parsed
   if (parsed.releaseUid !== worldReleaseUidV1({ worldCode: parsed.worldCode, version: parsed.releaseVersion, contentHash: parsed.releaseHash })
-    || referenceHash !== await hashCanonicalValue(portableBody(body))) worldQueryFailV1('reference-hash', '世界引用身份校验失败')
+    || referenceHash !== await hashCanonicalValue(portableBody(body))) worldQueryFailV1('reference-hash', new SfForwardedCopy("/source_66db3862f3b570762025bf7f",'世界引用身份校验失败'))
   return parsed
 }
 
@@ -42,9 +43,9 @@ export async function portableWorldReferenceV2(input: WorldReferenceV2): Promise
 /** Explicit dispatch for enhanced callers. Legacy V1 entry points keep their
  * strict v3 contract and cannot silently acquire narrative-index authority. */
 export async function createWorldReference(localReleaseRecordId: number): Promise<WorldReferenceV1 | WorldReferenceV2> {
-  if (!Number.isSafeInteger(localReleaseRecordId) || localReleaseRecordId < 1) worldQueryFailV1('reference', '本地世界 locator 无效')
+  if (!Number.isSafeInteger(localReleaseRecordId) || localReleaseRecordId < 1) worldQueryFailV1('reference', new SfForwardedCopy("/source_8654d4d4d8fa9b93f6a7b4e2",'本地世界 locator 无效'))
   const release = await db.worldReleases.get(localReleaseRecordId)
-  if (!release?.id) worldQueryFailV1('reference', '冻结世界不存在')
+  if (!release?.id) worldQueryFailV1('reference', new SfForwardedCopy("/source_b40610d18ba67098ff0d36d8",'冻结世界不存在'))
   const verified = await verifyWorldReleaseRecordV1(release)
   return verified.version === 3 ? createWorldReferenceV1(release.id)
     : referenceForVerifiedWorldReleaseV2({ ...release, id: release.id }, verified.manifest)
@@ -53,7 +54,7 @@ export async function createWorldReference(localReleaseRecordId: number): Promis
 export async function listWorldReferenceCatalog(scope: WorkspaceScope): Promise<WorldReferenceCatalogEntry[]> {
   const releases = await listWorldReleases(scope)
   return Promise.all(releases.map(async release => {
-    if (!release.id) worldQueryFailV1('reference', '世界目录存在无本地 locator 的记录')
+    if (!release.id) worldQueryFailV1('reference', new SfForwardedCopy("/source_3277d606815dd3fa3fd4171f",'世界目录存在无本地 locator 的记录'))
     return { reference: await createWorldReference(release.id), label: release.label, createdAt: release.createdAt }
   }))
 }
@@ -70,8 +71,8 @@ export async function resolveWorldReferenceResourceScope(input: WorldReferenceV1
   if (input.version === 1) return resolveWorldReferenceResourceScopeV1(input)
   await validatePortableWorldReferenceV2(input)
   const current = await createWorldReference(input.localReleaseRecordId)
-  if (current.version !== 2 || current.referenceHash !== input.referenceHash) worldQueryFailV1('stale', '冻结世界引用与本地版本不匹配')
+  if (current.version !== 2 || current.referenceHash !== input.referenceHash) worldQueryFailV1('stale', new SfForwardedCopy("/source_3ffe432fd32cb9ab8bca6cfb",'冻结世界引用与本地版本不匹配'))
   const release = await db.worldReleases.get(input.localReleaseRecordId)
-  if (!release?.id) worldQueryFailV1('reference', '冻结世界不存在')
+  if (!release?.id) worldQueryFailV1('reference', new SfForwardedCopy("/source_b40610d18ba67098ff0d36d8",'冻结世界不存在'))
   return { projectId: release.projectId, worldId: release.worldId, worldReleaseId: release.id, worldReleaseHash: release.contentHash }
 }

@@ -23001,7 +23001,7 @@
     },
     {
       "file": "src/lib/context-gateway/world-query-evaluator.ts",
-      "contentHash": "36cd6886c392cfb6914cd656d15ed1c78fa87bda4d7277dda73db408907d536c",
+      "contentHash": "806cd1a4bc35e53118d7f461e4bfd7badd70e1e8774b7937a8f77c0494ac4463",
       "literalHash": "0af96a8ed622a394e8b2a239284ee46e9a7a7b0ec38191bbd08571b171118dd6",
       "count": 1,
       "category": "machine-contract",
@@ -23014,12 +23014,16 @@
         {
           "path": "tests/fixtures/i18n/project-error-bulk-retained-review-v1.json",
           "sha256": "5601b4c1e76e048e7c3b376e1e63e3e76ffac3818309201b8059a5b16fd8fc7b"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-validation-source-witness-20261213.json",
+          "sha256": "f21b895b2ee0d41ef8bfe4c273fecda0675710a3bcde03e781a2e1991e3b821b"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/world-release-query-provider.ts",
-      "contentHash": "7224ea70b476bb0515a1adf24ac7842f649c87e2731a106502aaacb7a88dc59c",
+      "contentHash": "2bf32a7050d437b27f9dfece425c4ad34229b2404a52293b8afe83076c0837c9",
       "literalHash": "0af96a8ed622a394e8b2a239284ee46e9a7a7b0ec38191bbd08571b171118dd6",
       "count": 2,
       "category": "machine-contract",
@@ -23032,6 +23036,10 @@
         {
           "path": "tests/fixtures/i18n/project-error-bulk-retained-review-v1.json",
           "sha256": "5601b4c1e76e048e7c3b376e1e63e3e76ffac3818309201b8059a5b16fd8fc7b"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-validation-source-witness-20261213.json",
+          "sha256": "f21b895b2ee0d41ef8bfe4c273fecda0675710a3bcde03e781a2e1991e3b821b"
         }
       ]
     },
@@ -23291,7 +23299,7 @@
     },
     {
       "file": "src/lib/character-interaction/narrative-contract.ts",
-      "contentHash": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260",
+      "contentHash": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf",
       "literalHash": "13b638512b4a4dc93fda4afbf28e5c38b710d5179c470bb9078cb74926ccd8b7",
       "count": 1,
       "category": "machine-contract",
@@ -23308,6 +23316,10 @@
         {
           "path": "tests/fixtures/i18n/project-error-detail-retained-review-v1.json",
           "sha256": "94e7d882b688dc03257d7f4ca4e5049e569b4e1d2833ab0c70f89ed326481b1a"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-validation-source-witness-20261213.json",
+          "sha256": "f21b895b2ee0d41ef8bfe4c273fecda0675710a3bcde03e781a2e1991e3b821b"
         }
       ]
     },

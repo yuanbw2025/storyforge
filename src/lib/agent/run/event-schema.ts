@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import type {
   AgentRunEventPayloadByTypeV1,
   AgentRunEventTypeV1,
@@ -237,7 +238,7 @@ function parsePayload<T extends AgentRunEventTypeV1>(
         failSchema(
           'invalid_value',
           'event.payload(evidence.artifact.recorded)',
-          'stepId 与 attempt 必须同时出现或同时省略',
+          new SfForwardedCopy("/source_ae5e724920f8c0420760a932",'stepId 与 attempt 必须同时出现或同时省略'),
         )
       }
       payload = {
@@ -362,12 +363,12 @@ function parsePayload<T extends AgentRunEventTypeV1>(
       const commandIds = readArray(record.commandIds, 'event.payload(runtime.candidate.adopted).commandIds')
         .map((item, index) => readString(item, `event.payload(runtime.candidate.adopted).commandIds[${index}]`, { max: 200 }))
       if (new Set(commandIds).size !== commandIds.length) {
-        failSchema('duplicate_value', 'event.payload(runtime.candidate.adopted).commandIds', '不得重复')
+        failSchema('duplicate_value', 'event.payload(runtime.candidate.adopted).commandIds', new SfForwardedCopy("/source_9a9f8e9a146f90c562e716f5",'不得重复'))
       }
       const baseSequence = readInteger(record.baseSequence, 'event.payload(runtime.candidate.adopted).baseSequence', { min: 0 })
       const resultingSequence = readInteger(record.resultingSequence, 'event.payload(runtime.candidate.adopted).resultingSequence', { min: 0 })
       if (resultingSequence < baseSequence) {
-        failSchema('invalid_value', 'event.payload(runtime.candidate.adopted).resultingSequence', '不得早于 baseSequence')
+        failSchema('invalid_value', 'event.payload(runtime.candidate.adopted).resultingSequence', new SfForwardedCopy("/source_a83b110bfcafa221dfee50c7",'不得早于 baseSequence'))
       }
       payload = {
         stepId: readString(record.stepId, 'event.payload(runtime.candidate.adopted).stepId', { max: 160 }),
@@ -414,14 +415,14 @@ function parsePayload<T extends AgentRunEventTypeV1>(
         failSchema(
           'missing_required_key',
           'event.payload(confirmation.recorded)',
-          '作者复核元数据必须同时包含 reviewItemId、reviewDecision 和 note',
+          new SfForwardedCopy("/source_1a4623c72471319d47500c2b",'作者复核元数据必须同时包含 reviewItemId、reviewDecision 和 note'),
         )
       }
       if (presentReviewFields.length > 0 && decision !== 'adopt') {
         failSchema(
           'invalid_enum',
           'event.payload(confirmation.recorded).decision',
-          '作者复核元数据只能附加到 adopt 确认事件',
+          new SfForwardedCopy("/source_9798a411f07784db2bacc322",'作者复核元数据只能附加到 adopt 确认事件'),
         )
       }
       const reviewNote = record.note === undefined
@@ -431,7 +432,7 @@ function parsePayload<T extends AgentRunEventTypeV1>(
         failSchema(
           'invalid_value',
           'event.payload(confirmation.recorded).note',
-          '长度不得少于 2',
+          new SfForwardedCopy("/source_557d93cda8168bbcaa754cb3",'长度不得少于 2'),
         )
       }
       payload = {
@@ -507,7 +508,7 @@ function parsePayload<T extends AgentRunEventTypeV1>(
       const readHashes = (key: 'contextManifestHashes' | 'adoptionHashes'): string[] => {
         const values = readArray(record[key], `event.payload(memory.settlement.recorded).${key}`)
         if (values.length > 512) {
-          failSchema('too_many_items', `event.payload(memory.settlement.recorded).${key}`, '最多允许 512 项')
+          failSchema('too_many_items', `event.payload(memory.settlement.recorded).${key}`, new SfForwardedCopy("/source_796d270d56dae7bfe1aec768",'最多允许 512 项'))
         }
         return values.map((item, index) => readHash(
           item,
@@ -546,14 +547,14 @@ function parsePayload<T extends AgentRunEventTypeV1>(
         failSchema(
           'invalid_value',
           'event.payload(memory.settlement.recorded).workspaceDirty',
-          'Harness 终态不会自动写盘，必须记录为 true',
+          new SfForwardedCopy("/source_ee781a2ae3fc0d5515070606",'Harness 终态不会自动写盘，必须记录为 true'),
         )
       }
       if (settlementPayload.state === 'settled' && settlementPayload.terminalReceiptHash == null) {
         failSchema(
           'invalid_value',
           'event.payload(memory.settlement.recorded).terminalReceiptHash',
-          'settled 必须带 terminal receipt',
+          new SfForwardedCopy("/source_7f3e898a9ecff357a7ba7f35",'settled 必须带 terminal receipt'),
         )
       }
       payload = settlementPayload
@@ -564,7 +565,7 @@ function parsePayload<T extends AgentRunEventTypeV1>(
       const codes = readArray(record.codes, 'event.payload(verification.rejected).codes').map((item, index) => (
         readString(item, `event.payload(verification.rejected).codes[${index}]`, { max: 160 })
       ))
-      if (codes.length === 0) failSchema('invalid_value', 'event.payload(verification.rejected).codes', '不得为空')
+      if (codes.length === 0) failSchema('invalid_value', 'event.payload(verification.rejected).codes', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
       payload = {
         codes,
         retryable: readBoolean(record.retryable, 'event.payload(verification.rejected).retryable'),
@@ -653,7 +654,7 @@ export function parseAgentRunEventV1(value: unknown): AnyAgentRunEventV1 {
     'payload',
   ] as const
   assertExactKeys(record, keys, keys, 'event')
-  if (record.version !== 1) failSchema('unsupported_version', 'event.version', '仅支持版本 1')
+  if (record.version !== 1) failSchema('unsupported_version', 'event.version', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   const type = readEnum(record.type, AGENT_RUN_EVENT_TYPES_V1, 'event.type')
   const worldGroupId = record.worldGroupId === null
     ? null

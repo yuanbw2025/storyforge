@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Normal author facade for the existing, proven same-Build resume command. */
@@ -116,7 +117,7 @@ export async function submitTtrpgOpenContentRevisionV1(proposal: Awaited<ReturnT
     }
   }
   const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command: command as ProductProductionCommandV1 })
-  if (!receipt.ok) fail(receipt.errorCode ?? '修订未提交，请刷新核对')
+  if (!receipt.ok) fail(receipt.errorCode ?? new SfForwardedCopy("/source_724ada7af69f6bc8a2fcd2bf",'修订未提交，请刷新核对'))
   return { receipt, details: await readProductProductionDetailsV1(owner.scope, owner.productionId, ['ttrpg']) }
 }
 
@@ -153,6 +154,6 @@ export async function submitTtrpgOpenLocalNoDispatchV1(proposal: Awaited<ReturnT
     if (checked.commandHash !== proposal.commandHash) fail(new SfProjectCopyText("/source_008a6327f68afa841cf4d13c",'原失败证据已变化，请重新核对'))
   }
   const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command })
-  if (!receipt.ok) fail(receipt.errorCode ?? '旧失败核对未提交，请刷新核对')
+  if (!receipt.ok) fail(receipt.errorCode ?? new SfForwardedCopy("/source_0a0810fb931cb1e1b1ff6372",'旧失败核对未提交，请刷新核对'))
   return { receipt, details: await readProductProductionDetailsV1(owner.scope, owner.productionId, ['ttrpg']) }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductProductionBriefV3 } from '../types'
@@ -299,7 +300,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
     const coveredBeatKeys = [...keptBeatKeys, ...parsedBeatReviews.map(item => item.beatKey)].sort()
     if (coveredBeatKeys.length !== expectedBeatKeys.length
       || coveredBeatKeys.some((beatKey, index) => beatKey !== expectedBeatKeys[index])) {
-      fail(keyCompact ? 'keptBeatKeys + beatReviews 未严格覆盖全部对白' : 'beatReviews 缺少或重复对白')
+      fail(keyCompact ? new SfForwardedCopy("/source_fb81338b66195b2906b626d5",'keptBeatKeys + beatReviews 未严格覆盖全部对白') : new SfForwardedCopy("/source_9ccbbe252009bd6d946bc702",'beatReviews 缺少或重复对白'))
     }
   }
   const beatReviewByKey = new Map(parsedBeatReviews.map(item => [item.beatKey, item]))
@@ -428,7 +429,7 @@ export function parseTextAdventureDialoguePassArtifactV1(input: {
     const coveredChoiceKeys = [...keptChoiceKeys, ...parsedChoiceReviews.map(item => item.choiceKey)].sort()
     if (coveredChoiceKeys.length !== expectedChoiceKeys.length
       || coveredChoiceKeys.some((choiceKey, index) => choiceKey !== expectedChoiceKeys[index])) {
-      fail(keyCompact ? 'keptChoiceKeys + choiceReviews 未严格覆盖全部选择' : 'choiceReviews 缺少或重复选择')
+      fail(keyCompact ? new SfForwardedCopy("/source_7329d47af993d7ade8e02a0a",'keptChoiceKeys + choiceReviews 未严格覆盖全部选择') : new SfForwardedCopy("/source_b764b007a23dd172b33fa0f3",'choiceReviews 缺少或重复选择'))
     }
   }
   const choiceReviewByKey = new Map(parsedChoiceReviews.map(item => [item.choiceKey, item]))

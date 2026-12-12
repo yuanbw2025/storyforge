@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -359,7 +360,7 @@ export async function acceptStorylineCrossingCandidate(args: {
       evidenceQuote: args.candidate.evidenceQuote,
     },
   })
-  return requireWrittenId(result, '故事线交汇')
+  return requireWrittenId(result, new SfForwardedCopy("/source_c7ec94d7d53a7cc91289ff18",'故事线交汇'))
 }
 
 /** 新故事线候选仍需作者单独确认；创建后只进入静态登记，不自动采纳动态进度。 */
@@ -463,7 +464,7 @@ export async function adoptStorylineAnalysisCandidates(args: {
             note: candidate.note,
             evidenceQuote: candidate.evidenceQuote,
           },
-        }), '故事线交汇'))
+        }), new SfForwardedCopy("/source_c7ec94d7d53a7cc91289ff18",'故事线交汇')))
       }
       const existingNames = new Set(arcs.map(arc => normalizeName(arc.name)))
       for (const candidate of parsed.newArcs) {

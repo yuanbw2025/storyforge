@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -54,7 +55,7 @@ function parseExpression(expression: string): TtrpgDiceExpressionV2 {
   try {
     return parseTtrpgDiceExpressionV2(expression)
   } catch (cause) {
-    fail(cause instanceof Error ? cause.message.replace(/^\[ttrpg-dice\]\s*/, '') : '骰式无效')
+    fail(cause instanceof Error ? cause.message.replace(/^\[ttrpg-dice\]\s*/, '') : new SfForwardedCopy("/source_7c8816d96735c3873935a45b",'骰式无效'))
   }
 }
 

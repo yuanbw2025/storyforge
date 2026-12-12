@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
@@ -1393,7 +1394,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
       description: region.description,
       theme: region.theme,
     })),
-    locations: selectByKeys(context.mapInteractionCatalog.locations, locationKeys, '地点').map(location => ({
+    locations: selectByKeys(context.mapInteractionCatalog.locations, locationKeys, new SfForwardedCopy("/source_55b8aaed71d132f626a13a11",'地点')).map(location => ({
       locationKey: location.key,
       regionKey: location.regionKey,
       title: location.title,
@@ -1413,7 +1414,7 @@ export async function createTextOpenWorldSceneScriptsModelContextV1(
         ? { publicProfile: safeActorPublicProfile(actor, locale) }
         : {}),
     })),
-    quests: selectByKeys(context.questDesignDocuments.quests, questKeys, '任务').map(quest => ({
+    quests: selectByKeys(context.questDesignDocuments.quests, questKeys, new SfForwardedCopy("/source_f63fecd6a525b4704b917704",'任务')).map(quest => ({
       questKey: quest.key,
       type: quest.type,
       title: quest.title,

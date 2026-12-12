@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -30,7 +31,7 @@ export function parseTtrpgOpenSituationWorkActionV1(value: unknown): TtrpgOpenSi
 }
 export function parseTtrpgOpenSituationHistoryV1(value: unknown): TtrpgOpenSituationHistoryV1 {
   const r = p.record(value, ['sourceRef', 'causeRef', 'instance'], new SfForwardedCopy2("/source_762c309fec7ab3c1d03e7cfd",'situation history'))
-  const instance = parseTtrpgOpenSituationRuntimeStateV1(r.instance, 'terminal situation')
+  const instance = parseTtrpgOpenSituationRuntimeStateV1(r.instance, new SfForwardedCopy4("/source_a887178dff17fd0fafe6de5c",'terminal situation'))
   const sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef)
   if (!['resolved', 'expired'].includes(instance.status) || instance.resolvedAtSequence !== sourceRef.sequence || instance.queuePosition !== null) p.fail(new SfForwardedCopy("/source_5181e80c55008c365d4930c0",'局势终态必须由真实处置事件保存'))
   return { sourceRef, causeRef: parseTtrpgOpenSourceRefV1(r.causeRef), instance }
@@ -83,7 +84,7 @@ export function settleTtrpgOpenSituationWorkV1(input: { state: ProductRuntimeSta
     const activeView = { ...instance, status: 'active' as const }
     const maintained = evaluateTtrpgSituationMaintenanceV1({ template, instance: activeView, worldTurn: run.worldTime.worldTurn, resolvedAtSequence: input.sequence,
       resolutionKind: 'front-defeated', predicateContext: ttrpgOpenPredicateContextV1(state, content), activeInstances: run.situations.active, queuedTemplateKeys: [], templateContext: ttrpgOpenSituationCatalogV1(content.campaign, run).validationView })
-    const terminal = parseTtrpgOpenSituationRuntimeStateV1({ ...maintained.instance, queuePosition: null }, 'defeated front situation')
+    const terminal = parseTtrpgOpenSituationRuntimeStateV1({ ...maintained.instance, queuePosition: null }, new SfForwardedCopy4("/source_7d4810b526a8e4bcbcab3a85",'defeated front situation'))
     run.situations.active = run.situations.active.filter(i => i.situationKey !== instance.situationKey)
     run.situations.queued = run.situations.queued.filter(i => i.situationKey !== instance.situationKey)
     run.situations.cooldowns[template.templateKey] = maintained.cooldownUntilWorldTurn!
@@ -133,7 +134,7 @@ export function admitTtrpgOpenSituationV1(input: { state: ProductRuntimeState; c
     }
     const base = instantiateTtrpgSituationV1({ template, activatedAtSequence: input.sequence, activatedAtWorldTurn: run.worldTime.worldTurn, activationReason: input.activationReason })
     const instance = parseTtrpgOpenSituationRuntimeStateV1({ ...base, situationKey: p.key(input.instanceKey, new SfForwardedCopy3("/source_bb82ecc07719ad14086e1b31",'qualified situation instance')),
-      status: queued ? 'queued' : 'active', queuePosition: queued ? Math.max(-1, ...run.situations.queued.map(i => i.queuePosition!)) + 1 : null }, 'actual admitted situation')
+      status: queued ? 'queued' : 'active', queuePosition: queued ? Math.max(-1, ...run.situations.queued.map(i => i.queuePosition!)) + 1 : null }, new SfForwardedCopy4("/source_f63c3497d2ea4d3e1ea43583",'actual admitted situation'))
     if ([...run.situations.active, ...run.situations.queued, ...(run.situations.history ?? []).map(h => h.instance)].some(i => i.situationKey === instance.situationKey)) p.fail(new SfForwardedCopy("/source_f15e27737552857bfffc03db",'局势实例身份重复'))
     if (queued) run.situations.queued.push(instance); else run.situations.active.push(instance)
     const result: TtrpgOpenSituationWorkResultV1 = { transition: queued ? 'queued' : 'activated', instance }
@@ -162,7 +163,7 @@ export function settleTtrpgOpenSituationQueueV1(input: { state: ProductRuntimeSt
     if (transition === 'activated') {
       // Queued rows are reservations. Their deadline begins only at genuine active admission.
       activated = parseTtrpgOpenSituationRuntimeStateV1({ ...instantiateTtrpgSituationV1({ template, activatedAtSequence: input.sequence,
-        activatedAtWorldTurn: run.worldTime.worldTurn, activationReason: instance.activationReason }), situationKey: instance.situationKey, status: 'active', queuePosition: null }, 'FIFO admission')
+        activatedAtWorldTurn: run.worldTime.worldTurn, activationReason: instance.activationReason }), situationKey: instance.situationKey, status: 'active', queuePosition: null }, new SfForwardedCopy4("/source_11de4d418eedd09b8e34945d",'FIFO admission'))
       run.situations.active.push(activated)
     }
     if (transition !== 'retained') run.situations.queued = run.situations.queued.filter(i => i.situationKey !== instance.situationKey)

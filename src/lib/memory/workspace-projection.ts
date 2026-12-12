@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { bytesToHex } from '@noble/hashes/utils.js'
@@ -565,7 +566,7 @@ function normalizeWorkspaceSemanticV1(
     }
   }
   if (tableName === 'storyCores') {
-    assertExactObjectKeys(semanticValue, STORY_CORE_DISK_FIELDS, '故事核心')
+    assertExactObjectKeys(semanticValue, STORY_CORE_DISK_FIELDS, new SfForwardedCopy("/source_d6a46897afa83acc4a2219e3",'故事核心'))
     const normalized = Object.fromEntries(STORY_CORE_DISK_FIELDS.map(field => [
       field,
       strictString(semanticValue[field], field),
@@ -580,8 +581,8 @@ function normalizeWorkspaceSemanticV1(
     }
   }
   if (tableName === 'creativeRules') {
-    assertExactObjectKeys(semanticValue, CREATIVE_RULES_DISK_FIELDS, '创作规则')
-    const povLabel = strictString(semanticValue.叙事视角, '叙事视角', true)
+    assertExactObjectKeys(semanticValue, CREATIVE_RULES_DISK_FIELDS, new SfForwardedCopy("/source_ca73a9cbe1c02d2943218f87",'创作规则'))
+    const povLabel = strictString(semanticValue.叙事视角, new SfForwardedCopy("/source_3be6a150041d3a50321cfe2e",'叙事视角'), true)
     const narrativePOV = POV_FROM_DISK[povLabel]
     if (!narrativePOV) throw new SfProjectCopyError("/source_0a4fc8afa1bc8f2952bdb48c", '叙事视角必须是第一人称、第三人称有限、第三人称全知或多视角')
     const normalized = {

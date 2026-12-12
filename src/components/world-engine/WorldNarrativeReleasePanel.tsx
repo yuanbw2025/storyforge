@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -113,7 +114,7 @@ export default function WorldNarrativeReleasePanel({
       await flushPendingEditsV1()
       await action()
     } catch (cause) {
-      setMessage(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : '操作失败'))
+      setMessage(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfForwardedCopy("/source_54364c9bbbc33b94e1081f90",'操作失败')))
     } finally {
       setBusy(false)
     }

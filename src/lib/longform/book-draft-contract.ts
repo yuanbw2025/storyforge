@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfMainConcatError } from "../../i18n/project-copy-value"
 import type { LangCode } from "../../i18n/catalog"
@@ -101,8 +102,8 @@ export function parseBookFoundation(raw: string, volumeCount: number) {
   return bookOutput(raw, 'longform-book-foundation.v1', 'object', value => {
     const row = object(value, new SfProjectCopyText("/source_0a8eda918e28357f4d7d5336",'全书设定'))
     requireFields(row, FOUNDATION_FIELDS, new SfProjectCopyText("/source_0a8eda918e28357f4d7d5336",'全书设定'))
-    const world = object(row.worldview, '世界观')
-    requireFields(world, BOOK_WORLD_FIELDS, '世界观')
+    const world = object(row.worldview, new SfForwardedCopy("/source_6c4144d9addce6c7447b9682",'世界观'))
+    requireFields(world, BOOK_WORLD_FIELDS, new SfForwardedCopy("/source_6c4144d9addce6c7447b9682",'世界观'))
     const worldview = Object.fromEntries(BOOK_WORLD_FIELDS.map(field => {
       const value = field === 'divineDesign' || field === 'naturalResources' ? world[field] : narrativeText(world[field])
       return [field, parseWorldviewFieldCandidateDraftV2(JSON.stringify({ field, value })).value]
@@ -161,7 +162,7 @@ export function parseBookChapters(raw: string, count: number, characterNames: Re
     return rows.map((row, index) => {
       if (Object.keys(row).length !== 3 || !Array.isArray(row.scenes) || !row.scenes.length) throw new SfProjectCopyError("/source_1813429b7a8a3f4fbb8dbef5", '请为每章提供独立的场景细纲。')
       const scenes = row.scenes.map(value => {
-        const scene = object(value, '场景')
+        const scene = object(value, new SfForwardedCopy("/source_f7031b9aa0db417bd1e4073d",'场景'))
         const { characters, pace } = scene
         if (!Array.isArray(characters) || characters.some(name => typeof name !== 'string' || !characterNames.has(name))) {
           throw new SfProjectCopyError("/source_3bbd5e6cd8f9fc9a6aec22ef", '场景有未登记在全书人物表中的角色。')

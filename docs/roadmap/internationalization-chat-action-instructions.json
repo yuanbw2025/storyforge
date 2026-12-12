@@ -789,7 +789,7 @@
     },
     {
       "path": "src/lib/character-interaction/control-handoff-contract.ts",
-      "sha256": "6036aa4210dcaa2af4dbf468895838a1bb74946eb8e9d56e55ee80b375b47205"
+      "sha256": "261260d7ce10782461ba33f834e89cfd550f1287e5ef067a4c2bb0cbd69be56a"
     },
     {
       "path": "src/lib/character-interaction/control-handoff-state.ts",
@@ -865,7 +865,7 @@
     },
     {
       "path": "src/lib/character-interaction/narrative-actions.ts",
-      "sha256": "3f88a1927356eaffccc15a5de4c4b93e76867b55326d9dc333f3b220b2620b56"
+      "sha256": "7b6c133bfeb9177d5acec7542ad1677f795a89e7f83852b0d6497df89f59db7f"
     },
     {
       "path": "src/lib/character-interaction/narrative-audience.ts",
@@ -877,7 +877,7 @@
     },
     {
       "path": "src/lib/character-interaction/narrative-contract.ts",
-      "sha256": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260"
+      "sha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf"
     },
     {
       "path": "src/lib/character-interaction/narrative-conversation-evidence.ts",
@@ -1061,7 +1061,7 @@
     },
     {
       "path": "src/lib/character-interaction/control-handoff-contract.ts",
-      "sha256": "6036aa4210dcaa2af4dbf468895838a1bb74946eb8e9d56e55ee80b375b47205"
+      "sha256": "261260d7ce10782461ba33f834e89cfd550f1287e5ef067a4c2bb0cbd69be56a"
     },
     {
       "path": "src/lib/character-interaction/control-handoff-wire.ts",
@@ -2166,8 +2166,8 @@
       ],
       "policyHash": "8dd41eb5139c606f0c99d5a4916b9c6f1f044806c3edca060a35d7134b3d81a7",
       "origin": {
-        "start": 13259,
-        "end": 13307,
+        "start": 13454,
+        "end": 13502,
         "textHash": "91d7bc3b736a16092ed4e8a5c4f8043e83ec29d436f3f6281024fa8df0b1da48"
       }
     },
@@ -2180,8 +2180,8 @@
       ],
       "policyHash": "be2be0d51b29ee9426de262ce38abd816823903c46d2ddf085eae4802f910b19",
       "origin": {
-        "start": 13311,
-        "end": 13388,
+        "start": 13506,
+        "end": 13583,
         "textHash": "6122777d077f2e909da0272b8426c15bda58dbcdf6c30adb784bdfbe071276c7"
       }
     },
@@ -2194,8 +2194,8 @@
       ],
       "policyHash": "35aa714bd7d608e5f513d6a8d1ceac376f9d4659107a12979e3d556b971f330d",
       "origin": {
-        "start": 13392,
-        "end": 13470,
+        "start": 13587,
+        "end": 13665,
         "textHash": "f67ec41f3a33a00628d0bceeab211ee7ea3a61af4923a74ce8d178c56be59b18"
       }
     },
@@ -2208,8 +2208,8 @@
       ],
       "policyHash": "9346ca8ade01b9c1fe618d5b5bb781d510ba79576b964d7f0abe3cfcb7a5b674",
       "origin": {
-        "start": 13474,
-        "end": 13587,
+        "start": 13669,
+        "end": 13782,
         "textHash": "270d9c8027b6790957b366d4f000ae8313a4d0e01afe6395640f20ecccb6fdf8"
       }
     },
@@ -2222,8 +2222,8 @@
       ],
       "policyHash": "2a15e19d225b0fd13878ca955644cf37000aa2f7f9fc661ae05e30e385766291",
       "origin": {
-        "start": 13591,
-        "end": 13670,
+        "start": 13786,
+        "end": 13865,
         "textHash": "7caca4a3e6804bd10c3a8ff59c026e13b1edfc27112711fc4ae00668180e6275"
       }
     },
@@ -2236,8 +2236,8 @@
       ],
       "policyHash": "bdc15b229563b8962bdd550b2f27d4197bad4e71f758857672b1c8744688cc8e",
       "origin": {
-        "start": 13674,
-        "end": 13757,
+        "start": 13869,
+        "end": 13952,
         "textHash": "62afb4b9458a0a7d9563460cc53458e0e42170387eb9a06541908acd48930dd9"
       }
     },
@@ -2250,8 +2250,8 @@
       ],
       "policyHash": "9f2e7df9ab0230491bc075baca026e4eab6fd64d8877b09c7f8682b2ae7b2346",
       "origin": {
-        "start": 13761,
-        "end": 13969,
+        "start": 13956,
+        "end": 14164,
         "textHash": "63928cb74529d11c44c8d9f23f72306e0571f68486239ab5d37cb1e14a8776a7"
       }
     },
@@ -2264,8 +2264,8 @@
       ],
       "policyHash": "73680f11cf8c5d270a1c3dfb694180d0c910ed2806c39b31ebabfd14fa9d6914",
       "origin": {
-        "start": 14102,
-        "end": 14315,
+        "start": 14297,
+        "end": 14510,
         "textHash": "d93b909c1f28497b3fcd39b8daea6cfe61db48ea87d65f09260d3596f7d4935b"
       }
     },
@@ -2278,8 +2278,8 @@
       ],
       "policyHash": "88c247685fcfcc04efdaae37973469bd9c69ceef7039f38be47b2dfc96f23eee",
       "origin": {
-        "start": 14319,
-        "end": 14420,
+        "start": 14514,
+        "end": 14615,
         "textHash": "80f96dddc3fb3b135e7951ac2e3082e179583b267c64938f4e9299c5304f4d5b"
       }
     },
@@ -2292,8 +2292,8 @@
       ],
       "policyHash": "a1c1c6f4c05512345c9217c878024d77cccc1cce1f050dc7fa5565a41d607256",
       "origin": {
-        "start": 14424,
-        "end": 14628,
+        "start": 14619,
+        "end": 14823,
         "textHash": "0c044d706b13f53abed6e5dd73d08b283c89349cd016ab0cedb612419ae3be91"
       }
     },

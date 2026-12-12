@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {CHAT_MAINTAINED_PAUSE_CHECKS_V1, parseChatMaintainedPauseControlV1, previewChatMaintainedPauseControlV1, readChatMaintainedPauseBasisV1, type ChatMaintainedPauseControlV1} from './maintained-pause-control'
@@ -127,7 +128,7 @@ export function previewChatControlHandoffV1(state: CharacterInteractionRuntimeSt
   if (!Number.isSafeInteger(input.sequence) || input.sequence <= story.lastEventSequence || input.sequence <= 0) fail(new SfProjectCopyText("/source_e86c77b3ed0095120e9bb6c6",'交还控制事件序号无效'))
   if (!trigger || trigger.requestedSequence !== input.triggerSequence || trigger.status !== 'ready'
     || trigger.kind !== (handoff.version === 4 ? 'player-response' : 'continue')) fail(handoff.version === 4
-      ? '交还控制只适用于本次新玩家回应的可运行轮次' : '交还控制只适用于当前明确继续的可运行轮次')
+      ? new SfForwardedCopy("/source_bfd9b4f495360379646bbaea",'交还控制只适用于本次新玩家回应的可运行轮次') : new SfForwardedCopy("/source_b4da9d9948421a943bd63459",'交还控制只适用于当前明确继续的可运行轮次'))
   if (story.pendingEdit || story.pendingSituation) fail(new SfProjectCopyText("/source_e06761a8cbb3d2eb5d301ae6",'交还控制不能跳过待处理改写或情境结算'))
   if (trigger.direction?.scheduling) fail(new SfProjectCopyText("/source_1dea2d1a40d5e4fb0bb96331",'多人调度不能用单角色等待结束所有人的轮次'))
   assertChatTurnActorV1(state, trigger, input.actorKey)

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -93,7 +94,7 @@ export default function TextOpenWorldVisualReview(props: {
       if (request.current.generation !== id) return
       setWorkspace(result)
       await props.onChanged?.()
-    } catch (cause) { if (request.current.generation === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : '保存失败')) }
+    } catch (cause) { if (request.current.generation === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfForwardedCopy("/source_decb832b01b1850e3de6a8b8",'保存失败'))) }
     finally { if (request.current.generation === id) setBusy(false) }
   }
   return <section aria-label={sfProjectCopy.text("/source_84360581f83cd45378714ed8")} className="mt-5 rounded border border-border bg-bg-elevated p-4">

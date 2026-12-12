@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { applyTtrpgOpenContinuationStartV1 } from './open-release-continuation-start'
@@ -1702,14 +1703,14 @@ export function applyTtrpgRuntimeEventV1(
       const campaignState = ttrpg.campaign;
       const sessionKey = longCampaignKey(
         payload.sessionKey,
-        "长期战役完成分场 key",
+        new SfForwardedCopy2("/source_7a827df42e0c36ea5beceb25","长期战役完成分场 key"),
       );
       const active = campaignState.playSessions.find(
         (item) => item.sessionKey === sessionKey,
       );
       const summary = longCampaignText(
         payload.summary,
-        "长期战役分场摘要",
+        new SfForwardedCopy2("/source_c4bd605a521a7696daeb74c0","长期战役分场摘要"),
         20_000,
       );
       if (

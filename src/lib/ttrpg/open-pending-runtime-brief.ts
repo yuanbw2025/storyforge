@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isTtrpgRuntimeContentV2 } from './content-version'
@@ -134,9 +135,9 @@ async function revisePendingBrief(value: PendingTtrpgOpenBriefRevisionInputV1, m
     || canonical(input.common.source.selection) !== canonical(prior.source.selection)
     || canonical(input.common.source.startingPoint) !== canonical(prior.source.startingPoint)
     || input.common.source.worldContentHash !== prior.source.worldContentHash) {
-    fail(openingRevision ? '兼容开局不得修改其他配置、规则或来源' : stagePolicyRevision
-      ? '本次只支持调整待开始新版本的阶段条件和运行额度；其他配置或来源变化须另行明确修订'
-      : '本次只支持调整待开始版本的运行额度；其他配置或来源变化须另行明确修订')
+    fail(openingRevision ? new SfForwardedCopy("/source_5d392cf1960d15eaeccc2d2f",'兼容开局不得修改其他配置、规则或来源') : stagePolicyRevision
+      ? new SfForwardedCopy("/source_a2618c92b859786fc1e56be3",'本次只支持调整待开始新版本的阶段条件和运行额度；其他配置或来源变化须另行明确修订')
+      : new SfForwardedCopy("/source_ff4da61f14189a07c812e92c",'本次只支持调整待开始版本的运行额度；其他配置或来源变化须另行明确修订'))
   }
   const content = await createTtrpgProductionBriefContentV3({ settingsRevision: input.settingsRevision,
     settings: input.settings, rulePack: input.rulePack, worldReference: old.worldReference, sourcePlan: old.sourcePlan,

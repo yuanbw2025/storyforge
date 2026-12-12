@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { normalizeChapterText, sha256Text } from '../../ai/chapter-memory/text-normalization'
 import { estimateTokens } from '../../ai/context-budget'
 import type { ChatMessage } from '../../types'
@@ -162,7 +163,7 @@ function parseLongConsistencyJudgeRepairV1(
   const keys = ['protocolVersion', 'reason'] as const
   assertExactKeys(record, keys, keys, path)
   if (record.protocolVersion !== LONG_CONSISTENCY_JUDGE_REPAIR_PROTOCOL_VERSION_V1) {
-    failSchema('unsupported_version', `${path}.protocolVersion`, '纠错协议版本不匹配')
+    failSchema('unsupported_version', `${path}.protocolVersion`, new SfForwardedCopy("/source_f709fddacb4c489c2d691550",'纠错协议版本不匹配'))
   }
   return {
     protocolVersion: LONG_CONSISTENCY_JUDGE_REPAIR_PROTOCOL_VERSION_V1,
@@ -195,13 +196,13 @@ function judgeRepairInstruction(
 
 function readVerbatimQuote(value: unknown, path: string): string {
   if (typeof value !== 'string' || !value.length) {
-    failSchema('invalid_value', path, '必须是非空逐字引文')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_f351d1caa3d320a75f796802",'必须是非空逐字引文'))
   }
   if (value.length > MAX_EVIDENCE_QUOTE_CHARS_V1) {
     failSchema('invalid_value', path, `长度不得超过 ${MAX_EVIDENCE_QUOTE_CHARS_V1}`)
   }
   if (value !== value.trim() || normalizeChapterText(value) !== value) {
-    failSchema('non_verbatim_quote', path, '必须使用标准化来源中的逐字文本，不得附加首尾空白或标记')
+    failSchema('non_verbatim_quote', path, new SfForwardedCopy("/source_120dded867083a8a9a3d03be",'必须使用标准化来源中的逐字文本，不得附加首尾空白或标记'))
   }
   return value
 }
@@ -214,7 +215,7 @@ function parseJsonResponse(raw: string): Record<string, unknown> {
     return readRecord(JSON.parse(body), 'judgeResponse')
   } catch (error) {
     if (error instanceof SyntaxError) {
-      failSchema('invalid_json', 'judgeResponse', '必须只返回一个 JSON 对象')
+      failSchema('invalid_json', 'judgeResponse', new SfForwardedCopy("/source_a9990e3aeb39a24872e838cb",'必须只返回一个 JSON 对象'))
     }
     throw error
   }
@@ -241,7 +242,7 @@ export function parseLongConsistencyJudgeResponseV1(
   const rootKeys = ['schemaVersion', 'issues'] as const
   assertExactKeys(root, rootKeys, rootKeys, 'judgeResponse')
   if (root.schemaVersion !== 1) {
-    failSchema('unsupported_version', 'judgeResponse.schemaVersion', '仅支持版本 1')
+    failSchema('unsupported_version', 'judgeResponse.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   }
   const rawIssues = readArray(root.issues, 'judgeResponse.issues')
   if (rawIssues.length > maximumIssues) {
@@ -291,14 +292,14 @@ export function parseLongConsistencyJudgeResponseV1(
 async function prepareSources(
   inputs: readonly LongConsistencyReportSourceInputV1[],
 ): Promise<PreparedLongConsistencySourceV1[]> {
-  if (!inputs.length) failSchema('invalid_sources', 'sources', '不得为空')
+  if (!inputs.length) failSchema('invalid_sources', 'sources', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   const prepared = await Promise.all(inputs.map(async (input, index) => {
     const path = `sources[${index}]`
     const id = readString(input.id, `${path}.id`, { max: 160 })
     const kind = readEnum(input.kind, LONG_CONSISTENCY_REPORT_SOURCE_KINDS_V1, `${path}.kind`)
-    if (typeof input.content !== 'string') failSchema('invalid_type', `${path}.content`, '必须是字符串')
+    if (typeof input.content !== 'string') failSchema('invalid_type', `${path}.content`, new SfForwardedCopy("/source_24317f4b1491f09796202842",'必须是字符串'))
     const content = normalizeChapterText(input.content)
-    if (!content) failSchema('invalid_value', `${path}.content`, '标准化后不得为空')
+    if (!content) failSchema('invalid_value', `${path}.content`, new SfForwardedCopy("/source_da8ceacfe7b73856a745dd7e",'标准化后不得为空'))
     return {
       id,
       kind,
@@ -323,7 +324,7 @@ function messagesForPreparedSources(
   judgeRepair: LongConsistencyJudgeRepairV1 | null = null,
 ): ChatMessage[] {
   if (!longConsistencyJudgeSupportsRepairV1(promptVersion) && judgeRepair != null) {
-    failSchema('binding_mismatch', 'judgeRepair', '只有支持纠错协议的 judge 版本可绑定纠错消息')
+    failSchema('binding_mismatch', 'judgeRepair', new SfForwardedCopy("/source_f8f55d3a76ab7bfd90f2f1b2",'只有支持纠错协议的 judge 版本可绑定纠错消息'))
   }
   const taxonomy = LONG_CONSISTENCY_TAXONOMY_V1.map(entry => ({
     category: entry.category,
@@ -402,7 +403,7 @@ function locateQuote(
   const startOffset = offsets[0]
   const endOffset = startOffset + quote.length
   if (source.content.slice(startOffset, endOffset) !== quote) {
-    failSchema('evidence_mismatch', path, '引文与程序计算的字符区间不一致')
+    failSchema('evidence_mismatch', path, new SfForwardedCopy("/source_5e5908c8b4f5742f2cb4b5e3",'引文与程序计算的字符区间不一致'))
   }
   return {
     sourceId: source.id,
@@ -439,7 +440,7 @@ function resolveIssues(
       fact.sourceId === contradiction.sourceId
       && fact.startOffset === contradiction.startOffset
       && fact.endOffset === contradiction.endOffset
-    ) failSchema('duplicate_evidence', `judgeResponse.issues[${index}]`, '事实与矛盾证据不得是同一文本区间')
+    ) failSchema('duplicate_evidence', `judgeResponse.issues[${index}]`, new SfForwardedCopy("/source_b3ef4345dd0bcf342362ee53",'事实与矛盾证据不得是同一文本区间'))
     return {
       id: candidate.id,
       category: getLongConsistencyTaxonomyEntryV1(candidate.subtype).category,
@@ -480,8 +481,8 @@ export async function createLongConsistencyFixtureBindingV1(input: {
   modelInput: unknown
   hiddenLabels: unknown
 }): Promise<LongConsistencyFixtureBindingV1> {
-  if (input.modelInput === undefined) failSchema('invalid_value', 'fixture.modelInput', '不得缺失')
-  if (input.hiddenLabels === undefined) failSchema('invalid_value', 'fixture.hiddenLabels', '不得缺失')
+  if (input.modelInput === undefined) failSchema('invalid_value', 'fixture.modelInput', new SfForwardedCopy("/source_647e871c19212c305cfde399",'不得缺失'))
+  if (input.hiddenLabels === undefined) failSchema('invalid_value', 'fixture.hiddenLabels', new SfForwardedCopy("/source_647e871c19212c305cfde399",'不得缺失'))
   return {
     id: readString(input.id, 'fixture.id', { max: 160 }),
     split: readEnum(input.split, LONG_CONSISTENCY_SPLITS_V1, 'fixture.split'),
@@ -519,15 +520,15 @@ function parseEvidenceSpan(
   const source = sourceById.get(sourceId)
   if (!source) failSchema('unknown_source', `${path}.sourceId`, `未声明来源 ${sourceId}`)
   const sourceHash = readHash(record.sourceHash, `${path}.sourceHash`)
-  if (sourceHash !== source.contentHash) failSchema('source_hash_mismatch', `${path}.sourceHash`, '与来源清单不一致')
+  if (sourceHash !== source.contentHash) failSchema('source_hash_mismatch', `${path}.sourceHash`, new SfForwardedCopy("/source_af07901d91bfb81b53409eda",'与来源清单不一致'))
   const quote = readVerbatimQuote(record.quote, `${path}.quote`)
   const startOffset = readInteger(record.startOffset, `${path}.startOffset`, { min: 0 })
   const endOffset = readInteger(record.endOffset, `${path}.endOffset`, { min: 1 })
   if (endOffset <= startOffset || endOffset > source.charLength) {
-    failSchema('invalid_offset', path, '字符区间超出来源边界')
+    failSchema('invalid_offset', path, new SfForwardedCopy("/source_5c420b6f1b6cb66fab27df0a",'字符区间超出来源边界'))
   }
   if (endOffset - startOffset !== quote.length) {
-    failSchema('invalid_offset', path, '字符区间长度与逐字引文不一致')
+    failSchema('invalid_offset', path, new SfForwardedCopy("/source_0347e6fa44bf304f87e17431",'字符区间长度与逐字引文不一致'))
   }
   return { sourceId, sourceHash, quote, startOffset, endOffset }
 }
@@ -552,7 +553,7 @@ function parseIssue(
   const subtype = readEnum(record.subtype, LONG_CONSISTENCY_SUBTYPES_V1, `${path}.subtype`)
   const category = readEnum(record.category, LONG_CONSISTENCY_CATEGORIES_V1, `${path}.category`)
   if (category !== getLongConsistencyTaxonomyEntryV1(subtype).category) {
-    failSchema('taxonomy_mismatch', `${path}.category`, '顶层类别必须由子型映射得出')
+    failSchema('taxonomy_mismatch', `${path}.category`, new SfForwardedCopy("/source_9d07df9eddfcf05b85d4e44b",'顶层类别必须由子型映射得出'))
   }
   const intentClassification = readEnum(
     record.intentClassification,
@@ -562,7 +563,7 @@ function parseIssue(
   const disposition = readEnum(record.disposition, ['hard-conflict', 'advisory'], `${path}.disposition`)
   const expectedDisposition = intentClassification === 'unintentional' ? 'hard-conflict' : 'advisory'
   if (disposition !== expectedDisposition) {
-    failSchema('intent_escalation', `${path}.disposition`, 'intentional/ambiguous 不得升级为 hard conflict')
+    failSchema('intent_escalation', `${path}.disposition`, new SfForwardedCopy("/source_89012da749a87d1425157054",'intentional/ambiguous 不得升级为 hard conflict'))
   }
   const pairRecord = readRecord(record.pair, `${path}.pair`)
   const pairKeys = ['fact', 'contradiction'] as const
@@ -573,7 +574,7 @@ function parseIssue(
     fact.sourceId === contradiction.sourceId
     && fact.startOffset === contradiction.startOffset
     && fact.endOffset === contradiction.endOffset
-  ) failSchema('duplicate_evidence', `${path}.pair`, '事实与矛盾证据不得是同一文本区间')
+  ) failSchema('duplicate_evidence', `${path}.pair`, new SfForwardedCopy("/source_b3ef4345dd0bcf342362ee53",'事实与矛盾证据不得是同一文本区间'))
   return {
     id: readString(record.id, `${path}.id`, { max: 160 }),
     category,
@@ -609,7 +610,7 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
   ] as const
   const allowedKeys = [...requiredKeys, 'judgeRepair'] as const
   assertExactKeys(record, allowedKeys, requiredKeys, 'artifact')
-  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'artifact.schemaVersion', '仅支持版本 1')
+  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'artifact.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.artifactType !== LONG_CONSISTENCY_ARTIFACT_TYPE_V1) {
     failSchema('invalid_value', 'artifact.artifactType', `必须是 ${LONG_CONSISTENCY_ARTIFACT_TYPE_V1}`)
   }
@@ -618,10 +619,10 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
   const benchmarkKeys = ['version', 'taxonomyVersion', 'judgePromptVersion'] as const
   assertExactKeys(benchmark, benchmarkKeys, benchmarkKeys, 'artifact.benchmark')
   if (benchmark.version !== LONG_CONSISTENCY_BENCHMARK_VERSION_V1) {
-    failSchema('unsupported_version', 'artifact.benchmark.version', '仅支持 H4 evidence v1')
+    failSchema('unsupported_version', 'artifact.benchmark.version', new SfForwardedCopy("/source_5ca258a1a908d31ae4e2b296",'仅支持 H4 evidence v1'))
   }
   if (benchmark.taxonomyVersion !== LONG_CONSISTENCY_TAXONOMY_VERSION_V1) {
-    failSchema('unsupported_version', 'artifact.benchmark.taxonomyVersion', '仅支持 ConStory 19 v1')
+    failSchema('unsupported_version', 'artifact.benchmark.taxonomyVersion', new SfForwardedCopy("/source_e05d64589d0c138805f96950",'仅支持 ConStory 19 v1'))
   }
   const judgePromptVersion = readEnum(
     benchmark.judgePromptVersion,
@@ -630,10 +631,10 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
   )
   const hasJudgeRepair = Object.prototype.hasOwnProperty.call(record, 'judgeRepair')
   if (longConsistencyJudgeSupportsRepairV1(judgePromptVersion) && !hasJudgeRepair) {
-    failSchema('missing_field', 'artifact.judgeRepair', '支持纠错协议的 judge 必须显式绑定纠错状态')
+    failSchema('missing_field', 'artifact.judgeRepair', new SfForwardedCopy("/source_66ae452248ee2b5bd866ed0c",'支持纠错协议的 judge 必须显式绑定纠错状态'))
   }
   if (!longConsistencyJudgeSupportsRepairV1(judgePromptVersion) && hasJudgeRepair) {
-    failSchema('binding_mismatch', 'artifact.judgeRepair', '旧 judge 版本不得携带纠错状态')
+    failSchema('binding_mismatch', 'artifact.judgeRepair', new SfForwardedCopy("/source_2b12a8d9192a0a4229c466f6",'旧 judge 版本不得携带纠错状态'))
   }
   const judgeRepair = hasJudgeRepair
     ? parseLongConsistencyJudgeRepairV1(record.judgeRepair, 'artifact.judgeRepair')
@@ -646,7 +647,7 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
     protocol.normalizationVersion !== 'chapter-text-v1'
     || protocol.offsetUnit !== 'utf-16-code-unit'
     || protocol.endOffset !== 'exclusive'
-  ) failSchema('unsupported_version', 'artifact.evidenceProtocol', '仅支持 chapter-text-v1 UTF-16 半开区间')
+  ) failSchema('unsupported_version', 'artifact.evidenceProtocol', new SfForwardedCopy("/source_a2bef23fb2e7268d04d872d5",'仅支持 chapter-text-v1 UTF-16 半开区间'))
 
   const fixture = readRecord(record.fixture, 'artifact.fixture')
   const fixtureKeys = ['id', 'split', 'task', 'inputHash', 'labelHash'] as const
@@ -671,15 +672,15 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
   const generator = parseModelBinding(execution.generator, 'artifact.execution.generator')
   const verifier = parseModelBinding(execution.verifier, 'artifact.execution.verifier')
   if (verifier.promptVersion !== judgePromptVersion) {
-    failSchema('binding_mismatch', 'artifact.execution.verifier.promptVersion', '与 benchmark judge prompt 不一致')
+    failSchema('binding_mismatch', 'artifact.execution.verifier.promptVersion', new SfForwardedCopy("/source_60d9b383fafe2815d67bd112",'与 benchmark judge prompt 不一致'))
   }
   const separated = readBoolean(execution.modelIdentitySeparated, 'artifact.execution.modelIdentitySeparated')
   if (separated !== modelIdentitySeparated(generator, verifier)) {
-    failSchema('binding_mismatch', 'artifact.execution.modelIdentitySeparated', '与 generator/verifier 身份不一致')
+    failSchema('binding_mismatch', 'artifact.execution.modelIdentitySeparated', new SfForwardedCopy("/source_466011c16ace8385dda85356",'与 generator/verifier 身份不一致'))
   }
 
   const rawSources = readArray(record.sources, 'artifact.sources')
-  if (!rawSources.length) failSchema('invalid_sources', 'artifact.sources', '不得为空')
+  if (!rawSources.length) failSchema('invalid_sources', 'artifact.sources', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   const sources = rawSources.map((value, index): LongConsistencyReportSourceV1 => {
     const path = `artifact.sources[${index}]`
     const source = readRecord(value, path)
@@ -735,17 +736,17 @@ export function parseLongConsistencyEvalArtifactV1(value: unknown): LongConsiste
     ambiguousCount: readInteger(metrics.ambiguousCount, 'artifact.metrics.ambiguousCount', { min: 0 }),
   }
   if (JSON.stringify(parsedMetrics) !== JSON.stringify(metricsForIssues(issues))) {
-    failSchema('metric_mismatch', 'artifact.metrics', '必须由已验证问题列表计算')
+    failSchema('metric_mismatch', 'artifact.metrics', new SfForwardedCopy("/source_fe11863f4a4e936a34e4f71c",'必须由已验证问题列表计算'))
   }
 
   const traceHashes = readArray(record.traceHashes, 'artifact.traceHashes')
     .map((hash, index) => readHash(hash, `artifact.traceHashes[${index}]`))
-  if (!traceHashes.length) failSchema('invalid_value', 'artifact.traceHashes', '不得为空')
+  if (!traceHashes.length) failSchema('invalid_value', 'artifact.traceHashes', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(traceHashes, 'artifact.traceHashes')
   const createdAt = readString(record.createdAt, 'artifact.createdAt', { max: 40 })
   const parsedCreatedAt = Date.parse(createdAt)
   if (!Number.isFinite(parsedCreatedAt) || new Date(parsedCreatedAt).toISOString() !== createdAt) {
-    failSchema('invalid_value', 'artifact.createdAt', '必须是规范 ISO 时间')
+    failSchema('invalid_value', 'artifact.createdAt', new SfForwardedCopy("/source_2d718b1d4d67de1cea5ef2bf",'必须是规范 ISO 时间'))
   }
 
   return {
@@ -795,7 +796,7 @@ export async function createLongConsistencyEvalArtifactV1(
     'verifier.promptVersion',
   )
   if (!longConsistencyJudgeSupportsRepairV1(judgePromptVersion) && input.judgeRepair != null) {
-    failSchema('binding_mismatch', 'judgeRepair', '只有支持纠错协议的 judge 版本可绑定纠错状态')
+    failSchema('binding_mismatch', 'judgeRepair', new SfForwardedCopy("/source_982ea34cfb527c88be33407c",'只有支持纠错协议的 judge 版本可绑定纠错状态'))
   }
   const judgeRepair = longConsistencyJudgeSupportsRepairV1(judgePromptVersion)
     ? parseLongConsistencyJudgeRepairV1(input.judgeRepair ?? null, 'judgeRepair')
@@ -855,7 +856,7 @@ export async function runLongConsistencySemanticAuditV1(
     'verifier.promptVersion',
   )
   if (!longConsistencyJudgeSupportsRepairV1(judgePromptVersion) && input.judgeRepair != null) {
-    failSchema('binding_mismatch', 'judgeRepair', '只有支持纠错协议的 judge 版本可绑定纠错状态')
+    failSchema('binding_mismatch', 'judgeRepair', new SfForwardedCopy("/source_982ea34cfb527c88be33407c",'只有支持纠错协议的 judge 版本可绑定纠错状态'))
   }
   const judgeRepair = longConsistencyJudgeSupportsRepairV1(judgePromptVersion)
     ? parseLongConsistencyJudgeRepairV1(input.judgeRepair ?? null, 'judgeRepair')
@@ -866,7 +867,7 @@ export async function runLongConsistencySemanticAuditV1(
   const response = await call(messages)
   const measuredDurationMs = Math.round(performance.now() - startedAt)
   if (typeof response.output !== 'string') {
-    failSchema('invalid_type', 'judgeResponse', 'verifier 必须返回字符串')
+    failSchema('invalid_type', 'judgeResponse', new SfForwardedCopy("/source_9d5879a84585a265ca105b0d",'verifier 必须返回字符串'))
   }
   return await createLongConsistencyEvalArtifactV1({
     ...artifactInput,
@@ -940,7 +941,7 @@ export async function exportLongConsistencyEvalArtifactV1(
 ): Promise<string> {
   const artifact = parseLongConsistencyEvalArtifactV1(value)
   if (!await verifyLongConsistencyEvalArtifactV1(artifact, options)) {
-    failSchema('integrity_mismatch', 'artifact', '完整性或逐字证据校验失败')
+    failSchema('integrity_mismatch', 'artifact', new SfForwardedCopy("/source_2a1b81454497fb7605085b4a",'完整性或逐字证据校验失败'))
   }
   return JSON.stringify(artifact, null, 2)
 }
@@ -953,11 +954,11 @@ export async function importLongConsistencyEvalArtifactV1(
   try {
     value = JSON.parse(raw)
   } catch {
-    failSchema('invalid_json', 'artifact', '不是有效 JSON')
+    failSchema('invalid_json', 'artifact', new SfForwardedCopy("/source_adfb4a647ffb140fafbec359",'不是有效 JSON'))
   }
   const artifact = parseLongConsistencyEvalArtifactV1(value)
   if (!await verifyLongConsistencyEvalArtifactV1(artifact, options)) {
-    failSchema('integrity_mismatch', 'artifact', '完整性或逐字证据校验失败')
+    failSchema('integrity_mismatch', 'artifact', new SfForwardedCopy("/source_2a1b81454497fb7605085b4a",'完整性或逐字证据校验失败'))
   }
   return artifact
 }

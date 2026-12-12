@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ContextMaterialAllocationV2, ExplicitAuthorConsumptionConstraintsV2, ModelCapacityFactsV2 } from '../types/agent-run'
 import { projectModelCapacityFactsV2 } from './model-capacity'
@@ -361,7 +362,7 @@ export async function chatWithImagesV1(
   const resolved = frozenResolution ?? resolveRequestConfig(config, meta)
   warnRouteFallback(resolved, meta)
   config = await prepareModelCapacityV1(resolved.config)
-  if (config.provider === 'codex') throw new CodexRequestError('Codex 本机连接目前只支持文本；图片审查请选择支持图片的 API 提供商。')
+  if (config.provider === 'codex') throw new CodexRequestError(new SfForwardedCopy("/source_c9b91c0006d7f968c326b088",'Codex 本机连接目前只支持文本；图片审查请选择支持图片的 API 提供商。'))
   const imageTokenReserve = parsedImages.reduce((sum, image) => sum + (image.detail === 'high' ? 1_200 : 300), 0)
   const trimmed = completeRequestContext(messages, config, estimateChatRequestOptionsTokens(options) + imageTokenReserve)
 
@@ -600,12 +601,12 @@ export async function chat(
 
 
   if (config.provider === 'codex') {
-    if (options?.tools?.length) throw new CodexRequestError('Codex 连接不支持原生 tool_calls；请使用 StoryForge 文本 Agent 协议。')
+    if (options?.tools?.length) throw new CodexRequestError(new SfForwardedCopy("/source_e6e58a901c665ec199b9d2bf",'Codex 连接不支持原生 tool_calls；请使用 StoryForge 文本 Agent 协议。'))
     let text = ''
     for await (const delta of loggedCodex(trimmed.messages, config, resolved.taskKind, meta, signal, result, options?.jsonSchema?.schema, options?.responseFormat, options?.capacityPolicy)) text += delta
     if (options?.responseFormat === 'json_object') {
       try { const value: unknown = JSON.parse(text); if (!value || typeof value !== 'object' || Array.isArray(value)) throw new SfProjectCopyError("/source_7794b1ff44c101179a0af48f", 'not object') }
-      catch { throw new CodexRequestError('Codex 没有返回有效 JSON 对象；保留请求记录，未自动重发。') }
+      catch { throw new CodexRequestError(new SfForwardedCopy("/source_30be41f6e85925bb171ce44b",'Codex 没有返回有效 JSON 对象；保留请求记录，未自动重发。')) }
     }
     return text
   }
@@ -689,7 +690,7 @@ async function* loggedCodex(
   meta?: AICallMeta, signal?: AbortSignal, result?: ChatResult, schema?: Record<string, unknown>, responseFormat?: 'json_object', capacityPolicy?: 'reference-service', preparedRequestV2?: NativePreparedRequestV2Handle,
 ): AsyncGenerator<string> {
   assertGenerationAvailable()
-  if (meta?.category?.startsWith('eval.')) throw new CodexRequestError('Codex 订阅暂不支持当前带 API 金额统计的模型评测；请显式选择 API 评测预设。')
+  if (meta?.category?.startsWith('eval.')) throw new CodexRequestError(new SfForwardedCopy("/source_68ddf113f145401470d3347b",'Codex 订阅暂不支持当前带 API 金额统计的模型评测；请显式选择 API 评测预设。'))
   const startedAt = Date.now()
   const receipt = result ?? {}
   let refusedBeforeDispatch = false
@@ -704,7 +705,7 @@ async function* loggedCodex(
       throw error
     }
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new CodexRequestError(error instanceof Error ? error.message : 'Codex 连接失败')
+    throw new CodexRequestError(error instanceof Error ? error.message : new SfForwardedCopy("/source_854e186e3ebdc926bdee48a7",'Codex 连接失败'))
   } finally {
     if (!refusedBeforeDispatch && receipt.usage) void recordUsage(usageEntry(meta, config, taskKind, receipt.usage))
   }

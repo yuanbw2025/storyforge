@@ -1,10 +1,11 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { CONTEXT_SOURCES } from '../registry/context-sources'
 import type { OpenAuthorWorldQueryInputV1, WorldQueryAccessV1, WorldQueryProviderProtocolV1, WorldQueryV1 } from '../types/world-query'
 import { worldQueryFailV1 } from './world-query-contract'
 
 function protocol() {
   return CONTEXT_SOURCES.find(source => source.key === 'worldRelease')?.resources?.worldQuery
-    ?? worldQueryFailV1('unsupported', '当前注册来源不支持叙事查询')
+    ?? worldQueryFailV1('unsupported', new SfForwardedCopy("/source_d908b1bc046dc0faf1175347",'当前注册来源不支持叙事查询'))
 }
 
 /** World author UI only. Product controllers obtain a narrowed capability

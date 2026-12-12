@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -422,7 +423,7 @@ async function resolveConfiguredAgnesImage(input:ConfiguredAgnesImageInput,image
   if (input.requirement.mediaClass !== 'image') fail(new SfProjectCopyText("/source_d33e2e1ce495f9dfb1bbc32e",'Agnes 图片 capability 只能绑定 image requirement'))
   const config = configuredAgnesConfig(input.config)
   const readiness = inspectConfiguredAgnesImageCapabilityV1({ projectId: input.projectId, config })
-  if (!readiness.ready) fail(readiness.issue || 'Agnes 图片能力未就绪')
+  if (!readiness.ready) fail(readiness.issue || new SfForwardedCopy("/source_f5d9c219b89ba663862ded5c",'Agnes 图片能力未就绪'))
   const adapterId = image25?'agnes.image-2.5-flash.v1' as const:'agnes.image-2.1-flash.v1' as const
   const model=image25?'agnes-image-2.5-flash' as const:'agnes-image-2.1-flash' as const
   const version=image25?2 as const:1 as const

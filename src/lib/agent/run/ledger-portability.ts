@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -47,7 +48,7 @@ function parsePayload(row: ExportRow): Record<string, any> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) fail(new SfProjectCopyText("/source_25a7b198d15c608c6bad84a9",'事件 payloadJson 必须是对象'))
     return value
   } catch (error) {
-    fail(error instanceof Error ? error.message : '事件 payloadJson 无法解析')
+    fail(error instanceof Error ? error.message : new SfForwardedCopy("/source_71cce309b8722f05f8c7bc40",'事件 payloadJson 无法解析'))
   }
 }
 

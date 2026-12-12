@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ADVENTURE_V2_CORE_CAPABILITIES } from '../types'
@@ -248,36 +249,36 @@ function parseAdventureContentV1(value: string | AdventureContentV1 | Record<str
   const row = record(source, new SfProjectCopyText("/source_ab10091f0fdf75d2dd504731",'冒险内容'))
   if (row.version !== 1 || row.playerKey !== 'player') fail(new SfProjectCopyText("/source_3f5b9f1e26485ed8faf73612",'内容版本或玩家 key 无效'))
   const playerIdentity = row.playerIdentity == null ? null : (() => {
-    const identity = record(row.playerIdentity, '玩家身份')
+    const identity = record(row.playerIdentity, new SfForwardedCopy("/source_7ce2ec01d363c98f273345ac",'玩家身份'))
     return {
       name: text(identity.name, new SfProjectCopyText("/source_8917759d4d0f8547139717f8",'玩家姓名'), 240),
       description: text(identity.description, new SfProjectCopyText("/source_ef0ee4ed7010175e9d8140af",'玩家身份说明'), 4_000),
     }
   })()
   const locations = (Array.isArray(row.locations) ? row.locations : fail(new SfProjectCopyText("/source_c4044d8f969d722ddb914191",'地点必须是数组'))).map(raw => {
-    const item = record(raw, '地点'); return { key: key(item.key, new SfProjectCopyText("/source_6251d98e9e41bf094ca99e92",'地点 key')), title: text(item.title, new SfProjectCopyText("/source_9b157fe4657687a77da679d6",'地点标题'), 240), description: text(item.description, new SfProjectCopyText("/source_347be32af388a11fa82fa6c6",'地点说明'), 8_000), tags: strings(item.tags, new SfProjectCopyText("/source_312a135ef39a133de8023e0d",'地点标签')) }
+    const item = record(raw, new SfForwardedCopy("/source_55b8aaed71d132f626a13a11",'地点')); return { key: key(item.key, new SfProjectCopyText("/source_6251d98e9e41bf094ca99e92",'地点 key')), title: text(item.title, new SfProjectCopyText("/source_9b157fe4657687a77da679d6",'地点标题'), 240), description: text(item.description, new SfProjectCopyText("/source_347be32af388a11fa82fa6c6",'地点说明'), 8_000), tags: strings(item.tags, new SfProjectCopyText("/source_312a135ef39a133de8023e0d",'地点标签')) }
   })
   const objects = (Array.isArray(row.objects) ? row.objects : fail(new SfProjectCopyText("/source_37d40219d28a12df910a794d",'交互物必须是数组'))).map(raw => {
     const item = record(raw, new SfProjectCopyText("/source_30a2bfa66a88453731378208",'交互物')); return { key: key(item.key, new SfProjectCopyText("/source_7edf8d2b4a378fc6a4aedd06",'交互物 key')), locationKey: key(item.locationKey, new SfProjectCopyText("/source_c35d897b6dc9217c8999f766",'交互物地点 key')), title: text(item.title, new SfProjectCopyText("/source_f05dcec3d804631007bd1aa3",'交互物标题'), 240), description: text(item.description, new SfProjectCopyText("/source_eac29384292fd8dbdeaf3702",'交互物说明'), 8_000), tags: strings(item.tags, new SfProjectCopyText("/source_28ffa93c22aaca52c95c2d51",'交互物标签')) }
   })
   const items = (Array.isArray(row.items) ? row.items : fail(new SfProjectCopyText("/source_d8f2f9ed3a6aa966e247680f",'物品必须是数组'))).map(raw => {
-    const item = record(raw, '物品'); if (typeof item.stackable !== 'boolean' || typeof item.consumable !== 'boolean') fail(new SfProjectCopyText("/source_119cb6c58500bbef66239b01",'物品布尔字段无效'))
+    const item = record(raw, new SfForwardedCopy("/source_ab42f07de8c8c114c5faf0ea",'物品')); if (typeof item.stackable !== 'boolean' || typeof item.consumable !== 'boolean') fail(new SfProjectCopyText("/source_119cb6c58500bbef66239b01",'物品布尔字段无效'))
     return { key: key(item.key, new SfProjectCopyText("/source_14d2e6eeb733aa21d107cad3",'物品 key')), title: text(item.title, new SfProjectCopyText("/source_1472ef85d21f6bf79e6761c2",'物品标题'), 240), description: text(item.description, new SfProjectCopyText("/source_b4211f9eff20af917e6d4a9b",'物品说明'), 8_000), tags: strings(item.tags, new SfProjectCopyText("/source_5df30a73af25ecc4857a5d19",'物品标签')), stackable: item.stackable, consumable: item.consumable }
   })
   const abilities = (Array.isArray(row.abilities) ? row.abilities : fail(new SfProjectCopyText("/source_91d72c7caf597495d9eef4a6",'能力必须是数组'))).map(raw => {
-    const item = record(raw, '能力'); const minimum = finite(item.minimum, new SfProjectCopyText("/source_74addc365bd821b166722846",'能力下限'), -1_000_000, 1_000_000); const maximum = finite(item.maximum, new SfProjectCopyText("/source_836a687adb3637cf5b80ff8f",'能力上限'), minimum, 1_000_000)
+    const item = record(raw, new SfForwardedCopy("/source_e17b900728b82b05f55d3b41",'能力')); const minimum = finite(item.minimum, new SfProjectCopyText("/source_74addc365bd821b166722846",'能力下限'), -1_000_000, 1_000_000); const maximum = finite(item.maximum, new SfProjectCopyText("/source_836a687adb3637cf5b80ff8f",'能力上限'), minimum, 1_000_000)
     return { key: key(item.key, new SfProjectCopyText("/source_2e5e6bcf0a39af2acc388af7",'能力 key')), title: text(item.title, new SfProjectCopyText("/source_59b4b87f9d2d4a146a883135",'能力标题'), 240), description: text(item.description, new SfProjectCopyText("/source_68d67ce74e5c99806ae06bf6",'能力说明'), 8_000), initial: finite(item.initial, new SfProjectCopyText("/source_37fb3105ad0869b8386abeb2",'能力初值'), minimum, maximum), minimum, maximum }
   })
   const conditions = (Array.isArray(row.conditions) ? row.conditions : fail(new SfProjectCopyText("/source_b26ba549cf1a54655391720a",'状态必须是数组'))).map(raw => {
-    const item = record(raw, '状态'); return { key: key(item.key, new SfProjectCopyText("/source_036ae70a9fd0333bc926555b",'状态 key')), title: text(item.title, new SfProjectCopyText("/source_ff64fe6e86e767f8070df15d",'状态标题'), 240), description: text(item.description, new SfProjectCopyText("/source_bcf16aa5e986981739f5a0ce",'状态说明'), 8_000) }
+    const item = record(raw, new SfForwardedCopy("/source_e0a17c9963046f3ca48d2f61",'状态')); return { key: key(item.key, new SfProjectCopyText("/source_036ae70a9fd0333bc926555b",'状态 key')), title: text(item.title, new SfProjectCopyText("/source_ff64fe6e86e767f8070df15d",'状态标题'), 240), description: text(item.description, new SfProjectCopyText("/source_bcf16aa5e986981739f5a0ce",'状态说明'), 8_000) }
   })
   const resources = (Array.isArray(row.resources) ? row.resources : fail(new SfProjectCopyText("/source_421a200dce330b3e6838c160",'资源必须是数组'))).map(raw => {
-    const item = record(raw, '资源'); const minimum = finite(item.minimum, new SfProjectCopyText("/source_371385bf30c02d4ef0968a0c",'资源下限'), -1_000_000, 1_000_000); const maximum = finite(item.maximum, new SfProjectCopyText("/source_89d419958e1122b9b505d224",'资源上限'), minimum, 1_000_000)
+    const item = record(raw, new SfForwardedCopy("/source_daa6d02a55bc3de909f27179",'资源')); const minimum = finite(item.minimum, new SfProjectCopyText("/source_371385bf30c02d4ef0968a0c",'资源下限'), -1_000_000, 1_000_000); const maximum = finite(item.maximum, new SfProjectCopyText("/source_89d419958e1122b9b505d224",'资源上限'), minimum, 1_000_000)
     return { key: key(item.key, new SfProjectCopyText("/source_b45076babc2aa3989ce1e89e",'资源 key')), title: text(item.title, new SfProjectCopyText("/source_bcc2c7464e13d8528a24a973",'资源标题'), 240), initial: finite(item.initial, new SfProjectCopyText("/source_62f3a0813fe3c982933d7593",'资源初值'), minimum, maximum), minimum, maximum }
   })
   const actions = (Array.isArray(row.actions) ? row.actions : fail(new SfProjectCopyText("/source_9573f09aef809b9db1862f32",'行动必须是数组'))).map(action)
   const quests = (Array.isArray(row.quests) ? row.quests : fail(new SfProjectCopyText("/source_7fe42c7a9351ad6cd205b749",'任务必须是数组'))).map(raw => {
-    const item = record(raw, '任务')
+    const item = record(raw, new SfForwardedCopy("/source_f63fecd6a525b4704b917704",'任务'))
     const objectives = (Array.isArray(item.objectives) ? item.objectives : fail(new SfProjectCopyText("/source_88cd4d767c2a13b164b661f6",'任务目标必须是数组'))).map(rawObjective => {
       const objective = record(rawObjective, new SfProjectCopyText("/source_f617beed33b049918b00a621",'任务目标')); if (typeof objective.optional !== 'boolean') fail(new SfProjectCopyText("/source_a1c75710e053993c25ac0a2b",'任务目标 optional 无效'))
       return { key: key(objective.key, new SfProjectCopyText("/source_8ac2e54111e001be02d9e674",'目标 key')), title: text(objective.title, new SfProjectCopyText("/source_4e7a57dc8efa94b10ef4cd1d",'目标标题'), 500), optional: objective.optional, alternativeActionKeys: strings(objective.alternativeActionKeys, new SfProjectCopyText("/source_041fe1f32f5372a3cdce411f",'目标替代行动')) }

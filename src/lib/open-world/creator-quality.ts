@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
@@ -1796,7 +1797,7 @@ export async function recordTextOpenWorldCreatorCalibrationV1(input: {
   })
   assertTextOpenWorldProductionNewWorkV1(authority.production, authority.briefRow, '新增制作质量验收')
   const state = await calibrationReadiness(authority, !input.reuseReceiptHash)
-  if (!input.reuseReceiptHash && !state.readiness.ready) fail(state.readiness.issue ?? '独立校准尚未就绪')
+  if (!input.reuseReceiptHash && !state.readiness.ready) fail(state.readiness.issue ?? new SfForwardedCopy("/source_c337cfa1b11c65717b30a462",'独立校准尚未就绪'))
   const { mainline, significant, regions, quests, director, scenes, contentBudget, semanticReview } = calibrationArtifacts(authority)
   const context: TextOpenWorldCreatorCalibrationReviewContextV1 = buildTextOpenWorldCreatorCalibrationContextV1({
     buildPackageHash: authority.build.packageHash, mainline, significant, regions, quests, director, scenes, contentBudget,

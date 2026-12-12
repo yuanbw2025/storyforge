@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {validateChatSceneTransitionV1, requireChatSceneTransitionV1, applyChatSceneTransitionV1, validateChatSceneTransitionCheckV1} from './narrative-scene-transition'
@@ -429,7 +430,7 @@ export function chatNarrativeActionReviewPassedV1(review: ChatNarrativeActionRev
  * reducer remains available only for exact replay of historical events. */
 export function applyReviewedChatNarrativeActionV1(state: CharacterInteractionRuntimeState, input: Parameters<typeof applyChatNarrativeActionV1>[1] & {review: unknown; actionChoiceVersion?: unknown}) {
   const allowance = chatReviewedActionAllowanceV1(input.actionChoiceVersion)
-  if (state.remainingDirectorBudget < allowance) fail(allowance === 3 ? '角色行动选择、表达与审查预算不足' : '角色行动与审查预算不足')
+  if (state.remainingDirectorBudget < allowance) fail(allowance === 3 ? new SfForwardedCopy("/source_2661df3f246c65c4bc806f6d",'角色行动选择、表达与审查预算不足') : new SfForwardedCopy("/source_f7fee0e172a80a1d77c4e6af",'角色行动与审查预算不足'))
   const result = previewChatNarrativeActionV1(state, input)
   const review = parseChatNarrativeActionReviewV1(input.review, parseChatNarrativeActionV1(input.action))
   if (!chatNarrativeActionReviewPassedV1(review)) fail(new SfProjectCopyText("/source_2e6ce8baffbbe17e25414f3f",'行动语义审查未通过，表达与后果均未提交'))

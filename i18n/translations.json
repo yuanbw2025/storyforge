@@ -850501,6 +850501,36 @@
       "Unterstützt",
       "Sostiene",
       "Respalda"
+    ],
+    [
+      "domain:project-source",
+      "/source_c8ca1b7f79c8b5b8bd5f5053",
+      "作者目标",
+      "Author goal",
+      "Objectif de l’auteur",
+      "Ziel des Autors",
+      "Obiettivo dell’autore",
+      "Objetivo del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_131a8cbc72bdbe2fb8f062f2",
+      "剧情线",
+      "Story thread",
+      "Fil narratif",
+      "Handlungsstrang",
+      "Filo narrativo",
+      "Hilo narrativo"
+    ],
+    [
+      "domain:project-source",
+      "/source_dcb226c8f04b1d2f81a16fff",
+      "资源",
+      "Resource",
+      "Ressource",
+      "Ressource",
+      "Risorsa",
+      "Recurso"
     ]
   ]
 }

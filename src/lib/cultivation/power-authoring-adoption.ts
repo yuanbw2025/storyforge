@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
@@ -120,7 +121,7 @@ export function powerRemovalImpactHashV1(baseline: PowerAuthoringBaselineV1, rem
  * acknowledgement. With an owner, formal writes and the Run receipt share its
  * already active native transaction, including rollback of all lifecycle effects. */
 export async function adoptPowerAuthoringInTransactionV1(untrusted: AdoptPowerAuthoringInputV1, owner?: { transaction: Transaction }): Promise<AdoptResult> {
-  exact(untrusted, ['target', 'powerAuthoring', 'data', 'mode'], '采纳')
+  exact(untrusted, ['target', 'powerAuthoring', 'data', 'mode'], new SfForwardedCopy("/source_0560781d17d839464789ae80",'采纳'))
   exact(untrusted.powerAuthoring, ['scope', 'edit', 'recordHash', 'referenceHash', 'allocatedStageIds', 'confirmedRemovalHash'], new SfProjectCopyText("/source_c05af55a581e063d6d6a857e",'力量确认'))
   const input = structuredClone(untrusted), intent = input.powerAuthoring
   if (input.mode !== 'replace' || input.target !== intent.edit?.table) fail(new SfProjectCopyText("/source_e4bc76c7c972612c54f92cfb",'仅允许原记录定点 replace'))

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {assertChatInquiryRespondentReferenceV1} from './inquiry-settlement'
@@ -176,7 +177,7 @@ function validateSituation(value: unknown, boundary: ChatNarrativeBoundaryV1, in
   const beliefs = list(situation.beliefs, new SfProjectCopyText("/source_c80addd06e507da47f2aac98",'角色猜测'), 64).map(item => row(item, 'beliefKey,actorKey,text,evidenceFactKeys,updatedSequence', new SfProjectCopyText("/source_c80addd06e507da47f2aac98",'角色猜测')))
   unique(beliefs, 'beliefKey', new SfProjectCopyText("/source_c621139ab7c0c8b6333785b4",'猜测标识'))
   for (const belief of beliefs) { actor(belief, '角色猜测'); text(belief.text, new SfProjectCopyText("/source_d945ba1f41bc37e2cf2064f6",'猜测')); sequence(belief.updatedSequence, initial, new SfProjectCopyText("/source_145d0d322c386c41a3940961",'猜测事件')) }
-  const threads = list(situation.threads, '剧情线', initial ? 64 : CHAT_HISTORY_CAPACITY_V1.threads).map(item => row(item, 'threadKey,title,question,audienceKeys,participantKeys,evidenceFactKeys,closureSignals,status,updatedSequence', '剧情线'))
+  const threads = list(situation.threads, new SfForwardedCopy("/source_131a8cbc72bdbe2fb8f062f2",'剧情线'), initial ? 64 : CHAT_HISTORY_CAPACITY_V1.threads).map(item => row(item, 'threadKey,title,question,audienceKeys,participantKeys,evidenceFactKeys,closureSignals,status,updatedSequence', new SfForwardedCopy("/source_131a8cbc72bdbe2fb8f062f2",'剧情线')))
   unique(threads, 'threadKey', new SfProjectCopyText("/source_e80e406def498601e5f932e6",'剧情线标识'))
   for (const thread of threads) {
     text(thread.title, new SfProjectCopyText("/source_bc75d5e93f90234bec321943",'剧情线标题'), 1000); text(thread.question, new SfProjectCopyText("/source_d0b690815bb48671c454d5fd",'未解决问题'))

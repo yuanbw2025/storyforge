@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -100,7 +101,7 @@ export function settleTtrpgOpenSituationCycleActionV1(input: { state: ProductRun
     const progress = evaluateTtrpgSituationProgressV1({ template, instance, predicateContext: context })
     const maintained = evaluateTtrpgSituationMaintenanceV1({ template, instance: { ...instance, satisfiedObstacleKeys: progress.satisfiedObstacleKeys }, predicateContext: context,
       worldTurn: run.worldTime.worldTurn, resolvedAtSequence: input.sequence, activeInstances: run.situations.active, queuedTemplateKeys: [], templateContext: ttrpgOpenSituationCatalogV1(content.campaign, run).validationView })
-    const next = parseTtrpgOpenSituationRuntimeStateV1({ ...maintained.instance, queuePosition: null }, 'maintained actual situation')
+    const next = parseTtrpgOpenSituationRuntimeStateV1({ ...maintained.instance, queuePosition: null }, new SfForwardedCopy4("/source_2fd421848d891c1c877b63d2",'maintained actual situation'))
     if (maintained.transition === 'unchanged') run.situations.active = run.situations.active.map(i => i.situationKey === instance.situationKey ? next : i)
     else {
       run.situations.active = run.situations.active.filter(i => i.situationKey !== instance.situationKey)

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -110,7 +111,7 @@ export async function readTextOpenWorldCreatorDerivedBuildAuthorityV1(input: {
     const { readTextOpenWorldCreatorStartPlanAuthorityV1 } = await import('./production-authority')
     const authority = await readTextOpenWorldCreatorStartPlanAuthorityV1({ scope, buildId: build.id })
     if (!authority.authority.valid || !authority.startCommand) {
-      fail(authority.authority.diagnostic ?? '后继制作缺少新的 Creator Start 权威')
+      fail(authority.authority.diagnostic ?? new SfForwardedCopy("/source_9631671c2be1f86331d10260",'后继制作缺少新的 Creator Start 权威'))
     }
     restartCommand = authority.startCommand
   }

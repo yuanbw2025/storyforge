@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
@@ -154,16 +155,16 @@ async function readState(scope: WorkspaceScope, runId: number) {
   if (!isWorldviewFieldRunV2(snapshot) || snapshot.run.workId !== scope.workId || snapshot.run.productRuntimeSessionId != null) throw new SfProjectCopyError("/source_0c0e099a0aa4a0623f138163", '不是原作品世界基座 V2 运行。')
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const payload = checkpoint?.resumePayload as { version?: string; portable?: false; stateRef?: WorldviewExactRefV2 } | undefined
-  assertWorldviewExactKeysV2(payload, ['version','portable','stateRef'], 'worldview checkpoint')
+  assertWorldviewExactKeysV2(payload, ['version','portable','stateRef'], new SfForwardedCopy("/source_6a67bdc91b847d3fca73dbdf",'worldview checkpoint'))
   if (payload.version !== 'worldview-field-checkpoint-v2' || payload.portable !== false || !payload.stateRef) throw new SfProjectCopyError("/source_226263ad1d4a64256cd2b468", '缺少世界基座 V2 检查点。')
   let state = JSON.parse(await exactText(snapshot, payload.stateRef)) as StateV2
-  assertWorldviewExactKeysV2(state, ['version','rootRef','planRef','frameRef','wireRef','roundRefs','pendingStateRef','callRef'], 'worldview state')
+  assertWorldviewExactKeysV2(state, ['version','rootRef','planRef','frameRef','wireRef','roundRefs','pendingStateRef','callRef'], new SfForwardedCopy("/source_b61aa6ac3488fb93ca3f08d5",'worldview state'))
   if (state.pendingStateRef) {
     const successor = JSON.parse(await exactText(snapshot, state.pendingStateRef)) as StateV2
     const successorPlan = JSON.parse(await exactText(snapshot, successor.planRef)) as WorldviewFieldPlanV2
     if (snapshot.contract.budget.allocation?.planHash === successorPlan.planHash) state = successor
   }
-  assertWorldviewExactKeysV2(state, ['version','rootRef','planRef','frameRef','wireRef','roundRefs','pendingStateRef','callRef'], 'worldview selected state')
+  assertWorldviewExactKeysV2(state, ['version','rootRef','planRef','frameRef','wireRef','roundRefs','pendingStateRef','callRef'], new SfForwardedCopy("/source_a073bbb14d888e53f36c6a37",'worldview selected state'))
   if (state.version !== 'worldview-field-state-v2' || !Array.isArray(state.roundRefs)) throw new SfProjectCopyError("/source_2cce02e4ad2504525663b5ce", '世界基座状态无效。')
   const root = JSON.parse(await exactText(snapshot, state.rootRef)) as WorldviewFieldRootV2
   assertWorldviewRootV2(root)
@@ -198,7 +199,7 @@ async function readState(scope: WorkspaceScope, runId: number) {
   for (const ref of state.roundRefs) {
     const round = JSON.parse(await exactText(snapshot, ref)) as WorldviewFieldRoundV2
     assertWorldviewExactKeysV2(round,['version','runId','rootHash','planHash','callId','rawRef','callRef','planRef','wireRef','frameRef','draftRef','resultHash','observation','structuredOutputEvidence',
-      ...(root.expansionPolicy ? ['expansionProofRef'] : [])],'worldview round')
+      ...(root.expansionPolicy ? ['expansionProofRef'] : [])],new SfForwardedCopy("/source_3eae92d408f8341808d6215b",'worldview round'))
     const {parseStructuredOutputRunEvidenceV1}=await import('../structured-output-pipeline')
     parseStructuredOutputRunEvidenceV1(round.structuredOutputEvidence)
     if (round.version !== 'worldview-field-round-v2' || round.runId !== runId || round.rootHash !== rootHash) throw new SfProjectCopyError("/source_2bf355579c53775c1d207109", '修订稿来自其他运行。')
@@ -223,7 +224,7 @@ async function readState(scope: WorkspaceScope, runId: number) {
 }
 async function proveRawEnvelopeV2(snapshot: AgentRunSnapshotV1, root: WorldviewFieldRootV2, ref: WorldviewExactRefV2, callId: string, planHash: string): Promise<RawV2> {
   const raw = JSON.parse(await exactText(snapshot, ref)) as RawV2
-  assertWorldviewExactKeysV2(raw, ['version','runId','generation','contractHash','rootHash','planHash','callId','frameHash','nativeRequest','response','rawTextHash'], 'worldview raw')
+  assertWorldviewExactKeysV2(raw, ['version','runId','generation','contractHash','rootHash','planHash','callId','frameHash','nativeRequest','response','rawTextHash'], new SfForwardedCopy("/source_47a32e6d6f41524efc02dd14",'worldview raw'))
   if (raw.version !== 'worldview-field-response-v2' || raw.runId !== snapshot.run.id || raw.rootHash !== root.rootHash
     || raw.callId !== callId || raw.planHash !== planHash || await sha256Text(raw.response.text) !== raw.rawTextHash
     || !snapshot.events.some(event => event.type === 'model.requested' && event.payload.bindingHash === callId
@@ -618,9 +619,9 @@ export async function restoreWorldviewFieldMasterV2(scope:WorkspaceScope,runId:n
   for(const event of rows) {
     const payload=JSON.parse(event.payload) as MasterCandidatePayload
     assertWorldviewExactKeysV2(payload,['version','taskId','agentId','skillId','label','contextSources','contextManifestHash','baseSnapshot','worldviewField',
-      'worldviewFieldOperation','workspaceScope','runId','runGeneration','runStepId','worldviewFieldV2','candidateHash'],'worldview candidate payload')
+      'worldviewFieldOperation','workspaceScope','runId','runGeneration','runStepId','worldviewFieldV2','candidateHash'],new SfForwardedCopy("/source_be9ae2291d97b23a54a0b5af",'worldview candidate payload'))
     const metadata=payload.worldviewFieldV2!
-    assertWorldviewExactKeysV2(metadata,['version','rootRef','draftRef','roundRefs','lengthPlan','lengthObservation','disposition','reason'],'worldview candidate metadata')
+    assertWorldviewExactKeysV2(metadata,['version','rootRef','draftRef','roundRefs','lengthPlan','lengthObservation','disposition','reason'],new SfForwardedCopy("/source_0028468814f145632ac77962",'worldview candidate metadata'))
     const {candidateHash,...withoutHash}=payload
     const parsed=readWorldviewCandidateV2(read.root,event.content)
     const observed=observeAuthorLengthV1({plan:read.root.lengthPlan,text:worldviewTargetTextV2(parsed.value),representation:'plain-text',candidateKind:'complete-replacement',
@@ -854,7 +855,7 @@ async function ensureActive(cursor:CursorV2):Promise<void> {
 
 function parseBaselineCapture(raw:string):WorldviewFieldCopilotSnapshot {
   const row=JSON.parse(raw) as Omit<WorldviewFieldCopilotSnapshot,'serialized'>
-  assertWorldviewExactKeysV2(row,['id','ragDocumentId','updatedAt','values','foundationState'],'worldview full baseline')
+  assertWorldviewExactKeysV2(row,['id','ragDocumentId','updatedAt','values','foundationState'],new SfForwardedCopy("/source_677dd519039a8c194146eb57",'worldview full baseline'))
   const body={id:row.id,ragDocumentId:row.ragDocumentId,updatedAt:row.updatedAt,values:row.values}
   return {...body,serialized:JSON.stringify(body),foundationState:row.foundationState}
 }
@@ -1040,7 +1041,7 @@ export async function readWorldviewReceivedContentV2(input: {
     version: string; runId: number; generation: number; contractHash: string; rootHash: string; planHash: string
     frameHash: string; callId: string; contextManifestHash: string; nativeRequest: RawV2['nativeRequest']
   }
-  assertWorldviewExactKeysV2(call, ['version', 'runId', 'generation', 'contractHash', 'rootHash', 'planHash', 'frameHash', 'callId', 'contextManifestHash', 'nativeRequest'], 'worldview public call')
+  assertWorldviewExactKeysV2(call, ['version', 'runId', 'generation', 'contractHash', 'rootHash', 'planHash', 'frameHash', 'callId', 'contextManifestHash', 'nativeRequest'], new SfForwardedCopy("/source_60116d516280ef2cdbffbe23",'worldview public call'))
   if (call.version !== 'worldview-field-call-v2' || call.runId !== input.runId || call.rootHash !== read.root.rootHash
     || call.planHash !== read.plan.planHash || call.frameHash !== read.plan.frameHash
     || call.callId !== await hashCanonicalValue({ runId: input.runId, generation: call.generation,
@@ -1067,7 +1068,7 @@ export async function readWorldviewReceivedContentV2(input: {
     if (event.type !== 'evidence.artifact.recorded') continue
     const delta = JSON.parse(await exactText(read.snapshot, event.payload)) as { version: string; callId: string; previousDeltaHash: string | null; text: string }
     if (delta.version !== 'worldview-field-delta-v2' || delta.callId !== call.callId) continue
-    assertWorldviewExactKeysV2(delta, ['version', 'callId', 'previousDeltaHash', 'text'], 'worldview public delta')
+    assertWorldviewExactKeysV2(delta, ['version', 'callId', 'previousDeltaHash', 'text'], new SfForwardedCopy("/source_06721f63a9b57eb759a6dfde",'worldview public delta'))
     if (typeof delta.text !== 'string' || delta.previousDeltaHash !== previous) throw new SfProjectCopyError("/source_3760e3d7efbd20a901094be6", '已收到的公开片段链不完整。')
     text += delta.text; previous = event.payload.contentHash; count += 1
   }

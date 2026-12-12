@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -379,7 +380,7 @@ export async function prepareCharacterLifecycleCopilotV1(
 ): Promise<PreparedCharacterLifecycleCopilotV1> {
   input = { ...input, scope: input.scope && { ...input.scope } }
   const request = parseCharacterLifecycleTaskInputV1(input.request)
-  const authorRequest = text(input.authorRequest, '作者目标', { required: true, max: 1_000 })
+  const authorRequest = text(input.authorRequest, new SfForwardedCopy("/source_c8ca1b7f79c8b5b8bd5f5053",'作者目标'), { required: true, max: 1_000 })
   const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
   if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.lifecycle')

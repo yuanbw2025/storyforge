@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -2991,16 +2992,16 @@ export async function startTtrpgCampaignSessionV2(
     gmKey: string;
   },
 ): Promise<ProductRuntimeEvent> {
-  const sessionKey = longCampaignKey(input.sessionKey, "长期战役分场 key");
-  const title = longCampaignText(input.title, "长期战役分场标题", 300);
+  const sessionKey = longCampaignKey(input.sessionKey, new SfForwardedCopy3("/source_334212cd103f6bd8ba29ae1c","长期战役分场 key"));
+  const title = longCampaignText(input.title, new SfForwardedCopy3("/source_084f529c6d2f8783fdf5b360","长期战役分场标题"), 300);
   const participantKeys = [
     ...new Set(
       input.participantKeys.map((key) =>
-        longCampaignKey(key, "长期战役参与者"),
+        longCampaignKey(key, new SfForwardedCopy3("/source_b004add9b313e015997e7732","长期战役参与者")),
       ),
     ),
   ];
-  const gmKey = longCampaignKey(input.gmKey, "长期战役 GM");
+  const gmKey = longCampaignKey(input.gmKey, new SfForwardedCopy3("/source_d0873dd5093639bfa360b5d4","长期战役 GM"));
   return appendFormalTtrpgCommand({
     ...input,
     type: "ttrpg.campaign.session.started",
@@ -3082,9 +3083,9 @@ export async function completeTtrpgCampaignSessionV2(
     gmKey: string;
   },
 ): Promise<ProductRuntimeEvent> {
-  const sessionKey = longCampaignKey(input.sessionKey, "长期战役分场 key");
-  const summary = longCampaignText(input.summary, "长期战役分场摘要", 20_000);
-  const gmKey = longCampaignKey(input.gmKey, "长期战役 GM");
+  const sessionKey = longCampaignKey(input.sessionKey, new SfForwardedCopy3("/source_334212cd103f6bd8ba29ae1c","长期战役分场 key"));
+  const summary = longCampaignText(input.summary, new SfForwardedCopy3("/source_c4bd605a521a7696daeb74c0","长期战役分场摘要"), 20_000);
+  const gmKey = longCampaignKey(input.gmKey, new SfForwardedCopy3("/source_d0873dd5093639bfa360b5d4","长期战役 GM"));
   const memoryInputs = (input.memories ?? []).map((memory) =>
     assertTtrpgCampaignMemoryV2({
       ...memory,
@@ -3173,13 +3174,13 @@ export async function changeTtrpgCampaignRosterV2(
     gmKey: string;
   },
 ): Promise<ProductRuntimeEvent> {
-  const characterKey = longCampaignKey(input.characterKey, "长期战役角色");
+  const characterKey = longCampaignKey(input.characterKey, new SfForwardedCopy3("/source_b1198b253506b3f15969da72","长期战役角色"));
   const replacementFor =
     input.replacementFor == null
       ? null
-      : longCampaignKey(input.replacementFor, "补员替代角色");
-  const reason = longCampaignText(input.reason, "编组变更理由", 2_000);
-  const gmKey = longCampaignKey(input.gmKey, "长期战役 GM");
+      : longCampaignKey(input.replacementFor, new SfForwardedCopy3("/source_b51901436060ccf036e74b48","补员替代角色"));
+  const reason = longCampaignText(input.reason, new SfForwardedCopy3("/source_d7808ad702060f874f49a165","编组变更理由"), 2_000);
+  const gmKey = longCampaignKey(input.gmKey, new SfForwardedCopy3("/source_d0873dd5093639bfa360b5d4","长期战役 GM"));
   if (!(["active", "reserve", "retired"] as string[]).includes(input.status))
     throw new SfProjectCopyError("/source_5265106cbd0a57a3d9cd6936", "[ttrpg] 编组目标状态无效。");
   return appendFormalTtrpgCommand({
@@ -3269,11 +3270,11 @@ export async function activateTtrpgCampaignSupplementV2(
     gmKey: string;
   },
 ): Promise<ProductRuntimeEvent> {
-  const supplementKey = longCampaignKey(input.supplementKey, "补充包 key");
-  const title = longCampaignText(input.title, "补充包标题", 300);
+  const supplementKey = longCampaignKey(input.supplementKey, new SfForwardedCopy3("/source_90c0b0bc39dd49b1e639312d","补充包 key"));
+  const title = longCampaignText(input.title, new SfForwardedCopy3("/source_1909a53f52c1bf74c8a8da12","补充包标题"), 300);
   const contentHash = String(input.contentHash).trim();
-  const sourceRef = longCampaignKey(input.sourceRef, "补充包来源");
-  const gmKey = longCampaignKey(input.gmKey, "长期战役 GM");
+  const sourceRef = longCampaignKey(input.sourceRef, new SfForwardedCopy3("/source_1e7418846911c2bdfa69f214","补充包来源"));
+  const gmKey = longCampaignKey(input.gmKey, new SfForwardedCopy3("/source_d0873dd5093639bfa360b5d4","长期战役 GM"));
   if (
     !TTRPG_SHA256.test(contentHash) ||
     !["same-release", "next-release"].includes(input.compatibility)
@@ -3339,17 +3340,17 @@ export async function recordTtrpgWorldEvolutionV2(
     gmKey: string;
   },
 ): Promise<ProductRuntimeEvent> {
-  const candidateKey = longCampaignKey(input.candidateKey, "世界演化候选 key");
-  const summary = longCampaignText(input.summary, "世界演化摘要", 8_000);
+  const candidateKey = longCampaignKey(input.candidateKey, new SfForwardedCopy3("/source_4bc9b163fc8d7246c28540dd","世界演化候选 key"));
+  const summary = longCampaignText(input.summary, new SfForwardedCopy3("/source_35c61d062572bf42e3f3f43e","世界演化摘要"), 8_000);
   const sourceSessionKey = longCampaignKey(
     input.sourceSessionKey,
-    "世界演化来源分场",
+    new SfForwardedCopy3("/source_a0f39a9ee693b6b9afc13906","世界演化来源分场"),
   );
   const targetWorldRef =
     input.targetWorldRef == null
       ? null
-      : longCampaignKey(input.targetWorldRef, "世界演化目标");
-  const gmKey = longCampaignKey(input.gmKey, "长期战役 GM");
+      : longCampaignKey(input.targetWorldRef, new SfForwardedCopy3("/source_68435dc1c265d5915097d9bc","世界演化目标"));
+  const gmKey = longCampaignKey(input.gmKey, new SfForwardedCopy3("/source_d0873dd5093639bfa360b5d4","长期战役 GM"));
   return appendFormalTtrpgCommand({
     ...input,
     type: "ttrpg.campaign.world-evolution.recorded",
@@ -3420,14 +3421,14 @@ export async function recordTtrpgVersionTransitionV2(
     gmKey: string;
   },
 ): Promise<ProductRuntimeEvent> {
-  const transitionKey = longCampaignKey(input.transitionKey, "版本迁移 key");
+  const transitionKey = longCampaignKey(input.transitionKey, new SfForwardedCopy3("/source_a7a07ecfcea40475a023f487","版本迁移 key"));
   const toRulePackContentHash = String(input.toRulePackContentHash).trim();
   const toCampaignKey = longCampaignKey(
     input.toCampaignKey,
-    "迁移后 Campaign key",
+    new SfForwardedCopy3("/source_cacf15b0b1346954fd054fa8","迁移后 Campaign key"),
   );
-  const notes = longCampaignText(input.notes, "版本迁移说明", 8_000);
-  const gmKey = longCampaignKey(input.gmKey, "长期战役 GM");
+  const notes = longCampaignText(input.notes, new SfForwardedCopy3("/source_a029c17deeef657f9e0f8e58","版本迁移说明"), 8_000);
+  const gmKey = longCampaignKey(input.gmKey, new SfForwardedCopy3("/source_d0873dd5093639bfa360b5d4","长期战役 GM"));
   if (!TTRPG_SHA256.test(toRulePackContentHash))
     throw new SfProjectCopyError("/source_96415c5c947997a200f52799", "[ttrpg] 迁移目标 RulePack hash 无效。");
   return appendFormalTtrpgCommand({
@@ -3789,7 +3790,7 @@ export async function commitTtrpgEffectPlanV2(
       ? null
       : assertFiniteInteger(
           input.actionSequence,
-          "EffectPlan 来源行动序号",
+          new SfForwardedCopy3("/source_f5f99b904435344c3e9021b3","EffectPlan 来源行动序号"),
           1,
           Number.MAX_SAFE_INTEGER,
         );
@@ -3868,7 +3869,7 @@ export async function proposeTtrpgEffectChoiceV2(
   const plan = parseTtrpgEffectPlanV2(input.plan);
   const actionSequence = assertFiniteInteger(
     input.actionSequence,
-    "效果选择来源行动序号",
+    new SfForwardedCopy3("/source_6f2ad61c01080b05fe704bc8","效果选择来源行动序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -4494,7 +4495,7 @@ export async function recordTtrpgHumanResponseV2(
 ): Promise<ProductRuntimeEvent> {
   const actionSequence = assertFiniteInteger(
     input.actionSequence,
-    "真人回应行动序号",
+    new SfForwardedCopy3("/source_d17eff4f0a75549480c78340","真人回应行动序号"),
     1,
     Number.MAX_SAFE_INTEGER,
   );

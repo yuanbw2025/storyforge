@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -819,8 +820,8 @@ export async function resolveTextOpenWorldCreatorEditWorkspaceV1(
   }
   if (!editableFields.length) {
     fail(entityIdentity === null
-      ? '该 Artifact 没有明确开放的 Artifact 级字段'
-      : '该实体没有领域允许编辑的语义字段')
+      ? new SfForwardedCopy("/source_97bb102d7bf313910046bbd7",'该 Artifact 没有明确开放的 Artifact 级字段')
+      : new SfForwardedCopy("/source_a9dfddc1d8f281b17d620439",'该实体没有领域允许编辑的语义字段'))
   }
   const semanticDraft: TextOpenWorldCreatorEditSemanticDraftV1 = {
     schema: 'storyforge.text-open-world-creator-edit-semantic-draft',

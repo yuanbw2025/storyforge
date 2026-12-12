@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -228,7 +229,7 @@ export async function createTtrpgOpenRulePlanV1(input: {
       || (['single-ally', 'single-enemy'].includes(action.target) && (!target || target.entityKey === actor.entityKey || !['player', 'npc', 'character'].includes(target.kind)))) fail(new SfProjectCopyText("/source_db880e73650f2ef5030fc112",'行动目标种类不合法'))
     const requirement = evaluateTtrpgActionRequirementsV2({ action, rulePack,
       actorAttributes: actor.attributes, actorConditions: runtime.product.conditions[request.actorKey] })
-    if (!requirement.met) fail(requirement.reason ?? '行动前置条件不满足')
+    if (!requirement.met) fail(requirement.reason ?? new SfForwardedCopy3("/source_722c6583373b007e1109e0c6",'行动前置条件不满足'))
     const ability = runtime.product.abilityStates[ttrpgAbilityStateKeyV2(request.actorKey, action.key)]
     if (!ability) fail(new SfProjectCopyText("/source_005fd70d4395fafe093ff174",'冻结能力账本缺失'))
     const use = consumeTtrpgAbilityV2({ definition: { abilityKey: action.key, actionDefinitionKey: action.key, usage: action.usage },

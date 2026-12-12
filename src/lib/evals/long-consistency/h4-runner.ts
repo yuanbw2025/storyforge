@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isConfirmedProviderThrottleV1 } from '../../ai/provider-rejection'
 import type { ChatResult } from '../../ai/client'
@@ -221,7 +222,7 @@ function isoTimestamp(value: unknown, path: string): string {
   const text = readString(value, path, { max: 40 })
   const parsed = Date.parse(text)
   if (!Number.isFinite(parsed) || new Date(parsed).toISOString() !== text) {
-    failSchema('invalid_value', path, '必须是规范 ISO 时间')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_2d718b1d4d67de1cea5ef2bf",'必须是规范 ISO 时间'))
   }
   return text
 }
@@ -256,7 +257,7 @@ export function parseH4LongConsistencyRunBudgetV1(value: unknown, path: string):
     maxCostUsd: readNonNegativeNumber(record.maxCostUsd, `${path}.maxCostUsd`),
   }
   if (budget.maxDurationMs <= 0 || budget.maxCostUsd <= 0) {
-    failSchema('invalid_value', path, '时长与成本预算必须大于 0')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_026723a92ebdac9bce9292c3",'时长与成本预算必须大于 0'))
   }
   return budget
 }
@@ -283,7 +284,7 @@ export function parseH4LongConsistencyRunUsageV1(value: unknown, path: string): 
     costUsd: readNonNegativeNumber(record.costUsd, `${path}.costUsd`),
   }
   if (usage.meteredModelCalls + usage.unmeteredModelCalls !== usage.modelCalls) {
-    failSchema('invalid_value', path, 'metered + unmetered 必须等于 modelCalls')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_949572e0eb22895c88774a0f",'metered + unmetered 必须等于 modelCalls'))
   }
   return usage
 }
@@ -366,15 +367,15 @@ export function parseH4LongConsistencyRunCheckpointV1(value: unknown): H4LongCon
   const usagePolicy = Object.prototype.hasOwnProperty.call(record, 'usagePolicy')
     ? readEnum(record.usagePolicy, [PROVIDER_USAGE_POLICY_V1], 'checkpoint.usagePolicy')
     : undefined
-  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', '仅支持版本 1')
+  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.checkpointType !== H4_LONG_CONSISTENCY_CHECKPOINT_TYPE_V1) {
-    failSchema('invalid_value', 'checkpoint.checkpointType', '不是 H4 verifier checkpoint')
+    failSchema('invalid_value', 'checkpoint.checkpointType', new SfForwardedCopy("/source_b9df9685699cc72eafec560a",'不是 H4 verifier checkpoint'))
   }
   if (record.runnerVersion !== H4_LONG_CONSISTENCY_RUNNER_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.runnerVersion', 'runner 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.runnerVersion', new SfForwardedCopy("/source_8beb4791399738da4af6e554",'runner 版本不匹配'))
   }
   if (record.fixtureVersion !== H4_LONG_CONSISTENCY_FIXTURE_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.fixtureVersion', 'fixture 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.fixtureVersion', new SfForwardedCopy("/source_987629bb7445dd6d785c0412",'fixture 版本不匹配'))
   }
   const executionRecord = readRecord(record.execution, 'checkpoint.execution')
   const executionKeys = ['generator', 'verifier'] as const
@@ -383,7 +384,7 @@ export function parseH4LongConsistencyRunCheckpointV1(value: unknown): H4LongCon
     readString(item, `checkpoint.fixtureIds[${index}]`, { max: 160 })
   ))
   if (!fixtureIds.length || fixtureIds.length > H4_LONG_CONSISTENCY_FIXTURES_V1.length) {
-    failSchema('invalid_value', 'checkpoint.fixtureIds', '数量必须在 1 到 60 之间')
+    failSchema('invalid_value', 'checkpoint.fixtureIds', new SfForwardedCopy("/source_b8a7a1ba6826d7df31de1883",'数量必须在 1 到 60 之间'))
   }
   assertUnique(fixtureIds, 'checkpoint.fixtureIds')
   const attempts = readArray(record.attempts, 'checkpoint.attempts').map((item, index) => {
@@ -403,7 +404,7 @@ export function parseH4LongConsistencyRunCheckpointV1(value: unknown): H4LongCon
   assertUnique(completed.map(item => item.fixtureId), 'checkpoint.completed.fixtureId')
   const failures = readArray(record.failures, 'checkpoint.failures').map((item, index) => {
     const failure = parseFailure(item, `checkpoint.failures[${index}]`)
-    if (!failure) failSchema('invalid_value', `checkpoint.failures[${index}]`, '不得是 null')
+    if (!failure) failSchema('invalid_value', `checkpoint.failures[${index}]`, new SfForwardedCopy("/source_5d54000ff7f80699b10d15e4",'不得是 null'))
     return failure
   })
   return {

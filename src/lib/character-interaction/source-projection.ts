@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -209,7 +210,7 @@ export async function createChatSourceProjectionDraftV1(input: {
       || source.descriptor.scope.worldReleaseHash !== input.worldReleaseHash) {
       fail(((sfDetailP03)=>new SfProjectCopyText("/source_644c3efdd55ecd396c04054b",`角色来源缺失、类型错误或世界版本不一致：${sfDetailP03}`,{p0:sfDetailP03}))(sfCopyParameter(resourceKey)))
     }
-    requireHash(source.descriptor.contentHash, '资源')
+    requireHash(source.descriptor.contentHash, new SfForwardedCopy("/source_dcb226c8f04b1d2f81a16fff",'资源'))
     if (!narrative) {
       const sourceHash = hashCanonicalValue(source.value)
       if ((Dexie.currentTransaction ? await Dexie.waitFor(sourceHash) : await sourceHash) !== source.descriptor.contentHash) {

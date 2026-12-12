@@ -1,0 +1,576 @@
+{
+  "schema": "storyforge.i18n.native-validation-source-witness.v1",
+  "baseCommit": "8398d732d775a1efb8175323a904c92bc0e0d9c3",
+  "scope": "Only static fixed strings already passed to explicit native diagnostic parameters. Full compiler signatures selected the arguments; value inputs, enums, keys and machine atoms are unchanged.",
+  "sourceFiles": [
+    {
+      "file": "src/lib/agent/character-lifecycle-copilot.ts",
+      "beforeSha256": "b9dcb570351d6ddf28350f373fe2801d48dd58cdb79df59dd6ded498fa824ef8",
+      "afterSha256": "e08872517e17fbad8f65c93d520c1446437fcc4bbdb0b71f3e2cd77530436ede",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "b9dcb570351d6ddf28350f373fe2801d48dd58cdb79df59dd6ded498fa824ef8",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/benchmark-artifact.ts",
+      "beforeSha256": "81c591e53059f9130fd82c8a471e68a5b10d2f86cb0f02a6c879d93bd72e9488",
+      "afterSha256": "44b80eca24bbb3699c06f26604be41f1cf85511bf8c1c3d1acc02891875ca9bd",
+      "fixedOccurrences": 3,
+      "reversedBindings": 3,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "81c591e53059f9130fd82c8a471e68a5b10d2f86cb0f02a6c879d93bd72e9488",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/context-manifest.ts",
+      "beforeSha256": "55a1520ed625b3f873eb1812a3e47ce0f93572bcbd8353003cbf0d7af18a55fd",
+      "afterSha256": "81e6d94752ad5b7a294d8b9adfd3b1c28831bc9833e5be12e6936f0346c72fb6",
+      "fixedOccurrences": 42,
+      "reversedBindings": 42,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "55a1520ed625b3f873eb1812a3e47ce0f93572bcbd8353003cbf0d7af18a55fd",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/contract-portability.ts",
+      "beforeSha256": "b1738b40b3706450ac81dbe4e9ac4fe96013e1524db16e8e6247b176c17e05c6",
+      "afterSha256": "3a1f9fed72641ae4dcb3fd6774bfc9d6444f6af4120a3f72c063291ba512d712",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "b1738b40b3706450ac81dbe4e9ac4fe96013e1524db16e8e6247b176c17e05c6",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/contract.ts",
+      "beforeSha256": "0ff4c84e57499805d3a261a166b8706c79ad9531bf4bf089a530d5d7f6c9f04f",
+      "afterSha256": "65a8d81ee7ec8a94967c1efa1384b6335785a7ef71c2fd530634bc719b0ca967",
+      "fixedOccurrences": 41,
+      "reversedBindings": 41,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "0ff4c84e57499805d3a261a166b8706c79ad9531bf4bf089a530d5d7f6c9f04f",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/event-schema.ts",
+      "beforeSha256": "cb309dfa2514bce75cfdbc0e5c59ca57206e5a34bb0d3364e97669dd3ae5c364",
+      "afterSha256": "a6a27a7d6c2d1fc28df123b0e175ab869782caffce3a775a2e1f9f7308c07335",
+      "fixedOccurrences": 11,
+      "reversedBindings": 11,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "cb309dfa2514bce75cfdbc0e5c59ca57206e5a34bb0d3364e97669dd3ae5c364",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/ledger-portability.ts",
+      "beforeSha256": "c8c57f3c11c3fad0639194e698372b37b455897dda3c62a6cb553d264bb14f08",
+      "afterSha256": "120e9df97c0a2f8b8dfb755f4851de929092d959dd2dd43e8a0343ac7d432104",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "c8c57f3c11c3fad0639194e698372b37b455897dda3c62a6cb553d264bb14f08",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/schema-utils.ts",
+      "beforeSha256": "85cf67d5da19eb2899950af6c3fbaba3b9ff74c15b83fada990d3a1c6962b776",
+      "afterSha256": "83cddc8931df1ebfa2cf2e0f5ae6ea2df22a0a3f411163aa8cd8c4218a00011f",
+      "fixedOccurrences": 10,
+      "reversedBindings": 10,
+      "onlyFixedArgumentWrappersAndOneImport": false,
+      "beforeBindingSha256": "64c37436553ee249919a1667926f3cc14821fab164381fb11492f804039359c8",
+      "schemaNativeBaseChange": true,
+      "additionalChanges": "Existing native diagnostic base, message union type and canonical path prefix forwarding; no validation, code/path/name or enumerable JSON change."
+    },
+    {
+      "file": "src/lib/agent/run/verification-receipt.ts",
+      "beforeSha256": "c6459606c9b94b63921797d5ee2b2554d141544a60d8e5a5b2bb3324071f9b3a",
+      "afterSha256": "51564abe5b74ddc176006be4596d791f53e3909e6785cfe872ec2b02820f6748",
+      "fixedOccurrences": 11,
+      "reversedBindings": 11,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "c6459606c9b94b63921797d5ee2b2554d141544a60d8e5a5b2bb3324071f9b3a",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/agent/run/worldview-field-v2-durable.ts",
+      "beforeSha256": "66c5e5a3159d00beb564262f1c0a9ada56f4d1a1ed3a9595f1a009e495ee6158",
+      "afterSha256": "ad4bd5bcbfe5f441f4b0dbafae2f02212e9bbd6fa7644c4d9e7b24d9a45d84c6",
+      "fixedOccurrences": 10,
+      "reversedBindings": 10,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "66c5e5a3159d00beb564262f1c0a9ada56f4d1a1ed3a9595f1a009e495ee6158",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ai/client.ts",
+      "beforeSha256": "39792ff05f2127f5cadfa86e1b7921b551c4932971a5b07e4b24a4f50002fab4",
+      "afterSha256": "b93097519803e8d4c430063ebe2b9651ea6f8fcd10e42a6b4f575d28b079a75d",
+      "fixedOccurrences": 5,
+      "reversedBindings": 5,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "39792ff05f2127f5cadfa86e1b7921b551c4932971a5b07e4b24a4f50002fab4",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-client.ts",
+      "beforeSha256": "f20d1386f46ae3d435e21b559436b6047437d83222d7edd8dd7d3c093f58aaab",
+      "afterSha256": "45c92e262f986f1acdafbd879dadcfa087c53968cf6717568f6a15a6c6b9df7f",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "f20d1386f46ae3d435e21b559436b6047437d83222d7edd8dd7d3c093f58aaab",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-evaluator.ts",
+      "beforeSha256": "36cd6886c392cfb6914cd656d15ed1c78fa87bda4d7277dda73db408907d536c",
+      "afterSha256": "806cd1a4bc35e53118d7f461e4bfd7badd70e1e8774b7937a8f77c0494ac4463",
+      "fixedOccurrences": 14,
+      "reversedBindings": 14,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "36cd6886c392cfb6914cd656d15ed1c78fa87bda4d7277dda73db408907d536c",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-source-titles.ts",
+      "beforeSha256": "12e2f983193323d25975237935ce71c12546272e993dc33264da269d0faac061",
+      "afterSha256": "a4648aff0637c41b080254fad4f238d698584cd0339b1ceea1a1bad6e68905ff",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "12e2f983193323d25975237935ce71c12546272e993dc33264da269d0faac061",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/context-gateway/world-query-time.ts",
+      "beforeSha256": "7d063ea9d0163a62acb165ed5d1cf3e98d21647cb2104f15c1e3b57cc61ad3bf",
+      "afterSha256": "5a239fb565d7f8e1434830739c29042d98e1c8deb1b36dfd2d7d750dd3fc659f",
+      "fixedOccurrences": 3,
+      "reversedBindings": 3,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "7d063ea9d0163a62acb165ed5d1cf3e98d21647cb2104f15c1e3b57cc61ad3bf",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/context-gateway/world-release-query-provider.ts",
+      "beforeSha256": "7224ea70b476bb0515a1adf24ac7842f649c87e2731a106502aaacb7a88dc59c",
+      "afterSha256": "2bf32a7050d437b27f9dfece425c4ad34229b2404a52293b8afe83076c0837c9",
+      "fixedOccurrences": 24,
+      "reversedBindings": 24,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "7224ea70b476bb0515a1adf24ac7842f649c87e2731a106502aaacb7a88dc59c",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "beforeSha256": "adf6e9a959a8ebde60a9c588b5973af19d9ed7b3cbe141641ffa22258f58d409",
+      "afterSha256": "9d04d09b0a51446d657c1ef378e5c7fe5cd37f64464c9b63d1728aa9a70001bd",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "adf6e9a959a8ebde60a9c588b5973af19d9ed7b3cbe141641ffa22258f58d409",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldVisualReview.tsx",
+      "beforeSha256": "7fdc89ca5495750fdfc8bbd1280c57b709343ffa8702265bd43144178999bc80",
+      "afterSha256": "6af1a5b85af21a3d88aba0fdbb57b22c7c923f7d8082a397b1d715c09ec8c6e4",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "7fdc89ca5495750fdfc8bbd1280c57b709343ffa8702265bd43144178999bc80",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "beforeSha256": "b7fe7b88270decff8753c9902e732969bb4a2a95f849ee103fcfd8a0f8c5e11e",
+      "afterSha256": "8fff38ead705389446c43ffddc5119814c0ba621ea136840dbde92da4d8344c4",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "b7fe7b88270decff8753c9902e732969bb4a2a95f849ee103fcfd8a0f8c5e11e",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/adventure/dialogue-pass.ts",
+      "beforeSha256": "066537aa86de2544820c77ee36aeaada9bd9754a05e8475bc7be3d6c39e596b6",
+      "afterSha256": "e57aa338265a949821cc8a1ea693c23aa10baa14a839f6f346708b2cd0756fe9",
+      "fixedOccurrences": 4,
+      "reversedBindings": 4,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "066537aa86de2544820c77ee36aeaada9bd9754a05e8475bc7be3d6c39e596b6",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/adventure/runtime.ts",
+      "beforeSha256": "eb3b63f4e60bc30af203c41810058048c6e00b80157d73041e25146f0c730d59",
+      "afterSha256": "e688160b2babb65e497fb31eeb5c77d6ebf7f84a4740a519a78be57c9757c6b9",
+      "fixedOccurrences": 7,
+      "reversedBindings": 7,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "eb3b63f4e60bc30af203c41810058048c6e00b80157d73041e25146f0c730d59",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ai-town/runtime.ts",
+      "beforeSha256": "19331624802a9f1c340c4ce92ddd4d6ad7326c7c1189467274d4626132682187",
+      "afterSha256": "5598b22b2fe22a106e9dd7904827f18bb533dd7dd1c5646d65f623f3c504866c",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "19331624802a9f1c340c4ce92ddd4d6ad7326c7c1189467274d4626132682187",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/character-interaction/control-handoff-contract.ts",
+      "beforeSha256": "6036aa4210dcaa2af4dbf468895838a1bb74946eb8e9d56e55ee80b375b47205",
+      "afterSha256": "261260d7ce10782461ba33f834e89cfd550f1287e5ef067a4c2bb0cbd69be56a",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "6036aa4210dcaa2af4dbf468895838a1bb74946eb8e9d56e55ee80b375b47205",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-actions.ts",
+      "beforeSha256": "3f88a1927356eaffccc15a5de4c4b93e76867b55326d9dc333f3b220b2620b56",
+      "afterSha256": "7b6c133bfeb9177d5acec7542ad1677f795a89e7f83852b0d6497df89f59db7f",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "3f88a1927356eaffccc15a5de4c4b93e76867b55326d9dc333f3b220b2620b56",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-contract.ts",
+      "beforeSha256": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260",
+      "afterSha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/character-interaction/situation-harness.ts",
+      "beforeSha256": "bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34",
+      "afterSha256": "74615e502004efbecfb661c65f6b8323ea6132381af6679dd113139f8ac69104",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/character-interaction/source-projection.ts",
+      "beforeSha256": "ee171ff2cee724ddb8bb6c620091f0c6be63cf8e513215ee68a1e8f5962af7ab",
+      "afterSha256": "1f532db867b0d751372dd8c57c0afcd9ab6ccdbd14ed20a80236f73daee082e4",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "ee171ff2cee724ddb8bb6c620091f0c6be63cf8e513215ee68a1e8f5962af7ab",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/cultivation/power-authoring-adoption.ts",
+      "beforeSha256": "abb1ce3444e9a90b83796d95c306a5b560e0d52480be1a7243f051078762d250",
+      "afterSha256": "f336c5450afad8ee6f6688e8d86917c0ed8fb3843dcea4b7f5cb1b5076c1b396",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "abb1ce3444e9a90b83796d95c306a5b560e0d52480be1a7243f051078762d250",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/evals/agent-harness/paired-workflow.ts",
+      "beforeSha256": "323a85a5df19d6299b7a96397e299295694bda0a4370f1a229391a713deda71c",
+      "afterSha256": "ac1ffeb5fda12e8a78454a5fce6b5351c625511527c81926d126f64adfc228f0",
+      "fixedOccurrences": 18,
+      "reversedBindings": 18,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "323a85a5df19d6299b7a96397e299295694bda0a4370f1a229391a713deda71c",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "beforeSha256": "363ddb026b8ce3339f0e7596507cd3aaba8f600d99e6f9426bc00e93c5a9b6e7",
+      "afterSha256": "a22646eb9eca0bd133d782e6ea7e94bf24637a99635425b8288a11d8c8cd7717",
+      "fixedOccurrences": 37,
+      "reversedBindings": 37,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "363ddb026b8ce3339f0e7596507cd3aaba8f600d99e6f9426bc00e93c5a9b6e7",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "beforeSha256": "35640c9165e420a26594ca060678383ae3d4a2f9eb59c43c743ae98c678a9ef9",
+      "afterSha256": "2779d807ed2eabd2dcb6a2ad9b01b9289e48bd8afc721381f7c3949c041c3462",
+      "fixedOccurrences": 22,
+      "reversedBindings": 22,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "35640c9165e420a26594ca060678383ae3d4a2f9eb59c43c743ae98c678a9ef9",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-runner.ts",
+      "beforeSha256": "ecf3918df732f8e23debd8019c42a5706a645b4c2ddc4dc9755455aca0f3a560",
+      "afterSha256": "78444d8875f9e5374b8f2116616ba0d4b575f54da434733e3859970e1a8f9068",
+      "fixedOccurrences": 9,
+      "reversedBindings": 9,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "ecf3918df732f8e23debd8019c42a5706a645b4c2ddc4dc9755455aca0f3a560",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/evals/long-consistency/model-usage.ts",
+      "beforeSha256": "4990d4c378341bae22dc6b7b870e70ef270ee49e82c08479a878563625d9dc0f",
+      "afterSha256": "334561240398bbac16d50c7c741f32be1f7ad964282522d06876da1b73101ab5",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "4990d4c378341bae22dc6b7b870e70ef270ee49e82c08479a878563625d9dc0f",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/export/workspace-import-review.ts",
+      "beforeSha256": "35d8586f8828ec0b60c67a6e5fca01e787cd02b898e6fee7cb4657ebf55afae2",
+      "afterSha256": "f5a5c1865a1d256bed42e81e195ba89275be37ac1df483ced2691b3ab04bd10b",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "35d8586f8828ec0b60c67a6e5fca01e787cd02b898e6fee7cb4657ebf55afae2",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/longform/book-draft-contract.ts",
+      "beforeSha256": "6f152682d7456e0f5fcf3e4424c02a37e813de87828a71601ff35bb7f6503bdd",
+      "afterSha256": "c8c2074985b2a8240477fe7f7f479c8a9c2fc892e41fcedbad45cdea44814913",
+      "fixedOccurrences": 3,
+      "reversedBindings": 3,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "6f152682d7456e0f5fcf3e4424c02a37e813de87828a71601ff35bb7f6503bdd",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "beforeSha256": "79fc9965460d4b72cb6399df451cf298cf353641f7fca88ef2713d42ae16c19f",
+      "afterSha256": "5cedcc2f146c1604736c241d8710033cfb3412fdde8691117b671d984622441a",
+      "fixedOccurrences": 3,
+      "reversedBindings": 3,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "79fc9965460d4b72cb6399df451cf298cf353641f7fca88ef2713d42ae16c19f",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/online/verifiable-dice.ts",
+      "beforeSha256": "77f2e4434d0aa99015582b8665a323bc09326ea20de4751fe3c3bb056d50e2b2",
+      "afterSha256": "77d4d4563ba39bab91005c5ce4240e7e8cc3c7cfe47144867e7cf3043e1de99b",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "77f2e4434d0aa99015582b8665a323bc09326ea20de4751fe3c3bb056d50e2b2",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit-context.ts",
+      "beforeSha256": "01a28bfebae6337c25286f13761fb14e7b18a1b3038e655f57d1438083c5a7cc",
+      "afterSha256": "29ee75a38fe71453ad015017e253c7a3b94be045db78a3b74ff4a5b9a8ece44b",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "01a28bfebae6337c25286f13761fb14e7b18a1b3038e655f57d1438083c5a7cc",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/open-world/creator-derived-authority.ts",
+      "beforeSha256": "d6e09db8e253282e6d2e70133f2a1ae5424fddb08c9e2397ec4f063fadac2a62",
+      "afterSha256": "aae4414a481b8969d62cdffa8a9560c64112371178d10d3506b4a74fde4c1a11",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "d6e09db8e253282e6d2e70133f2a1ae5424fddb08c9e2397ec4f063fadac2a62",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "beforeSha256": "6b864cf7e99ddfad0e5ecb3420dc970744c2a05cc4caa5cc48cc8806ef21e09b",
+      "afterSha256": "da09f89ea947a601728851268f073b2bd73f5e24a1e611050e34e2e20d5c9d50",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "6b864cf7e99ddfad0e5ecb3420dc970744c2a05cc4caa5cc48cc8806ef21e09b",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/open-world/production-content-revision.ts",
+      "beforeSha256": "11aa154a37a04068954cb771f894fba276215fc508fb4600b5ddd14f7adc3d02",
+      "afterSha256": "417853f3586bd67d981174c91299068cdb69608029f7afc0c5ac93b720d41473",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "11aa154a37a04068954cb771f894fba276215fc508fb4600b5ddd14f7adc3d02",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/open-world/scene-scripts-production.ts",
+      "beforeSha256": "84131af3a684674324646890d4cdd89f105fbdf71d6a7c69e4c14c901d27a711",
+      "afterSha256": "80ad6bca034e0e70cafe3d5fd0729cb98a05d291c91c4e5da12f54297439d6c8",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "84131af3a684674324646890d4cdd89f105fbdf71d6a7c69e4c14c901d27a711",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/product/runtime-core.ts",
+      "beforeSha256": "f5f52e817d7ac1ce93aa3d8e0dc221400779336d84f3ed72774ed65c72e1e875",
+      "afterSha256": "90c7de01402601c430d5e94cf9047d8054fa5d139258c4d965e670be0c75e26b",
+      "fixedOccurrences": 14,
+      "reversedBindings": 14,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "f5f52e817d7ac1ce93aa3d8e0dc221400779336d84f3ed72774ed65c72e1e875",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/storyline/storyline-progress.ts",
+      "beforeSha256": "fefdec6fbfba905a0f5ce2955487520bcb349008e91d87381129039342699e7d",
+      "afterSha256": "ad132e4f42d7bb3461a7b2ff71a240a96b023f7834cb03d198934fcba953df57",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "fefdec6fbfba905a0f5ce2955487520bcb349008e91d87381129039342699e7d",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/open-pending-runtime-brief.ts",
+      "beforeSha256": "180d5a9e74448ec002f271cd1a94c7a21433fbf990967e8c924991d489e13c26",
+      "afterSha256": "94cf18a20d9df6645867e9c7e294485682e472bcbb779dac2a44c00fa0d9defd",
+      "fixedOccurrences": 3,
+      "reversedBindings": 3,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "180d5a9e74448ec002f271cd1a94c7a21433fbf990967e8c924991d489e13c26",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-content-revision-service.ts",
+      "beforeSha256": "8d07c46ce0db4832afd3a0989528fc80623b2887684f5bc0accb41f63e745448",
+      "afterSha256": "30fb44c05a6f742134f5b3e5f44915e2692f1f7f3c22673361eebe6ddb302e37",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "8d07c46ce0db4832afd3a0989528fc80623b2887684f5bc0accb41f63e745448",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-executor.ts",
+      "beforeSha256": "a26ef41234d276ec80b2363dce36eff68507ebfa16900f15620ea58252220651",
+      "afterSha256": "f057393af592ea1c864ee89c37162e0ffbda4b8d50f99d459a962ea3921fff26",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "a26ef41234d276ec80b2363dce36eff68507ebfa16900f15620ea58252220651",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/open-rule-plan.ts",
+      "beforeSha256": "1e49e397c2338bd6587c880d30b91da989ed0268aba3f3757eb17eb5c40023b6",
+      "afterSha256": "715ab2e88e070b580543a96c5172c0238f4d7330bf39eb715e8e0af86f16bdd9",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "1e49e397c2338bd6587c880d30b91da989ed0268aba3f3757eb17eb5c40023b6",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/open-situation-cycle.ts",
+      "beforeSha256": "3bf9bc3ba6af5552833630fb4ef6fa9145a09a2e637abfba69043eb293dd8984",
+      "afterSha256": "3086337631626086e86f8baa86821a7bfa2353cc48f434249a0d6ba0a31c8516",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "3bf9bc3ba6af5552833630fb4ef6fa9145a09a2e637abfba69043eb293dd8984",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/open-situation-runtime.ts",
+      "beforeSha256": "cc43de502076a1d39eacf8e8c046e1af20e5a781a599f9aaf1ee1cd73ff0aaff",
+      "afterSha256": "8af1f39798f63b9ec159ad035a6a3b48901fddd685960f2764b7ffb66c0c2fd2",
+      "fixedOccurrences": 4,
+      "reversedBindings": 4,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "cc43de502076a1d39eacf8e8c046e1af20e5a781a599f9aaf1ee1cd73ff0aaff",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/open-situation-work-reducer.ts",
+      "beforeSha256": "f7cb41186f0a965e2389189d77b667c16bf28283f8850c8a0fb5f5d9b5cf8bfd",
+      "afterSha256": "0715e915757761052ed2e00bb131184487922d44a6cd13cab4cbacee6619e452",
+      "fixedOccurrences": 1,
+      "reversedBindings": 1,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "f7cb41186f0a965e2389189d77b667c16bf28283f8850c8a0fb5f5d9b5cf8bfd",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "beforeSha256": "ba2c704149179d2dc1419a249b51cfc020aad9d1822c29a6c5d3aef09dc2b4a3",
+      "afterSha256": "f80daa0713b72d50763209eb2b38f9805b2c6681a2ec2d0cb173f4c181c6ccd6",
+      "fixedOccurrences": 27,
+      "reversedBindings": 27,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "ba2c704149179d2dc1419a249b51cfc020aad9d1822c29a6c5d3aef09dc2b4a3",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-event-reducer.ts",
+      "beforeSha256": "ab6707a59e035d1fb5356ebbe6335563e2718910f2d62fcf018261cc66627b88",
+      "afterSha256": "c327ab372da603a0e6193d050b0925d5e9480eba8e0dd383af48992d958ee22d",
+      "fixedOccurrences": 2,
+      "reversedBindings": 2,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "ab6707a59e035d1fb5356ebbe6335563e2718910f2d62fcf018261cc66627b88",
+      "schemaNativeBaseChange": false
+    },
+    {
+      "file": "src/lib/world-engine/world-reference-v2.ts",
+      "beforeSha256": "70b24143e3d82b1aa23e0e7a999e514b806813126fa207d78da014c7e2865894",
+      "afterSha256": "00464ad0712ac9cd3af6d9af2f7f75215127cf5aea9bfbb5a5078a915ecc2c53",
+      "fixedOccurrences": 7,
+      "reversedBindings": 7,
+      "onlyFixedArgumentWrappersAndOneImport": true,
+      "beforeBindingSha256": "70b24143e3d82b1aa23e0e7a999e514b806813126fa207d78da014c7e2865894",
+      "schemaNativeBaseChange": false
+    }
+  ],
+  "retainedReviews": [
+    {
+      "file": "src/lib/context-gateway/world-query-evaluator.ts",
+      "beforeSha256": "36cd6886c392cfb6914cd656d15ed1c78fa87bda4d7277dda73db408907d536c",
+      "afterSha256": "806cd1a4bc35e53118d7f461e4bfd7badd70e1e8774b7937a8f77c0494ac4463",
+      "literalHash": "0af96a8ed622a394e8b2a239284ee46e9a7a7b0ec38191bbd08571b171118dd6",
+      "count": 1,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/context-gateway/world-release-query-provider.ts",
+      "beforeSha256": "7224ea70b476bb0515a1adf24ac7842f649c87e2731a106502aaacb7a88dc59c",
+      "afterSha256": "2bf32a7050d437b27f9dfece425c4ad34229b2404a52293b8afe83076c0837c9",
+      "literalHash": "0af96a8ed622a394e8b2a239284ee46e9a7a7b0ec38191bbd08571b171118dd6",
+      "count": 2,
+      "category": "machine-contract"
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-contract.ts",
+      "beforeSha256": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260",
+      "afterSha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf",
+      "literalHash": "13b638512b4a4dc93fda4afbf28e5c38b710d5179c470bb9078cb74926ccd8b7",
+      "count": 1,
+      "category": "machine-contract"
+    }
+  ],
+  "schemaOwnerChange": "AgentRunSchemaError uses the existing native diagnostic base and retains code/path/name/legacy text and enumerable JSON; actual old/current parser behavior verified separately.",
+  "wholeProjectAccepted": false
+}

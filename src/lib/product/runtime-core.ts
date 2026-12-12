@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createNewBranchProjectionAuthorityV1 } from './runtime-new-branch-projection'
@@ -366,7 +367,7 @@ function parseProductNarrativeRuntimeState(
       return {
         eventSequence: assertFiniteInteger(
           raw.eventSequence,
-          "选择事件序号",
+          new SfForwardedCopy("/source_2161acefe63d369fdeb8dd75","选择事件序号"),
           1,
           Number.MAX_SAFE_INTEGER,
         ),
@@ -385,7 +386,7 @@ function parseProductNarrativeRuntimeState(
       ? null
       : assertFiniteInteger(
           value.completedAtSequence,
-          "叙事完成事件序号",
+          new SfForwardedCopy("/source_f0f273ec552fd27fe48916fd","叙事完成事件序号"),
           0,
           Number.MAX_SAFE_INTEGER,
         );
@@ -400,7 +401,7 @@ function parseProductNarrativeRuntimeState(
       ? null
       : assertFiniteInteger(
           value.lastEnteredNodeSequence,
-          "最后节点进入序号",
+          new SfForwardedCopy("/source_e3e8f79537a0a81257bbb6d9","最后节点进入序号"),
           1,
           Number.MAX_SAFE_INTEGER,
         );
@@ -668,7 +669,7 @@ export function parseProductRuntimeState(
   if (parsed.version !== 1) throw new SfProjectCopyError("/source_ea424b882127eadc787f453b", "不支持的运行时状态版本。");
   const clock = assertFiniteInteger(
     parsed.clock,
-    "运行时时钟",
+    new SfForwardedCopy("/source_84e86fbf043e53b37b38466b","运行时时钟"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
@@ -752,7 +753,7 @@ function reduceProductRuntimeEvent(
     case "time.advanced": {
       const amount = assertFiniteInteger(
         payload.amount,
-        "时间推进量",
+        new SfForwardedCopy("/source_9103b2cb32738d005f86cd42","时间推进量"),
         1,
         1_000_000_000,
       );
@@ -847,7 +848,7 @@ function reduceProductRuntimeEvent(
       const nodeKey = String(payload.nodeKey ?? "").trim();
       const causeSequence = assertFiniteInteger(
         payload.causeSequence,
-        "节点进入原因序号",
+        new SfForwardedCopy("/source_680ed295b2d7e599446872ae","节点进入原因序号"),
         1,
         event.sequence - 1,
       );
@@ -887,7 +888,7 @@ function reduceProductRuntimeEvent(
       const commandId = String(payload.commandId ?? "").trim();
       const baseSequence = assertFiniteInteger(
         payload.baseSequence,
-        "选择基准序号",
+        new SfForwardedCopy("/source_8b1ab33252b2b74a11fde0be","选择基准序号"),
         0,
         Number.MAX_SAFE_INTEGER,
       );
@@ -931,7 +932,7 @@ function reduceProductRuntimeEvent(
       const endingKey = String(payload.endingKey ?? "").trim();
       const enteredSequence = assertFiniteInteger(
         payload.enteredSequence,
-        "结局进入序号",
+        new SfForwardedCopy("/source_fa33b6cba7f421d8fdedc3de","结局进入序号"),
         1,
         event.sequence - 1,
       );
@@ -1968,10 +1969,10 @@ export function parseProductRuntimeCheckpointV1(
   if (!isObject(value)) throw new SfProjectCopyError("/source_3b39db8317abf53d1df769af", "检查点记录必须是对象。");
   const id = value.id === undefined
     ? undefined
-    : assertFiniteInteger(value.id, "检查点 id", 1, Number.MAX_SAFE_INTEGER);
+    : assertFiniteInteger(value.id, new SfForwardedCopy("/source_1f8735a2c608434f626e4e66","检查点 id"), 1, Number.MAX_SAFE_INTEGER);
   const projectId = assertFiniteInteger(
     value.projectId,
-    "检查点 projectId",
+    new SfForwardedCopy("/source_a75ab8efab0d42298d45032d","检查点 projectId"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
@@ -1979,19 +1980,19 @@ export function parseProductRuntimeCheckpointV1(
     ? null
     : assertFiniteInteger(
       value.worldGroupId,
-      "检查点 worldGroupId",
+      new SfForwardedCopy("/source_31fc730bf66ab6455ea490ee","检查点 worldGroupId"),
       1,
       Number.MAX_SAFE_INTEGER,
     );
   const sessionId = assertFiniteInteger(
     value.sessionId,
-    "检查点 sessionId",
+    new SfForwardedCopy("/source_17274008a731f157cc565c19","检查点 sessionId"),
     1,
     Number.MAX_SAFE_INTEGER,
   );
   const throughSequence = assertFiniteInteger(
     value.throughSequence,
-    "检查点序号",
+    new SfForwardedCopy("/source_c2b923be867b1b1527b984cb","检查点序号"),
     0,
     Number.MAX_SAFE_INTEGER,
   );
@@ -2016,7 +2017,7 @@ export function parseProductRuntimeCheckpointV1(
   }
   const createdAt = assertFiniteInteger(
     value.createdAt,
-    "检查点创建时间",
+    new SfForwardedCopy("/source_e2197484d7d2cfa5471c8f6b","检查点创建时间"),
     0,
     Number.MAX_SAFE_INTEGER,
   );

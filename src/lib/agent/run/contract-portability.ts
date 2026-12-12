@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { AgentRunContract } from '../../types'
@@ -21,7 +22,7 @@ function parseContractJson(contractJson: unknown): AgentRunContract {
   try {
     return parseAgentRunContract(JSON.parse(contractJson))
   } catch (error) {
-    fail(error instanceof Error ? error.message : 'contractJson 无法解析')
+    fail(error instanceof Error ? error.message : new SfForwardedCopy("/source_6e095a0a97f4cbfc7403e13f",'contractJson 无法解析'))
   }
 }
 

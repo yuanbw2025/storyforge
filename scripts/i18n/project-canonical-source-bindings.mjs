@@ -28,7 +28,7 @@ const reviewedConsumers={
   {path:'src/i18n/chat-review-instructions.ts',sha256:'7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5'},
   {path:'src/lib/character-interaction/harness.ts',sha256:'157ee09b2a2b2e5d8fc5f2b202da7bcc42f4edb3be22aa2fe801ebd75c459738'},
   {path:'src/lib/character-interaction/action-choice-contract.ts',sha256:'2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6'},
-  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'bf056833f89f8725f1432daf2c63c4f20e625095e736f0f30da9175e1e983e34'},
+  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'74615e502004efbecfb661c65f6b8323ea6132381af6679dd113139f8ac69104'},
   {path:'src/lib/character-interaction/action-choice-harness.ts',sha256:'912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca'},
   {path:'src/lib/character-interaction/action-choice-message-evidence.ts',sha256:'8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9'},
  ],

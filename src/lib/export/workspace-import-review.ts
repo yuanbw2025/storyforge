@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -176,7 +177,7 @@ export async function parseWorkspaceImportReviewReceiptsV1(input: unknown): Prom
   const byHash = new Map<string, PortableWorkspaceImportReviewReceiptV1>()
   for (const row of rows) {
     const previous = byHash.get(row.receiptHash)
-    if (previous) fail(canonicalStringify(previous) === canonicalStringify(row) ? 'duplicate receipt' : 'conflicting receipt')
+    if (previous) fail(canonicalStringify(previous) === canonicalStringify(row) ? new SfForwardedCopy("/source_322d553ee00e7a5df335d7a9",'duplicate receipt') : new SfForwardedCopy("/source_8c901c287781f5c72e5f96c8",'conflicting receipt'))
     byHash.set(row.receiptHash, row)
   }
   // Topological traversal avoids recursive stack growth on long valid import histories.

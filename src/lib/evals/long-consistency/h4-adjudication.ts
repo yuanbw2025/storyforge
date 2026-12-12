@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
 import { canonicalStringify, hashCanonicalValue } from '../../agent/run/hash'
@@ -208,7 +209,7 @@ function isoTimestamp(value: unknown, path: string): string {
   const text = readString(value, path, { max: 40 })
   const parsed = Date.parse(text)
   if (!Number.isFinite(parsed) || new Date(parsed).toISOString() !== text) {
-    failSchema('invalid_value', path, '必须是规范 ISO 时间')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_2d718b1d4d67de1cea5ef2bf",'必须是规范 ISO 时间'))
   }
   return text
 }
@@ -347,13 +348,13 @@ function parseDecisions(
   try {
     value = JSON.parse(raw)
   } catch {
-    failSchema('invalid_json', 'adjudicationResponse', '必须是单一合法 JSON 对象')
+    failSchema('invalid_json', 'adjudicationResponse', new SfForwardedCopy("/source_db75028c6b07db2888aae41a",'必须是单一合法 JSON 对象'))
   }
   const root = readRecord(value, 'adjudicationResponse')
   const rootKeys = ['schemaVersion', 'decisions'] as const
   assertExactKeys(root, rootKeys, rootKeys, 'adjudicationResponse')
   if (root.schemaVersion !== 1) {
-    failSchema('invalid_value', 'adjudicationResponse.schemaVersion', '仅支持版本 1')
+    failSchema('invalid_value', 'adjudicationResponse.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   }
   const decisions = readArray(root.decisions, 'adjudicationResponse.decisions').map((item, index) => {
     const path = `adjudicationResponse.decisions[${index}]`
@@ -363,7 +364,7 @@ function parseDecisions(
     const verdict = readEnum(record.verdict, H4_SUBTYPE_ADJUDICATION_VERDICTS_V1, `${path}.verdict`)
     let subtype: LongConsistencySubtypeV1 | null
     if (verdict === 'not-conflict') {
-      if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, 'not-conflict 必须为 null')
+      if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, new SfForwardedCopy("/source_98fc9c02021b6ffc8b124636",'not-conflict 必须为 null'))
       subtype = null
     } else {
       subtype = readEnum(record.subtype, LONG_CONSISTENCY_SUBTYPES_V1, `${path}.subtype`)
@@ -377,7 +378,7 @@ function parseDecisions(
   })
   assertUnique(decisions.map(item => item.candidateId), 'adjudicationResponse.decisions.candidateId')
   if (!sameValue(decisions.map(item => item.candidateId), candidateIds)) {
-    failSchema('invalid_value', 'adjudicationResponse.decisions', '必须按输入顺序逐项覆盖全部 candidateId')
+    failSchema('invalid_value', 'adjudicationResponse.decisions', new SfForwardedCopy("/source_32219a6984206fb0dcd60647",'必须按输入顺序逐项覆盖全部 candidateId'))
   }
   return decisions
 }
@@ -432,7 +433,7 @@ function parseDecision(value: unknown, path: string): H4SubtypeAdjudicationDecis
   const verdict = readEnum(record.verdict, H4_SUBTYPE_ADJUDICATION_VERDICTS_V1, `${path}.verdict`)
   let subtype: LongConsistencySubtypeV1 | null
   if (verdict === 'not-conflict') {
-    if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, 'not-conflict 必须为 null')
+    if (record.subtype !== null) failSchema('invalid_value', `${path}.subtype`, new SfForwardedCopy("/source_98fc9c02021b6ffc8b124636",'not-conflict 必须为 null'))
     subtype = null
   } else {
     subtype = readEnum(record.subtype, LONG_CONSISTENCY_SUBTYPES_V1, `${path}.subtype`)
@@ -467,12 +468,12 @@ export function parseH4SubtypeAdjudicationArtifactV1(
     'artifactHash',
   ] as const
   assertExactKeys(record, keys, keys, 'artifact')
-  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'artifact.schemaVersion', '仅支持版本 1')
+  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'artifact.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.artifactType !== H4_SUBTYPE_ADJUDICATION_ARTIFACT_TYPE_V1) {
-    failSchema('invalid_value', 'artifact.artifactType', 'artifact 类型不匹配')
+    failSchema('invalid_value', 'artifact.artifactType', new SfForwardedCopy("/source_dce480c4346b4dec6d500288",'artifact 类型不匹配'))
   }
   if (record.protocolVersion !== H4_SUBTYPE_ADJUDICATION_PROTOCOL_VERSION_V1) {
-    failSchema('unsupported_version', 'artifact.protocolVersion', '判类协议版本不匹配')
+    failSchema('unsupported_version', 'artifact.protocolVersion', new SfForwardedCopy("/source_092f8bda95de821d6c894618",'判类协议版本不匹配'))
   }
   const executionRecord = readRecord(record.execution, 'artifact.execution')
   const executionKeys = ['generator', 'discoveryVerifier', 'adjudicator', 'generatorIdentitySeparated'] as const
@@ -492,7 +493,7 @@ export function parseH4SubtypeAdjudicationArtifactV1(
       modelIdentitySeparated(generator, discoveryVerifier)
       && modelIdentitySeparated(generator, adjudicator)
     )
-  ) failSchema('binding_mismatch', 'artifact.execution.generatorIdentitySeparated', '模型身份分离不匹配')
+  ) failSchema('binding_mismatch', 'artifact.execution.generatorIdentitySeparated', new SfForwardedCopy("/source_2eeed77164e7a5dafff3f7f4",'模型身份分离不匹配'))
 
   const sourceRecord = readRecord(record.source, 'artifact.source')
   const sourceKeys = [
@@ -506,7 +507,7 @@ export function parseH4SubtypeAdjudicationArtifactV1(
   assertExactKeys(sourceRecord, sourceKeys, sourceKeys, 'artifact.source')
   const traceHashes = readArray(sourceRecord.traceHashes, 'artifact.source.traceHashes')
     .map((hash, index) => readHash(hash, `artifact.source.traceHashes[${index}]`))
-  if (!traceHashes.length) failSchema('invalid_value', 'artifact.source.traceHashes', '不得为空')
+  if (!traceHashes.length) failSchema('invalid_value', 'artifact.source.traceHashes', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(traceHashes, 'artifact.source.traceHashes')
   const decisions = readArray(record.decisions, 'artifact.decisions')
     .map((item, index) => parseDecision(item, `artifact.decisions[${index}]`))
@@ -564,7 +565,7 @@ async function createArtifact(input: {
   let call: H4SubtypeAdjudicationArtifactCallV1 | null = null
   if (bindings.length) {
     if (input.rawOutput == null || input.traceHash == null || input.usage == null) {
-      failSchema('missing_field', 'artifact.call', '非空候选必须绑定真实 adjudicator 调用')
+      failSchema('missing_field', 'artifact.call', new SfForwardedCopy("/source_133e728d67dc5de1c18cf21c",'非空候选必须绑定真实 adjudicator 调用'))
     }
     const messages = buildH4SubtypeAdjudicationMessagesV1(input.sourceCase, input.previousFailureCode)
     decisions = parseDecisions(input.rawOutput, candidateIds)
@@ -690,7 +691,7 @@ function parseCallRecord(value: unknown, path: string): H4SubtypeAdjudicationCal
   ] as const
   assertExactKeys(record, keys, keys, path)
   if (record.stage !== 'subtype-adjudication') {
-    failSchema('invalid_value', `${path}.stage`, 'stage 不匹配')
+    failSchema('invalid_value', `${path}.stage`, new SfForwardedCopy("/source_49957fde7c4a7d55436fd6f1",'stage 不匹配'))
   }
   const status = readEnum(record.status, H4_SUBTYPE_ADJUDICATION_CALL_STATUSES_V1, `${path}.status`)
   const outputHash = record.outputHash === null ? null : readHash(record.outputHash, `${path}.outputHash`)
@@ -699,13 +700,13 @@ function parseCallRecord(value: unknown, path: string): H4SubtypeAdjudicationCal
     : readString(record.failureCode, `${path}.failureCode`, { max: 120 })
   const usage = record.usage === null ? null : parseLongConsistencyModelUsageV1(record.usage, `${path}.usage`)
   if (status === 'succeeded' && (outputHash == null || usage == null || failureCode != null)) {
-    failSchema('invalid_value', path, '成功调用必须有 output/usage 且无 failureCode')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_c01a438f9748e5e623595c52",'成功调用必须有 output/usage 且无 failureCode'))
   }
   if (status === 'protocol-failed' && (outputHash == null || usage == null || failureCode == null)) {
-    failSchema('invalid_value', path, '协议失败必须有 output/usage/failureCode')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_c8340878851992c63a4da7a1",'协议失败必须有 output/usage/failureCode'))
   }
   if (status === 'provider-failed' && (outputHash != null || failureCode == null)) {
-    failSchema('invalid_value', path, 'provider 失败不得伪造 output hash')
+    failSchema('invalid_value', path, new SfForwardedCopy("/source_57d8f271ca4b8c53e0acccaa",'provider 失败不得伪造 output hash'))
   }
   return {
     fixtureId: readString(record.fixtureId, `${path}.fixtureId`, { max: 160 }),
@@ -782,15 +783,15 @@ export function parseH4SubtypeAdjudicationCheckpointV1(
   const usagePolicy = Object.prototype.hasOwnProperty.call(record, 'usagePolicy')
     ? readEnum(record.usagePolicy, [PROVIDER_USAGE_POLICY_V1], 'checkpoint.usagePolicy')
     : undefined
-  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', '仅支持版本 1')
+  if (record.schemaVersion !== 1) failSchema('unsupported_version', 'checkpoint.schemaVersion', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   if (record.checkpointType !== H4_SUBTYPE_ADJUDICATION_CHECKPOINT_TYPE_V1) {
-    failSchema('invalid_value', 'checkpoint.checkpointType', 'checkpoint 类型不匹配')
+    failSchema('invalid_value', 'checkpoint.checkpointType', new SfForwardedCopy("/source_5ac248dae1d4ab5307675100",'checkpoint 类型不匹配'))
   }
   if (record.runnerVersion !== H4_SUBTYPE_ADJUDICATION_RUNNER_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.runnerVersion', 'runner 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.runnerVersion', new SfForwardedCopy("/source_8beb4791399738da4af6e554",'runner 版本不匹配'))
   }
   if (record.fixtureVersion !== H4_LONG_CONSISTENCY_FIXTURE_VERSION_V1) {
-    failSchema('unsupported_version', 'checkpoint.fixtureVersion', 'fixture 版本不匹配')
+    failSchema('unsupported_version', 'checkpoint.fixtureVersion', new SfForwardedCopy("/source_987629bb7445dd6d785c0412",'fixture 版本不匹配'))
   }
   const executionRecord = readRecord(record.execution, 'checkpoint.execution')
   const executionKeys = ['generator', 'discoveryVerifier', 'adjudicator', 'generatorIdentitySeparated'] as const
@@ -807,7 +808,7 @@ export function parseH4SubtypeAdjudicationCheckpointV1(
   )
   if (
     separated !== (modelIdentitySeparated(generator, discoveryVerifier) && modelIdentitySeparated(generator, adjudicator))
-  ) failSchema('binding_mismatch', 'checkpoint.execution.generatorIdentitySeparated', '身份分离不匹配')
+  ) failSchema('binding_mismatch', 'checkpoint.execution.generatorIdentitySeparated', new SfForwardedCopy("/source_7a3ca7c8f08c03abc18b4f20",'身份分离不匹配'))
   const fixtureIds = readArray(record.fixtureIds, 'checkpoint.fixtureIds').map((item, index) => (
     readString(item, `checkpoint.fixtureIds[${index}]`, { max: 160 })
   ))
@@ -1414,7 +1415,7 @@ export async function runH4SubtypeAdjudicationV1(
           traceHash,
         })
         if (typeof response.output !== 'string') {
-          failSchema('invalid_type', 'adjudicationResponse', 'adjudicator 必须返回字符串')
+          failSchema('invalid_type', 'adjudicationResponse', new SfForwardedCopy("/source_d49c9e3d2eadfe6a86d7cc2f",'adjudicator 必须返回字符串'))
         }
         rawOutput = response.output
         callUsage = normalizeLongConsistencyCallUsageV1({

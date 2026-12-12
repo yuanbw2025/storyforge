@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import type { AgentHarnessBenchmarkArtifactV1 } from '../../types/agent-run'
 import { hashCanonicalValue } from './hash'
 import {
@@ -34,13 +35,13 @@ export function parseAgentHarnessBenchmarkArtifactV1(value: unknown): AgentHarne
     'artifactHash',
   ] as const
   assertExactKeys(record, keys, keys, 'artifact')
-  if (record.version !== 1) failSchema('unsupported_version', 'artifact.version', '仅支持版本 1')
+  if (record.version !== 1) failSchema('unsupported_version', 'artifact.version', new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
 
   const schemaVersions = readRecord(record.schemaVersions, 'artifact.schemaVersions')
   const schemaKeys = ['contract', 'event', 'manifest', 'receipt'] as const
   assertExactKeys(schemaVersions, schemaKeys, schemaKeys, 'artifact.schemaVersions')
   for (const key of schemaKeys) {
-    if (schemaVersions[key] !== 1) failSchema('unsupported_version', `artifact.schemaVersions.${key}`, '仅支持版本 1')
+    if (schemaVersions[key] !== 1) failSchema('unsupported_version', `artifact.schemaVersions.${key}`, new SfForwardedCopy("/source_fcc0d81f51095919213873ce",'仅支持版本 1'))
   }
 
   const execution = readRecord(record.execution, 'artifact.execution')
@@ -66,7 +67,7 @@ export function parseAgentHarnessBenchmarkArtifactV1(value: unknown): AgentHarne
   assertExactKeys(metrics, metricKeys, metricKeys, 'artifact.metrics')
   const traceHashes = readArray(record.traceHashes, 'artifact.traceHashes')
     .map((item, index) => readHash(item, `artifact.traceHashes[${index}]`))
-  if (traceHashes.length === 0) failSchema('invalid_value', 'artifact.traceHashes', '不得为空')
+  if (traceHashes.length === 0) failSchema('invalid_value', 'artifact.traceHashes', new SfForwardedCopy("/source_b10c03f6d04ed054099ac4b8",'不得为空'))
   assertUnique(traceHashes, 'artifact.traceHashes')
 
   return {

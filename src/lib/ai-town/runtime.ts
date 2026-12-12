@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText as formatTownText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -693,7 +694,7 @@ export function applyAiTownEventV1(
     })
   } else if (event.type === 'town.major-change.proposed') {
     const eligibility = aiTownMajorChangeEligibilityV1(state)
-    if (!eligibility.eligible) fail(eligibility.reason ?? '重大变化尚未达到提案门槛')
+    if (!eligibility.eligible) fail(eligibility.reason ?? new SfForwardedCopy("/source_409a5bc2cfc24dfa22bd7648",'重大变化尚未达到提案门槛'))
     const candidateKey = stableKey(payload.candidateKey, 'event.candidateKey')
     if (state.pendingMajorChanges.some(candidate => candidate.candidateKey === candidateKey)) fail(new SfProjectCopyText("/source_4aa4670884a5bbd6b3eb98cc",'重大变化候选重复'))
     if (!MAJOR_CHANGE_KINDS.has(String(payload.kind))
