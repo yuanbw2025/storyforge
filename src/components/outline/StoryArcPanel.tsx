@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -76,12 +77,12 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
   const copilot = useMasterCopilot({ project, worldGroupId })
   const [genType, setGenType] = useState<StoryArcType>('main')
   const [authorBusy, setAuthorBusy] = useState(false)
-  const [authorError, setAuthorError] = useState('')
+  const [authorError, setAuthorError] = useSfProjectMessageState('')
   const authorBusyRef = useRef(false)
-  const commandError = useRef('')
+  const commandError = useRef<Error | null>(null)
   const [commandRecovery, setCommandRecovery] = useState<{ action: () => void | Promise<void>; token?: PendingEditFailureTokenV1 } | null>(null)
   useEffect(() => registerPendingDraftFlusherV1(() => {
-    if (commandError.current) throw new Error(commandError.current)
+    if (commandError.current) throw commandError.current
   }), [])
   const runAuthorAction = async (action: () => void | Promise<void>, block = true) => {
     if (block && (authorBusyRef.current || commandRecovery)) return
@@ -90,8 +91,8 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
     let actionStarted = false
     try { await flushPendingEditsV1(); actionStarted = true; await action() }
     catch (error) {
-      const message = error instanceof Error ? error.message : '故事线操作未完成，输入已保留。'
-      setAuthorError(message)
+      const message = error instanceof Error ? error : new ProjectCopyDiagnosticError(new SfProjectCopyText("/source_c25dc233d37feb9d11b465fc", '故事线操作未完成，输入已保留。'))
+      setAuthorError(preserveSfProjectMessage(message, message.message))
       if (block && actionStarted) {
         commandError.current = message
         setCommandRecovery({ action, token: capturePendingEditFailureV1(error) })
@@ -103,12 +104,12 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
     authorBusyRef.current = true; setAuthorBusy(true)
     try {
       if (commandRecovery.token) acknowledgePendingEditFailureV1({ token: commandRecovery.token, decision: retry ? 'retry-command' : 'abandon-command' })
-      commandError.current = ''
+      commandError.current = null
       if (retry) { await flushPendingEditsV1(); await commandRecovery.action() }
       setCommandRecovery(null); setAuthorError('')
     } catch (error) {
-      commandError.current = error instanceof Error ? error.message : '操作仍未完成，原内容已保留。'
-      setAuthorError(commandError.current)
+      commandError.current = error instanceof Error ? error : new ProjectCopyDiagnosticError(new SfProjectCopyText("/source_e46598d4844bebfb4d70310d", '操作仍未完成，原内容已保留。'))
+      setAuthorError(preserveSfProjectMessage(commandError.current, commandError.current.message))
       setCommandRecovery({ ...commandRecovery, token: capturePendingEditFailureV1(error) })
     } finally { authorBusyRef.current = false; setAuthorBusy(false) }
   }
@@ -146,7 +147,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
   // 新建空故事线
   const handleAddArc = async (type: StoryArcType) => {
     await runAuthorAction(async () => {
-      const name = type === 'main' ? '主线' : `支线${arcs.filter(a => a.type === 'sub').length + 1}`
+      const name = type === 'main' ? getSfHelperCopy().text("/source_6c36146b3baf29f2bd75ec30") : getSfHelperCopy().text("/source_a7bb9a4d9dd21ae551b0a740", {p0: `${(arcs.filter(a => a.type === 'sub').length + 1)}`})
       const id = await addArc({
         projectId: project.id!,
         name,
@@ -167,20 +168,20 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
 
   // 生成请求统一进入主 Agent 的 outline.story-arcs Skill。
   const handleGenerate = async () => {
-    const typeLabel = genType === 'main' ? '主线' : '支线'
-    await runAuthorAction(() => copilot.submitRequest(`依据当前作品已确认的世界、故事核心、角色和既有规划，生成一条${typeLabel}故事线。`), false)
+    const typeLabel = genType === 'main' ? getSfHelperCopy().text("/source_6c36146b3baf29f2bd75ec30") : getSfHelperCopy().text("/source_363c2703b66e0e415f658af4")
+    await runAuthorAction(() => copilot.submitRequest(getSfHelperCopy().text("/source_cf4107823509cca80ef5624e", {p0: `${(typeLabel)}`})), false)
   }
 
   const handleTransform = async (operation: Exclude<StoryArcOperationV1, 'create'>) => {
     if (activeArc?.id == null) return
     const operationLabel = operation === 'expand'
-      ? '扩写'
+      ? getSfHelperCopy().text("/source_5c94dd1d60d2ab7586566d1d")
       : operation === 'rewrite'
-        ? '重写'
+        ? getSfHelperCopy().text("/source_73f8cb3c7f7222b39a90e4c5")
         : operation === 'polish'
-          ? '润色'
-          : '重规划'
-    const instruction = `${operationLabel}现有${activeArc.type === 'main' ? '主线' : '支线'}“${activeArc.name}”，保持目标身份并依据当前已确认 Canon 生成可编辑候选。`
+          ? getSfHelperCopy().text("/source_a62e3ad5a91033929c349d25")
+          : getSfHelperCopy().text("/source_50c3c1cebcf8519408110978")
+    const instruction = getSfHelperCopy().text("/source_eb5ea4f824edecc9a6b37815", {p0: `${(operationLabel)}`, p1: `${(activeArc.type === 'main' ? getSfHelperCopy().text("/source_6c36146b3baf29f2bd75ec30") : getSfHelperCopy().text("/source_363c2703b66e0e415f658af4"))}`, p2: `${(activeArc.name)}`})
     await submitTargeted(instruction, {
       agentId: 'outline',
       skillId: 'outline.story-arcs',
@@ -202,11 +203,11 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
       .map(item => item.title)
       .join('、')
     const instruction = [
-      `只扩写故事线“${activeArc.name}”中的阶段“${stage.title}”关键事件。`,
-      `阶段描述：${stage.description || '未填写'}。`,
-      currentKeyEvents.length > 0 ? `必须保留现有事件：${currentKeyEvents.join('、')}。` : '当前还没有关键事件。',
-      neighborSummary ? `相邻阶段：${neighborSummary}；不得改写其他阶段。` : '',
-      `在原事件之后新增1—${STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents}个因果递进的关键事件，已有事件不计入新增上限。只返回当前阶段的完整keyEvents数组供作者审查。`,
+      getSfHelperCopy().text("/source_fcdaed150ac80a1b58f43ec2", {p0: `${(activeArc.name)}`, p1: `${(stage.title)}`}),
+      getSfHelperCopy().text("/source_b4253d52b495b699228065b3", {p0: `${(stage.description || getSfHelperCopy().text("/source_98082683ac9b322db670501b"))}`}),
+      currentKeyEvents.length > 0 ? getSfHelperCopy().text("/source_d5edfad770fd511e7f923d24", {p0: `${(currentKeyEvents.join('、'))}`}) : getSfHelperCopy().text("/source_7bc2e9a463344cb08709acbf"),
+      neighborSummary ? getSfHelperCopy().text("/source_4e8aca409593eae2b57b92a7", {p0: `${(neighborSummary)}`}) : '',
+      getSfHelperCopy().text("/source_85f5848e8c1483ecf72b3d6f", {p0: `${(STORY_ARC_STAGE_EVENT_LIMITS_V1.additionalEvents)}`}),
     ].filter(Boolean).join('\n')
     await submitTargeted(instruction, {
       agentId: 'outline',
@@ -223,9 +224,9 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
   ): Promise<void> => {
     if (activeArc?.id == null || currentKeyEvents.length < 2) return
     const instruction = [
-      `只重排故事线“${activeArc.name}”阶段“${stage.title}”的关键事件。`,
-      `现有事件：${currentKeyEvents.map((event, index) => `${index + 1}. ${event}`).join('；')}`,
-      '按时间和因果顺序排列，逐字保留全部事件及重复次数，不得新增、删除、改写，也不得改变其他阶段；只返回当前阶段的完整keyEvents数组供作者审查。',
+      getSfHelperCopy().text("/source_7bbd71021236774cbf53e68c", {p0: `${(activeArc.name)}`, p1: `${(stage.title)}`}),
+      getSfHelperCopy().text("/source_619688e82a0078f74a6df325", {p0: `${(currentKeyEvents.map((event, index) => `${index + 1}. ${event}`).join('；'))}`}),
+      getSfHelperCopy().text("/source_dc5c7f95b4d2b0fd63c0c271"),
     ].join('\n')
     await submitTargeted(instruction, {
       agentId: 'outline',
@@ -242,7 +243,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
     if (!arc) return
     const ok = await dialog.confirm({
       title: renderSfFeedback(((sfFeedbackP0)=>new SfFeedbackText("/source_3dfc1072d3d4f3352e44c392",`删除故事线「${sfFeedbackP0}」？`,{p0:sfFeedbackP0}))(`${(arc.name)}`)),
-      message: '此操作不可恢复。',
+      message: renderSfFeedback(new SfProjectCopyText("/source_2c98065a486d16750109c44e", '此操作不可恢复。')),
       confirmText: renderSfFeedback(new SfFeedbackText("/source_8b419ccfd7946b7829bd38fb",'删除')),
       tone: 'danger',
     })
@@ -399,7 +400,7 @@ export default function StoryArcPanel({ project, worldGroupId, initialRecordTarg
               return (
                 <label className="grid gap-1 text-[11px] text-text-muted"><SfProjectMessage id="/source_3a9175f8fd9f1da88f4e78ce" params={{p0: (<CTextarea
                     aria-label={sfProjectCopy5.text("/source_e170d2232afaf8f4571bd3da", {p0: (`${(candidate.payload.label)}`)})}
-                    value={frozen ? JSON.stringify(frozen, null, 2) : '目标原版不可用，请拒绝并重新生成。'}
+                    value={frozen ? JSON.stringify(frozen, null, 2) : getSfHelperCopy().text("/source_dba0d68ee3951130c500664d")}
                     readOnly
                     className="min-h-72 w-full resize-y font-mono text-xs leading-5"
                   />)}} /></label>
@@ -599,7 +600,7 @@ function StoryArcEditor({ arc, stages, targeted, onUpdateArc, onEditStage, onCom
   const handleAddStage = () => {
     const newStage: StoryStage = {
       id: nanoid(8),
-      title: `阶段 ${stages.length + 1}`,
+      title: getSfHelperCopy().text("/source_b8d46a393080760ec91c16f5", {p0: `${(stages.length + 1)}`}),
       description: '',
       keyEvents: [],
     }
@@ -720,9 +721,9 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
   const [newEvent, setNewEvent] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
   const [isSorting, setIsSorting] = useState(false)
-  const [eventError, setEventError] = useState('')
+  const [eventError, setEventError] = useSfProjectMessageState('')
   const [eventBusy, setEventBusy] = useState(false)
-  const [navigationError, setNavigationError] = useState('')
+  const [navigationError, setNavigationError] = useSfProjectMessageState('')
   const eventInputRef = useRef<HTMLInputElement>(null)
   const eventComposingRef = useRef(false)
   const [eventComposing, setEventComposing] = useState(false)
@@ -745,7 +746,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
       }
       await action(); setEventError(''); retryEvent.current = null
     } catch (error) {
-      setEventError(error instanceof Error ? error.message : '关键事件操作未保存，输入已保留。')
+      setEventError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_3d023c5164e96a02364c8b74", '关键事件操作未保存，输入已保留。')))
       retryEvent.current = action
       eventFailure.current = capturePendingEditFailureV1(error)
     } finally { setEventBusy(false) }
@@ -810,7 +811,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
       <button
         onClick={() => {
           void flushPendingEditsV1().then(() => { setExpanded(!expanded); setNavigationError('') })
-            .catch(error => setNavigationError(error instanceof Error ? error.message : '输入尚未保存，已保留当前阶段。'))
+            .catch(error => setNavigationError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_d8af79f1be00c05436e952a7", '输入尚未保存，已保留当前阶段。'))))
         }}
         className="w-full flex items-center gap-3 p-3 hover:bg-bg-hover transition-colors"
       >
@@ -958,7 +959,7 @@ function StageCard({ stage, index, total, onUpdate, onDelete, onGenerateKeyEvent
               try {
                 if (eventFailure.current) acknowledgePendingEditFailureV1({ token: eventFailure.current, decision: 'abandon-command' })
                 eventFailure.current = undefined; setEventError(''); retryEvent.current = null
-              } catch (error) { setEventError(error instanceof Error ? error.message : '操作未取消，请保留输入后重试。') }
+              } catch (error) { setEventError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_6715aab8dc1c722349c496f6", '操作未取消，请保留输入后重试。'))) }
             }}><SfProjectMessage id="/source_b16ad530454813d39b8f0c4f" /></button></div>}
           </div>
 

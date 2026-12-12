@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { useProjectMessageState, preserveProjectUiMessage, renderProjectUiMessage, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -52,6 +55,7 @@ const STATUS_FLOW: ForeshadowStatus[] = ['planned', 'planted', 'echoed', 'resolv
 interface Props { project: Project }
 
 export default function ForeshadowPanel({ project }: Props) {
+  const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
 
 
@@ -78,15 +82,15 @@ export default function ForeshadowPanel({ project }: Props) {
   const [resumeAdoption, setResumeAdoption] = useState(false)
   const [unsafeRunId, setUnsafeRunId] = useState<number | null>(null)
   const [aiBusy, setAIBusy] = useState(false)
-  const [aiMessage, setAIMessage] = useState<string | null>(null)
+  const [aiMessage, setAIMessage] = useProjectMessageState('')
   const ownerKey = JSON.stringify([project.id, project.activeWorldId, project.activeWorkId])
   const deleteView = useRef({ ownerKey, selected })
   deleteView.current = { ownerKey, selected }
   const mounted = useRef(false)
   const deleteOperation = useRef<{ ownerKey: string; id: number } | null>(null)
   const [deleting, setDeleting] = useState<{ ownerKey: string; id: number } | null>(null)
-  const [deleteError, setDeleteError] = useState<{ ownerKey: string; id: number; message: string } | null>(null)
-  const [commandError, setCommandError] = useState('')
+  const [deleteError, setDeleteError] = useState<{ ownerKey: string; id: number; message: ProjectUiMessage } | null>(null)
+  const [commandError, setCommandError] = useProjectMessageState('')
   const guarded = async (action: () => void | Promise<unknown>) => {
     const owner = ownerKey
     try {
@@ -95,7 +99,7 @@ export default function ForeshadowPanel({ project }: Props) {
       await action()
       if (mounted.current && deleteView.current.ownerKey === owner) setCommandError('')
     } catch (error) {
-      if (mounted.current && deleteView.current.ownerKey === owner) setCommandError(error instanceof Error ? error.message : '伏笔操作尚未完成。')
+      if (mounted.current && deleteView.current.ownerKey === owner) setCommandError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_f82d7428266aab5934944002", '伏笔操作尚未完成。')))
     }
   }
   useEffect(() => {
@@ -105,9 +109,9 @@ export default function ForeshadowPanel({ project }: Props) {
 
   useEffect(() => {
     void Promise.all([loadForeshadows(projectScope), loadChapters(projectScope), loadOutline(projectScope)]).catch(error => {
-      if (mounted.current && deleteView.current.ownerKey === ownerKey) setCommandError(error instanceof Error ? error.message : '伏笔资料读取失败。')
+      if (mounted.current && deleteView.current.ownerKey === ownerKey) setCommandError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_af450fdd2f4e86007502f3f4", '伏笔资料读取失败。')))
     })
-  }, [projectScope, ownerKey, loadForeshadows, loadChapters, loadOutline])
+  }, [projectScope, ownerKey, loadForeshadows, loadChapters, loadOutline, setCommandError])
 
   useEffect(() => {
     if (!projectScope.projectId) return
@@ -128,7 +132,7 @@ export default function ForeshadowPanel({ project }: Props) {
         setSelectedCandidates(new Set(pending.candidate.suggestions.map((_, index) => index)))
         setShowAI(true)
         setViewMode('list')
-        setAIMessage(`已恢复 ${pending.candidate.suggestions.length} 条待确认伏笔候选；没有重复调用模型。`)
+        setAIMessage(((p0) => new ProjectCopyText("/source_7da0cf92a6412dbb58d0a2ef", `已恢复 ${p0} 条待确认伏笔候选；没有重复调用模型。`, {p0}))(`${(pending.candidate.suggestions.length)}`))
         return
       }
       const recoverable = await readRecoverableForeshadowSuggestionRunV1({ scope })
@@ -141,16 +145,16 @@ export default function ForeshadowPanel({ project }: Props) {
         setSelectedCandidates(new Set(recoverable.selectedIndexes ?? []))
         setSelectionFrozen(true)
         setResumeAdoption(true)
-        setAIMessage('上次选择已冻结但尚未完成写入；继续确认会沿原运行幂等收敛，不会重复调用模型。')
+        setAIMessage(new ProjectCopyText("/source_47ac526cebc48f4c013ae3c6", '上次选择已冻结但尚未完成写入；继续确认会沿原运行幂等收敛，不会重复调用模型。'))
       } else if (!recoverable.safeToResume) {
         setUnsafeRunId(recoverable.snapshot.run.id)
-        setAIMessage('上次建议停在模型结果不可判定窗口，系统不会自动重试。请先放弃旧运行。')
+        setAIMessage(new ProjectCopyText("/source_6d984aa1eb1a8cdf79a30aa5", '上次建议停在模型结果不可判定窗口，系统不会自动重试。请先放弃旧运行。'))
       }
     })().catch(error => {
-      if (!cancelled) setAIMessage(error instanceof Error ? error.message : String(error))
+      if (!cancelled) setAIMessage(preserveProjectUiMessage(error, error instanceof Error ? error.message : String(error)))
     })
     return () => { cancelled = true }
-  }, [projectScope])
+  }, [projectScope, setAIMessage])
 
   const projectForeshadows = useMemo(
     () => foreshadows.filter(f => f.projectId === project.id && Reflect.get(f, 'workId') === project.activeWorkId),
@@ -169,16 +173,16 @@ export default function ForeshadowPanel({ project }: Props) {
     return sequence
       .filter(entry => entry.chapter.id != null)
       .map((entry, index) => {
-        const title = (entry.chapter.title || entry.outlineNode?.title || `章节#${entry.chapter.id}`).trim()
+        const title = (entry.chapter.title || entry.outlineNode?.title || getSfHelperCopy(lang).text("/source_82477e02e0532c17874bdc2f", {p0: `${(entry.chapter.id)}`})).trim()
         const outlineTitle = entry.outlineNode?.title?.trim()
-        const suffix = outlineTitle && outlineTitle !== title ? `（大纲：${outlineTitle}）` : ''
+        const suffix = outlineTitle && outlineTitle !== title ? getSfHelperCopy(lang).text("/source_01ba2cf72a7243892db7ab7b", {p0: `${(outlineTitle)}`}) : ''
         return {
           id: entry.chapter.id!,
           label: `${index + 1}. ${title}${suffix}`,
           title,
         }
       })
-  }, [projectChapters, projectOutlineNodes])
+  }, [projectChapters, projectOutlineNodes, lang])
   const chapterOptionById = useMemo(
     () => new Map(chapterOptions.map(option => [option.id, option] as const)),
     [chapterOptions],
@@ -194,7 +198,7 @@ export default function ForeshadowPanel({ project }: Props) {
 
   const handleAdd = async () => {
     const id = await addForeshadow({
-      projectId: project.id!, name: '新伏笔', type: 'chekhov', status: 'planned',
+      projectId: project.id!, name: getSfHelperCopy().text("/source_3cec08681dc8697f525cf770"), type: 'chekhov', status: 'planned',
       description: '', plantChapterId: null, echoChapterIds: '[]', resolveChapterId: null, notes: '',
     }, projectScope)
     if (mounted.current && deleteView.current.ownerKey === ownerKey) setSelected(id)
@@ -229,7 +233,7 @@ export default function ForeshadowPanel({ project }: Props) {
       }
     } catch (error) {
       if (mounted.current && deleteOperation.current === operation && deleteView.current.ownerKey === operation.ownerKey && deleteView.current.selected === id) {
-        setDeleteError({ ...operation, message: error instanceof Error ? error.message : '删除伏笔失败，请核对后重试。' })
+        setDeleteError({ ...operation, message: preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_e794317d284d3d1fe8e79bfd", '删除伏笔失败，请核对后重试。')) })
       }
     } finally {
       if (mounted.current && deleteOperation.current === operation) {
@@ -283,7 +287,7 @@ export default function ForeshadowPanel({ project }: Props) {
     setShowAI(true)
     setViewMode('list')
     setAIBusy(true)
-    setAIMessage(null)
+    setAIMessage('')
     try {
       const scope = await resolveScopeLike(projectScope)
       const generated = await generateForeshadowSuggestionCandidateV1({
@@ -304,17 +308,17 @@ export default function ForeshadowPanel({ project }: Props) {
       setSelectionFrozen(false)
       setResumeAdoption(false)
       setAIMessage(generated.candidate.suggestions.length
-        ? `生成 ${generated.candidate.suggestions.length} 条严格候选；可取消不采纳项后批次确认。`
-        : '没有生成可靠的新伏笔；确认空批次即可留下完整审计回执。')
+        ? ((p0) => new ProjectCopyText("/source_6bf45f7bbd2e8ad9319793ed", `生成 ${p0} 条严格候选；可取消不采纳项后批次确认。`, {p0}))(`${(generated.candidate.suggestions.length)}`)
+        : new ProjectCopyText("/source_ff942b5f727b685446ed51c2", '没有生成可靠的新伏笔；确认空批次即可留下完整审计回执。'))
     } catch (error) {
-      setAIMessage(error instanceof Error ? error.message : '伏笔建议失败')
+      setAIMessage(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_a55dcf8c8e1ef2588ba0c275", '伏笔建议失败')))
       const scope = await resolveScopeLike(projectScope)
       const pending = await readPendingForeshadowSuggestionCandidateV1({ scope }).catch(() => null)
       if (pending) {
         setAICandidate(pending.candidate)
         setAIRunId(pending.snapshot.run.id)
         setSelectedCandidates(new Set(pending.candidate.suggestions.map((_, index) => index)))
-        setAIMessage(`已恢复 ${pending.candidate.suggestions.length} 条待确认伏笔候选；没有重复调用模型。`)
+        setAIMessage(((p0) => new ProjectCopyText("/source_7da0cf92a6412dbb58d0a2ef", `已恢复 ${p0} 条待确认伏笔候选；没有重复调用模型。`, {p0}))(`${(pending.candidate.suggestions.length)}`))
       } else {
         const recoverable = await readRecoverableForeshadowSuggestionRunV1({ scope }).catch(() => null)
         if (recoverable?.safeToResume && recoverable.candidate && recoverable.adoptionPending) {
@@ -335,7 +339,7 @@ export default function ForeshadowPanel({ project }: Props) {
   const handleAcceptSuggestions = async () => {
     if (!project.id || aiRunId == null || !aiCandidate) return
     setAIBusy(true)
-    setAIMessage(null)
+    setAIMessage('')
     try {
       const scope = await resolveScopeLike(projectScope)
       const result = await adoptForeshadowSuggestionCandidateV1({
@@ -349,9 +353,9 @@ export default function ForeshadowPanel({ project }: Props) {
       setSelectedCandidates(new Set())
       setSelectionFrozen(false)
       setResumeAdoption(false)
-      setAIMessage(`已原子写入 ${result.written} 条伏笔并完成终验。`)
+      setAIMessage(((p0) => new ProjectCopyText("/source_bd7c86f48c505a7bc85b201d", `已原子写入 ${p0} 条伏笔并完成终验。`, {p0}))(`${(result.written)}`))
     } catch (error) {
-      setAIMessage(error instanceof Error ? error.message : '确认伏笔失败')
+      setAIMessage(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_f264e05d4e699f6dd84bcaff", '确认伏笔失败')))
       const scope = await resolveScopeLike(projectScope)
       const recoverable = await readRecoverableForeshadowSuggestionRunV1({ scope }).catch(() => null)
       if (recoverable?.safeToResume && recoverable.candidate && recoverable.adoptionPending) {
@@ -375,9 +379,9 @@ export default function ForeshadowPanel({ project }: Props) {
       setAICandidate(null)
       setAIRunId(null)
       setSelectedCandidates(new Set())
-      setAIMessage('已拒绝本批候选；正式伏笔没有写入。')
+      setAIMessage(new ProjectCopyText("/source_d2c227713a9d747be708437e", '已拒绝本批候选；正式伏笔没有写入。'))
     } catch (error) {
-      setAIMessage(error instanceof Error ? error.message : '拒绝伏笔失败')
+      setAIMessage(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_92a46555845282cde7585fb1", '拒绝伏笔失败')))
     } finally {
       setAIBusy(false)
     }
@@ -390,9 +394,9 @@ export default function ForeshadowPanel({ project }: Props) {
       const scope = await resolveScopeLike(projectScope)
       await abandonForeshadowSuggestionRunV1({ scope, runId: unsafeRunId })
       setUnsafeRunId(null)
-      setAIMessage('已放弃结果不可判定的旧运行，可以重新生成。')
+      setAIMessage(new ProjectCopyText("/source_56303febe43049a9390fa668", '已放弃结果不可判定的旧运行，可以重新生成。'))
     } catch (error) {
-      setAIMessage(error instanceof Error ? error.message : '放弃伏笔运行失败')
+      setAIMessage(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_ffd8b6c97392636d554ed096", '放弃伏笔运行失败')))
     } finally {
       setAIBusy(false)
     }
@@ -576,7 +580,7 @@ export default function ForeshadowPanel({ project }: Props) {
             </div>
 
             {deleteError?.ownerKey === ownerKey && deleteError.id === selectedF.id && (
-              <p role="alert" className="text-sm text-error">{deleteError.message}</p>
+              <p role="alert" className="text-sm text-error">{renderProjectUiMessage(deleteError.message)()}</p>
             )}
 
             <div className="flex gap-3">

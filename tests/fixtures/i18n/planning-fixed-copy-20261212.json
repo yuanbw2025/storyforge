@@ -1,0 +1,208 @@
+{
+  "schema": "storyforge.i18n.planning-fixed-copy.v1",
+  "baseCommit": "94edd6830",
+  "scope": "Project-owned StoryArc operation instructions, explicit new defaults and foreshadow feedback. No saved author data rewriting.",
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "ef2ca6fc1920ccacaee4bdf736d223501a86be6887d2f0d7af3d1e2f89819b86",
+    "rows": 78121,
+    "cells": 468726,
+    "changed": false
+  },
+  "resources": {
+    "keys": 45,
+    "cells": 270,
+    "foreignControlChecks": 225,
+    "missing": 0,
+    "foreignFixedHan": 0,
+    "masterUnchanged": true,
+    "originalCells": 61962,
+    "newCells": 18,
+    "runtimeFiles": 18
+  },
+  "sourceFiles": [
+    {
+      "path": "src/components/outline/StoryArcPanel.tsx",
+      "sha256": "1bec8e5e97ba6c74296cbd0f2529f0a5f03c8480e534959a2bd6fde75172e85d"
+    },
+    {
+      "path": "src/components/foreshadow/ForeshadowPanel.tsx",
+      "sha256": "360a1a2753d18307f0efadcba049d156ab965a747a93dc3323f946e2f90f2559"
+    },
+    {
+      "path": "tests/regression/R-HARNESS30-story-arc-panel-ui.test.tsx",
+      "sha256": "291ac36492332695d5c9413f27cf35adcaa58b9580db720748cd9fd378e46a21"
+    },
+    {
+      "path": "tests/regression/R-HARNESS72-foreshadow-panel-ui.test.tsx",
+      "sha256": "8e9e1e3d05948a4ae5562b96fce92d5ed67c145d64c71bb7e397980915b22811"
+    }
+  ],
+  "bindings": [
+    {
+      "path": "src/components/outline/StoryArcPanel.tsx",
+      "occurrences": 30,
+      "keys": [
+        "/source_2c98065a486d16750109c44e",
+        "/source_363c2703b66e0e415f658af4",
+        "/source_3d023c5164e96a02364c8b74",
+        "/source_4e8aca409593eae2b57b92a7",
+        "/source_50c3c1cebcf8519408110978",
+        "/source_5c94dd1d60d2ab7586566d1d",
+        "/source_619688e82a0078f74a6df325",
+        "/source_6715aab8dc1c722349c496f6",
+        "/source_6c36146b3baf29f2bd75ec30",
+        "/source_73f8cb3c7f7222b39a90e4c5",
+        "/source_7bbd71021236774cbf53e68c",
+        "/source_7bc2e9a463344cb08709acbf",
+        "/source_85f5848e8c1483ecf72b3d6f",
+        "/source_98082683ac9b322db670501b",
+        "/source_a62e3ad5a91033929c349d25",
+        "/source_a7bb9a4d9dd21ae551b0a740",
+        "/source_b4253d52b495b699228065b3",
+        "/source_b8d46a393080760ec91c16f5",
+        "/source_c25dc233d37feb9d11b465fc",
+        "/source_cf4107823509cca80ef5624e",
+        "/source_d5edfad770fd511e7f923d24",
+        "/source_d8af79f1be00c05436e952a7",
+        "/source_dba0d68ee3951130c500664d",
+        "/source_dc5c7f95b4d2b0fd63c0c271",
+        "/source_e46598d4844bebfb4d70310d",
+        "/source_eb5ea4f824edecc9a6b37815",
+        "/source_fcdaed150ac80a1b58f43ec2"
+      ]
+    },
+    {
+      "path": "src/components/foreshadow/ForeshadowPanel.tsx",
+      "occurrences": 19,
+      "keys": [
+        "/source_01ba2cf72a7243892db7ab7b",
+        "/source_3cec08681dc8697f525cf770",
+        "/source_47ac526cebc48f4c013ae3c6",
+        "/source_56303febe43049a9390fa668",
+        "/source_6bf45f7bbd2e8ad9319793ed",
+        "/source_6d984aa1eb1a8cdf79a30aa5",
+        "/source_7da0cf92a6412dbb58d0a2ef",
+        "/source_82477e02e0532c17874bdc2f",
+        "/source_92a46555845282cde7585fb1",
+        "/source_a55dcf8c8e1ef2588ba0c275",
+        "/source_af450fdd2f4e86007502f3f4",
+        "/source_bd7c86f48c505a7bc85b201d",
+        "/source_d2c227713a9d747be708437e",
+        "/source_e794317d284d3d1fe8e79bfd",
+        "/source_f264e05d4e699f6dd84bcaff",
+        "/source_f82d7428266aab5934944002",
+        "/source_ff942b5f727b685446ed51c2",
+        "/source_ffd8b6c97392636d554ed096"
+      ]
+    }
+  ],
+  "preservation": {
+    "authorInputLanguageUnrestricted": true,
+    "savedAuthorValuesRewritten": false,
+    "localeTriggeredCreationOrRecovery": false,
+    "newDefaults": "Read only when the existing explicit add operation runs. Existing names and stage fields remain verbatim.",
+    "requestAndMutationContracts": "Existing operations, target IDs, stage IDs, limits, keyEvents schema and confirmation flow retained.",
+    "commandError": "Retains the same failure identity for localized display; does not add retry or input tracking."
+  },
+  "validation": {
+    "uniqueRuntimeCases": 19,
+    "existingCasesPassed": 17,
+    "newNativeCases": 2,
+    "nativePath": "English expand, append, sort and explicit add failure; German redisplay of the same failure without new operations. English restored foreshadow notice, German redisplay with unchanged candidate and DB tables.",
+    "initialFailures": "One old assertion expected untranslated provenance labels; changed only those expectations to the already existing native copy. New native test fixtures were corrected to use the actual language controller preparation, actual button title, and normal prompt initialization before the DB snapshot.",
+    "appTypeDiagnostics": 0,
+    "testTypeStatus": "Inherited test config; exact HEAD comparison: 6 baseline diagnostics, 5 current, 0 added. Existing test errors are not claimed as passing.",
+    "lintWarnings": 0,
+    "sourceProjectionDifferences": 0,
+    "realModelCalls": 0,
+    "browserLaunches": 0,
+    "newBuilds": 0,
+    "testTypes": {
+      "baselineDiagnostics": 6,
+      "currentDiagnostics": 5,
+      "addedDiagnostics": 0
+    },
+    "sourceGate": {
+      "paths": 32,
+      "unreviewedAdditions": 0
+    },
+    "receipts": [
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/runtime.log",
+        "sha256": "1838a981f6dfdee99dfb3bb3d4953efefcb26a0c4a66c5d571fe07c714f113ea"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/targeted.log",
+        "sha256": "2ad2308534689cb0c2ab8b8a1d2a230b3129f8a08de12231e71362b4d01c08fb"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/native-receipt.log",
+        "sha256": "8fff82e53dc6b5f619ed07f1ca285c910dcbf38601141aed568b9207ca758f66"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/app-types-final.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/test-types-final.json",
+        "sha256": "cbbfd97304f76eea2c6fc2b4ed97de0e5fbcbc4d40fcc331a3d14289508de84d"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/lint-final.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/source-gate.log",
+        "sha256": "c042285f53913a31cd93e24a452c472216a7a10c5f247b138bf56342e63d08f0"
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/resource-check.json",
+        "sha256": "03fb0edbf810a8b704af6ec37c6210542e03add74af2403a0b26244d9b2c5603"
+      }
+    ]
+  },
+  "sourceCoverage": {
+    "collectedSourceRows": 62987,
+    "coveredSourceRows": 50856,
+    "unresolvedSourceRows": 12131,
+    "retainedUnusedTranslationRows": 781,
+    "sourceOccurrences": 81306,
+    "boundOccurrences": 63909,
+    "retainedOriginalOccurrences": 1285,
+    "unresolvedOccurrences": 16112,
+    "missingTranslations": 0,
+    "localeRulesPending": 873,
+    "mediaPending": 30,
+    "scopeErrors": 0,
+    "sourceCoverageComplete": false,
+    "wholeProjectAccepted": false
+  },
+  "sourceCoverageScope": "Exact changed-file refresh over historical repository census; pinned projection dependencies verified. Not a fresh complete-repo scan.",
+  "remaining": "Whole-project source-role closure, language-sensitive rules, 30 media items and final acceptance remain. Foreign ready flags stay false.",
+  "wholeProjectAccepted": false,
+  "integratedMain": false,
+  "cleanup": {
+    "removedBytes": 10066,
+    "retained": "Local commands, initial failures and final validation receipts retained; reusable isolated browser fixtures from prior phases preserved.",
+    "retainedUniqueBackupBytes": 64120343,
+    "reason": "The previous import master backup was not found in reachable current-branch Git history, so it was preserved as a unique recovery copy.",
+    "removed": [
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/app-types.log",
+        "bytes": 70,
+        "reason": "Superseded local compiler invocation diagnostics; final inherited-config and App receipts retained."
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/test-types.log",
+        "bytes": 6937,
+        "reason": "Superseded local compiler invocation diagnostics; final inherited-config and App receipts retained."
+      },
+      {
+        "path": "/Users/qinyingying/.codex/tmp/storyforge-i18n-20261127/20261212-planning-copy-v1/test-types-current.json",
+        "bytes": 3059,
+        "reason": "Superseded local compiler invocation diagnostics; final inherited-config and App receipts retained."
+      }
+    ]
+  }
+}
