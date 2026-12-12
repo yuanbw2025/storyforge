@@ -40,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         # Keep the Linux image compatible with the locked Chromium dependencies.
-        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || inputs.additional_desktop_only && '["ubuntu-24.04","macos-15-intel"]' || (inputs.desktop_only || inputs.project_distribution) && '["ubuntu-24.04","windows-latest","macos-15","macos-15-intel"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
+        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || inputs.additional_desktop_only && '["ubuntu-24.04","macos-15-intel"]' || (inputs.desktop_only || inputs.project_distribution || github.event_name == 'push' && startsWith(github.ref_name, 'feat/storyforge-project-mcp-')) && '["ubuntu-24.04","windows-latest","macos-15","macos-15-intel"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -52,7 +52,7 @@ jobs:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       STORYFORGE_MCP_CAPTURE_COVERAGE: '1'
       STORYFORGE_MCP_INSTALLERS_ONLY: ${{ inputs.windows_installer_only || inputs.additional_desktop_only || inputs.desktop_only || matrix.os == 'macos-15-intel' }}
-      STORYFORGE_MCP_SOURCE_CASES: 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection|MCP creates adaptations directly from original text'
+      STORYFORGE_MCP_SOURCE_CASES: 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection|MCP creates adaptations directly from original text|MCP shares only the approved native chapter context preview'
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: core.longpaths
       GIT_CONFIG_VALUE_0: 'true'
@@ -231,7 +231,7 @@ jobs:
           node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.exe" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - name: Install and verify the Arch Linux desktop package in the background
-        if: always() && (inputs.additional_desktop_only || inputs.desktop_only || inputs.project_distribution || inputs.source_with_arch) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
+        if: always() && (inputs.additional_desktop_only || inputs.desktop_only || inputs.project_distribution || inputs.source_with_arch || github.event_name == 'push' && startsWith(github.ref_name, 'feat/storyforge-project-mcp-')) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
         run: |
           cd "$STORYFORGE_CLONE_SOURCE"
           NODE_OPTIONS=--max-old-space-size=6500 npm run build:linux

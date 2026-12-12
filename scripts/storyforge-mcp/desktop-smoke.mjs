@@ -381,6 +381,82 @@ try {
   await chooseGrant('授权导入新工作区')
   assert.deepEqual(await settled(imported.operationId, 'committed'), committed)
 
+  await chooseGrant('授权操作当前工作区', committed.workspace.projectId)
+  const callsBeforeContext = modelCalls
+  /** @param {string} name @param {Record<string, unknown>} args */
+  async function approveChapterAction(name, args) {
+    const request = await invoke(name, args)
+    assert.equal(request.state, 'awaiting_author', name + ': ' + JSON.stringify(request))
+    await approve()
+    return settled(request.operationId, 'committed')
+  }
+  const outlineRevision = async () => (await invoke('work_outline_list')).result.expectedRevision
+  const volume = await approveChapterAction('work_outline_write', {
+    requestKey: 'desktop-context-volume', expectedRevision: await outlineRevision(),
+    change: { type: 'add', kind: 'volume', parentId: null, title: '海闸卷', summary: '' },
+  })
+  const chapterOutline = await approveChapterAction('work_outline_write', {
+    requestKey: 'desktop-context-outline', expectedRevision: await outlineRevision(),
+    change: { type: 'add', kind: 'chapter', parentId: volume.outlineChange.changedNodeIds[0],
+      title: '交还钥匙', summary: '水门值守的人在换班前交还钥匙。' },
+  })
+  const outlineNodeId = chapterOutline.outlineChange.changedNodeIds[0]
+  const scene = await invoke('work_scene_outline_get', { nodeId: outlineNodeId })
+  const sceneTitle = '记录水门的交接时间'
+  await approveChapterAction('work_scene_outline_write', {
+    requestKey: 'desktop-context-scene', nodeId: outlineNodeId, expectedRevision: scene.result.expectedRevision,
+    change: { type: 'add', scene: { title: sceneTitle, summary: '下一班值守的人在北窗签字。', estimatedWords: 400 } },
+  })
+  const opened = await approveChapterAction('work_chapter_open', {
+    requestKey: 'desktop-context-open-chapter', outlineNodeId, expectedRevision: await outlineRevision(), openEditor: true,
+  })
+  assert.equal(opened.created, true)
+  assert.equal(opened.editorOpened, true)
+  const body = '值守员核对交接时间，再把水门的钥匙挂回北窗。'
+  const [chapter] = (await invoke('work_chapter_list')).result.chapters
+  assert.equal(chapter.outlineNodeId, outlineNodeId)
+  await approveChapterAction('work_chapter_save', {
+    requestKey: 'desktop-context-save-chapter', chapterId: chapter.chapterId, expectedRevision: chapter.expectedRevision,
+    body: { format: 'text', content: body },
+  })
+  await page.getByRole('button', { name: '上下文', exact: true }).click()
+  const chapterPreview = page.getByRole('region', { name: '章节上下文预览' })
+  await chapterPreview.getByLabel('上下文预览用途').selectOption('review')
+  await expect(chapterPreview.getByTestId('context-preview-packet')).toContainText('操作：review')
+  await chapterPreview.getByText('查看本次材料与来源', { exact: true }).click()
+  await expect(chapterPreview.locator('pre')).toContainText(body)
+  const exactContext = await chapterPreview.locator('pre').textContent()
+  const packetHash = await chapterPreview.locator('code').textContent()
+  assert.ok(exactContext && packetHash)
+  assert.ok(exactContext.includes(sceneTitle))
+  const mounted = await invoke('work_editor_status')
+  assert.equal(mounted.state, 'available')
+  assert.equal(mounted.result.chapterId, chapter.chapterId)
+  const contextInput = { chapterId: chapter.chapterId, expectedEditorRevision: mounted.result.revision, operation: 'review' }
+  const deniedContext = await invoke('work_editor_context_read', { ...contextInput, requestKey: 'desktop-context-deny' })
+  assert.equal(deniedContext.state, 'awaiting_author')
+  assert.equal(deniedContext.result?.attachment, undefined)
+  await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+  assert.equal((await settled(deniedContext.operationId, 'cancelled'))?.attachment, undefined)
+
+  const disclosure = await invoke('work_editor_context_read', { ...contextInput, requestKey: 'desktop-context-share' })
+  assert.equal(disclosure.state, 'awaiting_author')
+  assert.equal(disclosure.result?.attachment, undefined)
+  assert.equal(await dialog.getByLabel('将共享的上下文原文').textContent(), exactContext)
+  await dialog.getByRole('button', { name: '共享预览材料', exact: true }).click()
+  const approvedContext = await settled(disclosure.operationId, 'completed')
+  const contentHash = createHash('sha256').update(exactContext).digest('hex')
+  assert.equal(approvedContext.packetHash, packetHash)
+  assert.equal(approvedContext.contentHash, contentHash)
+  const packet = JSON.parse((await bytes(approvedContext.attachment)).toString('utf8'))
+  assert.equal(packet.version, 'context-packet-v1')
+  assert.equal(packet.packetHash, packetHash)
+  assert.equal(packet.content, exactContext)
+  assert.ok(packet.sourceRefs.some(ref => ref.table === 'detailedOutlines'))
+  await invoke('attachment_release', { attachmentId: approvedContext.attachment.id })
+  assert.equal((await invoke('operation_get', { operationId: disclosure.operationId })).state, 'not_available')
+  assert.equal(modelCalls, callsBeforeContext)
+
   const originals = [
     { mode: 'text', title: '安装版剧本原作', page: 'script', excerpt: '白帆从北堤外驶过。',
       target: { medium: 'screenplay', format: 'series', episodeCount: 2, targetMinutesPerEpisode: 18 } },
@@ -442,6 +518,8 @@ try {
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true,
     verifiedNativeMapViews: nativeMapViewProducts,
+    nativeChapterContext: { operation: 'review', packetHash, contentHash, authorGrant: true, privateUntilApproved: true,
+      refusedWithoutAttachment: true, matchesNativePreview: true, releasedAfterRead: true, modelCalls: 0 },
     directAdaptations: { created: originals.map(item => item.target.medium), originalFilePrivateBeforeApproval: true,
       exactFrozenSources: made.length, receiptsAfterReload: made.length },
     projectScope: { globalGrantCount: 3, blockedDeviceAndPublishedCommunity: true, blockedWorkspaceSubmission: cases.length },

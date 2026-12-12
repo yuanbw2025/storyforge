@@ -553,7 +553,7 @@ test('MCP enforces read, author, and lifecycle grants in all six creation projec
     'workspace-author': '授权操作当前工作区', 'workspace-read': '授权读取当前工作区',
     'workspace-lifecycle': '授权删除当前工作区或其中作品',
   } as const
-  const matrix: { product: string; grant: keyof typeof labels; tools: number }[] = []
+  const matrix: { product: string; grant: keyof typeof labels; tools: number; comparison: 'definitions' }[] = []
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
 
   for (const fixture of fixtures) {
@@ -580,13 +580,13 @@ test('MCP enforces read, author, and lifecycle grants in all six creation projec
       const verifyGrant = async (grant: keyof typeof labels, verify: (client: Client, tools: string[]) => Promise<void>) => {
         const client = await connect(page, labels[grant])
         try {
-          const names = (await client.listTools()).tools.map(tool => tool.name)
-          expect(names).toEqual(listMcpTools(grant, product).map(tool => tool.name))
-          await verify(client, names)
+          const { tools } = await client.listTools()
+          expect(tools).toEqual(listMcpTools(grant, product))
+          await verify(client, tools.map(tool => tool.name))
           await page.getByRole('button', { name: '撤销连接', exact: true }).click()
           await expect.poll(async () => (await invoke(client, 'workspace_get')).state).toBe('application_unavailable')
           await expect(client.listTools()).rejects.toThrow('StoryForge connection is unavailable. Check authorization in StoryForge.')
-          matrix.push({ product, grant, tools: names.length })
+          matrix.push({ product, grant, tools: tools.length, comparison: 'definitions' })
         } finally { await client.close() }
       }
 
@@ -10825,6 +10825,7 @@ test('MCP shares only the approved native chapter context preview', async ({ pag
   }, fixture.chapterId)
   const windowPreview = page.getByRole('region', { name: '章节上下文预览' })
   const approvedPreview = dialog.getByLabel('将共享的上下文原文')
+  const verifiedPackets: { operation: string; packetHash: string; contentHash: string }[] = []
   const input = async (operation: 'generate' | 'continue' | 'review', requestKey: string) => ({
     requestKey, operation, chapterId: fixture.chapterId, expectedEditorRevision: (await status()).result?.revision,
   })
@@ -10875,8 +10876,8 @@ test('MCP shares only the approved native chapter context preview', async ({ pag
       expect(await approvedPreview.textContent()).toBe(actualText)
       await dialog.getByRole('button', { name: '共享预览材料', exact: true }).click()
       const result = await waitForOperation(client, pending.operationId!, 'completed')
-      expect(result.result).toMatchObject({ chapterId: fixture.chapterId, operation, packetHash,
-        contentHash: createHash('sha256').update(actualText).digest('hex') })
+      const contentHash = createHash('sha256').update(actualText).digest('hex')
+      expect(result.result).toMatchObject({ chapterId: fixture.chapterId, operation, packetHash, contentHash })
       expect(await invoke(client, 'work_editor_context_read', request)).toEqual(result)
       const packet = await readAndReleaseMcpJson(client, result.result!.attachment as McpTestAttachment)
       expect(packet).toMatchObject({ version: 'context-packet-v1', packetHash, content: actualText })
@@ -10884,9 +10885,14 @@ test('MCP shares only the approved native chapter context preview', async ({ pag
         table: 'stateCards', recordId: fixture.stateCardId,
       })]))
       expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).state).toBe('not_available')
+      verifiedPackets.push({ operation, packetHash, contentHash })
     }
     expect(await snapshot()).toEqual(initial)
     expect(modelCalls).toBe(0)
+    await test.info().attach('native-chapter-context-verification', { contentType: 'application/json',
+      body: JSON.stringify({ verifiedPackets, authorGrant: true, privateUntilApproved: true, refusedWithoutAttachment: true,
+        contextChangedAfterReviewRejected: true, otherWorkspaceDenied: true, matchesNativePreview: true,
+        releasedAfterRead: true, chapterUnchanged: true, modelCalls }) })
   } finally { await client.close() }
 })
 
