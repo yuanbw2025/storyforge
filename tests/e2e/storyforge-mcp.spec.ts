@@ -1031,6 +1031,7 @@ test('MCP generates native World suggestions and expands the selected World grou
     projects.push(seed)
   }
 
+  let previousProjectRunId: number | undefined
   for (const [index, fixture] of projects.entries()) {
     const settings = './home/settings?project=' + fixture.scope.projectId
     await page.goto(settings)
@@ -1039,6 +1040,8 @@ test('MCP generates native World suggestions and expands the selected World grou
     const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
     const source = async (target: { kind: 'suggest' } | { kind: 'expand'; worldGroupId: number }) =>
       invoke(client, 'world_structure_generation_source', { target })
+    const status = (target: { kind: 'suggest' } | { runId: number }) =>
+      invoke(client, 'world_structure_generation_status', { target })
     const requestStart = async (requestKey: string, target: { kind: 'suggest'; concept: string } | { kind: 'expand'; worldGroupId: number }) =>
       ({ requestKey, expectedRevision: (await source(target.kind === 'suggest' ? { kind: 'suggest' } : target)).result?.revision, target })
     const list = async () => (await invoke(client, 'world_structure_list', { kind: 'group' })).result?.items as Array<{ itemId: number; name: string }>
@@ -1051,6 +1054,8 @@ test('MCP generates native World suggestions and expands the selected World grou
     try {
       const foreignGroup = projects[1 - index].primaryId
       expect((await source({ kind: 'expand', worldGroupId: foreignGroup })).state).toBe('not_available')
+      expect(await status({ kind: 'suggest' })).toMatchObject({ state: 'available', result: { run: null } })
+      if (previousProjectRunId !== undefined) expect((await status({ runId: previousProjectRunId })).state).toBe('not_available')
       const initial = await list()
       expect(initial).toMatchObject([{ itemId: fixture.primaryId }])
       const target = { kind: 'suggest' as const, concept: '沿海航线的新世界' }
@@ -1079,6 +1084,9 @@ test('MCP generates native World suggestions and expands the selected World grou
       const { runId, candidateHash, lastSequence, responses } = suggested.result as {
         runId: number; candidateHash: string; lastSequence: number; responses: { responseHash: string }[]
       }
+      previousProjectRunId = runId
+      expect(await status({ kind: 'suggest' })).toMatchObject({ state: 'available',
+        result: { run: { runId, candidateHash, lastSequence, candidateRecorded: true } } })
       expect(await list()).toEqual(initial)
       expect(await invoke(client, 'world_structure_generation_start', suggestionRequest)).toMatchObject({ state: 'candidate_ready', result: suggested.result })
       const read = async (requestKey: string, kind: 'candidate' | 'response', digest: string, id = runId, sequence = lastSequence) => {
@@ -1148,6 +1156,9 @@ test('MCP generates native World suggestions and expands the selected World grou
       }
       expect(saved.result).toMatchObject({ receiptHash: expect.any(String), applied: { current: true, worldGroupId: group.itemId,
         recordId: expect.any(Number) } })
+      expect(await status({ runId: expanded.runId })).toMatchObject({ state: 'available', result: { run: {
+        runId: expanded.runId, receiptHash: saved.result?.receiptHash, applied: saved.result?.applied,
+      } } })
       const record = await page.evaluate(async recordId => {
         const path = '/storyforge/src/lib/db/schema.ts'
         const { db } = await import(path) as typeof import('../../src/lib/db/schema')
