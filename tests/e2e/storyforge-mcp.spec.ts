@@ -5268,6 +5268,36 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
       receiptHash: expect.stringMatching(/^[a-f0-9]{64}$/), reference: { sourceSessionId: sessionId, title: '潮汐清单' } })
     expect((await invoke(client, 'document_reference_list')).result).toMatchObject({ references: [committed.result?.reference] })
     expect(calls).toBe(1)
+    const reuseProject = { sessionId, expectedUpdatedAt: committed.result?.updatedAt, requestKey: 'native-xlsx-reuse-project' }
+    const staleReuse = await invoke(client, 'document_import_apply_to_project', { ...reuseProject, requestKey: 'native-xlsx-stale-destination' })
+    expect(staleReuse.state).toBe('awaiting_author')
+    await expect(dialog.getByText(adoptionText, { exact: false })).toBeVisible()
+    const existingOrigin = '作者已写下渡口创立的起因。'
+    await page.evaluate(async ({ projectId, existingOrigin }) => {
+      const ownershipPath = '/storyforge/src/lib/workspace/ownership.ts', storePath = '/storyforge/src/stores/worldview.ts'
+      const { resolveWorkspaceScope } = await import(ownershipPath) as typeof import('../../src/lib/workspace/ownership')
+      const { useWorldviewStore } = await import(storePath) as typeof import('../../src/stores/worldview')
+      const scope = await resolveWorkspaceScope(projectId)
+      await useWorldviewStore.getState().loadAll(scope, null)
+      await useWorldviewStore.getState().saveWorldview({ projectId, worldOrigin: existingOrigin, worldGroupId: null }, scope)
+    }, { projectId: work.projectId, existingOrigin })
+    await action()
+    await waitForOperation(client, staleReuse.operationId!, 'conflict', 12_000)
+    const pendingReuse = await invoke(client, 'document_import_apply_to_project', reuseProject)
+    expect(pendingReuse.state).toBe('awaiting_author')
+    await action()
+    const reused = await waitForOperation(client, pendingReuse.operationId!, 'committed')
+    expect(reused.result).toMatchObject({ sessionId, worldGroupId: null, counts: { worldviewFields: 1 },
+      postStateHash: expect.stringMatching(/^[a-f0-9]{64}$/) })
+    await simulateMcpReplyLoss(page, reused.operationId!)
+    expect(await invoke(client, 'document_import_apply_to_project', reuseProject)).toEqual(reused)
+    const overview = await page.evaluate(async projectId => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      return (await db.worldviews.where('projectId').equals(projectId).first())?.worldOrigin
+    }, work.projectId)
+    expect(overview).toBe(existingOrigin + '\n\n' + adoptionText)
+    expect(calls).toBe(1)
     const { referenceId } = committed.result!.reference as { referenceId: number }
     const startArgs = { sessionId, expectedUpdatedAt: committed.result?.updatedAt, requestKey: 'native-xlsx-start-bookshelf-analysis' }
     if (depth === 'quick') {
@@ -20656,7 +20686,7 @@ test('MCP independent World imports source text into the original native charact
   async ({ page }) => checkMcpDocumentCharacterMerge(page, 'world-engine'))
 
 async function checkMcpDocumentCharacterMerge(page: Page, purpose: 'independent-work' | 'world-engine') {
-  test.setTimeout(85_000)
+  test.setTimeout(120_000)
   const baseUrl = 'https://storyforge-character-document-fixture.invalid/v1'
   const model = 'storyforge-character-document-fixture'
   await page.addInitScript(({ baseUrl, model }) => {
@@ -20666,16 +20696,19 @@ async function checkMcpDocumentCharacterMerge(page: Page, purpose: 'independent-
   }, { baseUrl, model })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'custom', baseUrl, model }, 64_000)
   const addition = '岑远曾在北岸经营钟坊。'
+  const technique = '以钟声的变化带出师徒关系。'
   const sourceText = '第一章 船归桥下\n\n' + addition + '他如今住在桥边。邻居师月随他学习校准铜钟。'
   let calls = 0
   await page.route(baseUrl + '/chat/completions', async route => {
     calls++
     const request = route.request().postDataJSON() as { messages: { content: string }[] }
     expect(request.messages.some(message => message.content.includes(addition))).toBe(true)
-    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ worldview: {}, outline: [], characters: [
+    const parsed = { worldview: {}, outline: [], writingTechniques: { narrativeStyle: technique }, characters: [
       { name: '岑远', roleWeight: 'npc', moralAxis: 'evil', orderAxis: 'chaotic', background: addition },
       { name: '师月', roleWeight: 'secondary', moralAxis: 'neutral', orderAxis: 'neutral', background: '学习校准铜钟。' },
-    ] }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
+    ] }
+    await route.fulfill({ json: { choices: [{ message: { content: JSON.stringify(calls === 1 ? parsed : { narrativeStyle: technique }) },
+      finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 80, total_tokens: 280 } } })
   })
   await openHome(page)
   const work = await createFixture(page, purpose, '桥下钟声')
@@ -20741,6 +20774,64 @@ async function checkMcpDocumentCharacterMerge(page: Page, purpose: 'independent-
     await simulateMcpReplyLoss(page, committed.operationId!)
     expect((await waitForOperation(client, committed.operationId!, 'committed')).result).toEqual(committed.result)
     expect(calls).toBe(1)
+    const reuse = { sessionId, expectedUpdatedAt: committed.result?.updatedAt }
+    const interruptedArgs = { ...reuse, depth: 'quick', requestKey: 'native-document-shallow-interrupted' }
+    const interrupted = await invoke(client, 'document_import_apply_to_reference', interruptedArgs)
+    expect(interrupted.state).toBe('awaiting_author')
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const fail = () => {
+        db.referenceChunkAnalysis.hook('creating').unsubscribe(fail)
+        throw new Error('Fixture interrupted reused shallow analysis.')
+      }
+      db.referenceChunkAnalysis.hook('creating').subscribe(fail)
+    })
+    const partial = await settle(interrupted, 'needs_verification')
+    expect(partial.result).toMatchObject({ sessionId, depth: 'quick', referenceId: expect.any(Number), analysisRunId: null })
+    const referenceId = partial.result?.referenceId
+    expect((await invoke(client, 'document_reference_analysis_list', { referenceId })).result?.versions).toEqual([])
+    const resumed = await settle(await invoke(client, 'document_import_apply_to_reference', { ...reuse, depth: 'quick',
+      requestKey: 'native-document-shallow-recover', recoverOperationId: partial.operationId }), 'completed')
+    expect(resumed.result).toMatchObject({ sessionId, referenceId, analysisRunId: expect.any(Number),
+      analysis: { status: 'active', depth: 'quick', completedChunks: 1 } })
+    expect((await invoke(client, 'document_import_apply_to_reference', interruptedArgs)).result).toEqual(resumed.result)
+    expect(calls).toBe(1)
+    const deepArgs = { ...reuse, depth: 'deep', requestKey: 'native-document-deep-reuse' }
+    const deep = await settle(await invoke(client, 'document_import_apply_to_reference', deepArgs), 'candidate_ready')
+    expect(deep.result).toMatchObject({ sessionId, analysisRunId: expect.any(Number),
+      analysis: { status: 'ready', depth: 'deep', completedChunks: 1, usageScope: 'analysis-only', rightsConfirmed: false, activeRunId: null } })
+    expect(deep.result?.referenceId).not.toBe(referenceId)
+    await simulateMcpReplyLoss(page, deep.operationId!)
+    expect(await invoke(client, 'document_import_apply_to_reference', deepArgs)).toEqual(deep)
+    expect((await invoke(client, 'document_reference_list')).result?.references).toMatchObject([
+      { referenceId, sourceSessionId: sessionId }, { referenceId: deep.result?.referenceId, sourceSessionId: sessionId },
+    ])
+    expect(await readRoles()).toEqual(actual)
+    expect(calls).toBe(2)
+    const clearArgs = { ...reuse, requestKey: 'native-document-clear' }
+    const staleClear = await invoke(client, 'document_import_clear', { ...reuse, requestKey: 'native-document-stale-clear' })
+    expect(staleClear.state).toBe('awaiting_author')
+    await expect(dialog.getByText(/将删除此会话/)).toBeVisible()
+    await page.evaluate(async id => {
+      const path = '/storyforge/src/stores/import-session.ts'
+      const { useImportSessionStore } = await import(path) as typeof import('../../src/stores/import-session')
+      await useImportSessionStore.getState().log(id, 0, 'info', '作者确认期间新增的本机日志')
+    }, sessionId as number)
+    await settle(staleClear, 'conflict')
+    expect((await invoke(client, 'document_import_get', { sessionId })).state).toBe('available')
+    const removed = await settle(await invoke(client, 'document_import_clear', clearArgs), 'committed')
+    expect(removed.result).toMatchObject({ sessionId, removedLogs: 1,
+      removedOriginal: { size: Buffer.byteLength(sourceText), sha256: createHash('sha256').update(sourceText).digest('hex') } })
+    await simulateMcpReplyLoss(page, removed.operationId!)
+    expect(await invoke(client, 'document_import_clear', clearArgs)).toEqual(removed)
+    expect((await invoke(client, 'document_import_get', { sessionId })).state).toBe('not_available')
+    expect((await invoke(client, 'document_import_original_export', { sessionId, requestKey: 'native-document-original-after-clear' })).state)
+      .toBe('not_available')
+    const backup = await settle(await invoke(client, 'project_export_backup', { requestKey: 'native-document-backup-after-clear' }), 'completed')
+    expect((await readMcpAttachment(client, backup.result?.attachment as McpTestAttachment)).toString()).toContain(addition)
+    expect(await readRoles()).toEqual(actual)
+    expect(calls).toBe(2)
   } finally { await client.close() }
 }
 

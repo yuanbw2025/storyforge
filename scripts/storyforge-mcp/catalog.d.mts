@@ -451,7 +451,10 @@ export interface McpToolArguments {
   storyforge_document_import_response_export: RequestKey & { sessionId: number; chunkIndex: number; runId: number }
   storyforge_document_import_candidate_adopt: RequestKey & { sessionId: number; chunkIndex: number; candidateHash: string }
   storyforge_document_import_reference_analysis_start: RequestKey & { sessionId: number; expectedUpdatedAt: number }
+  storyforge_document_import_apply_to_project: RequestKey & { sessionId: number; expectedUpdatedAt: number; worldGroupId?: number }
+  storyforge_document_import_apply_to_reference: RequestKey & { sessionId: number; expectedUpdatedAt: number; depth: 'quick' | 'deep'; recoverOperationId?: string }
   storyforge_document_import_cancel: RequestKey & { sessionId: number; expectedUpdatedAt: number }
+  storyforge_document_import_clear: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_report_export: RequestKey & { sessionId: number; expectedUpdatedAt: number }
   storyforge_document_import_original_export: RequestKey & { sessionId: number; expectedSha256?: string }
   storyforge_document_reference_list: { afterReferenceId?: number }

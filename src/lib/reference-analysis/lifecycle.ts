@@ -108,6 +108,7 @@ function readAnalysisRows<T>(scope: WorkspaceScope, table: 'referenceAnalysisRun
 export interface ReferenceAnalysisFirstStartGuardV1 {
   /** Tables needed to validate and record the original author's first-start claim. */
   transactionTables: readonly Table[]
+  reusedProjectImport?: true
   claimInTransaction: (runId: number) => Promise<void>
   finalizeInTransaction?: (runId: number, scope: WorkspaceScope, transaction: Transaction) => Promise<void>
 }
@@ -187,11 +188,21 @@ export async function createReferenceAnalysisRun(
       }
       const id = await runs.add(row) as number
       let claimedImport = false
+      let reusedProjectImport = false
       if (firstStart) {
         const sessionId = ref.importSessionId
         const checksImport = sessionId != null && transaction.storeNames.includes(db.importSessions.name)
         const original = checksImport ? await db.importSessions.get(sessionId) : undefined
         await Dexie.Promise.resolve(firstStart.claimInTransaction(id))
+        if (firstStart.reusedProjectImport) {
+          const boundRef = await transaction.table<Reference, number>(db.references.name).get(input.referenceId)
+          if (!original || original.importTarget !== 'project' || original.status !== 'done' ||
+            original.projectId !== scope.projectId || original.targetScope?.workId !== scope.workId || original.targetScope.worldId !== scope.worldId ||
+            !boundRef || boundRef.importSessionId !== original.id || boundRef.fileHash !== original.fileHash || row.fileHash !== original.fileHash) {
+            throw new Error('复用参考必须保留原已确认导入与作品归属。')
+          }
+          reusedProjectImport = true
+        }
         if (original && original.publishedReferenceId === ref.id && original.referenceAnalysisStartedAt == null) {
           const claimed = await db.importSessions.get(original.id!)
           claimedImport = claimed?.publishedReferenceId === ref.id && claimed?.referenceAnalysisStartedAt != null
@@ -215,8 +226,9 @@ export async function createReferenceAnalysisRun(
           ...(admission ? { admission: { uid: admission.uid, sha256: admission.sha256 } } : {}),
           chunks,
           ...(encoded ? { sourceStorageV1: encoded.sourceStorageV1 } : {}),
-          ...(input.rightsConfirmed || (input.depth === 'deep' && claimedImport) ? {
-            referencePrivateExecutionV1: input.rightsConfirmed ? 'rights-confirmed' as const : 'import-analysis-only' as const,
+          ...(input.rightsConfirmed || (input.depth === 'deep' && (claimedImport || reusedProjectImport)) ? {
+            referencePrivateExecutionV1: input.rightsConfirmed ? 'rights-confirmed' as const
+              : reusedProjectImport ? 'reused-project-analysis-only' as const : 'import-analysis-only' as const,
           } : {}),
           createdAt: now,
         }, { owner: 'work' }) as ReferenceAnalysisSource
@@ -307,7 +319,7 @@ export interface ReferenceChunkRunLinkV1 {
 }
 
 type LocalReferenceSource = ReferenceAnalysisSource & {
-  referencePrivateExecutionV1?: 'rights-confirmed' | 'import-analysis-only'
+  referencePrivateExecutionV1?: 'rights-confirmed' | 'import-analysis-only' | 'reused-project-analysis-only'
   durableChunkRunsV1?: ReferenceChunkRunLinkV1[]
 }
 
@@ -329,14 +341,17 @@ export async function readReferenceAnalysisWaitingRequestV1(scope: WorkspaceScop
   return { modelRunId: link.agentRunId, chunkIndex: link.chunkIndex }
 }
 
-async function hasConfirmedImportChunk(scope: WorkspaceScope, ref: Reference, run: ReferenceAnalysisRun, chunk: ChunkPlan, transaction?: Transaction) {
+async function hasConfirmedImportChunk(scope: WorkspaceScope, ref: Reference, run: ReferenceAnalysisRun, chunk: ChunkPlan,
+  reusedProjectImport: boolean, transaction?: Transaction) {
   if (ref.importSessionId == null || run.sourceKind !== 'unknown' || run.usageScope !== 'analysis-only') return false
   const session = await (transaction?.table(db.importSessions.name) ?? db.importSessions).get(ref.importSessionId)
-  if (!session || session.importTarget !== 'reference' || session.analysisDepth !== 'deep' || session.status !== 'done' ||
-    session.referenceAnalysisStartedAt == null || session.publishedReferenceId !== ref.id || session.fileHash !== run.fileHash ||
+  if (!session || session.status !== 'done' || session.fileHash !== run.fileHash ||
     session.projectId !== scope.projectId || session.targetScope?.projectId !== scope.projectId ||
     session.targetScope.worldId !== scope.worldId || session.targetScope.workId !== scope.workId ||
     session.totalChunks !== run.expectedChunks || session.chunks.length !== session.totalChunks) return false
+  if (reusedProjectImport ? session.importTarget !== 'project' || ref.fileHash !== session.fileHash || ref.analysisDepth !== 'deep'
+    : session.importTarget !== 'reference' || session.analysisDepth !== 'deep' ||
+      session.referenceAnalysisStartedAt == null || session.publishedReferenceId !== ref.id) return false
   const original = session.chunks[chunk.index]
   const link = original?.durableParse
   const receipt = link?.confirmation?.receipt
@@ -345,6 +360,7 @@ async function hasConfirmedImportChunk(scope: WorkspaceScope, ref: Reference, ru
     link?.runId == null || !receipt || receipt.runId !== link.runId || receipt.verifierSetVersion !== 'document-import-terminal-v1') return false
   const parser = await (transaction?.table(db.agentRuns.name) ?? db.agentRuns).get(link.runId)
   if (!parser || parser.projectId !== scope.projectId || parser.workId !== scope.workId ||
+    (parser.worldGroupId ?? null) !== (session.targetWorldGroupId ?? null) ||
     parser.terminalReceiptHash !== receipt.receiptHash || parser.contractHash !== receipt.contractHash) return false
   const [sourceHash, validReceipt] = await Promise.all([
     sha256Text(chunk.text),
@@ -374,8 +390,9 @@ async function readReferenceChunkAuthorityInScopeV1(scope: WorkspaceScope, runId
   const chunk = await readReferenceSourceChunkV1(source, chunkIndex, false)
   if (!chunk) throw new Error('参考分析原文分块已丢失。')
   const confirmed = source.referencePrivateExecutionV1 === 'rights-confirmed' && run.rightsConfirmed
-  const importedAnalysisOnly = source.referencePrivateExecutionV1 === 'import-analysis-only' &&
-    await hasConfirmedImportChunk(actual, ref, run, chunk, transaction)
+  const importedAnalysisOnly = (source.referencePrivateExecutionV1 === 'import-analysis-only' ||
+    source.referencePrivateExecutionV1 === 'reused-project-analysis-only') &&
+    await hasConfirmedImportChunk(actual, ref, run, chunk, source.referencePrivateExecutionV1 === 'reused-project-analysis-only', transaction)
   if (!confirmed && !importedAnalysisOnly)
     throw new Error('旧版本没有可核实的请求授权，不能续发。请核对后新建分析版本。')
   const latest = [...(source.durableChunkRunsV1 ?? [])].reverse().find(row => row.chunkIndex === chunkIndex)

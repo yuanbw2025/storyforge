@@ -4,7 +4,7 @@
  * 薄薄地封一层 Dexie 访问，让 pipeline.ts 和 UI 都不用直接摸 db。
  */
 import { create } from 'zustand'
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { ImportSession, ImportLog, ChunkState } from '../lib/types/import-session'
 import type { ImportFileBlob } from '../lib/types/import-file'
@@ -12,6 +12,7 @@ import type { WorkspaceScope } from '../lib/types/world-ownership'
 import { resolveScope, scopeTransactionTables } from '../lib/workspace/scope'
 import { sha256BinaryV1 } from '../lib/media/blob-store'
 import { hashNarrativeBlobV1 } from '../lib/narrative-domain/sha256'
+import { detachDocumentImportOriginV1 } from '../lib/import/document-parse-backup-privacy'
 
 interface ImportSessionStore {
   /** 当前激活的 session（null = 没跑任何任务） */
@@ -38,7 +39,7 @@ interface ImportSessionStore {
   /** 追加日志到 DB */
   log: (sessionId: number, chunkIndex: number, level: ImportLog['level'], message: string) => Promise<void>
   /** 原子删除 session、全部日志与原文（用户明确放弃任务时） */
-  deleteSession: (sessionId: number) => Promise<void>
+  deleteSession: (sessionId: number, approved?: ImportSessionRemovalApprovalV1) => Promise<void>
   /** 取 session 的日志（给 Activity Log 回放） */
   listLogs: (sessionId: number, limit?: number) => Promise<ImportLog[]>
 
@@ -250,6 +251,35 @@ export async function claimImportedReferenceAnalysisInTransactionV1(session: Imp
 
 const now = () => Date.now()
 
+interface ImportSessionRemovalApprovalV1 {
+  transactionTables: readonly Table[]
+  assertBeforeRemoval: (transaction: Transaction) => Promise<void>
+  recordRemoval: (transaction: Transaction) => Promise<void>
+}
+
+export function importSessionRemovalTablesV1() {
+  return scopeTransactionTables(db.importSessions, db.importLogs, db.importFiles, db.agentRuns)
+}
+
+export async function inspectImportSessionRemovalV1(sessionId: number, transaction: Transaction) {
+  const logs = transaction.table<ImportLog, number>(db.importLogs.name)
+  const originals = transaction.table<ImportFileBlob, number>(db.importFiles.name)
+  const [logCount, original] = await Promise.all([logs.where('sessionId').equals(sessionId).count(), originals.get(sessionId)])
+  return { logCount, original: original ? { size: original.fileSize, hash: original.fileHash, savedAt: original.createdAt } : null }
+}
+
+async function preserveDetachedImportOrigins(session: ImportSession, transaction: Transaction) {
+  const runs = transaction.table(db.agentRuns.name)
+  for (const [index, chunk] of session.chunks.entries()) {
+    const runId = chunk.durableParse?.runId
+    if (runId == null) continue
+    const run = await runs.get(runId)
+    if (!run) continue
+    const proof = await Dexie.waitFor(detachDocumentImportOriginV1(run, session, index))
+    if (proof && await runs.update(runId, proof) !== 1) throw new ImportSessionUnavailableError()
+  }
+}
+
 export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
   current: null,
 
@@ -357,14 +387,17 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
     })
   },
 
-  deleteSession: async (sessionId) => {
+  deleteSession: async (sessionId, approved) => {
     // Explicit abandonment is idempotent even when the root is already gone.
-    // These are the stores actually mutated by session CRUD; project-wide
-    // lifecycle inventory remains derived by registry/lifecycle.ts.
-    await db.transaction('rw', db.importSessions, db.importLogs, db.importFiles, async () => {
+    await db.transaction('rw', scopeTransactionTables(...importSessionRemovalTablesV1(), ...approved?.transactionTables ?? []), async transaction => {
+      const sessions = transaction.table<ImportSession, number>(db.importSessions.name)
+      const current = await sessions.get(sessionId)
+      if (approved) await Dexie.waitFor(approved.assertBeforeRemoval(transaction))
+      if (current) await Dexie.Promise.resolve(preserveDetachedImportOrigins(current, transaction))
       await db.importLogs.where('sessionId').equals(sessionId).delete()
       await db.importFiles.delete(sessionId)
       await db.importSessions.delete(sessionId)
+      if (approved) await Dexie.waitFor(approved.recordRemoval(transaction))
     })
     if (get().current?.id === sessionId) set({ current: null })
   },

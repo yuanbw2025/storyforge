@@ -585,6 +585,8 @@ export interface AgentRunRecord {
   portableRuntimeOriginJson?: string
   /** Historical binding preimage for a verified ordinary document import. Never a local row locator. */
   portableDocumentImportOriginJson?: string
+  /** Local-only proof that a cleared historical import used the private reference lane. */
+  localPrivateDocumentImportOriginJson?: string
   /** Opaque original published RootV2 preimage. Historical Run numbers are evidence, never locators. */
   portablePublishedRootOriginJson?: string
   generation: number

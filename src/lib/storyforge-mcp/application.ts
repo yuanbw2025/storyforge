@@ -218,6 +218,7 @@ type DocumentConsent = {
   candidateResult?: object
   responseExcerpt?: string
   characterMatches?: { id: number; name: string }[]
+  cleanup?: { logCount: number; originalBytes: number | null }
 }
 type AuthorTextFieldConsent = { label: string; value?: string; proposed?: string; remove?: true; currentView?: true }
 type EntityRenameConsent = {
@@ -2348,8 +2349,10 @@ export class McpApplication {
     const completesLongform = row.name === 'storyforge_longform_completion_commit'
     const updatesWorkInfo = row.name === 'storyforge_work_info_update'
     const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
+    const reusesDocumentInProject = row.name === 'storyforge_document_import_apply_to_project'
+    const clearsDocument = row.name === 'storyforge_document_import_clear'
     if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary || alignsChapterCoordination
-      || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
+      || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata || reusesDocumentInProject || clearsDocument)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
       await readAuthorizedWorkspace(this.auth)
@@ -2363,11 +2366,19 @@ export class McpApplication {
         || (alignsChapterCoordination && edit.change === 'align-outline-and-beats')
         || (completesLongform && edit.change === 'complete-longform')
         || (updatesWorkInfo && edit.change === 'set-work-info')
-        || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata'))) {
+        || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata')
+        || (reusesDocumentInProject && edit.change === 'reuse-document-in-project')
+        || (clearsDocument && edit.change === 'clear-document-import'))) {
         const committed = { state: 'committed' as const, result: edit, message: undefined }
         await updateMcpReceipt({ scopeKey: row.scopeKey, id: row.id, expectedState: row.state, patch: committed })
         return { ...committed, operationId: row.id }
       }
+    }
+    if (row.name === 'storyforge_document_import_apply_to_reference' && !this.executing.has(row.id) &&
+      ['running', 'needs_verification', 'failed'].includes(row.state)) {
+      const { recoverMcpDocumentReferenceReuse } = await import('./document-reuse')
+      const actual = await recoverMcpDocumentReferenceReuse(await readAuthorizedWorkspace(this.auth), this.auth, row.id)
+      if (actual) return { ...actual, operationId: row.id }
     }
     if ((row.name === 'storyforge_work_editor_history' || row.name === 'storyforge_work_editor_replace_selection'
       || row.name === 'storyforge_work_editor_format' || row.name === 'storyforge_work_editor_insert_text')
@@ -4553,6 +4564,13 @@ export class McpApplication {
       if (session.status === 'done') throw new McpActionError('conflict', 'This native import already completed.')
       pending.document = { target: session.importTarget, filename: session.filename }
     }
+    if (command.name === 'storyforge_document_import_clear') {
+      const { prepareMcpDocumentCleanup } = await import('./document-import')
+      const reviewed = await prepareMcpDocumentCleanup(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.document = { target: reviewed.session.importTarget, filename: reviewed.session.filename,
+        cleanup: { logCount: reviewed.impact.logCount, originalBytes: reviewed.impact.original?.size ?? null } }
+      pending.documentApprovalHash = reviewed.reviewHash
+    }
     if (command.name === 'storyforge_document_import_reference_analysis_start') {
       const owner = await readAuthorizedWorkspace(this.auth)
       const { checkMcpImportedReferenceAnalysis } = await import('./document-import')
@@ -4560,6 +4578,20 @@ export class McpApplication {
       pending.document = { target: 'reference', filename: session.filename, depth }
       pending.target = [pending.target, title].filter(Boolean).join(' / ')
       if (depth === 'deep') pending.model = await captureMcpModel('reference.analysis', owner.scope.projectId)
+    }
+    if (command.name === 'storyforge_document_import_apply_to_project') {
+      const { prepareMcpDocumentProjectReuse } = await import('./document-reuse')
+      const reviewed = await prepareMcpDocumentProjectReuse(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.document = reviewed.consent
+      pending.documentApprovalHash = reviewed.reviewHash
+    }
+    if (command.name === 'storyforge_document_import_apply_to_reference') {
+      const owner = await readAuthorizedWorkspace(this.auth)
+      const { prepareMcpDocumentReferenceReuse } = await import('./document-reuse')
+      const reviewed = await prepareMcpDocumentReferenceReuse(owner, this.auth, command.args)
+      pending.document = reviewed.consent
+      pending.documentApprovalHash = reviewed.reviewHash
+      if (command.args.depth === 'deep') pending.model = await captureMcpModel('reference.analysis', owner.scope.projectId)
     }
     if (command.name === 'storyforge_document_import_report_export') {
       const { readMcpDocumentReport } = await import('./document-import')
@@ -6638,6 +6670,7 @@ export class McpApplication {
       ...(command.name === 'storyforge_document_import_parse_next' || command.name === 'storyforge_document_import_candidate_adopt'
         ? { nativeDocumentSessionId: command.args.sessionId, nativeDocumentChunkIndex: command.args.chunkIndex } : {}),
       ...(command.name === 'storyforge_document_import_cancel' || command.name === 'storyforge_document_import_reference_analysis_start'
+        || command.name === 'storyforge_document_import_apply_to_reference'
         ? { nativeDocumentSessionId: command.args.sessionId } : {}),
       ...(command.name === 'storyforge_document_import_parse_next'
         ? { nativeDocumentSourceTextHash: command.args.sourceTextHash, nativeDocumentParseBound: true as const } : {}),
@@ -6746,6 +6779,7 @@ export class McpApplication {
       || command.name === 'storyforge_document_reference_analysis_resume'
       || command.name === 'storyforge_document_import_parse_next'
       || command.name === 'storyforge_document_import_reference_analysis_start'
+      || command.name === 'storyforge_document_import_apply_to_reference'
       || command.name === 'storyforge_world_narrative_compile_start'
       || command.name === 'storyforge_world_narrative_compile_control' && command.args.action === 'resume'
       ? new AbortController() : undefined
@@ -7031,6 +7065,7 @@ export class McpApplication {
         || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_document_import_parse_next'
         || command.name === 'storyforge_document_import_reference_analysis_start' && pending.document?.depth === 'deep'
+        || command.name === 'storyforge_document_import_apply_to_reference' && pending.document?.depth === 'deep'
         || command.name === 'storyforge_document_reference_derived_start'
         || command.name === 'storyforge_work_cover_image_generate' || command.name === 'storyforge_world_map_paint_generate'
         || command.name === 'storyforge_longform_draft_start' || command.name === 'storyforge_longform_draft_continue'
@@ -7095,7 +7130,9 @@ export class McpApplication {
         || command.name === 'storyforge_document_reference_derived_start' || command.name === 'storyforge_document_reference_derived_decide'
         || command.name === 'storyforge_document_reference_analysis_prepare' || command.name === 'storyforge_document_reference_analysis_resume'
         || command.name === 'storyforge_work_style_calibration_start' || command.name === 'storyforge_work_style_calibration_save'
-        || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_work_chapter_save'
+        || command.name === 'storyforge_document_import_prepare' || command.name === 'storyforge_document_import_apply_to_project'
+        || command.name === 'storyforge_document_import_apply_to_reference' || command.name === 'storyforge_document_import_clear'
+        || command.name === 'storyforge_work_chapter_save'
         || command.name === 'storyforge_work_editor_history' || command.name === 'storyforge_work_editor_replace_selection'
         || command.name === 'storyforge_work_editor_format' || command.name === 'storyforge_work_editor_mode_change'
         || command.name === 'storyforge_work_editor_insert_text' || command.name === 'storyforge_work_editor_position_change'
@@ -9643,6 +9680,17 @@ export class McpApplication {
       if (!pending.documentApprovalHash) throw mcpUnavailable()
       return { state: 'committed', result: await adoptMcpDocumentCandidate(owner, this.auth, command.args, pending.documentApprovalHash) }
     }
+    if (command.name === 'storyforge_document_import_apply_to_project') {
+      const { applyMcpDocumentToProject } = await import('./document-reuse')
+      if (!pending.documentApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await applyMcpDocumentToProject(owner, this.auth, command.args, row, pending.documentApprovalHash) }
+    }
+    if (command.name === 'storyforge_document_import_apply_to_reference') {
+      const { applyMcpDocumentToReference } = await import('./document-reuse')
+      const signal = this.cancellableRequests.get(row.id)?.controller.signal
+      if (!signal || !pending.documentApprovalHash) throw mcpUnavailable()
+      return applyMcpDocumentToReference(owner, this.auth, command.args, row, pending.model, pending.documentApprovalHash, signal)
+    }
     if (command.name === 'storyforge_document_import_reference_analysis_start') {
       const { startMcpImportedReferenceAnalysis } = await import('./document-import')
       const signal = this.cancellableRequests.get(row.id)?.controller.signal
@@ -9661,6 +9709,11 @@ export class McpApplication {
     if (command.name === 'storyforge_document_import_cancel') {
       const { cancelMcpDocument } = await import('./document-import')
       return { state: 'committed', result: await cancelMcpDocument(owner, this.auth, command.args) }
+    }
+    if (command.name === 'storyforge_document_import_clear') {
+      const { clearMcpDocument } = await import('./document-import')
+      if (!pending.documentApprovalHash) throw mcpUnavailable()
+      return { state: 'committed', result: await clearMcpDocument(owner, this.auth, command.args, row, pending.documentApprovalHash) }
     }
     if (command.name === 'storyforge_document_import_report_export') {
       const { session, report } = await (await import('./document-import')).readMcpDocumentReport(owner, command.args)

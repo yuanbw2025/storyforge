@@ -543,6 +543,7 @@ export async function finalizeImportedAgentRunLedgersV1(input: {
   for (const runId of input.runIds) {
     const run = await db.agentRuns.get(runId)
     if (!run || run.id == null) fail(`导入 run ${runId} 不存在`)
+    if (run.localPrivateDocumentImportOriginJson !== undefined) fail(`导入 run ${runId} 含不可迁移的本机参考凭据`)
     if (run.portableDocumentImportOriginJson !== undefined) {
       await Dexie.waitFor(assertPortableDocumentImportOriginV1(run, JSON.parse(run.contractJson)))
     }

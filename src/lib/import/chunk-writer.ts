@@ -34,7 +34,7 @@ export interface ApplyChunkCounts {
   codexCandidates?: number
 }
 
-type ConfirmedChunkWrites = { target: string; rows: AdoptResult['written'] }[]
+export type ConfirmedChunkWrites = { target: string; rows: AdoptResult['written'] }[]
 const CHUNK_TARGETS = ['worldviews', 'geographies', 'histories', 'characters', 'outlineNodes'] as const
 
 export function importChunkAdoptionTablesV1() {

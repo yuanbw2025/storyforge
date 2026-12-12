@@ -141,7 +141,10 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_document_import_response_export: '向连接的客户端披露原始文档解析答复',
   storyforge_document_import_candidate_adopt: '采纳选定的文档解析候选',
   storyforge_document_import_reference_analysis_start: '开始已确认导入参考的原生拆书',
+  storyforge_document_import_apply_to_project: '将已确认的导入参考复用到项目设定库',
+  storyforge_document_import_apply_to_reference: '将已确认的设定导入复用为项目参考',
   storyforge_document_import_cancel: '取消所选文档导入并保留原件',
+  storyforge_document_import_clear: '清理所选文档导入会话及本机原件',
   storyforge_document_import_report_export: '向连接的客户端导出原生导入报告',
   storyforge_document_import_original_export: '向连接的客户端导出原件',
   storyforge_project_export_backup: '导出完整项目备份',
@@ -2662,6 +2665,17 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       {approval.name === 'storyforge_document_import_reference_analysis_start' && <p>{approval.document.depth === 'deep'
         ? (zh ? '原生深层分析会把原分块发送给所列模型。结果等待另行激活。' : 'Deep analysis sends the original chunks to the listed model. Activation requires a separate decision.')
         : (zh ? '沿用已确认的写作技法。如果产出分析，项目参考会激活这个浅层版本。' : 'The app uses the reviewed techniques and activates the shallow version when analysis is available.')}</p>}
+      {approval.name === 'storyforge_document_import_apply_to_project' && <p>{zh
+        ? '将预览中的世界观、角色与大纲按原生导入规则写入目标设定库。'
+        : 'StoryForge applies the reviewed setting, characters and outline to this destination through the native importer.'}</p>}
+      {approval.name === 'storyforge_document_import_apply_to_reference' && <p>{approval.document.depth === 'deep'
+        ? (zh ? '沿用已采纳的原文分块，在该参考上启动深层分析。结果等待另行激活。'
+          : 'Reuse the approved source chunks for deep analysis of this reference. Activation requires a separate decision.')
+        : (zh ? '沿用已确认的写作技法，在该参考上生成浅层分析。'
+          : 'Create a shallow analysis for this reference using the reviewed techniques.')}</p>}
+      {approval.document.cleanup && <p>{zh
+        ? `将删除此会话与 ${approval.document.cleanup.logCount} 条本机日志${approval.document.cleanup.originalBytes == null ? '' : `及原文件（${approval.document.cleanup.originalBytes.toLocaleString()} 字节）`}。保留已入库的项目内容。`
+        : `Delete this session and ${approval.document.cleanup.logCount} local logs${approval.document.cleanup.originalBytes == null ? '' : `, along with the original file (${approval.document.cleanup.originalBytes.toLocaleString()} bytes)`}. Adopted project content is retained.`}</p>}
       {approval.document.responseExcerpt !== undefined && <details open>
         <summary>{zh ? '查看原始答复开头' : 'Preview the start of the original response'}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.document.responseExcerpt}</pre>

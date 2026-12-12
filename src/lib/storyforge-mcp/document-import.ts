@@ -1,14 +1,15 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
-import { cancelImportSessionInScopeV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, readImportSessionAuthorityV1, useImportSessionStore,
-  verifyImportProjectTargetGroupV1 } from '../../stores/import-session'
+import { cancelImportSessionInScopeV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, importSessionRemovalTablesV1,
+  inspectImportSessionRemovalV1, readImportSessionAuthorityV1, useImportSessionStore, verifyImportProjectTargetGroupV1 } from '../../stores/import-session'
+import { useImportStatusStore } from '../../stores/import-status'
 import { readAgentRunV1 } from '../agent/run/event-store'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { verifyVerificationReceiptIntegrityV1 } from '../agent/run/verification-receipt'
 import { db } from '../db/schema'
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import { quickHash } from '../import/chunker'
-import { registerChunkTexts } from '../import/chunk-text-registry'
+import { clearChunkTexts, registerChunkTexts } from '../import/chunk-text-registry'
 import { readImportCharactersByNameV1 } from '../import/chunk-writer'
 import { planNewBlobDocumentImportV1, planNewDocumentImportV1 } from '../import/document-import-plan'
 import { confirmDocumentImportChunkV1 } from '../import/document-parse-adoption'
@@ -26,6 +27,7 @@ import { assertMcpAuthorization, assertWorkspaceCommitAuthority, guardMcpTransac
 import { assertMcpModelUnchanged, captureMcpModel } from './model'
 import { assertMcpNarrativeWorkbenchOwner } from './chapters'
 import type { McpResult } from './receipts'
+import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_document_import_prepare']['target']
@@ -86,9 +88,10 @@ function describeSession(owner: Owner, session: ImportSession) {
   }
 }
 
-async function readMcpDocumentSession(owner: Owner, sessionId: number) {
+async function readMcpDocumentSession(owner: Owner, sessionId: number, transaction?: Transaction) {
   assertMcpNarrativeWorkbenchOwner(owner)
-  const row = await db.importSessions.get(sessionId)
+  const sessions = transaction?.table<ImportSession, number>(db.importSessions.name) ?? db.importSessions
+  const row = await sessions.get(sessionId)
   if (!row?.id || !belongsToWork(owner, row)) throw mcpUnavailable()
   return { ...row, id: row.id }
 }
@@ -152,7 +155,7 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
   return actual
 }
 
-async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, session: ImportSession & { id: number }, signal = auth.signal) {
+export async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, session: ImportSession & { id: number }, signal = auth.signal) {
   const original = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal }).catch(() => {
     signal.throwIfAborted()
     throw new McpActionError('conflict', 'The original document is missing or changed. Restore the originally confirmed file.')
@@ -303,8 +306,8 @@ export async function readMcpOriginalDocument(owner: Owner, sessionId: number, s
 
 type DocumentRevision = { sessionId: number; expectedUpdatedAt: number }
 
-export async function readMcpDocumentRevision(owner: Owner, input: DocumentRevision) {
-  const session = await readMcpDocumentSession(owner, input.sessionId)
+export async function readMcpDocumentRevision(owner: Owner, input: DocumentRevision, transaction?: Transaction) {
+  const session = await readMcpDocumentSession(owner, input.sessionId, transaction)
   if (session.updatedAt !== input.expectedUpdatedAt) {
     throw new McpActionError('conflict', 'The native import changed. Read its latest revision.')
   }
@@ -382,6 +385,58 @@ export async function cancelMcpDocument(owner: Owner, auth: McpAuthorization, in
   const actual = await readMcpCancelledDocument(owner, input.sessionId)
   if (!actual) throw new Error('The native import cancellation could not be verified.')
   return actual
+}
+
+export interface McpDocumentCleanupResult {
+  change: 'clear-document-import'
+  sessionId: number
+  removedLogs: number
+  removedOriginal: { size: number; sha256?: string } | null
+}
+
+async function reviewDocumentCleanup(owner: Owner, input: DocumentRevision, transaction: Transaction) {
+  const session = await readMcpDocumentRevision(owner, input, transaction)
+  const impact = await inspectImportSessionRemovalV1(session.id, transaction)
+  return { session, impact, reviewHash: hashCanonicalValueInTransactionV1({ session, impact }) }
+}
+
+export function prepareMcpDocumentCleanup(owner: Owner, input: DocumentRevision) {
+  return db.transaction('r', importSessionRemovalTablesV1(), transaction => Dexie.waitFor(reviewDocumentCleanup(owner, input, transaction)))
+}
+
+export async function clearMcpDocument(owner: Owner, auth: McpAuthorization, input: DocumentRevision,
+  operation: { id: string; expiresAt: number }, reviewHash: string) {
+  const result = await applyMcpWorkEditWithReceipt(async () => {
+    const prior = await recoverMcpWorkEdit(auth, operation.id)
+    return prior?.change === 'clear-document-import' ? prior : undefined
+  }, async () => {
+    const reviewed = await prepareMcpDocumentCleanup(owner, input)
+    if (reviewed.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The local import records changed. Review the cleanup again.')
+    await useImportSessionStore.getState().deleteSession(input.sessionId, {
+      transactionTables: [db.workNoteOperationReceipts],
+      async assertBeforeRemoval(transaction) {
+        guardMcpTransaction(auth, transaction)
+        await assertWorkspaceCommitAuthority(auth, transaction)
+        if ((await reviewDocumentCleanup(owner, input, transaction)).reviewHash !== reviewHash) {
+          throw new McpActionError('conflict', 'The local import records changed. Review the cleanup again.')
+        }
+      },
+      async recordRemoval(transaction) {
+        const impact = await inspectImportSessionRemovalV1(input.sessionId, transaction)
+        if (impact.logCount || impact.original || await transaction.table(db.importSessions.name).get(input.sessionId)) {
+          throw new Error('The original import records were not removed.')
+        }
+        await recordMcpWorkEdit(auth, transaction, operation, { change: 'clear-document-import', sessionId: input.sessionId,
+          removedLogs: reviewed.impact.logCount, removedOriginal: reviewed.impact.original
+            ? { size: reviewed.impact.original.size, sha256: reviewed.session.originalSha256 } : null })
+      },
+    })
+    await readAuthorizedWorkspace(auth)
+  })
+  clearChunkTexts(input.sessionId)
+  const status = useImportStatusStore.getState()
+  if (status.sessionId === input.sessionId) status.reset()
+  return result
 }
 
 export async function readMcpDocumentReport(owner: Owner, input: DocumentRevision) {
