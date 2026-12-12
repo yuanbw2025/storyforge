@@ -9,6 +9,7 @@ import { batchGenerateDetails, type BatchProgress } from '../../lib/ai/batch-det
 import AIStreamOutput from '../shared/AIStreamOutput'
 import { nanoid } from '../../lib/utils/id'
 import type { Project, DetailedOutline, DetailedScene, EmotionArc, WorkspaceScope } from '../../lib/types'
+import { detailedOutlineSummaryStatus } from '../../lib/types/detailed-outline'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { db } from '../../lib/db/schema'
 import { liveQuery } from 'dexie'
@@ -71,7 +72,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
   const scope = useMemo<WorkspaceScope>(() => ({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! }), [project.id, project.activeWorldId, project.activeWorkId])
   const { nodes: cachedNodes, loadAll: loadOutline } = useOutlineStore()
   const nodes = cachedNodes.filter(node => node.projectId === scope.projectId && node.workId === scope.workId)
-  const { detailedOutlines: cachedDetails, loadAll: loadDetailed, getOrCreate, save, editScene } = useDetailedOutlineStore()
+  const { detailedOutlines: cachedDetails, loadAll: loadDetailed, getOrCreate, acknowledgeSummary, editScene } = useDetailedOutlineStore()
   const detailedOutlines = cachedDetails.filter(detail => detail.projectId === scope.projectId && detail.workId === scope.workId)
   const { characters, loadAll: loadCharacters } = useCharacterStore()
   const { foreshadows, loadAll: loadForeshadows } = useForeshadowStore()
@@ -355,20 +356,19 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
 
   const totalWords = currentDetailed?.scenes.reduce((s, sc) => s + (sc.estimatedWords || 0), 0) ?? 0
 
-  // Phase 30.3: 大纲-细纲同步检测
-  const isSyncStale = useMemo(() => {
-    if (!currentDetailed || !currentChapter) return false
-    // 只有曾经生成过细纲（有 lastUsedSummary）才检测
-    if (currentDetailed.lastUsedSummary === undefined) return false
-    const currentSummary = currentChapter.summary || ''
-    return currentDetailed.lastUsedSummary !== currentSummary
-  }, [currentDetailed, currentChapter])
+  const summaryStatus = detailedOutlineSummaryStatus(currentDetailed, currentChapter?.summary || '')
 
-  /** 标记同步：将当前大纲摘要快照写入细纲 */
   const markSynced = useCallback(async () => {
-    if (!currentDetailed?.id || !currentChapter) return
-    await save(currentDetailed.id, { lastUsedSummary: currentChapter.summary || '' }, scope)
-  }, [currentDetailed, currentChapter, save, scope])
+    if (!currentDetailed?.id || currentDetailed.lastUsedSummary === undefined || !currentChapter?.id) return
+    try {
+      await acknowledgeSummary(scope, {
+        detailId: currentDetailed.id, outlineNodeId: currentChapter.id,
+        previousSummary: currentDetailed.lastUsedSummary, summary: currentChapter.summary || '',
+      })
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '细纲复核未保存，请重新核对。')
+    }
+  }, [currentDetailed, currentChapter, acknowledgeSummary, scope, toast])
 
   // Phase 30.1: 批量生成细纲
   const [batchProgress, setBatchProgress] = useState<BatchProgress | null>(null)
@@ -488,7 +488,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
             </div>
 
             {/* Phase 30.3: 大纲变更警告 */}
-            {isSyncStale && (
+            {summaryStatus === 'outdated' && (
               <div className="mb-3 flex items-start gap-2 bg-warning/10 border border-warning/30 rounded-lg px-3 py-2">
                 <AlertTriangle className="w-4 h-4 text-warning flex-shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
@@ -498,7 +498,7 @@ function ScopedDetailedOutlinePanel({ project, initialNodeId, onOpenChapter, onO
                   </p>
                 </div>
                 <button
-                  onClick={markSynced}
+                  onClick={() => { void markSynced() }}
                   className="flex-shrink-0 text-[11px] px-2 py-0.5 rounded bg-warning/20 text-warning hover:bg-warning/30"
                 >
                   我已复核

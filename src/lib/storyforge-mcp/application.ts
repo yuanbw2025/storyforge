@@ -2260,10 +2260,11 @@ export class McpApplication {
     const changesChapterStatus = row.name === 'storyforge_work_chapter_status_change'
     const changesChapterPerspective = row.name === 'storyforge_work_chapter_perspective_change'
     const changesChapterAfterSettings = row.name === 'storyforge_work_chapter_after_settings_change'
+    const acknowledgesSceneSummary = row.name === 'storyforge_work_scene_outline_acknowledge_summary'
     const completesLongform = row.name === 'storyforge_longform_completion_commit'
     const updatesWorkInfo = row.name === 'storyforge_work_info_update'
     const updatesWorkspaceMetadata = row.name === 'storyforge_workspace_update_metadata'
-    if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings
+    if ((editsNotes || changesChapterStatus || changesChapterPerspective || changesChapterAfterSettings || acknowledgesSceneSummary
       || completesLongform || updatesWorkInfo || updatesWorkspaceMetadata)
       && ['running', 'needs_verification', 'failed'].includes(row.state)) {
       if (this.executing.has(row.id)) return result
@@ -2274,6 +2275,7 @@ export class McpApplication {
         || (changesChapterStatus && edit.change === 'set-chapter-status')
         || (changesChapterPerspective && edit.change === 'set-chapter-perspective')
         || (changesChapterAfterSettings && edit.change === 'set-chapter-after-settings')
+        || (acknowledgesSceneSummary && edit.change === 'acknowledge-scene-summary')
         || (completesLongform && edit.change === 'complete-longform')
         || (updatesWorkInfo && edit.change === 'set-work-info')
         || (updatesWorkspaceMetadata && edit.change === 'set-workspace-metadata'))) {
@@ -4471,6 +4473,11 @@ export class McpApplication {
       const { readMcpSceneOutline } = await import('./scene-outline')
       const { meta } = await readMcpSceneOutline(await readAuthorizedWorkspace(this.auth), command.args)
       pending.target = [pending.target, meta.chapterTitle].filter(Boolean).join(' / ')
+    }
+    if (command.name === 'storyforge_work_scene_outline_acknowledge_summary') {
+      const { prepareMcpSceneSummaryReview } = await import('./scene-outline')
+      const { label, review } = await prepareMcpSceneSummaryReview(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.authorText = { field: { label, value: review.previousSummary, proposed: review.summary } }
     }
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { previewMcpSceneWrite } = await import('./scene-outline')
@@ -7315,6 +7322,10 @@ export class McpApplication {
     if (command.name === 'storyforge_work_scene_outline_write') {
       const { writeMcpSceneOutline } = await import('./scene-outline')
       return { state: 'committed', result: await writeMcpSceneOutline(owner, this.auth, row.id, command.args) }
+    }
+    if (command.name === 'storyforge_work_scene_outline_acknowledge_summary') {
+      const { commitMcpSceneSummaryReview } = await import('./scene-outline')
+      return { state: 'committed', result: await commitMcpSceneSummaryReview(owner, this.auth, command.args, row) }
     }
     if (command.name === 'storyforge_work_outline_chunked_start') {
       const { startMcpChunkedOutline } = await import('./outline-chunked')

@@ -112,3 +112,8 @@ export interface DetailedOutline {
   createdAt: number
   updatedAt: number
 }
+
+export function detailedOutlineSummaryStatus(detail: Pick<DetailedOutline, 'lastUsedSummary'> | undefined, summary: string) {
+  if (detail?.lastUsedSummary === undefined) return 'untracked'
+  return detail.lastUsedSummary === summary ? 'current' : 'outdated'
+}

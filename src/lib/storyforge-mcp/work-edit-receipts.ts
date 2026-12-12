@@ -13,6 +13,7 @@ import type { McpLongformCompletionResult } from './longform-completion'
 import type { McpWorkInfoResult } from './work-info'
 import type { McpWorkspaceMetadataResult } from './workspace'
 import type { McpFolderChapterDeletionReceipt } from './folder-chapter-deletion'
+import type { McpSceneSummaryReviewResult } from './scene-outline'
 
 export type McpChapterStatusResult = { change: 'set-chapter-status'; previousStatus: ChapterStatus; chapter: ReturnType<typeof describeMcpChapter> }
 type McpChapterPerspectiveResult = {
@@ -23,7 +24,7 @@ type McpChapterPerspectiveResult = {
 }
 type WorkEditResult = WorkNoteOperationResultV1 | McpChapterStatusResult | McpChapterPerspectiveResult | McpLongformCompletionResult | McpWorkInfoResult
   | McpWorkspaceMetadataResult | McpFolderChapterDeletionReceipt | McpAdaptationCreationReceipt
-  | ImportedAdaptationSourceReceipt | ImportedAdaptationReceipt | McpChapterAfterSettingsResult
+  | ImportedAdaptationSourceReceipt | ImportedAdaptationReceipt | McpChapterAfterSettingsResult | McpSceneSummaryReviewResult
 
 export interface WorkEditOperationReceiptV1 {
   operationId: string

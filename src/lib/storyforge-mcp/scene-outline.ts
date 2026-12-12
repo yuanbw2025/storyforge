@@ -2,21 +2,23 @@ import Dexie from 'dexie'
 import { nanoid } from 'nanoid'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
-import { useDetailedOutlineStore, type DetailedSceneEditV1 } from '../../stores/detailed-outline'
+import { useDetailedOutlineStore, type ChapterSummaryReview, type DetailedSceneEditV1 } from '../../stores/detailed-outline'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
 import { workPath } from '../home/catalog'
 import type { DetailedOutline, DetailedScene, OutlineNode } from '../types'
-import { normalizeDetailedScenes } from '../types/detailed-outline'
+import { detailedOutlineSummaryStatus, normalizeDetailedScenes } from '../types/detailed-outline'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpCommittedTextEdit, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 import { assertMcpEditableNovel, assertMcpNarrativeWorkbenchOwner } from './chapters'
+import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } from './work-edit-receipts'
 
 type Owner = WorkspaceOwnershipResolution
 type WriteScene = McpToolArguments['storyforge_work_scene_outline_write']
 type ReadScene = McpToolArguments['storyforge_work_scene_outline_read']
+type AcknowledgeSummary = McpToolArguments['storyforge_work_scene_outline_acknowledge_summary']
 type SceneValues = Partial<Omit<DetailedScene, 'sceneId'>>
 
 export interface DetailedSceneReview {
@@ -41,7 +43,7 @@ async function loadSceneOutline(owner: Owner, nodeId: number) {
   if (detail && !await assertRecordInScope(owner.scope, 'detailedOutlines', detail, { owner: 'work' })) throw mcpUnavailable()
   const scenes = detail ? normalizeDetailedScenes(detail.scenes) : []
   return { node, detail, meta: { nodeId, chapterTitle: node.title, detailId: detail?.id ?? null, sceneIds: scenes.map(scene => scene.sceneId),
-    expectedRevision: await sceneHash(node, detail) } }
+    summaryStatus: detailedOutlineSummaryStatus(detail, node.summary || ''), expectedRevision: await sceneHash(node, detail) } }
 }
 
 function sceneTransaction<T>(read: () => Promise<T>) {
@@ -100,6 +102,54 @@ export async function readMcpSceneOutlineRevision(owner: Owner, nodeId: number, 
     const current = await loadSceneOutline(owner, nodeId)
     checkRevision(expectedRevision, current.meta.expectedRevision)
     return current
+  })
+}
+
+export async function prepareMcpSceneSummaryReview(owner: Owner, args: AcknowledgeSummary) {
+  const { node, detail, meta } = await readMcpSceneOutlineRevision(owner, args.nodeId, args.expectedRevision)
+  if (detail?.id == null || detail.lastUsedSummary === undefined || meta.summaryStatus !== 'outdated') {
+    throw new McpActionError('invalid_input', 'There is no outdated chapter summary to review for this scene outline.')
+  }
+  const review: ChapterSummaryReview = {
+    detailId: detail.id, outlineNodeId: args.nodeId, previousSummary: detail.lastUsedSummary, summary: node.summary || '',
+  }
+  return { review, label: `${node.title} · 细纲复核` }
+}
+
+export type McpSceneSummaryReviewResult = {
+  change: 'acknowledge-scene-summary'
+  nodeId: number
+  detailId: number
+  expectedRevision: string
+  summaryStatus: 'current'
+  path: string
+}
+
+export function commitMcpSceneSummaryReview(owner: Owner, auth: McpAuthorization, args: AcknowledgeSummary,
+  operation: { id: string; expiresAt: number }) {
+  return applyMcpWorkEditWithReceipt(async () => {
+    const result = await recoverMcpWorkEdit(auth, operation.id)
+    return result?.change === 'acknowledge-scene-summary' ? result : undefined
+  }, async () => {
+    const { review } = await prepareMcpSceneSummaryReview(owner, args)
+    await useDetailedOutlineStore.getState().acknowledgeSummary(owner.scope, review, {
+      tables: [db.shortNovelProductions, db.workNoteOperationReceipts],
+      async before(transaction) {
+        guardMcpTransaction(auth, transaction)
+        await assertMcpEditableNovel(auth, owner, transaction)
+        const { meta } = await loadSceneOutline(owner, args.nodeId)
+        checkRevision(args.expectedRevision, meta.expectedRevision)
+      },
+      async record(saved, transaction) {
+        const { meta } = await loadSceneOutline(owner, args.nodeId)
+        if (meta.detailId !== saved.id || meta.summaryStatus !== 'current') throw Error('The native scene outline review could not be verified.')
+        await recordMcpWorkEdit(auth, transaction, operation, {
+          change: 'acknowledge-scene-summary', nodeId: args.nodeId, detailId: review.detailId,
+          expectedRevision: meta.expectedRevision, summaryStatus: 'current',
+          path: workPath(owner, 'detailed-outline') + '&chapter=' + args.nodeId,
+        })
+      },
+    })
   })
 }
 

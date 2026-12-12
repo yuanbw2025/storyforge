@@ -590,6 +590,7 @@ export interface McpToolArguments {
       | { kind: 'regenerate' | 'resume' | 'stop' | 'dismiss' } | { kind: 'adopt'; candidateHash: string } }
   storyforge_work_scene_outline_get: { nodeId: number }
   storyforge_work_scene_outline_read: RequestKey & ExpectedRevision & { nodeId: number }
+  storyforge_work_scene_outline_acknowledge_summary: RequestKey & ExpectedRevision & { nodeId: number }
   storyforge_work_scene_outline_batch_get: { runId?: number }
   storyforge_work_scene_outline_batch_start: RequestKey & ExpectedRevision & { nodeIds?: number[] }
   storyforge_work_scene_outline_batch_read: RequestKey & { runId: number; expectedLastSequence: number; nodeId: number;
