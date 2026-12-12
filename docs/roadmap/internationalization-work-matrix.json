@@ -15645,6 +15645,16 @@
       "masterUnchanged": true,
       "apiCalls": 0,
       "wholeProjectAccepted": false
+    },
+    "latestAuthorInputBoundary": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/author-input-boundary-20261212.json",
+      "scope": "Remove extra draft field language replacement and edit tracking; keep original author-input handling.",
+      "scannedSourceModules": 3128,
+      "remainingReadonlyOrPresentationEffects": 17,
+      "masterUnchanged": true,
+      "apiCalls": 0,
+      "wholeProjectAccepted": false
     }
   }
 }

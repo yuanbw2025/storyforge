@@ -1031,63 +1031,18 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "6c13a10a106c1e362a4a2a2e09147673bf8e49cc",
+    "baseCommit": "59a42a543b9e2f9fe18358688cf33cefe7ed4d60",
     "files": [
       {
-        "path": "src/i18n/project-copy-value.ts",
+        "path": "src/pages/MotionMaterialsPage.tsx",
         "before": {
-          "sha256": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5",
+          "sha256": "c14fb79f245f5cb8d0b463a7e4488b600ceb92a8f08b16312cd8619e12ea988d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/i18n/comic-generation.ts",
-        "before": {
-          "sha256": "1a668724dd385bb2c9c7b872cb4084ead7f1a32bed267175c542e71afa2a7ef4",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "6d8c0749b9e6f3dd7602d8a6bf6f74a1cc3f359261ce00ce8fef840108017c5b",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/i18n/screenplay-generation.ts",
-        "before": {
-          "sha256": "ccd130d818077f0d8b3e76bc1d7cfcc7ac25cd085ddf9a5fb0badab991ad40a7",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "37a14986f61a5c6c45bb4e91150ce86c8156f0856bdf7feaf733a1fe3159c95d",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/i18n/motion-generation.ts",
-        "before": {
-          "sha256": "036264fc54d8b5be0ea8577c32c8e77e132ffdec2f188d275d32d23d146759f6",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "bf0357c7a2f981cf5d4f73a2e99459addfc154a8347efbe15cd611c676027f33",
+          "sha256": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1097,7 +1052,7 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Shared known-error class and generation locale preparation only; master, all copy values and native content unchanged; pinned dependencies verified",
+    "reason": "Remove one language-triggered draft rewrite and edit flags; no copy or native content changed; pinned dependencies verified",
     "checkedWitnesses": 254,
     "uniquePaths": 169,
     "wholeProjectAccepted": false
