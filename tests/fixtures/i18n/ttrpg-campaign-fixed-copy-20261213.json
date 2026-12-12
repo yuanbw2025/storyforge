@@ -1,0 +1,439 @@
+{
+  "schema": "storyforge.i18n.ttrpg-campaign-fixed-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "14a1f8949056f4b1e45659e2ea74976c89ae6db2",
+  "scope": "TTRPG product-development: the 50 remaining fixed messages found in the existing campaign-guide census, read from the sole six-column master. No new model, registry, table, owner or lifecycle.",
+  "source": {
+    "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+    "beforeSha256": "b2abbe78ce69ae150a36dd805e2bb889c4fe3709d6ffd59cbd78f89767ff3ea3",
+    "sha256": "63522d7c37e65cc35e4be2e257c47dc86553ba50e7b567a5ee405c5a6b24c747"
+  },
+  "test": {
+    "path": "tests/regression/R-QUALITY080-safe-theater-privacy.test.tsx",
+    "sha256": "a70f7c0415ab39772159f4b8117378e8b0ed4979d3a8fac6c97dcdc91e347f5f"
+  },
+  "fixedReads": 50,
+  "keys": 45,
+  "sixColumnCells": 270,
+  "bindings": [
+    {
+      "line": 268,
+      "key": "/source_babc42f10899ba2983c282d2",
+      "sourceHash": "babc42f10899ba2983c282d2f8342f6be76bc34bf88a966dcd72326d68a1269d",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 270,
+      "key": "/source_be13f663bcd861c157ee2102",
+      "sourceHash": "aa23878467ce0d30be7987ea0019848f28280434dda6d84c0bbb0999e6aadda9",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 649,
+      "key": "/source_0d123df06149eaf920979ad2",
+      "sourceHash": "0d123df06149eaf920979ad27aa1d795c48f2d3b1739eb7dd2de7f4f2332c4c5",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 650,
+      "key": "/source_0d123df06149eaf920979ad2",
+      "sourceHash": "0d123df06149eaf920979ad27aa1d795c48f2d3b1739eb7dd2de7f4f2332c4c5",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 651,
+      "key": "/source_0d123df06149eaf920979ad2",
+      "sourceHash": "0d123df06149eaf920979ad27aa1d795c48f2d3b1739eb7dd2de7f4f2332c4c5",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 652,
+      "key": "/source_0d123df06149eaf920979ad2",
+      "sourceHash": "0d123df06149eaf920979ad27aa1d795c48f2d3b1739eb7dd2de7f4f2332c4c5",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 653,
+      "key": "/source_4b067bc9e34c3f45e03b98be",
+      "sourceHash": "4b067bc9e34c3f45e03b98beb0f8ec46636400354a9a335b15ac8f37725b10ad",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 654,
+      "key": "/source_0d123df06149eaf920979ad2",
+      "sourceHash": "0d123df06149eaf920979ad27aa1d795c48f2d3b1739eb7dd2de7f4f2332c4c5",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 655,
+      "key": "/source_276202cbe747d907732c4620",
+      "sourceHash": "276202cbe747d907732c4620d42d0886389d0857308980373cb77095c1b17577",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 667,
+      "key": "/source_a684778ff33d5af5b05d97d9",
+      "sourceHash": "a684778ff33d5af5b05d97d91633dc83bdbcddb531669f845d4a56f9671a3a71",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 668,
+      "key": "/source_7252db8864931ae39b0bfb67",
+      "sourceHash": "7252db8864931ae39b0bfb67f7fd6a4aa4224db6cc6550b083d6007f50a4fd75",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 675,
+      "key": "/source_edd22a3e73138bfac89005fe",
+      "sourceHash": "edd22a3e73138bfac89005fe330393ffe19aaf18656d30d9066ffb4039fcdf12",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 676,
+      "key": "/source_a633b3c1f5128140f6a32b8a",
+      "sourceHash": "a633b3c1f5128140f6a32b8ab09d684d5373fe13ec3e8bb39410f2af851963e2",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 1552,
+      "key": "/source_91d7a326cc9fe9da1c99bfa0",
+      "sourceHash": "91d7a326cc9fe9da1c99bfa0a50be309ab4345f2baa31eb556f1bb22d0834d88",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 1911,
+      "key": "/source_820a2a85504803fdebf6c013",
+      "sourceHash": "820a2a85504803fdebf6c013fbdf0ace9f286618340f11a38de0c3840a34cb55",
+      "messageIdentity": false,
+      "params": [
+        "npc.description"
+      ]
+    },
+    {
+      "line": 1912,
+      "key": "/source_9ce46886e97c8ce28ee72d93",
+      "sourceHash": "9ce46886e97c8ce28ee72d9385a6fd5ece07ef7d75ac18fc2e74f5e53c4511f6",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 1913,
+      "key": "/source_1e74be9adb163dfab85e3571",
+      "sourceHash": "1e74be9adb163dfab85e3571cf97363263ef14d6aec6ef755c71916a48edef2f",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 1914,
+      "key": "/source_bf6dd0c37f4b99c7faa18768",
+      "sourceHash": "bf6dd0c37f4b99c7faa187684af6b2815130909664961194a9cbd78512f0a703",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 1915,
+      "key": "/source_bd2556358dae6c698389036d",
+      "sourceHash": "bd2556358dae6c698389036d06b35ef794bdb396565417b0458091ddaa2adce8",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 2699,
+      "key": "/source_b248ab7d657be82b93a9151c",
+      "sourceHash": "b248ab7d657be82b93a9151c82bfc167540825e85e904cc31ffe1507be845e8b",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 2776,
+      "key": "/source_9548fb6d4b1df7c9ff7f669b",
+      "sourceHash": "9548fb6d4b1df7c9ff7f669bbfd59ca5b3b163472e00aa4aee5287f44d090afa",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2790,
+      "key": "/source_d85e5aceaa049c05849e320b",
+      "sourceHash": "d85e5aceaa049c05849e320b384831d13602a95b978868e7c5a6ec380c1bbe77",
+      "messageIdentity": true,
+      "params": [
+        "generated.candidate.actionName"
+      ]
+    },
+    {
+      "line": 2848,
+      "key": "/source_a33761e26f56345ca58bf832",
+      "sourceHash": "a33761e26f56345ca58bf832c638b68c2bf679ddc5eedcd1a3d51fa584e7a122",
+      "messageIdentity": true,
+      "params": [
+        "gmActorCandidate.actionName"
+      ]
+    },
+    {
+      "line": 2876,
+      "key": "/source_e7d3173e4d2688b1f765a8d8",
+      "sourceHash": "e7d3173e4d2688b1f765a8d829050eb23c801d521f906200b067c3596987538b",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2952,
+      "key": "/source_369f972ba00fb05776f37615",
+      "sourceHash": "369f972ba00fb05776f37615ed380b879e0c62b8f7c7bf8740b37a47372a0e79",
+      "messageIdentity": true,
+      "params": [
+        "cycle.committedActions",
+        "terminal?.status === \"human-controlled\" ? \"已停在真人回合\" : terminal?.status === \"gm-controlled\" ? \"已停在 KP / NPC 回合\" : terminal?.status === \"awaiting-human-confirmation\" ? \"等待真人确认混合席位建议\" : terminal?.status === \"vacant\" ? \"已停在空缺席位\" : terminal?.status === \"manual-required\" ? \"已停在手动激活席位\" : \"已到达本次有界推进终点\""
+      ]
+    },
+    {
+      "line": 2952,
+      "key": "/source_13d90539db6d2c3c26b327dc",
+      "sourceHash": "13d90539db6d2c3c26b327dcf0ee665697e28b8ae12b2ad06cf19a6086e5ee07",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2952,
+      "key": "/source_46c5b599e623ee54439980cc",
+      "sourceHash": "46c5b599e623ee54439980ccdee2a1bb4efa4ff4713f8b9634355c18c72d3e50",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2952,
+      "key": "/source_2b62155dab5ec1c7f4aae31e",
+      "sourceHash": "2b62155dab5ec1c7f4aae31ee1afa27b3cf3d0adbdcc834b99753a37d957feb8",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2952,
+      "key": "/source_b62c8786e61c01c70a62df7b",
+      "sourceHash": "b62c8786e61c01c70a62df7beeb3f879e2c729bb811469adede0324ba4517217",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2952,
+      "key": "/source_d7b95c56cad1c40f9ecf1b34",
+      "sourceHash": "d7b95c56cad1c40f9ecf1b34262425dcdae6868f50508c3ecb825f5b0440562a",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2952,
+      "key": "/source_eb5c398f5dbe0fc3248d76b4",
+      "sourceHash": "eb5c398f5dbe0fc3248d76b43e5046a5304803b634205333064e2ae08fc2058c",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2953,
+      "key": "/source_a06f550ab5d978c7e2f9d2ef",
+      "sourceHash": "a06f550ab5d978c7e2f9d2ef5c977ca04b6622089c53c7803b55dcd1ee5cd691",
+      "messageIdentity": true,
+      "params": [
+        "terminal?.status === \"human-controlled\" ? \"当前是真人回合\" : terminal?.status === \"gm-controlled\" ? \"当前由 KP / NPC 行动\" : terminal?.status === \"awaiting-human-confirmation\" ? \"等待真人确认混合席位建议\" : terminal?.status === \"vacant\" ? \"当前席位空缺\" : terminal?.status === \"manual-required\" ? \"当前席位需要手动激活\" : \"当前没有可自动推进的 AI 玩家\""
+      ]
+    },
+    {
+      "line": 2953,
+      "key": "/source_29d8226756ec2b6297f6c496",
+      "sourceHash": "29d8226756ec2b6297f6c496f5b8848f8a07f1a17d7d43836dc9486efbc6f437",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2953,
+      "key": "/source_8b72b56a4b4295c850cee3ca",
+      "sourceHash": "8b72b56a4b4295c850cee3ca6dde15858bee800dc22222f838ae7c81ede236ba",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2953,
+      "key": "/source_8d816d00dc799edf1cc0c2b7",
+      "sourceHash": "8d816d00dc799edf1cc0c2b77b2ede434e23083f532d776cb6c573aff93b2c55",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2953,
+      "key": "/source_b62c8786e61c01c70a62df7b",
+      "sourceHash": "b62c8786e61c01c70a62df7beeb3f879e2c729bb811469adede0324ba4517217",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2953,
+      "key": "/source_3077528db96fb2ecb2fe8ff3",
+      "sourceHash": "3077528db96fb2ecb2fe8ff3aebca126d20f83dd5d2597c7e63c986922f2cb94",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 2953,
+      "key": "/source_9ad41afa37766f7348cbb889",
+      "sourceHash": "9ad41afa37766f7348cbb889d4fbb83f6ae220f30f460ef49b6a7fe0794c557c",
+      "messageIdentity": true,
+      "params": []
+    },
+    {
+      "line": 3280,
+      "key": "/source_407008d9b3bdcb55dc6b69e2",
+      "sourceHash": "407008d9b3bdcb55dc6b69e2e52ca585522be1a6c02b4780209b2669578e4bc1",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 3306,
+      "key": "/source_07b067deec63def2617c7188",
+      "sourceHash": "07b067deec63def2617c7188eb22d974ee08b84bf1b5c49978d9dfe6bcf9710b",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 3366,
+      "key": "/source_7e6c423daa9aec25bd0d5e09",
+      "sourceHash": "7e6c423daa9aec25bd0d5e0925c6fdbc2d1b99246701d6dfeee977880311dbe7",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 3367,
+      "key": "/source_0f7bbc2446b3d4edf715c4cc",
+      "sourceHash": "0f7bbc2446b3d4edf715c4ccf607279d8fd9072b8b7c20bcbf2d88ce68c4db0e",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 3438,
+      "key": "/source_1121d9892c12e52292e23f4a",
+      "sourceHash": "6135d4159e8925413f3341383615f2995299a536c2a7e15b74035d6d8593c03d",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 4790,
+      "key": "/source_12516c33c9eca7ed66798073",
+      "sourceHash": "12516c33c9eca7ed6679807314c720c3b48ce6413ad8695b243b5c01c884e174",
+      "messageIdentity": false,
+      "params": [
+        "ordinal"
+      ]
+    },
+    {
+      "line": 4873,
+      "key": "/source_ec5619df9f363ddef4ceae89",
+      "sourceHash": "ec5619df9f363ddef4ceae898a3a04d6b0351d814818d917f519b543bcc5d7cf",
+      "messageIdentity": false,
+      "params": [
+        "publicSummary",
+        "authorSupplement"
+      ]
+    },
+    {
+      "line": 5318,
+      "key": "/source_2dd46c4f09c88d2905417af6",
+      "sourceHash": "2dd46c4f09c88d2905417af68cd472aa98cad7a978d1983013dc5745a22c9c67",
+      "messageIdentity": false,
+      "params": [
+        "product.campaignTitle"
+      ]
+    },
+    {
+      "line": 5556,
+      "key": "/source_3943b6b41bf5f46fdff26b08",
+      "sourceHash": "3943b6b41bf5f46fdff26b08f67a5d99df86820a515af29cc86799aa095cd62b",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 5557,
+      "key": "/source_489a2720ebf2f9ccc724477e",
+      "sourceHash": "489a2720ebf2f9ccc724477e754fed5ee18b7fecc09e40b913d7990093688d3b",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 5689,
+      "key": "/source_0645286ce45d0b159426e135",
+      "sourceHash": "0645286ce45d0b159426e1358ad2638e10ac0235de21bb04d3d26e3b3bd01409",
+      "messageIdentity": false,
+      "params": []
+    },
+    {
+      "line": 5708,
+      "key": "/source_d5a586878501988f68683068",
+      "sourceHash": "d5a586878501988f686830686ecb2b75752a3417fb4809390a370802b93d4691",
+      "messageIdentity": false,
+      "params": []
+    }
+  ],
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+    "unchanged": true
+  },
+  "runtime": {
+    "appKeys": 54893,
+    "playerKeys": 30209,
+    "newCells": 6,
+    "existingCellsChanged": 0,
+    "existingCellsRemoved": 0,
+    "newKey": "/source_1121d9892c12e52292e23f4a"
+  },
+  "behavior": {
+    "fixedDefaults": "Read current setting only when the original template/owner effect or reset runs; language changes do not replace an existing field value.",
+    "ephemeralStatuses": "The two existing display-only message states retain ProjectCopyText identities, including nested stop reasons, so changing the setting updates their text.",
+    "authorInput": "Original values, coercion, callbacks, IDs, input parsing, frozen content, visibility and command ownership remain unchanged."
+  },
+  "checks": {
+    "englishSharedSafetyPause": true,
+    "builderDisplayLocales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "typedInputNodeAndValueRetained": true,
+    "displayOnlyDatabaseSnapshotUnchanged": true,
+    "privateDraftNotPublished": true,
+    "targetedUiCases": 2,
+    "uiReuse": "Only the failed label DOM assertion was repeated. The passed English safety case was retained; later edits only changed default initialization/reset receivers on paths that case does not execute.",
+    "resourceReport": {
+      "fixedReads": 50,
+      "keys": 45,
+      "sixColumnCells": 270,
+      "guideRemainingSourceRoles": 0,
+      "guideParseErrors": 0,
+      "newRuntimeCells": 6,
+      "changedExistingRuntimeCells": 0,
+      "removedExistingRuntimeCells": 0,
+      "masterUnchanged": true
+    },
+    "typeRoots": 2,
+    "typeDiagnostics": 0,
+    "lintWarnings": 0,
+    "modelCalls": 0,
+    "browserWindows": 0
+  },
+  "wholeProjectAccepted": false
+}

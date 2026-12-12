@@ -1,5 +1,5 @@
 import { getLang } from '../../i18n'
-import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { formatProjectCopyText, ProjectCopyText as SfCampaignCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy3 } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfInitialCopy} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -265,9 +265,9 @@ const CHARACTER_IDENTITY_TEXT_FIELDS = [
 >
 const CHARACTER_IDENTITY_LIST_FIELDS = [
   ["personalityTraits", sfDisplayCopy.text("/source_b125dcfa4d2e5adde5c9636e")],
-  ["beliefs", "信念"],
+  ["beliefs", sfDisplayCopy3.text("/source_babc42f10899ba2983c282d2")],
   ["flaws", sfDisplayCopy.text("/source_488d29e65ded7fd520a5ee4f")],
-  ["fears", "恐惧"],
+  ["fears", sfDisplayCopy3.text("/source_be13f663bcd861c157ee2102")],
   ["desires", sfDisplayCopy.text("/source_20027b9b351e209f57c7d222")],
   ["boundaries", sfDisplayCopy.text("/source_fb9d91a646bb3011197bf07e")],
   ["publicKnowledge", sfDisplayCopy.text("/source_7a4731bed06d8711454cd3f6")],
@@ -328,12 +328,12 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
   const [gmActorPendingSequence, setGmActorPendingSequence] = useState<
     number | null
   >(null);
-  const [gmActorSummary, setGmActorSummary] = useState("");
+  const [gmActorSummary, setGmActorSummary] = useSfProjectMessageState("");
   const [playerCandidate, setPlayerCandidate] =
     useState<TtrpgPlayerActionCandidateV1 | null>(null);
   const [aiPlayerCyclePendingSequence, setAiPlayerCyclePendingSequence] =
     useState<number | null>(null);
-  const [aiPlayerCycleSummary, setAiPlayerCycleSummary] = useState("");
+  const [aiPlayerCycleSummary, setAiPlayerCycleSummary] = useSfProjectMessageState("");
   const [safetyReason, setSafetyReason] =
     useState(() => getSfInitialCopy().text("/source_8fa1caf6b83da926203eb1d3"));
   const [checkpointName, setCheckpointName] = useState(() => getSfInitialCopy().text("/source_0645286ce45d0b159426e135"));
@@ -646,13 +646,13 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
         customization?.characterSheet?.identity ??
           template.characterSheet?.identity ?? {
             name: entity?.name ?? template.name,
-            pronouns: "由玩家在 Session Zero 确认",
-            gender: "由玩家在 Session Zero 确认",
-            age: "由玩家在 Session Zero 确认",
-            ancestry: "由玩家在 Session Zero 确认",
-            occupation: "调查与行动成员",
-            appearance: "由玩家在 Session Zero 确认",
-            origin: "本战役原创",
+            pronouns: getSfInitialCopy().text("/source_0d123df06149eaf920979ad2"),
+            gender: getSfInitialCopy().text("/source_0d123df06149eaf920979ad2"),
+            age: getSfInitialCopy().text("/source_0d123df06149eaf920979ad2"),
+            ancestry: getSfInitialCopy().text("/source_0d123df06149eaf920979ad2"),
+            occupation: getSfInitialCopy().text("/source_4b067bc9e34c3f45e03b98be"),
+            appearance: getSfInitialCopy().text("/source_0d123df06149eaf920979ad2"),
+            origin: getSfInitialCopy().text("/source_276202cbe747d907732c4620"),
             background:
               typeof entity?.attributes.identity === "string"
                 ? entity.attributes.identity
@@ -664,16 +664,16 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
             desires: [],
             boundaries: [],
             shortTermGoal:
-              template.playerProfile?.privateGoal ?? "推进当前战役目标",
-            longTermGoal: "完成角色成长弧线",
+              template.playerProfile?.privateGoal ?? getSfInitialCopy().text("/source_a684778ff33d5af5b05d97d9"),
+            longTermGoal: getSfInitialCopy().text("/source_7252db8864931ae39b0bfb67"),
             publicKnowledge: [],
             privateKnowledge: template.playerProfile?.secret
               ? [template.playerProfile.secret]
               : [],
             safetyNotes: [],
             portrayal:
-              template.playerProfile?.portrayal ?? "依据角色已知信息行动",
-            voice: "由玩家确认",
+              template.playerProfile?.portrayal ?? getSfInitialCopy().text("/source_edd22a3e73138bfac89005fe"),
+            voice: getSfInitialCopy().text("/source_a633b3c1f5128140f6a32b8a"),
             sampleLines: [],
             relationships: [],
             worldBindings: [],
@@ -1549,7 +1549,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                           baseStateHash: version.stateHash,
                           status: "paused",
                           reason: theaterMode
-                            ? "玩家在安全投屏期间请求暂停。"
+                            ? sfDisplayCopy3.text("/source_91d7a326cc9fe9da1c99bfa0")
                             : safetyReason,
                           changedBy: "player",
                         });
@@ -1908,11 +1908,11 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                 <div className="mt-2 space-y-2">
                   {npcTemplates.map((npc) => {
                     const profile = npc.gmProfile ?? {
-                      objective: `保持“${npc.description}”的立场一致。`,
-                      leverage: "使用已冻结的世界知识与关系。",
-                      secret: "旧发布未冻结专用秘密，请以场景 GM 提示为准。",
-                      portrayal: "不替玩家决定行动。",
-                      escalation: "只提高叙事代价，不改写规则结果。",
+                      objective: sfDisplayCopy3.text("/source_820a2a85504803fdebf6c013", { p0: `${(npc.description)}` }),
+                      leverage: sfDisplayCopy3.text("/source_9ce46886e97c8ce28ee72d93"),
+                      secret: sfDisplayCopy3.text("/source_1e74be9adb163dfab85e3571"),
+                      portrayal: sfDisplayCopy3.text("/source_bf6dd0c37f4b99c7faa18768"),
+                      escalation: sfDisplayCopy3.text("/source_bd2556358dae6c698389036d"),
                     };
                     return (
                       <details
@@ -2696,7 +2696,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                               targetKey: null,
                               terminalStatus: "cancelled",
                               reason:
-                                "原行动者撤回尚未进入规则裁决的声明；没有掷骰、消耗或状态变化。",
+                                sfDisplayCopy3.text("/source_b248ab7d657be82b93a9151c"),
                             })
                           }
                           className="rounded border border-border px-2 py-1 text-[10px] text-text-muted disabled:opacity-40"
@@ -2773,7 +2773,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                   ) {
                                     setGmActorCandidate(generated.candidate);
                                     setGmActorSummary(
-                                      "AI 已给出 NPC 行动建议，等待真人 KP 确认。",
+                                      new SfCampaignCopyText("/source_9548fb6d4b1df7c9ff7f669b", "AI 已给出 NPC 行动建议，等待真人 KP 确认。"),
                                     );
                                     return;
                                   }
@@ -2787,7 +2787,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                     );
                                   setGmActorPendingSequence(version.sequence);
                                   setGmActorSummary(
-                                    `${generated.candidate.actionName} 已由 RulePack 结算；正在切换到下一行动者。`,
+                                    ((sfCampaignArg0: string) => new SfCampaignCopyText("/source_d85e5aceaa049c05849e320b", `${sfCampaignArg0} 已由 RulePack 结算；正在切换到下一行动者。`, { p0: sfCampaignArg0 }))(`${(generated.candidate.actionName)}`),
                                   );
                                 })
                               }
@@ -2845,7 +2845,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                       );
                                     setGmActorPendingSequence(version.sequence);
                                     setGmActorSummary(
-                                      `${gmActorCandidate.actionName} 已由真人 KP 确认并完成规则结算。`,
+                                      ((sfCampaignArg0: string) => new SfCampaignCopyText("/source_a33761e26f56345ca58bf832", `${sfCampaignArg0} 已由真人 KP 确认并完成规则结算。`, { p0: sfCampaignArg0 }))(`${(gmActorCandidate.actionName)}`),
                                     );
                                     setGmActorCandidate(null);
                                   })
@@ -2873,7 +2873,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                       );
                                       setGmActorCandidate(null);
                                       setGmActorSummary(
-                                        "真人 KP 已拒绝本次 NPC 行动建议。",
+                                        new SfCampaignCopyText("/source_e7d3173e4d2688b1f765a8d8", "真人 KP 已拒绝本次 NPC 行动建议。"),
                                       );
                                     },
                                     { refresh: false },
@@ -2949,8 +2949,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                     cycle.decisions[cycle.decisions.length - 1];
                                   setAiPlayerCycleSummary(
                                     cycle.committedActions > 0
-                                      ? `已结算 ${cycle.committedActions} 个 AI 行动；${terminal?.status === "human-controlled" ? "已停在真人回合" : terminal?.status === "gm-controlled" ? "已停在 KP / NPC 回合" : terminal?.status === "awaiting-human-confirmation" ? "等待真人确认混合席位建议" : terminal?.status === "vacant" ? "已停在空缺席位" : terminal?.status === "manual-required" ? "已停在手动激活席位" : "已到达本次有界推进终点"}。`
-                                      : `没有自动提交行动；${terminal?.status === "human-controlled" ? "当前是真人回合" : terminal?.status === "gm-controlled" ? "当前由 KP / NPC 行动" : terminal?.status === "awaiting-human-confirmation" ? "等待真人确认混合席位建议" : terminal?.status === "vacant" ? "当前席位空缺" : terminal?.status === "manual-required" ? "当前席位需要手动激活" : "当前没有可自动推进的 AI 玩家"}。`,
+                                      ? ((sfCampaignArg0: string, sfCampaignArg1: SfCampaignCopyText) => new SfCampaignCopyText("/source_369f972ba00fb05776f37615", `已结算 ${sfCampaignArg0} 个 AI 行动；${sfCampaignArg1}。`, { p0: sfCampaignArg0, p1: sfCampaignArg1 }))(`${(cycle.committedActions)}`, terminal?.status === "human-controlled" ? new SfCampaignCopyText("/source_eb5c398f5dbe0fc3248d76b4", "已停在真人回合") : terminal?.status === "gm-controlled" ? new SfCampaignCopyText("/source_d7b95c56cad1c40f9ecf1b34", "已停在 KP / NPC 回合") : terminal?.status === "awaiting-human-confirmation" ? new SfCampaignCopyText("/source_b62c8786e61c01c70a62df7b", "等待真人确认混合席位建议") : terminal?.status === "vacant" ? new SfCampaignCopyText("/source_2b62155dab5ec1c7f4aae31e", "已停在空缺席位") : terminal?.status === "manual-required" ? new SfCampaignCopyText("/source_46c5b599e623ee54439980cc", "已停在手动激活席位") : new SfCampaignCopyText("/source_13d90539db6d2c3c26b327dc", "已到达本次有界推进终点"))
+                                      : ((sfCampaignArg0: SfCampaignCopyText) => new SfCampaignCopyText("/source_a06f550ab5d978c7e2f9d2ef", `没有自动提交行动；${sfCampaignArg0}。`, { p0: sfCampaignArg0 }))(terminal?.status === "human-controlled" ? new SfCampaignCopyText("/source_9ad41afa37766f7348cbb889", "当前是真人回合") : terminal?.status === "gm-controlled" ? new SfCampaignCopyText("/source_3077528db96fb2ecb2fe8ff3", "当前由 KP / NPC 行动") : terminal?.status === "awaiting-human-confirmation" ? new SfCampaignCopyText("/source_b62c8786e61c01c70a62df7b", "等待真人确认混合席位建议") : terminal?.status === "vacant" ? new SfCampaignCopyText("/source_8d816d00dc799edf1cc0c2b7", "当前席位空缺") : terminal?.status === "manual-required" ? new SfCampaignCopyText("/source_8b72b56a4b4295c850cee3ca", "当前席位需要手动激活") : new SfCampaignCopyText("/source_29d8226756ec2b6297f6c496", "当前没有可自动推进的 AI 玩家")),
                                   );
                                   const awaiting = cycle.decisions.find(
                                     (decision) =>
@@ -3277,7 +3277,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                         : selectedTargetKey,
                                   terminalStatus: "queued/deferred",
                                   reason:
-                                    "行动者明确选择延迟这项合法行动；本次没有掷骰、消耗或状态变化，等待新的行动窗口重新确认。",
+                                    sfDisplayCopy3.text("/source_407008d9b3bdcb55dc6b69e2"),
                                 })
                               }
                               className="rounded border border-border px-2 py-1 text-[10px] text-text-secondary disabled:opacity-40"
@@ -3303,7 +3303,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                           : selectedTargetKey,
                                     terminalStatus: "interrupted",
                                     reason:
-                                      "KP 确认一项已结算的规则反应或场景变化先行打断该行动；本次没有掷骰，资源与次数保持不变。",
+                                      sfDisplayCopy3.text("/source_07b067deec63def2617c7188"),
                                   })
                                 }
                                 className="rounded border border-warning/50 px-2 py-1 text-[10px] text-warning disabled:opacity-40"
@@ -3363,8 +3363,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                               gmKey: "gm",
                               reason:
                                 kind === "short-rest"
-                                  ? "队伍在安全窗口完成短休。"
-                                  : "队伍在安全地点完成长休。",
+                                  ? sfDisplayCopy3.text("/source_7e6c423daa9aec25bd0d5e09")
+                                  : sfDisplayCopy3.text("/source_0f7bbc2446b3d4edf715c4cc"),
                             });
                           })
                         }
@@ -3435,7 +3435,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     <div className="mt-1 text-text-secondary"><SfProjectMessage id="/source_d2448497a2c4b9a56c09cb5a" params={{p0: (latestAction.conditionChanges
                         .map(
                           (change) =>
-                            `${rulePack.conditions.find((item) => item.key === change.conditionKey)?.name ?? change.conditionKey}${change.stacks ? `×${change.stacks}` : "移除"}`,
+                            `${rulePack.conditions.find((item) => item.key === change.conditionKey)?.name ?? change.conditionKey}${change.stacks ? `×${change.stacks}` : sfDisplayCopy3.text("/source_1121d9892c12e52292e23f4a")}`,
                         )
                         .join(" · "))}} /></div>
                   )}
@@ -4787,7 +4787,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                             baseStateHash: version.stateHash,
                             sessionKey: `session.${ordinal}`,
                             title:
-                              campaignSessionTitle.trim() || `第 ${ordinal} 场`,
+                              campaignSessionTitle.trim() || sfDisplayCopy3.text("/source_12516c33c9eca7ed66798073", { p0: `${(ordinal)}` }),
                             participantKeys: activeCampaignRoster.map(
                               (entry) => entry.characterKey,
                             ),
@@ -4870,7 +4870,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                             baseStateHash: version.stateHash,
                             sessionKey: activeCampaignSession.sessionKey,
                             summary: authorSupplement
-                              ? `${publicSummary}\n主持补充：${authorSupplement}`.slice(
+                              ? sfDisplayCopy3.text("/source_ec5619df9f363ddef4ceae89", { p0: `${(publicSummary)}`, p1: `${(authorSupplement)}` }).slice(
                                   0,
                                   20_000,
                                 )
@@ -5315,7 +5315,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                   workId: props.session.workId!,
                                 },
                                 plan: continuationPlan,
-                                title: `${product.campaignTitle} · 续团`,
+                                title: sfDisplayCopy3.text("/source_2dd46c4f09c88d2905417af6", { p0: `${(product.campaignTitle)}` }),
                               });
                             setCreatedContinuationSessionId(child.id!);
                           })
@@ -5553,8 +5553,8 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                         const title =
                           campaign.clues.find(
                             (clue) => clue.conclusionKey === key,
-                          )?.title ?? "已确认结论";
-                        return `${known ? "✓" : "○"} ${known || mode === "gm" ? title : "未发现结论"}`;
+                          )?.title ?? sfDisplayCopy3.text("/source_3943b6b41bf5f46fdff26b08");
+                        return `${known ? "✓" : "○"} ${known || mode === "gm" ? title : sfDisplayCopy3.text("/source_489a2720ebf2f9ccc724477e")}`;
                       })
                       .join(" · "))}} /></div>
                 </article>
@@ -5686,7 +5686,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                   onClick={() =>
                     void run(async () => {
                       await props.onCheckpoint(checkpointName.trim());
-                      setCheckpointName("场景检查点");
+                      setCheckpointName(getSfInitialCopy().text("/source_0645286ce45d0b159426e135"));
                     })
                   }
                   className="rounded border border-border px-3 py-1.5 text-xs text-text-secondary disabled:opacity-40"
@@ -5705,7 +5705,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     void run(
                       async () => {
                         await props.onBranch(branchTitle.trim());
-                        setBranchTitle("新的战役分支");
+                        setBranchTitle(getSfInitialCopy().text("/source_d5a586878501988f68683068"));
                       },
                       { refresh: false },
                     )
