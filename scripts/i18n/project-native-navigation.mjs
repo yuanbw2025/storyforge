@@ -42,7 +42,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/WorkspacePage.tsx",
-    "sha256": "3b846cd57e2faf6c04d6ab87080059e00540da8b212095639e1ad948a206338e"
+    "sha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684"
   },
   {
     "path": "src/pages/LongformLibraryPage.tsx",
@@ -78,7 +78,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/AvgPage.tsx",
-    "sha256": "2642403c0a0e8fda60d6c25223e11cc014221477bab2839f9c90f175ffec46ed"
+    "sha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45"
   },
   {
     "path": "src/pages/TtrpgPage.tsx",
@@ -86,7 +86,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/AiTownPage.tsx",
-    "sha256": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f"
+    "sha256": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839"
   },
   {
     "path": "src/i18n/module-content-type.ts",

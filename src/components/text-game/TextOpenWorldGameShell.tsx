@@ -1,3 +1,6 @@
+import { getProjectCopy as getRemainingCopy } from "../../i18n/project-copy-browser"
+import { ProjectCopyText as RemainingCopyText } from "../../i18n/project-copy-value"
+import { useProjectMessageState as useRemainingMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import {
@@ -136,11 +139,11 @@ const NAVIGATION: ReadonlyArray<{
   label: string
   icon: LucideIcon
 }> = [
-  { key: 'scene', label: '场景', icon: ScrollText },
-  { key: 'map', label: '地图', icon: Map },
-  { key: 'quests', label: '任务', icon: ListTodo },
-  { key: 'character', label: '角色', icon: UserRound },
-  { key: 'more', label: '更多', icon: CircleEllipsis },
+  { key: 'scene', get label() { return getRemainingCopy().text("/source_f7031b9aa0db417bd1e4073d") }, icon: ScrollText },
+  { key: 'map', get label() { return getRemainingCopy().text("/source_41ab2e0ecbec6674679cf06c") }, icon: Map },
+  { key: 'quests', get label() { return getRemainingCopy().text("/source_f63fecd6a525b4704b917704") }, icon: ListTodo },
+  { key: 'character', get label() { return getRemainingCopy().text("/source_acae74bd42b4e88a0af84292") }, icon: UserRound },
+  { key: 'more', get label() { return getRemainingCopy().text("/source_38844b135cf70dfce3b4fa55") }, icon: CircleEllipsis },
 ]
 
 const VIEW_UI_KEYS: Record<TextOpenWorldGameViewKey, string> = {
@@ -234,7 +237,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
   const [online, setOnline] = useState(() => (
     typeof navigator === 'undefined' || navigator.onLine !== false
   ))
-  const [operationAnnouncement, setOperationAnnouncement] = useState('')
+  const [operationAnnouncement, setOperationAnnouncement] = useRemainingMessageState('')
   const mainRef = useRef<HTMLElement>(null)
   const shellRef = useRef<HTMLElement>(null)
   const contextTriggerRef = useRef<HTMLButtonElement>(null)
@@ -315,9 +318,9 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
   useEffect(() => {
     const wasBusy = previousBusy.current
     previousBusy.current = Boolean(props.busy)
-    if (props.busy) setOperationAnnouncement('正在核对并结算游戏操作。')
-    else if (wasBusy) setOperationAnnouncement(issue ? '操作已经停止，请查看恢复提示。' : '操作已经完成，当前状态已保存。')
-  }, [issue, props.busy])
+    if (props.busy) setOperationAnnouncement(new RemainingCopyText("/source_8a0d9b394c0ef0e9740d834c", '正在核对并结算游戏操作。'))
+    else if (wasBusy) setOperationAnnouncement(issue ? new RemainingCopyText("/source_265836d090150f60bf75abef", '操作已经停止，请查看恢复提示。') : new RemainingCopyText("/source_aca32232d628fdf04b4d009a", '操作已经完成，当前状态已保存。'))
+  }, [issue, props.busy, setOperationAnnouncement])
 
   useEffect(() => {
     if (previousSessionKey.current === props.sessionKey) return
@@ -495,7 +498,7 @@ export default function TextOpenWorldGameShell(props: TextOpenWorldGameShellProp
         {issue && <TextOpenWorldPlayerStateNotice
           issue={issue}
           compact
-          primaryLabel={issue.code === 'TOW-PLAYER-UNKNOWN-RESULT' ? '核对并恢复' : '重新核对当前存档'}
+          primaryLabel={issue.code === 'TOW-PLAYER-UNKNOWN-RESULT' ? getRemainingCopy().text("/source_3c85cb5c47216f3800038658") : getRemainingCopy().text("/source_e49d3410468af7f348310093")}
           onPrimary={issue.retryAllowed ? props.onRecover : undefined}
           secondaryLabel={sfProjectCopy.text("/source_596a53ed74d56c17902b752a")}
           onSecondary={blocked ? props.onExit : undefined}

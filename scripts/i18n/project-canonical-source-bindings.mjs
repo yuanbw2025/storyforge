@@ -182,7 +182,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   "artifactCaptions": [
     {
       "path": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
-      "sha256": "4adca27e67d9da53f0ed5ffe7133d06c32efa3dd4762f8767900dcb23320d42e"
+      "sha256": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb"
     },
     {
       "path": "src/lib/open-world/creator-artifact-governance.ts",

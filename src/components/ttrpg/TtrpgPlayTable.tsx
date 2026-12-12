@@ -187,14 +187,14 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     setActionAdvice({ actorKey: heroKey, draft, advice: generated.candidate.payload.advice, suggestedActionKey: generated.candidate.payload.suggestedActionKey })
   })
   const move = (sceneKey: string) => perform(async signal => {
-    await props.onCheckpoint(`离开${scene?.title ?? '场景'}`)
+    await props.onCheckpoint(getSfHelperCopy().text("/source_12208880564179c31e9b2819", {p0: `${(scene?.title ?? getSfHelperCopy().text("/source_f7031b9aa0db417bd1e4073d"))}`}))
     await openTtrpgCampaignScene({ ...await envelope('travel'), sceneKey })
     setPrivateOpen(false); setActionAdvice(null); await props.onChanged(); await coordinate(signal)
   })
   const pause = async () => {
     controller.current?.abort()
     try { await changeTtrpgSafetyStatus({ ...await envelope('pause'), status: product.safety.status === 'paused' ? 'active' : 'paused',
-      reason: product.safety.status === 'paused' ? null : '玩家暂停', changedBy: heroKey || 'local-owner' }); await props.onChanged() }
+      reason: product.safety.status === 'paused' ? null : getSfHelperCopy().text("/source_30a7fab97ab72121ae5712fd"), changedBy: heroKey || 'local-owner' }); await props.onChanged() }
     catch (cause) { setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
   }
   if (!content || !projection) return <div className="sf-ttrpg-loading">{error || <SfProjectMessage2 id="/source_bc1aeb75da7e2eeda6421359" />}</div>
@@ -230,7 +230,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     </div> : <>
       <div className="sf-ttrpg-toolbar"><div><span className="sf-ttrpg-dot" />{product.safety.status === 'paused' ? <SfProjectMessage4 id="/source_403697b177162c200116c36c" /> : ending ? <SfProjectMessage2 id="/source_272ca240cecb244dd7f3bb15" /> : scene?.title ?? <SfProjectMessage2 id="/source_8b06352eb84da6018435a3ba" />}</div>
         <div>{!privacyGate && <button onClick={() => setPrivacyLocked(true)}><SfProjectMessage id="/source_fe95e713f151215ae082b44b" params={{p0: (<LockKeyhole size={15} />)}} /></button>}
-          <button onClick={() => void perform(async () => props.onCheckpoint(`${scene?.title ?? '冒险'} · 手动存档`))} disabled={busy || privacyGate}><SfProjectMessage id="/source_236c7940546a84c48a61e829" params={{p0: (<Save size={15} />)}} /></button>
+          <button onClick={() => void perform(async () => props.onCheckpoint(getSfHelperCopy().text("/source_d170a290a7103b06910fbb8e", {p0: `${(scene?.title ?? getSfHelperCopy().text("/source_c79e8435b942cd5f0458ba78"))}`})))} disabled={busy || privacyGate}><SfProjectMessage id="/source_236c7940546a84c48a61e829" params={{p0: (<Save size={15} />)}} /></button>
           <button onClick={() => void pause()}><Pause size={15} />{product.safety.status === 'paused' ? <SfProjectMessage3 id="/source_ac8d89b53fd73a34e0791098" /> : <SfProjectMessage4 id="/source_61bda4d3799d091b6c3d4903" />}</button></div></div>
       {privacyGate ? <div className="sf-ttrpg-privacy-gate" role="region" aria-label={sfProjectCopy.text("/source_0391590135746d746940e52c")}><LockKeyhole size={30} />
         <span className="sf-ttrpg-eyebrow"><SfProjectMessage id="/source_251db6e8616c4f6d5e86fb2f" /></span><h3>{recipient ? <SfProjectMessage2 id="/source_6ebbb7dde065133a916c5bbb" params={{p0: (`${(recipient.name)}`)}} /> : <SfProjectMessage2 id="/source_04e65700290800356ffe75fd" />}</h3>
@@ -272,7 +272,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
           {(navigation.nextScenes.length > 0 || navigation.endings.length > 0) && !pendingResponse && !pendingChoice && <div className="sf-ttrpg-routes"><span><SfProjectMessage id="/source_596f59d34245114d837c1e75" /></span>
             {navigation.nextScenes.map(next => <button disabled={busy} key={next.sceneKey} onClick={() => void move(next.sceneKey)}>{next.title}<ArrowRight size={14} /></button>)}
             {navigation.endings.map(next => <button disabled={busy} key={next.endingKey} onClick={() => void perform(async () => {
-              await props.onCheckpoint('终章之前'); await completeTtrpgCampaignEnding({ ...await envelope('ending'), endingKey: next.endingKey, completedBy: heroKey })
+              await props.onCheckpoint(getSfHelperCopy().text("/source_5777b722dc1009e9fd15a675")); await completeTtrpgCampaignEnding({ ...await envelope('ending'), endingKey: next.endingKey, completedBy: heroKey })
             })}>{next.title}<Flag size={14} /></button>)}</div>}
           {handoffActor ? <div className="sf-ttrpg-handoff"><Users size={20} /><p><SfProjectMessage id="/source_caf0fa0540ac193a79425d60" params={{p0: (handoffActor.name)}} /></p><button className="sf-ttrpg-primary" disabled={busy} onClick={() => handoff(handoffActor.actorKey)}><SfProjectMessage id="/source_b77cc9457f30899be47959b3" params={{p0: (handoffActor.name)}} /></button></div> : pendingChoice ? <div className="sf-ttrpg-reaction"><h4><SfProjectMessage id="/source_66ca236bd9530c8399f4e74b" /></h4><p>{pendingChoice.reason}</p>{pendingChoice.options.map(option => <button disabled={busy} key={option.effectKey} onClick={() => void perform(async signal => {
             await resolveTtrpgEffectChoiceV2({ ...await envelope('consequence'), choiceKey: pendingChoice.choiceKey, selectedEffectKey: option.effectKey, requestedBy: { role: 'player', actorKey: heroKey } })

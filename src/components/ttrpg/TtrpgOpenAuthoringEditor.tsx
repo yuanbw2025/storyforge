@@ -94,7 +94,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
         const templateKey = `author.opening.${crypto.randomUUID()}`
         try {
           const copied = cloneTtrpgCompatibleOpeningTemplateWithEffectsV2({ original, effectPlanTemplates: value.effectPlanTemplates,
-            templateKey, title: `${original.title}（续篇）` })
+            templateKey, title: getSfHelperCopy().text("/source_45a03473b2363e82350bf9e9", {p0: `${(original.title)}`}) })
           change(parseTtrpgOpenAuthoringV1({ ...value, situationTemplates: [...value.situationTemplates, copied.template],
             effectPlanTemplates: [...value.effectPlanTemplates, ...copied.effectPlanTemplates], openingSituationKeys: [templateKey] }))
           setCopyFrom('')
@@ -112,8 +112,8 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
         <p className="md:col-span-2"><SfProjectMessage id="/source_8da63084e275783054b16480" /></p>
         <label><SfProjectMessage id="/source_d2856a040431feba73f3903c" params={{p0: (<input type="checkbox" checked={policy.enabled} onChange={event => change({ ...value, runtimePolicy: { ...policy, enabled: event.target.checked } })}/>)}} /></label>
         {([
-          ['每次授权最多模型调用', 'maximumCallsPerEpoch', 1, 9], ['每次授权最多 AI 行动', 'maxAiActions', 0, 5],
-          ['每次授权费用上限（美元）', 'maximumEpochCostUsd', 0, 1000], ['最多修复次数', 'maximumRepairAttempts', 0, 3],
+          [getSfHelperCopy().text("/source_262560b178e142830fec0132"), 'maximumCallsPerEpoch', 1, 9], [getSfHelperCopy().text("/source_9a535bb846e331e91e040206"), 'maxAiActions', 0, 5],
+          [getSfHelperCopy().text("/source_d4fdedf607e6d20b0440f2c1"), 'maximumEpochCostUsd', 0, 1000], [getSfHelperCopy().text("/source_ed44a27e0c6ccdc11efa59bc"), 'maximumRepairAttempts', 0, 3],
         ] as const).map(([label, key, min, max]) => <label key={key}>{label}<input type="number" min={min} max={max} step={key === 'maximumEpochCostUsd' ? '0.01' : '1'}
           value={policy[key]} onChange={event => change({ ...value, runtimePolicy: { ...policy, [key]: Number(event.target.value) } })}/></label>)}
       </div>}
@@ -156,7 +156,7 @@ export default function TtrpgOpenAuthoringEditor({ value, onChange, releaseBase 
         epoch.current++; markPending(); setText(event.target.value); setCandidate(null); setConfirmed([])
       }}/>)}} /></label>
       <div className="avg-actions"><button className="lf-action" type="button" disabled={reading || !pending} onClick={() => { try { setError(''); inspect(text) } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }}><SfProjectMessage id="/source_0736df72227ce213d7e043cf" /></button>
-        <button className="lf-action" type="button" disabled={reading} onClick={() => { try { downloadTextFile(JSON.stringify(parseTtrpgOpenAuthoringV1(value), null, 2), '开放设计草稿.json', 'application/json') } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }}><SfProjectMessage id="/source_04471cc84455f82465414d6b" /></button></div>
+        <button className="lf-action" type="button" disabled={reading} onClick={() => { try { downloadTextFile(JSON.stringify(parseTtrpgOpenAuthoringV1(value), null, 2), getSfHelperCopy().text("/source_2dfcc300f7b457321c0f800d"), 'application/json') } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : String(e))) } }}><SfProjectMessage id="/source_04471cc84455f82465414d6b" /></button></div>
     </details>
     {candidate && <section data-testid="ttrpg-open-authoring-candidate"><h5><SfProjectMessage id="/source_d9acf4a3536d968d2e4a194c" /></h5>
       <p><SfProjectMessage id="/source_558e62732e3c24bfa90a064e" params={{p0: (candidate.situationTemplates.length), p1: (candidate.pressure.clocks.length), p2: (candidate.effectPlanTemplates.length), p3: (facts.length)}} /></p>

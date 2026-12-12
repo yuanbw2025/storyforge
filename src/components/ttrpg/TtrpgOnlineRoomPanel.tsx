@@ -1737,7 +1737,7 @@ export default function TtrpgOnlineRoomPanel(props: {
                             onClick={() => void run(async () => {
                               const ordinal = campaignView.continuity.playSessions.length + 1;
                               await enqueue("campaign.session.start", {
-                                title: onlineSessionTitle.trim() || `第 ${ordinal} 场`,
+                                title: onlineSessionTitle.trim() || getSfInitialCopy().text("/source_12516c33c9eca7ed66798073", {p0: `${(ordinal)}`}),
                               }, null);
                               setOnlineSessionTitle("");
                             })}
@@ -1903,8 +1903,8 @@ export default function TtrpgOnlineRoomPanel(props: {
                               restKind,
                               actorKeys: props.selectedCharacterKeys,
                               reason: restKind === "short-rest"
-                                ? "GM 确认队伍获得一次短休整备。"
-                                : "GM 确认队伍完成一次安全长休。",
+                                ? getSfInitialCopy().text("/source_45705e112e9baf83fd0b76a4")
+                                : getSfInitialCopy().text("/source_3ebeba231fb45fc148dbd23a"),
                             }, null))}
                             className="rounded border border-border px-2 py-1 text-[10px] text-text-primary disabled:opacity-40"
                           >

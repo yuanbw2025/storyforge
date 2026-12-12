@@ -1,3 +1,4 @@
+import { useProjectMessageState as useRemainingMessageState } from "../i18n/project-message-state"
 import { getLang } from '../i18n'
 import { ProjectCopyText } from '../i18n/project-copy-value'
 import { preserveProjectUiMessage, renderProjectUiMessage } from '../i18n/project-message-state'
@@ -148,7 +149,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const [impactHandoff, setImpactHandoff] = useState<ImpactHandoffV2 | null>(null)
   const [impactHandoffTarget, setImpactHandoffTarget] = useState<CurrentImpactHandoffTargetV2 | null>(null)
   const [impactCorrectionStatus, setImpactCorrectionStatus] = useState<'idle' | 'pending' | 'verifying' | 'completed'>('idle')
-  const [impactCorrectionError, setImpactCorrectionError] = useState<string | null>(null)
+  const [impactCorrectionError, setImpactCorrectionError] = useRemainingMessageState('')
   const [impactCorrectionRecovering, setImpactCorrectionRecovering] = useState(false)
   const navigationTail = useRef<Promise<void>>(Promise.resolve())
   const activeWorldGroupId = useWorldGroupStore(state => state.activeGroupId)
@@ -237,7 +238,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setImpactHandoffTarget(null)
     setImpactCorrectionStatus('idle')
     setImpactCorrectionRecovering(false)
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     const params = new URLSearchParams(location.search)
     const parsed = parseImpactHandoffV2(params.get('impactHandoff'))
     if (
@@ -267,7 +268,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         if (active) console.warn('[ImpactHandoff] 交接证据无效:', error)
       })
     return () => { active = false }
-  }, [activeModule, location.search, project?.id])
+  }, [activeModule, location.search, project?.id, setImpactCorrectionError])
 
   const handoffChapterNodeId = useMemo(() => {
     if (!impactHandoff || impactHandoff.targetModule !== 'chapters-list') return null
@@ -361,8 +362,8 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const isImmersiveModule = immersiveModules.has(activeModule)
   const copilotWorldGroupId = project.enableMultiWorld ? activeWorldGroupId : null
   const copilotWorldName = project.enableMultiWorld
-    ? (worldGroups.find(group => group.id === activeWorldGroupId)?.name ?? '未选择世界')
-    : '单世界'
+    ? (worldGroups.find(group => group.id === activeWorldGroupId)?.name ?? getSfHelperCopy().text("/source_5919067f6134dd6de025adbd"))
+    : getSfHelperCopy().text("/source_a323c62c3f5dee22f315b094")
 
   const handoffTargetLabel = impactHandoff
     ? ({
@@ -392,7 +393,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setImpactHandoffTarget(null)
     setImpactCorrectionStatus('idle')
     setImpactCorrectionRecovering(false)
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     navigate(`/workspace/${project.id}?module=${activeModule}`, { replace: true })
   }
 
@@ -402,7 +403,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
     setImpactHandoffTarget(null)
     setImpactCorrectionStatus('idle')
     setImpactCorrectionRecovering(false)
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     setEditorNodeId(impactHandoff.returnNodeId)
     setActiveModule('chapters-list')
     navigate(`/workspace/${project.id}?module=chapters-list`, { replace: true })
@@ -411,7 +412,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const verifyImpactManualCorrection = async () => {
     if (!impactHandoff || impactCorrectionStatus === 'verifying') return
     setImpactCorrectionStatus('verifying')
-    setImpactCorrectionError(null)
+    setImpactCorrectionError('')
     try {
       const scope = await resolveScopeLike(project.id!)
       await completeImpactManualCorrectionV1({ scope, handoff: impactHandoff })
@@ -426,7 +427,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
       setImpactCorrectionRecovering(current?.baseline.completionPostStateHash != null
         || (current != null && ['recovering', 'running', 'verifying'].includes(current.snapshot.projection.state)))
       setImpactCorrectionStatus('pending')
-      setImpactCorrectionError(error instanceof Error ? error.message : '人工修正完成验证失败。')
+      setImpactCorrectionError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText("/source_fe6cc8eb3e2959ac9f865571", '人工修正完成验证失败。')))
     }
   }
 

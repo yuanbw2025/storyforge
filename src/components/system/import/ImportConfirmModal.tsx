@@ -302,8 +302,8 @@ export default function ImportConfirmModal({
               {/* 浅 / 深 档位 */}
               <div className="space-y-1.5">
                 {([
-                  { key: 'quick' as const, name: '浅层 · 快速摸底', desc: '13 维每维 50-100 字提炼，通读一遍', cost: '随解析免费（¥0 额外）', time: '' },
-                  { key: 'deep' as const, name: '深层 · 拆成模板', desc: '13 维每维 300-500 字 + 原文佐证，逐块精读', cost: fmtRmb(deepCost.low, deepCost.high), time: fmtDuration(deepCost.seconds) },
+                  { key: 'quick' as const, name: getSfNativeCaptionCopy().text("/source_afe4dcc38d937da6de66cfce"), desc: getSfNativeCaptionCopy().text("/source_b5fae5eb1e247e20bd68f25d"), cost: getSfNativeCaptionCopy().text("/source_3dcc84e67ba6f852f04612dd"), time: '' },
+                  { key: 'deep' as const, name: getSfNativeCaptionCopy().text("/source_f81b985bcd96dfe743a208ec"), desc: getSfNativeCaptionCopy().text("/source_418e1c49705e446d166f32fc"), cost: fmtRmb(deepCost.low, deepCost.high), time: fmtDuration(deepCost.seconds) },
                 ]).map(opt => (
                   <label key={opt.key} className={`block rounded border p-1.5 cursor-pointer transition-colors ${refDepth === opt.key ? 'border-purple-400 bg-purple-400/10' : 'border-border hover:border-purple-400/40'}`}>
                     <div className="flex items-center gap-1.5">

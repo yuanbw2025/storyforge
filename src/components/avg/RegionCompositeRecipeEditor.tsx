@@ -1,3 +1,5 @@
+import { getProjectCopy as getRemainingCopy } from "../../i18n/project-copy-browser"
+import { renderProjectUiMessage as renderRemainingMessage } from "../../i18n/project-message-state"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -26,7 +28,7 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
   const savedIdentity = recipe ? `${recipe.baseReference.assetKey}:${recipe.baseReference.assetVersion}:${recipe.baseReference.contentHash}` : ''
   const [selected, setSelected] = useState(savedIdentity || (options[0] ? identity(options[0]) : ''))
   const [images, setImages] = useState<Images | null>(null), [urls, setUrls] = useState<{ raw: string; base: string } | null>(null)
-  const [loadError, setLoadError] = useSfProjectMessageState(''), [trialError, setTrialError] = useState(''), [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useSfProjectMessageState(''), [trialError, setTrialError] = useSfProjectMessageState(''), [loading, setLoading] = useState(false)
   const [index, setIndex] = useState(0), [busy, setBusy] = useState(false), [trial, setTrial] = useState<Trial | null>(null), [trialUrl, setTrialUrl] = useState('')
   const running = useRef<AbortController | null>(null), callback = useRef(onValid), pendingCallback = useRef(onPending); callback.current = onValid; pendingCallback.current = onPending
   const optionJson = JSON.stringify(options), sourceJson = JSON.stringify(source ?? null), scopeJson = JSON.stringify(scope)
@@ -49,7 +51,7 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
     const raw = URL.createObjectURL(new Blob([images.raw.data], { type: images.raw.asset.mimeType })), base = URL.createObjectURL(new Blob([images.base.data], { type: images.base.asset.mimeType }))
     setUrls({ raw, base }); return () => { URL.revokeObjectURL(raw); URL.revokeObjectURL(base) }
   }, [images])
-  useEffect(() => { running.current?.abort(); running.current = null; setBusy(false); setTrial(null); setTrialError('') }, [recipeJson, scopeJson, sourceJson, referenceJson])
+  useEffect(() => { running.current?.abort(); running.current = null; setBusy(false); setTrial(null); setTrialError('') }, [recipeJson, scopeJson, sourceJson, referenceJson, setTrialError])
   useEffect(() => () => { running.current?.abort() }, [])
   useEffect(() => {
     if (!trial) { setTrialUrl(''); return }
@@ -58,7 +60,7 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
   const matches = !!recipe && savedIdentity === selected && !!images && recipe.width === images.base.width && recipe.height === images.base.height
   let validation = ''
   if (recipe) { try { parseAvgImageRegionCompositeRecipeV3(recipe); if (images) deriveAvgRegionCompositeGeometryV1(recipe, images.raw.width, images.raw.height) }
-    catch (error) { validation = error instanceof Error ? error.message : '区域配置不完整' } }
+    catch (error) { validation = error instanceof Error ? renderRemainingMessage(preserveSfProjectMessage(error, error.message))() : getRemainingCopy().text("/source_4009b40e0dc0e4b58888e5cc") } }
   const valid = matches && !loading && !loadError && !validation
   useEffect(() => { callback.current(valid); return () => callback.current(false) }, [valid])
   const pendingBase = !disabled && !!recipe && savedIdentity !== selected
@@ -79,7 +81,7 @@ export default function RegionCompositeRecipeEditor({ scope, references, source,
     const controller = new AbortController(); running.current = controller; setBusy(true); setTrialError(''); setTrial(null)
     try { const api = await import('../../lib/avg/image-region-editor-preview'), output = await api.previewAvgRegionEditorV1({ scope, recipe, sourceRead: images.sourceRead, signal: controller.signal })
       if (!controller.signal.aborted && running.current === controller) setTrial(output)
-    } catch (error) { if (!controller.signal.aborted && running.current === controller) setTrialError(error instanceof Error ? error.message : '本地试算失败') }
+    } catch (error) { if (!controller.signal.aborted && running.current === controller) setTrialError(preserveSfProjectMessage(error, error instanceof Error ? error.message : new SfProjectCopyText("/source_a6ffc5622b8c776481df9360", '本地试算失败'))) }
     finally { if (running.current === controller) { running.current = null; setBusy(false) } }
   }
   return <section aria-label={sfProjectCopy.text("/source_f71bbaa34fe8de71e3beb0fc")} style={{ gridColumn: '1 / -1', minWidth: 0 }}><h6><SfProjectMessage id="/source_303486d06cdaec9feed2d2ac" /></h6>

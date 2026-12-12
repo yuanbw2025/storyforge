@@ -22303,11 +22303,11 @@
     },
     {
       "file": "src/pages/AiTownPage.tsx",
-      "contentHash": "d56c72c289357d62ac21a9369f51b0e16e13bdfaf174e64f8f61bf8911e55d5f",
+      "contentHash": "a12a9a1e0ce21f349eef58a24cbf3246bf408ea0df0d40a4802df43083cef839",
       "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
       "count": 2,
       "category": "machine-contract",
-      "reason": "Exact router destinations, query names and argument expressions remain executable protocol identities. Display-only navigation changes preserve all reviewed frames and callers; nearby labels and prose stay translatable.",
+      "reason": "Exact router destinations, query names and argument expressions remain executable protocol identities. Display-only navigation changes preserve all reviewed frames and callers; nearby labels and prose stay translatable. Renewed only after matching old/current literal kind, context, argument, parameters and count in the current source witness.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
@@ -22344,6 +22344,10 @@
         {
           "path": "tests/fixtures/i18n/product-navigation-route-source-review-20261210.json",
           "sha256": "49b17e5a3c36f7eba6fe7d879b36513414f72ad6fe4a616bc50d809e7cfc6754"
+        },
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
       ]
     },
@@ -23141,11 +23145,11 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
-      "contentHash": "0cdc3a2946ff1125484d627faae48dd606f2ff2f34ed9678563156fb5a64d95f",
+      "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources.",
+      "reason": "Revalidated this exact unchanged machine token and its original caller after adjacent UI localization. Routes/selectors, diagnostic source identities and typed parser invariants remain protocol values; adjacent UI messages still require native resources. Renewed only after matching old/current literal kind, context, argument, parameters and count in the current source witness.",
       "evidence": [
         {
           "path": "tests/fixtures/i18n/old-received-machine-identities-source-review-v1.json",
@@ -23162,6 +23166,10 @@
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
           "sha256": "97dd4caa79ff04f7d377d8fa3db81217892f868653d339619529172904f29800"
+        },
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
       ]
     },
@@ -32586,6 +32594,258 @@
         {
           "path": "tests/fixtures/i18n/readiness-diagnostic-prefix-20261213.json",
           "sha256": "c90d54a25de52b257bebd0e20cba9725a3f5c4ba0960aa0e5ad7577131b3bcc2"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+      "literalHash": "cdad4f9fc6ff46b914baaef1e59b8ceec7f56b33dbcd6cf4012477bf630eaccd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+      "literalHash": "757ed40253fd14b80f0c3bb0546028dc30f9350ee8fb37f4edf6d5d6200c2666",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+      "literalHash": "defbd30f4f7922c2feff1db0b3e13ae200556771c9bf14e81c7257c9cfcddb4f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+      "literalHash": "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldGameShell.tsx",
+      "contentHash": "2880128cab0103246299099ff7f2c99f7e51c95a3631d1af5cb33ed950119e39",
+      "literalHash": "f4db1e48476f60753980b10d66219042b3a3d9c65c9cc77a53d81b88fd869c64",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "cefd8a1f49c92c7a00e1d5ed6c67d82cd016fb2ef31ec3c134cccaf75c630cfd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "4bcef3de76eaf574c6bac3fc98f364793a73aa3e31fe45a7d1dcc0239ed2a5c4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "318678825324247b8176d59f83c30bd94d23d2e3ac5cd4a743b0683ee58b88cd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "667b9327cc0b3ab64f0bea63ff617f1a7e3d085854965f76f502a02ebc62f075",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "1dc6a5021e62a78d5c0775d702a80fc8f492939d3d098850c7c3de55513d87b4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "bf8e5ca0b2d5abd3393eb6d13e8bdfc8934628e0110dfb67071d2fb819928f0c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "259aa8ef98a8b91de574cd904138ef643240c23080cf24da4793a6f10a43fa9d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "52367a6622b19f08825e915fad80c542ad4f4c34dbcebad9f5007994b3e39208",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "e6eaea18e885e1078829b56df34896be5ab51439e8f0ba00cb1624b2c572c10e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "literalHash": "8e35f8a5be32f314b4b73bc838f7b82859b5a55d0dd5f9114bf4fbc4efc52424",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+      "contentHash": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb",
+      "literalHash": "1c34f88707b55e6104c4eb20e71ffa3d33e414b71ef689a15fad0640d0ac58cb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorArtifactBrowser.tsx",
+      "contentHash": "cfe0a56fa5c9600d2fb50ce356002b94393cf7fd27d8739468c12f8fe6b584cb",
+      "literalHash": "5ef5ef0364b6939c4ca61f34b393f7b368d1be8619647aaf83d5b395919ab629",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/text-game/AvgGamePlayer.tsx",
+      "contentHash": "023d96f9fc7035261da066749c146d5814d1c9de0d1650cac3d600353eda590d",
+      "literalHash": "17f79c61913e5a63585b9b87bc57649c764b17052659c28ce2abce9476825c76",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
       ]
     }

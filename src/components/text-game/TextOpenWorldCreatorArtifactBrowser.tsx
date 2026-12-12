@@ -1,3 +1,4 @@
+import { renderProjectUiMessage as renderRemainingMessage } from "../../i18n/project-message-state"
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
@@ -431,17 +432,18 @@ export function TextOpenWorldCreatorArtifactBrowser(
         setEditPreflight({
           selectionKey: editSelectionKey,
           state: 'ineligible',
-          reason: '该精确目标没有登记的作者可修改字段。',
+          get reason() { return getSfNativeCaptionCopy().text("/source_67fd0b4293749ac098a44c89") },
         })
         return
       }
       setEditPreflight({ selectionKey: editSelectionKey, state: 'eligible', reason: null })
     }).catch(cause => {
       if (editPreflightGeneration.current !== current) return
+      const renderReason = renderRemainingMessage(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause)))
       setEditPreflight({
         selectionKey: editSelectionKey,
         state: 'ineligible',
-        reason: cause instanceof Error ? cause.message : String(cause),
+        get reason() { return renderReason() },
       })
     })
     return () => { editPreflightGeneration.current += 1 }
@@ -451,19 +453,19 @@ export function TextOpenWorldCreatorArtifactBrowser(
     && editPreflight.selectionKey === editSelectionKey
     && editPreflight.state === 'eligible'
   const editIneligibleReason = !editSelection || !selectedBackingArtifact
-    ? '当前条目不能解析到当前 Build 中唯一的定义 Artifact。'
+    ? getSfNativeCaptionCopy().text("/source_ae0d56611636a48335d3d9f1")
     : selectedBackingArtifact.health !== 'verified'
-        ? '该 Artifact 的证据完整性尚未通过，不能在旧基线上创建修改候选。'
+        ? getSfNativeCaptionCopy().text("/source_f1e4593f53dd50d02950855f")
         : selectedBackingArtifact.productionValidation !== 'production-validated'
-          ? '该 Artifact 尚未通过产品生产合同验证，不能进入作者修改流程。'
+          ? getSfNativeCaptionCopy().text("/source_f2f6df6e70db09648e8499ad")
           : !selectedBackingArtifact.currentEpoch
-            ? '该 Artifact 属于历史 Epoch；只能修改当前 Build 的当前 Epoch 内容。'
+            ? getSfNativeCaptionCopy().text("/source_1fc2f1575a1e769c2d7babda")
             : selectedEntity && selectedEntity.status !== 'verified'
-              ? '该实体仍有待生产或悬空引用，暂不能创建修改候选。'
+              ? getSfNativeCaptionCopy().text("/source_972f9ee0507b30cd5e0e2c03")
               : editPreflight.state === 'checking'
-                ? '正在通过领域 dispatcher 核验该精确目标的可编辑字段。'
+                ? getSfNativeCaptionCopy().text("/source_c27966f0bbe403af7dfbaeb5")
                 : editPreflight.reason
-                  ?? '该精确 Artifact 或实体不是首版支持的作者修改目标。'
+                  ?? getSfNativeCaptionCopy().text("/source_0597d2ad1d48c074d64c4515")
 
   useEffect(() => {
     if (page && page.page !== pageNumber) setPageNumber(page.page)

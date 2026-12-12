@@ -1,3 +1,4 @@
+import { getProjectCopy as getRemainingCopy } from "../i18n/project-copy-browser"
 import { getUpperProductNavigation } from '../i18n/upper-product-navigation'
 import { ProjectCopyMessage as SfProjectMessage4 } from "../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../i18n/project-copy-react"
@@ -431,7 +432,7 @@ export default function AiTownPage() {
     const captured = captureEditingFrame(), isCurrent = currentAction();
     const savedEdits = editVersion.current;
     if (captured.basis && captured.target) {
-      const writtenTitle = captured.title || "未命名小镇";
+      const writtenTitle = captured.title || getRemainingCopy().text("/source_e10e59d5d56c136e88b4fd94");
       try {
         const next = await saveAiTownDraft(captured.basis.scope, captured.basis.revision,
           captured.settings, writtenTitle, { expectedWorkTitle: captured.basis.workTitle });
@@ -444,7 +445,7 @@ export default function AiTownPage() {
     }
     if (row)
       throw new SfProjectCopyError("/source_6a8644e0b8fe3ed62f7decba", "此作品已有旧制作记录，请在制作流程中继续；新配置请从作品库新建");
-    const made = await createAiTownDraft(captured.title || "未命名小镇", captured.settings);
+    const made = await createAiTownDraft(captured.title || getRemainingCopy().text("/source_e10e59d5d56c136e88b4fd94"), captured.settings);
     const fresh = await readEditingFrame(made.scope);
     if (!isCurrent()) throw new SfProjectCopyError("/source_87eab9e5ef7f7d3f79834cf4", "新作品已保存；当前页面已切换，请从作品库打开原作品");
     const target = { project: made.project, work: made.work, draft: fresh.target.draft };
@@ -477,7 +478,7 @@ export default function AiTownPage() {
     if (!isCurrent()) return;
     await saveFile(new Blob([JSON.stringify({ ...comparisonCopy(local, latest),
       committedReadError: unavailable || null }, null, 2)], { type: "application/json;charset=utf-8" }),
-      `${local.title || "AI小镇"}-未保存方案比较.json`);
+      getRemainingCopy().text("/source_1101a0aa1807d0d0a5883412", {p0: `${(local.title || getRemainingCopy().text("/source_cbe6f4eaa2718bf8295525b9"))}`}));
   });
   const loadCommitted = () => void run(async () => {
     const local = captureEditingFrame(), isCurrent = currentAction();
@@ -959,20 +960,20 @@ export default function AiTownPage() {
                               </select>)}} /></label>
                             {(
                               [
-                                ["storyResourceKeys", "storySources", "故事"],
-                                ["characterResourceKeys", "characters", "人物"],
+                                ["storyResourceKeys", "storySources", getRemainingCopy().text("/source_2a031ca1f3c959c9daecb639")],
+                                ["characterResourceKeys", "characters", getRemainingCopy().text("/source_6f91bb13f450f9ef99dbdc02")],
                                 [
                                   "importantLocationResourceKeys",
                                   "importantLocations",
-                                  "地点",
+                                  getRemainingCopy().text("/source_55b8aaed71d132f626a13a11"),
                                 ],
-                                ["artifactResourceKeys", "artifacts", "物品"],
+                                ["artifactResourceKeys", "artifacts", getRemainingCopy().text("/source_ab42f07de8c8c114c5faf0ea")],
                                 [
                                   "codexEntryResourceKeys",
                                   "codexEntries",
-                                  "设定",
+                                  getRemainingCopy().text("/source_d9b0425b985b71f443eaef59"),
                                 ],
-                                ["storyArcResourceKeys", "storyArcs", "故事线"],
+                                ["storyArcResourceKeys", "storyArcs", getRemainingCopy().text("/source_e8968d4c3efe641c08dc456a")],
                               ] as const
                             ).map(([key, field, label]) => (
                               <fieldset disabled={!canAuthor} key={key}>
@@ -1120,7 +1121,7 @@ export default function AiTownPage() {
                             void run(async () =>
                               await downloadJSON(
                                 await exportProjectJSON(scope.projectId),
-                                `${row?.work.title ?? "AI 小镇"}.json`,
+                                `${row?.work.title ?? getRemainingCopy().text("/source_4e29953d0fcc6c7b69d144ab")}.json`,
                               ),
                             )
                           }

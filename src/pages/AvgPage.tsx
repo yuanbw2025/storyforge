@@ -216,7 +216,7 @@ export default function AvgPage() {
     if (row)
       throw new SfProjectCopyError("/source_bd4a0f428c0ae8ff4de1d822", "这是一份已有生产记录，请在制作流程中继续；新方案请从作品库新建 AVG。");
     const created = await createAvgDraftV1(
-      title.trim() || "未命名 AVG",
+      title.trim() || getSfHelperCopy().text("/source_4e615a5fd70ac06b0253db4e"),
       settings,
     );
     const target = { project: created.project, work: created.work };
@@ -487,9 +487,9 @@ export default function AvgPage() {
                       )}
                       {page[0] === "vision" ? (
                         <>
-                          {field("playerRole", "玩家身份／主角")}
-                          {field("openingSituation", "开场与核心目标", true)}
-                          {field("experience", "体验重点", true)}
+                          {field("playerRole", getSfHelperCopy().text("/source_b49a9a91057b5e3b49e8f867"))}
+                          {field("openingSituation", getSfHelperCopy().text("/source_1a5de1b1f34cc638f5fc36b0"), true)}
+                          {field("experience", getSfHelperCopy().text("/source_771ae9472b38171556142dbb"), true)}
                           <label><SfProjectMessage id="/source_c4c1e5a10ebca67c6417f33f" params={{p0: (<select disabled={!canAuthor}
                               value={settings.aspectRatio}
                               onChange={(e) =>
@@ -559,9 +559,9 @@ export default function AvgPage() {
                         </>
                       ) : (
                         <>
-                          {field("routes", "人物路线与关系", true)}
-                          {field("variables", "变量与初始状态目标", true)}
-                          {field("endings", "结局方向", true)}
+                          {field("routes", getSfHelperCopy().text("/source_2db45a79cffeb27ba9a8a989"), true)}
+                          {field("variables", getSfHelperCopy().text("/source_7b6651a6a660a33073098d3c"), true)}
+                          {field("endings", getSfHelperCopy().text("/source_ffc7d6caba7255bab51188fa"), true)}
                           <label><SfProjectMessage id="/source_7e6fdd4c405b2081d8bc13c8" params={{p0: (<input disabled={!canAuthor}
                               type="number"
                               min={1}
@@ -574,7 +574,7 @@ export default function AvgPage() {
                                 )
                               }
                             />)}} /></label>
-                          {field("choiceBoundaries", "选择与剧情边界", true)}
+                          {field("choiceBoundaries", getSfHelperCopy().text("/source_921b2598217edd3e64c5fe73"), true)}
                         </>
                       )}
                       <div className="avg-actions">
@@ -652,7 +652,7 @@ export default function AvgPage() {
                                 }
                                 if (!target) {
                                   const made = await createAvgDraftV1(
-                                    title || "未命名 AVG",
+                                    title || getSfHelperCopy().text("/source_4e615a5fd70ac06b0253db4e"),
                                     settings,
                                   );
                                   target = {

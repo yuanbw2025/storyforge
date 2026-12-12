@@ -1,9 +1,11 @@
+import { getProjectCopy as getRemainingCopy } from "../../i18n/project-copy-browser"
+import { useTranslation as useRemainingLocale } from "../../i18n/index"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useRef, type PointerEvent } from 'react'
 import type { AvgRegionRectV1 } from '../../lib/avg/image-region-composite-contract'
 
 const fields = ['x', 'y', 'width', 'height'] as const
-const labels = ['左侧', '顶部', '宽度', '高度']
+
 const zero = { x: 0, y: 0, width: 0, height: 0 }
 
 /** Visual selection and numeric fallback share the exact normalized rectangle.
@@ -11,6 +13,9 @@ const zero = { x: 0, y: 0, width: 0, height: 0 }
 export default function RegionCompositeImageEditor({ label, url, width, height, value, disabled, onChange }: {
   label: string; url: string; width: number; height: number; value?: AvgRegionRectV1; disabled: boolean; onChange: (rect: AvgRegionRectV1) => void
 }) {
+  useRemainingLocale()
+  const labels = [getRemainingCopy().text("/source_6a24b14f33c72be4faf4fe51"), getRemainingCopy().text("/source_6f2a4a02e60e067ca778869a"), getRemainingCopy().text("/source_45ed3d2347f6c9e6b56123df"), getRemainingCopy().text("/source_6d6656a21414a8d3ca738faa")]
+
   const drag = useRef<{ pointerId: number; x: number; y: number; before: AvgRegionRectV1; box: DOMRect } | null>(null)
   const point = (event: PointerEvent<SVGSVGElement>, box: DOMRect) => {
     if (!box.width || !box.height) return null
