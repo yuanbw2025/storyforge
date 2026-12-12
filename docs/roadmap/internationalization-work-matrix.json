@@ -13161,7 +13161,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-12 当前：总表 78,046 行、468,276 格，六语言缺译 0，本批逐字节保持。工坊 28 套完整提示词的 161 个原文位置、333 个实际字段用途，经静态工厂编译追踪与完整还原核对，绑定既有完整模板行；178 个 native 字段、1,068 个六列格一致，外语固定文字无汉字。全部 251 套模板的实际英文渲染/参数共用检查通过，未运行模型。App/播放器可用地址 54,779/30,174，共 509,718 格；每端移除 103 个不再使用的平面副本，总表保留。来源共 80,868 处，受证实绑定 63,009，native 完整提示词来源 2,133；仍有 16,594 个来源角色、12,483 个来源行、44 项媒资、873 个语言规则及整体验收待完成，外语 ready:false。",
+    "translationStatus": "2026-12-12 当前：唯一六语言总表 78,046 行、468,276 格，缺译 0；App/播放器 54,779/30,174 key、509,718 个运行格，原生 1,044 格。最新准确增量有 80,868 处来源，已证实绑定 63,011；仍有 16,592 个来源角色、12,482 个来源行、44 项媒资、873 个语言规则和最终整体验收待处理。来源角色不是欠译或完成率；完整国际化尚未实现，外语 ready:false。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15413,6 +15413,34 @@
       "nativeUses": 333,
       "sixColumnCells": 1068,
       "allShippedTemplatesEnglishChecked": 251,
+      "wholeProjectAccepted": false
+    },
+    "latestHomeSearch": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/home-search-20261212.json",
+      "sourceFiles": 2,
+      "captionKeys": 20,
+      "sixColumnCells": 120,
+      "sharedCases": 10,
+      "actualEnglishToFrenchDisplaySwitch": "passed",
+      "authorDataRewritten": false,
+      "wholeRepositoryRescanned": false,
+      "sourceCoverage": {
+        "collectedSourceRows": 62912,
+        "coveredSourceRows": 50430,
+        "unresolvedSourceRows": 12482,
+        "retainedUnusedTranslationRows": 745,
+        "sourceOccurrences": 80868,
+        "boundOccurrences": 63011,
+        "retainedOriginalOccurrences": 1265,
+        "unresolvedOccurrences": 16592,
+        "missingTranslations": 0,
+        "localeRulesPending": 873,
+        "mediaPending": 44,
+        "scopeErrors": 0,
+        "sourceCoverageComplete": false,
+        "wholeProjectAccepted": false
+      },
       "wholeProjectAccepted": false
     }
   }

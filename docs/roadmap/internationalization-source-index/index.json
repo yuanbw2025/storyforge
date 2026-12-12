@@ -15,8 +15,8 @@
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16594,
-    "boundTableLookupOccurrences": 51189,
+    "bindingReviewOccurrences": 16592,
+    "boundTableLookupOccurrences": 51191,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2133,
     "boundCanonicalPresentationOccurrences": 4046,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 95931,
+    "retainedCodeTokens": 95935,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -1031,23 +1031,45 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "5590ba5627a8aa01131550ed49a1d3e5b5f8e968",
-    "kind": "compiled-craft-prompt-origin-proof",
+    "baseCommit": "12c55e62c81a11de5f4387607782a4379cbf1c4f",
     "files": [
       {
-        "path": "src/lib/ai/prompt-seeds-craft.ts",
-        "sha256": "674deffd52ee14f253dd8778f2ec12a7be4da5c9b436da4108f55f3891c147f6",
-        "newlyVerifiedOrigins": 161
+        "path": "src/lib/home/search.ts",
+        "before": {
+          "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13",
+          "occurrences": 4,
+          "pending": 2,
+          "bound": 2
+        },
+        "after": {
+          "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13",
+          "occurrences": 2,
+          "pending": 0,
+          "bound": 2
+        }
+      },
+      {
+        "path": "src/components/home/HomeTools.tsx",
+        "before": {
+          "sha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+          "occurrences": 90,
+          "pending": 6,
+          "bound": 84
+        },
+        "after": {
+          "sha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
+          "occurrences": 85,
+          "pending": 1,
+          "bound": 84
+        }
       }
     ],
-    "previousBuiltinBindings": 714,
-    "builtinBindings": 875,
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Unchanged non-builtin native proofs only; builtin factory proof regenerated and checked separately",
-    "checkedWitnesses": 226,
-    "uniquePaths": 154,
+    "reason": "Only current direct-reader source increments; all previous native proof manifests, source/runtime and consumer hashes revalidated unchanged",
+    "checkedWitnesses": 254,
+    "uniquePaths": 169,
     "wholeProjectAccepted": false
   }
 }
