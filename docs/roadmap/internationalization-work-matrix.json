@@ -13217,6 +13217,20 @@
       "allOtherCellsPreserved": true,
       "realModelCalls": 0,
       "integratedMain": false
+    },
+    {
+      "id": "map-inspection-copy-20261213",
+      "date": "2026-12-13",
+      "status": "complete-within-batch-only",
+      "baseCommit": "355f122787893209dee7be51886ab41848566948",
+      "proof": "tests/fixtures/i18n/map-inspection-copy-20261213.json",
+      "sourceFiles": 5,
+      "addedKeyReads": 20,
+      "resourceKeys": 20,
+      "masterUnchanged": true,
+      "runtimeResourcesUnchanged": true,
+      "realModelCalls": 0,
+      "integratedMain": false
     }
   ],
   "verificationPolicy": {
@@ -13371,7 +13385,7 @@
     "master": "i18n/translations.json",
     "sourceIndex": "docs/roadmap/internationalization-source-index/index.json",
     "pendingCatalog": "domain:project-source",
-    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,124 行、468,744 格，缺译 0；App/播放器 54,892/30,209 key、510,606 个运行格，原生 1,044 格。历史盘点加精确增量 81,403 处，绑定 64,832；15,286 个来源角色、11,451 个来源行、23 项媒资、873 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
+    "translationStatus": "2026-12-13 当前：唯一六语言总表 78,124 行、468,744 格，缺译 0；App/播放器 54,892/30,209 key、510,606 个运行格，原生 1,044 格。历史盘点加精确增量 81,401 处，绑定 64,852；15,264 个来源角色、11,431 个来源行、23 项媒资、873 个语言规则及整体验收待处理。来源角色不是欠译或完成率；外语 ready:false，完整国际化未实现。",
     "verification": "Check source/alias identity, slots, controls, selected high-risk full instructions and all existing-value preservation. Reuse completed checks; no repeated model/business runs per language and no foreground browser windows.",
     "coverageUnit": "Every literal or encoded Han span must map to a collected record, a structural JSON pointer or a retained source category; one covered fragment cannot exempt its entire line.",
     "remainingInventory": [
@@ -15980,8 +15994,8 @@
     },
     "latestScopedClosure": {
       "date": "2026-12-13",
-      "proof": "tests/fixtures/i18n/chat-context-copy-20261212.json",
-      "scope": "Fixed actor/coordinator context presentation and frozen instruction locale; preserve canonical history and author content",
+      "proof": "tests/fixtures/i18n/map-inspection-copy-20261213.json",
+      "scope": "Map fixed instructions, connection/default labels and readonly historical context explanations",
       "masterRows": 78124,
       "wholeProjectRescanned": false,
       "wholeProjectAccepted": false

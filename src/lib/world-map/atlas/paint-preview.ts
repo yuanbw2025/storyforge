@@ -1,3 +1,6 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../../i18n/project-copy'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { freezeFormalAIEntryBindingV1, executeFrozenFormalImagePreviewV1 } from '../../agent/formal-ai-entry'
 import { getAgentSkillV1 } from '../../agent/skill-registry'
@@ -20,14 +23,19 @@ export interface AtlasLegacyPaintPreview {
 }
 export type AtlasPaintPreview = AtlasLegacyPaintPreview | AtlasPaintPackageV2
 
-export const ATLAS_PAINT_PROMPT = `Transform this exact top-down map into a richly detailed, continuous hand-painted fantasy atlas. Preserve the reference coastline, islands, lakes, mountain ranges and forest positions exactly. Keep north up, the same framing and aspect ratio. Paint dramatic, asymmetric mountain peaks, branching foothills and clear valleys blending into plains. Retain the reference's white snow on cold ridges, dark woodland canopies and ochre sand/desert zones; keep distinct regional palettes rather than covering everything in green. Forests fade into scattered trees; mineral greens, warm lowlands and deep teal sea with turquoise coastal shallows, delicate engraved waves and north-west directional light. Crisp small-scale relief must remain legible at whole-map scale. All terrain must blend organically rather than look like pasted symbols, embossed blobs or uniform noise. Do not add new named features or change geography. NO text, letters, numbers, labels, compass or border; the application overlays its own legible typography. NO cities, buildings, roads, borders or routes. Do not invent rivers: rivers, settlements and transport are independent application layers. This is a flat orthographic cartographic painting, never a tilted 3D scene.`
+export function atlasPaintPromptTextV1(style: 'painted' | 'sketch' | 'illustrated', locale?: LangCode): string {
+  switch (style) {
+    case 'painted': return formatProjectCopyText(locale, "/source_80eac8fbf015c89e29e773c4", "Transform this exact top-down map into a richly detailed, continuous hand-painted fantasy atlas. Preserve the reference coastline, islands, lakes, mountain ranges and forest positions exactly. Keep north up, the same framing and aspect ratio. Paint dramatic, asymmetric mountain peaks, branching foothills and clear valleys blending into plains. Retain the reference's white snow on cold ridges, dark woodland canopies and ochre sand/desert zones; keep distinct regional palettes rather than covering everything in green. Forests fade into scattered trees; mineral greens, warm lowlands and deep teal sea with turquoise coastal shallows, delicate engraved waves and north-west directional light. Crisp small-scale relief must remain legible at whole-map scale. All terrain must blend organically rather than look like pasted symbols, embossed blobs or uniform noise. Do not add new named features or change geography. NO text, letters, numbers, labels, compass or border; the application overlays its own legible typography. NO cities, buildings, roads, borders or routes. Do not invent rivers: rivers, settlements and transport are independent application layers. This is a flat orthographic cartographic painting, never a tilted 3D scene.")
+    case 'sketch': return formatProjectCopyText(locale, "/source_dee47477260899f35f236770", "Refine this exact map as an elegant antique pen-and-ink geographic atlas on warm pale parchment. Preserve every coastline, island, lake and the positions and extents of mountain chains, woods, marsh and desert. Keep north up and the exact framing. Fine sepia contour-like hatching, asymmetric hand-drawn mountain silhouettes with delicate engraved slope strokes, individually inked tree symbols and restrained dune marks; quiet open plains, subtle paper grain, muted grey-green water and thin coastal ink. Enhance line craftsmanship and terrain legibility while keeping the image flat, sparse and distinctly drawn with a pen. Do not turn it into a colorful painted relief or a 3D terrain render. Slope strokes are artistic terrain marks, not surveyed elevation contours. NO new geography, text, labels, letters, numbers, compass, frame, cities, buildings, roads or rivers. All names, settlements, rivers and routes are separate application overlays.")
+    case 'illustrated': return formatProjectCopyText(locale, "/source_dec33234d4cd6db07a6b16c1", "Refine this exact map as a richly illustrated watercolor-and-gouache storybook fantasy atlas. Preserve every coastline, island, lake and the positions and extents of mountain chains, woods, marsh and desert. Keep north up and the exact framing. Paint connected craggy mountain groups with crisp miniature ink detail and snow where the reference shows it. Preserve the full footprint and density of EACH existing woodland: paint many recognizable little evergreen trees with triangular needle crowns, interspersed with rounded leafy trees. Distinct tree silhouettes and sunlit leafy canopies must read clearly from far away. Woodland is never a lattice, checkerboard, cobblestone, cracked-earth pattern, tiled rectangle or abstract dark hatching. Use soft sage-green and ochre lowlands, warm sand, pale turquoise and desaturated teal water. Let painted forms and watercolor edges blend into a restrained parchment ground. Avoid repeated identical stamp silhouettes, empty uniform terrain and photographic or embossed terrain. Keep a flat cartographic view and a handcrafted illustrated character, distinct from monochrome pen linework and from realistic shaded relief. NO new geography, text, labels, letters, numbers, compass, frame, cities, buildings, roads or rivers. All names, settlements, rivers and routes are separate application overlays.")
+  }
+}
 
-/** Local style comparison prototype; the released UI still uses `painted`.
- * Inputs and outputs retain the existing ephemeral, author-reviewed boundary. */
+export const ATLAS_PAINT_PROMPT = atlasPaintPromptTextV1('painted')
 export const ATLAS_STYLE_PAINT_PROMPTS = {
   painted: ATLAS_PAINT_PROMPT,
-  sketch: `Refine this exact map as an elegant antique pen-and-ink geographic atlas on warm pale parchment. Preserve every coastline, island, lake and the positions and extents of mountain chains, woods, marsh and desert. Keep north up and the exact framing. Fine sepia contour-like hatching, asymmetric hand-drawn mountain silhouettes with delicate engraved slope strokes, individually inked tree symbols and restrained dune marks; quiet open plains, subtle paper grain, muted grey-green water and thin coastal ink. Enhance line craftsmanship and terrain legibility while keeping the image flat, sparse and distinctly drawn with a pen. Do not turn it into a colorful painted relief or a 3D terrain render. Slope strokes are artistic terrain marks, not surveyed elevation contours. NO new geography, text, labels, letters, numbers, compass, frame, cities, buildings, roads or rivers. All names, settlements, rivers and routes are separate application overlays.`,
-  illustrated: `Refine this exact map as a richly illustrated watercolor-and-gouache storybook fantasy atlas. Preserve every coastline, island, lake and the positions and extents of mountain chains, woods, marsh and desert. Keep north up and the exact framing. Paint connected craggy mountain groups with crisp miniature ink detail and snow where the reference shows it. Preserve the full footprint and density of EACH existing woodland: paint many recognizable little evergreen trees with triangular needle crowns, interspersed with rounded leafy trees. Distinct tree silhouettes and sunlit leafy canopies must read clearly from far away. Woodland is never a lattice, checkerboard, cobblestone, cracked-earth pattern, tiled rectangle or abstract dark hatching. Use soft sage-green and ochre lowlands, warm sand, pale turquoise and desaturated teal water. Let painted forms and watercolor edges blend into a restrained parchment ground. Avoid repeated identical stamp silhouettes, empty uniform terrain and photographic or embossed terrain. Keep a flat cartographic view and a handcrafted illustrated character, distinct from monochrome pen linework and from realistic shaded relief. NO new geography, text, labels, letters, numbers, compass, frame, cities, buildings, roads or rivers. All names, settlements, rivers and routes are separate application overlays.`,
+  sketch: atlasPaintPromptTextV1('sketch'),
+  illustrated: atlasPaintPromptTextV1('illustrated'),
 } as const
 
 export function atlasPaintGeometryHash(geometry: AtlasGeometry, seed: string): Promise<string> {
@@ -82,6 +90,7 @@ export async function generateAtlasPaintPreview(input: {
   width: number
   height: number
   signal?: AbortSignal
+  locale?: LangCode
 }): Promise<AtlasPaintPackageV2> {
   const geometry = parseAtlasReference(structuredClone(input.geometry))
   if (geometry.width / geometry.height < 1 / 3 || geometry.width / geometry.height > 6) throw new SfProjectCopyError("/source_b7ac2e6a28c5cc8016b406f2", '此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。')
@@ -91,7 +100,9 @@ export async function generateAtlasPaintPreview(input: {
   const gemini = input.protocol === 'gemini-interactions'
   const binding = gemini ? { provider: 'gemini' as const, baseUrl: config.baseUrl, apiKey: config.apiKey, model: input.imageModel.trim() }
     : referenceImageBindingFromAIConfigV1(config, input.imageModel)
-  const prompt = ATLAS_STYLE_PAINT_PROMPTS[style]
+  const locale = input.locale
+  if (locale) await prepareProjectCopyLocale(locale)
+  const prompt = atlasPaintPromptTextV1(style, locale)
   if (!prompt) throw new SfProjectCopyError("/source_72ca1a07b32cedacb35a3c36", '地图绘画风格无效。')
   const geometryHash = await atlasTerrainHash(geometry, seed)
   const frame = atlasPaintFrame(geometry.width, geometry.height, binding.provider === 'openai-compatible' ? 'openai-edit' : 'native')
@@ -103,8 +114,7 @@ export async function generateAtlasPaintPreview(input: {
     () => binding.provider === 'gemini'
       ? requestGeminiReferenceImageV1({ binding, prompt, reference, ratio: frame.ratio, signal: input.signal })
       : binding.provider === 'agnes'
-      ? requestAgnesReferenceImageV1({ binding, prompt: prompt
-        + ' Preserve the entire reference frame, including narrow sea padding at the edges. Do not crop or zoom.',
+      ? requestAgnesReferenceImageV1({ binding, prompt: formatProjectCopyText(locale, '/source_4e00ff90e491d128efb1d1c3', `${prompt} Preserve the entire reference frame, including narrow sea padding at the edges. Do not crop or zoom.`, {p0: prompt}),
         reference, ratio: frame.ratio, signal: input.signal })
       : requestOpenAICompatibleImageEditV1({ binding, prompt,
         reference, width: frame.width, height: frame.height, signal: input.signal }),

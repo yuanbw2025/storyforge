@@ -38,6 +38,7 @@ function SelectionDetails(props: {title: string; items: Array<{content: string; 
 
 export default function NarrativeContextInspector(props: {scope: WorkspaceScope; sessionId: number; disabled: boolean; sequence: number}) {
   const sfProjectCopy = useSfProjectCopy()
+  const {lang} = useSfHelperLocale()
 
   const [open, setOpen] = useState(false), [revision, setRevision] = useState(0)
   const [rows, setRows] = useState<Awaited<ReturnType<typeof listChatContextInspectionsV1>>>([])
@@ -57,11 +58,11 @@ export default function NarrativeContextInspector(props: {scope: WorkspaceScope;
     if (!open || runId == null || props.disabled) return
     let current = true
     setLoading(true); setError(''); setInspection(null)
-    void readChatContextInspectionV1({projectId, worldId, workId}, props.sessionId, runId).then(value => {
+    void readChatContextInspectionV1({projectId, worldId, workId}, props.sessionId, runId, lang).then(value => {
       if (current) {setInspection(value); setLoading(false)}
     }).catch(() => {if (current) {setError(new SfProjectCopyText("/source_57b6395b71aeda0dd3fc383e", '这次调用的上下文记录不完整或无法核验。现有故事不受影响。')); setLoading(false)}})
     return () => {current = false}
-  }, [open, runId, props.disabled, props.sessionId, projectId, worldId, workId, revision, setError])
+  }, [open, runId, props.disabled, props.sessionId, projectId, worldId, workId, revision, setError, lang])
   const list = (items: string[]) => items.length ? <ul className="list-disc space-y-1 pl-4">{items.map((text, i) => <li key={i} className="whitespace-pre-wrap">{text}</li>)}</ul> : <p className="text-text-muted"><SfProjectMessage id="/source_847518b53b8c26b172a2ae01" /></p>
   return <section className="rounded border border-border bg-bg-surface p-4">
     <button disabled={props.disabled && !open} aria-expanded={open} onClick={() => setOpen(value => !value)} className="text-xs text-text-muted disabled:opacity-40">{open ? <SfProjectMessage2 id="/source_0c17b89cc0087b84ec189189" /> : <SfProjectMessage2 id="/source_f43f53ed596f65c246d0415b" />}</button>

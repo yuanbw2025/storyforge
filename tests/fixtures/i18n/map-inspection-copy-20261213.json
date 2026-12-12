@@ -1,0 +1,156 @@
+{
+  "schema": "storyforge.i18n.map-inspection-copy.v1",
+  "date": "2026-12-13",
+  "baseCommit": "355f122787893209dee7be51886ab41848566948",
+  "scope": {
+    "products": "World Atlas view preview and Character Chat readonly inspection; product development",
+    "entry": "Selected global language -> explicit map preview/import/export and historical context display",
+    "owners": "Existing atlas view candidate/cache, geometry and frozen runtime evidence owners remain. No Work changes, input-language handling, adoption, authority, table/schema, retry or model-connection behavior added.",
+    "handoff": "Same reference image, geometry fingerprint, formal image entry and image package; same exact historical request and visibility inspection",
+    "language": "Capture map instruction language before asynchronous rendering; keep original exported English constants for existing callers. Inspection statuses and missing-name project captions use current display language; saved inputs retain their original instruction locale."
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+    "rows": 78124,
+    "cells": 468744,
+    "allCellsUnchanged": true
+  },
+  "resources": {
+    "keys": 20,
+    "cells": 120,
+    "foreignControlChecks": 90,
+    "localizedFilenameExtensionChecks": 10,
+    "changes": [
+      {
+        "file": "src/lib/world-map/atlas/paint-preview.ts",
+        "addedKeyReads": [
+          "/source_80eac8fbf015c89e29e773c4",
+          "/source_dee47477260899f35f236770",
+          "/source_dec33234d4cd6db07a6b16c1",
+          "/source_4e00ff90e491d128efb1d1c3"
+        ]
+      },
+      {
+        "file": "src/lib/world-map/atlas/image-connection.ts",
+        "addedKeyReads": [
+          "/source_9f7e5430d3292f9f196973fa",
+          "/source_965dc54f3a697739b11f726e",
+          "/source_2b3e3512e0ead8104df187f6",
+          "/source_be1b1069dc6094131473170d",
+          "/source_5becfd8e46959c00da04d726",
+          "/source_4c8e9a2ae41e8f7c49d9a632",
+          "/source_3af0e1f9e1959b18af554e49",
+          "/source_af0f2392beba09b8105572b0",
+          "/source_936b3f8491e5305b6db9e826"
+        ]
+      },
+      {
+        "file": "src/components/geography/AtlasPaintControls.tsx",
+        "addedKeyReads": [
+          "/source_b7ac2e6a28c5cc8016b406f2",
+          "/source_64caa0d718dfc448d8b128d2",
+          "/source_47d9948da11ff7bc97d38b77",
+          "/source_d54d58b071b25a0f7255a5dc"
+        ]
+      },
+      {
+        "file": "src/lib/character-interaction/context-inspector.ts",
+        "addedKeyReads": [
+          "/source_ba76f556a72d1d0822eb61e3",
+          "/source_b3f123eafeefefc22a6a7bd3",
+          "/source_051859ab2a0b698bc5ec741c"
+        ]
+      },
+      {
+        "file": "src/components/character-interaction/NarrativeContextInspector.tsx",
+        "addedKeyReads": []
+      }
+    ],
+    "masterRows": 78124,
+    "masterChanged": false,
+    "allCellsPreserved": true,
+    "missing": 0,
+    "fixedForeignHan": 0,
+    "wholeProjectAccepted": false
+  },
+  "sharedCharacterCaption": {
+    "source": "domain:canon-context /table_characters",
+    "cells": 6,
+    "existingTranslatorReused": true,
+    "unknownAuthorNamesUntouched": true
+  },
+  "runtimeResources": {
+    "appKeys": 54892,
+    "playerKeys": 30209,
+    "cells": 510606,
+    "allBytesUnchanged": true
+  },
+  "sources": [
+    {
+      "path": "src/lib/world-map/atlas/paint-preview.ts",
+      "beforeSha256": "063b41ca3ab57ecb8ba48f25d725185ffbee9c2b34d8b4ed9d131bcecba612ee",
+      "sha256": "90ab991e9d60a12d361d972ce2161f7591c147bf201338367bd28b912f3c3c15"
+    },
+    {
+      "path": "src/lib/world-map/atlas/image-connection.ts",
+      "beforeSha256": "5968143b1ac7add8fe664f8a29f1cc2391554d9c19e00fc34b7b09c1bce0b76a",
+      "sha256": "789c5b362afa18ee99a7f846ffbfa7a8d64c1eb6315c4b8b6e95910aac93ac6a"
+    },
+    {
+      "path": "src/components/geography/AtlasPaintControls.tsx",
+      "beforeSha256": "9cff7f91c62d5b4bb706374d1c6052f825c622560fba842f492a956ee49062db",
+      "sha256": "5b7724ea35cd10021ee8b06983a4f5faaa04d5bb627d9f4f2ab5c9abb6b4e4e4"
+    },
+    {
+      "path": "src/lib/character-interaction/context-inspector.ts",
+      "beforeSha256": "35a8221820278d94fa301facb78a36f3093e4f0a7b24e19cb3fc0742fc9147d8",
+      "sha256": "88e24882c37da214cddbd69eb6d2d729b9f92c9856655781f068323a8d8c52d9"
+    },
+    {
+      "path": "src/components/character-interaction/NarrativeContextInspector.tsx",
+      "beforeSha256": "4e38fcaa9305bda4a567a5e712b96f840359b813a4c3f90b3fedbba3e45b0b6a",
+      "sha256": "eb5fcccd47f86f5f60fc479930c1c0588e73a767c940679c722889c65efb63bf"
+    }
+  ],
+  "sourceCoverage": {
+    "scope": "Historical complete census plus exact changed-file inventory; unchanged native evidence hashed and reused",
+    "summary": {
+      "collectedSourceRows": 62990,
+      "coveredSourceRows": 51559,
+      "unresolvedSourceRows": 11431,
+      "retainedUnusedTranslationRows": 786,
+      "sourceOccurrences": 81401,
+      "boundOccurrences": 64852,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15264,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "checks": {
+    "distinctAffectedCases": 20,
+    "scope": "Two map resource/request cases, sixteen existing affected image/package cases, and two original/captured-English unavailable-context cases. No business flow repeated per language.",
+    "routingCases": 197,
+    "targetTypes": 7,
+    "beforeDiagnostics": 0,
+    "afterDiagnostics": 0,
+    "newDiagnostics": 0,
+    "lint": "zero warnings",
+    "sourceAdditions": "zero unreviewed additions",
+    "realModelCalls": 0,
+    "browserWindows": 0
+  },
+  "notes": [
+    "The first native status check exposed calling a function translator as an object; corrected to its existing callable API. Only the two affected status cases were repeated; old failures retained.",
+    "Two human download basenames intentionally translate while their .json extension stays fixed. The generic bare-token checker mistakes Latin basenames for identifiers; exact known filenames were checked for native text and the unchanged extension instead. No general validator or business input handling was relaxed.",
+    "Preparatory replacement checks failed before any repository writes; the final plan validated all five source transformations."
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

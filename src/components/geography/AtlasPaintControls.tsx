@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
@@ -36,6 +37,7 @@ interface Candidate extends Surface { preview: string; original: string }
 
 export default function AtlasPaintControls({ geometry, seed, sheet, style = 'painted', symbols = 'watercolor', ownerKey, onChange }: Props) {
   const sfProjectCopy = useSfProjectCopy()
+  const {lang} = useTranslation()
 
   const key = JSON.stringify(geometry) + seed + style + symbols + (ownerKey || '')
   const currentKey = useRef(key); currentKey.current = key
@@ -47,8 +49,8 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     return preset ? resolveAIConfigPresetV1(preset, globalConfig) : undefined
   }, [connection.presetId, globalConfig, presets])
   const aspect = geometry.width / geometry.height
-  const problem = atlasImageConnectionProblem(connection, config)
-    || (aspect < 1 / 3 || aspect > 6 ? '此地图过于狭长，当前图片接口需先分区增强；程序地图仍可完整使用。' : '')
+  const problem = atlasImageConnectionProblem(connection, config, lang)
+    || (aspect < 1 / 3 || aspect > 6 ? sfProjectCopy.text("/source_b7ac2e6a28c5cc8016b406f2") : '')
   const [busy, setBusy] = useState(false), [restoring, setRestoring] = useState(false)
   const [error, setError] = useSfProjectMessageState(''), [saved, setSaved] = useState(false)
   const [candidateState, setCandidate] = useState<Candidate>()
@@ -111,7 +113,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   }
   const generate = async () => {
     if (controller.current || problem || !config || fingerprint?.key !== key) return
-    const ticket = ++epoch.current, abort = new AbortController()
+    const ticket = ++epoch.current, abort = new AbortController(), locale = lang
     controller.current = abort; setBusy(true); setError('')
     const timer = window.setTimeout(() => abort.abort(new SfProjectCopyError("/source_db778015752457615a264a66", '已等待 90 秒，已停止等待。服务端可能仍在处理，请核对结果后再决定是否重试。')), 90_000)
     try {
@@ -123,8 +125,8 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       reference.getContext('2d')!.drawImage(terrain, 0, 0, width, height)
       const blob = await new Promise<Blob>((resolve, reject) => reference.toBlob(b => b ? resolve(b) : reject(new SfProjectCopyError("/source_7b33ae98afb8a8fab68575b0", '参考图导出失败。')), 'image/png'))
       if (epoch.current !== ticket) return
-      const art = await generateAtlasPaintPreview({ geometry, seed, reference: blob, aiConfig: atlasImageConfig(connection, config),
-        imageModel: connection.model, protocol: connection.protocol, style, symbols, width, height, signal: abort.signal })
+      const art = await generateAtlasPaintPreview({ geometry, seed, reference: blob, aiConfig: atlasImageConfig(connection, config, locale),
+        locale, imageModel: connection.model, protocol: connection.protocol, style, symbols, width, height, signal: abort.signal })
       await prepare(art, ticket)
     } catch (cause) { if (epoch.current === ticket) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
     finally {
@@ -151,7 +153,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
     } catch { if (currentKey.current === capturedKey) setError(new SfProjectCopyText("/source_4e49e5021230ce4748a4f3de", '移除本机增强图失败，原图已保留，请重试。')) }
     finally { if (currentKey.current === capturedKey) setBusy(false) }
   }
-  const exportPackage = (art: AtlasPaintPreview) => download(new Blob([JSON.stringify(art)], { type: 'application/json' }), '世界地图-增强底图.json')
+  const exportPackage = (art: AtlasPaintPreview) => download(new Blob([JSON.stringify(art)], { type: 'application/json' }), sfProjectCopy.text("/source_64caa0d718dfc448d8b128d2"))
   return <section aria-label={sfProjectCopy.text("/source_b5636b2ac7c2adb3472c9b71")} className="max-h-[52%] shrink-0 overflow-y-auto border-b border-border bg-bg-base px-4 py-3 text-sm text-text-primary">
     <div className="flex flex-wrap items-center gap-3">
       <label><SfProjectMessage id="/source_e6a1ab1a1cd0a202cfe30e3b" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a4a77f8c355a18bd5b15008d")} value={enabled ? 'ai' : 'native'} disabled={busy || restoring} onChange={event => {
@@ -193,7 +195,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
           const legacyHash = await atlasPaintGeometryHash(geometry, seed)
           let art = await readAtlasPaintFile(file, legacyHash, geometry, { terrainHash: fingerprint.hash, style, symbols })
           if (art.version === 1 && !file.name.toLowerCase().endsWith('.json')) art = { ...art, version: 2, geometryHash: fingerprint.hash, style, symbols, rendering: 'masked-v2',
-            source: { provider: 'import', model: '本地图片', createdAt: Date.now(), promptRevision: ATLAS_PAINT_REVISION } }
+            source: { provider: 'import', model: sfProjectCopy.text("/source_47d9948da11ff7bc97d38b77"), createdAt: Date.now(), promptRevision: ATLAS_PAINT_REVISION } }
           await prepare(art, ticket)
         } catch (cause) { if (epoch.current === ticket) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) }
         finally { if (epoch.current === ticket) setBusy(false) }
@@ -209,7 +211,7 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
       <div className="mt-2 grid gap-3 sm:grid-cols-2"><figure><figcaption><SfProjectMessage id="/source_ad38ea297d83398822aad0be" /></figcaption><img src={candidate.original} alt={sfProjectCopy.text("/source_975cbc478f5ad46cb31c7b2d")} className="max-h-72 max-w-full"/></figure>
         <figure><figcaption><SfProjectMessage id="/source_af6adb04c5ea5c7e74516cd6" /></figcaption><img src={candidate.preview} alt={sfProjectCopy.text("/source_f50171bf290e495f592da907")} className="max-h-72 max-w-full"/></figure></div>
       <div className="mt-2 flex gap-4"><button type="button" disabled={busy} onClick={() => { void adoptCandidate() }}><SfProjectMessage id="/source_de348b752a5955a65d096f52" /></button><button type="button" onClick={() => setCandidate(undefined)}><SfProjectMessage4 id="/source_c05f133fd5b0d1ea8278e86d" /></button>
-        <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), '世界地图-增强候选.json')}><SfProjectMessage id="/source_48d2d6e0ed09703ebe33aa4a" /></button></div>
+        <button type="button" onClick={() => download(new Blob([JSON.stringify(candidate.art)], { type: 'application/json' }), sfProjectCopy.text("/source_d54d58b071b25a0f7255a5dc"))}><SfProjectMessage id="/source_48d2d6e0ed09703ebe33aa4a" /></button></div>
     </div>}
   </section>
 }

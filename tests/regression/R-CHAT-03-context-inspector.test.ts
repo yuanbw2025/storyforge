@@ -92,6 +92,9 @@ it('labels older calls without packets instead of reconstructing them as deliver
     ? {snapshot: await readInstanceAgentRunV1(input.scope, input.runId), artifact: {} as never, bodyCreated: false, eventCreated: false} : record(input))
   const f = await start(), result = await generate(f)
   expect(await readChatContextInspectionV1(f.scope, f.sessionId, result.snapshot.run.id)).toEqual({available: false, reason: '这次历史调用没有保存可核验的完整上下文；不会用当前局面代替。'})
+  const native = await readChatContextInspectionV1(f.scope, f.sessionId, result.snapshot.run.id, 'en')
+  expect(native.available).toBe(false)
+  if (!native.available) {expect(native.reason).not.toMatch(/\p{Script=Han}/u); expect(native.reason.length).toBeGreaterThan(20)}
 })
 
 it('verifies a preserved v3 historical input using its original selection policy', async () => {
@@ -118,6 +121,9 @@ it('distinguishes saved preparation from an actually sent request', async () => 
   await expect(generate(f)).rejects.toThrow('stop before request')
   const [row] = await listChatContextInspectionsV1(f.scope, f.sessionId)
   expect(await readChatContextInspectionV1(f.scope, f.sessionId, row.runId)).toEqual({available: false, reason: '这次运行尚未记录实际发送模型请求。'})
+  const native = await readChatContextInspectionV1(f.scope, f.sessionId, row.runId, 'en')
+  expect(native.available).toBe(false)
+  if (!native.available) {expect(native.reason).not.toMatch(/\p{Script=Han}/u); expect(native.reason.length).toBeGreaterThan(20)}
 })
 
 it('sends complete protected role input despite a small connection capacity description', async () => {

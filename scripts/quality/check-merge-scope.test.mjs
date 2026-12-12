@@ -46,6 +46,14 @@ test('chat context readers check native requests and original-packet inspection 
   assert.ok(!table.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'))
 })
 
+test('map prompt and context status readers retain their affected copy checks', () => {
+  for (const file of ['src/lib/world-map/atlas/paint-preview.ts', 'src/lib/world-map/atlas/image-connection.ts', 'src/components/geography/AtlasPaintControls.tsx']) {
+    expectPlan(file, 'tests/regression/R-I18N-map-paint-copy.test.ts')
+  }
+  expectPlan('src/components/character-interaction/NarrativeContextInspector.tsx', 'tests/regression/R-CHAT-03-context-inspector.test.ts')
+  function expectPlan(file, check) { assert.ok(plan([file], present).units.includes(check), file) }
+})
+
 test('known project errors keep the shared native domain adapter regression', () => {
   for (const file of ['src/i18n/project-copy-value.ts', 'src/i18n/domain-error.ts', 'src/i18n/comic-generation.ts', 'src/i18n/screenplay-generation.ts', 'src/i18n/motion-generation.ts', 'src/i18n/product-production.ts', 'src/i18n/author-save.ts', 'src/i18n/context-preview.ts']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-project-error-domain.test.tsx'), file)

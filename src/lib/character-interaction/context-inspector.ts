@@ -1,3 +1,6 @@
+import { canonContextTranslator, prepareCanonContextLocale } from '../../i18n/canon-context'
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { chatInstructionLocaleV1 } from '../../i18n/chat-instruction-copy'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -32,17 +35,19 @@ export async function listChatContextInspectionsV1(scope: WorkspaceScope, sessio
 
 /** Read exact delivered evidence, then project only information also known to
  * the player at that historical boundary. Never return prompts or role secrets. */
-export async function readChatContextInspectionV1(scope: WorkspaceScope, sessionId: number, runId: number) {
+export async function readChatContextInspectionV1(scope: WorkspaceScope, sessionId: number, runId: number, locale?: LangCode) {
+  if (locale) await Promise.all([prepareProjectCopyLocale(locale), prepareCanonContextLocale(locale)])
+  const characterLabel = locale ? canonContextTranslator(locale)("table_characters") : '角色'
   const owner = await assertInstanceBinding(sessionId, scope)
   const snapshot = await readInstanceAgentRunV1(scope, runId)
   if (owner.kind !== 'character-interaction' || snapshot.run.productRuntimeSessionId !== sessionId || !matches(snapshot.contract)) fail()
   const artifactEvent = (kind: string) => snapshot.events.find(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === kind && e.payload.stepId === STEP && e.payload.attempt === 1)
   const recorded = artifactEvent('context-packet')
-  if (recorded?.type !== 'evidence.artifact.recorded') return {available: false as const, reason: '这次历史调用没有保存可核验的完整上下文；不会用当前局面代替。'}
+  if (recorded?.type !== 'evidence.artifact.recorded') return {available: false as const, reason: formatProjectCopyText(locale, "/source_ba76f556a72d1d0822eb61e3", "这次历史调用没有保存可核验的完整上下文；不会用当前局面代替。")}
   const request = artifactEvent('rendered-request')
   const assembled = snapshot.events.find(e => e.type === 'context.assembled' && e.payload.stepId === STEP && e.payload.attempt === 1)
   const sent = snapshot.events.find(e => e.type === 'model.requested' && e.payload.stepId === STEP && e.payload.attempt === 1)
-  if (!sent) return {available: false as const, reason: '这次运行尚未记录实际发送模型请求。'}
+  if (!sent) return {available: false as const, reason: formatProjectCopyText(locale, "/source_b3f123eafeefefc22a6a7bd3", "这次运行尚未记录实际发送模型请求。")}
   if (request?.type !== 'evidence.artifact.recorded' || assembled?.type !== 'context.assembled' || sent.type !== 'model.requested') fail()
   const [packetText, requestText] = await Promise.all([
     readAgentRunArtifactExactV1({projectId: scope.projectId, artifactKind: 'context-packet', contentHash: recorded.payload.contentHash}),
@@ -79,7 +84,7 @@ export async function readChatContextInspectionV1(scope: WorkspaceScope, session
   const view = buildInteractionContextWindow(state, packet.participantKey, {locale: instructionLocale, maxCharacters: 24_000, maxRecentMessages: 32,
     retrievalVersion: retrievalVersion ?? 'legacy'})
   if (retrievalVersion == null || formatInteractionRuntimeContextV1(profile, view, [], instructionLocale) !== packet.text) {
-    return {available: false as const, reason: '这次输入经过裁剪或使用了不同的读取版本，无法完整还原可见条目；不会冒充完整上下文。'}
+    return {available: false as const, reason: formatProjectCopyText(locale, "/source_051859ab2a0b698bc5ec741c", "这次输入经过裁剪或使用了不同的读取版本，无法完整还原可见条目；不会冒充完整上下文。")}
   }
   if (!legacy && (!packet.selection || await hashCanonicalValue(packet.selection) !== await hashCanonicalValue(view.selection))) fail()
   const visible = interactionVisibilityView(state, state.playerKey)
@@ -125,15 +130,15 @@ export async function readChatContextInspectionV1(scope: WorkspaceScope, session
     memoryCorrections: (view.memoryCorrections ?? []).filter(m => memories.has(m.memoryId)
       && m.sources.every(source => playerMessages.has(source.messageId))).map(m => ({content: m.content,
       sources: m.sources.map(source => ({text: source.text,
-        speaker: source.speakerKey === state.playerKey ? state.chatNarrative!.persona.name : state.profiles.find(p => p.participantKey === source.speakerKey)?.name ?? '角色'}))})),
+        speaker: source.speakerKey === state.playerKey ? state.chatNarrative!.persona.name : state.profiles.find(p => p.participantKey === source.speakerKey)?.name ?? characterLabel}))})),
     commitments: [
       ...view.chatNarrative!.goals.flatMap(g => (g.commitments ?? []).map(c => ({...c, actorKey: g.actorKey}))),
       ...(view.sharedCommitments ?? []),
-    ].filter(c => c.audienceKeys.includes(state.playerKey)).map(c => ({actorName: state.profiles.find(p => p.participantKey === c.actorKey)?.name ?? '角色',
+    ].filter(c => c.audienceKeys.includes(state.playerKey)).map(c => ({actorName: state.profiles.find(p => p.participantKey === c.actorKey)?.name ?? characterLabel,
       terms: c.terms, declared: c.declared.excerpt, resolution: c.resolution ? {kind: c.resolution.kind, excerpt: c.resolution.excerpt} : null})),
     ...(selection ? {selection} : {}),
     messages: view.messages.filter(m => playerMessages.has(m.messageId)).map(m => ({messageId: m.messageId, text: m.text,
-      speaker: m.speakerKey === state.playerKey ? state.chatNarrative!.persona.name : state.profiles.find(p => p.participantKey === m.speakerKey)?.name ?? '角色'})),
+      speaker: m.speakerKey === state.playerKey ? state.chatNarrative!.persona.name : state.profiles.find(p => p.participantKey === m.speakerKey)?.name ?? characterLabel})),
     omissions: {excludedMessages: sharedMessages.filter(m => excluded.has(m.messageId)).length,
       budgetMessages: sharedMessages.filter(m => !excluded.has(m.messageId) && !selectedMessages.has(m.messageId)).length},
   }
