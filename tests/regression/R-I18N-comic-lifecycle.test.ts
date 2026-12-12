@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
-import { getLang, setLang } from '../../src/i18n'
+import { getLang, setLang, changeLanguage } from '../../src/i18n'
 import { comicDiagnosticTextV1 } from '../../src/i18n/comic-diagnostics'
 import { db } from '../../src/lib/db/schema'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
@@ -25,7 +25,7 @@ beforeEach(async()=>{vi.stubEnv('DEV',true);history.replaceState(null,'','/?i18n
 afterEach(()=>{db.close();expect(fetch).not.toHaveBeenCalled();setLang('zh-CN');history.replaceState(null,'',oldUrl);vi.unstubAllGlobals();vi.unstubAllEnvs()})
 
 it.each(SUPPORTED_LOCALES)('%s: all twelve actual durable stages, cold adoption, repair, native exports and immutable backup round trip',async locale=>{
-  setLang(locale)
+  await changeLanguage(locale)
   const source=await createWorkspace({name:'The Last Ticket',description:'A courier stays at the station.',genres:[],status:'drafting',targetWordCount:5000},{kind:'novel',novelProfile:'short',locale})
   const chapter=(await db.chapters.where('projectId').equals(source.scope.projectId).sortBy('order'))[0]
   const original='<p>A courier arrives at the old station. At dawn she leaves her ticket and stays.</p>'
@@ -42,11 +42,11 @@ it.each(SUPPORTED_LOCALES)('%s: all twelve actual durable stages, cold adoption,
     }})
     stages.add(stage);expect(n).toBe(options.repair?2:1);expect(generated.candidate.locale).toBe(locale)
     const frozen=structuredClone(generated.candidate)
-    setLang(locale==='fr'?'de':'fr');db.close();await db.open()
+    await changeLanguage(locale==='fr'?'de':'fr');db.close();await db.open()
     expect((await readPendingComicProfessionalCandidateV1(item.scope))?.candidate).toEqual(frozen)
     if(options.crash){await expect(adoptComicProfessionalCandidateV1({scope:item.scope,runId:generated.snapshot.run.id,onDurableBoundary:boundary=>{if(boundary==='adoption.started')throw Error('test-cold-adoption')}})).rejects.toThrow('test-cold-adoption');db.close();await db.open()}
     const result=await adoptComicProfessionalCandidateV1({scope:item.scope,runId:generated.snapshot.run.id,authorVisualInspectionConfirmed:options.authorVisualInspectionConfirmed})
-    expect(result.snapshot.projection.state).toBe('completed');expect(await readPendingComicProfessionalCandidateV1(item.scope)).toBeNull();setLang(locale)
+    expect(result.snapshot.projection.state).toBe('completed');expect(await readPendingComicProfessionalCandidateV1(item.scope)).toBeNull();await changeLanguage(locale)
     return generated.candidate.payload as ComicProfessionalPayloadV1
   }
   await step('source-analysis',[{stableKey:'fact.arrival',kind:'event',statement:'The courier arrives.',subjectKeys:['courier'],sourceUnitKeys:refs,confidence:1},{stableKey:'fact.choice',kind:'character-state',statement:'The courier decides to stay.',subjectKeys:['courier'],sourceUnitKeys:refs,confidence:1}],{repair:true})
@@ -84,7 +84,7 @@ it.each(SUPPORTED_LOCALES)('%s: all twelve actual durable stages, cold adoption,
   expect(storyboard.label).toContain(comicDiagnosticTextV1(locale,'msg_d0c1f84a72'));expect(visual.label).toContain(comicDiagnosticTextV1(locale,'msg_07d87292af'))
   const frozen=await readComicReleaseBookV1(item.scope,visual.id)
   const raw=JSON.stringify(frozen.manifest)
-  for(const selected of SUPPORTED_LOCALES){setLang(selected);const book={...frozen.book,locale:selected},text=renderComicStoryboardTextV1(book),svg=renderComicPageSvgV1({...book.pages[0],targetSpec:book.targetSpec,mode:frozen.mode,locale:selected});expect(text).toContain(lettering[0].text);expect(svg).toContain('Ça brûle.');if(selected!=='zh-CN'){expect(text.split(comicDiagnosticTextV1(locale,'msg_ad7a8a95d2')).join('')).not.toMatch(/\p{Script=Han}/u);expect(svg).not.toMatch(/\p{Script=Han}/u)}expect(JSON.stringify((await readComicReleaseBookV1(item.scope,visual.id)).manifest)).toBe(raw)}
+  for(const selected of SUPPORTED_LOCALES){await changeLanguage(selected);const book={...frozen.book,locale:selected},text=renderComicStoryboardTextV1(book),svg=renderComicPageSvgV1({...book.pages[0],targetSpec:book.targetSpec,mode:frozen.mode,locale:selected});expect(text).toContain(lettering[0].text);expect(svg).toContain('Ça brûle.');if(selected!=='zh-CN'){expect(text.split(comicDiagnosticTextV1(locale,'msg_ad7a8a95d2')).join('')).not.toMatch(/\p{Script=Han}/u);expect(svg).not.toMatch(/\p{Script=Han}/u)}expect(JSON.stringify((await readComicReleaseBookV1(item.scope,visual.id)).manifest)).toBe(raw)}
   expect(getLang()).toBe('es')
   const backup=await exportProjectJSON(item.scope.projectId),imported=await importProjectJSON(structuredClone(backup))
   const releases=await db.creationReleases.where('projectId').equals(imported).toArray();expect(releases.map(row=>row.contentHash)).toContain(visual.contentHash)

@@ -321,6 +321,9 @@ export function plan(paths, exists = existsSync) {
     units.push('tests/regression/R-I18N-production-vision.test.ts')
     units.push('tests/regression/R-I18N-image-instructions.test.ts')
   }
+  if (paths.some(path => /^src\/i18n\/(?:project-copy-value|domain-error|comic-generation|screenplay-generation|motion-generation|product-production|author-save|context-preview|character-interaction|short-novel|examples|comic-ui|screenplay-ui|motion-ui)\.ts$/.test(path))) {
+    units.push('tests/regression/R-I18N-project-error-domain.test.tsx')
+  }
   if (paths.some(path => ['src/i18n/project-copy-value.ts', 'src/i18n/project-message-state.ts',
     'src/lib/character-interaction/runtime.ts', 'src/lib/ttrpg/runtime-state.ts',
     'src/lib/node-authoring/graph-codec.ts'].includes(path))) units.push('tests/regression/R-I18N-inline-diagnostic-labels.test.ts')

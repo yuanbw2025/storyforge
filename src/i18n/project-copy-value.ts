@@ -153,7 +153,7 @@ export class ProjectCopyDiagnosticError extends LocalizedDomainError {
 
 /** Legacy diagnostics and matching retain their original bytes. Presentation
  * keeps an explicit identity and parameters, including after a language switch. */
-export class ProjectCopyError extends Error {
+export class ProjectCopyError extends LocalizedDomainError {
   declare private readonly [errorIdentity]: Readonly<{ key: ProjectCopyKey; params: ProjectCopyMessageParams | undefined }>
   constructor(key: ProjectCopyKey, legacyMessage: string, params?: ProjectCopyMessageParams) {
     super(legacyMessage)

@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { setLang } from '../../src/i18n'
+import { setLang, changeLanguage } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { prepareScreenplayGenerationLocaleV1 } from '../../src/i18n/screenplay-generation'
 import { buildScreenplayProfessionalMessagesV1, generateScreenplayProfessionalCandidateV1, adoptScreenplayProfessionalCandidateV1, readPendingScreenplayProfessionalCandidateV1, type ScreenplayProfessionalStageV1 } from '../../src/lib/screenplay/durable-production'
@@ -52,7 +52,7 @@ for (const locale of SUPPORTED_LOCALES) {
   })
   it(`${locale}: fields and block types switch without changing authored data or machine values`, async () => {
     const value = { format: 'film', language: 'zh-CN', blocks: [{ type: 'action', text: '作者原文 {name}' }], audience: 'Author audience' }, changed = vi.fn()
-    await act(async () => { setLang(locale); root.render(<ScreenplayFields value={value} onChange={changed} />) })
+    await act(async () => { await changeLanguage(locale); root.render(<ScreenplayFields value={value} onChange={changed} />) })
     expect(host.querySelectorAll('textarea')).toHaveLength(2); expect(host.querySelectorAll('select')).toHaveLength(2)
     const text = host.textContent!.split(value.blocks[0].text).join('')
     native(text)
@@ -87,7 +87,7 @@ it.each(SUPPORTED_LOCALES)('%s executes the actual registered production flow, c
     } })
     expect(attempts).toBe(stage==='source-analysis'?2:1)
     const frozen = JSON.stringify(generated.candidate)
-    setLang(locale === 'fr' ? 'de' : 'fr'); db.close(); await db.open()
+    await changeLanguage(locale === 'fr' ? 'de' : 'fr'); db.close(); await db.open()
     expect((await readPendingScreenplayProfessionalCandidateV1(scope))?.candidate).toEqual(JSON.parse(frozen))
     await adoptScreenplayProfessionalCandidateV1({ scope, runId: generated.snapshot.run.id })
   }

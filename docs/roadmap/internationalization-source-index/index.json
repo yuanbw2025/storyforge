@@ -1031,118 +1031,73 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "324bbbeedf5ae5246c446231accd80ad5d844bf6",
+    "baseCommit": "6c13a10a106c1e362a4a2a2e09147673bf8e49cc",
     "files": [
       {
-        "path": "src/lib/outline/chunked-generator.ts",
+        "path": "src/i18n/project-copy-value.ts",
         "before": {
-          "sha256": "f4bfeb58efdb558dda69d7e271a47896baf02d411811919d3f271e008851e4fc",
-          "occurrences": 34,
+          "sha256": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 34
+          "bound": 0
         },
         "after": {
-          "sha256": "f4bfeb58efdb558dda69d7e271a47896baf02d411811919d3f271e008851e4fc",
-          "occurrences": 34,
+          "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 34
+          "bound": 0
         }
       },
       {
-        "path": "src/lib/outline/direction-template.ts",
+        "path": "src/i18n/comic-generation.ts",
         "before": {
-          "sha256": "89e1582c84da8a4dbe198690c14db0f458d7df54f1edd635b307dd61b4a233f0",
-          "occurrences": 13,
+          "sha256": "1a668724dd385bb2c9c7b872cb4084ead7f1a32bed267175c542e71afa2a7ef4",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 13
+          "bound": 0
         },
         "after": {
-          "sha256": "89e1582c84da8a4dbe198690c14db0f458d7df54f1edd635b307dd61b4a233f0",
-          "occurrences": 13,
+          "sha256": "6d8c0749b9e6f3dd7602d8a6bf6f74a1cc3f359261ce00ce8fef840108017c5b",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 13
+          "bound": 0
         }
       },
       {
-        "path": "src/lib/outline/narrative-engine.ts",
+        "path": "src/i18n/screenplay-generation.ts",
         "before": {
-          "sha256": "2f791b2bcb792c266372651947f84bf0b53ccd16f0d3327c1d7209ef0dfd14c2",
-          "occurrences": 21,
-          "pending": 5,
-          "bound": 16
+          "sha256": "ccd130d818077f0d8b3e76bc1d7cfcc7ac25cd085ddf9a5fb0badab991ad40a7",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
         },
         "after": {
-          "sha256": "2f791b2bcb792c266372651947f84bf0b53ccd16f0d3327c1d7209ef0dfd14c2",
-          "occurrences": 21,
-          "pending": 5,
-          "bound": 16
+          "sha256": "37a14986f61a5c6c45bb4e91150ce86c8156f0856bdf7feaf733a1fe3159c95d",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
         }
       },
       {
-        "path": "src/lib/outline/chunked-session.ts",
+        "path": "src/i18n/motion-generation.ts",
         "before": {
-          "sha256": "7eb60fa6dc99b4aae9c3d0d04d49a850db2b53b1e84af2f5f0d7aa0bfd827322",
-          "occurrences": 16,
+          "sha256": "036264fc54d8b5be0ea8577c32c8e77e132ffdec2f188d275d32d23d146759f6",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 16
+          "bound": 0
         },
         "after": {
-          "sha256": "7eb60fa6dc99b4aae9c3d0d04d49a850db2b53b1e84af2f5f0d7aa0bfd827322",
-          "occurrences": 16,
+          "sha256": "bf0357c7a2f981cf5d4f73a2e99459addfc154a8347efbe15cd611c676027f33",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 16
-        }
-      },
-      {
-        "path": "src/lib/outline/generation-modes.ts",
-        "before": {
-          "sha256": "c097a8328c90477f8f1192e3da73931447afb4a1de748904fdae4a4f3b110ca4",
-          "occurrences": 41,
-          "pending": 25,
-          "bound": 16
-        },
-        "after": {
-          "sha256": "ffba2e0ef343ba7a7634ff2b74e6f51dd90ecdb523556342ee79d57d735f236a",
-          "occurrences": 16,
-          "pending": 0,
-          "bound": 16
-        }
-      },
-      {
-        "path": "src/components/outline/ChunkedGenerationPanel.tsx",
-        "before": {
-          "sha256": "f099f52959505a4d8f828811cdbedc5bb05f75d31407e528948775214fb3ec7e",
-          "occurrences": 46,
-          "pending": 0,
-          "bound": 46
-        },
-        "after": {
-          "sha256": "f099f52959505a4d8f828811cdbedc5bb05f75d31407e528948775214fb3ec7e",
-          "occurrences": 46,
-          "pending": 0,
-          "bound": 46
-        }
-      },
-      {
-        "path": "src/components/outline/useChunkedGeneration.ts",
-        "before": {
-          "sha256": "51ac7e964029dd13551d6e0c36d12eaa70b4edfd53b4327e75dd096de6da9cc7",
-          "occurrences": 9,
-          "pending": 8,
-          "bound": 1
-        },
-        "after": {
-          "sha256": "51ac7e964029dd13551d6e0c36d12eaa70b4edfd53b4327e75dd096de6da9cc7",
-          "occurrences": 9,
-          "pending": 8,
-          "bound": 1
+          "bound": 0
         }
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Scoped chunked outline instructions and consumers; prior native content unchanged, only append-only master hash refreshed; pinned dependencies verified",
+    "reason": "Shared known-error class and generation locale preparation only; master, all copy values and native content unchanged; pinned dependencies verified",
     "checkedWitnesses": 254,
     "uniquePaths": 169,
     "wholeProjectAccepted": false

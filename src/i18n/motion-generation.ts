@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from "./project-copy"
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { createMessageDomainLocaleService } from './message-domain'
@@ -5,7 +6,9 @@ import manifest from './catalog-source-hashes.json'
 import zh from './domains/motion-generation/zh-CN.json'
 const DOMAIN='domain:motion-generation'
 const service=createMessageDomainLocaleService(DOMAIN,zh,{version:1,catalogs:{[DOMAIN]:manifest.catalogs[DOMAIN]}},async()=>(await import('./motion-generation-catalogs')).MOTION_GENERATION_MESSAGES)
-export const prepareMotionGenerationLocaleV1=service.prepare
+export async function prepareMotionGenerationLocaleV1(locale: LangCode): Promise<void> {
+  await Promise.all([service.prepare(locale), prepareProjectCopyLocale(locale)])
+}
 export type MotionGenerationKeyV1=keyof typeof zh
 export const motionGenerationTextV1=(locale:LangCode,key:MotionGenerationKeyV1,params?:MessageParams)=>service.translator(locale)(key,params)
 

@@ -15635,6 +15635,16 @@
         "wholeProjectAccepted": false
       },
       "wholeProjectAccepted": false
+    },
+    "latestKnownErrorDomain": {
+      "date": "2026-12-12",
+      "proof": "tests/fixtures/i18n/project-error-domain-20261212.json",
+      "sourceModules": 4,
+      "newCases": 2,
+      "existingCasesReused": 20,
+      "masterUnchanged": true,
+      "apiCalls": 0,
+      "wholeProjectAccepted": false
     }
   }
 }

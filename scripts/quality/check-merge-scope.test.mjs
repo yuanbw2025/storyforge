@@ -23,6 +23,13 @@ test('runtime instruction consumers run the shared English pipeline while unrela
   assert.ok(!unrelated.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'))
 })
 
+test('known project errors keep the shared native domain adapter regression', () => {
+  for (const file of ['src/i18n/project-copy-value.ts', 'src/i18n/domain-error.ts', 'src/i18n/comic-generation.ts', 'src/i18n/screenplay-generation.ts', 'src/i18n/motion-generation.ts', 'src/i18n/product-production.ts', 'src/i18n/author-save.ts', 'src/i18n/context-preview.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-project-error-domain.test.tsx'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-project-error-domain.test.tsx'))
+})
+
 test('chunked outline instruction and retained response consumers use one shared English path', () => {
   for (const file of ['src/lib/outline/chunked-generator.ts', 'src/lib/outline/chunked-session.ts', 'src/lib/outline/direction-template.ts', 'src/lib/outline/narrative-engine.ts', 'src/lib/outline/generation-modes.ts', 'src/components/outline/useChunkedGeneration.ts', 'src/components/outline/ChunkedGenerationPanel.tsx']) {
     assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-chunked-outline.test.ts'), file)
