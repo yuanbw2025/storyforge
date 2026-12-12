@@ -3949,6 +3949,64 @@ test('MCP imports a user-selected native backup once and recovers its real works
   }
 })
 
+test('MCP rolls back a native backup when the author revokes during import', async ({ page }) => {
+  await openHome(page)
+  const source = await createFixture(page, 'independent-work', '撤销导入前保留的作品')
+  const backup = Buffer.from(JSON.stringify(source.backup))
+  const nativeRows = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    const [projects, worlds, works, chapters] = await Promise.all([
+      db.projects.toArray(), db.worlds.toArray(), db.works.toArray(), db.chapters.toArray(),
+    ])
+    return { projects, worlds, works, chapters }
+  })
+  const before = await nativeRows()
+  const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+  const request = { requestKey: 'revoke-during-native-backup-import' }
+  let client = await connect(page, '授权导入新工作区')
+  try {
+    const started = await invoke(client, 'project_import_backup', request)
+    expect(started.state).toBe('awaiting_author')
+    const receipt = { operationId: started.operationId! }
+    await dialog.getByLabel('选择 MCP 导入备份', { exact: true }).setInputFiles({
+      name: '原生备份.json', mimeType: 'application/json', buffer: backup,
+    })
+    await expect.poll(async () => (await invoke(client, 'operation_get', receipt)).result?.sha256)
+      .toBe(createHash('sha256').update(backup).digest('hex'))
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/db/schema.ts'
+      const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+      const revoke = [...document.querySelectorAll('button')].find(button => button.textContent?.trim() === '撤销连接')
+      if (!revoke) throw new Error('The native MCP revocation control is unavailable.')
+      const observed = document.createElement('meta')
+      observed.name = 'mcp-test-import-revocation'
+      document.head.append(observed)
+      function revokeAfterWrite(this: { onsuccess?: () => void }, _key: unknown, _row: unknown, transaction: { active: boolean }) {
+        this.onsuccess = () => {
+          db.projects.hook('creating').unsubscribe(revokeAfterWrite)
+          observed.content = transaction.active ? 'uncommitted-project-row' : 'transaction-inactive'
+          revoke.click()
+        }
+      }
+      db.projects.hook('creating').subscribe(revokeAfterWrite)
+    })
+    await dialog.getByRole('button', { name: '确认导入', exact: true }).click()
+    await expect(page.locator('meta[name="mcp-test-import-revocation"]')).toHaveAttribute('content', 'uncommitted-project-row')
+    await expect.poll(async () => (await invoke(client, 'operation_get', receipt)).state).toBe('application_unavailable')
+    expect(await nativeRows()).toEqual(before)
+    await client.close()
+
+    client = await connect(page, '授权导入新工作区')
+    const stopped = await waitForOperation(client, receipt.operationId, 'not_available', 8_000)
+    expect(stopped.operationId).toBe(receipt.operationId)
+    expect(stopped.result).toBeUndefined()
+    expect(await invoke(client, 'project_import_backup', request)).toEqual(stopped)
+    await expect(dialog).toHaveCount(0)
+    expect(await nativeRows()).toEqual(before)
+  } finally { await client.close() }
+})
+
 test('MCP requires a fresh native backup selection after the approval window reloads', async ({ page }) => {
   test.setTimeout(90_000)
   await openHome(page)
