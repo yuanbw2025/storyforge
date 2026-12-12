@@ -1,0 +1,313 @@
+{
+  "schema": "storyforge.i18n.chat-action-instructions.v1",
+  "entry": "src/lib/character-interaction/action-instructions.ts",
+  "versions": [
+    "chat-narrative-action-v68",
+    "chat-narrative-action-v69",
+    "chat-narrative-action-v70",
+    "chat-narrative-action-v71",
+    "chat-narrative-action-v72"
+  ],
+  "scenarios": 3105,
+  "paragraphs": 64,
+  "resourceKeys": [
+    "/source_0254a93a3195ee3c641f988c",
+    "/source_066b72eff8bde2922dad0697",
+    "/source_13aa9f2e9d5a68f70cf7ba01",
+    "/source_19a9f4542aa5a03f2d577822",
+    "/source_1d017dde20b0efef7de52e93",
+    "/source_1e429db101579c01352b10b8",
+    "/source_1e7943d965d25a02cd3ec21f",
+    "/source_20ebf237103440461590e819",
+    "/source_2130d3788f32e9757d6d0857",
+    "/source_236987a69ffc07cc9a2745fc",
+    "/source_271d7a93e756115161260c28",
+    "/source_2745b9af25275b22d3ddd7e0",
+    "/source_2a6baf6f60db755d8341c7b5",
+    "/source_30e8fd7506630ec951e5bfbb",
+    "/source_336c1f6500c2b0e92f604594",
+    "/source_350c011bec8ee6b530d8f032",
+    "/source_3693d68e7a2f20c587443a57",
+    "/source_3a6ce4d56777ddba55ef5705",
+    "/source_4681983232afb423e547f6f4",
+    "/source_475ddf563293961c0b5d177e",
+    "/source_4865fd8512ea8652a13d2b2f",
+    "/source_4d830aaaad2400dcb58c4a03",
+    "/source_51e619d1134dc4224b848435",
+    "/source_5a8623b7a7302bbac68537c6",
+    "/source_5fac5c81247b35591d8ef11d",
+    "/source_65a130eb17885253db736fff",
+    "/source_671dab4fe92f927fdbe6cedd",
+    "/source_6dbc1d09a64e0746a04f3238",
+    "/source_70134d506e84fc39e29f4876",
+    "/source_7701095939ffbbcc6dcf1db6",
+    "/source_7707e2a95d4250aab01ca87f",
+    "/source_77294d860f8db2469baa61d7",
+    "/source_7a660c732f96fd9b63a8abd7",
+    "/source_7b7b3a38e891462a47a9d268",
+    "/source_7ca86069a986f36b81efe8e8",
+    "/source_7f7d9a20d43fa84b2e7c9040",
+    "/source_848ce7e069dd95b2d91c42ee",
+    "/source_8491177d852c1ff59b7fe0ac",
+    "/source_9481ecde23c57bf4e1674110",
+    "/source_994d0189e5ba2b2da5be834f",
+    "/source_995113b610f300a8ba7ad162",
+    "/source_996c6d40a388ba42c868d363",
+    "/source_9bc41a3e6a53369a529a9932",
+    "/source_ac7c25e8124646670ea0b425",
+    "/source_ad38bec09da5c59ea5e47403",
+    "/source_b17589cc3d32245f11cfd8b0",
+    "/source_b3a2b47dbc1b1dddbe8428ba",
+    "/source_b47015c8a6b5339f846b5b23",
+    "/source_b9e091c2ad1459dc45e9b40d",
+    "/source_bc02c1111a0c94b3a3b8e5f9",
+    "/source_bceec8ebc5b48051de42810f",
+    "/source_c7e3916922c2096deb7c346d",
+    "/source_c89cba394124cec8338e4850",
+    "/source_cea9f8eef207ec02b8e9d6d0",
+    "/source_d739f15fd2ba49f5950ec158",
+    "/source_d83672e49c9f305ef73d0dd3",
+    "/source_d83759182011203fa856209b",
+    "/source_dc7043b6a06cf87024c880db",
+    "/source_e5792c33b395856d39336f08",
+    "/source_e63519820cb7b9519b185e99",
+    "/source_ef6b4bbda3af4fa861acd49d",
+    "/source_f42e2eb6bb374d9e156ce2e6",
+    "/source_f5705e0f206b444e0d4df8f8",
+    "/source_fd3977916e901401931bc869"
+  ],
+  "cells": 384,
+  "locales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "dependencies": [
+    {
+      "path": "src/i18n/domain-error.ts",
+      "sha256": "79248c1cc9cbe74e59c13ce2c3a6df951f8ba20ca0e0b1b70a41d5b1c2a941ed"
+    },
+    {
+      "path": "src/i18n/message-contract.mjs",
+      "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+    },
+    {
+      "path": "src/i18n/project-copy-value.ts",
+      "sha256": "a5f36cef8e0c404c5cedf5508d4d2ceedc01fb94e4e65f87096d7487cf08dea5"
+    },
+    {
+      "path": "src/lib/agent/run/hash.ts",
+      "sha256": "8e2cf5b178ab80e2d4e3eeefbd2d4b01ee9d4b97a8ea426f9ab614770cf5323c"
+    },
+    {
+      "path": "src/lib/ai/chapter-memory/text-normalization.ts",
+      "sha256": "c7c99a7c9e0cfc12e2a3e6b5857bf6821e17154dad9f407f84f8625965d486c5"
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-continuation.ts",
+      "sha256": "41e852bea0524bcabf2ee84c50dd17f157301011c50a554fb2346127841d3d35"
+    },
+    {
+      "path": "src/lib/character-interaction/action-choice-message-evidence.ts",
+      "sha256": "8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9"
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06"
+    },
+    {
+      "path": "src/lib/character-interaction/bounded-observation-prompt.ts",
+      "sha256": "5a206ca491af46d451dc7acbb6bb3c65dde98319a82f98ed052d5c1813d80556"
+    },
+    {
+      "path": "src/lib/character-interaction/commitment-prompt.ts",
+      "sha256": "19868a0268126d2d8582501dee15e8dc4bdef03bfb324806ab3d3909c00a1beb"
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-contract.ts",
+      "sha256": "6036aa4210dcaa2af4dbf468895838a1bb74946eb8e9d56e55ee80b375b47205"
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-state.ts",
+      "sha256": "93c3d24087e9845927c6ab6241d069e424db39d3f363849f346bb6e0edbfcc12"
+    },
+    {
+      "path": "src/lib/character-interaction/control-handoff-wire.ts",
+      "sha256": "c7486e53498210b45bc20ed31fcca4999a2bdd06bac7ae433e674a66288c3ab2"
+    },
+    {
+      "path": "src/lib/character-interaction/expression-policy.ts",
+      "sha256": "e3d5f6161e34702d043d80d01c3ea1402ab3ecd5c005603917ce3b185a02eacc"
+    },
+    {
+      "path": "src/lib/character-interaction/fact-evidence.ts",
+      "sha256": "9a12b1f9d6eba456a46d41587705025a2259f8710465a7ded4531ff66f69eaf6"
+    },
+    {
+      "path": "src/lib/character-interaction/history-capacity.ts",
+      "sha256": "936123882777410081d6082131aa8f0143e487c7d2a6872b5dbfa6a1a038ac5a"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-contact-evidence.ts",
+      "sha256": "5353d13f8ab3d2dec6349249c33b8b1b2e587016debb0041e5c5188cbe2c10d7"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-continuity.ts",
+      "sha256": "8e4b6c5f106097bab7c84fff1b65a0fc385aa887e3c996a2a4a1f01e654cfaf3"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-evidence.ts",
+      "sha256": "137f936a18ea9623278f9780b207e6a1b2334c62becf3e3037c614c22f8a7237"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-prompt.ts",
+      "sha256": "f842e5a803b00f54c774fa51691a80a85c7c58f4f2a01cedba2ad4838c29b61b"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-question-reference.ts",
+      "sha256": "f097bb9530f2faffba4c285fba430d2ebc038bdee3192fc1657c954344d80b28"
+    },
+    {
+      "path": "src/lib/character-interaction/inquiry-settlement.ts",
+      "sha256": "733159e05a9238dcf6de3ef2c7a6c808d9d1c545ab3f964d5bb85051202c67ac"
+    },
+    {
+      "path": "src/lib/character-interaction/maintained-pause-control.ts",
+      "sha256": "71f8f84026621e1885a3dbb14e6a6778aba4dc5a74a33836cd168cf4d7318ba4"
+    },
+    {
+      "path": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "sha256": "49971f9d9cd064aa32aa526fe5726a7122b03b91fc8ab0569d4e00da47830ff3"
+    },
+    {
+      "path": "src/lib/character-interaction/memory-reconciliation.ts",
+      "sha256": "afdcf109c2b18110c9520888b5b8393ac708d973a5d8906d2eeff1e8727ec7ab"
+    },
+    {
+      "path": "src/lib/character-interaction/memory-review-contract.ts",
+      "sha256": "4dd069aebe755e0b9edbcc7a8d3014c65ef4312b66ae40ebcff1dc65b28e1aa9"
+    },
+    {
+      "path": "src/lib/character-interaction/message-visibility.ts",
+      "sha256": "f0bce8fe9716140c6f628394ef51089b96d40c24305c692940c4f34ffbe80d1c"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "sha256": "8dd6a3529498d64e8451dc06798ba84f7c87747bec62368a63219051c1ef5a8a"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-audience.ts",
+      "sha256": "4d68f557c99baa5ccfff78ae084b9a008a6a24020e56ccdef71b2551b6a027f1"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-commitments.ts",
+      "sha256": "4f9f01db415d2cec7d664bd1de2c24fb22210b09e9bed3c63cbad31bcfb0d89a"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-contract.ts",
+      "sha256": "2b616f14e3aa8ada6baad952cf4bff4449c28c99ed1094d42460a183e25da260"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-conversation-evidence.ts",
+      "sha256": "2b0bff88ece283369662169b373496d921bcc705e166bbfacedda8914c6ac298"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-discovery.ts",
+      "sha256": "034d0b5dba87888db249ca6c762bab00c1bb19714ad2c6506d63de0bde08d91c"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-edit-contract.ts",
+      "sha256": "f1e081f6f24457b132178638a4cf0d6303f4f397a3bf6a5cfc84fb71fc5cb8c9"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-followup-goal.ts",
+      "sha256": "8fcea71ddab2635d3d9c862fbad9330e64b989cbde92ecb8442f4da6da2c6ce2"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-inquiry.ts",
+      "sha256": "5babbd785f95aec90d9e0ffd351f04f8eee51e9ba570136bb074716fe34ff9b3"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-player-pause.ts",
+      "sha256": "eb1dadc199bafb4ed30e5135fa2ee97a8ecd8858acf58c51f9e42bde7911459a"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-progression.ts",
+      "sha256": "8ffdd8b2f4b519bddc2bb99d6e6078a2f58e79379546efe05ed7918a214c372f"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-promise-request.ts",
+      "sha256": "97258959d4c90934538638a18d36b8c20ef237c1d0feec864c2065274c456df8"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-replanning.ts",
+      "sha256": "2826eaffa5d875ea71651d90941edb2f0e12cdc891793bd2464d79978e32f304"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-retrieval.ts",
+      "sha256": "518bbbd42c502d19c30dd91d96eb8b48924a90fe6fd474c8cf491a4c5957f8cf"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-scene-transition.ts",
+      "sha256": "0e816adfbc6158408dbb68273383c174fc42bc5e59592eecedede7045f02d97d"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-scheduling.ts",
+      "sha256": "b035b8a3eb51c184ebf38833a3bc40d66f2be71d5f5f0db78146c8efdd1677ff"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-thread-followup.ts",
+      "sha256": "52cb5fda6ee8e5cb83ebe8f406a3adf1f1a77832fed38ec017fe4b4fef4a31ba"
+    },
+    {
+      "path": "src/lib/character-interaction/natural-disclosure-output.ts",
+      "sha256": "7c6bec7120846be6939fe135cfbda03c49ef50269a630f64d42c445b97bc41aa"
+    },
+    {
+      "path": "src/lib/character-interaction/ordinary-action-prompt.ts",
+      "sha256": "623aafefdef6d4ba74c38b866dda3f9d81ae5a18452f9fa8c98ab2f5f7fc5262"
+    },
+    {
+      "path": "src/lib/character-interaction/persona-source.ts",
+      "sha256": "131ec0b6f0aea22c77fd3622e3fbe1435215ebcc7e2914f5c8eb9482cf7a6425"
+    },
+    {
+      "path": "src/lib/character-interaction/player-acknowledgement-control.ts",
+      "sha256": "4f18daf5442d91a5cf08a601400e71bce4e770e94249cac95ac64be5aea9dd63"
+    },
+    {
+      "path": "src/lib/character-interaction/player-decision-prompt.ts",
+      "sha256": "6959e0d61d0e9be1e079165d9e505ce41bac05616f6cb28c51f1125d6385939a"
+    },
+    {
+      "path": "src/lib/character-interaction/resolution-evidence.ts",
+      "sha256": "75a78dda476f90d35ced246eb1063e9daf81ac884fc817cb030cbd6cab5b9d07"
+    },
+    {
+      "path": "src/lib/character-interaction/turn-completion.ts",
+      "sha256": "8138d86466e10580b5b1c4dd253e93231182cb8b26b31d545b137df67f605293"
+    },
+    {
+      "path": "src/lib/character-interaction/turn-end-control.ts",
+      "sha256": "27809e95ca53544a6ac02d6d479b9dde758869d0d5b2bf477e62a45aef72fd89"
+    },
+    {
+      "path": "src/lib/context-gateway/lexical-query.ts",
+      "sha256": "e944aa2e47eb1c26187e11c58d0d56f39d166a75aa842d27ff4a5b8e2ea12052"
+    },
+    {
+      "path": "src/lib/product-production/hash.ts",
+      "sha256": "317d31970c028939f5e7df6ad265ab7e3e8ebbc2e5a409bdecf1b713566b6bd8"
+    },
+    {
+      "path": "src/lib/types/chat-narrative.ts",
+      "sha256": "b4ce41920b92793035fa9aa994391bc5fb262dd6a450d44e9b575f3714fed924"
+    }
+  ],
+  "objectiveFrameKey": "/source_d536125c21b5c827c0473e16",
+  "parameterBoundary": "Only canonical policy is hashed; author audience and wire parameters enter after resource lookup.",
+  "wholeProjectAccepted": false
+}

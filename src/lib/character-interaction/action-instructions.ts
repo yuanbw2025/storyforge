@@ -10,6 +10,8 @@ import {CHAT_THREAD_FOLLOWUP_ACTION_RULE_V1} from './narrative-thread-followup'
 import {CHAT_OWN_FOLLOWUP_GOAL_RULE_V1} from './narrative-followup-goal'
 import {chatConversationEvidenceActionRuleV1} from './narrative-conversation-evidence'
 import {chatNarrativeOutcomeRulesV1} from './control-handoff-wire'
+import {CHAT_PLAYER_ACKNOWLEDGEMENT_RULES_V1, supportsChatPlayerAcknowledgementV1} from './player-acknowledgement-control'
+import {chatChoiceContinuationExpressionRuleV1, supportsChatChoiceContinuationV1} from './action-choice-continuation'
 
 export const CHAT_CONSOLIDATED_ACTION_PRODUCER_V1 = 'chat-narrative-action-v68'
 export const CHAT_REVIEWED_DISCLOSURE_ACTION_PRODUCER_V1 = 'chat-narrative-action-v69'
@@ -79,4 +81,15 @@ export function chatReviewedDisclosureActionPromptV1(view: InteractionVisibility
 export const CHAT_INQUIRY_SETTLEMENT_ACTION_PRODUCER_V1 = 'chat-narrative-action-v70'
 export function chatInquirySettlementActionPromptV1(view: InteractionVisibilityView, audience: readonly string[], wireExample: string): string {
   return chatInquirySettlementFollowupRulesV1(chatReviewedDisclosureActionPromptV1(view, audience, wireExample)) + '\n' + CHAT_INQUIRY_SETTLEMENT_ACTION_RULE_V1
+}
+
+/** Assemble project instructions before localization; historical substitutions
+ * operate on their original text, and author parameters are supplied separately. */
+export function chatRuntimeConsolidatedActionPromptV1(view: InteractionVisibilityView, audience: readonly string[], wireExample: string, producerVersion: string): string {
+  const consolidated = producerVersion === CHAT_INQUIRY_SETTLEMENT_ACTION_PRODUCER_V1 || supportsChatChoiceContinuationV1(producerVersion)
+    ? chatInquirySettlementActionPromptV1 : producerVersion === CHAT_REVIEWED_DISCLOSURE_ACTION_PRODUCER_V1
+      ? chatReviewedDisclosureActionPromptV1 : chatConsolidatedActionPromptV1
+  return consolidated(view, audience, wireExample)
+    + (supportsChatPlayerAcknowledgementV1(producerVersion) ? '\n' + CHAT_PLAYER_ACKNOWLEDGEMENT_RULES_V1.join('\n') : '')
+    + (supportsChatChoiceContinuationV1(producerVersion) ? '\n' + chatChoiceContinuationExpressionRuleV1(producerVersion) : '')
 }

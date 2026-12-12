@@ -8,6 +8,12 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('runtime instruction sources and the standalone derived wrapper retain their source-aware generator gate', () => {
+  for (const file of ['src/lib/character-interaction/action-instructions.ts', 'src/i18n/chat-runtime-objective-frames.json', 'scripts/i18n/project-chat-action-instructions.mjs']) {
+    assert.ok(plan([file], present).scripts.includes('check:i18n:chat-action-instructions'), file)
+  }
+})
+
 test('native bridge and launcher changes retain native resources and exact source binding checks', () => {
   for (const file of ['scripts/distribution/arch/storyforge.desktop', 'scripts/desktop/main.mjs', 'scripts/desktop/updater.mjs', 'android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java']) {
     const result = plan([file], present)
@@ -705,7 +711,7 @@ test('changed tests, deleted modules and schema changes have scoped checks', () 
   const checks = plan([deleted, 'src/lib/db/schema.ts', 'tests/db/schema.test.ts'], path => path !== deleted)
   assert.deepEqual(checks.units, ['tests/db/schema.test.ts', 'tests/registry/project-tables.test.ts'])
   assert.ok(checks.typeConfigs.includes('tsconfig.json'))
-  assert.deepEqual(checks.scripts, ['check:required-tables', 'check:i18n:novel-projection', 'check:i18n:builtin-projection', 'check:i18n:shared-captions'])
+  assert.deepEqual(checks.scripts, ['check:required-tables', 'check:i18n:novel-projection', 'check:i18n:builtin-projection', 'check:i18n:shared-captions', 'check:i18n:chat-action-instructions'])
   assert.equal(checks.npm, true)
 })
 

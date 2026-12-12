@@ -28,6 +28,7 @@ export function sourceArea(file) {
     || /(?:^|\/)AGENTS\.md$/.test(file) || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)) return 'engineering-evidence'
   if (/^src\/i18n\/(?:locales|domains\/[^/]+|preview|prompts|workflows)\/(?:zh-CN|en|fr|de|it|es|catalog)\.json$/.test(file)
     || file === 'src/i18n/emergency.json' || file === 'src/i18n/catalog.json' || file === 'src/i18n/shared-error-copy.json'
+    || file === 'src/i18n/chat-runtime-objective-frames.json'
     || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)
     || /^website-docs\/(?:en|fr|de|it|es)\/.+\.md$/.test(file)
     || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/(?:(?:zh-CN|en|fr|de|it|es)\/)?(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(file)

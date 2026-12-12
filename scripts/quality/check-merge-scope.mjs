@@ -170,6 +170,10 @@ export function plan(paths, exists = existsSync) {
   const sharedCaptionCopy = paths.some(path => ['src/lib/types/codex.ts', 'src/lib/types/project.ts', 'src/i18n/codex-fields.ts', 'src/i18n/codex-ui.ts', 'src/i18n/work-info.ts', 'src/i18n/work-intent.ts', 'scripts/i18n/project-shared-captions.mjs', 'scripts/i18n/project-shared-captions.test.mjs', 'scripts/i18n/shared-caption-consumers.json'].includes(path)
     || /^src\/.*\.[cm]?[jt]sx?$/.test(path) && existsSync(path) && /\b(?:BUILTIN_CATEGORIES|CODEX_DOMAIN_LABELS|CODEX_COMMON_LABELS|GENRE_OPTIONS|WORK_STATUS_LABELS)\b/.test(readFileSync(path, 'utf8')))
   if (paths.some(path => /^src\/.*\.[cm]?[jt]sx?$/.test(path))) scripts.add('check:i18n:shared-captions')
+  if (paths.some(path => /^src\/.*\.[cm]?[jt]sx?$/.test(path)
+    || ['i18n/translations.json', 'src/i18n/chat-runtime-objective-frames.json', 'scripts/i18n/project-chat-action-instructions.mjs', 'docs/roadmap/internationalization-chat-action-instructions.json'].includes(path))) {
+    scripts.add('check:i18n:chat-action-instructions')
+  }
   if (sharedCaptionCopy || paths.includes('i18n/translations.json')) {
     scripts.add('check:i18n:shared-captions')
     nodeTests.add('scripts/i18n/project-shared-captions.test.mjs')

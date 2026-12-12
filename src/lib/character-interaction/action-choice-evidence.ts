@@ -1,3 +1,4 @@
+import { matchesChatRuntimeObjectiveContextV1 } from '../../i18n/chat-runtime-objective'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -67,7 +68,7 @@ export async function readChatActionChoiceEvidenceV1(input: {scope: WorkspaceSco
   if (selected.packet.text !== formatInteractionRuntimeContextV1(profile, roleContext)
     || selected.packet.text !== expression.packet.text
     || await hashCanonicalValue(selected.manifest.sources) !== await hashCanonicalValue(expression.manifest.sources)
-    || !Array.isArray(actorMessages) || actorMessages[1]?.content !== `【目标】${snapshot.contract.objective}\n\n${selected.packet.text}`) fail(new SfProjectCopyText("/source_6dd4a3d58b3a4447bd5a580d",'选择未复用原角色输入'))
+    || !Array.isArray(actorMessages) || !matchesChatRuntimeObjectiveContextV1(actorMessages[1]?.content, snapshot.contract.objective, selected.packet.text)) fail(new SfProjectCopyText("/source_6dd4a3d58b3a4447bd5a580d",'选择未复用原角色输入'))
   const requested = oneEvent(snapshot, CHAT_ACTION_CHOICE_STEP_V1, 'model.requested')
   const responded = oneEvent(snapshot, CHAT_ACTION_CHOICE_STEP_V1, 'model.responded')
   const completed = oneEvent(snapshot, CHAT_ACTION_CHOICE_STEP_V1, 'step.succeeded')

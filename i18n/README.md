@@ -2,7 +2,7 @@
 
 `translations.json` 是集中编辑入口：`columns` 声明列名，每行依次为资源组、稳定 key、中文、英文、法文、德文、意大利文、西班牙文。完整指令保留全文；复数消息和内置模板使用结构化单元格，不拆掉其执行字段。`null` 明确表示缺译。
 
-当前总表 77,687 行、六列缺译 0，处于统一接入阶段；资源完整不代表全项目接入完成。最新实际绑定及剩余范围见[施工方案](../docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md)。故事线指令 key/原文散列清单与纯 Node 共享错误子集分别由 `storyline-copy-resources.mjs` 和 `shared-error-copy.mjs` 从总表生成；两项均纳入 `check:i18n`，不构成新的译文维护入口。
+当前总表 78,051 行、六列缺译 0，处于统一接入阶段；资源完整不代表全项目接入完成。最新实际绑定及剩余范围见[施工方案](../docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md)。故事线指令 key/原文散列清单与纯 Node 共享错误子集分别由 `storyline-copy-resources.mjs` 和 `shared-error-copy.mjs` 从总表生成；两项均纳入 `check:i18n`，不构成新的译文维护入口。
 
 目前总表收录已提取的核心、领域、预览、应急、内置模板、工作流和静态短片语言资源，并收录漫剧示例执行包的完整正文和客户端原生提示。尚未迁移的硬编码、其他示例正文和帮助内容继续纳入同一张表；表格存在不代表整个项目已经完成。
 
@@ -169,3 +169,6 @@ AI 小镇会谈与导演入口在首次异步读取前捕获语言，并传给�
 `--reconcile-documents` 同时核对历史页的五个外文提示入口。只有现行帮助站政策指定的历史原件可标为 `retained-historical-original`，当前正文不能用该角色豁免；原件与外文说明摘要改变后原结论失效。
 
 世界规则原定义通过 `node scripts/i18n/project-world-rule-sources.mjs --write` 和 `node scripts/i18n/project-world-rule-sources.mjs --check` 对照同表已有六语言资源；常规生成与 canonical 检查已纳入。已核对的原始位置可用 `project-canonical-source-bindings.mjs --reconcile-index` 刷新精确角色：先验证原清单总数、当前源码/读取器与资源，只更新已证明位置，不清除未完成来源或开放全项目。它不是第二张译文表。
+
+
+当前聊天整合表达的固定段落，由 `project-chat-action-instructions.mjs` 从原指令与本表生成 key/散列映射；目标包装的六列同时生成 `src/i18n/chat-runtime-objective-frames.json`，用于保留请求的准确原文校验。两份派生物均不单独维护译文。修改后先运行该脚本 `--write`，再运行原资源投影；`check:i18n:chat-action-instructions` 核对全部已登记版本、六列、参数及源依赖。选择、草稿附加与审查等剩余入口继续按全项目施工清单接入，不能把本批当作整个聊天完成。

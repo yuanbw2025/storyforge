@@ -13,6 +13,11 @@ const sha = value => createHash('sha256').update(value).digest('hex')
 /** @param {string} text */
 const literals = text => codeLiterals('component.tsx', text, ts)
 
+test('only the generated runtime objective catalog is a validated resource', () => {
+  assert.equal(sourceArea('src/i18n/chat-runtime-objective-frames.json'), 'validated-language-resource')
+  assert.equal(sourceArea('src/i18n/chat-runtime-objective-frames-copy.json'), 'product-source')
+})
+
 for (const [name, source] of [
   ['direct Chinese copy', 'const label = "保存"'],
   ['escaped Chinese copy', 'const label = "\\u4fdd\\u5b58"'],

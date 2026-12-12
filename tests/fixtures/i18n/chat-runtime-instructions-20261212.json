@@ -1,0 +1,157 @@
+{
+  "schema": "storyforge.i18n.chat-runtime-expression.v1",
+  "baseCommit": "168f18b713a5e58b099638cd56b692aa732d7f5e",
+  "status": "current-consolidated-expression-instructions-connected;other-runtime-stages-and-whole-project-pending",
+  "scope": {
+    "product": "Character interaction and shared governed runtime, product engineering",
+    "versions": [
+      "chat-narrative-action-v68",
+      "chat-narrative-action-v69",
+      "chat-narrative-action-v70",
+      "chat-narrative-action-v71",
+      "chat-narrative-action-v72"
+    ],
+    "entry": "generateInteractionRuntimeCandidateV1 -> captured global locale -> prompt -> canonical policy assembly -> native resource read -> original action-choice/expression/review Harness",
+    "instructionParagraphs": 64,
+    "actualResourceKeys": 67,
+    "translationMaintenance": "i18n/translations.json only; hash/key map and six wrapper frames are derived artifacts",
+    "authorParameters": "Audience values, objective, Gateway context and response content passed unchanged after project resource lookup",
+    "historicalContract": "Canonical substitutions run before localization. Original three policy factory bodies unchanged. Saved original request bytes are consumed directly; existing version IDs, schema, budgets, permissions and adoption contracts retained.",
+    "data": "No Work language setting, input-language detection, author data rewriting, schema, migration, field/context/table registry or automatic adoption added."
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "aec32d619979b4507696f8f63851c179cf8e5bc59324ba6f8cd24c1de61c0405",
+    "rows": 78051,
+    "cells": 468306,
+    "missingCells": 0,
+    "oldRowsPreserved": 78046,
+    "oldCellsPreserved": 468276,
+    "newCompleteVariants": 5
+  },
+  "resources": {
+    "runtimeColumns": {
+      "keys": 67,
+      "paragraphs": 64,
+      "cells": 402,
+      "locales": [
+        "zh-CN",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es"
+      ],
+      "missing": 0,
+      "differences": 0,
+      "foreignFixedHan": 0,
+      "oldRowsPreserved": 78046,
+      "oldMasterCellsPreserved": 468276,
+      "masterRows": 78051,
+      "masterCells": 468306,
+      "masterSha256": "aec32d619979b4507696f8f63851c179cf8e5bc59324ba6f8cd24c1de61c0405",
+      "changedRuntimeFiles": 24,
+      "retainedRuntimeCells": 81690,
+      "newRuntimeCells": 30,
+      "host": "app"
+    },
+    "bothHostPreservation": {
+      "hosts": [
+        "app",
+        "player"
+      ],
+      "changedFiles": 48,
+      "retainedCells": 126870,
+      "addedCells": 60,
+      "changedOldCells": 0
+    },
+    "appKeys": 54784,
+    "playerKeys": 30179,
+    "hostCells": 509778,
+    "nativeCells": 1044
+  },
+  "translation": {
+    "registeredOfflineEntry": "scripts/i18n/run-configured-source-translation.mjs",
+    "providerProfile": "agnes-primary",
+    "serialCalls": 6,
+    "plannedMaximumCalls": 8,
+    "automaticRetries": 0,
+    "newForeignCells": 25,
+    "priorCompletedCellsResent": 0,
+    "completeResponsesRetained": true,
+    "review": "Control and field-path corrections applied to complete responses. Two derived rule families reuse complete existing native translations with only the exact observation/inquiry clause updated. German agreement wording corrected. All 25 new foreign cells pass control, parameter and fixed-Han checks.",
+    "newVariants": "Five complete paragraphs created by original canonical string substitutions, not five new business rules."
+  },
+  "sourceCoverage": {
+    "scope": "Eight exact source files plus unchanged native content proofs repinned for the append-only master change; no whole-repository rescan",
+    "summary": {
+      "collectedSourceRows": 62917,
+      "coveredSourceRows": 50437,
+      "unresolvedSourceRows": 12480,
+      "retainedUnusedTranslationRows": 745,
+      "sourceOccurrences": 80932,
+      "boundOccurrences": 63079,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16588,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "nativeProofPreservation": {
+    "manifests": [
+      "docs/roadmap/internationalization-novel-prompt-manifest.json",
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json",
+      "docs/roadmap/internationalization-world-rule-source-manifest.json"
+    ],
+    "onlyAppendOnlyMasterHashChanged": true,
+    "nativeBodiesAndControlsChanged": false,
+    "oldRuntimeConsumerEvidenceRevalidated": true
+  },
+  "verification": {
+    "vitestUniqueCases": 6,
+    "newCases": 4,
+    "existingFrozenInquiryCases": 2,
+    "result": "passed",
+    "actualRuntime": "One English injected expression through the real governed entry; exact request saved, no automatic state adoption. After switching to French, retained choice proof remains exact and explicit adoption succeeds with the original authored text. Work/World rows remain unchanged.",
+    "negativeScope": "Exact six compiled project frames only; changed objectives, altered Gateway context and unknown wrappers rejected. This does not classify or restrict author input language.",
+    "resourceOnlyRecheck": "Two existing native/resource cases rechecked after final generated JSON extraction and translation review; no repeated business/model run per language.",
+    "sourceGateContracts": 20,
+    "mergeScopeContracts": 180,
+    "typescript": "Application plus new test: zero diagnostics. Final target plus actual transitive imports with app ambient declarations: zero diagnostics.",
+    "lint": "Eight source/test files and five tooling/test files pass zero-warning lint; changed files rechecked as needed.",
+    "projectAndHostProjections": "Final dedicated generator and App/player resource projection checks have no differences.",
+    "realProductionModelCalls": 0,
+    "foregroundBrowserWindows": 0,
+    "originalFactoryBodies": "Three original factory declarations remain byte-identical to the base commit"
+  },
+  "remaining": {
+    "currentChat": "Action selector, appended choice-proposal instructions, independent review and other historical/non-consolidated producer instructions remain in the open project inventory. This batch proves the consolidated expression system, two schema examples, objective/context wrapper and retained-request compatibility only.",
+    "wholeProject": "Remaining source roles, language-sensitive rules, media and final complete-product acceptance must all close before ready:true."
+  },
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false,
+  "cleanup": {
+    "contentBytesFreed": 64830105,
+    "allocatedBytesFreed": 64831488,
+    "removed": [
+      {
+        "name": "base-master.json",
+        "bytes": 64486723,
+        "allocatedBytes": 64487424,
+        "reason": "Redundant master backup verified against the existing Git object, or compiled prototype reproducible from source; no process using it."
+      },
+      {
+        "name": "canonical.mjs",
+        "bytes": 343382,
+        "allocatedBytes": 344064,
+        "reason": "Redundant master backup verified against the existing Git object, or compiled prototype reproducible from source; no process using it."
+      }
+    ],
+    "retained": []
+  }
+}

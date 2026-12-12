@@ -1,3 +1,4 @@
+import { matchesChatRuntimeObjectiveContextV1 } from '../../i18n/chat-runtime-objective'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -54,7 +55,7 @@ export async function chooseRuntimeChatActionV1(input: {
   const versions = chatActionContextVersionsV1(binding.promptVersion)
   const roleContext = buildInteractionContextWindow(state, input.participantKey, {retrievalVersion: versions.retrievalVersion})
   if (input.assembled.included.join(',') !== 'interactionRuntime' || formatInteractionRuntimeContextV1(profile, roleContext) !== input.assembled.text
-    || input.actorMessages[1]?.content !== `【目标】${snapshot.contract.objective}\n\n${input.assembled.text}`) fail(new SfProjectCopyText("/source_a8ad196cc885aede0fae64d3",'选择输入不是原Gateway交付的角色视角'))
+    || !matchesChatRuntimeObjectiveContextV1(input.actorMessages[1]?.content, snapshot.contract.objective, input.assembled.text)) fail(new SfProjectCopyText("/source_a8ad196cc885aede0fae64d3",'选择输入不是原Gateway交付的角色视角'))
   const manifest = await createContextManifestFromAssemblyV1({runId: snapshot.run.id, stepId, attempt: 1,
     projectId: input.scope.projectId, worldGroupId: snapshot.run.worldGroupId ?? null, declaredSourceKeys: ['interactionRuntime'],
     assembled: input.assembled, readerVersion: versions.readerVersion})

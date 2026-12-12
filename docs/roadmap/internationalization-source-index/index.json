@@ -8,15 +8,15 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26645,
+    "files": 26649,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2705,
-    "occurrences": 80868,
+    "projectFilesWithOccurrences": 2706,
+    "occurrences": 80932,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 16592,
-    "boundTableLookupOccurrences": 51191,
+    "bindingReviewOccurrences": 16588,
+    "boundTableLookupOccurrences": 51259,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2133,
     "boundCanonicalPresentationOccurrences": 4046,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 95935,
+    "retainedCodeTokens": 96070,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "f703fcf3b330bb669d9d680fd00d84a8bbd13bf694e241402aa6bb40c0a42fb2",
+      "manifestHash": "61794b7d8c93c912d6c6b8c8b6f987a813bde8039307ad13ff2bebf17b9600a1",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "8274c2fa2b8d77ed5d32ff4d60f2edc87c3a46b61abbe60fd292bd798f88dcca",
+      "manifestHash": "eecb1afd7491163cb0b0dd252c0caee2b852b1f77b61722b945210d6536a1184",
       "generatorHash": "58e31e798db0559d87fe94fbb104dd54239f97d3b9ac0b27e990a0f42fb73db3",
       "locales": [
         "zh-CN",
@@ -606,7 +606,7 @@
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "2132941ea197075171b449b853ba9a99f9db79359a54484423d05da276506744",
+        "manifestHash": "2c068fe4f70d3f1331e64ef7a3913ab9b44edd752c5c3e7a4672b38b3395bf34",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -1031,43 +1031,133 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "12c55e62c81a11de5f4387607782a4379cbf1c4f",
+    "baseCommit": "168f18b713a5e58b099638cd56b692aa732d7f5e",
     "files": [
       {
-        "path": "src/lib/home/search.ts",
+        "path": "src/lib/character-interaction/harness.ts",
         "before": {
-          "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13",
-          "occurrences": 4,
-          "pending": 2,
-          "bound": 2
+          "sha256": "58e0f3c9d77f24316d483ca6077bc0869063bcdb8f1c94fbbefbb7dd4f30a071",
+          "occurrences": 119,
+          "pending": 25,
+          "bound": 94
         },
         "after": {
-          "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13",
-          "occurrences": 2,
-          "pending": 0,
-          "bound": 2
+          "sha256": "58e0f3c9d77f24316d483ca6077bc0869063bcdb8f1c94fbbefbb7dd4f30a071",
+          "occurrences": 119,
+          "pending": 25,
+          "bound": 94
         }
       },
       {
-        "path": "src/components/home/HomeTools.tsx",
+        "path": "src/lib/character-interaction/action-instructions.ts",
         "before": {
-          "sha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
-          "occurrences": 90,
-          "pending": 6,
-          "bound": 84
+          "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06",
+          "occurrences": 39,
+          "pending": 39,
+          "bound": 0
         },
         "after": {
-          "sha256": "ccca35f256636520a0397e0accc78d53060027d3283d617a239879d4661e8585",
-          "occurrences": 85,
+          "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06",
+          "occurrences": 39,
+          "pending": 39,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/lib/character-interaction/action-choice-harness.ts",
+        "before": {
+          "sha256": "f8c7b059a9dc6180f60c8e03f00b7c426a50ba5c0faec2e468e7b288f2ab5773",
+          "occurrences": 21,
+          "pending": 0,
+          "bound": 21
+        },
+        "after": {
+          "sha256": "f8c7b059a9dc6180f60c8e03f00b7c426a50ba5c0faec2e468e7b288f2ab5773",
+          "occurrences": 21,
+          "pending": 0,
+          "bound": 21
+        }
+      },
+      {
+        "path": "src/lib/character-interaction/action-choice-evidence.ts",
+        "before": {
+          "sha256": "f70b1b6b6c3652f63fd83e648322b26e5ccfeb3e8c5202d055fc7d6b58e0951c",
+          "occurrences": 21,
+          "pending": 0,
+          "bound": 21
+        },
+        "after": {
+          "sha256": "f70b1b6b6c3652f63fd83e648322b26e5ccfeb3e8c5202d055fc7d6b58e0951c",
+          "occurrences": 21,
+          "pending": 0,
+          "bound": 21
+        }
+      },
+      {
+        "path": "src/i18n/chat-action-instructions.ts",
+        "before": {
+          "sha256": "017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/chat-action-instructions.generated.ts",
+        "before": {
+          "sha256": "2a96084295eb6db209e427a509c7a53542b10b1236a891204dad970dbe2d1ad0",
+          "occurrences": 65,
           "pending": 1,
-          "bound": 84
+          "bound": 64
+        },
+        "after": {
+          "sha256": "759fcef8ecdd70fbb63d70c6959fcf1c3fc3a33b3fc38c720219e8a347fcf7c9",
+          "occurrences": 64,
+          "pending": 0,
+          "bound": 64
+        }
+      },
+      {
+        "path": "src/i18n/chat-runtime-objective.ts",
+        "before": {
+          "sha256": "05d9dae00e1082fbe10cc4d6345d420926ef1c9a91ea4427a885100c7ea94123",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "05d9dae00e1082fbe10cc4d6345d420926ef1c9a91ea4427a885100c7ea94123",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/i18n/chat-runtime-objective-frames.json",
+        "before": {
+          "sha256": null,
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "6435ac4a8d6c8339ea8dc5868b77406b842e4d5011e68f4b6fdac2ff4c449852",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
         }
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Only current direct-reader source increments; all previous native proof manifests, source/runtime and consumer hashes revalidated unchanged",
+    "reason": "Only current direct-reader source increments; native manifests revalidated with only the append-only master hash repinned; all original runtime/source and consumer bytes unchanged",
     "checkedWitnesses": 254,
     "uniquePaths": 169,
     "wholeProjectAccepted": false

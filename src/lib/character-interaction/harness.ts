@@ -1,8 +1,12 @@
+import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { chatRuntimeActionInstructionTextV1 } from '../../i18n/chat-action-instructions'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
-import {CHAT_PLAYER_ACKNOWLEDGEMENT_PRODUCER_V1, CHAT_PLAYER_ACKNOWLEDGEMENT_RULES_V1, supportsChatPlayerAcknowledgementV1} from './player-acknowledgement-control'
-import {CHAT_INQUIRY_SETTLEMENT_ACTION_PRODUCER_V1, chatInquirySettlementActionPromptV1, CHAT_CONSOLIDATED_ACTION_PRODUCER_V1, CHAT_REVIEWED_DISCLOSURE_ACTION_PRODUCER_V1, chatConsolidatedActionPromptV1, chatReviewedDisclosureActionPromptV1} from './action-instructions'
+import {CHAT_PLAYER_ACKNOWLEDGEMENT_PRODUCER_V1} from './player-acknowledgement-control'
+import {CHAT_INQUIRY_SETTLEMENT_ACTION_PRODUCER_V1, CHAT_CONSOLIDATED_ACTION_PRODUCER_V1, CHAT_REVIEWED_DISCLOSURE_ACTION_PRODUCER_V1} from './action-instructions'
 import {chatSituationDevelopmentGenerationRulesV1} from './situation-development'
 import {chatActionRequestOptionsV1, boundedChatOutputTokensV1, chatActionOutputRulesV1} from './action-output-contract'
 import {assertChatControlHandoffBindingsV1, chatNarrativeOutcomeRulesV1, parseChatNarrativeOutcomeWireV1, supportsChatControlHandoffV1} from './control-handoff-wire'
@@ -13,7 +17,7 @@ import {chooseRuntimeChatActionV1, ChatActionChoiceHostInterruptionV1} from './a
 import {assertChatActionChoiceInputBudgetV1} from './action-choice-input-budget'
 import {readChatActionChoiceEvidenceV1, readChatActionChoiceExpressionV1} from './action-choice-evidence'
 import {appendChatActionChoiceProposalV1, chatNeedsActionChoiceV1, CHAT_ACTION_CHOICE_STEP_V1, CHAT_ACTION_CHOICE_INPUT_TOKENS_V1, CHAT_ACTION_CHOICE_OUTPUT_TOKENS_V1, type ChatActionChoiceV1} from './action-choice-contract'
-import {CHAT_CHOICE_CONTINUATION_PRODUCER_V1, chatChoiceContinuationExpressionRuleV1, supportsChatChoiceContinuationV1, chatChoiceWaitsSilentlyV1, assertChatChoiceExpressionV1} from './action-choice-continuation'
+import {CHAT_CHOICE_CONTINUATION_PRODUCER_V1, chatChoiceWaitsSilentlyV1, assertChatChoiceExpressionV1} from './action-choice-continuation'
 import {supportsChatActionWireV1, resolveChatActionWireAudienceV1, compileChatActionWireV1, chatActionWireExampleV1} from './action-wire'
 import {chatSettledProgressRulesV1} from './narrative-replanning'
 import {supportsChatPlayerDecisionPromptV1} from './player-decision-prompt'
@@ -348,13 +352,13 @@ function parseModelDraft(input: {
   }
 }
 
-function schemaInstruction(skillId: InteractionRuntimeSkillIdV1, promiseRequest = false, existingGoalPause = false, sceneTransition = false): string {
-  if (skillId === 'character.chat-narrative-options') return `{"options":[${schemaInstruction('character.chat-narrative-action', promiseRequest, existingGoalPause, sceneTransition)},${schemaInstruction('character.chat-narrative-action', promiseRequest, existingGoalPause, sceneTransition)}]}`
+function schemaInstruction(skillId: InteractionRuntimeSkillIdV1, promiseRequest = false, existingGoalPause = false, sceneTransition = false, locale?: LangCode): string {
+  if (skillId === 'character.chat-narrative-options') return `{"options":[${schemaInstruction('character.chat-narrative-action', promiseRequest, existingGoalPause, sceneTransition, locale)},${schemaInstruction('character.chat-narrative-action', promiseRequest, existingGoalPause, sceneTransition, locale)}]}`
   if (skillId === 'character.chat-situation-construction') {
-    return '{"kind":"chat-situation","title":"当前局面","location":"保留当前地点","timeLabel":"保留当前时间","newFacts":[{"factKey":"新标识","kind":"observation","text":"新背景事实","audienceKeys":["player","知情角色"],"evidenceFactKeys":["已有事实"],"seedExcerpt":"实际情境请求或角色 direction 中的逐字摘录"}],"newGoals":[{"goalKey":"新标识","actorKey":"在场角色","desire":"个人目的","concern":"顾虑","boundary":"不替玩家决定","evidenceFactKeys":["新旧可知事实"]}],"newThreads":[{"threadKey":"新标识","title":"问题","question":"尚未决定的问题","audienceKeys":["player","知情角色"],"participantKeys":["在场角色"],"evidenceFactKeys":["新旧可知事实"],"closureSignals":["何时可搁置或收束"]}],"possibilities":[{"actorKey":"在场角色","text":"未发生的打算，可改变","evidenceFactKeys":["新旧可知事实"]}]}'
+    return formatProjectCopyText(locale, "/source_f97e74f24b0cffa2f7ccd506", '{"kind":"chat-situation","title":"当前局面","location":"保留当前地点","timeLabel":"保留当前时间","newFacts":[{"factKey":"新标识","kind":"observation","text":"新背景事实","audienceKeys":["player","知情角色"],"evidenceFactKeys":["已有事实"],"seedExcerpt":"实际情境请求或角色 direction 中的逐字摘录"}],"newGoals":[{"goalKey":"新标识","actorKey":"在场角色","desire":"个人目的","concern":"顾虑","boundary":"不替玩家决定","evidenceFactKeys":["新旧可知事实"]}],"newThreads":[{"threadKey":"新标识","title":"问题","question":"尚未决定的问题","audienceKeys":["player","知情角色"],"participantKeys":["在场角色"],"evidenceFactKeys":["新旧可知事实"],"closureSignals":["何时可搁置或收束"]}],"possibilities":[{"actorKey":"在场角色","text":"未发生的打算，可改变","evidenceFactKeys":["新旧可知事实"]}]}')
   }
   if (skillId === 'character.chat-narrative-action' || skillId === CHAT_ACTION_REVISION_SKILL) {
-    return '{"kind":"speak|attempt|complete|pause","text":"实际角色表达与自身行动","goalKey":"自身未完成目标标识","evidenceFactKeys":["可知事实标识"],"audienceKeys":["player","当前角色"],"waitingForPlayer":true,"newFacts":[],"disclosures":[],"threadUpdates":[],"goalStatus":null,"goalUpdates":[],"commitmentEffects":[],"relationshipUpdates":[],"nextPossibilities":null,"beliefUpdates":[],"situationRequest":null,"followupGoal":null,"threadFollowupGoal":null,"resumeGoal":null}'.replace('"resumeGoal":null}', promiseRequest ? '"resumeGoal":null,"promiseRequest":null}' : '"resumeGoal":null}').replace(/}$/, existingGoalPause ? ',"pauseGoal":null}' : '}').replace(/}$/, sceneTransition ? ',"sceneTransition":null}' : '}')
+    return formatProjectCopyText(locale, "/source_601f6729314cc24257dfbd19", '{"kind":"speak|attempt|complete|pause","text":"实际角色表达与自身行动","goalKey":"自身未完成目标标识","evidenceFactKeys":["可知事实标识"],"audienceKeys":["player","当前角色"],"waitingForPlayer":true,"newFacts":[],"disclosures":[],"threadUpdates":[],"goalStatus":null,"goalUpdates":[],"commitmentEffects":[],"relationshipUpdates":[],"nextPossibilities":null,"beliefUpdates":[],"situationRequest":null,"followupGoal":null,"threadFollowupGoal":null,"resumeGoal":null}').replace('"resumeGoal":null}', promiseRequest ? '"resumeGoal":null,"promiseRequest":null}' : '"resumeGoal":null}').replace(/}$/, existingGoalPause ? ',"pauseGoal":null}' : '}').replace(/}$/, sceneTransition ? ',"sceneTransition":null}' : '}')
   }
   if (skillId === 'character.interaction-reply' || skillId === 'character.ai-town-reply') {
     return '{"kind":"character-reply","text":"...","replyToSequence":1,"audienceKeys":null,"budgetCost":0,"disclosures":[]}'
@@ -366,6 +370,7 @@ function schemaInstruction(skillId: InteractionRuntimeSkillIdV1, promiseRequest 
 }
 
 function prompt(input: {
+  locale: LangCode
   objective: string
   skillId: InteractionRuntimeSkillIdV1
   context: string
@@ -374,12 +379,9 @@ function prompt(input: {
   audience?: readonly string[]
 }): ChatMessage[] {
   if (input.skillId === 'character.chat-narrative-action' && [CHAT_CONSOLIDATED_ACTION_PRODUCER_V1, CHAT_REVIEWED_DISCLOSURE_ACTION_PRODUCER_V1, CHAT_INQUIRY_SETTLEMENT_ACTION_PRODUCER_V1, CHAT_CHOICE_CONTINUATION_PRODUCER_V1, CHAT_PLAYER_ACKNOWLEDGEMENT_PRODUCER_V1].includes(input.producerVersion ?? '')) {
-    const consolidated = input.producerVersion === CHAT_INQUIRY_SETTLEMENT_ACTION_PRODUCER_V1 || supportsChatChoiceContinuationV1(input.producerVersion) ? chatInquirySettlementActionPromptV1 : input.producerVersion === CHAT_REVIEWED_DISCLOSURE_ACTION_PRODUCER_V1 ? chatReviewedDisclosureActionPromptV1 : chatConsolidatedActionPromptV1
-    return [{role: 'system', content: consolidated(input.roleContext!, input.audience ?? [],
-      chatActionWireExampleV1(schemaInstruction(input.skillId, true, true, true), input.producerVersion))
-      + (supportsChatPlayerAcknowledgementV1(input.producerVersion) ? '\n' + CHAT_PLAYER_ACKNOWLEDGEMENT_RULES_V1.join('\n') : '')
-      + (supportsChatChoiceContinuationV1(input.producerVersion) ? '\n' + chatChoiceContinuationExpressionRuleV1(input.producerVersion) : '')},
-    {role: 'user', content: `【目标】${input.objective}\n\n${input.context}`} ]
+    return [{role: 'system', content: chatRuntimeActionInstructionTextV1(input.locale, input.roleContext!, input.audience ?? [],
+      chatActionWireExampleV1(schemaInstruction(input.skillId, true, true, true, input.locale === 'zh-CN' ? undefined : input.locale), input.producerVersion), input.producerVersion!)},
+    {role: 'user', content: formatProjectCopyText(input.locale === 'zh-CN' ? undefined : input.locale, "/source_d536125c21b5c827c0473e16", `【目标】${input.objective}\n\n${input.context}`, {p0: input.objective, p1: input.context})} ]
   }
   const sceneTransition = supportsChatSceneTransitionPromptV1(input.producerVersion)
   const existingGoalPause = supportsChatExistingGoalPausePromptV1(input.producerVersion)
@@ -421,7 +423,7 @@ function prompt(input: {
       ] : []),
       ...([CHAT_ACTION_REVISION_SKILL, 'character.chat-narrative-action', 'character.chat-narrative-options'].includes(input.skillId) ? chatActionPromptRulesV1(input.roleContext!, {producerVersion: input.producerVersion, preserveExpression: input.skillId === CHAT_ACTION_REVISION_SKILL, playerPause: true, conversationEvidence: true, commitmentSemanticsV2, promiseRequest, existingGoalPause, sceneTransition, playerDecision: supportsChatPlayerDecisionPromptV1(input.producerVersion), actionKind: supportsChatActionKindPromptV1(input.producerVersion), replanning: supportsChatReplanningPromptV1(input.producerVersion)}) : []),
       ...chatSettledProgressRulesV1(input.producerVersion, !!input.roleContext?.chatNarrative?.pendingEdit),
-      `严格输出 JSON：${chatActionWireExampleV1(schemaInstruction(input.skillId, promiseRequest, existingGoalPause, sceneTransition), input.producerVersion)}`,
+      `严格输出 JSON：${chatActionWireExampleV1(schemaInstruction(input.skillId, promiseRequest, existingGoalPause, sceneTransition, input.locale === 'zh-CN' ? undefined : input.locale), input.producerVersion)}`,
       ...(input.skillId === 'character.chat-situation-construction' ? chatInquiryGenerationRulesV1(input.producerVersion) : []),
       ...(commitmentSemanticsV2 ? [CHAT_COMMITMENT_OUTPUT_CHECK_V2 + (existingGoalPause ? CHAT_EXISTING_GOAL_PAUSE_COMMITMENT_RULE_V1 : '')] : []),
       ...chatActionOutputRulesV1(input.producerVersion, input.audience),
@@ -429,7 +431,7 @@ function prompt(input: {
     ].join('\n'),
   }, {
     role: 'user',
-    content: `【目标】${input.objective}\n\n${input.context}`,
+    content: formatProjectCopyText(input.locale === 'zh-CN' ? undefined : input.locale, "/source_d536125c21b5c827c0473e16", `【目标】${input.objective}\n\n${input.context}`, {p0: input.objective, p1: input.context}),
   }]
 }
 
@@ -721,6 +723,7 @@ export async function resumeChatNarrativeActionV1(input: Pick<InteractionRuntime
 }
 
 async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInputV1): Promise<{ snapshot: AgentRunSnapshotV1; candidate: InteractionRuntimeCandidateV1 }> {
+  const instructionLocale = getLang()
   const participantKey = stringValue(input.participantKey, 'participantKey', 160)
   if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
   const objective = stringValue(input.objective, 'objective', 4_000)
@@ -838,7 +841,7 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
     }
     const audience = supportsChatActionWireV1(executionBinding.promptVersion)
       ? resolveChatActionWireAudienceV1(initialState.interaction!, participantKey, revision?.action.audienceKeys) : undefined
-    let messages = prompt({ objective, skillId: input.skillId, context: assembled.text, roleContext, producerVersion: executionBinding.promptVersion, audience })
+    let messages = prompt({ locale: instructionLocale, objective, skillId: input.skillId, context: assembled.text, roleContext, producerVersion: executionBinding.promptVersion, audience })
     let choice: ChatActionChoiceV1 | undefined
     if (actionChoice) {
       const chosen = await chooseRuntimeChatActionV1({scope: input.scope, snapshot, participantKey, assembled, actorMessages: messages,
