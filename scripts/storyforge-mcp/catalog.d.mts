@@ -1168,6 +1168,7 @@ export interface McpToolArguments {
   storyforge_world_source_list: { afterReceiptId?: number }
   storyforge_world_source_export: RequestKey & { declarationHash: string }
   storyforge_operation_get: { operationId: string }
+  storyforge_operation_find: { toolName: string; originalRequestKey: string }
   storyforge_operation_cancel: { operationId: string }
   storyforge_attachment_read: { attachmentId: string; offset: number; length: number }
   storyforge_attachment_release: { attachmentId: string }

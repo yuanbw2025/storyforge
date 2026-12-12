@@ -984,9 +984,12 @@ export class McpApplication {
         else assertMcpAuthorization(this.auth)
         return result
       }
-      const command = parseMcpTool(this.auth.capability, name, args, this.auth.product)
-      if (!command.ok) return { state: command.state, message: command.message }
-      const managesOperation = name === 'storyforge_operation_get' || name === 'storyforge_operation_cancel'
+      const parsed = parseMcpTool(this.auth.capability, name, args, this.auth.product)
+      if (!parsed.ok) return { state: parsed.state, message: parsed.message }
+      const command = parsed.name === 'storyforge_operation_find'
+        ? { ok: true, name: 'storyforge_operation_get', args: { operationId: await this.findOperationIdByRequest(parsed.args) } } as const
+        : parsed
+      const managesOperation = command.name === 'storyforge_operation_get' || command.name === 'storyforge_operation_cancel'
       if (this.auth.capability === 'device-community-works' && managesOperation) {
         const { assertMcpCommunityDeviceAccount } = await import('./community-works')
         await assertMcpCommunityDeviceAccount(this.auth)
@@ -2132,6 +2135,23 @@ export class McpApplication {
       if (native) return { state: 'committed', operationId: id, result: native }
     }
     throw mcpUnavailable()
+  }
+
+  private async findOperationIdByRequest({ toolName, originalRequestKey }: McpToolArguments['storyforge_operation_find']) {
+    const isWorkshop = isMcpWorkshopToolName(toolName)
+    const workshopCopy = 'storyforge_extension_workflow_copy'
+    if (isWorkshop) {
+      if (!allowsMcpWorkshopTools(this.auth.capability, this.auth.product)) throw mcpUnavailable()
+    } else if (toolName === workshopCopy || !this.receiptActionDefinition(toolName)) {
+      throw mcpUnavailable()
+    }
+
+    const name = isWorkshop ? workshopCopy : toolName
+    const row = await readMcpReceiptByRequest(this.auth.scopeKey, name, originalRequestKey)
+    if (!row || (isWorkshop && row.inputHash !== await hashCanonicalValue({ requestKey: originalRequestKey, toolName }))) {
+      throw mcpUnavailable()
+    }
+    return row.id
   }
 
   private async findOperation(id: string) {

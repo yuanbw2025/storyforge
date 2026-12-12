@@ -191,6 +191,8 @@ For **Copilot Global** in VS Code, use **Copy Copilot Global config** and merge 
 
 Keep the authorizing window open. The copied local credential expires after one hour. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.
 
+If a response is lost before you receive an operation ID, call `storyforge_operation_find` with the full original `toolName` and its request key as `originalRequestKey`. This looks up the existing operation under the same authorization. After a Workshop upgrade, use the old tool name to find its receipt.
+
 In character-driven planning, clients can list the current Work's plans and revisions, request the original plan, edit character arcs, or copy a new version. Clients can also request generation and separately ask to read the original model reply, revise the candidate or adopt it. When adding an adopted plan to the outline, review the selected volumes in StoryForge. The client can use the original operation ID to read back the volumes and chapters that were saved.
 
 Character-change analysis uses the app's three revision options. StoryForge protects existing written chapters. The author can select changes to unwritten outlines from one option. If the update is interrupted, the client can retrieve the current candidate revision and reconfirm the saved choices.

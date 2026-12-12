@@ -63,7 +63,7 @@ function recordMcpAction(client: Client, tool: string, state: string, operationI
     return
   }
   // Reports contain only per-test ordinals, never request arguments or native IDs.
-  const isFollowUp = tool === 'storyforge_operation_get' || tool === 'storyforge_operation_cancel'
+  const isFollowUp = tool === 'storyforge_operation_get' || tool === 'storyforge_operation_find' || tool === 'storyforge_operation_cancel'
   let operation = coverage.operations.get(operationId)
   if (!operation && !isFollowUp) {
     operation = { ordinal: coverage.operations.size + 1, tool }
@@ -486,6 +486,7 @@ test('MCP keeps library, creation and import grants separate from an empty works
     } finally { await client.close() }
   }
   const create = { requestKey: 'empty-workspace-scoped-creation', product: 'short-novel', title: '白色船帆' }
+  const createLookup = { toolName: 'storyforge_workspace_create', originalRequestKey: create.requestKey }
   const importArgs = { requestKey: 'empty-workspace-scoped-import' }
   await verifyGrant('library', async client => {
     expect(await invoke(client, 'library_list')).toMatchObject({ state: 'available', result: { total: 0, items: [] } })
@@ -501,13 +502,16 @@ test('MCP keeps library, creation and import grants separate from an empty works
   const created = await verifyGrant('project-create', async client => {
     expect((await invoke(client, 'library_list')).state).toBe('not_available')
     expect((await invoke(client, 'project_import_backup', importArgs)).state).toBe('not_available')
+    expect((await invoke(client, 'operation_find', createLookup)).state).toBe('not_available')
     const request = await invoke(client, 'workspace_create', create)
     expect(request.state).toBe('awaiting_author')
+    expect(await invoke(client, 'operation_find', createLookup)).toEqual(request)
     expect(await countProjects()).toBe(0)
     await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
     const committed = await waitForOperation(client, request.operationId!, 'committed')
     const workspace = committed.result?.workspace as { workspaceUid: string; projectId: number; work: { id: number; title: string } }
     expect(workspace.work.title).toBe(create.title)
+    expect(await invoke(client, 'operation_find', createLookup)).toEqual(committed)
     return { operationId: request.operationId!, workspace }
   })
   const unknown = { operationId: 'op_' + '00000000-0000-4000-8000-000000000000' }
@@ -515,6 +519,7 @@ test('MCP keeps library, creation and import grants separate from an empty works
     expect((await invoke(client, 'workspace_create', create)).state).toBe('not_available')
     expect(await invoke(client, 'operation_get', { operationId: created.operationId }))
       .toEqual(await invoke(client, 'operation_get', unknown))
+    expect((await invoke(client, 'operation_find', createLookup)).state).toBe('not_available')
     const request = await invoke(client, 'project_import_backup', importArgs)
     expect(request.state).toBe('awaiting_author')
     expect((await invoke(client, 'operation_cancel', { operationId: request.operationId })).state).toBe('cancelled')
@@ -530,6 +535,7 @@ test('MCP keeps library, creation and import grants separate from an empty works
   await test.info().attach('global-project-grant-scope', { contentType: 'application/json', body: JSON.stringify({
     grantToolCounts, emptyLibraryReadable: true, nativeShortNovelCreatedAfterApproval: true,
     creationReceiptInvisibleToOtherGrants: true, cancelledImportCreatedNoProject: true, revocationVerified: true,
+    requestKeyLookup: { availableAfterRequest: true, exactAfterCommit: true, crossGrantDenied: true },
   }) })
 })
 
@@ -2035,8 +2041,16 @@ test('MCP discovers, updates and copies enabled native Workshop workflows', asyn
   test.setTimeout(60_000)
   await openHome(page)
   const work = await createFixture(page, 'independent-work', '插件流程验收作品')
+  const otherWork = await createFixture(page, 'independent-work', '另一部插件流程作品')
   const settings = './home/settings?project=' + work.projectId
-  const bytes = (await readFile('public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin')).toString('base64')
+  const packageBytes = await readFile('public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin')
+  const bytes = packageBytes.toString('base64')
+  const upgrade = await JSZip.loadAsync(packageBytes)
+  const manifest = JSON.parse(await upgrade.file('manifest.json')!.async('string'))
+  manifest.version = '2.0.0'
+  manifest.flows[0].name = '从冲突到主线（第二版）'
+  upgrade.file('manifest.json', JSON.stringify(manifest))
+  const upgradeBytes = (await upgrade.generateAsync({ type: 'nodebuffer' })).toString('base64')
   const { digest, profileId } = await page.evaluate(async ({ bytes, projectId }) => {
     const storePath = '/storyforge/src/lib/extensions/store.ts'
     const preferencesPath = '/storyforge/src/lib/extensions/workshop-preferences.ts'
@@ -2076,9 +2090,12 @@ test('MCP discovers, updates and copies enabled native Workshop workflows', asyn
     expect(tool.name).toMatch(/^storyforge_ext_flow_[a-f0-9]{32}$/)
     expect(tool.title).toContain('storyforge.plot-flow/conflict-to-plot')
     const alias = tool.name.slice('storyforge_'.length)
+    const requestKey = 'copy-native-plot-flow'
+    const lookup = { toolName: tool.name, originalRequestKey: requestKey }
     expect((await invoke(client, 'extension_workflow_copy', { requestKey: 'unpublished-internal-command' })).state).toBe('not_available')
-    expect((await invoke(client, alias, { requestKey: 'copy-native-plot-flow', projectId: 999 })).state).toBe('invalid_input')
-    const pending = await invoke(client, alias, { requestKey: 'copy-native-plot-flow' })
+    expect((await invoke(client, 'operation_find', lookup)).state).toBe('not_available')
+    expect((await invoke(client, alias, { requestKey, projectId: 999 })).state).toBe('invalid_input')
+    const pending = await invoke(client, alias, { requestKey })
     expect(pending.state).toBe('awaiting_author')
     await expect(dialog).toContainText('从冲突到主线')
     await expect(dialog).toContainText(digest)
@@ -2117,21 +2134,62 @@ test('MCP discovers, updates and copies enabled native Workshop workflows', asyn
     expect(await readNative()).toEqual(native)
     expect((await invoke(client, 'operation_get', { operationId: pending.operationId })).result).toEqual(committed.result)
 
-    await page.evaluate(async profileId => {
+    await simulateMcpReplyLoss(page, pending.operationId!)
+    expect(await invoke(client, 'operation_find', lookup)).toEqual(committed)
+    const upgradedDigest = await page.evaluate(async ({ profileId, upgradeBytes }) => {
       const dbPath = '/storyforge/src/lib/db/schema.ts'
       const storePath = '/storyforge/src/lib/extensions/store.ts'
       const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
-      const { enablePackage } = await import(storePath) as typeof import('../../src/lib/extensions/store')
+      const { enablePackage, installPackage, upgradePackage } = await import(storePath) as typeof import('../../src/lib/extensions/store')
       const profile = (await db.extensionProfiles.get(profileId))!
-      const pkg = (await db.extensionPackages.where('[pluginId+version]').equals([profile.pluginId, profile.version]).first())!
+      const pkg = await installPackage(Uint8Array.from(atob(upgradeBytes), char => char.charCodeAt(0)).buffer)
+      await upgradePackage(profile, pkg, { activate() {} })
       await enablePackage(pkg, profile)
-    }, profileId)
+      return pkg.digest
+    }, { profileId, upgradeBytes })
     await expect.poll(() => toolChanges).toBe(2)
     const reenabled = await workflows()
     expect(reenabled).toHaveLength(1)
-    expect(reenabled[0].name).not.toBe(tool.name)
+    const [upgraded] = reenabled
+    expect(upgraded.name).not.toBe(tool.name)
+    expect((await invoke(client, alias, { requestKey })).state).toBe('not_available')
+    expect((await invoke(client, 'operation_find', { ...lookup, toolName: upgraded.name })).state).toBe('not_available')
+    expect((await invoke(client, 'operation_find', { ...lookup, toolName: 'storyforge_extension_workflow_copy' })).state).toBe('not_available')
+    expect(await invoke(client, 'operation_find', lookup)).toEqual(committed)
+    expect(await readNative()).toEqual(native)
+
+    const upgradedRequest = await invoke(client, upgraded.name.slice('storyforge_'.length), { requestKey: 'copy-upgraded-plot-flow' })
+    expect(upgradedRequest.state).toBe('awaiting_author')
+    await expect(dialog).toContainText('从冲突到主线（第二版）')
+    await expect(dialog).toContainText(upgradedDigest)
+    await approve()
+    const upgradedReceipt = await waitForOperation(client, upgradedRequest.operationId!, 'committed')
+    expect(upgradedReceipt.result).toMatchObject({ version: '2.0.0', packageDigest: upgradedDigest })
+    const upgradedNative = await readNative()
+    expect(upgradedNative.runs).toBe(0)
+    expect(upgradedNative.graphs).toHaveLength(2)
+    expect(upgradedNative.graphs[0]).toEqual(graph)
+    expect(upgradedNative.graphs[1]).toMatchObject({ id: upgradedReceipt.result?.flowId, name: '从冲突到主线（第二版）' })
+
     await page.goto(settings)
-    expect((await invoke(client, 'extension_scope', { owner: 'work' })).state).toBe('application_unavailable')
+    expect((await invoke(client, 'operation_find', lookup)).state).toBe('application_unavailable')
+    await client.close()
+    client = await connect(page, '授权读取当前工作区')
+    expect((await invoke(client, 'operation_find', lookup)).state).toBe('not_available')
+    await client.close()
+    await page.getByRole('button', { name: '撤销连接', exact: true }).click()
+    client = await connect(page, '授权操作当前工作区')
+    expect(await invoke(client, 'operation_find', lookup)).toEqual(committed)
+    expect(await readNative()).toEqual(upgradedNative)
+    await client.close()
+    await page.goto('./home/settings?project=' + otherWork.projectId)
+    client = await connect(page, '授权操作当前工作区')
+    expect((await invoke(client, 'operation_find', lookup)).state).toBe('not_available')
+    await test.info().attach('storyforge-mcp-operation-lookup', { contentType: 'application/json', body: JSON.stringify({
+      workshop: { versionBefore: '1.0.0', versionAfter: '2.0.0', originalReceiptRecoveredAfterDisableAndUpgrade: true,
+        staleAliasCannotCreate: true, staleApprovalRejected: true, upgradedAliasHasOwnNativeGraph: true, authorReauthorizationRequired: true,
+        readOnlyAndOtherWorkDenied: true, knownInternalCommandDenied: true, savedGraphs: 2, modelRuns: 0 },
+    }) })
   } finally { await client.close() }
 })
 
