@@ -31,7 +31,7 @@ jobs:
       - name: Prepare locked Chromium and Linux accessibility tools
         run: |
           sudo apt-get -qq update
-          sudo apt-get install --no-install-recommends -y dbus-x11 python3-pyatspi at-spi2-core xdotool
+          sudo apt-get install --no-install-recommends -y dbus-x11 python3-pyatspi at-spi2-core xdotool openbox scrot
           npm ci --no-audit --no-fund
           env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps --no-shell chromium
       - name: Check actual Linux folder authorization in a virtual display
@@ -41,13 +41,17 @@ jobs:
           NO_AT_BRIDGE: '0'
           PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/native-folder-probe.json
         run: |
-          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' \
-            npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 \
-              --grep 'uses the real Chromium folder permission controls' --retries=0 --reporter=list,json
+          xvfb-run -a -s '-screen 0 1280x900x24' dbus-run-session -- sh -c '
+            openbox --sm-disable &
+            exec npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 \
+              --grep "uses the real Chromium folder permission controls" --retries=0 --reporter=list,json
+          '
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mcp-native-folder-evidence
-          path: ${{ runner.temp }}/native-folder-probe.json
+          path: |
+            ${{ runner.temp }}/native-folder-probe.json
+            test-results/**/native-folder-failure.png
           if-no-files-found: error
           retention-days: 14

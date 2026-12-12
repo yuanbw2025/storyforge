@@ -1662,6 +1662,10 @@ test('MCP uses the real Chromium folder permission controls on Linux', async ({ 
     expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(original)
     expect(await readFile(backupPath)).toEqual(contents)
     await info.attach('native-folder-snapshot-sha256', { body: original.sha256, contentType: 'text/plain' })
+  } catch (error) {
+    const screenshot = info.outputPath('native-folder-failure.png')
+    await promisify(execFile)('/usr/bin/scrot', ['--overwrite', screenshot], { timeout: 5_000 }).catch(() => {})
+    throw error
   } finally {
     await info.attach('native-folder-controls', { body: JSON.stringify({ chromiumVersion: version, controls: nativeControls }),
       contentType: 'application/json' })

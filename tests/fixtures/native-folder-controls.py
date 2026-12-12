@@ -24,10 +24,19 @@ def choose_folder(target: str):
         found = xdotool("search", "--onlyvisible", "--name", PICKER_TITLE, check=False).stdout.split()
         if len(found) == 1:
             window, = found
-            xdotool("windowfocus", "--sync", window)
+            xdotool("windowactivate", "--sync", window)
             xdotool("key", "--clearmodifiers", "ctrl+l")
-            xdotool("type", "--clearmodifiers", str(folder))
+            sleep(0.25)
+            xdotool("type", "--clearmodifiers", "--delay", "2", str(folder))
+            sleep(0.25)
             xdotool("key", "--clearmodifiers", "Return")
+            # The first Return can navigate to the typed directory. GTK's
+            # chooser still needs its Select action when it stays open.
+            sleep(0.6)
+            if window in xdotool("search", "--onlyvisible", "--name", PICKER_TITLE, check=False).stdout.split():
+                action = choose_permission(["Select", "Open"], 1)
+                if not action and window in xdotool("search", "--onlyvisible", "--name", PICKER_TITLE, check=False).stdout.split():
+                    xdotool("key", "--clearmodifiers", "Return")
             return {"title": PICKER_TITLE[1:-1], "folder": folder.name}
         sleep(0.15)
     raise RuntimeError("The native folder chooser did not appear.")
@@ -42,7 +51,7 @@ def find_permission_button(node, labels, seen, in_dialog=False):
         role = node.getRoleName()
         if role in {"document web", "document frame"}:
             return None
-        in_dialog = in_dialog or role in {"dialog", "alert", "alert dialog"}
+        in_dialog = in_dialog or role in {"dialog", "alert", "alert dialog", "file chooser"}
         if in_dialog and role == "push button" and node.getState().contains(pyatspi.STATE_SHOWING):
             label = node.name
             seen.add(label)
