@@ -27695,6 +27695,32 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       const png = await readMcpAttachment(client, attachment)
       expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
 
+      const liveView = () => invoke(client, 'world_map_view_status')
+      await expect.poll(async () => (await liveView()).result).toMatchObject({
+        worldNodeId, mapRevision: saved.result?.revision, render: { kind: 'voronoi', ready: true },
+      })
+      const viewChange = await invoke(client, 'world_map_view_change', {
+        requestKey: 'style-native-map-in-source', worldNodeId, expectedViewRevision: (await liveView()).result?.viewRevision,
+        change: { action: 'style', style: 'parchment' },
+      })
+      expect(viewChange.state, viewChange.message).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const styled = await waitForOperation(client, viewChange.operationId!, 'completed')
+      expect(styled.result).toMatchObject({ worldNodeId, mapRevision: saved.result?.revision,
+        render: { kind: 'voronoi', style: 'parchment' } })
+      const styledExport = await invoke(client, 'world_map_view_export_png', {
+        requestKey: 'export-current-styled-map-in-source', worldNodeId, expectedExportRevision: styled.result?.exportRevision,
+      })
+      expect(styledExport.state, styledExport.message).toBe('awaiting_author')
+      await dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+      const styledPng = await waitForOperation(client, styledExport.operationId!, 'completed')
+      expect(styledPng.result?.view).toMatchObject({ mapRevision: saved.result?.revision, render: { style: 'parchment' } })
+      const styledAttachment = styledPng.result?.attachment as McpTestAttachment
+      expect(styledAttachment.sha256).not.toBe(attachment.sha256)
+      expect((await readMcpAttachment(client, styledAttachment)).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+      await invoke(client, 'attachment_release', { attachmentId: styledAttachment.id })
+      await invoke(client, 'attachment_release', { attachmentId: attachment.id })
+
       const layout = { version: 1, width: 640, height: 360, features: [
         { kind: 'land', name: '回风群岛', points: [[20, 30], [580, 45], [520, 350], [146, 310]], rank: 1 },
         { kind: 'city', name: '听潮港', points: [[248, 206]], rank: 1 },

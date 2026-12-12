@@ -187,6 +187,7 @@ try {
   }
   let backup
   let firstMap
+  const nativeMapViewProducts = []
   for (const entry of cases) {
     const { product, workspace } = entry
     await chooseGrant('授权操作当前工作区', workspace.projectId)
@@ -295,6 +296,38 @@ try {
     const { attachment } = await settled(exported.operationId, 'completed')
     const image = await bytes(attachment)
     assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+
+    const reopenedView = await invoke('workspace_open', { requestKey: 'desktop-open-saved-map-view-' + product, page: 'map' })
+    assert.equal(reopenedView.state, 'awaiting_author', reopenedView.message)
+    await approve()
+    await settled(reopenedView.operationId, 'completed')
+    const liveView = () => invoke('world_map_view_status')
+    await expect.poll(async () => (await liveView()).result, { timeout: 30_000 }).toMatchObject({
+      worldNodeId: root.id, mapRevision: saved.revision, render: { kind: 'voronoi', ready: true },
+    })
+    const viewChange = await invoke('world_map_view_change', {
+      requestKey: 'desktop-style-current-map-' + product, worldNodeId: root.id,
+      expectedViewRevision: (await liveView()).result.viewRevision, change: { action: 'style', style: 'parchment' },
+    })
+    assert.equal(viewChange.state, 'awaiting_author', viewChange.message)
+    await approve()
+    const styled = await settled(viewChange.operationId, 'completed')
+    assert.equal(styled.render.style, 'parchment')
+    assert.equal(styled.mapRevision, saved.revision)
+    const styledExport = await invoke('world_map_view_export_png', {
+      requestKey: 'desktop-export-current-map-view-' + product, worldNodeId: root.id, expectedExportRevision: styled.exportRevision,
+    })
+    assert.equal(styledExport.state, 'awaiting_author', styledExport.message)
+    await approve()
+    const { attachment: styledAttachment, view: exportedView } = await settled(styledExport.operationId, 'completed')
+    assert.equal(exportedView.render.style, 'parchment')
+    assert.equal(exportedView.mapRevision, saved.revision)
+    assert.notEqual(styledAttachment.sha256, attachment.sha256)
+    assert.equal((await bytes(styledAttachment)).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+    assert.equal((await invoke('attachment_release', { attachmentId: styledAttachment.id })).state, 'completed')
+    assert.equal((await invoke('attachment_release', { attachmentId: attachment.id })).state, 'completed')
+    assert.equal((await invoke('world_map_get', { worldNodeId: root.id })).result.revision, saved.revision)
+    nativeMapViewProducts.push(product)
 
     mapSeed = 'storyforge-installed-map-rejected-' + product
     const proposal = await invoke('world_map_generate', {
@@ -408,6 +441,7 @@ try {
   assert.ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every(window => !window.isVisible())))
   console.log(JSON.stringify({ packagedApp: true, platform: process.platform, hiddenWindow: true, isolatedOrigin: origin, modelCalls, mapProducts: cases.map(entry => entry.product),
     verifiedPng: cases.length, verifiedRejectedCandidates: cases.length, nativeBackupRoundtrip: true, readbackAfterReload: true,
+    verifiedNativeMapViews: nativeMapViewProducts,
     directAdaptations: { created: originals.map(item => item.target.medium), originalFilePrivateBeforeApproval: true,
       exactFrozenSources: made.length, receiptsAfterReload: made.length },
     projectScope: { globalGrantCount: 3, blockedDeviceAndPublishedCommunity: true, blockedWorkspaceSubmission: cases.length },
