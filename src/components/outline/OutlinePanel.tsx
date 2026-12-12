@@ -327,7 +327,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     setRestructuring(true)
     try {
       if (generation.moduleKey === 'outline.volume') {
-        const parsed = parseVolumeOutlineOutput(text)
+        const parsed = parseVolumeOutlineOutput(text, generation.parserLocale)
         if (parsed.length === 0) {
           toast.error({render:renderSfFeedback(new SfFeedbackText("/source_a316c3cbbf5093161e55f5f6",'未能从 AI 输出中解析出卷级大纲，请检查输出内容或重试。'))})
           return
@@ -341,7 +341,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
           setPreviewVolumes(parsed)
         }
       } else {
-        const parsed = parseChapterOutlineOutput(text)
+        const parsed = parseChapterOutlineOutput(text, generation.parserLocale)
         if (parsed.length === 0) {
           toast.error({render:renderSfFeedback(new SfFeedbackText("/source_b68ab486451b476f32cb4cf5",'未能从 AI 输出中解析出章节大纲，请检查输出内容或重试。'))})
           return

@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { captureOutlineRequestInstructionsV1 } from '../outline/prompt-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
@@ -51,6 +53,7 @@ export interface BatchOutlineResult {
 export interface BatchOutlineContextRequest {
   volume: OutlineNode
   priorOutlineCandidateText?: string
+  instructionLocale?: LangCode
 }
 
 export interface BatchOutlineOptions {
@@ -61,6 +64,7 @@ export interface BatchOutlineOptions {
   assembleContext: (request: BatchOutlineContextRequest) => Promise<AssembleContextResult>
   userHint?: string
   runOptions?: RunOptions
+  instructionLocale?: LangCode
   onProgress?: (progress: BatchOutlineProgress) => void
   signal?: AbortSignal
   /** Test seam for proving one model call per volume without changing production routing. */
@@ -135,7 +139,7 @@ export async function runBatchOutlineGeneration(
     volumes,
     assembleContext,
     userHint,
-    runOptions = {},
+    runOptions: providedRunOptions = {},
     onProgress,
     signal,
   } = options
@@ -147,6 +151,9 @@ export async function runBatchOutlineGeneration(
   const chaptersByVolume = new Map<number, ParsedChapter[]>()
   const candidatesByVolume = new Map<number, OutlineGenerationCandidateV1>()
   const failures: BatchOutlineFailure[] = []
+  const instructions = providedRunOptions.instructions ?? (options.instructionLocale
+    ? await captureOutlineRequestInstructionsV1('outline.chapter', options.instructionLocale) : undefined)
+  const runOptions = instructions ? {...providedRunOptions, instructions} : providedRunOptions
   const startTime = Date.now()
   let previous: {
     volume: OutlineNode
@@ -187,6 +194,7 @@ export async function runBatchOutlineGeneration(
       })
       const assembled = await assembleContext({
         volume,
+        instructionLocale: instructions?.locale,
         priorOutlineCandidateText: scopedPrevious ? priorCandidateContext(scopedPrevious) : undefined,
       })
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
@@ -216,6 +224,7 @@ export async function runBatchOutlineGeneration(
         worldGroupId: volume.worldGroupId ?? null,
         request,
         assembled,
+        parserLocale: instructions?.locale,
         priorOutlineCandidateText: scopedPrevious ? priorCandidateContext(scopedPrevious) : undefined,
         durable: true,
         batch: {
@@ -236,7 +245,7 @@ export async function runBatchOutlineGeneration(
       if (generation.gate?.status === 'blocked') {
         throw new Error(generation.gate.issues.map(issue => issue.message).join('；'))
       }
-      const parsed = parseChapterOutlineOutput(generation.output)
+      const parsed = parseChapterOutlineOutput(generation.output, instructions?.locale)
       if (parsed.length === 0) throw new SfProjectCopyError("/source_30ef47b5669e9dc9b6c24aac", '模型输出无法确定性解析为章节大纲')
       const candidate = await trace.persistCandidate(generation.output)
       if (!candidate) throw new SfProjectCopyError("/source_548b25a618a3841cd1d4c95d", 'durable 候选未能持久化')

@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from './project-copy'
 import type { LangCode } from './catalog'
 import manifest from './catalog-source-hashes.json'
 import { createMessageDomainLocaleService } from './message-domain'
@@ -11,5 +12,5 @@ const DOMAIN = 'domain:outline-request'
 const service = createMessageDomainLocaleService(DOMAIN, OUTLINE_REQUEST_CATALOGS['zh-CN'],
   { version: 1, catalogs: { [DOMAIN]: manifest.catalogs[DOMAIN] } }, async () => OUTLINE_REQUEST_CATALOGS)
 export async function prepareOutlineRequestLocaleV1(locale: LangCode): Promise<void> {
-  await Promise.all([service.prepare(locale), prepareProseGenerationLocale(locale), prepareRegisteredContextLocale(locale), prepareBuiltinPromptLocale(locale), prepareWorkIntentLocale(locale)])
+  await Promise.all([prepareProjectCopyLocale(locale), service.prepare(locale), prepareProseGenerationLocale(locale), prepareRegisteredContextLocale(locale), prepareBuiltinPromptLocale(locale), prepareWorkIntentLocale(locale)])
 }

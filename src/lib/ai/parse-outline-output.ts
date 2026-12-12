@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { outlineOutputLexiconV1, type OutlineOutputLexiconV1 } from '../../i18n/outline-output-parser'
 /**
  * 解析 AI 生成的大纲文本，提取结构化卷/章节数据
  *
@@ -58,7 +60,7 @@ function stripMarkdown(s: string): string {
 }
 
 /** 判断一行是否是 AI 开场白/结尾套话 */
-function isPreambleOrClosing(line: string): boolean {
+function isPreambleOrClosing(line: string, locale?: LangCode): boolean {
   const trimmed = line.trim()
   if (trimmed.length === 0) return true
   if (trimmed === '---') return true
@@ -94,11 +96,12 @@ function isPreambleOrClosing(line: string): boolean {
   for (const p of [...preamblePatterns, ...closingPatterns]) {
     if (p.test(trimmed)) return true
   }
-  return false
+  const rules = foreignOutlineRules(locale)
+  return !!rules && rules.preamble.test(normalizeRuleText(trimmed))
 }
 
 /** 判断一行是否是非大纲的段落标题（世界观、故事核心等） */
-function isNonOutlineHeading(line: string): boolean {
+function isNonOutlineHeading(line: string, locale?: LangCode): boolean {
   const stripped = stripMarkdown(line)
   const nonOutlinePatterns = [
     /^小说名称/,
@@ -122,7 +125,44 @@ function isNonOutlineHeading(line: string): boolean {
   for (const p of nonOutlinePatterns) {
     if (p.test(stripped)) return true
   }
-  return false
+  const rules = foreignOutlineRules(locale)
+  return !!rules && rules.metadata.test(normalizeRuleText(stripped))
+}
+
+
+const outlineRuleCache = new Map<LangCode, {
+  lexicon: OutlineOutputLexiconV1; preamble: RegExp; metadata: RegExp; characters: RegExp; summary: RegExp; volume: RegExp; chapter: RegExp
+}>()
+const escapeRuleText = (text: string) => Array.from(text, char =>
+  '.*+?^${}()|[]'.includes(char) || char.charCodeAt(0) === 92 ? String.fromCharCode(92) + char : char).join('')
+const normalizeRuleText = (text: string) => text.replace(/[’‘]/g, "'")
+function foreignOutlineRules(locale?: LangCode) {
+  if (locale === undefined || locale === 'zh-CN') return undefined
+  const cached = outlineRuleCache.get(locale)
+  if (cached) return cached
+  const lexicon = outlineOutputLexiconV1(locale)
+  const alternatives = (words: readonly string[]) => [...new Set(words.map(normalizeRuleText))]
+    .sort((a, b) => b.length - a.length).map(escapeRuleText).join('|')
+  const header = (words: readonly string[]) => new RegExp('^(?:\\d+[.)、]\\s*)?(?:' + alternatives(words)
+    + ')\\s*(\\d+|[IVXLCDM]+)(?=\\s|[:：—–-]|$)[\\s:：—–-]*(.*)$', 'iu')
+  const rules = {
+    lexicon,
+    preamble: new RegExp('^(?:' + alternatives([...lexicon.preamble, ...lexicon.closing]) + ')(?=\\s|[,.:!?…]|$)', 'iu'),
+    metadata: new RegExp('^(?:' + alternatives(lexicon.metadata) + ')\\s*(?:[:：]|$)', 'iu'),
+    characters: new RegExp('^(?:' + alternatives(lexicon.characters) + ')\\s*[:：]', 'iu'),
+    summary: new RegExp('^(?:' + alternatives(lexicon.summary) + ')\\s*[:：]\\s*', 'iu'),
+    volume: header(lexicon.volume), chapter: header(lexicon.chapter),
+  }
+  outlineRuleCache.set(locale, rules)
+  return rules
+}
+function foreignOutlineHeading(line: string, kind: 'volume' | 'chapter', locale?: LangCode) {
+  const stripped = stripMarkdown(line), match = foreignOutlineRules(locale)?.[kind].exec(normalizeRuleText(stripped))
+  return match ? { number: match[1], restTitle: stripMarkdown(match[2]), originalTitle: stripped.replace(/^\d+[.)、]\s*/, '') } : null
+}
+function stripForeignSummaryLabel(line: string, locale?: LangCode): string {
+  const pattern = foreignOutlineRules(locale)?.summary, match = pattern?.exec(normalizeRuleText(line))
+  return match ? line.slice(match[0].length) : line
 }
 
 /** 中文数字→阿拉伯数字 */
@@ -148,7 +188,7 @@ function chineseToNum(cn: string): string {
 // ── 卷级大纲解析 ──
 
 /** 匹配卷标题行，返回 { volNum, restTitle } 或 null */
-function matchVolumeTitle(line: string): { volNum: string; restTitle: string } | null {
+function matchVolumeTitle(line: string, locale?: LangCode): { volNum: string; restTitle: string; originalTitle?: string } | null {
   const stripped = stripMarkdown(line)
 
   // 格式1: 第X卷：标题 / 第X卷 标题
@@ -167,7 +207,8 @@ function matchVolumeTitle(line: string): { volNum: string; restTitle: string } |
     return { volNum: chineseToNum(m2[1]), restTitle: stripMarkdown(m2[2]) }
   }
 
-  return null
+  const foreign = foreignOutlineHeading(line, 'volume', locale)
+  return foreign ? {volNum: foreign.number, restTitle: foreign.restTitle, originalTitle: foreign.originalTitle} : null
 }
 
 /**
@@ -175,7 +216,7 @@ function matchVolumeTitle(line: string): { volNum: string; restTitle: string } |
  *
  * Phase 30.4: JSON 优先 → 正则降级
  */
-export function parseVolumeOutlineOutput(text: string): ParsedVolume[] {
+export function parseVolumeOutlineOutput(text: string, locale?: LangCode): ParsedVolume[] {
   const structured = parseJSONOutline(text)
   if (structured !== null) return structured
 
@@ -188,13 +229,13 @@ export function parseVolumeOutlineOutput(text: string): ParsedVolume[] {
   const flushVol = () => {
     if (currentVol) {
       const summary = currentVol.summaryLines
-        .map(l => stripMarkdown(l)
+        .map(l => stripForeignSummaryLabel(stripMarkdown(l)
           .replace(/^[-*•]\s*/, '')
           .replace(/^(?:情节摘要|情节概要|摘要|内容简介|故事摘要|概述|简介)[：:：]\s*/i, '')
-          .trim()
+          .trim(), locale)
         )
-        .filter(l => l.length > 0 && !isPreambleOrClosing(l) && !isNonOutlineHeading(l))
-        .join('')
+        .filter(l => l.length > 0 && !isPreambleOrClosing(l, locale) && !isNonOutlineHeading(l, locale))
+        .join(locale && locale !== 'zh-CN' ? ' ' : '')
       volumes.push({ title: currentVol.title, summary })
       currentVol = null
     }
@@ -202,25 +243,25 @@ export function parseVolumeOutlineOutput(text: string): ParsedVolume[] {
 
   for (const line of lines) {
     // 跳过 AI 套话
-    if (isPreambleOrClosing(line)) {
+    if (isPreambleOrClosing(line, locale)) {
       // 但如果已经在收集某个卷的摘要，空行可以忽略但不 flush
       continue
     }
 
     // 跳过非大纲标题（"世界观设定"等）
-    if (isNonOutlineHeading(line)) {
+    if (isNonOutlineHeading(line, locale)) {
       // 遇到非大纲标题，结束当前卷摘要收集
       flushVol()
       continue
     }
 
     // 尝试匹配卷标题
-    const vol = matchVolumeTitle(line)
+    const vol = matchVolumeTitle(line, locale)
     if (vol) {
       flushVol()
-      const title = vol.restTitle
+      const title = vol.originalTitle ?? (vol.restTitle
         ? `第${vol.volNum}卷：${vol.restTitle}`
-        : `第${vol.volNum}卷`
+        : `第${vol.volNum}卷`)
       currentVol = { title, summaryLines: [] }
       continue
     }
@@ -229,7 +270,7 @@ export function parseVolumeOutlineOutput(text: string): ParsedVolume[] {
     if (currentVol) {
       const stripped = line.trim()
       // 遇到"第X章"开头说明进入了章节区域，停止收集卷摘要
-      if (matchChapterTitle(stripped)) {
+      if (matchChapterTitle(stripped, locale)) {
         flushVol()
         continue
       }
@@ -246,7 +287,7 @@ export function parseVolumeOutlineOutput(text: string): ParsedVolume[] {
 // ── 章节大纲解析 ──
 
 /** 匹配章节标题行 */
-function matchChapterTitle(line: string): { chNum: string; restTitle: string } | null {
+function matchChapterTitle(line: string, locale?: LangCode): { chNum: string; restTitle: string; originalTitle?: string } | null {
   const stripped = stripMarkdown(line)
 
   // 格式1: 第X章：标题
@@ -265,7 +306,8 @@ function matchChapterTitle(line: string): { chNum: string; restTitle: string } |
     return { chNum: m2[1] ? chineseToNum(m2[1]) : '', restTitle: stripMarkdown(m2[2]) }
   }
 
-  return null
+  const foreign = foreignOutlineHeading(line, 'chapter', locale)
+  return foreign ? {chNum: foreign.number, restTitle: foreign.restTitle, originalTitle: foreign.originalTitle} : null
 }
 
 /**
@@ -274,7 +316,7 @@ function matchChapterTitle(line: string): { chNum: string; restTitle: string } |
  * Phase 30.4: JSON 优先 → 正则降级
  * 正则支持格式：第X章、## 第X章、**第X章**、数字序号
  */
-export function parseChapterOutlineOutput(text: string): ParsedChapter[] {
+export function parseChapterOutlineOutput(text: string, locale?: LangCode): ParsedChapter[] {
   const structured = parseJSONOutline(text)
   if (structured !== null) return structured
 
@@ -289,40 +331,41 @@ export function parseChapterOutlineOutput(text: string): ParsedChapter[] {
   const flushCh = () => {
     if (currentCh) {
       const summary = currentCh.summaryLines
-        .map(l => stripMarkdown(l)
+        .map(l => stripForeignSummaryLabel(stripMarkdown(l)
           .replace(/^[-*•]\s*/, '')
           .replace(/^(?:情节摘要|情节概要|摘要|内容简介|一句话概要)[：:：]\s*/i, '')
-          .trim()
+          .trim(), locale)
         )
         .filter(l => {
           if (l.length === 0) return false
-          if (isPreambleOrClosing(l)) return false
+          if (isPreambleOrClosing(l, locale)) return false
           // 过滤掉"涉及角色"之类的附属信息
           if (/^(?:涉及的?主要角色|主要角色|关键角色|出场角色|涉及角色)[：:：]/.test(l)) return false
           // 过滤掉"主要人物：XXX"
           if (/^主要人物[：:：]/.test(l)) return false
+          if (foreignOutlineRules(locale)?.characters.test(normalizeRuleText(l))) return false
           return true
         })
-        .join('')
+        .join(locale && locale !== 'zh-CN' ? ' ' : '')
       chapters.push({ title: currentCh.title, summary })
       currentCh = null
     }
   }
 
   for (const line of lines) {
-    if (isPreambleOrClosing(line)) continue
-    if (isNonOutlineHeading(line)) continue
+    if (isPreambleOrClosing(line, locale)) continue
+    if (isNonOutlineHeading(line, locale)) continue
 
     // 尝试匹配"第X章"格式
-    const ch = matchChapterTitle(line)
+    const ch = matchChapterTitle(line, locale)
     if (ch) {
       numberedHeadings = false
       flushCh()
       autoChapterNum++
       const num = ch.chNum || String(autoChapterNum)
-      const title = ch.restTitle
+      const title = ch.originalTitle ?? (ch.restTitle
         ? `第${num}章：${ch.restTitle}`
-        : `第${num}章`
+        : `第${num}章`)
       currentCh = { title, summaryLines: [] }
       continue
     }
@@ -334,7 +377,7 @@ export function parseChapterOutlineOutput(text: string): ParsedChapter[] {
       numberedHeadings = true
       autoChapterNum++
       const restTitle = stripMarkdown(numMatch[2])
-      currentCh = { title: `第${numMatch[1]}章：${restTitle}`, summaryLines: [] }
+      currentCh = { title: foreignOutlineRules(locale)?.lexicon.chapterTitle(numMatch[1], restTitle) ?? `第${numMatch[1]}章：${restTitle}`, summaryLines: [] }
       continue
     }
 

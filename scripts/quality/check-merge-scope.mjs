@@ -228,6 +228,14 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => ['src/i18n/outline-output-parser.ts', 'src/i18n/outline-request.ts',
+    'src/lib/ai/parse-outline-output.ts', 'src/lib/ai/batch-outline-runner.ts',
+    'src/lib/outline/generation-node.ts', 'src/lib/outline/harness.ts', 'src/lib/outline/candidate-lifecycle.ts',
+    'src/lib/outline/prompt-instructions.ts', 'src/components/outline/OutlinePanel.tsx',
+    'src/components/outline/useOutlineBatchGeneration.ts', 'src/components/outline/useOutlineGenerationController.ts'].includes(path))) {
+    units.push('tests/regression/R-I18N-outline-output-parser.test.ts')
+  }
+
   if (paths.some(path => /^src\/lib\/character-interaction\/(?:harness|action-instructions|action-choice-(?:contract|harness|evidence|input-budget)|situation-harness|review-instructions|runtime-instructions|narrative-action-prompt)\.ts$/.test(path)
     || /^src\/i18n\/chat-(?:action-instructions(?:\.generated)?|instruction-copy|review-instructions|runtime-objective)\.ts$/.test(path)
     || ['src/i18n/chat-runtime-objective-frames.json', 'src/i18n/runtime-instructions.ts', 'scripts/i18n/project-chat-action-instructions.mjs'].includes(path))) {

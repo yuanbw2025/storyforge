@@ -1,3 +1,4 @@
+import { getLang, type LangCode } from '../../i18n'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -36,6 +37,7 @@ interface Options {
     worldGroupId: number | null,
     outlineNodeId?: number | null,
     priorOutlineCandidateText?: string,
+    instructionLocale?: LangCode,
   ) => Promise<AssembleContextResult>
   reloadOutline: () => Promise<void>
   onInfo: (message: string) => void
@@ -64,7 +66,7 @@ function projectRestoredBatch(input: Awaited<ReturnType<typeof restoreLatestOutl
     const request = decodeGenerationOperation(candidate.operation)
     if (request?.kind !== 'chapters') continue
     const intent = input.adoptionIntents?.get(candidate.runId)
-    const parsed = intent?.kind === 'chapters' ? intent.items.map(item => ({ ...item })) : parseChapterOutlineOutput(candidate.output)
+    const parsed = intent?.kind === 'chapters' ? intent.items.map(item => ({ ...item })) : parseChapterOutlineOutput(candidate.output, candidate.parserLocale)
     if (parsed.length === 0) continue
     chapters.set(request.volumeId, parsed)
     candidates.set(request.volumeId, candidate)
@@ -146,7 +148,7 @@ export function useOutlineBatchGeneration({
       const failedRuns = new Set(failed.map(item => item.candidate.runId))
       const remaining = new Map([...pending].filter(([, candidate]) => failedRuns.has(candidate.runId)))
       const remainingChapters = new Map([...remaining].map(([volumeId, candidate]) => [
-        volumeId, chapters?.get(volumeId) ?? parseChapterOutlineOutput(candidate.output),
+        volumeId, chapters?.get(volumeId) ?? parseChapterOutlineOutput(candidate.output, candidate.parserLocale),
       ]))
       resultOwnerRef.current = ownerKey
       setCandidates(remaining)
@@ -164,6 +166,7 @@ export function useOutlineBatchGeneration({
   const generate = useCallback(async () => {
     if (project.id == null || !work || volumes.length === 0) return
     if (rejectionRef.current?.owner === ownerKey) return
+    const instructionLocale = getLang()
     if (restorationRef.current) restorationRef.current.applied = true
     if (candidates.size > 0 && resultOwnerRef.current === ownerKey) {
       const rejected = await rejectBatch(candidates, result, '作者启动了新的批量章纲任务，旧批量候选已失效。')
@@ -187,11 +190,13 @@ export function useOutlineBatchGeneration({
         volumes,
         userHint: hint || undefined,
         runOptions,
-        assembleContext: ({ volume, priorOutlineCandidateText }) => assembleContext(
+        instructionLocale,
+        assembleContext: ({ volume, priorOutlineCandidateText, instructionLocale }) => assembleContext(
           { kind: 'chapters', volumeId: volume.id! },
           multiWorldEnabled ? (volume.worldGroupId ?? null) : null,
           volume.id,
           priorOutlineCandidateText,
+          instructionLocale,
         ),
         signal: controller.signal,
         onProgress: setProgress,

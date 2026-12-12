@@ -1,3 +1,6 @@
+import { isLangCode, type LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { MessageContractError } from '../../i18n/message-contract.mjs'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseChapterOutlineOutput } from '../ai/parse-outline-output'
 import Dexie from 'dexie'
@@ -76,6 +79,8 @@ export interface OutlineGenerationCandidatePayloadV1 {
   stepId: string
   operation: string
   candidateHash: string
+  /** Captured request locale for new Markdown interpretation; absent keeps legacy bytes. */
+  parserLocale?: LangCode
   batch?: OutlineGenerationBatchRefV1
   chunked?: ChunkedOutlineCandidateRefV1
   /** Absent on candidates created before WEH-0C. */
@@ -163,11 +168,14 @@ export async function persistOutlineGenerationCandidateV1(input: {
   request: OutlineGenerationRequest
   durable: GenerationNodeDurableTraceV1
   output: string
+  parserLocale?: LangCode
   batch?: OutlineGenerationBatchRefV1
   chunked?: ChunkedOutlineCandidateRefV1
   contentRevision?: WorkspaceContentRevisionVectorV1
 }): Promise<OutlineGenerationCandidateV1 | null> {
   if (!input.output.trim()) return null
+  if (input.parserLocale !== undefined && !isLangCode(input.parserLocale)) throw new MessageContractError('I18N_UNSUPPORTED_LOCALE', String(input.parserLocale), '')
+  if (input.parserLocale) await prepareProjectCopyLocale(input.parserLocale)
   const batch = input.batch == null ? null : parseOutlineGenerationBatchRef(input.batch)
   if (input.batch != null && !batch) throw new SfProjectCopyError("/source_fec638b1b673a09df441751c", '批量章纲候选引用不符合受控结构')
   if (input.chunked) {
@@ -180,9 +188,9 @@ export async function persistOutlineGenerationCandidateV1(input: {
         || previous.chunked.blockIndex + 1 !== ref.blockIndex
         || previous.operation !== encodeGenerationOperation(input.request)
         || previous.worldGroupId !== input.durable.projection().worldGroupId) throw new SfProjectCopyError("/source_5860b8308300a51763cc6aae", '精细章纲前序候选不匹配')
-      prefix = parseChapterOutlineOutput(previous.output)
+      prefix = parseChapterOutlineOutput(previous.output, previous.parserLocale)
     }
-    if (input.output !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput)])) throw new SfProjectCopyError("/source_58d964e3ea8eacd950031439", '精细章纲合并结果与原始响应不一致')
+    if (input.output !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput, input.parserLocale)])) throw new SfProjectCopyError("/source_58d964e3ea8eacd950031439", '精细章纲合并结果与原始响应不一致')
   }
   const candidateHash = await hashCanonicalValue(input.output)
   const operation = encodeGenerationOperation(input.request)
@@ -193,6 +201,7 @@ export async function persistOutlineGenerationCandidateV1(input: {
     stepId: input.durable.stepId,
     operation,
     candidateHash,
+    ...(input.parserLocale ? { parserLocale: input.parserLocale } : {}),
     ...(batch ? { batch } : {}),
     ...(input.chunked ? { chunked: input.chunked } : {}),
     ...(input.contentRevision ? { contentRevision: input.contentRevision } : {}),
@@ -256,6 +265,7 @@ function parseOutlineCandidatePayload(event: AgentEvent): OutlineGenerationCandi
     || payload.stepId !== payload.operation
     || typeof payload.candidateHash !== 'string'
     || !/^[a-f0-9]{64}$/.test(payload.candidateHash)
+    || (payload.parserLocale !== undefined && !isLangCode(payload.parserLocale))
     || (payload.chunked != null && !validChunkedRef(payload.chunked))
     || (payload.batch != null && !batch)
   ) return null
@@ -374,6 +384,7 @@ async function resolveOutlineCandidate(input: OutlineGenerationCandidateV1): Pro
     || payload.runId !== input.runId
     || payload.stepId !== input.stepId
     || payload.candidateHash !== input.candidateHash
+    || payload.parserLocale !== input.parserLocale
     || await Dexie.waitFor(hashCanonicalValue(event.content)) !== input.candidateHash
     || await Dexie.waitFor(hashCanonicalValue(payload.batch ?? null)) !== await Dexie.waitFor(hashCanonicalValue(input.batch ?? null))
     || await Dexie.waitFor(hashCanonicalValue(payload.contentRevision ?? null)) !== await Dexie.waitFor(hashCanonicalValue(input.contentRevision ?? null))
@@ -404,6 +415,7 @@ async function candidateForSnapshot(
       || payload.candidateHash !== step.candidateHash
       || await hashCanonicalValue(event.content) !== payload.candidateHash
     ) continue
+    if (payload.parserLocale) await prepareProjectCopyLocale(payload.parserLocale)
     if (payload.chunked) {
       const ref = payload.chunked
       const rawHash = await hashCanonicalValue(ref.rawOutput)
@@ -414,9 +426,9 @@ async function candidateForSnapshot(
         if (!previous?.chunked || previous.chunked.sessionId !== ref.sessionId || previous.chunked.blockTotal !== ref.blockTotal
           || previous.chunked.blockIndex + 1 !== ref.blockIndex || previous.operation !== payload.operation
           || previous.worldGroupId !== (snapshot.run.worldGroupId ?? null)) continue
-        prefix = parseChapterOutlineOutput(previous.output)
+        prefix = parseChapterOutlineOutput(previous.output, previous.parserLocale)
       }
-      if (event.content !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput)])) continue
+      if (event.content !== JSON.stringify([...prefix, ...parseChapterOutlineOutput(ref.rawOutput, payload.parserLocale)])) continue
     }
     return {
       ...payload,

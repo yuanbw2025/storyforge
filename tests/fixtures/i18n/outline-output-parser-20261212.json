@@ -1,0 +1,504 @@
+{
+  "schema": "storyforge.i18n.outline-output-parser.v1",
+  "baseCommit": "fc4be81c2456edd4803673a8f88bd8799292a845",
+  "scope": "Independent longform outline request gate, ordinary preview and batch generation/restoration. Explicit recorded request locale supplies structural words; absent metadata retains the legacy parser. Chunked generation/direction prompt localization remains pending.",
+  "entry": "captured outline instructions -> prepared table vocabulary -> strict JSON first or selected-language Markdown structure -> raw saved candidate with optional parserLocale -> original interpretation on restore -> explicit existing adoption",
+  "master": {
+    "baseCommit": "fc4be81c2",
+    "masterBefore": "6a3218c986a99c1add5786345eef7df99d4bf3f99f7c1fba1ffaeebb3b34428e",
+    "masterAfter": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99",
+    "rows": 78119,
+    "cells": 468714,
+    "newRows": 38,
+    "newForeignCells": 190,
+    "oldRowsPreserved": 78081,
+    "oldCellsPreserved": 468486,
+    "apiCalls": 0
+  },
+  "lexicon": {
+    "groups": {
+      "volume": [
+        "卷"
+      ],
+      "chapter": [
+        "章"
+      ],
+      "summary": [
+        "情节摘要",
+        "情节概要",
+        "摘要",
+        "内容简介",
+        "故事摘要",
+        "概述",
+        "简介",
+        "一句话概要"
+      ],
+      "preamble": [
+        "好的",
+        "以下是",
+        "根据你",
+        "根据您",
+        "基于你",
+        "基于您",
+        "下面是",
+        "这是一份",
+        "我将为你",
+        "我为你",
+        "我将根据",
+        "我来为你"
+      ],
+      "closing": [
+        "以上是",
+        "以上就是",
+        "希望这",
+        "希望以上",
+        "如果你需要",
+        "如需调整",
+        "如需修改",
+        "需要我进一步",
+        "是否需要"
+      ],
+      "metadata": [
+        "小说名称",
+        "小说类型",
+        "目标字数",
+        "建议卷数",
+        "世界观设定",
+        "世界观",
+        "故事核心",
+        "故事背景",
+        "核心冲突",
+        "主题",
+        "卷级大纲",
+        "章节大纲",
+        "人物设定",
+        "角色设定",
+        "写作说明",
+        "注",
+        "备注"
+      ],
+      "characters": [
+        "涉及的主要角色",
+        "主要角色",
+        "关键角色",
+        "出场角色",
+        "涉及角色",
+        "主要人物"
+      ]
+    },
+    "resolved": {
+      "卷": [
+        "/source_eb14af94a71d5341116e918e"
+      ],
+      "章": [
+        "/source_64dd42587944cac86bca7055"
+      ],
+      "情节摘要": [
+        "/source_88af4dd219008c3766e119f3"
+      ],
+      "情节概要": [
+        "/source_8aff0b7fa3e9302eb83e8d80"
+      ],
+      "摘要": [
+        "/source_be838a7279e04c92e00203cb",
+        "/source_94273ab16b35567fc3a28e54"
+      ],
+      "内容简介": [
+        "/source_b9bcbffb3efe645a043d9e07"
+      ],
+      "故事摘要": [
+        "/source_ca156853a830202f5989d735"
+      ],
+      "概述": [
+        "/source_9a377ae82211e65af4c270ed"
+      ],
+      "简介": [
+        "/source_188a5aab40ff7a09a0ed994a",
+        "/source_3df03095947f57b017c59512",
+        "/source_c15f8681365481e1dd48273c",
+        "/source_1487ee4ba0507618939979b5"
+      ],
+      "一句话概要": [
+        "/source_9bda191088db0f6ac83c60d7"
+      ],
+      "好的": [
+        "/source_536edaf7cdd1aebb542d0245"
+      ],
+      "以下是": [
+        "/source_88d02a2bca50693dec3c5bf5"
+      ],
+      "根据你": [
+        "/source_33e38e7ca58b886a780eba23"
+      ],
+      "根据您": [
+        "/source_cff4a6c6d954408337bfaa21"
+      ],
+      "基于你": [
+        "/source_79d602a2b75dedeedb3f0fdb"
+      ],
+      "基于您": [
+        "/source_bc3ca0fa10888e824cda194d"
+      ],
+      "下面是": [
+        "/source_88a99fb91dd4452dca37abbf"
+      ],
+      "这是一份": [
+        "/source_b5a63c2ed70a83d65b978550"
+      ],
+      "我将为你": [
+        "/source_5d44f760c164646ea141ccbf"
+      ],
+      "我为你": [
+        "/source_7f3fafefda82fedfd313c0cf"
+      ],
+      "我将根据": [
+        "/source_584e37836bdc03c049cf49b5"
+      ],
+      "我来为你": [
+        "/source_bb3ed9a423ec824cddd79642"
+      ],
+      "以上是": [
+        "/source_4c5316fd9391ca0c28c8a461"
+      ],
+      "以上就是": [
+        "/source_c89e7d3a6da4da673d763820"
+      ],
+      "希望这": [
+        "/source_9d002c11692e30d916f2cb95"
+      ],
+      "希望以上": [
+        "/source_90515c80cc9e42f54b5dbb78"
+      ],
+      "如果你需要": [
+        "/source_de3ee0e038bc7bb9ad8d93af"
+      ],
+      "如需调整": [
+        "/source_6bed48e2308502985fca28a8"
+      ],
+      "如需修改": [
+        "/source_f820f70732b58c4eaff1f528"
+      ],
+      "需要我进一步": [
+        "/source_d200d5a019a3b6e39cf1b28e"
+      ],
+      "是否需要": [
+        "/source_3c9f2112c2ef4415168695d7"
+      ],
+      "小说名称": [
+        "/source_a5fdf807e8f880596252ddcc"
+      ],
+      "小说类型": [
+        "/source_e7400a889297fe4644206439"
+      ],
+      "目标字数": [
+        "/source_8655f2f1ea6537c16c71a65b",
+        "/source_7c52d400dc337de7eed09533",
+        "/source_82467e276c74aef6aeb55cf1"
+      ],
+      "建议卷数": [
+        "/source_dec226690b7eca647c224461"
+      ],
+      "世界观设定": [
+        "/source_534c0c41a4c66d678723701f"
+      ],
+      "世界观": [
+        "/source_9e4276667fe088786d26c7c1",
+        "/source_9a4cf893935802e75d4e96c3",
+        "/source_bbfd4d94524835171354433a",
+        "/source_c22336077606e2156fe116e5",
+        "/source_635696ba330a32e459b3dded",
+        "/source_25860a0b6de5164ee502cc2e"
+      ],
+      "故事核心": [
+        "/source_d6a46897afa83acc4a2219e3",
+        "/source_4615a3c101c1a023ac085ea9",
+        "/source_d5124a577ff1903df456d0aa",
+        "/source_25262642e9c521c3a7d3ae9e",
+        "/source_e5e26cdac5e5af55c6e6ff25",
+        "/source_a3fc45151fca4b4b588d0932",
+        "/source_92aee31aa541422588299948"
+      ],
+      "故事背景": [
+        "/source_bba7bf63771296ebc598cc6e"
+      ],
+      "核心冲突": [
+        "/source_789d170336e648ad999fb4a7"
+      ],
+      "主题": [
+        "/source_c2bdc78bd9a225caeca17701"
+      ],
+      "卷级大纲": [
+        "/source_c7e272b04a4595b4f2fdd0d2"
+      ],
+      "章节大纲": [
+        "/source_3448b7f3aa33dd7011d20e02"
+      ],
+      "人物设定": [
+        "/source_6177871e3a7cf3f5cac46e12"
+      ],
+      "角色设定": [
+        "/source_76753dd485a267cae5f5f51f"
+      ],
+      "写作说明": [
+        "/source_77bdff54757adbbff8b2639e"
+      ],
+      "注": [
+        "/source_7d053f4bf3af5496181d7770"
+      ],
+      "备注": [
+        "/source_2eb7cc2180b280e46b6da9b8"
+      ],
+      "涉及的主要角色": [
+        "/source_b2dc127c7c39b123756c0332"
+      ],
+      "主要角色": [
+        "/source_1a3612d5fefaff9783f3ae29",
+        "/source_1e7c69f250f5174f850cbca4"
+      ],
+      "关键角色": [
+        "/source_da08dba80c3d91d434f60583"
+      ],
+      "出场角色": [
+        "/source_6aed4a5e916803cd7afa7b51"
+      ],
+      "涉及角色": [
+        "/source_3ba7875b99d81990d36ce7a4"
+      ],
+      "主要人物": [
+        "/source_9e03c4b5d39881e819935816"
+      ]
+    },
+    "titleKeys": {
+      "volume": "/source_51f7e122448968556b5ccaa4",
+      "volumeTitle": "/source_c888653ad7dde9658fee7f99",
+      "chapter": "/source_8cc27bd2d9692135470e00b2",
+      "chapterTitle": "/source_89711e9961e8bdf4ecf48134"
+    },
+    "added": [
+      "/source_88af4dd219008c3766e119f3",
+      "/source_8aff0b7fa3e9302eb83e8d80",
+      "/source_b9bcbffb3efe645a043d9e07",
+      "/source_ca156853a830202f5989d735",
+      "/source_9bda191088db0f6ac83c60d7",
+      "/source_536edaf7cdd1aebb542d0245",
+      "/source_88d02a2bca50693dec3c5bf5",
+      "/source_33e38e7ca58b886a780eba23",
+      "/source_cff4a6c6d954408337bfaa21",
+      "/source_79d602a2b75dedeedb3f0fdb",
+      "/source_bc3ca0fa10888e824cda194d",
+      "/source_88a99fb91dd4452dca37abbf",
+      "/source_b5a63c2ed70a83d65b978550",
+      "/source_5d44f760c164646ea141ccbf",
+      "/source_7f3fafefda82fedfd313c0cf",
+      "/source_584e37836bdc03c049cf49b5",
+      "/source_bb3ed9a423ec824cddd79642",
+      "/source_4c5316fd9391ca0c28c8a461",
+      "/source_c89e7d3a6da4da673d763820",
+      "/source_9d002c11692e30d916f2cb95",
+      "/source_90515c80cc9e42f54b5dbb78",
+      "/source_de3ee0e038bc7bb9ad8d93af",
+      "/source_6bed48e2308502985fca28a8",
+      "/source_f820f70732b58c4eaff1f528",
+      "/source_d200d5a019a3b6e39cf1b28e",
+      "/source_3c9f2112c2ef4415168695d7",
+      "/source_a5fdf807e8f880596252ddcc",
+      "/source_e7400a889297fe4644206439",
+      "/source_dec226690b7eca647c224461",
+      "/source_534c0c41a4c66d678723701f",
+      "/source_bba7bf63771296ebc598cc6e",
+      "/source_6177871e3a7cf3f5cac46e12",
+      "/source_77bdff54757adbbff8b2639e",
+      "/source_7d053f4bf3af5496181d7770",
+      "/source_b2dc127c7c39b123756c0332",
+      "/source_da08dba80c3d91d434f60583",
+      "/source_6aed4a5e916803cd7afa7b51",
+      "/source_3ba7875b99d81990d36ce7a4"
+    ],
+    "keys": [
+      "/source_eb14af94a71d5341116e918e",
+      "/source_64dd42587944cac86bca7055",
+      "/source_88af4dd219008c3766e119f3",
+      "/source_8aff0b7fa3e9302eb83e8d80",
+      "/source_be838a7279e04c92e00203cb",
+      "/source_94273ab16b35567fc3a28e54",
+      "/source_b9bcbffb3efe645a043d9e07",
+      "/source_ca156853a830202f5989d735",
+      "/source_9a377ae82211e65af4c270ed",
+      "/source_188a5aab40ff7a09a0ed994a",
+      "/source_3df03095947f57b017c59512",
+      "/source_c15f8681365481e1dd48273c",
+      "/source_1487ee4ba0507618939979b5",
+      "/source_9bda191088db0f6ac83c60d7",
+      "/source_536edaf7cdd1aebb542d0245",
+      "/source_88d02a2bca50693dec3c5bf5",
+      "/source_33e38e7ca58b886a780eba23",
+      "/source_cff4a6c6d954408337bfaa21",
+      "/source_79d602a2b75dedeedb3f0fdb",
+      "/source_bc3ca0fa10888e824cda194d",
+      "/source_88a99fb91dd4452dca37abbf",
+      "/source_b5a63c2ed70a83d65b978550",
+      "/source_5d44f760c164646ea141ccbf",
+      "/source_7f3fafefda82fedfd313c0cf",
+      "/source_584e37836bdc03c049cf49b5",
+      "/source_bb3ed9a423ec824cddd79642",
+      "/source_4c5316fd9391ca0c28c8a461",
+      "/source_c89e7d3a6da4da673d763820",
+      "/source_9d002c11692e30d916f2cb95",
+      "/source_90515c80cc9e42f54b5dbb78",
+      "/source_de3ee0e038bc7bb9ad8d93af",
+      "/source_6bed48e2308502985fca28a8",
+      "/source_f820f70732b58c4eaff1f528",
+      "/source_d200d5a019a3b6e39cf1b28e",
+      "/source_3c9f2112c2ef4415168695d7",
+      "/source_a5fdf807e8f880596252ddcc",
+      "/source_e7400a889297fe4644206439",
+      "/source_8655f2f1ea6537c16c71a65b",
+      "/source_7c52d400dc337de7eed09533",
+      "/source_82467e276c74aef6aeb55cf1",
+      "/source_dec226690b7eca647c224461",
+      "/source_534c0c41a4c66d678723701f",
+      "/source_9e4276667fe088786d26c7c1",
+      "/source_9a4cf893935802e75d4e96c3",
+      "/source_bbfd4d94524835171354433a",
+      "/source_c22336077606e2156fe116e5",
+      "/source_635696ba330a32e459b3dded",
+      "/source_25860a0b6de5164ee502cc2e",
+      "/source_d6a46897afa83acc4a2219e3",
+      "/source_4615a3c101c1a023ac085ea9",
+      "/source_d5124a577ff1903df456d0aa",
+      "/source_25262642e9c521c3a7d3ae9e",
+      "/source_e5e26cdac5e5af55c6e6ff25",
+      "/source_a3fc45151fca4b4b588d0932",
+      "/source_92aee31aa541422588299948",
+      "/source_bba7bf63771296ebc598cc6e",
+      "/source_789d170336e648ad999fb4a7",
+      "/source_c2bdc78bd9a225caeca17701",
+      "/source_c7e272b04a4595b4f2fdd0d2",
+      "/source_3448b7f3aa33dd7011d20e02",
+      "/source_6177871e3a7cf3f5cac46e12",
+      "/source_76753dd485a267cae5f5f51f",
+      "/source_77bdff54757adbbff8b2639e",
+      "/source_7d053f4bf3af5496181d7770",
+      "/source_2eb7cc2180b280e46b6da9b8",
+      "/source_b2dc127c7c39b123756c0332",
+      "/source_1a3612d5fefaff9783f3ae29",
+      "/source_1e7c69f250f5174f850cbca4",
+      "/source_da08dba80c3d91d434f60583",
+      "/source_6aed4a5e916803cd7afa7b51",
+      "/source_3ba7875b99d81990d36ce7a4",
+      "/source_9e03c4b5d39881e819935816",
+      "/source_51f7e122448968556b5ccaa4",
+      "/source_c888653ad7dde9658fee7f99",
+      "/source_8cc27bd2d9692135470e00b2",
+      "/source_89711e9961e8bdf4ecf48134"
+    ]
+  },
+  "resources": {
+    "keys": 76,
+    "cells": 456,
+    "locales": [
+      "zh-CN",
+      "en",
+      "fr",
+      "de",
+      "it",
+      "es"
+    ],
+    "missing": 0,
+    "differences": 0,
+    "foreignFixedHan": 0,
+    "newForeignControlChecks": 190,
+    "changedRuntimeFiles": 90,
+    "retainedRuntimeCells": 307932,
+    "newRuntimeCells": 360,
+    "removedRuntimeCells": 0,
+    "masterSha256": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99"
+  },
+  "appKeys": 54873,
+  "playerKeys": 30208,
+  "hostCells": 510486,
+  "sourceCoverage": {
+    "scope": "Ten exact parser/request/UI consumers; prior native content proofs reused after only master hash refresh; no whole-repository rescan",
+    "summary": {
+      "collectedSourceRows": 62985,
+      "coveredSourceRows": 50505,
+      "unresolvedSourceRows": 12480,
+      "retainedUnusedTranslationRows": 746,
+      "sourceOccurrences": 81307,
+      "boundOccurrences": 63454,
+      "retainedOriginalOccurrences": 1265,
+      "unresolvedOccurrences": 16588,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 44,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "preservedNativeProofs": {
+    "masterBefore": "6a3218c986a99c1add5786345eef7df99d4bf3f99f7c1fba1ffaeebb3b34428e",
+    "masterAfter": "791860494532a267e2a722c343b598008514aac5c564e7fdee8a168e37451f99",
+    "manifests": {
+      "docs/roadmap/internationalization-novel-prompt-manifest.json": {
+        "oldHash": "5109d19cc19a38ff6995730e21988e9b85b9dd350e384cc21e70ae0ad24acc01",
+        "newHash": "ae3914ec5593e59655492a861ce68fc49a7ae196ac1ec755bc98c3f2e35b7636"
+      },
+      "docs/roadmap/internationalization-builtin-prompt-manifest.json": {
+        "oldHash": "25fb0c091808c67d4822f7e8834ee7fbba3e1643330dfa91f8176edfc19f8040",
+        "newHash": "8753bad24583b46d16df40ec629608dd9cf6ef358aa368a7d8140608e9a3ea26"
+      },
+      "docs/roadmap/internationalization-world-rule-source-manifest.json": {
+        "oldHash": "7f19fc372b2c9c7b3adb6eff9175a04d4ddd218853306a0b4ea313cac75c9b2a",
+        "newHash": "73af3543e117fad40ddb9ad9993dc3624421f55a5ba49ca407a3a994c8d7d83a"
+      }
+    }
+  },
+  "unchangedErrorStyle": {
+    "file": "src/components/outline/OutlinePanel.tsx",
+    "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+    "oldContentHash": "9256abb9bded7578c6f19dc577be2c076bbbb805eecbeb4bfeb0fa1f5c7fb32c",
+    "newContentHash": "93c9eaeb413033aac101074d7d792faf0408699edd7cebeee84effea8a740456",
+    "exactCalls": 1,
+    "callSha256": "e51faf882d7b6c8ab132b4bd6a11dea3e29fcdd85a8d0fab82d239874174e83d",
+    "unchangedEvidence": [
+      {
+        "path": "tests/fixtures/i18n/error-message-style-source-review-20261210.json",
+        "sha256": "545b9ec0d02b718f3757e2f421a966d8fda3004b69506dd61763f2dfcfd97f0b"
+      },
+      {
+        "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
+        "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
+      }
+    ]
+  },
+  "validation": {
+    "newUniqueCases": 3,
+    "existingCasesReused": 33,
+    "checks": [
+      "English Chapter/Volume headings, Roman numerals, summary/metadata labels and spacing, numeric-list project prefix",
+      "Other language columns and their derived marker grammars only; no repeated production by locale",
+      "Strict malformed JSON rejection and exact valid JSON/author title/body preservation",
+      "One English real batch request/gate, one saved raw result, language switch, restore original parser locale and explicit adoption",
+      "A substituted valid locale is rejected against the original candidate event; original Work title and World rows unchanged",
+      "Application plus target test type check zero diagnostics; source and tooling lint zero warnings; 182 difference-routing contracts passed",
+      "One unchanged native-error coercion string retained after exact old/current call and evidence hash comparison"
+    ],
+    "firstFailuresFixed": "Corrected JavaScript regex escaping and forwarded locale through candidateReady as well as explicit persistCandidate. Target fixture type fields/rejection reason corrected; only affected cases repeated.",
+    "apiCalls": 0,
+    "realProductionModels": 0,
+    "foregroundBrowserCalls": 0,
+    "sourceGate": "Zero unreviewed additions. Existing-source roles and whole-project acceptance remain separate."
+  },
+  "dataBoundary": "Lookup uses only fixed structural labels and default prefixes. Provided Markdown titles retain original words/case/punctuation; valid JSON title/summary values pass unchanged. No input-language detection, Work language setting, author content translation, existing title renaming, schema migration, registry or permission changes.",
+  "maintenance": "Maintain six columns only in i18n/translations.json. The word reader stores stable addresses, with formatting and parser code shared. Future parser/consumer changes select the English integration suite once; unrelated translation rows do not replay this business flow.",
+  "remaining": [
+    "Chunked outline direction/narrative-engine instructions and their language-bound sessions",
+    "Other project fixed-copy consumers and source-role closure",
+    "Content/matching rule classification and localized project media",
+    "Whole-project switching, platforms and final acceptance"
+  ],
+  "foreignLocalesReady": false,
+  "wholeProjectAccepted": false
+}

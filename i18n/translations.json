@@ -850031,6 +850031,386 @@
       "Wenn inquiryEvidence.version=5, kann questions tatsächlich gestellte Fragen enthalten, die vor dem Einwurf des Spielers noch unbeantwortet waren. Lies den vollständigen Dialog zu dialogueMessageIds Wort für Wort: Eine kurze Bestätigung oder weiteres Zuhören zieht eine frühere Frage nicht automatisch zurück. Knüpft der aktuelle Gesprächsverlauf noch daran an, zitiere die tatsächlich gestellte Frage und ersetze sie nicht durch einen späteren Hinweis, dass noch „auf eine Antwort gewartet“ wird. Hat der Spieler oder die Figur die Frage zurückgezogen, das Thema oder den Adressaten gewechselt oder diesen Gesprächsstrang beendet, beantworte die hinfällige Frage nicht. Die Liste belegt nur, dass sich der damalige Kenntnisstand überprüfen lässt, nicht, dass weiterhin eine Antwort nötig ist. Behandle den Einwurf nicht als Erlaubnis, neue Figuren, Zuhörer, Geheimnisse oder Fakten hinzuzufügen.",
       "Quando inquiryEvidence.version=5, questions può includere domande effettivamente poste e ancora senza risposta prima dell’intervento del giocatore. Leggi parola per parola l’intero dialogo corrispondente a dialogueMessageIds: un breve cenno di assenso o il fatto di continuare ad ascoltare non ritira automaticamente una domanda precedente. Se la conversazione prosegue su quella linea, cita la domanda effettiva, senza sostituirla con una nota successiva che la indica come «in attesa di risposta». Se il giocatore o il personaggio ha ritirato la domanda, cambiato argomento o destinatario oppure abbandonato quella linea, non rispondere alla domanda ormai superata. L’elenco dimostra solo che si può verificare ciò che era noto in precedenza, non che serva ancora una risposta. Non trattare l’intervento come un’autorizzazione ad aggiungere personaggi, ascoltatori, segreti o fatti.",
       "Cuando inquiryEvidence.version=5, questions puede contener preguntas que se formularon realmente y seguían sin respuesta antes de que interviniera el jugador. Lee palabra por palabra todo el diálogo correspondiente a dialogueMessageIds: un breve asentimiento o el hecho de seguir escuchando no retira automáticamente una pregunta anterior. Si el intercambio sigue por esa misma línea, cita la pregunta que se hizo, sin sustituirla por una nota posterior que indique que está «a la espera de respuesta». Si el jugador o el personaje ha retirado la pregunta, ha cambiado de tema o de destinatario o ha abandonado esa línea, no respondas a la pregunta que ya no es válida. La lista solo demuestra que se puede verificar lo que se sabía antes, no que siga haciendo falta una respuesta. No trates la intervención como permiso para añadir personajes, oyentes, secretos o hechos."
+    ],
+    [
+      "domain:project-source",
+      "/source_88af4dd219008c3766e119f3",
+      "情节摘要",
+      "Plot summary",
+      "Résumé de l’intrigue",
+      "Handlungszusammenfassung",
+      "Riassunto della trama",
+      "Resumen de la trama"
+    ],
+    [
+      "domain:project-source",
+      "/source_8aff0b7fa3e9302eb83e8d80",
+      "情节概要",
+      "Plot synopsis",
+      "Synopsis de l’intrigue",
+      "Handlungssynopse",
+      "Sinossi della trama",
+      "Sinopsis de la trama"
+    ],
+    [
+      "domain:project-source",
+      "/source_b9bcbffb3efe645a043d9e07",
+      "内容简介",
+      "Synopsis",
+      "Synopsis",
+      "Inhaltsübersicht",
+      "Sinossi",
+      "Sinopsis"
+    ],
+    [
+      "domain:project-source",
+      "/source_ca156853a830202f5989d735",
+      "故事摘要",
+      "Story summary",
+      "Résumé de l’histoire",
+      "Zusammenfassung der Geschichte",
+      "Riassunto della storia",
+      "Resumen de la historia"
+    ],
+    [
+      "domain:project-source",
+      "/source_9bda191088db0f6ac83c60d7",
+      "一句话概要",
+      "One-sentence summary",
+      "Résumé en une phrase",
+      "Zusammenfassung in einem Satz",
+      "Riassunto in una frase",
+      "Resumen en una frase"
+    ],
+    [
+      "domain:project-source",
+      "/source_536edaf7cdd1aebb542d0245",
+      "好的",
+      "Okay",
+      "D’accord",
+      "Gut",
+      "Va bene",
+      "De acuerdo"
+    ],
+    [
+      "domain:project-source",
+      "/source_88d02a2bca50693dec3c5bf5",
+      "以下是",
+      "Here is",
+      "Voici",
+      "Hier ist",
+      "Ecco",
+      "Aquí está"
+    ],
+    [
+      "domain:project-source",
+      "/source_33e38e7ca58b886a780eba23",
+      "根据你",
+      "According to your",
+      "D’après votre",
+      "Gemäß deiner",
+      "Secondo la tua",
+      "Según tu"
+    ],
+    [
+      "domain:project-source",
+      "/source_cff4a6c6d954408337bfaa21",
+      "根据您",
+      "According to your",
+      "D’après votre",
+      "Gemäß Ihrer",
+      "Secondo la Sua",
+      "Según su"
+    ],
+    [
+      "domain:project-source",
+      "/source_79d602a2b75dedeedb3f0fdb",
+      "基于你",
+      "Based on your",
+      "Sur la base de votre",
+      "Auf Grundlage deiner",
+      "In base alla tua",
+      "Basándome en tu"
+    ],
+    [
+      "domain:project-source",
+      "/source_bc3ca0fa10888e824cda194d",
+      "基于您",
+      "Based on your",
+      "Sur la base de votre",
+      "Auf Grundlage Ihrer",
+      "In base alla Sua",
+      "Basándome en su"
+    ],
+    [
+      "domain:project-source",
+      "/source_88a99fb91dd4452dca37abbf",
+      "下面是",
+      "Below is",
+      "Ci-dessous figure",
+      "Nachfolgend steht",
+      "Di seguito è riportato",
+      "A continuación se presenta"
+    ],
+    [
+      "domain:project-source",
+      "/source_b5a63c2ed70a83d65b978550",
+      "这是一份",
+      "This is an outline",
+      "Il s’agit d’un plan",
+      "Dies ist eine Gliederung",
+      "Questo è uno schema",
+      "Este es un esquema"
+    ],
+    [
+      "domain:project-source",
+      "/source_5d44f760c164646ea141ccbf",
+      "我将为你",
+      "I will provide you with",
+      "Je vais vous proposer",
+      "Ich werde dir Folgendes liefern",
+      "Ti fornirò",
+      "Te proporcionaré"
+    ],
+    [
+      "domain:project-source",
+      "/source_7f3fafefda82fedfd313c0cf",
+      "我为你",
+      "I have prepared for you",
+      "J’ai préparé pour vous",
+      "Ich habe für dich vorbereitet",
+      "Ho preparato per te",
+      "He preparado para ti"
+    ],
+    [
+      "domain:project-source",
+      "/source_584e37836bdc03c049cf49b5",
+      "我将根据",
+      "I will use",
+      "Je vais m’appuyer sur",
+      "Ich werde mich nach",
+      "Mi baserò su",
+      "Me basaré en"
+    ],
+    [
+      "domain:project-source",
+      "/source_bb3ed9a423ec824cddd79642",
+      "我来为你",
+      "Let me prepare",
+      "Je vais préparer",
+      "Ich bereite für dich",
+      "Lascia che prepari",
+      "Permíteme preparar"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c5316fd9391ca0c28c8a461",
+      "以上是",
+      "The above is",
+      "Ce qui précède constitue",
+      "Das Vorstehende ist",
+      "Quanto sopra è",
+      "Lo anterior es"
+    ],
+    [
+      "domain:project-source",
+      "/source_c89e7d3a6da4da673d763820",
+      "以上就是",
+      "That concludes",
+      "Voilà qui conclut",
+      "Damit endet",
+      "Questo conclude",
+      "Con esto concluye"
+    ],
+    [
+      "domain:project-source",
+      "/source_9d002c11692e30d916f2cb95",
+      "希望这",
+      "I hope this",
+      "J’espère que cela",
+      "Ich hoffe, dies",
+      "Spero che questo",
+      "Espero que esto"
+    ],
+    [
+      "domain:project-source",
+      "/source_90515c80cc9e42f54b5dbb78",
+      "希望以上",
+      "I hope the above",
+      "J’espère que ce qui précède",
+      "Ich hoffe, das Vorstehende",
+      "Spero che quanto sopra",
+      "Espero que lo anterior"
+    ],
+    [
+      "domain:project-source",
+      "/source_de3ee0e038bc7bb9ad8d93af",
+      "如果你需要",
+      "If you need",
+      "Si vous avez besoin",
+      "Falls du etwas benötigst",
+      "Se hai bisogno",
+      "Si necesitas"
+    ],
+    [
+      "domain:project-source",
+      "/source_6bed48e2308502985fca28a8",
+      "如需调整",
+      "If adjustments are needed",
+      "Si des ajustements sont nécessaires",
+      "Falls Anpassungen nötig sind",
+      "Se servono modifiche",
+      "Si se necesitan ajustes"
+    ],
+    [
+      "domain:project-source",
+      "/source_f820f70732b58c4eaff1f528",
+      "如需修改",
+      "If changes are needed",
+      "Si des modifications sont nécessaires",
+      "Falls Änderungen nötig sind",
+      "Se servono revisioni",
+      "Si se necesitan cambios"
+    ],
+    [
+      "domain:project-source",
+      "/source_d200d5a019a3b6e39cf1b28e",
+      "需要我进一步",
+      "Would you like me to further",
+      "Souhaitez-vous que je développe",
+      "Soll ich weiter",
+      "Vuoi che approfondisca",
+      "¿Quieres que amplíe"
+    ],
+    [
+      "domain:project-source",
+      "/source_3c9f2112c2ef4415168695d7",
+      "是否需要",
+      "Would you like",
+      "Souhaitez-vous",
+      "Möchtest du",
+      "Vuoi",
+      "¿Quieres"
+    ],
+    [
+      "domain:project-source",
+      "/source_a5fdf807e8f880596252ddcc",
+      "小说名称",
+      "Novel title",
+      "Titre du roman",
+      "Romantitel",
+      "Titolo del romanzo",
+      "Título de la novela"
+    ],
+    [
+      "domain:project-source",
+      "/source_e7400a889297fe4644206439",
+      "小说类型",
+      "Novel genre",
+      "Genre du roman",
+      "Romangenre",
+      "Genere del romanzo",
+      "Género de la novela"
+    ],
+    [
+      "domain:project-source",
+      "/source_dec226690b7eca647c224461",
+      "建议卷数",
+      "Suggested volume count",
+      "Nombre de tomes conseillé",
+      "Empfohlene Bandanzahl",
+      "Numero di volumi consigliato",
+      "Número de volúmenes recomendado"
+    ],
+    [
+      "domain:project-source",
+      "/source_534c0c41a4c66d678723701f",
+      "世界观设定",
+      "Worldbuilding",
+      "Création de l’univers",
+      "Weltgestaltung",
+      "Ambientazione del mondo",
+      "Construcción del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_bba7bf63771296ebc598cc6e",
+      "故事背景",
+      "Story background",
+      "Contexte de l’histoire",
+      "Geschichtenhintergrund",
+      "Contesto della storia",
+      "Contexto de la historia"
+    ],
+    [
+      "domain:project-source",
+      "/source_6177871e3a7cf3f5cac46e12",
+      "人物设定",
+      "Character profiles",
+      "Fiches des personnages",
+      "Figurenprofile",
+      "Schede dei personaggi",
+      "Fichas de personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_77bdff54757adbbff8b2639e",
+      "写作说明",
+      "Writing notes",
+      "Notes de rédaction",
+      "Schreibhinweise",
+      "Note di scrittura",
+      "Notas de escritura"
+    ],
+    [
+      "domain:project-source",
+      "/source_7d053f4bf3af5496181d7770",
+      "注",
+      "Note",
+      "Note",
+      "Hinweis",
+      "Nota",
+      "Nota"
+    ],
+    [
+      "domain:project-source",
+      "/source_b2dc127c7c39b123756c0332",
+      "涉及的主要角色",
+      "Main characters involved",
+      "Personnages principaux concernés",
+      "Beteiligte Hauptfiguren",
+      "Personaggi principali coinvolti",
+      "Personajes principales involucrados"
+    ],
+    [
+      "domain:project-source",
+      "/source_da08dba80c3d91d434f60583",
+      "关键角色",
+      "Key characters",
+      "Personnages clés",
+      "Schlüsselfiguren",
+      "Personaggi chiave",
+      "Personajes clave"
+    ],
+    [
+      "domain:project-source",
+      "/source_6aed4a5e916803cd7afa7b51",
+      "出场角色",
+      "Appearing characters",
+      "Personnages présents",
+      "Auftretende Figuren",
+      "Personaggi presenti",
+      "Personajes que aparecen"
+    ],
+    [
+      "domain:project-source",
+      "/source_3ba7875b99d81990d36ce7a4",
+      "涉及角色",
+      "Characters involved",
+      "Personnages concernés",
+      "Beteiligte Figuren",
+      "Personaggi coinvolti",
+      "Personajes involucrados"
     ]
   ]
 }

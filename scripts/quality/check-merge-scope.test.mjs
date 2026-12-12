@@ -23,6 +23,13 @@ test('runtime instruction consumers run the shared English pipeline while unrela
   assert.ok(!unrelated.units.includes('tests/regression/R-I18N-chat-runtime-instructions.test.ts'))
 })
 
+test('outline parsing and retained locale changes run the shared English path without replaying it for unrelated translation cells', () => {
+  for (const file of ['src/lib/ai/parse-outline-output.ts', 'src/lib/outline/candidate-lifecycle.ts', 'src/components/outline/useOutlineBatchGeneration.ts', 'src/i18n/outline-output-parser.ts']) {
+    assert.ok(plan([file], present).units.includes('tests/regression/R-I18N-outline-output-parser.test.ts'), file)
+  }
+  assert.ok(!plan(['i18n/translations.json'], present).units.includes('tests/regression/R-I18N-outline-output-parser.test.ts'))
+})
+
 test('native bridge and launcher changes retain native resources and exact source binding checks', () => {
   for (const file of ['scripts/distribution/arch/storyforge.desktop', 'scripts/desktop/main.mjs', 'scripts/desktop/updater.mjs', 'android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java']) {
     const result = plan([file], present)

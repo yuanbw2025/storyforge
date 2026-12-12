@@ -229,6 +229,7 @@ export function useOutlineGenerationController({
         assembled,
         executionBoundary,
         contentRevision,
+        parserLocale: instructions.locale,
       })
       const result = await runGenerationNode(node, prepared, {
         messages: messageOverride,
@@ -512,6 +513,7 @@ export function useOutlineGenerationController({
   }, [activeCandidate, adoptionRecoveryRequired, ai, clearPreview, onError, ownerKey])
 
   return {
+    parserLocale: activeCandidate?.parserLocale ?? preparedContext?.instructions?.locale,
     moduleKey,
     isFinalizing: executing && !ai.isStreaming,
     executionError,

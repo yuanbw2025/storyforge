@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import {
@@ -258,6 +259,7 @@ function composeOutlineTraces(input: {
   request: OutlineGenerationRequest
   batch?: OutlineGenerationBatchRefV1
   contentRevision?: WorkspaceContentRevisionVectorV1
+  parserLocale?: LangCode
   initializationError?: string
   executionBoundary: AgentExecutionBoundaryV1
   faultInjector?: (boundary: OutlineGenerationTraceFaultBoundaryV1) => void | Promise<void>
@@ -323,6 +325,7 @@ function composeOutlineTraces(input: {
           request: input.request,
           durable: input.durable,
           output,
+          parserLocale: input.parserLocale,
           batch: input.batch,
           contentRevision: input.contentRevision,
         })
@@ -367,6 +370,7 @@ function composeOutlineTraces(input: {
         request: input.request,
         durable: input.durable,
         output,
+        parserLocale: input.parserLocale,
         chunked,
         batch: input.batch,
         contentRevision: input.contentRevision,
@@ -401,6 +405,7 @@ export async function createOutlineGenerationTraceV1(input: {
   priorOutlineCandidateText?: string
   batch?: OutlineGenerationBatchRefV1
   contentRevision?: WorkspaceContentRevisionVectorV1
+  parserLocale?: LangCode
   durable?: boolean
   executionBoundary?: AgentExecutionBoundaryV1
   /** Development/test-only deterministic interruption hook. */
@@ -525,6 +530,7 @@ export async function createOutlineGenerationTraceV1(input: {
       request: input.request,
       batch: input.batch,
       contentRevision,
+      parserLocale: input.parserLocale,
       executionBoundary,
       faultInjector: input.faultInjector,
     })

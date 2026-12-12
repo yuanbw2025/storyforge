@@ -8,15 +8,15 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26654,
+    "files": 26655,
     "chineseFiles": 14707,
-    "projectFilesWithOccurrences": 2708,
-    "occurrences": 81231,
+    "projectFilesWithOccurrences": 2709,
+    "occurrences": 81307,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
     "bindingReviewOccurrences": 16588,
-    "boundTableLookupOccurrences": 51558,
+    "boundTableLookupOccurrences": 51634,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2133,
     "boundCanonicalPresentationOccurrences": 4046,
@@ -24,7 +24,7 @@
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
     "englishSourceOccurrences": 3065,
-    "retainedCodeTokens": 96668,
+    "retainedCodeTokens": 96744,
     "localeRuleReviewTokens": 873,
     "uncollectedHanLines": 0,
     "uncollectedHanSpans": 0,
@@ -98,7 +98,7 @@
     },
     "novelPrompts": {
       "manifest": "docs/roadmap/internationalization-novel-prompt-manifest.json",
-      "manifestHash": "5109d19cc19a38ff6995730e21988e9b85b9dd350e384cc21e70ae0ad24acc01",
+      "manifestHash": "ae3914ec5593e59655492a861ce68fc49a7ae196ac1ec755bc98c3f2e35b7636",
       "generatorHash": "ef2a6a7295a92b8c515700a074ee3695276589eed78370afbebfc7ea4b7470b4",
       "locales": [
         "zh-CN",
@@ -125,7 +125,7 @@
     },
     "builtinPrompts": {
       "manifest": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
-      "manifestHash": "25fb0c091808c67d4822f7e8834ee7fbba3e1643330dfa91f8176edfc19f8040",
+      "manifestHash": "8753bad24583b46d16df40ec629608dd9cf6ef358aa368a7d8140608e9a3ea26",
       "generatorHash": "58e31e798db0559d87fe94fbb104dd54239f97d3b9ac0b27e990a0f42fb73db3",
       "locales": [
         "zh-CN",
@@ -606,7 +606,7 @@
       },
       "worldRules": {
         "manifest": "docs/roadmap/internationalization-world-rule-source-manifest.json",
-        "manifestHash": "7f19fc372b2c9c7b3adb6eff9175a04d4ddd218853306a0b4ea313cac75c9b2a",
+        "manifestHash": "73af3543e117fad40ddb9ad9993dc3624421f55a5ba49ca407a3a994c8d7d83a",
         "runtime": {
           "path": "src/i18n/world-rules-ui.ts",
           "sha256": "879ad04b9d4c06ff70b32fe8fc150b52c942484eeb70971601d00719f058a098"
@@ -1031,73 +1031,163 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "65942d45068da94e000596c80b82e27e7fe52c2b",
+    "baseCommit": "fc4be81c2456edd4803673a8f88bd8799292a845",
     "files": [
       {
-        "path": "src/lib/character-interaction/harness.ts",
+        "path": "src/i18n/outline-output-parser.ts",
         "before": {
-          "sha256": "75d1e35e0a7a904003cdcf08fafd15c1dd76b3ceda2c96423761e1cd535fcf1d",
-          "occurrences": 119,
-          "pending": 25,
-          "bound": 94
+          "sha256": "ee05d37c985da751da4649bcb04c4666c2e251c67aed4fefb4f979b944ea8161",
+          "occurrences": 76,
+          "pending": 0,
+          "bound": 76
         },
         "after": {
-          "sha256": "f3147405c27012c6a0a6ee450287b6aa8b0a3cc4599406df28de6bf3300d4b4a",
-          "occurrences": 97,
-          "pending": 3,
-          "bound": 94
+          "sha256": "c47351e8c5ce18843993a52fedd241e958de90885d7776b161a7f33f7648af5a",
+          "occurrences": 76,
+          "pending": 0,
+          "bound": 76
         }
       },
       {
-        "path": "src/lib/character-interaction/runtime-instructions.ts",
+        "path": "src/i18n/outline-request.ts",
         "before": {
-          "sha256": null,
+          "sha256": "dbab287b21d9418c5d955d1c6891a0e48c051cd52ddf441992a6851e47dc082d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b",
-          "occurrences": 22,
-          "pending": 22,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/i18n/runtime-instructions.ts",
-        "before": {
-          "sha256": null,
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea",
+          "sha256": "dbab287b21d9418c5d955d1c6891a0e48c051cd52ddf441992a6851e47dc082d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "src/i18n/chat-action-instructions.generated.ts",
+        "path": "src/lib/ai/parse-outline-output.ts",
         "before": {
-          "sha256": "198833f872853697ea111594fdd07b973a4861454ea8f9323ca5c3e6e3f9a3cf",
-          "occurrences": 223,
-          "pending": 0,
-          "bound": 223
+          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
+          "occurrences": 6,
+          "pending": 6,
+          "bound": 0
         },
         "after": {
-          "sha256": "05e7409bfa75458fe3549786810b45bd98cfe23396545f95fe6200defaeaee05",
-          "occurrences": 363,
+          "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad",
+          "occurrences": 6,
+          "pending": 6,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/lib/ai/batch-outline-runner.ts",
+        "before": {
+          "sha256": "9247af32df0ee2c8e399f1a0f0393fde8535291c9f85f369cde57442fe6749f2",
+          "occurrences": 14,
+          "pending": 9,
+          "bound": 5
+        },
+        "after": {
+          "sha256": "9247af32df0ee2c8e399f1a0f0393fde8535291c9f85f369cde57442fe6749f2",
+          "occurrences": 14,
+          "pending": 9,
+          "bound": 5
+        }
+      },
+      {
+        "path": "src/lib/outline/harness.ts",
+        "before": {
+          "sha256": "9dd52567644da19161ae3c708577664d76bc27840790a3235bdc9486306e8ab2",
+          "occurrences": 12,
+          "pending": 6,
+          "bound": 6
+        },
+        "after": {
+          "sha256": "9dd52567644da19161ae3c708577664d76bc27840790a3235bdc9486306e8ab2",
+          "occurrences": 12,
+          "pending": 6,
+          "bound": 6
+        }
+      },
+      {
+        "path": "src/lib/outline/candidate-lifecycle.ts",
+        "before": {
+          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad",
+          "occurrences": 59,
+          "pending": 6,
+          "bound": 53
+        },
+        "after": {
+          "sha256": "51602bdbf5adf74bf227284eb432701f8eb21c75e5b75780fe244bd6e84befad",
+          "occurrences": 59,
+          "pending": 6,
+          "bound": 53
+        }
+      },
+      {
+        "path": "src/lib/outline/generation-node.ts",
+        "before": {
+          "sha256": "e4cf2aa06db3d2a7dbf4b2dfd2f998c3f662b526bdb5a811c463dfd2fb28668f",
+          "occurrences": 0,
           "pending": 0,
-          "bound": 363
+          "bound": 0
+        },
+        "after": {
+          "sha256": "e4cf2aa06db3d2a7dbf4b2dfd2f998c3f662b526bdb5a811c463dfd2fb28668f",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "src/components/outline/OutlinePanel.tsx",
+        "before": {
+          "sha256": "93c9eaeb413033aac101074d7d792faf0408699edd7cebeee84effea8a740456",
+          "occurrences": 55,
+          "pending": 10,
+          "bound": 45
+        },
+        "after": {
+          "sha256": "93c9eaeb413033aac101074d7d792faf0408699edd7cebeee84effea8a740456",
+          "occurrences": 55,
+          "pending": 10,
+          "bound": 45
+        }
+      },
+      {
+        "path": "src/components/outline/useOutlineBatchGeneration.ts",
+        "before": {
+          "sha256": "48df6a8024cd677656a5bdf4ac598ff072a6585a11d0f6f42c222cbef27753ac",
+          "occurrences": 16,
+          "pending": 15,
+          "bound": 1
+        },
+        "after": {
+          "sha256": "48df6a8024cd677656a5bdf4ac598ff072a6585a11d0f6f42c222cbef27753ac",
+          "occurrences": 16,
+          "pending": 15,
+          "bound": 1
+        }
+      },
+      {
+        "path": "src/components/outline/useOutlineGenerationController.ts",
+        "before": {
+          "sha256": "0dc5ec7d5627a90c187b0120847bb19e3c94ae0f45a3346d5e259a60f2386167",
+          "occurrences": 26,
+          "pending": 21,
+          "bound": 5
+        },
+        "after": {
+          "sha256": "0dc5ec7d5627a90c187b0120847bb19e3c94ae0f45a3346d5e259a60f2386167",
+          "occurrences": 26,
+          "pending": 21,
+          "bound": 5
         }
       }
     ],
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Only current direct-reader source increments; native manifests revalidated with only the append-only master hash repinned; all original runtime/source and consumer bytes unchanged",
+    "reason": "Scoped parser and captured-locale consumers; prior native prompt policy resources unchanged, only append-only master hashes repinned; all other pinned proof dependencies unchanged",
     "checkedWitnesses": 254,
     "uniquePaths": 169,
     "wholeProjectAccepted": false

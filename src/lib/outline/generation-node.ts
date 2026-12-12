@@ -73,8 +73,8 @@ export function createOutlineGenerationNode(input: {
         }
       }
       const items = request.kind === 'volumes' || request.kind === 'single-volume'
-        ? parseVolumeOutlineOutput(output)
-        : parseChapterOutlineOutput(output)
+        ? parseVolumeOutlineOutput(output, instructions?.locale)
+        : parseChapterOutlineOutput(output, instructions?.locale)
       if (items.length === 0) {
         return {
           status: 'blocked',
