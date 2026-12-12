@@ -8,18 +8,18 @@
   "pendingCatalog": "domain:project-source",
   "positionUnits": "one-based UTF-16; hanSpans=[line,[[column,length,optional encoding]]]",
   "summary": {
-    "files": 26782,
+    "files": 26784,
     "chineseFiles": 14707,
     "projectFilesWithOccurrences": 2709,
     "occurrences": 81401,
     "newTableRows": 62268,
     "reusedOccurrences": 51684,
     "parseErrorFiles": 0,
-    "bindingReviewOccurrences": 15263,
+    "bindingReviewOccurrences": 15079,
     "boundTableLookupOccurrences": 52538,
     "boundDocumentProjectionOccurrences": 5641,
     "boundNativePromptProjectionOccurrences": 2156,
-    "boundCanonicalPresentationOccurrences": 4518,
+    "boundCanonicalPresentationOccurrences": 4702,
     "retainedHistoricalOriginalOccurrences": 1285,
     "sourceRowsNotInMaster": 0,
     "sourceRowsMissingTranslationCells": 0,
@@ -1083,6 +1083,63 @@
             "sha256": "4d0be938e58e83b17a9d28d57c90fc990b0164b7ba41ca78fa55737c00cd3409"
           }
         ]
+      },
+      "registryCaptions": {
+        "manifest": "docs/roadmap/internationalization-registry-field-captions-manifest.json",
+        "manifestHash": "127f78944738c3b9d22d23744d06fbc95a154e9c30a4d66ca5e69498ec3697d3",
+        "runtime": {
+          "path": "src/i18n/registered-field-captions.ts",
+          "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
+        },
+        "locales": [
+          "zh-CN",
+          "en",
+          "fr",
+          "de",
+          "it",
+          "es"
+        ],
+        "verifiedOrigins": 184,
+        "canonicalFiles": 1,
+        "canonicalBindings": 184,
+        "validation": {
+          "script": "scripts/i18n/project-registry-field-captions.mjs",
+          "args": [
+            "--check"
+          ]
+        },
+        "scope": {
+          "exactOrigins": true,
+          "unrelatedSourcesAccepted": false,
+          "canonicalIdentitiesRetained": true,
+          "wholeProjectAccepted": false
+        },
+        "reviewedConsumers": [
+          {
+            "path": "src/i18n/registered-field-captions.ts",
+            "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
+          },
+          {
+            "path": "src/components/editor/RegisteredTextReplacePanel.tsx",
+            "sha256": "c52b1c5938958ce4de1377296ad493816b5f67c212039385a4144be7950126db"
+          },
+          {
+            "path": "src/lib/editor/registered-text-replacement.ts",
+            "sha256": "79f5044586a058ecca96a7b788ef99e1c54a769d2bd8a29be5dfdea7dd30cb84"
+          },
+          {
+            "path": "src/components/world-engine/WorldResourceBrowser.tsx",
+            "sha256": "8b78d748dae2a3675763dbbb061abb83cb26bf035dc77cdef050bb4f861454c5"
+          },
+          {
+            "path": "src/components/agent/LongformDraftPanel.tsx",
+            "sha256": "b55813477862ab132e99515dacf3b94cb1abbbedee110fbb25617e1c96acf63d"
+          },
+          {
+            "path": "src/lib/home/search.ts",
+            "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13"
+          }
+        ]
       }
     }
   },
@@ -1143,18 +1200,18 @@
     "note": "The full snapshot precedes the recorded exact-source refreshes; covered counts in that snapshot are historical."
   },
   "latestIncrementalRefresh": {
-    "baseCommit": "70904a4a99ef1de746ef1d89036d48bd661db8a2",
+    "baseCommit": "b7c7572e7fd221c69bc685f2839e228ba5ce9661",
     "files": [
       {
         "path": "docs/guides/I18N.md",
         "before": {
-          "sha256": "ccaac4813cc36e7b75a505d10b483ddfdee2b0f311e87ce2929bca602cfc736d",
+          "sha256": "06ad003973c57caf2c58b89fdad44254a898bb6c580c04c7361e43b4f1e744f6",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "06ad003973c57caf2c58b89fdad44254a898bb6c580c04c7361e43b4f1e744f6",
+          "sha256": "b128b5d88aeef141493944814cdec73d6ec146277dda4e74b552c39ba76ce15a",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1163,13 +1220,13 @@
       {
         "path": "docs/roadmap/INTERNATIONALIZATION-IMPLEMENTATION-PLAN.md",
         "before": {
-          "sha256": "2e300ed12aa6e1a7fc14f6db10b8f0b74cfc4ad5321638919b61c66d0ade5039",
+          "sha256": "0772b00aa99963566fde877f9565ef3c8ea4e8202457b9871fccd5fcafb873d2",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         },
         "after": {
-          "sha256": "0772b00aa99963566fde877f9565ef3c8ea4e8202457b9871fccd5fcafb873d2",
+          "sha256": "f7182cb91e71d7ddcea521c1244823070280796165b19e8e239cc77af4dd005e",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1178,65 +1235,125 @@
       {
         "path": "docs/roadmap/internationalization-work-matrix.json",
         "before": {
-          "sha256": "2ce781cc3ffa0bea2581b5db6efc8e751214123ccace8d225aef35815c19cc1b",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
           "sha256": "cc29c4f37ebb72b03c0898574468177517e6f192739e1d324f738d8c23d4a21d",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
-        }
-      },
-      {
-        "path": "src/lib/comic/durable-production.ts",
-        "before": {
-          "sha256": "1319c508acf7ddab094adbf2da6eba76d33c16afd17182357bb11455dc7bf03a",
-          "occurrences": 22,
-          "pending": 22,
-          "bound": 0
         },
         "after": {
-          "sha256": "1319c508acf7ddab094adbf2da6eba76d33c16afd17182357bb11455dc7bf03a",
-          "occurrences": 22,
-          "pending": 22,
-          "bound": 0
-        }
-      },
-      {
-        "path": "src/lib/comic/production.ts",
-        "before": {
-          "sha256": "ce3fdde9c3b7048ee1683d4101262b7dc56213d17c2ae239fb1adb64b9d9224c",
-          "occurrences": 5,
-          "pending": 4,
-          "bound": 1
-        },
-        "after": {
-          "sha256": "ce3fdde9c3b7048ee1683d4101262b7dc56213d17c2ae239fb1adb64b9d9224c",
-          "occurrences": 5,
-          "pending": 4,
-          "bound": 1
-        }
-      },
-      {
-        "path": "tests/regression/R-COMIC2-professional-pipeline.test.ts",
-        "before": {
-          "sha256": "07e6e570400572bf4fd01d413b3298d5085ab39b94c1e77b3a65baf1d80fea85",
-          "occurrences": 0,
-          "pending": 0,
-          "bound": 0
-        },
-        "after": {
-          "sha256": "07e6e570400572bf4fd01d413b3298d5085ab39b94c1e77b3a65baf1d80fea85",
+          "sha256": "f2f37ef31909da856171fe162d6325fa8a445409f647342f6ccea422626fe084",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
         }
       },
       {
-        "path": "tests/fixtures/i18n/comic-panel-default-copy-20261213.json",
+        "path": "scripts/i18n/project-canonical-source-bindings.mjs",
+        "before": {
+          "sha256": "cc67efcab4e1f36f74d877124d1a0719d04ab15530686cf29c32e31a728f5b89",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "cc67efcab4e1f36f74d877124d1a0719d04ab15530686cf29c32e31a728f5b89",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/project-canonical-source-bindings.test.mjs",
+        "before": {
+          "sha256": "6e0839f3b44dac9ea67bd375f308ee891b1c1a36f581f7b2ba7d07fda111cf2e",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "6e0839f3b44dac9ea67bd375f308ee891b1c1a36f581f7b2ba7d07fda111cf2e",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/project-registry-field-captions.mjs",
+        "before": {
+          "sha256": "0d706e5c5315191e12bbc4f33a650226dfd76e81896662f24fa7c7e4e8246d5b",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "0d706e5c5315191e12bbc4f33a650226dfd76e81896662f24fa7c7e4e8246d5b",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/i18n/project-registry-field-captions.test.mjs",
+        "before": {
+          "sha256": "768f8cfd7c74a531f5d041da2c5caa6d7ef09fc7f5d096ef0bea024e98e5e7a2",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "768f8cfd7c74a531f5d041da2c5caa6d7ef09fc7f5d096ef0bea024e98e5e7a2",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/quality/check-merge-scope.mjs",
+        "before": {
+          "sha256": "78f00b145ea52be99ba1272c4635aa9394b18d913dfda682ba0ea141f3d41b3f",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "78f00b145ea52be99ba1272c4635aa9394b18d913dfda682ba0ea141f3d41b3f",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "scripts/quality/check-merge-scope.test.mjs",
+        "before": {
+          "sha256": "9a8d4cf124419e38bf1ea4c6161908218144e9639b38ffb1658e384f35f46f58",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "9a8d4cf124419e38bf1ea4c6161908218144e9639b38ffb1658e384f35f46f58",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "docs/roadmap/internationalization-registry-field-captions-manifest.json",
+        "before": {
+          "sha256": "127f78944738c3b9d22d23744d06fbc95a154e9c30a4d66ca5e69498ec3697d3",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        },
+        "after": {
+          "sha256": "127f78944738c3b9d22d23744d06fbc95a154e9c30a4d66ca5e69498ec3697d3",
+          "occurrences": 0,
+          "pending": 0,
+          "bound": 0
+        }
+      },
+      {
+        "path": "tests/fixtures/i18n/registry-caption-origins-20261213.json",
         "before": {
           "sha256": null,
           "occurrences": 0,
@@ -1244,7 +1361,7 @@
           "bound": 0
         },
         "after": {
-          "sha256": "ca2f93df0e0047ca59f79bccf48b55694d39ad7b66ece0cfba7e6a1308b42fae",
+          "sha256": "9f5d75d7144e93f7a9448e1965a97cfbd73f63f0ec4e6468e21f7df35c9428e6",
           "occurrences": 0,
           "pending": 0,
           "bound": 0
@@ -1254,9 +1371,9 @@
     "wholeProjectRescanned": false
   },
   "latestProofReuse": {
-    "reason": "Comic new-panel default reads the existing master using the locale already supplied by scaffold or frozen candidate. No canonical definition or native dependency changed; all pinned witnesses are verified unchanged instead of rerunning unrelated generators.",
-    "checkedWitnesses": 413,
-    "uniquePaths": 278,
+    "reason": "184 exact first field-label originals are associated with their existing native reader and master reference, after checking the actual generator and six unchanged display consumers. Legacy aliases, other generation labels and unrelated sources remain pending. All previous native witnesses are unchanged and verified; unrelated generators are not rerun.",
+    "checkedWitnesses": 429,
+    "uniquePaths": 286,
     "wholeProjectAccepted": false
   }
 }

@@ -7,6 +7,7 @@ import {bindCheckedCanonicalSources,assertReviewedCanonicalConsumers,canonicalIn
 
 const hash='a'.repeat(64),proofHash='b'.repeat(64),textHash='c'.repeat(64),key='/source_'+ 'd'.repeat(24)
 const profiles={
+ registryCaptions:['storyforge.i18n.registry-field-captions.v1','src/lib/registry/field-registry.ts','src/i18n/registered-field-captions.ts'],
  providerModels:['storyforge.i18n.provider-model-copy.v1','src/lib/types/ai.ts','src/i18n/provider-model-copy.ts'],
 codexMetadata:["storyforge.i18n.shared-captions.v1", "src/lib/types/codex.ts", "src/i18n/codex-fields.ts"],
 workLabels:["storyforge.i18n.shared-captions.v1", "src/lib/types/project.ts", "src/i18n/work-info.ts"],

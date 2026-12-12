@@ -1,0 +1,62 @@
+{
+  "schema": "storyforge.i18n.registry-caption-origins.v1",
+  "date": "2026-12-13",
+  "baseCommit": "b7c7572e7fd221c69bc685f2839e228ba5ce9661",
+  "scope": "Associate 184 already-localized first field-label originals with their actual registered-field display resource; legacy aliases, enum values, generation labels and unrelated sources are outside this origin association and remain in their own review queues.",
+  "manifest": {
+    "path": "docs/roadmap/internationalization-registry-field-captions-manifest.json",
+    "sha256": "127f78944738c3b9d22d23744d06fbc95a154e9c30a4d66ca5e69498ec3697d3",
+    "exactOrigins": 184,
+    "fields": 185,
+    "translatedFields": 184,
+    "retainedMachineAliases": 1,
+    "uniqueKeys": 176,
+    "sixColumnCells": 1056,
+    "displayConsumers": 6
+  },
+  "master": {
+    "path": "i18n/translations.json",
+    "sha256": "1bea124f856e4f19aac9b58889a36b67e893467916f54d8e8ac2ed5c43999e3c",
+    "rows": 78124,
+    "cells": 468744,
+    "allBytesUnchanged": true
+  },
+  "runtimeAndConsumersUnchanged": true,
+  "runtimeResourcesUnchanged": true,
+  "sourceCoverage": {
+    "scope": "Historical complete census plus exact changed-file inventory; unchanged native evidence hashed and reused",
+    "summary": {
+      "collectedSourceRows": 62990,
+      "coveredSourceRows": 51578,
+      "unresolvedSourceRows": 11412,
+      "retainedUnusedTranslationRows": 786,
+      "sourceOccurrences": 81401,
+      "boundOccurrences": 65037,
+      "retainedOriginalOccurrences": 1285,
+      "unresolvedOccurrences": 15079,
+      "missingTranslations": 0,
+      "localeRulesPending": 873,
+      "mediaPending": 23,
+      "scopeErrors": 0,
+      "sourceCoverageComplete": false,
+      "wholeProjectAccepted": false
+    },
+    "errors": []
+  },
+  "checks": {
+    "nodeOriginAndBindingContracts": 28,
+    "routingCases": 197,
+    "distinctResourceCases": 2,
+    "resourceScope": "Every actual first caption in all six languages; original aliases/order and custom field identifiers preserved. One bounded retry of the existing cold-load case after its 5-second timeout passed in 5.58 seconds; the other passed result was reused.",
+    "typescript": "No TypeScript or production source changed; production type checks not repeated.",
+    "nativeChecks": "New profile checked by actual generator and six pinned unchanged consumers; existing native witnesses hashed and reused without rerunning unrelated generators.",
+    "realModelCalls": 0,
+    "browserWindows": 0
+  },
+  "notes": [
+    "A direct master-source row lacked a reference in the old caption plan; it now keeps its explicit domain/key identity. Runtime keys and all translations stay identical.",
+    "The new direct-row fixture initially used an invalid content-addressed key; corrected to the actual source hash. Native-source guards initially rejected the newly created manifest as if it were an old dependency change; only that exact generator-checked new manifest is accepted. Earlier failures remain recorded."
+  ],
+  "wholeProjectAccepted": false,
+  "integratedMain": false
+}

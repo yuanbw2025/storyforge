@@ -167,7 +167,7 @@ export function plan(paths, exists = existsSync) {
   if (source.some(path => !exists(path)) || paths.some(path => ['package.json', 'package-lock.json'].includes(path))) typeConfigs.push('tsconfig.json')
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
-  const registryCaptionSource = paths.some(path => /^src\/lib\/registry\/.*\.ts$/.test(path) || ['src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs', 'scripts/i18n/project-registry-field-captions.test.mjs'].includes(path))
+  const registryCaptionSource = paths.some(path => /^src\/lib\/registry\/.*\.ts$/.test(path) || ['src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs', 'scripts/i18n/project-registry-field-captions.test.mjs', 'docs/roadmap/internationalization-registry-field-captions-manifest.json', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/agent/LongformDraftPanel.tsx', 'src/lib/home/search.ts'].includes(path))
   if (registryCaptionSource || paths.includes('i18n/translations.json')) {
     scripts.add('check:i18n:registry-fields')
     nodeTests.add('scripts/i18n/project-registry-field-captions.test.mjs')

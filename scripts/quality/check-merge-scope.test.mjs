@@ -1668,7 +1668,7 @@ test('product translations retain revision consent, destructive dialogs, package
 })
 
 test('registry field captions retain resource checks while translation-only edits do not repeat replacement business', () => {
-  for (const file of ['src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs']) {
+  for (const file of ['src/lib/registry/field-registry.ts', 'src/lib/registry/project-tables.ts', 'src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs', 'docs/roadmap/internationalization-registry-field-captions-manifest.json', 'src/components/agent/LongformDraftPanel.tsx', 'src/lib/home/search.ts']) {
     const selected = plan([file], present)
     assert.ok(selected.scripts.includes('check:i18n:registry-fields'), file)
     assert.ok(selected.nodeTests.includes('scripts/i18n/project-registry-field-captions.test.mjs'), file)
