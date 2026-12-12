@@ -16,6 +16,7 @@ export type MapRenderChange =
   | { action: 'zoom'; direction: 'in' | 'out' }
   | { action: 'pan'; x: number; y: number }
   | { action: 'fit' }
+  | { action: 'retry-render' }
   | { action: 'atlas-geometry'; geometry: MapViewGeometry }
   | { action: 'atlas-symbols'; symbols: AtlasSymbolStyle }
   | { action: 'atlas-text-scale'; scale: number }
@@ -30,7 +31,8 @@ interface RendererView {
 }
 
 export type MapRenderView = RendererView & (
-  | { kind: 'voronoi'; style: MapStylePreset; layers: LayerVisibility; panels: { settings: boolean; legend: boolean } }
+  | { kind: 'voronoi'; style: MapStylePreset; layers: LayerVisibility; panels: { settings: boolean; legend: boolean };
+    phase: 'empty' | 'rendering' | 'failed' | 'ready'; renderAttempt: number }
   | { kind: 'atlas'; style: AtlasViewStyle; layers: AtlasLayers; availableLayers: MapViewLayer[];
     panels: { layers: boolean; expanded: boolean }; geometry: MapViewGeometry; hasReference: boolean;
     symbols: AtlasSymbolStyle; symbolsLoaded: boolean; artworkVisible: boolean; textScale: number }
@@ -40,7 +42,7 @@ export interface MountedMapRenderer {
   identity: object
   source: object | undefined
   read(): MapRenderView
-  prepare(change: MapRenderChange): (() => void) | undefined
+  prepare(change: MapRenderChange): (() => void | Promise<boolean>) | undefined
   exportPng(): Promise<{ blob: Blob; filename: string }> | undefined
 }
 

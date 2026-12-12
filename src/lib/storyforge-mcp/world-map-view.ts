@@ -29,7 +29,8 @@ function viewControls(render: MapRenderView | null) {
   if (!render) return null
   const { x, y, zoom } = render.viewport
   return { kind: render.kind, style: render.style, layers: render.layers, panels: render.panels, viewport: { x, y, zoom },
-    ...(render.kind === 'atlas' && { geometry: render.geometry, symbols: render.symbols, textScale: render.textScale }) }
+    ...(render.kind === 'atlas' ? { geometry: render.geometry, symbols: render.symbols, textScale: render.textScale }
+      : { phase: render.phase, renderAttempt: render.renderAttempt }) }
 }
 
 async function captureView(auth: McpAuthorization, owner: Owner) {
@@ -69,7 +70,12 @@ async function checkedExportView(auth: McpAuthorization, owner: Owner, input: Ex
   return opened
 }
 
-async function prepareChange(auth: McpAuthorization, owner: Owner, input: Change) {
+type PreparedViewChange = Awaited<ReturnType<typeof checkedView>> & {
+  apply: () => void | Promise<boolean>
+  proposed: string
+}
+
+async function prepareChange(auth: McpAuthorization, owner: Owner, input: Change): Promise<PreparedViewChange> {
   const opened = await checkedView(auth, owner, input)
   const { change } = input
   if (change.action === 'select-node') {
@@ -100,6 +106,7 @@ function describeChange(change: Exclude<MapViewChange, { action: 'mode' | 'selec
     case 'zoom': return change.direction === 'in' ? '放大地图' : '缩小地图'
     case 'pan': return `平移地图 · 横向 ${change.x} px，纵向 ${change.y} px`
     case 'fit': return '返回全图'
+    case 'retry-render': return '用原保存配置重试渲染'
     case 'atlas-geometry': return change.geometry === 'automatic' ? '查看纯自动结果' : '查看作者参考布局'
     case 'atlas-symbols': return change.symbols === 'ink' ? '使用中式插画' : '使用欧式插画'
     case 'atlas-text-scale': return `地图文字大小 · ${Math.round(change.scale * 100)}%`
@@ -108,7 +115,10 @@ function describeChange(change: Exclude<MapViewChange, { action: 'mode' | 'selec
 
 function describeView(view: { name: string; mode: 'atlas' | 'voronoi'; render: MapRenderView | null }) {
   const { name, mode, render } = view
-  if (!render?.ready) return `${name} · ${modeLabel(mode)} · 地图尚未就绪`
+  if (!render?.ready) {
+    const status = render?.kind === 'voronoi' && render.phase === 'failed' ? '地图渲染失败' : '地图尚未就绪'
+    return `${name} · ${modeLabel(mode)} · ${status}`
+  }
   const enabledLayers = (Object.entries(render.layers) as [MapViewLayer, boolean][])
     .filter(([key, visible]) => visible && (render.kind === 'voronoi' || render.availableLayers.includes(key)))
     .map(([key]) => ATLAS_LAYER_LABELS[key])
@@ -127,7 +137,11 @@ export async function reviewMcpMapViewChange(auth: McpAuthorization, owner: Owne
 
 function matchesRenderedChange(before: MapRenderView | null, after: MapRenderView | null,
   change: Exclude<MapViewChange, { action: 'mode' | 'select-node' }>) {
-  if (!before || !after || before.kind !== after.kind || !after.ready) return false
+  if (!before || !after || before.kind !== after.kind) return false
+  if (change.action === 'retry-render') return before.kind === 'voronoi' && after.kind === 'voronoi'
+    && before.phase === 'failed' && after.renderAttempt === before.renderAttempt + 1
+    && (after.phase === 'ready' || after.phase === 'failed')
+  if (!after.ready) return false
   switch (change.action) {
     case 'style': return after.style === change.style
     case 'layer': return (after.layers as Partial<Record<MapViewLayer, boolean>>)[change.layer] === change.visible
@@ -147,7 +161,16 @@ function matchesRenderedChange(before: MapRenderView | null, after: MapRenderVie
 export async function applyMcpMapViewChange(auth: McpAuthorization, owner: Owner, input: Change): Promise<McpResult> {
   const before = await prepareChange(auth, owner, input)
   assertMcpAuthorization(auth)
-  flushSync(before.apply)
+  const settlement = flushSync(before.apply)
+  if (settlement) {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
+      const finished = await Promise.race([settlement,
+        new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), 12_000) })])
+      if (finished === 'timeout') return { state: 'needs_verification', message: 'The native renderer is still busy. Read the map view for its current status.' }
+      if (!finished) throw changedView()
+    } finally { clearTimeout(timer) }
+  }
   const currentOwner = await readAuthorizedWorkspace(auth)
   const after = await captureView(auth, currentOwner).catch(error => {
     if (error instanceof McpActionError) return undefined
@@ -159,11 +182,16 @@ export async function applyMcpMapViewChange(auth: McpAuthorization, owner: Owner
   if (!result || after?.panel.identity !== before.panel.identity
     || (change.action === 'select-node' ? result.worldNodeId !== change.targetNodeId || result.mapRevision !== change.expectedTargetRevision
       : result.worldNodeId !== input.worldNodeId || result.mapRevision !== before.status.mapRevision)
+    || (change.action === 'retry-render' && after?.renderer?.identity !== before.renderer?.identity)
     || (change.action === 'mode' ? result.mode !== change.mode : change.action !== 'select-node'
       && !matchesRenderedChange(before.status.render, result.render, change))) {
     return { state: 'needs_verification', message: 'Read the current map view before retrying the original action.' }
   }
-  return { state: 'completed', result: { ...result, windowLocal: true, changed: result.viewRevision !== before.status.viewRevision } }
+  const receipt = { ...result, windowLocal: true, changed: result.viewRevision !== before.status.viewRevision }
+  if (change.action === 'retry-render' && result.render?.kind === 'voronoi' && result.render.phase === 'failed') {
+    return { state: 'failed', message: 'The native renderer still reports a failure for this saved map.', result: receipt }
+  }
+  return { state: 'completed', result: receipt }
 }
 
 export async function reviewMcpMapViewExport(auth: McpAuthorization, owner: Owner, input: ExportRequest) {

@@ -89,12 +89,36 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
     [configKey],
   )
 
+  const renderAttempt = useRef(0)
+  const scheduledRender = useRef<{ frame?: number; timer?: number } | undefined>(undefined)
+  const retrySettlement = useRef<((applied: boolean) => void) | undefined>(undefined)
+  const settleRetry = useCallback((applied: boolean) => {
+    const resolve = retrySettlement.current
+    retrySettlement.current = undefined
+    resolve?.(applied)
+  }, [])
+  const cancelScheduledRender = useCallback(() => {
+    const scheduled = scheduledRender.current
+    scheduledRender.current = undefined
+    if (scheduled?.frame !== undefined) cancelAnimationFrame(scheduled.frame)
+    if (scheduled?.timer !== undefined) clearTimeout(scheduled.timer)
+  }, [])
+  useLayoutEffect(() => () => {
+    cancelScheduledRender()
+    settleRetry(false)
+  }, [cancelScheduledRender, settleRetry, mergedConfig, registerRenderer])
+
   // ── 生成地图 ──
   const doGenerate = useCallback(
     (cfg: MapGenConfig) => {
+      cancelScheduledRender()
       setGenerating(true)
       setError(null)
-      requestAnimationFrame(() => setTimeout(() => {
+      const scheduled: { frame?: number; timer?: number } = {}
+      scheduledRender.current = scheduled
+      const render = () => {
+        scheduledRender.current = undefined
+        renderAttempt.current++
         try {
           const t0 = performance.now()
           const data = generateMap(cfg)
@@ -123,16 +147,22 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
           setError(e instanceof Error ? e.message : String(e))
           setGenerating(false)
         }
-      }, 50))
+      }
+      scheduled.frame = requestAnimationFrame(() => { scheduled.timer = window.setTimeout(render, 50) })
     },
-    [onMapGenerated],
+    [onMapGenerated, cancelScheduledRender],
   )
+  const retryRender = useCallback(() => {
+    if (!scheduledRender.current) doGenerate(mergedConfig)
+  }, [doGenerate, mergedConfig])
 
   // 仅在有 AI 生成的配置时才自动生成地图
   // 没有配置（首次打开、尚未点 AI 生成）时显示空状态
   useEffect(() => {
     if (config && Object.keys(config).length > 0) {
       doGenerate(mergedConfig)
+    } else {
+      setGenerating(false)
     }
   }, [configKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -330,17 +360,30 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
 
   useLayoutEffect(() => {
     if (!registerRenderer) return
-    const ready = Boolean(mapData && !generating && !saving && renderedConfig.current === mergedConfig)
-    return registerRenderer({
+    const ready = Boolean(mapData && !generating && !saving && !error && renderedConfig.current === mergedConfig)
+    const phase = generating ? 'rendering' : error ? 'failed' : ready ? 'ready' : 'empty'
+    const attempt = renderAttempt.current
+    const unregister = registerRenderer({
       identity: viewIdentity.current,
       source: mapData ?? undefined,
       read() {
         const { scale, offsetX, offsetY } = vpRef.current, canvas = canvasRef.current
-        return { kind: 'voronoi', ready, style: stylePreset, layers, panels: { settings: showSettings, legend: showLegend },
+        return { kind: 'voronoi', ready, phase, renderAttempt: attempt, style: stylePreset, layers,
+          panels: { settings: showSettings, legend: showLegend },
           viewport: { zoom: scale, x: -offsetX * scale, y: -offsetY * scale,
             width: canvas?.clientWidth ?? 0, height: canvas?.clientHeight ?? 0 } }
       },
       prepare(change) {
+        if (change.action === 'retry-render') {
+          if (phase !== 'failed') return
+          return () => {
+            if (renderAttempt.current !== attempt || scheduledRender.current || retrySettlement.current) return Promise.resolve(false)
+            return new Promise<boolean>(resolve => {
+              retrySettlement.current = resolve
+              retryRender()
+            })
+          }
+        }
         if (!ready) return
         switch (change.action) {
           case 'zoom': return () => handleZoom(change.direction === 'in' ? 1 : -1)
@@ -357,8 +400,10 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
       },
       exportPng: () => ready ? exportPng() : undefined,
     })
-  }, [registerRenderer, mapData, generating, saving, mergedConfig, stylePreset, layers, showSettings, showLegend,
-    exportPng, handleZoom, panBy, handleFitView, handleStyleChange, changeLayer])
+    if (!generating) settleRetry(true)
+    return unregister
+  }, [registerRenderer, mapData, generating, saving, error, mergedConfig, stylePreset, layers, showSettings, showLegend,
+    exportPng, handleZoom, panBy, handleFitView, handleStyleChange, changeLayer, retryRender, settleRetry])
 
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[400px] bg-[#1a1f2e] overflow-hidden">
@@ -390,7 +435,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
           <div className="text-center text-red-400 max-w-sm">
             <p className="text-sm mb-3">生成失败</p>
             <p className="text-xs text-text-muted mb-4">{error}</p>
-            <button onClick={() => doGenerate(mergedConfig)} className="px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover">重试</button>
+            <button onClick={retryRender} className="px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover">重试</button>
           </div>
         </div>
       )}

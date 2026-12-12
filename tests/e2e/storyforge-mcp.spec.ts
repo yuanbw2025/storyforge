@@ -27847,8 +27847,38 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       await expect.poll(async () => (await invoke(client, 'world_map_view_status')).result).toMatchObject({
         worldNodeId: source.worldNodeId, mode: 'atlas', render: { kind: 'atlas', ready: true },
       })
+      await page.evaluate(() => {
+        const original = HTMLCanvasElement.prototype.getContext
+        const drawingScale = Math.min(devicePixelRatio || 1, 3)
+        let remaining = 2
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: unknown[]) {
+          if (args[0] === '2d' && !this.isConnected && this.width === 480 * drawingScale && this.height === 320 * drawingScale) {
+            if (--remaining === 0) HTMLCanvasElement.prototype.getContext = original
+            throw Error('Injected native rendering failure')
+          }
+          return Reflect.apply(original, this, args)
+        } as typeof original
+      })
       await apply('show-fantasy', { action: 'mode', mode: 'voronoi' })
-      await expect.poll(async () => (await status()).render).toMatchObject({ kind: 'voronoi', ready: true })
+      await expect(page.getByRole('button', { name: '重试', exact: true })).toBeVisible()
+      const initialFailure = await status()
+      expect(initialFailure).toMatchObject({ render: { kind: 'voronoi', phase: 'failed', ready: false, renderAttempt: 1 }, exportRevision: null })
+      const retryArgs = { ...await viewArgs('retry-current-render-fails'), change: { action: 'retry-render' as const } }
+      const firstRetry = await invoke(client, 'world_map_view_change', retryArgs)
+      expect(firstRetry.state).toBe('awaiting_author')
+      await expect(dialog.getByText('用原保存配置重试渲染', { exact: true })).toBeVisible()
+      expect((await status()).viewRevision).toBe(initialFailure.viewRevision)
+      await approve()
+      const failedRetry = await waitForOperation(client, firstRetry.operationId!, 'failed')
+      expect(failedRetry.result).toMatchObject({ windowLocal: true, render: { phase: 'failed', renderAttempt: 2 }, exportRevision: null })
+      expect((await status()).viewRevision).not.toBe(initialFailure.viewRevision)
+      expect(await invoke(client, 'world_map_view_change', retryArgs)).toEqual(failedRetry)
+      expect((await invoke(client, 'world_map_view_change', { ...retryArgs, requestKey: 'stale-render-failure' })).state).toBe('conflict')
+      const recovered = await apply('retry-same-saved-render', { action: 'retry-render' })
+      expect(recovered.receipt.result).toMatchObject({ windowLocal: true, exportRevision: expect.any(String),
+        render: { kind: 'voronoi', phase: 'ready', ready: true, renderAttempt: 3 } })
+      await expect(page.getByRole('button', { name: '重试', exact: true })).toHaveCount(0)
+      expect((await invoke(client, 'world_map_get', { worldNodeId: source.worldNodeId })).result?.revision).toBe(savedMap.result?.revision)
       await apply('show-fantasy-settings', { action: 'panel', panel: 'settings', open: true })
       await apply('fantasy-parchment', { action: 'style', style: 'parchment' })
       await expect(page.getByRole('button', { name: '羊皮纸古典', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -27922,6 +27952,7 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
       await page.goto(settings + '&returnTo=' + encodeURIComponent(mapPath))
       client = await connect(page, '授权操作当前工作区')
       expect(await invoke(client, 'operation_get', { operationId: selected.receipt.operationId })).toEqual(selected.receipt)
+      expect(await invoke(client, 'operation_get', { operationId: recovered.receipt.operationId })).toEqual(recovered.receipt)
       await page.getByRole('button', { name: '撤销连接', exact: true }).click()
       await client.close()
       client = await connect(page, '授权读取当前工作区')
@@ -27930,6 +27961,7 @@ for (const purpose of ['independent-work', 'world-engine'] as const) {
         worldNodeId: source.worldNodeId, render: { ready: true },
       })
       expect((await invoke(client, 'world_map_view_change', selected.args)).state).toBe('not_available')
+      expect((await invoke(client, 'world_map_view_change', recovered.args)).state).toBe('not_available')
       if (purpose === 'world-engine') await compareNativePng('read-grant-native-atlas-png', '导出图集')
     } finally { await client.close() }
   })
