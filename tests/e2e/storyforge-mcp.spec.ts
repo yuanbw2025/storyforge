@@ -7508,6 +7508,10 @@ test('MCP uses the original screenplay pipeline from frozen source through two r
       expect(candidate.result).toMatchObject({ stage, runState: 'awaiting_confirmation', sourceManifestHash: initial.manifestHash })
       const ref = { runId: candidate.result?.runId, candidateHash: candidate.result?.candidateHash }
       if (stage === 'source-analysis') {
+        const reopened = await invoke(client, 'screenplay_candidate_get', { runId: ref.runId })
+        expect(reopened).toMatchObject({ state: 'available', result: {
+          ...ref, stage, runState: 'awaiting_confirmation', sourceManifestHash: initial.manifestHash,
+        } })
         await simulateMcpReplyLoss(page, generate.operationId!)
         expect((await waitForOperation(client, generate.operationId!, 'candidate_ready')).result).toEqual(candidate.result)
         expect((await status()).counts).toMatchObject({ facts: 0 })
@@ -13808,6 +13812,9 @@ test('MCP drafts, bridges and refines native history events in their original Wo
     expect(calls).toHaveLength(0)
     const first = (await settle(client, building, 'candidate_ready')).result!
     expect(first).toMatchObject({ authorOwner: 'world', mode: 'from-empty', count: 2 })
+    expect(await invoke(client, 'history_event_run_status', { target: { runId: first.runId } })).toMatchObject({
+      state: 'available', result: { runId: first.runId, lastSequence: first.lastSequence, candidate: first.candidate },
+    })
     expect((await source(client)).eventCount).toBe(0)
     expect((await invoke(client, 'history_text_run_status', { target: { runId: first.runId } })).state).toBe('not_available')
     const raw = await settle(client, await invoke(client, 'history_event_run_read', { requestKey: 'read-event-model-response', ...reference(first),
@@ -14273,6 +14280,9 @@ async function checkMcpPowerDrafting(page: Page, purpose: 'independent-work' | '
     await expect(dialog).toContainText('原试航规则与代价')
     expect(calls).toEqual([])
     const ruleRun = (await settle(ruleStart, 'candidate_ready')).result!
+    expect(await invoke(client, 'world_power_run_status', { target: { runId: ruleRun.runId } })).toMatchObject({
+      state: 'available', result: { runId: ruleRun.runId, lastSequence: ruleRun.lastSequence, candidate: ruleRun.candidate },
+    })
     expect(await read('power-rule-original-model', ruleRun, { kind: 'response', artifactHash: (ruleRun.responses as { hash: string }[])[0].hash })).toBe(rawRule)
     const readFacts = (edit?: 'resolve-other' | 'rename-own' | 'restore-own') => page.evaluate(async ({ facts, edit, exactRules }) => {
       const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
@@ -14446,6 +14456,9 @@ test('MCP routes native keyword suggestions, fill, rewrite and refinement to the
     expect(calls).toEqual([])
     const suggestion = (await settle(client, proposed, 'candidate_ready')).result!
     expect(suggestion).toMatchObject({ authorOwner: 'world', keywordTask: 'suggestions', count: 2 })
+    expect(await invoke(client, 'history_keyword_run_status', { target: { runId: suggestion.runId } })).toMatchObject({
+      state: 'available', result: { runId: suggestion.runId, lastSequence: suggestion.lastSequence, candidate: suggestion.candidate },
+    })
     const worldDraftId = draftId
     expect((await source(client)).drafts).toEqual([])
     expect((await change(client, 'suggestion-without-selection', suggestion, { kind: 'adopt' })).state).toBe('conflict')
@@ -17879,6 +17892,9 @@ test('MCP applies selected native character-revision patches after protecting wr
     const generated = await waitForOperation(client, start.operationId!, 'candidate_ready')
     expect(generated.result?.protectedThroughOrdinal).toBe(1)
     const { runId, lastSequence: expectedLastSequence, candidateHash, originalResponses } = generated.result!
+    expect(await invoke(client, 'work_character_revision_get', { runId })).toMatchObject({
+      state: 'available', result: { runId, candidateHash, lastSequence: expectedLastSequence, protectedThroughOrdinal: 1 },
+    })
     const responseHash = (originalResponses as { responseHash: string }[])[0].responseHash
     const readReply = await invoke(client, 'work_character_revision_read', { runId, expectedLastSequence, requestKey: 'character-revision-native-reply',
       part: { kind: 'response', responseHash } })
@@ -24136,6 +24152,9 @@ async function checkMcpImpactRebuild(page: Page, purpose: 'independent-work' | '
     expect(await readCaches()).toEqual(original)
     await removeFault()
     const params = { chapterId: fixture.chapterId, runId: paused.result?.runId }
+    expect(await invoke(client, 'work_impact_rebuild_status', params)).toMatchObject({
+      state: 'available', result: { ...params, lastSequence: paused.result?.lastSequence, sourceMatches: true, resumable: true, receiptHash: null },
+    })
     expect((await invoke(client, 'work_impact_rebuild_status', { ...params, chapterId: fixture.nextChapterId })).state).toBe('not_available')
     await page.evaluate(async () => {
       const dbPath = '/storyforge/src/lib/db/schema.ts'
