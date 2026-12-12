@@ -1,5 +1,5 @@
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
-import { McpActionError } from './authorization'
+import { McpActionError } from './action-error'
 
 const LOCK_NAME = 'storyforge-active-author-windows'
 // Desktop approvals can finish after their original IDE connection is closed.

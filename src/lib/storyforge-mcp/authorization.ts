@@ -6,6 +6,9 @@ import { readClientAccount } from '../account/client-account'
 import { resolveWorkspaceOwnership, type WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { productCatalogIdForWorkV1, type StoryForgeProductIdV1 } from '../product/product-catalog'
 import { worldNarrativePreviewEnabled } from '../world-engine/narrative-preview'
+import { McpActionError } from './action-error'
+
+export { McpActionError } from './action-error'
 
 type AuthorizedWorkspace = {
   projectId: number
@@ -25,12 +28,6 @@ export interface McpAuthorization {
   communityAccountId?: string
   narrativePreview?: boolean
   signal: AbortSignal
-}
-
-export class McpActionError extends Error {
-  constructor(readonly state: 'not_available' | 'conflict' | 'invalid_input', message: string) {
-    super(message)
-  }
 }
 
 export function readMcpAccount() {

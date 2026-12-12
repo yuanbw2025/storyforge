@@ -1,13 +1,26 @@
-import { lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from '../../i18n'
+import { McpAuthorWindow } from '../../lib/storyforge-mcp/author-window'
 import { McpContext, type McpAuthorizationRequest, type McpSettingsContext } from '../../lib/storyforge-mcp/connection-context'
 
 const Controller = lazy(() => import('./StoryForgeMcp'))
 const idleDisconnect = () => {}
 
 export default function StoryForgeRemoteMcpHost({ children }: { children: ReactNode }) {
+  const { lang } = useTranslation()
   const [started, setStarted] = useState(false)
+  const [authorWindow, setAuthorWindow] = useState<McpAuthorWindow | null>(null)
   const [context, setContext] = useState<McpSettingsContext | null>(null)
   const pending = useRef<McpAuthorizationRequest>(undefined)
+  useEffect(() => {
+    const actor = new McpAuthorWindow()
+    let mounted = true
+    void actor.start().then(() => { if (mounted) setAuthorWindow(actor) })
+    return () => {
+      mounted = false
+      actor.close()
+    }
+  }, [])
   const open = useCallback(async (...request: McpAuthorizationRequest) => {
     const [, , pairing] = request
     if (pending.current || !pairing) return
@@ -23,9 +36,11 @@ export default function StoryForgeRemoteMcpHost({ children }: { children: ReactN
     connection: null, notice: '', busy: started, remote: true, open, disconnect: idleDisconnect,
   }), [started, open])
   return <McpContext.Provider value={context ?? awaitingController}>
-    {children}
-    {started && <Suspense fallback={null}>
-      <Controller publishRemoteContext={setContext} takeRemoteRequest={takeRemoteRequest} />
+    {authorWindow ? children : <p role="status" className="p-5 text-sm">
+      {lang === 'zh-CN' ? '正在等待创作工作区可用…' : 'Waiting for the authoring workspace…'}
+    </p>}
+    {started && authorWindow && <Suspense fallback={null}>
+      <Controller mountedAuthorWindow={authorWindow} publishRemoteContext={setContext} takeRemoteRequest={takeRemoteRequest} />
     </Suspense>}
   </McpContext.Provider>
 }

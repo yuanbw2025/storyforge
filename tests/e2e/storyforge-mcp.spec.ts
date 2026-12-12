@@ -29018,7 +29018,7 @@ test('MCP remote transport waits for the bound author window and never switches 
   }
 })
 
-test('MCP pairs a secure web data device and reads it through the remote client', async ({ browser, baseURL }) => {
+test('MCP pairs a secure web data device and protects its unpaired author tabs', async ({ browser, baseURL }) => {
   test.setTimeout(90_000)
   if (!baseURL) throw Error('The secure web pairing test requires StoryForge’s isolated development server.')
   const dataOrigin = 'https://data.storyforge-fixture.invalid'
@@ -29090,6 +29090,7 @@ test('MCP pairs a secure web data device and reads it through the remote client'
     await expect(page.getByRole('button', { name: '复制 MCP JSON', exact: true })).toHaveCount(0)
     expect(first.consumed()).toBe(1)
     const { client, token } = await oauth.connect(first.resource, first.remote.fetch)
+    actionGrants.set(client, { grant: 'workspace-author', projectType: 'independent.longform' })
     clients.push(client)
     const project = await invoke(client, 'workspace_get')
     expect(project.result).toMatchObject({ projectId: fixture.projectId, work: { title: 'HTTPS 网页的原始作品' } })
@@ -29108,11 +29109,52 @@ test('MCP pairs a secure web data device and reads it through the remote client'
     expect(expiredReply.state).toBe('delivery_unverified')
     expect(expiredReply.result).toBeUndefined()
     releaseReply.resolve()
-    await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    const unpaired = await context.newPage()
+    await page.evaluate(async () => {
+      const path = '/storyforge/src/lib/authoring/pending-edit-coordinator.ts'
+      const { registerPendingDraftFlusherV1 } = await import(path) as typeof import('../../src/lib/authoring/pending-edit-coordinator')
+      const fixture = globalThis as typeof globalThis & { finishRemoteAuthorSave?: () => void }
+      const saved = new Promise<void>(resolve => { fixture.finishRemoteAuthorSave = resolve })
+      const unregister = registerPendingDraftFlusherV1(async () => {
+        document.documentElement.dataset.remoteAuthorSave = 'waiting'
+        await saved
+        unregister()
+      })
+    })
+    try {
+      await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+      await expect(page.locator('html')).toHaveAttribute('data-remote-author-save', 'waiting')
+      await unpaired.goto('./home/settings?project=' + fixture.projectId)
+      await expect(unpaired.getByRole('status').filter({ hasText: '正在等待创作工作区可用' })).toBeVisible()
+      await expect(unpaired.getByRole('region', { name: 'StoryForge MCP' })).toHaveCount(0)
+    } finally {
+      await page.evaluate(() => {
+        const fixture = globalThis as typeof globalThis & { finishRemoteAuthorSave?: () => void }
+        fixture.finishRemoteAuthorSave?.()
+        delete fixture.finishRemoteAuthorSave
+      })
+    }
     const renewed = await oauth.connect(first.resource, first.remote.fetch)
+    actionGrants.set(renewed.client, { grant: 'workspace-author', projectType: 'independent.longform' })
     clients.push(renewed.client)
     const completed = await waitForOperation(renewed.client, write.operationId!, 'committed')
     expect(completed.result?.workspace).toMatchObject({ work: { title: 'HTTPS 数据设备保存后的作品' } })
+    await expect(unpaired.getByRole('region', { name: 'StoryForge MCP' })).toBeVisible()
+    await expect(unpaired.getByRole('button', { name: '撤销连接', exact: true })).toHaveCount(0)
+    expect(first.consumed()).toBe(1)
+    const current = (await invoke(renewed.client, 'workspace_get')).result as { work: { updatedAt: number } }
+    const overlap = await invoke(renewed.client, 'workspace_update_metadata', {
+      ...edit, expectedUpdatedAt: current.work.updatedAt, requestKey: 'web-pairing-unpaired-tab-blocks-write',
+      title: '不得覆盖的重叠编辑',
+    })
+    expect(overlap.state).toBe('awaiting_author')
+    await expect(unpaired.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })).toHaveCount(0)
+    await approval.getByRole('button', { name: '确认执行', exact: true }).click()
+    expect(await waitForOperation(renewed.client, overlap.operationId!, 'conflict')).toMatchObject({
+      message: expect.stringContaining('close other StoryForge tabs'),
+    })
+    expect((await invoke(renewed.client, 'workspace_get')).result).toEqual(current)
+    await unpaired.close()
     await page.getByRole('button', { name: '撤销连接', exact: true }).click()
     await expect.poll(async () => (await invoke(renewed.client, 'workspace_get')).state).toBe('application_unavailable')
 
@@ -29126,6 +29168,7 @@ test('MCP pairs a secure web data device and reads it through the remote client'
     }))
     expect(crossPairToken.status).toBe(401)
     const reconnected = await oauth.connect(next.resource, next.remote.fetch)
+    actionGrants.set(reconnected.client, { grant: 'workspace-author', projectType: 'independent.longform' })
     clients.push(reconnected.client)
     expect((await invoke(reconnected.client, 'workspace_get')).result).toMatchObject({ projectId: fixture.projectId, work: { title: edit.title } })
     expect(await invoke(reconnected.client, 'operation_get', { operationId: write.operationId })).toEqual(completed)

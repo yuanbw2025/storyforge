@@ -3183,8 +3183,9 @@ function ExtensionChangeApproval({ review, zh }: { review: NonNullable<McpApprov
   </div>
 }
 
-export default function StoryForgeMcpProvider({ children, publishRemoteContext, takeRemoteRequest }: {
+export default function StoryForgeMcpProvider({ children, mountedAuthorWindow, publishRemoteContext, takeRemoteRequest }: {
   children?: ReactNode
+  mountedAuthorWindow?: McpAuthorWindow
   publishRemoteContext?: (context: McpSettingsContext) => void
   takeRemoteRequest?: () => McpAuthorizationRequest | undefined
 }) {
@@ -3224,9 +3225,10 @@ export default function StoryForgeMcpProvider({ children, publishRemoteContext, 
     const lifetime = new AbortController()
     windowLifetime.current = lifetime
     captureMcpWorkshopSafeModeStartup()
-    const actor = new McpAuthorWindow()
+    const actor = mountedAuthorWindow ?? new McpAuthorWindow()
     authorWindow.current = actor
-    void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })
+    if (mountedAuthorWindow) setReady(true)
+    else void actor.start().then(() => { if (authorWindow.current === actor) setReady(true) })
     const unsubscribe = subscribeClientAccount(() => {
       const connection = current.current
       if (connection && connection.app.auth.accountSession !== readMcpAccount().session) close()
@@ -3235,13 +3237,13 @@ export default function StoryForgeMcpProvider({ children, publishRemoteContext, 
     return () => {
       lifetime.abort()
       close()
-      authorWindow.current?.close()
+      if (!mountedAuthorWindow) actor.close()
       unsubscribe()
       authorWindow.current = null
       windowLifetime.current = null
       window.removeEventListener('pagehide', close)
     }
-  }, [close])
+  }, [close, mountedAuthorWindow])
 
   useEffect(() => {
     if (!active || !allowsMcpWorkshopTools(active.app.auth.capability, active.app.auth.product)) return
