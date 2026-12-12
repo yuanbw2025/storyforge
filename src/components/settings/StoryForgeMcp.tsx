@@ -493,6 +493,7 @@ const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_motion_candidate_decide: '处理选定的漫剧制作候选',
   storyforge_motion_prompt_pack_compile: '编译选定工具的漫剧制作包',
   storyforge_motion_prompt_pack_read: '披露选定的漫剧制作包',
+  storyforge_motion_prompt_pack_shot_copy: '复制当前镜头的 Seedance 提示词',
   storyforge_motion_release_publish: '发布确认的漫剧前期交付包',
   storyforge_work_text_replace_preview: '预览当前作品的批量文字替换',
   storyforge_work_text_replace_apply: '保存快照并执行文字替换',
@@ -2214,7 +2215,9 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
       <pre className="whitespace-pre-wrap">{approval.candidateDraftSave.text}</pre>
     </div>}
     {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {zh ? '集号' : 'Episode'} {productionReview.episodeNumber}</>}
+      <p>{approval.name === 'storyforge_motion_prompt_pack_shot_copy'
+        ? (zh ? '写入当前窗口的剪贴板' : 'Copy to this window’s clipboard')
+        : productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {zh ? '集号' : 'Episode'} {productionReview.episodeNumber}</>}
         {productionReview.provider && <> · {productionReview.provider}</>}</p>
       {productionReview.providerProfile && <p>{productionReview.providerProfile.label} · {productionReview.providerProfile.id}</p>}
       {productionReview.sourceCount !== undefined && <p>{zh ? '冻结来源单元数' : 'Frozen source units'} · {productionReview.sourceCount}</p>}
@@ -2974,7 +2977,8 @@ function AuthorApproval({ approval, app, onReview }: { approval: McpApproval; ap
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
             : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
-            : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.comparisonClipboard) ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
+            : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.name === 'storyforge_motion_prompt_pack_shot_copy'
+              || approval.comparisonClipboard) ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
             : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']

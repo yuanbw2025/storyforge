@@ -40,7 +40,8 @@ import {
   updateMotionDramaReviewIssueStatusV1,
   type MotionDramaStudioSnapshotV1,
 } from '../../lib/motion-drama/service'
-import { compileMotionDramaPromptPackV1, SEEDANCE_PROVIDER_PROFILE_IDS, verifyMotionDramaPromptPackV1, type MotionDramaPromptPackManifest, type SeedanceProviderProfileId } from '../../lib/motion-drama/prompt-pack'
+import { compileMotionDramaPromptPackV1, SEEDANCE_PROVIDER_PROFILE_IDS, selectLatestMotionDramaPromptPacksV1, verifyMotionDramaPromptPackV1, type MotionDramaPromptPackManifest, type SeedanceProviderProfileId } from '../../lib/motion-drama/prompt-pack'
+import { writeNativeClipboardText } from '../../lib/clipboard'
 import { inspectMotionDramaQualityV1, type MotionDramaQualityReportV1 } from '../../lib/motion-drama/quality'
 import { listMotionDramaReleasesV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../../lib/motion-drama/release'
 import { deleteMotionDramaPromptOverrideV1, getMotionDramaPromptDefinitionV1, listMotionDramaPromptOverridesV1, resolveMotionDramaPromptV1, saveMotionDramaPromptOverrideV1, type ResolvedMotionDramaPromptV1 } from '../../lib/motion-drama/prompts'
@@ -151,11 +152,8 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
       inspectMotionDramaQualityV1({ scope: taskScope, episodeNumber: studio.production.currentEpisodeNumber }),
       listMotionDramaReleasesV1(taskScope), listMotionDramaPromptOverridesV1(taskScope),
     ])
-    const latestByProvider = [...studio.promptPacks]
-      .filter(pack => pack.episodeNumber === studio.production.currentEpisodeNumber)
-      .sort((a, b) => b.version - a.version)
-      .filter((pack, index, rows) => rows.findIndex(row => row.provider === pack.provider) === index)
-    const verified = await Promise.all(latestByProvider.map(async pack => {
+    const latestByProvider = selectLatestMotionDramaPromptPacksV1(studio.promptPacks, studio.production.currentEpisodeNumber)
+    const verified = await Promise.all([...latestByProvider.values()].map(async pack => {
       try { return [pack.provider, await verifyMotionDramaPromptPackV1(pack)] as const } catch { return null }
     }))
     const manifests = Object.fromEntries(verified.filter((value): value is NonNullable<typeof value> => value !== null)) as Partial<Record<MotionDramaProviderTargetV1, MotionDramaPromptPackManifest>>
@@ -388,14 +386,14 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
 
   const exportLatestPack = async (provider: MotionDramaProviderTargetV1) => {
     if (!snapshot) return
-    const rows = snapshot.promptPacks.filter(pack => pack.episodeNumber === snapshot.production.currentEpisodeNumber && pack.provider === provider).sort((a, b) => b.version - a.version)
-    if (!rows[0]) { setError(`请先编译 ${provider} 适配包`); return }
-    try { const manifest = await verifyMotionDramaPromptPackV1(rows[0]); download(`${safeName(snapshot.work.title)}-EP${snapshot.production.currentEpisodeNumber}-${provider}-v${rows[0].version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause.message : '导出失败') }
+    const pack = selectLatestMotionDramaPromptPacksV1(snapshot.promptPacks, snapshot.production.currentEpisodeNumber).get(provider)
+    if (!pack) { setError(`请先编译 ${provider} 适配包`); return }
+    try { const manifest = await verifyMotionDramaPromptPackV1(pack); download(`${safeName(snapshot.work.title)}-EP${snapshot.production.currentEpisodeNumber}-${provider}-v${pack.version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause.message : '导出失败') }
   }
 
   const copyProviderPrompt = async (shotKey: string, content: string) => {
     try {
-      await navigator.clipboard.writeText(content)
+      await writeNativeClipboardText(content)
       setCopiedShotKey(shotKey)
       window.setTimeout(() => setCopiedShotKey(current => current === shotKey ? null : current), 1_500)
     } catch { setError('复制失败，请展开提示词后手动复制') }
@@ -421,6 +419,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
   const scenes = snapshot?.scenes.filter(row => row.episodeNumber === snapshot.production.currentEpisodeNumber) ?? []
   const shots = snapshot?.shots.filter(row => row.episodeNumber === snapshot.production.currentEpisodeNumber) ?? []
   const targetSpec = snapshot?.adaptation.targetSpec as import('../../lib/types').MotionDramaTargetSpecV1 | undefined
+  const latestPacks = snapshot && selectLatestMotionDramaPromptPacksV1(snapshot.promptPacks, snapshot.production.currentEpisodeNumber)
   const seedanceManifest = packManifests.seedance?.version === 2 ? packManifests.seedance : null
   const sourceReady = snapshot?.adaptation.sourceCoverage === 'full-text'
   const stageDone = useMemo(() => new Set<View>([
@@ -489,7 +488,7 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
           <div className="motion-ir-switch"><button className={promptKind === 'image' ? 'active' : ''} onClick={() => setPromptKind('image')}>1 · Image Prompt IR</button><button className={promptKind === 'video' ? 'active' : ''} onClick={() => setPromptKind('video')}>2 · Video Prompt IR</button><span>{shots.filter(shot => promptKind === 'image' ? shot.imagePrompt : shot.videoPrompt).length}/{shots.length} 镜完成</span></div>
           <p className="motion-pack-intro">先确认画面与运动提示词，再整理上传顺序、镜头时序、前后衔接及返修要求。将提示词与参考素材交给外部工具后，再进行视频生成。</p>
           <div className="motion-provider-grid">{(targetSpec?.providerTargets ?? []).map(provider => {
-            const pack = snapshot.promptPacks.filter(row => row.episodeNumber === snapshot.production.currentEpisodeNumber && row.provider === provider).sort((a, b) => b.version - a.version)[0]
+            const pack = latestPacks?.get(provider)
             const manifest = packManifests[provider]
             const direct = manifest?.version === 2 && manifest.directUseReady
             return <article key={provider}><span>{provider.toUpperCase()}</span><h4>{provider === 'seedance' ? '生产执行包 v2' : provider === 'runway' ? '参考图 + 运动指令包' : provider === 'ltx' ? 'Elements + Storyboard 包' : '厂商中立逐镜包'}</h4><p>{pack ? `v${pack.version} · ${direct ? '可直接投喂' : pack.maturity === 'reference-ready' ? '参考物料就绪' : '提示词与待补物料'}` : '尚未编译当前集'}</p>{provider === 'seedance' && <select aria-label="Seedance 能力画像" value={seedanceProfileId} onChange={event => setSeedanceProfileId(event.target.value as SeedanceProviderProfileId)}><option value="seedance-2.5-2026-07">Seedance 2.5 · 30s / 30图</option><option value="seedance-2.0-2026-02">Seedance 2.0 兼容 · 15s / 9图</option></select>}<div><button onClick={() => compilePack(provider)} disabled={busy || shots.some(shot => !shot.imagePrompt || !shot.videoPrompt)}><RefreshCw />{pack ? '重新编译' : '编译适配包'}</button><button onClick={() => void exportLatestPack(provider)} disabled={!pack}><Download />导出</button></div></article>

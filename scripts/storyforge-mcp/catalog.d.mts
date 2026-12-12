@@ -1093,6 +1093,7 @@ export interface McpToolArguments {
   }
   storyforge_motion_prompt_pack_compile: McpToolArguments['storyforge_motion_episode_set'] & { provider: MotionProvider; providerProfileId?: string }
   storyforge_motion_prompt_pack_read: RequestKey & { packId: number; contentHash: string }
+  storyforge_motion_prompt_pack_shot_copy: McpToolArguments['storyforge_motion_prompt_pack_read'] & { shotKey: string }
   storyforge_motion_release_preview: { productionRevision: number; episodeNumbers: number[]; providers: MotionProvider[]; tier: 'prompt-only' | 'reference-ready'; label?: string }
   storyforge_motion_release_publish: RequestKey & McpToolArguments['storyforge_motion_release_preview'] & { previewHash: string }
   storyforge_work_text_replace_targets: Record<string, never>

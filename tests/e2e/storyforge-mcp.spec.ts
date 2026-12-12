@@ -8591,7 +8591,15 @@ test('MCP runs native motion-drama preproduction, delivers provider packs and st
   }
 })
 
-test('MCP compiles and recovers the exact native Seedance profile selected by the author', async ({ page }) => {
+test('MCP compiles, recovers and copies the exact native Seedance pack selected by the author', async ({ page }) => {
+  await page.addInitScript(() => {
+    const copies: string[] = []
+    Reflect.set(window, 'seedancePromptCopies', copies)
+    Object.defineProperty(navigator.clipboard, 'write', { value: async ([item]: [ClipboardItem]) => {
+      if (!navigator.userActivation.isActive) throw Error('Missing author activation.')
+      copies.push(await (await item.getType('text/plain')).text())
+    } })
+  })
   await openHome(page)
   const scope = await page.evaluate(async () => {
     const path = '/storyforge/tests/helpers/motion-drama-reference-release.ts'
@@ -8602,6 +8610,16 @@ test('MCP compiles and recovers the exact native Seedance profile selected by th
   let client = await connect(page, '授权操作当前工作区')
   const dialog = page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
   const approve = () => dialog.getByRole('button', { name: '确认执行', exact: true }).click()
+  const approveCopy = () => dialog.getByRole('button', { name: '复制到本机剪贴板', exact: true }).click()
+  const copies = () => page.evaluate(() => Reflect.get(window, 'seedancePromptCopies') as string[])
+  const compileInWorkbench = () => page.evaluate(async scope => {
+    const service = '/storyforge/src/lib/motion-drama/service.ts'
+    const compiler = '/storyforge/src/lib/motion-drama/prompt-pack.ts'
+    const { loadMotionDramaStudioV1 } = await import(service) as typeof import('../../src/lib/motion-drama/service')
+    const { compileMotionDramaPromptPackV1 } = await import(compiler) as typeof import('../../src/lib/motion-drama/prompt-pack')
+    const { production } = await loadMotionDramaStudioV1(scope)
+    await compileMotionDramaPromptPackV1({ scope, episodeNumber: 1, provider: 'seedance', expectedProductionRevision: production.revision })
+  }, scope)
   try {
     const defaultProfile = 'seedance-2.5-2026-07'
     const compatibilityProfile = 'seedance-2.0-2026-02'
@@ -8622,14 +8640,7 @@ test('MCP compiles and recovers the exact native Seedance profile selected by th
     })
     expect(stale.state).toBe('awaiting_author')
     await expect(dialog.getByText(compatibilityProfile, { exact: false })).toBeVisible()
-    await page.evaluate(async scope => {
-      const service = '/storyforge/src/lib/motion-drama/service.ts'
-      const compiler = '/storyforge/src/lib/motion-drama/prompt-pack.ts'
-      const { loadMotionDramaStudioV1 } = await import(service) as typeof import('../../src/lib/motion-drama/service')
-      const { compileMotionDramaPromptPackV1 } = await import(compiler) as typeof import('../../src/lib/motion-drama/prompt-pack')
-      const { production } = await loadMotionDramaStudioV1(scope)
-      await compileMotionDramaPromptPackV1({ scope, episodeNumber: 1, provider: 'seedance', expectedProductionRevision: production.revision })
-    }, scope)
+    await compileInWorkbench()
     await approve()
     await waitForOperation(client, stale.operationId!, 'conflict')
 
@@ -8661,6 +8672,46 @@ test('MCP compiles and recovers the exact native Seedance profile selected by th
       expect(createHash('sha256').update(file).digest('hex')).toBe(pack.contentHash)
       expect(JSON.parse(file.toString()).providerProfile.id).toBe(expectedProfile)
     }
+    const current = (await invoke(client, 'motion_status')).result!
+    const selected = packs.find(pack => pack.packId === committed.result?.packId)!
+    const latest = { packId: selected.packId, contentHash: selected.contentHash }
+    const shotKey = (current.shots as { key: string }[])[0].key
+    const openPack = await invoke(client, 'workspace_section_open', { requestKey: 'open-native-seedance-pack', sectionId: 'pack' })
+    expect(openPack.state).toBe('awaiting_author')
+    await approve()
+    await waitForOperation(client, openPack.operationId!, 'completed')
+    const renderer = page.getByRole('region', { name: 'Seedance 生产执行包' })
+    await renderer.getByRole('button', { name: '复制镜头 1 Seedance 提示词', exact: true }).click()
+    const nativeText = await page.evaluate(() => Reflect.get(window, 'suiteClipboard') as string)
+    expect(nativeText).toBeTruthy()
+    expect(await renderer.locator('pre').first().textContent()).toBe(nativeText)
+    const oldPack = packs.find(pack => pack.packId !== latest.packId)!
+    expect((await invoke(client, 'motion_prompt_pack_shot_copy', {
+      packId: oldPack.packId, contentHash: oldPack.contentHash, shotKey, requestKey: 'copy-superseded-seedance',
+    })).state).toBe('conflict')
+    const copy = { ...latest, shotKey, requestKey: 'copy-current-seedance-shot' }
+    const approved = await invoke(client, 'motion_prompt_pack_shot_copy', copy)
+    expect(approved.state).toBe('awaiting_author')
+    expect(approved.result).toBeUndefined()
+    expect(await copies()).toEqual([])
+    await expect(dialog.getByText(compatibilityProfile, { exact: false })).toBeVisible()
+    await approveCopy()
+    const receipt = await waitForOperation(client, approved.operationId!, 'completed')
+    const bytes = Buffer.from(nativeText, 'utf8')
+    expect(receipt.result).toEqual({ ...latest, shotKey, shotNumber: 1, episodeNumber: 1, version: committed.result?.version,
+      sourceRevision: committed.result?.sourceRevision, provider: 'seedance', providerProfileId: compatibilityProfile,
+      bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), copied: true })
+    expect(await invoke(client, 'motion_prompt_pack_shot_copy', copy)).toEqual(receipt)
+    const declined = await invoke(client, 'motion_prompt_pack_shot_copy', { ...copy, requestKey: 'decline-current-seedance-shot' })
+    expect(declined.state).toBe('awaiting_author')
+    await dialog.getByRole('button', { name: '拒绝请求', exact: true }).click()
+    await waitForOperation(client, declined.operationId!, 'cancelled')
+    const staleCopy = await invoke(client, 'motion_prompt_pack_shot_copy', { ...copy, requestKey: 'supersede-reviewed-seedance-shot' })
+    expect(staleCopy.state).toBe('awaiting_author')
+    await compileInWorkbench()
+    await approveCopy()
+    await waitForOperation(client, staleCopy.operationId!, 'conflict')
+    expect(await copies()).toEqual([nativeText])
   } finally { await client.close() }
 })
 

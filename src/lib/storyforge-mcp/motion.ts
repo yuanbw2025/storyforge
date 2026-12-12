@@ -12,7 +12,7 @@ import { adoptMotionDramaProfessionalCandidateV1, generateMotionDramaCandidateV1
   previewMotionDramaGenerationV1, readMotionCandidateRecoveryV1, readMotionDramaTaskV1, recoverMotionDramaCandidateV1, rejectMotionDramaProfessionalCandidateV1,
   stopWaitingMotionDramaTaskV1,
 } from '../motion-drama/durable-production'
-import { compileMotionDramaPromptPackV1, resolveMotionDramaProviderProfileV1, SEEDANCE_PROVIDER_PROFILE_IDS,
+import { compileMotionDramaPromptPackV1, resolveMotionDramaProviderProfileV1, SEEDANCE_PROVIDER_PROFILE_IDS, selectLatestMotionDramaPromptPacksV1,
   verifyMotionDramaPromptPackV1 } from '../motion-drama/prompt-pack'
 import { listMotionDramaReleasesV1, previewMotionDramaReleaseV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../motion-drama/release'
 import { loadMotionDramaStudioV1, motionDramaRebuildsDownstreamV1, requireMotionDramaRootsV1, setCurrentMotionDramaEpisodeV1,
@@ -20,7 +20,7 @@ import { loadMotionDramaStudioV1, motionDramaRebuildsDownstreamV1, requireMotion
 import type { MotionDramaTargetSpecV1 } from '../types'
 import { MOTION_DRAMA_PROVIDER_TARGETS_V1 } from '../types/motion-drama'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { assertRecordInScope } from '../workspace/scope'
+import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { readMcpAdaptation, readMcpAdaptationRoot } from './adaptation'
 import { readMcpSnapshotAuthorProof, writeMcpSnapshotEditReceipt } from './author-text'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
@@ -34,6 +34,7 @@ type Decide = McpToolArguments['storyforge_motion_candidate_decide']
 type Response = McpToolArguments['storyforge_motion_response_read']
 type Compile = McpToolArguments['storyforge_motion_prompt_pack_compile']
 type Pack = Pick<McpToolArguments['storyforge_motion_prompt_pack_read'], 'packId' | 'contentHash'>
+type CopyPackShot = McpToolArguments['storyforge_motion_prompt_pack_shot_copy']
 type Stop = McpToolArguments['storyforge_motion_task_stop_waiting']
 type Recover = McpToolArguments['storyforge_motion_task_recover']
 type ReleasePreview = McpToolArguments['storyforge_motion_release_preview']
@@ -376,6 +377,46 @@ export async function readMcpMotionPack(owner: Owner, args: Pack) {
   const { contentHash, provider, version, episodeNumber, maturity, sourceRevision } = pack
   return { content: pack.manifestJson, metadata: { packId: args.packId, contentHash, provider, version, episodeNumber, maturity,
     sourceRevision, shots: manifest.shots.length, ...(manifest.version === 2 && { providerProfile: manifest.providerProfile }) } }
+}
+
+function readCurrentSeedancePack(owner: Owner, args: Pack, auth?: McpAuthorization) {
+  return db.transaction('r', scopeTransactionTables(db.adaptationProjects, db.motionDramaProductions, db.motionDramaPromptPacks), async transaction => {
+    const { adaptation, production } = await requireMotionDramaRootsV1(owner.scope, false, transaction)
+    const pack = await db.motionDramaPromptPacks.get(args.packId)
+    if (!pack || pack.adaptationProjectId !== adaptation.id
+      || !await assertRecordInScope(owner.scope, 'motionDramaPromptPacks', pack, { owner: 'work' })) throw mcpUnavailable()
+    const episode = production.currentEpisodeNumber
+    if (pack.provider !== 'seedance' || pack.episodeNumber !== episode || pack.contentHash !== args.contentHash) {
+      throw new McpActionError('conflict', 'Read the current episode’s native Seedance pack before copying a shot.')
+    }
+    const packs = await db.motionDramaPromptPacks.where('adaptationProjectId').equals(adaptation.id).toArray()
+    if (selectLatestMotionDramaPromptPacksV1(packs, episode).get('seedance')?.id !== pack.id) {
+      throw new McpActionError('conflict', 'The workbench shows a newer Seedance pack for this episode.')
+    }
+    if (auth) await assertWorkspaceCommitAuthority(auth, transaction)
+    return pack
+  })
+}
+
+export async function prepareMcpMotionPackShotCopy(owner: Owner, args: CopyPackShot) {
+  const pack = await readCurrentSeedancePack(owner, args)
+  const manifest = await verifyMotionDramaPromptPackV1(pack)
+  if (manifest.version !== 2) throw mcpUnavailable()
+  const index = manifest.shots.findIndex(shot => shot.shotKey === args.shotKey)
+  if (index === -1) throw mcpUnavailable()
+  const shot = manifest.shots[index]
+  const review = { packId: args.packId, contentHash: pack.contentHash, version: pack.version, episodeNumber: pack.episodeNumber,
+    sourceRevision: pack.sourceRevision, shotKey: shot.shotKey, shotNumber: index + 1, providerProfile: manifest.providerProfile }
+  return {
+    review,
+    file: new Blob([shot.providerPrompt], { type: 'text/plain' }),
+    async assertCurrent(auth: McpAuthorization) {
+      const current = await readCurrentSeedancePack(owner, args, auth)
+      if (current.version !== pack.version || current.sourceRevision !== pack.sourceRevision || current.manifestJson !== pack.manifestJson) {
+        throw new McpActionError('conflict', 'The reviewed Seedance pack changed before copying the shot.')
+      }
+    },
+  }
 }
 
 export async function recoverMcpMotionPack(owner: Owner, operationId: string) {

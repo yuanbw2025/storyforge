@@ -5743,6 +5743,13 @@ export class McpApplication {
       const { metadata } = await readMcpMotionPack(await readAuthorizedWorkspace(this.auth), command.args)
       pending.motion = { stage: 'read-prompt-pack', episodeNumber: metadata.episodeNumber, provider: metadata.provider, providerProfile: metadata.providerProfile }
     }
+    if (command.name === 'storyforge_motion_prompt_pack_shot_copy') {
+      const { prepareMcpMotionPackShotCopy } = await import('./motion')
+      const { review } = await prepareMcpMotionPackShotCopy(await readAuthorizedWorkspace(this.auth), command.args)
+      pending.motionNativeReviewHash = await hashCanonicalValue(review)
+      pending.motion = { stage: 'copy-shot-prompt', episodeNumber: review.episodeNumber,
+        targets: ['v' + review.version, '#' + review.shotNumber, review.shotKey], provider: 'Seedance', providerProfile: review.providerProfile }
+    }
     if (command.name === 'storyforge_motion_release_publish') {
       const { checkMcpMotionRelease } = await import('./motion')
       const preview = await checkMcpMotionRelease(await readAuthorizedWorkspace(this.auth), command.args)
@@ -6388,6 +6395,8 @@ export class McpApplication {
     this.executing.add(id)
     const update = (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) =>
       updateMcpReceipt({ id, scopeKey, expectedState: 'running', patch })
+    const clipboardCommand = command.name === 'storyforge_geography_image_prompt_copy' || command.name === 'storyforge_work_text_comparison_copy'
+      || command.name === 'storyforge_motion_prompt_pack_shot_copy' ? command : undefined
     let nativeClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
     let clipboardWritten = false
     let voiceStarted = false
@@ -6399,9 +6408,7 @@ export class McpApplication {
     }
     try {
       // Start the browser permission check on the author's click. Supply the exact bytes after validating the saved revision.
-      if (command.name === 'storyforge_geography_image_prompt_copy' || command.name === 'storyforge_work_text_comparison_copy') {
-        nativeClipboard = beginNativeClipboardTextWrite()
-      }
+      if (clipboardCommand) nativeClipboard = beginNativeClipboardTextWrite()
       const started = await updateMcpReceipt({
         id, scopeKey, expectedState: 'awaiting_author',
         expectedActionSchemaHash: pending.receipt.actionSchemaHash ?? null,
@@ -6421,32 +6428,42 @@ export class McpApplication {
         }
         return
       }
-      if (nativeClipboard && (command.name === 'storyforge_geography_image_prompt_copy' || command.name === 'storyforge_work_text_comparison_copy')) {
+      if (nativeClipboard && clipboardCommand) {
         const owner = await readAuthorizedWorkspace(this.auth)
         let file: Blob
-        let checkComparison: (() => void) | undefined
-        let sourceRevision = command.args.expectedRevision
-        if (command.name === 'storyforge_geography_image_prompt_copy') {
+        let source: Record<string, unknown>
+        let checkSource: (() => void | Promise<void>) | undefined
+        if (clipboardCommand.name === 'storyforge_geography_image_prompt_copy') {
           const { readMcpMapImagePrompt } = await import('./geography-preview')
-          const approved = await readMcpMapImagePrompt(owner, command.args.worldGroupId ?? null, command.args.expectedRevision)
+          const approved = await readMcpMapImagePrompt(owner, clipboardCommand.args.worldGroupId ?? null, clipboardCommand.args.expectedRevision)
           file = approved.file
-          sourceRevision = approved.review.revision
-        } else {
+          source = { sourceRevision: approved.review.revision }
+        } else if (clipboardCommand.name === 'storyforge_work_text_comparison_copy') {
           const { prepareMcpTextComparisonCopy, readMcpTextComparisonCopy } = await import('./text-comparison')
-          const { args } = command
+          const { args } = clipboardCommand
           file = prepareMcpTextComparisonCopy(owner, args).file
-          checkComparison = () => { readMcpTextComparisonCopy(owner, args) }
+          source = { sourceRevision: args.expectedRevision, comparisonId: args.comparisonId, side: args.side }
+          checkSource = () => { readMcpTextComparisonCopy(owner, args) }
+        } else {
+          const { prepareMcpMotionPackShotCopy } = await import('./motion')
+          const approved = await prepareMcpMotionPackShotCopy(owner, clipboardCommand.args)
+          if (await hashCanonicalValue(approved.review) !== pending.motionNativeReviewHash) {
+            throw new McpActionError('conflict', 'The Seedance pack or shot changed during author review.')
+          }
+          const { providerProfile, ...identity } = approved.review
+          file = approved.file
+          source = { ...identity, provider: 'seedance', providerProfileId: providerProfile.id }
+          checkSource = () => approved.assertCurrent(this.auth)
         }
         const sha256 = await hashMcpFile(file, this.auth.signal)
         await assertWorkspaceCommitAuthority(this.auth)
-        checkComparison?.()
+        await checkSource?.()
         nativeClipboard.supply(new Blob([file], { type: 'text/plain' }))
         await nativeClipboard.written.catch(() => {
           throw new Error('StoryForge could not write to the clipboard in this window.')
         })
         clipboardWritten = true
-        const result = { sourceRevision, sha256, bytes: file.size, copied: true,
-          ...(command.name === 'storyforge_work_text_comparison_copy' && { comparisonId: command.args.comparisonId, side: command.args.side }) }
+        const result = { ...source, sha256, bytes: file.size, copied: true }
         if (!await update({ state: 'completed', result })) throw new Error('Clipboard result could not be recorded.')
         return
       }

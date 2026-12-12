@@ -448,3 +448,13 @@ export async function verifyMotionDramaPromptPackV1(row: MotionDramaPromptPackV1
   if (await hashCanonicalValue(manifest) !== row.contentHash) throw new Error('[motion-drama-pack] manifest hash 不匹配')
   return manifest
 }
+
+export function selectLatestMotionDramaPromptPacksV1(rows: readonly MotionDramaPromptPackV1[], episodeNumber: number) {
+  const latest = new Map<MotionDramaProviderTargetV1, MotionDramaPromptPackV1>()
+  for (const pack of rows) {
+    if (pack.episodeNumber !== episodeNumber) continue
+    const previous = latest.get(pack.provider)
+    if (!previous || pack.version > previous.version) latest.set(pack.provider, pack)
+  }
+  return latest
+}
