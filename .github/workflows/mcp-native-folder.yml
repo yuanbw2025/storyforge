@@ -1,0 +1,53 @@
+name: StoryForge MCP native folder permission
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/storyforge-project-mcp-*'
+    paths:
+      - '.github/workflows/mcp-native-folder.yml'
+      - 'tests/fixtures/native-folder-controls.py'
+      - 'src/lib/storyforge-mcp/folder-snapshot.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  native-folder:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      BROWSER: none
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare locked Chromium and Linux accessibility tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install --no-install-recommends -y dbus-x11 python3-pyatspi at-spi2-core xdotool
+          npm ci --no-audit --no-fund
+          env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps --no-shell chromium
+      - name: Check actual Linux folder authorization in a virtual display
+        env:
+          STORYFORGE_NATIVE_MCP_FOLDER_DISPLAY: '1'
+          STORYFORGE_MCP_CAPTURE_COVERAGE: '1'
+          NO_AT_BRIDGE: '0'
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/native-folder-probe.json
+        run: |
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' \
+            npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 \
+              --grep 'uses the real Chromium folder permission controls' --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-native-folder-evidence
+          path: ${{ runner.temp }}/native-folder-probe.json
+          if-no-files-found: error
+          retention-days: 14

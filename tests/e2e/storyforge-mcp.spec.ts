@@ -1,9 +1,11 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { chromium, expect, test, type Page, type TestInfo } from '@playwright/test'
 import { Client, StreamableHTTPClientTransport, type ClientOptions } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { execFile } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
+import { promisify } from 'node:util'
 import JSZip from 'jszip'
 import { isMcpProjectProduct, listMcpTools, MCP_GRANT_SCOPES } from '../../scripts/storyforge-mcp/catalog.mjs'
 import { createStoryForgeLocalClient } from '../../scripts/storyforge-mcp/local-client.mjs'
@@ -1567,6 +1569,105 @@ test('MCP deletes the reviewed missing chapter files with native archives and re
     expect(await invoke(client, 'operation_get', { operationId: recovery.operationId })).toEqual(committed)
     expect(await invoke(client, 'operation_get', { operationId: original.operationId })).toEqual({ ...committed, operationId: original.operationId })
   } finally { await client.close() }
+})
+
+test('MCP uses the real Chromium folder permission controls on Linux', async ({ baseURL }, info) => {
+  test.skip(process.env.STORYFORGE_NATIVE_MCP_FOLDER_DISPLAY !== '1', 'The native dialog requires an isolated Linux display.')
+  test.setTimeout(120_000)
+  if (process.platform !== 'linux' || !process.env.DISPLAY?.startsWith(':') || !baseURL || new URL(baseURL).hostname !== '127.0.0.1') {
+    throw Error('The fixture requires an isolated Linux display and loopback origin.')
+  }
+  const folderName = 'Original project folder'
+  const folderPath = info.outputPath(folderName)
+  const profile = info.outputPath('chrome-profile')
+  await mkdir(folderPath, { recursive: true })
+  const openBrowser = () => chromium.launchPersistentContext(profile, { baseURL, headless: false, serviceWorkers: 'block',
+    args: ['--lang=en-US', '--force-renderer-accessibility'] })
+  const nativeControls: { action: string; button?: string; title?: string; folder?: string }[] = []
+  const driveNative = async (action: string, ...args: string[]) => {
+    const { stdout } = await promisify(execFile)('/usr/bin/python3', ['tests/fixtures/native-folder-controls.py', action, ...args],
+      { timeout: 19_000 })
+    const result = JSON.parse(stdout) as { button?: string; title?: string; folder?: string } | null
+    if (result) nativeControls.push({ action, ...result })
+    return result
+  }
+  let browser = await openBrowser()
+  let client: Client | undefined
+  let version: string | undefined
+  try {
+    const first = browser.pages()[0]
+    await openHome(first)
+    version = (await first.evaluate(() => navigator.userAgent)).match(/Chrome\/([\d.]+)/)?.[1]
+    const { projectId, backup } = await createFixture(first, 'independent-work', '系统目录测试作品')
+    const settings = './home/settings?project=' + projectId
+    await first.goto(settings)
+    client = await connect(first, '授权操作当前工作区')
+    const approval = (page: Page) => page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' })
+    const confirm = (page: Page) => approval(page).getByRole('button', { name: '确认执行', exact: true }).click()
+    const bind = await invoke(client, 'project_folder_bind', { requestKey: 'os-folder-bind', expectedBound: false })
+    expect(bind.state).toBe('awaiting_author')
+    await approval(first).getByRole('button', { name: '选择 MCP 工作区文件夹', exact: true }).click()
+    expect(await driveNative('folder', folderPath)).toMatchObject({ folder: folderName })
+    const selected = approval(first).getByText(`选定目录 · ${folderName}`, { exact: true })
+    await expect.poll(async () => {
+      if (!await selected.isVisible()) await driveNative('permission', '1', 'Allow', 'Allow this time')
+      return selected.isVisible()
+    }, { timeout: 16_000 }).toBe(true)
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.bound).toBe(false)
+    await confirm(first)
+    expect((await waitForOperation(client, bind.operationId!, 'committed')).result).toMatchObject({ bound: true, writable: true })
+    const save = await invoke(client, 'project_folder_snapshot_save', { requestKey: 'os-folder-backup', expectedSha256: null })
+    await confirm(first)
+    const observed = (await waitForOperation(client, save.operationId!, 'committed')).result!
+    const original = observed.snapshot as { filename: string; sha256: string; size: number }
+    expect(basename(original.filename)).toBe(original.filename)
+    const backupPath = resolve(folderPath, original.filename)
+    const contents = await readFile(backupPath)
+    expect(contents.length).toBe(original.size)
+    expect(createHash('sha256').update(contents).digest('hex')).toBe(original.sha256)
+    expect(JSON.parse(contents.toString('utf8')).project.workspaceUid).toBe(backup.project.workspaceUid)
+    await client.close()
+    await browser.close()
+
+    browser = await openBrowser()
+    const reopened = browser.pages()[0]
+    await reopened.goto(settings)
+    client = await connect(reopened, '授权读取当前工作区')
+    expect((await invoke(client, 'project_folder_snapshot_get')).result).toMatchObject({
+      bound: true, readable: false, writable: false, snapshot: null,
+    })
+    expect((await invoke(client, 'project_folder_reauthorize', { requestKey: 'os-folder-read-grant', mode: 'readwrite' })).state).toBe('not_available')
+    await client.close()
+    await reopened.getByRole('button', { name: '撤销连接', exact: true }).click()
+    client = await connect(reopened, '授权操作当前工作区')
+    const renew = async (requestKey: string) => {
+      const requested = await invoke(client!, 'project_folder_reauthorize', { requestKey, mode: 'readwrite' })
+      expect(requested.state).toBe('awaiting_author')
+      await expect(approval(reopened).getByText(`当前目录 · ${folderName}`, { exact: true })).toBeVisible()
+      await approval(reopened).getByRole('button', { name: '重新授权原目录', exact: true }).click()
+      return requested.operationId!
+    }
+    const denied = await renew('os-folder-deny')
+    expect(await driveNative('permission', '12', "Don't allow", 'Cancel', 'Block')).toMatchObject({ button: expect.any(String) })
+    expect((await waitForOperation(client, denied, 'not_available')).result).toMatchObject({ granted: false, writable: false })
+    expect(await readFile(backupPath)).toEqual(contents)
+
+    const key = 'os-folder-reapprove'
+    const reapproved = await renew(key)
+    expect(await driveNative('permission', '12', 'Allow this time', 'Allow')).toMatchObject({ button: expect.any(String) })
+    const restored = await waitForOperation(client, reapproved, 'completed')
+    expect(restored.result).toMatchObject({ workspaceUid: backup.project.workspaceUid, readable: true, writable: true, granted: true })
+    expect(await invoke(client, 'operation_find', { toolName: 'storyforge_project_folder_reauthorize', originalRequestKey: key }))
+      .toEqual(restored)
+    expect((await invoke(client, 'project_folder_snapshot_get')).result?.snapshot).toEqual(original)
+    expect(await readFile(backupPath)).toEqual(contents)
+    await info.attach('native-folder-snapshot-sha256', { body: original.sha256, contentType: 'text/plain' })
+  } finally {
+    await info.attach('native-folder-controls', { body: JSON.stringify({ chromiumVersion: version, controls: nativeControls }),
+      contentType: 'application/json' })
+    await client?.close()
+    await browser.close()
+  }
 })
 
 test('MCP restores the original workspace from a selected native recovery folder', async ({ page }) => {
