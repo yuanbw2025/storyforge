@@ -462,6 +462,77 @@ async function createNativeProjectFixtures(page: Page) {
   })
 }
 
+test('MCP keeps library, creation and import grants separate from an empty workspace', async ({ page }) => {
+  test.setTimeout(95_000)
+  await openHome(page)
+  const labels = {
+    library: '授权浏览本机作品列表',
+    'project-create': '授权创建新工作区',
+    'project-import': '授权导入新工作区',
+  } as const
+  const settings = page.getByRole('region', { name: 'StoryForge MCP' })
+  await expect(settings.getByRole('button')).toHaveText([labels.library, labels['project-import'], labels['project-create']])
+  const grantToolCounts: { grant: keyof typeof labels; tools: number }[] = []
+  const verifyGrant = async <T>(grant: keyof typeof labels, verify: (client: Client) => Promise<T>) => {
+    const client = await connect(page, labels[grant])
+    try {
+      const { tools } = await client.listTools()
+      expect(tools).toEqual(listMcpTools(grant))
+      grantToolCounts.push({ grant, tools: tools.length })
+      const result = await verify(client)
+      await settings.getByRole('button', { name: '撤销连接', exact: true }).click()
+      await expect(client.listTools()).rejects.toThrow('StoryForge connection is unavailable. Check authorization in StoryForge.')
+      return result
+    } finally { await client.close() }
+  }
+  const create = { requestKey: 'empty-workspace-scoped-creation', product: 'short-novel', title: '白色船帆' }
+  const importArgs = { requestKey: 'empty-workspace-scoped-import' }
+  await verifyGrant('library', async client => {
+    expect(await invoke(client, 'library_list')).toMatchObject({ state: 'available', result: { total: 0, items: [] } })
+    expect((await invoke(client, 'workspace_create', create)).state).toBe('not_available')
+    expect((await invoke(client, 'project_import_backup', importArgs)).state).toBe('not_available')
+  })
+
+  const countProjects = () => page.evaluate(async () => {
+    const path = '/storyforge/src/lib/db/schema.ts'
+    const { db } = await import(path) as typeof import('../../src/lib/db/schema')
+    return db.projects.count()
+  })
+  const created = await verifyGrant('project-create', async client => {
+    expect((await invoke(client, 'library_list')).state).toBe('not_available')
+    expect((await invoke(client, 'project_import_backup', importArgs)).state).toBe('not_available')
+    const request = await invoke(client, 'workspace_create', create)
+    expect(request.state).toBe('awaiting_author')
+    expect(await countProjects()).toBe(0)
+    await page.getByRole('dialog', { name: 'StoryForge MCP 操作确认' }).getByRole('button', { name: '确认执行', exact: true }).click()
+    const committed = await waitForOperation(client, request.operationId!, 'committed')
+    const workspace = committed.result?.workspace as { workspaceUid: string; projectId: number; work: { id: number; title: string } }
+    expect(workspace.work.title).toBe(create.title)
+    return { operationId: request.operationId!, workspace }
+  })
+  const unknown = { operationId: 'op_' + '00000000-0000-4000-8000-000000000000' }
+  await verifyGrant('project-import', async client => {
+    expect((await invoke(client, 'workspace_create', create)).state).toBe('not_available')
+    expect(await invoke(client, 'operation_get', { operationId: created.operationId }))
+      .toEqual(await invoke(client, 'operation_get', unknown))
+    const request = await invoke(client, 'project_import_backup', importArgs)
+    expect(request.state).toBe('awaiting_author')
+    expect((await invoke(client, 'operation_cancel', { operationId: request.operationId })).state).toBe('cancelled')
+  })
+  await verifyGrant('library', async client => {
+    const library = await invoke(client, 'library_list')
+    expect(library.result).toMatchObject({ total: 1, items: [{ workspaceUid: created.workspace.workspaceUid,
+      itemId: created.workspace.work.id, title: create.title, kind: 'short-novel' }] })
+    expect(await invoke(client, 'operation_get', { operationId: created.operationId }))
+      .toEqual(await invoke(client, 'operation_get', unknown))
+  })
+  expect(await countProjects()).toBe(1)
+  await test.info().attach('global-project-grant-scope', { contentType: 'application/json', body: JSON.stringify({
+    grantToolCounts, emptyLibraryReadable: true, nativeShortNovelCreatedAfterApproval: true,
+    creationReceiptInvisibleToOtherGrants: true, cancelledImportCreatedNoProject: true, revocationVerified: true,
+  }) })
+})
+
 test('MCP enforces read, author, and lifecycle grants in all six creation projects', async ({ page }) => {
   test.setTimeout(150_000)
   await openHome(page)
